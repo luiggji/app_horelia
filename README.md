@@ -1,0 +1,122 @@
+<div align="center">
+
+# Horélia
+
+**Beleza no seu tempo.**
+
+Marketplace e sistema de gestão para serviços de beleza: a cliente descobre e agenda,
+o negócio enche a agenda e reduz faltas.
+
+![Status](https://img.shields.io/badge/status-MVP%20em%20constru%C3%A7%C3%A3o-B63B64)
+![Flutter](https://img.shields.io/badge/Flutter-stable-6B3B52?logo=flutter&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%2017-6B3B52?logo=supabase&logoColor=white)
+![Commits](https://img.shields.io/badge/commits-Conventional%20Commits-C9A1D9)
+![Método](https://img.shields.io/badge/m%C3%A9todo-Spec--Driven%20Development-C9A1D9)
+
+</div>
+
+---
+
+## O produto
+
+| Para a cliente | Para o negócio |
+|---|---|
+| Encontrar serviços e profissionais de confiança por perto | Agenda cheia e organizada, sem marcar por WhatsApp |
+| Agendar em poucos toques, com vários serviços no mesmo horário | Menos faltas: sinal via Pix, confirmação de presença e lista de espera |
+| Lembretes, remarcação e cancelamento pelo app | Equipe, serviços, clientes e caixa num só lugar |
+
+Dois apps, um repositório:
+
+| App | Pasta | Público |
+|---|---|---|
+| **Horélia** | `apps/cliente` | clientes |
+| **Horélia Negócios** | `apps/negocios` | donas, profissionais e recepção |
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Apps | Flutter e Dart, Clean Architecture por feature, Cubit, get_it, go_router |
+| Backend | Supabase: Postgres, Auth, Storage, Realtime, Edge Functions |
+| Regras críticas | no banco: RLS por estabelecimento, RPCs de agenda, bloqueio de conflito de horário |
+| Qualidade | testes unitários, de Cubit, de widget, golden, pgTAP e E2E com Patrol |
+| Entrega | GitHub Actions, release-please, builds para Play Store e TestFlight |
+| Observabilidade | Sentry e PostHog |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  C["Horélia<br/>app da cliente"] --> S
+  N["Horélia Negócios<br/>app do negócio"] --> S
+  A["Admin<br/>Flutter Web"] --> S
+  subgraph S["Supabase"]
+    AUTH["Auth"]
+    PG[("Postgres<br/>RLS + RPC")]
+    RT["Realtime"]
+    EF["Edge Functions"]
+  end
+  EF --> X["Pagamentos, WhatsApp,<br/>e-mail e push"]
+```
+
+Detalhes em [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) e
+nas decisões registradas em [`docs/architecture/adr/`](docs/architecture/adr/).
+
+## Estrutura
+
+```
+apps/            apps Flutter (cliente, negocios)
+packages/        horelia_core, horelia_ui (design system), horelia_data
+supabase/        migrations, functions e testes do banco
+specs/           uma pasta por feature: spec, plano e tarefas
+docs/            produto, arquitetura, engenharia, design e pesquisa
+```
+
+## Como trabalhamos
+
+1. **Spec antes do código.** Cada feature nasce de uma spec aprovada (Spec Kit):
+   `specify → clarify → plan → tasks → implement`.
+2. **Trunk-based.** Uma branch longa (`main`), branches curtas por história e PRs pequenos.
+3. **Conventional Commits.** `feat(booking): show available slots for multi-service sequence`
+4. **Teste junto com o código.** Nenhuma história é entregue sem teste no nível certo.
+
+O fluxo completo está em [`docs/engineering/WORKFLOW.md`](docs/engineering/WORKFLOW.md).
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [`CLAUDE.md`](CLAUDE.md) | regras do projeto para pessoas e para o agente |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | fases e próximos passos |
+| [`docs/architecture/`](docs/architecture/) | system design, modelo de dados e ADRs |
+| [`docs/engineering/WORKFLOW.md`](docs/engineering/WORKFLOW.md) | git, commits, testes, QA e CI/CD |
+| [`docs/design/`](docs/design/) | design system, inventário de telas e prompts de design |
+| [`docs/product/decisions.md`](docs/product/decisions.md) | decisões de produto e perguntas abertas |
+| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | princípios que nenhuma spec ou código pode quebrar |
+
+## Status
+
+- [x] Fase 0: arquitetura, processo e documentação de base
+- [ ] Fase 0: scaffolding (workspace Flutter, design system, Supabase, CI)
+- [ ] Fase 1: descoberta e design das telas
+- [ ] Fase 2: núcleo de agenda no banco
+- [ ] Fase 3: app Horélia (cliente)
+- [ ] Fase 4: app Horélia Negócios e admin
+- [ ] Fase 5: beta fechado
+
+## Identidade
+
+| Cor | Código | Uso |
+|---|---|---|
+| Framboesa | `#B63B64` | ações |
+| Ameixa | `#6B3B52` | títulos |
+| Rosa bebê | `#FAD8E2` | destaques |
+| Off-white | `#F8F5F2` | fundo |
+| Lilás | `#C9A1D9` | detalhes |
+| Taupe | `#C9A7A3` | bordas |
+
+Tipografia: Playfair Display na marca e Montserrat na interface.
+
+---
+
+Projeto proprietário. Todos os direitos reservados.

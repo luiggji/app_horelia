@@ -1,0 +1,54 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec_overrides.yaml
+coverage/
+.fvm/flutter_sdk
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+**/GoogleService-Info.plist
+**/google-services.json
+
+# Ambientes e segredos (só os *.example.* vão para o git)
+.env
+.env.*
+!.env.example
+**/config/*.json
+!**/config/*.example.json
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+supabase/functions/.env
+
+# Node (ferramentas: commitlint, lefthook)
+node_modules/
+
+# Engenharia reversa: artefatos de terceiros nunca entram no repositório
+research-artifacts/
+*.apk
+*.ipa
+*.aab
+
+# Sistema e editores
+.DS_Store
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Claude Code (configuração pessoal)
+.claude/settings.local.json
