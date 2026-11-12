@@ -1,0 +1,109 @@
+# Roadmap da Horélia
+
+Atualizado em 12/11/2026. Time: um desenvolvedor + Claude Code. Sem datas até o prazo ser
+definido (pergunta Q8 em `product/decisions.md`). A ordem das fases é a recomendação; o backlog detalhado
+(épico → feature → história → tarefa) será montado com calma, fase a fase.
+
+---
+
+## Fase 0: Fundação
+
+Objetivo: repositório, processos e base técnica prontos para a primeira spec.
+
+**Negócio e contas** (caminho crítico: a conta Apple de organização pode levar semanas)
+
+- [ ] Domínio `horelia.com.br` (e `horelia.app`, se quiser proteger)
+- [ ] CNPJ da Horélia
+- [ ] Número D-U-N-S (necessário para conta de organização na Apple e no Google)
+- [ ] Apple Developer Program como organização
+- [ ] Google Play Console como organização
+- [ ] Pedido de marca no INPI
+- [ ] @horelia no Instagram
+
+**Repositório e processo**
+
+- [x] `CLAUDE.md`, arquitetura, ADRs, constitution, fluxo de engenharia (este pacote)
+- [x] Repositório criado: `luiggji/app_horelia`
+- [ ] Liberar o repositório para o Claude (GitHub App) e enviar os commits iniciais
+- [ ] Proteção da `main` + Environments `staging` e `production`
+- [ ] `specify init --here --ai claude` (Spec Kit) preservando a constitution
+- [ ] lefthook + commitlint + gitleaks
+- [ ] Template de PR e de issue
+- [ ] release-please (manifest com `cliente`, `negocios`, `supabase`)
+
+**Base técnica**
+
+- [ ] Flutter fixado em `.fvmrc`; Dart workspace + Melos
+- [ ] `packages/horelia_core` (Result, AppFailure, Money, ZonedTime, validadores)
+- [ ] `packages/horelia_ui` (tokens, tema, fontes, componentes base, Widgetbook, goldens)
+- [ ] `packages/horelia_data` (bootstrap Supabase, sessão segura, tradução de erros)
+- [ ] `apps/cliente` com flavors `dev`/`stg`/`prod`, splash, rotas, DI, l10n
+- [ ] `tools/create_feature.sh`
+- [ ] Supabase: projetos staging e produção em `sa-east-1`; `supabase/` local com extensões
+      (`btree_gist`, `postgis`, `pg_trgm`, `unaccent`, `pg_cron`, `pgmq`) e pgTAP
+- [ ] Firebase (FCM), Sentry, PostHog
+- [ ] Pipelines `pr.yml` e `main.yml` verdes com um teste de exemplo em cada camada
+
+## Fase 1: Descoberta do produto
+
+- [x] Primeira leitura do AppBarber Cliente pela gravação do iOS (`research/appbarber/`)
+- [ ] Segunda rodada no emulador Android: login, carrinho, pagamento, cancelar, avaliar
+- [x] Feature map AppBarber → Horélia, primeira versão (`research/appbarber/04-feature-map.md`)
+- [ ] Respostas pendentes do questionário (prioridades P0/P1/P2, planos, prazo, orçamento)
+- [ ] PRD mestre em `docs/product/PRD.md`
+- [x] Inventário de telas do app Cliente e prompts de design (`design/`)
+- [ ] Telas geradas (Stitch e Claude Design) e consolidadas no Figma
+- [ ] Logo em SVG
+
+## Fase 2: Núcleo de agenda (banco)
+
+Specs de banco que todo o resto usa:
+
+- [ ] Tenancy: `establishments`, `memberships`, `has_role`, papéis da plataforma, `audit_log`
+- [ ] Catálogo: nichos, tipos, serviços, variações, adicionais, preço por profissional
+- [ ] Equipe: profissionais, jornadas, folgas
+- [ ] Agenda: `agenda_blocks` + exclusion, `get_available_slots`, `create_appointment`,
+      transições de status, políticas congeladas
+- [ ] Seed com estabelecimentos fictícios das duas cidades para desenvolver o app Cliente
+
+## Fase 3: App Cliente (MVP)
+
+Épicos (prioridades provisórias, a confirmar na matriz do questionário):
+
+| Épico | Conteúdo | Prioridade |
+|---|---|---|
+| EP-01 Conta e acesso | convidada, telefone + código, e-mail, Google, Apple, CPF, exclusão de conta | P0 |
+| EP-02 Início | saudação, busca, nichos, próximos agendamentos, agendar de novo, destaques | P0 |
+| EP-03 Descobrir | busca por serviço, local e disponibilidade; filtros; mapa (P1) | P0 |
+| EP-04 Perfil do estabelecimento | fotos, serviços, equipe, avaliações, políticas, WhatsApp | P0 |
+| EP-05 Agendar | serviço → profissional → data → horário; multi-serviço; política; confirmação | P0 |
+| EP-06 Meus agendamentos | próximos e anteriores, remarcar, cancelar, confirmar presença, lista de espera | P0 |
+| EP-07 Notificações | push, central, lembretes, preferências, horário de silêncio | P0 |
+| EP-08 Favoritos e avaliações | favoritar, avaliar com fotos | P0 |
+| EP-09 Sinal e pagamento | Pix e cartão, hold de 15 min, estorno | P0 |
+| EP-10 Perfil e privacidade | dados, consentimentos, perfil de beleza (P1) | P0 |
+
+## Fase 4: App Negócios funcional e simples + admin mínimo (para o beta)
+
+- [ ] Onboarding guiado do estabelecimento (checklist de primeiros passos)
+- [ ] Agenda do dia e da semana em tempo real, encaixe, bloqueios
+- [ ] Serviços, equipe e horários
+- [ ] Ficha da cliente e cadastro de cliente sem app
+- [ ] Comanda e caixa do dia
+- [ ] Admin: aprovação de estabelecimentos, planos, nichos
+- [ ] WhatsApp: confirmação e lembretes
+
+## Fase 5: Beta fechado
+
+- [ ] Parceiros confirmados nas duas cidades
+- [ ] Termos de uso, política de privacidade, encarregado de dados (LGPD)
+- [ ] Revisão de segurança (`/security-review`, `supabase-security`)
+- [ ] TestFlight e Play teste fechado
+- [ ] Métricas do beta: % de agendamentos online, faltas, recorrência
+
+## Depois do beta
+
+A ordem sai da matriz de prioridades do questionário. Candidatos: cobrança automática
+da assinatura do estabelecimento, página pública (Next.js) com agendamento pela web,
+comissões e salão-parceiro (a recomendação põe comissões em P0, então podem subir para
+a Fase 4), pacotes, combos, anamnese, cupons, relatórios avançados, multiunidade.

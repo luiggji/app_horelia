@@ -1,0 +1,316 @@
+# Fluxo de engenharia da Horélia
+
+Como uma ideia vira código em produção: SDD, git, testes, QA, CI/CD e release.
+Resumo normativo no `CLAUDE.md`; este documento é o detalhe.
+
+---
+
+## 1. Ciclo de uma história
+
+```mermaid
+flowchart LR
+  B["Backlog<br/>épico / feature"] --> S["/speckit.specify<br/>spec.md"]
+  S --> C["/speckit.clarify"]
+  C --> A1{Dono aprova<br/>a spec?}
+  A1 -- não --> S
+  A1 -- sim --> P["/speckit.plan<br/>plan.md"]
+  P --> A2{Dono aprova<br/>o plano?}
+  A2 -- não --> P
+  A2 -- sim --> T["/speckit.tasks<br/>tasks.md"]
+  T --> AN["/speckit.analyze"]
+  AN --> BR[branch curta<br/>feat/US-xxx-slug]
+  BR --> I[implementar<br/>teste + código]
+  I --> R["/code-review<br/>/security-review"]
+  R --> PR[PR + CI verde]
+  PR --> M[squash merge<br/>na main]
+  M --> STG[deploy automático<br/>em staging]
+  STG --> QA[QA em staging]
+  QA --> REL[release-please<br/>tag + lojas]
+```
+
+### Definition of Ready (DoR)
+
+Uma história só entra em desenvolvimento quando:
+
+- [ ] tem `spec.md` aprovada, com critérios Dado/Quando/Então e casos de borda
+- [ ] tem `plan.md` aprovado (banco, functions, app, testes)
+- [ ] dependências (outras histórias, contas, chaves) resolvidas
+- [ ] tela definida (Figma ou componentes existentes do design system)
+- [ ] estimada em story points (Fibonacci: 1, 2, 3, 5, 8; acima de 8 é dividida)
+
+### Definition of Done (DoD)
+
+- [ ] todos os critérios de aceite atendidos e demonstráveis
+- [ ] testes no nível certo escritos e passando (ver seção 4)
+- [ ] `melos run analyze` e `melos run format` limpos
+- [ ] telas com estados de carregando, vazio e erro; textos no ARB
+- [ ] acessibilidade verificada (semântica, contraste, fonte ampliada, toque 44 px)
+- [ ] migrations com RLS + políticas + GRANT + teste pgTAP de isolamento
+- [ ] revisão de código feita (`/code-review`); `/security-review` se tocou em auth, RLS, pagamentos ou dados pessoais
+- [ ] CI verde; deploy em staging funcionando
+- [ ] spec, ADR e `CLAUDE.md` atualizados se algo mudou
+
+---
+
+## 2. Git
+
+### 2.1 Modelo
+
+Trunk-based (ADR-0007). Sem GitFlow.
+
+- `main`: única branch longa, protegida, sempre gera build.
+- Branch curta por história, criada a partir da `main` atualizada e mesclada em 1 a 2 dias.
+- Recurso grande demais para 2 dias entra em partes, desligado por feature flag.
+
+### 2.2 Nome de branch
+
+```
+<type>/<ID>-<slug-curto>
+
+feat/US-012-booking-flow
+fix/US-031-slot-timezone
+chore/sprint0-ci-pipeline
+docs/adr-0009-payment-gateway
+```
+
+### 2.3 Conventional Commits
+
+```
+<type>(<scope>): <summary>
+
+<body: o porquê, em frases curtas>
+
+Refs: US-012, FR-003
+```
+
+| Type | Quando |
+|---|---|
+| `feat` | funcionalidade nova para quem usa |
+| `fix` | correção de bug |
+| `refactor` | mudança interna sem alterar comportamento |
+| `perf` | melhoria de desempenho |
+| `test` | só testes |
+| `docs` | documentação, specs, ADRs |
+| `style` | formatação, sem mudança de lógica |
+| `build` | dependências, Gradle, Xcode, flavors |
+| `ci` | pipelines |
+| `chore` | manutenção e configuração (`chore(config): ...`) |
+| `revert` | reverte um commit |
+
+Escopos: `cliente`, `negocios`, `ui`, `core`, `data`, `db`, `functions`, `auth`,
+`booking`, `catalog`, `search`, `notifications`, `payments`, `specs`, `adr`, `design`,
+`research`, `config`, `ci`, `deps`, `release`.
+
+Regras:
+
+- inglês, imperativo, minúsculas, sem ponto final, até 72 caracteres no resumo
+- uma mudança lógica por commit, com o teste junto
+- migration em commit próprio
+- `BREAKING CHANGE:` no rodapé quando quebrar contrato (RPC, schema público, deep link)
+- commits feitos com o agente levam o trailer `Co-Authored-By` do Claude
+
+Exemplos:
+
+```
+feat(db): add agenda_blocks with no-overlap exclusion constraint
+
+Every interval that occupies a professional becomes a block, so overlapping
+bookings are impossible from any channel.
+
+Refs: US-020, ADR-0006
+```
+
+```
+feat(booking): show available slots for multi-service sequence
+
+Refs: US-024, FR-007
+```
+
+```
+fix(search): ignore accents when matching service names
+
+Refs: US-041
+```
+
+```
+chore(config): pin flutter version in .fvmrc
+```
+
+### 2.4 Pull request
+
+- Título = mensagem do commit final (Conventional Commit).
+- PR pequeno: idealmente menos de 400 linhas alteradas, sem contar arquivos gerados.
+- Merge: **squash**. A branch é apagada depois.
+- Checks obrigatórios: commitlint, gitleaks, testes e análises dos pacotes alterados.
+- Antes de pedir merge: `/code-review` no diff; `/security-review` quando aplicável.
+
+Modelo (`.github/pull_request_template.md`):
+
+```markdown
+## O quê
+<!-- uma ou duas frases -->
+
+## Por quê
+Refs: US-xxx · spec: specs/NNN-slug/spec.md
+
+## Como testar
+- [ ] passo 1
+- [ ] passo 2
+
+## Checklist
+- [ ] testes no nível certo
+- [ ] estados de carregando, vazio e erro
+- [ ] migration com RLS + GRANT + pgTAP (se houver)
+- [ ] spec/ADR atualizados (se o comportamento mudou)
+- [ ] screenshots ou vídeo (se mudou tela)
+```
+
+### 2.5 Hooks locais (lefthook)
+
+| Hook | O que roda |
+|---|---|
+| `pre-commit` | `dart format` nos arquivos alterados, `gitleaks protect --staged` |
+| `commit-msg` | `commitlint` |
+| `pre-push` | `melos run analyze` + testes dos pacotes alterados |
+
+### 2.6 Versão e release
+
+- SemVer por componente (`cliente`, `negocios`, `supabase`), via `release-please` em modo manifest.
+- Antes do lançamento público: `0.x.y`. Build number = número do run do CI.
+- O release-please abre um PR de release com CHANGELOG; ao mesclar, cria a tag
+  (`cliente-v0.4.0`) que dispara o pipeline de loja.
+
+---
+
+## 3. SDD na prática
+
+| Etapa | Comando | Saída | Quem aprova |
+|---|---|---|---|
+| 1 | `/speckit.specify <descrição>` | `specs/NNN-slug/spec.md` | dono |
+| 2 | `/speckit.clarify` | perguntas respondidas na spec | dono |
+| 3 | `/speckit.plan` | `plan.md`, `data-model.md`, `contracts/`, `research.md` | dono |
+| 4 | `/speckit.tasks` | `tasks.md` ordenado, com tarefas de teste | agente |
+| 5 | `/speckit.analyze` | relatório de consistência | agente |
+| 6 | `/speckit.implement` | código + testes, por tarefa | revisão no PR |
+
+Convenções da spec:
+
+- Um fluxo de ponta a ponta por spec (fatia vertical).
+- Requisitos `FR-001...`, critérios de sucesso `SC-001...`, ligados a `US-xxx`.
+- Cenários em Dado/Quando/Então, incluindo bordas: fuso, horário de verão inexistente
+  no Brasil hoje mas possível, meia-noite, conflito simultâneo, sem internet, pagamento
+  que confirma depois do hold expirar.
+- Fora do escopo sempre declarado.
+
+---
+
+## 4. Estratégia de testes e QA
+
+### 4.1 Pirâmide
+
+```
+            E2E Patrol (fluxos críticos)          poucos, lentos, noturnos
+         Widget + golden (telas e componentes)
+      Cubit (bloc_test) + pgTAP (banco) + deno test
+   Unitário (use cases, repositórios, mappers, core)  muitos, rápidos, em todo PR
+```
+
+| Camada | O que testar | Meta |
+|---|---|---|
+| `horelia_core` | Money, ZonedTime, validadores CPF/CNPJ/telefone | 95% |
+| domain | use cases com repositório falso (`mocktail`) | 80% |
+| data | mappers DTO ↔ entidade, tradução de erros | 80% |
+| presentation | cada Cubit em todos os estados; páginas em carregando, vazio, erro, sucesso | 80% |
+| `horelia_ui` | golden de cada componente em tamanhos de fonte 1.0 e 2.0 | todos os componentes |
+| banco | isolamento por tabela, RPCs com tabela de casos, transições de status, constraints | todas as tabelas e RPCs |
+| functions | handlers, verificação de assinatura, idempotência | 80% |
+| E2E | login por telefone, buscar e abrir perfil, agendar sem sinal, agendar com sinal Pix (sandbox), cancelar, remarcar | fluxos críticos |
+
+### 4.2 Testes de banco que nunca podem faltar
+
+- usuário do estabelecimento A não lê nem altera linhas do B (por tabela)
+- `anon` só lê o que é público
+- duas reservas simultâneas no mesmo horário: uma passa, outra recebe `slot_unavailable`
+- profissional em dois salões: horário ocupado em um some no outro
+- transição de status inválida é rejeitada
+- hold de sinal expirado libera o horário
+- política aceita fica congelada no agendamento
+
+### 4.3 QA manual por release
+
+- Matriz de aparelhos: Android 10+ (um intermediário e um básico) e iOS 16+ (um iPhone
+  recente e um antigo). (provisório)
+- Roteiro exploratório por épico entregue, em staging.
+- Acessibilidade: TalkBack e VoiceOver no fluxo de agendamento; fonte em 200%.
+- Rede ruim: modo avião no meio do agendamento e do pagamento.
+- Checklist de release com a skill `engineering:deploy-checklist`.
+
+### 4.4 Bugs
+
+| Severidade | Exemplo | Prazo |
+|---|---|---|
+| S1 | vazamento de dados, cobrança errada, conflito de agenda | parar tudo, hotfix |
+| S2 | fluxo de agendamento quebrado para parte das usuárias | próximo dia útil |
+| S3 | erro em tela secundária com contorno | próximo sprint |
+| S4 | visual, texto | backlog |
+
+Todo bug corrigido ganha um teste que falhava antes da correção.
+
+---
+
+## 5. CI/CD (GitHub Actions)
+
+### 5.1 Pipelines
+
+| Workflow | Gatilho | Jobs |
+|---|---|---|
+| `pr.yml` | pull request | commitlint (título), gitleaks, detecção de mudanças, Flutter, Supabase, Functions |
+| `main.yml` | push na `main` | tudo do PR + build Android `stg` + migrations e functions em staging + distribuição interna |
+| `release-please.yml` | push na `main` | abre ou atualiza o PR de release |
+| `release.yml` | tag `cliente-v*` / `negocios-v*` | build `prod` Android (AAB) e iOS (IPA) → Play teste interno e TestFlight |
+| `db-release.yml` | tag `supabase-v*` | migrations e functions em produção, com aprovação manual (Environment `production`) |
+| `nightly.yml` | agendado | E2E Patrol no emulador Android contra staging; `supabase-security` |
+
+### 5.2 Job Flutter (por pacote alterado)
+
+```yaml
+# esboço: os comandos finais saem no Sprint 0
+- uses: actions/checkout@v4
+- uses: kuhnroyal/flutter-fvm-config-action@v3   # lê a versão do .fvmrc
+- uses: subosito/flutter-action@v2
+  with: { flutter-version: ${{ steps.fvm.outputs.FLUTTER_VERSION }}, cache: true }
+- run: dart pub global activate melos
+- run: melos bootstrap
+- run: melos run format:check
+- run: melos run analyze
+- run: melos run gen:check        # código gerado está atualizado
+- run: melos run test:coverage    # falha abaixo de 80% em domain/presentation
+```
+
+### 5.3 Job Supabase
+
+```yaml
+- uses: supabase/setup-cli@v1
+- run: supabase start
+- run: supabase db reset          # aplica migrations + seed
+- run: supabase db lint --level error
+- run: supabase test db           # pgTAP
+```
+
+### 5.4 Builds de loja
+
+- Android: `flutter build appbundle --flavor prod` assinado com keystore guardada em
+  segredo do Environment `production`.
+- iOS: exige macOS. Opções: Codemagic (minutos de macOS no plano gratuito) ou runners
+  macOS do GitHub com Fastlane `match`. Decisão no Sprint 0. (aberto)
+- Ofuscação no `prod`: `--obfuscate --split-debug-info`, com símbolos enviados ao Sentry.
+
+### 5.5 Segredos e ambientes
+
+| GitHub Environment | Segredos |
+|---|---|
+| `staging` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF`, chaves sandbox |
+| `production` | os mesmos de produção + keystore Android, certificados iOS, chave da App Store Connect; aprovação manual obrigatória |
+
+Segredos de runtime das Edge Functions (gateway, WhatsApp, Resend) ficam no Supabase
+Secrets de cada projeto, nunca no GitHub nem no app.
