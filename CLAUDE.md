@@ -1,0 +1,370 @@
+# Horélia: guia do projeto para o Claude Code
+
+> Este arquivo é carregado em toda sessão. Ele é normativo e curto de propósito:
+> o que está aqui o agente segue sem perguntar. Detalhes ficam nos documentos
+> listados em [Mapa de documentos](#18-mapa-de-documentos).
+> Itens marcados **(provisório)** ainda dependem de confirmação do dono do produto
+> e estão rastreados em `docs/product/decisions.md`.
+
+---
+
+## 1. Produto em 30 segundos
+
+**Horélia: "Beleza no seu tempo".** Marketplace + SaaS de agendamento para serviços
+de beleza com foco feminino (cabelo, unhas, cílios, sobrancelhas, maquiagem, tranças,
+depilação, laser, estética facial e corporal, massagem, podologia, micropigmentação,
+bronzeamento, visagismo). Harmonização e injetáveis estão **fora** do escopo.
+
+- **Para a cliente:** encontrar e agendar qualquer serviço de beleza com profissionais
+  de confiança, no tempo dela.
+- **Para o negócio:** agenda cheia, menos faltas, gestão completa num só lugar e
+  automação que acaba com o agendamento manual por WhatsApp.
+- **Modelo:** marketplace (descoberta) + SaaS de gestão desde o lançamento. Receita da
+  Horélia = **assinatura mensal do estabelecimento** (planos por recurso + valor por
+  profissional extra, teste de 30 dias). Sem taxa própria sobre pagamentos, sem comissão
+  sobre cliente nova e sem destaque pago no MVP.
+- **Comunicação feminina, acesso aberto:** qualquer pessoa pode agendar; o foco feminino
+  está na marca, no catálogo e no tom de voz ("bem-vinda", "convidada").
+- **Lançamento:** beta fechado por convite em Santo Antônio da Platina e Jacarezinho (PR),
+  depois abertura nas lojas.
+- **Referência de mercado:** AppBarber (app "AppBarber: Cliente" + "AppBarber PRO"),
+  adaptado de barbearia para beleza. Ver seção 15.
+
+Dois apps a partir do mesmo monorepo:
+
+| App | Público | Store name |
+|---|---|---|
+| `apps/cliente` | clientes | Horélia |
+| `apps/negocios` | dona, profissional, recepção | Horélia Negócios |
+
+Mais o painel da plataforma (admin Horélia) e a página pública do estabelecimento
+(link da bio), ambos definidos em `docs/architecture/ARCHITECTURE.md`.
+
+## 2. Estado atual
+
+- **Fase:** 0, Fundação (arquitetura, processos e scaffolding). Ainda não há código de app.
+- **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
+- **Time:** um desenvolvedor (o dono) + Claude Code.
+- **Foco imediato:** app **Cliente** completo, no nível do AppBarber: Cliente. O app
+  Negócios nasce funcional e simples (o suficiente para o beta) e é aprimorado depois.
+- Roadmap e checklist da fase: `docs/ROADMAP.md`.
+
+## 3. Stack
+
+| Camada | Escolha | Status |
+|---|---|---|
+| Mobile | Flutter (stable fixado via `.fvmrc`) + Dart 3 | decidido |
+| Estado | `flutter_bloc` (Cubit) | decidido |
+| DI | `get_it` (registro manual por feature em `<feature>_di.dart`) | decidido |
+| Rotas | `go_router` + `go_router_builder` (rotas tipadas) | decidido |
+| Modelos | `freezed` + `json_serializable` | decidido |
+| Backend | Supabase: Postgres 17, Auth, Storage, Realtime, RPC, Edge Functions (Deno/TS), `pg_cron`, `pgmq` | decidido |
+| API Node (NestJS) | **fora do MVP**; Edge Functions cobrem integrações (ADR-0004) | decidido |
+| Admin Horélia | Flutter Web, no mesmo workspace | decidido |
+| Web pública (Next.js) | página do estabelecimento para o link da bio, **depois do MVP** | decidido |
+| Monorepo | Dart pub workspaces + Melos | decidido |
+| Push | Firebase Cloud Messaging (só push) | decidido |
+| Erros | Sentry (app + functions) | decidido |
+| Analytics e flags | PostHog | decidido |
+| Mapas | Google Maps + Places; distância com PostGIS | decidido |
+| Busca | Postgres FTS (`unaccent`, `pg_trgm`) + PostGIS | decidido |
+| E-mail | Resend (plano gratuito no início; templates depois) | decidido |
+| WhatsApp | Meta WhatsApp Cloud API (número da Horélia no MVP) | (provisório) |
+| Assinatura do estabelecimento | Stripe: Checkout + webhooks, mesmo fluxo já usado no 7BOX (ADR-0009) | decidido |
+| Sinal da cliente (Pix e cartão, o salão recebe direto) | Stripe Connect ou Mercado Pago | aberto: prova de conceito antes da spec |
+| Região | Supabase `sa-east-1` (São Paulo) | decidido |
+| CI | GitHub Actions | decidido |
+| Builds de loja | Codemagic **ou** GitHub macOS runners + Fastlane | aberto |
+
+Dependência nova só entra com justificativa registrada em ADR (`docs/architecture/adr/`).
+
+Custo: começamos nos planos gratuitos (Supabase Free, Resend Free). Quando subir de plano
+está em `docs/architecture/ARCHITECTURE.md`, seção 13.
+
+## 4. Estrutura do monorepo
+
+```
+horelia/
+├── CLAUDE.md                  # este arquivo
+├── apps/
+│   ├── cliente/               # app Flutter da cliente (flavors dev | stg | prod)
+│   └── negocios/              # app Flutter do negócio (fase 2)
+├── packages/
+│   ├── horelia_core/          # Result, AppFailure, Money, tempo/fuso, env, logger (Dart puro)
+│   ├── horelia_ui/            # design system: tokens, tema, componentes, ícones
+│   └── horelia_data/          # bootstrap Supabase, tipos gerados, mapeamento de erros
+├── supabase/
+│   ├── config.toml
+│   ├── migrations/            # única forma de mudar o banco
+│   ├── functions/             # Edge Functions (Deno/TS)
+│   ├── tests/                 # pgTAP (isolamento entre estabelecimentos é obrigatório)
+│   └── seed.sql               # dados de desenvolvimento (estabelecimentos fictícios)
+├── specs/                     # Spec Kit: NNN-nome-da-feature/{spec,plan,tasks}.md
+├── .specify/                  # Spec Kit: constitution, templates, scripts
+├── docs/
+│   ├── product/               # PRD, decisões, glossário
+│   ├── architecture/          # ARCHITECTURE.md + adr/
+│   ├── engineering/           # WORKFLOW.md (git, CI/CD, QA)
+│   ├── research/              # engenharia reversa e benchmarks
+│   └── references/            # logo, mockups, paleta (arquivos do dono)
+├── tools/                     # create_feature.sh e scripts
+└── .github/workflows/         # pipelines
+```
+
+Regra de extração: uma feature nasce dentro do app. Quando o segundo app precisar dela,
+ela sai para `packages/`. Por isso `domain/` é sempre Dart puro, sem Flutter nem Supabase.
+
+## 5. Comandos
+
+> Ainda não existem: são criados no Sprint 0. Mantenha esta seção atualizada.
+
+```bash
+melos bootstrap                      # instala dependências do workspace
+melos run analyze                    # dart analyze em todos os pacotes
+melos run format                     # dart format (falha se algo mudar no CI)
+melos run test                       # testes unitários, de widget e golden
+melos run test:coverage              # cobertura + gate de 80% em domain/presentation
+melos run gen                        # build_runner (freezed, json, rotas)
+cd apps/cliente && flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=config/dev.json
+supabase start                       # Postgres local (precisa de Docker)
+supabase db reset                    # recria o banco local com migrations + seed
+supabase test db                     # roda pgTAP
+supabase gen types dart              # tipos (se adotarmos geração) ou typescript para functions
+tools/create_feature.sh <app> <feature>   # gera o esqueleto Clean Architecture
+```
+
+Sessão na nuvem sem Docker: não dá para rodar `supabase start`. Nesse caso, valide
+migrations e pgTAP pelo CI e avise que não rodou localmente.
+
+## 6. App Flutter: regras de arquitetura
+
+Clean Architecture por feature, com Cubit e get_it (padrão herdado do BIG-Z):
+
+```
+lib/
+├── app/            # bootstrap, flavors, router, DI raiz, tema
+├── features/<feature>/
+│   ├── domain/         # entities, repositories (abstratos), usecases. Dart puro.
+│   ├── data/           # datasources (remote/local), models (DTO freezed), repositories (impl), mappers
+│   ├── presentation/   # cubit/ (cubit + state sealed), pages/, widgets/
+│   └── <feature>_di.dart
+└── l10n/           # ARB pt-BR
+```
+
+Regras:
+
+1. Dependências apontam para dentro: `presentation → domain ← data`. `domain` não importa Flutter, Supabase nem `data`.
+2. Cubit chama **use case**; use case chama **repositório**. Um use case por ação, com um `call()` público.
+3. Repositórios nunca lançam exceção: retornam `Result<T>` (sealed, de `horelia_core`) com `AppFailure` tipado.
+4. Estados do Cubit são `sealed` + `freezed`: `initial`, `loading`, `success`, `empty`, `failure`. **Toda tela trata carregando, vazio e erro**.
+5. Nada de regra de negócio em widget. Nada de Supabase fora de `data/`.
+6. DTO ≠ entidade. O mapeamento fica em `data/mappers`.
+7. Dinheiro é `Money` (centavos, `int`). Data e hora são `DateTime` UTC + fuso do estabelecimento; nunca use hora local do aparelho para regra de agenda.
+8. Textos da interface só via `AppLocalizations` (ARB pt-BR). Código, nomes e comentários em inglês.
+9. Cores, fontes, espaçamentos e raios só via tokens de `horelia_ui`. Proibido `Color(0x...)`, `TextStyle(fontSize: ...)` solto ou `EdgeInsets` mágico fora do pacote de UI.
+10. Acessibilidade: `Semantics` em ícones e imagens, área de toque mínima 44×44, suporte a fonte dinâmica, contraste AA.
+11. Navegação só por rotas tipadas do `go_router`. Deep links declarados no router.
+12. Configuração por ambiente via `--dart-define-from-file`. O app só conhece URL e chave pública (anon/publishable) do Supabase. **Nunca** a service role.
+
+Use `tools/create_feature.sh` para criar features e manter a estrutura idêntica.
+
+## 7. Banco e backend: regras invioláveis
+
+Detalhes e modelo de dados em `docs/architecture/ARCHITECTURE.md`.
+
+1. **Multi-tenant em banco único.** Toda tabela de negócio tem `establishment_id` + RLS.
+2. **Toda tabela nova nasce na mesma migration com:** `ENABLE ROW LEVEL SECURITY`, políticas, e `GRANT` explícito por papel (`anon`, `authenticated`). Projetos Supabase novos não expõem tabelas automaticamente na Data API: sem GRANT a tabela não aparece, com GRANT sem RLS ela vaza.
+3. **Regra crítica fica no banco**, não no app: criar, remarcar e cancelar agendamento, horários disponíveis, transições de status, retenção de sinal. O app chama RPC; `INSERT/UPDATE` direto em `appointments` é revogado para `authenticated`.
+4. **Conflito de agenda é impossível por construção:** `EXCLUDE USING gist` em `agenda_blocks` (profissional × intervalo). Ver ADR-0006.
+5. Funções `SECURITY DEFINER` sempre com `SET search_path = ''` e nomes qualificados (`public.tabela`). Valide o chamador dentro da função.
+6. Convenções: tabelas e colunas em inglês e `snake_case`, plural nas tabelas; PK `uuid` (`gen_random_uuid()`); dinheiro em `bigint` `*_cents`; tempo em `timestamptz`; exclusão lógica com `deleted_at`; `created_at`/`updated_at` em toda tabela.
+7. Banco só muda por migration versionada em `supabase/migrations/`. Nunca altere pelo Studio em staging ou produção. Migration aplicada não se edita: crie outra.
+8. **Isolamento testado:** cada tabela com `establishment_id` tem teste pgTAP provando que um estabelecimento não lê nem escreve dados de outro. Sem o teste, o PR não passa.
+9. Auditoria por trigger em agendamentos, pagamentos, políticas e permissões (`audit_log`).
+10. Edge Functions: validam entrada (zod), são idempotentes em webhooks (tabela de eventos processados), não logam dados pessoais, usam segredos do Supabase Secrets.
+11. Dados sensíveis (anamnese, saúde, documentos) ficam em tabelas próprias com acesso mais restrito e registro de quem leu.
+
+## 8. Design system e UX
+
+Identidade (fonte: questionário do PRD e mockup do dono):
+
+| Token | Hex | Papel |
+|---|---|---|
+| `raspberry` (Framboesa Sofisticada) | `#B63B64` | ações: botão primário, link, seleção |
+| `plum` (Ameixa Suave) | `#6B3B52` | títulos e texto principal |
+| `babyPink` (Rosa Bebê) | `#FAD8E2` | fundos de destaque, chips |
+| `offWhite` | `#F8F5F2` | fundo |
+| `lilac` (Lilás Rosado) | `#C9A1D9` | categorias e detalhes (só decorativo) |
+| `taupe` (Taupe Rosado) | `#C9A7A3` | bordas e divisores |
+
+- Contraste: Framboesa e Ameixa passam AA sobre o off-white (~5:1 e ~8:1). **Taupe e Lilás nunca como cor de texto** sobre fundo claro (~2:1).
+- Neutros derivados (proposta): `ink` `#45243A` (texto de leitura), `muted` `#7A5A67` (texto de apoio), `surface` `#FFFDFB` (cartões), `line` `#EBDDDC` (divisores).
+- Cores de estado (proposta, todas AA sobre fundo claro): sucesso `#2F6B4F` sobre `#E4F0E8`, alerta `#8A5A0B` sobre `#FBF0DC`, erro `#A3262E` sobre `#FBE9E7`.
+- Logo em SVG: pendente (o dono envia). Até lá, a marca provisória é o nome "Horélia" em Playfair Display; não inventar símbolo.
+- Fonte da verdade visual: telas aprovadas no Figma + tokens em `horelia_ui`. Processo e prompts em `docs/design/`.
+- Tipografia: **Playfair Display** só na marca e em títulos de destaque; **Montserrat** em todo o resto. Fontes empacotadas como asset (não baixar em runtime; golden tests precisam delas).
+- Formas: cantos bem arredondados, sombras suaves, botões em pílula.
+- Ícones: Phosphor (traço fino) + ícones próprios para os nichos.
+- Fotos reais em tom quente e rosado, com diversidade de tons de pele e tipos de cabelo.
+- Movimento sutil: na splash a flor abre e o ponteiro gira; transições suaves; respeitar "reduzir movimento".
+- Tema claro no MVP; tokens já preparados para o escuro.
+- App Cliente com 5 abas (mockup): **Início, Agendamentos, Descobrir, Favoritos, Perfil**. Navegar sem conta ("Continuar como convidada"); login só para agendar, favoritar e avaliar.
+- Frases da marca: "Beleza no seu tempo", "Agende. Cuide. Viva a sua melhor versão.", "Seu tempo também é beleza".
+
+## 9. Fluxo de trabalho: Spec-Driven Development
+
+Nenhuma feature começa sem spec aprovada. Ferramenta: **GitHub Spec Kit**.
+
+```
+/speckit.constitution  (uma vez; já existe rascunho em .specify/memory/constitution.md)
+/speckit.specify   → spec.md      (o quê e por quê; pt-BR; cenários Dado/Quando/Então)
+/speckit.clarify   → perguntas abertas resolvidas
+/speckit.plan      → plan.md      (como: banco + app + functions; respeita a constitution)
+/speckit.tasks     → tasks.md     (tarefas pequenas, ordenadas, com teste)
+/speckit.analyze   → consistência entre spec, plan e tasks
+/speckit.implement → código + testes
+```
+
+- **Fatia vertical:** uma spec = um fluxo de ponta a ponta (ex.: "cliente agenda serviço com sinal via Pix": banco + function + app).
+- **Aprovação humana:** o dono aprova cada `spec.md` e cada `plan.md` antes de qualquer código.
+- **IDs:** épico `EP-NN`, feature `FT-NN`, história `US-NNN`, tarefa `TK-NNN`, requisito `RF-NNN`, ligados aos `FR-xxx`/`SC-xxx` do Spec Kit. Commits e PRs citam o ID.
+- Pastas: `specs/NNN-slug/` (ex.: `specs/003-booking-flow/`).
+- Specs em português; código, banco, commits e PRs em inglês.
+
+## 10. Git e commits
+
+**Trunk-based, sem GitFlow.** `main` é a única branch longa e está sempre pronta para
+gerar build. Detalhes e exemplos em `docs/engineering/WORKFLOW.md`.
+
+- Branch curta por história: `<type>/<ID>-<slug>`, ex. `feat/US-012-booking-flow`. Vida máxima de 1 a 2 dias.
+- PR pequeno para a `main`, com CI verde obrigatório e **squash merge**. O título do PR é o commit final. Exceção: os commits de fundação, antes de existir CI, vão direto na `main`. (provisório: o dono ainda confirma se PR é obrigatório desde o início)
+- **Conventional Commits** em inglês, imperativo, minúsculas, até 72 caracteres:
+  `<type>(<scope>): <summary>`
+  - types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, `chore`, `revert`
+  - scopes: `cliente`, `negocios`, `ui`, `core`, `data`, `db`, `functions`, `auth`, `booking`, `catalog`, `search`, `notifications`, `payments`, `specs`, `adr`, `design`, `research`, `config`, `ci`, `deps`, `release`
+  - mudanças de configuração: `chore(config)`, `build(...)` ou `ci(...)`
+  - rodapé: `Refs: US-012, FR-003`; quebra de contrato: `BREAKING CHANGE: ...`
+- Um commit = uma mudança lógica, com o teste junto. Migration em commit próprio: `feat(db): add agenda_blocks with exclusion constraint`.
+- Nunca: `git push --force` na `main`, commit com segredo, commit que quebra build, `--no-verify`.
+- Versão SemVer gerada por release-please a partir dos commits (pré-lançamento em `0.x`).
+- Só faça commit ou push quando o dono pedir ou quando a tarefa em andamento já tiver sido autorizada para isso.
+
+## 11. Qualidade: testes, DoR e DoD
+
+Pirâmide (detalhes em `docs/engineering/WORKFLOW.md`):
+
+| Nível | Ferramenta | Obrigatório para |
+|---|---|---|
+| Unitário | `test`, `mocktail` | use cases, repositórios, mappers, `horelia_core` |
+| Cubit | `bloc_test` | todo Cubit, todos os estados |
+| Widget | `flutter_test` | páginas: carregando, vazio, erro, sucesso |
+| Golden | `alchemist` | componentes do `horelia_ui` |
+| Banco | pgTAP | RLS, isolamento, RPCs, constraints, transições de status |
+| Functions | `deno test` | handlers e webhooks |
+| E2E | Patrol | fluxos críticos: login, buscar, agendar, cancelar, pagar sinal |
+
+- Cobertura mínima **80%** em `domain` e `presentation` e nas regras do banco.
+- **Definition of Ready:** spec aprovada, critérios Dado/Quando/Então, dependências resolvidas, design ou componente definido, estimativa (Fibonacci).
+- **Definition of Done:** critérios atendidos; testes no nível certo passando; `analyze` e `format` limpos; estados de carregando/vazio/erro; acessibilidade verificada; textos no ARB; migration com RLS + GRANT + pgTAP; CI verde; spec/ADR atualizados se o comportamento mudou; revisão feita (seção 14).
+
+## 12. CI/CD
+
+GitHub Actions (especificação completa em `docs/engineering/WORKFLOW.md`):
+
+- **PR:** commitlint no título, gitleaks, path filters → Flutter (format, analyze, test, cobertura, golden), Supabase (`db reset`, pgTAP, `db lint`), Functions (`deno fmt/lint/test`).
+- **Push na `main`:** tudo acima + build Android `stg` + migrations e functions em **staging** + distribuição interna.
+- **Release (tag do release-please):** build `prod` Android/iOS → Play (teste interno) e TestFlight; migrations em **produção** com aprovação manual (GitHub Environment).
+- **Noturno:** E2E Patrol em emulador.
+
+Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supabase.
+
+## 13. Segurança e LGPD
+
+- Segredos só em Supabase Secrets e GitHub Environments. `.env*` e `config/*.json` reais ficam fora do git (há `config/*.example.json`).
+- App segue OWASP MASVS: sessão em `flutter_secure_storage`, sem log de dado pessoal, TLS sempre, ofuscação no build `prod`.
+- Login: celular + código (SMS ou WhatsApp), e-mail e senha, Google e **Apple** (exigida no iOS quando há login social). 2FA obrigatório no painel web de dona e admin.
+- Exclusão de conta dentro do app (exigência Apple e Google); anonimiza e guarda o financeiro pelo prazo legal.
+- Horélia é **controladora** dos dados da conta da cliente e **operadora** do que o salão registra (ficha, anamnese). (provisório: validar com advogado)
+- Consentimento de marketing por canal, separado do cadastro. Foto de cliente só com autorização registrada.
+- Menores de 18 não têm conta própria. Dado de saúde (anamnese) é dado sensível.
+- Antes de cada release: revisão de segurança (RLS, chaves, permissões, OWASP) com as skills da seção 14.
+
+## 14. Skills: quando usar cada uma
+
+| Situação | Skill |
+|---|---|
+| Criar ou evoluir spec, plan, tasks | `anthropic-skills:sdd` + comandos `/speckit.*` |
+| Decisão técnica com trade-off (vira ADR) | `engineering:architecture` |
+| Desenho de sistema, API, modelo de dados | `engineering:system-design` |
+| Plano de testes de uma feature | `engineering:testing-strategy` |
+| Antes de abrir ou mesclar PR | `/code-review` (diff atual) e `engineering:code-review` |
+| Mudança em auth, RLS, pagamentos, dados pessoais | `/security-review` + `anthropic-skills:supabase-security` |
+| Auditoria de segurança completa ou pen test (antes do beta e de cada release grande) | `anthropic-skills:security-audit` |
+| Telas, componentes, layout | `anthropic-skills:ui-ux-pro-max` (stack Flutter) + `anthropic-skills:frontend-design` |
+| Design system e tokens | `design:design-system` |
+| Acessibilidade de uma tela | `design:accessibility-review` |
+| Microcopy, erros, estados vazios | `design:ux-copy` |
+| Figma (quando houver arquivo) | `anthropic-skills:figma-design-workflows` |
+| Engenharia reversa do app de referência | `anthropic-skills:reverse-engineer-anything` (REA) |
+| Integração de pagamento | `anthropic-skills:payment-integration` |
+| Bug sem causa óbvia | `engineering:debug` |
+| Antes de publicar uma versão | `engineering:deploy-checklist` |
+| Dívida técnica | `engineering:tech-debt` |
+| Documentação técnica | `engineering:documentation` |
+
+A lista não é fechada: use outra skill quando ela servir melhor.
+
+## 15. Engenharia reversa (REA): regras
+
+Plano completo: `docs/research/rea-appbarber-cliente.md`.
+
+- Alvo: **"AppBarber: Cliente"** (App Store id6450795073; versão 6.2.0 observada, splash
+  "by Zucchetti") e, como apoio, o "AppBarber PRO". iOS: o app instalado é protegido,
+  então usamos gravações de tela. Android: o app roda no emulador (LDPlayer) do dono, e a
+  análise é feita numa sessão local do Claude Code, via `adb`.
+- **Objetivo:** mapear funcionalidades, fluxos, telas, estados, regras de agenda,
+  notificações, permissões e integrações, e com isso alimentar as specs da Horélia.
+- **Limites:** não copiar código, textos, imagens, ícones, marca nem layout proprietário;
+  não chamar a API deles nem usar credenciais; a implementação da Horélia é original.
+- Toda conclusão separa **observado**, **inferido** e **desconhecido**, com referência à evidência.
+- Saída em `docs/research/appbarber/` (achados + mapa de features → decisão Horélia: manter, adaptar, descartar, novo).
+
+## 16. Protocolo do agente
+
+1. Leia a spec da tarefa (`specs/NNN-*/`) e a constitution antes de mexer em código.
+2. Se a spec for ambígua ou contradisser este arquivo, **pare e pergunte**. Não invente regra de negócio.
+3. Trabalhe em fatias pequenas e verificáveis; rode `analyze`, `format` e os testes afetados antes de declarar pronto.
+4. Relate o que foi verificado e o que não foi (ex.: "pgTAP não rodou: sem Docker nesta sessão").
+5. Ao tomar decisão técnica nova, registre ADR; ao mudar comportamento, atualize a spec.
+6. Mantenha este arquivo atualizado quando comandos, estrutura ou regras mudarem (`docs(config): ...`).
+7. Grafia: "Horélia" (com acento) em tudo que a pessoa vê; `horelia` sem acento em domínio, bundle ID, pacotes e código.
+   Bundle IDs: `br.com.horelia.cliente` e `br.com.horelia.negocios` (provisório: depende do domínio).
+
+## 17. Glossário
+
+| Termo | Significado |
+|---|---|
+| Estabelecimento (`establishment`) | o tenant: salão, studio, clínica ou profissional autônoma |
+| Profissional (`staff_member`) | quem atende; pode não ter login |
+| Cliente (`client`) | ficha da cliente **no** estabelecimento; liga ao `profile` quando ela tem conta |
+| Perfil (`profile`) | a conta global da pessoa na Horélia |
+| Nicho / tipo de serviço | taxonomia fixa da Horélia; o serviço do salão liga a um tipo |
+| Bloco de agenda (`agenda_block`) | intervalo que ocupa a agenda de uma profissional (atendimento, pausa, folga) |
+| Sinal | pagamento antecipado parcial para garantir o horário |
+| Comanda | fechamento do atendimento: serviços, produtos, desconto, pagamento |
+| Falta (no-show) | cliente não compareceu |
+
+## 18. Mapa de documentos
+
+| Documento | Conteúdo |
+|---|---|
+| `docs/product/decisions.md` | decisões do questionário do PRD: respondidas, assumidas e abertas |
+| `docs/architecture/ARCHITECTURE.md` | system design, modelo de dados, fluxos, ambientes, NFRs |
+| `docs/architecture/adr/` | decisões de arquitetura (ADR-0001 em diante) |
+| `docs/engineering/WORKFLOW.md` | git, commits, PR, SDD, testes, QA, CI/CD, release |
+| `docs/research/rea-appbarber-cliente.md` | plano de engenharia reversa do app de referência |
+| `docs/research/appbarber/` | o que já foi observado no AppBarber e o feature map para a Horélia |
+| `docs/design/` | brief do design system, inventário de telas e prompts (Stitch e Claude Design) |
+| `docs/ROADMAP.md` | fases, Sprint 0 e épicos do MVP do app Cliente |
+| `.specify/memory/constitution.md` | princípios que nenhuma spec ou código pode quebrar |
+| Questionário do PRD (artifact) | https://claude.ai/artifact/WpYb7caseGiSZBdUa9UQSs |

@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter analyze:*)",
+      "Bash(flutter test:*)",
+      "Bash(flutter pub get:*)",
+      "Bash(dart format:*)",
+      "Bash(dart analyze:*)",
+      "Bash(dart test:*)",
+      "Bash(dart run build_runner:*)",
+      "Bash(melos run:*)",
+      "Bash(melos bootstrap:*)",
+      "Bash(supabase status:*)",
+      "Bash(supabase db reset:*)",
+      "Bash(supabase test db:*)",
+      "Bash(supabase db lint:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/config/dev.json)",
+      "Read(./**/config/stg.json)",
+      "Read(./**/config/prod.json)",
+      "Read(./supabase/functions/.env)",
+      "Bash(supabase db push --linked:*)",
+      "Bash(git push --force:*)"
+    ]
+  }
+}
