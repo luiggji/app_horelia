@@ -1,0 +1,479 @@
+# Horélia: arquitetura e system design
+
+Versão 0.1 · 12/11/2026 · status: **rascunho para aprovação**
+
+Este documento descreve como a Horélia é construída. As decisões com trade-off estão
+em `adr/`. O que ainda depende do dono do produto está marcado **(provisório)** e
+listado em `../product/decisions.md`.
+
+---
+
+## 1. Objetivos e restrições
+
+**Objetivos de arquitetura**
+
+1. MVP rápido com um time pequeno (1 dev + Claude Code): poucas peças, uma linguagem no
+   cliente (Dart), backend gerenciado.
+2. Correção da agenda: nunca dois atendimentos no mesmo horário da mesma profissional,
+   em nenhum canal.
+3. Isolamento entre estabelecimentos garantido pelo banco e provado por teste.
+4. Pronto para crescer sem reescrever: multiunidade, dois apps, web pública e API própria
+   entram depois sem migração destrutiva.
+
+**Restrições**
+
+- LGPD (dados de saúde na anamnese, fotos de rosto, menores de idade).
+- Regras das lojas: exclusão de conta no app, "Entrar com Apple" junto com login social,
+  assinatura do estabelecimento contratada **fora** do app (sem compra in-app).
+- Cidades de lançamento pequenas (Santo Antônio da Platina e Jacarezinho, PR): a
+  descoberta tem pouca oferta no início, então o SaaS precisa gerar valor sozinho.
+- Custo: começar nos planos gratuitos (Supabase Free, Resend Free) e subir de plano antes
+  de ter dados reais de salões (seção 13).
+
+**Metas não funcionais (NFRs)**
+
+| Meta | Valor |
+|---|---|
+| Horários disponíveis (RPC) | p95 < 1 s |
+| Abertura do app (cold start) | < 2 s em aparelho intermediário |
+| Disponibilidade | 99,5% mensal |
+| Backup | a partir do plano Pro: diário, com restauração testada por trimestre; PITR quando o volume justificar |
+| Acessibilidade | WCAG 2.1 AA |
+| Cobertura de testes | ≥ 80% em domain, presentation e regras do banco |
+| Recuperação | RPO 24 h no Pro (5 min com PITR), RTO 4 h |
+
+---
+
+## 2. Visão de contexto
+
+```mermaid
+flowchart LR
+  cliente([Cliente]) -->|busca, agenda, paga sinal| appC[App Horélia]
+  dona(["Dona, profissional, recepção"]) -->|agenda, equipe, caixa| appN[App Horélia Negócios]
+  equipe([Equipe Horélia]) -->|aprovação, planos, moderação| admin[Painel Admin]
+  visitante([Visitante do Instagram]) -->|link da bio| web[Página pública]
+
+  appC & appN & admin & web --> supa[(Supabase)]
+
+  supa -->|push| fcm[Firebase Cloud Messaging]
+  supa -->|lembretes, OTP| wa[WhatsApp Cloud API]
+  supa -->|SMS OTP| sms[Provedor SMS]
+  supa -->|e-mail transacional| resend[Resend]
+  supa <-->|Pix, cartão, split, assinatura| pay[Gateway de pagamento]
+  appC & appN -->|mapas, endereço| gmaps[Google Maps / Places]
+  appC & appN & supa -->|erros| sentry[Sentry]
+  appC & appN -->|eventos, flags| posthog[PostHog]
+```
+
+## 3. Containers
+
+```mermaid
+flowchart TB
+  subgraph Clientes
+    C[apps/cliente<br/>Flutter]
+    N[apps/negocios<br/>Flutter]
+    A[Admin<br/>Flutter Web]
+    W[Página pública<br/>Next.js SSR]
+  end
+
+  subgraph Supabase["Supabase (sa-east-1)"]
+    AUTH[Auth<br/>telefone, e-mail, Google, Apple]
+    PG[(Postgres 17<br/>RLS, RPC, PostGIS,<br/>pg_trgm, pg_cron, pgmq)]
+    RT[Realtime<br/>agenda ao vivo]
+    ST[Storage<br/>public-media, private-media]
+    EF[Edge Functions<br/>webhooks, envio de mensagens,<br/>integrações]
+  end
+
+  C & N & A -->|supabase_flutter| AUTH & PG & RT & ST
+  W -->|leitura pública| PG
+  PG -->|pg_cron + pgmq| EF
+  EF --> PG
+```
+
+| Container | Responsabilidade | Quando |
+|---|---|---|
+| `apps/cliente` | descoberta, agendamento, pagamentos, histórico, favoritos, avaliações | MVP (agora) |
+| `apps/negocios` | agenda, encaixe, catálogo, equipe, horários, clientes, comanda, caixa | MVP (funcional e simples; aprimorado depois) |
+| Admin Horélia | aprovação de estabelecimentos, planos, nichos, moderação, métricas | MVP mínimo, em Flutter Web no mesmo workspace |
+| Página pública | perfil do estabelecimento para o link da bio, SEO, link para o app | depois do MVP (Next.js) |
+| Postgres | dados, regras críticas, RLS, agenda, busca | MVP |
+| Edge Functions | gateway, WhatsApp, e-mail, push, OTP por WhatsApp, tarefas agendadas | MVP |
+| API NestJS | só se surgir carga ou integração que não cabe em Edge Function | fora do MVP (ADR-0004) |
+
+---
+
+## 4. App Flutter
+
+### 4.1 Workspace
+
+```
+apps/cliente        ─┐
+apps/negocios       ─┼─ dependem de ─▶ packages/horelia_ui ─▶ packages/horelia_core
+admin (opcional)    ─┘                packages/horelia_data ─▶ packages/horelia_core
+```
+
+- `horelia_core` (Dart puro): `Result<T>`, `AppFailure`, `Money`, `ZonedTime` (UTC + fuso
+  IANA do estabelecimento), validadores (CPF, CNPJ, telefone BR), `Env`, `Logger`,
+  interfaces de analytics e crash.
+- `horelia_ui`: tokens, `HoreliaTheme`, componentes `H*`, ícones, animações, catálogo
+  no Widgetbook, golden tests.
+- `horelia_data`: inicialização do Supabase por ambiente, armazenamento seguro da
+  sessão, tradução de `PostgrestException`/`AuthException` para `AppFailure`, helpers
+  de RPC e Realtime.
+
+### 4.2 Camadas por feature
+
+```mermaid
+flowchart LR
+  subgraph presentation
+    P[Page / Widget] --> CU[Cubit]
+  end
+  subgraph domain
+    UC[UseCase] --> RI[Repository interface]
+    E[Entities]
+  end
+  subgraph data
+    RImpl[Repository impl] --> DS[Remote / Local DataSource]
+    DS --> DTO[DTO freezed]
+  end
+  CU --> UC
+  RImpl -.implementa.-> RI
+  DS --> SB[(Supabase)]
+```
+
+### 4.3 Flavors e ambientes
+
+| Flavor | Backend | Bundle ID | Uso |
+|---|---|---|---|
+| `dev` | Supabase local ou staging | `br.com.horelia.cliente.dev` | desenvolvimento |
+| `stg` | staging | `br.com.horelia.cliente.stg` | QA, beta interno |
+| `prod` | produção | `br.com.horelia.cliente` | lojas |
+
+Mesmo esquema para `negocios`. Configuração em `apps/<app>/config/<env>.json`
+(só a versão `*.example.json` vai para o git), lida por `--dart-define-from-file`.
+
+### 4.4 Inicialização
+
+1. `main_<flavor>.dart` → `bootstrap(Env)`.
+2. Sentry, PostHog, Firebase (push), Supabase, DI (`get_it`), localização.
+3. Checagem de versão mínima (`app_config`): abaixo do mínimo, tela de atualização obrigatória.
+4. Sessão restaurada do `flutter_secure_storage`; sem sessão, modo convidada.
+5. `go_router` com redirecionamentos: rotas que exigem conta mandam para o login e
+   voltam ao ponto de origem depois.
+
+### 4.5 Features do app Cliente (MVP)
+
+| Feature | Conteúdo |
+|---|---|
+| `onboarding` | splash animada, boas-vindas, permissões (localização, notificações) |
+| `auth` | celular + código, e-mail e senha, Google, Apple, convidada, recuperação |
+| `home` | saudação, busca, nichos, próximos agendamentos, agendar de novo, lembrete de manutenção, destaques por perto |
+| `discover` | busca por serviço, local e disponibilidade; filtros; lista e mapa |
+| `establishment` | perfil público, serviços, equipe, avaliações, políticas, WhatsApp |
+| `booking` | serviço(s) → variação → profissional ou "sem preferência" → data → horário → revisão + política → confirmação ou sinal |
+| `appointments` | próximos e anteriores, detalhes, remarcar, cancelar, confirmar presença, "estou chegando", agendar de novo |
+| `payments` | Pix (QR e copia e cola), cartão, comprovante, estorno |
+| `favorites` | estabelecimentos, profissionais, serviços |
+| `reviews` | avaliar após atendimento concluído, com fotos |
+| `notifications` | central de notificações, preferências, horário de silêncio |
+| `profile` | dados, perfil de beleza (P1), consentimentos, exclusão de conta |
+
+---
+
+## 5. Multi-tenancy e autorização
+
+**Modelo:** banco único, `establishment_id` em toda tabela de negócio, RLS (ADR-0005).
+
+```sql
+-- quem pertence a qual estabelecimento e com qual papel
+create table public.memberships (
+  id uuid primary key default gen_random_uuid(),
+  establishment_id uuid not null references public.establishments(id),
+  profile_id uuid not null references public.profiles(id),
+  role public.membership_role not null,  -- owner | manager | receptionist | professional
+  status public.membership_status not null default 'active',
+  created_at timestamptz not null default now(),
+  unique (establishment_id, profile_id)
+);
+
+-- helper usado pelas políticas
+create function public.has_role(p_establishment uuid, p_roles public.membership_role[])
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.memberships m
+    where m.establishment_id = p_establishment
+      and m.profile_id = (select auth.uid())
+      and m.status = 'active'
+      and m.role = any (p_roles)
+  );
+$$;
+```
+
+Papéis da plataforma (`platform_admin`, `platform_support`) ficam numa tabela à parte,
+nunca em `memberships`. O acesso de suporte "entrar como estabelecimento" é registrado
+em `audit_log` e avisa a dona.
+
+**Leitura pública** (cliente e visitante): só estabelecimentos `approved` e `listed`, e
+só as colunas públicas. Documento, dados bancários e contatos internos ficam em tabelas
+`*_private` sem política para `anon`.
+
+**Escrita crítica** só por RPC `security definer` que valida o chamador:
+`create_appointment`, `reschedule_appointment`, `cancel_appointment`,
+`confirm_attendance`, `transition_appointment_status`.
+
+**Matriz resumida (MVP)**
+
+| Recurso | Cliente | Profissional | Recepção | Dona | Admin |
+|---|---|---|---|---|---|
+| Perfil público do estabelecimento | ler | ler | ler | editar | editar |
+| Serviços e preços | ler | ler | ler | editar | ler |
+| Agenda própria | n/a | ler, encaixar, bloquear | ler, encaixar | tudo | ler (auditado) |
+| Agenda das colegas | n/a | não | ler, encaixar | tudo | ler (auditado) |
+| Ficha da cliente | a própria conta | ler (telefone e histórico) | ler, editar | tudo | não |
+| Faturamento | n/a | o próprio e a comissão | caixa do dia | tudo | agregados |
+| Configurações e políticas | n/a | não | não | editar | ler |
+
+---
+
+## 6. Modelo de dados (núcleo do MVP)
+
+```mermaid
+erDiagram
+  profiles ||--o{ memberships : "pertence"
+  establishments ||--o{ memberships : "tem"
+  establishments ||--|| establishment_settings : "regras"
+  establishments ||--o{ establishment_niches : "atende"
+  niches ||--o{ service_types : "agrupa"
+  establishments ||--o{ services : "oferece"
+  service_types ||--o{ services : "classifica"
+  services ||--o{ service_variants : "variações"
+  services ||--o{ service_addons : "adicionais"
+  establishments ||--o{ staff_members : "equipe"
+  profiles |o--o{ staff_members : "login opcional"
+  staff_members ||--o{ staff_services : "realiza"
+  services ||--o{ staff_services : "por profissional"
+  staff_members ||--o{ work_schedules : "jornada"
+  establishments ||--o{ clients : "fichas"
+  profiles |o--o{ clients : "conta opcional"
+  establishments ||--o{ appointments : "recebe"
+  clients ||--o{ appointments : "agenda"
+  appointments ||--|{ appointment_items : "serviços em sequência"
+  appointment_items ||--|{ agenda_blocks : "ocupa"
+  staff_members ||--o{ agenda_blocks : "agenda"
+  appointments ||--o{ appointment_events : "histórico de status"
+  appointments ||--o{ payments : "sinal / restante"
+  appointments ||--o| reviews : "avaliação"
+  profiles ||--o{ favorites : "favorita"
+  establishments ||--o{ waitlist_entries : "lista de espera"
+  establishments ||--o{ subscriptions : "plano Horélia"
+  plans ||--o{ subscriptions : "define"
+```
+
+**Tabelas e colunas principais**
+
+| Tabela | Colunas-chave | Observação |
+|---|---|---|
+| `profiles` | `id` (= `auth.users.id`), `full_name`, `phone_e164`, `cpf_hash`, `birth_date`, `avatar_path`, `attendance_score` | conta global |
+| `organizations` | `name`, `owner_profile_id` | agrupa unidades (multiunidade: schema no MVP, telas depois) |
+| `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, `location geography(Point)`, `accent_color` (provisório) | tenant |
+| `establishment_settings` | `min_advance_minutes`, `max_horizon_days`, `slot_step_minutes`, `default_buffer_minutes`, `auto_confirm`, `free_cancel_hours`, `late_tolerance_minutes`, `max_future_bookings_per_client`, `accept_marketplace_clients`, `no_show_block_threshold` | EST-06 |
+| `business_hours`, `holidays` | dia da semana, faixas; feriados nacionais pré-carregados | |
+| `niches`, `service_types` | taxonomia da Horélia | gerida no admin |
+| `services` | `service_type_id`, `name`, `description`, `price_mode` (fixed, from, on_evaluation), `price_cents`, `duration_minutes`, `buffer_after_minutes`, `processing_gap` (P1), `requires_approval`, `deposit_rule`, `pre_care`, `after_care`, `maintenance_cycle_days` | CAT-02 |
+| `service_variants`, `service_addons` | preço e duração próprios | |
+| `staff_members` | `display_name`, `profile_id` (nulo se sem login), `agenda_owner_id`, `bio`, `active` | |
+| `staff_services` | `price_cents` e `duration_minutes` opcionais por profissional | CA02 |
+| `work_schedules` | turnos por dia, escala (semana A/B) | EQ02 |
+| `clients` | `profile_id` opcional, `name`, `phone_e164`, `tags`, `notes`, `no_show_count`, `blocked` | ficha no salão |
+| `appointments` | `client_id`, `status`, `source` (app, web, marketplace, walk_in), `policy_snapshot jsonb`, `hold_expires_at`, `total_cents`, `deposit_cents` | |
+| `appointment_items` | `service_id`, `variant_id`, `staff_member_id`, `starts_at`, `ends_at`, `price_cents` | sequência de serviços |
+| `agenda_blocks` | `agenda_owner_id`, `establishment_id`, `period tstzrange`, `kind` (appointment, processing, buffer, time_off), `appointment_item_id`, `active` | ADR-0006 |
+| `appointment_events` | `from_status`, `to_status`, `actor_id`, `reason` | auditoria de status |
+| `payments` | `provider`, `provider_ref`, `method` (pix, card, on_site), `amount_cents`, `status`, `kind` (deposit, balance, refund) | |
+| `payment_events` | `provider_event_id` único | idempotência de webhook |
+| `reviews` | notas do estabelecimento e da profissional, texto, fotos, resposta | só após `completed` |
+| `favorites` | `target_type`, `target_id` | |
+| `waitlist_entries` | serviço, profissional opcional, janela desejada, `status` | AG11 |
+| `notification_jobs` | canal, modelo, agenda de envio, status | fila via `pgmq` |
+| `plans`, `subscriptions` | limites e recursos por plano | assinatura do salão |
+| `app_config` | versão mínima por app e plataforma | força atualização |
+| `audit_log` | tabela, registro, ação, antes/depois, ator | trigger |
+
+**Status do agendamento**
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending_approval: serviço exige aprovação
+  [*] --> awaiting_deposit: exige sinal
+  [*] --> confirmed: confirmação automática
+  pending_approval --> awaiting_deposit: aprovado + sinal
+  pending_approval --> confirmed: aprovado
+  pending_approval --> expired: sem resposta no prazo
+  awaiting_deposit --> confirmed: sinal pago (webhook)
+  awaiting_deposit --> expired: 15 min sem pagamento
+  confirmed --> attendance_confirmed: cliente confirma presença
+  confirmed --> in_service
+  attendance_confirmed --> in_service: chegou / iniciou
+  in_service --> completed
+  confirmed --> cancelled_by_client
+  attendance_confirmed --> cancelled_by_client
+  confirmed --> cancelled_by_establishment
+  attendance_confirmed --> cancelled_by_establishment
+  confirmed --> no_show
+  attendance_confirmed --> no_show
+  completed --> [*]
+```
+
+As transições válidas ficam numa função; um trigger rejeita qualquer outra.
+Estados `expired`, `cancelled_*` e `no_show` liberam os blocos (`active = false`).
+
+---
+
+## 7. Agenda e disponibilidade
+
+### 7.1 Blocos de agenda (ADR-0006)
+
+Todo intervalo que ocupa uma profissional vira uma linha em `agenda_blocks`:
+
+```sql
+create extension if not exists btree_gist;
+
+alter table public.agenda_blocks
+  add constraint agenda_blocks_no_overlap
+  exclude using gist (agenda_owner_id with =, period with &&)
+  where (active);
+```
+
+- `agenda_owner_id` = `profile_id` da profissional quando ela tem login (bloqueia todos os
+  estabelecimentos em que ela trabalha: agenda unificada, PER-03) ou o `staff_members.id`
+  quando não tem.
+- Folga e férias também são blocos (`time_off`). Intervalo de limpeza é bloco `buffer`.
+- Tempo de pausa (P1): o serviço gera dois blocos com um vão no meio, e o vão fica livre
+  para outro atendimento.
+- Recursos físicos (P1): mesma ideia em `resource_blocks` com exclusão por `resource_id`.
+
+### 7.2 Horários disponíveis
+
+RPC `get_available_slots(establishment_id, items[], staff_member_id?, date_from, date_to)`:
+
+1. Resolve duração e intervalo de cada item (variação, profissional, adicionais).
+2. Para cada profissional elegível: jornada do dia (no fuso do estabelecimento) menos
+   feriados, menos blocos ativos.
+3. Gera candidatos no passo `slot_step_minutes`, respeitando antecedência mínima e
+   horizonte máximo.
+4. Para vários serviços em sequência, encaixa cada item no fim do anterior, podendo
+   trocar de profissional (AGE-04).
+5. "Sem preferência": ordena por menor ocupação do dia (padrão), com rodízio ou
+   prioridade como configuração futura.
+6. Retorna `{starts_at, ends_at, staff_member_id[]}` em UTC; o app mostra no fuso do
+   estabelecimento.
+
+`create_appointment` recalcula tudo dentro de uma transação e insere os blocos; se
+outra pessoa pegou o horário no meio, a constraint falha e a RPC devolve
+`slot_unavailable`. O app mostra os horários mais próximos.
+
+### 7.3 Fluxo de agendamento com sinal via Pix
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant App as App Cliente
+  participant DB as Postgres (RPC)
+  participant EF as Edge Function
+  participant GW as Gateway
+  App->>DB: get_available_slots(...)
+  DB-->>App: horários
+  App->>DB: create_appointment(items, slot, accept_policy_version)
+  DB->>DB: valida regras, insere blocos (exclusion), status awaiting_deposit, hold 15 min
+  DB-->>App: appointment_id, deposit_cents
+  App->>EF: create_deposit_charge(appointment_id)
+  EF->>GW: cobrança Pix na subconta do estabelecimento
+  GW-->>EF: QR code + copia e cola
+  EF-->>App: dados do Pix
+  GW->>EF: webhook pagamento confirmado
+  EF->>DB: registra payment_event (idempotente) e confirma agendamento
+  DB-->>App: Realtime: status confirmed
+  Note over DB: pg_cron expira holds vencidos e libera os blocos
+```
+
+---
+
+## 8. Notificações
+
+- Gatilhos no banco (novo agendamento, mudança de status, vaga na lista de espera) e
+  agendamentos por `pg_cron` (lembretes, confirmação de presença, manutenção) gravam em
+  `notification_jobs` e enfileiram em `pgmq`.
+- A Edge Function `dispatch-notifications` consome a fila, aplica horário de silêncio
+  (21h às 8h, exceto avisos do mesmo dia) e preferências, e envia por FCM, WhatsApp ou e-mail.
+- WhatsApp usa modelos aprovados pela Meta com variáveis (`{nome}`, `{serviço}`, `{hora}`).
+- Botões de resposta (Confirmar, Remarcar, Cancelar) chegam por webhook e viram RPC.
+- OTP por WhatsApp usa o Send SMS Hook do Supabase Auth apontando para uma Edge Function.
+
+## 9. Pagamentos
+
+- Cada estabelecimento tem **subconta** no gateway e recebe direto. A Horélia não toca no
+  dinheiro da cliente e não cobra taxa própria (NEG-09).
+- Sinal: Pix ou cartão, com hold de 15 min. Retenção conforme `policy_snapshot`
+  guardado no agendamento (o que a cliente aceitou vale, mesmo se a política mudar depois).
+- Cartão: tokenizado pelo SDK ou checkout do gateway. Nenhum dado de cartão no nosso banco.
+- Webhooks idempotentes (`payment_events.provider_event_id` único), assinatura verificada.
+- **Assinatura do estabelecimento: Stripe** (ADR-0009). Checkout hospedado da Stripe
+  aberto no navegador, webhook numa Edge Function, estado em `subscriptions`. Sem
+  pagamento, o plano fica inativo. É o mesmo fluxo que o dono já usa no 7BOX. A
+  assinatura nunca é vendida dentro do app.
+- **Sinal da cliente:** gateway em aberto (Stripe Connect ou Mercado Pago). Decide-se com
+  prova de conceito de subconta, repasse e Pix antes da spec de pagamento.
+
+## 10. Busca e descoberta
+
+- RPC `search_establishments(query, lat, lng, radius_km, filters, sort)`.
+- Texto com `to_tsvector('portuguese', unaccent(...))` + `pg_trgm` para erros de digitação.
+- Distância com PostGIS (`ST_DWithin`). Ordem: relevância (distância, disponibilidade,
+  nota, confiabilidade); plano pago não muda a ordem orgânica.
+- Filtro "tem horário hoje" calculado só para a primeira página de resultados.
+- Motor dedicado (Typesense) só se o Postgres não der conta.
+
+## 11. Mídia
+
+| Bucket | Conteúdo | Acesso |
+|---|---|---|
+| `public-media` | logo, capa, galeria, fotos de serviço, portfólio autorizado | leitura pública; escrita por membros via RLS em `storage.objects` |
+| `private-media` | antes e depois sem autorização pública, anexos de anamnese | URL assinada de curta duração |
+
+Compressão e miniatura no app antes do upload. Limites por plano (CAT-11).
+
+## 12. Observabilidade
+
+- Sentry no app (com `flavor` e `release`) e nas Edge Functions.
+- PostHog: funil de agendamento, retenção, flags de recurso.
+- Logs estruturados nas functions, sem dado pessoal.
+- Alertas: taxa de erro, falha de webhook, fila de notificações parada, backup.
+
+## 13. Ambientes e entrega
+
+| Ambiente | Supabase | Apps | Quem usa |
+|---|---|---|---|
+| local | `supabase start` (Docker) | flavor `dev` | desenvolvimento |
+| staging | projeto `horelia-staging` | flavor `stg` | QA, beta interno |
+| produção | projeto `horelia-prod` | flavor `prod` | lojas |
+
+**Planos e custo.** Desenvolvimento e beta inicial no Supabase Free (staging e produção
+cabem no limite de dois projetos gratuitos). O Free não tem backup automático e pausa
+projetos sem uso por uma semana, então a produção sobe para o Pro antes de receber dados
+reais de salões. Enquanto estiver no Free, um workflow noturno faz `pg_dump` cifrado como
+backup lógico. Conferir os limites atuais na página de preços a cada mudança de fase.
+
+Pipelines em `../engineering/WORKFLOW.md`.
+
+## 14. Riscos técnicos
+
+| Risco | Mitigação |
+|---|---|
+| Lógica de disponibilidade complexa (sequência, pausa, várias profissionais) | RPC única, testada com pgTAP em tabela de casos; benchmark com dados realistas |
+| RLS mal escrita vaza dados entre salões | helper único, teste de isolamento obrigatório por tabela, skill `supabase-security` antes do release |
+| Conta Apple de organização demora (D-U-N-S) | pedir no Sprint 0; enquanto isso, TestFlight interno com conta pessoal não serve para loja |
+| Gateway sem Pix Automático ou split adequado | ADR com prova de conceito antes de começar a feature de pagamento |
+| Oferta baixa nas cidades de lançamento | SaaS com valor próprio; beta com parceiros; busca por região em vez de raio curto |
+| Custo de WhatsApp por mensagem | franquia por plano; push primeiro; WhatsApp para confirmação e lembrete |
