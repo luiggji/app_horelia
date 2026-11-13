@@ -111,7 +111,7 @@ o plano Pro antes de receber dados reais de salões (detalhes na arquitetura, se
 | EST-02 | Perfil público: logo e capa, galeria, descrição, redes sociais, comodidades, formas de pagamento, políticas. | ✅ |
 | EST-03 | Página web pública para o link da bio, com agendamento pela web. | ❓ sem resposta (assumido: página pública P0 com link para o app; agendamento web P1) |
 | EST-04 | Link `horelia.com.br/nome-do-salao`. | ✅ |
-| EST-05 | Opção B: fotos, textos e uma cor de destaque do salão, só no perfil dele; o resto do app segue a marca Horélia. A cor precisa passar contraste AA. | ✅ |
+| EST-05 | Opção B: o salão escolhe logo, capa, uma cor e uma frase. A cor tinge o topo do perfil dele e aparece em poucos detalhes; botões, abas, chips e navegação seguem a marca Horélia. A cor precisa passar contraste AA. Regras na folha DS-02 (ver 6.1). | ✅ |
 | EST-06 | Todas as regras configuráveis: antecedência mínima, horizonte, confirmação automática ou com aprovação, prazo de cancelamento, tolerância de atraso, sinal, intervalo entre atendimentos, "sem preferência", aceitar clientes do marketplace, limite de agendamentos futuros. | ✅ |
 | EST-07 a EST-10 | Feriados nacionais automáticos; fuso por estabelecimento; pausar agenda; escolher aparecer na busca. | 🟡 |
 
@@ -159,6 +159,9 @@ O dono revisou 39 das 41 telas (detalhes em `docs/design/curadoria.md`). Decisõ
 | Metas e projeções na gestão | "Se fizer X por mês, em 3 meses chega em Y": ideia registrada para depois do MVP. | P2 |
 | Design e escopo | O design guia a interface, mas as funções de cada tela são decididas aos poucos, na priorização. | ✅ |
 | Padrões de interface | Topo, barra inferior fixa, equilíbrio de cor, chips e estados em `docs/design/padroes-ux.md`. | ✅ |
+| Identidade do salão | A capa se funde com a cor do salão no topo do perfil, com logo e nome. A mesma faixa (cor e logo) acompanha o agendamento: revisão e "Horário marcado". O objetivo é o salão ter cara própria sem parecer outro app. | ✅ |
+| Agendar pelo portfólio | Cada foto do portfólio da profissional é ligada a um serviço. Ao tocar, abre a foto com "Agendar este serviço", já com serviço e profissional escolhidos. | 🟡 confirmar na spec |
+| Salão que confirma à mão | A cliente vê "Pedido enviado" e o horário fica reservado enquanto o salão responde. | ❓ Q20 |
 
 **Como a gestão funciona sem pagamento no app:** ao fim do atendimento, a profissional
 ou a dona toca em "Concluir" e registra a forma de pagamento e o valor (ou marca
@@ -174,6 +177,7 @@ ficou sem fechar. Desse registro saem faturamento, caixa, comissão e taxa de fa
 | Q12 | Gateway do sinal da cliente: fora do caminho crítico (ADR-0010); decidir depois do MVP. | depois do MVP |
 | Q14 | Franquia de WhatsApp de cada plano (valor inicial). | spec de notificações |
 | Q15 | Figma: subir para um plano pago com assento Dev durante a implementação, ou seguir pelo caminho sem Figma pago (ver `docs/design/README.md`). | implementação das telas |
+| Q20 | Salão que confirma cada horário à mão: o horário fica reservado por quanto tempo enquanto ele não responde, e o que acontece se não responder? | spec de agendamento |
 | Q19 | Login com Facebook ou outra rede (Instagram, TikTok, Pinterest): só se as clientes pedirem no beta. Não são provedores prontos do Supabase, exceto o Facebook. | depois do beta |
 
 Respondidas em 13/11/2026 (ver 6.1): Q16 (contato com o salão), Q17 (métodos de login) e Q18 (splash).

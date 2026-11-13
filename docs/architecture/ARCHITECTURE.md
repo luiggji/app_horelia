@@ -276,7 +276,7 @@ erDiagram
 |---|---|---|
 | `profiles` | `id` (= `auth.users.id`), `full_name`, `phone_e164`, `cpf_hash`, `birth_date`, `avatar_path`, `attendance_score` | conta global |
 | `organizations` | `name`, `owner_profile_id` | agrupa unidades (multiunidade: schema no MVP, telas depois) |
-| `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, `location geography(Point)`, `accent_color` (validada por função: AA com texto branco) | tenant |
+| `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, `location geography(Point)`, `accent_color` (validada por função: AA com texto branco), `tagline` (frase do salão), `logo_path`, `cover_path` | tenant |
 | `establishment_settings` | `min_advance_minutes`, `max_horizon_days`, `slot_step_minutes`, `default_buffer_minutes`, `auto_confirm`, `free_cancel_hours`, `late_tolerance_minutes`, `max_future_bookings_per_client`, `accept_marketplace_clients`, `no_show_block_threshold` | EST-06 |
 | `business_hours`, `holidays` | dia da semana, faixas; feriados nacionais pré-carregados | |
 | `niches`, `service_types` | taxonomia da Horélia | gerida no admin |
