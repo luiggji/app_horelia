@@ -16,7 +16,7 @@ para beleza), **descartar**, **novo** (a Horélia faz e o AppBarber não mostrou
 | Busca por nome, cidade ou "perto de você" | adaptar | busca por **serviço**, local e disponibilidade, com filtros (preço, nota, distância, hoje) | P0 |
 | Busca por nome retorna o Brasil todo | descartar | resultado sempre ordenado por relevância e distância | P0 |
 | Distância em metros na lista | manter | distância no card do resultado | P0 |
-| Mapa abre em app externo | manter no MVP | "Como chegar" abre o app de mapas; mapa embutido na busca depois | P0 / P1 |
+| Mapa abre em app externo | adaptar | mapa dentro do app na aba Descobrir (lista e mapa); "Como chegar" abre o app de mapas | P0 |
 | News por estabelecimento (lidas, não lidas) | adaptar | central de notificações única; novidades do salão depois | P0 / P2 |
 
 ## Perfil do estabelecimento
@@ -48,7 +48,7 @@ para beleza), **descartar**, **novo** (a Horélia faz e o AppBarber não mostrou
 | Folha de confirmação com resumo e observações | adaptar | tela de revisão com política de cancelamento, sinal e aceite | P0 |
 | "Add to cart" | adaptar | sacola de serviços desde o início, com profissionais diferentes em sequência | P0 |
 | Chave "não quero conversar durante o atendimento" | adaptar | preferência "Prefiro um atendimento mais silencioso", salva no perfil | P1 |
-| Sem sinal visível | novo | sinal via Pix ou cartão, com reserva de 15 min | P0 |
+| Sem sinal visível | manter | só reserva no MVP; pagamento no salão (ADR-0010) | n/a |
 | n/a | novo | confirmação com aprovação por serviço; cuidados antes e depois; fotos de referência | P0 / P1 |
 
 ## Conta e menu

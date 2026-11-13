@@ -74,7 +74,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 | E-mail | Resend (plano gratuito no início; templates depois) | decidido |
 | WhatsApp | Meta WhatsApp Cloud API (número da Horélia no MVP) | (provisório) |
 | Assinatura do estabelecimento | Stripe: Checkout + webhooks, mesmo fluxo já usado no 7BOX (ADR-0009) | decidido |
-| Sinal da cliente (Pix e cartão, o salão recebe direto) | Stripe Connect ou Mercado Pago | aberto: prova de conceito antes da spec |
+| Pagamento da cliente no app (sinal, Pix, cartão) | **fora do MVP**: a cliente reserva e paga no salão (ADR-0010) | decidido |
 | Região | Supabase `sa-east-1` (São Paulo) | decidido |
 | CI | GitHub Actions | decidido |
 | Builds de loja | Codemagic **ou** GitHub macOS runners + Fastlane | aberto |
@@ -205,7 +205,10 @@ Identidade (fonte: questionário do PRD e mockup do dono):
 - Cores de estado (proposta, todas AA sobre fundo claro): sucesso `#2F6B4F` sobre `#E4F0E8`, alerta `#8A5A0B` sobre `#FBF0DC`, erro `#A3262E` sobre `#FBE9E7`.
 - Logo: `docs/references/logo/` (`horelia-logo.svg` para fundo claro, `horelia-logo-fundo-escuro.svg`, `horelia-simbolo.svg` para o ícone do app). PNGs prontos para as ferramentas de design em `docs/design/kit/`. O SVG é um redesenho chapado do logo 3D original; acabamento de gráfica e versão de uma cor ficam para um designer. Nunca redesenhar nem distorcer o logo no código.
 - Personalização do salão (decidido, opção B): fotos, textos e **uma cor de destaque própria** que aparece só no perfil daquele salão (detalhes, chips, faixa do cabeçalho). Botões, navegação e o resto do app continuam na paleta Horélia. A cor só é aceita se passar contraste AA com texto branco; senão o sistema escurece o tom.
-- Fonte da verdade visual: telas aprovadas (curadoria em `docs/design/curadoria.md`, fontes em `docs/design/fontes/`) + tokens em `horelia_ui`. Direção de estilo: elegante, empoderada e delicada (`docs/design/direcao-visual.md`). Processo e prompts em `docs/design/`.
+- Fonte da verdade visual: telas da **v2** no Claude Design (canvas "Horélia · telas do app da cliente", páginas "V2"; código em `docs/design/fontes/claude-design-v2/`) + tokens em `horelia_ui`. A v1 (Stitch e Claude Design) fica só como referência (`docs/design/curadoria.md`).
+- Toda tela segue `docs/design/padroes-ux.md` (topo, barra inferior fixa, equilíbrio de cor, chips, estados, tamanho 390 × 844) e a direção de estilo elegante, empoderada e delicada (`docs/design/direcao-visual.md`).
+- Carregamento: padrão único em `DS-01 Carregamento` (flor com o ponteiro girando, anel em botões, esqueleto em listas).
+- Fora da interface da cliente: botão de WhatsApp do salão, selo "Verificado", estrelas por profissional, pagamento e emoji.
 - O Stitch tem acesso por MCP (projeto "Mobile App UI Design Flows"). A chave **nunca** vai para o repositório: fica em variável de ambiente da sessão (`STITCH_API_KEY`).
 - Tipografia: **Playfair Display** só na marca e em títulos de destaque; **Montserrat** em todo o resto. Fontes empacotadas como asset (não baixar em runtime; golden tests precisam delas).
 - Formas: cantos bem arredondados, sombras suaves, botões em pílula.
@@ -213,7 +216,8 @@ Identidade (fonte: questionário do PRD e mockup do dono):
 - Fotos reais em tom quente e rosado, com diversidade de tons de pele e tipos de cabelo.
 - Movimento sutil: na splash a flor abre e o ponteiro gira; transições suaves; respeitar "reduzir movimento".
 - Tema claro no MVP; tokens já preparados para o escuro.
-- App Cliente com 5 abas (mockup): **Início, Agendamentos, Descobrir, Favoritos, Perfil**. Navegar sem conta ("Continuar como convidada"); login só para agendar, favoritar e avaliar.
+- App Cliente com 5 abas (mockup): **Início, Agendamentos, Descobrir, Favoritos, Perfil**, com a barra sempre fixa. Navegar sem conta ("Continuar como convidada"); login só para agendar, favoritar e avaliar.
+- **Mapa dentro do app** na aba Descobrir (lista e mapa), no MVP.
 - Frases da marca: "Beleza no seu tempo", "Agende. Cuide. Viva a sua melhor versão.", "Seu tempo também é beleza".
 
 ## 9. Fluxo de trabalho: Spec-Driven Development
@@ -288,7 +292,8 @@ Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supab
 
 - Segredos só em Supabase Secrets e GitHub Environments. `.env*` e `config/*.json` reais ficam fora do git (há `config/*.example.json`).
 - App segue OWASP MASVS: sessão em `flutter_secure_storage`, sem log de dado pessoal, TLS sempre, ofuscação no build `prod`.
-- Login: celular + código (SMS ou WhatsApp), e-mail e senha, Google e **Apple** (exigida no iOS quando há login social). 2FA obrigatório no painel web de dona e admin.
+- Login: celular + código por SMS, Google e e-mail. **Apple** entra só no iPhone, porque a Apple exige quando há login do Google. (provisório: o dono ainda confirma os métodos)
+- Cadastro da cliente: só nome e celular (sem CPF, já que não há pagamento no app). 2FA obrigatório no painel web de dona e admin.
 - Exclusão de conta dentro do app (exigência Apple e Google); anonimiza e guarda o financeiro pelo prazo legal.
 - Horélia é **controladora** dos dados da conta da cliente e **operadora** do que o salão registra (ficha, anamnese). (provisório: validar com advogado)
 - Consentimento de marketing por canal, separado do cadastro. Foto de cliente só com autorização registrada.
@@ -370,7 +375,7 @@ Plano completo: `docs/research/rea-appbarber-cliente.md`.
 | `docs/engineering/WORKFLOW.md` | git, commits, PR, SDD, testes, QA, CI/CD, release |
 | `docs/research/rea-appbarber-cliente.md` | plano de engenharia reversa do app de referência |
 | `docs/research/appbarber/` | o que já foi observado no AppBarber e o feature map para a Horélia |
-| `docs/design/` | passo a passo do design, kit de anexos, inventário de telas e prompts (Stitch e Claude Design) |
+| `docs/design/` | processo, kit, curadoria, direção visual, padrões de UX e fontes das telas (v1 e v2) |
 | `docs/product/planos.md` | planos, preços, limites, teste, cobrança, atraso e cancelamento |
 | `docs/ROADMAP.md` | fases, Sprint 0 e épicos do MVP do app Cliente |
 | `.specify/memory/constitution.md` | princípios que nenhuma spec ou código pode quebrar |

@@ -428,8 +428,9 @@ sequenceDiagram
   aberto no navegador, webhook numa Edge Function, estado em `subscriptions`. Sem
   pagamento, o plano fica inativo. É o mesmo fluxo que o dono já usa no 7BOX. A
   assinatura nunca é vendida dentro do app.
-- **Sinal da cliente:** gateway em aberto (Stripe Connect ou Mercado Pago). Decide-se com
-  prova de conceito de subconta, repasse e Pix antes da spec de pagamento.
+- **Pagamento da cliente no app: fora do MVP** (ADR-0010). A cliente reserva e paga no
+  salão; o salão registra o valor recebido na comanda. Os itens acima sobre subconta,
+  sinal e cartão descrevem o desenho futuro, não o MVP.
 
 ## 10. Busca e descoberta
 

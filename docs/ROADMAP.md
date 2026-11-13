@@ -54,8 +54,11 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Inventário de telas do app Cliente e prompts de design (`design/`)
 - [x] Telas geradas no Stitch e no Claude Design (`design/fontes/`)
 - [x] Curadoria tela por tela e direção visual (`design/curadoria.md`, `design/direcao-visual.md`)
-- [ ] Dono confirma a base de cada tela na página de curadoria
-- [ ] Rodada de ajustes (correções globais e por tela) e versão final das telas
+- [x] Dono revisou a curadoria (39 de 41 telas)
+- [x] V2 do fluxo A: splash, carregamento padrão, boas-vindas, entrar, código, cadastro e permissões
+- [ ] Dono aprova a V2 do fluxo A (escolher splash A ou B)
+- [ ] V2 do fluxo B: Início lúdico como no mockup, Descobrir com mapa, busca
+- [ ] V2 dos fluxos C, D (sem pagamento), E e F
 - [x] Logo em SVG (`references/logo/`) e kit de anexos para as ferramentas de design (`design/kit/`)
 - [x] Mockup original em `references/mockups/`
 
@@ -76,15 +79,15 @@ Specs de banco que todo o resto usa:
 
 | Épico | Conteúdo | Prioridade |
 |---|---|---|
-| EP-01 Conta e acesso | convidada, telefone + código, e-mail, Google, Apple, CPF, exclusão de conta | P0 |
+| EP-01 Conta e acesso | convidada, telefone + código, Google, e-mail, Apple no iPhone, exclusão de conta | P0 |
 | EP-02 Início | saudação, busca, nichos, próximos agendamentos, agendar de novo, destaques | P0 |
-| EP-03 Descobrir | busca por serviço, local e disponibilidade; filtros; mapa (P1) | P0 |
+| EP-03 Descobrir | busca por serviço, local e disponibilidade; filtros; **mapa dentro do app** | P0 |
 | EP-04 Perfil do estabelecimento | fotos, serviços, equipe, avaliações, políticas, WhatsApp | P0 |
 | EP-05 Agendar | serviço → profissional → data → horário; multi-serviço; política; confirmação | P0 |
 | EP-06 Meus agendamentos | próximos e anteriores, remarcar, cancelar, confirmar presença, lista de espera | P0 |
 | EP-07 Notificações | push, central, lembretes, preferências, horário de silêncio | P0 |
 | EP-08 Favoritos e avaliações | favoritar, avaliar com fotos | P0 |
-| EP-09 Sinal e pagamento | Pix e cartão, hold de 15 min, estorno | P0 |
+| EP-09 Sinal e pagamento | fora do MVP (ADR-0010); volta para a fila se as faltas ficarem altas no beta | depois do MVP |
 | EP-10 Perfil e privacidade | dados, consentimentos, perfil de beleza (P1) | P0 |
 
 ## Fase 4: App Negócios funcional e simples + admin mínimo (para o beta)

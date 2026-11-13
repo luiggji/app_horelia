@@ -138,13 +138,41 @@ Todas seguem a recomendação do questionário (🟡). As que mudam a arquitetur
 | Metodologia (SDD) | Claude Code; PRD mestre + Spec Kit por feature; fatias verticais; aprovação humana de spec e plano; trunk-based; specs em português. |
 | Identidade (DES) | Lilás `#C9A1D9` (confirmado). Papéis das cores, Playfair só em destaque, Montserrat no resto, cores de estado próprias, Phosphor, cantos arredondados, tom acolhedor no feminino. |
 
+## 6.1 Respostas da curadoria das telas (13/11/2026)
+
+O dono revisou 39 das 41 telas (detalhes em `docs/design/curadoria.md`). Decisões de produto que saíram dali:
+
+| Tema | Decisão | Status |
+|---|---|---|
+| Pagamento no app | **Fora do MVP.** A cliente reserva e paga no salão. Sem sinal, Pix, reembolso nem crédito (ADR-0010). | ✅ |
+| Botão de WhatsApp do salão | **Não existe** na interface da cliente: o app serve para tirar o agendamento do WhatsApp. Falta definir se há outro contato (pergunta Q16). | ✅ |
+| Selo "Verificado" | Não existe. Todo salão passa pela aprovação, então o selo não diferencia nada. | ✅ |
+| Estrelas por profissional | Não no MVP: a nota é do estabelecimento. | 🟡 confirmar |
+| Perfil da profissional | Tela simples (foto, especialidades, portfólio), sem selos. Avaliar se entra no MVP. | 🟡 |
+| Mapa | Dentro do app, na aba Descobrir, já no MVP. | ✅ |
+| Cadastro da cliente | Prático: só nome e celular. Sem CPF, porque não há pagamento. | 🟡 confirmar |
+| Cadastro do negócio | Nome, CPF ou CNPJ, endereço, telefone, nichos e horários, com aprovação manual. Sem envio de documento no piloto. | 🟡 confirmar |
+| Login com Apple | Tecnicamente simples, e a Apple exige no iPhone quando há login do Google. Proposta: Google + celular; Apple só no iPhone. | ❓ Q17 |
+| Estabelecimentos no MVP | Salões-piloto, com catálogo, fotos e equipe configurados pelo próprio salão no app Negócios (com ajuda no início). | ✅ |
+| Metas e projeções na gestão | "Se fizer X por mês, em 3 meses chega em Y": ideia registrada para depois do MVP. | P2 |
+| Design e escopo | O design guia a interface, mas as funções de cada tela são decididas aos poucos, na priorização. | ✅ |
+| Padrões de interface | Topo, barra inferior fixa, equilíbrio de cor, chips e estados em `docs/design/padroes-ux.md`. | ✅ |
+
+**Como a gestão funciona sem pagamento no app:** ao fim do atendimento, a profissional
+ou a dona toca em "Concluir" e registra a forma de pagamento e o valor (ou marca
+"Faltou"). O app Negócios lembra quando o horário termina e mostra, no fim do dia, o que
+ficou sem fechar. Desse registro saem faturamento, caixa, comissão e taxa de faltas.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
 |---|---|---|
 | Q8 | Prazo desejado para o MVP. | planejamento de sprints |
 | Q10 | Matriz de prioridades P0/P1/P2 (seção PRI do questionário). | backlog |
-| Q12 | Gateway do sinal da cliente: Stripe Connect ou Mercado Pago (prova de conceito). | spec de pagamento |
+| Q12 | Gateway do sinal da cliente: fora do caminho crítico (ADR-0010); decidir depois do MVP. | depois do MVP |
+| Q16 | Sem botão de WhatsApp, a cliente fala com o salão como? Proposta: botão "Ligar" só no detalhe de um agendamento já marcado. | spec do perfil do estabelecimento |
+| Q17 | Métodos de login: celular (SMS tem custo por mensagem), Google, e-mail e Apple no iPhone. | spec de autenticação |
+| Q18 | Splash: versão A (neutra) ou B (rosé). | design |
 | Q14 | Franquia de WhatsApp de cada plano (valor inicial). | spec de notificações |
 | Q15 | Figma: subir para um plano pago com assento Dev durante a implementação, ou seguir pelo caminho sem Figma pago (ver `docs/design/README.md`). | implementação das telas |
 
