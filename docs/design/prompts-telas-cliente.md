@@ -1,28 +1,23 @@
 # Prompts de design: telas do app Horélia (cliente)
 
-Prompts prontos para colar no **Claude Design** e no **Stitch**. São 8 blocos: a base, os
-fundamentos e um bloco por fluxo (A a F). O processo completo, do prompt até o Flutter,
-está em [`README.md`](README.md).
+Prompts prontos para colar no **Stitch** e no **Claude Design**. O passo a passo completo
+(o que anexar, em que ordem colar, como exportar e como as telas chegam ao Flutter) está
+em [`README.md`](README.md). Aqui ficam só os textos.
 
-## Como usar
+| Bloco | Quando colar |
+|---|---|
+| Prompt de abertura (base + fundamentos) | uma vez, no início do projeto, junto com os anexos |
+| Fluxos A a F | um por mensagem, depois que os fundamentos estiverem certos |
+| Prompt de correção | sempre que a ferramenta sair da paleta ou do padrão |
 
-1. Abra um projeto novo na ferramenta, em modo **app mobile**.
-2. Anexe a imagem do logo e a do mockup, se a ferramenta aceitar imagem.
-3. Cole o **Prompt base** junto com o **Prompt 0 (Fundamentos)**. Só siga em frente
-   quando as cores e os componentes estiverem certos.
-4. No mesmo projeto, cole um fluxo por vez (A, depois B, até F).
-5. Se a ferramenta gerar só parte das telas, peça o resto assim:
-   `Agora gere as telas CLI-33 e CLI-34 no mesmo estilo e com os mesmos componentes.`
-6. Se ela sair da paleta, cole o **Prompt de correção** do fim deste arquivo.
-
-No Stitch, que trabalha melhor com poucas telas por vez, divida cada fluxo em dois
-pedidos se precisar. No Claude Design, um fluxo inteiro por mensagem funciona.
+Anexos (pasta `docs/design/kit/`): `horelia-guia-visual.png`, `horelia-logo.png`,
+`horelia-simbolo.png` e, se quiser, o mockup original.
 
 ---
 
-## Prompt base
+## Prompt de abertura
 
-Cole no início de todo projeto novo.
+Cole uma vez, no início do projeto, com os três anexos. É a base mais os fundamentos.
 
 ```text
 Você vai desenhar as telas do Horélia, um app mobile brasileiro de agendamento de
@@ -64,8 +59,10 @@ FORMA
 - Fotos reais, com luz quente e rosada, e diversidade de tons de pele e de tipos de
   cabelo: lisos, cacheados, crespos, tranças.
 - Sem ilustração infantil e sem emoji.
-- Marca: use o logo anexado. Se não houver logo anexado, escreva só o nome "Horélia" em
-  Playfair Display. Não invente símbolo.
+- Marca: use o logo anexado (horelia-logo.png) e, onde couber só o ícone, o símbolo
+  anexado (horelia-simbolo.png). Não redesenhe, não recolora e não invente outro símbolo.
+- Siga o guia visual anexado (horelia-guia-visual.png): ele mostra a paleta, a
+  tipografia e o estilo dos botões, chips, selos e cartões.
 
 NAVEGAÇÃO
 Barra inferior fixa com 5 abas: Início, Agendamentos, Descobrir, Favoritos, Perfil.
@@ -88,14 +85,9 @@ DADOS DE EXEMPLO
 - Serviços: Escova modelada, 45 min, R$ 60,00. Manicure em gel, 1h15, R$ 85,00.
   Design de sobrancelhas com henna, 40 min, R$ 45,00. Extensão de cílios fio a fio,
   2h, R$ 150,00. Progressiva, 2h30, a partir de R$ 180,00.
-```
 
----
-
-## Prompt 0: Fundamentos
-
-```text
-Antes das telas, crie a folha de fundamentos do design system do Horélia, com o nome
+PRIMEIRA ENTREGA
+Antes de qualquer tela, crie a folha de fundamentos do design system, com o nome
 "DS-00 Fundamentos":
 
 1. Paleta: cada cor com nome e código.
@@ -112,6 +104,10 @@ Antes das telas, crie a folha de fundamentos do design system do Horélia, com o
 10. Folha inferior, diálogo de confirmação e aviso rápido (toast).
 11. Estados: vazio (ícone, título, texto, botão), erro (com "Tentar de novo"), sem
     internet, e esqueleto de carregamento para lista e para cartão.
+
+Depois dos fundamentos, vou pedir as telas em 6 fluxos, um por mensagem: A Entrada,
+B Início e descoberta, C Estabelecimento, D Agendar, E Agendamentos, F Favoritos e
+perfil. Use sempre os mesmos componentes dos fundamentos. Agora gere só o DS-00.
 ```
 
 ---
@@ -133,7 +129,9 @@ perto de você e agende em poucos toques." Indicador de 3 páginas. Botão princ
 CLI-03 Entrar
 Título "Bem-vinda à Horélia". Campo "Celular" com +55 e máscara (43) 99999-0000.
 Botão principal "Receber código". Divisor "ou". Botões "Continuar com Google",
-"Continuar com Apple" e "Entrar com e-mail". No rodapé, texto pequeno: "Ao continuar,
+"Continuar com Apple" e "Entrar com e-mail". No botão do Google, um selo pequeno
+"Último acesso". Esta tela também abre quando a convidada toca em "Agendar"; nesse caso,
+o título é "Entre para agendar seu horário". No rodapé, texto pequeno: "Ao continuar,
 você aceita os Termos de Uso e a Política de Privacidade."
 
 CLI-04 Código de verificação
@@ -312,6 +310,7 @@ CLI-35 Horário marcado
 Ícone de confirmação em Sucesso. Título em Playfair Display: "Horário marcado!".
 Resumo: lugar, data, hora, serviços. Bloco "Antes de vir" com os cuidados do serviço.
 Botão principal "Ver agendamento". Botão secundário "Adicionar ao calendário".
+Linha "Lembrete: 24 h antes" com o link "Alterar".
 Faça também a variação "Pedido enviado": "O salão confirma em até 2 horas. Avisamos
 você assim que ele responder."
 
@@ -331,7 +330,7 @@ Botão de texto "Ver outros dias".
 ## Fluxo E: agendamentos
 
 ```text
-Desenhe a área de agendamentos do Horélia, com 6 telas:
+Desenhe a área de agendamentos do Horélia, com 7 telas:
 
 CLI-40 Agendamentos
 Título "Agendamentos". Abas "Próximos" e "Anteriores". Barra inferior com Agendamentos
@@ -345,7 +344,8 @@ CLI-41 Detalhe do agendamento
 Selo "Confirmado" no topo. Data e hora em destaque: "sex, 13 de nov · 14:30".
 Lugar com endereço e botão "Como chegar". Serviços com profissional, duração e preço.
 Valores: "Sinal pago R$ 43,50" e "Restante no salão R$ 101,50". Política de
-cancelamento resumida. Ações: botão principal "Confirmar presença"; botões
+cancelamento resumida. Linha "Lembrete: 24 h antes" com o link "Alterar".
+Ações: botão principal "Confirmar presença"; botões
 secundários "Remarcar" e "Falar com o salão"; botão de texto em Erro "Cancelar
 agendamento". Link "Adicionar ao calendário".
 
@@ -373,6 +373,13 @@ CLI-45 Sem agendamentos
 Estado vazio da aba Próximos: ícone de calendário, título "Você ainda não tem horários
 marcados", texto "Que tal começar por um lugar perto de você?", botão "Descobrir
 lugares".
+
+CLI-46 Lembrete
+Folha inferior que abre pelo link "Alterar" do lembrete e logo depois de marcar um
+horário. Título "Quando quer ser lembrada?". Opções de seleção única: 24 horas antes,
+6 horas antes, 2 horas antes, 30 minutos antes. A opção "24 horas antes" vem marcada.
+Texto pequeno: "Você recebe o lembrete por notificação no celular." Botão principal
+"Salvar".
 ```
 
 ---

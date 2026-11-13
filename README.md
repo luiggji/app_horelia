@@ -1,8 +1,6 @@
 <div align="center">
 
-# Horélia
-
-**Beleza no seu tempo.**
+<img src="docs/references/logo/horelia-logo.svg" alt="Horélia: beleza no seu tempo" width="240">
 
 Marketplace e sistema de gestão para serviços de beleza: a cliente descobre e agenda,
 o negócio enche a agenda e reduz faltas.
@@ -24,6 +22,15 @@ o negócio enche a agenda e reduz faltas.
 | Encontrar serviços e profissionais de confiança por perto | Agenda cheia e organizada, sem marcar por WhatsApp |
 | Agendar em poucos toques, com vários serviços no mesmo horário | Menos faltas: sinal via Pix, confirmação de presença e lista de espera |
 | Lembretes, remarcação e cancelamento pelo app | Equipe, serviços, clientes e caixa num só lugar |
+
+Assinatura mensal do estabelecimento, sem taxa sobre o que a cliente paga:
+
+| Plano | Preço/mês | Profissionais |
+|---|---|---|
+| Botão | R$ 49 | 1 |
+| Flor | R$ 79 | até 3 |
+| Buquê | R$ 99 | até 5 |
+| Jardim | R$ 149 | ilimitado |
 
 Dois apps, um repositório:
 
@@ -76,7 +83,7 @@ docs/            produto, arquitetura, engenharia, design e pesquisa
 
 1. **Spec antes do código.** Cada feature nasce de uma spec aprovada (Spec Kit):
    `specify → clarify → plan → tasks → implement`.
-2. **Trunk-based.** Uma branch longa (`main`), branches curtas por história e PRs pequenos.
+2. **Trunk-based.** Uma branch longa (`main`) e commits pequenos. PR com CI obrigatório a partir do beta aberto.
 3. **Conventional Commits.** `feat(booking): show available slots for multi-service sequence`
 4. **Teste junto com o código.** Nenhuma história é entregue sem teste no nível certo.
 
@@ -98,13 +105,15 @@ O fluxo completo está em [`docs/engineering/WORKFLOW.md`](docs/engineering/WORK
 
 - [x] Fase 0: arquitetura, processo e documentação de base
 - [ ] Fase 0: scaffolding (workspace Flutter, design system, Supabase, CI)
-- [ ] Fase 1: descoberta e design das telas
+- [ ] Fase 1: descoberta e design das telas (logo, guia visual e prompts prontos)
 - [ ] Fase 2: núcleo de agenda no banco
 - [ ] Fase 3: app Horélia (cliente)
 - [ ] Fase 4: app Horélia Negócios e admin
 - [ ] Fase 5: beta fechado
 
 ## Identidade
+
+<img src="docs/design/kit/horelia-guia-visual.png" alt="Guia visual da Horélia" width="100%">
 
 | Cor | Código | Uso |
 |---|---|---|

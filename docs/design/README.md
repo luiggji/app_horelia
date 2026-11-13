@@ -1,69 +1,155 @@
 # Design da Horélia: do prompt ao Flutter
 
-Como as telas saem das ferramentas de IA, viram a fonte da verdade no Figma e chegam ao
-app sem perder fidelidade.
+Passo a passo para gerar as telas no Stitch e no Claude Design, escolher as melhores e
+fazer o app ficar igual a elas.
 
-## 1. O caminho
+## 1. Visão geral
 
 ```mermaid
 flowchart LR
-  P["Prompts<br/>prompts-telas-cliente.md"] --> G["Stitch e Claude Design<br/>geram as telas"]
-  G --> E["Dono escolhe<br/>a melhor versão de cada tela"]
-  E --> F["Figma<br/>um arquivo, fonte da verdade"]
-  F --> T["Tokens em horelia_ui<br/>cores, tipos, espaços, raios"]
-  F --> C["Componentes H*<br/>com golden tests"]
-  T --> A["Telas no Flutter"]
-  C --> A
-  A --> V["Comparação visual<br/>tela do app x frame do Figma"]
+  K["Kit<br/>anexos + prompts"] --> G["Stitch e Claude Design<br/>geram as telas"]
+  G --> E["Você escolhe<br/>uma versão por tela"]
+  E --> X["Exporta PNG + código<br/>de cada tela escolhida"]
+  X --> R["Repositório<br/>docs/design/telas/"]
+  X -. opcional .-> F["Figma<br/>organização visual"]
+  R --> C["Claude implementa<br/>com tokens e componentes"]
+  F -. plano pago .-> C
+  C --> V["Comparação lado a lado<br/>app x referência"]
+  V --> A["Você aprova a tela"]
 ```
 
-1. **Gerar.** Cole os prompts de [`prompts-telas-cliente.md`](prompts-telas-cliente.md)
-   no Stitch e no Claude Design. Um fluxo por vez.
-2. **Escolher.** Para cada tela, fique com uma versão. Misturar ferramentas é normal: o
-   que unifica é o design system.
-3. **Consolidar no Figma.** Um único arquivo, com as páginas abaixo. É ele que vale.
-4. **Implementar.** O Claude Code lê cada frame pelo conector do Figma (medidas, cores,
-   textos, imagem do frame) e implementa com os tokens e componentes de `horelia_ui`.
-5. **Conferir.** Cada componente tem golden test. Cada tela pronta é comparada com o
-   frame do Figma antes de fechar a história.
+A fonte da verdade é o conjunto **imagem + código exportado** de cada tela, guardado no
+repositório. O Figma entra como lugar para você organizar e ajustar visualmente, e vira
+fonte da verdade só se a conta do Figma permitir que eu leia o arquivo (seção 5).
 
-## 2. Regras que garantem a fidelidade
+---
 
-- **Tokens têm o mesmo nome no Figma e no código.** Variável `color/raspberry` no Figma
-  é `HoreliaColors.raspberry` no Flutter. Mudou no Figma, muda no token, nunca na tela.
-- **Nenhum valor solto.** Se um frame usa uma cor ou um espaço fora dos tokens, o frame
-  é corrigido antes de implementar.
-- **Um frame por tela e por estado**, em 390 × 844, com o código no nome:
-  `CLI-31 Data e horário`, `CLI-31 Data e horário / vazio`.
-- **Componentes do Figma com o nome do widget:** `HButton`, `HTextField`, `HChip`,
-  `HPlaceCard`, `HServiceCard`, `HAppointmentCard`, `HStatusBadge`, `HBottomSheet`,
-  `HEmptyState`.
-- **Ferramenta de IA erra a paleta.** Sempre confira cor e fonte contra o prompt base.
-  Os códigos de cor deste repositório é que valem.
-- **O que não está no Figma não é inventado no código:** vira pergunta ou tela nova.
+## 2. Etapa 1: gerar as telas
 
-## 3. Organização do arquivo no Figma
+### O que você precisa ter em mãos
+
+| Item | Onde está | Para quê |
+|---|---|---|
+| `horelia-guia-visual.png` | `docs/design/kit/` | mostra paleta, fontes, botões, chips e cartões |
+| `horelia-logo.png` | `docs/design/kit/` | logo completo, fundo transparente |
+| `horelia-simbolo.png` | `docs/design/kit/` | só a flor com o relógio |
+| Mockup original | com você | referência do estilo que você já aprovou (opcional) |
+| Prompts | `prompts-telas-cliente.md` | os textos para colar |
+
+### No Stitch
+
+1. Crie um projeto novo e escolha **App** (mobile).
+2. Anexe as três imagens do kit (e o mockup, se quiser).
+3. Cole o **Prompt de abertura**. Ele gera só a folha `DS-00 Fundamentos`.
+   Se o Stitch cortar o texto, cole até antes de "PRIMEIRA ENTREGA" numa mensagem e o
+   resto na seguinte.
+4. Confira cores, fontes e botões contra o guia visual. Se algo saiu errado, cole o
+   **Prompt de correção**.
+5. Cole o **Fluxo A**. Espere terminar. Depois B, C, D, E e F, um por mensagem.
+   O Stitch trabalha melhor com poucas telas por vez: se ele gerar só parte de um fluxo,
+   peça o resto ("Agora gere CLI-33 e CLI-34 no mesmo estilo").
+
+### No Claude Design
+
+1. Crie um projeto novo de app mobile.
+2. Anexe as mesmas imagens.
+3. Cole o **Prompt de abertura**.
+4. Depois do DS-00, cole os fluxos A a F, um por mensagem.
+5. Use o **Prompt de correção** quando precisar.
+
+Fazer nas duas ferramentas é útil porque cada uma acerta coisas diferentes. Você não
+precisa terminar todas as telas nas duas.
+
+---
+
+## 3. Etapa 2: escolher
+
+Para cada tela do inventário (seção 7), fique com **uma** versão: a do Stitch ou a do
+Claude Design. Misturar as duas ferramentas é normal; o que unifica o app é o design
+system no código.
+
+Critérios: segue a paleta e as fontes; o fluxo faz sentido; os textos estão certos;
+tem todos os estados pedidos (vazio, erro, carregando).
+
+## 4. Etapa 3: exportar e me entregar
+
+Para cada tela escolhida, exporte:
+
+1. **A imagem** (PNG) da tela.
+2. **O código** que a ferramenta gera (o Stitch exporta HTML; no Claude Design, exporte
+   o código ou o HTML da tela, se houver). O código traz os valores exatos de espaço,
+   tamanho e cor, e isso aumenta muito a fidelidade.
+
+Nomeie cada arquivo pelo código da tela: `CLI-31.png`, `CLI-31.html`.
+Mande tudo aqui no chat (pode ser um `.zip`) ou suba no repositório em:
+
+```
+docs/design/telas/
+├── DS-00/            # folha de fundamentos
+├── CLI-01/           # referencia.png, referencia.html, notas.md (opcional)
+├── CLI-02/
+└── ...
+```
+
+Pode entregar por fluxo: assim que o Fluxo A estiver escolhido, eu já começo.
+
+## 5. O Figma
+
+O Stitch tem opção de levar as telas para o Figma. Vale usar para você organizar e
+ajustar visualmente, com as páginas abaixo.
 
 | Página | Conteúdo |
 |---|---|
 | `00 Fundamentos` | variáveis (cores, tipos, espaços, raios, sombras), ícones, logo |
-| `01 Componentes` | os componentes `H*` com suas variações e estados |
-| `A Entrada` | CLI-01 a CLI-06 |
-| `B Início e descoberta` | CLI-10 a CLI-15 |
-| `C Estabelecimento` | CLI-20 a CLI-25 |
-| `D Agendar` | CLI-30 a CLI-37 |
-| `E Agendamentos` | CLI-40 a CLI-45 |
-| `F Favoritos e perfil` | CLI-50, CLI-51, CLI-60 a CLI-64 |
+| `01 Componentes` | `HButton`, `HTextField`, `HChip`, `HPlaceCard`, `HServiceCard`, `HAppointmentCard`, `HStatusBadge`, `HBottomSheet`, `HEmptyState` |
+| `A Entrada` a `F Favoritos e perfil` | as telas de cada fluxo, uma por frame de 390 × 844, com o código no nome (`CLI-31 Data e horário`) |
 
-## 4. Inventário de telas do app Cliente
+**Limite importante:** eu leio o Figma pelo conector oficial, e na sua conta atual
+(plano Starter, assento View) ele permite **só 6 chamadas por mês**. Ler 40 telas assim
+não é viável. Há dois caminhos:
+
+| Caminho | Custo | Como fica |
+|---|---|---|
+| **Repositório (recomendado para começar)** | grátis | você exporta PNG + código (seção 4); o Figma é opcional, só para você |
+| Figma como fonte da verdade | plano Professional com assento Dev ou Full (até 200 chamadas por dia) | eu leio cada frame direto do Figma; com assento Full, também consigo arrumar o arquivo (variáveis e componentes) |
+
+O arquivo precisa ficar no time do plano pago: arquivos num time Starter seguem com o
+limite baixo.
+
+## 6. Etapa 4: como eu implemento cada tela
+
+1. **Tokens primeiro.** Cores, fontes, espaços, raios e sombras viram constantes em
+   `packages/horelia_ui` (`HoreliaColors.raspberry`, `HoreliaSpacing.md`...), com os
+   mesmos nomes do guia visual.
+2. **Componentes.** Cada componente da folha DS-00 vira um widget `H*`, com golden test
+   em fonte normal e ampliada.
+3. **Tela.** Leio a imagem e o código da referência, monto a tela só com tokens e
+   componentes, e ligo aos dados de exemplo.
+4. **Comparação.** Gero a captura da tela no Flutter (390 × 844) e coloco lado a lado
+   com a referência, mais uma imagem de diferença. Ajusto até as duas baterem.
+5. **Sua aprovação.** Você vê a comparação e aprova. A captura aprovada vira golden
+   test: se alguém mudar a tela sem querer, o teste falha.
+
+**Sobre "100% fiel".** O layout, as cores, as fontes e os espaços ficam iguais à
+referência. Duas diferenças são de propósito e ficam registradas na tela:
+
+- Valores fora do design system (um cinza qualquer, uma fonte de 13 px que a ferramenta
+  inventou) são trocados pelo token mais próximo.
+- Detalhes que a ferramenta desenha mas o Flutter faz diferente (barra de status,
+  teclado, rolagem) seguem o padrão do sistema operacional.
+
+---
+
+## 7. Inventário de telas do app Cliente
 
 Prioridade provisória, a confirmar na matriz P0/P1/P2.
 
 | Código | Tela | Estados e variações | Prioridade |
 |---|---|---|---|
+| DS-00 | Fundamentos do design system | | P0 |
 | CLI-01 | Splash | animação da flor e do ponteiro | P0 |
 | CLI-02 | Boas-vindas | 3 páginas | P0 |
-| CLI-03 | Entrar | celular, Google, Apple, e-mail | P0 |
+| CLI-03 | Entrar | celular, Google, Apple, e-mail; selo "Último acesso"; versão "Entre para agendar" | P0 |
 | CLI-04 | Código de verificação | erro, reenvio | P0 |
 | CLI-05 | Completar cadastro | erro de CPF | P0 |
 | CLI-06 | Permissões | localização, notificações | P0 |
@@ -93,6 +179,7 @@ Prioridade provisória, a confirmar na matriz P0/P1/P2.
 | CLI-43 | Remarcar | | P0 |
 | CLI-44 | Avaliar atendimento | | P0 |
 | CLI-45 | Sem agendamentos | | P0 |
+| CLI-46 | Lembrete | 24 h, 6 h, 2 h, 30 min | P0 |
 | CLI-50 | Favoritos | vazio | P0 |
 | CLI-51 | Notificações | vazio | P0 |
 | CLI-60 | Perfil | convidada | P0 |
