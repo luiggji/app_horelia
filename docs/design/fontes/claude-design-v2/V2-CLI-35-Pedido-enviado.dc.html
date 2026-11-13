@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-35 Pedido enviado · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+@keyframes hz-float{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;">
+<div aria-hidden="true" style="position:absolute;left:0;top:-90px;width:390px;height:390px;border-radius:50%;background:radial-gradient(closest-side,rgba(250,216,226,.8),rgba(250,216,226,0));"></div>
+<div style="height:47px;flex:none;"></div>
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:16px 20px 0;position:relative;">
+<div aria-hidden="true" style="position:relative;width:96px;height:96px;flex:none;">
+<div style="position:absolute;left:16px;top:16px;width:64px;height:64px;border-radius:50%;background:#FFFDFB;box-shadow:0 10px 24px rgba(107,59,82,.16);display:flex;align-items:center;justify-content:center;animation:hz-float 3.2s ease-in-out infinite alternate;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;color:#6B3B52;display:block;"><path d="M20 4.500 3.500 11l6.500 2.500L12.500 20z"/><path d="M10 13.500 20 4.500"/></svg>
+</div>
+<div style="position:absolute;left:4px;top:18px;width:10px;height:10px;border-radius:50%;background:#C9A1D9;animation:hz-float 2.6s ease-in-out infinite alternate-reverse;"></div>
+<div style="position:absolute;right:6px;top:8px;width:6px;height:6px;border-radius:50%;background:#B63B64;"></div>
+<div style="position:absolute;right:0;bottom:22px;width:8px;height:8px;border-radius:50%;background:#C9A7A3;"></div>
+</div>
+<h1 style="margin:6px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52;text-align:center;flex:none;">Pedido enviado</h1>
+<p style="margin:4px 0 0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;text-align:center;text-wrap:balance;flex:none;">Este salão confirma cada horário. Avisamos você assim que ele responder.</p>
+<div style="margin-top:18px;width:100%;border-radius:20px;background:#FFFDFB;box-shadow:0 12px 28px rgba(107,59,82,.12);position:relative;flex:none;">
+<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:#5E7A64;border-radius:20px 20px 0 0;">
+<div aria-hidden="true" style="width:44px;height:44px;border-radius:50%;background:#FFFDFB;display:flex;align-items:center;justify-content:center;flex:none;font-family:'Playfair Display',Georgia,serif;font-size:18px;line-height:24px;font-weight:600;color:#5E7A64;">BF</div>
+<div style="display:flex;flex-direction:column;flex:1;min-width:0;">
+<div style="font-family:'Playfair Display',Georgia,serif;font-size:18px;line-height:24px;font-weight:600;color:#FFFFFF;">Studio Bela Flor</div>
+<div style="font-size:12px;line-height:16px;font-weight:500;color:#FFFFFF;">Rua das Flores, 120 · Centro</div>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 10px;">
+<div style="display:flex;flex-direction:column;min-width:0;">
+<div style="font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:.6px;text-transform:uppercase;">Sexta</div>
+<div style="font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52;font-variant-numeric:lining-nums;">13 de novembro</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;flex:none;">
+<div style="font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:.6px;text-transform:uppercase;">Horário</div>
+<div style="font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52;font-variant-numeric:lining-nums;">15:00</div>
+</div>
+</div>
+<div style="display:flex;padding:0 16px 14px;">
+<div style="display:inline-flex;align-items:center;gap:6px;height:24px;border-radius:12px;background:#FBF0DC;color:#8A5A0B;padding:0 10px;font-size:12px;line-height:16px;font-weight:600;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;display:block;"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Aguardando o salão confirmar</div>
+</div>
+<div aria-hidden="true" style="position:relative;height:16px;">
+<div style="position:absolute;left:16px;right:16px;top:7px;border-top:2px dashed #EBDDDC;"></div>
+<div style="position:absolute;left:-8px;top:0;width:16px;height:16px;border-radius:50%;background:#F8F5F2;"></div>
+<div style="position:absolute;right:-8px;top:0;width:16px;height:16px;border-radius:50%;background:#F8F5F2;"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:12px 16px 14px;">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;line-height:20px;"><span style="font-weight:600;color:#45243A;">Escova modelada <span style="font-weight:400;color:#7A5A67;">· Ana Paula</span></span><span style="font-weight:400;color:#7A5A67;white-space:nowrap;">15:00</span></div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;line-height:20px;"><span style="font-weight:600;color:#45243A;">Manicure em gel <span style="font-weight:400;color:#7A5A67;">· Bianca</span></span><span style="font-weight:400;color:#7A5A67;white-space:nowrap;">15:45</span></div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;line-height:20px;padding-top:8px;border-top:1px solid #EBDDDC;"><span style="font-weight:400;color:#7A5A67;">Total, pago no salão</span><span style="font-weight:600;color:#6B3B52;white-space:nowrap;">R$ 145,00</span></div>
+</div>
+</div>
+<div style="display:flex;align-items:flex-start;gap:8px;margin-top:14px;width:100%;flex:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;color:#7A5A67;flex:none;display:block;margin-top:1px;"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/></svg>
+<div style="font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;">O horário fica reservado para você enquanto o salão responde.</div>
+</div>
+<div style="flex:1;min-height:8px;"></div>
+<a href="#" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;flex:none;width:100%;white-space:nowrap;background:#B63B64;color:#FFFFFF;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24);">Ver meus agendamentos</a>
+<a href="V2-CLI-10-Inicio.dc.html" style="height:44px;margin-bottom:34px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px;font-weight:600;color:#B63B64;text-decoration:none;flex:none;">Voltar para o Início</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

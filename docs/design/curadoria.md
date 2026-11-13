@@ -6,7 +6,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 
 - O dono revisou 39 das 41 telas na página de curadoria em 13/11/2026.
 - Decisões de escopo que saíram da revisão: **sem pagamento no app no MVP** (ADR-0010), sem selo "Verificado", sem estrelas por profissional, **mapa dentro do app**. Contato com o salão: só um link discreto de WhatsApp. Login sem SMS (ADR-0011).
-- Segunda rodada (v2): fluxo A refeito no Claude Design, na página "V2 · A · Primeira experiência", e aprovado pelo dono (splash neutra; login por Google, Apple e código por e-mail). Fluxo B completo na página "V2 · B · Início e descoberta": Início (topo, rolando e convidada), Descobrir (lista e mapa), filtros, busca com sugestões e os quatro estados da busca. Fluxo C completo na página "V2 · C · Estabelecimento": perfil do lugar (serviços, com e sem seleção), detalhe do serviço, equipe, perfil da profissional, avaliações (com e sem) e sobre. Código em `fontes/claude-design-v2/`. Próximos: D, E e F.
+- Segunda rodada (v2): fluxo A refeito no Claude Design, na página "V2 · A · Primeira experiência", e aprovado pelo dono (splash neutra; login por Google, Apple e código por e-mail). Fluxo B completo na página "V2 · B · Início e descoberta": Início (topo, rolando e convidada), Descobrir (lista e mapa), filtros, busca com sugestões e os quatro estados da busca. Fluxo C completo na página "V2 · C · Estabelecimento": perfil do lugar (serviços, com e sem seleção), detalhe do serviço, equipe, perfil da profissional, avaliações (com e sem) e sobre. Fluxo D completo na página "V2 · D · Agendar" (sem pagamento). A identidade do salão está na folha "DS-02 Identidade do salão". Código em `fontes/claude-design-v2/`. Próximos: E e F.
 
 ## Resumo das escolhas do dono
 
@@ -180,7 +180,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do Claude Design: serviços agrupados por categoria, "a partir de" e a barra fixa com total.
 - **Ajustar:** Uma só barra de topo (hoje há duas sobrepostas)
 - **Ajustar:** Espaço para a cor de destaque do salão (personalização B)
-- **V2:** feita na v2 (capa, abas, barra com total e a cor de destaque do salão).
+- **V2:** feita na v2 (capa fundida com a cor do salão, abas e barra com total).
 - Referências: [Stitch](fontes/stitch/telas/CLI-20-Perfil-do-lugar__60f962.jpg) · [Claude Design](fontes/claude-design/telas/CLI-20-Lugar-Servicos.jpg)
 
 ### CLI-21 Detalhe do serviço
@@ -197,7 +197,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Recomendação:** base Stitch. Cada profissional com foto, especialidade, próximo horário e os botões Ver perfil e Agendar.
 - **Aproveitar:** Do Claude Design: a lista compacta quando houver muitas profissionais.
 - **Ajustar:** Trocar "Falar no chat" por WhatsApp do salão (chat no app está fora do MVP)
-- **V2:** feita na v2 (sem estrelas por profissional).
+- **V2:** feita na v2 (prévia do portfólio em cada cartão, sem estrelas por profissional).
 - Referências: [Stitch](fontes/stitch/telas/CLI-22-Aba-Equipe__39e75f.jpg) · [Claude Design](fontes/claude-design/telas/CLI-22-Lugar-Equipe.jpg)
 
 ### CLI-23 Perfil da profissional
@@ -205,7 +205,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Stitch. Avaliar se a tela é necessária. Sem o selo "Disponível hoje". Rever comentários.
 - **Recomendação:** base Stitch. Foto, "Disponível hoje", especialidades, portfólio e avaliações: passa confiança.
 - **Ajustar:** Tirar a barra de topo quebrada
-- **V2:** feita na v2 (simples: foto, especialidades e portfólio).
+- **V2:** feita na v2 (portfólio com o serviço em cada foto e "Agendar este serviço").
 - Referências: [Stitch](fontes/stitch/telas/CLI-23-Perfil-da-profissional__1ea029.jpg) · [Claude Design](fontes/claude-design/telas/CLI-23-Perfil-profissional.jpg)
 
 ### CLI-24 Avaliações
@@ -232,6 +232,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Recomendação:** base Stitch. Uma seção por serviço, "Sem preferência" primeiro, foto e próximo horário de cada profissional.
 - **Aproveitar:** Do Claude Design: o topo do fluxo com "Passo 1 de 3" e a barra de progresso.
 - **Ajustar:** Tirar o código da tela do título ("Cli 30 Profissional") e o ícone de perfil
+- **V2:** feita na v2 (uma seção por serviço, "Sem preferência" primeiro).
 - Referências: [Stitch](fontes/stitch/telas/CLI-30-Profissional__d80952.jpg) · [Claude Design](fontes/claude-design/telas/CLI-30-Profissional.jpg)
 
 ### CLI-31 Data e horário
@@ -242,6 +243,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Ajustar:** Ano 2024 → 2026
 - **Ajustar:** Explicar ou tirar o rótulo "Horário duplo"
 - **Ajustar:** Tirar o código da tela do título
+- **V2:** feita na v2 (dias com bolinha de vagas e horários por período).
 - Referências: [Stitch](fontes/stitch/telas/CLI-31-Data-e-hor-rio__36f8b0.jpg) · [Claude Design](fontes/claude-design/telas/CLI-31-Data-horario.jpg)
 
 ### CLI-32 Dia sem horários
@@ -249,6 +251,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Mistura.
 - **Recomendação:** base Stitch. O Stitch já oferece a vaga mais próxima e a lista de espera na mesma tela: menos toques.
 - **Ajustar:** Tirar o código da tela do título
+- **V2:** feita na v2 (motivo, vagas mais próximas e lista de espera).
 - Referências: [Stitch](fontes/stitch/telas/CLI-32-Dia-sem-hor-rios__144d3d.jpg) · [Claude Design](fontes/claude-design/telas/CLI-32-Dia-sem-horarios.jpg)
 
 ### CLI-33 Revisão
@@ -259,6 +262,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Ajustar:** Tirar o emoji de "Quase lá"
 - **Ajustar:** Tirar o código da tela do título
 - **Escopo:** No MVP só existe a versão sem sinal.
+- **V2:** feita na v2 (sem sinal: roteiro, total e "você paga no salão").
 - Referências: [Stitch](fontes/stitch/telas/CLI-33-Revis-o__3136fd.jpg) · [Claude Design](fontes/claude-design/telas/CLI-33-Revisao.jpg)
 
 ### CLI-34 Pagamento por Pix
@@ -276,6 +280,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do Claude Design: a variação "Pedido enviado" (aguardando aprovação), redesenhada no estilo do Stitch.
 - **Ajustar:** Tirar o código da tela do título
 - **Escopo:** Sem a linha "sinal pago".
+- **V2:** feita na v2 (cartão com a faixa do salão; variação "Pedido enviado").
 - Referências: [Stitch](fontes/stitch/telas/CLI-35-Hor-rio-marcado__0499fa.jpg) · [Claude Design](fontes/claude-design/telas/CLI-35-Horario-marcado.jpg)
 
 ### CLI-36 Lista de espera
@@ -283,6 +288,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Stitch.
 - **Recomendação:** base Stitch. Explica como a lista funciona e por onde ela será avisada.
 - **Ajustar:** Tirar o código da tela do título
+- **V2:** feita na v2 (três passos, dias e períodos).
 - Referências: [Stitch](fontes/stitch/telas/CLI-36-Lista-de-espera__305780.jpg) · [Claude Design](fontes/claude-design/telas/CLI-36-Lista-de-espera.jpg)
 
 ### CLI-37 Horário indisponível
@@ -290,6 +296,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Mistura.
 - **Recomendação:** base Stitch. Sugere o horário mais próximo e a mesma hora com outra profissional.
 - **Ajustar:** A opção "mesma hora com outra profissional" só aparece se ela tiver escolhido "Sem preferência" ou aceitar trocar
+- **V2:** feita na v2 (horários mais próximos).
 - Referências: [Stitch](fontes/stitch/telas/CLI-37-Hor-rio-indispon-vel__4ec352.jpg) · [Claude Design](fontes/claude-design/telas/CLI-37-Horario-indisponivel.jpg)
 
 ## E · Agendamentos

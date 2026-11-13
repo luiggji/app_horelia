@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-31 Data e horário · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;">
+<div style="height:47px;flex:none;"></div>
+<div style="display:flex;align-items:center;gap:4px;height:56px;padding:0 20px 0 8px;flex:none;">
+<a href="V2-CLI-30-Profissional.dc.html" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52;text-decoration:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;flex:none;display:block;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></a>
+<div style="flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:600;color:#7A5A67;">Passo 2 de 3</div>
+<div style="display:flex;align-items:center;gap:8px;flex:none;">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;background:#5E7A64;display:flex;align-items:center;justify-content:center;flex:none;font-family:'Playfair Display',Georgia,serif;font-size:10px;line-height:12px;font-weight:600;color:#FFFFFF;">BF</span>
+<span style="font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;white-space:nowrap;">Studio Bela Flor</span>
+</div>
+</div>
+<div role="progressbar" aria-label="Passo 2 de 3" aria-valuenow="2" aria-valuemin="1" aria-valuemax="3" style="display:flex;gap:6px;padding:0 20px;flex:none;">
+<span style="flex:1;height:4px;border-radius:2px;background:#B63B64;display:block;"></span>
+<span style="flex:1;height:4px;border-radius:2px;background:#B63B64;display:block;"></span>
+<span style="flex:1;height:4px;border-radius:2px;background:#EBDDDC;display:block;"></span>
+</div>
+<div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:20px 20px 0;">
+<h1 style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52;flex:none;">Quando fica bom?</h1>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;flex:none;">
+<div style="font-size:14px;line-height:20px;font-weight:600;color:#45243A;">Novembro de 2026</div>
+<a href="#" style="height:44px;margin:-12px 0;display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;color:#B63B64;text-decoration:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;display:block;"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3v4M16 3v4"/></svg>Ver o mês</a>
+</div>
+<div role="radiogroup" aria-label="Dia" style="display:flex;justify-content:space-between;margin-top:12px;flex:none;">
+<button type="button" role="radio" aria-checked="false" aria-label="Quarta, 11, hoje, poucas vagas" style="width:44px;height:72px;border-radius:22px;border:1px solid #EBDDDC;background:#FFFDFB;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#45243A;"><span style="font-size:12px;line-height:16px;font-weight:500;color:#7A5A67;">Hoje</span><span style="font-size:18px;line-height:24px;font-weight:600;">11</span><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:#8A5A0B;display:block;"></span></button>
+<button type="button" role="radio" aria-checked="false" aria-label="Quinta, 12, com vagas" style="width:44px;height:72px;border-radius:22px;border:1px solid #EBDDDC;background:#FFFDFB;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#45243A;"><span style="font-size:12px;line-height:16px;font-weight:500;color:#7A5A67;">Qui</span><span style="font-size:18px;line-height:24px;font-weight:600;">12</span><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:#2F6B4F;display:block;"></span></button>
+<button type="button" role="radio" aria-checked="true" aria-label="Sexta, 13, com vagas, selecionado" style="width:44px;height:72px;border-radius:22px;border:1px solid #B63B64;background:#B63B64;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#FFFFFF;box-shadow:0 8px 16px rgba(182,59,100,.24);"><span style="font-size:12px;line-height:16px;font-weight:600;">Sex</span><span style="font-size:18px;line-height:24px;font-weight:600;">13</span><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:#FFFFFF;display:block;"></span></button>
+<button type="button" role="radio" aria-checked="false" aria-label="Sábado, 14, lotado" style="width:44px;height:72px;border-radius:22px;border:1px solid #EBDDDC;background:#FFFDFB;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#7A5A67;"><span style="font-size:12px;line-height:16px;font-weight:500;">Sáb</span><span style="font-size:18px;line-height:24px;font-weight:500;">14</span><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;border:1.5px solid #C9A7A3;display:block;"></span></button>
+<button type="button" disabled aria-label="Domingo, 15, fechado" style="width:44px;height:72px;border-radius:22px;border:1px dashed #EBDDDC;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#7A5A67;opacity:.6;"><span style="font-size:12px;line-height:16px;font-weight:500;">Dom</span><span style="font-size:18px;line-height:24px;font-weight:500;">15</span><span aria-hidden="true" style="width:6px;height:6px;display:block;"></span></button>
+<button type="button" role="radio" aria-checked="false" aria-label="Segunda, 16, com vagas" style="width:44px;height:72px;border-radius:22px;border:1px solid #EBDDDC;background:#FFFDFB;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#45243A;"><span style="font-size:12px;line-height:16px;font-weight:500;color:#7A5A67;">Seg</span><span style="font-size:18px;line-height:24px;font-weight:600;">16</span><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:#2F6B4F;display:block;"></span></button>
+<button type="button" role="radio" aria-checked="false" aria-label="Terça, 17, com vagas" style="width:44px;height:72px;border-radius:22px;border:1px solid #EBDDDC;background:#FFFDFB;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#45243A;"><span style="font-size:12px;line-height:16px;font-weight:500;color:#7A5A67;">Ter</span><span style="font-size:18px;line-height:24px;font-weight:600;">17</span><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:#2F6B4F;display:block;"></span></button>
+</div>
+<div style="display:flex;align-items:center;gap:14px;margin-top:10px;font-size:12px;line-height:16px;font-weight:400;color:#7A5A67;flex:none;">
+<span style="display:inline-flex;align-items:center;gap:6px;"><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:#2F6B4F;display:block;"></span>Com vagas</span>
+<span style="display:inline-flex;align-items:center;gap:6px;"><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:#8A5A0B;display:block;"></span>Poucas vagas</span>
+<span style="display:inline-flex;align-items:center;gap:6px;"><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;border:1.5px solid #C9A7A3;display:block;"></span>Lotado</span>
+</div>
+<h2 style="margin:18px 0 0;display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;flex:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;display:block;"><circle cx="12" cy="12" r="3.800"/><path d="M12 3.500v2M12 18.500v2M3.500 12h2M18.500 12h2M6 6l1.400 1.400M16.600 16.600 18 18M6 18l1.400-1.400M16.600 7.400 18 6"/></svg>Manhã</h2>
+<div role="radiogroup" aria-label="Horários da manhã" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;flex:none;">
+<button type="button" role="radio" aria-checked="false" style="height:44px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0;font-size:14px;line-height:20px;font-weight:500;cursor:pointer;">09:00</button>
+<button type="button" role="radio" aria-checked="false" style="height:44px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0;font-size:14px;line-height:20px;font-weight:500;cursor:pointer;">09:30</button>
+<button type="button" role="radio" aria-checked="false" style="height:44px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0;font-size:14px;line-height:20px;font-weight:500;cursor:pointer;">10:30</button>
+<button type="button" role="radio" aria-checked="false" style="height:44px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0;font-size:14px;line-height:20px;font-weight:500;cursor:pointer;">11:00</button>
+</div>
+<h2 style="margin:16px 0 0;display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;flex:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;display:block;"><path d="M6.500 15.500a5.500 5.500 0 0 1 11 0"/><path d="M3.500 18.500h17M12 5.500v2M5 9.500l1.400 1.400M19 9.500l-1.400 1.400"/></svg>Tarde</h2>
+<div role="radiogroup" aria-label="Horários da tarde" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;flex:none;">
+<button type="button" role="radio" aria-checked="false" style="height:44px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0;font-size:14px;line-height:20px;font-weight:500;cursor:pointer;">13:30</button>
+<button type="button" role="radio" aria-checked="false" style="height:44px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0;font-size:14px;line-height:20px;font-weight:500;cursor:pointer;">14:00</button>
+<button type="button" role="radio" aria-checked="true" style="height:44px;border-radius:22px;background:#B63B64;border:1px solid #B63B64;color:#FFFFFF;padding:0;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;box-shadow:0 8px 16px rgba(182,59,100,.24);">15:00</button>
+<button type="button" role="radio" aria-checked="false" style="height:44px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0;font-size:14px;line-height:20px;font-weight:500;cursor:pointer;">16:30</button>
+</div>
+<h2 style="margin:16px 0 0;display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;flex:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;display:block;"><path d="M19.500 14.500A7.500 7.500 0 0 1 9.500 4.500a7.500 7.500 0 1 0 10 10z"/></svg>Noite</h2>
+<div role="radiogroup" aria-label="Horários da noite" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;flex:none;">
+<button type="button" role="radio" aria-checked="false" style="height:44px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0;font-size:14px;line-height:20px;font-weight:500;cursor:pointer;">18:00</button>
+</div>
+<a href="V2-CLI-36-Lista-de-espera.dc.html" style="height:44px;margin-top:8px;display:inline-flex;align-items:center;align-self:flex-start;font-size:14px;line-height:20px;font-weight:600;color:#B63B64;text-decoration:none;flex:none;">Nenhum horário serve? Entrar na lista de espera</a>
+</div>
+<div style="display:flex;align-items:center;gap:16px;padding:12px 20px 34px;background:#FFFDFB;border-top:1px solid #EBDDDC;box-shadow:0 -8px 24px rgba(107,59,82,.06);flex:none;position:relative;">
+<div style="display:flex;flex-direction:column;flex:1;min-width:0;">
+<div style="font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;white-space:nowrap;">Sex, 13 nov · 15:00</div>
+<div style="font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;white-space:nowrap;">Termina às 17:00</div>
+</div>
+<a href="V2-CLI-33-Revisao.dc.html" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 36px;flex:none;white-space:nowrap;background:#B63B64;color:#FFFFFF;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24);">Continuar</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

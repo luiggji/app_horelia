@@ -354,7 +354,7 @@
     "base": "stitch",
     "note": "Sem botão de WhatsApp (o app existe para automatizar isso). Sem selo \"Verificado\". Tela muito importante: refinar bem."
    },
-   "v2": "feita na v2 (capa, abas, barra com total e a cor de destaque do salão)"
+   "v2": "feita na v2 (capa fundida com a cor do salão, abas e barra com total)"
   },
   {
    "code": "CLI-21",
@@ -396,7 +396,7 @@
     "base": "stitch",
     "note": "Sem estrelas por profissional (ou avaliar)."
    },
-   "v2": "feita na v2 (sem estrelas por profissional)"
+   "v2": "feita na v2 (prévia do portfólio em cada cartão, sem estrelas por profissional)"
   },
   {
    "code": "CLI-23",
@@ -418,7 +418,7 @@
     "base": "stitch",
     "note": "Avaliar se a tela é necessária. Sem o selo \"Disponível hoje\". Rever comentários."
    },
-   "v2": "feita na v2 (simples: foto, especialidades e portfólio)"
+   "v2": "feita na v2 (portfólio com o serviço em cada foto e \"Agendar este serviço\")"
   },
   {
    "code": "CLI-24",
@@ -481,7 +481,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (uma seção por serviço, \"Sem preferência\" primeiro)"
   },
   {
    "code": "CLI-31",
@@ -504,7 +505,8 @@
    "owner": {
     "base": "mix",
     "note": "A data e o horário do Claude Design são mais objetivos. Acrescentar detalhes do Stitch."
-   }
+   },
+   "v2": "feita na v2 (dias com bolinha de vagas e horários por período)"
   },
   {
    "code": "CLI-32",
@@ -525,7 +527,8 @@
    "owner": {
     "base": "mix",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (motivo, vagas mais próximas e lista de espera)"
   },
   {
    "code": "CLI-33",
@@ -549,7 +552,8 @@
     "base": "mix",
     "note": "Valor ao lado do R$, não embaixo. Pagar antes pode ser um problema: decidir a regra geral de pagamento."
    },
-   "scope": "No MVP só existe a versão sem sinal."
+   "scope": "No MVP só existe a versão sem sinal.",
+   "v2": "feita na v2 (sem sinal: roteiro, total e \"você paga no salão\")"
   },
   {
    "code": "CLI-34",
@@ -594,7 +598,8 @@
     "base": "stitch",
     "note": ""
    },
-   "scope": "Sem a linha \"sinal pago\"."
+   "scope": "Sem a linha \"sinal pago\".",
+   "v2": "feita na v2 (cartão com a faixa do salão; variação \"Pedido enviado\")"
   },
   {
    "code": "CLI-36",
@@ -615,7 +620,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (três passos, dias e períodos)"
   },
   {
    "code": "CLI-37",
@@ -636,7 +642,8 @@
    "owner": {
     "base": "mix",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (horários mais próximos)"
   },
   {
    "code": "CLI-40",

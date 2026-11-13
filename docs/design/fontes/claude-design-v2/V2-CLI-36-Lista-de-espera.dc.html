@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-36 Lista de espera · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;">
+<div style="height:47px;flex:none;"></div>
+<div style="display:flex;align-items:center;gap:4px;height:56px;padding:0 20px 0 8px;flex:none;">
+<a href="V2-CLI-32-Dia-sem-horarios.dc.html" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52;text-decoration:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;flex:none;display:block;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></a>
+<div style="flex:1;min-width:0;"></div>
+<div style="display:flex;align-items:center;gap:8px;flex:none;">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;background:#5E7A64;display:flex;align-items:center;justify-content:center;flex:none;font-family:'Playfair Display',Georgia,serif;font-size:10px;line-height:12px;font-weight:600;color:#FFFFFF;">BF</span>
+<span style="font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;white-space:nowrap;">Studio Bela Flor</span>
+</div>
+</div>
+<div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:4px 20px 0;">
+<h1 style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52;flex:none;">Lista de espera</h1>
+<p style="margin:6px 0 0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;flex:none;">Se abrir uma vaga, você fica sabendo na hora.</p>
+<div style="margin-top:16px;border-radius:16px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08);padding:14px 16px;display:flex;flex-direction:column;gap:12px;flex:none;">
+<div style="display:flex;align-items:flex-start;gap:12px;"><span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;background:#FAD8E2;color:#6B3B52;display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;line-height:16px;font-weight:600;">1</span><span style="font-size:14px;line-height:20px;color:#45243A;padding-top:2px;">Marque os dias e os períodos que servem para você.</span></div>
+<div style="display:flex;align-items:flex-start;gap:12px;"><span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;background:#FAD8E2;color:#6B3B52;display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;line-height:16px;font-weight:600;">2</span><span style="font-size:14px;line-height:20px;color:#45243A;padding-top:2px;">Quando alguém cancelar, avisamos quem está na lista.</span></div>
+<div style="display:flex;align-items:flex-start;gap:12px;"><span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;background:#FAD8E2;color:#6B3B52;display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;line-height:16px;font-weight:600;">3</span><span style="font-size:14px;line-height:20px;color:#45243A;padding-top:2px;">Quem confirmar primeiro fica com a vaga.</span></div>
+</div>
+<h2 id="dias" style="margin:20px 0 0;font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;flex:none;">Dias que servem</h2>
+<div role="group" aria-labelledby="dias" style="display:flex;gap:8px;margin-top:8px;flex:none;">
+<button type="button" aria-pressed="false" style="height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 14px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none;cursor:pointer;">Sex, 13</button>
+<button type="button" aria-pressed="true" style="height:40px;border-radius:20px;background:#B63B64;border:1px solid #B63B64;color:#FFFFFF;padding:0 14px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none;cursor:pointer;">Sáb, 14</button>
+<button type="button" aria-pressed="false" style="height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 14px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none;cursor:pointer;">Seg, 16</button>
+<button type="button" aria-pressed="false" style="height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 14px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none;cursor:pointer;">Ter, 17</button>
+</div>
+<h2 id="periodos" style="margin:18px 0 0;font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;flex:none;">Períodos</h2>
+<div role="group" aria-labelledby="periodos" style="display:flex;gap:8px;margin-top:8px;flex:none;">
+<button type="button" aria-pressed="true" style="height:40px;border-radius:20px;background:#B63B64;border:1px solid #B63B64;color:#FFFFFF;padding:0 16px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none;cursor:pointer;">Manhã</button>
+<button type="button" aria-pressed="true" style="height:40px;border-radius:20px;background:#B63B64;border:1px solid #B63B64;color:#FFFFFF;padding:0 16px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none;cursor:pointer;">Tarde</button>
+<button type="button" aria-pressed="false" style="height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 16px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none;cursor:pointer;">Noite</button>
+</div>
+<h2 style="margin:18px 0 0;font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;flex:none;">Seu pedido</h2>
+<div style="margin-top:8px;border-radius:16px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08);overflow:hidden;flex:none;">
+<div style="display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-bottom:1px solid #EBDDDC;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px;color:#6B3B52;flex:none;display:block;"><path d="M9 7h11M9 12h11M9 17h11M4.500 7h.01M4.500 12h.01M4.500 17h.01"/></svg>
+<div style="flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:400;color:#45243A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong style="font-weight:600;">Escova modelada</strong> e <strong style="font-weight:600;">Manicure em gel</strong></div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px;color:#6B3B52;flex:none;display:block;"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.500 2H5z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/></svg>
+<div style="flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:400;color:#45243A;">Aviso pela notificação do app e pelo WhatsApp</div>
+</div>
+</div>
+</div>
+<div style="padding:12px 20px 34px;background:#FFFDFB;border-top:1px solid #EBDDDC;box-shadow:0 -8px 24px rgba(107,59,82,.06);flex:none;position:relative;">
+<a href="#" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;width:100%;white-space:nowrap;background:#B63B64;color:#FFFFFF;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24);">Entrar na lista de espera</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
