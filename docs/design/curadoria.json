@@ -353,7 +353,8 @@
    "owner": {
     "base": "stitch",
     "note": "Sem botão de WhatsApp (o app existe para automatizar isso). Sem selo \"Verificado\". Tela muito importante: refinar bem."
-   }
+   },
+   "v2": "feita na v2 (capa, abas, barra com total e a cor de destaque do salão)"
   },
   {
    "code": "CLI-21",
@@ -372,7 +373,8 @@
    "owner": {
     "base": "stitch",
     "note": "O estabelecimento configura fotos e serviços: arquitetar isso no app Negócios. No MVP, salões-piloto."
-   }
+   },
+   "v2": "feita na v2 (variações e adicionais, sem sinal)"
   },
   {
    "code": "CLI-22",
@@ -393,7 +395,8 @@
    "owner": {
     "base": "stitch",
     "note": "Sem estrelas por profissional (ou avaliar)."
-   }
+   },
+   "v2": "feita na v2 (sem estrelas por profissional)"
   },
   {
    "code": "CLI-23",
@@ -414,7 +417,8 @@
    "owner": {
     "base": "stitch",
     "note": "Avaliar se a tela é necessária. Sem o selo \"Disponível hoje\". Rever comentários."
-   }
+   },
+   "v2": "feita na v2 (simples: foto, especialidades e portfólio)"
   },
   {
    "code": "CLI-24",
@@ -435,7 +439,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (fotos de clientes, resposta do salão e estado sem avaliações)"
   },
   {
    "code": "CLI-25",
@@ -454,7 +459,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (link discreto de WhatsApp e pagamento no salão)"
   },
   {
    "code": "CLI-30",

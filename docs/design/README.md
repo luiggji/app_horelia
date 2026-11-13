@@ -26,8 +26,9 @@ curadoria (https://claude.ai/artifact/ExbWibE7ZBz2ET8YrosYtp).
 
 **Segunda rodada (v2):** as telas finais são redesenhadas no Claude Design, em páginas
 "V2" do mesmo canvas, seguindo [`padroes-ux.md`](padroes-ux.md). O fluxo A está feito e
-aprovado, e o fluxo B está feito, à espera da revisão do dono (código em
-`fontes/claude-design-v2/`). Faltam C, D, E e F. As fotos vêm do projeto do Stitch.
+aprovado, o B está revisado e o C está feito, à espera da revisão do dono (código em
+`fontes/claude-design-v2/`). Faltam D, E e F. Cada tela é conferida renderizada em
+390 × 844 antes de ir para o canvas. As fotos vêm do projeto do Stitch.
 
 A fonte da verdade é o **código da tela V2**, guardado no repositório em
 `fontes/claude-design-v2/` e visível no canvas. Ele já traz os valores exatos de cor,

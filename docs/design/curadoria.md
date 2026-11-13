@@ -6,7 +6,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 
 - O dono revisou 39 das 41 telas na página de curadoria em 13/11/2026.
 - Decisões de escopo que saíram da revisão: **sem pagamento no app no MVP** (ADR-0010), sem selo "Verificado", sem estrelas por profissional, **mapa dentro do app**. Contato com o salão: só um link discreto de WhatsApp. Login sem SMS (ADR-0011).
-- Segunda rodada (v2): fluxo A refeito no Claude Design, na página "V2 · A · Primeira experiência", e aprovado pelo dono (splash neutra; login por Google, Apple e código por e-mail). Fluxo B completo na página "V2 · B · Início e descoberta": Início (topo, rolando e convidada), Descobrir (lista e mapa), filtros, busca com sugestões e os quatro estados da busca. Código em `fontes/claude-design-v2/`. Próximos: C, D, E e F.
+- Segunda rodada (v2): fluxo A refeito no Claude Design, na página "V2 · A · Primeira experiência", e aprovado pelo dono (splash neutra; login por Google, Apple e código por e-mail). Fluxo B completo na página "V2 · B · Início e descoberta": Início (topo, rolando e convidada), Descobrir (lista e mapa), filtros, busca com sugestões e os quatro estados da busca. Fluxo C completo na página "V2 · C · Estabelecimento": perfil do lugar (serviços, com e sem seleção), detalhe do serviço, equipe, perfil da profissional, avaliações (com e sem) e sobre. Código em `fontes/claude-design-v2/`. Próximos: D, E e F.
 
 ## Resumo das escolhas do dono
 
@@ -180,6 +180,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do Claude Design: serviços agrupados por categoria, "a partir de" e a barra fixa com total.
 - **Ajustar:** Uma só barra de topo (hoje há duas sobrepostas)
 - **Ajustar:** Espaço para a cor de destaque do salão (personalização B)
+- **V2:** feita na v2 (capa, abas, barra com total e a cor de destaque do salão).
 - Referências: [Stitch](fontes/stitch/telas/CLI-20-Perfil-do-lugar__60f962.jpg) · [Claude Design](fontes/claude-design/telas/CLI-20-Lugar-Servicos.jpg)
 
 ### CLI-21 Detalhe do serviço
@@ -187,6 +188,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Stitch. O estabelecimento configura fotos e serviços: arquitetar isso no app Negócios. No MVP, salões-piloto.
 - **Recomendação:** base Stitch. O Stitch valoriza o serviço: foto grande, "Mais pedido do mês", nota e título em Playfair.
 - **Aproveitar:** Do Claude Design: a lista de comprimentos mais limpa, com preço e duração alinhados.
+- **V2:** feita na v2 (variações e adicionais, sem sinal).
 - Referências: [Stitch](fontes/stitch/telas/CLI-21-Detalhe-do-servi-o__29681f.jpg) · [Claude Design](fontes/claude-design/telas/CLI-21-Detalhe-servico.jpg)
 
 ### CLI-22 Equipe
@@ -195,6 +197,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Recomendação:** base Stitch. Cada profissional com foto, especialidade, próximo horário e os botões Ver perfil e Agendar.
 - **Aproveitar:** Do Claude Design: a lista compacta quando houver muitas profissionais.
 - **Ajustar:** Trocar "Falar no chat" por WhatsApp do salão (chat no app está fora do MVP)
+- **V2:** feita na v2 (sem estrelas por profissional).
 - Referências: [Stitch](fontes/stitch/telas/CLI-22-Aba-Equipe__39e75f.jpg) · [Claude Design](fontes/claude-design/telas/CLI-22-Lugar-Equipe.jpg)
 
 ### CLI-23 Perfil da profissional
@@ -202,6 +205,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Stitch. Avaliar se a tela é necessária. Sem o selo "Disponível hoje". Rever comentários.
 - **Recomendação:** base Stitch. Foto, "Disponível hoje", especialidades, portfólio e avaliações: passa confiança.
 - **Ajustar:** Tirar a barra de topo quebrada
+- **V2:** feita na v2 (simples: foto, especialidades e portfólio).
 - Referências: [Stitch](fontes/stitch/telas/CLI-23-Perfil-da-profissional__1ea029.jpg) · [Claude Design](fontes/claude-design/telas/CLI-23-Perfil-profissional.jpg)
 
 ### CLI-24 Avaliações
@@ -209,6 +213,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Stitch.
 - **Recomendação:** base Stitch. Filtros (Todas, Com fotos, por nicho), fotos e a resposta do salão destacada.
 - **Ajustar:** O cartão "Já visitou? Avaliar" só aparece para quem concluiu atendimento ali
+- **V2:** feita na v2 (fotos de clientes, resposta do salão e estado sem avaliações).
 - Referências: [Stitch](fontes/stitch/telas/CLI-24-Aba-Avalia-es__ccc6dd.jpg) · [Claude Design](fontes/claude-design/telas/CLI-24-Lugar-Avaliacoes.jpg)
 
 ### CLI-25 Sobre
@@ -216,6 +221,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Stitch.
 - **Recomendação:** base Stitch. Seções em cartões, com fotos do espaço e comodidades em grade.
 - **Aproveitar:** Do Claude Design: as políticas em lista curta e o mapa pequeno com "Como chegar".
+- **V2:** feita na v2 (link discreto de WhatsApp e pagamento no salão).
 - Referências: [Stitch](fontes/stitch/telas/CLI-25-Aba-Sobre__5e9c45.jpg) · [Claude Design](fontes/claude-design/telas/CLI-25-Lugar-Sobre.jpg)
 
 ## D · Agendar

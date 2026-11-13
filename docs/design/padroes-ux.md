@@ -68,6 +68,24 @@ No **mapa**, o topo (título, busca e chips) é o mesmo da lista: só o miolo tr
 tocado fica com o marcador em ameixa e maior, e o cartão dele aparece embaixo, acima da
 barra inferior.
 
+## 6.1 Perfil do lugar
+
+- A capa abre a tela (280 px) e o conteúdo sobe por cima dela, com cantos arredondados.
+  Voltar, compartilhar e favoritar ficam em círculos brancos sobre a foto.
+- Ordem do cabeçalho: nome em Playfair, tipos de serviço, nota do lugar com distância,
+  "Aberto · fecha às 19:00" e "Como chegar".
+- Quatro abas: Serviços, Equipe, Avaliações e Sobre. Ao rolar, o topo vira uma barra
+  com voltar, o nome e as abas, sempre fixos.
+- **Cor de destaque do salão:** aparece no monograma do salão, no tracinho ao lado de
+  cada categoria e na borda da resposta do salão nas avaliações. Botões, abas e chips
+  continuam em framboesa.
+- Serviço em cartão com foto, duração e preço ("a partir de" quando varia). O "+" vira
+  um visto em framboesa quando o serviço é escolhido, e o cartão ganha borda.
+- Barra de baixo: com serviços escolhidos, mostra quantidade, duração, total e
+  "Continuar". Em Avaliações e Sobre, um botão "Agendar". Em Equipe, cada profissional
+  tem o próprio "Agendar" (contorno), sem botão de rodapé.
+- Contato: um link de WhatsApp na aba Sobre, com o lembrete "Para agendar, use o app".
+
 ## 7. Estados sempre explicados
 
 - **Carregando:** padrão em `DS-01 Carregamento` (carregador da marca, esqueleto, botão).

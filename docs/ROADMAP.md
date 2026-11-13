@@ -59,8 +59,10 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Dono aprovou a V2 do fluxo A: splash neutra (A), login sem SMS (ADR-0011)
 - [x] V2 do fluxo B, primeira parte: Início (topo e rolando), Descobrir em lista e em mapa
 - [x] V2 do fluxo B, restante: Início para convidada, filtros, busca com sugestões e estados
-- [ ] Dono revisa a V2 do fluxo B
-- [ ] V2 dos fluxos C, D (sem pagamento), E e F
+- [x] Dono revisou a V2 do fluxo B (título do Descobrir corrigido nas telas de lista e mapa)
+- [x] V2 do fluxo C: perfil do lugar, detalhe do serviço, equipe, profissional, avaliações e sobre
+- [ ] Dono revisa a V2 do fluxo C
+- [ ] V2 dos fluxos D (sem pagamento), E e F
 - [x] Logo em SVG (`references/logo/`) e kit de anexos para as ferramentas de design (`design/kit/`)
 - [x] Mockup original em `references/mockups/`
 

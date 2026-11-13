@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-21 Detalhe do serviço · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;">
+<div style="position:relative;height:216px;flex:none;">
+<img src="/_blob/fbc6124581a76ffcf356b2edb92da3f4" alt="Cabelo escuro, liso e brilhante depois da progressiva" style="width:390px;height:216px;object-fit:cover;object-position:50% 30%;display:block;">
+<div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;height:110px;background:linear-gradient(180deg,rgba(69,36,58,.42),rgba(69,36,58,0));"></div>
+<a href="V2-CLI-20-Lugar-Servicos.dc.html" aria-label="Voltar" style="position:absolute;left:12px;top:51px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;"><span style="width:40px;height:40px;border-radius:50%;background:rgba(255,253,251,.95);box-shadow:0 4px 12px rgba(69,36,58,.2);display:flex;align-items:center;justify-content:center;color:#6B3B52;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px;display:block;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></span></a>
+</div>
+<div style="margin-top:-20px;border-radius:28px 28px 0 0;background:#F8F5F2;position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:20px 20px 0;">
+<h1 style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52;flex:none;">Progressiva</h1>
+<div style="font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;margin-top:2px;flex:none;">Cabelo · Studio Bela Flor</div>
+<p style="margin:8px 0 0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;flex:none;">Alisa e reduz o volume. O efeito dura até 4 meses.</p>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:20px;flex:none;">
+<h2 id="comprimento" style="margin:0;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Escolha o comprimento</h2>
+<div style="font-size:12px;line-height:16px;font-weight:500;color:#7A5A67;">Obrigatório</div>
+</div>
+<div role="radiogroup" aria-labelledby="comprimento" style="margin-top:8px;border-radius:16px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08);overflow:hidden;flex:none;">
+<button type="button" role="radio" aria-checked="false" style="width:100%;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;border:0;border-bottom:1px solid #EBDDDC;background:transparent;cursor:pointer;text-align:left;color:#45243A;">
+<span aria-hidden="true" style="width:22px;height:22px;border-radius:50%;border:1.5px solid #C9A7A3;display:block;flex:none;"></span>
+<span style="flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:400;">Curto</span>
+<span style="width:52px;font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;text-align:right;flex:none;">2h</span>
+<span style="width:88px;font-size:14px;line-height:20px;font-weight:600;color:#45243A;text-align:right;flex:none;white-space:nowrap;">R$ 180,00</span>
+</button>
+<button type="button" role="radio" aria-checked="true" style="width:100%;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;border:0;border-bottom:1px solid #EBDDDC;background:transparent;cursor:pointer;text-align:left;color:#45243A;">
+<span aria-hidden="true" style="width:22px;height:22px;border-radius:50%;border:1.5px solid #B63B64;display:flex;align-items:center;justify-content:center;flex:none;"><span style="width:12px;height:12px;border-radius:50%;background:#B63B64;display:block;"></span></span>
+<span style="flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Médio</span>
+<span style="width:52px;font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;text-align:right;flex:none;">2h30</span>
+<span style="width:88px;font-size:14px;line-height:20px;font-weight:600;color:#45243A;text-align:right;flex:none;white-space:nowrap;">R$ 220,00</span>
+</button>
+<button type="button" role="radio" aria-checked="false" style="width:100%;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;border:0;background:transparent;cursor:pointer;text-align:left;color:#45243A;">
+<span aria-hidden="true" style="width:22px;height:22px;border-radius:50%;border:1.5px solid #C9A7A3;display:block;flex:none;"></span>
+<span style="flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:400;">Longo</span>
+<span style="width:52px;font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;text-align:right;flex:none;">3h</span>
+<span style="width:88px;font-size:14px;line-height:20px;font-weight:600;color:#45243A;text-align:right;flex:none;white-space:nowrap;">R$ 280,00</span>
+</button>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:20px;flex:none;">
+<h2 style="margin:0;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Adicionais</h2>
+<div style="font-size:12px;line-height:16px;font-weight:500;color:#7A5A67;">Opcional</div>
+</div>
+<div style="margin-top:8px;border-radius:16px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08);overflow:hidden;flex:none;">
+<button type="button" role="checkbox" aria-checked="false" style="width:100%;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;border:0;background:transparent;cursor:pointer;text-align:left;color:#45243A;">
+<span aria-hidden="true" style="width:22px;height:22px;border-radius:7px;border:1.5px solid #C9A7A3;display:block;flex:none;"></span>
+<span style="flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:400;">Hidratação</span>
+<span style="width:52px;font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;text-align:right;flex:none;white-space:nowrap;">20 min</span>
+<span style="width:88px;font-size:14px;line-height:20px;font-weight:600;color:#45243A;text-align:right;flex:none;white-space:nowrap;">+ R$ 40,00</span>
+</button>
+</div>
+<div style="display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:12px 14px;border-radius:16px;background:#FAD8E2;flex:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;color:#6B3B52;flex:none;display:block;"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/></svg>
+<div style="font-size:14px;line-height:20px;font-weight:400;color:#45243A;flex:1;min-width:0;"><strong style="font-weight:600;color:#6B3B52;">Antes de vir:</strong> venha com o cabelo lavado e sem creme.</div>
+</div>
+</div>
+<div style="padding:12px 20px 34px;background:#FFFDFB;border-top:1px solid #EBDDDC;box-shadow:0 -8px 24px rgba(107,59,82,.06);flex:none;position:relative;">
+<a href="V2-CLI-20-Lugar-Servicos-selecao.dc.html" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;width:100%;white-space:nowrap;background:#B63B64;color:#FFFFFF;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24);">Adicionar · R$ 220,00</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
