@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DS-00 Fundamentos - Horélia Design System</title>
+  <!-- Google Fonts: Playfair Display & Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            framboesa: '#B63B64',
+            ameixa: '#6B3B52',
+            tinta: '#45243A',
+            apoio: '#7A5A67',
+            offwhite: '#F8F5F2',
+            superficie: '#FFFDFB',
+            rosabebe: '#FAD8E2',
+            lilas: '#C9A1D9',
+            taupe: '#C9A7A3',
+            linha: '#EBDDDC',
+            sucesso: {
+              DEFAULT: '#2F6B4F',
+              bg: '#E4F0E8'
+            },
+            alerta: {
+              DEFAULT: '#8A5A0B',
+              bg: '#FBF0DC'
+            },
+            erro: {
+              DEFAULT: '#A3262E',
+              bg: '#FBE9E7'
+            }
+          },
+          fontFamily: {
+            playfair: ['"Playfair Display"', 'serif'],
+            montserrat: ['Montserrat', 'sans-serif'],
+          },
+          boxShadow: {
+            horelia: '0 8px 24px rgba(107, 59, 82, 0.08)',
+            'horelia-sm': '0 4px 12px rgba(107, 59, 82, 0.06)',
+            'horelia-lg': '0 12px 32px rgba(107, 59, 82, 0.12)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8F5F2;
+      color: #45243A;
+      font-family: 'Montserrat', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #EBDDDC;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-8 lg:p-12 min-h-screen">
+
+  <div class="max-w-6xl mx-auto space-y-12">
+
+    <!-- HEADER / BRAND IDENTITY -->
+    <header class="bg-superficie rounded-3xl p-6 sm:p-10 border border-linha shadow-horelia flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-6">
+        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCb-M9hdrbYJI_DIMWEIjCxgrNbhwnbPxY-7O2KBfsiwzN6h0V-iGZtYY3sp7AqVP6kkthGpHiHds8mjZlaEUcePVhEh5wbeRauM2gmWN_N05naErMedBamaLzm4xvSu8YNoAfwmtqyiwPPz6c7gUGNGz0MPGYekagJYbnFTC1FSzgYqqOT4nj1w_MNGA3GnukeqDmjMZjzByH5_MElvuvSu_mb0AXGN_VIQZ1lml7VfN3Jnhcudbr3" alt="Símbolo Horélia" class="w-20 h-20 object-contain drop-shadow-sm">
+        <div>
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 bg-rosabebe text-framboesa text-xs font-semibold rounded-full tracking-wide">DESIGN SYSTEM v1.0</span>
+            <span class="text-apoio text-xs">Mobile 390 × 844 · Tema Claro</span>
+          </div>
+          <h1 class="font-playfair text-3xl sm:text-4xl text-ameixa font-semibold mt-1">DS-00 Fundamentos</h1>
+          <p class="text-apoio text-sm mt-1">Horélia — Beleza no seu tempo · Guia definitivo de componentes e tokens para o app</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 self-stretch md:self-auto justify-end border-t md:border-t-0 border-linha pt-4 md:pt-0">
+        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4EHMceT4hYDaGjzmEk8Qcv4XDRz9K0nJ6pfTYBM7ett7WQJYF6YmlhdUNSbA5ceRZyoEMZhEWhFzNYoxytrfspwEFCSaMZMb7tPLcX58dPBcVHLF4MQq-uc7c-aSyjvUVtvqWbOtdAGzCqGq8ExUwAMpChHPJbx7XyGL8R86pqVXk_SQycTWF0qyVAO6NoUVFwM5Vs9bl6MBafxUHNaAL42ZcBwadfs0kXT_C7ziYgMqz8dGOZh5w" alt="Logo Horélia" class="h-14 object-contain">
+      </div>
+    </header>
+
+    <!-- 1. PALETA DE CORES -->
+    <section class="bg-superficie rounded-3xl p-6 sm:p-8 border border-linha shadow-horelia space-y-6">
+      <div class="border-b border-linha pb-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-framboesa uppercase tracking-wider">01. Tokens de Cor</span>
+          <h2 class="font-playfair text-2xl text-ameixa font-semibold">Paleta Exclusiva</h2>
+        </div>
+        <span class="text-xs text-apoio bg-rosabebe/40 px-3 py-1 rounded-full">Sem gradientes · Sem cinza frio</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <!-- Framboesa -->
+        <div class="p-3 bg-offwhite rounded-2xl border border-linha space-y-2">
+          <div class="h-16 rounded-xl bg-framboesa flex items-center justify-center text-white text-xs font-semibold shadow-sm">#B63B64</div>
+          <div>
+            <div class="font-semibold text-sm text-tinta">Framboesa</div>
+            <div class="text-xs text-apoio">Ações principais, abas e seleção</div>
+          </div>
+        </div>
+
+        <!-- Ameixa -->
+        <div class="p-3 bg-offwhite rounded-2xl border border-linha space-y-2">
+          <div class="h-16 rounded-xl bg-ameixa flex items-center justify-center text-white text-xs font-semibold shadow-sm">#6B3B52</div>
+          <div>
+            <div class="font-semibold text-sm text-tinta">Ameixa</div>
+            <div class="text-xs text-apoio">Títulos estruturais e ícones</div>
+          </div>
+        </div>
+
+        <!-- Tinta -->
+        <div class="p-3 bg-offwhite rounded-2xl border border-linha space-y-2">
+          <div class="h-16 rounded-xl bg-tinta flex items-center justify-center text-white text-xs font-semibold shadow-sm">#45243A</div>
+          <div>
+            <div class="font-semibold text-sm text-tinta">Tinta</div>
+            <div class="text-xs text-apoio">Corpo de texto e alta legibilidade</div>
+          </div>
+        </div>
+
+        <!-- Apoio -->
+        <div class="p-3 bg-offwhite rounded-2xl border border-linha space-y-2">
+          <div class="h-16 rounded-xl bg-apoio flex items-center justify-center text-white text-xs font-semibold shadow-sm">#7A5A67</div>
+          <div>
+            <div class="font-semibold text-sm text-tinta">Apoio</div>
+            <div class="text-xs text-apoio">Texto secundário e legendas</div>
+          </div>
+        </div>
+
+        <!-- Rosa Bebê -->
+        <div class="p-3 bg-offwhite rounded-2xl border border-linha space-y-2">
+          <div class="h-16 rounded-xl bg-rosabebe flex items-center justify-center text-tinta text-xs font-semibold border border-linha/50">#FAD8E2</div>
+          <div>
+            <div class="font-semibold text-sm text-tinta">Rosa Bebê</div>
+            <div class="text-xs text-apoio">Fundos de destaque, chips, selos</div>
+          </div>
+        </div>
+
+        <!-- Off-white -->
+        <div class="p-3 bg-offwhite rounded-2xl border border-linha space-y-2">
+          <div class="h-16 rounded-xl bg-offwhite border border-linha flex items-center justify-center text-tinta text-xs font-semibold">#F8F5F2</div>
+          <div>
+            <div class="font-semibold text-sm text-tinta">Off-white</div>
+            <div class="text-xs text-apoio">Plano de fundo de todas as telas</div>
+          </div>
+        </div>
+
+        <!-- Superfície -->
+        <div class="p-3 bg-offwhite rounded-2xl border border-linha space-y-2">
+          <div class="h-16 rounded-xl bg-superficie border border-linha flex items-center justify-center text-tinta text-xs font-semibold">#FFFDFB</div>
+          <div>
+            <div class="font-semibold text-sm text-tinta">Superfície</div>
+            <div class="text-xs text-apoio">Cartões, painéis e sheets</div>
+          </div>
+        </div>
+
+        <!-- Lilás -->
+        <div class="p-3 bg-offwhite rounded-2xl border border-linha space-y-2">
+          <div class="h-16 rounded-xl bg-lilas flex items-center justify-center text-tinta text-xs font-semibold">#C9A1D9</div>
+          <div>
+            <div class="font-semibold text-sm text-tinta">Lilás (Decorativo)</div>
+            <div class="text-xs text-apoio">Tags de categorias (nunca texto)</div>
+          </div>
+        </div>
+
+        <!-- Taupe & Linha -->
+        <div class="p-3 bg-offwhite rounded-2xl border border-linha space-y-2">
+          <div class="h-16 rounded-xl bg-taupe flex items-center justify-center text-white text-xs font-semibold">#C9A7A3</div>
+          <div>
+            <div class="font-semibold text-sm text-tinta">Taupe</div>
+            <div class="text-xs text-apoio">Bordas sutis (nunca texto)</div>
+          </div>
+        </div>
+
+        <!-- Linha -->
+        <div class="p-3 bg-offwhite rounded-2xl border border-linha space-y-2">
+          <div class="h-16 rounded-xl bg-linha flex items-center justify-center text-tinta text-xs font-semibold">#EBDDDC</div>
+          <div>
+            <div class="font-semibold text-sm text-tinta">Linha</div>
+            <div class="text-xs text-apoio">Divisores e bordas passivas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cores de Feedback / Semânticas -->
+      <div class="pt-2">
+        <h4 class="text-xs font-bold text-ameixa uppercase tracking-wider mb-3">Feedback Semântico</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="flex items-center gap-3 p-3 bg-sucesso-bg rounded-xl border border-sucesso/20">
+            <div class="w-10 h-10 rounded-lg bg-sucesso flex items-center justify-center text-white"><i class="ph ph-check-circle text-xl"></i></div>
+            <div>
+              <div class="text-xs font-bold text-sucesso">Sucesso: #2F6B4F</div>
+              <div class="text-xs text-sucesso/80">Fundo: #E4F0E8 (Confirmado, pago)</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 p-3 bg-alerta-bg rounded-xl border border-alerta/20">
+            <div class="w-10 h-10 rounded-lg bg-alerta flex items-center justify-center text-white"><i class="ph ph-warning-circle text-xl"></i></div>
+            <div>
+              <div class="text-xs font-bold text-alerta">Alerta: #8A5A0B</div>
+              <div class="text-xs text-alerta/80">Fundo: #FBF0DC (Aguardando sinal)</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 p-3 bg-erro-bg rounded-xl border border-erro/20">
+            <div class="w-10 h-10 rounded-lg bg-erro flex items-center justify-center text-white"><i class="ph ph-x-circle text-xl"></i></div>
+            <div>
+              <div class="text-xs font-bold text-erro">Erro: #A3262E</div>
+              <div class="text-xs text-erro/80">Fundo: #FBE9E7 (Cancelado, erro)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ESCALA TIPOGRÁFICA -->
+    <section class="bg-superficie rounded-3xl p-6 sm:p-8 border border-linha shadow-horelia space-y-6">
+      <div class="border-b border-linha pb-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-framboesa uppercase tracking-wider">02. Tipografia</span>
+          <h2 class="font-playfair text-2xl text-ameixa font-semibold">Hierarquia Visual</h2>
+        </div>
+        <span class="text-xs text-apoio bg-rosabebe/40 px-3 py-1 rounded-full">Playfair Display 600 + Montserrat</span>
+      </div>
+
+      <div class="space-y-4 divide-y divide-linha">
+        <div class="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-2">
+          <div class="w-48 text-xs text-apoio font-mono">Display / 32px · W600</div>
+          <div class="flex-1 font-playfair font-semibold text-[32px] leading-tight text-ameixa">
+            Beleza no seu tempo
+          </div>
+          <div class="text-xs text-apoio">Playfair Display 600 · Título de Destaque</div>
+        </div>
+
+        <div class="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-2">
+          <div class="w-48 text-xs text-apoio font-mono">Título H1 / 22px · W600</div>
+          <div class="flex-1 font-montserrat font-semibold text-[22px] leading-snug text-ameixa">
+            Agende com especialistas de confiança
+          </div>
+          <div class="text-xs text-apoio">Montserrat 600 · Títulos de Tela</div>
+        </div>
+
+        <div class="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-2">
+          <div class="w-48 text-xs text-apoio font-mono">Título H2 / 18px · W600</div>
+          <div class="flex-1 font-montserrat font-semibold text-[18px] text-ameixa">
+            Studio Bela Flor — Santo Antônio da Platina
+          </div>
+          <div class="text-xs text-apoio">Montserrat 600 · Títulos de Seção</div>
+        </div>
+
+        <div class="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-2">
+          <div class="w-48 text-xs text-apoio font-mono">Texto Médio / 16px · W500</div>
+          <div class="flex-1 font-montserrat font-medium text-[16px] text-tinta">
+            Manicure em gel com esmaltação e cuticulagem completa.
+          </div>
+          <div class="text-xs text-apoio">Montserrat 500 · Leitura / Destaque</div>
+        </div>
+
+        <div class="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-2">
+          <div class="w-48 text-xs text-apoio font-mono">Texto Base / 14px · W400</div>
+          <div class="flex-1 font-montserrat font-normal text-[14px] text-tinta leading-relaxed">
+            Cancelamento gratuito até 24 horas antes do horário. O salão oferece café especial, wi-fi e ambiente com ar condicionado.
+          </div>
+          <div class="text-xs text-apoio">Montserrat 400 · Texto Corrido</div>
+        </div>
+
+        <div class="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-2">
+          <div class="w-48 text-xs text-apoio font-mono">Legenda / 12px · W500</div>
+          <div class="flex-1 font-montserrat font-medium text-[12px] text-apoio">
+             sex, 13 de nov às 14:30 · 450 m de você · 128 avaliações
+          </div>
+          <div class="text-xs text-apoio">Montserrat 500 · Mínimo permitido (12px)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BOTÕES & ESTADOS -->
+    <section class="bg-superficie rounded-3xl p-6 sm:p-8 border border-linha shadow-horelia space-y-6">
+      <div class="border-b border-linha pb-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-framboesa uppercase tracking-wider">03. Componentes de Ação</span>
+          <h2 class="font-playfair text-2xl text-ameixa font-semibold">Botões (Pílula · Altura 52px)</h2>
+        </div>
+        <span class="text-xs text-apoio bg-rosabebe/40 px-3 py-1 rounded-full">Touch Target ≥ 44x44px</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Botão Primário -->
+        <div class="space-y-3">
+          <div class="text-xs font-bold text-ameixa uppercase tracking-wider">Principal (Framboesa)</div>
+          
+          <button class="w-full h-[52px] px-6 rounded-full bg-framboesa text-white font-montserrat font-semibold text-sm flex items-center justify-center gap-2 shadow-sm hover:brightness-95 transition-all">
+            <span>Continuar</span>
+            <i class="ph ph-arrow-right text-lg"></i>
+          </button>
+          
+          <button class="w-full h-[52px] px-6 rounded-full bg-framboesa/90 text-white font-montserrat font-semibold text-sm flex items-center justify-center gap-2 ring-4 ring-rosabebe transition-all">
+            <span>Pressionado / Foco</span>
+          </button>
+
+          <button disabled class="w-full h-[52px] px-6 rounded-full bg-taupe/40 text-apoio/60 font-montserrat font-semibold text-sm flex items-center justify-center gap-2 cursor-not-allowed">
+            <span>Desabilitado</span>
+          </button>
+
+          <button class="w-full h-[52px] px-6 rounded-full bg-framboesa text-white font-montserrat font-semibold text-sm flex items-center justify-center gap-2">
+            <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Carregando...</span>
+          </button>
+        </div>
+
+        <!-- Botão Secundário -->
+        <div class="space-y-3">
+          <div class="text-xs font-bold text-ameixa uppercase tracking-wider">Secundário (Contorno)</div>
+          
+          <button class="w-full h-[52px] px-6 rounded-full bg-transparent border-2 border-framboesa text-framboesa font-montserrat font-semibold text-sm flex items-center justify-center gap-2 hover:bg-rosabebe/30 transition-all">
+            <i class="ph ph-calendar text-lg"></i>
+            <span>Adicionar ao calendário</span>
+          </button>
+
+          <button class="w-full h-[52px] px-6 rounded-full bg-rosabebe/40 border-2 border-framboesa text-framboesa font-montserrat font-semibold text-sm flex items-center justify-center gap-2">
+            <span>Pressionado / Ativo</span>
+          </button>
+
+          <button disabled class="w-full h-[52px] px-6 rounded-full bg-transparent border-2 border-linha text-apoio/50 font-montserrat font-semibold text-sm flex items-center justify-center gap-2 cursor-not-allowed">
+            <span>Desabilitado</span>
+          </button>
+
+          <button class="w-full h-[52px] px-6 rounded-full bg-transparent border-2 border-framboesa text-framboesa font-montserrat font-semibold text-sm flex items-center justify-center gap-2">
+            <svg class="animate-spin h-5 w-5 text-framboesa" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Processando...</span>
+          </button>
+        </div>
+
+        <!-- Botão de Texto & Especial -->
+        <div class="space-y-3">
+          <div class="text-xs font-bold text-ameixa uppercase tracking-wider">Botão de Texto & Perigo</div>
+          
+          <button class="w-full h-[52px] px-6 rounded-full text-framboesa font-montserrat font-semibold text-sm flex items-center justify-center gap-2 hover:bg-rosabebe/20 transition-all">
+            <span>Continuar como convidada</span>
+          </button>
+
+          <button class="w-full h-[52px] px-6 rounded-full text-erro font-montserrat font-semibold text-sm flex items-center justify-center gap-2 hover:bg-erro-bg/60 transition-all">
+            <i class="ph ph-trash text-lg"></i>
+            <span>Cancelar agendamento</span>
+          </button>
+
+          <div class="pt-2">
+            <div class="text-xs text-apoio mb-2">Botões de Terceiros (Entrada)</div>
+            <button class="w-full h-[52px] px-6 rounded-full bg-white border border-linha text-tinta font-montserrat font-medium text-sm flex items-center justify-center gap-3 shadow-horelia-sm">
+              <i class="ph ph-google-logo text-xl text-framboesa"></i>
+              <span>Continuar com Google</span>
+              <span class="text-[10px] bg-rosabebe text-framboesa px-2 py-0.5 rounded-full font-bold ml-auto">Último acesso</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CAMPOS DE TEXTO & INPUTS -->
+    <section class="bg-superficie rounded-3xl p-6 sm:p-8 border border-linha shadow-horelia space-y-6">
+      <div class="border-b border-linha pb-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-framboesa uppercase tracking-wider">04. Formulários</span>
+          <h2 class="font-playfair text-2xl text-ameixa font-semibold">Campos de Texto (52px · Raio 14px)</h2>
+        </div>
+        <span class="text-xs text-apoio bg-rosabebe/40 px-3 py-1 rounded-full">Bordas Taupe / Linha</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Vazio -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-tinta">Celular</label>
+          <div class="h-[52px] px-4 rounded-[14px] bg-white border border-linha flex items-center gap-3 focus-within:border-framboesa transition-all">
+            <span class="text-xs font-semibold text-apoio">+55</span>
+            <input type="text" placeholder="(43) 99999-0000" class="w-full bg-transparent text-sm text-tinta placeholder-apoio/50 outline-none">
+          </div>
+          <span class="text-[11px] text-apoio">Estado inicial vazio</span>
+        </div>
+
+        <!-- Em Foco -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-tinta">Nome completo</label>
+          <div class="h-[52px] px-4 rounded-[14px] bg-white border-2 border-framboesa ring-4 ring-rosabebe/40 flex items-center gap-3">
+            <input type="text" value="Marina S" class="w-full bg-transparent text-sm text-tinta font-medium outline-none">
+            <div class="w-1.5 h-5 bg-framboesa animate-pulse"></div>
+          </div>
+          <span class="text-[11px] text-framboesa font-medium">Estado em foco / digitação</span>
+        </div>
+
+        <!-- Preenchido / Sucesso -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-tinta">E-mail</label>
+          <div class="h-[52px] px-4 rounded-[14px] bg-white border border-taupe flex items-center justify-between gap-3">
+            <span class="text-sm text-tinta font-medium">marina.souza@gmail.com</span>
+            <i class="ph ph-check-circle text-sucesso text-lg"></i>
+          </div>
+          <span class="text-[11px] text-sucesso font-medium">Validado com sucesso</span>
+        </div>
+
+        <!-- Com Erro -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-erro">Código de verificação</label>
+          <div class="h-[52px] px-4 rounded-[14px] bg-erro-bg/50 border-2 border-erro flex items-center justify-between gap-3">
+            <span class="text-sm font-semibold text-erro tracking-widest">4 8 2 0 1 9</span>
+            <i class="ph ph-warning-circle text-erro text-lg"></i>
+          </div>
+          <span class="text-[11px] text-erro font-medium">Código incorreto. Confira e tente de novo.</span>
+        </div>
+      </div>
+
+      <!-- Caixa de Seleção (Checkboxes) -->
+      <div class="pt-4 border-t border-linha">
+        <div class="text-xs font-bold text-ameixa uppercase tracking-wider mb-3">Caixas de Seleção & Switches</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="flex items-start gap-3 p-3 bg-offwhite rounded-xl border border-linha cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 w-5 h-5 accent-framboesa rounded text-framboesa">
+            <span class="text-xs text-tinta leading-snug">Li e aceito os <strong class="text-framboesa">Termos de Uso</strong> e a <strong class="text-framboesa">Política de Privacidade</strong>.</span>
+          </label>
+          <label class="flex items-center justify-between p-3 bg-offwhite rounded-xl border border-linha cursor-pointer">
+            <div class="flex items-center gap-2">
+              <i class="ph ph-bell text-ameixa text-lg"></i>
+              <span class="text-xs font-semibold text-tinta">Prefiro um atendimento silencioso</span>
+            </div>
+            <div class="w-11 h-6 bg-framboesa rounded-full p-1 flex items-center justify-end transition-all">
+              <div class="w-4 h-4 bg-white rounded-full shadow"></div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CHIPS & SELOS DE STATUS -->
+    <section class="bg-superficie rounded-3xl p-6 sm:p-8 border border-linha shadow-horelia space-y-6">
+      <div class="border-b border-linha pb-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-framboesa uppercase tracking-wider">05. Seleções & Status</span>
+          <h2 class="font-playfair text-2xl text-ameixa font-semibold">Chips e Selos (Pílula 36px)</h2>
+        </div>
+        <span class="text-xs text-apoio bg-rosabebe/40 px-3 py-1 rounded-full">6 Selos Oficiais de Status</span>
+      </div>
+
+      <!-- Selos de Status de Agendamento -->
+      <div class="space-y-3">
+        <h4 class="text-xs font-bold text-ameixa uppercase tracking-wider">Selos de Status do Agendamento</h4>
+        <div class="flex flex-wrap gap-3">
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sucesso-bg text-sucesso flex items-center gap-1.5 border border-sucesso/20">
+            <span class="w-2 h-2 rounded-full bg-sucesso"></span> Confirmado
+          </span>
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rosabebe text-framboesa flex items-center gap-1.5 border border-framboesa/20">
+            <span class="w-2 h-2 rounded-full bg-framboesa"></span> Aguardando aprovação
+          </span>
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-alerta-bg text-alerta flex items-center gap-1.5 border border-alerta/20">
+            <span class="w-2 h-2 rounded-full bg-alerta"></span> Aguardando sinal
+          </span>
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-offwhite text-tinta flex items-center gap-1.5 border border-linha">
+            <span class="w-2 h-2 rounded-full bg-apoio"></span> Concluído
+          </span>
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-erro-bg text-erro flex items-center gap-1.5 border border-erro/20">
+            <span class="w-2 h-2 rounded-full bg-erro"></span> Cancelado
+          </span>
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-taupe/20 text-apoio flex items-center gap-1.5 border border-taupe/30">
+            <span class="w-2 h-2 rounded-full bg-taupe"></span> Falta
+          </span>
+        </div>
+      </div>
+
+      <!-- Chips de Filtro & Horários -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-linha">
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold text-ameixa uppercase tracking-wider">Chips de Filtro de Busca</h4>
+          <div class="flex flex-wrap gap-2">
+            <button class="h-9 px-4 rounded-full bg-framboesa text-white font-montserrat font-semibold text-xs flex items-center gap-1.5 shadow-sm">
+              <i class="ph ph-check font-bold"></i> Hoje
+            </button>
+            <button class="h-9 px-4 rounded-full bg-rosabebe text-tinta font-montserrat font-medium text-xs flex items-center gap-1.5 hover:bg-rosabebe/80 transition">
+              Perto de mim
+            </button>
+            <button class="h-9 px-4 rounded-full bg-white border border-linha text-tinta font-montserrat font-medium text-xs flex items-center gap-1.5">
+              <i class="ph ph-star text-framboesa"></i> Nota 4,5+
+            </button>
+            <button class="h-9 px-4 rounded-full bg-white border border-linha text-tinta font-montserrat font-medium text-xs flex items-center gap-1.5">
+              A domicílio
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold text-ameixa uppercase tracking-wider">Chips de Horário (Grade de Agendamento)</h4>
+          <div class="flex flex-wrap gap-2.5">
+            <!-- Disponível -->
+            <button class="h-10 px-4 rounded-xl bg-white border border-linha text-tinta font-montserrat font-semibold text-xs hover:border-framboesa transition">
+              14:00
+            </button>
+            <!-- Selecionado -->
+            <button class="h-10 px-5 rounded-xl bg-framboesa text-white font-montserrat font-semibold text-xs shadow-horelia-sm flex items-center gap-1">
+              <i class="ph ph-check font-bold"></i> 14:30
+            </button>
+            <!-- Disponível -->
+            <button class="h-10 px-4 rounded-xl bg-white border border-linha text-tinta font-montserrat font-semibold text-xs hover:border-framboesa transition">
+              15:00
+            </button>
+            <!-- Indisponível -->
+            <button disabled class="h-10 px-4 rounded-xl bg-offwhite border border-linha/40 text-apoio/40 font-montserrat font-medium text-xs cursor-not-allowed line-through">
+              16:30
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 & 7. CARTÕES DE LUGAR, SERVIÇO E AGENDAMENTO -->
+    <section class="bg-superficie rounded-3xl p-6 sm:p-8 border border-linha shadow-horelia space-y-6">
+      <div class="border-b border-linha pb-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-framboesa uppercase tracking-wider">06 & 07. Componentes de Cartão</span>
+          <h2 class="font-playfair text-2xl text-ameixa font-semibold">Cartões (Raio 16px · Sombra 8px Ameixa 8%)</h2>
+        </div>
+        <span class="text-xs text-apoio bg-rosabebe/40 px-3 py-1 rounded-full">Margens 20px · Grade 4px</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Cartão de Lugar (CLI-10 / CLI-12) -->
+        <div class="bg-superficie rounded-2xl border border-linha p-4 shadow-horelia space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-framboesa bg-rosabebe px-2.5 py-0.5 rounded-full">Cartão de Lugar</span>
+            <button class="text-apoio hover:text-framboesa"><i class="ph ph-heart text-xl"></i></button>
+          </div>
+
+          <div class="flex gap-3">
+            <div class="w-16 h-16 rounded-xl bg-rosabebe/60 border border-linha flex-shrink-0 flex items-center justify-center text-framboesa">
+              <i class="ph ph-scissors text-2xl"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h3 class="font-montserrat font-semibold text-base text-ameixa truncate">Studio Bela Flor</h3>
+                <i class="ph ph-seal-check text-framboesa text-sm"></i>
+              </div>
+              <p class="text-xs text-apoio truncate">Cabelo · Unhas</p>
+              <div class="flex items-center gap-2 mt-1 text-xs">
+                <span class="font-semibold text-tinta flex items-center gap-0.5"><i class="ph-fill ph-star text-amber-500"></i> 4,9</span>
+                <span class="text-apoio">(128)</span>
+                <span class="text-linha">•</span>
+                <span class="text-apoio">450 m</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-offwhite border border-linha flex items-center justify-between text-xs">
+            <span class="text-apoio">Próximo horário:</span>
+            <span class="font-semibold text-framboesa">Hoje às 16:30</span>
+          </div>
+        </div>
+
+        <!-- Cartão de Serviço (CLI-20) -->
+        <div class="bg-superficie rounded-2xl border border-linha p-4 shadow-horelia space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-framboesa bg-rosabebe px-2.5 py-0.5 rounded-full">Cartão de Serviço</span>
+            <span class="text-xs text-apoio">45 min</span>
+          </div>
+
+          <div class="flex gap-3 items-center">
+            <div class="w-14 h-14 rounded-xl bg-lilas/40 flex-shrink-0 flex items-center justify-center text-ameixa">
+              <i class="ph ph-sparkle text-2xl"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="font-montserrat font-semibold text-sm text-ameixa">Escova modelada</h3>
+              <p class="text-xs text-apoio truncate">Lavagem especial + finalização</p>
+              <div class="text-sm font-bold text-tinta mt-0.5">R$ 60,00</div>
+            </div>
+            <!-- Botão Adicionado -->
+            <button class="w-10 h-10 rounded-full bg-framboesa text-white flex items-center justify-center shadow-sm">
+              <i class="ph ph-check font-bold text-base"></i>
+            </button>
+          </div>
+
+          <div class="flex gap-3 items-center pt-2 border-t border-linha">
+            <div class="flex-1 min-w-0">
+              <h3 class="font-montserrat font-semibold text-sm text-ameixa">Manicure em gel</h3>
+              <div class="text-xs text-apoio">1h15 · R$ 85,00</div>
+            </div>
+            <!-- Botão Normal (+) -->
+            <button class="w-10 h-10 rounded-full bg-rosabebe text-framboesa hover:bg-framboesa hover:text-white transition flex items-center justify-center">
+              <i class="ph ph-plus font-bold text-base"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cartão de Agendamento (CLI-40 / Início) -->
+        <div class="bg-superficie rounded-2xl border border-linha p-4 shadow-horelia space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sucesso-bg text-sucesso border border-sucesso/20 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-sucesso"></span> Confirmado
+            </span>
+            <span class="text-xs font-semibold text-framboesa">Ver detalhes</span>
+          </div>
+
+          <div class="flex gap-3 items-center">
+            <div class="w-12 h-14 rounded-xl bg-rosabebe text-framboesa flex flex-col items-center justify-center font-montserrat flex-shrink-0">
+              <span class="text-[10px] font-bold uppercase">Sex</span>
+              <span class="text-base font-bold leading-none">13</span>
+              <span class="text-[9px] font-semibold uppercase">Nov</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-bold text-ameixa">14:30 às 15:45</div>
+              <h4 class="font-montserrat font-semibold text-sm text-tinta truncate">Manicure em gel</h4>
+              <p class="text-xs text-apoio truncate">Studio Bela Flor · com Bianca</p>
+            </div>
+          </div>
+
+          <button class="w-full h-9 rounded-full bg-framboesa text-white font-montserrat font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm">
+            <i class="ph ph-check-circle"></i> Confirmar presença
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 8. NAVEGAÇÃO MOBILE: TOPO & BOTTOM BAR -->
+    <section class="bg-superficie rounded-3xl p-6 sm:p-8 border border-linha shadow-horelia space-y-6">
+      <div class="border-b border-linha pb-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-framboesa uppercase tracking-wider">08. Navegação</span>
+          <h2 class="font-playfair text-2xl text-ameixa font-semibold">Barra Superior e Inferior (5 Abas)</h2>
+        </div>
+        <span class="text-xs text-apoio bg-rosabebe/40 px-3 py-1 rounded-full">Fixa em Telas 390px</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <!-- Barra de Topo com Voltar e Indicador de Passo -->
+        <div class="space-y-3">
+          <div class="text-xs font-bold text-ameixa uppercase tracking-wider">Topo de Fluxo (com Voltar e Passos)</div>
+          <div class="bg-superficie border border-linha rounded-2xl p-4 shadow-horelia-sm">
+            <div class="flex items-center justify-between">
+              <button class="w-10 h-10 rounded-full bg-offwhite border border-linha flex items-center justify-center text-ameixa hover:border-framboesa transition">
+                <i class="ph ph-arrow-left text-lg"></i>
+              </button>
+              <div class="text-center">
+                <div class="text-[11px] font-bold text-framboesa uppercase tracking-wider">Passo 2 de 3</div>
+                <h3 class="font-montserrat font-semibold text-sm text-ameixa">Quando fica melhor?</h3>
+              </div>
+              <button class="w-10 h-10 rounded-full bg-offwhite border border-linha flex items-center justify-center text-ameixa">
+                <i class="ph ph-calendar text-lg"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra Inferior Oficial (5 Abas) -->
+        <div class="space-y-3">
+          <div class="text-xs font-bold text-ameixa uppercase tracking-wider">Barra Inferior Fixa (5 Abas)</div>
+          <div class="bg-superficie border border-linha rounded-2xl p-3 shadow-horelia flex items-center justify-around">
+            
+            <!-- Início (Ativa) -->
+            <button class="flex flex-col items-center gap-1 text-framboesa font-semibold">
+              <i class="ph-fill ph-house text-2xl"></i>
+              <span class="text-[10px]">Início</span>
+            </button>
+
+            <!-- Agendamentos -->
+            <button class="flex flex-col items-center gap-1 text-apoio hover:text-framboesa transition">
+              <i class="ph ph-calendar-check text-2xl"></i>
+              <span class="text-[10px] font-medium">Agendamentos</span>
+            </button>
+
+            <!-- Descobrir -->
+            <button class="flex flex-col items-center gap-1 text-apoio hover:text-framboesa transition">
+              <i class="ph ph-compass text-2xl"></i>
+              <span class="text-[10px] font-medium">Descobrir</span>
+            </button>
+
+            <!-- Favoritos -->
+            <button class="flex flex-col items-center gap-1 text-apoio hover:text-framboesa transition">
+              <i class="ph ph-heart text-2xl"></i>
+              <span class="text-[10px] font-medium">Favoritos</span>
+            </button>
+
+            <!-- Perfil -->
+            <button class="flex flex-col items-center gap-1 text-apoio hover:text-framboesa transition">
+              <i class="ph ph-user text-2xl"></i>
+              <span class="text-[10px] font-medium">Perfil</span>
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 9. FOLHA INFERIOR (BOTTOM SHEET) & DIÁLOGOS -->
+    <section class="bg-superficie rounded-3xl p-6 sm:p-8 border border-linha shadow-horelia space-y-6">
+      <div class="border-b border-linha pb-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-framboesa uppercase tracking-wider">09. Modais & Overlays</span>
+          <h2 class="font-playfair text-2xl text-ameixa font-semibold">Folha Inferior (Raio 24px no Topo) & Avisos</h2>
+        </div>
+        <span class="text-xs text-apoio bg-rosabebe/40 px-3 py-1 rounded-full">Sheet & Toast</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        <!-- Mockup Bottom Sheet -->
+        <div class="bg-offwhite p-4 rounded-3xl border border-linha">
+          <div class="text-xs font-bold text-ameixa mb-3">Folha Inferior de Confirmação</div>
+          <div class="bg-superficie rounded-t-[24px] rounded-b-2xl p-5 border border-linha shadow-horelia space-y-4">
+            <!-- Barra de puxar (Drag Handle) -->
+            <div class="w-12 h-1.5 bg-taupe/40 rounded-full mx-auto"></div>
+
+            <div class="space-y-1 text-center">
+              <h3 class="font-playfair text-xl font-semibold text-ameixa">Quando quer ser lembrada?</h3>
+              <p class="text-xs text-apoio">Avisamos você por notificação antes do atendimento.</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-rosabebe/30 border border-framboesa">
+                <span class="text-xs font-semibold text-tinta">24 horas antes</span>
+                <i class="ph ph-check-circle-fill text-framboesa text-lg"></i>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-offwhite border border-linha">
+                <span class="text-xs text-tinta">2 horas antes</span>
+                <div class="w-4 h-4 rounded-full border border-taupe"></div>
+              </div>
+            </div>
+
+            <button class="w-full h-[52px] rounded-full bg-framboesa text-white font-montserrat font-semibold text-sm shadow-sm">
+              Salvar preferência
+            </button>
+          </div>
+        </div>
+
+        <!-- Avisos Rápidos (Toasts) & Diálogos -->
+        <div class="space-y-4">
+          <div class="text-xs font-bold text-ameixa uppercase tracking-wider">Avisos Rápidos (Toasts)</div>
+
+          <!-- Toast Sucesso -->
+          <div class="p-3.5 bg-superficie rounded-2xl border border-sucesso/30 shadow-horelia flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-sucesso-bg text-sucesso flex items-center justify-center flex-shrink-0">
+              <i class="ph ph-check-bold text-sm"></i>
+            </div>
+            <div class="flex-1 text-xs">
+              <strong class="text-tinta block">Agendamento confirmado!</strong>
+              <span class="text-apoio">Código Pix copiado para a área de transferência.</span>
+            </div>
+          </div>
+
+          <!-- Toast Alerta -->
+          <div class="p-3.5 bg-superficie rounded-2xl border border-alerta/30 shadow-horelia flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-alerta-bg text-alerta flex items-center justify-center flex-shrink-0">
+              <i class="ph ph-clock text-base"></i>
+            </div>
+            <div class="flex-1 text-xs">
+              <strong class="text-tinta block">Tempo de reserva: 14:32</strong>
+              <span class="text-apoio">Conclua o pagamento para garantir seu horário.</span>
+            </div>
+          </div>
+
+          <!-- Toast Erro -->
+          <div class="p-3.5 bg-superficie rounded-2xl border border-erro/30 shadow-horelia flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-erro-bg text-erro flex items-center justify-center flex-shrink-0">
+              <i class="ph ph-warning text-base"></i>
+            </div>
+            <div class="flex-1 text-xs">
+              <strong class="text-tinta block">Horário indisponível</strong>
+              <span class="text-apoio">Esse horário acabou de ser reservado por outra cliente.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. ESTADOS ESPECIAIS (EMPTY, ERROR, SKELETON) -->
+    <section class="bg-superficie rounded-3xl p-6 sm:p-8 border border-linha shadow-horelia space-y-6">
+      <div class="border-b border-linha pb-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-framboesa uppercase tracking-wider">10. Padrões de Estado</span>
+          <h2 class="font-playfair text-2xl text-ameixa font-semibold">Estados de Exceção & Carregamento</h2>
+        </div>
+        <span class="text-xs text-apoio bg-rosabebe/40 px-3 py-1 rounded-full">Resiliência e Feedback</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Estado Vazio -->
+        <div class="bg-offwhite rounded-2xl border border-linha p-6 text-center space-y-3 flex flex-col items-center justify-center">
+          <div class="w-14 h-14 rounded-full bg-rosabebe text-framboesa flex items-center justify-center">
+            <i class="ph ph-calendar-blank text-2xl"></i>
+          </div>
+          <h4 class="font-montserrat font-semibold text-sm text-ameixa">Você ainda não tem horários</h4>
+          <p class="text-xs text-apoio leading-relaxed max-w-[220px]">
+            Que tal começar por um lugar perto de você em Santo Antônio da Platina?
+          </p>
+          <button class="h-9 px-4 rounded-full bg-framboesa text-white font-semibold text-xs shadow-sm">
+            Descobrir lugares
+          </button>
+        </div>
+
+        <!-- Sem Internet / Erro -->
+        <div class="bg-offwhite rounded-2xl border border-linha p-6 text-center space-y-3 flex flex-col items-center justify-center">
+          <div class="w-14 h-14 rounded-full bg-erro-bg text-erro flex items-center justify-center">
+            <i class="ph ph-wifi-slash text-2xl"></i>
+          </div>
+          <h4 class="font-montserrat font-semibold text-sm text-ameixa">Você está sem conexão</h4>
+          <p class="text-xs text-apoio leading-relaxed max-w-[220px]">
+            Verifique seus dados móveis ou rede Wi-Fi e tente novamente.
+          </p>
+          <button class="h-9 px-4 rounded-full bg-white border border-linha text-tinta font-semibold text-xs hover:border-framboesa transition">
+            Tentar de novo
+          </button>
+        </div>
+
+        <!-- Esqueleto de Carregamento (Skeleton) -->
+        <div class="bg-offwhite rounded-2xl border border-linha p-5 space-y-4">
+          <div class="text-xs font-semibold text-apoio mb-1">Esqueleto de Carregamento</div>
+          <div class="animate-pulse space-y-3">
+            <div class="flex gap-3">
+              <div class="w-14 h-14 bg-linha rounded-xl"></div>
+              <div class="flex-1 space-y-2 py-1">
+                <div class="h-3.5 bg-linha rounded-full w-3/4"></div>
+                <div class="h-2.5 bg-linha rounded-full w-1/2"></div>
+              </div>
+            </div>
+            <div class="h-7 bg-linha rounded-xl w-full"></div>
+            <div class="flex gap-2">
+              <div class="h-6 bg-linha rounded-full w-16"></div>
+              <div class="h-6 bg-linha rounded-full w-20"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FOOTER DA FOLHA -->
+    <footer class="text-center text-xs text-apoio py-4 border-t border-linha space-y-1">
+      <p class="font-semibold text-ameixa">Horélia — Beleza no seu tempo · Santo Antônio da Platina, PR</p>
+      <p>Folha mestre de especificações de engenharia e UI para Figma e Flutter</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>

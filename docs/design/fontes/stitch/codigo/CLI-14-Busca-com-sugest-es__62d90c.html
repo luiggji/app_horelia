@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&amp;family=Playfair+Display:wght@600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#fcf9f6;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "apoio": "#7A5A67", "secondary-fixed": "#ffd8e7", "error": "#ba1a1a", "surface-variant": "#e5e2df", "alerta-bg": "#FBF0DC", "tinta": "#45243A", "secondary-fixed-dim": "#f5b4d0", "on-error-container": "#93000a", "inverse-primary": "#ffb1c3", "surface-dim": "#dcdad7", "surface-tint": "#a8305a", "on-tertiary": "#ffffff", "superficie": "#FFFDFB", "on-primary-fixed": "#3f0019", "on-primary": "#ffffff", "erro-bg": "#FBE9E7", "on-secondary-fixed-variant": "#67384e", "on-surface-variant": "#564146", "on-secondary-fixed": "#340d22", "on-error": "#ffffff", "tertiary-fixed-dim": "#e1b8f1", "primary-container": "#b63b64", "taupe": "#C9A7A3", "sucesso-bg": "#E4F0E8", "primary": "#96214c", "erro": "#A3262E", "rosa-bebe": "#FAD8E2", "primary-fixed": "#ffd9e0", "on-secondary": "#ffffff", "surface-container-high": "#eae8e5", "secondary-container": "#febcd8", "surface-container-highest": "#e5e2df", "on-secondary-container": "#7b4860", "background": "#fcf9f6", "error-container": "#ffdad6", "on-background": "#1c1c1a", "linha": "#EBDDDC", "surface-container": "#f0edea", "surface-container-lowest": "#ffffff", "on-tertiary-fixed-variant": "#5b3a6a", "tertiary-fixed": "#f6d9ff", "surface-bright": "#fcf9f6", "tertiary": "#654374", "surface": "#fcf9f6", "on-primary-container": "#ffe2e7", "outline-variant": "#ddbfc4", "outline": "#897176", "on-surface": "#1c1c1a", "surface-container-low": "#f6f3f0", "on-tertiary-fixed": "#2c0c3c", "tertiary-container": "#7e5b8e", "primary-fixed-dim": "#ffb1c3", "sucesso": "#2F6B4F", "inverse-surface": "#31302f", "on-tertiary-container": "#f9e1ff", "on-primary-fixed-variant": "#891542", "secondary": "#824f67", "alerta": "#8A5A0B", "inverse-on-surface": "#f3f0ed" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-sm": "0.5rem", "margin": "1.25rem", "gutter": "1rem", "margin-mobile": "1.25rem", "space-lg": "1.5rem", "gutter-sm": "0.75rem", "space-xs": "0.25rem", "space-md": "1rem", "space-xl": "2rem" }, "fontFamily": { "body-md-medium": ["Montserrat"], "caption-regular": ["Montserrat"], "body-md": ["Montserrat"], "headline-xl-mobile": ["Playfair Display"], "label-md": ["Montserrat"], "headline-lg": ["Montserrat"], "body-lg": ["Montserrat"], "caption-sm": ["Montserrat"], "headline-xl": ["Playfair Display"], "headline-md": ["Montserrat"] }, "fontSize": { "body-md-medium": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "caption-regular": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }], "label-md": ["14px", { "lineHeight": "18px", "letterSpacing": "0.2px", "fontWeight": "600" }], "headline-lg": ["22px", { "lineHeight": "28px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }], "caption-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "600" }], "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-superficie/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(107,59,82,0.04)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Voltar" class="w-11 h-11 flex items-center justify-center rounded-full text-tinta hover:bg-surface-container-low transition-colors -ml-2" onclick="history.back()"><span class="material-symbols-outlined">arrow_back_ios_new</span></button><img alt="horelia-logo.png" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDY_JuYqgVOZNzJ6QJCQT3A8n37twBNnQfgSLchy2EGystC_OtmKVxxVE6H0zQK7SUKPqB5BvwvmC9mlBeNdIZ_sqgDNd0aZEF1rUy3n1GY4Twh7V__ReguNafmzYhJtcK2Z7CBiK4ZTxAJuoVBAxYfV3yh_7oBHykArIpb6JcOTfP3bWPn_9ai3EKzXPd5E96TYoCpHN_4AtISbUT1Y03QqnxojKzq1Vwb8y-jTylbf0OG-O40CtHw2Xs"/><h1 class="font-headline-md text-headline-md text-tinta line-clamp-1 ml-space-xs">Busca E Filtros</h1></div><div class="flex items-center gap-space-xs"><button aria-label="Compartilhar" class="w-11 h-11 flex items-center justify-center rounded-full text-tinta hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined">share</span></button><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrDt6jXXdZ8ymBdYZPx-GaxrLB_fkWJf4Iakom122tIrOGIs5-jFNiigW9P6YTXXBJr_Iu6vu_Q4WzaipSmsmxnbEHMYfyAm0pBUa6_CNSyxQk9RfvvJevmkaWzP7waRTG0wCZmN6HUs9_LqEDK07-P3D6r2yCnCbAQgRVAkCLTvMmixCLRqW1bbj8Am7PGqZMm6bJvAAtlM8obxkKEHXIuPQrhmw52kEXP8aUydzL3Q3JU1tXoeHBTiEc0"/></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-6">
+<!-- Search Header Controls -->
+<div class="px-margin pt-space-xs pb-space-sm bg-superficie shadow-[0_4px_20px_rgba(107,59,82,0.04)] sticky top-0 z-30">
+<div class="flex items-center gap-space-sm">
+<div class="relative flex-1 flex items-center h-12 rounded-full bg-superficie shadow-[0_0_0_1.5px_#b63b64] px-space-md">
+<span class="material-symbols-outlined text-primary text-body-lg mr-space-xs select-none">search</span>
+<div class="flex-1 flex items-center overflow-hidden">
+<span class="font-body-md text-tinta whitespace-pre">manic</span>
+<span class="inline-block w-0.5 h-4 bg-primary-container rounded-full animate-pulse ml-0.5"></span>
+</div>
+<button aria-label="Limpar busca" class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-apoio active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-body-md-medium">close</span>
+</button>
+</div>
+<button class="h-12 px-space-xs font-body-md-medium text-body-md-medium text-tinta active:text-primary transition-colors flex items-center" type="button">
+        Cancelar
+      </button>
+</div>
+<!-- Live Auto-match Instant Hint Strip -->
+<div class="flex items-center gap-space-xs mt-space-xs overflow-x-auto no-scrollbar py-0.5">
+<span class="font-caption-regular text-caption-regular text-apoio shrink-0">Sugestão:</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-caption-sm text-caption-sm cursor-pointer">
+<span><strong>manic</strong>ure tradicional</span>
+<span class="material-symbols-outlined text-[13px]">north_west</span>
+</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-tinta font-caption-sm text-caption-sm cursor-pointer">
+<span><strong>manic</strong>ure russa</span>
+</span>
+</div>
+</div>
+<!-- Content Stream Area -->
+<div class="flex flex-col px-margin pt-space-md gap-space-lg">
+<!-- Recent Searches -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-apoio text-[18px]">history</span>
+<h2 class="font-headline-md text-headline-md text-tinta">Buscas recentes</h2>
+</div>
+<button class="font-caption-sm text-caption-sm text-primary active:opacity-70 transition-opacity" type="button">
+          Limpar histórico
+        </button>
+</div>
+<div class="bg-superficie rounded-xl shadow-[0_4px_16px_rgba(107,59,82,0.04)] overflow-hidden">
+<!-- Item 1 -->
+<div class="flex items-center justify-between px-space-md py-3 active:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-apoio text-[18px]">schedule</span>
+<span class="font-body-md text-body-md text-tinta truncate">manicure</span>
+</div>
+<button aria-label="Remover manicure" class="w-8 h-8 flex items-center justify-center text-apoio active:text-erro" type="button">
+<span class="material-symbols-outlined text-[16px]">north_west</span>
+</button>
+</div>
+<div class="h-[1px] bg-linha mx-space-md"></div>
+<!-- Item 2 -->
+<div class="flex items-center justify-between px-space-md py-3 active:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-apoio text-[18px]">schedule</span>
+<span class="font-body-md text-body-md text-tinta truncate">escova modelada</span>
+</div>
+<button aria-label="Remover escova" class="w-8 h-8 flex items-center justify-center text-apoio active:text-erro" type="button">
+<span class="material-symbols-outlined text-[16px]">north_west</span>
+</button>
+</div>
+<div class="h-[1px] bg-linha mx-space-md"></div>
+<!-- Item 3 -->
+<div class="flex items-center justify-between px-space-md py-3 active:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-apoio text-[18px]">schedule</span>
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-body-md text-body-md text-tinta truncate">extensão de cílios</span>
+<span class="font-caption-regular text-caption-regular text-apoio truncate">• Studio Bela Flor</span>
+</div>
+</div>
+<button aria-label="Remover extensão" class="w-8 h-8 flex items-center justify-center text-apoio active:text-erro" type="button">
+<span class="material-symbols-outlined text-[16px]">north_west</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Popular Services Chips -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<h2 class="font-headline-md text-headline-md text-tinta">Serviços populares</h2>
+</div>
+<span class="font-caption-regular text-caption-regular text-apoio">Em alta hoje</span>
+</div>
+<div class="flex flex-wrap gap-2">
+<button class="h-9 px-4 rounded-full bg-rosa-bebe text-tinta font-body-md-medium text-caption-sm flex items-center gap-1.5 shadow-[0_2px_8px_rgba(107,59,82,0.06)] active:scale-95 transition-transform" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span>Manicure em gel</span>
+</button>
+<button class="h-9 px-4 rounded-full bg-rosa-bebe text-tinta font-body-md-medium text-caption-sm flex items-center gap-1.5 shadow-[0_2px_8px_rgba(107,59,82,0.06)] active:scale-95 transition-transform" type="button">
+<span>Corte feminino</span>
+</button>
+<button class="h-9 px-4 rounded-full bg-rosa-bebe text-tinta font-body-md-medium text-caption-sm flex items-center gap-1.5 shadow-[0_2px_8px_rgba(107,59,82,0.06)] active:scale-95 transition-transform" type="button">
+<span>Design com henna</span>
+</button>
+<button class="h-9 px-4 rounded-full bg-rosa-bebe text-tinta font-body-md-medium text-caption-sm flex items-center gap-1.5 shadow-[0_2px_8px_rgba(107,59,82,0.06)] active:scale-95 transition-transform" type="button">
+<span>Extensão fio a fio</span>
+</button>
+<button class="h-9 px-4 rounded-full bg-rosa-bebe text-tinta font-body-md-medium text-caption-sm flex items-center gap-1.5 shadow-[0_2px_8px_rgba(107,59,82,0.06)] active:scale-95 transition-transform" type="button">
+<span>Hidratação</span>
+</button>
+<button class="h-9 px-4 rounded-full bg-rosa-bebe text-tinta font-body-md-medium text-caption-sm flex items-center gap-1.5 shadow-[0_2px_8px_rgba(107,59,82,0.06)] active:scale-95 transition-transform" type="button">
+<span>Pedicure</span>
+</button>
+</div>
+</section>
+<!-- Beauty Niches Structured List -->
+<section class="flex flex-col gap-space-sm mb-4">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-tinta">Nichos de beleza</h2>
+<span class="font-caption-regular text-caption-regular text-apoio">Explore por categoria</span>
+</div>
+<div class="flex flex-col gap-2.5">
+<!-- Niche 1: Cabelo -->
+<div class="flex items-center justify-between p-3.5 bg-superficie rounded-xl shadow-[0_4px_16px_rgba(107,59,82,0.04)] active:bg-surface-container-low transition-colors cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[20px]">content_cut</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-body-md-medium text-tinta">Cabelo</span>
+<span class="font-caption-regular text-caption-regular text-apoio">18 estabelecimentos</span>
+</div>
+</div>
+<div class="flex items-center gap-1 text-apoio">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</div>
+</div>
+<!-- Niche 2: Unhas & Esmalterias -->
+<div class="flex items-center justify-between p-3.5 bg-superficie rounded-xl shadow-[0_4px_16px_rgba(107,59,82,0.04)] active:bg-surface-container-low transition-colors cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[20px]">brush</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-body-md-medium text-tinta">Unhas &amp; Esmalterias</span>
+<span class="px-1.5 py-0.5 rounded-full bg-rosa-bebe text-primary font-caption-sm text-[10px]">match</span>
+</div>
+<span class="font-caption-regular text-caption-regular text-apoio">14 estabelecimentos</span>
+</div>
+</div>
+<div class="flex items-center gap-1 text-apoio">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</div>
+</div>
+<!-- Niche 3: Cílios & Sobrancelhas -->
+<div class="flex items-center justify-between p-3.5 bg-superficie rounded-xl shadow-[0_4px_16px_rgba(107,59,82,0.04)] active:bg-surface-container-low transition-colors cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-body-md-medium text-tinta">Cílios &amp; Sobrancelhas</span>
+<span class="font-caption-regular text-caption-regular text-apoio">9 estabelecimentos</span>
+</div>
+</div>
+<div class="flex items-center gap-1 text-apoio">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</div>
+</div>
+<!-- Niche 4: Estética Facial e Corporal -->
+<div class="flex items-center justify-between p-3.5 bg-superficie rounded-xl shadow-[0_4px_16px_rgba(107,59,82,0.04)] active:bg-surface-container-low transition-colors cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-alerta-bg flex items-center justify-center text-alerta">
+<span class="material-symbols-outlined text-[20px]">spa</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-body-md-medium text-tinta">Estética Facial e Corporal</span>
+<span class="font-caption-regular text-caption-regular text-apoio">6 estabelecimentos</span>
+</div>
+</div>
+<div class="flex items-center gap-1 text-apoio">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Mobile On-screen Soft Keyboard Container -->
+<div class="mt-auto pt-2 bg-surface-container-high/95 backdrop-blur-md rounded-t-[20px] shadow-[0_-8px_24px_rgba(107,59,82,0.08)] select-none">
+<!-- Keyboard Suggestion Accessory Row -->
+<div class="flex items-center justify-around px-3 py-1.5 border-b border-linha/60 font-body-md text-body-md-medium text-tinta">
+<span class="px-3 py-1 rounded bg-superficie/80 shadow-sm">"manicure"</span>
+<span class="px-3 py-1 rounded text-apoio font-body-md text-body-md">manicura</span>
+<span class="px-3 py-1 rounded text-apoio font-body-md text-body-md">manicuro</span>
+</div>
+<!-- Virtual Keyboard Layout -->
+<div class="flex flex-col gap-2 p-2 pb-3">
+<!-- Row 1 -->
+<div class="flex justify-center gap-1.5">
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">q</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">w</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">e</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">r</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">t</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">y</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">u</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">i</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">o</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">p</span>
+</div>
+<!-- Row 2 -->
+<div class="flex justify-center gap-1.5 px-2">
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">a</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">s</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">d</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">f</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">g</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">h</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">j</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">k</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">l</span>
+</div>
+<!-- Row 3 -->
+<div class="flex justify-center gap-1.5">
+<div class="w-10 h-10 rounded-lg bg-surface-variant text-tinta flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-linha">
+<span class="material-symbols-outlined text-[19px]">shift</span>
+</div>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">z</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">x</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">c</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">v</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">b</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">n</span>
+<span class="flex-1 max-w-[34px] h-10 rounded-lg bg-superficie text-tinta font-body-lg text-body-lg flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">m</span>
+<div class="w-10 h-10 rounded-lg bg-surface-variant text-tinta flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-linha">
+<span class="material-symbols-outlined text-[19px]">backspace</span>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="flex items-center justify-center gap-1.5 pt-0.5">
+<span class="w-11 h-10 rounded-lg bg-surface-variant text-tinta font-body-md-medium text-caption-sm flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)]">123</span>
+<span class="w-10 h-10 rounded-lg bg-surface-variant text-tinta flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)]">
+<span class="material-symbols-outlined text-[20px]">sentiment_satisfied</span>
+</span>
+<span class="flex-1 h-10 rounded-lg bg-superficie text-apoio font-body-md text-caption-sm flex items-center justify-center shadow-[0_1px_1px_rgba(0,0,0,0.15)] active:bg-surface-variant">
+          espaço
+        </span>
+<button class="w-24 h-10 rounded-lg bg-primary-container text-on-primary font-label-md text-caption-sm flex items-center justify-center gap-1 shadow-[0_2px_8px_rgba(182,59,100,0.35)] active:opacity-90" type="button">
+<span>Buscar</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Home Indicator -->
+<div class="w-full flex justify-center pb-1 pt-0.5">
+<div class="w-32 h-1 bg-outline/40 rounded-full"></div>
+</div>
+</div>
+</div></main></body></html>

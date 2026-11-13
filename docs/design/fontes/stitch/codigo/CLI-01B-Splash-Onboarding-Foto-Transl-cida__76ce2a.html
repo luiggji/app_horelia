@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>CLI-01B Splash &amp; Onboarding - Horélia</title>
+<!-- Google Fonts: Playfair Display, Plus Jakarta Sans, Cormorant Garamond -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 CDN with forms & container plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'horelia-pink-baby': '#FAD8E2',
+            'horelia-offwhite': '#F8F5F2',
+            'horelia-raspberry': '#B63B64',
+            'horelia-raspberry-dark': '#9A2E52',
+            'horelia-lilac': '#C9A1D9',
+            'horelia-taupe': '#C9A7A3',
+            'horelia-plum': '#683B52',
+            'horelia-deep': '#351828'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            cormorant: ['"Cormorant Garamond"', 'serif']
+          },
+          boxShadow: {
+            'glow': '0 0 35px rgba(246, 187, 206, 0.65), 0 10px 25px rgba(182, 59, 100, 0.25)',
+            'glass': '0 8px 32px 0 rgba(104, 59, 82, 0.08)',
+            'btn': '0 12px 24px -6px rgba(182, 59, 100, 0.45)'
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Typography and Atmosphere Styling -->
+<style data-purpose="typography">
+    .font-brand-title {
+      font-family: 'Playfair Display', serif;
+      letter-spacing: -0.02em;
+    }
+    .font-sub-script {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+    }
+    .letter-spacing-widest-plus {
+      letter-spacing: 0.28em;
+    }
+  </style>
+<!-- Keyframes and Animations Styling -->
+<style data-purpose="animations">
+    @keyframes breathePulse {
+      0%, 100% {
+        transform: scale(1) translateY(0);
+        filter: drop-shadow(0 15px 25px rgba(182, 59, 100, 0.22));
+      }
+      50% {
+        transform: scale(1.035) translateY(-4px);
+        filter: drop-shadow(0 22px 35px rgba(182, 59, 100, 0.38));
+      }
+    }
+
+    @keyframes haloGlow {
+      0%, 100% {
+        opacity: 0.55;
+        transform: scale(0.96);
+      }
+      50% {
+        opacity: 0.85;
+        transform: scale(1.08);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-breathe {
+      animation: breathePulse 5s ease-in-out infinite;
+    }
+
+    .animate-halo {
+      animation: haloGlow 4s ease-in-out infinite;
+    }
+
+    .animate-fade-in-1 {
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-fade-in-2 {
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+      opacity: 0;
+    }
+
+    .animate-fade-in-3 {
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+      opacity: 0;
+    }
+
+    .animate-fade-in-4 {
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+      opacity: 0;
+    }
+  </style>
+<!-- Glassmorphism Styles -->
+<style data-purpose="glass-effects">
+    .glass-panel {
+      background: rgba(248, 245, 242, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .glass-chip {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(250, 216, 226, 0.7);
+    }
+    .glass-indicator {
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-stone-900 min-h-screen flex items-center justify-center p-0 md:p-6 font-sans antialiased select-none">
+<!-- BEGIN: MobileDeviceContainer -->
+<!-- Target viewport 390x844 (standard iPhone layout with rounded corners and safe areas) -->
+<main class="relative w-full max-w-[390px] h-[844px] max-h-[844px] overflow-hidden bg-horelia-offwhite shadow-2xl md:rounded-[44px] border-0 md:border-[7px] md:border-stone-800 flex flex-col justify-between" data-purpose="mobile-onboarding-screen" id="app-screen">
+<!-- BEGIN: BackgroundVisualLayer -->
+<!-- Warm photo of smiling woman receiving gentle beauty care with translucent fog overlay -->
+<div class="absolute inset-0 z-0 pointer-events-none" data-purpose="background-visual">
+<!-- High quality realistic self-care imagery -->
+<img alt="Mulher sorridente em momento sereno de beleza e autocuidado" class="w-full h-full object-cover object-center filter brightness-[1.03] saturate-[1.08] transform scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvHcw6lz-TzLkQqa1EM4rDCvmcxgXboOhV4qB6ozwMYwsxJ4Unbvzo9jgS7-IwqHYOQ-kMevq0CatyD2131yKypYcGhcVaMk73auEUg01mCFAegNqkcbFoFt3vc_KwGpVUMsy-nF9EybnnkYJWrE6udPxkBIxcb22psoXkb1bWsJGFQHQnEEgbUtXPQ8lpXjUm3b7jk3TAN9Jv1YqmKT6sDLQ57OSCypvSXJahS4g"/>
+<!-- Translucent luxury foggy gradient with Horélia palette (#F8F5F2 & #FAD8E2) -->
+<div class="absolute inset-0 bg-gradient-to-b from-[#F8F5F2]/88 via-[#FAD8E2]/65 to-[#F8F5F2]/95 backdrop-blur-[4.5px]"></div>
+<!-- Subtle top and bottom vignettes to reinforce reading contrast -->
+<div class="absolute inset-0 bg-radial-gradient from-transparent via-[#F8F5F2]/30 to-[#F8F5F2]/85"></div>
+<div class="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-[#F8F5F2] to-transparent opacity-70"></div>
+<div class="absolute bottom-0 inset-x-0 h-44 bg-gradient-to-t from-[#F8F5F2] via-[#F8F5F2]/90 to-transparent"></div>
+</div>
+<!-- END: BackgroundVisualLayer -->
+<!-- BEGIN: iOSStatusBar -->
+<div class="relative z-30 pt-3 px-7 flex justify-between items-center text-xs font-semibold text-horelia-plum/80" data-purpose="ios-status-bar">
+<!-- Time -->
+<span class="tracking-tight font-medium text-[14px]">9:41</span>
+<!-- Dynamic Island / Speaker Pill Mockup -->
+<div class="w-28 h-4 bg-black/15 rounded-full backdrop-blur-sm -mt-0.5"></div>
+<!-- System Icons -->
+<div class="flex items-center space-x-1.5 text-[11px]">
+<!-- Cellular Signal -->
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L12 22l7.03-4.39C20.26 16.07 21 14.12 21 12c0-4.97-4.03-9-9-9z" opacity="0"></path></svg>
+<div class="flex items-end space-x-0.5 h-2.5">
+<div class="w-0.5 h-1 bg-horelia-plum rounded-full"></div>
+<div class="w-0.5 h-1.5 bg-horelia-plum rounded-full"></div>
+<div class="w-0.5 h-2 bg-horelia-plum rounded-full"></div>
+<div class="w-0.5 h-2.5 bg-horelia-plum rounded-full"></div>
+</div>
+<!-- Wifi -->
+<svg class="w-3.5 h-3.5 fill-current text-horelia-plum" viewbox="0 0 24 24">
+<path d="M12 18c-.8 0-1.5-.7-1.5-1.5s.7-1.5 1.5-1.5 1.5.7 1.5 1.5-.7 1.5-1.5 1.5zm-5-4c.4-.5 1.1-.6 1.6-.2 1.9 1.4 4.8 1.4 6.7 0 .5-.4 1.2-.3 1.6.2.4.5.3 1.2-.2 1.6-2.9 2.1-7.1 2.1-9.9 0-.4-.4-.5-1.1-.2-1.6zm-4-4c.4-.5 1.2-.5 1.6-.1 4.2 3.3 10.5 3.3 14.7 0 .5-.4 1.2-.3 1.6.1.4.5.3 1.2-.1 1.6-5.2 4.1-12.7 4.1-17.9 0-.4-.4-.5-1.1-.1-1.6z"></path>
+</svg>
+<!-- Battery -->
+<div class="w-5 h-2.5 border border-horelia-plum/70 rounded-[3px] p-[1px] flex items-center">
+<div class="bg-horelia-plum h-full w-3.5 rounded-[1px]"></div>
+</div>
+</div>
+</div>
+<!-- END: iOSStatusBar -->
+<!-- BEGIN: HeaderSection -->
+<header class="relative z-20 pt-3 px-6 flex justify-center animate-fade-in-1" data-purpose="top-navigation-header">
+<!-- Pill Badge with Official Logo and Slogan Status -->
+<div class="glass-panel px-3.5 py-1.5 rounded-full shadow-sm flex items-center space-x-2 border border-white/70">
+<div class="w-5 h-5 rounded-full overflow-hidden flex items-center justify-center bg-white shadow-xs">
+<img alt="Horélia Ícone Flor Relógio" class="w-4 h-4 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAt9_tNENlfngLsFVDlYl56x6fh4gMATQAsm2J7jRGIORklQtsDgw_gdTQ9iATSLygC3T73OOnHc97iUQDYhK4eygESttgYcpV5bLmduzhdz9LZDoIPkLful-VixDHY1gvD1k6tHUaCei2qTRqAqG5SkmK3HHZxSnzoPULl62S3OmQ3N7ac9AkoRIVukzopG8QEnX5p5VJtdC3whGIRLbOlTyofo9CBiPJ4phLV3uRhs-iVpWf42PeC"/>
+</div>
+<div class="h-3 w-[1px] bg-horelia-plum/20"></div>
+<span class="text-[11px] font-semibold text-horelia-plum tracking-wider uppercase">Beleza no seu tempo</span>
+</div>
+</header>
+<!-- END: HeaderSection -->
+<!-- BEGIN: MainHeroContent -->
+<section class="relative z-20 flex-1 flex flex-col items-center justify-center px-6 text-center -mt-2" data-purpose="hero-symbol-presentation">
+<!-- Central Symbol: Flor + Relógio com halo tridimensional e respiração suave -->
+<div class="relative mb-5 flex items-center justify-center animate-fade-in-2" data-purpose="brand-symbol-container">
+<!-- Pink/Lilac ethereal halo aura -->
+<div class="absolute w-44 h-44 rounded-full bg-gradient-to-tr from-horelia-pink-baby via-horelia-lilac/40 to-horelia-raspberry/30 blur-2xl animate-halo pointer-events-none"></div>
+<!-- 3D Rose-gold circular glass pedestal border -->
+<div class="relative w-40 h-40 rounded-full p-2 bg-gradient-to-b from-white/90 via-horelia-pink-baby/40 to-white/70 shadow-glow backdrop-blur-md flex items-center justify-center animate-breathe">
+<!-- Flower-Clock Official Art -->
+<img alt="Conceito Flor e Relógio Horélia" class="w-32 h-32 object-contain drop-shadow-md" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAt9_tNENlfngLsFVDlYl56x6fh4gMATQAsm2J7jRGIORklQtsDgw_gdTQ9iATSLygC3T73OOnHc97iUQDYhK4eygESttgYcpV5bLmduzhdz9LZDoIPkLful-VixDHY1gvD1k6tHUaCei2qTRqAqG5SkmK3HHZxSnzoPULl62S3OmQ3N7ac9AkoRIVukzopG8QEnX5p5VJtdC3whGIRLbOlTyofo9CBiPJ4phLV3uRhs-iVpWf42PeC"/>
+</div>
+</div>
+<!-- Typography Block: Horélia & Tagline -->
+<div class="space-y-1.5 max-w-[320px] animate-fade-in-3" data-purpose="brand-titles">
+<h1 class="text-4xl md:text-[42px] font-serif font-medium text-horelia-deep tracking-tight leading-none drop-shadow-sm">
+          Horélia
+        </h1>
+<p class="text-[10px] uppercase font-bold tracking-[0.26em] text-horelia-plum/90">
+          Beleza no seu tempo
+        </p>
+<!-- Poetic Concept Subtitle -->
+<div class="pt-2 pb-1">
+<p class="text-[14px] text-stone-700 font-normal leading-snug">
+<span class="font-semibold text-horelia-raspberry">Flor + Tempo</span> · O autocuidado que cabe com suavidade na sua rotina.
+          </p>
+</div>
+<!-- Script Accent Quotation -->
+<p class="font-sub-script text-[18px] text-horelia-raspberry/90 tracking-wide">
+          "Seu tempo também é beleza."
+        </p>
+</div>
+<!-- BEGIN: BenefitChips -->
+<!-- Elegant translucent pills reflecting verified quality and ease -->
+<div class="mt-5 flex flex-wrap justify-center gap-1.5 max-w-[340px] animate-fade-in-3" data-purpose="brand-pillars-chips">
+<span class="glass-chip text-[11px] font-medium text-horelia-plum px-3 py-1 rounded-full shadow-xs flex items-center space-x-1.5 transition-transform active:scale-95">
+<span>🌸</span>
+<span>Salões verificados</span>
+</span>
+<span class="glass-chip text-[11px] font-medium text-horelia-plum px-3 py-1 rounded-full shadow-xs flex items-center space-x-1.5 transition-transform active:scale-95">
+<span>⏱️</span>
+<span>No seu tempo</span>
+</span>
+<span class="glass-chip text-[11px] font-medium text-horelia-plum px-3 py-1 rounded-full shadow-xs flex items-center space-x-1.5 transition-transform active:scale-95">
+<span>✨</span>
+<span>Experiência premium</span>
+</span>
+</div>
+<!-- END: BenefitChips -->
+</section>
+<!-- END: MainHeroContent -->
+<!-- BEGIN: ActionsAndOnboardingFooter -->
+<footer class="relative z-20 px-6 pb-6 pt-2 flex flex-col items-center animate-fade-in-4" data-purpose="onboarding-actions-footer">
+<!-- 3-Dot Pagination Indicator (First Active in Raspberry) -->
+<div aria-label="Progresso da Apresentação" class="flex items-center space-x-2 mb-4" data-purpose="carousel-dots">
+<!-- Active Dot -->
+<span class="h-2 w-6 rounded-full bg-horelia-raspberry shadow-sm transition-all duration-300"></span>
+<!-- Dot 2 -->
+<span class="h-2 w-2 rounded-full bg-horelia-plum/20 glass-indicator transition-all duration-300"></span>
+<!-- Dot 3 -->
+<span class="h-2 w-2 rounded-full bg-horelia-plum/20 glass-indicator transition-all duration-300"></span>
+</div>
+<!-- Primary Action CTA Button (52px, Framboesa #B63B64) -->
+<button class="w-full h-[52px] bg-horelia-raspberry hover:bg-horelia-raspberry-dark active:scale-[0.98] text-white font-medium text-[15px] rounded-full shadow-btn flex items-center justify-center space-x-2 transition-all duration-200" data-purpose="primary-auth-button" id="btn-primary-action" type="button">
+<span>Entrar ou criar conta</span>
+<svg class="w-4 h-4 translate-x-0 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Secondary Guest Exploration Link -->
+<button class="mt-3.5 py-1.5 px-4 text-[13px] font-medium text-horelia-plum/90 hover:text-horelia-raspberry active:opacity-75 transition-colors duration-150 flex items-center justify-center space-x-1" data-purpose="secondary-guest-button" id="btn-guest-action" type="button">
+<span>Continuar como convidada</span>
+</button>
+<!-- Home Indicator Bar (iOS Standard 34pt bottom safety line) -->
+<div class="w-32 h-1 bg-horelia-plum/30 rounded-full mt-4" data-purpose="home-indicator"></div>
+</footer>
+<!-- END: ActionsAndOnboardingFooter -->
+</main>
+<!-- END: MobileDeviceContainer -->
+</body></html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Playfair+Display:wght@600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed": "#2c0c3c", "surface": "#fcf9f6", "outline-variant": "#ddbfc4", "inverse-on-surface": "#f3f0ed", "erro-bg": "#FBE9E7", "primary-fixed-dim": "#ffb1c3", "inverse-surface": "#31302f", "surface-container-lowest": "#ffffff", "on-error": "#ffffff", "primary-fixed": "#ffd9e0", "superficie": "#FFFDFB", "outline": "#897176", "on-background": "#1c1c1a", "tertiary-container": "#7e5b8e", "on-primary": "#ffffff", "on-tertiary-container": "#f9e1ff", "error-container": "#ffdad6", "secondary-fixed": "#ffd8e7", "on-secondary-fixed-variant": "#67384e", "surface-container-low": "#f6f3f0", "on-secondary": "#ffffff", "surface-container-high": "#eae8e5", "primary-container": "#b63b64", "surface-variant": "#e5e2df", "on-primary-fixed-variant": "#891542", "on-tertiary-fixed-variant": "#5b3a6a", "surface-bright": "#fcf9f6", "primary": "#96214c", "erro": "#A3262E", "secondary-fixed-dim": "#f5b4d0", "on-primary-container": "#ffe2e7", "on-secondary-fixed": "#340d22", "alerta": "#8A5A0B", "sucesso": "#2F6B4F", "surface-dim": "#dcdad7", "secondary": "#824f67", "on-secondary-container": "#7b4860", "on-error-container": "#93000a", "surface-container": "#f0edea", "error": "#ba1a1a", "rosa-bebe": "#FAD8E2", "secondary-container": "#febcd8", "surface-tint": "#a8305a", "taupe": "#C9A7A3", "on-surface": "#1c1c1a", "apoio": "#7A5A67", "alerta-bg": "#FBF0DC", "sucesso-bg": "#E4F0E8", "inverse-primary": "#ffb1c3", "tertiary-fixed": "#f6d9ff", "surface-container-highest": "#e5e2df", "tinta": "#45243A", "tertiary-fixed-dim": "#e1b8f1", "on-surface-variant": "#564146", "tertiary": "#654374", "on-tertiary": "#ffffff", "on-primary-fixed": "#3f0019", "background": "#fcf9f6", "linha": "#EBDDDC" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter-sm": "0.75rem", "gutter": "1rem", "space-sm": "0.5rem", "margin": "1.25rem", "space-lg": "1.5rem", "margin-mobile": "1.25rem", "space-xl": "2rem", "space-xs": "0.25rem", "space-md": "1rem" }, "fontFamily": { "headline-xl-mobile": ["Playfair Display"], "caption-regular": ["Montserrat"], "headline-xl": ["Playfair Display"], "body-lg": ["Montserrat"], "headline-lg": ["Montserrat"], "caption-sm": ["Montserrat"], "body-md": ["Montserrat"], "body-md-medium": ["Montserrat"], "headline-md": ["Montserrat"], "label-md": ["Montserrat"] }, "fontSize": { "headline-xl-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }], "caption-regular": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }], "headline-lg": ["22px", { "lineHeight": "28px", "fontWeight": "600" }], "caption-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-md-medium": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "label-md": ["14px", { "lineHeight": "18px", "letterSpacing": "0.2px", "fontWeight": "600" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-superficie/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(107,59,82,0.05)] pt-safe"><div class="h-16 px-space-sm flex items-center justify-between"><button aria-label="Voltar" class="w-11 h-11 flex items-center justify-center text-tinta rounded-full hover:bg-surface-container-high/50 transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-headline-md text-headline-md text-tinta truncate max-w-[200px] text-center flex-1">Detalhe Do Agendamento</h1><div class="flex items-center justify-end min-w-[44px]"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full px-margin pt-16 pb-safe bg-surface"><div class="flex flex-col w-full pb-8 space-y-5">
+<!-- Status & Time Highlight Card -->
+<div class="bg-superficie rounded-xl p-5 shadow-[0_8px_24px_rgba(107,59,82,0.06)] flex flex-col space-y-4">
+<div class="flex items-center justify-between">
+<!-- Status Badge -->
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sucesso-bg text-sucesso font-caption-sm text-caption-sm">
+<span class="w-2 h-2 rounded-full bg-sucesso animate-pulse"></span>
+        Confirmado
+      </span>
+<!-- Countdown Chip -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-tinta font-caption-sm text-caption-sm">
+<span class="material-symbols-outlined text-[15px] text-apoio">schedule</span>
+        Faltam 2 dias
+      </span>
+</div>
+<!-- Date & Hours -->
+<div class="space-y-1">
+<h2 class="font-headline-xl-mobile text-headline-xl-mobile text-tinta">
+        Sexta-feira, 13 de novembro
+      </h2>
+<div class="flex items-center gap-2 text-secondary">
+<span class="material-symbols-outlined text-[20px] text-primary">event_available</span>
+<span class="font-headline-md text-headline-md text-secondary">às 14:30 às 16:30</span>
+</div>
+</div>
+</div>
+<!-- Salon Details Card -->
+<div class="bg-superficie rounded-xl p-4 shadow-[0_8px_24px_rgba(107,59,82,0.05)] flex flex-col space-y-3">
+<div class="flex items-start gap-3">
+<div class="relative w-14 h-14 shrink-0 rounded-full overflow-hidden bg-surface-container-high">
+<img alt="Studio Bela Flor" class="w-full h-full object-cover" data-alt="Modern upscale beauty salon interior with warm ambient plum and blush rose lighting, elegant minimalist mirrors, velvet waiting chairs, and fresh floral boutique arrangements in soft natural tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCc-vMyIOvlf4VhMxBhmEmWPw32KAu4lSNboG94Dr6YL66uTBCCPWPj4gMvmS12EqDAx7x5Blsyg3_Sikfl9SOroQNOXLZXkQSm3Q3DySsRssyWQ0ZI-lZjRsK6ru2yjdw_ebOzdweE4EoIQqpfO4icJ_Y6oh5FXbwnkhpoIFbYdQ3Gak0L1L0APZfEFbH3jnBJ3sQM0HPnmWYAoblJdgaiwXu4hyPT59BsKJ4Yf5c"/>
+<div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[11px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1">
+<h3 class="font-headline-md text-headline-md text-tinta truncate">Studio Bela Flor</h3>
+</div>
+<p class="font-caption-sm text-caption-sm text-apoio">Cabelo · Unhas</p>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-1 mt-0.5">
+          Rua Coronel Capucho, 420 · Centro, Santo Antônio da Platina
+        </p>
+</div>
+</div>
+<!-- Direction Button -->
+<a class="h-11 w-full rounded-full bg-surface-container-low text-primary flex items-center justify-center gap-2 font-label-md text-label-md active:bg-surface-container-high transition-colors" href="https://maps.google.com" target="_blank">
+<span class="material-symbols-outlined text-[18px]">directions</span>
+      Como chegar
+    </a>
+</div>
+<!-- Timeline of Services -->
+<div class="bg-superficie rounded-xl p-5 shadow-[0_8px_24px_rgba(107,59,82,0.05)] flex flex-col space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-tinta">Procedimentos</h3>
+<span class="font-caption-regular text-caption-regular text-apoio">Duração: 2h</span>
+</div>
+<div class="relative pl-6 space-y-6">
+<!-- Visual dashed timeline rule -->
+<div class="absolute left-2 top-2.5 bottom-3 w-px border-l-2 border-dashed border-outline-variant"></div>
+<!-- Item 1 -->
+<div class="relative flex flex-col space-y-1">
+<!-- Node Bullet -->
+<div class="absolute -left-6 top-1 w-4 h-4 rounded-full bg-superficie flex items-center justify-center">
+<div class="w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-primary-fixed"></div>
+</div>
+<div class="flex items-start justify-between gap-2">
+<div>
+<span class="font-caption-sm text-caption-sm text-primary font-semibold">14:30 · 45 min</span>
+<h4 class="font-body-lg text-body-lg text-tinta font-semibold">Escova modelada</h4>
+</div>
+<span class="font-label-md text-label-md text-tinta">R$ 60,00</span>
+</div>
+<div class="flex items-center gap-2 pt-0.5">
+<div class="w-5 h-5 rounded-full overflow-hidden bg-surface-container">
+<img alt="Ana Paula" class="w-full h-full object-cover" data-alt="Headshot of a friendly professional hair stylist woman smiling gently in a clean modern salon ambiance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1NuUlfJrGUQP_Wbo3XA_IfAByiu4KOY4792I5YFmUzfpEBjdd-47wX-aEcOS0aCrTe943SVtCi8b1L6v0lyLx5Zz1xadKzJLNLn80qID-RzPq7tk99OyoySGOtaniN-dFrP89t7PuBBh8O_FFmwyas6u0Y4afzPYeC1pffUrbv0dte_-ZGjTbsD7S560htJcCergfyEz1EPfzdsASQxf2T1lOAq8tMnr0YH7uFu4"/>
+</div>
+<span class="font-caption-regular text-caption-regular text-apoio">Com Ana Paula</span>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="relative flex flex-col space-y-1">
+<!-- Node Bullet -->
+<div class="absolute -left-6 top-1 w-4 h-4 rounded-full bg-superficie flex items-center justify-center">
+<div class="w-2.5 h-2.5 rounded-full bg-secondary ring-2 ring-secondary-fixed"></div>
+</div>
+<div class="flex items-start justify-between gap-2">
+<div>
+<span class="font-caption-sm text-caption-sm text-secondary font-semibold">15:15 · 1h 15 min</span>
+<h4 class="font-body-lg text-body-lg text-tinta font-semibold">Manicure em gel</h4>
+</div>
+<span class="font-label-md text-label-md text-tinta">R$ 85,00</span>
+</div>
+<div class="flex items-center gap-2 pt-0.5">
+<div class="w-5 h-5 rounded-full overflow-hidden bg-surface-container">
+<img alt="Bianca" class="w-full h-full object-cover" data-alt="Portrait of a young friendly nail artist woman with a chic natural aesthetic in beauty studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJ7X9xwC-ddmoOJlJu8ZfsNK_nSMbWBv7nbKrg2cO5hZZRZZZ1Irl5ZwlCmBM7mQkW2vjuSUQXWdG05twNj04QvtsPMVAFs3JZ5rHc-uewacGPldbLJyIdldmmdgr0yCVAAzxjSV_AilBJ0KruZlcw5Usu-MZ7roR4KKhkGoykhMyaYzUsfKfriGe2m79Z5K2QZzLLSm9nZGKCT5mDa255RrVjHT0PltFmvMG5c24"/>
+</div>
+<span class="font-caption-regular text-caption-regular text-apoio">Com Bianca</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Financial Summary -->
+<div class="bg-superficie rounded-xl p-5 shadow-[0_8px_24px_rgba(107,59,82,0.05)] flex flex-col space-y-3">
+<h3 class="font-headline-md text-headline-md text-tinta">Resumo do pagamento</h3>
+<div class="flex items-center justify-between text-body-md font-body-md text-on-surface-variant">
+<span>Total dos serviços</span>
+<span class="font-semibold text-tinta">R$ 145,00</span>
+</div>
+<div class="flex items-center justify-between text-body-md font-body-md text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span>Sinal pago no app (30%)</span>
+<span class="px-2 py-0.5 rounded-full bg-sucesso-bg text-sucesso font-caption-sm text-caption-sm font-semibold">Pago ✓</span>
+</div>
+<span class="text-sucesso font-semibold">- R$ 43,50</span>
+</div>
+<div class="w-full h-px bg-surface-container-high my-1"></div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-headline-md text-headline-md text-tinta block">Restante no salão</span>
+<span class="font-caption-regular text-caption-regular text-apoio">Dinheiro, Pix ou cartão no local</span>
+</div>
+<span class="font-headline-md text-headline-md text-primary font-bold">R$ 101,50</span>
+</div>
+</div>
+<!-- Reminder and Policies -->
+<div class="space-y-3">
+<!-- Reminder Card -->
+<div class="bg-surface-container-low rounded-xl p-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-superficie flex items-center justify-center text-primary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">notifications_active</span>
+</div>
+<div class="min-w-0">
+<p class="font-caption-sm text-caption-sm text-tinta font-semibold">Lembrete programado</p>
+<p class="font-caption-regular text-caption-regular text-apoio truncate">24h antes · Qui, 12 nov às 14:30</p>
+</div>
+</div>
+<button class="font-label-md text-label-md text-primary hover:text-on-primary-fixed-variant transition-colors shrink-0">
+        Alterar
+      </button>
+</div>
+<!-- Cancellation Policy Card -->
+<div class="bg-surface-container-low rounded-xl p-4 flex items-start gap-3">
+<span class="material-symbols-outlined text-apoio text-[20px] shrink-0 mt-0.5">info</span>
+<p class="font-caption-regular text-caption-regular text-apoio leading-relaxed">
+<strong class="text-tinta font-medium">Cancelamento gratuito:</strong> até 12 de nov às 14:30 (24h antes). Após esse horário, retenção de 50% do valor do sinal.
+      </p>
+</div>
+<!-- Add to Calendar Link Button -->
+<button class="w-full py-2.5 flex items-center justify-center gap-2 font-label-md text-label-md text-primary hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">calendar_add_on</span>
+      Adicionar ao calendário do celular
+    </button>
+</div>
+<!-- Bottom Actions -->
+<div class="flex flex-col space-y-3 pt-2">
+<!-- Primary CTA -->
+<button class="h-[52px] w-full rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(182,59,100,0.25)] active:scale-[0.98] transition-transform">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+      Confirmar presença
+    </button>
+<!-- Secondary Grid -->
+<div class="grid grid-cols-2 gap-3">
+<button class="h-[52px] rounded-full bg-superficie text-primary font-label-md text-label-md flex items-center justify-center gap-1.5 shadow-[0_4px_12px_rgba(107,59,82,0.04)] active:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit_calendar</span>
+        Remarcar
+      </button>
+<button class="h-[52px] rounded-full bg-superficie text-primary font-label-md text-label-md flex items-center justify-center gap-1.5 shadow-[0_4px_12px_rgba(107,59,82,0.04)] active:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+        Falar com o salão
+      </button>
+</div>
+<!-- Destructive Action -->
+<button class="h-11 w-full text-erro font-label-md text-label-md flex items-center justify-center gap-1.5 hover:bg-erro-bg/60 rounded-full transition-colors mt-1">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+      Cancelar agendamento
+    </button>
+</div>
+</div></main></body></html>

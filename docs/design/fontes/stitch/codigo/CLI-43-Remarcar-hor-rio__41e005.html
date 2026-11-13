@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Playfair+Display:wght@600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed": "#2c0c3c", "surface": "#fcf9f6", "outline-variant": "#ddbfc4", "inverse-on-surface": "#f3f0ed", "erro-bg": "#FBE9E7", "primary-fixed-dim": "#ffb1c3", "inverse-surface": "#31302f", "surface-container-lowest": "#ffffff", "on-error": "#ffffff", "primary-fixed": "#ffd9e0", "superficie": "#FFFDFB", "outline": "#897176", "on-background": "#1c1c1a", "tertiary-container": "#7e5b8e", "on-primary": "#ffffff", "on-tertiary-container": "#f9e1ff", "error-container": "#ffdad6", "secondary-fixed": "#ffd8e7", "on-secondary-fixed-variant": "#67384e", "surface-container-low": "#f6f3f0", "on-secondary": "#ffffff", "surface-container-high": "#eae8e5", "primary-container": "#b63b64", "surface-variant": "#e5e2df", "on-primary-fixed-variant": "#891542", "on-tertiary-fixed-variant": "#5b3a6a", "surface-bright": "#fcf9f6", "primary": "#96214c", "erro": "#A3262E", "secondary-fixed-dim": "#f5b4d0", "on-primary-container": "#ffe2e7", "on-secondary-fixed": "#340d22", "alerta": "#8A5A0B", "sucesso": "#2F6B4F", "surface-dim": "#dcdad7", "secondary": "#824f67", "on-secondary-container": "#7b4860", "on-error-container": "#93000a", "surface-container": "#f0edea", "error": "#ba1a1a", "rosa-bebe": "#FAD8E2", "secondary-container": "#febcd8", "surface-tint": "#a8305a", "taupe": "#C9A7A3", "on-surface": "#1c1c1a", "apoio": "#7A5A67", "alerta-bg": "#FBF0DC", "sucesso-bg": "#E4F0E8", "inverse-primary": "#ffb1c3", "tertiary-fixed": "#f6d9ff", "surface-container-highest": "#e5e2df", "tinta": "#45243A", "tertiary-fixed-dim": "#e1b8f1", "on-surface-variant": "#564146", "tertiary": "#654374", "on-tertiary": "#ffffff", "on-primary-fixed": "#3f0019", "background": "#fcf9f6", "linha": "#EBDDDC" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter-sm": "0.75rem", "gutter": "1rem", "space-sm": "0.5rem", "margin": "1.25rem", "space-lg": "1.5rem", "margin-mobile": "1.25rem", "space-xl": "2rem", "space-xs": "0.25rem", "space-md": "1rem" }, "fontFamily": { "headline-xl-mobile": ["Playfair Display"], "caption-regular": ["Montserrat"], "headline-xl": ["Playfair Display"], "body-lg": ["Montserrat"], "headline-lg": ["Montserrat"], "caption-sm": ["Montserrat"], "body-md": ["Montserrat"], "body-md-medium": ["Montserrat"], "headline-md": ["Montserrat"], "label-md": ["Montserrat"] }, "fontSize": { "headline-xl-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }], "caption-regular": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }], "headline-lg": ["22px", { "lineHeight": "28px", "fontWeight": "600" }], "caption-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-md-medium": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "label-md": ["14px", { "lineHeight": "18px", "letterSpacing": "0.2px", "fontWeight": "600" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-superficie/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(107,59,82,0.05)] pt-safe"><div class="h-16 px-space-sm flex items-center justify-between"><button aria-label="Voltar" class="w-11 h-11 flex items-center justify-center text-tinta rounded-full hover:bg-surface-container-high/50 transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-headline-md text-headline-md text-tinta truncate max-w-[200px] text-center flex-1">Remarcar Horario</h1><div class="flex items-center justify-end min-w-[44px]"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full px-margin pt-16 pb-safe bg-surface"><div class="flex flex-col w-full pb-8">
+<!-- 1. Highlight Banner (Current Appointment) -->
+<section class="w-full mt-2 mb-6">
+<div class="bg-rosa-bebe/80 text-on-surface rounded-2xl p-4 shadow-sm flex flex-col gap-3 relative overflow-hidden">
+<!-- Subtle decorative waterlily swirl background -->
+<div class="absolute -right-6 -bottom-6 w-24 h-24 bg-primary-fixed-dim/30 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-start gap-3 relative z-10">
+<div class="w-10 h-10 rounded-full bg-superficie flex items-center justify-center text-primary shadow-sm shrink-0">
+<span class="material-symbols-outlined text-[22px]">event_repeat</span>
+</div>
+<div class="flex-1 min-w-0">
+<span class="font-caption-sm text-caption-sm text-apoio uppercase tracking-wider block">Remarcando horário atual:</span>
+<p class="font-body-md-medium text-body-md-medium text-tinta mt-0.5 truncate">
+            Sexta-feira, 13 de novembro às 14:30
+          </p>
+<p class="font-caption-regular text-caption-regular text-apoio truncate">
+            Studio Bela Flor
+          </p>
+</div>
+</div>
+<div class="relative z-10 pt-1">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-superficie/90 rounded-full shadow-sm text-sucesso font-caption-sm text-caption-sm">
+<span class="material-symbols-outlined text-[16px] text-sucesso" style="font-variation-settings: 'FILL' 1;">spa</span>
+          1 remarcação grátis disponível sem perda de sinal
+        </span>
+</div>
+</div>
+</section>
+<!-- 2. Section Heading -->
+<section class="mb-5 flex flex-col gap-1.5">
+<h2 class="font-headline-lg text-headline-lg text-tinta">
+      Escolha uma nova data e horário
+    </h2>
+<div class="bg-surface-container-low rounded-xl p-3 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Mantendo os mesmos procedimentos: <strong class="font-body-md-medium text-tinta">Escova modelada e Manicure em gel</strong> (2h total) com Ana Paula e Bianca.
+      </p>
+</div>
+</section>
+<!-- 3. Horizontal Day Carousel (Novembro 2024) -->
+<section class="mb-6 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-headline-md text-tinta">Novembro 2024</span>
+<span class="font-caption-sm text-caption-sm text-apoio flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">calendar_month</span>
+        Próximos dias
+      </span>
+</div>
+<!-- Carousel Container -->
+<div class="flex gap-2.5 overflow-x-auto pb-2 -mx-margin px-margin scrollbar-none snap-x">
+<!-- Qui 12 -->
+<button class="snap-start shrink-0 flex flex-col items-center justify-center w-[64px] h-[78px] rounded-2xl bg-superficie shadow-sm text-tinta hover:bg-surface-container-high transition-colors focus:outline-none" type="button">
+<span class="font-caption-regular text-caption-regular text-apoio">Qui</span>
+<span class="font-headline-md text-headline-md mt-0.5">12</span>
+</button>
+<!-- Sex 13 (Atual) -->
+<button class="snap-start shrink-0 relative flex flex-col items-center justify-center w-[64px] h-[78px] rounded-2xl bg-surface-container-high/70 text-on-surface-variant opacity-80 focus:outline-none" type="button">
+<span class="absolute top-1 font-caption-sm text-[9px] px-1.5 py-0.2 bg-apoio/20 text-apoio rounded-full">Atual</span>
+<span class="font-caption-regular text-caption-regular text-apoio mt-3">Sex</span>
+<span class="font-headline-md text-headline-md">13</span>
+</button>
+<!-- Sáb 14 (Lotado) -->
+<div class="snap-start shrink-0 flex flex-col items-center justify-center w-[64px] h-[78px] rounded-2xl bg-surface-container-low text-apoio/50 cursor-not-allowed">
+<span class="font-caption-regular text-caption-regular">Sáb</span>
+<span class="font-headline-md text-headline-md line-through mt-0.5">14</span>
+<span class="font-caption-sm text-[10px] mt-0.5">Lotado</span>
+</div>
+<!-- Seg 16 (Selecionado) -->
+<button class="snap-start shrink-0 relative flex flex-col items-center justify-center w-[68px] h-[78px] rounded-2xl bg-primary-container text-on-primary shadow-md focus:outline-none scale-[1.02]" type="button">
+<span class="absolute -top-2.5 px-2 py-0.5 bg-rosa-bebe text-primary font-caption-sm text-[10px] rounded-full shadow-sm whitespace-nowrap">
+          Novo dia
+        </span>
+<span class="font-caption-regular text-caption-regular text-on-primary-container">Seg</span>
+<span class="font-headline-md text-headline-md text-on-primary font-bold mt-0.5">16</span>
+</button>
+<!-- Ter 17 -->
+<button class="snap-start shrink-0 flex flex-col items-center justify-center w-[64px] h-[78px] rounded-2xl bg-superficie shadow-sm text-tinta hover:bg-surface-container-high transition-colors focus:outline-none" type="button">
+<span class="font-caption-regular text-caption-regular text-apoio">Ter</span>
+<span class="font-headline-md text-headline-md mt-0.5">17</span>
+</button>
+<!-- Qua 18 -->
+<button class="snap-start shrink-0 flex flex-col items-center justify-center w-[64px] h-[78px] rounded-2xl bg-superficie shadow-sm text-tinta hover:bg-surface-container-high transition-colors focus:outline-none" type="button">
+<span class="font-caption-regular text-caption-regular text-apoio">Qua</span>
+<span class="font-headline-md text-headline-md mt-0.5">18</span>
+</button>
+</div>
+</section>
+<!-- 4. Schedule Slots Grid by Shifts -->
+<section class="flex flex-col gap-5 mb-8">
+<!-- Manhã -->
+<div class="flex flex-col gap-2.5">
+<div class="flex items-center gap-1.5 text-apoio">
+<span class="material-symbols-outlined text-[18px]">wb_twilight</span>
+<span class="font-caption-sm text-caption-sm font-semibold uppercase tracking-wider">Manhã</span>
+</div>
+<div class="grid grid-cols-3 gap-2.5">
+<button class="h-11 rounded-full bg-superficie text-tinta font-body-md-medium text-body-md-medium shadow-sm hover:bg-surface-container transition-colors flex items-center justify-center" type="button">
+          09:30
+        </button>
+<button class="h-11 rounded-full bg-superficie text-tinta font-body-md-medium text-body-md-medium shadow-sm hover:bg-surface-container transition-colors flex items-center justify-center" type="button">
+          10:30
+        </button>
+<div class="h-11 rounded-full bg-surface-container-low/60 flex items-center justify-center text-apoio/40 font-body-md text-body-md select-none">
+          --:--
+        </div>
+</div>
+</div>
+<!-- Tarde -->
+<div class="flex flex-col gap-2.5">
+<div class="flex items-center gap-1.5 text-apoio">
+<span class="material-symbols-outlined text-[18px]">light_mode</span>
+<span class="font-caption-sm text-caption-sm font-semibold uppercase tracking-wider">Tarde</span>
+</div>
+<div class="grid grid-cols-3 gap-2.5">
+<button class="h-11 rounded-full bg-superficie text-tinta font-body-md-medium text-body-md-medium shadow-sm hover:bg-surface-container transition-colors flex items-center justify-center" type="button">
+          13:30
+        </button>
+<!-- Selected Time Slot in Framboesa -->
+<button class="h-11 rounded-full bg-primary-container text-on-primary font-body-md-medium text-body-md-medium shadow-md flex items-center justify-center gap-1.5 scale-[1.02]" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+          14:30
+        </button>
+<button class="h-11 rounded-full bg-superficie text-tinta font-body-md-medium text-body-md-medium shadow-sm hover:bg-surface-container transition-colors flex items-center justify-center" type="button">
+          15:30
+        </button>
+<button class="h-11 rounded-full bg-superficie text-tinta font-body-md-medium text-body-md-medium shadow-sm hover:bg-surface-container transition-colors flex items-center justify-center" type="button">
+          16:30
+        </button>
+</div>
+</div>
+<!-- Noite -->
+<div class="flex flex-col gap-2.5">
+<div class="flex items-center gap-1.5 text-apoio">
+<span class="material-symbols-outlined text-[18px]">dark_mode</span>
+<span class="font-caption-sm text-caption-sm font-semibold uppercase tracking-wider">Noite</span>
+</div>
+<div class="grid grid-cols-3 gap-2.5">
+<button class="h-11 rounded-full bg-superficie text-tinta font-body-md-medium text-body-md-medium shadow-sm hover:bg-surface-container transition-colors flex items-center justify-center" type="button">
+          18:00
+        </button>
+</div>
+</div>
+<!-- Footnote Timezone -->
+<div class="flex items-center gap-1.5 pt-1 text-apoio font-caption-regular text-caption-regular">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Horários no fuso do salão (Santo Antônio da Platina).</span>
+</div>
+</section>
+<!-- 5. Confirmation Card & Action Area -->
+<section class="mt-auto pt-2 flex flex-col gap-3">
+<!-- Selected Summary Card -->
+<div class="bg-superficie rounded-2xl p-4 shadow-md flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-caption-sm text-caption-sm text-apoio uppercase tracking-wider">Resumo da alteração</span>
+<span class="px-2 py-0.5 rounded-full bg-sucesso-bg text-sucesso font-caption-sm text-[11px] font-semibold">Sem taxas</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-body-md-medium text-body-md-medium text-tinta truncate">
+            Novo horário: Seg, 16 de nov das 14:30 às 16:30
+          </p>
+</div>
+</div>
+</div>
+<!-- Main Confirmation Button (52px pill) -->
+<button class="w-full h-[52px] rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-lg shadow-primary/20 flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-all" type="button">
+<span>Confirmar novo horário</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<!-- Signal transfer notification -->
+<div class="flex items-center justify-center gap-1.5 text-center text-apoio px-2">
+<span class="material-symbols-outlined text-sucesso text-[16px] shrink-0" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-caption-regular text-caption-regular leading-tight">
+        O sinal de R$ 43,50 é transferido automaticamente para a nova data.
+      </span>
+</div>
+</section>
+</div></main></body></html>

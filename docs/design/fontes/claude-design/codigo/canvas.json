@@ -1,0 +1,642 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-13T02:42:27Z"
+ },
+ "title": "Horélia · telas do app da cliente",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [
+  {
+   "id": "ds",
+   "name": "DS-00 Fundamentos"
+  },
+  {
+   "id": "A",
+   "name": "A · Entrada e conta"
+  },
+  {
+   "id": "B",
+   "name": "B · Início e descoberta"
+  },
+  {
+   "id": "C",
+   "name": "C · Estabelecimento"
+  },
+  {
+   "id": "D",
+   "name": "D · Agendar"
+  },
+  {
+   "id": "E",
+   "name": "E · Agendamentos"
+  },
+  {
+   "id": "F",
+   "name": "F · Favoritos e perfil"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1914,
+   "title": "DS-00 Fundamentos",
+   "page": "ds"
+  },
+  "DS-00-2-Botoes-campos-chips.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1440,
+   "title": "DS-00 Fundamentos · Botões, campos e chips",
+   "page": "ds"
+  },
+  "DS-00-3-Cartoes.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 1409,
+   "title": "DS-00 Fundamentos · Cartões",
+   "page": "ds"
+  },
+  "DS-00-4-Navegacao-sobreposicoes.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 1151,
+   "title": "DS-00 Fundamentos · Navegação e sobreposições",
+   "page": "ds"
+  },
+  "DS-00-5-Estados.dc.html": {
+   "x": 5440,
+   "y": 0,
+   "w": 1280,
+   "h": 1072,
+   "title": "DS-00 Fundamentos · Estados",
+   "page": "ds"
+  },
+  "CLI-01-Splash.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-01 Splash",
+   "page": "A"
+  },
+  "CLI-02-Boas-vindas.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-02 Boas-vindas",
+   "page": "A"
+  },
+  "CLI-03-Entrar.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar",
+   "page": "A"
+  },
+  "CLI-03-Entrar-convidada.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · convidada tocou em Agendar",
+   "page": "A"
+  },
+  "CLI-04-Codigo.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-04 Código de verificação",
+   "page": "A"
+  },
+  "CLI-04-Codigo-erro.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-04 Código de verificação · erro",
+   "page": "A"
+  },
+  "CLI-05-Completar-cadastro.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-05 Completar cadastro",
+   "page": "A"
+  },
+  "CLI-06-Permissoes-passo-1.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-06 Permissões · passo 1",
+   "page": "A"
+  },
+  "CLI-06-Permissoes-passo-2.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-06 Permissões · passo 2",
+   "page": "A"
+  },
+  "CLI-10-Inicio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1345,
+   "title": "CLI-10 Início",
+   "page": "B"
+  },
+  "CLI-11-Inicio-convidada.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 998,
+   "title": "CLI-11 Início para convidada",
+   "page": "B"
+  },
+  "CLI-12-Descobrir.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1061,
+   "title": "CLI-12 Descobrir",
+   "page": "B"
+  },
+  "CLI-13-Filtros.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-13 Filtros",
+   "page": "B"
+  },
+  "CLI-14-Busca-sugestoes.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-14 Busca com sugestões",
+   "page": "B"
+  },
+  "CLI-15a-Busca-carregando.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-15 Estados da busca · a) carregando",
+   "page": "B"
+  },
+  "CLI-15b-Busca-sem-resultado.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-15 Estados da busca · b) sem resultado",
+   "page": "B"
+  },
+  "CLI-15c-Busca-sem-internet.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-15 Estados da busca · c) sem internet",
+   "page": "B"
+  },
+  "CLI-15d-Busca-erro.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-15 Estados da busca · d) erro",
+   "page": "B"
+  },
+  "CLI-20-Lugar-Servicos.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1151,
+   "title": "CLI-20 Perfil do lugar · aba Serviços",
+   "page": "C"
+  },
+  "CLI-21-Detalhe-servico.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-21 Detalhe do serviço",
+   "page": "C"
+  },
+  "CLI-22-Lugar-Equipe.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 933,
+   "title": "CLI-22 Aba Equipe",
+   "page": "C"
+  },
+  "CLI-23-Perfil-profissional.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 964,
+   "title": "CLI-23 Perfil da profissional",
+   "page": "C"
+  },
+  "CLI-24-Lugar-Avaliacoes.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1393,
+   "title": "CLI-24 Aba Avaliações",
+   "page": "C"
+  },
+  "CLI-25-Lugar-Sobre.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 1937,
+   "title": "CLI-25 Aba Sobre",
+   "page": "C"
+  },
+  "CLI-30-Profissional.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-30 Profissional",
+   "page": "D"
+  },
+  "CLI-31-Data-horario.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-31 Data e horário",
+   "page": "D"
+  },
+  "CLI-32-Dia-sem-horarios.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-32 Dia sem horários",
+   "page": "D"
+  },
+  "CLI-33-Revisao.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1142,
+   "title": "CLI-33 Revisão",
+   "page": "D"
+  },
+  "CLI-33-Revisao-sem-sinal.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1069,
+   "title": "CLI-33 Revisão · sem sinal",
+   "page": "D"
+  },
+  "CLI-34-Pagamento-Pix.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-34 Pagamento por Pix",
+   "page": "D"
+  },
+  "CLI-35-Horario-marcado.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-35 Horário marcado",
+   "page": "D"
+  },
+  "CLI-35-Pedido-enviado.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-35 Horário marcado · pedido enviado",
+   "page": "D"
+  },
+  "CLI-36-Lista-de-espera.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-36 Lista de espera",
+   "page": "D"
+  },
+  "CLI-37-Horario-indisponivel.dc.html": {
+   "x": 4230,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-37 Horário indisponível",
+   "page": "D"
+  },
+  "CLI-40-Agendamentos.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-40 Agendamentos",
+   "page": "E"
+  },
+  "CLI-40-Agendamentos-Anteriores.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-40 Agendamentos · aba Anteriores",
+   "page": "E"
+  },
+  "CLI-41-Detalhe-agendamento.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1043,
+   "title": "CLI-41 Detalhe do agendamento",
+   "page": "E"
+  },
+  "CLI-42-Cancelar.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-42 Cancelar",
+   "page": "E"
+  },
+  "CLI-42-Cancelar-fora-do-prazo.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-42 Cancelar · fora do prazo",
+   "page": "E"
+  },
+  "CLI-43-Remarcar.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-43 Remarcar",
+   "page": "E"
+  },
+  "CLI-44-Avaliar-atendimento.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-44 Avaliar atendimento",
+   "page": "E"
+  },
+  "CLI-45-Sem-agendamentos.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-45 Sem agendamentos",
+   "page": "E"
+  },
+  "CLI-46-Lembrete.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-46 Lembrete",
+   "page": "E"
+  },
+  "CLI-50-Favoritos.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-50 Favoritos",
+   "page": "F"
+  },
+  "CLI-50-Favoritos-vazio.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-50 Favoritos · vazio",
+   "page": "F"
+  },
+  "CLI-51-Notificacoes.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-51 Notificações",
+   "page": "F"
+  },
+  "CLI-51-Notificacoes-vazio.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-51 Notificações · vazio",
+   "page": "F"
+  },
+  "CLI-60-Perfil.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-60 Perfil",
+   "page": "F"
+  },
+  "CLI-60-Perfil-convidada.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-60 Perfil · convidada",
+   "page": "F"
+  },
+  "CLI-61-Meus-dados.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-61 Meus dados",
+   "page": "F"
+  },
+  "CLI-62-Preferencias-notificacao.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 969,
+   "title": "CLI-62 Preferências de notificação",
+   "page": "F"
+  },
+  "CLI-63-Privacidade.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-63 Privacidade",
+   "page": "F"
+  },
+  "CLI-64-Excluir-conta.dc.html": {
+   "x": 4230,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-64 Excluir conta",
+   "page": "F"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "DS-00-2-Botoes-campos-chips.dc.html",
+  "DS-00-3-Cartoes.dc.html",
+  "DS-00-4-Navegacao-sobreposicoes.dc.html",
+  "DS-00-5-Estados.dc.html",
+  "CLI-01-Splash.dc.html",
+  "CLI-02-Boas-vindas.dc.html",
+  "CLI-03-Entrar.dc.html",
+  "CLI-03-Entrar-convidada.dc.html",
+  "CLI-04-Codigo.dc.html",
+  "CLI-04-Codigo-erro.dc.html",
+  "CLI-05-Completar-cadastro.dc.html",
+  "CLI-06-Permissoes-passo-1.dc.html",
+  "CLI-06-Permissoes-passo-2.dc.html",
+  "CLI-10-Inicio.dc.html",
+  "CLI-11-Inicio-convidada.dc.html",
+  "CLI-12-Descobrir.dc.html",
+  "CLI-13-Filtros.dc.html",
+  "CLI-14-Busca-sugestoes.dc.html",
+  "CLI-15a-Busca-carregando.dc.html",
+  "CLI-15b-Busca-sem-resultado.dc.html",
+  "CLI-15c-Busca-sem-internet.dc.html",
+  "CLI-15d-Busca-erro.dc.html",
+  "CLI-20-Lugar-Servicos.dc.html",
+  "CLI-21-Detalhe-servico.dc.html",
+  "CLI-22-Lugar-Equipe.dc.html",
+  "CLI-23-Perfil-profissional.dc.html",
+  "CLI-24-Lugar-Avaliacoes.dc.html",
+  "CLI-25-Lugar-Sobre.dc.html",
+  "CLI-30-Profissional.dc.html",
+  "CLI-31-Data-horario.dc.html",
+  "CLI-32-Dia-sem-horarios.dc.html",
+  "CLI-33-Revisao.dc.html",
+  "CLI-33-Revisao-sem-sinal.dc.html",
+  "CLI-34-Pagamento-Pix.dc.html",
+  "CLI-35-Horario-marcado.dc.html",
+  "CLI-35-Pedido-enviado.dc.html",
+  "CLI-36-Lista-de-espera.dc.html",
+  "CLI-37-Horario-indisponivel.dc.html",
+  "CLI-40-Agendamentos.dc.html",
+  "CLI-40-Agendamentos-Anteriores.dc.html",
+  "CLI-41-Detalhe-agendamento.dc.html",
+  "CLI-42-Cancelar.dc.html",
+  "CLI-42-Cancelar-fora-do-prazo.dc.html",
+  "CLI-43-Remarcar.dc.html",
+  "CLI-44-Avaliar-atendimento.dc.html",
+  "CLI-45-Sem-agendamentos.dc.html",
+  "CLI-46-Lembrete.dc.html",
+  "CLI-50-Favoritos.dc.html",
+  "CLI-50-Favoritos-vazio.dc.html",
+  "CLI-51-Notificacoes.dc.html",
+  "CLI-51-Notificacoes-vazio.dc.html",
+  "CLI-60-Perfil.dc.html",
+  "CLI-60-Perfil-convidada.dc.html",
+  "CLI-61-Meus-dados.dc.html",
+  "CLI-62-Preferencias-notificacao.dc.html",
+  "CLI-63-Privacidade.dc.html",
+  "CLI-64-Excluir-conta.dc.html"
+ ],
+ "notes": {
+  "t_ds": {
+   "x": 0,
+   "y": -300,
+   "text": "DS-00 Fundamentos",
+   "kind": "title1",
+   "maxW": 6720,
+   "page": "ds"
+  },
+  "t_A": {
+   "x": 0,
+   "y": -300,
+   "text": "Fluxo A · Entrada e conta",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "A"
+  },
+  "s_A_0": {
+   "x": 4270,
+   "y": 0,
+   "text": "Fotos: os blocos rosados com o ícone de imagem marcam o lugar das fotos reais (luz quente e rosada, tons de pele e cabelos diversos). Google e Apple: o quadro tracejado marca o lugar do logo oficial de cada um.",
+   "w": 380,
+   "page": "A",
+   "fill": "pink"
+  },
+  "t_B": {
+   "x": 0,
+   "y": -300,
+   "text": "Fluxo B · Início e descoberta",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "B"
+  },
+  "s_B_0": {
+   "x": 4270,
+   "y": 0,
+   "text": "CLI-14: o teclado do sistema cobre a parte de baixo desta tela. Ele não foi desenhado de propósito, para não duplicar o teclado real.",
+   "w": 360,
+   "page": "B",
+   "fill": "pink"
+  },
+  "t_C": {
+   "x": 0,
+   "y": -300,
+   "text": "Fluxo C · Estabelecimento",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "C"
+  },
+  "t_D": {
+   "x": 0,
+   "y": -300,
+   "text": "Fluxo D · Agendar",
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "D"
+  },
+  "t_E": {
+   "x": 0,
+   "y": -300,
+   "text": "Fluxo E · Agendamentos",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "E"
+  },
+  "t_F": {
+   "x": 0,
+   "y": -300,
+   "text": "Fluxo F · Favoritos, notificações e perfil",
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "F"
+  }
+ },
+ "designSystems": []
+}

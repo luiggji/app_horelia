@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "erro-bg": "#FBE9E7", "outline": "#897176", "superficie": "#FFFDFB", "surface-container-high": "#eae8e5", "surface-container-highest": "#e5e2df", "linha": "#EBDDDC", "surface-variant": "#e5e2df", "primary": "#96214c", "surface-container": "#f0edea", "rosa-bebe": "#FAD8E2", "on-primary-container": "#ffe2e7", "primary-fixed-dim": "#ffb1c3", "outline-variant": "#ddbfc4", "surface-container-low": "#f6f3f0", "sucesso": "#2F6B4F", "on-secondary-fixed": "#340d22", "tertiary": "#654374", "on-tertiary-fixed-variant": "#5b3a6a", "tertiary-fixed-dim": "#e1b8f1", "on-primary": "#ffffff", "surface-tint": "#a8305a", "surface": "#fcf9f6", "on-error": "#ffffff", "on-surface-variant": "#564146", "apoio": "#7A5A67", "alerta": "#8A5A0B", "on-error-container": "#93000a", "error": "#ba1a1a", "inverse-primary": "#ffb1c3", "secondary-container": "#febcd8", "secondary": "#824f67", "on-secondary": "#ffffff", "inverse-surface": "#31302f", "taupe": "#C9A7A3", "primary-fixed": "#ffd9e0", "secondary-fixed": "#ffd8e7", "erro": "#A3262E", "tinta": "#45243A", "surface-bright": "#fcf9f6", "primary-container": "#b63b64", "on-surface": "#1c1c1a", "on-primary-fixed-variant": "#891542", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#2c0c3c", "secondary-fixed-dim": "#f5b4d0", "error-container": "#ffdad6", "on-secondary-fixed-variant": "#67384e", "sucesso-bg": "#E4F0E8", "inverse-on-surface": "#f3f0ed", "surface-container-lowest": "#ffffff", "on-primary-fixed": "#3f0019", "tertiary-fixed": "#f6d9ff", "on-tertiary-container": "#f9e1ff", "alerta-bg": "#FBF0DC", "tertiary-container": "#7e5b8e", "background": "#fcf9f6", "on-secondary-container": "#7b4860", "on-background": "#1c1c1a", "surface-dim": "#dcdad7" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "space-md": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "gutter-sm": "0.75rem", "space-xl": "2rem", "margin-mobile": "1.25rem", "margin": "1.25rem" }, "fontFamily": { "headline-xl": [ "Playfair Display" ], "body-md-medium": [ "Montserrat" ], "headline-md": [ "Montserrat" ], "body-lg": [ "Montserrat" ], "headline-lg": [ "Montserrat" ], "caption-sm": [ "Montserrat" ], "caption-regular": [ "Montserrat" ], "label-md": [ "Montserrat" ], "headline-xl-mobile": [ "Playfair Display" ], "body-md": [ "Montserrat" ] }, "fontSize": { "headline-xl": [ "32px", { "lineHeight": "40px", "fontWeight": "600" } ], "body-md-medium": [ "14px", { "lineHeight": "20px", "fontWeight": "500" } ], "headline-md": [ "18px", { "lineHeight": "24px", "fontWeight": "600" } ], "body-lg": [ "16px", { "lineHeight": "24px", "fontWeight": "500" } ], "headline-lg": [ "22px", { "lineHeight": "28px", "fontWeight": "600" } ], "caption-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "500" } ], "caption-regular": [ "12px", { "lineHeight": "16px", "fontWeight": "400" } ], "label-md": [ "14px", { "lineHeight": "18px", "letterSpacing": "0.2px", "fontWeight": "600" } ], "headline-xl-mobile": [ "28px", { "lineHeight": "36px", "fontWeight": "600" } ], "body-md": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Voltar" class="w-11 h-11 flex items-center justify-center rounded-full text-tinta hover:bg-surface-container active:scale-95 transition-all" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back_ios_new</span></button><div class="flex items-center gap-space-xs pl-space-xs"><img alt="horelia-logo.png" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDY_JuYqgVOZNzJ6QJCQT3A8n37twBNnQfgSLchy2EGystC_OtmKVxxVE6H0zQK7SUKPqB5BvwvmC9mlBeNdIZ_sqgDNd0aZEF1rUy3n1GY4Twh7V__ReguNafmzYhJtcK2Z7CBiK4ZTxAJuoVBAxYfV3yh_7oBHykArIpb6JcOTfP3bWPn_9ai3EKzXPd5E96TYoCpHN_4AtISbUT1Y03QqnxojKzq1Vwb8y-jTylbf0OG-O40CtHw2Xs"/><span class="font-headline-md text-headline-md text-tinta line-clamp-1 max-w-[130px]">Perfil Da Profissional</span></div></div><div class="flex items-center gap-space-xs"><button aria-label="Compartilhar" class="w-11 h-11 flex items-center justify-center rounded-full text-tinta hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">share</span></button><button aria-label="Favoritar" class="w-11 h-11 flex items-center justify-center rounded-full text-tinta hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">favorite</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full pb-32">
+<div class="px-margin-mobile pt-space-sm flex flex-col gap-space-lg">
+<div class="relative w-full rounded-2xl overflow-hidden shadow-lg bg-surface-container aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Fotografia profissional em close-médio de Ana Paula, mulher brasileira jovem de 30 anos com sorriso acolhedor, maquiagem sutil e elegante, cabelos ondulados bem tratados. Ela está em um salão de beleza moderno e sofisticado com iluminação quente dourada e bokeh suave ao fundo, tons de ameixa e rosa bebê presentes no ambiente. Fotografia editorial de alta definição." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5TsBhgjVJF5qjE4vSLuUSHLrLsK6hwMPbTPZJSkKAOXrSGPxMPpUa72eHFarnRDmi5dNiLGu8utgt6w2OXpcxtbRDJXWkNHxXD7tNh83BZ2VaknRQuSOn594kTpT29YDJG3lV8Fyokay_CpGhIYkC2bG5ZfHqi_VWvoY-d-VmAt1LDAo3VhZK80B637-JdyktjPlT0ODBTva4CMExaFgZsIag2iy-vMy4nAL_FgY"/>
+<div class="absolute inset-0 bg-gradient-to-t from-tinta/60 via-transparent to-transparent"></div>
+<div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-on-primary">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-superficie/90 backdrop-blur-md text-sucesso text-caption-sm font-body-md-medium shadow-sm">
+<span class="w-2 h-2 rounded-full bg-sucesso animate-pulse"></span>
+          Disponível hoje
+        </span>
+<button aria-label="Favoritar profissional" class="w-10 h-10 rounded-full bg-superficie/90 backdrop-blur-md text-primary flex items-center justify-center shadow-md active:scale-90 transition-transform" id="btn-quick-heart" onclick="toggleProfileLike(this)" type="button">
+<span class="material-symbols-outlined text-[20px]" id="heart-icon">favorite</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-start justify-between gap-space-sm">
+<div>
+<h1 class="font-headline-xl-mobile text-headline-xl-mobile text-secondary font-semibold tracking-tight">
+            Ana Paula
+          </h1>
+<p class="font-body-md-medium text-body-md-medium text-tinta mt-0.5">
+            Cabeleireira · 8 anos de experiência
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap mt-1">
+<div class="flex items-center gap-1 bg-alerta-bg px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-alerta text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-alerta font-semibold">4,9</span>
+<span class="font-caption-regular text-caption-regular text-apoio">(64 avaliações)</span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container px-3 py-1 rounded-full">
+<span class="material-symbols-outlined text-secondary text-[16px]">storefront</span>
+<span class="font-label-md text-label-md text-secondary font-medium">Studio Bela Flor</span>
+</div>
+</div>
+</div>
+<div class="bg-superficie rounded-xl p-space-md shadow-sm">
+<p class="font-body-md text-body-md text-tinta leading-relaxed">
+        Especialista em visagismo, corte bordado e mechas iluminadas com foco em saúde capilar e acabamento natural.
+      </p>
+</div>
+<div class="flex flex-col gap-space-xs">
+<span class="font-caption-sm text-caption-sm text-apoio uppercase tracking-wider font-semibold">Especialidades</span>
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="h-9 px-4 rounded-full bg-rosa-bebe text-secondary font-label-md text-label-md flex items-center shadow-xs">
+          Coloração
+        </span>
+<span class="h-9 px-4 rounded-full bg-rosa-bebe text-secondary font-label-md text-label-md flex items-center shadow-xs">
+          Mechas
+        </span>
+<span class="h-9 px-4 rounded-full bg-rosa-bebe text-secondary font-label-md text-label-md flex items-center shadow-xs">
+          Cachos
+        </span>
+<span class="h-9 px-4 rounded-full bg-rosa-bebe text-secondary font-label-md text-label-md flex items-center shadow-xs">
+          Tratamentos
+        </span>
+</div>
+</div>
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-baseline gap-1.5">
+<h2 class="font-headline-md text-headline-md text-secondary">Portfólio</h2>
+<span class="font-caption-sm text-caption-sm text-apoio font-medium">(18 trabalhos)</span>
+</div>
+<button class="font-label-md text-label-md text-primary font-semibold hover:underline" type="button">
+          Ver todos
+        </button>
+</div>
+<div class="grid grid-cols-3 gap-2.5">
+<div class="aspect-square rounded-xl overflow-hidden bg-surface-container shadow-xs group relative">
+<img class="w-full h-full object-cover group-active:scale-105 transition-transform duration-300" data-alt="Cabelo castanho com morena iluminada em tons de mel e avelã, finalizado com ondas largas e polidas refletindo a iluminação suave do salão. Foco no brilho e definição." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6V-lQ8se8c9QqQ-C7512oN2eEaUQsfV1KqQqy-sEHLqUQg0Sf71ZNyIm2pUcSl7jOP_H_kpO4_GDXJ2xXTypNAkyRN0lpKxcZ4Y3PZGM8rECnfWbBQhtt7t51fACkc6ZRMxJva4wNdnMjJI5jqBlJNQXnHUK8xJkPCsc7GRKSFPq7VKTQGSV96ZHQKvNMEc2fleKglRY9WOzsuc4UgZmnuaYizmAU0vdqbHBjTMc"/>
+</div>
+<div class="aspect-square rounded-xl overflow-hidden bg-surface-container shadow-xs group relative">
+<img class="w-full h-full object-cover group-active:scale-105 transition-transform duration-300" data-alt="Corte em camadas estilo butterfly cut com textura leve e movimento natural em cabelo loiro champagne, fotografia nítida com luz natural de estúdio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDh_PdbRvB5av2w_jpLyWdrgHvOw3CdiUKqU6ePe8xp0VvoskwKqicLfuTHtfnrAan8XSPfDietjJmHQOf4AVHBJ1YXqqws-ztksv9rzWBFMKQ2KqKSmzZyLidIw2-k6H6D0ZoWaTHvNE0QuiwEHp4v5E97Bnbnkajz_xgL19GcWPSYWI4wSfG8b-nSqihiYXnW61fhLSbkkVjDmNTnDOzvhz87v9JyMJDsr83KV2k"/>
+</div>
+<div class="aspect-square rounded-xl overflow-hidden bg-surface-container shadow-xs group relative">
+<img class="w-full h-full object-cover group-active:scale-105 transition-transform duration-300" data-alt="Cachos volumosos e profundamente hidratados tipo 3B em tom chocolate com pontas iluminadas, finalização impecável e definição impecável sem frizz." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlQzuLBcmHHifB_O3S3f009TgPe3zmvtb1RUVcT0lcvDM8QdqCNlWDHb28CRWjxzg6251xF1SUysy86DSQYcLAuR6Coeqb4tGPs5ZRcbHe7aidD3dSsI_2B89NPT5hP1Ubhvk-Exh-fWlCTfdKKCO22EM_jmtdvvVDOOdj-ofOd7YLFTa3pBkVrNgblvUR_mOkLMz51Zc_9Kai9w6Rpv3g2v9B3P90TSJkz60kUW4"/>
+</div>
+<div class="aspect-square rounded-xl overflow-hidden bg-surface-container shadow-xs group relative">
+<img class="w-full h-full object-cover group-active:scale-105 transition-transform duration-300" data-alt="Penteado sofisticado meio-preso para casamento com tranças delicadas e ondas românticas, detalhes brilhantes discretos no arranjo floral em tons de rosa seco." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQEV-h1PzvdBSFg-Knetjtbv46kCsJOnk-60xLF1WES8v3sk9ojT9aErIFwaH6ViLqWHCtIFz7UeUwbMas9m6E_haeeAThVI-rLnPD6pdKd2JmZO3XjzXZbb8HW55cuiMm9mQt_nx6WcibjwddVJN4oNxV2_3BlaSxW0y96PMYDj9tfrnYDw56zOQUs0H-CmyBQ85-_qisMVryECD8OYYR6c46jpSNR75PbGOui7Q"/>
+</div>
+<div class="aspect-square rounded-xl overflow-hidden bg-surface-container shadow-xs group relative">
+<img class="w-full h-full object-cover group-active:scale-105 transition-transform duration-300" data-alt="Corte chanel contemporâneo de ponta alongada com acabamento liso espelhado e brilho acetinado, linha precisa e elegante em ambiente de salão refinado." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4PBhrQKN4tVUrIKE3uzzXxxUqlUSGTTBdvAmljgoOZVWdEY1bcCvr0klF_CaLEVw3etYHZa5dr7PXZJKN2WEjVmRgEFWYxp8C-RcIF1v4tcgHGe83YEQkVYN98l2pNLXKRZ_hIFRaTu0ay3-JPKhQic2p092_tlInUm0NLE102SB-ycB72Hi1xvvgly2kpFZVPBqgLnd6OA-TbbBllXAC9UAvOaMeaP98hDEr-v0"/>
+</div>
+<div class="aspect-square rounded-xl overflow-hidden bg-surface-container shadow-xs group relative">
+<img class="w-full h-full object-cover group-active:scale-105 transition-transform duration-300" data-alt="Mechas globais loiro perolado com raiz esfumada suave, saúde do fio preservada e luminosidade radiante com fundo quente sutil." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxdUEhcsvEDMPwFepRxb2Bjszk7nXugqSeucx6Hv24zXSK0CMXNiX9X7vHR6ZrbnUWCCTmo71vM27qepdtu0VF24AtEJ8IRmTQa0gmDUdMC3TqoAVOId34jqXlNoyFieVjVNWI-KDcFjTUXFQLXMRoUi3U7iAtFS6Vg3KHekuTQZGgryraS2tiP0i7kIN1h5UV-OyMOs094uUYbkulIzGHiYMDlAOOv9UXpOFlnq4"/>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-secondary">Avaliações recentes</h2>
+<span class="font-caption-sm text-caption-sm text-sucesso font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span> 100% verificadas
+        </span>
+</div>
+<div class="bg-superficie rounded-xl p-space-md shadow-sm flex flex-col gap-space-xs relative overflow-hidden">
+<div class="absolute -right-2 -bottom-2 text-surface-container opacity-40 select-none pointer-events-none">
+<span class="material-symbols-outlined text-[72px]">format_quote</span>
+</div>
+<div class="flex items-center justify-between z-10">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-rosa-bebe text-secondary font-headline-md text-caption-sm flex items-center justify-center font-bold">
+              MR
+            </div>
+<div>
+<p class="font-label-md text-label-md text-tinta font-semibold leading-none">Mariana R.</p>
+<span class="font-caption-regular text-caption-regular text-apoio">Há 3 dias</span>
+</div>
+</div>
+<div class="flex items-center gap-0.5 text-alerta">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-bold">5.0</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-tinta italic z-10 pt-1">
+          “A Ana é maravilhosa, fez exatamente o corte que eu queria! O cuidado com a saúde dos meus fios me conquistou de primeira.”
+        </p>
+</div>
+</div>
+</div>
+<div class="fixed bottom-0 left-0 right-0 z-40 bg-superficie/95 backdrop-blur-xl px-margin-mobile py-space-sm pb-safe shadow-[0_-8px_24px_rgba(107,59,82,0.08)]">
+<div class="max-w-md mx-auto flex items-center gap-space-sm">
+<button class="h-[52px] w-full rounded-full bg-primary-container text-on-primary font-body-lg text-body-lg font-semibold flex items-center justify-center gap-2 shadow-md hover:opacity-95 active:scale-[0.98] transition-all" onclick="handleBookingAction()" type="button">
+<span class="material-symbols-outlined text-[22px]">calendar_month</span>
+<span>Agendar com Ana Paula</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  function toggleProfileLike(btn) {
+    const icon = btn.querySelector('#heart-icon');
+    const isFilled = icon.style.fontVariationSettings?.includes("'FILL' 1");
+    if (isFilled) {
+      icon.style.fontVariationSettings = "'FILL' 0";
+      icon.classList.remove('text-primary');
+      icon.classList.add('text-tinta');
+    } else {
+      icon.style.fontVariationSettings = "'FILL' 1";
+      icon.classList.add('text-primary');
+      icon.classList.remove('text-tinta');
+      btn.classList.add('animate-bounce');
+      setTimeout(() => btn.classList.remove('animate-bounce'), 500);
+    }
+  }
+
+  function handleBookingAction() {
+    const feedback = document.createElement('div');
+    feedback.className = 'fixed top-20 left-1/2 -translate-x-1/2 bg-secondary text-on-secondary px-4 py-2 rounded-full font-label-md text-label-md shadow-lg z-50 flex items-center gap-2 transition-all transform duration-300';
+    feedback.innerHTML = '<span class="material-symbols-outlined text-[18px]">check_circle</span> Abrindo agenda de horários...';
+    document.body.appendChild(feedback);
+    setTimeout(() => {
+      feedback.style.opacity = '0';
+      feedback.style.transform = 'translate(-50%, -20px)';
+      setTimeout(() => feedback.remove(), 300);
+    }, 1800);
+  }
+</script></main></body></html>

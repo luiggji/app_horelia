@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-64 Excluir conta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button,input,textarea{font:inherit}
+input::placeholder,textarea::placeholder{color:#7A5A67;opacity:1}
+@keyframes hz-spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;"><div style="height:47px;flex:none;"></div><div style="display:flex;align-items:center;gap:0px;height:56px;padding:0 8px;flex:none;"><button type="button" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;padding:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;color:#6B3B52;flex:none;display:block;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></button><h1 style="margin:0;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;flex:1;text-align:center;">Excluir conta</h1><div style="width:44px;height:44px;flex:none;"></div></div><div style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;"><div style="display:flex;flex-direction:column;gap:0px;padding:8px 20px 42px 20px;flex:1;"><h1 style="margin:0;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52;">Excluir sua conta?</h1><div style="height:16px;flex:none;"></div><div style="display:flex;flex-direction:column;gap:12px;"><div style="display:flex;align-items:center;gap:12px;align-items:flex-start;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;color:#6B3B52;flex:none;display:block;margin-top:2px;"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3v4M16 3v4M9.7 12.7l4.6 4.6M14.3 12.7l-4.6 4.6"/></svg><div style="margin:0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;flex:1;">Seus horários futuros são cancelados.</div></div><div style="display:flex;align-items:center;gap:12px;align-items:flex-start;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;color:#6B3B52;flex:none;display:block;margin-top:2px;"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.3 4.1-5 7.5-5s6.2 1.700 7.5 5"/></svg><div style="margin:0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;flex:1;">Seus dados pessoais são apagados.</div></div><div style="display:flex;align-items:center;gap:12px;align-items:flex-start;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;color:#6B3B52;flex:none;display:block;margin-top:2px;"><path d="M7 3.500h7l4 4v13H7z"/><path d="M14 3.500v4h4M9.500 12.500h5M9.500 16h5"/></svg><div style="margin:0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;flex:1;">Registros de pagamento ficam guardados pelo prazo exigido por lei.</div></div></div><div style="height:24px;flex:none;"></div><div style="display:flex;flex-direction:column;gap:6px;"><label for="f20" style="margin:0;font-size:14px;line-height:20px;font-weight:500;color:#6B3B52;display:block;">Digite EXCLUIR para confirmar</label><div style="display:flex;align-items:center;gap:10px;height:52px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;padding:0 16px;"><input id="f20" type="text" placeholder="EXCLUIR" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;line-height:24px;color:#45243A;padding:0;height:48px;"></div></div><div style="flex:1 1 0;min-width:0;min-height:0;"></div><button type="button" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;cursor:pointer;flex:none;width:100%;white-space:nowrap;border:0;background:#B63B64;color:#FFFFFF;">Manter minha conta</button><div style="height:4px;flex:none;"></div><button type="button" style="height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;cursor:pointer;flex:none;width:100%;white-space:nowrap;border:0;background:transparent;color:#A3262E;">Excluir conta</button></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

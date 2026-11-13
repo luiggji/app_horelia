@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "erro-bg": "#FBE9E7", "outline": "#897176", "superficie": "#FFFDFB", "surface-container-high": "#eae8e5", "surface-container-highest": "#e5e2df", "linha": "#EBDDDC", "surface-variant": "#e5e2df", "primary": "#96214c", "surface-container": "#f0edea", "rosa-bebe": "#FAD8E2", "on-primary-container": "#ffe2e7", "primary-fixed-dim": "#ffb1c3", "outline-variant": "#ddbfc4", "surface-container-low": "#f6f3f0", "sucesso": "#2F6B4F", "on-secondary-fixed": "#340d22", "tertiary": "#654374", "on-tertiary-fixed-variant": "#5b3a6a", "tertiary-fixed-dim": "#e1b8f1", "on-primary": "#ffffff", "surface-tint": "#a8305a", "surface": "#fcf9f6", "on-error": "#ffffff", "on-surface-variant": "#564146", "apoio": "#7A5A67", "alerta": "#8A5A0B", "on-error-container": "#93000a", "error": "#ba1a1a", "inverse-primary": "#ffb1c3", "secondary-container": "#febcd8", "secondary": "#824f67", "on-secondary": "#ffffff", "inverse-surface": "#31302f", "taupe": "#C9A7A3", "primary-fixed": "#ffd9e0", "secondary-fixed": "#ffd8e7", "erro": "#A3262E", "tinta": "#45243A", "surface-bright": "#fcf9f6", "primary-container": "#b63b64", "on-surface": "#1c1c1a", "on-primary-fixed-variant": "#891542", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#2c0c3c", "secondary-fixed-dim": "#f5b4d0", "error-container": "#ffdad6", "on-secondary-fixed-variant": "#67384e", "sucesso-bg": "#E4F0E8", "inverse-on-surface": "#f3f0ed", "surface-container-lowest": "#ffffff", "on-primary-fixed": "#3f0019", "tertiary-fixed": "#f6d9ff", "on-tertiary-container": "#f9e1ff", "alerta-bg": "#FBF0DC", "tertiary-container": "#7e5b8e", "background": "#fcf9f6", "on-secondary-container": "#7b4860", "on-background": "#1c1c1a", "surface-dim": "#dcdad7" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "space-md": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "gutter-sm": "0.75rem", "space-xl": "2rem", "margin-mobile": "1.25rem", "margin": "1.25rem" }, "fontFamily": { "headline-xl": [ "Playfair Display" ], "body-md-medium": [ "Montserrat" ], "headline-md": [ "Montserrat" ], "body-lg": [ "Montserrat" ], "headline-lg": [ "Montserrat" ], "caption-sm": [ "Montserrat" ], "caption-regular": [ "Montserrat" ], "label-md": [ "Montserrat" ], "headline-xl-mobile": [ "Playfair Display" ], "body-md": [ "Montserrat" ] }, "fontSize": { "headline-xl": [ "32px", { "lineHeight": "40px", "fontWeight": "600" } ], "body-md-medium": [ "14px", { "lineHeight": "20px", "fontWeight": "500" } ], "headline-md": [ "18px", { "lineHeight": "24px", "fontWeight": "600" } ], "body-lg": [ "16px", { "lineHeight": "24px", "fontWeight": "500" } ], "headline-lg": [ "22px", { "lineHeight": "28px", "fontWeight": "600" } ], "caption-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "500" } ], "caption-regular": [ "12px", { "lineHeight": "16px", "fontWeight": "400" } ], "label-md": [ "14px", { "lineHeight": "18px", "letterSpacing": "0.2px", "fontWeight": "600" } ], "headline-xl-mobile": [ "28px", { "lineHeight": "36px", "fontWeight": "600" } ], "body-md": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Voltar" class="w-11 h-11 flex items-center justify-center rounded-full text-tinta hover:bg-surface-container active:scale-95 transition-all" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back_ios_new</span></button><div class="flex items-center gap-space-xs pl-space-xs"><img alt="horelia-logo.png" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDY_JuYqgVOZNzJ6QJCQT3A8n37twBNnQfgSLchy2EGystC_OtmKVxxVE6H0zQK7SUKPqB5BvwvmC9mlBeNdIZ_sqgDNd0aZEF1rUy3n1GY4Twh7V__ReguNafmzYhJtcK2Z7CBiK4ZTxAJuoVBAxYfV3yh_7oBHykArIpb6JcOTfP3bWPn_9ai3EKzXPd5E96TYoCpHN_4AtISbUT1Y03QqnxojKzq1Vwb8y-jTylbf0OG-O40CtHw2Xs"/><span class="font-headline-md text-headline-md text-tinta line-clamp-1 max-w-[130px]">Avaliações Do Estabelecimento</span></div></div><div class="flex items-center gap-space-xs"><button aria-label="Compartilhar" class="w-11 h-11 flex items-center justify-center rounded-full text-tinta hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">share</span></button><button aria-label="Favoritar" class="w-11 h-11 flex items-center justify-center rounded-full text-tinta hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">favorite</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full pb-safe">
+<!-- Imagem Principal / Galeria de Topo -->
+<div class="relative w-full h-64 overflow-hidden shadow-sm">
+<div class="w-full h-full bg-cover bg-center" data-alt="Interior of an upscale Brazilian boutique salon named Studio Bela Flor with warm ambient lighting, velvet plum and dusty rose armchairs, floral arrangements, arched mirrors, and minimalist cosmetic displays, editorial aesthetic, warm, serene atmosphere" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDcuXBLVo7mwbW5cM5A_a2Elp00mC48hzfTF9TmBmlPUeE9cW8YwA6r78gproVz4ZqeON36IaIa6MLMF0gPXN4LP99gfqxt93gcs-JlpSuc0ywmjpVXM7oWXQL1F-WL3BF1ENPhJB-2gXvGlLCnysrB_-qFgEaoU6tRzk2e7z-pi8ZAyPhakIcq8w1qH85MN8rDaaDQ8dnPKkQqsLW0TpxirqXs8WEB8BTPcZR2des')">
+<div class="absolute inset-0 bg-gradient-to-t from-tinta/80 via-tinta/20 to-transparent"></div>
+</div>
+<!-- Tag de Status / Selo na imagem -->
+<div class="absolute bottom-4 left-margin-mobile flex items-center gap-space-xs bg-superficie/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm">
+<span class="w-2 h-2 rounded-full bg-sucesso animate-pulse"></span>
+<span class="font-caption-sm text-caption-sm text-tinta">Aberto até 19:30</span>
+</div>
+<!-- Contador de Fotos -->
+<div class="absolute bottom-4 right-margin-mobile flex items-center gap-1 bg-tinta/60 backdrop-blur-md text-on-primary px-3 py-1.5 rounded-full font-caption-sm text-caption-sm">
+<span class="material-symbols-outlined text-[16px]">photo_library</span>
+<span>1/18</span>
+</div>
+</div>
+<!-- Cabeçalho do Estabelecimento -->
+<div class="px-margin-mobile pt-space-lg flex flex-col gap-space-sm bg-superficie shadow-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-tinta">Studio Bela Flor</h1>
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;" title="Verificado">verified</span>
+</div>
+<p class="font-body-md text-body-md text-apoio">Cabelo · Unhas</p>
+</div>
+<!-- Avaliação Rápida -->
+<div class="flex items-center gap-1 bg-alerta-bg px-3 py-1.5 rounded-full self-start">
+<span class="material-symbols-outlined text-alerta text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-alerta">4,9</span>
+<span class="font-caption-regular text-caption-regular text-alerta/80">(128)</span>
+</div>
+</div>
+<!-- Botões de Ação Rápida: WhatsApp e Como Chegar -->
+<div class="flex items-center gap-space-sm pt-space-xs pb-space-md">
+<a class="flex-1 h-[44px] px-space-md bg-sucesso-bg text-sucesso rounded-full flex items-center justify-center gap-space-xs font-label-md text-label-md active:scale-95 transition-all shadow-sm" href="https://wa.me/">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+<span>WhatsApp</span>
+</a>
+<button class="flex-1 h-[44px] px-space-md bg-surface-container text-tinta rounded-full flex items-center justify-center gap-space-xs font-label-md text-label-md active:scale-95 transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">directions</span>
+<span>Como chegar</span>
+</button>
+</div>
+<!-- Abas de Navegação -->
+<div class="flex items-center justify-between -mx-margin-mobile px-margin-mobile overflow-x-auto no-scrollbar pt-space-xs">
+<button class="pb-3 px-space-xs font-label-md text-label-md text-apoio hover:text-tinta transition-colors whitespace-nowrap" type="button">
+        Serviços
+      </button>
+<button class="pb-3 px-space-xs font-label-md text-label-md text-apoio hover:text-tinta transition-colors whitespace-nowrap" type="button">
+        Equipe
+      </button>
+<div class="relative pb-3 px-space-xs font-label-md text-label-md text-primary font-semibold whitespace-nowrap">
+        Avaliações
+        <div class="absolute bottom-0 left-0 right-0 h-[3px] bg-primary rounded-full"></div>
+</div>
+<button class="pb-3 px-space-xs font-label-md text-label-md text-apoio hover:text-tinta transition-colors whitespace-nowrap" type="button">
+        Sobre
+      </button>
+</div>
+</div>
+<!-- Conteúdo da Aba Avaliações -->
+<div class="px-margin-mobile py-space-lg flex flex-col gap-space-lg">
+<!-- Resumo de Notas e Reputação -->
+<div class="bg-superficie rounded-xl p-space-lg shadow-sm flex items-center gap-space-lg">
+<!-- Lado Esquerdo -->
+<div class="flex flex-col items-center justify-center min-w-[100px] text-center">
+<span class="font-headline-xl text-[44px] leading-[48px] font-bold text-tinta">4,9</span>
+<div class="flex items-center gap-0.5 text-alerta my-1">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-caption-regular text-caption-regular text-apoio">128 avaliações</span>
+</div>
+<!-- Lado Direito: Barras de Progresso de 5 a 1 estrela -->
+<div class="flex-1 flex flex-col gap-1.5">
+<!-- 5 Estrelas -->
+<div class="flex items-center gap-2">
+<span class="font-caption-sm text-caption-sm text-apoio w-3 text-right">5</span>
+<div class="flex-1 h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 92%;"></div>
+</div>
+</div>
+<!-- 4 Estrelas -->
+<div class="flex items-center gap-2">
+<span class="font-caption-sm text-caption-sm text-apoio w-3 text-right">4</span>
+<div class="flex-1 h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 78%;"></div>
+</div>
+</div>
+<!-- 3 Estrelas -->
+<div class="flex items-center gap-2">
+<span class="font-caption-sm text-caption-sm text-apoio w-3 text-right">3</span>
+<div class="flex-1 h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 14%;"></div>
+</div>
+</div>
+<!-- 2 Estrelas -->
+<div class="flex items-center gap-2">
+<span class="font-caption-sm text-caption-sm text-apoio w-3 text-right">2</span>
+<div class="flex-1 h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 4%;"></div>
+</div>
+</div>
+<!-- 1 Estrela -->
+<div class="flex items-center gap-2">
+<span class="font-caption-sm text-caption-sm text-apoio w-3 text-right">1</span>
+<div class="flex-1 h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 2%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Filtros Rápidos (Chips) -->
+<div class="flex items-center gap-space-sm overflow-x-auto no-scrollbar -mx-margin-mobile px-margin-mobile py-space-xs">
+<button class="h-9 px-4 rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-sm shrink-0 flex items-center justify-center" type="button">
+        Todas (128)
+      </button>
+<button class="h-9 px-4 rounded-full bg-superficie text-tinta font-label-md text-label-md shadow-sm shrink-0 flex items-center justify-center hover:bg-surface-container transition-colors" type="button">
+        Com fotos (34)
+      </button>
+<button class="h-9 px-4 rounded-full bg-superficie text-tinta font-label-md text-label-md shadow-sm shrink-0 flex items-center justify-center hover:bg-surface-container transition-colors" type="button">
+        Cabelo (82)
+      </button>
+<button class="h-9 px-4 rounded-full bg-superficie text-tinta font-label-md text-label-md shadow-sm shrink-0 flex items-center justify-center hover:bg-surface-container transition-colors" type="button">
+        Unhas (46)
+      </button>
+</div>
+<!-- Lista de Avaliações dos Clientes -->
+<div class="flex flex-col gap-space-md">
+<!-- Avaliação 1 -->
+<div class="bg-superficie rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<!-- Perfil do Cliente -->
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Portrait of a smiling young Brazilian woman with natural makeup, warm glow, soft daylight, high quality editorial beauty portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqbiy28rlKU1zgTIJQlnp1FJr_43mwMUgNs6RprRwDuid5qSJZtgp-79L8YXILqdng0FfhfWY-VouodWnbyxa7dCEOzaFesYxisclnM_0EPCxF-hQ873Z-AMEE2BFemVbgjJp9YPnSJB3ecgCGXo8oedXP9uIXFZTBC9xTqqtOv1U6MMWeLVRMj7gjcS7iD_lofuS8f4-F5HZY1q05JtkcSqOIaX6HRj2xritUvsY"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-tinta">Camila Duarte</span>
+<span class="font-caption-regular text-caption-regular text-apoio">Há 3 dias</span>
+</div>
+</div>
+<!-- 5 Estrelas -->
+<div class="flex items-center gap-0.5 text-alerta">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+<!-- Tag do Serviço Realizado -->
+<div class="self-start">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-rosa-bebe text-primary font-caption-sm text-caption-sm">
+            Manicure em gel com Bianca
+          </span>
+</div>
+<!-- Texto do Comentário -->
+<p class="font-body-md text-body-md text-tinta leading-relaxed">
+          Atendimento impecável! O salão é aconchegante, o café é delicioso e as unhas da Bianca duram semanas sem lascar. Recomendo de olhos fechados.
+        </p>
+<!-- Fotos Anexadas -->
+<div class="flex items-center gap-space-sm pt-space-xs">
+<div class="w-20 h-20 rounded-lg overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Close up photo of beautifully manicured gel fingernails in soft rose petal pink shade, pristine glossy finish, aesthetic beauty salon photo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCT4TLkC73_y2WYvFCBxVn1TqP7jtTqjL5JuH2AwVqIE_uIcmrurWdXfsN9d9kHRU6M8DxUlghiYp1uLSztW5HOjQm-FtF7nG4e2KFJSD9yu_8vdZRIXmxgrTH5zKIkMzUdKnPBAJDx8_9OOVW-LZ8rx6xmqcaelogaEGOYERGHavzGYG8kJieRoc2EuLsioHhCPr5s1sK4Tz9USwCbqEnJ-wEASf7ECeHsdGbj2Uc"/>
+</div>
+<div class="w-20 h-20 rounded-lg overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Macro photography of delicate woman fingers with a gold ring and fresh flawless salon manicure against neutral linen fabric" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVY5251mPXl0K_IOfUnWVbFpjUMY7ZTYF5VDV97fmo-EdvfQ6m6baNUo0tl-DOLELjrXqxWK9oisFeFuMoIk9pDScSR8EnfxeiIHsEL0sLrTMn1pjBcKN36t7yp3rIAWu_QbQW8Pq7FrIvsUjteKig6OGpYJ__bQI8gfc0z_YDXDYrJevfGxfLvGS26wFOb8cRBul8J-n5q0bZN4dsDYUba4gd-F2-B-cnu0CSOYM"/>
+</div>
+</div>
+<!-- Resposta do Salão -->
+<div class="mt-space-xs p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-container rounded-r-full"></div>
+<div class="flex items-center gap-1.5 pl-2">
+<span class="font-label-md text-label-md text-tinta font-semibold">Studio Bela Flor</span>
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="pl-2 font-body-md text-body-md text-apoio leading-relaxed">
+            Muito obrigada pelo carinho, Camila! Esperamos você para o retoque com aquele café especial.
+          </p>
+</div>
+</div>
+<!-- Avaliação 2 -->
+<div class="bg-superficie rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<!-- Perfil do Cliente -->
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Portrait of an attractive Brazilian woman in her 30s with healthy wavy hair and a joyful expression, soft natural indoor lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2DeyJ3p0tcnCgC-EnoCjSFG7cKi0geNq-xrhv8Chh_7tQPdhZr7ys5L6soIBmEGuTUWEp_NwlU2BXMCTt1VDOVvugTT-2o__ApPALHuPKFQIdO5ejTmxcDhl94ThwAK2MUI5xOXVucY7I8g7-MeGC_nghqiPe7He6Hn7U9_P4q-NFveWcnDBhhc_3TiIBpki56rlyF6IBAf8hoR7I24eQmJwqwMEHl_seZf2zfaE"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-tinta">Juliana Martins</span>
+<span class="font-caption-regular text-caption-regular text-apoio">Semana passada</span>
+</div>
+</div>
+<!-- 5 Estrelas -->
+<div class="flex items-center gap-0.5 text-alerta">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+<!-- Tag do Serviço Realizado -->
+<div class="self-start">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-rosa-bebe text-primary font-caption-sm text-caption-sm">
+            Escova modelada com Ana Paula
+          </span>
+</div>
+<!-- Texto do Comentário -->
+<p class="font-body-md text-body-md text-tinta leading-relaxed">
+          A Ana Paula tem mãos de fada! Saí me sentindo renovada e o cabelo ficou super macio e cheiroso.
+        </p>
+</div>
+</div>
+<!-- Momento de Encantamento: Banner Convidando a Avaliar -->
+<div class="p-space-lg rounded-xl bg-gradient-to-r from-rosa-bebe/40 via-surface-container to-surface-container-high flex items-center justify-between shadow-sm">
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-tinta">Já visitou o Studio Bela Flor?</span>
+<span class="font-caption-regular text-caption-regular text-apoio">Conte para outras pessoas como foi sua experiência</span>
+</div>
+<button class="px-space-md py-2.5 bg-primary-container text-on-primary rounded-full font-label-md text-label-md shadow-sm active:scale-95 transition-transform shrink-0" type="button">
+        Avaliar
+      </button>
+</div>
+</div>
+</div></main></body></html>

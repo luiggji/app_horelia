@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_blank" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;1,600&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface-container": "#f0edea",
+        "primary": "#b63b64",
+        "primary-hover": "#96214c",
+        "sucesso": "#2F6B4F",
+        "secondary": "#824f67",
+        "ameixa": "#6B3B52",
+        "on-primary": "#ffffff",
+        "rosa-bebe": "#FAD8E2",
+        "surface-container-highest": "#e5e2df",
+        "secondary-fixed-dim": "#f5b4d0",
+        "surface-container-lowest": "#ffffff",
+        "error-container": "#ffdad6",
+        "on-error-container": "#93000a",
+        "taupe": "#C9A7A3",
+        "on-background": "#1c1c1a",
+        "erro": "#A3262E",
+        "background": "#F8F5F2",
+        "superficie": "#FFFDFB",
+        "surface": "#F8F5F2",
+        "tinta": "#45243A",
+        "linha": "#EBDDDC",
+        "on-surface": "#1c1c1a",
+        "apoio": "#7A5A67",
+        "primary-container": "#b63b64",
+        "surface-container-low": "#f6f3f0"
+      },
+      borderRadius: {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      spacing: {
+        "space-xs": "0.25rem",
+        "space-sm": "0.5rem",
+        "space-md": "1rem",
+        "space-lg": "1.5rem",
+        "space-xl": "2rem",
+        "margin-mobile": "1.25rem"
+      },
+      fontFamily: {
+        "body-md": ["Montserrat"],
+        "body-lg": ["Montserrat"],
+        "headline-md": ["Montserrat"],
+        "body-md-medium": ["Montserrat"],
+        "caption-regular": ["Montserrat"],
+        "headline-xl-mobile": ["Playfair Display"],
+        "label-md": ["Montserrat"],
+        "caption-sm": ["Montserrat"],
+        "headline-xl": ["Playfair Display"],
+        "headline-lg": ["Montserrat"]
+      }
+    }
+  }
+};</script><style>
+  @layer base {
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F8F5F2;
+    }
+    body {
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 12px); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 8px); }
+  }
+  ::-webkit-scrollbar { display: none; }
+
+  /* Choreographed Staggered Entrance Animations */
+  @keyframes smoothEntrance {
+    0% {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes breatheMedallionHalo {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 12px 30px -6px rgba(107, 59, 82, 0.10), 0 0 28px 2px rgba(250, 216, 226, 0.6);
+    }
+    50% {
+      transform: scale(1.02);
+      box-shadow: 0 16px 38px -5px rgba(107, 59, 82, 0.16), 0 0 40px 6px rgba(250, 216, 226, 0.85);
+    }
+  }
+
+  @keyframes auraShift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-8px, 10px) scale(1.05); }
+  }
+
+  .stagger-1 {
+    animation: smoothEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+  }
+  .stagger-2 {
+    animation: smoothEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) 250ms both;
+  }
+  .stagger-3 {
+    animation: smoothEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) 400ms both;
+  }
+  .stagger-4 {
+    animation: smoothEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) 550ms both;
+  }
+  .stagger-5 {
+    animation: smoothEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) 700ms both;
+  }
+
+  .medallion-pulse {
+    animation: breatheMedallionHalo 5.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .aura-glow {
+    animation: auraShift 9s ease-in-out infinite;
+  }
+
+  .tap-feedback {
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease;
+  }
+  .tap-feedback:active {
+    transform: scale(0.972);
+  }
+
+  /* Micro pill hover/active state */
+  .badge-chip {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .badge-chip:active {
+    transform: scale(0.95);
+    background-color: #FAD8E2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stagger-1, .stagger-2, .stagger-3, .stagger-4, .stagger-5, .medallion-pulse, .aura-glow {
+      animation: none !important;
+      transform: none !important;
+    }
+  }
+</style></head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><main class="flex-1 flex flex-col justify-between relative w-full bg-surface pt-safe pb-safe overflow-hidden"><div class="flex flex-col w-full relative h-full justify-between select-none">
+<!-- Ambient Luxury Soft Warm Blush Gradients -->
+<div class="pointer-events-none absolute -top-12 -left-16 w-80 h-80 rounded-full bg-rosa-bebe/35 blur-3xl aura-glow"></div>
+<div class="pointer-events-none absolute top-1/3 -right-20 w-72 h-72 rounded-full bg-[#fae2ea]/40 blur-3xl aura-glow" style="animation-delay: -3.5s;"></div>
+<div class="pointer-events-none absolute bottom-16 left-6 w-64 h-64 rounded-full bg-rosa-bebe/25 blur-2xl aura-glow" style="animation-delay: -1.8s;"></div>
+<!-- Content Container with standard 20px padding (margin-mobile) -->
+<div class="relative z-10 flex flex-col w-full px-margin-mobile pt-1 flex-1 justify-between pb-2">
+<!-- 1. Top Section: Native Status Bar Emulation & Brand Header -->
+<div class="w-full">
+<div class="flex items-center justify-between w-full h-7 text-tinta/75 stagger-1">
+<span class="font-headline-md text-caption-sm tracking-tight font-semibold">9:41</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] leading-none">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px] leading-none">wifi</span>
+<div class="w-5 h-2.5 rounded-sm bg-tinta/20 relative flex items-center p-0.5">
+<div class="w-3 h-1.5 rounded-xs bg-tinta/80"></div>
+<div class="w-0.5 h-1 bg-tinta/60 -right-1 absolute rounded-r-xs"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- 2. Hero & Central Proposition -->
+<div class="flex flex-col items-center justify-center flex-1 my-auto py-3 w-full">
+<!-- Medalhão Badge with Subtle Glow & Scaling -->
+<div class="stagger-1 relative flex items-center justify-center">
+<div class="relative w-36 h-36 rounded-full p-2 flex items-center justify-center bg-superficie/85 border border-linha/70 shadow-sm medallion-pulse">
+<div class="relative w-full h-full rounded-full bg-gradient-to-tr from-[#fbf5f2] via-superficie to-rosa-bebe/30 flex items-center justify-center overflow-hidden">
+<img alt="Horélia Símbolo Oficial" class="w-28 h-28 object-contain relative z-10 select-none drop-shadow-[0_4px_12px_rgba(182,59,100,0.12)]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBExGxfMfp6dSBsHgs71OEqgPa3Gq-pW9HIYXSXV0sGlekSei4aCyOIiBc5wUjNofHgkXOLFEfh2IWtnO04oPw__CY5VBjyTTMxkp4RQzBC1FyE2V5QgZ8gCiOxa2SiWxclB16eisxeS-qkVbr5Gl2ssbr0Lh54j-C_tVpZnv7I-I4YxyOxieKBMgwjTjRAPJyU8qQqHGdvtQc4FSpXsgdlDgiSj5DaoCgBaryrcN2lSNlLZAHJ8rJc">
+<div class="absolute inset-0 rounded-full bg-radial from-rosa-bebe/30 via-transparent to-transparent pointer-events-none"></div>
+</div>
+</div>
+</div>
+<!-- Typography Wordmark & Brand Slogan -->
+<div class="flex flex-col items-center mt-3 text-center stagger-2">
+<h1 class="font-headline-xl text-[32px] leading-[38px] tracking-tight text-ameixa font-semibold">Horélia</h1>
+<p class="font-label-md text-[11px] tracking-[0.26em] uppercase text-apoio font-semibold mt-0.5">Beleza no Seu Tempo</p>
+</div>
+<!-- Poetic Core Value & Onboarding Highlight -->
+<div class="flex flex-col items-center text-center mt-3 px-3 max-w-[325px] stagger-3"><h2 class="font-headline-xl-mobile text-[21px] leading-[28px] italic text-tinta font-semibold">
+          “Seu tempo também é beleza.”
+        </h2>
+<p class="font-body-md text-[13px] leading-relaxed text-apoio mt-1.5 px-1">
+          Agende com salões e profissionais perto de você, no seu ritmo e com confirmação rápida.
+        </p></div>
+<!-- High-UX Interactive Feature Badges -->
+<div class="flex flex-col items-center mt-3.5 w-full stagger-4"><div class="flex items-center justify-center flex-wrap gap-2 max-w-full px-2">
+  <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-superficie/90 border border-linha shadow-xs">
+    <span class="text-primary text-[12px]">✦</span>
+    <span class="font-caption-sm text-[11px] tracking-wide text-ameixa font-semibold">Curadoria selecionada</span>
+  </div>
+  <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-superficie/90 border border-linha shadow-xs">
+    <span class="material-symbols-outlined text-[13px] text-primary leading-none">schedule</span>
+    <span class="font-caption-sm text-[11px] tracking-wide text-ameixa font-semibold">Confirmação rápida</span>
+  </div>
+  <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-superficie/90 border border-linha shadow-xs">
+    <span class="material-symbols-outlined text-[13px] text-primary leading-none">verified</span>
+    <span class="font-caption-sm text-[11px] tracking-wide text-ameixa font-semibold">Sem taxas escondidas</span>
+  </div>
+</div></div>
+</div>
+<!-- 3. Conversion Footer: Ergonomic Mobile Action Buttons -->
+<div class="flex flex-col w-full gap-3 stagger-5 pt-2 pb-1 mt-auto">
+<!-- Primary Action CTA (52px height) -->
+<button class="tap-feedback w-full h-[52px] rounded-full bg-primary text-on-primary font-headline-md text-body-lg flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(182,59,100,0.28)] hover:bg-primary-hover cursor-pointer group" id="btnComecar" type="button">
+<span class="font-semibold text-[15px] tracking-wide">Começar experiência</span>
+<span class="material-symbols-outlined text-[19px] transition-transform group-hover:translate-x-1 duration-200">arrow_forward</span>
+</button>
+<!-- Secondary Action (52px height) -->
+<button class="tap-feedback w-full h-[52px] rounded-full bg-superficie/80 border border-linha text-ameixa font-headline-md text-body-md-medium flex items-center justify-center hover:border-primary hover:text-primary transition-colors cursor-pointer" type="button">
+<span class="font-semibold text-[14px]">Já tenho conta</span>
+</button>
+<!-- Tertiary Action -->
+<div class="flex items-center justify-center pt-1 text-center">
+<button class="tap-feedback font-body-md text-caption-sm text-apoio hover:text-tinta transition-colors py-1.5 px-3 inline-flex items-center gap-1 cursor-pointer" type="button">
+<span>Continuar como convidada</span>
+<span class="material-symbols-outlined text-[14px] text-apoio/80">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Interactive UX Micro-Interaction Script -->
+<script>
+    const slides = [
+      {
+        quote: "“Seu tempo também é beleza.”",
+        subtitle: "Agende com salões e experts verificados perto de você, com confirmação imediata."
+      },
+      {
+        quote: "“Sem esperas ou ligações.”",
+        subtitle: "Escolha o profissional, o horário perfeito e confirme seu serviço em segundos."
+      },
+      {
+        quote: "“O melhor cuidado, no seu ritmo.”",
+        subtitle: "Atendimento premium com histórico, avaliações reais e pagamento seguro simplificado."
+      }
+    ];
+
+    let currentSlide = 0;
+    const quoteEl = document.getElementById('highlightQuote');
+    const subtitleEl = document.getElementById('highlightSubtitle');
+    const indicatorContainer = document.getElementById('carouselIndicators');
+
+    function switchSlide(index) {
+      if (index === currentSlide) return;
+      currentSlide = index;
+
+      // Animate text swap
+      quoteEl.style.opacity = '0';
+      subtitleEl.style.opacity = '0';
+      quoteEl.style.transform = 'translateY(4px)';
+      subtitleEl.style.transform = 'translateY(4px)';
+
+      setTimeout(() => {
+        quoteEl.textContent = slides[index].quote;
+        subtitleEl.textContent = slides[index].subtitle;
+        quoteEl.style.transition = 'all 0.35s ease';
+        subtitleEl.style.transition = 'all 0.35s ease';
+        quoteEl.style.opacity = '1';
+        subtitleEl.style.opacity = '1';
+        quoteEl.style.transform = 'translateY(0)';
+        subtitleEl.style.transform = 'translateY(0)';
+      }, 180);
+
+      // Update dots
+      if (indicatorContainer) {
+        const dots = indicatorContainer.querySelectorAll('button');
+        dots.forEach((dot, idx) => {
+          if (idx === index) {
+            dot.className = "w-6 h-1.5 rounded-full bg-primary transition-all duration-300";
+          } else {
+            dot.className = "w-1.5 h-1.5 rounded-full bg-linha transition-all duration-300 hover:bg-taupe";
+          }
+        });
+      }
+    }
+
+    // Auto rotate every 6 seconds if user doesn't interact
+    let autoRotate = setInterval(() => {
+      const nextSlide = (currentSlide + 1) % slides.length;
+      switchSlide(nextSlide);
+    }, 6000);
+
+    // Pause on indicator click
+    if (indicatorContainer) {
+      indicatorContainer.addEventListener('click', () => {
+        clearInterval(autoRotate);
+      });
+    }
+  </script>
+</div></main>
+
+</body></html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_blank" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "erro-bg": "#FBE9E7", "outline": "#897176", "superficie": "#FFFDFB", "surface-container-high": "#eae8e5", "surface-container-highest": "#e5e2df", "linha": "#EBDDDC", "surface-variant": "#e5e2df", "primary": "#96214c", "surface-container": "#f0edea", "rosa-bebe": "#FAD8E2", "on-primary-container": "#ffe2e7", "primary-fixed-dim": "#ffb1c3", "outline-variant": "#ddbfc4", "surface-container-low": "#f6f3f0", "sucesso": "#2F6B4F", "on-secondary-fixed": "#340d22", "tertiary": "#654374", "on-tertiary-fixed-variant": "#5b3a6a", "tertiary-fixed-dim": "#e1b8f1", "on-primary": "#ffffff", "surface-tint": "#a8305a", "surface": "#fcf9f6", "on-error": "#ffffff", "on-surface-variant": "#564146", "apoio": "#7A5A67", "alerta": "#8A5A0B", "on-error-container": "#93000a", "error": "#ba1a1a", "inverse-primary": "#ffb1c3", "secondary-container": "#febcd8", "secondary": "#824f67", "on-secondary": "#ffffff", "inverse-surface": "#31302f", "taupe": "#C9A7A3", "primary-fixed": "#ffd9e0", "secondary-fixed": "#ffd8e7", "erro": "#A3262E", "tinta": "#45243A", "surface-bright": "#fcf9f6", "primary-container": "#b63b64", "on-surface": "#1c1c1a", "on-primary-fixed-variant": "#891542", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#2c0c3c", "secondary-fixed-dim": "#f5b4d0", "error-container": "#ffdad6", "on-secondary-fixed-variant": "#67384e", "sucesso-bg": "#E4F0E8", "inverse-on-surface": "#f3f0ed", "surface-container-lowest": "#ffffff", "on-primary-fixed": "#3f0019", "tertiary-fixed": "#f6d9ff", "on-tertiary-container": "#f9e1ff", "alerta-bg": "#FBF0DC", "tertiary-container": "#7e5b8e", "background": "#fcf9f6", "on-secondary-container": "#7b4860", "on-background": "#1c1c1a", "surface-dim": "#dcdad7" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "space-md": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "gutter-sm": "0.75rem", "space-xl": "2rem", "margin-mobile": "1.25rem", "margin": "1.25rem" }, "fontFamily": { "headline-xl": [ "Playfair Display" ], "body-md-medium": [ "Montserrat" ], "headline-md": [ "Montserrat" ], "body-lg": [ "Montserrat" ], "headline-lg": [ "Montserrat" ], "caption-sm": [ "Montserrat" ], "caption-regular": [ "Montserrat" ], "label-md": [ "Montserrat" ], "headline-xl-mobile": [ "Playfair Display" ], "body-md": [ "Montserrat" ] }, "fontSize": { "headline-xl": [ "32px", { "lineHeight": "40px", "fontWeight": "600" } ], "body-md-medium": [ "14px", { "lineHeight": "20px", "fontWeight": "500" } ], "headline-md": [ "18px", { "lineHeight": "24px", "fontWeight": "600" } ], "body-lg": [ "16px", { "lineHeight": "24px", "fontWeight": "500" } ], "headline-lg": [ "22px", { "lineHeight": "28px", "fontWeight": "600" } ], "caption-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "500" } ], "caption-regular": [ "12px", { "lineHeight": "16px", "fontWeight": "400" } ], "label-md": [ "14px", { "lineHeight": "18px", "letterSpacing": "0.2px", "fontWeight": "600" } ], "headline-xl-mobile": [ "28px", { "lineHeight": "36px", "fontWeight": "600" } ], "body-md": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface pt-safe pb-safe flex flex-col min-h-screen"><main class="flex flex-col relative w-full bg-surface min-h-screen"><div class="flex flex-col w-full relative min-h-full pb-28">
+<!-- Subtle Dimmed Backdrop simulation behind the sheet -->
+<div class="w-full bg-superficie rounded-t-[24px] shadow-2xl relative overflow-hidden flex flex-col">
+<!-- Top Drag Handle & Close Action Container -->
+<div class="relative w-full pt-3 pb-2 flex items-center justify-center bg-superficie z-20">
+<div class="w-12 h-1.5 rounded-full bg-linha"></div>
+<button aria-label="Fechar detalhes do serviço" class="absolute right-4 top-3 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-tinta active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Service Hero Image with Visual Atmosphere -->
+<div class="relative w-full px-5 pt-1">
+<div class="relative w-full h-56 rounded-2xl overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Close-up of silky, glossy brunette hair with warm amber reflections after a luxury salon thermal straightening treatment. Soft studio warm lighting, healthy reflective mirror-like finish, elegant spa aesthetic with soft plum and rose gold undertones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuByoDkIjxbbwOwlXM7xhCQBiWjHL_LjI9hIzhFhZYFK6pIYIrRFQmLv9z3FJ-nNk6KHhZHWNNS9AOYEq8a8whHuZBN0XPhX8uEphbv3DWgWuP0HAtXbzXTmqS6DXwg1H9ok4-P79j9j-lea0AB0N-Xv1V3KNoPsUaDW2fPWt6GxvAYgnR6Ws555scjQAXiCYxwt1SM-hmBBF0ltXkr7lBkbIiZOczHUBs2w34_LViA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-tinta/50 via-transparent to-transparent"></div>
+<div class="absolute bottom-3 left-3 bg-superficie/90 backdrop-blur-md px-3 py-1 rounded-full flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-caption-sm text-caption-sm text-tinta">Mais pedido do mês</span>
+</div>
+</div>
+</div>
+<!-- Service Details & Description -->
+<div class="px-5 pt-4 pb-2 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<h1 class="font-headline-xl-mobile text-headline-xl-mobile text-primary tracking-tight">Progressiva</h1>
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-body-md-medium text-body-md-medium text-tinta">4.9</span>
+<span class="font-caption-regular text-caption-regular text-apoio">(128)</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-tinta leading-relaxed">
+        Alinhamento térmico com fórmula enriquecida com óleos nutritivos. Reduz o frizz, hidrata profundamente e proporciona brilho espelhado de longa duração.
+      </p>
+</div>
+<!-- Section: Choose Hair Length -->
+<div class="px-5 pt-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-tinta">Escolha o comprimento</h2>
+<span class="font-caption-sm text-caption-sm text-apoio uppercase tracking-wider">Obrigatório</span>
+</div>
+<!-- Radio Cards Group -->
+<div class="flex flex-col gap-2.5" id="length-options">
+<!-- Option 1: Curto -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="hair_length" type="radio" value="180"/>
+<div class="w-full p-3.5 rounded-2xl bg-surface-container-low peer-checked:bg-rosa-bebe transition-all duration-200 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-5 h-5 rounded-full bg-superficie flex items-center justify-center group-has-[:checked]:bg-primary">
+<div class="w-2 h-2 rounded-full bg-transparent group-has-[:checked]:bg-superficie"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md-medium text-body-md-medium text-tinta">Curto</span>
+<span class="font-caption-regular text-caption-regular text-apoio flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span> 2h
+                </span>
+</div>
+</div>
+<span class="font-body-md-medium text-body-md-medium text-tinta">R$ 180,00</span>
+</div>
+</label>
+<!-- Option 2: Médio (SELECTED DEFAULT) -->
+<label class="cursor-pointer group">
+<input checked="" class="peer sr-only" name="hair_length" type="radio" value="220"/>
+<div class="w-full p-3.5 rounded-2xl bg-rosa-bebe transition-all duration-200 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-superficie"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md-medium text-body-md-medium text-tinta">Médio</span>
+<span class="font-caption-regular text-caption-regular text-apoio flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span> 2h30
+                </span>
+</div>
+</div>
+<span class="font-headline-md text-headline-md text-primary">R$ 220,00</span>
+</div>
+</label>
+<!-- Option 3: Longo -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="hair_length" type="radio" value="280"/>
+<div class="w-full p-3.5 rounded-2xl bg-surface-container-low peer-checked:bg-rosa-bebe transition-all duration-200 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-5 h-5 rounded-full bg-superficie flex items-center justify-center group-has-[:checked]:bg-primary">
+<div class="w-2 h-2 rounded-full bg-transparent group-has-[:checked]:bg-superficie"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md-medium text-body-md-medium text-tinta">Longo</span>
+<span class="font-caption-regular text-caption-regular text-apoio flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span> 3h
+                </span>
+</div>
+</div>
+<span class="font-body-md-medium text-body-md-medium text-tinta">R$ 280,00</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Section: Adicionais -->
+<div class="px-5 pt-5 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-tinta">Adicionais</h2>
+<span class="font-caption-sm text-caption-sm text-apoio uppercase tracking-wider">Opcional</span>
+</div>
+<label class="cursor-pointer group block">
+<input class="peer sr-only" id="addon-deep-hydration" type="checkbox" value="40"/>
+<div class="w-full p-3.5 rounded-2xl bg-surface-container-low peer-checked:bg-rosa-bebe transition-all duration-200 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-5 h-5 rounded-lg bg-superficie flex items-center justify-center text-superficie group-has-[:checked]:bg-primary">
+<span class="material-symbols-outlined text-[16px] hidden group-has-[:checked]:block">check</span>
+</div>
+<div class="flex flex-col truncate">
+<span class="font-body-md-medium text-body-md-medium text-tinta truncate">Hidratação profunda pós-química</span>
+<span class="font-caption-regular text-caption-regular text-apoio flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">hourglass_top</span> + 20 min
+              </span>
+</div>
+</div>
+<span class="font-body-md-medium text-body-md-medium text-primary shrink-0 ml-2">+ R$ 40,00</span>
+</div>
+</label>
+</div>
+<!-- Section: Orientações & Avisos -->
+<div class="px-5 pt-5 pb-6 flex flex-col gap-3">
+<!-- Bloco Informativo "Antes de vir" -->
+<div class="p-3.5 rounded-2xl bg-surface-container flex items-start gap-3">
+<div class="w-7 h-7 rounded-full bg-superficie flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[18px]">water_drop</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md-medium text-body-md-medium text-tinta mb-0.5">Antes de vir</span>
+<p class="font-caption-regular text-caption-regular text-on-surface-variant leading-relaxed">
+            Venha com o cabelo lavado apenas com shampoo e sem creme ou finalizador.
+          </p>
+</div>
+</div>
+<!-- Aviso de Sinal de Agendamento -->
+<div class="p-3.5 rounded-2xl bg-secondary-fixed flex items-start gap-3">
+<div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center shrink-0 text-superficie">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md-medium text-body-md-medium text-tinta mb-0.5">Sinal de garantia</span>
+<p class="font-caption-regular text-caption-regular text-tinta leading-relaxed">
+            Este serviço pede sinal de 30% no momento do agendamento para garantia do horário.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Rodapé Fixo do Modal -->
+<div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-4 bg-superficie/95 backdrop-blur-md z-30 pb-safe shadow-[0_-8px_20px_rgba(107,59,82,0.06)]">
+<button class="w-full h-[52px] rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-between px-6 shadow-md hover:opacity-95 active:scale-[0.99] transition-all" id="submit-booking-button" type="button">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+<span>Adicionar</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md tracking-tight" id="total-price-display">R$ 220,00</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</div>
+</button>
+</div>
+</div>
+<script>
+  (function() {
+    const radioInputs = document.querySelectorAll('input[name="hair_length"]');
+    const addonInput = document.getElementById('addon-deep-hydration');
+    const totalPriceDisplay = document.getElementById('total-price-display');
+
+    function updatePrice() {
+      let basePrice = 220;
+      radioInputs.forEach(radio => {
+        if (radio.checked) {
+          basePrice = parseFloat(radio.value);
+        }
+      });
+
+      let addonPrice = (addonInput && addonInput.checked) ? parseFloat(addonInput.value) : 0;
+      let total = basePrice + addonPrice;
+
+      if (totalPriceDisplay) {
+        totalPriceDisplay.textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+      }
+    }
+
+    radioInputs.forEach(radio => {
+      radio.addEventListener('change', updatePrice);
+    });
+
+    if (addonInput) {
+      addonInput.addEventListener('change', updatePrice);
+    }
+  })();
+</script></main></body></html>

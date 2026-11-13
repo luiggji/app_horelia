@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#1c1c1a", "alerta": "#8A5A0B", "primary-container": "#b63b64", "surface-container-low": "#f6f3f0", "alerta-bg": "#FBF0DC", "superficie": "#FFFDFB", "sucesso": "#2F6B4F", "rosa-bebe": "#FAD8E2", "surface": "#fcf9f6", "on-tertiary-fixed-variant": "#5b3a6a", "on-primary-fixed": "#3f0019", "on-tertiary-fixed": "#2c0c3c", "outline": "#897176", "primary": "#96214c", "error": "#ba1a1a", "on-secondary-fixed": "#340d22", "on-secondary-fixed-variant": "#67384e", "on-primary": "#ffffff", "tertiary": "#654374", "on-tertiary": "#ffffff", "on-secondary": "#ffffff", "on-error-container": "#93000a", "error-container": "#ffdad6", "background": "#fcf9f6", "tertiary-fixed": "#f6d9ff", "secondary-fixed": "#ffd8e7", "on-surface": "#1c1c1a", "secondary-fixed-dim": "#f5b4d0", "inverse-primary": "#ffb1c3", "on-secondary-container": "#7b4860", "on-error": "#ffffff", "on-primary-container": "#ffe2e7", "surface-dim": "#dcdad7", "taupe": "#C9A7A3", "tertiary-container": "#7e5b8e", "tinta": "#45243A", "on-tertiary-container": "#f9e1ff", "on-surface-variant": "#564146", "sucesso-bg": "#E4F0E8", "linha": "#EBDDDC", "surface-container-lowest": "#ffffff", "apoio": "#7A5A67", "inverse-surface": "#31302f", "surface-variant": "#e5e2df", "surface-container-high": "#eae8e5", "tertiary-fixed-dim": "#e1b8f1", "erro-bg": "#FBE9E7", "outline-variant": "#ddbfc4", "secondary-container": "#febcd8", "inverse-on-surface": "#f3f0ed", "primary-fixed": "#ffd9e0", "surface-container-highest": "#e5e2df", "secondary": "#824f67", "surface-tint": "#a8305a", "primary-fixed-dim": "#ffb1c3", "surface-bright": "#fcf9f6", "erro": "#A3262E", "surface-container": "#f0edea", "on-primary-fixed-variant": "#891542" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "gutter-sm": "0.75rem", "margin": "1.25rem", "margin-mobile": "1.25rem", "space-sm": "0.5rem", "space-xl": "2rem", "space-lg": "1.5rem", "space-md": "1rem", "space-xs": "0.25rem" }, "fontFamily": { "headline-md": ["Montserrat"], "body-md": ["Montserrat"], "headline-xl": ["Playfair Display"], "caption-regular": ["Montserrat"], "body-lg": ["Montserrat"], "headline-xl-mobile": ["Playfair Display"], "headline-lg": ["Montserrat"], "caption-sm": ["Montserrat"], "label-md": ["Montserrat"], "body-md-medium": ["Montserrat"] }, "fontSize": { "headline-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "headline-xl": ["32px", {"lineHeight": "40px", "fontWeight": "600"}], "caption-regular": ["12px", {"lineHeight": "16px", "fontWeight": "400"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "500"}], "headline-xl-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}], "headline-lg": ["22px", {"lineHeight": "28px", "fontWeight": "600"}], "caption-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}], "label-md": ["14px", {"lineHeight": "18px", "letterSpacing": "0.2px", "fontWeight": "600"}], "body-md-medium": ["14px", {"lineHeight": "20px", "fontWeight": "500"}] } } } };</script><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..800;1,300..800&amp;family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="horelia-logo.png" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDY_JuYqgVOZNzJ6QJCQT3A8n37twBNnQfgSLchy2EGystC_OtmKVxxVE6H0zQK7SUKPqB5BvwvmC9mlBeNdIZ_sqgDNd0aZEF1rUy3n1GY4Twh7V__ReguNafmzYhJtcK2Z7CBiK4ZTxAJuoVBAxYfV3yh_7oBHykArIpb6JcOTfP3bWPn_9ai3EKzXPd5E96TYoCpHN_4AtISbUT1Y03QqnxojKzq1Vwb8y-jTylbf0OG-O40CtHw2Xs"/><span class="font-headline-md text-headline-md text-tinta">Horélia</span></div><h1 class="font-headline-md text-headline-md text-tinta">Favoritos</h1><div class="flex items-center gap-space-sm"><a aria-label="Notificações" class="w-11 h-11 flex items-center justify-center rounded-full text-apoio hover:text-primary transition-colors" data-path="notificacoes" href="#"><span class="material-symbols-outlined text-[22px]">notifications</span></a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full pb-8">
+<!-- Top Header Subtitle & Counter -->
+<section class="px-margin pt-4 pb-2">
+<div class="flex items-baseline justify-between">
+<h2 class="font-headline-xl-mobile text-headline-xl-mobile text-tinta tracking-tight">Favoritos</h2>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-apoio font-caption-sm text-caption-sm font-semibold">
+        5 salvos
+      </span>
+</div>
+<p class="font-body-md text-body-md text-apoio mt-1">Seus refúgios de autocuidado escolhidos com carinho.</p>
+</section>
+<!-- Horizontal Filter Tabs -->
+<div class="px-margin mt-3 mb-4">
+<div class="flex items-center gap-6 overflow-x-auto no-scrollbar border-none">
+<button class="relative pb-2.5 flex items-center gap-1.5 font-label-md text-label-md text-primary font-semibold whitespace-nowrap transition-colors">
+<span>Lugares</span>
+<span class="px-1.5 py-0.5 rounded-full bg-rosa-bebe text-primary text-[11px] leading-tight font-bold">3</span>
+<span class="absolute bottom-0 left-0 right-0 h-[2.5px] bg-primary rounded-full"></span>
+</button>
+<button class="relative pb-2.5 flex items-center gap-1.5 font-label-md text-label-md text-apoio whitespace-nowrap hover:text-tinta transition-colors">
+<span>Profissionais</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-high text-apoio text-[11px] leading-tight font-medium">1</span>
+</button>
+<button class="relative pb-2.5 flex items-center gap-1.5 font-label-md text-label-md text-apoio whitespace-nowrap hover:text-tinta transition-colors">
+<span>Serviços</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-high text-apoio text-[11px] leading-tight font-medium">1</span>
+</button>
+</div>
+</div>
+<!-- Cards List -->
+<div class="px-margin flex flex-col gap-4">
+<!-- Card 1: Studio Bela Flor -->
+<article class="bg-superficie rounded-2xl p-4 shadow-[0_8px_24px_rgba(107,59,82,0.08)] flex flex-col gap-3 transition-transform active:scale-[0.99]">
+<div class="relative w-full h-44 rounded-xl overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Modern upscale Brazilian hair and nail salon interior, plush velvet rose chairs, warm arched mirrors with soft ambient backlight, lush eucalyptus decor, marble textures, warm elegant editorial photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRmYjOHN9xIVgXk4KmCemv2qqbEpP-6p-tlvqn1ZJHmcSwfgsEwS3CZBY_5qyarulyW7GsAHzKE6NWqgmtCeK0JqPbA8vsvfNd_vv4YFl5dBAlQi21m-h-dwbmAQvatOKdH8IBuAG9-G0WdIY6XR4T0L2lJ3TPoS6BSxMalpcLw9vOd_w2ngZ-A2iCMI1WssN950gMRFyBY_PqTLFnFcn4awC6iSRRY3BsStkV3HM"/>
+<div class="absolute inset-0 bg-gradient-to-t from-tinta/60 via-transparent to-black/20"></div>
+<!-- Tag Top-Left -->
+<div class="absolute top-3 left-3 flex items-center gap-1 px-2.5 py-1 rounded-full bg-superficie/90 backdrop-blur-md shadow-sm">
+<span class="material-symbols-outlined text-sucesso text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-caption-sm text-caption-sm font-semibold text-tinta">Verificado</span>
+</div>
+<!-- Favorite Button Top-Right -->
+<button aria-label="Remover dos favoritos" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-superficie/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm hover:scale-110 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<!-- Category Chip on Image Bottom -->
+<div class="absolute bottom-3 left-3">
+<span class="px-2.5 py-1 rounded-full bg-superficie/95 backdrop-blur-md font-caption-sm text-caption-sm font-semibold text-tinta">
+            Cabelo · Unhas
+          </span>
+</div>
+</div>
+<!-- Card Body -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-tinta tracking-tight">Studio Bela Flor</h3>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-alerta text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-semibold text-tinta">4,9</span>
+<span class="font-caption-regular text-caption-regular text-apoio">(128)</span>
+</div>
+</div>
+<div class="flex items-center gap-1 text-apoio font-caption-regular text-caption-regular">
+<span class="material-symbols-outlined text-[15px]">near_me</span>
+<span>450 m · Centro</span>
+</div>
+<!-- Next Available Slot Notice -->
+<div class="mt-1 flex items-center gap-2 py-2 px-3 rounded-lg bg-surface-container-low text-tinta">
+<span class="material-symbols-outlined text-primary text-[18px]">calendar_today</span>
+<span class="font-caption-sm text-caption-sm">Próximo horário: <strong class="font-semibold text-tinta">hoje às 16:30</strong></span>
+</div>
+</div>
+<!-- CTA Button -->
+<button class="w-full h-[48px] rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-all shadow-sm">
+<span>Ver horários</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</article>
+<!-- Card 2: Espaço Dália -->
+<article class="bg-superficie rounded-2xl p-4 shadow-[0_8px_24px_rgba(107,59,82,0.08)] flex flex-col gap-3 transition-transform active:scale-[0.99]">
+<div class="relative w-full h-44 rounded-xl overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Cozy aesthetic brow and lash studio bed with clean neutral linen, warm golden ring-light glow, minimalist soft dried botanicals, serene wellness spa atmosphere, high-end studio photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzZ-CtKfu5czQ1Ug1okQ-WGaErG0Nkmir_9QjKwuKYtzycKNbnlwHdXD5yhOTcf1fFzr1ibNd3ZOmAw3qvPwZ1uhRUcbjHktIuG14NqfT2Q7XeUEg8eBps7MUZypwa13ambWRia4lZrA7QWphZ9kotw3io4iK0yDjBYgb1_OLRsWkpmNzKlOj6nTYS8twhVynUIpfIlpKsE82rX5ur5_mx9dF8cFL6Rug-JDkwnYI"/>
+<div class="absolute inset-0 bg-gradient-to-t from-tinta/60 via-transparent to-black/20"></div>
+<!-- Tag Top-Left -->
+<div class="absolute top-3 left-3 flex items-center gap-1 px-2.5 py-1 rounded-full bg-superficie/90 backdrop-blur-md shadow-sm">
+<span class="material-symbols-outlined text-sucesso text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-caption-sm text-caption-sm font-semibold text-tinta">Verificado</span>
+</div>
+<!-- Favorite Button Top-Right -->
+<button aria-label="Remover dos favoritos" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-superficie/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm hover:scale-110 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<!-- Category Chip on Image Bottom -->
+<div class="absolute bottom-3 left-3">
+<span class="px-2.5 py-1 rounded-full bg-superficie/95 backdrop-blur-md font-caption-sm text-caption-sm font-semibold text-tinta">
+            Cílios · Sobrancelhas
+          </span>
+</div>
+</div>
+<!-- Card Body -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-tinta tracking-tight">Espaço Dália</h3>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-alerta text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-semibold text-tinta">4,8</span>
+<span class="font-caption-regular text-caption-regular text-apoio">(94)</span>
+</div>
+</div>
+<div class="flex items-center gap-1 text-apoio font-caption-regular text-caption-regular">
+<span class="material-symbols-outlined text-[15px]">near_me</span>
+<span>1,2 km · Jardim América</span>
+</div>
+<!-- Next Available Slot Notice -->
+<div class="mt-1 flex items-center gap-2 py-2 px-3 rounded-lg bg-surface-container-low text-tinta">
+<span class="material-symbols-outlined text-primary text-[18px]">calendar_today</span>
+<span class="font-caption-sm text-caption-sm">Próximo horário: <strong class="font-semibold text-tinta">amanhã às 10:00</strong></span>
+</div>
+</div>
+<!-- CTA Button -->
+<button class="w-full h-[48px] rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-all shadow-sm">
+<span>Ver horários</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</article>
+<!-- Card 3: Ateliê Íris -->
+<article class="bg-superficie rounded-2xl p-4 shadow-[0_8px_24px_rgba(107,59,82,0.08)] flex flex-col gap-3 transition-transform active:scale-[0.99]">
+<div class="relative w-full h-44 rounded-xl overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Luxurious wellness massage therapy sanctuary, rolled soft off-white organic towels, gently flickering scented candles, wooden teak detailing, warm ambient dim relaxation lighting, tranquil spa aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcl61kZ3IW4kPb4PiDM53BWYVZxalVDt74x2aj0twxpKUe9AUsd95WvZ3t3hQqSuQ5V_q70iFd8vkGmYvxdYxfHLIBok_aDMIqGNiehk_R9vZHrIQi9hARPr-lN6Ue8XSdKmedMOii4PAibiuoBxBiZ2mD1_WmmLW6sMDMD_UDgixUaNTzJL2a932n-uWpouUn3J2LQbXElmtKRmjrye0cNZ9KFzAUyI6bl3449ao"/>
+<div class="absolute inset-0 bg-gradient-to-t from-tinta/60 via-transparent to-black/20"></div>
+<!-- Favorite Button Top-Right -->
+<button aria-label="Remover dos favoritos" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-superficie/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm hover:scale-110 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<!-- Category Chip on Image Bottom -->
+<div class="absolute bottom-3 left-3">
+<span class="px-2.5 py-1 rounded-full bg-superficie/95 backdrop-blur-md font-caption-sm text-caption-sm font-semibold text-tinta">
+            Estética · Massagem
+          </span>
+</div>
+</div>
+<!-- Card Body -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-tinta tracking-tight">Ateliê Íris</h3>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-alerta text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-semibold text-tinta">4,7</span>
+<span class="font-caption-regular text-caption-regular text-apoio">(62)</span>
+</div>
+</div>
+<div class="flex items-center gap-1 text-apoio font-caption-regular text-caption-regular">
+<span class="material-symbols-outlined text-[15px]">near_me</span>
+<span>2,3 km</span>
+</div>
+</div>
+<!-- CTA Button -->
+<button class="w-full h-[48px] rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-all shadow-sm">
+<span>Ver horários</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</article>
+</div>
+<!-- Footer Tip Box -->
+<section class="px-margin mt-6">
+<div class="rounded-2xl bg-rosa-bebe/60 p-4 flex items-center gap-3.5 shadow-sm">
+<div class="w-10 h-10 rounded-full bg-superficie flex items-center justify-center text-primary flex-shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+<p class="font-body-md text-body-md text-tinta leading-snug">
+        Seus espaços favoritos sempre à mão para agendar em segundos.
+      </p>
+</div>
+</section>
+</div></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-superficie/90 backdrop-blur-xl shadow-[0_8px_24px_rgba(107,59,82,0.08)]" data-active-classes="text-primary"><div class="flex justify-around items-center h-20 px-gutter-sm"><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-apoio transition-all hover:text-tinta" data-path="inicio" href="#"><span class="material-symbols-outlined text-[24px]">home</span><span class="font-caption-sm text-caption-sm mt-0.5">Início</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-apoio transition-all hover:text-tinta" data-path="agendamentos" href="#"><span class="material-symbols-outlined text-[24px]">calendar_today</span><span class="font-caption-sm text-caption-sm mt-0.5">Agendas</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-apoio transition-all hover:text-tinta" data-path="descobrir" href="#"><span class="material-symbols-outlined text-[24px]">explore</span><span class="font-caption-sm text-caption-sm mt-0.5">Descobrir</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] h-12 transition-all text-primary" data-path="favoritos" href="#"><span class="material-symbols-outlined text-[24px]">favorite</span><span class="font-caption-sm text-caption-sm mt-0.5">Favoritos</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-apoio transition-all hover:text-tinta" data-path="perfil" href="#"><span class="material-symbols-outlined text-[24px]">person</span><span class="font-caption-sm text-caption-sm mt-0.5">Perfil</span></a></div></nav></body></html>
