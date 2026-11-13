@@ -55,7 +55,7 @@ para beleza), **descartar**, **novo** (a Horélia faz e o AppBarber não mostrou
 
 | No AppBarber | Decisão | Na Horélia | Prioridade |
 |---|---|---|---|
-| Login Google, Apple e e-mail, com vincular e desvincular | manter | mais celular com código; tela "Formas de entrar" | P0 |
+| Login Google, Apple e e-mail, com vincular e desvincular | manter | Google, Apple (só no iPhone) e código por e-mail, sem SMS (ADR-0011); tela "Formas de entrar" | P0 |
 | Login só quando tenta agendar, e volta ao ponto do fluxo | manter | idem | P0 |
 | Selo "último acesso" no método de login usado antes | manter | idem | P1 |
 | Login com Facebook e "código de acesso" | descartar | n/a | n/a |

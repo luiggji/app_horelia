@@ -56,9 +56,8 @@ flowchart LR
   appC & appN & admin & web --> supa[(Supabase)]
 
   supa -->|push| fcm[Firebase Cloud Messaging]
-  supa -->|lembretes, OTP| wa[WhatsApp Cloud API]
-  supa -->|SMS OTP| sms[Provedor SMS]
-  supa -->|e-mail transacional| resend[Resend]
+  supa -->|lembretes| wa[WhatsApp Cloud API]
+  supa -->|"e-mail transacional, código de login"| resend[Resend]
   supa <-->|Pix, cartão, split, assinatura| pay[Gateway de pagamento]
   appC & appN -->|mapas, endereço| gmaps[Google Maps / Places]
   appC & appN & supa -->|erros| sentry[Sentry]
@@ -77,7 +76,7 @@ flowchart TB
   end
 
   subgraph Supabase["Supabase (sa-east-1)"]
-    AUTH[Auth<br/>telefone, e-mail, Google, Apple]
+    AUTH[Auth<br/>Google, Apple, código por e-mail]
     PG[(Postgres 17<br/>RLS, RPC, PostGIS,<br/>pg_trgm, pg_cron, pgmq)]
     RT[Realtime<br/>agenda ao vivo]
     ST[Storage<br/>public-media, private-media]
@@ -97,7 +96,7 @@ flowchart TB
 | Admin Horélia | aprovação de estabelecimentos, planos, nichos, moderação, métricas | MVP mínimo, em Flutter Web no mesmo workspace |
 | Página pública | perfil do estabelecimento para o link da bio, SEO, link para o app | depois do MVP (Next.js) |
 | Postgres | dados, regras críticas, RLS, agenda, busca | MVP |
-| Edge Functions | gateway, WhatsApp, e-mail, push, OTP por WhatsApp, tarefas agendadas | MVP |
+| Edge Functions | gateway, WhatsApp, e-mail, push, tarefas agendadas | MVP |
 | API NestJS | só se surgir carga ou integração que não cabe em Edge Function | fora do MVP (ADR-0004) |
 
 ---
@@ -166,7 +165,7 @@ Mesmo esquema para `negocios`. Configuração em `apps/<app>/config/<env>.json`
 | Feature | Conteúdo |
 |---|---|
 | `onboarding` | splash animada, boas-vindas, permissões (localização, notificações) |
-| `auth` | celular + código, e-mail e senha, Google, Apple, convidada, recuperação |
+| `auth` | Google, Apple (só no iPhone), código por e-mail, convidada, formas de entrar (ADR-0011) |
 | `home` | saudação, busca, nichos, próximos agendamentos, agendar de novo, lembrete de manutenção, destaques por perto |
 | `discover` | busca por serviço, local e disponibilidade; filtros; lista e mapa |
 | `establishment` | perfil público, serviços, equipe, avaliações, políticas, WhatsApp |
@@ -411,7 +410,9 @@ sequenceDiagram
   (21h às 8h, exceto avisos do mesmo dia) e preferências, e envia por FCM, WhatsApp ou e-mail.
 - WhatsApp usa modelos aprovados pela Meta com variáveis (`{nome}`, `{serviço}`, `{hora}`).
 - Botões de resposta (Confirmar, Remarcar, Cancelar) chegam por webhook e viram RPC.
-- OTP por WhatsApp usa o Send SMS Hook do Supabase Auth apontando para uma Edge Function.
+- Login não usa SMS nem WhatsApp na primeira versão (ADR-0011). O código de login vai por
+  e-mail, com o Resend como SMTP do Supabase Auth. Conferir o celular por WhatsApp fica
+  para depois (seria pelo Send SMS Hook do Supabase Auth apontando para uma Edge Function).
 
 ## 9. Pagamentos
 
