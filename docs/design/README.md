@@ -18,6 +18,12 @@ flowchart LR
   V --> A["Você aprova a tela"]
 ```
 
+**Situação em 13/11/2026:** primeira rodada feita nas duas ferramentas. As fontes estão em
+[`fontes/`](fontes/) (46 telas do Stitch e 58 do Claude Design, com imagem e código), a
+recomendação tela por tela em [`curadoria.md`](curadoria.md) e a direção de estilo em
+[`direcao-visual.md`](direcao-visual.md). A escolha final de cada tela é feita na página de
+curadoria (https://claude.ai/artifact/ExbWibE7ZBz2ET8YrosYtp).
+
 A fonte da verdade é o conjunto **imagem + código exportado** de cada tela, guardado no
 repositório. O Figma entra como lugar para você organizar e ajustar visualmente, e vira
 fonte da verdade só se a conta do Figma permitir que eu leia o arquivo (seção 5).
