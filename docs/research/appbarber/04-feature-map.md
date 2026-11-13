@@ -1,6 +1,6 @@
 # Feature map: AppBarber Cliente → Horélia
 
-Primeira versão, baseada só na gravação do iOS (`01-observacao-ios.md`). As prioridades
+Baseado nas duas gravações do iOS (`01-observacao-ios.md` e `02-observacao-ios-login-e-agendamentos.md`). As prioridades
 são sugestão: a matriz final sai da priorização P0/P1/P2 com o dono.
 
 Decisões: **manter** (mesma ideia), **adaptar** (mesma necessidade, solução diferente
@@ -56,6 +56,10 @@ para beleza), **descartar**, **novo** (a Horélia faz e o AppBarber não mostrou
 | No AppBarber | Decisão | Na Horélia | Prioridade |
 |---|---|---|---|
 | Login Google, Apple e e-mail, com vincular e desvincular | manter | mais celular com código; tela "Formas de entrar" | P0 |
+| Login só quando tenta agendar, e volta ao ponto do fluxo | manter | idem | P0 |
+| Selo "último acesso" no método de login usado antes | manter | idem | P1 |
+| Login com Facebook e "código de acesso" | descartar | n/a | n/a |
+| Cliente escolhe a antecedência do lembrete (24 h, 6 h, 30 min) | adaptar | 24 h, 6 h, 2 h ou 30 min, dentro do que o salão permitir | P0 |
 | Meus dados, endereço, segurança | manter | idem | P0 |
 | Favoritos dentro do menu | adaptar | aba própria (estabelecimentos, profissionais, serviços) | P0 |
 | Meus cartões | adiar | cartão salvo no gateway | P1 |
