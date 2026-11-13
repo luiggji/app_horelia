@@ -71,7 +71,8 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 | Analytics e flags | PostHog | decidido |
 | Mapas | Google Maps + Places; distância com PostGIS | decidido |
 | Busca | Postgres FTS (`unaccent`, `pg_trgm`) + PostGIS | decidido |
-| E-mail | Resend (plano gratuito no início; templates depois) | decidido |
+| Login | Supabase Auth: Google, Apple (só no iPhone) e código por e-mail; sem SMS (ADR-0011) | decidido |
+| E-mail | Resend (plano gratuito no início; envia também o código de login; templates depois) | decidido |
 | WhatsApp | Meta WhatsApp Cloud API (número da Horélia no MVP) | (provisório) |
 | Assinatura do estabelecimento | Stripe: Checkout + webhooks, mesmo fluxo já usado no 7BOX (ADR-0009) | decidido |
 | Pagamento da cliente no app (sinal, Pix, cartão) | **fora do MVP**: a cliente reserva e paga no salão (ADR-0010) | decidido |
@@ -208,7 +209,9 @@ Identidade (fonte: questionário do PRD e mockup do dono):
 - Fonte da verdade visual: telas da **v2** no Claude Design (canvas "Horélia · telas do app da cliente", páginas "V2"; código em `docs/design/fontes/claude-design-v2/`) + tokens em `horelia_ui`. A v1 (Stitch e Claude Design) fica só como referência (`docs/design/curadoria.md`).
 - Toda tela segue `docs/design/padroes-ux.md` (topo, barra inferior fixa, equilíbrio de cor, chips, estados, tamanho 390 × 844) e a direção de estilo elegante, empoderada e delicada (`docs/design/direcao-visual.md`).
 - Carregamento: padrão único em `DS-01 Carregamento` (flor com o ponteiro girando, anel em botões, esqueleto em listas).
-- Fora da interface da cliente: botão de WhatsApp do salão, selo "Verificado", estrelas por profissional, pagamento e emoji.
+- Splash: versão neutra (fundo off-white, símbolo no centro exato), escolhida pelo dono.
+- Fora da interface da cliente: selo "Verificado", estrelas por profissional, pagamento, botão "Ligar" e emoji.
+- Contato com o salão: **link discreto de WhatsApp** na aba Sobre do perfil e no detalhe de um agendamento já marcado. Nunca como botão principal: agendar é sempre pelo app. Chat dentro do app fica para depois do MVP.
 - O Stitch tem acesso por MCP (projeto "Mobile App UI Design Flows"). A chave **nunca** vai para o repositório: fica em variável de ambiente da sessão (`STITCH_API_KEY`).
 - Tipografia: **Playfair Display** só na marca e em títulos de destaque; **Montserrat** em todo o resto. Fontes empacotadas como asset (não baixar em runtime; golden tests precisam delas).
 - Formas: cantos bem arredondados, sombras suaves, botões em pílula.
@@ -292,8 +295,8 @@ Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supab
 
 - Segredos só em Supabase Secrets e GitHub Environments. `.env*` e `config/*.json` reais ficam fora do git (há `config/*.example.json`).
 - App segue OWASP MASVS: sessão em `flutter_secure_storage`, sem log de dado pessoal, TLS sempre, ofuscação no build `prod`.
-- Login: celular + código por SMS, Google e e-mail. **Apple** entra só no iPhone, porque a Apple exige quando há login do Google. (provisório: o dono ainda confirma os métodos)
-- Cadastro da cliente: só nome e celular (sem CPF, já que não há pagamento no app). 2FA obrigatório no painel web de dona e admin.
+- Login (ADR-0011): **Google**, **Apple** (botão só no iPhone, porque a Apple exige quando há login do Google) e **código de 6 dígitos por e-mail** (Supabase Auth + Resend). Sem SMS e sem senha na primeira versão.
+- Cadastro da cliente: só nome e celular com WhatsApp (sem CPF, já que não há pagamento no app). O celular não é conferido por código: serve para o salão e para os lembretes. 2FA obrigatório no painel web de dona e admin.
 - Exclusão de conta dentro do app (exigência Apple e Google); anonimiza e guarda o financeiro pelo prazo legal.
 - Horélia é **controladora** dos dados da conta da cliente e **operadora** do que o salão registra (ficha, anamnese). (provisório: validar com advogado)
 - Consentimento de marketing por canal, separado do cadastro. Foto de cliente só com autorização registrada.
