@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-04 Código · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button,input{font:inherit}
+@keyframes hz-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;">
+<div aria-hidden="true" style="position:absolute;right:-130px;top:-130px;width:360px;height:360px;border-radius:50%;background:radial-gradient(closest-side,rgba(250,216,226,.75),rgba(250,216,226,0));"></div>
+<div style="height:47px;flex:none;"></div>
+<div style="display:flex;align-items:center;height:56px;padding:0 12px;flex:none;position:relative;">
+<a href="V2-CLI-03-Entrar.dc.html" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52;text-decoration:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;flex:none;display:block;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></a>
+</div>
+<div style="display:flex;flex-direction:column;padding:8px 24px 0;position:relative;flex:1;min-height:0;">
+<div style="width:56px;height:56px;border-radius:50%;background:#FAD8E2;display:flex;align-items:center;justify-content:center;flex:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:26px;height:26px;color:#6B3B52;flex:none;display:block;"><path d="M5 6.500A2.500 2.500 0 0 1 7.500 4h9A2.500 2.500 0 0 1 19 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4 3.500V16a2 2 0 0 1-2-2z"/><path d="M9 9h6M9 12h3.500"/></svg>
+</div>
+<div style="height:18px;flex:none;"></div>
+<h1 style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52;">Digite o código</h1>
+<div style="height:8px;flex:none;"></div>
+<p style="margin:0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;">Enviamos um SMS com 6 dígitos para <strong style="font-weight:600;white-space:nowrap;">(43) 99999-0000</strong>.</p>
+<a href="V2-CLI-03-Entrar.dc.html" style="height:44px;display:inline-flex;align-items:center;align-self:flex-start;font-size:14px;line-height:20px;font-weight:600;color:#B63B64;text-decoration:none;flex:none;">Trocar número</a>
+<div style="height:12px;flex:none;"></div>
+<div role="group" aria-label="Código de 6 dígitos" style="display:flex;gap:8px;flex:none;">
+<input type="text" inputmode="numeric" maxlength="1" value="4" aria-label="Dígito 1" style="width:50px;height:60px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;text-align:center;font-size:22px;line-height:28px;font-weight:600;color:#45243A;padding:0;outline:0;flex:none;">
+<input type="text" inputmode="numeric" maxlength="1" value="8" aria-label="Dígito 2" style="width:50px;height:60px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;text-align:center;font-size:22px;line-height:28px;font-weight:600;color:#45243A;padding:0;outline:0;flex:none;">
+<input type="text" inputmode="numeric" maxlength="1" value="2" aria-label="Dígito 3" style="width:50px;height:60px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;text-align:center;font-size:22px;line-height:28px;font-weight:600;color:#45243A;padding:0;outline:0;flex:none;">
+<div aria-label="Dígito 4, campo ativo" style="width:50px;height:60px;border-radius:14px;background:#FFFDFB;border:1.5px solid #B63B64;box-shadow:0 0 0 4px rgba(182,59,100,.12);display:flex;align-items:center;justify-content:center;flex:none;">
+<div style="width:2px;height:26px;border-radius:1px;background:#B63B64;animation:hz-blink 1.1s steps(1) infinite;"></div>
+</div>
+<input type="text" inputmode="numeric" maxlength="1" value="" aria-label="Dígito 5" style="width:50px;height:60px;border-radius:14px;background:#FFFDFB;border:1px solid #EBDDDC;text-align:center;font-size:22px;line-height:28px;font-weight:600;color:#45243A;padding:0;outline:0;flex:none;">
+<input type="text" inputmode="numeric" maxlength="1" value="" aria-label="Dígito 6" style="width:50px;height:60px;border-radius:14px;background:#FFFDFB;border:1px solid #EBDDDC;text-align:center;font-size:22px;line-height:28px;font-weight:600;color:#45243A;padding:0;outline:0;flex:none;">
+</div>
+<div style="height:20px;flex:none;"></div>
+<div style="display:flex;align-items:center;gap:8px;flex:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;color:#7A5A67;flex:none;display:block;"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>
+<div style="font-size:14px;line-height:20px;font-weight:500;color:#7A5A67;">Reenviar código em <span style="font-weight:600;color:#45243A;">0:45</span></div>
+</div>
+<div style="height:10px;flex:none;"></div>
+<p style="margin:0;font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;">Conferimos o código assim que você digitar o último número.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

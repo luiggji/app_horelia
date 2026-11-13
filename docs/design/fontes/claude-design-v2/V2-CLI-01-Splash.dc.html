@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-01 Splash · v2 neutra</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+@keyframes hz-turn{from{transform:rotate(62.8deg)}to{transform:rotate(422.8deg)}}
+@keyframes hz-slide{from{transform:translateX(-8px)}to{transform:translateX(68px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:linear-gradient(180deg,#FFFDFB 0%,#F8F5F2 50%,#F6ECEB 100%);font-family:'Montserrat',system-ui,sans-serif;color:#45243A;">
+<div aria-hidden="true" style="position:absolute;right:-130px;top:-110px;width:320px;height:320px;border-radius:0 100% 0 100%;transform:rotate(18deg);background:linear-gradient(135deg,rgba(201,161,217,.22),rgba(250,216,226,.10));"></div>
+<div aria-hidden="true" style="position:absolute;left:-150px;bottom:-120px;width:360px;height:360px;border-radius:0 100% 0 100%;transform:rotate(-24deg);background:linear-gradient(135deg,rgba(250,216,226,.5),rgba(250,216,226,.08));"></div>
+<div aria-hidden="true" style="position:absolute;left:-65px;top:82px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(250,216,226,.85),rgba(250,216,226,0));"></div>
+<div role="img" aria-label="Horélia. Beleza no seu tempo" style="position:absolute;left:0;right:0;top:0;bottom:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+<div style="position:relative;width:144px;height:144px;flex:none;">
+<img src="/_blob/3f24a65711174ee2e622f9c7c0c00539" alt="" style="width:144px;height:144px;display:block;">
+<div style="position:absolute;left:82.3px;top:81.9px;width:3px;height:26px;margin:-26px 0 0 -1.5px;border-radius:2px;background:#6A2045;transform-origin:50% 100%;transform:rotate(-0.6deg);"></div>
+<div style="position:absolute;left:82.3px;top:81.9px;width:3px;height:27px;margin:-27px 0 0 -1.5px;border-radius:2px;background:#6A2045;transform-origin:50% 100%;transform:rotate(62.8deg);animation:hz-turn 2.4s cubic-bezier(.65,0,.35,1) infinite;"></div>
+<div style="position:absolute;left:82.3px;top:81.9px;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#5A1838;"></div>
+</div>
+<div style="height:28px;flex:none;"></div>
+<img src="/_blob/b8d6e405474c2bf8ef4006b14e097157" alt="" style="width:180px;height:48px;display:block;flex:none;">
+<div style="height:14px;flex:none;"></div>
+<div style="margin:0;font-size:12px;line-height:16px;font-weight:500;letter-spacing:3.6px;color:#6B3B52;text-transform:uppercase;padding-left:3.6px;">Beleza no seu tempo</div>
+</div>
+<div role="progressbar" aria-label="Carregando" style="position:absolute;left:147px;bottom:84px;width:96px;height:3px;border-radius:2px;background:#EBDDDC;overflow:hidden;">
+<div style="width:36px;height:3px;border-radius:2px;background:#B63B64;animation:hz-slide 1.3s ease-in-out infinite alternate;"></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

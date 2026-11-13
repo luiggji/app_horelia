@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DS-01 Carregamento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+@keyframes hz-turn{from{transform:rotate(62.8deg)}to{transform:rotate(422.8deg)}}
+@keyframes hz-spin{to{transform:rotate(360deg)}}
+@keyframes hz-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:1280px;height:1060px;background:#F8F5F2;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;overflow:hidden;">
+<div style="display:flex;flex-direction:column;gap:32px;padding:56px;">
+<div style="display:flex;flex-direction:column;gap:4px;">
+<div style="font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.5px;text-transform:uppercase;">Horélia · app da cliente · v2</div>
+<h1 style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:32px;line-height:40px;font-weight:600;color:#6B3B52;">DS-01 Carregamento</h1>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;">
+
+<div style="display:flex;flex-direction:column;gap:20px;padding:28px;background:#FFFDFB;border-radius:24px;box-shadow:0 8px 24px rgba(107,59,82,.08);">
+<h2 style="margin:0;font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.2px;text-transform:uppercase;">1 · Carregador da marca</h2>
+<div style="display:flex;align-items:flex-end;gap:32px;height:96px;">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+<div style="position:relative;width:72px;height:72px;flex:none;">
+<img src="/_blob/3f24a65711174ee2e622f9c7c0c00539" alt="" style="width:72px;height:72px;display:block;">
+<div style="position:absolute;left:41.1px;top:41px;width:2px;height:13px;margin:-13px 0 0 -1px;border-radius:1px;background:#6A2045;transform-origin:50% 100%;"></div>
+<div style="position:absolute;left:41.1px;top:41px;width:2px;height:14px;margin:-14px 0 0 -1px;border-radius:1px;background:#6A2045;transform-origin:50% 100%;transform:rotate(62.8deg);animation:hz-turn 2.4s cubic-bezier(.65,0,.35,1) infinite;"></div>
+<div style="position:absolute;left:41.1px;top:41px;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#5A1838;"></div>
+</div>
+<div style="font-size:12px;line-height:16px;font-weight:500;color:#7A5A67;">72 px</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+<div style="position:relative;width:40px;height:40px;flex:none;">
+<img src="/_blob/3f24a65711174ee2e622f9c7c0c00539" alt="" style="width:40px;height:40px;display:block;">
+<div style="position:absolute;left:22.9px;top:22.8px;width:1.5px;height:7px;margin:-7px 0 0 -.75px;border-radius:1px;background:#6A2045;transform-origin:50% 100%;"></div>
+<div style="position:absolute;left:22.9px;top:22.8px;width:1.5px;height:7.5px;margin:-7.5px 0 0 -.75px;border-radius:1px;background:#6A2045;transform-origin:50% 100%;transform:rotate(62.8deg);animation:hz-turn 2.4s cubic-bezier(.65,0,.35,1) infinite;"></div>
+<div style="position:absolute;left:22.9px;top:22.8px;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#5A1838;"></div>
+</div>
+<div style="font-size:12px;line-height:16px;font-weight:500;color:#7A5A67;">40 px</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+<div style="width:24px;height:24px;border-radius:50%;border:2.5px solid #FAD8E2;border-top-color:#B63B64;animation:hz-spin .8s linear infinite;"></div>
+<div style="font-size:12px;line-height:16px;font-weight:500;color:#7A5A67;">Anel · 24 px</div>
+</div>
+</div>
+<div style="height:1px;background:#EBDDDC;"></div>
+<div style="font-size:14px;line-height:20px;color:#45243A;">A flor fica parada e o ponteiro do relógio dá uma volta a cada 2,4 s.</div>
+<div style="font-size:14px;line-height:20px;color:#7A5A67;">72 px em tela cheia · 40 px dentro de cartões e ao puxar a lista · anel de 24 px em botões e trechos pequenos.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:20px;padding:28px;background:#FFFDFB;border-radius:24px;box-shadow:0 8px 24px rgba(107,59,82,.08);">
+<h2 style="margin:0;font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.2px;text-transform:uppercase;">2 · Tela cheia</h2>
+<div style="height:260px;border-radius:20px;background:#F8F5F2;border:1px solid #EBDDDC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;">
+<div style="position:relative;width:72px;height:72px;flex:none;">
+<img src="/_blob/3f24a65711174ee2e622f9c7c0c00539" alt="" style="width:72px;height:72px;display:block;">
+<div style="position:absolute;left:41.1px;top:41px;width:2px;height:13px;margin:-13px 0 0 -1px;border-radius:1px;background:#6A2045;transform-origin:50% 100%;"></div>
+<div style="position:absolute;left:41.1px;top:41px;width:2px;height:14px;margin:-14px 0 0 -1px;border-radius:1px;background:#6A2045;transform-origin:50% 100%;transform:rotate(62.8deg);animation:hz-turn 2.4s cubic-bezier(.65,0,.35,1) infinite;"></div>
+<div style="position:absolute;left:41.1px;top:41px;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#5A1838;"></div>
+</div>
+<div style="font-size:14px;line-height:20px;font-weight:500;color:#7A5A67;">Preparando tudo para você</div>
+</div>
+<div style="font-size:14px;line-height:20px;color:#7A5A67;">Para trocas de tela que demoram mais de 1 s: entrar na conta, confirmar um horário. Sempre com uma frase curta dizendo o que está acontecendo.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:20px;padding:28px;background:#FFFDFB;border-radius:24px;box-shadow:0 8px 24px rgba(107,59,82,.08);">
+<h2 style="margin:0;font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.2px;text-transform:uppercase;">3 · No botão</h2>
+<button type="button" aria-busy="true" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;width:100%;white-space:nowrap;border:0;background:#B63B64;color:#FFFFFF;">
+<span style="width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#FFFFFF;animation:hz-spin .8s linear infinite;display:block;flex:none;"></span>
+Confirmando…
+</button>
+<button type="button" aria-busy="true" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;width:100%;white-space:nowrap;border:1.5px solid #B63B64;background:transparent;color:#B63B64;">
+<span style="width:20px;height:20px;border-radius:50%;border:2.5px solid #FAD8E2;border-top-color:#B63B64;animation:hz-spin .8s linear infinite;display:block;flex:none;"></span>
+Buscando horários…
+</button>
+<div style="height:1px;background:#EBDDDC;"></div>
+<div style="font-size:14px;line-height:20px;color:#7A5A67;">O botão mantém o tamanho, troca o texto pelo que está fazendo e não aceita um segundo toque.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:20px;padding:28px;background:#FFFDFB;border-radius:24px;box-shadow:0 8px 24px rgba(107,59,82,.08);">
+<h2 style="margin:0;font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.2px;text-transform:uppercase;">4 · Esqueleto em listas e cartões</h2>
+<div style="display:flex;flex-direction:column;gap:12px;padding:12px;background:#F8F5F2;border-radius:16px;">
+<div style="height:120px;border-radius:12px;background:linear-gradient(90deg,#EBDDDC 25%,#F6EEED 50%,#EBDDDC 75%);background-size:200% 100%;animation:hz-shimmer 1.6s linear infinite;"></div>
+<div style="width:62%;height:16px;border-radius:8px;background:linear-gradient(90deg,#EBDDDC 25%,#F6EEED 50%,#EBDDDC 75%);background-size:200% 100%;animation:hz-shimmer 1.6s linear infinite;"></div>
+<div style="width:40%;height:12px;border-radius:8px;background:linear-gradient(90deg,#EBDDDC 25%,#F6EEED 50%,#EBDDDC 75%);background-size:200% 100%;animation:hz-shimmer 1.6s linear infinite;"></div>
+<div style="display:flex;gap:8px;">
+<div style="width:72px;height:36px;border-radius:18px;background:linear-gradient(90deg,#EBDDDC 25%,#F6EEED 50%,#EBDDDC 75%);background-size:200% 100%;animation:hz-shimmer 1.6s linear infinite;"></div>
+<div style="width:72px;height:36px;border-radius:18px;background:linear-gradient(90deg,#EBDDDC 25%,#F6EEED 50%,#EBDDDC 75%);background-size:200% 100%;animation:hz-shimmer 1.6s linear infinite;"></div>
+<div style="width:72px;height:36px;border-radius:18px;background:linear-gradient(90deg,#EBDDDC 25%,#F6EEED 50%,#EBDDDC 75%);background-size:200% 100%;animation:hz-shimmer 1.6s linear infinite;"></div>
+</div>
+</div>
+<div style="font-size:14px;line-height:20px;color:#7A5A67;">O esqueleto tem o formato do conteúdo que vai chegar. A tela não pula quando os dados aparecem.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:20px;padding:28px;background:#FFFDFB;border-radius:24px;box-shadow:0 8px 24px rgba(107,59,82,.08);">
+<h2 style="margin:0;font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.2px;text-transform:uppercase;">5 · Quando demora</h2>
+<div style="height:232px;border-radius:20px;background:#F8F5F2;border:1px solid #EBDDDC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;">
+<div style="position:relative;width:40px;height:40px;flex:none;">
+<img src="/_blob/3f24a65711174ee2e622f9c7c0c00539" alt="" style="width:40px;height:40px;display:block;">
+<div style="position:absolute;left:22.9px;top:22.8px;width:1.5px;height:7px;margin:-7px 0 0 -.75px;border-radius:1px;background:#6A2045;transform-origin:50% 100%;"></div>
+<div style="position:absolute;left:22.9px;top:22.8px;width:1.5px;height:7.5px;margin:-7.5px 0 0 -.75px;border-radius:1px;background:#6A2045;transform-origin:50% 100%;transform:rotate(62.8deg);animation:hz-turn 2.4s cubic-bezier(.65,0,.35,1) infinite;"></div>
+<div style="position:absolute;left:22.9px;top:22.8px;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#5A1838;"></div>
+</div>
+<div style="font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;text-align:center;">Está demorando mais que o normal</div>
+<div style="font-size:14px;line-height:20px;color:#7A5A67;text-align:center;">Sua internet pode estar lenta.</div>
+<a href="#" style="height:44px;display:flex;align-items:center;font-size:14px;line-height:20px;font-weight:600;color:#B63B64;text-decoration:none;">Tentar de novo</a>
+</div>
+<div style="font-size:14px;line-height:20px;color:#7A5A67;">Depois de 8 s, a tela explica o que houve e oferece uma saída. Ninguém fica esperando sem saber por quê.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px;padding:28px;background:#FFFDFB;border-radius:24px;box-shadow:0 8px 24px rgba(107,59,82,.08);">
+<h2 style="margin:0;font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.2px;text-transform:uppercase;">Regras</h2>
+<div style="display:flex;gap:12px;align-items:baseline;"><div style="font-size:14px;line-height:20px;font-weight:600;color:#B63B64;width:76px;flex:none;">Até 0,3 s</div><div style="font-size:14px;line-height:20px;color:#45243A;">Nada aparece. Piscar um carregador cansa mais do que ajuda.</div></div>
+<div style="display:flex;gap:12px;align-items:baseline;"><div style="font-size:14px;line-height:20px;font-weight:600;color:#B63B64;width:76px;flex:none;">Listas</div><div style="font-size:14px;line-height:20px;color:#45243A;">Sempre esqueleto, nunca tela em branco.</div></div>
+<div style="display:flex;gap:12px;align-items:baseline;"><div style="font-size:14px;line-height:20px;font-weight:600;color:#B63B64;width:76px;flex:none;">Ações</div><div style="font-size:14px;line-height:20px;color:#45243A;">O carregador fica dentro do botão que ela tocou.</div></div>
+<div style="display:flex;gap:12px;align-items:baseline;"><div style="font-size:14px;line-height:20px;font-weight:600;color:#B63B64;width:76px;flex:none;">Tela cheia</div><div style="font-size:14px;line-height:20px;color:#45243A;">Só o carregador da marca, com uma frase.</div></div>
+<div style="display:flex;gap:12px;align-items:baseline;"><div style="font-size:14px;line-height:20px;font-weight:600;color:#B63B64;width:76px;flex:none;">Após 8 s</div><div style="font-size:14px;line-height:20px;color:#45243A;">Mensagem e botão de tentar de novo.</div></div>
+<div style="display:flex;gap:12px;align-items:baseline;"><div style="font-size:14px;line-height:20px;font-weight:600;color:#B63B64;width:76px;flex:none;">Sem rede</div><div style="font-size:14px;line-height:20px;color:#45243A;">Vai direto para o estado "sem conexão".</div></div>
+</div>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

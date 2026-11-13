@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-06 Permissão de notificações · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;">
+<div style="height:71px;flex:none;"></div>
+<div style="padding:0 24px;flex:none;">
+<div role="img" aria-label="Exemplo de avisos: um lembrete de horário e uma vaga que abriu" style="position:relative;width:342px;height:296px;border-radius:28px;overflow:hidden;background:linear-gradient(160deg,#FAD8E2 0%,#F8E9EC 55%,#F8F5F2 100%);">
+<div style="position:absolute;right:-70px;top:-70px;width:200px;height:200px;border-radius:0 100% 0 100%;transform:rotate(18deg);background:rgba(201,161,217,.28);"></div>
+<div style="position:absolute;left:36px;right:36px;top:170px;background:#FFFDFB;border-radius:18px;box-shadow:0 8px 24px rgba(107,59,82,.10);padding:14px;display:flex;align-items:flex-start;gap:12px;opacity:.94;">
+<img src="/_blob/827a2a5d88c163700617fb5f94c30f58" alt="" style="width:32px;height:32px;display:block;flex:none;">
+<div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;">
+<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;flex:1;">Horélia</span><span style="font-size:12px;line-height:16px;font-weight:400;color:#7A5A67;">há 2 h</span></div>
+<div style="font-size:14px;line-height:20px;font-weight:600;color:#45243A;">Abriu uma vaga</div>
+<div style="font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;">Sábado às 10:00 com Ana Paula</div>
+</div>
+</div>
+<div style="position:absolute;left:18px;right:18px;top:44px;background:#FFFDFB;border-radius:18px;box-shadow:0 12px 30px rgba(107,59,82,.16);padding:16px;display:flex;align-items:flex-start;gap:12px;">
+<img src="/_blob/827a2a5d88c163700617fb5f94c30f58" alt="" style="width:36px;height:36px;display:block;flex:none;">
+<div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;">
+<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;flex:1;">Horélia</span><span style="font-size:12px;line-height:16px;font-weight:400;color:#7A5A67;">agora</span></div>
+<div style="font-size:14px;line-height:20px;font-weight:600;color:#45243A;">Lembrete: amanhã às 14:30</div>
+<div style="font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;">Manicure em gel no Studio Bela Flor</div>
+</div>
+</div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;padding:28px 24px 34px;flex:1;min-height:0;">
+<h1 style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52;text-wrap:balance;">Nunca perca um horário</h1>
+<div style="height:10px;flex:none;"></div>
+<p style="margin:0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;">Avisamos quando o salão confirmar, antes do atendimento e quando abrir uma vaga para você.</p>
+<div style="flex:1;min-height:8px;"></div>
+<div role="img" aria-label="Passo 2 de 2" style="display:flex;align-items:center;gap:6px;justify-content:center;">
+<div style="width:6px;height:6px;border-radius:3px;background:#C9A7A3;"></div>
+<div style="width:22px;height:6px;border-radius:3px;background:#B63B64;"></div>
+</div>
+<div style="height:18px;flex:none;"></div>
+<a href="#" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;flex:none;width:100%;white-space:nowrap;background:#B63B64;color:#FFFFFF;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24);">Ativar notificações</a>
+<a href="#" style="height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px;font-weight:600;color:#B63B64;text-decoration:none;flex:none;">Agora não</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
