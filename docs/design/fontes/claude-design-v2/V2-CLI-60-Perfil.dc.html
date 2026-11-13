@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-60 Perfil · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+.hz-root{width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-nav{display:flex;justify-content:space-between;padding:0 12px 34px;background:#FFFDFB;border-top:1px solid #EBDDDC;flex:none;position:relative}
+.hz-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:52px;height:64px;padding:0 2px;color:#7A5A67!important;text-decoration:none;font-size:12px;line-height:16px;font-weight:500;letter-spacing:-.1px}
+.hz-nav a[aria-current]{color:#B63B64!important;font-weight:600}
+.hz-nav svg{width:24px;height:24px}
+.hz-h1{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52}
+.hz-card{border-radius:16px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08);overflow:hidden}
+.hz-r{display:flex;align-items:center;gap:12px;height:52px;padding:0 12px 0 16px;text-decoration:none;color:#45243A!important;font-size:16px;line-height:24px}
+.hz-r+.hz-r{border-top:1px solid #EBDDDC}
+.hz-r>svg:first-child{width:22px;height:22px;color:#6B3B52}
+.hz-r>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-r>em{font-style:normal;font-size:14px;color:#7A5A67}
+.hz-chev{width:20px;height:20px;color:#7A5A67}
+</style>
+</helmet>
+<div class="hz-root">
+<div aria-hidden="true" style="position:absolute;right:-150px;top:-170px;width:400px;height:400px;border-radius:50%;background:radial-gradient(closest-side,rgba(250,216,226,.7),rgba(250,216,226,0));"></div>
+<div style="height:47px;flex:none;"></div>
+<div style="padding:12px 20px 0;flex:none;position:relative;"><h1 class="hz-h1">Perfil</h1></div>
+<main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:16px 20px 0;position:relative;">
+<a href="V2-CLI-61-Meus-dados.dc.html" class="hz-card" style="display:flex;align-items:center;gap:14px;padding:14px 12px 14px 14px;text-decoration:none;color:#45243A;flex:none;">
+<img src="/_blob/872958403a543032fc8a015fb1f1a138" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;flex:none;border:2px solid #FFFDFB;box-shadow:0 0 0 1.5px #FAD8E2;">
+<span style="display:flex;flex-direction:column;flex:1;min-width:0;">
+<span style="font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52;">Marina Souza</span>
+<span style="color:#7A5A67;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">marina@email.com</span>
+</span>
+<svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+</a>
+<div class="hz-card" style="margin-top:16px;flex:none;">
+<a href="V2-CLI-61-Meus-dados.dc.html" class="hz-r"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.3 4.1-5 7.5-5s6.2 1.700 7.5 5"/></svg><span>Meus dados</span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="V2-CLI-62-Preferencias-notificacao.dc.html" class="hz-r"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.500 2H5z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/></svg><span>Notificações</span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="V2-CLI-63-Privacidade.dc.html" class="hz-r"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="10.500" width="13" height="9" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg><span>Privacidade</span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+</div>
+<div class="hz-card" style="margin-top:12px;flex:none;">
+<a href="#" class="hz-r"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.500a2.400 2.400 0 1 1 3.300 2.300c-.700.400-1 .900-1 1.700M12 16.500h.01"/></svg><span>Ajuda</span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="#" class="hz-r"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h7l4 4V20a.500.500 0 0 1-.500.500h-10.500A.500.500 0 0 1 6.500 20V4a.500.500 0 0 1 .500-.500z"/><path d="M14 3.500V8h4M9.500 12.500h5M9.500 16h5"/></svg><span>Termos e privacidade</span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="#" class="hz-r"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/></svg><span>Sobre a Horélia</span><em>Versão 1.0</em></a>
+</div>
+<a href="#" style="margin-top:12px;display:flex;align-items:center;gap:12px;padding:14px 12px 14px 16px;border-radius:16px;background:#6B3B52;text-decoration:none;flex:none;">
+<span style="display:flex;flex-direction:column;flex:1;min-width:0;"><span style="font-size:16px;line-height:22px;font-weight:600;color:#FFFFFF;">Tem um salão ou atende por conta?</span><span style="color:#FAD8E2;">Conheça a Horélia Negócios</span></span>
+<svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;color:#FFFFFF;"><path d="m9 6 6 6-6 6"/></svg>
+</a>
+<a href="V2-CLI-03-Entrar.dc.html" style="margin-top:4px;height:44px;display:inline-flex;align-items:center;gap:8px;align-self:center;font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;text-decoration:none;flex:none;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;"><path d="M14 4.500h3.500a1.500 1.500 0 0 1 1.500 1.500v12a1.500 1.500 0 0 1-1.500 1.500H14M10 8l-4 4 4 4M6 12h9"/></svg>Sair da conta</a>
+</main>
+<nav class="hz-nav" aria-label="Navegação principal">
+<a href="V2-CLI-10-Inicio.dc.html"><svg class="hz-ico" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>Início</a>
+<a href="V2-CLI-40-Agendamentos.dc.html"><svg class="hz-ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3v4M16 3v4"/></svg>Agendamentos</a>
+<a href="V2-CLI-12-Descobrir.dc.html"><svg class="hz-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Descobrir</a>
+<a href="V2-CLI-50-Favoritos.dc.html"><svg class="hz-ico" viewBox="0 0 24 24"><path d="M12 20C8 17.5 4.3 14 4.3 10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.7 10c0 4-3.7 7.5-7.7 10z"/></svg>Favoritos</a>
+<a href="V2-CLI-60-Perfil.dc.html" aria-current="page"><svg class="hz-ico" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.3 4.1-5 7.5-5s6.2 1.700 7.5 5"/></svg>Perfil</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

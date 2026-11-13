@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-42 Cancelar · v2 · fora do prazo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button,input,textarea{font:inherit}
+.hz-root{width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-link{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;color:#B63B64!important;text-decoration:none;white-space:nowrap}
+.hz-h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52}
+.hz-cta{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;white-space:nowrap;background:#B63B64;color:#FFFFFF!important;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24)}
+.hz-sheet{position:absolute;left:0;right:0;bottom:0;background:#FFFDFB;border-radius:28px 28px 0 0;box-shadow:0 -12px 40px rgba(69,36,58,.2);display:flex;flex-direction:column;padding:0 24px 34px}
+.hz-grab{width:40px;height:4px;border-radius:2px;background:#C9A7A3;margin:10px auto 0;flex:none}
+.hz-scrim{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(69,36,58,.46)}
+</style>
+</helmet>
+<div class="hz-root">
+<div aria-hidden="true" style="height:47px;flex:none;"></div>
+<div aria-hidden="true" style="height:56px;display:flex;align-items:center;padding:0 20px 0 52px;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;flex:none;">Seu horário</div>
+<div aria-hidden="true" style="margin:8px 20px 0;height:250px;border-radius:20px;background:#FFFDFB;border-top:5px solid #5E7A64;flex:none;"></div>
+<div aria-hidden="true" class="hz-scrim"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="t42b" class="hz-sheet">
+<div aria-hidden="true" class="hz-grab"></div>
+<h2 id="t42b" class="hz-h2" style="margin-top:22px;">Falta menos de 24 horas</h2>
+<p style="margin:8px 0 0;font-size:16px;line-height:24px;">Seu horário é hoje, às 15:00, no Studio Bela Flor.</p>
+<div style="display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:12px 14px;border-radius:16px;background:#FBF0DC;">
+<svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;color:#8A5A0B;"><path d="M12 4.500 20.500 19h-17z"/><path d="M12 10v4.500M12 16.800h.01"/></svg>
+<div style="flex:1;min-width:0;"><strong style="font-weight:600;color:#8A5A0B;">O salão pede 24 h de antecedência.</strong> Cancelando agora, é difícil outra cliente ocupar a vaga. Se der, prefira remarcar.</div>
+</div>
+<a href="V2-CLI-43-Remarcar.dc.html" class="hz-cta" style="margin-top:24px;">Remarcar</a>
+<a href="V2-CLI-40-Agendamentos-Anteriores.dc.html" style="margin-top:10px;height:52px;border-radius:26px;border:1.5px solid #A3262E;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;color:#A3262E;text-decoration:none;">Cancelar mesmo assim</a>
+<a href="V2-CLI-41-Detalhe-agendamento.dc.html" class="hz-link" style="margin-top:4px;">Manter meu horário</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

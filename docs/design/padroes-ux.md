@@ -70,19 +70,22 @@ barra inferior.
 
 ## 6.1 Perfil do lugar
 
-- A capa abre a tela e se funde com a **cor do salão**. Nessa faixa ficam o logo (ou as
-  iniciais) num círculo branco, o nome em Playfair branco e os tipos de serviço. O
-  conteúdo sobe por cima, com cantos arredondados. Voltar, compartilhar e favoritar
-  ficam em círculos brancos sobre a foto.
-- Logo abaixo da faixa: nota do lugar com distância, "Aberto · fecha às 19:00" e
+- A capa abre a tela inteira, só com um escurecido neutro embaixo para o texto ter
+  leitura. Sobre ela ficam o logo (ou as iniciais) num círculo branco com anel na
+  **cor do salão**, o nome em Playfair branco e a frase do salão. O conteúdo sobe por
+  cima, com cantos arredondados. Voltar, compartilhar e favoritar ficam em círculos
+  brancos sobre a foto.
+- A cor do salão **não preenche o banner** nem nenhuma área grande. A primeira versão
+  fundia a capa com a cor e o dono achou forçado.
+- Logo abaixo da capa: nota do lugar com distância, "Aberto · fecha às 19:00" e
   "Como chegar".
 - Quatro abas: Serviços, Equipe, Avaliações e Sobre. Ao rolar, o topo vira uma barra
   com voltar, o nome e as abas, sempre fixos.
-- **Identidade do salão (folha DS-02):** além do topo, a cor do salão aparece só em
-  detalhes: anel das fotos da equipe, tracinho ao lado de cada categoria, borda da
-  resposta do salão nas avaliações, a frase do salão na aba Sobre e a faixa do cartão
-  do agendamento. Nunca vira botão. Botões, seleção, abas, chips e navegação são sempre
-  da Horélia.
+- **Identidade do salão (folha DS-02):** a cor do salão aparece só em detalhes: anel
+  do logo e das fotos da equipe, tracinho ao lado de cada categoria, borda da resposta
+  do salão nas avaliações, a frase do salão na aba Sobre e um filete no alto do cartão
+  do agendamento. Nunca vira botão nem fundo. Botões, seleção, abas, chips e navegação
+  são sempre da Horélia.
 - **Equipe:** cada cartão mostra a profissional, o próximo horário e três fotos do
   portfólio. No perfil dela, cada foto leva o nome do serviço e abre a foto grande com
   "Agendar este serviço".
@@ -97,17 +100,67 @@ barra inferior.
 
 - Três passos: profissional, dia e horário, revisão. No topo, voltar, "Passo X de 3", a
   barra de progresso e o salão (iniciais e nome).
-- Profissional: uma seção por serviço, com "Sem preferência" em primeiro lugar.
-- Dia: sete dias em pílulas, com bolinha de vagas (com vagas, poucas vagas, lotado) e
-  legenda. Domingo fechado aparece apagado.
-- Horário: chips em quatro colunas, agrupados por período (manhã, tarde, noite).
+- Profissional: **um serviço por tela**, como no app de referência. No alto, o serviço
+  da vez (foto, duração, preço e "Serviço 1 de 2"). Depois, "Sem preferência" e um
+  cartão grande por profissional, com foto, especialidade e o próximo horário. Com mais
+  de um serviço, "Continuar" leva ao serviço seguinte antes de ir para o dia.
+- Dia: **calendário do mês inteiro**, com setas para trocar de mês. Cada dia leva uma
+  bolinha de vagas (com vagas, poucas vagas, lotado), com legenda. Dias passados e dias
+  fechados aparecem apagados; hoje tem contorno e o dia escolhido fica em framboesa.
+- Horário: abaixo do calendário, o dia escolhido por extenso com a contagem de horários
+  livres e os chips em quatro colunas, agrupados por período (manhã, tarde, noite).
 - O rodapé mostra o que já foi escolhido (dia, hora e quando termina) e o botão do
   passo.
-- Revisão e "Horário marcado": cartão com a faixa do salão (cor, logo e nome), o roteiro
-  com a hora de cada serviço e o total com o valor ao lado do R$. Sem pagamento:
-  "Você paga no salão".
+- Revisão e "Horário marcado": cartão com o logo do salão e um filete na cor dele, o
+  roteiro com a hora de cada serviço e o total com o valor ao lado do R$. Sem
+  pagamento: "Você paga no salão".
 - Dia lotado, lista de espera e horário indisponível sempre dizem o motivo e oferecem os
   horários mais próximos.
+
+## 6.3 Agendamentos
+
+- Duas abas em pílula: Próximos e Anteriores.
+- Cartão de próximo horário: bloco da data à esquerda (dia da semana, dia e mês), hora
+  e duração, salão, serviços e o estado em selo ("Confirmado", "Aguardando o salão").
+  O logo do salão aparece pequeno, com o anel na cor dele. A lista de espera aparece à
+  parte, com "Sair".
+- **Confirmar presença:** quando o salão pede, o cartão ganha um rodapé com "Você vem?"
+  e o botão "Confirmar presença"; no detalhe, o mesmo pedido aparece numa faixa rosa
+  bebê. Depois do toque, o selo vira "Presença confirmada".
+- Cartão de anterior: salão, data, serviço, profissional e valor, com "Agendar de novo"
+  e "Avaliar" (ou "Você avaliou" com a nota). Cancelado aparece com selo neutro.
+- Detalhe do horário: o mesmo cartão do "Horário marcado", "Como chegar", o lembrete com
+  "Alterar", "Pôr no calendário do celular" e o link discreto de WhatsApp. No rodapé,
+  o prazo para mudar e os botões "Cancelar" (contorno) e "Remarcar" (principal).
+- Cancelar é uma folha inferior, nunca um alerta seco. A ação principal é sempre a que
+  preserva o horário: dentro do prazo, "Manter meu horário" (cheio) e "Cancelar
+  agendamento" em contorno vermelho; a folha explica para onde vai a vaga e pede o
+  motivo (opcional). Fora do prazo, avisa com cor de alerta, põe "Remarcar" como ação
+  principal e deixa "Cancelar mesmo assim" como link. Só a ação que cancela é vermelha.
+- Remarcar usa o mesmo calendário do agendar, com o horário atual lembrado no alto e
+  "Mesmos serviços e equipe" no rodapé.
+- Avaliar: cinco estrelas grandes com a palavra da nota, chips do que ela gostou,
+  comentário e fotos opcionais. A nota é do lugar, não da profissional.
+- Lembrete: folha com 24 h, 6 h, 2 h e 30 min antes.
+
+## 6.4 Favoritos, notificações e perfil
+
+- Favoritos usa o cartão de lugar da busca, com o coração preenchido e o próximo
+  horário. Vazio: ilustração, uma frase e "Descobrir lugares".
+- Notificações: lista por período (Hoje, Esta semana), ícone por tipo, ponto em
+  framboesa nas não lidas e, quando a notificação pede ação, o botão dentro dela
+  ("Quero a vaga").
+- Perfil: foto, nome e e-mail no alto; depois grupos de linhas com ícone e seta. O
+  convite para a Horélia Negócios fica num cartão ameixa, e "Sair da conta" é um
+  link no fim. Convidada vê um cartão "Entrar ou criar conta" no lugar dos dados.
+- Meus dados: nome e celular com WhatsApp editáveis; e-mail travado, com cadeado; e as
+  formas de entrar que estão ligadas.
+- Preferências: confirmações e lembretes aparecem travados, com cadeado ("fazem parte
+  do agendamento"). Novidades e ofertas começam desligadas. Os canais (app, WhatsApp e
+  e-mail) ficam separados do tipo de aviso. O horário de silêncio é dito em uma linha.
+- Privacidade: no alto, uma frase clara sobre o que a Horélia guarda. Excluir a conta
+  fica aqui, em vermelho, e abre uma tela que lista o que acontece antes de pedir a
+  confirmação. O botão principal dessa tela é vermelho e "Manter minha conta" é o link.
 
 ## 7. Estados sempre explicados
 

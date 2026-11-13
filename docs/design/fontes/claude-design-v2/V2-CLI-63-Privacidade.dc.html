@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-63 Privacidade · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+.hz-root{width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-top{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px;flex:none}
+.hz-back{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52!important;text-decoration:none}
+.hz-card{border-radius:16px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08);overflow:hidden;flex:none}
+.hz-sec{margin:18px 4px 8px;font-weight:600;color:#6B3B52;flex:none}
+.hz-s{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px;border:0;background:transparent;text-align:left;color:#45243A!important;text-decoration:none;cursor:pointer}
+.hz-s+.hz-s{border-top:1px solid #EBDDDC}
+.hz-s>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
+.hz-s b{font-size:16px;line-height:22px;font-weight:400}
+.hz-s small{font-size:12px;line-height:16px;color:#7A5A67}
+.hz-chev{width:20px;height:20px;color:#7A5A67;margin-right:4px}
+</style>
+</helmet>
+<div class="hz-root">
+<div style="height:47px;flex:none;"></div>
+<div class="hz-top">
+<a href="V2-CLI-60-Perfil.dc.html" aria-label="Voltar" class="hz-back"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></a>
+<div style="flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Privacidade</div>
+</div>
+<main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:0 20px;">
+<div style="display:flex;align-items:flex-start;gap:12px;margin-top:4px;padding:14px 16px;border-radius:16px;background:#FAD8E2;flex:none;">
+<svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;color:#6B3B52;"><path d="M12 3.500 5 6v5.500c0 4.200 2.900 7.400 7 9 4.100-1.600 7-4.800 7-9V6z"/><path d="m9 12 2.200 2.200L15 10.500"/></svg>
+<div style="flex:1;min-width:0;">A Horélia guarda o seu nome, o seu celular e o seu e-mail para o salão atender você. <strong style="font-weight:600;color:#6B3B52;">Não vendemos nem repassamos esses dados.</strong></div>
+</div>
+<div class="hz-sec">Permissões do aparelho</div>
+<div class="hz-card">
+<a href="#" class="hz-s"><span><b>Localização</b><small>Só enquanto você usa o app</small></span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="#" class="hz-s"><span><b>Fotos</b><small>Só quando você envia uma foto na avaliação</small></span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+</div>
+<div class="hz-sec">Seus dados</div>
+<div class="hz-card">
+<a href="V2-CLI-62-Preferencias-notificacao.dc.html" class="hz-s"><span><b>Novidades e ofertas</b><small>Desligadas · você escolhe por onde receber</small></span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="#" class="hz-s"><span><b>Baixar uma cópia dos meus dados</b><small>Enviamos para o seu e-mail</small></span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="#" class="hz-s"><span><b>Política de Privacidade</b></span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="#" class="hz-s"><span><b>Termos de Uso</b></span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+</div>
+<div class="hz-sec">Conta</div>
+<div class="hz-card">
+<a href="V2-CLI-64-Excluir-conta.dc.html" class="hz-s"><span><b style="color:#A3262E;font-weight:600;">Excluir minha conta</b><small>Apaga os seus dados da Horélia</small></span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-51 Notificações · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+.hz-root{width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-top{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px;flex:none}
+.hz-back{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52!important;text-decoration:none}
+.hz-link{height:44px;display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;color:#B63B64!important;text-decoration:none;white-space:nowrap}
+.hz-out{height:36px;border-radius:18px;border:1.5px solid #B63B64;color:#B63B64!important;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;text-decoration:none}
+.hz-card{border-radius:16px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08);overflow:hidden}
+.hz-n{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;text-decoration:none;color:#45243A!important;position:relative}
+.hz-n+.hz-n{border-top:1px solid #EBDDDC}
+.hz-n>i{width:40px;height:40px;border-radius:50%;background:#FAD8E2;color:#6B3B52;display:flex;align-items:center;justify-content:center;flex:none}
+.hz-n>i svg{width:20px;height:20px}
+.hz-n b{font-weight:600;color:#6B3B52;display:block}
+.hz-n small{font-size:12px;line-height:16px;color:#7A5A67;display:block;margin-top:4px}
+.hz-new::after{content:"";position:absolute;right:14px;top:18px;width:8px;height:8px;border-radius:50%;background:#B63B64}
+.hz-sec{margin:20px 4px 8px;font-weight:600;color:#7A5A67}
+</style>
+</helmet>
+<div class="hz-root">
+<div style="height:47px;flex:none;"></div>
+<div class="hz-top">
+<a href="V2-CLI-10-Inicio.dc.html" aria-label="Voltar" class="hz-back"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></a>
+<div style="flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Notificações</div>
+<a href="#" class="hz-link" style="padding:0 12px;">Marcar como lidas</a>
+</div>
+<main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:0 20px;">
+<div class="hz-sec" style="margin-top:8px;">Hoje</div>
+<div class="hz-card" style="flex:none;">
+<a href="V2-CLI-41-Detalhe-agendamento.dc.html" class="hz-n hz-new">
+<i aria-hidden="true"><svg class="hz-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg></i>
+<span style="flex:1;min-width:0;padding-right:16px;"><b>Horário confirmado</b>O Studio Bela Flor confirmou sexta, 13 de novembro, às 15:00.<small>Há 10 min</small></span>
+</a>
+<div class="hz-n hz-new">
+<i aria-hidden="true"><svg class="hz-ico" viewBox="0 0 24 24"><path d="M7 4h10M7 20h10M8 4v3.500l4 4.500 4-4.500V4M8 20v-3.500l4-4.500 4 4.500V20"/></svg></i>
+<span style="flex:1;min-width:0;padding-right:16px;"><b>Abriu uma vaga</b>O Espaço Dália tem horário sábado, às 10:00. Quem confirmar primeiro fica com ele.
+<span style="display:flex;align-items:center;gap:12px;margin-top:10px;"><a href="V2-CLI-33-Revisao.dc.html" class="hz-out">Quero a vaga</a><small style="margin:0;">Há 1 h</small></span></span>
+</div>
+</div>
+<div class="hz-sec">Esta semana</div>
+<div class="hz-card" style="flex:none;">
+<a href="V2-CLI-41-Detalhe-agendamento.dc.html" class="hz-n">
+<i aria-hidden="true"><svg class="hz-ico" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.500 2H5z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/></svg></i>
+<span style="flex:1;min-width:0;"><b>Lembrete do seu horário</b>Amanhã, às 16:00: Manicure em gel no Studio Bela Flor.<small>Segunda, 16:00</small></span>
+</a>
+<a href="V2-CLI-44-Avaliar-atendimento.dc.html" class="hz-n">
+<i aria-hidden="true"><svg class="hz-ico" viewBox="0 0 24 24"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></i>
+<span style="flex:1;min-width:0;"><b>Como foi?</b>Conte como foi a sua manicure no Studio Bela Flor.<small>Terça, 18:30</small></span>
+</a>
+<a href="#" class="hz-n">
+<i aria-hidden="true"><svg class="hz-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg></i>
+<span style="flex:1;min-width:0;"><b>Hora de cuidar dos cílios</b>Faz 18 dias. O Ateliê Íris indica a manutenção a cada 21.<small>Domingo, 10:00</small></span>
+</a>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

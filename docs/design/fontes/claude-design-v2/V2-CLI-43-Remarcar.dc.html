@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-43 Remarcar · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+.hz-root{width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-h1{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52}
+.hz-top{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px;flex:none}
+.hz-back{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52!important;text-decoration:none}
+.hzk-d{width:44px;height:44px;justify-self:center;border:0;background:transparent;padding:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:16px;line-height:20px;font-weight:600;color:#45243A;cursor:pointer}
+.hzk-d i{width:5px;height:5px;border-radius:50%;display:block;background:#2F6B4F}
+.hzk-few i{background:#8A5A0B}
+.hzk-full{color:#7A5A67;font-weight:500}
+.hzk-full i{background:transparent;border:1.5px solid #C9A7A3}
+.hzk-off{color:#7A5A67;opacity:.45;font-weight:500;cursor:default}
+.hzk-off i{background:transparent}
+.hzk-today{box-shadow:inset 0 0 0 1.5px #6B3B52}
+.hzk-cur{box-shadow:inset 0 0 0 1.5px #C9A7A3;background:#FAD8E2}
+.hzk-sel{background:#B63B64;color:#FFFFFF;box-shadow:0 8px 16px rgba(182,59,100,.24)}
+.hzk-sel i{background:#FFFFFF}
+.hzk-t{height:44px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0;font-size:14px;line-height:20px;font-weight:500;cursor:pointer}
+.hzk-tsel{background:#B63B64;border-color:#B63B64;color:#FFFFFF;font-weight:600;box-shadow:0 8px 16px rgba(182,59,100,.24)}
+.hzk-w{font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;text-align:center}
+</style>
+</helmet>
+<div class="hz-root">
+<div style="height:47px;flex:none;"></div>
+<div class="hz-top">
+<a href="V2-CLI-41-Detalhe-agendamento.dc.html" aria-label="Voltar" class="hz-back"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></a>
+<div style="flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Remarcar</div>
+</div>
+<div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:4px 20px 0;">
+<h1 class="hz-h1" style="flex:none;">Novo dia e horário</h1>
+<div style="display:flex;align-items:center;gap:8px;margin-top:8px;color:#7A5A67;flex:none;">
+<span aria-hidden="true" style="width:14px;height:14px;border-radius:50%;background:#FAD8E2;box-shadow:inset 0 0 0 1.5px #C9A7A3;display:block;flex:none;"></span>
+<span>Hoje está marcado para <strong style="font-weight:600;color:#45243A;">sex, 13 nov, às 15:00</strong></span>
+</div>
+<div style="margin-top:12px;border-radius:20px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08);padding:6px 6px 10px;flex:none;">
+<div style="display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 0 0 12px;">
+<div style="font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Novembro de 2026</div>
+<div style="display:flex;">
+<button type="button" disabled aria-label="Mês anterior" style="width:44px;height:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#7A5A67;opacity:.4;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;stroke-width:1.8;"><path d="m15 6-6 6 6 6"/></svg></button>
+<button type="button" aria-label="Próximo mês" style="width:44px;height:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#6B3B52;cursor:pointer;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;stroke-width:1.8;"><path d="m9 6 6 6-6 6"/></svg></button>
+</div>
+</div>
+<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:2px;">
+<div class="hzk-w">D</div><div class="hzk-w">S</div><div class="hzk-w">T</div><div class="hzk-w">Q</div><div class="hzk-w">Q</div><div class="hzk-w">S</div><div class="hzk-w">S</div>
+</div>
+<div role="grid" aria-label="Novembro de 2026" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;margin-top:4px;">
+<button type="button" disabled class="hzk-d hzk-off">1<i></i></button><button type="button" disabled class="hzk-d hzk-off">2<i></i></button><button type="button" disabled class="hzk-d hzk-off">3<i></i></button><button type="button" disabled class="hzk-d hzk-off">4<i></i></button><button type="button" disabled class="hzk-d hzk-off">5<i></i></button><button type="button" disabled class="hzk-d hzk-off">6<i></i></button><button type="button" disabled class="hzk-d hzk-off">7<i></i></button>
+<button type="button" disabled class="hzk-d hzk-off">8<i></i></button><button type="button" disabled class="hzk-d hzk-off">9<i></i></button><button type="button" disabled class="hzk-d hzk-off">10<i></i></button><button type="button" class="hzk-d hzk-few hzk-today" aria-label="11, hoje, poucas vagas">11<i></i></button><button type="button" class="hzk-d" aria-label="12, com vagas">12<i></i></button><button type="button" class="hzk-d hzk-cur" aria-label="13, dia marcado hoje">13<i></i></button><button type="button" class="hzk-d hzk-full" aria-label="14, lotado">14<i></i></button>
+<button type="button" disabled class="hzk-d hzk-off" aria-label="15, fechado">15<i></i></button><button type="button" class="hzk-d hzk-sel" aria-pressed="true" aria-label="16, com vagas, selecionado">16<i></i></button><button type="button" class="hzk-d" aria-label="17, com vagas">17<i></i></button><button type="button" class="hzk-d" aria-label="18, com vagas">18<i></i></button><button type="button" class="hzk-d hzk-few" aria-label="19, poucas vagas">19<i></i></button><button type="button" class="hzk-d" aria-label="20, com vagas">20<i></i></button><button type="button" class="hzk-d" aria-label="21, com vagas">21<i></i></button>
+<button type="button" disabled class="hzk-d hzk-off" aria-label="22, fechado">22<i></i></button><button type="button" class="hzk-d" aria-label="23, com vagas">23<i></i></button><button type="button" class="hzk-d" aria-label="24, com vagas">24<i></i></button><button type="button" class="hzk-d" aria-label="25, com vagas">25<i></i></button><button type="button" class="hzk-d" aria-label="26, com vagas">26<i></i></button><button type="button" class="hzk-d hzk-few" aria-label="27, poucas vagas">27<i></i></button><button type="button" class="hzk-d" aria-label="28, com vagas">28<i></i></button>
+<button type="button" disabled class="hzk-d hzk-off" aria-label="29, fechado">29<i></i></button><button type="button" class="hzk-d" aria-label="30, com vagas">30<i></i></button>
+</div>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:16px;flex:none;">
+<h2 style="margin:0;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Segunda, 16 de novembro</h2>
+<div style="font-size:12px;line-height:16px;font-weight:500;color:#7A5A67;">6 horários livres</div>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;color:#7A5A67;flex:none;">
+<svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;"><circle cx="12" cy="12" r="3.800"/><path d="M12 3.500v2M12 18.500v2M3.500 12h2M18.500 12h2M6 6l1.400 1.400M16.600 16.600 18 18M6 18l1.400-1.400M16.600 7.400 18 6"/></svg>Manhã</div>
+<div role="radiogroup" aria-label="Horários da manhã" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px;flex:none;">
+<button type="button" role="radio" aria-checked="false" class="hzk-t">09:00</button><button type="button" role="radio" aria-checked="true" class="hzk-t hzk-tsel">10:30</button><button type="button" role="radio" aria-checked="false" class="hzk-t">11:00</button>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;color:#7A5A67;flex:none;">
+<svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;"><path d="M6.500 15.500a5.500 5.500 0 0 1 11 0"/><path d="M3.500 18.500h17M12 5.500v2M5 9.500l1.400 1.400M19 9.500l-1.400 1.400"/></svg>Tarde</div>
+<div role="radiogroup" aria-label="Horários da tarde" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px;flex:none;">
+<button type="button" role="radio" aria-checked="false" class="hzk-t">14:00</button><button type="button" role="radio" aria-checked="false" class="hzk-t">15:30</button><button type="button" role="radio" aria-checked="false" class="hzk-t">16:30</button>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:16px;padding:12px 20px 34px;background:#FFFDFB;border-top:1px solid #EBDDDC;box-shadow:0 -8px 24px rgba(107,59,82,.06);flex:none;position:relative;">
+<div style="display:flex;flex-direction:column;flex:1;min-width:0;">
+<div style="font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;white-space:nowrap;">Seg, 16 nov · 10:30</div>
+<div style="color:#7A5A67;white-space:nowrap;">Mesmos serviços e equipe</div>
+</div>
+<a href="V2-CLI-41-Detalhe-agendamento.dc.html" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 28px;flex:none;white-space:nowrap;background:#B63B64;color:#FFFFFF;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24);">Confirmar</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

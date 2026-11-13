@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-51 Notificações · v2 · vazio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+@keyframes hz-float{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.hz-root{width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-top{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px;flex:none}
+.hz-back{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52!important;text-decoration:none}
+.hz-h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52}
+.hz-link{height:44px;display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;color:#B63B64!important;text-decoration:none;white-space:nowrap}
+</style>
+</helmet>
+<div class="hz-root">
+<div style="height:47px;flex:none;"></div>
+<div class="hz-top">
+<a href="V2-CLI-10-Inicio.dc.html" aria-label="Voltar" class="hz-back"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></a>
+<div style="flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Notificações</div>
+</div>
+<main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px 120px;text-align:center;">
+<div aria-hidden="true" style="position:relative;width:120px;height:120px;flex:none;">
+<div style="position:absolute;left:0;top:0;width:120px;height:120px;border-radius:50%;background:radial-gradient(closest-side,#FAD8E2 0%,rgba(250,216,226,.55) 64%,rgba(250,216,226,0) 100%);"></div>
+<div style="position:absolute;left:24px;top:24px;width:72px;height:72px;border-radius:50%;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.12);display:flex;align-items:center;justify-content:center;color:#6B3B52;animation:hz-float 3.2s ease-in-out infinite alternate;">
+<svg class="hz-ico" viewBox="0 0 24 24" style="width:34px;height:34px;"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.500 2H5z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/></svg>
+</div>
+<div style="position:absolute;left:10px;top:22px;width:10px;height:10px;border-radius:50%;background:#C9A1D9;animation:hz-float 2.6s ease-in-out infinite alternate-reverse;"></div>
+<div style="position:absolute;right:14px;top:10px;width:6px;height:6px;border-radius:50%;background:#B63B64;"></div>
+<div style="position:absolute;right:6px;bottom:28px;width:8px;height:8px;border-radius:50%;background:#C9A7A3;animation:hz-float 3s ease-in-out infinite alternate;"></div>
+</div>
+<h2 class="hz-h2" style="margin-top:20px;">Tudo em dia por aqui</h2>
+<p style="margin:8px 0 0;font-size:16px;line-height:24px;text-wrap:pretty;">Confirmações, lembretes e vagas da lista de espera aparecem aqui quando chegarem.</p>
+<a href="V2-CLI-62-Preferencias-notificacao.dc.html" class="hz-link" style="margin-top:12px;">Escolher o que quero receber</a>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

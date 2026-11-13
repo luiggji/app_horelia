@@ -64,8 +64,11 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Dono revisou a V2 do fluxo C: pediu identidade do salão mais forte e agendar pelo portfólio
 - [x] Identidade do salão (folha DS-02), equipe com prévia do portfólio e foto com "Agendar este serviço"
 - [x] V2 do fluxo D (sem pagamento): profissional, dia e horário, revisão, horário marcado, pedido enviado, lista de espera e horário indisponível
-- [ ] Dono revisa a identidade do salão e a V2 do fluxo D
-- [ ] V2 dos fluxos E e F
+- [x] Dono revisou a identidade do salão e a V2 do fluxo D: cor do salão só em detalhes (sem banner colorido), profissional com um serviço por tela e calendário do mês inteiro
+- [x] V2 do fluxo E: agendamentos (próximos, anteriores, vazio), detalhe, confirmar presença, lembrete, remarcar, cancelar (dentro e fora do prazo) e avaliar
+- [x] V2 do fluxo F: favoritos, notificações, perfil (com conta e convidada), meus dados, preferências de notificação, privacidade e excluir conta
+- [ ] Dono revisa a V2 dos fluxos D (refeito), E e F
+- [ ] Página única do design system da v2 (tokens e componentes finais), depois da revisão
 - [x] Logo em SVG (`references/logo/`) e kit de anexos para as ferramentas de design (`design/kit/`)
 - [x] Mockup original em `references/mockups/`
 

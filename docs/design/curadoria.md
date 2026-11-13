@@ -180,7 +180,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do Claude Design: serviços agrupados por categoria, "a partir de" e a barra fixa com total.
 - **Ajustar:** Uma só barra de topo (hoje há duas sobrepostas)
 - **Ajustar:** Espaço para a cor de destaque do salão (personalização B)
-- **V2:** feita na v2 (capa fundida com a cor do salão, abas e barra com total).
+- **V2:** feita na v2 (capa inteira com logo, nome e frase do salão; a cor do salão só em detalhes; abas e barra com total).
 - Referências: [Stitch](fontes/stitch/telas/CLI-20-Perfil-do-lugar__60f962.jpg) · [Claude Design](fontes/claude-design/telas/CLI-20-Lugar-Servicos.jpg)
 
 ### CLI-21 Detalhe do serviço
@@ -232,7 +232,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Recomendação:** base Stitch. Uma seção por serviço, "Sem preferência" primeiro, foto e próximo horário de cada profissional.
 - **Aproveitar:** Do Claude Design: o topo do fluxo com "Passo 1 de 3" e a barra de progresso.
 - **Ajustar:** Tirar o código da tela do título ("Cli 30 Profissional") e o ícone de perfil
-- **V2:** feita na v2 (uma seção por serviço, "Sem preferência" primeiro).
+- **V2:** feita na v2 (um serviço por tela, cartões grandes, "Sem preferência" primeiro).
 - Referências: [Stitch](fontes/stitch/telas/CLI-30-Profissional__d80952.jpg) · [Claude Design](fontes/claude-design/telas/CLI-30-Profissional.jpg)
 
 ### CLI-31 Data e horário
@@ -243,7 +243,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Ajustar:** Ano 2024 → 2026
 - **Ajustar:** Explicar ou tirar o rótulo "Horário duplo"
 - **Ajustar:** Tirar o código da tela do título
-- **V2:** feita na v2 (dias com bolinha de vagas e horários por período).
+- **V2:** feita na v2 (calendário do mês com bolinha de vagas e horários por período).
 - Referências: [Stitch](fontes/stitch/telas/CLI-31-Data-e-hor-rio__36f8b0.jpg) · [Claude Design](fontes/claude-design/telas/CLI-31-Data-horario.jpg)
 
 ### CLI-32 Dia sem horários
@@ -251,7 +251,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Mistura.
 - **Recomendação:** base Stitch. O Stitch já oferece a vaga mais próxima e a lista de espera na mesma tela: menos toques.
 - **Ajustar:** Tirar o código da tela do título
-- **V2:** feita na v2 (motivo, vagas mais próximas e lista de espera).
+- **V2:** feita na v2 (calendário do mês, motivo, vagas mais próximas e lista de espera).
 - Referências: [Stitch](fontes/stitch/telas/CLI-32-Dia-sem-hor-rios__144d3d.jpg) · [Claude Design](fontes/claude-design/telas/CLI-32-Dia-sem-horarios.jpg)
 
 ### CLI-33 Revisão
@@ -262,7 +262,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Ajustar:** Tirar o emoji de "Quase lá"
 - **Ajustar:** Tirar o código da tela do título
 - **Escopo:** No MVP só existe a versão sem sinal.
-- **V2:** feita na v2 (sem sinal: roteiro, total e "você paga no salão").
+- **V2:** feita na v2 (sem sinal: roteiro, total e "você paga no salão"; cartão com logo e filete do salão).
 - Referências: [Stitch](fontes/stitch/telas/CLI-33-Revis-o__3136fd.jpg) · [Claude Design](fontes/claude-design/telas/CLI-33-Revisao.jpg)
 
 ### CLI-34 Pagamento por Pix
@@ -280,7 +280,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do Claude Design: a variação "Pedido enviado" (aguardando aprovação), redesenhada no estilo do Stitch.
 - **Ajustar:** Tirar o código da tela do título
 - **Escopo:** Sem a linha "sinal pago".
-- **V2:** feita na v2 (cartão com a faixa do salão; variação "Pedido enviado").
+- **V2:** feita na v2 (cartão com logo e filete do salão; variação "Pedido enviado").
 - Referências: [Stitch](fontes/stitch/telas/CLI-35-Hor-rio-marcado__0499fa.jpg) · [Claude Design](fontes/claude-design/telas/CLI-35-Horario-marcado.jpg)
 
 ### CLI-36 Lista de espera
@@ -307,6 +307,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Recomendação:** base Mistura. Os cartões do Stitch são mais ricos; as abas Próximos e Anteriores do Claude Design são mais claras.
 - **Aproveitar:** Abas e estrutura do Claude Design + cartões, selos e "Confirmar presença" do Stitch.
 - **Ajustar:** Título da tela continua "Agendamentos" (igual à aba); "Meus rituais" pode virar subtítulo
+- **V2:** feita na v2 (abas Próximos e Anteriores, lista de espera, "Confirmar presença", agendar de novo e avaliar).
 - Referências: [Stitch](fontes/stitch/telas/CLI-40-Agendamentos__32cee9.jpg) · [Claude Design](fontes/claude-design/telas/CLI-40-Agendamentos.jpg)
 
 ### CLI-41 Detalhe do agendamento
@@ -314,6 +315,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Stitch.
 - **Recomendação:** base Stitch. Data em Playfair, lugar com foto, procedimentos em linha do tempo, resumo do pagamento e lembrete com Alterar.
 - **Escopo:** Sem resumo de sinal; mostra o valor a pagar no salão.
+- **V2:** feita na v2 (cartão do horário, como chegar, lembrete, calendário, link de WhatsApp; variação "Presença confirmada").
 - Referências: [Stitch](fontes/stitch/telas/CLI-41-Detalhe-do-agendamento__d3151e.jpg) · [Claude Design](fontes/claude-design/telas/CLI-41-Detalhe-agendamento.jpg)
 
 ### CLI-42 Cancelar
@@ -324,6 +326,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Ajustar:** Tirar o "+5% bônus"
 - **Ajustar:** Ação principal é "Manter horário"; cancelar fica como ação secundária
 - **Escopo:** No MVP o cancelamento não tem estorno nem crédito: só confirma e libera o horário.
+- **V2:** feita na v2 (folha com "Manter meu horário" como ação principal; variação fora do prazo que sugere remarcar; sem estorno).
 - Referências: [Stitch](fontes/stitch/telas/CLI-42-Cancelar-agendamento__3e9765.jpg) · [Claude Design](fontes/claude-design/telas/CLI-42-Cancelar.jpg)
 
 ### CLI-43 Remarcar
@@ -331,6 +334,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Mistura.
 - **Recomendação:** base Stitch. Mostra o horário atual, a remarcação grátis disponível e que o sinal passa para a nova data.
 - **Ajustar:** Ano 2024 → 2026
+- **V2:** feita na v2 (mesmo calendário do mês, com o horário atual lembrado).
 - Referências: [Stitch](fontes/stitch/telas/CLI-43-Remarcar-hor-rio__41e005.jpg) · [Claude Design](fontes/claude-design/telas/CLI-43-Remarcar.jpg)
 
 ### CLI-44 Avaliar atendimento
@@ -338,12 +342,14 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Stitch.
 - **Recomendação:** base Stitch. Nota geral e por profissional, chips de pontos altos e fotos do resultado.
 - **Ajustar:** Tirar a chave "Exibir elogio no perfil do salão": toda avaliação é pública
+- **V2:** feita na v2 (nota do lugar, o que mais gostou, comentário e fotos; sem chave de exibição).
 - Referências: [Stitch](fontes/stitch/telas/CLI-44-Avaliar-atendimento__58fbc6.jpg) · [Claude Design](fontes/claude-design/telas/CLI-44-Avaliar-atendimento.jpg)
 
 ### CLI-45 Sem agendamentos
 
 - **Decisão do dono:** base Stitch.
 - **Recomendação:** base Stitch. Além do estado vazio, sugere os serviços mais procurados da semana.
+- **V2:** feita na v2 (explica e leva para o Descobrir).
 - Referências: [Stitch](fontes/stitch/telas/CLI-45-Sem-agendamentos__df8bc1.jpg) · [Claude Design](fontes/claude-design/telas/CLI-45-Sem-agendamentos.jpg)
 
 ### CLI-46 Lembrete
@@ -351,6 +357,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Stitch.
 - **Recomendação:** base Stitch. Cada opção mostra o dia e a hora exatos do aviso, com "Recomendado" na de 24 horas.
 - **Aproveitar:** Do Claude Design: o formato de folha inferior sobre o detalhe do agendamento.
+- **V2:** feita na v2 (folha com 24 h, 6 h, 2 h e 30 min).
 - Referências: [Stitch](fontes/stitch/telas/CLI-46-Lembrete__6a0f9c.jpg) · [Claude Design](fontes/claude-design/telas/CLI-46-Lembrete.jpg)
 
 ## F · Favoritos, notificações e perfil
@@ -362,6 +369,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do Claude Design: o estado vazio.
 - **Ajustar:** Barra inferior com "Agendamentos" (no Stitch aparece "Agendas")
 - **Ajustar:** Tirar a barra de topo quebrada
+- **V2:** feita na v2 (cartão de lugar com o próximo horário; estado vazio).
 - Referências: [Stitch](fontes/stitch/telas/CLI-50-Favoritos__e3b812.jpg) · [Claude Design](fontes/claude-design/telas/CLI-50-Favoritos.jpg)
 
 ### CLI-51 Notificações
@@ -370,6 +378,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Recomendação:** base Stitch. A vaga aberta vem com "Quero esse horário" ali mesmo, sem trocar de tela.
 - **Aproveitar:** Do Claude Design: o estado vazio.
 - **Ajustar:** Tirar a barra de topo quebrada
+- **V2:** feita na v2 (por período, com ação dentro da notificação; estado vazio).
 - Referências: [Stitch](fontes/stitch/telas/CLI-51-Notifica-es__024d1e.jpg) · [Claude Design](fontes/claude-design/telas/CLI-51-Notificacoes.jpg)
 
 ### CLI-60 Perfil
@@ -379,6 +388,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do Claude Design: a variação para convidada.
 - **Ajustar:** Tirar o selo "Cliente VIP": etiqueta interna do salão nunca aparece para a cliente
 - **Ajustar:** Tirar o cartão "Clube Horélia Privilège" (fidelidade está fora do MVP)
+- **V2:** feita na v2 (sem selo VIP e sem clube; variação para convidada).
 - Referências: [Stitch](fontes/stitch/telas/CLI-60-Perfil__2189c5.jpg) · [Claude Design](fontes/claude-design/telas/CLI-60-Perfil.jpg)
 
 ### CLI-61 Meus dados
@@ -387,6 +397,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Recomendação:** base Stitch. Selos de verificado e o cartão de privacidade.
 - **Ajustar:** Tirar o selo "Cliente VIP"
 - **Ajustar:** Tirar o emoji de presente
+- **V2:** feita na v2 (nome e celular editáveis, e-mail travado, formas de entrar).
 - Referências: [Stitch](fontes/stitch/telas/CLI-61-Meus-dados__0f0ee3.jpg) · [Claude Design](fontes/claude-design/telas/CLI-61-Meus-dados.jpg)
 
 ### CLI-62 Preferências de notificação
@@ -394,6 +405,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Mistura.
 - **Recomendação:** base Claude Design. O Claude Design segue a regra combinada: cada tipo de aviso com chave por canal, e lembretes sempre ligados em ao menos um.
 - **Aproveitar:** Do Stitch: o título em Playfair e a explicação curta no topo.
+- **V2:** feita na v2 (lembretes travados, ofertas desligadas por padrão, canais separados, horário de silêncio).
 - Referências: [Stitch](fontes/stitch/telas/CLI-62-Prefer-ncias-de-notifica-o__145494.jpg) · [Claude Design](fontes/claude-design/telas/CLI-62-Preferencias-notificacao.jpg)
 
 ### CLI-63 Privacidade
@@ -401,10 +413,12 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Mistura.
 - **Recomendação:** base Mistura. A estrutura do Stitch é melhor (consentimentos, seus dados, zona de exclusão), mas os consentimentos certos são os do Claude Design (marketing por canal).
 - **Aproveitar:** Estrutura do Stitch + consentimentos por canal do Claude Design.
+- **V2:** feita na v2 (o que a Horélia guarda, permissões, consentimento de ofertas, cópia dos dados e excluir conta).
 - Referências: [Stitch](fontes/stitch/telas/CLI-63-Privacidade__7058f6.jpg) · [Claude Design](fontes/claude-design/telas/CLI-63-Privacidade.jpg)
 
 ### CLI-64 Excluir conta
 
 - **Decisão do dono:** base Stitch.
 - **Recomendação:** base Stitch. Explica o que acontece antes da confirmação, e "Manter minha conta" é a ação principal.
+- **V2:** feita na v2 (lista o que acontece antes de confirmar).
 - Referências: [Stitch](fontes/stitch/telas/CLI-64-Excluir-conta__2723d1.jpg) · [Claude Design](fontes/claude-design/telas/CLI-64-Excluir-conta.jpg)

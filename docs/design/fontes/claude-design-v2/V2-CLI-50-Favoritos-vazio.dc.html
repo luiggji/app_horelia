@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-50 Favoritos · v2 · vazio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+@keyframes hz-float{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.hz-root{width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-nav{display:flex;justify-content:space-between;padding:0 12px 34px;background:#FFFDFB;border-top:1px solid #EBDDDC;flex:none;position:relative}
+.hz-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:52px;height:64px;padding:0 2px;color:#7A5A67!important;text-decoration:none;font-size:12px;line-height:16px;font-weight:500;letter-spacing:-.1px}
+.hz-nav a[aria-current]{color:#B63B64!important;font-weight:600}
+.hz-nav svg{width:24px;height:24px}
+.hz-h1{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52}
+.hz-h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52}
+.hz-cta{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;white-space:nowrap;background:#B63B64;color:#FFFFFF!important;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24)}
+</style>
+</helmet>
+<div class="hz-root">
+<div style="height:47px;flex:none;"></div>
+<div style="padding:12px 20px 0;flex:none;"><h1 class="hz-h1">Favoritos</h1></div>
+<main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px 40px;text-align:center;">
+<div aria-hidden="true" style="position:relative;width:120px;height:120px;flex:none;">
+<div style="position:absolute;left:0;top:0;width:120px;height:120px;border-radius:50%;background:radial-gradient(closest-side,#FAD8E2 0%,rgba(250,216,226,.55) 64%,rgba(250,216,226,0) 100%);"></div>
+<div style="position:absolute;left:24px;top:24px;width:72px;height:72px;border-radius:50%;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.12);display:flex;align-items:center;justify-content:center;color:#B63B64;animation:hz-float 3.2s ease-in-out infinite alternate;">
+<svg class="hz-ico" viewBox="0 0 24 24" style="width:34px;height:34px;"><path d="M12 20C8 17.5 4.3 14 4.3 10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.7 10c0 4-3.7 7.5-7.7 10z"/></svg>
+</div>
+<div style="position:absolute;left:10px;top:22px;width:10px;height:10px;border-radius:50%;background:#C9A1D9;animation:hz-float 2.6s ease-in-out infinite alternate-reverse;"></div>
+<div style="position:absolute;right:14px;top:10px;width:6px;height:6px;border-radius:50%;background:#B63B64;"></div>
+<div style="position:absolute;right:6px;bottom:28px;width:8px;height:8px;border-radius:50%;background:#C9A7A3;animation:hz-float 3s ease-in-out infinite alternate;"></div>
+</div>
+<h2 class="hz-h2" style="margin-top:20px;text-wrap:balance;">Seus lugares preferidos ficam aqui</h2>
+<p style="margin:8px 0 0;font-size:16px;line-height:24px;text-wrap:pretty;">Toque no coração de um lugar para guardar e agendar de novo em dois toques.</p>
+<a href="V2-CLI-12-Descobrir.dc.html" class="hz-cta" style="margin-top:24px;width:100%;">Descobrir lugares</a>
+</main>
+<nav class="hz-nav" aria-label="Navegação principal">
+<a href="V2-CLI-10-Inicio.dc.html"><svg class="hz-ico" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>Início</a>
+<a href="V2-CLI-40-Agendamentos.dc.html"><svg class="hz-ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3v4M16 3v4"/></svg>Agendamentos</a>
+<a href="V2-CLI-12-Descobrir.dc.html"><svg class="hz-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Descobrir</a>
+<a href="V2-CLI-50-Favoritos.dc.html" aria-current="page"><svg class="hz-ico" viewBox="0 0 24 24"><path d="M12 20C8 17.5 4.3 14 4.3 10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.7 10c0 4-3.7 7.5-7.7 10z"/></svg>Favoritos</a>
+<a href="V2-CLI-60-Perfil.dc.html"><svg class="hz-ico" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.3 4.1-5 7.5-5s6.2 1.700 7.5 5"/></svg>Perfil</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

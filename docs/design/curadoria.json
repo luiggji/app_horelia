@@ -354,7 +354,7 @@
     "base": "stitch",
     "note": "Sem botão de WhatsApp (o app existe para automatizar isso). Sem selo \"Verificado\". Tela muito importante: refinar bem."
    },
-   "v2": "feita na v2 (capa fundida com a cor do salão, abas e barra com total)"
+   "v2": "feita na v2 (capa inteira com logo, nome e frase do salão; a cor do salão só em detalhes; abas e barra com total)"
   },
   {
    "code": "CLI-21",
@@ -482,7 +482,7 @@
     "base": "stitch",
     "note": ""
    },
-   "v2": "feita na v2 (uma seção por serviço, \"Sem preferência\" primeiro)"
+   "v2": "feita na v2 (um serviço por tela, cartões grandes, \"Sem preferência\" primeiro)"
   },
   {
    "code": "CLI-31",
@@ -506,7 +506,7 @@
     "base": "mix",
     "note": "A data e o horário do Claude Design são mais objetivos. Acrescentar detalhes do Stitch."
    },
-   "v2": "feita na v2 (dias com bolinha de vagas e horários por período)"
+   "v2": "feita na v2 (calendário do mês com bolinha de vagas e horários por período)"
   },
   {
    "code": "CLI-32",
@@ -528,7 +528,7 @@
     "base": "mix",
     "note": ""
    },
-   "v2": "feita na v2 (motivo, vagas mais próximas e lista de espera)"
+   "v2": "feita na v2 (calendário do mês, motivo, vagas mais próximas e lista de espera)"
   },
   {
    "code": "CLI-33",
@@ -553,7 +553,7 @@
     "note": "Valor ao lado do R$, não embaixo. Pagar antes pode ser um problema: decidir a regra geral de pagamento."
    },
    "scope": "No MVP só existe a versão sem sinal.",
-   "v2": "feita na v2 (sem sinal: roteiro, total e \"você paga no salão\")"
+   "v2": "feita na v2 (sem sinal: roteiro, total e \"você paga no salão\"; cartão com logo e filete do salão)"
   },
   {
    "code": "CLI-34",
@@ -599,7 +599,7 @@
     "note": ""
    },
    "scope": "Sem a linha \"sinal pago\".",
-   "v2": "feita na v2 (cartão com a faixa do salão; variação \"Pedido enviado\")"
+   "v2": "feita na v2 (cartão com logo e filete do salão; variação \"Pedido enviado\")"
   },
   {
    "code": "CLI-36",
@@ -665,7 +665,8 @@
    "owner": {
     "base": "mix",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (abas Próximos e Anteriores, lista de espera, \"Confirmar presença\", agendar de novo e avaliar)"
   },
   {
    "code": "CLI-41",
@@ -685,7 +686,8 @@
     "base": "stitch",
     "note": ""
    },
-   "scope": "Sem resumo de sinal; mostra o valor a pagar no salão."
+   "scope": "Sem resumo de sinal; mostra o valor a pagar no salão.",
+   "v2": "feita na v2 (cartão do horário, como chegar, lembrete, calendário, link de WhatsApp; variação \"Presença confirmada\")"
   },
   {
    "code": "CLI-42",
@@ -709,7 +711,8 @@
     "base": "mix",
     "note": "Sem reembolso e sem Pix antecipado: é responsabilidade que não precisamos ter."
    },
-   "scope": "No MVP o cancelamento não tem estorno nem crédito: só confirma e libera o horário."
+   "scope": "No MVP o cancelamento não tem estorno nem crédito: só confirma e libera o horário.",
+   "v2": "feita na v2 (folha com \"Manter meu horário\" como ação principal; variação fora do prazo que sugere remarcar; sem estorno)"
   },
   {
    "code": "CLI-43",
@@ -730,7 +733,8 @@
    "owner": {
     "base": "mix",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (mesmo calendário do mês, com o horário atual lembrado)"
   },
   {
    "code": "CLI-44",
@@ -751,7 +755,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (nota do lugar, o que mais gostou, comentário e fotos; sem chave de exibição)"
   },
   {
    "code": "CLI-45",
@@ -770,7 +775,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (explica e leva para o Descobrir)"
   },
   {
    "code": "CLI-46",
@@ -789,7 +795,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (folha com 24 h, 6 h, 2 h e 30 min)"
   },
   {
    "code": "CLI-50",
@@ -812,7 +819,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (cartão de lugar com o próximo horário; estado vazio)"
   },
   {
    "code": "CLI-51",
@@ -834,7 +842,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (por período, com ação dentro da notificação; estado vazio)"
   },
   {
    "code": "CLI-60",
@@ -857,7 +866,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (sem selo VIP e sem clube; variação para convidada)"
   },
   {
    "code": "CLI-61",
@@ -879,7 +889,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (nome e celular editáveis, e-mail travado, formas de entrar)"
   },
   {
    "code": "CLI-62",
@@ -898,7 +909,8 @@
    "owner": {
     "base": "mix",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (lembretes travados, ofertas desligadas por padrão, canais separados, horário de silêncio)"
   },
   {
    "code": "CLI-63",
@@ -917,7 +929,8 @@
    "owner": {
     "base": "mix",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (o que a Horélia guarda, permissões, consentimento de ofertas, cópia dos dados e excluir conta)"
   },
   {
    "code": "CLI-64",
@@ -936,7 +949,8 @@
    "owner": {
     "base": "stitch",
     "note": ""
-   }
+   },
+   "v2": "feita na v2 (lista o que acontece antes de confirmar)"
   }
  ],
  "global_fixes": [

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-44 Avaliar atendimento · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button,input,textarea{font:inherit}
+textarea::placeholder{color:#7A5A67;opacity:1}
+.hz-root{width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-h1{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52}
+.hz-top{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px;flex:none}
+.hz-back{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52!important;text-decoration:none}
+.hz-cta{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;white-space:nowrap;background:#B63B64;color:#FFFFFF!important;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24)}
+.hz-bar{padding:12px 20px 34px;background:#FFFDFB;border-top:1px solid #EBDDDC;box-shadow:0 -8px 24px rgba(107,59,82,.06);flex:none;position:relative}
+.hz-chip{height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 16px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;cursor:pointer}
+.hz-chip-on{background:#B63B64;border-color:#B63B64;color:#FFFFFF;font-weight:600}
+.hz-logo{border-radius:50%;background:#FFFDFB;display:flex;align-items:center;justify-content:center;flex:none;font-family:'Playfair Display',Georgia,serif;font-weight:600}
+.hz-star{width:48px;height:48px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#B63B64}
+.hz-star svg{width:38px;height:38px;display:block}
+</style>
+</helmet>
+<div class="hz-root">
+<div aria-hidden="true" style="position:absolute;left:0;top:-90px;width:390px;height:390px;border-radius:50%;background:radial-gradient(closest-side,rgba(250,216,226,.7),rgba(250,216,226,0));"></div>
+<div style="height:47px;flex:none;"></div>
+<div class="hz-top" style="position:relative;">
+<a href="V2-CLI-40-Agendamentos-Anteriores.dc.html" aria-label="Fechar" class="hz-back"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></a>
+</div>
+<main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:0 20px;position:relative;">
+<h1 class="hz-h1" style="text-align:center;flex:none;">Como foi?</h1>
+<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;flex:none;">
+<span class="hz-logo" aria-hidden="true" style="width:32px;height:32px;font-size:13px;color:#5E7A64;border:2px solid #5E7A64;">BF</span>
+<span><strong style="font-weight:600;">Studio Bela Flor</strong> <span style="color:#7A5A67;">· Manicure em gel</span></span>
+</div>
+<div role="radiogroup" aria-label="Nota de 1 a 5 para o lugar" style="display:flex;justify-content:center;gap:4px;margin-top:20px;flex:none;">
+<button type="button" role="radio" aria-checked="false" aria-label="1 estrela" class="hz-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></button>
+<button type="button" role="radio" aria-checked="false" aria-label="2 estrelas" class="hz-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></button>
+<button type="button" role="radio" aria-checked="false" aria-label="3 estrelas" class="hz-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></button>
+<button type="button" role="radio" aria-checked="false" aria-label="4 estrelas" class="hz-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></button>
+<button type="button" role="radio" aria-checked="true" aria-label="5 estrelas" class="hz-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></button>
+</div>
+<div style="text-align:center;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;margin-top:4px;flex:none;">Adorei</div>
+<div id="g44" style="margin-top:22px;font-weight:600;color:#6B3B52;flex:none;">O que você mais gostou?</div>
+<div role="group" aria-labelledby="g44" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;flex:none;">
+<button type="button" aria-pressed="true" class="hz-chip hz-chip-on">Atendimento</button>
+<button type="button" aria-pressed="false" class="hz-chip">Pontualidade</button>
+<button type="button" aria-pressed="true" class="hz-chip hz-chip-on">Resultado</button>
+<button type="button" aria-pressed="false" class="hz-chip">Ambiente</button>
+<button type="button" aria-pressed="false" class="hz-chip">Preço justo</button>
+</div>
+<label for="c44" style="margin-top:20px;font-weight:600;color:#6B3B52;display:block;flex:none;">Quer contar como foi? <span style="font-weight:400;color:#7A5A67;">(opcional)</span></label>
+<textarea id="c44" placeholder="Ex.: a Bianca foi caprichosa e o esmalte durou." style="margin-top:6px;height:92px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;padding:12px 16px;font-size:16px;line-height:24px;color:#45243A;resize:none;outline:0;flex:none;"></textarea>
+<div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex:none;">
+<button type="button" aria-label="Adicionar foto" style="width:64px;height:64px;border-radius:12px;border:1.5px dashed #C9A7A3;background:transparent;display:flex;align-items:center;justify-content:center;color:#6B3B52;cursor:pointer;flex:none;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;"><rect x="3.500" y="6" width="17" height="13" rx="2.500"/><circle cx="12" cy="12.500" r="3.200"/><path d="M8.500 6 10 4h4l1.500 2"/></svg></button>
+<div style="color:#7A5A67;flex:1;min-width:0;">Fotos ajudam outras clientes. A avaliação aparece com o seu primeiro nome.</div>
+</div>
+</main>
+<div class="hz-bar"><a href="V2-CLI-40-Agendamentos-Anteriores.dc.html" class="hz-cta">Enviar avaliação</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-62 Preferências de notificação · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+.hz-root{width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-top{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px;flex:none}
+.hz-back{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52!important;text-decoration:none}
+.hz-card{border-radius:16px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08);overflow:hidden;flex:none}
+.hz-sec{margin:18px 4px 8px;font-weight:600;color:#6B3B52;flex:none}
+.hz-s{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px;border:0;background:transparent;text-align:left;color:#45243A;text-decoration:none;cursor:pointer}
+.hz-s+.hz-s{border-top:1px solid #EBDDDC}
+.hz-s>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
+.hz-s b{font-size:16px;line-height:22px;font-weight:400}
+.hz-s small{font-size:12px;line-height:16px;color:#7A5A67}
+.hz-sw{width:52px;height:32px;border-radius:16px;background:#C9A7A3;position:relative;flex:none;display:block}
+.hz-sw i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 6px rgba(69,36,58,.2)}
+.hz-on{background:#B63B64}
+.hz-on i{left:auto;right:3px}
+</style>
+</helmet>
+<div class="hz-root">
+<div style="height:47px;flex:none;"></div>
+<div class="hz-top">
+<a href="V2-CLI-60-Perfil.dc.html" aria-label="Voltar" class="hz-back"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></a>
+<div style="flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Notificações</div>
+</div>
+<main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:0 20px;">
+<div class="hz-sec" style="margin-top:4px;">Sobre os seus horários</div>
+<div class="hz-card">
+<div class="hz-s" style="cursor:default;"><span><b>Confirmações e lembretes</b><small>Sempre ligados: fazem parte do agendamento</small></span><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;color:#7A5A67;margin-right:8px;"><rect x="5.500" y="10.500" width="13" height="9" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg></div>
+<a href="V2-CLI-46-Lembrete.dc.html" class="hz-s"><span><b>Antecedência do lembrete</b><small>24 horas antes</small></span><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;color:#7A5A67;margin-right:4px;"><path d="m9 6 6 6-6 6"/></svg></a>
+</div>
+<div class="hz-sec">O que mais você quer receber</div>
+<div class="hz-card">
+<button type="button" role="switch" aria-checked="true" class="hz-s"><span><b>Vagas da lista de espera</b><small>Quando abrir um horário que serve para você</small></span><span class="hz-sw hz-on" aria-hidden="true"><i></i></span></button>
+<button type="button" role="switch" aria-checked="true" class="hz-s"><span><b>Hora de voltar</b><small>Lembrete de manutenção dos seus serviços</small></span><span class="hz-sw hz-on" aria-hidden="true"><i></i></span></button>
+<button type="button" role="switch" aria-checked="false" class="hz-s"><span><b>Novidades e ofertas</b><small>Só enviamos se você deixar</small></span><span class="hz-sw" aria-hidden="true"><i></i></span></button>
+</div>
+<div class="hz-sec">Por onde avisar</div>
+<div class="hz-card">
+<button type="button" role="switch" aria-checked="true" class="hz-s"><span><b>Notificação do app</b></span><span class="hz-sw hz-on" aria-hidden="true"><i></i></span></button>
+<button type="button" role="switch" aria-checked="true" class="hz-s"><span><b>WhatsApp</b></span><span class="hz-sw hz-on" aria-hidden="true"><i></i></span></button>
+<button type="button" role="switch" aria-checked="false" class="hz-s"><span><b>E-mail</b></span><span class="hz-sw" aria-hidden="true"><i></i></span></button>
+</div>
+<div style="display:flex;align-items:flex-start;gap:8px;margin:14px 4px 0;color:#7A5A67;flex:none;">
+<svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;margin-top:1px;"><path d="M19.500 14.500A7.500 7.500 0 0 1 9.500 4.500a7.500 7.500 0 1 0 10 10z"/></svg>
+<div>Das 21h às 8h a Horélia não envia avisos, só o que for do mesmo dia.</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
