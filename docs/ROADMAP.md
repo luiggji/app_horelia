@@ -56,8 +56,9 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Curadoria tela por tela e direção visual (`design/curadoria.md`, `design/direcao-visual.md`)
 - [x] Dono revisou a curadoria (39 de 41 telas)
 - [x] V2 do fluxo A: splash, carregamento padrão, boas-vindas, entrar, código, cadastro e permissões
-- [ ] Dono aprova a V2 do fluxo A (escolher splash A ou B)
-- [ ] V2 do fluxo B: Início lúdico como no mockup, Descobrir com mapa, busca
+- [x] Dono aprovou a V2 do fluxo A: splash neutra (A), login sem SMS (ADR-0011)
+- [x] V2 do fluxo B, primeira parte: Início (topo e rolando), Descobrir em lista e em mapa
+- [ ] V2 do fluxo B, restante: Início para convidada, filtros, busca com sugestões e estados
 - [ ] V2 dos fluxos C, D (sem pagamento), E e F
 - [x] Logo em SVG (`references/logo/`) e kit de anexos para as ferramentas de design (`design/kit/`)
 - [x] Mockup original em `references/mockups/`

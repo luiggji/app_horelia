@@ -17,7 +17,7 @@ Toda tela nova ou refeita passa por esta lista antes de ir para aprovação.
 | Tipo de tela | Topo |
 |---|---|
 | Início | símbolo + "Horélia", sino e foto de perfil (como no mockup) |
-| Abas (Agendamentos, Descobrir, Favoritos, Perfil) | só o título da aba, em Playfair |
+| Abas (Agendamentos, Descobrir, Favoritos, Perfil) | só o título da aba, em Playfair. No Descobrir, a troca Lista / Mapa fica na mesma linha, à direita |
 | Telas internas | seta de voltar e, se precisar, o título em Montserrat 16 |
 | Passos de fluxo | seta de voltar, "Passo X de 3" e barra de progresso |
 
@@ -43,8 +43,12 @@ com a lista rolando. Some só em passos de fluxo e em folhas inferiores.
 ## 5. Delicadeza com propriedade
 
 - Título de destaque em Playfair Display 28 a 30; todo o resto em Montserrat.
-- Campos e buscas com 52 px de altura, raio 14, borda taupe fina e foco em framboesa com
-  um halo suave. O mesmo campo de busca em todas as telas.
+- Campos de formulário com 52 px de altura, raio 14, borda taupe fina e foco em framboesa
+  com um halo suave.
+- Campo de busca em **pílula** (52 px, raio 26), com lupa em ameixa e sombra suave. O
+  mesmo campo em todas as telas; o botão de filtros é um círculo de 52 px ao lado.
+- Entrar: botões do Google e da Apple no padrão de cada marca, sobre superfície branca.
+  O selo "Último acesso" marca o método usado da última vez.
 - Ícones de traço fino. Ícones de nicho na tela inicial são **fotos reais em círculo**,
   para chamar atenção e deixar o app mais lúdico.
 - Sombra única e suave nos cartões. Nada de borda grossa nem sombra dura.
@@ -56,6 +60,10 @@ O cartão da busca mostra o suficiente para dar vontade de entrar no perfil: fot
 nichos, nota, distância e o próximo horário. Preços, lista de horários e detalhes ficam
 dentro do perfil.
 
+No **mapa**, o topo (título, busca e chips) é o mesmo da lista: só o miolo troca. O lugar
+tocado fica com o marcador em ameixa e maior, e o cartão dele aparece embaixo, acima da
+barra inferior.
+
 ## 7. Estados sempre explicados
 
 - **Carregando:** padrão em `DS-01 Carregamento` (carregador da marca, esqueleto, botão).
@@ -66,7 +74,9 @@ dentro do perfil.
 
 ## 8. O que não entra na interface da cliente
 
-- Botão de WhatsApp do salão (o app existe para tirar o agendamento do WhatsApp).
+- Botão de WhatsApp ou "Ligar" em destaque. O contato com o salão é um **link discreto
+  de WhatsApp** na aba Sobre e no detalhe de um agendamento já marcado; agendar é sempre
+  pelo app.
 - Selo "Verificado" (todo salão passa pela aprovação; o selo não diferencia nada).
 - Nota em estrelas por profissional (a nota é do lugar).
 - Pagamento, sinal, Pix e reembolso (fora do MVP: ADR-0010).

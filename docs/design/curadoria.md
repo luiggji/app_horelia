@@ -5,8 +5,8 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 ## Situação
 
 - O dono revisou 39 das 41 telas na página de curadoria em 13/11/2026.
-- Decisões de escopo que saíram da revisão: **sem pagamento no app no MVP** (ADR-0010), sem botão de WhatsApp, sem selo "Verificado", sem estrelas por profissional, **mapa dentro do app**.
-- Segunda rodada (v2): fluxo A refeito no Claude Design, na página "V2 · A · Primeira experiência". Código em `fontes/claude-design-v2/`. Próximos: B, C, D, E e F.
+- Decisões de escopo que saíram da revisão: **sem pagamento no app no MVP** (ADR-0010), sem selo "Verificado", sem estrelas por profissional, **mapa dentro do app**. Contato com o salão: só um link discreto de WhatsApp. Login sem SMS (ADR-0011).
+- Segunda rodada (v2): fluxo A refeito no Claude Design, na página "V2 · A · Primeira experiência", e aprovado pelo dono (splash neutra; login por Google, Apple e código por e-mail). Fluxo B começado na página "V2 · B · Início e descoberta": Início (topo e rolando) e Descobrir (lista e mapa). Código em `fontes/claude-design-v2/`. Próximos: o resto do B, depois C, D, E e F.
 
 ## Resumo das escolhas do dono
 
@@ -37,7 +37,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 | Clube Horélia Privilège, pontos e resgate | CLI-60 | Fora do MVP (fidelidade é P2). Tirar. |
 | Selo "Cliente VIP" no perfil da cliente | CLI-60, CLI-61 | Etiqueta interna do salão. Nunca mostrar para a cliente. |
 | "Crédito no Horélia +5% bônus" no cancelamento | CLI-42 | Não existe. O crédito é para usar no próprio salão, sem bônus. |
-| "Falar no chat" | CLI-22 | Chat no app é P2. No MVP, botão de WhatsApp do salão. |
+| "Falar no chat" | CLI-22 | Chat no app é P2. No MVP, link discreto de WhatsApp do salão (aba Sobre e detalhe do agendamento). |
 | "Exibir elogio no perfil do salão" | CLI-44 | Toda avaliação é pública. Tirar a chave. |
 | "Profissionais combinadas · Compatível" e "Horário duplo" | CLI-31 | Rótulos confusos. Trocar por um texto simples quando houver duas profissionais. |
 
@@ -60,7 +60,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** As variações "Refinado Liso", "Redesign" e "PRO" são telas de boas-vindas, não de splash: as boas ideias delas vão para a CLI-02.
 - **Ajustar:** Splash sem botões nem texto além do logo e da frase
 - **Ajustar:** Animação: a flor abre e o ponteiro gira (até 1,5 s)
-- **V2:** feita na v2 (duas opções).
+- **V2:** feita na v2; o dono escolheu a versão neutra (A).
 - Referências: [Stitch](fontes/stitch/telas/CLI-01-Splash__f9d230.jpg) · [Claude Design](fontes/claude-design/telas/CLI-01-Splash.jpg)
 
 ### CLI-02 Boas-vindas
@@ -81,7 +81,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Ajustar:** Tirar a barra de topo quebrada (texto "horelia-logo.png" e ícone de perfil)
 - **Ajustar:** Usar o símbolo da marca no lugar do círculo vazio
 - **Ajustar:** Botões do Google e da Apple no padrão oficial de cada um
-- **V2:** feita na v2.
+- **V2:** feita na v2: Google, Apple (só no iPhone) e código por e-mail, sem SMS (ADR-0011).
 - Referências: [Stitch](fontes/stitch/telas/CLI-03-Entrar__3c7c40.jpg) · [Claude Design](fontes/claude-design/telas/CLI-03-Entrar.jpg)
 
 ### CLI-04 Código de verificação
@@ -90,8 +90,8 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Recomendação:** base Claude Design. O Claude Design é mais limpo e já tem o estado de erro como tela separada.
 - **Aproveitar:** Do Stitch: o ícone no topo, o link "Trocar número" com ícone e o contador em formato de selo.
 - **Ajustar:** Não desenhar teclado numérico: o celular mostra o teclado do sistema
-- **Ajustar:** Preencher o código sozinho quando o SMS chegar
-- **V2:** feita na v2.
+- **Ajustar:** Conferir o código sozinho no sexto dígito (o código chega por e-mail)
+- **V2:** feita na v2: código por e-mail, com a tela de erro.
 - Referências: [Stitch](fontes/stitch/telas/CLI-04-C-digo-de-verifica-o__a63477.jpg) · [Claude Design](fontes/claude-design/telas/CLI-04-Codigo.jpg)
 
 ### CLI-05 Completar cadastro
@@ -102,7 +102,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Ajustar:** Tirar a barra de topo quebrada
 - **Ajustar:** Trocar "convites VIP e ofertas exclusivas de spas parceiros" por "Quero receber novidades e ofertas"
 - **Ajustar:** Nenhum texto abaixo de 12 px
-- **V2:** feita na v2 (só nome e celular).
+- **V2:** feita na v2 (nome e celular com WhatsApp, sem conferência por código).
 - Referências: [Stitch](fontes/stitch/telas/CLI-05-Completar-cadastro__5455da.jpg) · [Claude Design](fontes/claude-design/telas/CLI-05-Completar-cadastro.jpg)
 
 ### CLI-06 Permissões
@@ -123,6 +123,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do mockup: o banner editorial "Seu tempo também é beleza". Do Claude Design: a hierarquia mais enxuta do topo.
 - **Ajustar:** Cabeçalho como no mockup: símbolo + Horélia, sino e foto de perfil (hoje aparece o texto "horelia-logo.png")
 - **Ajustar:** Lista de nichos com rótulo de 12 px
+- **V2:** feita na v2 (topo e rolando).
 - Referências: [Stitch](fontes/stitch/telas/CLI-10-In-cio__892158.jpg) · [Claude Design](fontes/claude-design/telas/CLI-10-Inicio.jpg)
 
 ### CLI-11 Início para convidada
@@ -140,6 +141,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do Claude Design: a linha de chips (Hoje, Perto de mim, Nota 4,5+) com o botão de filtros no fim.
 - **Ajustar:** Tirar a barra de topo quebrada
 - **Ajustar:** Cartão um pouco mais baixo para caberem dois por tela
+- **V2:** feita na v2 (lista e mapa, com o mesmo topo).
 - Referências: [Stitch](fontes/stitch/telas/CLI-12-Descobrir__4133f3.jpg) · [Claude Design](fontes/claude-design/telas/CLI-12-Descobrir.jpg)
 
 ### CLI-13 Filtros

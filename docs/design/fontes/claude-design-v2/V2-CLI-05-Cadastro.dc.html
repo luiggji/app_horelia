@@ -14,6 +14,7 @@ body{margin:0}
 *{box-sizing:border-box}
 a{color:#B63B64}a:hover{color:#6B3B52}
 button,input{font:inherit}
+input::placeholder{color:#7A5A67;opacity:1}
 </style>
 </helmet>
 <div style="width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;">
@@ -23,16 +24,26 @@ button,input{font:inherit}
 <a href="V2-CLI-04-Codigo.dc.html" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52;text-decoration:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;flex:none;display:block;"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></a>
 </div>
 <div style="display:flex;flex-direction:column;padding:8px 24px 0;position:relative;flex:1;min-height:0;">
-<h1 style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52;text-wrap:balance;">Como podemos te chamar?</h1>
+<h1 style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52;text-wrap:balance;">Vamos nos conhecer</h1>
 <div style="height:8px;flex:none;"></div>
-<p style="margin:0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;">É assim que os salões vão ver o seu nome.</p>
+<p style="margin:0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;">Com esses dados, o salão sabe quem vai atender.</p>
 <div style="height:24px;flex:none;"></div>
 <label for="nome" style="font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;display:block;">Nome completo</label>
 <div style="height:6px;flex:none;"></div>
-<div style="display:flex;align-items:center;gap:12px;height:52px;border-radius:14px;background:#FFFDFB;border:1.5px solid #B63B64;box-shadow:0 0 0 4px rgba(182,59,100,.12);padding:0 16px;flex:none;">
+<div style="display:flex;align-items:center;gap:12px;height:52px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;padding:0 16px;flex:none;">
 <input id="nome" type="text" value="Marina Souza" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;line-height:24px;color:#45243A;padding:0;height:48px;">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;color:#2F6B4F;flex:none;display:block;"><circle cx="12" cy="12" r="8.500"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg>
 </div>
+<div style="height:18px;flex:none;"></div>
+<label for="cel" style="font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;display:block;">Celular com WhatsApp</label>
+<div style="height:6px;flex:none;"></div>
+<div style="display:flex;align-items:center;gap:12px;height:52px;border-radius:14px;background:#FFFDFB;border:1.5px solid #B63B64;box-shadow:0 0 0 4px rgba(182,59,100,.12);padding:0 16px;flex:none;">
+<span style="font-size:16px;line-height:24px;font-weight:500;color:#45243A;">+55</span>
+<span aria-hidden="true" style="width:1px;height:24px;background:#EBDDDC;display:block;flex:none;"></span>
+<input id="cel" type="tel" inputmode="numeric" placeholder="(43) 99999-0000" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;line-height:24px;color:#45243A;padding:0;height:48px;">
+</div>
+<div style="height:6px;flex:none;"></div>
+<p style="margin:0;font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;">É por aqui que chegam a confirmação e o lembrete do seu horário.</p>
 <div style="height:24px;flex:none;"></div>
 <div style="display:flex;align-items:flex-start;gap:12px;flex:none;">
 <button type="button" role="checkbox" aria-checked="true" aria-label="Tenho 18 anos ou mais e aceito os Termos de Uso e a Política de Privacidade" style="width:44px;height:44px;margin:-10px -10px -10px -10px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;">
@@ -49,10 +60,10 @@ button,input{font:inherit}
 </button>
 <div style="font-size:14px;line-height:22px;font-weight:400;color:#45243A;flex:1;min-width:0;">Quero receber novidades e ofertas.</div>
 </div>
-<div style="height:28px;flex:none;"></div>
+<div style="height:24px;flex:none;"></div>
 <div style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:16px;background:#FFFDFB;border:1px solid #EBDDDC;flex:none;">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;color:#6B3B52;flex:none;display:block;margin-top:1px;"><rect x="5.500" y="10.500" width="13" height="9" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg>
-<div style="font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;flex:1;min-width:0;">Só pedimos o seu nome e o seu celular. Eles servem para marcar e lembrar os seus horários.</div>
+<div style="font-size:14px;line-height:20px;font-weight:400;color:#7A5A67;flex:1;min-width:0;">Só pedimos o seu nome e o seu celular. Seus dados não são vendidos nem compartilhados.</div>
 </div>
 </div>
 <div style="padding:12px 24px 34px;flex:none;position:relative;">

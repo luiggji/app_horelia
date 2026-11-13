@@ -77,7 +77,7 @@
     "base": null,
     "note": "Não gostou de nenhuma das versões: fundo e logo não encaixam. Quer uma splash mais profissional e um carregamento padrão."
    },
-   "v2": "feita na v2 (duas opções)"
+   "v2": "feita na v2; o dono escolheu a versão neutra (A)"
   },
   {
    "code": "CLI-02",
@@ -126,7 +126,7 @@
     "base": "stitch",
     "note": "Precisa de refino. Corrigir o topo quebrado (vale para quase todas as telas do Stitch). Avaliar o código por SMS e se vale ter login com Apple. Telas no tamanho real do celular, sem esticar."
    },
-   "v2": "feita na v2"
+   "v2": "feita na v2: Google, Apple (só no iPhone) e código por e-mail, sem SMS (ADR-0011)"
   },
   {
    "code": "CLI-04",
@@ -144,13 +144,13 @@
    "take": "Do Stitch: o ícone no topo, o link \"Trocar número\" com ícone e o contador em formato de selo.",
    "fix": [
     "Não desenhar teclado numérico: o celular mostra o teclado do sistema",
-    "Preencher o código sozinho quando o SMS chegar"
+    "Conferir o código sozinho no sexto dígito (o código chega por e-mail)"
    ],
    "owner": {
     "base": "mix",
     "note": "Nenhuma das duas agradou. Quer limpa, mas com propriedade."
    },
-   "v2": "feita na v2"
+   "v2": "feita na v2: código por e-mail, com a tela de erro"
   },
   {
    "code": "CLI-05",
@@ -174,7 +174,7 @@
     "base": "stitch",
     "note": "Rever o que o cadastro pede. Para a cliente, algo prático. Para o negócio, o que passa confiança (CNPJ, documento)."
    },
-   "v2": "feita na v2 (só nome e celular)"
+   "v2": "feita na v2 (nome e celular com WhatsApp, sem conferência por código)"
   },
   {
    "code": "CLI-06",
@@ -219,7 +219,8 @@
    "owner": {
     "base": "stitch",
     "note": "Mais próxima do mockup, bem lúdica. Barra inferior sempre fixa."
-   }
+   },
+   "v2": "feita na v2 (topo e rolando)"
   },
   {
    "code": "CLI-11",
@@ -262,7 +263,8 @@
    "owner": {
     "base": "mix",
     "note": "Mais equilibrada e limpa: o cartão deve dar vontade de entrar no perfil, sem mostrar tudo. Busca e filtro refinados. Menos rosa sobre rosa."
-   }
+   },
+   "v2": "feita na v2 (lista e mapa, com o mesmo topo)"
   },
   {
    "code": "CLI-13",
@@ -951,7 +953,7 @@
   {
    "item": "\"Falar no chat\"",
    "where": "CLI-22",
-   "decision": "Chat no app é P2. No MVP, botão de WhatsApp do salão."
+   "decision": "Chat no app é P2. No MVP, link discreto de WhatsApp do salão (aba Sobre e detalhe do agendamento)."
   },
   {
    "item": "\"Exibir elogio no perfil do salão\"",
