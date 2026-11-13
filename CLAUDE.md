@@ -20,9 +20,12 @@ bronzeamento, visagismo). Harmonização e injetáveis estão **fora** do escopo
 - **Para o negócio:** agenda cheia, menos faltas, gestão completa num só lugar e
   automação que acaba com o agendamento manual por WhatsApp.
 - **Modelo:** marketplace (descoberta) + SaaS de gestão desde o lançamento. Receita da
-  Horélia = **assinatura mensal do estabelecimento** (planos por recurso + valor por
-  profissional extra, teste de 30 dias). Sem taxa própria sobre pagamentos, sem comissão
-  sobre cliente nova e sem destaque pago no MVP.
+  Horélia = **assinatura mensal do estabelecimento**, em 4 planos: Botão (R$ 49, 1
+  profissional), Flor (R$ 79, até 3), Buquê (R$ 99, até 5) e Jardim (R$ 149, ilimitado).
+  No MVP eles só diferem em profissionais ativos e franquia de WhatsApp; o resto é
+  liberado em todos. Teste de 30 dias sem cartão. Sem taxa sobre pagamentos, sem comissão
+  sobre cliente nova e sem destaque pago no MVP. Detalhes em `docs/product/planos.md`.
+- **Meta de 6 meses:** 25 estabelecimentos e 1.500 agendamentos por mês.
 - **Comunicação feminina, acesso aberto:** qualquer pessoa pode agendar; o foco feminino
   está na marca, no catálogo e no tom de voz ("bem-vinda", "convidada").
 - **Lançamento:** beta fechado por convite em Santo Antônio da Platina e Jacarezinho (PR),
@@ -200,7 +203,8 @@ Identidade (fonte: questionário do PRD e mockup do dono):
 - Contraste: Framboesa e Ameixa passam AA sobre o off-white (~5:1 e ~8:1). **Taupe e Lilás nunca como cor de texto** sobre fundo claro (~2:1).
 - Neutros derivados (proposta): `ink` `#45243A` (texto de leitura), `muted` `#7A5A67` (texto de apoio), `surface` `#FFFDFB` (cartões), `line` `#EBDDDC` (divisores).
 - Cores de estado (proposta, todas AA sobre fundo claro): sucesso `#2F6B4F` sobre `#E4F0E8`, alerta `#8A5A0B` sobre `#FBF0DC`, erro `#A3262E` sobre `#FBE9E7`.
-- Logo em SVG: pendente (o dono envia). Até lá, a marca provisória é o nome "Horélia" em Playfair Display; não inventar símbolo.
+- Logo: `docs/references/logo/` (`horelia-logo.svg` para fundo claro, `horelia-logo-fundo-escuro.svg`, `horelia-simbolo.svg` para o ícone do app). PNGs prontos para as ferramentas de design em `docs/design/kit/`. O SVG é um redesenho chapado do logo 3D original; acabamento de gráfica e versão de uma cor ficam para um designer. Nunca redesenhar nem distorcer o logo no código.
+- Personalização do salão (decidido, opção B): fotos, textos e **uma cor de destaque própria** que aparece só no perfil daquele salão (detalhes, chips, faixa do cabeçalho). Botões, navegação e o resto do app continuam na paleta Horélia. A cor só é aceita se passar contraste AA com texto branco; senão o sistema escurece o tom.
 - Fonte da verdade visual: telas aprovadas no Figma + tokens em `horelia_ui`. Processo e prompts em `docs/design/`.
 - Tipografia: **Playfair Display** só na marca e em títulos de destaque; **Montserrat** em todo o resto. Fontes empacotadas como asset (não baixar em runtime; golden tests precisam delas).
 - Formas: cantos bem arredondados, sombras suaves, botões em pílula.
@@ -236,8 +240,9 @@ Nenhuma feature começa sem spec aprovada. Ferramenta: **GitHub Spec Kit**.
 **Trunk-based, sem GitFlow.** `main` é a única branch longa e está sempre pronta para
 gerar build. Detalhes e exemplos em `docs/engineering/WORKFLOW.md`.
 
-- Branch curta por história: `<type>/<ID>-<slug>`, ex. `feat/US-012-booking-flow`. Vida máxima de 1 a 2 dias.
-- PR pequeno para a `main`, com CI verde obrigatório e **squash merge**. O título do PR é o commit final. Exceção: os commits de fundação, antes de existir CI, vão direto na `main`. (provisório: o dono ainda confirma se PR é obrigatório desde o início)
+- **Até o beta aberto: commits direto na `main`** (decisão do dono, para acelerar o MVP com uma pessoa só). Rede de segurança: hooks locais (format, analyze, commitlint, gitleaks), CI rodando a cada push na `main`, e quebrou, conserta antes de qualquer outra coisa. Branch curta (`<type>/<ID>-<slug>`) só para experimento arriscado.
+- **PR com CI obrigatório e squash merge** passa a valer quando entrar a segunda pessoa no código ou quando o beta abrir para salões reais, o que vier primeiro.
+- **Autoria:** todo commit sai no nome do dono, como se fosse manual. Configure no clone: `git config user.name "Luiz Felipe Borges"` e `git config user.email` com o e-mail dos commits existentes (`git log -1 --format=%ae`). **Nunca** adicionar `Co-Authored-By`, `Claude-Session` nem menção a IA em commit, PR ou código.
 - **Conventional Commits** em inglês, imperativo, minúsculas, até 72 caracteres:
   `<type>(<scope>): <summary>`
   - types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, `chore`, `revert`
@@ -304,7 +309,7 @@ Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supab
 | Design system e tokens | `design:design-system` |
 | Acessibilidade de uma tela | `design:accessibility-review` |
 | Microcopy, erros, estados vazios | `design:ux-copy` |
-| Figma (quando houver arquivo) | `anthropic-skills:figma-design-workflows` |
+| Figma (quando houver arquivo) | `anthropic-skills:figma-design-workflows`. Atenção: na conta atual (plano Starter, assento View) o conector do Figma permite só 6 chamadas por mês; não gaste chamadas sem necessidade (ver `docs/design/README.md`) |
 | Engenharia reversa do app de referência | `anthropic-skills:reverse-engineer-anything` (REA) |
 | Integração de pagamento | `anthropic-skills:payment-integration` |
 | Bug sem causa óbvia | `engineering:debug` |
@@ -364,7 +369,8 @@ Plano completo: `docs/research/rea-appbarber-cliente.md`.
 | `docs/engineering/WORKFLOW.md` | git, commits, PR, SDD, testes, QA, CI/CD, release |
 | `docs/research/rea-appbarber-cliente.md` | plano de engenharia reversa do app de referência |
 | `docs/research/appbarber/` | o que já foi observado no AppBarber e o feature map para a Horélia |
-| `docs/design/` | brief do design system, inventário de telas e prompts (Stitch e Claude Design) |
+| `docs/design/` | passo a passo do design, kit de anexos, inventário de telas e prompts (Stitch e Claude Design) |
+| `docs/product/planos.md` | planos, preços, limites, teste, cobrança, atraso e cancelamento |
 | `docs/ROADMAP.md` | fases, Sprint 0 e épicos do MVP do app Cliente |
 | `.specify/memory/constitution.md` | princípios que nenhuma spec ou código pode quebrar |
 | Questionário do PRD (artifact) | https://claude.ai/artifact/WpYb7caseGiSZBdUa9UQSs |

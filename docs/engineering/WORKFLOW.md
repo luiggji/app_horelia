@@ -56,11 +56,20 @@ Uma história só entra em desenvolvimento quando:
 
 ### 2.1 Modelo
 
-Trunk-based (ADR-0007). Sem GitFlow.
+Trunk-based (ADR-0007). Sem GitFlow. Duas etapas:
 
-- `main`: única branch longa, protegida, sempre gera build.
-- Branch curta por história, criada a partir da `main` atualizada e mesclada em 1 a 2 dias.
-- Recurso grande demais para 2 dias entra em partes, desligado por feature flag.
+| Etapa | Como o código entra na `main` | Quando |
+|---|---|---|
+| MVP e beta fechado | commit direto na `main`, pequeno e atômico | agora (uma pessoa no código) |
+| Depois | branch curta + PR + CI obrigatório + squash merge | entrou a segunda pessoa no código ou o beta abriu para salões reais |
+
+Regras da etapa atual:
+
+- `main` sempre gera build. Antes de cada commit rodam os hooks locais (seção 2.5).
+- O CI roda a cada push na `main`. Se quebrar, a correção é a próxima coisa a ser feita.
+- Antes de cada build de beta, uma tag (`cliente-v0.3.0`), para poder voltar.
+- Branch curta só para experimento arriscado ou mudança grande que precise de mais de um dia.
+- Recurso incompleto entra desligado por feature flag.
 
 ### 2.2 Nome de branch
 
@@ -107,7 +116,7 @@ Regras:
 - uma mudança lógica por commit, com o teste junto
 - migration em commit próprio
 - `BREAKING CHANGE:` no rodapé quando quebrar contrato (RPC, schema público, deep link)
-- commits feitos com o agente levam o trailer `Co-Authored-By` do Claude
+- autoria sempre do dono (nome e e-mail dele no `git config` do clone); nenhum trailer `Co-Authored-By`, `Claude-Session` ou menção a IA
 
 Exemplos:
 
@@ -136,7 +145,7 @@ Refs: US-041
 chore(config): pin flutter version in .fvmrc
 ```
 
-### 2.4 Pull request
+### 2.4 Pull request (a partir do beta aberto ou da segunda pessoa no código)
 
 - Título = mensagem do commit final (Conventional Commit).
 - PR pequeno: idealmente menos de 400 linhas alteradas, sem contar arquivos gerados.
