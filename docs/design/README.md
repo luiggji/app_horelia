@@ -24,6 +24,10 @@ recomendação tela por tela em [`curadoria.md`](curadoria.md) e a direção de 
 [`direcao-visual.md`](direcao-visual.md). A escolha final de cada tela é feita na página de
 curadoria (https://claude.ai/artifact/ExbWibE7ZBz2ET8YrosYtp).
 
+**Segunda rodada (v2):** as telas finais são redesenhadas no Claude Design, em páginas
+"V2" do mesmo canvas, seguindo [`padroes-ux.md`](padroes-ux.md). O fluxo A já está feito
+(código em `fontes/claude-design-v2/`). As fotos vêm do projeto do Stitch.
+
 A fonte da verdade é o conjunto **imagem + código exportado** de cada tela, guardado no
 repositório. O Figma entra como lugar para você organizar e ajustar visualmente, e vira
 fonte da verdade só se a conta do Figma permitir que eu leia o arquivo (seção 5).
