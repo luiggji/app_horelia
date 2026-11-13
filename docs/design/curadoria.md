@@ -6,7 +6,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 
 - O dono revisou 39 das 41 telas na página de curadoria em 13/11/2026.
 - Decisões de escopo que saíram da revisão: **sem pagamento no app no MVP** (ADR-0010), sem selo "Verificado", sem estrelas por profissional, **mapa dentro do app**. Contato com o salão: só um link discreto de WhatsApp. Login sem SMS (ADR-0011).
-- Segunda rodada (v2): fluxo A refeito no Claude Design, na página "V2 · A · Primeira experiência", e aprovado pelo dono (splash neutra; login por Google, Apple e código por e-mail). Fluxo B começado na página "V2 · B · Início e descoberta": Início (topo e rolando) e Descobrir (lista e mapa). Código em `fontes/claude-design-v2/`. Próximos: o resto do B, depois C, D, E e F.
+- Segunda rodada (v2): fluxo A refeito no Claude Design, na página "V2 · A · Primeira experiência", e aprovado pelo dono (splash neutra; login por Google, Apple e código por e-mail). Fluxo B completo na página "V2 · B · Início e descoberta": Início (topo, rolando e convidada), Descobrir (lista e mapa), filtros, busca com sugestões e os quatro estados da busca. Código em `fontes/claude-design-v2/`. Próximos: C, D, E e F.
 
 ## Resumo das escolhas do dono
 
@@ -123,7 +123,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do mockup: o banner editorial "Seu tempo também é beleza". Do Claude Design: a hierarquia mais enxuta do topo.
 - **Ajustar:** Cabeçalho como no mockup: símbolo + Horélia, sino e foto de perfil (hoje aparece o texto "horelia-logo.png")
 - **Ajustar:** Lista de nichos com rótulo de 12 px
-- **V2:** feita na v2 (topo e rolando).
+- **V2:** feita na v2 (topo e rolando; nome colado no símbolo).
 - Referências: [Stitch](fontes/stitch/telas/CLI-10-In-cio__892158.jpg) · [Claude Design](fontes/claude-design/telas/CLI-10-Inicio.jpg)
 
 ### CLI-11 Início para convidada
@@ -132,6 +132,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Recomendação:** base Stitch. O Stitch mostra lugares com foto e um cartão de entrada que convida, sem bloquear.
 - **Aproveitar:** Do Claude Design: a saudação "Bem-vinda" sem nome.
 - **Ajustar:** Tirar a barra de topo quebrada
+- **V2:** feita na v2 (cartão de entrar que não trava a tela).
 - Referências: [Stitch](fontes/stitch/telas/CLI-11-In-cio-para-convidada__d6803b.jpg) · [Claude Design](fontes/claude-design/telas/CLI-11-Inicio-convidada.jpg)
 
 ### CLI-12 Descobrir
@@ -149,6 +150,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Claude Design. Cuidado com filtro por estrelas. O design guia, mas as funções finais são decididas aos poucos.
 - **Recomendação:** base Claude Design. Filtro é folha inferior, como pede a spec. O Claude Design acertou o formato e a ordem.
 - **Aproveitar:** Do Stitch: ícones nos títulos das seções, a média de preço no controle de faixa e os cartões de comodidades com descrição.
+- **V2:** feita na v2 (folha inferior, sem filtro por estrelas).
 - Referências: [Stitch](fontes/stitch/telas/CLI-13-Filtros__d0c35f.jpg) · [Claude Design](fontes/claude-design/telas/CLI-13-Filtros.jpg)
 
 ### CLI-14 Busca com sugestões
@@ -158,6 +160,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Aproveitar:** Do Claude Design: a lista de nichos mais simples.
 - **Ajustar:** Não desenhar o teclado
 - **Ajustar:** Tirar a barra de topo quebrada
+- **V2:** feita na v2 (serviços, lugares e buscas recentes).
 - Referências: [Stitch](fontes/stitch/telas/CLI-14-Busca-com-sugest-es__62d90c.jpg) · [Claude Design](fontes/claude-design/telas/CLI-14-Busca-sugestoes.jpg)
 
 ### CLI-15 Estados da busca
@@ -165,6 +168,7 @@ Primeira rodada de design do app da cliente (13/11/2026). As duas versões estã
 - **Decisão do dono:** base Stitch. Gostou da ilustração animada do Stitch. Padronizar a cor dos chips entre as telas. O vazio do Claude Design é limpo, mas precisa explicar o motivo.
 - **Recomendação:** base Claude Design. O Claude Design tem os quatro estados como telas separadas e iguais entre si. O Stitch misturou os estados numa tela de apresentação.
 - **Aproveitar:** Do Stitch: a ilustração do estado vazio (círculo com brilho) e as "buscas sugeridas na região".
+- **V2:** feita na v2 (quatro telas: carregando, sem resultado, sem internet e erro).
 - Referências: [Stitch](fontes/stitch/telas/CLI-15-Estados-da-busca__3de50b.jpg) · [Claude Design](fontes/claude-design/telas/CLI-15a-Busca-carregando.jpg)
 
 ## C · Estabelecimento

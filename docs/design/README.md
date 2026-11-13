@@ -26,11 +26,14 @@ curadoria (https://claude.ai/artifact/ExbWibE7ZBz2ET8YrosYtp).
 
 **Segunda rodada (v2):** as telas finais são redesenhadas no Claude Design, em páginas
 "V2" do mesmo canvas, seguindo [`padroes-ux.md`](padroes-ux.md). O fluxo A está feito e
-aprovado, e o fluxo B está começado (código em `fontes/claude-design-v2/`). As fotos vêm do projeto do Stitch.
+aprovado, e o fluxo B está feito, à espera da revisão do dono (código em
+`fontes/claude-design-v2/`). Faltam C, D, E e F. As fotos vêm do projeto do Stitch.
 
-A fonte da verdade é o conjunto **imagem + código exportado** de cada tela, guardado no
-repositório. O Figma entra como lugar para você organizar e ajustar visualmente, e vira
-fonte da verdade só se a conta do Figma permitir que eu leia o arquivo (seção 5).
+A fonte da verdade é o **código da tela V2**, guardado no repositório em
+`fontes/claude-design-v2/` e visível no canvas. Ele já traz os valores exatos de cor,
+fonte, espaço e raio, então dá para implementar no Flutter sem passar pelo Figma. O
+Figma é opcional: serve de vitrine organizada das telas e pode ser montado no fim, sem
+travar o desenvolvimento (seção 5).
 
 ---
 

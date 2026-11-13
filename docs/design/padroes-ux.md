@@ -16,7 +16,7 @@ Toda tela nova ou refeita passa por esta lista antes de ir para aprovação.
 
 | Tipo de tela | Topo |
 |---|---|
-| Início | símbolo + "Horélia", sino e foto de perfil (como no mockup) |
+| Início | símbolo + "Horélia" bem juntos (3 px), sino e foto de perfil (como no mockup). Para convidada, "Entrar" no lugar do sino e da foto |
 | Abas (Agendamentos, Descobrir, Favoritos, Perfil) | só o título da aba, em Playfair. No Descobrir, a troca Lista / Mapa fica na mesma linha, à direita |
 | Telas internas | seta de voltar e, se precisar, o título em Montserrat 16 |
 | Passos de fluxo | seta de voltar, "Passo X de 3" e barra de progresso |
@@ -59,6 +59,10 @@ com a lista rolando. Some só em passos de fluxo e em folhas inferiores.
 O cartão da busca mostra o suficiente para dar vontade de entrar no perfil: foto, nome,
 nichos, nota, distância e o próximo horário. Preços, lista de horários e detalhes ficam
 dentro do perfil.
+
+**Filtros** abrem em folha inferior, com um botão principal que já diz quantos lugares
+sobram ("Ver 8 lugares"). Não há filtro por estrelas: a nota entra só como ordem
+("Melhor avaliados").
 
 No **mapa**, o topo (título, busca e chips) é o mesmo da lista: só o miolo troca. O lugar
 tocado fica com o marcador em ameixa e maior, e o cartão dele aparece embaixo, acima da

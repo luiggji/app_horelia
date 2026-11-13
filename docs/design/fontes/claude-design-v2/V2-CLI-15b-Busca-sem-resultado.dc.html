@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-15 Busca · v2 · sem resultado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button,input{font:inherit}
+@keyframes hz-float{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;">
+<div style="height:47px;flex:none;"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 0;flex:none;">
+<h1 style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52;">Descobrir</h1>
+<div role="tablist" aria-label="Ver em lista ou em mapa" style="display:flex;padding:3px;border-radius:23px;background:#FFFDFB;border:1px solid #EBDDDC;flex:none;">
+<span role="tab" aria-selected="true" style="height:38px;padding:0 14px;border-radius:19px;background:#B63B64;color:#FFFFFF;display:flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex:none;display:block;"><path d="M9 7h11M9 12h11M9 17h11M4.500 7h.01M4.500 12h.01M4.500 17h.01"/></svg>Lista</span>
+<a role="tab" aria-selected="false" href="V2-CLI-16-Descobrir-mapa.dc.html" style="height:38px;padding:0 14px;border-radius:19px;color:#7A5A67;display:flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;text-decoration:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex:none;display:block;"><path d="M9 5 4 7v12l5-2 6 2 5-2V5l-5 2-6-2z"/><path d="M9 5v12M15 7v12"/></svg>Mapa</a>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:16px 20px 0;flex:none;">
+<div role="search" style="flex:1;min-width:0;height:52px;border-radius:26px;background:#FFFDFB;border:1px solid #C9A7A3;box-shadow:0 8px 24px rgba(107,59,82,.08);display:flex;align-items:center;gap:12px;padding:0 4px 0 18px;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px;color:#6B3B52;flex:none;display:block;"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg>
+<input type="search" aria-label="Buscar serviços ou lugares" value="manicure" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;line-height:24px;color:#45243A;padding:0;height:48px;">
+<button type="button" aria-label="Limpar busca" style="width:44px;height:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;color:#7A5A67;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;display:block;"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button>
+</div>
+<a href="V2-CLI-13-Filtros.dc.html" aria-label="Filtros" style="width:52px;height:52px;border-radius:50%;background:#FFFDFB;border:1px solid #C9A7A3;box-shadow:0 8px 24px rgba(107,59,82,.08);display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52;text-decoration:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px;display:block;"><path d="M4 7.500h9M17.500 7.500H20M4 16.500h2.500M11 16.500h9"/><circle cx="15.200" cy="7.500" r="2.200"/><circle cx="8.800" cy="16.500" r="2.200"/></svg>
+</a>
+</div>
+<div role="group" aria-label="Filtros rápidos" style="display:flex;gap:8px;padding:16px 20px 0;flex:none;">
+<button type="button" aria-pressed="true" style="height:40px;border-radius:20px;background:#B63B64;border:1px solid #B63B64;color:#FFFFFF;padding:0 16px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none;cursor:pointer;">Horário hoje</button>
+<button type="button" aria-pressed="false" style="height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 16px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none;cursor:pointer;">Mais perto</button>
+<button type="button" aria-pressed="false" style="height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 16px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none;cursor:pointer;">Melhor avaliados</button>
+<button type="button" aria-pressed="false" style="height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 16px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none;cursor:pointer;">Aberto agora</button>
+</div>
+<main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px 8px;text-align:center;position:relative;">
+<div aria-hidden="true" style="position:relative;width:104px;height:104px;flex:none;">
+<div style="position:absolute;left:0;top:0;width:104px;height:104px;border-radius:50%;background:radial-gradient(closest-side,#FAD8E2 0%,rgba(250,216,226,.55) 64%,rgba(250,216,226,0) 100%);"></div>
+<div style="position:absolute;left:20px;top:20px;width:64px;height:64px;border-radius:50%;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.12);display:flex;align-items:center;justify-content:center;animation:hz-float 3.2s ease-in-out infinite alternate;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;color:#6B3B52;display:block;"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.500h16M8 3v4M16 3v4M10 13l4 4M14 13l-4 4"/></svg>
+</div>
+<div style="position:absolute;left:8px;top:18px;width:10px;height:10px;border-radius:50%;background:#C9A1D9;animation:hz-float 2.6s ease-in-out infinite alternate-reverse;"></div>
+<div style="position:absolute;right:12px;top:8px;width:6px;height:6px;border-radius:50%;background:#B63B64;"></div>
+<div style="position:absolute;right:4px;bottom:24px;width:8px;height:8px;border-radius:50%;background:#C9A7A3;animation:hz-float 3s ease-in-out infinite alternate;"></div>
+</div>
+<h2 style="margin:16px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52;text-wrap:balance;">Nenhum horário livre hoje</h2>
+<p style="margin:8px 0 0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;text-wrap:pretty;">Os lugares com manicure em Santo Antônio da Platina já estão com a agenda de hoje cheia.</p>
+<a href="V2-CLI-12-Descobrir.dc.html" style="margin-top:20px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;flex:none;width:100%;white-space:nowrap;background:#B63B64;color:#FFFFFF;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24);">Ver os próximos dias</a>
+<a href="V2-CLI-12-Descobrir.dc.html" style="height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px;font-weight:600;color:#B63B64;text-decoration:none;flex:none;">Limpar filtros</a>
+<div style="margin-top:8px;font-size:14px;line-height:20px;font-weight:600;color:#7A5A67;">Com horário hoje por aqui</div>
+<div role="list" style="display:flex;justify-content:center;gap:8px;margin-top:8px;flex:none;">
+<a role="listitem" href="V2-CLI-12-Descobrir.dc.html" style="height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 16px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;display:flex;align-items:center;text-decoration:none;">Pedicure</a>
+<a role="listitem" href="V2-CLI-12-Descobrir.dc.html" style="height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 16px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;display:flex;align-items:center;text-decoration:none;">Esmaltação em gel</a>
+</div>
+</main>
+<nav aria-label="Navegação principal" style="display:flex;justify-content:space-between;padding:0 12px 34px;background:#FFFDFB;border-top:1px solid #EBDDDC;flex:none;position:relative;">
+<a href="V2-CLI-10-Inicio.dc.html" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:52px;height:64px;padding:0 2px;color:#7A5A67;text-decoration:none;font-size:12px;line-height:16px;font-weight:500;letter-spacing:-.1px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;flex:none;display:block;"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>Início</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:52px;height:64px;padding:0 2px;color:#7A5A67;text-decoration:none;font-size:12px;line-height:16px;font-weight:500;letter-spacing:-.1px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;flex:none;display:block;"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3v4M16 3v4"/></svg>Agendamentos</a>
+<a href="V2-CLI-12-Descobrir.dc.html" aria-current="page" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:52px;height:64px;padding:0 2px;color:#B63B64;text-decoration:none;font-size:12px;line-height:16px;font-weight:600;letter-spacing:-.1px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;flex:none;display:block;"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Descobrir</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:52px;height:64px;padding:0 2px;color:#7A5A67;text-decoration:none;font-size:12px;line-height:16px;font-weight:500;letter-spacing:-.1px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;flex:none;display:block;"><path d="M12 20C8 17.5 4.3 14 4.3 10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.7 10c0 4-3.7 7.5-7.7 10z"/></svg>Favoritos</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:52px;height:64px;padding:0 2px;color:#7A5A67;text-decoration:none;font-size:12px;line-height:16px;font-weight:500;letter-spacing:-.1px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;flex:none;display:block;"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.3 4.1-5 7.5-5s6.2 1.700 7.5 5"/></svg>Perfil</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
