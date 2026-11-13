@@ -277,7 +277,7 @@ erDiagram
 |---|---|---|
 | `profiles` | `id` (= `auth.users.id`), `full_name`, `phone_e164`, `cpf_hash`, `birth_date`, `avatar_path`, `attendance_score` | conta global |
 | `organizations` | `name`, `owner_profile_id` | agrupa unidades (multiunidade: schema no MVP, telas depois) |
-| `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, `location geography(Point)`, `accent_color` (provisório) | tenant |
+| `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, `location geography(Point)`, `accent_color` (validada por função: AA com texto branco) | tenant |
 | `establishment_settings` | `min_advance_minutes`, `max_horizon_days`, `slot_step_minutes`, `default_buffer_minutes`, `auto_confirm`, `free_cancel_hours`, `late_tolerance_minutes`, `max_future_bookings_per_client`, `accept_marketplace_clients`, `no_show_block_threshold` | EST-06 |
 | `business_hours`, `holidays` | dia da semana, faixas; feriados nacionais pré-carregados | |
 | `niches`, `service_types` | taxonomia da Horélia | gerida no admin |
@@ -297,7 +297,9 @@ erDiagram
 | `favorites` | `target_type`, `target_id` | |
 | `waitlist_entries` | serviço, profissional opcional, janela desejada, `status` | AG11 |
 | `notification_jobs` | canal, modelo, agenda de envio, status | fila via `pgmq` |
-| `plans`, `subscriptions` | limites e recursos por plano | assinatura do salão |
+| `plans` | `code` (botao, flor, buque, jardim), `name`, `price_cents`, `max_active_staff` (nulo = ilimitado), `whatsapp_monthly_quota`, `features jsonb`, `stripe_price_id`, `active` | preços e limites editáveis no admin |
+| `subscriptions` | `plan_id`, `status` (trialing, active, past_due, suspended, canceled), `trial_ends_at`, `current_period_end`, `activation` (manual, stripe), `stripe_subscription_id` | um por estabelecimento |
+| `feature_flags` | recurso × plano × estabelecimento (liga e desliga) | pronto desde o MVP, usado depois |
 | `app_config` | versão mínima por app e plataforma | força atualização |
 | `audit_log` | tabela, registro, ação, antes/depois, ator | trigger |
 
@@ -419,7 +421,10 @@ sequenceDiagram
   guardado no agendamento (o que a cliente aceitou vale, mesmo se a política mudar depois).
 - Cartão: tokenizado pelo SDK ou checkout do gateway. Nenhum dado de cartão no nosso banco.
 - Webhooks idempotentes (`payment_events.provider_event_id` único), assinatura verificada.
-- **Assinatura do estabelecimento: Stripe** (ADR-0009). Checkout hospedado da Stripe
+- **Planos** (detalhes em `../product/planos.md`): limite de profissionais ativos e franquia
+  de WhatsApp checados no banco (trigger em `staff_members` e contador mensal de mensagens).
+- **Assinatura do estabelecimento: Stripe** (ADR-0009). No beta, o admin ativa o plano
+  manualmente; a cobrança automática entra logo depois do MVP. Checkout hospedado da Stripe
   aberto no navegador, webhook numa Edge Function, estado em `subscriptions`. Sem
   pagamento, o plano fica inativo. É o mesmo fluxo que o dono já usa no 7BOX. A
   assinatura nunca é vendida dentro do app.

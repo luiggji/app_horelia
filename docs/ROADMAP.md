@@ -53,7 +53,8 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [ ] PRD mestre em `docs/product/PRD.md`
 - [x] Inventário de telas do app Cliente e prompts de design (`design/`)
 - [ ] Telas geradas (Stitch e Claude Design) e consolidadas no Figma
-- [ ] Logo em SVG
+- [x] Logo em SVG (`references/logo/`) e kit de anexos para as ferramentas de design (`design/kit/`)
+- [ ] Mockup original em `references/mockups/`
 
 ## Fase 2: Núcleo de agenda (banco)
 
@@ -90,7 +91,7 @@ Specs de banco que todo o resto usa:
 - [ ] Serviços, equipe e horários
 - [ ] Ficha da cliente e cadastro de cliente sem app
 - [ ] Comanda e caixa do dia
-- [ ] Admin: aprovação de estabelecimentos, planos, nichos
+- [ ] Admin: aprovação de estabelecimentos, ativação manual de planos, preços e limites, nichos
 - [ ] WhatsApp: confirmação e lembretes
 
 ## Fase 5: Beta fechado
@@ -100,10 +101,12 @@ Specs de banco que todo o resto usa:
 - [ ] Revisão de segurança (`/security-review`, `supabase-security`)
 - [ ] TestFlight e Play teste fechado
 - [ ] Métricas do beta: % de agendamentos online, faltas, recorrência
+- [ ] Ajustar a franquia de WhatsApp de cada plano com o uso real
+- [ ] Meta de 6 meses: 25 estabelecimentos e 1.500 agendamentos por mês
 
 ## Depois do beta
 
-A ordem sai da matriz de prioridades do questionário. Candidatos: cobrança automática
-da assinatura do estabelecimento, página pública (Next.js) com agendamento pela web,
+A ordem sai da matriz de prioridades do questionário. Primeiro da fila: cobrança automática
+da assinatura do estabelecimento pela Stripe. Depois, página pública (Next.js) com agendamento pela web,
 comissões e salão-parceiro (a recomendação põe comissões em P0, então podem subir para
 a Fase 4), pacotes, combos, anamnese, cupons, relatórios avançados, multiunidade.

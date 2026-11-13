@@ -26,10 +26,15 @@ matriz de prioridades (P0/P1/P2) ainda sem resposta.
 | Assinatura do salão | Stripe, com checkout e webhook, no mesmo fluxo do 7BOX. Sem pagamento, plano inativo. | ✅ |
 | E-mail | Resend. Templates profissionais depois. | ✅ |
 | Lilás da marca | `#C9A1D9`. | ✅ |
-| Logo | O dono envia o SVG depois. | ⏳ |
+| Logo | SVG recebido em 13/11/2026 (`docs/references/logo/`). Mockup original ainda não chegou. | ✅ |
 | Segurança | Skill `security-audit` importada na conta. | ✅ |
 | App de referência | AppBarber: Cliente (mesmo nome no Android). Gravação do iOS recebida; emulador LDPlayer instalado para a rodada Android. | ✅ |
 | Backlog e prioridades | Organizar P0, P1 e P2 depois, com calma. | ⏳ |
+| Planos | Botão R$ 49 (1 profissional), Flor R$ 79 (até 3), Buquê R$ 99 (até 5), Jardim R$ 149 (ilimitado). Detalhes em `planos.md`. | ✅ |
+| Git | Commits direto na `main` até o beta aberto; PR com CI obrigatório depois (ADR-0007). | ✅ |
+| Autoria dos commits | Sempre no nome do dono, como se fosse manual, sem marca de IA. | ✅ |
+| Personalização do salão | Opção B: fotos, textos e uma cor de destaque própria no perfil do salão. | ✅ |
+| Lembrete da cliente | A cliente escolhe a antecedência do lembrete (24 h, 6 h, 2 h, 30 min), como no AppBarber. | ✅ |
 | Design | Gerar as telas no Stitch e no Claude Design, consolidar no Figma e implementar com fidelidade. | ✅ |
 
 Sobre o plano gratuito do Supabase: serve para desenvolver e para o beta inicial. Ele não
@@ -57,26 +62,18 @@ o plano Pro antes de receber dados reais de salões (detalhes na arquitetura, se
 | ID | Decisão | Status |
 |---|---|---|
 | NEG-01 | Receita só por assinatura mensal do estabelecimento (SaaS). | ✅ |
-| NEG-02 | Planos por recursos + valor por profissional extra. | ✅ |
-| NEG-03 | Nomes, preços e recursos de cada plano: o dono tem uma sugestão num PDF ou conversa anterior e **falta enviar** para registrar aqui. Estrutura provisória abaixo. | ❓ antes do beta |
+| NEG-02 | Planos por número de profissionais ativos e franquia de WhatsApp (sem valor por profissional extra; versão final do PRD). | ✅ |
+| NEG-03 | Botão, Flor, Buquê e Jardim (ver `planos.md`). Falta só a franquia de WhatsApp de cada um, ajustada no beta. | ✅ |
 | NEG-04 | Teste grátis de 30 dias. | ✅ |
-| NEG-05 | Teste sem pedir cartão. | 🟡 |
-| NEG-06 | Assinatura por cartão recorrente via **Stripe** (ADR-0009), contratada fora do app. Pix Automático: conferir se a Stripe oferece no Brasil; se não, o MVP fica só com cartão. | ✅ |
-| NEG-07 | Atraso: aviso + tolerância; depois bloqueia o painel, mas os horários marcados continuam valendo. | ✅ |
+| NEG-05 | Teste sem pedir cartão. | ✅ |
+| NEG-06 | Contratada fora do app. No beta, o admin ativa o plano na mão; depois do MVP, cobrança automática pela **Stripe** (ADR-0009) no cartão recorrente, e Pix Automático se a Stripe oferecer no Brasil. | ✅ |
+| NEG-07 | Atraso: aviso + tolerância; depois bloqueia o painel, menos a tela de pagamento; os horários marcados continuam valendo. | ✅ |
 | NEG-08 | Cancelamento: perfil sai do ar, dados guardados por 90 dias, clientes com horário são avisadas. | ✅ |
 | NEG-09 | Sem taxa própria sobre pagamentos: só o custo do gateway. | ✅ |
 | NEG-10 | Taxa do gateway paga pelo estabelecimento. | ✅ |
 | NEG-11 | Sem comissão sobre cliente nova do marketplace no lançamento. | ✅ |
 | NEG-12 | Sem destaque pago no MVP. | ✅ |
-| NEG-13 | Metas dos 6 primeiros meses. | ❓ antes do beta |
-
-**Proposta para NEG-03 (estrutura, preços a definir com pesquisa de mercado):**
-
-| Plano | Para quem | Inclui | Preço |
-|---|---|---|---|
-| Solo | profissional autônoma | 1 agenda, perfil no marketplace, link da bio, lembretes por push e e-mail, sinal via Pix, franquia pequena de WhatsApp | [definir] |
-| Salão | até 5 profissionais | tudo do Solo + comissões, caixa, lista de espera, recepção, relatórios principais, franquia maior de WhatsApp | [definir] + [valor] por profissional extra |
-| Premium | equipes maiores | tudo do Salão + profissionais ilimitados, multiunidade, relatórios avançados, exportação para contador, prioridade no suporte | [definir] |
+| NEG-13 | 25 estabelecimentos e 1.500 agendamentos por mês. | ✅ |
 
 ## 3. Lançamento e operação
 
@@ -114,7 +111,7 @@ o plano Pro antes de receber dados reais de salões (detalhes na arquitetura, se
 | EST-02 | Perfil público: logo e capa, galeria, descrição, redes sociais, comodidades, formas de pagamento, políticas. | ✅ |
 | EST-03 | Página web pública para o link da bio, com agendamento pela web. | ❓ sem resposta (assumido: página pública P0 com link para o app; agendamento web P1) |
 | EST-04 | Link `horelia.com.br/nome-do-salao`. | ✅ |
-| EST-05 | O dono quer que o salão consiga "deixar sua marca" no perfil. Falta escolher até onde: (A) só fotos e textos; (B) fotos, textos e **uma cor de destaque do salão** no perfil dele (recomendado); (C) tema completo por salão. | ❓ escolher A, B ou C |
+| EST-05 | Opção B: fotos, textos e uma cor de destaque do salão, só no perfil dele; o resto do app segue a marca Horélia. A cor precisa passar contraste AA. | ✅ |
 | EST-06 | Todas as regras configuráveis: antecedência mínima, horizonte, confirmação automática ou com aprovação, prazo de cancelamento, tolerância de atraso, sinal, intervalo entre atendimentos, "sem preferência", aceitar clientes do marketplace, limite de agendamentos futuros. | ✅ |
 | EST-07 a EST-10 | Feriados nacionais automáticos; fuso por estabelecimento; pausar agenda; escolher aparecer na busca. | 🟡 |
 
@@ -145,17 +142,13 @@ Todas seguem a recomendação do questionário (🟡). As que mudam a arquitetur
 
 | # | Pergunta | Bloqueia |
 |---|---|---|
-| Q4 | PR com CI obrigatório desde o início, ou commit direto na `main` até o beta? Enquanto não houver resposta, vale PR + CI depois dos commits de fundação. | Sprint 0 |
-| Q7 | Personalização do perfil do salão: A, B ou C (ver EST-05). | spec do perfil do estabelecimento |
 | Q8 | Prazo desejado para o MVP. | planejamento de sprints |
 | Q10 | Matriz de prioridades P0/P1/P2 (seção PRI do questionário). | backlog |
-| Q11 | Planos e preços (enviar o PDF ou a conversa com a sugestão) e metas de 6 meses. | beta |
 | Q12 | Gateway do sinal da cliente: Stripe Connect ou Mercado Pago (prova de conceito). | spec de pagamento |
-| Q13 | Autoria dos commits: aparecer como o dono (com qual e-mail) ou como Claude. | primeiro push |
+| Q14 | Franquia de WhatsApp de cada plano (valor inicial). | spec de notificações |
+| Q15 | Figma: subir para um plano pago com assento Dev durante a implementação, ou seguir pelo caminho sem Figma pago (ver `docs/design/README.md`). | implementação das telas |
 
 ## 8. Pendências de envio
 
-- Logo em SVG.
-- PDF ou conversa com a sugestão de planos e preços.
-- Mockup do app e folha de paleta (para `docs/references/`).
+- Mockup original (`horelia-mockup.jpg`) para `docs/references/mockups/`.
 - PRD, backlog e CSV do BIG-Z (padrões herdados), se quiser que fiquem no repositório.
