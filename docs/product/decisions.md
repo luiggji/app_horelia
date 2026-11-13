@@ -159,7 +159,9 @@ O dono revisou 39 das 41 telas (detalhes em `docs/design/curadoria.md`). Decisõ
 | Metas e projeções na gestão | "Se fizer X por mês, em 3 meses chega em Y": ideia registrada para depois do MVP. | P2 |
 | Design e escopo | O design guia a interface, mas as funções de cada tela são decididas aos poucos, na priorização. | ✅ |
 | Padrões de interface | Topo, barra inferior fixa, equilíbrio de cor, chips e estados em `docs/design/padroes-ux.md`. | ✅ |
-| Identidade do salão | A capa se funde com a cor do salão no topo do perfil, com logo e nome. A mesma faixa (cor e logo) acompanha o agendamento: revisão e "Horário marcado". O objetivo é o salão ter cara própria sem parecer outro app. | ✅ |
+| Identidade do salão | O salão escolhe logo, capa, uma cor e uma frase. No topo do perfil a capa aparece inteira, com o logo, o nome e a frase. A cor entra só em detalhes (anel do logo e da equipe, marcador das categorias, resposta nas avaliações, filete no cartão do agendamento) e **nunca preenche banner nem faixa**: a primeira versão fundia a capa com a cor e o dono achou forçado. O objetivo é o salão ter cara própria sem parecer outro app. | ✅ |
+| Escolha da profissional | Um serviço por tela, com cartões grandes, como no AppBarber: primeiro o serviço, depois só as profissionais que fazem aquele serviço. | ✅ |
+| Escolha do dia | Calendário do mês inteiro, com bolinha de vagas em cada dia, no lugar da fila de sete dias. | ✅ |
 | Agendar pelo portfólio | Cada foto do portfólio da profissional é ligada a um serviço. Ao tocar, abre a foto com "Agendar este serviço", já com serviço e profissional escolhidos. | 🟡 confirmar na spec |
 | Salão que confirma à mão | A cliente vê "Pedido enviado" e o horário fica reservado enquanto o salão responde. | ❓ Q20 |
 
@@ -179,6 +181,8 @@ ficou sem fechar. Desse registro saem faturamento, caixa, comissão e taxa de fa
 | Q15 | Figma: subir para um plano pago com assento Dev durante a implementação, ou seguir pelo caminho sem Figma pago (ver `docs/design/README.md`). | implementação das telas |
 | Q20 | Salão que confirma cada horário à mão: o horário fica reservado por quanto tempo enquanto ele não responde, e o que acontece se não responder? | spec de agendamento |
 | Q19 | Login com Facebook ou outra rede (Instagram, TikTok, Pinterest): só se as clientes pedirem no beta. Não são provedores prontos do Supabase, exceto o Facebook. | depois do beta |
+| Q21 | Cancelamento fora do prazo e falta, sem pagamento no app: o que acontece com a cliente? A tela só avisa e sugere remarcar; não há multa. Decidir se conta como falta, se bloqueia depois de X vezes e se o salão pode impedir o cancelamento pelo app. Junto: quando o pedido de "Confirmar presença" aparece para a cliente e o que acontece se ela não responder. | spec de agendamento |
+| Q22 | Conta da cliente: as avaliações continuam no ar sem o nome depois da exclusão da conta? A troca de e-mail é feita pela ajuda ou dentro do app? Como ela recebe a cópia dos dados (LGPD)? As telas mostram uma proposta para cada item. | spec de conta e validação com advogado |
 
 Respondidas em 13/11/2026 (ver 6.1): Q16 (contato com o salão), Q17 (métodos de login) e Q18 (splash).
 
