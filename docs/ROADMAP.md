@@ -52,9 +52,12 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [ ] Respostas pendentes do questionário (prioridades P0/P1/P2, planos, prazo, orçamento)
 - [ ] PRD mestre em `docs/product/PRD.md`
 - [x] Inventário de telas do app Cliente e prompts de design (`design/`)
-- [ ] Telas geradas (Stitch e Claude Design) e consolidadas no Figma
+- [x] Telas geradas no Stitch e no Claude Design (`design/fontes/`)
+- [x] Curadoria tela por tela e direção visual (`design/curadoria.md`, `design/direcao-visual.md`)
+- [ ] Dono confirma a base de cada tela na página de curadoria
+- [ ] Rodada de ajustes (correções globais e por tela) e versão final das telas
 - [x] Logo em SVG (`references/logo/`) e kit de anexos para as ferramentas de design (`design/kit/`)
-- [ ] Mockup original em `references/mockups/`
+- [x] Mockup original em `references/mockups/`
 
 ## Fase 2: Núcleo de agenda (banco)
 

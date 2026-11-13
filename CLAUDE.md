@@ -205,7 +205,8 @@ Identidade (fonte: questionário do PRD e mockup do dono):
 - Cores de estado (proposta, todas AA sobre fundo claro): sucesso `#2F6B4F` sobre `#E4F0E8`, alerta `#8A5A0B` sobre `#FBF0DC`, erro `#A3262E` sobre `#FBE9E7`.
 - Logo: `docs/references/logo/` (`horelia-logo.svg` para fundo claro, `horelia-logo-fundo-escuro.svg`, `horelia-simbolo.svg` para o ícone do app). PNGs prontos para as ferramentas de design em `docs/design/kit/`. O SVG é um redesenho chapado do logo 3D original; acabamento de gráfica e versão de uma cor ficam para um designer. Nunca redesenhar nem distorcer o logo no código.
 - Personalização do salão (decidido, opção B): fotos, textos e **uma cor de destaque própria** que aparece só no perfil daquele salão (detalhes, chips, faixa do cabeçalho). Botões, navegação e o resto do app continuam na paleta Horélia. A cor só é aceita se passar contraste AA com texto branco; senão o sistema escurece o tom.
-- Fonte da verdade visual: telas aprovadas no Figma + tokens em `horelia_ui`. Processo e prompts em `docs/design/`.
+- Fonte da verdade visual: telas aprovadas (curadoria em `docs/design/curadoria.md`, fontes em `docs/design/fontes/`) + tokens em `horelia_ui`. Direção de estilo: elegante, empoderada e delicada (`docs/design/direcao-visual.md`). Processo e prompts em `docs/design/`.
+- O Stitch tem acesso por MCP (projeto "Mobile App UI Design Flows"). A chave **nunca** vai para o repositório: fica em variável de ambiente da sessão (`STITCH_API_KEY`).
 - Tipografia: **Playfair Display** só na marca e em títulos de destaque; **Montserrat** em todo o resto. Fontes empacotadas como asset (não baixar em runtime; golden tests precisam delas).
 - Formas: cantos bem arredondados, sombras suaves, botões em pílula.
 - Ícones: Phosphor (traço fino) + ícones próprios para os nichos.

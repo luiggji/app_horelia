@@ -150,5 +150,4 @@ Todas seguem a recomendação do questionário (🟡). As que mudam a arquitetur
 
 ## 8. Pendências de envio
 
-- Mockup original (`horelia-mockup.jpg`) para `docs/references/mockups/`.
 - PRD, backlog e CSV do BIG-Z (padrões herdados), se quiser que fiquem no repositório.
