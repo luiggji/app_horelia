@@ -1,7 +1,7 @@
 {
   "name": "horelia-repo-tooling",
   "private": true,
-  "description": "Hooks locais do repositório: lefthook e commitlint (docs/engineering/WORKFLOW.md, seção 2.5). Nada daqui entra nos apps.",
+  "description": "Ferramentas do repositório: hooks (lefthook e commitlint, docs/engineering/WORKFLOW.md, seção 2.5) e a CLI do Supabase (ADR-0021). Nada daqui entra nos apps.",
   "scripts": {
     "prepare": "lefthook install"
   },
@@ -11,6 +11,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
-    "lefthook": "2.2.2"
+    "lefthook": "2.2.2",
+    "supabase": "3.2.0"
   }
 }
