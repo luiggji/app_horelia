@@ -70,7 +70,7 @@ flowchart LR
 flowchart TB
   subgraph Clientes
     C[apps/cliente<br/>Flutter]
-    N[apps/negocios<br/>Flutter]
+    N[apps/negocios<br/>Flutter, web no beta]
     A[Admin<br/>Flutter Web]
     W[Página pública<br/>Next.js SSR]
   end
@@ -92,7 +92,7 @@ flowchart TB
 | Container | Responsabilidade | Quando |
 |---|---|---|
 | `apps/cliente` | descoberta, agendamento, pagamentos, histórico, favoritos, avaliações | MVP (agora) |
-| `apps/negocios` | agenda, encaixe, catálogo, equipe, horários, clientes, comanda, caixa | MVP (funcional e simples; aprimorado depois) |
+| `apps/negocios` | agenda, encaixe, catálogo, equipe, horários, clientes, comanda, caixa | MVP (funcional e simples; no beta só na web, lojas depois: ADR-0013) |
 | Admin Horélia | aprovação de estabelecimentos, planos, nichos, moderação, métricas | MVP mínimo, em Flutter Web no mesmo workspace |
 | Página pública | perfil do estabelecimento para o link da bio, SEO, link para o app | depois do MVP (Next.js) |
 | Postgres | dados, regras críticas, RLS, agenda, busca | MVP |
@@ -148,7 +148,7 @@ flowchart LR
 | `stg` | staging | `br.com.horelia.cliente.stg` | QA, beta interno |
 | `prod` | produção | `br.com.horelia.cliente` | lojas |
 
-Mesmo esquema para `negocios`. Configuração em `apps/<app>/config/<env>.json`
+Mesmo esquema para `negocios`, que no beta também gera a versão web (ADR-0013). Configuração em `apps/<app>/config/<env>.json`
 (só a versão `*.example.json` vai para o git), lida por `--dart-define-from-file`.
 
 ### 4.4 Inicialização
@@ -480,7 +480,7 @@ Pipelines em `../engineering/WORKFLOW.md`.
 |---|---|
 | Lógica de disponibilidade complexa (sequência, pausa, várias profissionais) | RPC única, testada com pgTAP em tabela de casos; benchmark com dados realistas |
 | RLS mal escrita vaza dados entre salões | helper único, teste de isolamento obrigatório por tabela, skill `supabase-security` antes do release |
-| Conta Apple de organização demora (D-U-N-S) | pedir no Sprint 0; enquanto isso, TestFlight interno com conta pessoal não serve para loja |
+| Conta Apple de organização demora (exige CNPJ e D-U-N-S) | começar com conta individual, que publica na loja com o nome do dono como vendedor, e converter para organização quando houver CNPJ; no Google Play, conta pessoal nova precisa de teste fechado com 12 pessoas por 14 dias antes da produção, o que cabe no beta (ADR-0013) |
 | Gateway sem Pix Automático ou split adequado | ADR com prova de conceito antes de começar a feature de pagamento |
 | Oferta baixa nas cidades de lançamento | SaaS com valor próprio; beta com parceiros; busca por região em vez de raio curto |
 | Custo de WhatsApp por mensagem | franquia por plano; push primeiro; WhatsApp para confirmação e lembrete |

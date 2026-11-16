@@ -38,7 +38,7 @@ Dois apps a partir do mesmo monorepo:
 | App | Público | Store name |
 |---|---|---|
 | `apps/cliente` | clientes | Horélia |
-| `apps/negocios` | dona, profissional, recepção | Horélia Negócios |
+| `apps/negocios` | dona, profissional, recepção | Horélia Negócios (no beta, só na web; lojas depois: ADR-0013) |
 
 Mais o painel da plataforma (admin Horélia) e a página pública do estabelecimento
 (link da bio), ambos definidos em `docs/architecture/ARCHITECTURE.md`.
@@ -50,7 +50,8 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.
 - **Foco imediato:** app **Cliente** completo, no nível do AppBarber: Cliente. O app
-  Negócios nasce funcional e simples (o suficiente para o beta) e é aprimorado depois.
+  Negócios nasce funcional e simples (o suficiente para o beta), roda no navegador durante
+  o beta e vai para as lojas depois (ADR-0013).
 - Roadmap e checklist da fase: `docs/ROADMAP.md`.
 
 ## 3. Stack
@@ -65,6 +66,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 | Backend | Supabase: Postgres 17, Auth, Storage, Realtime, RPC, Edge Functions (Deno/TS), `pg_cron`, `pgmq` | decidido |
 | API Node (NestJS) | **fora do MVP**; Edge Functions cobrem integrações (ADR-0004) | decidido |
 | Admin Horélia | Flutter Web, no mesmo workspace | decidido |
+| Negócios no beta | Flutter Web, o mesmo código do app, instalável na tela inicial; Android e iOS depois do beta (ADR-0013) | decidido |
 | Web pública (Next.js) | página do estabelecimento para o link da bio, **depois do MVP** | decidido |
 | Monorepo | Dart pub workspaces + Melos | decidido |
 | Push | Firebase Cloud Messaging (só push) | decidido |
@@ -93,7 +95,7 @@ horelia/
 ├── CLAUDE.md                  # este arquivo
 ├── apps/
 │   ├── cliente/               # app Flutter da cliente (flavors dev | stg | prod)
-│   └── negocios/              # app Flutter do negócio (fase 2)
+│   └── negocios/              # app Flutter do negócio (Fase 4; web no beta, lojas depois)
 ├── packages/
 │   ├── horelia_core/          # Result, AppFailure, Money, tempo/fuso, env, logger (Dart puro)
 │   ├── horelia_ui/            # design system: tokens, tema, componentes, ícones

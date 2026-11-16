@@ -128,6 +128,8 @@ Specs de banco que todo o resto usa:
 
 ## Fase 4: App Negócios funcional e simples + admin mínimo (para o beta)
 
+No beta, o Negócios roda só na web (ADR-0013); Android e iOS vão para as lojas depois.
+
 - [ ] Onboarding guiado do estabelecimento (checklist de primeiros passos)
 - [ ] Agenda do dia e da semana em tempo real, encaixe, bloqueios
 - [ ] Serviços, equipe e horários
@@ -135,18 +137,23 @@ Specs de banco que todo o resto usa:
 - [ ] Comanda e caixa do dia
 - [ ] Admin: aprovação de estabelecimentos, ativação manual de planos, preços e limites, nichos
 - [ ] WhatsApp: confirmação e lembretes
+- [ ] Publicação web do Negócios: hospedagem com HTTPS e CSP, instalação na tela inicial, notificação no navegador
 
 ## Fase 5: Beta fechado
 
 - [ ] Parceiros confirmados nas duas cidades
 - [ ] Termos de uso, política de privacidade, encarregado de dados (LGPD)
 - [ ] Revisão de segurança (`/security-review`, `supabase-security`)
-- [ ] TestFlight e Play teste fechado
+- [ ] TestFlight e Play teste fechado do app Cliente (o Negócios fica na web)
+- [ ] Contas de desenvolvedor: Apple e Google, pessoais se o CNPJ ainda não existir (ADR-0013)
+- [ ] CNPJ aberto antes da primeira cobrança de um salão
 - [ ] Métricas do beta: % de agendamentos online, faltas, recorrência
 - [ ] Ajustar a franquia de WhatsApp de cada plano com o uso real
 - [ ] Meta de 6 meses: 25 estabelecimentos e 1.500 agendamentos por mês
 
 ## Depois do beta
+
+Com a abertura do beta, o app Negócios vai para as lojas (Android e iOS, ADR-0013).
 
 A ordem sai da matriz de prioridades do questionário. Primeiro da fila: cobrança automática
 da assinatura do estabelecimento pela Stripe. Depois, página pública (Next.js) com agendamento pela web,

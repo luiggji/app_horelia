@@ -276,7 +276,7 @@ Todo bug corrigido ganha um teste que falhava antes da correção.
 | `pr.yml` | pull request | commitlint (título), gitleaks, detecção de mudanças, Flutter, Supabase, Functions |
 | `main.yml` | push na `main` | tudo do PR + build Android `stg` + migrations e functions em staging + distribuição interna |
 | `release-please.yml` | push na `main` | abre ou atualiza o PR de release |
-| `release.yml` | tag `cliente-v*` / `negocios-v*` | build `prod` Android (AAB) e iOS (IPA) → Play teste interno e TestFlight |
+| `release.yml` | tag `cliente-v*` / `negocios-v*` | build `prod` Android (AAB) e iOS (IPA) → Play teste interno e TestFlight; enquanto o Negócios estiver só na web, `negocios-v*` publica a versão web (ADR-0013) |
 | `db-release.yml` | tag `supabase-v*` | migrations e functions em produção, com aprovação manual (Environment `production`) |
 | `nightly.yml` | agendado | E2E Patrol no emulador Android contra staging; `supabase-security` |
 

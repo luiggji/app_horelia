@@ -1,6 +1,6 @@
 # ADR-0002: Dois apps Flutter (Cliente e Negócios) com pacotes compartilhados
 
-- Status: aceito (12/11/2026)
+- Status: aceito (12/11/2026; em 16/11/2026 o ADR-0013 mudou a distribuição do Negócios no beta: só na web, lojas depois)
 - Data: 12/11/2026
 
 ## Contexto

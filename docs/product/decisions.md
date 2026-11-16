@@ -36,6 +36,8 @@ matriz de prioridades (P0/P1/P2) ainda sem resposta.
 | Personalização do salão | Opção B: fotos, textos e uma cor de destaque própria no perfil do salão. | ✅ |
 | Lembrete da cliente | A cliente escolhe a antecedência do lembrete (24 h, 6 h, 2 h, 30 min), como no AppBarber. | ✅ |
 | Design | Gerar as telas no Stitch e no Claude Design, consolidar no Figma e implementar com fidelidade. | ✅ |
+| Negócios no beta (16/11/2026) | Só na web, com o mesmo código Flutter, instalável na tela inicial. Android e iOS vão para as lojas quando o beta abrir (ADR-0013). | ✅ |
+| CNPJ e contas de loja (16/11/2026) | O beta pode começar com contas pessoais na Apple e no Google. O CNPJ é obrigatório antes da primeira cobrança de um salão. | 🟡 |
 
 Sobre o plano gratuito do Supabase: serve para desenvolver e para o beta inicial. Ele não
 tem backup automático e pausa projetos sem uso por uma semana, então a produção sobe para

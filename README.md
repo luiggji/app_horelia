@@ -37,7 +37,7 @@ Dois apps, um repositório:
 | App | Pasta | Público |
 |---|---|---|
 | **Horélia** | `apps/cliente` | clientes |
-| **Horélia Negócios** | `apps/negocios` | donas, profissionais e recepção |
+| **Horélia Negócios** | `apps/negocios` | donas, profissionais e recepção (no beta, pelo navegador) |
 
 ## Stack
 

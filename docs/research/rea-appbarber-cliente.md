@@ -9,6 +9,8 @@ Status: **em andamento** · rodada 1 feita (gravação do iOS, 12/11/2026) · ro
 | AppBarber: Cliente | iOS | App Store `id6450795073`; versão 6.2.0 observada; splash "by Zucchetti" | principal |
 | AppBarber: Cliente | Android | mesmo nome na Play Store; pacote a confirmar no emulador | principal, uso real + análise estática |
 | AppBarber PRO: Profissionais | iOS/Android | App Store `id1602535418` | apoio: o lado do negócio que alimenta o app da cliente |
+| AppBarber Webadmin | navegador | citado na ficha do AppBarber PRO ("agendamento via Webadmin e App") | apoio: painel web de gestão; só a ficha foi vista (16/11/2026) |
+| AppBeleza PRO: Profissionais | iOS | App Store `id1615393486` | a avaliar: app de gestão voltado para salões de beleza |
 
 Pelas lojas, o app da cliente cobre agendamento na barbearia, lembretes, novidades e
 promoções, histórico de atendimentos, pagamento online e avaliação. Vamos verificar

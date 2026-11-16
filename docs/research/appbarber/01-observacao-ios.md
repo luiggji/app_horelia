@@ -127,6 +127,7 @@ foto no perfil".
 - Agendamento confirmado: detalhes, remarcar, cancelar, avaliar.
 - Notificações push e a tela de preferências.
 - Perfil da profissional ("See more").
-- Como a barbearia configura tudo isso (app AppBarber PRO).
+- Como a barbearia configura tudo isso (app AppBarber PRO e o painel web, que a ficha do
+  PRO na App Store chama de "Webadmin").
 
 Estes itens entram na próxima rodada, com o app no emulador Android.
