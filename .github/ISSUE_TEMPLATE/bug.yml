@@ -1,0 +1,49 @@
+name: Bug
+description: Algo não funciona como deveria.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Não cole dados pessoais de clientes, senhas, chaves nem tokens aqui.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Onde
+      options:
+        - App Horélia (cliente)
+        - Horélia Negócios
+        - Admin
+        - Banco ou functions
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que era esperado
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir...
+        2. Tocar em...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Versão, ambiente e aparelho
+      placeholder: cliente 0.3.0 (stg), Android 15, Moto G
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Prints, vídeo ou log
