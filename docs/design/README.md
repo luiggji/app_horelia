@@ -39,8 +39,7 @@ especificação do pacote `horelia_ui`.
 A fonte da verdade é o **código da tela V2**, guardado no repositório em
 `fontes/claude-design-v2/` e visível no canvas. Ele já traz os valores exatos de cor,
 fonte, espaço e raio, então dá para implementar no Flutter sem passar pelo Figma. O
-Figma é opcional: serve de vitrine organizada das telas e pode ser montado no fim, sem
-travar o desenvolvimento (seção 5).
+Figma tem uma cópia de todas as telas e do design system, como vitrine (seção 5).
 
 ---
 
@@ -115,26 +114,28 @@ Pode entregar por fluxo: assim que o Fluxo A estiver escolhido, eu já começo.
 
 ## 5. O Figma
 
-O Stitch tem opção de levar as telas para o Figma. Vale usar para você organizar e
-ajustar visualmente, com as páginas abaixo.
+**Arquivo:** "Horélia · App da cliente (V2)",
+https://www.figma.com/design/6UWXXucDwVZwoYSscSCEEW (importado em 16/11/2026).
 
 | Página | Conteúdo |
 |---|---|
-| `00 Fundamentos` | variáveis (cores, tipos, espaços, raios, sombras), ícones, logo |
-| `01 Componentes` | `HButton`, `HTextField`, `HChip`, `HPlaceCard`, `HServiceCard`, `HAppointmentCard`, `HStatusBadge`, `HBottomSheet`, `HEmptyState` |
-| `A Entrada` a `F Favoritos e perfil` | as telas de cada fluxo, uma por frame de 390 × 844, com o código no nome (`CLI-31 Data e horário`) |
+| `Design system` | as folhas DS-00 a DS-06, lado a lado |
+| `Telas · V2` | as 60 telas, um frame de 390 × 844 por tela, com o código no nome (`CLI-31 Data e horário · mês inteiro`), uma linha por fluxo (A a F) com o título do fluxo |
 
-**Limite importante:** eu leio o Figma pelo conector oficial, e na sua conta atual
-(plano Starter, assento View) ele permite **só 6 chamadas por mês**. Ler 40 telas assim
-não é viável. Há dois caminhos:
+As telas entraram como camadas editáveis: texto de verdade em Montserrat e Playfair
+Display, ícones em vetor, fotos recortadas e sombras. Não há componentes nem variáveis
+do Figma: o arquivo é uma vitrine para ver, comentar e mostrar, e a fonte da verdade
+continua sendo o código V2 no repositório. O plano Starter permite só 3 páginas por
+arquivo, por isso os fluxos estão em linhas, não em páginas.
 
-| Caminho | Custo | Como fica |
-|---|---|---|
-| **Repositório (recomendado para começar)** | grátis | você exporta PNG + código (seção 4); o Figma é opcional, só para você |
-| Figma como fonte da verdade | plano Professional com assento Dev ou Full (até 200 chamadas por dia) | eu leio cada frame direto do Figma; com assento Full, também consigo arrumar o arquivo (variáveis e componentes) |
+O passo a passo para refazer a importação, com os scripts, está em
+[`tools/design/README.md`](../../tools/design/README.md) (ADR-0012).
 
-O arquivo precisa ficar no time do plano pago: arquivos num time Starter seguem com o
-limite baixo.
+**Limite do conector:** na conta atual (plano Starter, assento View), o conector do Figma
+permite até 20 chamadas de **leitura** por mês; escrever no arquivo não conta. Por isso
+o desenvolvimento lê as telas do repositório, não do Figma. Só vale subir para um plano
+pago com assento Dev ou Full (até 200 chamadas por dia) se o Figma virar a fonte da
+verdade (pergunta Q15).
 
 ## 6. Etapa 4: como eu implemento cada tela
 
