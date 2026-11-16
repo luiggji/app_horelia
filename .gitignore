@@ -55,3 +55,6 @@ research-artifacts/
 
 # Ferramentas de design (bundle gerado)
 tools/design/.cache/
+
+# Hooks: configuração pessoal do lefthook
+lefthook-local.yml

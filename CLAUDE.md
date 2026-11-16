@@ -114,8 +114,11 @@ horelia/
 │   ├── engineering/           # WORKFLOW.md (git, CI/CD, QA)
 │   ├── research/              # engenharia reversa e benchmarks
 │   └── references/            # logo, mockups, paleta (arquivos do dono)
-├── tools/                     # create_feature.sh e scripts
-└── .github/workflows/         # pipelines
+├── tools/                     # create_feature.sh, hooks/ (scripts dos hooks) e design/
+├── lefthook.yml               # hooks locais; commitlint.config.mjs ao lado
+├── package.json               # só lefthook e commitlint (ADR-0014)
+├── release-please-config.json # versões por componente (+ .release-please-manifest.json)
+└── .github/                   # workflows/, templates de PR e de issue
 ```
 
 Regra de extração: uma feature nasce dentro do app. Quando o segundo app precisar dela,
@@ -123,7 +126,16 @@ ela sai para `packages/`. Por isso `domain/` é sempre Dart puro, sem Flutter ne
 
 ## 5. Comandos
 
-> Ainda não existem: são criados no Sprint 0. Mantenha esta seção atualizada.
+Já existem (bloco 1 do Sprint 0):
+
+```bash
+npm install                          # liga os hooks (lefthook + commitlint); precisa de Node 22.12+ e do gitleaks
+npx commitlint --from HEAD~1         # confere a mensagem do último commit
+gitleaks git --pre-commit --staged   # o mesmo que o hook roda antes do commit
+uv tool install specify-cli==1.4.0   # CLI do Spec Kit, só para atualizar as skills /speckit-*
+```
+
+> Os de baixo são criados nos blocos 2 a 8 do Sprint 0. Mantenha esta seção atualizada.
 
 ```bash
 melos bootstrap                      # instala dependências do workspace

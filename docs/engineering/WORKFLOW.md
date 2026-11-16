@@ -178,9 +178,19 @@ Refs: US-xxx · spec: specs/NNN-slug/spec.md
 
 | Hook | O que roda |
 |---|---|
-| `pre-commit` | `dart format` nos arquivos alterados, `gitleaks protect --staged` |
-| `commit-msg` | `commitlint` |
-| `pre-push` | `melos run analyze` + testes dos pacotes alterados |
+| `pre-commit` | `dart format` nos arquivos `.dart` do commit (com o Dart do FVM) e `gitleaks` no que está sendo commitado |
+| `commit-msg` | `commitlint`: Conventional Commit, escopo da lista, resumo de até 72 caracteres e nenhum `Co-Authored-By`, `Claude-Session` ou menção a IA |
+| `pre-push` | `melos run analyze` + testes dos pacotes alterados (entra no bloco 2 do Sprint 0, com o Melos) |
+
+Configuração em `lefthook.yml`, `commitlint.config.mjs` e `tools/hooks/` (versões no
+ADR-0014). Para ligar os hooks num clone novo, uma vez:
+
+1. Node 22.12 ou mais novo.
+2. O gitleaks: `winget install Gitleaks.Gitleaks` (Windows), `brew install gitleaks`
+   (macOS) ou `go install github.com/zricethezav/gitleaks/v8@v8.30.1`.
+3. `npm install` na raiz do repositório (instala o lefthook e o commitlint e liga os hooks).
+
+Sem o gitleaks, o commit é barrado com a instrução de instalação.
 
 ### 2.6 Versão e release
 
@@ -188,6 +198,10 @@ Refs: US-xxx · spec: specs/NNN-slug/spec.md
 - Antes do lançamento público: `0.x.y`. Build number = número do run do CI.
 - O release-please abre um PR de release com CHANGELOG; ao mesclar, cria a tag
   (`cliente-v0.4.0`) que dispara o pipeline de loja.
+- Configuração em `release-please-config.json` e `.release-please-manifest.json`:
+  `apps/cliente` e `apps/negocios` como pacotes Dart (versão no `pubspec.yaml`) e
+  `supabase` como pacote simples (`version.txt`). O título do PR de release é
+  `chore(release): ...`, para passar no commitlint.
 
 ---
 

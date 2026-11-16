@@ -1,0 +1,20 @@
+# Hooks locais (docs/engineering/WORKFLOW.md, seção 2.5).
+# Instalação: `npm install` na raiz do repositório. Pular um hook de propósito não é
+# permitido (`--no-verify` está proibido no CLAUDE.md).
+
+pre-commit:
+  parallel: true
+  commands:
+    dart-format:
+      glob: "*.dart"
+      run: sh tools/hooks/dart-format.sh {staged_files}
+      stage_fixed: true
+    gitleaks:
+      run: sh tools/hooks/gitleaks.sh
+
+commit-msg:
+  commands:
+    commitlint:
+      run: npx --no -- commitlint --edit {1}
+
+# O pre-push (melos analyze + testes) entra no bloco 2 do Sprint 0, junto com o Melos.
