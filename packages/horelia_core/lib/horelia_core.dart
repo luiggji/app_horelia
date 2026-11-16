@@ -7,3 +7,8 @@ export 'src/money/money.dart';
 export 'src/result/result.dart';
 export 'src/time/clock.dart';
 export 'src/time/zoned_date_time.dart';
+export 'src/validation/brazilian_mobile_phone.dart';
+export 'src/validation/cnpj.dart';
+export 'src/validation/cpf.dart';
+export 'src/validation/email_address.dart';
+export 'src/validation/person_name.dart';
