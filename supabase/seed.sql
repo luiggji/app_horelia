@@ -1,0 +1,3 @@
+-- Development data for the local database (`supabase db reset`).
+-- Fictional establishments, services and people only, never real data.
+-- Each feature adds what it needs here, after its migration.
