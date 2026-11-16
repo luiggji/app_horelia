@@ -1,6 +1,6 @@
 # ADR-0001: Monorepo com Dart pub workspaces e Melos
 
-- Status: aceito (12/11/2026)
+- Status: aceito (12/11/2026; versões e configuração do Melos 8 no ADR-0015)
 - Data: 12/11/2026
 
 ## Contexto
