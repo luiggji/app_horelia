@@ -19,6 +19,10 @@ class _FakeBundle extends CachingAssetBundle {
 }
 
 void main() {
+  // Some tests read assets, so they need the binding even without the
+  // package's flutter_test_config.dart.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('HoreliaTheme.light', () {
     final theme = HoreliaTheme.light();
     const colors = HoreliaColors.light;
