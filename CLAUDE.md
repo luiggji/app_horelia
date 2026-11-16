@@ -239,7 +239,7 @@ Identidade (fonte: questionário do PRD e mockup do dono):
 - O Stitch tem acesso por MCP (projeto "Mobile App UI Design Flows"). A chave **nunca** vai para o repositório: fica em variável de ambiente da sessão (`STITCH_API_KEY`).
 - Tipografia: **Playfair Display** só na marca e em títulos de destaque; **Montserrat** em todo o resto. Fontes empacotadas como asset (não baixar em runtime; golden tests precisam delas).
 - Formas: cantos bem arredondados, sombras suaves, botões em pílula.
-- Ícones: Phosphor (traço fino) + ícones próprios para os nichos.
+- Ícones: Phosphor (traço fino, peso regular) + ícones próprios para os nichos. As fontes oficiais da Phosphor ficam no `horelia_ui` e cada ícone é uma constante em `HoreliaIcons` (ADR-0017).
 - Fotos reais em tom quente e rosado, com diversidade de tons de pele e tipos de cabelo.
 - Movimento sutil: na splash a flor abre e o ponteiro gira; transições suaves; respeitar "reduzir movimento".
 - Tema claro no MVP; tokens já preparados para o escuro.

@@ -32,6 +32,7 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Sprint 0, bloco 1 (16/11/2026): Spec Kit 1.4.0, hooks locais, release-please e templates (ADR-0014)
 - [x] Sprint 0, bloco 2 (16/11/2026): Flutter 3.47.9, Melos 8, very_good_analysis e os três pacotes vazios (ADR-0015)
 - [x] Sprint 0, bloco 3 (16/11/2026): `horelia_core` com 79 testes e 100% de cobertura; fuso pelo pacote `timezone` (ADR-0016)
+- [x] Sprint 0, bloco 4 (16/11/2026): tokens, tema, fontes e ícones no `horelia_ui`; a página de tokens em Flutter bate com a DS-00 (ADR-0017)
 
 ### Sprint 0: base técnica
 
@@ -44,7 +45,7 @@ regra de negócio aqui: só fundação. Cada bloco termina num commit (ou poucos
 | 1 ✅ | Processo | `specify init --here --force --integration claude` preservando a constitution; lefthook com `dart format`, `gitleaks` e `commitlint`; release-please em modo manifest (`cliente`, `negocios`, `supabase`); templates de PR e issue (para quando o PR virar obrigatório) | um commit fora do padrão é recusado na máquina; um segredo de teste é barrado pelo gitleaks |
 | 2 ✅ | Workspace Flutter | Flutter stable fixado em `.fvmrc`; `pubspec.yaml` raiz com pub workspaces; Melos com `analyze`, `format`, `test`, `test:coverage` e `gen`; `analysis_options.yaml` comum; `pre-push` do lefthook com `melos run analyze` e testes | `melos bootstrap && melos run analyze && melos run test` passam com os pacotes vazios |
 | 3 ✅ | `horelia_core` | `Result` e `AppFailure` (sealed), `Money` em centavos, hora com fuso do estabelecimento, validadores de nome, celular e e-mail (e também CPF e CNPJ, inclusive o alfanumérico) | testes unitários cobrindo 100% do pacote |
-| 4 | `horelia_ui`: fundação | os tokens de `design/design-system.md` (cor, texto, espaço, raio, sombra, movimento), o tema claro, as fontes Montserrat e Playfair Display como asset (com a licença OFL), ícones Phosphor | um golden da página de tokens bate com a folha DS-00 renderizada pelo `tools/design/render_v2.cjs` |
+| 4 ✅ | `horelia_ui`: fundação | os tokens de `design/design-system.md` (cor, texto, espaço, raio, sombra, movimento), o tema claro, as fontes Montserrat e Playfair Display como asset (com a licença OFL), ícones Phosphor (fontes oficiais empacotadas, ADR-0017) | um golden da página de tokens bate com a folha DS-00 renderizada pelo `tools/design/render_v2.cjs` |
 | 5 | `horelia_ui`: primeiros componentes | botão (principal, contorno, texto, apagar, com os quatro estados), campo de texto, chip, etiqueta, cartão, barra de baixo, barra de topo, folha inferior, estado de tela e o carregador da DS-01 | goldens de cada componente em fonte normal e ampliada, comparados com as folhas DS-03 a DS-06 |
 | 6 | `horelia_data` | bootstrap do Supabase, sessão em `flutter_secure_storage`, tradução de erro do Supabase para `AppFailure` | teste unitário da tradução de erros |
 | 7 | `apps/cliente` | flavors `dev`, `stg` e `prod`; `config/*.example.json`; DI com get_it; rotas tipadas com go_router e a barra das 5 abas; l10n pt-BR; a splash neutra (CLI-01) como primeira tela de verdade; `tools/create_feature.sh` | o app abre no emulador em `dev`, mostra a splash e navega entre as 5 abas (vazias, com estado de "em breve") |
