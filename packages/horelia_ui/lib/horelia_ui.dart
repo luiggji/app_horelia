@@ -12,6 +12,7 @@ export 'src/components/chip.dart';
 export 'src/components/icon_button.dart';
 export 'src/components/loaders.dart';
 export 'src/components/pressable.dart';
+export 'src/components/splash.dart';
 export 'src/components/state_view.dart';
 export 'src/components/tag.dart';
 export 'src/components/text_field.dart';

@@ -18,6 +18,9 @@ abstract final class HoreliaMotion {
   /// 2.4 s: one turn of the clock hand in the brand loader.
   static const Duration loaderTurn = Duration(milliseconds: 2400);
 
+  /// 1.3 s: one way of the bar under the splash (CLI-01), back and forth.
+  static const Duration splashBar = Duration(milliseconds: 1300);
+
   /// [duration], or zero when the device asks for reduced motion.
   static Duration of(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;

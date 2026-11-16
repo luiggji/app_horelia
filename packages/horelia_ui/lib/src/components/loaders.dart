@@ -10,9 +10,9 @@ import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
 /// The brand loader of DS-01: the Horélia flower stays still and the clock
 /// hand turns once every 2.4 s.
 ///
-/// 72 for a full screen, 40 inside cards and when pulling a list. The flower
-/// is the logo image without hands; the hands are drawn on top, as in the
-/// DS-01 sheet. With reduced motion the hand stays still.
+/// 72 for a full screen, 40 inside cards and when pulling a list, 144 on the
+/// splash. The flower is the logo image without hands; the hands are drawn on
+/// top, as in the DS-01 sheet. With reduced motion the hand stays still.
 class HBrandLoader extends StatefulWidget {
   /// Creates the loader. [semanticLabel] is read by screen readers; leave it
   /// null when a text next to the loader already says what is happening.
@@ -23,6 +23,9 @@ class HBrandLoader extends StatefulWidget {
 
   /// Size inside cards and when pulling a list.
   static const double small = 40;
+
+  /// Size on the splash.
+  static const double splash = 144;
 
   /// Width and height of the flower.
   final double size;
@@ -68,7 +71,9 @@ class _HBrandLoaderState extends State<HBrandLoader>
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/brand/symbol_without_hands.png',
+            widget.size > HBrandLoader.large
+                ? 'assets/brand/symbol_without_hands_large.png'
+                : 'assets/brand/symbol_without_hands.png',
             package: 'horelia_ui',
             width: widget.size,
             height: widget.size,
@@ -114,9 +119,10 @@ class _HandsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width;
     final center = Offset(s * _centerX, s * _centerY);
+    // 1.5 at 40, 2 at 72 (DS-01) and 3 at 144 (CLI-01).
     final paint = Paint()
       ..color = _hand
-      ..strokeWidth = math.max(1.5, s / 36)
+      ..strokeWidth = (s / 36).clamp(1.5, 3)
       ..strokeCap = StrokeCap.round;
 
     void hand(double degrees, double length) {
