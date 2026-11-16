@@ -42,7 +42,7 @@ Uma história só entra em desenvolvimento quando:
 
 - [ ] todos os critérios de aceite atendidos e demonstráveis
 - [ ] testes no nível certo escritos e passando (ver seção 4)
-- [ ] `melos run analyze` e `melos run format` limpos
+- [ ] `melos analyze` e `melos run format:check` limpos
 - [ ] telas com estados de carregando, vazio e erro; textos no ARB
 - [ ] acessibilidade verificada (semântica, contraste, fonte ampliada, toque 44 px)
 - [ ] migrations com RLS + políticas + GRANT + teste pgTAP de isolamento
@@ -180,12 +180,12 @@ Refs: US-xxx · spec: specs/NNN-slug/spec.md
 |---|---|
 | `pre-commit` | `dart format` nos arquivos `.dart` do commit (com o Dart do FVM) e `gitleaks` no que está sendo commitado |
 | `commit-msg` | `commitlint`: Conventional Commit, escopo da lista, resumo de até 72 caracteres e nenhum `Co-Authored-By`, `Claude-Session` ou menção a IA |
-| `pre-push` | `melos run analyze` + testes dos pacotes alterados (entra no bloco 2 do Sprint 0, com o Melos) |
+| `pre-push` | `melos analyze` e `melos test` dos pacotes alterados em relação a `origin/main` e dos que dependem deles |
 
 Configuração em `lefthook.yml`, `commitlint.config.mjs` e `tools/hooks/` (versões no
 ADR-0014). Para ligar os hooks num clone novo, uma vez:
 
-1. Node 22.12 ou mais novo.
+1. Node 22.12 ou mais novo, e o Flutter pelo FVM: `fvm install` na raiz (lê o `.fvmrc`).
 2. O gitleaks: `winget install Gitleaks.Gitleaks` (Windows), `brew install gitleaks`
    (macOS) ou `go install github.com/zricethezav/gitleaks/v8@v8.30.1`.
 3. `npm install` na raiz do repositório (instala o lefthook e o commitlint e liga os hooks).
@@ -310,9 +310,9 @@ Todo bug corrigido ganha um teste que falhava antes da correção.
 - uses: subosito/flutter-action@v2
   with: { flutter-version: ${{ steps.fvm.outputs.FLUTTER_VERSION }}, cache: true }
 - run: dart pub global activate melos
-- run: melos bootstrap
+- run: melos bootstrap --enforce-lockfile
 - run: melos run format:check
-- run: melos run analyze
+- run: melos analyze               # falha em info e warning (ADR-0015)
 - run: melos run gen:check        # código gerado está atualizado
 - run: melos run test:coverage    # falha abaixo de 80% em domain/presentation
 ```

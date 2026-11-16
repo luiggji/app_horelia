@@ -6,7 +6,7 @@ build/
 .flutter-plugins-dependencies
 pubspec_overrides.yaml
 coverage/
-.fvm/flutter_sdk
+.fvm/
 **/ios/Pods/
 **/ios/.symlinks/
 **/ios/Flutter/Generated.xcconfig

@@ -114,7 +114,10 @@ horelia/
 │   ├── engineering/           # WORKFLOW.md (git, CI/CD, QA)
 │   ├── research/              # engenharia reversa e benchmarks
 │   └── references/            # logo, mockups, paleta (arquivos do dono)
-├── tools/                     # create_feature.sh, hooks/ (scripts dos hooks) e design/
+├── tools/                     # create_feature.sh, hooks/, quality/ (limite de cobertura) e design/
+├── pubspec.yaml               # raiz do workspace: lista de pacotes e scripts do Melos
+├── analysis_options.yaml      # very_good_analysis para todo o workspace (ADR-0015)
+├── .fvmrc                     # versão do Flutter (3.47.9)
 ├── lefthook.yml               # hooks locais; commitlint.config.mjs ao lado
 ├── package.json               # só lefthook e commitlint (ADR-0014)
 ├── release-please-config.json # versões por componente (+ .release-please-manifest.json)
@@ -126,24 +129,28 @@ ela sai para `packages/`. Por isso `domain/` é sempre Dart puro, sem Flutter ne
 
 ## 5. Comandos
 
-Já existem (bloco 1 do Sprint 0):
+Já existem (blocos 1 e 2 do Sprint 0):
 
 ```bash
 npm install                          # liga os hooks (lefthook + commitlint); precisa de Node 22.12+ e do gitleaks
 npx commitlint --from HEAD~1         # confere a mensagem do último commit
 gitleaks git --pre-commit --staged   # o mesmo que o hook roda antes do commit
 uv tool install specify-cli==1.4.0   # CLI do Spec Kit, só para atualizar as skills /speckit-*
+fvm install                          # instala o Flutter do .fvmrc (3.47.9)
+dart pub global activate melos       # opcional: o comando `melos` usa a versão do pubspec.yaml da raiz
+melos bootstrap                      # resolve as dependências do workspace
+melos analyze                        # análise de todos os pacotes; falha em info e warning
+melos format                         # formata; `melos run format:check` só confere (CI)
+melos test                           # testes de todos os pacotes com test/
+melos run test:coverage              # testes com cobertura + limite de 80% (tools/quality/check_coverage.dart)
+melos run gen                        # build_runner (freezed, json, rotas); `melos run gen:check` confere no CI
 ```
 
-> Os de baixo são criados nos blocos 2 a 8 do Sprint 0. Mantenha esta seção atualizada.
+Sem o Melos global, use `fvm dart run melos <comando>` (é o que os hooks fazem).
+
+> Os de baixo são criados nos blocos 3 a 8 do Sprint 0. Mantenha esta seção atualizada.
 
 ```bash
-melos bootstrap                      # instala dependências do workspace
-melos run analyze                    # dart analyze em todos os pacotes
-melos run format                     # dart format (falha se algo mudar no CI)
-melos run test                       # testes unitários, de widget e golden
-melos run test:coverage              # cobertura + gate de 80% em domain/presentation
-melos run gen                        # build_runner (freezed, json, rotas)
 cd apps/cliente && flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=config/dev.json
 supabase start                       # Postgres local (precisa de Docker)
 supabase db reset                    # recria o banco local com migrations + seed

@@ -1,0 +1,12 @@
+# Regras de análise de todo o workspace (ADR-0015). Os apps incluem este arquivo e
+# desligam só `public_member_api_docs`.
+include: package:very_good_analysis/analysis_options.11.0.0.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/build/**"
+    - "**/.dart_tool/**"
+    - "node_modules/**"
+    - "tools/design/**"

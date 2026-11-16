@@ -1,0 +1,79 @@
+# Raiz do workspace (Dart pub workspaces + Melos 8). Não é um app nem é publicado.
+# Pacotes e apps entram na lista `workspace` à medida que são criados.
+name: horelia_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+workspace:
+  - packages/horelia_core
+  - packages/horelia_ui
+  - packages/horelia_data
+
+dev_dependencies:
+  melos: ^8.10.1
+  very_good_analysis: ^11.0.0
+
+melos:
+  repository: https://github.com/luiggji/app_horelia
+
+  command:
+    bootstrap:
+      # Versões que todo pacote que declarar a dependência vai usar.
+      environment:
+        sdk: ^3.13.0
+    analyze:
+      fatalInfos: true
+      fatalWarnings: true
+    run:
+      noSelect: true
+
+  # `melos analyze`, `melos format` e `melos test` são comandos prontos do Melos 8.
+  scripts:
+    format:check:
+      description: Falha se algum arquivo Dart não estiver formatado (CI).
+      exec:
+        command: dart format --output=none --set-exit-if-changed .
+
+    test:coverage:
+      description: Testes com cobertura em todos os pacotes e o limite de 80% (domain, presentation e horelia_core).
+      steps:
+        - coverage:dart
+        - coverage:flutter
+        - dart run tools/quality/check_coverage.dart
+
+    coverage:dart:
+      description: Cobertura dos pacotes em Dart puro.
+      private: true
+      exec:
+        command: dart run coverage:test_with_coverage
+        concurrency: 1
+      packageFilters:
+        dirExists: test
+        flutter: false
+
+    coverage:flutter:
+      description: Cobertura dos pacotes Flutter.
+      private: true
+      exec:
+        command: flutter test --coverage
+        concurrency: 1
+      packageFilters:
+        dirExists: test
+        flutter: true
+
+    gen:
+      description: Gera código com build_runner (freezed, json, rotas), na ordem das dependências.
+      exec:
+        command: dart run build_runner build --delete-conflicting-outputs
+        orderDependents: true
+        concurrency: 1
+      packageFilters:
+        dependsOn: build_runner
+
+    gen:check:
+      description: Falha se o código gerado commitado estiver desatualizado (CI).
+      steps:
+        - gen
+        - git diff --exit-code

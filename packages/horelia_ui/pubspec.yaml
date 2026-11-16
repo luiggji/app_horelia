@@ -1,0 +1,16 @@
+name: horelia_ui
+description: Design system da Horélia (tokens, tema, componentes e ícones), a partir de docs/design/design-system.md.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

@@ -17,4 +17,10 @@ commit-msg:
     commitlint:
       run: npx --no -- commitlint --edit {1}
 
-# O pre-push (melos analyze + testes) entra no bloco 2 do Sprint 0, junto com o Melos.
+pre-push:
+  commands:
+    analyze:
+      run: sh tools/hooks/melos.sh analyze
+    test:
+      # Só os pacotes alterados em relação ao remoto e os que dependem deles.
+      run: sh tools/hooks/melos.sh test --diff=origin/main...HEAD --include-dependents

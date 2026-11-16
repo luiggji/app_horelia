@@ -1,0 +1,17 @@
+name: horelia_data
+description: Acesso ao Supabase compartilhado pelos apps (inicialização, sessão e tradução de erros para AppFailure).
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  horelia_core: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

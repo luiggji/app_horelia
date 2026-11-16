@@ -1,0 +1,7 @@
+name: horelia_core
+description: Tipos e regras puras da Horélia (Result, AppFailure, Money, tempo e fuso, validadores). Dart puro, sem Flutter nem Supabase.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
