@@ -207,6 +207,7 @@ Identidade (fonte: questionário do PRD e mockup do dono):
 - Logo: `docs/references/logo/` (`horelia-logo.svg` para fundo claro, `horelia-logo-fundo-escuro.svg`, `horelia-simbolo.svg` para o ícone do app). PNGs prontos para as ferramentas de design em `docs/design/kit/`. O SVG é um redesenho chapado do logo 3D original; acabamento de gráfica e versão de uma cor ficam para um designer. Nunca redesenhar nem distorcer o logo no código.
 - Identidade do salão (decidido, opção B; regras em `DS-02 Identidade do salão`): o salão escolhe **logo, capa, uma cor e uma frase**. No topo do perfil a capa aparece inteira, com o logo (círculo branco com anel na cor do salão), o nome em branco e a frase. **A cor nunca preenche banner, faixa nem área grande:** aparece só em detalhes, como o anel do logo e das fotos da equipe, o marcador das categorias, a borda da resposta do salão nas avaliações, a frase na aba Sobre e um filete no cartão do agendamento. **Botões, seleção, abas, chips e navegação são sempre da paleta Horélia.** As iniciais do salão são escritas na cor dele sobre branco; se a cor não der leitura, o sistema escurece o tom.
 - Fonte da verdade visual: telas da **v2** no Claude Design (canvas "Horélia · telas do app da cliente", páginas "V2"; código em `docs/design/fontes/claude-design-v2/`) + tokens em `horelia_ui`. A v1 (Stitch e Claude Design) fica só como referência (`docs/design/curadoria.md`).
+- Tokens e componentes finais: `docs/design/design-system.md` (cor, texto, espaço, raio, sombra e a lista de componentes com seus estados), desenhados nas folhas `DS-00` a `DS-06` da página "V2 · Design system" do canvas. É a especificação do pacote `horelia_ui`.
 - Toda tela segue `docs/design/padroes-ux.md` (topo, barra inferior fixa, equilíbrio de cor, chips, estados, tamanho 390 × 844) e a direção de estilo elegante, empoderada e delicada (`docs/design/direcao-visual.md`).
 - Carregamento: padrão único em `DS-01 Carregamento` (flor com o ponteiro girando, anel em botões, esqueleto em listas).
 - Splash: versão neutra (fundo off-white, símbolo no centro exato), escolhida pelo dono.
@@ -378,7 +379,7 @@ Plano completo: `docs/research/rea-appbarber-cliente.md`.
 | `docs/engineering/WORKFLOW.md` | git, commits, PR, SDD, testes, QA, CI/CD, release |
 | `docs/research/rea-appbarber-cliente.md` | plano de engenharia reversa do app de referência |
 | `docs/research/appbarber/` | o que já foi observado no AppBarber e o feature map para a Horélia |
-| `docs/design/` | processo, kit, curadoria, direção visual, padrões de UX e fontes das telas (v1 e v2) |
+| `docs/design/` | processo, kit, curadoria, direção visual, padrões de UX, design system (tokens e componentes) e fontes das telas (v1 e v2) |
 | `docs/product/planos.md` | planos, preços, limites, teste, cobrança, atraso e cancelamento |
 | `docs/ROADMAP.md` | fases, Sprint 0 e épicos do MVP do app Cliente |
 | `.specify/memory/constitution.md` | princípios que nenhuma spec ou código pode quebrar |
