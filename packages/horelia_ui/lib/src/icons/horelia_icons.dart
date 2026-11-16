@@ -184,6 +184,20 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // warning
 
+  /// Sem conexão (screen state when the device is offline).
+  static const IconData offline = IconData(
+    0xe4f2,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // wifi-slash
+
+  /// Erro: the error notice (DS-06). Field errors use [warning].
+  static const IconData error = IconData(
+    0xe4e2,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // warning-circle
+
   /// Every icon with its name on the DS-00 sheet, in the order of the sheet.
   static const Map<String, IconData> all = {
     'Início': home,

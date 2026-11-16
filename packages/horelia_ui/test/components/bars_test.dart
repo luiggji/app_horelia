@@ -1,0 +1,250 @@
+import 'dart:async';
+
+import 'package:alchemist/alchemist.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+
+import '../helpers/golden.dart';
+
+const _tabs = [
+  HNavItem(icon: HoreliaIcons.home, label: 'Início'),
+  HNavItem(icon: HoreliaIcons.calendar, label: 'Agendamentos'),
+  HNavItem(icon: HoreliaIcons.discover, label: 'Descobrir'),
+  HNavItem(icon: HoreliaIcons.favorite, label: 'Favoritos'),
+  HNavItem(icon: HoreliaIcons.profile, label: 'Perfil'),
+];
+
+/// A 390 wide frame with the system gesture area of 34 below, as in DS-05.
+Widget phoneBottom(Widget child) => Builder(
+  builder: (context) => MediaQuery(
+    data: MediaQuery.of(context)
+        .copyWith(padding: const EdgeInsets.only(bottom: 34)),
+    child: SizedBox(width: HoreliaSizes.screenWidth, child: child),
+  ),
+);
+
+/// A 390 wide frame on the screen background, for the top bars.
+Widget phoneTop(Widget child) => Builder(
+  builder: (context) => ColoredBox(
+    color: HoreliaColors.of(context).offWhite,
+    child: SizedBox(width: HoreliaSizes.screenWidth, child: child),
+  ),
+);
+
+void main() {
+  void noop() {}
+
+  GoldenTestGroup bottomBars(double textScale) => GoldenTestGroup(
+    columns: 1,
+    children: scenarios(textScale, [
+      (
+        'Navegação',
+        phoneBottom(
+          HBottomNavBar(items: _tabs, currentIndex: 1, onSelected: (_) {}),
+        ),
+      ),
+      (
+        'Ação com resumo',
+        phoneBottom(
+          HActionBar(
+            children: [
+              Expanded(
+                child: Builder(
+                  builder: (context) {
+                    final colors = HoreliaColors.of(context);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '2 serviços · 2h',
+                          style: HoreliaTextStyles.body.copyWith(
+                            color: colors.muted,
+                          ),
+                        ),
+                        Text(
+                          r'R$ 145,00',
+                          style: HoreliaTextStyles.headline.copyWith(
+                            color: colors.plum,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              HButton.primary(
+                label: 'Continuar',
+                onPressed: noop,
+                expand: false,
+              ),
+            ],
+          ),
+        ),
+      ),
+      (
+        'Duas ações',
+        phoneBottom(
+          HActionBar(
+            children: [
+              HButton.text(
+                label: 'Cancelar',
+                onPressed: noop,
+                danger: true,
+                size: HButtonSize.regular,
+              ),
+              Expanded(
+                child: HButton.outline(label: 'Remarcar', onPressed: noop),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ]),
+  );
+
+  GoldenTestGroup topBars(double textScale) => GoldenTestGroup(
+    columns: 1,
+    children: scenarios(textScale, [
+      (
+        'Aba',
+        phoneTop(
+          HTopBar.tab(
+            title: 'Descobrir',
+            trailing: HChip(label: 'Lista', selected: true, onPressed: noop),
+          ),
+        ),
+      ),
+      (
+        'Tela interna',
+        phoneTop(
+          HTopBar.inner(
+            title: 'Seu horário',
+            onBack: noop,
+            actions: const [
+              HTag(
+                label: 'Confirmado',
+                tone: HTagTone.success,
+                icon: HoreliaIcons.selected,
+              ),
+            ],
+          ),
+        ),
+      ),
+      (
+        'Tela interna com ações',
+        phoneTop(
+          HTopBar.inner(
+            title: 'Studio Bela Flor',
+            onBack: noop,
+            actions: [
+              HIconButton(
+                icon: HoreliaIcons.share,
+                label: 'Enviar',
+                onPressed: noop,
+              ),
+              HIconButton(
+                icon: HoreliaIcons.favorite,
+                label: 'Favoritar',
+                onPressed: noop,
+              ),
+            ],
+          ),
+        ),
+      ),
+      ('Sem voltar', phoneTop(const HTopBar.inner(title: 'Notificações'))),
+    ]),
+  );
+
+  group('bar goldens', () {
+    for (final (suffix, scale) in [('', 1.0), ('_large', largeText)]) {
+      unawaited(
+        goldenTest(
+          'bottom bars$suffix',
+          fileName: 'bottom_bars$suffix',
+          builder: () => bottomBars(scale),
+        ),
+      );
+      unawaited(
+        goldenTest(
+          'top bars$suffix',
+          fileName: 'top_bars$suffix',
+          builder: () => topBars(scale),
+        ),
+      );
+    }
+  });
+
+  group('HBottomNavBar', () {
+    testWidgets('reports the tapped tab and marks the active one', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      int? tapped;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: HBottomNavBar(
+              items: _tabs,
+              currentIndex: 1,
+              onSelected: (index) => tapped = index,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Favoritos'));
+
+      expect(tapped, 3);
+      expect(
+        tester.getSemantics(find.text('Agendamentos')),
+        matchesSemantics(
+          label: 'Agendamentos',
+          isButton: true,
+          isSelected: true,
+          hasSelectedState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+  });
+
+  group('HTopBar', () {
+    testWidgets('the back button calls onBack and has a name', (tester) async {
+      var back = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            appBar: HTopBar.inner(title: 'Seu horário', onBack: () => back++),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(HIconButton));
+
+      expect(back, 1);
+      expect(find.bySemanticsLabel('Back'), findsOneWidget);
+      expect(tester.getSize(find.byType(HTopBar)).height, HoreliaSizes.topBar);
+    });
+
+    testWidgets('the title is a header', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(appBar: HTopBar.tab(title: 'Início')),
+        ),
+      );
+
+      expect(
+        tester.getSemantics(find.text('Início')),
+        matchesSemantics(label: 'Início', isHeader: true),
+      );
+      handle.dispose();
+    });
+  });
+}
