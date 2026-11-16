@@ -1,0 +1,24 @@
+import 'package:flutter/widgets.dart';
+
+/// Animation times of `docs/design/design-system.md` (a proposal until the
+/// owner reviews it).
+///
+/// Use [of] instead of the raw values: when the device asks for reduced
+/// motion, every animation becomes instant (CLAUDE.md, section 8).
+abstract final class HoreliaMotion {
+  /// 120 ms: a button darkens and comes back on touch.
+  static const Duration tap = Duration(milliseconds: 120);
+
+  /// 200 ms: chip, tab, switch and chosen item.
+  static const Duration stateChange = Duration(milliseconds: 200);
+
+  /// 280 ms: a sheet rises; a new screen comes in.
+  static const Duration sheet = Duration(milliseconds: 280);
+
+  /// 2.4 s: one turn of the clock hand in the brand loader.
+  static const Duration loaderTurn = Duration(milliseconds: 2400);
+
+  /// [duration], or zero when the device asks for reduced motion.
+  static Duration of(BuildContext context, Duration duration) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+}

@@ -1,2 +1,16 @@
 /// Horélia design system: tokens, theme, components and icons.
+///
+/// The specification is `docs/design/design-system.md`; the drawn sheets are
+/// DS-00 to DS-06 in the V2 canvas.
 library;
+
+export 'src/fonts/horelia_fonts.dart';
+export 'src/icons/horelia_icons.dart';
+export 'src/theme/horelia_theme.dart';
+export 'src/tokens/horelia_colors.dart';
+export 'src/tokens/horelia_motion.dart';
+export 'src/tokens/horelia_radii.dart';
+export 'src/tokens/horelia_shadows.dart';
+export 'src/tokens/horelia_sizes.dart';
+export 'src/tokens/horelia_spacing.dart';
+export 'src/tokens/horelia_text_styles.dart';
