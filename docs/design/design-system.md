@@ -96,7 +96,8 @@ círculo (8 a 22) e ficam fora desta escala.
 - Escala: 4, 8, 12, 16, 20, 24, 32. Meios-passos 6, 10 e 14 só dentro de componente.
 - Tela de referência 390 × 844. Em cima, 47 livres; embaixo, 34.
 - Margem lateral: 20 em listas, 24 em telas de leitura.
-- Área de toque: 44 × 44 no mínimo, mesmo quando o desenho é menor.
+- Área de toque: 48 × 48 no mínimo, mesmo quando o desenho é menor (padrão do Android, que
+  passa do mínimo de 44 da Apple; ADR-0018). As folhas DS ainda mostram 44.
 
 | Peça | Medida |
 |---|---|
@@ -204,7 +205,7 @@ existia. Valem como proposta até a revisão do dono.
 | Contorno e texto tocados | borda e texto escurecem para `raspberryPressed`; o contorno ganha fundo framboesa a 6% |
 | Apagar tocado | o vermelho escurece (tinta a 18% por cima) e a sombra encolhe, como no botão principal |
 | Contorno desligado | borda `line` e texto `muted`, como o principal desligado |
-| Chip de filtro | o desenho tem 40 de altura; 2 em cima e 2 embaixo completam a área de toque de 44 |
+| Área de toque | 48 (ADR-0018): o chip de filtro (40) ganha 4 em cima e 4 embaixo; o chip de horário e o botão compacto (44), 2 e 2; o botão de texto e o de ícone têm 48 |
 | Foco pelo teclado | todo componente tocável mostra o halo `focusRing` quando recebe foco pelo teclado (importa no Negócios, que roda no navegador) |
 | Fonte do aparelho aumentada | o texto do botão quebra em até 3 linhas e o do chip de filtro e da etiqueta em até 2; o título da barra de topo e os nomes da barra de baixo encurtam com reticências, e o leitor de tela lê o nome inteiro |
 | Ícone do erro de campo | o triângulo de atenção, como na DS-03; o círculo com exclamação fica para o aviso de erro (DS-06) |

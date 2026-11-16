@@ -1,6 +1,6 @@
 # Constitution da Horélia
 
-Versão 0.1.1 · ratificação pendente · última alteração 16/11/2026
+Versão 0.1.2 · ratificação pendente · última alteração 16/11/2026
 
 Estes princípios valem para toda spec, plano, tarefa e linha de código. Uma spec ou um
 plano que contradiga um princípio é rejeitado no `/speckit-analyze`. Mudar um princípio
@@ -39,7 +39,7 @@ português (pt-BR), estes sempre por arquivo de tradução.
 ## VI. Experiência completa e acessível
 
 Toda tela tem estados de carregando, vazio e erro, funciona com fonte ampliada e leitor
-de tela, tem área de toque mínima de 44 px e contraste WCAG AA. Só tokens do design
+de tela, tem área de toque mínima de 48 × 48 (ADR-0018) e contraste WCAG AA. Só tokens do design
 system da Horélia: nenhuma cor, fonte ou espaçamento solto.
 
 ## VII. Segurança e privacidade por padrão

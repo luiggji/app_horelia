@@ -188,7 +188,7 @@ Regras:
 7. Dinheiro é `Money` (centavos, `int`). Data e hora são `DateTime` UTC + fuso do estabelecimento; nunca use hora local do aparelho para regra de agenda.
 8. Textos da interface só via `AppLocalizations` (ARB pt-BR). Código, nomes e comentários em inglês.
 9. Cores, fontes, espaçamentos e raios só via tokens de `horelia_ui`. Proibido `Color(0x...)`, `TextStyle(fontSize: ...)` solto ou `EdgeInsets` mágico fora do pacote de UI.
-10. Acessibilidade: `Semantics` em ícones e imagens, área de toque mínima 44×44, suporte a fonte dinâmica, contraste AA.
+10. Acessibilidade: `Semantics` em ícones e imagens, área de toque mínima 48×48 (ADR-0018), suporte a fonte dinâmica, contraste AA.
 11. Navegação só por rotas tipadas do `go_router`. Deep links declarados no router.
 12. Configuração por ambiente via `--dart-define-from-file`. O app só conhece URL e chave pública (anon/publishable) do Supabase. **Nunca** a service role.
 
