@@ -26,7 +26,29 @@ final colors = HoreliaColors.of(context);
 Text('Perto de você', style: HoreliaTextStyles.headline.copyWith(color: colors.plum));
 ```
 
-Os componentes (botões, campos, chips, cartões, barras) entram no bloco 5 do Sprint 0.
+## Componentes
+
+| Componente | Folha | Estados e variações |
+|---|---|---|
+| `HButton` (`.primary`, `.outline`, `.text`) | DS-03 | repouso, tocado, desligado, carregando; `danger` para apagar e cancelar; `compact` (44) |
+| `HIconButton` | DS-05 | ícone de 24 numa área de 44, com nome para o leitor de tela |
+| `HTextField` | DS-03 | vazio, em foco, preenchido, com erro, travado, com prefixo, com ajuda, texto longo |
+| `HChip` | DS-03 | filtro (40) e horário (44), repouso e escolhido |
+| `HTag` | DS-03, DS-06 | destaque, sucesso, alerta e neutra, com ícone opcional |
+| `HCard` | DS-04 | cartão e cartão de destaque, tocável ou não |
+| `HBottomNavBar` | DS-05 | cinco abas, uma ativa |
+| `HActionBar` | DS-05 | com resumo, com duas ações, com um botão |
+| `HTopBar` (`.inner`, `.tab`) | DS-05 | tela interna com voltar, situação ou ações; título de aba |
+| `HBottomSheet` (`.show`) | DS-05 | alça, título, texto e ações; fundo escurecido |
+| `HStateView` | DS-06 | vazio, sem resultado, sem internet, erro |
+| `HBrandLoader`, `HRing`, `HSkeleton` | DS-01 | flor com o ponteiro, anel e esqueleto; parados com "reduzir movimento" |
+| `HLoadingView`, `HSlowLoadingView` | DS-01 | tela cheia e "quando demora" |
+
+Nenhum componente escreve texto da interface: tudo chega por parâmetro, vindo do ARB do
+app. O que as folhas não desenhavam e foi definido aqui está na seção 5 do
+`design-system.md`. A flor do carregador é a imagem do kit sem ponteiros
+(`assets/brand/`, em 72, 144 e 216 px); os ponteiros são desenhados por cima, como na
+DS-01.
 
 ## Fontes e ícones
 
@@ -41,6 +63,7 @@ flutter test                    # testes de unidade e de imagem
 flutter test --update-goldens   # gera de novo as imagens, depois de uma mudança visual de propósito
 ```
 
-As imagens ficam em `test/goldens/`: `ci/` (texto em blocos, roda em qualquer máquina) e
-`linux/` (fontes reais, para comparar com as folhas V2). A página de tokens
+As imagens ficam em `test/goldens/` e `test/components/goldens/`: `ci/` (texto em blocos,
+roda em qualquer máquina) e `linux/` (fontes reais, para comparar com as folhas V2). Cada
+componente tem uma imagem em fonte normal e outra em fonte 2× (`*_large.png`). A página de tokens
 (`test/helpers/tokens_sheet.dart`) é uma cópia da DS-00 feita só com os tokens.

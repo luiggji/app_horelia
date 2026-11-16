@@ -33,6 +33,7 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Sprint 0, bloco 2 (16/11/2026): Flutter 3.47.9, Melos 8, very_good_analysis e os três pacotes vazios (ADR-0015)
 - [x] Sprint 0, bloco 3 (16/11/2026): `horelia_core` com 79 testes e 100% de cobertura; fuso pelo pacote `timezone` (ADR-0016)
 - [x] Sprint 0, bloco 4 (16/11/2026): tokens, tema, fontes e ícones no `horelia_ui`; a página de tokens em Flutter bate com a DS-00 (ADR-0017)
+- [x] Sprint 0, bloco 5 (16/11/2026): 13 componentes no `horelia_ui`, com testes de imagem em fonte normal e 2×, comparados com DS-01, DS-03, DS-05 e DS-06
 
 ### Sprint 0: base técnica
 
@@ -46,7 +47,7 @@ regra de negócio aqui: só fundação. Cada bloco termina num commit (ou poucos
 | 2 ✅ | Workspace Flutter | Flutter stable fixado em `.fvmrc`; `pubspec.yaml` raiz com pub workspaces; Melos com `analyze`, `format`, `test`, `test:coverage` e `gen`; `analysis_options.yaml` comum; `pre-push` do lefthook com `melos run analyze` e testes | `melos bootstrap && melos run analyze && melos run test` passam com os pacotes vazios |
 | 3 ✅ | `horelia_core` | `Result` e `AppFailure` (sealed), `Money` em centavos, hora com fuso do estabelecimento, validadores de nome, celular e e-mail (e também CPF e CNPJ, inclusive o alfanumérico) | testes unitários cobrindo 100% do pacote |
 | 4 ✅ | `horelia_ui`: fundação | os tokens de `design/design-system.md` (cor, texto, espaço, raio, sombra, movimento), o tema claro, as fontes Montserrat e Playfair Display como asset (com a licença OFL), ícones Phosphor (fontes oficiais empacotadas, ADR-0017) | um golden da página de tokens bate com a folha DS-00 renderizada pelo `tools/design/render_v2.cjs` |
-| 5 | `horelia_ui`: primeiros componentes | botão (principal, contorno, texto, apagar, com os quatro estados), campo de texto, chip, etiqueta, cartão, barra de baixo, barra de topo, folha inferior, estado de tela e o carregador da DS-01 | goldens de cada componente em fonte normal e ampliada, comparados com as folhas DS-03 a DS-06 |
+| 5 ✅ | `horelia_ui`: primeiros componentes | botão (principal, contorno, texto, apagar, com os quatro estados), campo de texto, chip, etiqueta, cartão, barra de baixo, barra de topo, folha inferior, estado de tela e o carregador da DS-01 | goldens de cada componente em fonte normal e ampliada, comparados com as folhas DS-03 a DS-06 |
 | 6 | `horelia_data` | bootstrap do Supabase, sessão em `flutter_secure_storage`, tradução de erro do Supabase para `AppFailure` | teste unitário da tradução de erros |
 | 7 | `apps/cliente` | flavors `dev`, `stg` e `prod`; `config/*.example.json`; DI com get_it; rotas tipadas com go_router e a barra das 5 abas; l10n pt-BR; a splash neutra (CLI-01) como primeira tela de verdade; `tools/create_feature.sh` | o app abre no emulador em `dev`, mostra a splash e navega entre as 5 abas (vazias, com estado de "em breve") |
 | 8 | Supabase | `supabase init`, migration de extensões (`btree_gist`, `postgis`, `pg_trgm`, `unaccent`, `pg_cron`, `pgmq`), pgTAP com um teste de exemplo, `seed.sql` vazio; projetos `staging` e `production` em `sa-east-1` | `supabase db reset && supabase test db` passam na máquina e no CI |
@@ -63,9 +64,9 @@ regra de negócio aqui: só fundação. Cada bloco termina num commit (ou poucos
 - Na sua máquina: **Docker** (para o Supabase local) e **Flutter via FVM**, mais um
   emulador Android. O app roda e é testado aí; nesta sessão na nuvem não há Flutter nem
   emulador.
-- Decidir dois pontos pequenos quando chegarmos neles: o pacote de regras de lint (vira
-  ADR, porque é dependência nova) e se o Widgetbook entra já no Sprint 0 (catálogo
-  navegável dos componentes) ou depois.
+- ~~Decidir dois pontos pequenos~~ decididos em 16/11/2026: lint `very_good_analysis`
+  (ADR-0015) e Widgetbook depois, quando houver mais gente olhando os componentes ou
+  quando ele fizer falta.
 - A escolha entre Codemagic e runners macOS do GitHub para o build do iPhone só é
   necessária antes do primeiro TestFlight, na Fase 5.
 

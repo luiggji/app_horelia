@@ -194,10 +194,30 @@ existia. Valem como proposta até a revisão do dono.
 | Aviso rápido | faixa em `ink`, raio 16, acima da barra de baixo, some em 4 s |
 | Tempos de animação | 120, 200 e 280 ms |
 
-## 5. Falta definir
+## 5. Definido ao construir os componentes (bloco 5)
+
+As folhas não desenham estes detalhes; o `horelia_ui` decidiu assim, seguindo o que já
+existia. Valem como proposta até a revisão do dono.
+
+| Peça | Definição |
+|---|---|
+| Contorno e texto tocados | borda e texto escurecem para `raspberryPressed`; o contorno ganha fundo framboesa a 6% |
+| Apagar tocado | o vermelho escurece (tinta a 18% por cima) e a sombra encolhe, como no botão principal |
+| Contorno desligado | borda `line` e texto `muted`, como o principal desligado |
+| Chip de filtro | o desenho tem 40 de altura; 2 em cima e 2 embaixo completam a área de toque de 44 |
+| Foco pelo teclado | todo componente tocável mostra o halo `focusRing` quando recebe foco pelo teclado (importa no Negócios, que roda no navegador) |
+| Fonte do aparelho aumentada | o texto do botão quebra em até 3 linhas e o do chip de filtro e da etiqueta em até 2; o título da barra de topo e os nomes da barra de baixo encurtam com reticências, e o leitor de tela lê o nome inteiro |
+| Ícone do erro de campo | o triângulo de atenção, como na DS-03; o círculo com exclamação fica para o aviso de erro (DS-06) |
+
+Ficaram para quando as telas pedirem: botões redondos (sobre foto, favoritar, filtros),
+entrar com Google e Apple, código de 6 dígitos, busca, alternador, abas, passos, chave,
+caixa de marcar, opção, estrelas, os cartões de lugar, serviço e profissional, linhas de
+lista, avisos e os topos de Início, passo do agendar, perfil rolando e sobre foto.
+
+## 6. Falta definir
 
 - Tema escuro (os tokens têm nome para isso, mas não há tela desenhada).
-- Como cada tela se comporta com a fonte do aparelho aumentada.
+- Como cada tela se comporta com a fonte do aparelho aumentada (os componentes já seguem a regra da seção 5).
 - As palavras que acompanham cada nota de 1 a 4 estrelas (só "Adorei" está nas telas).
 - Ícones próprios dos nichos (hoje os nichos aparecem como foto em círculo).
 - Componentes do app Negócios: entram quando as telas dele forem desenhadas.
