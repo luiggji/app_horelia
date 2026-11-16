@@ -75,6 +75,14 @@ void main() {
       );
     });
 
+    test('conflict codes name the known conflicts', () {
+      expect(ConflictCodes.slotUnavailable, 'slot_unavailable');
+      expect(ConflictCodes.alreadyExists, 'already_exists');
+      expect(ConflictCodes.missingReference, 'missing_reference');
+      expect(ConflictCodes.rateLimited, 'rate_limited');
+      expect(ValidationReason.invalidCode.name, 'invalidCode');
+    });
+
     test('server failures compare their code', () {
       expect(
         const ServerFailure(code: '500'),

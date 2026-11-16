@@ -37,6 +37,27 @@ enum ValidationReason {
 
   /// The IANA time zone name is unknown.
   unknownTimeZone,
+
+  /// The sign-in code is wrong or has expired.
+  invalidCode,
+}
+
+/// Known values of [ConflictFailure.code].
+///
+/// Business rules refused by a database function (RPC) arrive with their own
+/// code, written in the function (ADR-0019), such as `outside_booking_window`.
+abstract final class ConflictCodes {
+  /// The time slot was taken a moment before (agenda exclusion, ADR-0006).
+  static const String slotUnavailable = 'slot_unavailable';
+
+  /// The record already exists (unique constraint).
+  static const String alreadyExists = 'already_exists';
+
+  /// A record this one points to does not exist anymore (foreign key).
+  static const String missingReference = 'missing_reference';
+
+  /// Too many attempts in a short time, such as asking for the sign-in code.
+  static const String rateLimited = 'rate_limited';
 }
 
 /// A typed failure returned inside a `Result` instead of throwing.
