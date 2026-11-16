@@ -20,7 +20,7 @@ o negócio enche a agenda e reduz faltas.
 | Para a cliente | Para o negócio |
 |---|---|
 | Encontrar serviços e profissionais de confiança por perto | Agenda cheia e organizada, sem marcar por WhatsApp |
-| Agendar em poucos toques, com vários serviços no mesmo horário | Menos faltas: sinal via Pix, confirmação de presença e lista de espera |
+| Agendar em poucos toques, com vários serviços no mesmo horário | Menos faltas: lembretes, confirmação de presença e lista de espera |
 | Lembretes, remarcação e cancelamento pelo app | Equipe, serviços, clientes e caixa num só lugar |
 
 Assinatura mensal do estabelecimento, sem taxa sobre o que a cliente paga:
@@ -63,7 +63,7 @@ flowchart LR
     RT["Realtime"]
     EF["Edge Functions"]
   end
-  EF --> X["Pagamentos, WhatsApp,<br/>e-mail e push"]
+  EF --> X["Assinatura do salão, WhatsApp,<br/>e-mail e push"]
 ```
 
 Detalhes em [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) e
@@ -97,15 +97,15 @@ O fluxo completo está em [`docs/engineering/WORKFLOW.md`](docs/engineering/WORK
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | fases e próximos passos |
 | [`docs/architecture/`](docs/architecture/) | system design, modelo de dados e ADRs |
 | [`docs/engineering/WORKFLOW.md`](docs/engineering/WORKFLOW.md) | git, commits, testes, QA e CI/CD |
-| [`docs/design/`](docs/design/) | design system, inventário de telas e prompts de design |
+| [`docs/design/`](docs/design/) | design system, telas V2, padrões de UX e o arquivo no Figma |
 | [`docs/product/decisions.md`](docs/product/decisions.md) | decisões de produto e perguntas abertas |
 | [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | princípios que nenhuma spec ou código pode quebrar |
 
 ## Status
 
 - [x] Fase 0: arquitetura, processo e documentação de base
-- [ ] Fase 0: scaffolding (workspace Flutter, design system, Supabase, CI)
-- [ ] Fase 1: descoberta e design das telas (logo, guia visual e prompts prontos)
+- [x] Fase 1: design de todas as telas do app da cliente (V2) e design system, também no Figma
+- [ ] Fase 0: Sprint 0, a base técnica (workspace Flutter, `horelia_ui`, Supabase, CI), em [`docs/ROADMAP.md`](docs/ROADMAP.md)
 - [ ] Fase 2: núcleo de agenda no banco
 - [ ] Fase 3: app Horélia (cliente)
 - [ ] Fase 4: app Horélia Negócios e admin

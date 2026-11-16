@@ -46,6 +46,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 ## 2. Estado atual
 
 - **Fase:** 0, Fundação (arquitetura, processos e scaffolding). Ainda não há código de app.
+- **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. Próximo passo: o **Sprint 0**, com blocos e critério de pronto em `docs/ROADMAP.md`.
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.
 - **Foco imediato:** app **Cliente** completo, no nível do AppBarber: Cliente. O app

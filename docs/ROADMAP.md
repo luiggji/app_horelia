@@ -1,8 +1,11 @@
 # Roadmap da Horélia
 
-Atualizado em 12/11/2026. Time: um desenvolvedor + Claude Code. Sem datas até o prazo ser
+Atualizado em 16/11/2026. Time: um desenvolvedor + Claude Code. Sem datas até o prazo ser
 definido (pergunta Q8 em `product/decisions.md`). A ordem das fases é a recomendação; o backlog detalhado
 (épico → feature → história → tarefa) será montado com calma, fase a fase.
+
+**Onde estamos:** documentação de base, design de todas as telas do app da cliente (V2),
+design system e cópia no Figma prontos. Próximo passo: **Sprint 0**, logo abaixo.
 
 ---
 
@@ -20,29 +23,50 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [ ] Pedido de marca no INPI
 - [ ] @horelia no Instagram
 
-**Repositório e processo**
+**Já feito**
 
-- [x] `CLAUDE.md`, arquitetura, ADRs, constitution, fluxo de engenharia (este pacote)
-- [x] Repositório criado: `luiggji/app_horelia`
-- [ ] Liberar o repositório para o Claude (GitHub App) e enviar os commits iniciais
-- [ ] Proteção da `main` + Environments `staging` e `production`
-- [ ] `specify init --here --ai claude` (Spec Kit) preservando a constitution
-- [ ] lefthook + commitlint + gitleaks
-- [ ] Template de PR e de issue
-- [ ] release-please (manifest com `cliente`, `negocios`, `supabase`)
+- [x] `CLAUDE.md`, arquitetura, ADRs, constitution, fluxo de engenharia
+- [x] Repositório `luiggji/app_horelia` com o Claude liberado e os commits no remoto
+- [x] Ferramentas de design em `tools/design/` (render das telas V2 e exportação para o Figma, ADR-0012)
+- [x] Permissões do Claude Code no repositório (`.claude/settings.json`): comandos de rotina sem pedir aprovação
 
-**Base técnica**
+### Sprint 0: base técnica
 
-- [ ] Flutter fixado em `.fvmrc`; Dart workspace + Melos
-- [ ] `packages/horelia_core` (Result, AppFailure, Money, ZonedTime, validadores)
-- [ ] `packages/horelia_ui` (tokens, tema, fontes, componentes base, Widgetbook, goldens)
-- [ ] `packages/horelia_data` (bootstrap Supabase, sessão segura, tradução de erros)
-- [ ] `apps/cliente` com flavors `dev`/`stg`/`prod`, splash, rotas, DI, l10n
-- [ ] `tools/create_feature.sh`
-- [ ] Supabase: projetos staging e produção em `sa-east-1`; `supabase/` local com extensões
-      (`btree_gist`, `postgis`, `pg_trgm`, `unaccent`, `pg_cron`, `pgmq`) e pgTAP
-- [ ] Firebase (FCM), Sentry, PostHog
-- [ ] Pipelines `pr.yml` e `main.yml` verdes com um teste de exemplo em cada camada
+Objetivo: deixar o monorepo, o design system em código, o banco local e o CI funcionando,
+com um teste de exemplo em cada camada, para a primeira spec começar sem atrito. Nada de
+regra de negócio aqui: só fundação. Cada bloco termina num commit (ou poucos) na `main`.
+
+| # | Bloco | O que entra | Pronto quando |
+|---|---|---|---|
+| 1 | Processo | `specify init --here --ai claude` preservando a constitution; lefthook com `dart format`, `gitleaks` e `commitlint`; release-please em modo manifest (`cliente`, `negocios`, `supabase`); templates de PR e issue (para quando o PR virar obrigatório) | um commit fora do padrão é recusado na máquina; um segredo de teste é barrado pelo gitleaks |
+| 2 | Workspace Flutter | Flutter stable fixado em `.fvmrc`; `pubspec.yaml` raiz com pub workspaces; Melos com `analyze`, `format`, `test`, `test:coverage` e `gen`; `analysis_options.yaml` comum | `melos bootstrap && melos run analyze && melos run test` passam com os pacotes vazios |
+| 3 | `horelia_core` | `Result` e `AppFailure` (sealed), `Money` em centavos, hora com fuso do estabelecimento, validadores de nome, celular e e-mail | testes unitários cobrindo 100% do pacote |
+| 4 | `horelia_ui`: fundação | os tokens de `design/design-system.md` (cor, texto, espaço, raio, sombra, movimento), o tema claro, as fontes Montserrat e Playfair Display como asset (com a licença OFL), ícones Phosphor | um golden da página de tokens bate com a folha DS-00 renderizada pelo `tools/design/render_v2.cjs` |
+| 5 | `horelia_ui`: primeiros componentes | botão (principal, contorno, texto, apagar, com os quatro estados), campo de texto, chip, etiqueta, cartão, barra de baixo, barra de topo, folha inferior, estado de tela e o carregador da DS-01 | goldens de cada componente em fonte normal e ampliada, comparados com as folhas DS-03 a DS-06 |
+| 6 | `horelia_data` | bootstrap do Supabase, sessão em `flutter_secure_storage`, tradução de erro do Supabase para `AppFailure` | teste unitário da tradução de erros |
+| 7 | `apps/cliente` | flavors `dev`, `stg` e `prod`; `config/*.example.json`; DI com get_it; rotas tipadas com go_router e a barra das 5 abas; l10n pt-BR; a splash neutra (CLI-01) como primeira tela de verdade; `tools/create_feature.sh` | o app abre no emulador em `dev`, mostra a splash e navega entre as 5 abas (vazias, com estado de "em breve") |
+| 8 | Supabase | `supabase init`, migration de extensões (`btree_gist`, `postgis`, `pg_trgm`, `unaccent`, `pg_cron`, `pgmq`), pgTAP com um teste de exemplo, `seed.sql` vazio; projetos `staging` e `production` em `sa-east-1` | `supabase db reset && supabase test db` passam na máquina e no CI |
+| 9 | CI | `pr.yml` e `main.yml` (seção 5 do `engineering/WORKFLOW.md`): commitlint, gitleaks, job Flutter e job Supabase; Environments `staging` e `production` no GitHub | push na `main` fica verde rodando um teste de cada camada |
+| 10 | Observabilidade | Sentry no app, PostHog para eventos e flags, Firebase só para push | um erro de teste chega ao Sentry a partir do app em `dev` (pode ir para o Sprint 1 se as contas atrasarem) |
+
+**O que depende de você antes ou durante o Sprint 0**
+
+- Revisar a V2 dos fluxos D, E e F e o design system (abaixo, na Fase 1). Dá para começar
+  os blocos 1 a 3 antes disso; os blocos 4 e 5 seguem as folhas como estão hoje.
+- Criar as contas gratuitas: **Supabase** (organização Horélia, com os projetos `staging`
+  e `production` em São Paulo), **Sentry**, **PostHog** e **Firebase**. Eu passo o passo
+  a passo de cada uma na hora do bloco.
+- Na sua máquina: **Docker** (para o Supabase local) e **Flutter via FVM**, mais um
+  emulador Android. O app roda e é testado aí; nesta sessão na nuvem não há Flutter nem
+  emulador.
+- Decidir dois pontos pequenos quando chegarmos neles: o pacote de regras de lint (vira
+  ADR, porque é dependência nova) e se o Widgetbook entra já no Sprint 0 (catálogo
+  navegável dos componentes) ou depois.
+- A escolha entre Codemagic e runners macOS do GitHub para o build do iPhone só é
+  necessária antes do primeiro TestFlight, na Fase 5.
+
+**Depois do Sprint 0:** a primeira spec é `specs/001-tenancy` (estabelecimentos, papéis,
+auditoria e o teste de isolamento), início da Fase 2.
 
 ## Fase 1: Descoberta do produto
 
@@ -70,6 +94,7 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [ ] Dono revisa a V2 dos fluxos D (refeito), E e F
 - [x] Design system da v2: tokens e componentes finais em `design/design-system.md` e nas folhas DS-00 a DS-06 do canvas, a partir da conferência das 60 telas
 - [ ] Dono revisa o design system da v2 (em especial o que é novo: botão tocado e desligado, erro de campo, aviso rápido e tempos de animação)
+- [x] Telas V2 e design system importados no Figma como camadas editáveis (`design/README.md`, seção 5)
 - [x] Logo em SVG (`references/logo/`) e kit de anexos para as ferramentas de design (`design/kit/`)
 - [x] Mockup original em `references/mockups/`
 
@@ -90,10 +115,10 @@ Specs de banco que todo o resto usa:
 
 | Épico | Conteúdo | Prioridade |
 |---|---|---|
-| EP-01 Conta e acesso | convidada, telefone + código, Google, e-mail, Apple no iPhone, exclusão de conta | P0 |
+| EP-01 Conta e acesso | convidada, Google, Apple no iPhone, código por e-mail (sem SMS, ADR-0011), exclusão de conta | P0 |
 | EP-02 Início | saudação, busca, nichos, próximos agendamentos, agendar de novo, destaques | P0 |
 | EP-03 Descobrir | busca por serviço, local e disponibilidade; filtros; **mapa dentro do app** | P0 |
-| EP-04 Perfil do estabelecimento | fotos, serviços, equipe, avaliações, políticas, WhatsApp | P0 |
+| EP-04 Perfil do estabelecimento | fotos, serviços, equipe, avaliações, políticas, link discreto de WhatsApp | P0 |
 | EP-05 Agendar | serviço → profissional → data → horário; multi-serviço; política; confirmação | P0 |
 | EP-06 Meus agendamentos | próximos e anteriores, remarcar, cancelar, confirmar presença, lista de espera | P0 |
 | EP-07 Notificações | push, central, lembretes, preferências, horário de silêncio | P0 |

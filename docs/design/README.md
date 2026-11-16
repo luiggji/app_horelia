@@ -163,7 +163,10 @@ referência. Duas diferenças são de propósito e ficam registradas na tela:
 
 ## 7. Inventário de telas do app Cliente
 
-Prioridade provisória, a confirmar na matriz P0/P1/P2.
+Lista usada na primeira rodada, guardada como histórico. A lista final, com as variações
+de cada tela, é a das páginas V2 do canvas e de [`curadoria.md`](curadoria.md): o login
+ficou sem celular e sem SMS (ADR-0011) e o pagamento por Pix (CLI-34) saiu do MVP
+(ADR-0010). Prioridade provisória, a confirmar na matriz P0/P1/P2.
 
 | Código | Tela | Estados e variações | Prioridade |
 |---|---|---|---|
