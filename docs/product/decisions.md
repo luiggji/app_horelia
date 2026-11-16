@@ -185,6 +185,7 @@ ficou sem fechar. Desse registro saem faturamento, caixa, comissão e taxa de fa
 | Q20 | Salão que confirma cada horário à mão: o horário fica reservado por quanto tempo enquanto ele não responde, e o que acontece se não responder? | spec de agendamento |
 | Q19 | Login com Facebook ou outra rede (Instagram, TikTok, Pinterest): só se as clientes pedirem no beta. Não são provedores prontos do Supabase, exceto o Facebook. | depois do beta |
 | Q21 | Cancelamento fora do prazo e falta, sem pagamento no app: o que acontece com a cliente? A tela só avisa e sugere remarcar; não há multa. Decidir se conta como falta, se bloqueia depois de X vezes e se o salão pode impedir o cancelamento pelo app. Junto: quando o pedido de "Confirmar presença" aparece para a cliente e o que acontece se ela não responder. | spec de agendamento |
+| Q23 | Projeto de produção do Supabase: antes de abrir para salões reais, criar um projeto novo para a produção (no Pro, com backup) e deixar o atual como staging, ou o contrário? Hoje há um só projeto, em São Paulo, no plano gratuito (ADR-0021). Recomendação: o atual vira staging, porque já terá dados de teste. | beta com salões reais |
 | Q22 | Conta da cliente: as avaliações continuam no ar sem o nome depois da exclusão da conta? A troca de e-mail é feita pela ajuda ou dentro do app? Como ela recebe a cópia dos dados (LGPD)? As telas mostram uma proposta para cada item. | spec de conta e validação com advogado |
 
 Respondidas em 13/11/2026 (ver 6.1): Q16 (contato com o salão), Q17 (métodos de login) e Q18 (splash).

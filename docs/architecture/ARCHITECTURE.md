@@ -147,7 +147,7 @@ flowchart LR
 
 | Flavor | Backend | Bundle ID | Uso |
 |---|---|---|---|
-| `dev` | Supabase local ou staging | `br.com.horelia.cliente.dev` | desenvolvimento |
+| `dev` | projeto na nuvem (até o beta) ou Supabase local | `br.com.horelia.cliente.dev` | desenvolvimento |
 | `stg` | staging | `br.com.horelia.cliente.stg` | QA, beta interno |
 | `prod` | produção | `br.com.horelia.cliente` | lojas |
 
@@ -469,9 +469,13 @@ Compressão e miniatura no app antes do upload. Limites por plano (CAT-11).
 
 | Ambiente | Supabase | Apps | Quem usa |
 |---|---|---|---|
-| local | `supabase start` (Docker) | flavor `dev` | desenvolvimento |
-| staging | projeto `horelia-staging` | flavor `stg` | QA, beta interno |
-| produção | projeto `horelia-prod` | flavor `prod` | lojas |
+| local | `supabase db start` (Docker) | flavor `dev` | CI, sessões do Claude, quem tiver Docker |
+| staging | projeto na nuvem (hoje o único) | flavors `dev` e `stg` | desenvolvimento, QA, beta interno |
+| produção | projeto próprio, a criar antes do beta aberto | flavor `prod` | lojas |
+
+Até o beta, o plano gratuito da organização só comporta um projeto: ele faz o papel de
+staging e recebe as migrations pelo CI (ADR-0021). A produção ganha um projeto próprio
+antes de receber salões reais (Q23 em `docs/product/decisions.md`).
 
 **Planos e custo.** Desenvolvimento e beta inicial no Supabase Free (staging e produção
 cabem no limite de dois projetos gratuitos). O Free não tem backup automático e pausa

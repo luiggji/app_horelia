@@ -301,6 +301,9 @@ Todo bug corrigido ganha um teste que falhava antes da correção.
 | `db-release.yml` | tag `supabase-v*` | migrations e functions em produção, com aprovação manual (Environment `production`) |
 | `nightly.yml` | agendado | E2E Patrol no emulador Android contra staging; `supabase-security` |
 
+Até o beta, "staging" é o único projeto do Supabase na nuvem e não há deploy de
+produção: o projeto de produção vem antes do beta aberto (ADR-0021).
+
 ### 5.2 Job Flutter (por pacote alterado)
 
 ```yaml
