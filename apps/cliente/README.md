@@ -11,9 +11,12 @@ ADR-0020; as regras de arquitetura, no `CLAUDE.md` (seção 6).
    cp config/dev.example.json config/dev.json
    ```
 
-   O `dev` aponta para o Supabase local (`supabase start`, a partir do bloco 8). No
-   emulador Android, o endereço é `10.0.2.2`; no simulador do iPhone e na web, troque por
-   `127.0.0.1`. Só a chave **publicável** entra aqui: o app recusa a chave secreta.
+   Até o beta, `dev` e `stg` usam o mesmo projeto do Supabase na nuvem (ADR-0021):
+   preencha o endereço e a chave publicável, que ficam no painel do Supabase, em
+   Project Settings, na parte de API Keys. Só a chave **publicável** entra aqui: o app
+   recusa a chave secreta. Para usar o Supabase local (Docker), troque pelo endereço que
+   o `npx supabase db start` mostra (`10.0.2.2` no emulador Android, `127.0.0.1` no
+   simulador do iPhone e na web).
 
 2. Rode no emulador ou no celular:
 
