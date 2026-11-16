@@ -30,6 +30,7 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Ferramentas de design em `tools/design/` (render das telas V2 e exportação para o Figma, ADR-0012)
 - [x] Permissões do Claude Code no repositório (`.claude/settings.json`): comandos de rotina sem pedir aprovação
 - [x] Sprint 0, bloco 1 (16/11/2026): Spec Kit 1.4.0, hooks locais, release-please e templates (ADR-0014)
+- [x] Sprint 0, bloco 2 (16/11/2026): Flutter 3.47.9, Melos 8, very_good_analysis e os três pacotes vazios (ADR-0015)
 
 ### Sprint 0: base técnica
 
@@ -40,7 +41,7 @@ regra de negócio aqui: só fundação. Cada bloco termina num commit (ou poucos
 | # | Bloco | O que entra | Pronto quando |
 |---|---|---|---|
 | 1 ✅ | Processo | `specify init --here --force --integration claude` preservando a constitution; lefthook com `dart format`, `gitleaks` e `commitlint`; release-please em modo manifest (`cliente`, `negocios`, `supabase`); templates de PR e issue (para quando o PR virar obrigatório) | um commit fora do padrão é recusado na máquina; um segredo de teste é barrado pelo gitleaks |
-| 2 | Workspace Flutter | Flutter stable fixado em `.fvmrc`; `pubspec.yaml` raiz com pub workspaces; Melos com `analyze`, `format`, `test`, `test:coverage` e `gen`; `analysis_options.yaml` comum; `pre-push` do lefthook com `melos run analyze` e testes | `melos bootstrap && melos run analyze && melos run test` passam com os pacotes vazios |
+| 2 ✅ | Workspace Flutter | Flutter stable fixado em `.fvmrc`; `pubspec.yaml` raiz com pub workspaces; Melos com `analyze`, `format`, `test`, `test:coverage` e `gen`; `analysis_options.yaml` comum; `pre-push` do lefthook com `melos run analyze` e testes | `melos bootstrap && melos run analyze && melos run test` passam com os pacotes vazios |
 | 3 | `horelia_core` | `Result` e `AppFailure` (sealed), `Money` em centavos, hora com fuso do estabelecimento, validadores de nome, celular e e-mail | testes unitários cobrindo 100% do pacote |
 | 4 | `horelia_ui`: fundação | os tokens de `design/design-system.md` (cor, texto, espaço, raio, sombra, movimento), o tema claro, as fontes Montserrat e Playfair Display como asset (com a licença OFL), ícones Phosphor | um golden da página de tokens bate com a folha DS-00 renderizada pelo `tools/design/render_v2.cjs` |
 | 5 | `horelia_ui`: primeiros componentes | botão (principal, contorno, texto, apagar, com os quatro estados), campo de texto, chip, etiqueta, cartão, barra de baixo, barra de topo, folha inferior, estado de tela e o carregador da DS-01 | goldens de cada componente em fonte normal e ampliada, comparados com as folhas DS-03 a DS-06 |
