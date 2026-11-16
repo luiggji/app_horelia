@@ -207,6 +207,7 @@ Identidade (fonte: questionário do PRD e mockup do dono):
 - Logo: `docs/references/logo/` (`horelia-logo.svg` para fundo claro, `horelia-logo-fundo-escuro.svg`, `horelia-simbolo.svg` para o ícone do app). PNGs prontos para as ferramentas de design em `docs/design/kit/`. O SVG é um redesenho chapado do logo 3D original; acabamento de gráfica e versão de uma cor ficam para um designer. Nunca redesenhar nem distorcer o logo no código.
 - Identidade do salão (decidido, opção B; regras em `DS-02 Identidade do salão`): o salão escolhe **logo, capa, uma cor e uma frase**. No topo do perfil a capa aparece inteira, com o logo (círculo branco com anel na cor do salão), o nome em branco e a frase. **A cor nunca preenche banner, faixa nem área grande:** aparece só em detalhes, como o anel do logo e das fotos da equipe, o marcador das categorias, a borda da resposta do salão nas avaliações, a frase na aba Sobre e um filete no cartão do agendamento. **Botões, seleção, abas, chips e navegação são sempre da paleta Horélia.** As iniciais do salão são escritas na cor dele sobre branco; se a cor não der leitura, o sistema escurece o tom.
 - Fonte da verdade visual: telas da **v2** no Claude Design (canvas "Horélia · telas do app da cliente", páginas "V2"; código em `docs/design/fontes/claude-design-v2/`) + tokens em `horelia_ui`. A v1 (Stitch e Claude Design) fica só como referência (`docs/design/curadoria.md`).
+- Para ver uma tela como imagem ou comparar com o Flutter: `node tools/design/render_v2.cjs [prefixo]` (PNG em `build/design/v2`; passos em `tools/design/README.md`).
 - Tokens e componentes finais: `docs/design/design-system.md` (cor, texto, espaço, raio, sombra e a lista de componentes com seus estados), desenhados nas folhas `DS-00` a `DS-06` da página "V2 · Design system" do canvas. É a especificação do pacote `horelia_ui`.
 - Toda tela segue `docs/design/padroes-ux.md` (topo, barra inferior fixa, equilíbrio de cor, chips, estados, tamanho 390 × 844) e a direção de estilo elegante, empoderada e delicada (`docs/design/direcao-visual.md`).
 - Carregamento: padrão único em `DS-01 Carregamento` (flor com o ponteiro girando, anel em botões, esqueleto em listas).
@@ -319,7 +320,7 @@ Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supab
 | Design system e tokens | `design:design-system` |
 | Acessibilidade de uma tela | `design:accessibility-review` |
 | Microcopy, erros, estados vazios | `design:ux-copy` |
-| Figma (quando houver arquivo) | `anthropic-skills:figma-design-workflows`. Atenção: na conta atual (plano Starter, assento View) o conector do Figma permite só 6 chamadas por mês; não gaste chamadas sem necessidade (ver `docs/design/README.md`) |
+| Figma | `anthropic-skills:figma-design-workflows`. Arquivo "Horélia · App da cliente (V2)" (https://www.figma.com/design/6UWXXucDwVZwoYSscSCEEW), só vitrine. Na conta atual (plano Starter, assento View) o conector permite até 20 leituras por mês; escrever não conta. Leia as telas do repositório, não do Figma (ver `docs/design/README.md`) |
 | Engenharia reversa do app de referência | `anthropic-skills:reverse-engineer-anything` (REA) |
 | Integração de pagamento | `anthropic-skills:payment-integration` |
 | Bug sem causa óbvia | `engineering:debug` |
