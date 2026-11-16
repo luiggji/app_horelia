@@ -1,0 +1,16 @@
+{
+  "name": "horelia-design-tools",
+  "private": true,
+  "description": "Render the V2 design sources to PNG and export them as editable SVG for Figma. Development only; never shipped in the apps.",
+  "scripts": {
+    "render": "node render_v2.cjs",
+    "render:figma": "node render_v2.cjs --scale 2 --max-px 4096",
+    "bundle": "esbuild dom-to-svg-entry.js --bundle --format=iife --outfile=.cache/dom-to-svg.js",
+    "export:figma": "npm run bundle && node export_svg.cjs"
+  },
+  "devDependencies": {
+    "dom-to-svg": "0.12.2",
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0"
+  }
+}

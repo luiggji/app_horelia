@@ -52,3 +52,6 @@ research-artifacts/
 
 # Claude Code (configuração pessoal)
 .claude/settings.local.json
+
+# Ferramentas de design (bundle gerado)
+tools/design/.cache/
