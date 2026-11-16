@@ -37,7 +37,8 @@ matriz de prioridades (P0/P1/P2) ainda sem resposta.
 | Lembrete da cliente | A cliente escolhe a antecedência do lembrete (24 h, 6 h, 2 h, 30 min), como no AppBarber. | ✅ |
 | Design | Gerar as telas no Stitch e no Claude Design, consolidar no Figma e implementar com fidelidade. | ✅ |
 | Negócios no beta (16/11/2026) | Só na web, com o mesmo código Flutter, instalável na tela inicial. Android e iOS vão para as lojas quando o beta abrir (ADR-0013). | ✅ |
-| CNPJ e contas de loja (16/11/2026) | O beta pode começar com contas pessoais na Apple e no Google. O CNPJ é obrigatório antes da primeira cobrança de um salão. | 🟡 |
+| CNPJ e contas de loja (16/11/2026) | O beta pode começar com contas pessoais na Apple e no Google. O CNPJ **da Horélia** é obrigatório antes da primeira cobrança de um salão. | 🟡 |
+| CNPJ do salão (16/11/2026) | **Opcional.** Salão pequeno, em casa, ou profissional autônoma se cadastra com o CPF da dona. Quem tem CNPJ informa o CNPJ (o formato com letras também vale). | ✅ |
 
 Sobre o plano gratuito do Supabase: serve para desenvolver e para o beta inicial. Ele não
 tem backup automático e pausa projetos sem uso por uma semana, então a produção sobe para
@@ -109,7 +110,7 @@ o plano Pro antes de receber dados reais de salões (detalhes na arquitetura, se
 
 | ID | Decisão | Status |
 |---|---|---|
-| EST-01 | Obrigatório para criar: nome fantasia, CNPJ ou CPF, endereço com mapa, telefone/WhatsApp, e-mail, nichos, horário de funcionamento. Dados de recebimento só ao ativar pagamentos online. | ✅ |
+| EST-01 | Obrigatório para criar: nome fantasia, CNPJ ou CPF (CNPJ opcional: sem ele, vale o CPF da dona), endereço com mapa, telefone/WhatsApp, e-mail, nichos, horário de funcionamento. Dados de recebimento só ao ativar pagamentos online. | ✅ |
 | EST-02 | Perfil público: logo e capa, galeria, descrição, redes sociais, comodidades, formas de pagamento, políticas. | ✅ |
 | EST-03 | Página web pública para o link da bio, com agendamento pela web. | ❓ sem resposta (assumido: página pública P0 com link para o app; agendamento web P1) |
 | EST-04 | Link `horelia.com.br/nome-do-salao`. | ✅ |
@@ -153,7 +154,7 @@ O dono revisou 39 das 41 telas (detalhes em `docs/design/curadoria.md`). Decisõ
 | Perfil da profissional | Tela simples (foto, especialidades, portfólio), sem selos. Avaliar se entra no MVP. | 🟡 |
 | Mapa | Dentro do app, na aba Descobrir, já no MVP. | ✅ |
 | Cadastro da cliente | Prático: só nome e celular. Sem CPF, porque não há pagamento. | 🟡 confirmar |
-| Cadastro do negócio | Nome, CPF ou CNPJ, endereço, telefone, nichos e horários, com aprovação manual. Sem envio de documento no piloto. | 🟡 confirmar |
+| Cadastro do negócio | Nome, CPF ou CNPJ, endereço, telefone, nichos e horários, com aprovação manual. Sem envio de documento no piloto. CNPJ opcional, para caber o salão em casa (confirmado em 16/11/2026). | ✅ |
 | Login | Google, Apple (só no iPhone) e código de 6 dígitos por e-mail, pelo Supabase Auth com o Resend. **Sem SMS** na primeira versão, por causa do custo (ADR-0011). | ✅ |
 | Celular no cadastro | Pedido como "Celular com WhatsApp", sem conferência por código. Serve para o salão e para os lembretes. | ✅ |
 | Splash | Versão A, neutra: fundo off-white e símbolo no centro. A versão B (rosé) foi descartada. | ✅ |
