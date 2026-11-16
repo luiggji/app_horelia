@@ -10,3 +10,9 @@ analyzer:
     - "**/.dart_tool/**"
     - "node_modules/**"
     - "tools/design/**"
+
+linter:
+  rules:
+    # A sintaxe nova de construtor do Dart 3.13 (`new nome(...)`) fica para
+    # quando o freezed e o json_serializable a suportarem (ADR-0015).
+    unnecessary_type_name_in_constructor: false

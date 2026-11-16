@@ -1,0 +1,116 @@
+import 'package:horelia_core/horelia_core.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('AppFailure', () {
+    test('failures without fields are equal when they have the same type', () {
+      expect(const NetworkFailure(), const NetworkFailure());
+      expect(const NetworkFailure().hashCode, const NetworkFailure().hashCode);
+      expect(const NetworkFailure(), isNot(const NotFoundFailure()));
+    });
+
+    test('cause and stack trace are not part of equality', () {
+      final withCause = NetworkFailure(
+        cause: Exception('timeout'),
+        stackTrace: StackTrace.current,
+      );
+
+      expect(withCause, const NetworkFailure());
+      expect(withCause.cause, isA<Exception>());
+      expect(withCause.stackTrace, isNotNull);
+    });
+
+    test('conflict failures compare their code', () {
+      expect(
+        const ConflictFailure(code: 'slot_unavailable'),
+        const ConflictFailure(code: 'slot_unavailable'),
+      );
+      expect(
+        const ConflictFailure(code: 'slot_unavailable').hashCode,
+        const ConflictFailure(code: 'slot_unavailable').hashCode,
+      );
+      expect(
+        const ConflictFailure(code: 'slot_unavailable'),
+        isNot(const ConflictFailure()),
+      );
+    });
+
+    test('validation failures compare field and reason', () {
+      const failure = ValidationFailure(
+        field: 'phone',
+        reason: ValidationReason.notMobile,
+      );
+
+      expect(
+        failure,
+        const ValidationFailure(
+          field: 'phone',
+          reason: ValidationReason.notMobile,
+        ),
+      );
+      expect(
+        failure.hashCode,
+        const ValidationFailure(
+          field: 'phone',
+          reason: ValidationReason.notMobile,
+        ).hashCode,
+      );
+      expect(
+        failure,
+        isNot(
+          const ValidationFailure(
+            field: 'email',
+            reason: ValidationReason.notMobile,
+          ),
+        ),
+      );
+      expect(
+        failure,
+        isNot(
+          const ValidationFailure(
+            field: 'phone',
+            reason: ValidationReason.required,
+          ),
+        ),
+      );
+    });
+
+    test('server failures compare their code', () {
+      expect(
+        const ServerFailure(code: '500'),
+        const ServerFailure(code: '500'),
+      );
+      expect(
+        const ServerFailure(code: '500').hashCode,
+        const ServerFailure(code: '500').hashCode,
+      );
+      expect(const ServerFailure(code: '500'), isNot(const ServerFailure()));
+    });
+
+    test('toString names the failure and never the typed value', () {
+      expect(const NetworkFailure().toString(), 'NetworkFailure');
+      expect(
+        const UnauthenticatedFailure().toString(),
+        'UnauthenticatedFailure',
+      );
+      expect(const PermissionFailure().toString(), 'PermissionFailure');
+      expect(const NotFoundFailure().toString(), 'NotFoundFailure');
+      expect(
+        const ConflictFailure(code: 'slot_unavailable').toString(),
+        'ConflictFailure(slot_unavailable)',
+      );
+      expect(
+        const ValidationFailure(
+          field: 'email',
+          reason: ValidationReason.invalidFormat,
+        ).toString(),
+        'ValidationFailure(email: invalidFormat)',
+      );
+      expect(
+        const ServerFailure(code: '23505').toString(),
+        'ServerFailure(23505)',
+      );
+      expect(const UnexpectedFailure().toString(), 'UnexpectedFailure');
+    });
+  });
+}
