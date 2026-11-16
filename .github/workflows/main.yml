@@ -1,0 +1,131 @@
+# Every push to main (docs/engineering/WORKFLOW.md, section 5; ADR-0022): the
+# commit messages, the shared checks, the Android stg build and, until the beta, the
+# migrations on the single cloud project, which plays the staging role (ADR-0021).
+name: main
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# Runs wait for each other instead of being cancelled: a migration push must
+# never stop halfway.
+concurrency:
+  group: main
+  cancel-in-progress: false
+
+jobs:
+  commits:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Every pushed commit follows Conventional Commits
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            npx --no -- commitlint --from "$AFTER~1" --to "$AFTER" --verbose
+          else
+            npx --no -- commitlint --from "$BEFORE" --to "$AFTER" --verbose
+          fi
+
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  android:
+    needs: checks
+    if: needs.checks.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Read the Flutter version from .fvmrc
+        id: fvm
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      # The project URL and the publishable key are Environment variables, not
+      # secrets: both ship inside the app anyway. Without them the build still
+      # runs, with the example values, to check the Android setup.
+      - name: Write config/stg.json
+        working-directory: apps/cliente
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            jq -n --arg url "$SUPABASE_URL" --arg key "$SUPABASE_PUBLISHABLE_KEY" \
+              '{SUPABASE_URL: $url, SUPABASE_PUBLISHABLE_KEY: $key}' > config/stg.json
+          else
+            echo "::warning::SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY missing in the staging Environment; building with the example config."
+            cp config/stg.example.json config/stg.json
+          fi
+      - name: Build the stg APK
+        working-directory: apps/cliente
+        run: flutter build apk --release --flavor stg -t lib/main_stg.dart --dart-define-from-file=config/stg.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: horelia-cliente-stg
+          path: apps/cliente/build/app/outputs/flutter-apk/app-stg-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  migrations:
+    needs: checks
+    if: needs.checks.outputs.migrations == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Check the credentials of the staging Environment
+        id: credentials
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ] && [ -n "$SUPABASE_PROJECT_REF" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD or SUPABASE_PROJECT_REF missing in the staging Environment; migrations not pushed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.credentials.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.credentials.outputs.ready == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.credentials.outputs.ready == 'true'
+        run: npm ci --ignore-scripts
+      - name: Migrations that will be applied
+        if: steps.credentials.outputs.ready == 'true'
+        run: npx --no -- supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --dry-run --yes
+      - name: Push the migrations
+        if: steps.credentials.outputs.ready == 'true'
+        run: npx --no -- supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes

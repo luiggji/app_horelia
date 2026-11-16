@@ -1,0 +1,124 @@
+# Checks shared by pr.yml and main.yml (docs/engineering/WORKFLOW.md, section 5; ADR-0022).
+# Each part runs only when its files changed, to save the Actions minutes of the
+# private repository. A manual run (workflow_dispatch) runs everything.
+name: checks
+
+on:
+  workflow_call:
+    outputs:
+      android:
+        description: Whether the Android app should be built.
+        value: ${{ jobs.changes.outputs.android }}
+      migrations:
+        description: Whether the migrations should be pushed to the cloud project.
+        value: ${{ jobs.changes.outputs.migrations }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      flutter: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.flutter == 'true' }}
+      supabase: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.supabase == 'true' }}
+      android: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.android == 'true' }}
+      migrations: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.migrations == 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            flutter:
+              - 'apps/**'
+              - 'packages/**'
+              - 'pubspec.yaml'
+              - 'pubspec.lock'
+              - 'analysis_options.yaml'
+              - '.fvmrc'
+              - 'tools/quality/**'
+              - '.github/workflows/checks.yml'
+            supabase:
+              - 'supabase/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - '.github/workflows/checks.yml'
+            android:
+              - 'apps/cliente/**'
+              - 'packages/**'
+              - 'pubspec.lock'
+              - '.fvmrc'
+              - '.github/workflows/main.yml'
+            migrations:
+              - 'supabase/migrations/**'
+              - '.github/workflows/main.yml'
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # Built from source: the Go checksum database vouches for the module.
+      - name: Install gitleaks
+        run: go install github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: Scan the whole history
+        run: |
+          "$(go env GOPATH)/bin/gitleaks" git --redact --verbose .
+
+  flutter:
+    needs: changes
+    if: needs.changes.outputs.flutter == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read the Flutter version from .fvmrc
+        id: fvm
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Format
+        run: dart run melos run format:check
+      - name: Analyze (fails on info and warning)
+        run: dart run melos analyze
+      - name: Generated code is up to date
+        run: dart run melos run gen:check
+      - name: Tests, goldens and the 80% coverage gate
+        run: dart run melos run test:coverage
+      - name: Keep the golden failures
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-failures
+          path: packages/*/test/**/failures/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  supabase:
+    needs: changes
+    if: needs.changes.outputs.supabase == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      # The pinned Supabase CLI of package.json (ADR-0021), without install scripts.
+      - run: npm ci --ignore-scripts
+      - name: Start Postgres and apply the migrations and the seed
+        run: npx --no -- supabase db start
+      - name: pgTAP
+        run: npx --no -- supabase test db
+      - name: Lint our schema
+        run: npx --no -- supabase db lint --schema public --fail-on error
