@@ -326,6 +326,7 @@ GitHub Actions (especificação completa em `docs/engineering/WORKFLOW.md`):
 - **Push na `main`:** tudo acima + build Android `stg` + migrations e functions em **staging** + distribuição interna.
 - **Release (tag do release-please):** build `prod` Android/iOS → Play (teste interno) e TestFlight; migrations em **produção** com aprovação manual (GitHub Environment).
 - **Noturno:** E2E Patrol em emulador.
+- Hoje existem `checks.yml`, `pr.yml`, `main.yml` e `release-please.yml`. Cada área só roda quando os arquivos dela mudam (repositório privado, cerca de 2.000 minutos por mês) e as ações são fixadas pelo hash do commit (ADR-0022). Onde vai cada chave: `docs/engineering/chaves-e-segredos.md`.
 
 Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supabase. Até o beta, há um só projeto na nuvem, no papel de staging; a produção ganha o seu antes de receber salões reais (ADR-0021, Q23).
 
@@ -414,6 +415,7 @@ Plano completo: `docs/research/rea-appbarber-cliente.md`.
 | `docs/architecture/ARCHITECTURE.md` | system design, modelo de dados, fluxos, ambientes, NFRs |
 | `docs/architecture/adr/` | decisões de arquitetura (ADR-0001 em diante) |
 | `docs/engineering/WORKFLOW.md` | git, commits, PR, SDD, testes, QA, CI/CD, release |
+| `docs/engineering/chaves-e-segredos.md` | onde vai cada chave: config do app, GitHub Environments, Supabase |
 | `docs/research/rea-appbarber-cliente.md` | plano de engenharia reversa do app de referência |
 | `docs/research/appbarber/` | o que já foi observado no AppBarber e o feature map para a Horélia |
 | `docs/design/` | processo, kit, curadoria, direção visual, padrões de UX, design system (tokens e componentes) e fontes das telas (v1 e v2) |
