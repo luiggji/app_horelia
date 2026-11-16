@@ -129,7 +129,7 @@ ela sai para `packages/`. Por isso `domain/` é sempre Dart puro, sem Flutter ne
 
 ## 5. Comandos
 
-Já existem (blocos 1 a 7 do Sprint 0):
+Já existem (blocos 1 a 8 do Sprint 0):
 
 ```bash
 npm install                          # liga os hooks (lefthook + commitlint); precisa de Node 22.12+ e do gitleaks
@@ -156,17 +156,21 @@ flutter run -d chrome -t lib/main_dev.dart --dart-define-from-file=config/dev.js
 
 Sem o Melos global, use `fvm dart run melos <comando>` (é o que os hooks fazem).
 
-> Os de baixo são criados no bloco 8 do Sprint 0. Mantenha esta seção atualizada.
+Supabase (CLI 3.2.0 do `package.json`, na raiz; detalhes em `supabase/README.md`):
 
 ```bash
-supabase start                       # Postgres local (precisa de Docker)
-supabase db reset                    # recria o banco local com migrations + seed
-supabase test db                     # roda pgTAP
-supabase gen types dart              # tipos (se adotarmos geração) ou typescript para functions
+npx supabase migration new <nome>    # nova migration em supabase/migrations
+npx supabase db start                # Postgres local (precisa de Docker)
+npx supabase db reset                # recria o banco local com migrations + seed
+npx supabase test db                 # roda pgTAP (inclui as guardas de RLS, search_path e GRANT)
+npx supabase db lint --schema public --fail-on error
 ```
 
-Sessão na nuvem sem Docker: não dá para rodar `supabase start`. Nesse caso, valide
-migrations e pgTAP pelo CI e avise que não rodou localmente.
+Até o beta, o app usa o único projeto na nuvem (ADR-0021); a máquina do dono não precisa
+de Docker. Na sessão do Claude na nuvem, ligue o Docker com `dockerd` e use as imagens do
+Docker Hub (`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`). Se o Docker não subir, valide
+migrations e pgTAP pelo CI e avise que não rodou localmente. O Claude nunca aplica
+migration na nuvem.
 
 ## 6. App Flutter: regras de arquitetura
 
@@ -323,7 +327,7 @@ GitHub Actions (especificação completa em `docs/engineering/WORKFLOW.md`):
 - **Release (tag do release-please):** build `prod` Android/iOS → Play (teste interno) e TestFlight; migrations em **produção** com aprovação manual (GitHub Environment).
 - **Noturno:** E2E Patrol em emulador.
 
-Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supabase.
+Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supabase. Até o beta, há um só projeto na nuvem, no papel de staging; a produção ganha o seu antes de receber salões reais (ADR-0021, Q23).
 
 ## 13. Segurança e LGPD
 

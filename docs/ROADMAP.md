@@ -37,6 +37,7 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Área de toque de 48 em todos os componentes, conferida contra o padrão do Android e do iPhone (ADR-0018)
 - [x] Sprint 0, bloco 6 (16/11/2026): `horelia_data` com configuração segura, sessão no armazenamento seguro e tradução de erros do Supabase, 99% de cobertura (ADR-0019)
 - [x] Sprint 0, bloco 7 (16/11/2026): `apps/cliente` abre com a splash da CLI-01 e navega entre as 5 abas; flavors no Android, ícone e splash do sistema, `tools/create_feature.sh` (ADR-0020). Conferido na web; o emulador fica com o dono
+- [x] Sprint 0, bloco 8 (16/11/2026): `supabase/` com as extensões, GRANT explícito por padrão e testes pgTAP de guarda (RLS, `search_path`, GRANT), conferidos num Supabase local; um só projeto na nuvem até o beta (ADR-0021)
 
 ### Sprint 0: base técnica
 
@@ -53,20 +54,20 @@ regra de negócio aqui: só fundação. Cada bloco termina num commit (ou poucos
 | 5 ✅ | `horelia_ui`: primeiros componentes | botão (principal, contorno, texto, apagar, com os quatro estados), campo de texto, chip, etiqueta, cartão, barra de baixo, barra de topo, folha inferior, estado de tela e o carregador da DS-01 | goldens de cada componente em fonte normal e ampliada, comparados com as folhas DS-03 a DS-06 |
 | 6 ✅ | `horelia_data` | bootstrap do Supabase, sessão em `flutter_secure_storage`, tradução de erro do Supabase para `AppFailure` | teste unitário da tradução de erros |
 | 7 ✅ | `apps/cliente` | flavors `dev`, `stg` e `prod`; `config/*.example.json`; DI com get_it; rotas tipadas com go_router e a barra das 5 abas; l10n pt-BR; a splash neutra (CLI-01) como primeira tela de verdade; `tools/create_feature.sh` | o app abre no emulador em `dev`, mostra a splash e navega entre as 5 abas (vazias, com estado de "em breve") |
-| 8 | Supabase | `supabase init`, migration de extensões (`btree_gist`, `postgis`, `pg_trgm`, `unaccent`, `pg_cron`, `pgmq`), pgTAP com um teste de exemplo, `seed.sql` vazio; projetos `staging` e `production` em `sa-east-1` | `supabase db reset && supabase test db` passam na máquina e no CI |
-| 9 | CI | `pr.yml` e `main.yml` (seção 5 do `engineering/WORKFLOW.md`): commitlint, gitleaks, job Flutter e job Supabase; Environments `staging` e `production` no GitHub | push na `main` fica verde rodando um teste de cada camada |
+| 8 ✅ | Supabase | `supabase init`, migration de extensões (`btree_gist`, `postgis`, `pg_trgm`, `unaccent`, `pg_cron`, `pgmq`), pgTAP com um teste de exemplo, `seed.sql` vazio; projetos `staging` e `production` em `sa-east-1` (até o beta, um só projeto, ADR-0021) | `supabase db reset && supabase test db` passam na máquina e no CI |
+| 9 | CI | `pr.yml` e `main.yml` (seção 5 do `engineering/WORKFLOW.md`): commitlint, gitleaks, job Flutter e job Supabase; Environment `staging` no GitHub (o de `production` vem com o projeto de produção, ADR-0021) | push na `main` fica verde rodando um teste de cada camada |
 | 10 | Observabilidade | Sentry no app, PostHog para eventos e flags, Firebase só para push | um erro de teste chega ao Sentry a partir do app em `dev` (pode ir para o Sprint 1 se as contas atrasarem) |
 
 **O que depende de você antes ou durante o Sprint 0**
 
 - Revisar a V2 dos fluxos D, E e F e o design system (abaixo, na Fase 1). Dá para começar
   os blocos 1 a 3 antes disso; os blocos 4 e 5 seguem as folhas como estão hoje.
-- Criar as contas gratuitas: **Supabase** (organização Horélia, com os projetos `staging`
-  e `production` em São Paulo), **Sentry**, **PostHog** e **Firebase**. Eu passo o passo
-  a passo de cada uma na hora do bloco.
-- Na sua máquina: **Docker** (para o Supabase local) e **Flutter via FVM**, mais um
-  emulador Android. O app roda e é testado aí; nesta sessão na nuvem não há Flutter nem
-  emulador.
+- Criar as contas gratuitas: **Supabase** (feito: um projeto em São Paulo; a produção
+  ganha o seu antes do beta aberto, Q23), **Sentry**, **PostHog** e **Firebase**. Eu
+  passo o passo a passo de cada uma na hora do bloco.
+- Na sua máquina: **Flutter via FVM** e um celular Android por USB (ou emulador). O app
+  roda e é testado aí. Docker é opcional: o app usa o Supabase na nuvem, e os testes do
+  banco rodam no CI e nas sessões do Claude (ADR-0021).
 - ~~Decidir dois pontos pequenos~~ decididos em 16/11/2026: lint `very_good_analysis`
   (ADR-0015) e Widgetbook depois, quando houver mais gente olhando os componentes ou
   quando ele fizer falta.
