@@ -111,9 +111,10 @@ apps/negocios       ─┼─ dependem de ─▶ packages/horelia_ui ─▶ pack
 admin (opcional)    ─┘                packages/horelia_data ─▶ packages/horelia_core
 ```
 
-- `horelia_core` (Dart puro): `Result<T>`, `AppFailure`, `Money`, `ZonedTime` (UTC + fuso
-  IANA do estabelecimento), validadores (CPF, CNPJ, telefone BR), `Env`, `Logger`,
-  interfaces de analytics e crash.
+- `horelia_core` (Dart puro): `Result<T>`, `AppFailure`, `Money`, `Clock`,
+  `EstablishmentTimeZone` e `ZonedDateTime` (UTC + fuso IANA do estabelecimento,
+  ADR-0016), validadores (nome completo, celular, e-mail, CPF e CNPJ alfanumérico).
+  Depois: `Env`, `Logger` e as interfaces de analytics e crash, quando os apps usarem.
 - `horelia_ui`: tokens, `HoreliaTheme`, componentes `H*`, ícones, animações, catálogo
   no Widgetbook, golden tests.
 - `horelia_data`: inicialização do Supabase por ambiente, armazenamento seguro da
