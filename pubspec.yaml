@@ -10,6 +10,7 @@ workspace:
   - packages/horelia_core
   - packages/horelia_ui
   - packages/horelia_data
+  - apps/cliente
 
 dev_dependencies:
   melos: ^8.10.1
@@ -64,7 +65,23 @@ melos:
         flutter: true
 
     gen:
-      description: Gera código com build_runner (freezed, json, rotas), na ordem das dependências.
+      description: Gera código - textos do ARB (gen-l10n) e build_runner (freezed, json, rotas).
+      steps:
+        - gen:l10n
+        - gen:build
+
+    gen:l10n:
+      description: Textos da interface a partir do ARB, nos apps com l10n.yaml.
+      private: true
+      exec:
+        command: flutter gen-l10n
+        concurrency: 1
+      packageFilters:
+        fileExists: l10n.yaml
+
+    gen:build:
+      description: build_runner (freezed, json, rotas), na ordem das dependências.
+      private: true
       exec:
         command: dart run build_runner build --delete-conflicting-outputs
         orderDependents: true

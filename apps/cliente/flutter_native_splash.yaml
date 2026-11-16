@@ -1,0 +1,17 @@
+# Splash do sistema: aparece antes do Flutter e passa direto para a splash da CLI-01,
+# com o símbolo no mesmo lugar. Roda fora do workspace, sem virar dependência (ADR-0020):
+#   dart pub global activate flutter_native_splash
+#   dart pub global run flutter_native_splash:create --path=flutter_native_splash.yaml
+flutter_native_splash:
+  color: "#F8F5F2"
+  # 144 dp de símbolo no alto de uma imagem de 144 × 306 dp: centralizada, o símbolo
+  # cai onde a splash do Flutter o desenha.
+  image: branding/splash.png
+  android_12:
+    # O Android 12+ mostra só um ícone num círculo, no centro.
+    image: branding/splash_android12.png
+    color: "#F8F5F2"
+  android: true
+  ios: true
+  web: true
+  fullscreen: false

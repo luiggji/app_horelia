@@ -1,0 +1,8 @@
+# Textos da interface (CLAUDE.md, seção 6, regra 8). O arquivo gerado fica em
+# lib/l10n/gen e entra no git; `melos run gen` gera de novo.
+arb-dir: lib/l10n
+template-arb-file: app_pt.arb
+output-dir: lib/l10n/gen
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

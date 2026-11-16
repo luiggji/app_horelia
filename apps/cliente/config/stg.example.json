@@ -1,0 +1,4 @@
+{
+  "SUPABASE_URL": "https://<id-do-projeto-staging>.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_cole_aqui_a_chave_publicavel_do_staging"
+}

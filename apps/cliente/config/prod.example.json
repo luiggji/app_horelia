@@ -1,0 +1,4 @@
+{
+  "SUPABASE_URL": "https://<id-do-projeto-production>.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_cole_aqui_a_chave_publicavel_da_production"
+}

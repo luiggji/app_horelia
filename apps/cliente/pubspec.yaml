@@ -1,0 +1,38 @@
+name: horelia_cliente
+description: App Horélia da cliente (Android e iOS; a web serve só para ver as telas no desenvolvimento).
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  flutter_localizations:
+    sdk: flutter
+  freezed_annotation: ^3.1.0
+  get_it: ^9.3.0
+  go_router: ^18.1.4
+  horelia_core: any
+  horelia_data: any
+  horelia_ui: any
+  intl: any
+
+dev_dependencies:
+  bloc_test: ^10.0.0
+  build_runner: ^2.16.1
+  fake_async: ^1.3.3
+  flutter_native_splash: ^2.4.8
+  flutter_test:
+    sdk: flutter
+  freezed: ^4.0.1
+  go_router_builder: ^4.5.3
+  mocktail: ^1.0.5
+
+flutter:
+  generate: true
+  uses-material-design: true

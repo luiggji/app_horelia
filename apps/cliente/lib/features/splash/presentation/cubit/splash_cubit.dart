@@ -1,0 +1,35 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/splash/domain/usecases/get_start_destination.dart';
+import 'package:horelia_cliente/features/splash/presentation/cubit/splash_state.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+/// Keeps the splash on screen while the app gets ready, and for at least
+/// [minimumDisplay], so it never flashes by.
+class SplashCubit extends Cubit<SplashState> {
+  SplashCubit({
+    required this._getStartDestination,
+    this.minimumDisplay = defaultMinimumDisplay,
+  }) : super(const SplashState.initial());
+
+  /// Long enough to see the brand, short enough not to make anyone wait.
+  static const Duration defaultMinimumDisplay = Duration(milliseconds: 1500);
+
+  final GetStartDestination _getStartDestination;
+
+  /// The shortest time the splash stays on screen.
+  final Duration minimumDisplay;
+
+  /// Gets the app ready; call it again to retry after a failure.
+  Future<void> start() async {
+    emit(const SplashState.loading());
+    final (result, _) = await (
+      _getStartDestination(),
+      Future<void>.delayed(minimumDisplay),
+    ).wait;
+    if (isClosed) return;
+    emit(switch (result) {
+      Success(:final value) => SplashState.success(value),
+      Failure(:final failure) => SplashState.failure(failure),
+    });
+  }
+}
