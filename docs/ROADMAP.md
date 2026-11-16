@@ -36,6 +36,7 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Sprint 0, bloco 5 (16/11/2026): 13 componentes no `horelia_ui`, com testes de imagem em fonte normal e 2×, comparados com DS-01, DS-03, DS-05 e DS-06
 - [x] Área de toque de 48 em todos os componentes, conferida contra o padrão do Android e do iPhone (ADR-0018)
 - [x] Sprint 0, bloco 6 (16/11/2026): `horelia_data` com configuração segura, sessão no armazenamento seguro e tradução de erros do Supabase, 99% de cobertura (ADR-0019)
+- [x] Sprint 0, bloco 7 (16/11/2026): `apps/cliente` abre com a splash da CLI-01 e navega entre as 5 abas; flavors no Android, ícone e splash do sistema, `tools/create_feature.sh` (ADR-0020). Conferido na web; o emulador fica com o dono
 
 ### Sprint 0: base técnica
 
@@ -51,7 +52,7 @@ regra de negócio aqui: só fundação. Cada bloco termina num commit (ou poucos
 | 4 ✅ | `horelia_ui`: fundação | os tokens de `design/design-system.md` (cor, texto, espaço, raio, sombra, movimento), o tema claro, as fontes Montserrat e Playfair Display como asset (com a licença OFL), ícones Phosphor (fontes oficiais empacotadas, ADR-0017) | um golden da página de tokens bate com a folha DS-00 renderizada pelo `tools/design/render_v2.cjs` |
 | 5 ✅ | `horelia_ui`: primeiros componentes | botão (principal, contorno, texto, apagar, com os quatro estados), campo de texto, chip, etiqueta, cartão, barra de baixo, barra de topo, folha inferior, estado de tela e o carregador da DS-01 | goldens de cada componente em fonte normal e ampliada, comparados com as folhas DS-03 a DS-06 |
 | 6 ✅ | `horelia_data` | bootstrap do Supabase, sessão em `flutter_secure_storage`, tradução de erro do Supabase para `AppFailure` | teste unitário da tradução de erros |
-| 7 | `apps/cliente` | flavors `dev`, `stg` e `prod`; `config/*.example.json`; DI com get_it; rotas tipadas com go_router e a barra das 5 abas; l10n pt-BR; a splash neutra (CLI-01) como primeira tela de verdade; `tools/create_feature.sh` | o app abre no emulador em `dev`, mostra a splash e navega entre as 5 abas (vazias, com estado de "em breve") |
+| 7 ✅ | `apps/cliente` | flavors `dev`, `stg` e `prod`; `config/*.example.json`; DI com get_it; rotas tipadas com go_router e a barra das 5 abas; l10n pt-BR; a splash neutra (CLI-01) como primeira tela de verdade; `tools/create_feature.sh` | o app abre no emulador em `dev`, mostra a splash e navega entre as 5 abas (vazias, com estado de "em breve") |
 | 8 | Supabase | `supabase init`, migration de extensões (`btree_gist`, `postgis`, `pg_trgm`, `unaccent`, `pg_cron`, `pgmq`), pgTAP com um teste de exemplo, `seed.sql` vazio; projetos `staging` e `production` em `sa-east-1` | `supabase db reset && supabase test db` passam na máquina e no CI |
 | 9 | CI | `pr.yml` e `main.yml` (seção 5 do `engineering/WORKFLOW.md`): commitlint, gitleaks, job Flutter e job Supabase; Environments `staging` e `production` no GitHub | push na `main` fica verde rodando um teste de cada camada |
 | 10 | Observabilidade | Sentry no app, PostHog para eventos e flags, Firebase só para push | um erro de teste chega ao Sentry a partir do app em `dev` (pode ir para o Sprint 1 se as contas atrasarem) |

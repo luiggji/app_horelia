@@ -45,7 +45,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 
 ## 2. Estado atual
 
-- **Fase:** 0, Fundação (arquitetura, processos e scaffolding). Ainda não há código de app.
+- **Fase:** 0, Fundação (arquitetura, processos e scaffolding). Ainda não há tela de feature: o app Cliente abre com a splash e as 5 abas vazias (bloco 7 do Sprint 0).
 - **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. Próximo passo: o **Sprint 0**, com blocos e critério de pronto em `docs/ROADMAP.md`.
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.
@@ -129,7 +129,7 @@ ela sai para `packages/`. Por isso `domain/` é sempre Dart puro, sem Flutter ne
 
 ## 5. Comandos
 
-Já existem (blocos 1 e 2 do Sprint 0):
+Já existem (blocos 1 a 7 do Sprint 0):
 
 ```bash
 npm install                          # liga os hooks (lefthook + commitlint); precisa de Node 22.12+ e do gitleaks
@@ -143,20 +143,26 @@ melos analyze                        # análise de todos os pacotes; falha em in
 melos format                         # formata; `melos run format:check` só confere (CI)
 melos test                           # testes de todos os pacotes com test/
 melos run test:coverage              # testes com cobertura + limite de 80% (tools/quality/check_coverage.dart)
-melos run gen                        # build_runner (freezed, json, rotas); `melos run gen:check` confere no CI
+melos run gen                        # textos do ARB + build_runner (freezed, json, rotas); `melos run gen:check` confere no CI
+tools/create_feature.sh <app> <feature>   # gera o esqueleto Clean Architecture
+```
+
+App da cliente (em `apps/cliente`, depois de `cp config/dev.example.json config/dev.json`):
+
+```bash
+flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=config/dev.json   # emulador ou celular Android
+flutter run -d chrome -t lib/main_dev.dart --dart-define-from-file=config/dev.json      # só ver as telas, sem emulador
 ```
 
 Sem o Melos global, use `fvm dart run melos <comando>` (é o que os hooks fazem).
 
-> Os de baixo são criados nos blocos 3 a 8 do Sprint 0. Mantenha esta seção atualizada.
+> Os de baixo são criados no bloco 8 do Sprint 0. Mantenha esta seção atualizada.
 
 ```bash
-cd apps/cliente && flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=config/dev.json
 supabase start                       # Postgres local (precisa de Docker)
 supabase db reset                    # recria o banco local com migrations + seed
 supabase test db                     # roda pgTAP
 supabase gen types dart              # tipos (se adotarmos geração) ou typescript para functions
-tools/create_feature.sh <app> <feature>   # gera o esqueleto Clean Architecture
 ```
 
 Sessão na nuvem sem Docker: não dá para rodar `supabase start`. Nesse caso, valide
