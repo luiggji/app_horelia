@@ -9,15 +9,15 @@ Resumo normativo no `CLAUDE.md`; este documento é o detalhe.
 
 ```mermaid
 flowchart LR
-  B["Backlog<br/>épico / feature"] --> S["/speckit.specify<br/>spec.md"]
-  S --> C["/speckit.clarify"]
+  B["Backlog<br/>épico / feature"] --> S["/speckit-specify<br/>spec.md"]
+  S --> C["/speckit-clarify"]
   C --> A1{Dono aprova<br/>a spec?}
   A1 -- não --> S
-  A1 -- sim --> P["/speckit.plan<br/>plan.md"]
+  A1 -- sim --> P["/speckit-plan<br/>plan.md"]
   P --> A2{Dono aprova<br/>o plano?}
   A2 -- não --> P
-  A2 -- sim --> T["/speckit.tasks<br/>tasks.md"]
-  T --> AN["/speckit.analyze"]
+  A2 -- sim --> T["/speckit-tasks<br/>tasks.md"]
+  T --> AN["/speckit-analyze"]
   AN --> BR[branch curta<br/>feat/US-xxx-slug]
   BR --> I[implementar<br/>teste + código]
   I --> R["/code-review<br/>/security-review"]
@@ -195,12 +195,19 @@ Refs: US-xxx · spec: specs/NNN-slug/spec.md
 
 | Etapa | Comando | Saída | Quem aprova |
 |---|---|---|---|
-| 1 | `/speckit.specify <descrição>` | `specs/NNN-slug/spec.md` | dono |
-| 2 | `/speckit.clarify` | perguntas respondidas na spec | dono |
-| 3 | `/speckit.plan` | `plan.md`, `data-model.md`, `contracts/`, `research.md` | dono |
-| 4 | `/speckit.tasks` | `tasks.md` ordenado, com tarefas de teste | agente |
-| 5 | `/speckit.analyze` | relatório de consistência | agente |
-| 6 | `/speckit.implement` | código + testes, por tarefa | revisão no PR |
+| 1 | `/speckit-specify <descrição>` | `specs/NNN-slug/spec.md` | dono |
+| 2 | `/speckit-clarify` | perguntas respondidas na spec | dono |
+| 3 | `/speckit-plan` | `plan.md`, `data-model.md`, `contracts/`, `research.md` | dono |
+| 4 | `/speckit-tasks` | `tasks.md` ordenado, com tarefas de teste | agente |
+| 5 | `/speckit-analyze` | relatório de consistência | agente |
+| 6 | `/speckit-implement` | código + testes, por tarefa | revisão no PR |
+| 7 | `/speckit-converge` | o que faltou em relação à spec vira tarefa nova em `tasks.md` | agente |
+
+Os comandos são skills do Spec Kit 1.4.0 em `.claude/skills/speckit-*` (ADR-0014). O
+`/speckit-checklist`, opcional, gera um checklist de qualidade dos requisitos depois do plano.
+Para atualizar o Spec Kit: `uv tool install specify-cli==<versão>` e
+`specify init --here --force --integration claude --script sh`, conferindo no diff que a
+constitution não mudou.
 
 Convenções da spec:
 

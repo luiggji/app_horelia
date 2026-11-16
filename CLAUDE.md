@@ -233,14 +233,18 @@ Identidade (fonte: questionário do PRD e mockup do dono):
 Nenhuma feature começa sem spec aprovada. Ferramenta: **GitHub Spec Kit**.
 
 ```
-/speckit.constitution  (uma vez; já existe rascunho em .specify/memory/constitution.md)
-/speckit.specify   → spec.md      (o quê e por quê; pt-BR; cenários Dado/Quando/Então)
-/speckit.clarify   → perguntas abertas resolvidas
-/speckit.plan      → plan.md      (como: banco + app + functions; respeita a constitution)
-/speckit.tasks     → tasks.md     (tarefas pequenas, ordenadas, com teste)
-/speckit.analyze   → consistência entre spec, plan e tasks
-/speckit.implement → código + testes
+/speckit-constitution  (uma vez; já existe rascunho em .specify/memory/constitution.md)
+/speckit-specify   → spec.md      (o quê e por quê; pt-BR; cenários Dado/Quando/Então)
+/speckit-clarify   → perguntas abertas resolvidas
+/speckit-plan      → plan.md      (como: banco + app + functions; respeita a constitution)
+/speckit-checklist → checklist de qualidade dos requisitos (opcional)
+/speckit-tasks     → tasks.md     (tarefas pequenas, ordenadas, com teste)
+/speckit-analyze   → consistência entre spec, plan e tasks
+/speckit-implement → código + testes
+/speckit-converge  → confere o código contra a spec e acrescenta o que faltou em tasks.md
 ```
+
+Spec Kit 1.4.0 (ADR-0014): os comandos são skills em `.claude/skills/speckit-*`, com hífen.
 
 - **Fatia vertical:** uma spec = um fluxo de ponta a ponta (ex.: "cliente agenda serviço com sinal via Pix": banco + function + app).
 - **Aprovação humana:** o dono aprova cada `spec.md` e cada `plan.md` antes de qualquer código.
@@ -312,7 +316,7 @@ Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supab
 
 | Situação | Skill |
 |---|---|
-| Criar ou evoluir spec, plan, tasks | `anthropic-skills:sdd` + comandos `/speckit.*` |
+| Criar ou evoluir spec, plan, tasks | `anthropic-skills:sdd` + skills `/speckit-*` |
 | Decisão técnica com trade-off (vira ADR) | `engineering:architecture` |
 | Desenho de sistema, API, modelo de dados | `engineering:system-design` |
 | Plano de testes de uma feature | `engineering:testing-strategy` |

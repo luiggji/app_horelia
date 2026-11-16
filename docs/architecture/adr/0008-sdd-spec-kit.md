@@ -23,4 +23,5 @@ implementação e de rastreabilidade entre requisito, tarefa, teste e commit.
 
 - Cada feature tem um rastro: spec → plan → tasks → commits com `Refs:` → testes.
 - Mudança de comportamento exige atualizar a spec no mesmo PR.
-- `specify init --here --ai claude` não pode sobrescrever a constitution existente.
+- `specify init` não pode sobrescrever a constitution existente. Na instalação (Spec Kit
+  1.4.0, ADR-0014) ela foi preservada, e os comandos viraram skills `/speckit-*`.

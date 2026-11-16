@@ -1,9 +1,9 @@
 # Constitution da Horélia
 
-Versão 0.1.0 · ratificação pendente · última alteração 12/11/2026
+Versão 0.1.1 · ratificação pendente · última alteração 16/11/2026
 
 Estes princípios valem para toda spec, plano, tarefa e linha de código. Uma spec ou um
-plano que contradiga um princípio é rejeitado no `/speckit.analyze`. Mudar um princípio
+plano que contradiga um princípio é rejeitado no `/speckit-analyze`. Mudar um princípio
 exige ADR e nova versão desta constitution.
 
 ## I. Isolamento por estabelecimento (inegociável)
@@ -28,7 +28,7 @@ Bug corrigido ganha teste que falhava antes.
 
 Toda funcionalidade nasce de `spec.md` aprovada pelo dono, com critérios Dado/Quando/Então
 e casos de borda, seguida de `plan.md` aprovado. Mudou o comportamento, a spec muda no
-mesmo PR. Ambiguidade se resolve com `/speckit.clarify`, nunca com suposição silenciosa.
+mesmo PR. Ambiguidade se resolve com `/speckit-clarify`, nunca com suposição silenciosa.
 
 ## V. Dinheiro, tempo e idioma
 
