@@ -294,41 +294,34 @@ Todo bug corrigido ganha um teste que falhava antes da correção.
 
 | Workflow | Gatilho | Jobs |
 |---|---|---|
-| `pr.yml` | pull request | commitlint (título), gitleaks, detecção de mudanças, Flutter, Supabase, Functions |
-| `main.yml` | push na `main` | tudo do PR + build Android `stg` + migrations e functions em staging + distribuição interna |
+| `checks.yml` | chamado pelos dois abaixo | detecção de mudanças, gitleaks, Flutter, Supabase |
+| `pr.yml` | pull request | título no padrão (commitlint) + `checks.yml` |
+| `main.yml` | push na `main` ou manual | commits do push (commitlint) + `checks.yml` + APK Android `stg` + migrations no projeto da nuvem |
 | `release-please.yml` | push na `main` | abre ou atualiza o PR de release |
-| `release.yml` | tag `cliente-v*` / `negocios-v*` | build `prod` Android (AAB) e iOS (IPA) → Play teste interno e TestFlight; enquanto o Negócios estiver só na web, `negocios-v*` publica a versão web (ADR-0013) |
-| `db-release.yml` | tag `supabase-v*` | migrations e functions em produção, com aprovação manual (Environment `production`) |
-| `nightly.yml` | agendado | E2E Patrol no emulador Android contra staging; `supabase-security` |
+| `release.yml` | tag `cliente-v*` / `negocios-v*` | build `prod` Android (AAB) e iOS (IPA) → Play teste interno e TestFlight; enquanto o Negócios estiver só na web, `negocios-v*` publica a versão web (ADR-0013). **Ainda não existe.** |
+| `db-release.yml` | tag `supabase-v*` | migrations e functions em produção, com aprovação manual (Environment `production`). **Espera o projeto de produção.** |
+| `nightly.yml` | agendado | E2E Patrol no emulador Android contra staging; `supabase-security`. **Espera os testes E2E.** |
 
 Até o beta, "staging" é o único projeto do Supabase na nuvem e não há deploy de
 produção: o projeto de produção vem antes do beta aberto (ADR-0021).
 
-### 5.2 Job Flutter (por pacote alterado)
+Cada área só roda quando os arquivos dela mudam (ADR-0022): o repositório é privado e
+a conta gratuita tem cerca de 2.000 minutos por mês. Um job pulado aparece como
+"skipped", e isso não é falha. As ações de terceiros são fixadas pelo hash do commit.
 
-```yaml
-# esboço: os comandos finais saem no Sprint 0
-- uses: actions/checkout@v4
-- uses: kuhnroyal/flutter-fvm-config-action@v3   # lê a versão do .fvmrc
-- uses: subosito/flutter-action@v2
-  with: { flutter-version: ${{ steps.fvm.outputs.FLUTTER_VERSION }}, cache: true }
-- run: dart pub global activate melos
-- run: melos bootstrap --enforce-lockfile
-- run: melos run format:check
-- run: melos analyze               # falha em info e warning (ADR-0015)
-- run: melos run gen:check        # código gerado está atualizado
-- run: melos run test:coverage    # falha abaixo de 80% em domain/presentation
-```
+### 5.2 Job Flutter
+
+Em `checks.yml`: Flutter do `.fvmrc`, `flutter pub get --enforce-lockfile` e, pelo
+Melos, `format:check`, `analyze` (falha em info e warning), `gen:check` (código gerado
+em dia) e `test:coverage` (testes, goldens e o limite de 80%). Se um golden falhar, as
+imagens da diferença ficam como artefato (`golden-failures`).
 
 ### 5.3 Job Supabase
 
-```yaml
-- uses: supabase/setup-cli@v1
-- run: supabase start
-- run: supabase db reset          # aplica migrations + seed
-- run: supabase db lint --level error
-- run: supabase test db           # pgTAP
-```
+Em `checks.yml`, com a CLI do `package.json`: `supabase db start` (aplica migrations e
+seed), `supabase test db` (pgTAP) e `supabase db lint --schema public --fail-on error`.
+No `main.yml`, quando muda alguma migration, `supabase db push` aplica no projeto da
+nuvem, com as credenciais do Environment `staging` (sem elas, só avisa).
 
 ### 5.4 Builds de loja
 
@@ -342,7 +335,7 @@ produção: o projeto de produção vem antes do beta aberto (ADR-0021).
 
 | GitHub Environment | Segredos |
 |---|---|
-| `staging` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF`, chaves sandbox |
+| `staging` | segredos `SUPABASE_ACCESS_TOKEN` e `SUPABASE_DB_PASSWORD`; variáveis `SUPABASE_PROJECT_REF`, `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (passo a passo em `chaves-e-segredos.md`) |
 | `production` | os mesmos de produção + keystore Android, certificados iOS, chave da App Store Connect; aprovação manual obrigatória |
 
 Segredos de runtime das Edge Functions (gateway, WhatsApp, Resend) ficam no Supabase
