@@ -2,7 +2,7 @@
 //
 // Reads `coverage/lcov.info` of every workspace package that has a `test/`
 // folder and fails when line coverage is below the minimum:
-// - `packages/horelia_core`: the whole `lib/` folder;
+// - `packages/horelia_core` and `packages/horelia_data`: the whole `lib/`;
 // - any other package or app: only files under `domain/` and `presentation/`.
 //
 // Run from the repository root: `dart run tools/quality/check_coverage.dart`
@@ -10,7 +10,10 @@
 import 'dart:io';
 
 const double minimumPercent = 80;
-const Set<String> wholeLibraryPackages = {'packages/horelia_core'};
+const Set<String> wholeLibraryPackages = {
+  'packages/horelia_core',
+  'packages/horelia_data',
+};
 
 void main() {
   final packages = _workspacePackages(File('pubspec.yaml'));

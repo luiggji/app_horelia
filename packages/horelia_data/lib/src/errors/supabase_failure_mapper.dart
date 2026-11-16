@@ -1,0 +1,156 @@
+import 'dart:async';
+
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_data/src/errors/socket_error.dart';
+import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Runs a Supabase call and returns its value, or the [AppFailure] of the
+/// error it threw. Repositories use this so nothing reaches the use cases as
+/// an exception (CLAUDE.md, section 6).
+Future<Result<T>> guardSupabase<T>(FutureOr<T> Function() body) =>
+    Result.guard(body, onError: mapSupabaseError);
+
+/// Translates an error of the Supabase clients (or of the network under them)
+/// into an [AppFailure], keeping the original error and stack trace for
+/// logging. The full table is in ADR-0019.
+AppFailure mapSupabaseError(Object error, StackTrace stackTrace) {
+  final failure = switch (error) {
+    TimeoutException() || http.ClientException() => NetworkFailure(
+      cause: error,
+      stackTrace: stackTrace,
+    ),
+    _ when isSocketError(error) => NetworkFailure(
+      cause: error,
+      stackTrace: stackTrace,
+    ),
+    AuthException() => _auth(error, stackTrace),
+    PostgrestException() => _postgrest(error, stackTrace),
+    FunctionException() => _function(error, stackTrace),
+    StorageException() => _storage(error, stackTrace),
+    _ => UnexpectedFailure(cause: error, stackTrace: stackTrace),
+  };
+  return failure;
+}
+
+const Set<String> _sessionCodes = {
+  'session_not_found',
+  'session_expired',
+  'refresh_token_not_found',
+  'refresh_token_already_used',
+  'bad_jwt',
+  'invalid_jwt',
+  'no_authorization',
+};
+
+const Set<String> _rateLimitCodes = {
+  'over_request_rate_limit',
+  'over_email_send_rate_limit',
+  'over_sms_send_rate_limit',
+};
+
+AppFailure _auth(AuthException error, StackTrace stackTrace) {
+  final code = error.code;
+  if (error is AuthRetryableFetchException) {
+    return NetworkFailure(cause: error, stackTrace: stackTrace);
+  }
+  if (error is AuthSessionMissingException ||
+      _sessionCodes.contains(code) ||
+      error.statusCode == '401') {
+    return UnauthenticatedFailure(cause: error, stackTrace: stackTrace);
+  }
+  if (code == 'otp_expired') {
+    return ValidationFailure(
+      field: 'code',
+      reason: ValidationReason.invalidCode,
+      cause: error,
+      stackTrace: stackTrace,
+    );
+  }
+  if (code == 'email_address_invalid') {
+    return ValidationFailure(
+      field: 'email',
+      reason: ValidationReason.invalidFormat,
+      cause: error,
+      stackTrace: stackTrace,
+    );
+  }
+  if (_rateLimitCodes.contains(code) || error.statusCode == '429') {
+    return ConflictFailure(
+      code: ConflictCodes.rateLimited,
+      cause: error,
+      stackTrace: stackTrace,
+    );
+  }
+  if (code == 'user_banned' || error.statusCode == '403') {
+    return PermissionFailure(cause: error, stackTrace: stackTrace);
+  }
+  return ServerFailure(
+    code: code ?? error.statusCode,
+    cause: error,
+    stackTrace: stackTrace,
+  );
+}
+
+AppFailure _postgrest(PostgrestException error, StackTrace stackTrace) {
+  ConflictFailure conflict(String? code) =>
+      ConflictFailure(code: code, cause: error, stackTrace: stackTrace);
+
+  return switch (error.code) {
+    // Overlapping agenda blocks (ADR-0006).
+    '23P01' => conflict(ConflictCodes.slotUnavailable),
+    '23505' => conflict(ConflictCodes.alreadyExists),
+    '23503' => conflict(ConflictCodes.missingReference),
+    // A business rule refused by an RPC: RAISE EXCEPTION '<code>' with the
+    // default SQLSTATE P0001 (ADR-0019).
+    'P0001' => conflict(error.message.trim().isEmpty ? null : error.message),
+    '42501' => PermissionFailure(cause: error, stackTrace: stackTrace),
+    'PGRST116' ||
+    'P0002' => NotFoundFailure(cause: error, stackTrace: stackTrace),
+    'PGRST301' ||
+    'PGRST302' => UnauthenticatedFailure(cause: error, stackTrace: stackTrace),
+    _ => ServerFailure(code: error.code, cause: error, stackTrace: stackTrace),
+  };
+}
+
+AppFailure _function(FunctionException error, StackTrace stackTrace) {
+  final details = error.details;
+  final detailCode = details is Map ? details['code']?.toString() : null;
+  return switch (error.status) {
+    401 => UnauthenticatedFailure(cause: error, stackTrace: stackTrace),
+    403 => PermissionFailure(cause: error, stackTrace: stackTrace),
+    404 => NotFoundFailure(cause: error, stackTrace: stackTrace),
+    409 => ConflictFailure(
+      code: detailCode,
+      cause: error,
+      stackTrace: stackTrace,
+    ),
+    429 => ConflictFailure(
+      code: ConflictCodes.rateLimited,
+      cause: error,
+      stackTrace: stackTrace,
+    ),
+    _ => ServerFailure(
+      code: '${error.status}',
+      cause: error,
+      stackTrace: stackTrace,
+    ),
+  };
+}
+
+AppFailure _storage(StorageException error, StackTrace stackTrace) =>
+    switch (error.statusCode) {
+      '401' => UnauthenticatedFailure(cause: error, stackTrace: stackTrace),
+      '403' => PermissionFailure(cause: error, stackTrace: stackTrace),
+      '404' => NotFoundFailure(cause: error, stackTrace: stackTrace),
+      '409' => ConflictFailure(
+        code: ConflictCodes.alreadyExists,
+        cause: error,
+        stackTrace: stackTrace,
+      ),
+      _ => ServerFailure(
+        code: error.statusCode,
+        cause: error,
+        stackTrace: stackTrace,
+      ),
+    };
