@@ -23,6 +23,12 @@ estava marcado no ROADMAP como escolha do dono.
   pacote não mude as regras sem querer. O `melos analyze` falha em info e em warning.
 - Os pacotes cobram documentação em todo membro público. Os apps vão incluir o arquivo
   da raiz e desligar só `public_member_api_docs`.
+- Uma regra fica desligada: `unnecessary_type_name_in_constructor`, que pede a sintaxe
+  nova de construtor do Dart 3.13 (`new nome(...)` no lugar de `Classe.nome(...)`). O
+  freezed e o json_serializable leem os construtores das nossas classes, e ainda não
+  há garantia de que entendam a sintaxe nova. Ela volta quando eles suportarem.
+- Classe com igualdade própria leva `@immutable`, do pacote `meta` (do time do Dart),
+  que a regra `avoid_equals_and_hash_code_on_mutable_classes` exige.
 - Scripts do Melos: `format:check`, `test:coverage`, `gen` e `gen:check`. Nenhum chama o
   `melos` por dentro com `run:`, para funcionar sem o Melos instalado globalmente.
 - O limite de cobertura é conferido por `tools/quality/check_coverage.dart`, em Dart puro
