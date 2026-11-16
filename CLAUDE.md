@@ -362,7 +362,7 @@ Plano completo: `docs/research/rea-appbarber-cliente.md`.
 
 - Alvo: **"AppBarber: Cliente"** (App Store id6450795073; versão 6.2.0 observada, splash
   "by Zucchetti") e, como apoio, o "AppBarber PRO". iOS: o app instalado é protegido,
-  então usamos gravações de tela. Android: o app roda no emulador (LDPlayer) do dono, e a
+  então usamos gravações de tela. Android: o app roda no emulador (BlueStacks) do dono, e a
   análise é feita numa sessão local do Claude Code, via `adb`.
 - **Objetivo:** mapear funcionalidades, fluxos, telas, estados, regras de agenda,
   notificações, permissões e integrações, e com isso alimentar as specs da Horélia.

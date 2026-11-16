@@ -1,6 +1,6 @@
 # Engenharia reversa: AppBarber Cliente (referência para o app Horélia)
 
-Status: **em andamento** · rodada 1 feita (gravação do iOS, 12/11/2026) · rodada 2 pendente (emulador Android)
+Status: **em andamento** · rodada 1 feita (gravação do iOS, 12/11/2026) · rodada 2 pendente (BlueStacks, roteiro em `appbarber/roteiro-android-bluestacks.md`)
 
 ## 1. Alvos
 
@@ -48,18 +48,19 @@ cada item com evidência.
 | Se for Flutter: `libapp.so` (Dart AOT) | `open_binary` + busca de strings | strings, rotas, chaves de tradução; código Dart AOT não é decompilável de forma confiável |
 | Recursos de texto (`strings.xml`, ARB, JSON de i18n) | inventário do artefato | lista de funcionalidades e estados |
 
-**Onde roda.** O emulador (LDPlayer) está no computador do dono, e uma sessão do Claude
+**Onde roda.** O emulador (BlueStacks) está no computador do dono, e uma sessão do Claude
 Code na nuvem não alcança esse computador. A rodada Android acontece numa sessão local do
 Claude Code, aberta na pasta do repositório no mesmo computador do emulador. Lá o agente
-usa o `adb` que vem com o LDPlayer para:
+usa o `adb` (o do BlueStacks ou o do Android Platform-Tools) para:
 
 - tirar captura de cada tela (`adb exec-out screencap -p`)
 - ler a árvore de interface com textos e hierarquia (`adb shell uiautomator dump`)
 - navegar com toques (`adb shell input tap`), com o dono acompanhando
 - copiar o APK instalado (`adb shell pm path <pacote>` e `adb pull`) para a análise estática
 
-Antes: instalar o AppBarber: Cliente pela Play Store dentro do LDPlayer, entrar com a
-conta e ligar a depuração ADB nas configurações do LDPlayer (conexão local). JADX só é
+Antes: ter o AppBarber: Cliente aberto no BlueStacks e ligar o ADB nas configurações
+avançadas do BlueStacks. O passo a passo e o texto para a sessão local estão em
+`appbarber/roteiro-android-bluestacks.md`. JADX só é
 necessário se o app for nativo (Java/Kotlin). O REA roda pela CLI
 (`npx -y rea-agents@latest ...`) ou pelo MCP, se for registrado.
 
@@ -110,7 +111,8 @@ tempo de pausa, anamnese, sinal via Pix com hold, lista de espera automática).
 ## 6. O que o dono precisa enviar
 
 - [x] Gravação de tela no iPhone: navegação, busca, perfil do estabelecimento, escolha de horário, menu
-- [ ] AppBarber: Cliente instalado e logado no LDPlayer, com depuração ADB ligada
+- [x] AppBarber: Cliente instalado no BlueStacks, aberto como convidado (16/11/2026); conta real para a segunda parte
+- [ ] ADB ligado no BlueStacks
 - [ ] Sessão local do Claude Code aberta na pasta do repositório
 - [ ] O que falta ver: login e cadastro, carrinho, confirmar, pagar, remarcar, cancelar,
       avaliar, notificações, preferências, exclusão de conta
