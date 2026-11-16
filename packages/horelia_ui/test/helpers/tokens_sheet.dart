@@ -668,7 +668,7 @@ class _SpaceSection extends StatelessWidget {
       ('Tela de referência', '390 × 844', 'iPhone de tamanho comum.'),
       ('Margem lateral', '20 ou 24', '20 em listas, 24 em telas de leitura.'),
       ('Entre cartões', '12 a 16', '8 quando são linhas da mesma lista.'),
-      ('Área de toque', '44 × 44 no mínimo', 'Mesmo quando o desenho é menor.'),
+      ('Área de toque', '48 × 48 no mínimo', 'Mesmo quando o desenho é menor.'),
       ('Botão e campo', '52 de altura', 'Botão compacto: 44.'),
     ];
     final right = [

@@ -5,7 +5,7 @@ import 'package:horelia_ui/src/tokens/horelia_motion.dart';
 import 'package:horelia_ui/src/tokens/horelia_shadows.dart';
 import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 
-/// A 44 × 44 button with only an icon, as the back button of the top bar.
+/// A 48 × 48 button with only an icon, as the back button of the top bar.
 ///
 /// An icon without text always has a name for screen readers ([label]).
 class HIconButton extends StatelessWidget {

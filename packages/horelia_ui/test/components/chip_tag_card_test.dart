@@ -174,7 +174,7 @@ void main() {
           hasFocusAction: true,
         ),
       );
-      expect(tester.getSize(find.byType(HChip)).height, 44);
+      expect(tester.getSize(find.byType(HChip)).height, 48);
       handle.dispose();
     });
   });

@@ -1,8 +1,9 @@
 /// Fixed measures of `docs/design/design-system.md`: heights, strokes, icon
 /// sizes and the reference screen.
 abstract final class HoreliaSizes {
-  /// Minimum touch area, even when the drawing is smaller.
-  static const double touchTarget = 44;
+  /// Minimum touch area, even when the drawing is smaller: 48, the Android
+  /// standard, which also passes Apple's 44 (ADR-0018).
+  static const double touchTarget = 48;
 
   /// Main, outline and text buttons, and text fields.
   static const double control = 52;

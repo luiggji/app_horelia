@@ -17,7 +17,7 @@ enum HButtonVariant {
   /// Pill with a 1.5 raspberry border: the second action.
   outline,
 
-  /// Text only: a light action, with a 44 touch area.
+  /// Text only: a light action, with a 48 touch area.
   text,
 }
 
@@ -182,7 +182,7 @@ class HButton extends StatelessWidget {
           ],
         );
 
-        return AnimatedContainer(
+        final button = AnimatedContainer(
           duration: HoreliaMotion.of(context, HoreliaMotion.tap),
           width: _expand ? double.infinity : null,
           constraints: BoxConstraints(
@@ -203,6 +203,16 @@ class HButton extends StatelessWidget {
             child: content,
           ),
         );
+        // A compact button is drawn 44 high; the invisible margin completes
+        // the 48 touch area (ADR-0018).
+        return height < HoreliaSizes.touchTarget
+            ? Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: (HoreliaSizes.touchTarget - height) / 2,
+                ),
+                child: button,
+              )
+            : button;
       },
     );
   }

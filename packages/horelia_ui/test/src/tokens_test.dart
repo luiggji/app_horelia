@@ -78,7 +78,7 @@ void main() {
   });
 
   test('sizes match design-system.md', () {
-    expect(HoreliaSizes.touchTarget, 44);
+    expect(HoreliaSizes.touchTarget, 48);
     expect(HoreliaSizes.control, 52);
     expect(HoreliaSizes.controlCompact, 44);
     expect(

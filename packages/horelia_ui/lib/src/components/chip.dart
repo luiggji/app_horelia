@@ -91,12 +91,16 @@ class HChip extends StatelessWidget {
             ),
           ),
         );
-        // The filter chip is 40 high; 2 above and below make the 44 touch
-        // area.
+        // The chip is drawn 40 (filter) or 44 (time) high; the invisible
+        // margin completes the 48 touch area (ADR-0018).
+        final drawn = time ? HoreliaSizes.chipTime : HoreliaSizes.chipFilter;
+        final margin = EdgeInsets.symmetric(
+          vertical: (HoreliaSizes.touchTarget - drawn) / 2,
+        );
         return time
-            ? chip
+            ? Padding(padding: margin, child: chip)
             : Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
+                padding: margin,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [chip]),
               );
       },

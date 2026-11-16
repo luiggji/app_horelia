@@ -268,12 +268,12 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('keeps a 44 touch area for text buttons', (tester) async {
+    testWidgets('keeps a 48 touch area for text buttons', (tester) async {
       await tester.pumpWidget(app(HButton.text(label: 'Ok', onPressed: noop)));
 
-      final size = tester.getSize(find.byType(AnimatedContainer));
-      expect(size.height, greaterThanOrEqualTo(44));
-      expect(size.width, greaterThanOrEqualTo(44));
+      final size = tester.getSize(find.byType(HButton));
+      expect(size.height, greaterThanOrEqualTo(48));
+      expect(size.width, greaterThanOrEqualTo(48));
     });
 
     testWidgets('keeps its height inside a roomy parent', (tester) async {
