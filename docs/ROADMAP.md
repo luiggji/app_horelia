@@ -68,7 +68,8 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] V2 do fluxo E: agendamentos (próximos, anteriores, vazio), detalhe, confirmar presença, lembrete, remarcar, cancelar (dentro e fora do prazo) e avaliar
 - [x] V2 do fluxo F: favoritos, notificações, perfil (com conta e convidada), meus dados, preferências de notificação, privacidade e excluir conta
 - [ ] Dono revisa a V2 dos fluxos D (refeito), E e F
-- [ ] Página única do design system da v2 (tokens e componentes finais), depois da revisão
+- [x] Design system da v2: tokens e componentes finais em `design/design-system.md` e nas folhas DS-00 a DS-06 do canvas, a partir da conferência das 60 telas
+- [ ] Dono revisa o design system da v2 (em especial o que é novo: botão tocado e desligado, erro de campo, aviso rápido e tempos de animação)
 - [x] Logo em SVG (`references/logo/`) e kit de anexos para as ferramentas de design (`design/kit/`)
 - [x] Mockup original em `references/mockups/`
 

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DS-06 Estados e avisos · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+@keyframes hz-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.ds{width:1280px;height:2300px;background:#F8F5F2;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px;overflow:hidden;padding:56px;display:flex;flex-direction:column;gap:44px}
+.ds-eye{font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.5px;text-transform:uppercase}
+.ds-h1{margin:4px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:32px;line-height:40px;font-weight:600;color:#6B3B52}
+.ds-lead{margin:8px 0 0;font-size:16px;line-height:24px;max-width:860px}
+.ds-h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52}
+.ds-sub{margin:4px 0 0;color:#7A5A67;max-width:860px}
+.ds-sec{display:flex;flex-direction:column;gap:20px}
+.ds-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px;align-items:start}
+.ds-s{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ds-cap{font-size:12px;line-height:16px;color:#7A5A67}
+.ds-cap b{font-weight:600;color:#6B3B52;display:block;font-size:14px;line-height:20px}
+.ds-fr{border-radius:20px;border:1px solid #EBDDDC;background:#F8F5F2;overflow:hidden;position:relative}
+.ds-panel{border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;padding:8px 24px}
+.ds-new{display:inline-flex;align-items:center;height:20px;border-radius:10px;padding:0 8px;font-size:12px;line-height:16px;font-weight:600;background:#FAD8E2;color:#6B3B52;margin-left:6px;vertical-align:1px}
+.ds-row{display:flex;align-items:flex-start;gap:20px;padding:14px 0}
+.ds-row+.ds-row{border-top:1px solid #EBDDDC}
+.ds-row>b{width:150px;flex:none;font-weight:600;color:#6B3B52}
+.ds-row>span{flex:1;min-width:0}
+.ds-row>i{width:230px;flex:none;font-style:normal;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-st{display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 28px 32px}
+.hz-st h3{margin:16px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52;text-wrap:balance}
+.hz-st p{margin:8px 0 0;font-size:16px;line-height:24px;text-wrap:pretty}
+.hz-ill{position:relative;width:120px;height:120px;flex:none}
+.hz-ill>i{position:absolute;display:block;border-radius:50%}
+.hz-ill>.h{left:0;top:0;width:120px;height:120px;background:radial-gradient(closest-side,#FAD8E2 0%,rgba(250,216,226,.55) 64%,rgba(250,216,226,0) 100%)}
+.hz-ill>.c{left:24px;top:24px;width:72px;height:72px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.12);display:flex;align-items:center;justify-content:center;color:#6B3B52}
+.hz-ill>.c svg{width:34px;height:34px}
+.hz-ill>.d1{left:10px;top:20px;width:10px;height:10px;background:#C9A1D9}
+.hz-ill>.d2{right:14px;top:10px;width:6px;height:6px;background:#B63B64}
+.hz-ill>.d3{right:6px;bottom:28px;width:8px;height:8px;background:#C9A7A3}
+.hz-cta{margin-top:20px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;width:100%;white-space:nowrap;background:#B63B64;color:#FFFFFF;box-shadow:0 8px 20px rgba(182,59,100,.24)}
+.hz-note{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:16px}
+.hz-note svg{width:20px;height:20px}
+.hz-note>div{flex:1;min-width:0}
+.hz-note strong{font-weight:600}
+.hz-tag{display:inline-flex;align-items:center;gap:6px;height:24px;border-radius:12px;padding:0 10px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.hz-ok{background:#E4F0E8;color:#2F6B4F}.hz-warn{background:#FBF0DC;color:#8A5A0B}.hz-mute{background:#EBDDDC;color:#6B3B52}
+.hz-sk{border-radius:8px;background:linear-gradient(90deg,#EBDDDC 25%,#F6EEED 50%,#EBDDDC 75%);background-size:200% 100%;animation:hz-shimmer 1.6s linear infinite;display:block}
+.hz-dot{width:6px;height:6px;border-radius:50%;display:block;flex:none}
+</style>
+</helmet>
+<div class="ds">
+
+<header>
+<div class="ds-eye">Horélia · app da cliente · v2</div>
+<h1 class="ds-h1">DS-06 Estados e avisos</h1>
+<p class="ds-lead">O que a tela mostra quando não tem o conteúdo de sempre, e como o app fala com a cliente no meio do caminho. A regra que manda em todas: ela nunca pode confundir "não existe" com "a internet caiu" nem com "deu erro".</p>
+</header>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Estados de tela</h2><p class="ds-sub">Todos têm a mesma montagem: ilustração de 120, título em Playfair 22, uma frase que explica o motivo e um botão com a saída. O que muda é o ícone e o texto.</p></div>
+<div class="ds-g3">
+<div class="ds-s">
+<div class="ds-fr"><div class="hz-st">
+<div class="hz-ill" aria-hidden="true"><i class="h"></i><i class="c"><svg class="hz-ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.500h16M8 3v4M16 3v4"/><path d="M12 12.500c1 1 1 2.500 0 3.500-1-1-1-2.500 0-3.500zM10 16.200c1.200-.300 2 0 2 0s.800-.300 2 0"/></svg></i><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
+<h3>Nenhum horário marcado</h3>
+<p>Quando você agendar, seu horário aparece aqui, com lembrete e o caminho até o salão.</p>
+<span class="hz-cta">Encontrar um horário</span>
+</div></div>
+<div class="ds-cap"><b>Vazio</b>Ainda não há nada, e isso é normal. O texto diz o que vai aparecer ali e o botão leva para o primeiro passo.</div>
+</div>
+<div class="ds-s">
+<div class="ds-fr"><div class="hz-st">
+<div class="hz-ill" aria-hidden="true"><i class="h"></i><i class="c"><svg class="hz-ico" viewBox="0 0 24 24"><path d="M3.500 9.500a12.500 12.500 0 0 1 17 0M6.700 13a8 8 0 0 1 10.600 0M9.800 16.300a3.400 3.400 0 0 1 4.400 0"/><path d="M12 19.500h.01"/><path d="M5 4l14 16"/></svg></i><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
+<h3>Você está sem conexão</h3>
+<p>Confira o Wi-Fi ou os dados móveis. Quando a internet voltar, é só tentar de novo.</p>
+<span class="hz-cta">Tentar de novo</span>
+</div></div>
+<div class="ds-cap"><b>Sem internet</b>O problema está no aparelho. A frase diz o que conferir.</div>
+</div>
+<div class="ds-s">
+<div class="ds-fr"><div class="hz-st">
+<div class="hz-ill" aria-hidden="true"><i class="h"></i><i class="c"><svg class="hz-ico" viewBox="0 0 24 24"><path d="M12 4.500 20.500 19h-17z"/><path d="M12 10v4.500M12 16.800h.01"/></svg></i><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
+<h3>Algo deu errado do nosso lado</h3>
+<p>Não foi nada que você fez. Tente de novo em instantes.</p>
+<span class="hz-cta">Tentar de novo</span>
+</div></div>
+<div class="ds-cap"><b>Erro</b>O problema é da Horélia. A cliente nunca leva a culpa, e a tela nunca mostra código de erro.</div>
+</div>
+</div>
+<div class="ds-panel">
+<div class="ds-row"><b>Carregando</b><span>Esqueleto com o formato do que vai chegar, em listas e cartões. Anel dentro do botão que ela tocou. Carregador da marca só em tela cheia. Regras na folha DS-01.</span><i><span style="display:flex;flex-direction:column;gap:8px;flex:1;"><span class="hz-sk" style="height:16px;width:80%;"></span><span class="hz-sk" style="height:12px;width:54%;border-radius:6px;"></span></span></i></div>
+<div class="ds-row"><b>Sem resultado</b><span>A busca funcionou, mas não achou nada. A tela diz o motivo ("já estão com a agenda de hoje cheia") e oferece um caminho: outro dia, outro filtro, a lista de espera.</span><i style="color:#7A5A67;">Mesma montagem do vazio.</i></div>
+<div class="ds-row"><b>Quando demora</b><span>Passou de 8 segundos: a tela explica que está demorando e mostra "Tentar de novo".</span><i style="color:#7A5A67;">Folha DS-01.</i></div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Avisos dentro da tela</h2><p class="ds-sub">Caixa de raio 16, com ícone, uma frase forte e a explicação. A cor do fundo diz o tom; o ícone e o texto dizem o resto. Nenhum aviso depende só da cor.</p></div>
+<div class="ds-g3">
+<div class="ds-s"><div class="hz-note" style="background:#FAD8E2;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="color:#6B3B52;"><path d="M12 3.500 5 6v5.500c0 4.200 2.900 7.400 7 9 4.100-1.600 7-4.800 7-9V6z"/><path d="m9 12 2.200 2.200L15 10.500"/></svg><div>A Horélia guarda o seu nome, o seu celular e o seu e-mail para o salão atender você. <strong style="color:#6B3B52;">Não vendemos nem repassamos esses dados.</strong></div></div><div class="ds-cap"><b>Informação</b>Rosa bebê com texto em Tinta. Explica algo que ajuda a decidir ou a confiar.</div></div>
+<div class="ds-s"><div class="hz-note" style="background:#E4F0E8;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="color:#2F6B4F;"><circle cx="12" cy="12" r="8.500"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg><div><strong style="color:#2F6B4F;">Presença confirmada.</strong> O salão já sabe que você vem.</div></div><div class="ds-cap"><b>Deu certo</b>Verde. Confirma algo que acabou de acontecer ou diz que está tudo dentro do combinado.</div></div>
+<div class="ds-s"><div class="hz-note" style="background:#FBF0DC;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="color:#8A5A0B;"><path d="M12 4.500 20.500 19h-17z"/><path d="M12 10v4.500M12 16.800h.01"/></svg><div><strong style="color:#8A5A0B;">O salão pede 24 h de antecedência.</strong> Cancelando agora, é difícil outra cliente ocupar a vaga. Se der, prefira remarcar.</div></div><div class="ds-cap"><b>Atenção</b>Âmbar. Pede cuidado antes de uma decisão. Não é erro.</div></div>
+<div class="ds-s"><div class="hz-note" style="background:#FBE9E7;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="color:#A3262E;"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v5.500M12 16.300h.01"/></svg><div><strong style="color:#A3262E;">Não deu para confirmar o horário.</strong> Nada foi marcado no seu nome. Tente de novo.</div></div><div class="ds-cap"><b>Erro<span class="ds-new">novo</span></b>Vermelho. Uma ação falhou, mas a tela continua de pé. Diz o que houve e o que fazer.</div></div>
+<div class="ds-s"><div style="display:flex;align-items:flex-start;gap:8px;font-weight:600;color:#A3262E;padding:12px 0;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;margin-top:1px;"><path d="M12 4.500 20.500 19h-17z"/><path d="M12 10v4.500M12 16.800h.01"/></svg>Código incorreto. Confira e tente de novo.</div><div class="ds-cap"><b>Erro de campo</b>Sem caixa: ícone e frase em vermelho, logo abaixo do campo que precisa de correção.</div></div>
+<div class="ds-s"><div style="display:flex;align-items:center;gap:12px;height:52px;border-radius:16px;background:#45243A;color:#FFFFFF;padding:0 8px 0 16px;box-shadow:0 4px 12px rgba(69,36,58,.2);"><span style="flex:1;min-width:0;">Guardado nos seus favoritos</span><span style="height:44px;display:flex;align-items:center;padding:0 10px;font-weight:600;color:#FAD8E2;">Desfazer</span></div><div class="ds-cap"><b>Aviso rápido<span class="ds-new">novo</span></b>Faixa em Tinta que sobe acima da barra de baixo e some sozinha em 4 segundos. Só para confirmar uma ação pequena, com "Desfazer" quando fizer sentido.</div></div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Situação do horário e vagas</h2><p class="ds-sub">As mesmas palavras e as mesmas cores em todas as telas, para a cliente aprender uma vez só.</p></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;">
+<div class="ds-panel">
+<div class="ds-row"><i style="width:190px;"><span class="hz-tag hz-warn"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;stroke-width:2;"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Aguardando o salão</span></i><span>O pedido foi enviado e o salão ainda não respondeu.</span></div>
+<div class="ds-row"><i style="width:190px;"><span class="hz-tag hz-ok"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;stroke-width:2;"><path d="m5.500 12.500 4.500 4.500 8.500-9.500"/></svg>Confirmado</span></i><span>O horário é dela.</span></div>
+<div class="ds-row"><i style="width:190px;"><span class="hz-tag hz-ok"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;stroke-width:2;"><path d="m5.500 12.500 4.500 4.500 8.500-9.500"/></svg>Presença confirmada</span></i><span>Ela avisou o salão que vai.</span></div>
+<div class="ds-row"><i style="width:190px;"><span class="hz-tag hz-mute">Cancelado por você</span></i><span>Neutro, sem vermelho: é passado, não é alerta.</span></div>
+</div>
+<div class="ds-panel">
+<div class="ds-row"><i style="width:190px;"><span class="hz-dot" style="background:#2F6B4F;"></span>Com vagas</i><span>Bolinha verde no dia do calendário.</span></div>
+<div class="ds-row"><i style="width:190px;"><span class="hz-dot" style="background:#8A5A0B;"></span>Poucas vagas</i><span>Bolinha âmbar. Avisa sem pressionar.</span></div>
+<div class="ds-row"><i style="width:190px;"><span class="hz-dot" style="border:1.500px solid #C9A7A3;"></span>Lotado</i><span>Bolinha vazia. O dia abre a lista de espera.</span></div>
+<div class="ds-row"><i style="width:190px;font-weight:600;color:#2F6B4F;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Hoje às 16:30</i><span>O próximo horário fica verde quando é hoje; nos outros dias, em Tinta.</span></div>
+</div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Como o app fala</h2><p class="ds-sub">Feminino, caloroso e direto. No máximo uma frase carinhosa por tela, sem emoji.</p></div>
+<div class="ds-panel">
+<div class="ds-row"><b>Diga o que houve</b><span>"Esse horário acabou de ser reservado. Outra cliente confirmou as 15:00 de sexta um instante antes."</span><i style="color:#7A5A67;">E não: "Erro ao processar".</i></div>
+<div class="ds-row"><b>Diga o que fazer</b><span>"Confira o Wi-Fi ou os dados móveis."</span><i style="color:#7A5A67;">Toda mensagem termina numa saída.</i></div>
+<div class="ds-row"><b>Sem culpa</b><span>"Não foi nada que você fez."</span><i style="color:#7A5A67;">E não: "Você digitou errado".</i></div>
+<div class="ds-row"><b>Botão com verbo</b><span>"Tentar de novo", "Encontrar um horário", "Manter meu horário".</span><i style="color:#7A5A67;">E não: "OK", "Sim", "Enviar".</i></div>
+<div class="ds-row"><b>Decisão com risco</b><span>Cancelar, excluir a conta e sair da lista de espera pedem confirmação numa folha ou numa tela, com o que acontece dito antes do botão.</span><i style="color:#7A5A67;">Nunca o alerta seco do sistema.</i></div>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

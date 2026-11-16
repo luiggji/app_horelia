@@ -1,7 +1,9 @@
 # Padrões de UX: o polimento que vale para todas as telas
 
 Regras que saíram da curadoria do dono (13/11/2026) e da segunda rodada de design.
-Toda tela nova ou refeita passa por esta lista antes de ir para aprovação.
+Toda tela nova ou refeita passa por esta lista antes de ir para aprovação. Os valores
+exatos (cores, tamanhos, raios, sombras) e a lista de componentes estão em
+[`design-system.md`](design-system.md).
 
 ## 1. Tamanho e estrutura
 
@@ -136,7 +138,8 @@ barra inferior.
   preserva o horário: dentro do prazo, "Manter meu horário" (cheio) e "Cancelar
   agendamento" em contorno vermelho; a folha explica para onde vai a vaga e pede o
   motivo (opcional). Fora do prazo, avisa com cor de alerta, põe "Remarcar" como ação
-  principal e deixa "Cancelar mesmo assim" como link. Só a ação que cancela é vermelha.
+  principal e deixa "Cancelar mesmo assim" em contorno vermelho. Só a ação que cancela é
+  vermelha.
 - Remarcar usa o mesmo calendário do agendar, com o horário atual lembrado no alto e
   "Mesmos serviços e equipe" no rodapé.
 - Avaliar: cinco estrelas grandes com a palavra da nota, chips do que ela gostou,
@@ -184,5 +187,6 @@ barra inferior.
 ## 9. Texto
 
 - Feminino, caloroso e direto. No máximo uma frase carinhosa por tela.
-- Nada abaixo de 12 px. Tamanhos só da escala: 12, 14, 16, 18, 20, 22, 28, 30, 32.
+- Nada abaixo de 12 px. Tamanhos só da escala: 12, 14, 16, 18, 22, 28, 30, 32 (os
+  estilos de texto, com nome, estão em [`design-system.md`](design-system.md)).
 - Datas de exemplo no ano corrente, preços no formato R$ 85,00.

@@ -31,6 +31,11 @@ feitos, à espera da revisão do dono (código em `fontes/claude-design-v2/`). T
 telas do app da cliente já têm versão v2. Cada tela é conferida renderizada em
 390 × 844 antes de ir para o canvas. As fotos vêm do projeto do Stitch.
 
+**Design system da v2:** os tokens e os componentes finais estão em
+[`design-system.md`](design-system.md) e desenhados na página "V2 · Design system" do
+canvas (folhas DS-00 a DS-06). Saíram de uma conferência das 60 telas V2 e são a
+especificação do pacote `horelia_ui`.
+
 A fonte da verdade é o **código da tela V2**, guardado no repositório em
 `fontes/claude-design-v2/` e visível no canvas. Ele já traz os valores exatos de cor,
 fonte, espaço e raio, então dá para implementar no Flutter sem passar pelo Figma. O

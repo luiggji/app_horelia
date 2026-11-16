@@ -1,0 +1,203 @@
+# Design system da v2: app da cliente
+
+Valores e componentes finais das telas V2. É daqui que sai o pacote `horelia_ui` no
+Sprint 0: cada token desta página vira uma constante, e cada componente vira um widget
+com teste golden. Nenhuma tela escreve cor, tamanho ou raio na mão.
+
+- **Onde ver desenhado:** canvas "Horélia · telas do app da cliente", página
+  "V2 · Design system" (https://claude.ai/artifact/8YBMuX58HQuk2AXhcEfxSM).
+- **Código das folhas:** `fontes/claude-design-v2/V2-DS-*.dc.html`.
+- **Regras de uso tela a tela:** [`padroes-ux.md`](padroes-ux.md).
+
+| Folha | Conteúdo |
+|---|---|
+| DS-00 Fundamentos | cor, texto, espaço, forma, sombra, ícones, marca e movimento |
+| DS-01 Carregamento | carregador da marca, esqueleto, botão carregando, quando demora |
+| DS-02 Identidade do salão | o que o salão escolhe e onde a cor dele aparece |
+| DS-03 Ações e campos | botões, campos, chips, etiquetas e peças de escolha |
+| DS-04 Cartões e listas | lugar, serviço, profissional, horário, linhas, notificação, avaliação |
+| DS-05 Navegação e estrutura | tipos de tela, topos, barras de baixo, folha, calendário |
+| DS-06 Estados e avisos | vazio, sem internet, erro, avisos, situações e tom de voz |
+
+## 1. Como foi montado
+
+Os valores saíram de uma conferência das 60 telas V2 e das duas folhas que já existiam
+(16/11/2026), não de memória.
+
+| O que foi conferido | Encontrado nas telas | Fica no sistema |
+|---|---|---|
+| Cores | paleta respeitada; extras só em exemplos de salão e ilustrações | 18 tokens |
+| Tamanhos de texto | 12, 14, 16, 18, 22, 28, 30, 32, mais um 20 e um 26 soltos | 11 estilos |
+| Raios | 26 valores (a maioria é pílula de alturas diferentes) | 6 tokens |
+| Sombras | 37 variações pequenas | 6 tokens e o halo de foco |
+| Espaços | passo de 4, com 6, 10 e 14 dentro de componentes | 7 passos e 3 meios-passos |
+
+Corrigido nas telas durante a conferência:
+
+- O logo pequeno do salão aparecia preenchido com a cor dele em 12 telas dos fluxos C e
+  D. Agora é sempre círculo branco com anel e iniciais na cor do salão.
+- O nome do salão sobre a capa estava em 26 e passou para 28; a frase do salão na aba
+  Sobre estava em 20 e passou para 22. Os dois tamanhos agora são da escala.
+- As miniaturas do portfólio na aba Equipe estavam com raio 10; passaram para 12.
+
+Fica para a implementação: as variações de sombra e os raios de 18 em cartões soltos
+sobre mapa e ilustrações são arredondados para o token mais próximo.
+
+## 2. Tokens
+
+### Cor
+
+| Token | Hex | Uso | Texto sobre fundo claro |
+|---|---|---|---|
+| `raspberry` | `#B63B64` | botão principal, link, seleção, o que está ativo | sim, 5,1:1 |
+| `raspberryPressed` | `#A03458` | botão principal enquanto é tocado (novo) | branco por cima, 6,7:1 |
+| `plum` | `#6B3B52` | títulos, ícones, nomes | sim, 8,1:1 |
+| `babyPink` | `#FAD8E2` | etiquetas, avisos, fundos pequenos de destaque | ameixa por cima, 6,7:1 |
+| `lilac` | `#C9A1D9` | só enfeite, nas ilustrações | nunca, 2,0:1 |
+| `taupe` | `#C9A7A3` | borda de campo, alça da folha, opção vazia | nunca, 2,0:1 |
+| `offWhite` | `#F8F5F2` | fundo das telas | |
+| `ink` | `#45243A` | texto de leitura | sim, 12,3:1 |
+| `muted` | `#7A5A67` | texto de apoio, legenda, ícone secundário | sim, 5,5:1 |
+| `surface` | `#FFFDFB` | cartões, campos, barras, folhas | |
+| `line` | `#EBDDDC` | divisores, borda de chip, trilho, botão desligado | |
+| `white` | `#FFFFFF` | texto sobre framboesa e sobre foto | |
+| `success` / `successBg` | `#2F6B4F` / `#E4F0E8` | deu certo, tem vaga, aberto | 5,4:1 |
+| `warning` / `warningBg` | `#8A5A0B` / `#FBF0DC` | atenção: poucas vagas, fora do prazo | 5,2:1 |
+| `error` / `errorBg` | `#A3262E` / `#FBE9E7` | erro de campo, cancelar, apagar | 6,2:1 |
+
+Fora da paleta, só com valor fixo: fundo que escurece a tela atrás da folha (Tinta a
+46%), esqueleto (`#EBDDDC` com brilho `#F6EEED`) e as cores oficiais dos símbolos do
+Google e da Apple. A cor de cada salão vem do cadastro dele (regras na folha DS-02).
+
+### Texto
+
+Playfair Display 600 só na marca e nos títulos de destaque; Montserrat em todo o resto.
+Nada abaixo de 12. Números em Playfair usam algarismos alinhados (`lining-nums`).
+
+| Token | Fonte e peso | Tamanho/linha | Uso |
+|---|---|---|---|
+| `displayLg` | Playfair 600 | 32/40 | número em destaque (a nota do lugar) |
+| `displayMd` | Playfair 600 | 30/36 | frases das boas-vindas |
+| `titleLg` | Playfair 600 | 28/36 | título de tela, nome do salão sobre a capa |
+| `titleMd` | Playfair 600 | 22/28 | título de folha, de estado vazio, data no cartão do horário |
+| `titleSm` | Playfair 600 | 18/24 | nome do salão no cartão do agendamento |
+| `headline` | Montserrat 600 | 18/24 | título de seção, total em reais |
+| `label` | Montserrat 600 | 16/22 | título de cartão e de linha |
+| `bodyLg` | Montserrat 400 (600 em botão) | 16/24 | texto de leitura, campo, botão |
+| `body` | Montserrat 400, 500 ou 600 | 14/20 | padrão do app |
+| `caption` | Montserrat 400, 500 ou 600 | 12/16 | legenda, etiqueta, rótulo da barra de baixo |
+| `overline` | Montserrat 600, caixa alta, +0,6 | 12/16 | rótulo curto acima de um valor |
+
+As iniciais dentro do logo do salão são desenho, não texto: acompanham o tamanho do
+círculo (8 a 22) e ficam fora desta escala.
+
+### Espaço e medidas
+
+- Escala: 4, 8, 12, 16, 20, 24, 32. Meios-passos 6, 10 e 14 só dentro de componente.
+- Tela de referência 390 × 844. Em cima, 47 livres; embaixo, 34.
+- Margem lateral: 20 em listas, 24 em telas de leitura.
+- Área de toque: 44 × 44 no mínimo, mesmo quando o desenho é menor.
+
+| Peça | Medida |
+|---|---|
+| Botão e campo | 52 de altura (botão compacto 44) |
+| Chip de filtro / de horário / etiqueta | 40 / 44 / 24 |
+| Barra de topo | 56 |
+| Barra de baixo | 64 + 34 |
+| Barra de ação | respiro 12 em cima, 20 dos lados, 34 embaixo |
+| Linha de lista | 52 (56 com segunda linha) |
+| Dia do calendário | 44 |
+
+### Raio
+
+| Token | Valor | Uso |
+|---|---|---|
+| `radiusPill` | metade da altura | botão, chip, etiqueta, busca |
+| `radiusThumb` | 12 | foto pequena de serviço e de portfólio |
+| `radiusField` | 14 | campo, casa do código, bloco da data |
+| `radiusCard` | 16 | cartões, avisos, grupos de linhas |
+| `radiusCardLg` | 20 | cartão do horário, da profissional, calendário |
+| `radiusSheet` | 28 | cantos de cima da folha inferior |
+
+Traço: 1 em divisor e borda em repouso; 1,5 em contorno de botão, item escolhido e
+campo em foco; 2 a 3 em anel de foto, de logo e na aba ativa.
+
+### Sombra
+
+| Token | Valor | Uso |
+|---|---|---|
+| `shadowCard` | 0 8 24, ameixa 8% | cartões |
+| `shadowRaised` | 0 12 28, ameixa 12% | cartão do horário |
+| `shadowFloat` | 0 4 12, tinta 20% | botão ou cartão sobre foto e mapa |
+| `shadowBar` | 0 −8 24, ameixa 6% | barras de baixo |
+| `shadowSheet` | 0 −12 40, tinta 20% | folha inferior |
+| `shadowAction` | 0 8 20, framboesa 24% | botão principal e item escolhido |
+| `focusRing` | 0 0 0 4, framboesa 12% | campo em foco |
+
+Ameixa é `rgba(107,59,82)`, tinta é `rgba(69,36,58)`, framboesa é `rgba(182,59,100)`.
+
+### Ícones e movimento
+
+- Ícones de traço 1,5, pontas redondas, sem preenchimento (a estrela da nota é a única
+  cheia). 24 no topo e na barra de baixo, 20 a 22 em linhas e campos, 16 a 18 ao lado de
+  texto. No app, família Phosphor. Ícone sem texto sempre tem nome para leitor de tela.
+- Movimento (proposta): toque 120 ms, troca de estado 200 ms, folha e troca de tela
+  280 ms. Carregador: uma volta a cada 2,4 s. Com "reduzir movimento" ligado no
+  aparelho, tudo troca sem animação.
+
+## 3. Componentes
+
+| Componente | Variações e estados | Folha |
+|---|---|---|
+| Botão principal | repouso, tocado, desligado, carregando | DS-03 |
+| Botão de contorno | 52 e compacto de 44 | DS-03 |
+| Botão de texto | simples e com seta de "sai do app" | DS-03 |
+| Botão de cancelar ou apagar | cheio, contorno e texto, sempre em vermelho | DS-03 |
+| Botão de entrar com Google e Apple | fundo claro, símbolo oficial | DS-03 |
+| Botão redondo | sobre foto (40), favoritar (36), filtros (52), adicionar e escolhido (36) | DS-03 |
+| Campo de texto | vazio, em foco, preenchido, com erro, travado, com prefixo | DS-03 |
+| Texto longo, busca, código de 6 dígitos | busca em pílula; código com estado de erro | DS-03 |
+| Chip de filtro e de horário | repouso e escolhido | DS-03 |
+| Etiqueta | situação (verde, âmbar, neutra) e neutra em rosa bebê | DS-03, DS-06 |
+| Alternador, abas, passos | duas visões; seções do perfil; "Passo X de 3" | DS-03 |
+| Chave, caixa de marcar, opção | ligado e desligado | DS-03 |
+| Estrelas | para dar nota (5 de 38, as que faltam em taupe) e nota do lugar (1 estrela e o número) | DS-03 |
+| Cartão de lugar | foto, nome, nota, tipos, distância, próximo horário | DS-04 |
+| Cartão de serviço | repouso e escolhido; "a partir de" quando o preço varia | DS-04 |
+| Cartão de profissional | repouso e escolhida; "Sem preferência" | DS-04 |
+| Horário marcado | na lista, cartão grande (ingresso), já passou, lista de espera | DS-04 |
+| Linha de lista | com seta, que sai do app, com segunda linha, com chave | DS-04 |
+| Notificação | lida e não lida; com ação dentro | DS-04 |
+| Avaliação | com resposta do salão | DS-04 |
+| Logo do salão e fotos de pessoas | logo de 20 a 64; profissional, cliente e iniciais | DS-04, DS-02 |
+| Topo | Início, aba, tela interna, passo do agendar, perfil rolando, sobre foto | DS-05 |
+| Barra de navegação | cinco abas, uma ativa | DS-05 |
+| Barra de ação | com resumo, com duas ações, com um botão | DS-05 |
+| Folha inferior | alça, título, texto e ações; fundo escurecido | DS-05 |
+| Calendário do mês e horários do dia | com vagas, poucas, lotado, fechado, hoje, escolhido | DS-05 |
+| Estado de tela | vazio, sem resultado, sem internet, erro | DS-06 |
+| Aviso dentro da tela | informação, deu certo, atenção, erro, erro de campo | DS-06 |
+| Aviso rápido | faixa que some sozinha, com "Desfazer" (novo) | DS-06 |
+| Carregando | carregador da marca, esqueleto, botão, quando demora | DS-01 |
+
+## 4. O que é novo nesta rodada
+
+Estas peças não apareciam em nenhuma tela e foram definidas agora, seguindo o que já
+existia. Valem como proposta até a revisão do dono.
+
+| Peça | Definição |
+|---|---|
+| Botão principal tocado | fundo `raspberryPressed` e sombra menor |
+| Botão principal desligado | fundo `line`, texto `muted`, sem sombra |
+| Campo de texto com erro | borda `error` de 1,5 e frase com ícone embaixo |
+| Aviso de erro | caixa em `errorBg`, como os outros avisos |
+| Aviso rápido | faixa em `ink`, raio 16, acima da barra de baixo, some em 4 s |
+| Tempos de animação | 120, 200 e 280 ms |
+
+## 5. Falta definir
+
+- Tema escuro (os tokens têm nome para isso, mas não há tela desenhada).
+- Como cada tela se comporta com a fonte do aparelho aumentada.
+- As palavras que acompanham cada nota de 1 a 4 estrelas (só "Adorei" está nas telas).
+- Ícones próprios dos nichos (hoje os nichos aparecem como foto em círculo).
+- Componentes do app Negócios: entram quando as telas dele forem desenhadas.

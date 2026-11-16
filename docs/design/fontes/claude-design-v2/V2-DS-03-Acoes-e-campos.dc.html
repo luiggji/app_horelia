@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DS-03 Ações e campos · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button,input,textarea{font:inherit}
+@keyframes hz-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.ds{width:1280px;height:3200px;background:#F8F5F2;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px;overflow:hidden;padding:56px;display:flex;flex-direction:column;gap:44px}
+.ds-eye{font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.5px;text-transform:uppercase}
+.ds-h1{margin:4px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:32px;line-height:40px;font-weight:600;color:#6B3B52}
+.ds-lead{margin:8px 0 0;font-size:16px;line-height:24px;max-width:860px}
+.ds-h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52}
+.ds-sub{margin:4px 0 0;color:#7A5A67;max-width:860px}
+.ds-sec{display:flex;flex-direction:column;gap:20px}
+.ds-panel{border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;padding:24px;display:grid;gap:24px}
+.ds-c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ds-c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ds-s{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ds-st{min-height:84px;border-radius:16px;background:#F8F5F2;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:10px 12px;padding:16px;flex:1}
+.ds-col{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:center}
+.ds-cap{font-size:12px;line-height:16px;color:#7A5A67}
+.ds-cap b{font-weight:600;color:#6B3B52;display:block;font-size:14px;line-height:20px}
+.ds-rule{grid-column:1/-1;display:flex;gap:32px;padding-top:20px;border-top:1px solid #EBDDDC;font-size:14px;line-height:20px}
+.ds-rule div{flex:1}
+.ds-rule b{font-weight:600;color:#6B3B52}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-cta{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;white-space:nowrap;background:#B63B64;color:#FFFFFF;box-shadow:0 8px 20px rgba(182,59,100,.24);width:100%}
+.hz-out{height:52px;border-radius:26px;border:1.5px solid #B63B64;color:#B63B64;display:flex;align-items:center;justify-content:center;padding:0 20px;font-size:16px;line-height:24px;font-weight:600;white-space:nowrap;width:100%}
+.hz-sm{height:44px;border-radius:22px;padding:0 18px;font-size:14px;line-height:20px;width:auto}
+.hz-link{height:44px;display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;color:#B63B64;white-space:nowrap}
+.hz-soc{height:52px;border-radius:26px;display:flex;align-items:center;gap:12px;font-size:16px;line-height:24px;font-weight:600;padding:0 20px;width:100%;white-space:nowrap;background:#FFFDFB;color:#45243A;border:1px solid #EBDDDC;box-shadow:0 4px 14px rgba(107,59,82,.06)}
+.hz-lb{font-weight:600;color:#6B3B52;display:block}
+.hz-f{display:flex;align-items:center;gap:12px;height:52px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;padding:0 16px;margin-top:6px;font-size:16px;line-height:24px}
+.hz-f svg{width:20px;height:20px;color:#7A5A67}
+.hz-ph{color:#7A5A67}
+.hz-help{color:#7A5A67;margin-top:6px}
+.hz-otp{width:44px;height:56px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:28px;font-weight:600;color:#45243A;flex:none}
+.hz-chip{height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 16px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center}
+.hz-chip-on{background:#B63B64;border-color:#B63B64;color:#FFFFFF;font-weight:600}
+.hzk-t{height:44px;width:78px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;font-size:14px;line-height:20px;font-weight:500;display:inline-flex;align-items:center;justify-content:center}
+.hzk-tsel{background:#B63B64;border-color:#B63B64;color:#FFFFFF;font-weight:600;box-shadow:0 8px 16px rgba(182,59,100,.24)}
+.hz-tag{display:inline-flex;align-items:center;gap:6px;height:24px;border-radius:12px;padding:0 10px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.hz-pink{background:#FAD8E2;color:#6B3B52}.hz-ok{background:#E4F0E8;color:#2F6B4F}.hz-warn{background:#FBF0DC;color:#8A5A0B}.hz-mute{background:#EBDDDC;color:#6B3B52}
+.hz-seg{display:flex;padding:3px;border-radius:23px;background:#FFFDFB;border:1px solid #EBDDDC}
+.hz-seg>*{flex:1;height:38px;padding:0 14px;border-radius:19px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;color:#7A5A67;white-space:nowrap}
+.hz-seg>.on{background:#B63B64;color:#FFFFFF}
+.hz-tabs{display:flex;gap:28px;height:44px;border-bottom:1px solid #EBDDDC}
+.hz-tabs>span{height:44px;display:flex;align-items:center;position:relative;font-size:14px;line-height:20px;font-weight:500;color:#7A5A67;white-space:nowrap}
+.hz-tabs>.on{font-weight:600;color:#6B3B52}
+.hz-tabs>.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:#B63B64}
+.hz-sw{width:52px;height:32px;border-radius:16px;background:#C9A7A3;position:relative;flex:none;display:block}
+.hz-sw i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 6px rgba(69,36,58,.2)}
+.hz-on{background:#B63B64}
+.hz-on i{left:auto;right:3px}
+.hz-ck{width:24px;height:24px;border-radius:7px;border:1.5px solid #C9A7A3;background:#FFFDFB;display:flex;align-items:center;justify-content:center;flex:none}
+.hz-ck.on{background:#B63B64;border-color:#B63B64}
+.hz-rd{width:22px;height:22px;border-radius:50%;border:1.5px solid #C9A7A3;display:flex;align-items:center;justify-content:center;flex:none}
+.hz-rd.on{border-color:#B63B64}
+.hz-rd.on::after{content:"";width:12px;height:12px;border-radius:50%;background:#B63B64}
+.hz-opt{height:56px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #EBDDDC;font-size:16px;line-height:24px}
+.hz-opt>span:first-child{flex:1}
+.hz-rnd{border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+</style>
+</helmet>
+<div class="ds">
+
+<header>
+<div class="ds-eye">Horélia · app da cliente · v2</div>
+<h1 class="ds-h1">DS-03 Ações e campos</h1>
+<p class="ds-lead">Tudo em que a cliente toca ou escreve. O desenho é o mesmo das telas; aqui cada peça aparece com os seus estados. Os estados "tocado" e "desligado" do botão e o erro do campo de texto ainda não apareciam em nenhuma tela e ficam definidos nesta folha.</p>
+</header>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Botões</h2><p class="ds-sub">Pílula de 52 de altura. Em cada tela existe um único botão principal, e o texto dele diz o que acontece: "Confirmar agendamento", nunca "OK".</p></div>
+<div class="ds-panel ds-c4">
+<div class="ds-s"><div class="ds-st"><span class="hz-cta">Continuar</span></div><div class="ds-cap"><b>Principal</b>Framboesa, texto branco, sombra framboesa.</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hz-cta" style="background:#A03458;box-shadow:0 4px 10px rgba(182,59,100,.24);">Continuar</span></div><div class="ds-cap"><b>Principal · tocado</b>Escurece para #A03458 e a sombra encolhe.</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hz-cta" style="background:#EBDDDC;color:#7A5A67;box-shadow:none;">Continuar</span></div><div class="ds-cap"><b>Principal · desligado</b>Fundo Linha, texto Apoio, sem sombra. Usar pouco: é melhor dizer o que falta.</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hz-cta"><span aria-hidden="true" style="width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#FFFFFF;animation:hz-spin .8s linear infinite;display:block;flex:none;"></span>Confirmando…</span></div><div class="ds-cap"><b>Principal · carregando</b>Mesmo tamanho, anel de 20 e o texto do que está fazendo. Não aceita outro toque.</div></div>
+
+<div class="ds-s"><div class="ds-st"><span class="hz-out">Remarcar</span></div><div class="ds-cap"><b>Contorno</b>Segunda ação da tela. Borda de 1,5 em framboesa.</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hz-out hz-sm">Confirmar presença</span><span class="hz-out hz-sm">Agendar</span></div><div class="ds-cap"><b>Contorno compacto</b>44 de altura, dentro de cartão ou de linha.</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hz-link">Prefiro remarcar</span><span class="hz-link">Como chegar<svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;stroke-width:1.8;"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div><div class="ds-cap"><b>Texto</b>Ação leve. Área de toque de 44. A seta diz que sai do app.</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hz-rnd" style="width:40px;height:40px;background:rgba(255,253,251,.95);box-shadow:0 4px 12px rgba(69,36,58,.2);color:#6B3B52;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;"><path d="M19.500 12h-15M10.500 6l-6 6 6 6"/></svg></span><span class="hz-rnd" style="width:36px;height:36px;background:#FFFDFB;box-shadow:0 4px 12px rgba(107,59,82,.18);color:#6B3B52;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;"><path d="M12 20C8 17.500 4.300 14 4.300 10A4.300 4.300 0 0 1 12 7.400 4.300 4.300 0 0 1 19.700 10c0 4-3.700 7.500-7.700 10z"/></svg></span><span class="hz-rnd" style="width:36px;height:36px;background:#FFFDFB;box-shadow:0 4px 12px rgba(107,59,82,.18);color:#B63B64;"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;display:block;fill:#B63B64;stroke:#B63B64;stroke-width:1.5;stroke-linejoin:round;"><path d="M12 20C8 17.500 4.300 14 4.300 10A4.300 4.300 0 0 1 12 7.400 4.300 4.300 0 0 1 19.700 10c0 4-3.700 7.500-7.700 10z"/></svg></span><span class="hz-rnd" style="width:52px;height:52px;background:#FFFDFB;border:1px solid #C9A7A3;box-shadow:0 8px 24px rgba(107,59,82,.08);color:#6B3B52;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;"><path d="M4 7.500h9M17.500 7.500H20M4 16.500h2.500M11 16.500h9"/><circle cx="15.200" cy="7.500" r="2.200"/><circle cx="8.800" cy="16.500" r="2.200"/></svg></span></div><div class="ds-cap"><b>Redondos</b>Voltar sobre foto (40), favoritar vazio e cheio (36), filtros (52). Toque sempre de 44 ou mais.</div></div>
+
+<div class="ds-s"><div class="ds-st"><span class="hz-cta" style="background:#A3262E;box-shadow:0 8px 20px rgba(163,38,46,.22);">Excluir minha conta</span></div><div class="ds-cap"><b>Apagar · cheio</b>Só quando apagar é o assunto da tela inteira.</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hz-out" style="border-color:#A3262E;color:#A3262E;">Cancelar agendamento</span></div><div class="ds-cap"><b>Cancelar · contorno</b>Na folha de cancelar, abaixo do botão que preserva o horário.</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hz-link" style="color:#A3262E;font-size:16px;line-height:24px;">Cancelar</span></div><div class="ds-cap"><b>Cancelar · texto</b>Na barra de ação do detalhe, ao lado de "Remarcar".</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hz-rnd" style="width:36px;height:36px;border:1.5px solid #B63B64;color:#B63B64;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke-width:1.8;"><path d="M12 6v12M6 12h12"/></svg></span><span class="hz-rnd" style="width:36px;height:36px;background:#B63B64;color:#FFFFFF;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke-width:2;"><path d="m6.500 12.500 3.500 3.500 7.500-8"/></svg></span></div><div class="ds-cap"><b>Adicionar e escolhido</b>O "+" do serviço vira visto em framboesa.</div></div>
+
+<div class="ds-s" style="grid-column:span 2;"><div class="ds-st"><span class="hz-soc"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:20px;height:20px;flex:none;display:block;"><path fill="#EA4335" d="M24 9.5c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>Continuar com Google</span><span class="hz-soc"><svg viewBox="0 0 384 512" aria-hidden="true" style="width:18px;height:22px;flex:none;display:block;"><path fill="#000000" d="M318.700 268.700c-.200-36.700 16.400-64.400 50-84.800-18.800-26.900-47.200-41.700-84.700-44.600-35.500-2.800-74.300 20.700-88.500 20.700-15 0-49.400-19.700-76.400-19.700C63.300 141.200 4 184.800 4 273.500q0 39.300 14.400 81.200c12.800 36.700 59 126.700 107.200 125.200 25.200-.600 43-17.900 75.800-17.900 31.800 0 48.300 17.900 76.400 17.900 48.600-.700 90.400-82.500 102.600-119.300-65.200-30.700-61.700-90-61.700-91.900zm-56.600-164.200c27.300-32.400 24.800-61.900 24-72.500-24.100 1.400-52 16.400-67.900 34.900-17.500 19.800-27.800 44.300-25.600 71.900 26.100 2 49.900-11.400 69.500-34.300z"/></svg>Continuar com Apple</span></div><div class="ds-cap"><b>Entrar com outra conta</b>Fundo claro e o símbolo oficial de cada serviço, sem recolorir. O da Apple só aparece no iPhone.</div></div>
+<div class="ds-rule" style="grid-column:span 2;border-top:0;padding-top:0;align-self:center;"><div><b>Vermelho</b> só em ação que cancela ou apaga. Quando existe uma saída que preserva o horário, ela é o botão principal e o vermelho fica em segundo plano.</div></div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Campos</h2><p class="ds-sub">52 de altura, raio 14, rótulo sempre visível em cima. O texto digitado tem 16, para o iPhone não dar zoom. O erro aparece embaixo do campo, com ícone e uma frase que diz como resolver.</p></div>
+<div class="ds-panel ds-c3">
+<div class="ds-s"><div class="ds-st ds-col"><span class="hz-lb">E-mail</span><div class="hz-f"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="6" width="17" height="12" rx="2"/><path d="m4 7.500 8 6 8-6"/></svg><span class="hz-ph">voce@email.com</span></div></div><div class="ds-cap"><b>Vazio</b>Borda Taupe de 1. O exemplo dentro do campo fica em Apoio.</div></div>
+<div class="ds-s"><div class="ds-st ds-col"><span class="hz-lb">Nome completo</span><div class="hz-f" style="border:1.5px solid #B63B64;box-shadow:0 0 0 4px rgba(182,59,100,.12);"><span>Marina Sou</span><span aria-hidden="true" style="width:1.5px;height:22px;background:#B63B64;display:block;margin-left:-11px;"></span></div></div><div class="ds-cap"><b>Em foco</b>Borda framboesa de 1,5 e halo de 4 em framboesa a 12%.</div></div>
+<div class="ds-s"><div class="ds-st ds-col"><span class="hz-lb">Nome completo</span><div class="hz-f"><span>Marina Souza</span></div></div><div class="ds-cap"><b>Preenchido</b>Volta à borda Taupe.</div></div>
+<div class="ds-s"><div class="ds-st ds-col"><span class="hz-lb">E-mail</span><div class="hz-f" style="border:1.5px solid #A3262E;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="6" width="17" height="12" rx="2"/><path d="m4 7.500 8 6 8-6"/></svg><span>marina@email</span></div><div style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-weight:600;color:#A3262E;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;margin-top:1px;"><path d="M12 4.500 20.500 19h-17z"/><path d="M12 10v4.500M12 16.800h.01"/></svg>Falta o final do e-mail, como .com</div></div><div class="ds-cap"><b>Com erro</b>Borda vermelha de 1,5 e a frase embaixo. Nunca só a cor.</div></div>
+<div class="ds-s"><div class="ds-st ds-col"><span class="hz-lb">E-mail</span><div class="hz-f" style="background:#F8F5F2;border-color:#EBDDDC;"><span style="flex:1;color:#7A5A67;">marina@email.com</span><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;"><rect x="5.500" y="10.500" width="13" height="9" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg></div><div class="hz-help">É o e-mail da sua conta.</div></div><div class="ds-cap"><b>Travado</b>Fundo off-white, borda Linha, cadeado e o motivo embaixo.</div></div>
+<div class="ds-s"><div class="ds-st ds-col"><span class="hz-lb">Celular com WhatsApp</span><div class="hz-f"><span style="font-weight:500;">+55</span><span aria-hidden="true" style="width:1px;height:24px;background:#EBDDDC;display:block;flex:none;"></span><span>(43) 99812-3456</span></div><div class="hz-help">É por aqui que o salão fala com você.</div></div><div class="ds-cap"><b>Com prefixo e ajuda</b>A ajuda fica embaixo, em Apoio.</div></div>
+<div class="ds-s"><div class="ds-st ds-col"><span class="hz-lb">Quer contar como foi? <span style="font-weight:400;color:#7A5A67;">(opcional)</span></span><div style="margin-top:6px;height:92px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;padding:12px 16px;font-size:16px;line-height:24px;color:#7A5A67;">Ex.: a Bianca foi caprichosa e o esmalte durou.</div></div><div class="ds-cap"><b>Texto longo</b>Mesma borda e raio. "(opcional)" vai no rótulo.</div></div>
+<div class="ds-s"><div class="ds-st"><div style="flex:1;min-width:0;height:52px;border-radius:26px;background:#FFFDFB;border:1px solid #C9A7A3;box-shadow:0 8px 24px rgba(107,59,82,.08);display:flex;align-items:center;gap:12px;padding:0 18px;font-size:16px;line-height:24px;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;color:#6B3B52;"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg><span class="hz-ph" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Serviço ou lugar</span></div><span class="hz-rnd" style="width:52px;height:52px;background:#FFFDFB;border:1px solid #C9A7A3;box-shadow:0 8px 24px rgba(107,59,82,.08);color:#6B3B52;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;"><path d="M4 7.500h9M17.500 7.500H20M4 16.500h2.500M11 16.500h9"/><circle cx="15.200" cy="7.500" r="2.200"/><circle cx="8.800" cy="16.500" r="2.200"/></svg></span></div><div class="ds-cap"><b>Busca</b>Pílula com sombra de cartão e o botão de filtros ao lado.</div></div>
+<div class="ds-s"><div class="ds-st ds-col" style="gap:12px;"><div style="display:flex;gap:8px;justify-content:center;"><span class="hz-otp">4</span><span class="hz-otp">8</span><span class="hz-otp">2</span><span class="hz-otp" style="border:1.5px solid #B63B64;box-shadow:0 0 0 4px rgba(182,59,100,.12);"><span aria-hidden="true" style="width:1.5px;height:26px;background:#B63B64;display:block;"></span></span><span class="hz-otp" style="border-color:#EBDDDC;"></span><span class="hz-otp" style="border-color:#EBDDDC;"></span></div><div style="display:flex;gap:8px;justify-content:center;"><span class="hz-otp" style="background:#FBE9E7;border:1.5px solid #A3262E;color:#A3262E;">4</span><span class="hz-otp" style="background:#FBE9E7;border:1.5px solid #A3262E;color:#A3262E;">8</span><span class="hz-otp" style="background:#FBE9E7;border:1.5px solid #A3262E;color:#A3262E;">2</span><span class="hz-otp" style="background:#FBE9E7;border:1.5px solid #A3262E;color:#A3262E;">9</span><span class="hz-otp" style="background:#FBE9E7;border:1.5px solid #A3262E;color:#A3262E;">1</span><span class="hz-otp" style="background:#FBE9E7;border:1.5px solid #A3262E;color:#A3262E;">5</span></div></div><div class="ds-cap"><b>Código de 6 dígitos</b>Na tela, cada casa tem 50 × 60. Em cima: digitando. Embaixo: código errado.</div></div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Chips e etiquetas</h2><p class="ds-sub">Chip é para tocar. Etiqueta só informa. O escolhido é sempre framboesa cheia, com texto branco.</p></div>
+<div class="ds-panel ds-c4">
+<div class="ds-s"><div class="ds-st"><span class="hz-chip hz-chip-on">Horário hoje</span><span class="hz-chip">Mais perto</span></div><div class="ds-cap"><b>Chip de filtro</b>40 de altura. Borda Linha em repouso.</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hzk-t">14:00</span><span class="hzk-t hzk-tsel">15:00</span></div><div class="ds-cap"><b>Chip de horário</b>44 de altura, em grade de quatro colunas.</div></div>
+<div class="ds-s"><div class="ds-st" style="flex-wrap:wrap;"><span class="hz-tag hz-ok"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;stroke-width:2;"><path d="m5.500 12.500 4.500 4.500 8.500-9.500"/></svg>Confirmado</span><span class="hz-tag hz-warn"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;stroke-width:2;"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Aguardando o salão</span><span class="hz-tag hz-mute">Cancelado por você</span></div><div class="ds-cap"><b>Etiqueta de situação</b>24 de altura. A cor vem com ícone ou palavra, nunca sozinha.</div></div>
+<div class="ds-s"><div class="ds-st"><span class="hz-tag hz-pink">Serviço 1 de 2</span><span class="hz-tag hz-pink">Último acesso</span></div><div class="ds-cap"><b>Etiqueta neutra</b>Rosa bebê com texto ameixa.</div></div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Escolhas</h2><p class="ds-sub">Cada peça de escolher tem um papel. Trocar de visão é alternador ou aba; ligar e desligar é chave; concordar é caixa; escolher um entre vários é opção.</p></div>
+<div class="ds-panel ds-c3">
+<div class="ds-s"><div class="ds-st ds-col" style="gap:14px;"><div class="hz-seg"><span class="on">Próximos</span><span>Anteriores</span></div><div class="hz-seg" style="align-self:center;"><span class="on"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;stroke-width:1.8;"><path d="M9 7h11M9 12h11M9 17h11M4.500 7h.01M4.500 12h.01M4.500 17h.01"/></svg>Lista</span><span><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;"><path d="M9 5 4 7v12l5-2 6 2 5-2V5l-5 2-6-2z"/><path d="M9 5v12M15 7v12"/></svg>Mapa</span></div></div><div class="ds-cap"><b>Alternador</b>Duas visões da mesma lista. Trilho de 46, botão de 38.</div></div>
+<div class="ds-s"><div class="ds-st ds-col"><div class="hz-tabs"><span class="on">Serviços</span><span>Equipe</span><span>Avaliações</span><span>Sobre</span></div></div><div class="ds-cap"><b>Abas</b>Seções do perfil do lugar. Traço de 3 em framboesa na ativa.</div></div>
+<div class="ds-s"><div class="ds-st ds-col" style="gap:10px;"><div style="display:flex;gap:6px;"><span style="flex:1;height:4px;border-radius:2px;background:#B63B64;display:block;"></span><span style="flex:1;height:4px;border-radius:2px;background:#B63B64;display:block;"></span><span style="flex:1;height:4px;border-radius:2px;background:#EBDDDC;display:block;"></span></div><div style="font-weight:600;color:#7A5A67;">Passo 2 de 3</div></div><div class="ds-cap"><b>Passos</b>No agendar. Sempre com o texto "Passo X de 3".</div></div>
+<div class="ds-s"><div class="ds-st" style="gap:28px;"><span class="hz-sw hz-on"><i></i></span><span class="hz-sw"><i></i></span></div><div class="ds-cap"><b>Chave</b>52 × 32. Vale na hora, sem botão de salvar.</div></div>
+<div class="ds-s"><div class="ds-st" style="gap:28px;"><span class="hz-ck on"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;color:#FFFFFF;stroke-width:2;"><path d="m6.500 12.500 3.500 3.500 7.500-8"/></svg></span><span class="hz-ck"></span></div><div class="ds-cap"><b>Caixa de marcar</b>24 com raio 7. Para concordar com algo antes de seguir.</div></div>
+<div class="ds-s"><div class="ds-st ds-col"><div class="hz-opt" style="font-weight:600;color:#6B3B52;"><span>24 horas antes</span><span class="hz-rd on"></span></div><div class="hz-opt" style="border-bottom:0;"><span>6 horas antes</span><span class="hz-rd"></span></div></div><div class="ds-cap"><b>Opção</b>Linha de 56 com o círculo à direita. Uma só fica marcada.</div></div>
+<div class="ds-s" style="grid-column:span 2;"><div class="ds-st ds-col" style="align-items:center;gap:4px;"><div style="display:flex;color:#B63B64;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:38px;height:38px;margin:5px;display:block;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:38px;height:38px;margin:5px;display:block;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:38px;height:38px;margin:5px;display:block;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:38px;height:38px;margin:5px;display:block;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg><svg viewBox="0 0 24 24" fill="#C9A7A3" aria-hidden="true" style="width:38px;height:38px;margin:5px;display:block;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></div><div style="font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;">Gostei</div></div><div class="ds-cap"><b>Estrelas para dar nota</b>Cinco estrelas de 38, toque de 48 cada. As que faltam ficam em Taupe, como na avaliação publicada. A palavra embaixo muda com a nota. A nota é do lugar, não da profissional.</div></div>
+<div class="ds-s"><div class="ds-st"><span style="display:flex;align-items:center;gap:4px;font-weight:600;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px;color:#B63B64;display:block;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg>4,9 <span style="font-weight:400;color:#7A5A67;">(128)</span></span></div><div class="ds-cap"><b>Nota do lugar</b>Uma estrela, a nota e a quantidade de avaliações.</div></div>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3200}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

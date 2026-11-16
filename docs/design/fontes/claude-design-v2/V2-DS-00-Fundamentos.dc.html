@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DS-00 Fundamentos · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+.ds{width:1280px;height:3760px;background:#F8F5F2;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px;overflow:hidden;padding:56px;display:flex;flex-direction:column;gap:44px}
+.ds-eye{font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.5px;text-transform:uppercase}
+.ds-h1{margin:4px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:32px;line-height:40px;font-weight:600;color:#6B3B52}
+.ds-lead{margin:8px 0 0;font-size:16px;line-height:24px;max-width:860px}
+.ds-h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52}
+.ds-sub{margin:4px 0 0;color:#7A5A67;max-width:860px}
+.ds-sec{display:flex;flex-direction:column;gap:20px}
+.ds-panel{border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;padding:8px 24px}
+.ds-g6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.ds-lbl{font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:.6px;text-transform:uppercase}
+.ds-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:16px;color:#45243A}
+.ds-sw{display:flex;flex-direction:column;min-width:0}
+.ds-sw i{height:72px;border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(107,59,82,.10);font-style:normal;font-size:16px;line-height:24px;font-weight:600}
+.ds-sw b{font-weight:600;color:#6B3B52;margin-top:10px}
+.ds-sw span{font-size:12px;line-height:16px;color:#7A5A67;margin-top:4px}
+.ds-sw em{font-style:normal;font-size:12px;line-height:16px;font-weight:600;margin-top:6px}
+.ok{color:#2F6B4F}.no{color:#A3262E}
+.ds-t{display:flex;align-items:center;gap:24px;padding:14px 0}
+.ds-t+.ds-t{border-top:1px solid #EBDDDC}
+.ds-t>div:first-child{flex:1;min-width:0;color:#6B3B52;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-t>div:last-child{width:470px;flex:none;display:flex;flex-direction:column}
+.ds-t>div:last-child span{font-size:12px;line-height:16px;color:#7A5A67}
+.pf{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-variant-numeric:lining-nums}
+.ds-sp{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ds-sp i{display:block;background:#B63B64;border-radius:3px;height:32px}
+.ds-box{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ds-box i{display:block;height:72px;background:#FAD8E2;border:1.5px solid #6B3B52}
+.ds-box b,.ds-el b{font-weight:600;color:#6B3B52}
+.ds-box span,.ds-el span{font-size:12px;line-height:16px;color:#7A5A67}
+.ds-el{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ds-el i{display:block;height:72px;border-radius:16px;background:#FFFDFB;margin-bottom:14px}
+.ds-ic{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;line-height:16px;color:#7A5A67;text-align:center}
+.ds-ic svg{width:24px;height:24px;fill:none;stroke:#6B3B52;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}
+.ds-m{display:flex;align-items:baseline;gap:12px;padding:10px 0}
+.ds-m+.ds-m{border-top:1px solid #EBDDDC}
+.ds-m b{width:150px;flex:none;font-weight:600;color:#6B3B52}
+.ds-m code{width:170px;flex:none}
+</style>
+</helmet>
+<div class="ds">
+
+<header>
+<div class="ds-eye">Horélia · app da cliente · v2</div>
+<h1 class="ds-h1">DS-00 Fundamentos</h1>
+<p class="ds-lead">Os valores que todas as telas da v2 usam: cor, texto, espaço, forma, sombra e ícone. Saíram de uma conferência das 60 telas desenhadas. No código, cada valor vira um token do pacote <span class="ds-code">horelia_ui</span>, e nenhuma tela escreve cor ou tamanho na mão.</p>
+</header>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Cor</h2><p class="ds-sub">Framboesa é a cor de agir. Ameixa é a cor de ler títulos. O fundo é sempre claro e quente, e o rosa bebê aparece em áreas pequenas, para a tela não ficar rosa sobre rosa.</p></div>
+<div class="ds-lbl">Marca</div>
+<div class="ds-g6">
+<div class="ds-sw"><i style="background:#B63B64;color:#FFFFFF;">Aa</i><b>Framboesa</b><code class="ds-code">raspberry · #B63B64</code><span>Botão principal, link, seleção e o que está ativo.</span><em class="ok">Texto: sim · 5,1:1</em></div>
+<div class="ds-sw"><i style="background:#6B3B52;color:#FFFFFF;">Aa</i><b>Ameixa</b><code class="ds-code">plum · #6B3B52</code><span>Títulos, ícones e nomes.</span><em class="ok">Texto: sim · 8,1:1</em></div>
+<div class="ds-sw"><i style="background:#FAD8E2;color:#6B3B52;">Aa</i><b>Rosa bebê</b><code class="ds-code">babyPink · #FAD8E2</code><span>Etiquetas, avisos e fundos pequenos de destaque.</span><em class="ok">Ameixa por cima · 6,7:1</em></div>
+<div class="ds-sw"><i style="background:#C9A1D9;"></i><b>Lilás</b><code class="ds-code">lilac · #C9A1D9</code><span>Só enfeite: bolinhas das ilustrações.</span><em class="no">Texto: nunca · 2,0:1</em></div>
+<div class="ds-sw"><i style="background:#C9A7A3;"></i><b>Taupe</b><code class="ds-code">taupe · #C9A7A3</code><span>Borda de campo, alça da folha, opção vazia.</span><em class="no">Texto: nunca · 2,0:1</em></div>
+<div class="ds-sw"><i style="background:#F8F5F2;"></i><b>Off-white</b><code class="ds-code">offWhite · #F8F5F2</code><span>Fundo de todas as telas.</span><em>&nbsp;</em></div>
+</div>
+<div class="ds-lbl">Neutros</div>
+<div class="ds-g6">
+<div class="ds-sw"><i style="background:#45243A;color:#FFFFFF;">Aa</i><b>Tinta</b><code class="ds-code">ink · #45243A</code><span>Texto de leitura.</span><em class="ok">Texto: sim · 12,3:1</em></div>
+<div class="ds-sw"><i style="background:#7A5A67;color:#FFFFFF;">Aa</i><b>Apoio</b><code class="ds-code">muted · #7A5A67</code><span>Texto de apoio, legenda e ícone secundário.</span><em class="ok">Texto: sim · 5,5:1</em></div>
+<div class="ds-sw"><i style="background:#FFFDFB;"></i><b>Superfície</b><code class="ds-code">surface · #FFFDFB</code><span>Cartões, campos, barras e folhas.</span><em>&nbsp;</em></div>
+<div class="ds-sw"><i style="background:#EBDDDC;"></i><b>Linha</b><code class="ds-code">line · #EBDDDC</code><span>Divisores, borda de chip, trilho e botão desligado.</span><em>&nbsp;</em></div>
+<div class="ds-sw"><i style="background:#FFFFFF;"></i><b>Branco</b><code class="ds-code">white · #FFFFFF</code><span>Texto sobre framboesa e sobre foto.</span><em>&nbsp;</em></div>
+<div class="ds-sw"><i style="background:#A03458;color:#FFFFFF;">Aa</i><b>Framboesa escura</b><code class="ds-code">raspberryPressed · #A03458</code><span>Botão principal enquanto é tocado. Novo nesta folha.</span><em class="ok">Branco por cima · 6,7:1</em></div>
+</div>
+<div class="ds-lbl">Estado</div>
+<div class="ds-g6">
+<div class="ds-sw" style="grid-column:span 2;"><i style="background:#E4F0E8;color:#2F6B4F;">Confirmado</i><b>Sucesso</b><code class="ds-code">success · #2F6B4F &nbsp; successBg · #E4F0E8</code><span>Deu certo, tem vaga, está aberto.</span><em class="ok">5,4:1</em></div>
+<div class="ds-sw" style="grid-column:span 2;"><i style="background:#FBF0DC;color:#8A5A0B;">Aguardando o salão</i><b>Alerta</b><code class="ds-code">warning · #8A5A0B &nbsp; warningBg · #FBF0DC</code><span>Pede atenção, mas nada deu errado: poucas vagas, fora do prazo.</span><em class="ok">5,2:1</em></div>
+<div class="ds-sw" style="grid-column:span 2;"><i style="background:#FBE9E7;color:#A3262E;">Código incorreto</i><b>Erro</b><code class="ds-code">error · #A3262E &nbsp; errorBg · #FBE9E7</code><span>Erro de campo e ações que apagam ou cancelam.</span><em class="ok">6,2:1</em></div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Texto</h2><p class="ds-sub">Duas fontes. Playfair Display só na marca e nos títulos de destaque; Montserrat em todo o resto. Nada abaixo de 12. Peso 400 para ler, 500 para rótulo e 600 para o que é título ou ação.</p></div>
+<div class="ds-panel">
+<div class="ds-t"><div class="pf" style="font-size:32px;line-height:40px;">4,9</div><div><b class="ds-code">displayLg</b><span>Playfair Display 600 · 32/40 · número em destaque e título de folha do design system</span></div></div>
+<div class="ds-t"><div class="pf" style="font-size:30px;line-height:36px;">Seu tempo também é beleza.</div><div><b class="ds-code">displayMd</b><span>Playfair Display 600 · 30/36 · frases das boas-vindas</span></div></div>
+<div class="ds-t"><div class="pf" style="font-size:28px;line-height:36px;">Agendamentos</div><div><b class="ds-code">titleLg</b><span>Playfair Display 600 · 28/36 · título de tela e nome do salão sobre a capa</span></div></div>
+<div class="ds-t"><div class="pf" style="font-size:22px;line-height:28px;">Cancelar este horário?</div><div><b class="ds-code">titleMd</b><span>Playfair Display 600 · 22/28 · título de folha, de estado vazio e a data no cartão do horário</span></div></div>
+<div class="ds-t"><div class="pf" style="font-size:18px;line-height:24px;">Studio Bela Flor</div><div><b class="ds-code">titleSm</b><span>Playfair Display 600 · 18/24 · nome do salão no cartão do agendamento</span></div></div>
+<div class="ds-t"><div style="font-size:18px;line-height:24px;font-weight:600;">Perto de você</div><div><b class="ds-code">headline</b><span>Montserrat 600 · 18/24 · título de seção e o total em reais</span></div></div>
+<div class="ds-t"><div style="font-size:16px;line-height:22px;font-weight:600;">Escova modelada</div><div><b class="ds-code">label</b><span>Montserrat 600 · 16/22 · título de cartão e de linha</span></div></div>
+<div class="ds-t"><div style="font-size:16px;line-height:24px;color:#45243A;">Entre em segundos. A conta é criada na hora.</div><div><b class="ds-code">bodyLg</b><span>Montserrat 400 · 16/24 · texto de leitura e campo. Em 600 é o texto dos botões</span></div></div>
+<div class="ds-t"><div style="font-size:14px;line-height:20px;color:#45243A;">Cabelo · Unhas · Sobrancelhas · 450 m</div><div><b class="ds-code">body</b><span>Montserrat 400, 500 ou 600 · 14/20 · o tamanho padrão do app</span></div></div>
+<div class="ds-t"><div style="font-size:12px;line-height:16px;color:#7A5A67;">Rua das Flores, 120 · Centro</div><div><b class="ds-code">caption</b><span>Montserrat 400, 500 ou 600 · 12/16 · legenda, etiqueta e rótulo da barra de baixo</span></div></div>
+<div class="ds-t"><div style="font-size:12px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#7A5A67;">Sexta</div><div><b class="ds-code">overline</b><span>Montserrat 600 · 12/16 · caixa alta, espaço entre letras 0,6 · rótulo curto acima de um valor</span></div></div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Espaço e medidas</h2><p class="ds-sub">A escala anda de 4 em 4. Os meios-passos (6, 10 e 14) só valem dentro de um componente, nunca entre blocos da tela.</p></div>
+<div style="display:flex;align-items:flex-end;gap:28px;">
+<div class="ds-sp"><i style="width:4px;"></i><code class="ds-code">4</code></div>
+<div class="ds-sp"><i style="width:8px;"></i><code class="ds-code">8</code></div>
+<div class="ds-sp"><i style="width:12px;"></i><code class="ds-code">12</code></div>
+<div class="ds-sp"><i style="width:16px;"></i><code class="ds-code">16</code></div>
+<div class="ds-sp"><i style="width:20px;"></i><code class="ds-code">20</code></div>
+<div class="ds-sp"><i style="width:24px;"></i><code class="ds-code">24</code></div>
+<div class="ds-sp"><i style="width:32px;"></i><code class="ds-code">32</code></div>
+<div aria-hidden="true" style="width:1px;height:56px;background:#EBDDDC;"></div>
+<div class="ds-sp"><i style="width:6px;background:#C9A7A3;"></i><code class="ds-code">6</code></div>
+<div class="ds-sp"><i style="width:10px;background:#C9A7A3;"></i><code class="ds-code">10</code></div>
+<div class="ds-sp"><i style="width:14px;background:#C9A7A3;"></i><code class="ds-code">14</code></div>
+<div style="flex:1;color:#7A5A67;font-size:12px;line-height:16px;padding-bottom:2px;">Framboesa: entre blocos e dentro de componentes. Taupe: só dentro de componentes.</div>
+</div>
+<div class="ds-panel" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;">
+<div>
+<div class="ds-m"><b>Tela de referência</b><code class="ds-code">390 × 844</code><span>iPhone de tamanho comum.</span></div>
+<div class="ds-m"><b>Margem lateral</b><code class="ds-code">20 ou 24</code><span>20 em listas, 24 em telas de leitura.</span></div>
+<div class="ds-m"><b>Entre cartões</b><code class="ds-code">12 a 16</code><span>8 quando são linhas da mesma lista.</span></div>
+<div class="ds-m"><b>Área de toque</b><code class="ds-code">44 × 44 no mínimo</code><span>Mesmo quando o desenho é menor.</span></div>
+<div class="ds-m"><b>Botão e campo</b><code class="ds-code">52 de altura</code><span>Botão compacto: 44.</span></div>
+</div>
+<div>
+<div class="ds-m"><b>Chip</b><code class="ds-code">40 de altura</code><span>Horário: 44. Etiqueta: 24.</span></div>
+<div class="ds-m"><b>Barra de topo</b><code class="ds-code">56</code><span>Abaixo da área do relógio (47).</span></div>
+<div class="ds-m"><b>Barra de baixo</b><code class="ds-code">64 + 34</code><span>34 é a área do gesto de início.</span></div>
+<div class="ds-m"><b>Barra de ação</b><code class="ds-code">12 · 20 · 34</code><span>Respiro em cima, dos lados e embaixo.</span></div>
+<div class="ds-m"><b>Linha de lista</b><code class="ds-code">52 ou 56</code><span>56 quando tem segunda linha.</span></div>
+</div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Forma</h2><p class="ds-sub">Cantos bem arredondados e botões em pílula. Seis raios dão conta de tudo.</p></div>
+<div class="ds-g6">
+<div class="ds-box"><i style="border-radius:36px;"></i><b>Pílula</b><code class="ds-code">radiusPill · metade da altura</code><span>Botão, chip, etiqueta, busca.</span></div>
+<div class="ds-box"><i style="border-radius:12px;"></i><b>Miniatura</b><code class="ds-code">radiusThumb · 12</code><span>Foto pequena de serviço e de portfólio.</span></div>
+<div class="ds-box"><i style="border-radius:14px;"></i><b>Campo</b><code class="ds-code">radiusField · 14</code><span>Campo de texto, casa do código, bloco da data.</span></div>
+<div class="ds-box"><i style="border-radius:16px;"></i><b>Cartão</b><code class="ds-code">radiusCard · 16</code><span>Cartões, avisos e grupos de linhas.</span></div>
+<div class="ds-box"><i style="border-radius:20px;"></i><b>Cartão de destaque</b><code class="ds-code">radiusCardLg · 20</code><span>Cartão do horário, da profissional e o calendário.</span></div>
+<div class="ds-box"><i style="border-radius:28px 28px 0 0;border-bottom:0;"></i><b>Folha</b><code class="ds-code">radiusSheet · 28</code><span>Só nos cantos de cima da folha inferior.</span></div>
+</div>
+<div style="display:flex;gap:40px;color:#7A5A67;font-size:12px;line-height:16px;">
+<div style="display:flex;align-items:center;gap:10px;"><span aria-hidden="true" style="width:56px;border-top:1px solid #6B3B52;display:block;"></span><span><b style="font-weight:600;color:#6B3B52;">1</b> · divisor e borda em repouso</span></div>
+<div style="display:flex;align-items:center;gap:10px;"><span aria-hidden="true" style="width:56px;border-top:1.5px solid #6B3B52;display:block;"></span><span><b style="font-weight:600;color:#6B3B52;">1,5</b> · contorno de botão, item escolhido, campo em foco</span></div>
+<div style="display:flex;align-items:center;gap:10px;"><span aria-hidden="true" style="width:56px;border-top:3px solid #6B3B52;display:block;"></span><span><b style="font-weight:600;color:#6B3B52;">2 a 3</b> · anel de foto e de logo, aba ativa</span></div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Sombra</h2><p class="ds-sub">Sombras suaves e arroxeadas, nunca cinza. As telas tinham 37 variações; elas viram estas seis.</p></div>
+<div class="ds-g6">
+<div class="ds-el"><i style="box-shadow:0 8px 24px rgba(107,59,82,.08);"></i><b>Cartão</b><code class="ds-code">shadowCard</code><span>0 8 24 · ameixa 8%</span></div>
+<div class="ds-el"><i style="box-shadow:0 12px 28px rgba(107,59,82,.12);"></i><b>Cartão de destaque</b><code class="ds-code">shadowRaised</code><span>0 12 28 · ameixa 12%</span></div>
+<div class="ds-el"><i style="box-shadow:0 4px 12px rgba(69,36,58,.2);"></i><b>Sobre foto ou mapa</b><code class="ds-code">shadowFloat</code><span>0 4 12 · tinta 20%</span></div>
+<div class="ds-el"><i style="box-shadow:0 -8px 24px rgba(107,59,82,.06);border-top:1px solid #EBDDDC;border-radius:0;"></i><b>Barra de baixo</b><code class="ds-code">shadowBar</code><span>0 −8 24 · ameixa 6% · para cima</span></div>
+<div class="ds-el"><i style="box-shadow:0 -12px 40px rgba(69,36,58,.2);border-radius:28px 28px 0 0;"></i><b>Folha</b><code class="ds-code">shadowSheet</code><span>0 −12 40 · tinta 20% · para cima</span></div>
+<div class="ds-el"><i style="background:#B63B64;border-radius:36px;box-shadow:0 8px 20px rgba(182,59,100,.24);"></i><b>Botão principal</b><code class="ds-code">shadowAction</code><span>0 8 20 · framboesa 24%</span></div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Ícones</h2><p class="ds-sub">Traço fino de 1,5, pontas e cantos redondos, sem preenchimento. A estrela da nota é a única cheia. 24 na barra de baixo e no topo, 20 a 22 em linhas e campos, 16 a 18 ao lado de texto. No app, a família é a Phosphor; o ícone herda a cor do texto ao lado. Ícone sem texto sempre tem nome para o leitor de tela.</p></div>
+<div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));row-gap:20px;">
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.500V19a1 1 0 0 1-1 1h-4.500v-5.500h-5V20H5a1 1 0 0 1-1-1z"/></svg>Início</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.500h16M8 3v4M16 3v4"/></svg>Agenda</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="m15.500 8.500-2 5-5 2 2-5z"/></svg>Descobrir</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M12 20C8 17.500 4.300 14 4.300 10A4.300 4.300 0 0 1 12 7.400 4.300 4.300 0 0 1 19.700 10c0 4-3.700 7.500-7.700 10z"/></svg>Favorito</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c1.300-3.300 4.100-5 7.500-5s6.200 1.700 7.500 5"/></svg>Perfil</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg>Buscar</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M4 7.500h9M17.500 7.500H20M4 16.500h2.500M11 16.500h9"/><circle cx="15.200" cy="7.500" r="2.200"/><circle cx="8.800" cy="16.500" r="2.200"/></svg>Filtros</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M12 21s-6.500-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg>Lugar</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Horário</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 2H5z"/><path d="M10 20.500a2.100 2.100 0 0 0 4 0"/></svg>Aviso</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24" style="fill:#B63B64;stroke:none;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg>Nota</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M4.500 19.500V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7.500a2 2 0 0 1-2 2H8z"/></svg>Conversa</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M19.500 12h-15M10.500 6l-6 6 6 6"/></svg>Voltar</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>Abrir</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg>Fechar</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>Adicionar</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="m6.500 12.500 3.500 3.500 7.500-8"/></svg>Escolhido</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M12 15V4.500M12 4.500l-4 4M12 4.500l4 4"/><path d="M5 12.500V18a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 18v-5.500"/></svg>Enviar</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>Sai do app</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><rect x="5.500" y="10.500" width="13" height="9" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg>Travado</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><rect x="3.500" y="6" width="17" height="12" rx="2"/><path d="m4 7.500 8 6 8-6"/></svg>E-mail</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><rect x="3.500" y="6" width="17" height="13" rx="2.500"/><circle cx="12" cy="12.500" r="3.200"/><path d="M8.500 6 10 4h4l1.500 2"/></svg>Foto</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg>Deu certo</div>
+<div class="ds-ic"><svg viewBox="0 0 24 24"><path d="M12 4.500 20.500 19h-17z"/><path d="M12 10v4.500M12 16.800h.01"/></svg>Atenção</div>
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Marca e movimento</h2></div>
+<div style="display:grid;grid-template-columns:400px minmax(0,1fr);gap:24px;">
+<div class="ds-panel" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+<div style="display:flex;align-items:center;gap:3px;height:72px;"><img src="/_blob/827a2a5d88c163700617fb5f94c30f58" alt="" style="width:56px;height:56px;display:block;"><img src="/_blob/b8d6e405474c2bf8ef4006b14e097157" alt="Horélia" style="height:34px;width:auto;display:block;"></div>
+<div style="font-size:12px;line-height:16px;color:#7A5A67;">O símbolo e o nome ficam colados, com o nome alinhado ao centro do símbolo. No topo do Início: símbolo de 32 e nome de 20 de altura. O logo entra sempre como imagem pronta: nunca é redesenhado, esticado nem recolorido no código.</div>
+</div>
+<div class="ds-panel">
+<div class="ds-m"><b>Toque</b><code class="ds-code">120 ms</code><span>O botão escurece e volta. Sem pulo nem mola.</span></div>
+<div class="ds-m"><b>Troca de estado</b><code class="ds-code">200 ms</code><span>Chip, aba, chave e item escolhido.</span></div>
+<div class="ds-m"><b>Folha e tela</b><code class="ds-code">280 ms</code><span>A folha sobe de baixo; a tela nova entra pela direita.</span></div>
+<div class="ds-m"><b>Carregador</b><code class="ds-code">2,4 s por volta</code><span>O ponteiro da flor gira. Regras na folha DS-01.</span></div>
+<div class="ds-m"><b>Reduzir movimento</b><code class="ds-code">ligado no aparelho</code><span>Tudo troca sem animação, e o carregador fica parado.</span></div>
+</div>
+</div>
+<div style="font-size:12px;line-height:16px;color:#7A5A67;">Os tempos de toque, troca e folha são proposta desta folha: as telas desenhadas são paradas e não definem duração. Continuam valendo as folhas DS-01 Carregamento e DS-02 Identidade do salão.</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3760}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

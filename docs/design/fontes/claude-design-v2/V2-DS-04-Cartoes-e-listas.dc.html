@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DS-04 Cartões e listas · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+.ds{width:1280px;height:1980px;background:#F8F5F2;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px;overflow:hidden;padding:56px;display:flex;flex-direction:column;gap:44px}
+.ds-eye{font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:1.5px;text-transform:uppercase}
+.ds-h1{margin:4px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:32px;line-height:40px;font-weight:600;color:#6B3B52}
+.ds-lead{margin:8px 0 0;font-size:16px;line-height:24px;max-width:860px}
+.ds-h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52}
+.ds-sub{margin:4px 0 0;color:#7A5A67;max-width:860px}
+.ds-sec{display:flex;flex-direction:column;gap:20px}
+.ds-g3{display:grid;grid-template-columns:repeat(3,350px);justify-content:space-between;row-gap:36px;align-items:start}
+.ds-s{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ds-cap{font-size:12px;line-height:16px;color:#7A5A67}
+.ds-cap b{font-weight:600;color:#6B3B52;display:block;font-size:14px;line-height:20px}
+.ds-panel{border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;padding:24px}
+.pf{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-variant-numeric:lining-nums}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-card{border-radius:16px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08)}
+.hz-t{font-size:16px;line-height:22px;font-weight:600;color:#6B3B52;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-m{color:#7A5A67}
+.hz-link{height:44px;display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;color:#B63B64;white-space:nowrap}
+.hz-tag{display:inline-flex;align-items:center;gap:6px;height:24px;border-radius:12px;padding:0 10px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.hz-ok{background:#E4F0E8;color:#2F6B4F}
+.hz-logo{border-radius:50%;background:#FFFDFB;display:flex;align-items:center;justify-content:center;flex:none;font-family:'Playfair Display',Georgia,serif;font-weight:600}
+.hz-date{width:60px;height:72px;border-radius:14px;background:#FAD8E2;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;color:#6B3B52}
+.hz-svc{display:flex;align-items:center;gap:12px;padding:12px 8px 12px 12px}
+.hz-svc img{width:64px;height:64px;border-radius:12px;object-fit:cover;display:block;flex:none}
+.hz-rnd{border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;margin:4px}
+.hz-pro{position:relative;height:216px;display:flex;flex-direction:column;align-items:center;padding:20px 12px 0;border-radius:20px;border:1px solid #EBDDDC;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.06)}
+.hz-pro img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;border:3px solid #FFFDFB;box-shadow:0 0 0 2px #5E7A64}
+.hz-lbl{font-size:12px;line-height:16px;font-weight:600;color:#7A5A67;letter-spacing:.6px;text-transform:uppercase}
+.hz-r{display:flex;align-items:center;gap:12px;height:52px;padding:0 8px 0 16px}
+.hz-r+.hz-r,.hz-s+.hz-s,.hz-r+.hz-s,.hz-n+.hz-n{border-top:1px solid #EBDDDC}
+.hz-r>svg:first-child{width:22px;height:22px;color:#6B3B52}
+.hz-r>span{flex:1;min-width:0;font-size:16px;line-height:24px}
+.hz-s{min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px}
+.hz-s>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
+.hz-s b{font-size:16px;line-height:22px;font-weight:400}
+.hz-s small{font-size:12px;line-height:16px;color:#7A5A67}
+.hz-chev{width:20px;height:20px;color:#7A5A67;margin-right:4px}
+.hz-sw{width:52px;height:32px;border-radius:16px;background:#B63B64;position:relative;flex:none;display:block}
+.hz-sw i{position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 6px rgba(69,36,58,.2)}
+.hz-n{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;position:relative}
+.hz-n>i{width:40px;height:40px;border-radius:50%;background:#FAD8E2;color:#6B3B52;display:flex;align-items:center;justify-content:center;flex:none}
+.hz-n>i svg{width:20px;height:20px}
+.hz-n b{font-weight:600;color:#6B3B52;display:block}
+.hz-n small{font-size:12px;line-height:16px;color:#7A5A67;display:block;margin-top:4px}
+.hz-new::after{content:"";position:absolute;right:14px;top:18px;width:8px;height:8px;border-radius:50%;background:#B63B64}
+.ds-lg{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;line-height:16px;color:#7A5A67;text-align:center}
+</style>
+</helmet>
+<div class="ds">
+
+<header>
+<div class="ds-eye">Horélia · app da cliente · v2</div>
+<h1 class="ds-h1">DS-04 Cartões e listas</h1>
+<p class="ds-lead">Os blocos que mostram um lugar, um serviço, uma pessoa ou um horário. Todos aparecem aqui na largura real da tela (350, com a margem de 20 de cada lado). Cartão é sempre branco quente sobre o fundo off-white, com raio 16 e a sombra de cartão.</p>
+</header>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Para escolher</h2><p class="ds-sub">O cartão mostra só o que ajuda a decidir. O item escolhido ganha borda framboesa de 1,5 e um visto; nunca muda de cor de fundo.</p></div>
+<div class="ds-g3">
+
+<div class="ds-s">
+<div class="hz-card" style="overflow:hidden;position:relative;">
+<img src="/_blob/153aa280c7c046d17cca01469b287afc" alt="" style="width:350px;height:148px;object-fit:cover;display:block;">
+<div style="padding:14px 16px 16px;">
+<div style="display:flex;align-items:center;gap:8px;">
+<div class="hz-t" style="flex:1;min-width:0;">Studio Bela Flor</div>
+<div style="display:flex;align-items:center;gap:4px;flex:none;font-weight:600;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px;color:#B63B64;display:block;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg>4,9 <span style="font-weight:400;color:#7A5A67;">(128)</span></div>
+</div>
+<div class="hz-m" style="margin-top:2px;">Cabelo · Unhas · Sobrancelhas · 450 m</div>
+<div style="display:flex;align-items:center;gap:6px;margin-top:10px;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;color:#2F6B4F;"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Próximo horário: <span style="font-weight:600;color:#2F6B4F;">hoje às 16:30</span></div>
+</div>
+<span aria-hidden="true" style="position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:#FFFDFB;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(107,59,82,.18);color:#6B3B52;"><svg class="hz-ico" viewBox="0 0 24 24" style="width:20px;height:20px;"><path d="M12 20C8 17.500 4.300 14 4.300 10A4.300 4.300 0 0 1 12 7.400 4.300 4.300 0 0 1 19.700 10c0 4-3.700 7.500-7.700 10z"/></svg></span>
+</div>
+<div class="ds-cap"><b>Lugar</b>Foto de 148 de altura, nome, nota, tipos de serviço com a distância e o próximo horário em verde. Sem preço e sem selo. Usado na busca, nos favoritos e no Início.</div>
+</div>
+
+<div class="ds-s">
+<div style="display:flex;align-items:center;gap:8px;font-size:18px;line-height:24px;font-weight:600;color:#6B3B52;"><span aria-hidden="true" style="width:4px;height:16px;border-radius:2px;background:#5E7A64;display:block;"></span>Cabelo</div>
+<div class="hz-card hz-svc" style="border:1.5px solid #B63B64;">
+<img src="/_blob/c1f67ab20515826b8ae83b71be7b8d0e" alt="">
+<div style="display:flex;flex-direction:column;flex:1;min-width:0;"><div class="hz-t">Escova modelada</div><div class="hz-m">45 min</div><div style="font-weight:600;">R$ 60,00</div></div>
+<span class="hz-rnd" aria-hidden="true" style="background:#B63B64;color:#FFFFFF;"><svg class="hz-ico" viewBox="0 0 24 24" style="width:18px;height:18px;stroke-width:2;"><path d="m6.500 12.500 3.500 3.500 7.500-8"/></svg></span>
+</div>
+<div class="hz-card hz-svc" style="margin-top:-4px;">
+<img src="/_blob/a266d11d449e77b6f256956233a15ba9" alt="">
+<div style="display:flex;flex-direction:column;flex:1;min-width:0;"><div class="hz-t">Progressiva</div><div class="hz-m">2h30</div><div style="font-weight:600;"><span style="font-size:12px;font-weight:400;color:#7A5A67;">a partir de</span> R$ 180,00</div></div>
+<span class="hz-rnd" aria-hidden="true" style="border:1.5px solid #B63B64;color:#B63B64;"><svg class="hz-ico" viewBox="0 0 24 24" style="width:18px;height:18px;stroke-width:1.8;"><path d="M12 6v12M6 12h12"/></svg></span>
+</div>
+<div class="ds-cap"><b>Serviço</b>Foto de 64, nome, duração e preço ("a partir de" quando varia). Em cima, o escolhido. O tracinho ao lado da categoria leva a cor do salão.</div>
+</div>
+
+<div class="ds-s">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+<div class="hz-pro" style="border:1.5px solid #B63B64;box-shadow:0 8px 24px rgba(107,59,82,.08);">
+<span aria-hidden="true" style="position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;background:#B63B64;display:flex;align-items:center;justify-content:center;color:#FFFFFF;"><svg class="hz-ico" viewBox="0 0 24 24" style="width:14px;height:14px;stroke-width:2.200;"><path d="m6.500 12.500 3.500 3.500 7.500-8"/></svg></span>
+<img src="/_blob/8a5ef4d15cc3eb92d6936916766335c9" alt="">
+<span class="hz-t" style="margin-top:12px;">Ana Paula</span>
+<span style="font-size:12px;line-height:16px;color:#7A5A67;margin-top:2px;">Cor e cachos</span>
+<span style="display:flex;align-items:center;gap:5px;font-weight:600;color:#2F6B4F;margin-top:8px;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Hoje às 15:00</span>
+</div>
+<div class="hz-pro">
+<img src="/_blob/570788ce9a04870dd0f9634b00349181" alt="">
+<span class="hz-t" style="margin-top:12px;">Juliana</span>
+<span style="font-size:12px;line-height:16px;color:#7A5A67;margin-top:2px;">Cortes e escovas</span>
+<span style="display:flex;align-items:center;gap:5px;font-weight:500;margin-top:8px;"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;color:#7A5A67;"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Amanhã às 10:00</span>
+</div>
+</div>
+<div class="ds-cap"><b>Profissional</b>Foto de 96 com anel na cor do salão, nome, especialidade e o próximo horário. Raio 20. Sem estrelas: a nota é do lugar.</div>
+</div>
+
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Horário marcado</h2><p class="ds-sub">O mesmo horário aparece em três tamanhos, sempre com o logo do salão. Só o cartão grande leva o filete na cor dele.</p></div>
+<div class="ds-g3">
+
+<div class="ds-s">
+<div class="hz-card">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 10px 12px 14px;">
+<div class="hz-date"><span style="font-size:12px;line-height:16px;font-weight:600;letter-spacing:.6px;">SEX</span><span class="pf" style="font-size:28px;line-height:30px;">13</span><span style="font-size:12px;line-height:16px;font-weight:500;">nov</span></div>
+<div style="display:flex;flex-direction:column;flex:1;min-width:0;">
+<div class="hz-t">15:00 <span style="font-weight:400;color:#7A5A67;font-size:14px;">· 2h</span></div>
+<div style="display:flex;align-items:center;gap:6px;margin-top:2px;"><span class="hz-logo" aria-hidden="true" style="width:20px;height:20px;font-size:8px;color:#5E7A64;border:1.5px solid #5E7A64;">BF</span><span style="font-weight:600;">Studio Bela Flor</span></div>
+<div class="hz-m" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Escova modelada · Manicure em gel</div>
+<div style="margin-top:8px;"><span class="hz-tag hz-ok"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;stroke-width:2;"><path d="m5.500 12.500 4.500 4.500 8.500-9.500"/></svg>Confirmado</span></div>
+</div>
+<svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;color:#7A5A67;"><path d="m9 6 6 6-6 6"/></svg>
+</div>
+<div style="display:flex;align-items:center;gap:12px;padding:8px 10px 10px 14px;border-top:1px solid #EBDDDC;">
+<div style="flex:1;min-width:0;font-weight:600;color:#6B3B52;">Você vem?</div>
+<span style="height:44px;border-radius:22px;border:1.5px solid #B63B64;display:flex;align-items:center;padding:0 18px;font-weight:600;color:#B63B64;white-space:nowrap;">Confirmar presença</span>
+</div>
+</div>
+<div class="ds-cap"><b>Na lista</b>Bloco da data em rosa bebê (60 × 72), hora, salão, serviços e a situação. O rodapé "Você vem?" só aparece quando o salão pede a confirmação.</div>
+</div>
+
+<div class="ds-s">
+<div class="hz-card" style="box-shadow:0 12px 28px rgba(107,59,82,.12);border-radius:20px;position:relative;">
+<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:5px solid #5E7A64;border-bottom:1px solid #EBDDDC;border-radius:20px 20px 0 0;">
+<span class="hz-logo" aria-hidden="true" style="width:44px;height:44px;font-size:18px;color:#5E7A64;border:2px solid #5E7A64;">BF</span>
+<span style="display:flex;flex-direction:column;flex:1;min-width:0;"><span class="pf" style="font-size:18px;line-height:24px;color:#6B3B52;">Studio Bela Flor</span><span style="font-size:12px;line-height:16px;color:#7A5A67;">Rua das Flores, 120 · Centro</span></span>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 12px;">
+<div><div class="hz-lbl">Sexta</div><div class="pf" style="font-size:22px;line-height:28px;color:#6B3B52;">13 de novembro</div></div>
+<div style="text-align:right;"><div class="hz-lbl">Horário</div><div class="pf" style="font-size:22px;line-height:28px;color:#6B3B52;">15:00</div></div>
+</div>
+<div aria-hidden="true" style="position:relative;height:16px;">
+<div style="position:absolute;left:16px;right:16px;top:7px;border-top:2px dashed #EBDDDC;"></div>
+<div style="position:absolute;left:-8px;top:0;width:16px;height:16px;border-radius:50%;background:#F8F5F2;"></div>
+<div style="position:absolute;right:-8px;top:0;width:16px;height:16px;border-radius:50%;background:#F8F5F2;"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:10px 16px 14px;">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;"><span style="font-weight:600;">Escova modelada <span style="font-weight:400;color:#7A5A67;">· Ana Paula</span></span><span class="hz-m">15:00</span></div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;"><span style="font-weight:600;">Manicure em gel <span style="font-weight:400;color:#7A5A67;">· Bianca</span></span><span class="hz-m">15:45</span></div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid #EBDDDC;"><span class="hz-m">Total, pago no salão</span><span style="font-weight:600;color:#6B3B52;">R$ 145,00</span></div>
+</div>
+</div>
+<div class="ds-cap"><b>Cartão do horário</b>Na revisão, no "Horário marcado" e no detalhe. Raio 20, sombra de destaque, filete de 5 na cor do salão, recorte de ingresso e o roteiro com a hora de cada serviço.</div>
+</div>
+
+<div class="ds-s">
+<div style="display:flex;align-items:center;gap:14px;padding:12px 8px 12px 14px;border-radius:16px;border:1.5px dashed #C9A7A3;">
+<div aria-hidden="true" style="width:44px;height:44px;border-radius:50%;background:#FFFDFB;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52;"><svg class="hz-ico" viewBox="0 0 24 24" style="width:22px;height:22px;"><path d="M7 4h10M7 20h10M8 4v3.500l4 4.500 4-4.500V4M8 20v-3.500l4-4.500 4 4.500V20"/></svg></div>
+<div style="display:flex;flex-direction:column;flex:1;min-width:0;"><div style="font-weight:600;color:#6B3B52;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Espaço Dália · Limpeza de pele</div><div class="hz-m">Sáb, 14 nov · manhã ou tarde</div></div>
+<span class="hz-link" style="padding:0 8px;">Sair</span>
+</div>
+<div class="ds-cap"><b>Lista de espera</b>Borda tracejada e sem sombra: ainda não é um horário.</div>
+<div class="hz-card" style="padding:14px 14px 6px;margin-top:12px;">
+<div style="display:flex;align-items:center;gap:8px;"><span class="hz-logo" aria-hidden="true" style="width:24px;height:24px;font-size:10px;color:#5E7A64;border:1.5px solid #5E7A64;">BF</span><span style="flex:1;font-weight:600;">Studio Bela Flor</span><span class="hz-m" style="font-size:12px;line-height:16px;">2 de nov.</span></div>
+<div class="hz-t" style="margin-top:8px;">Manicure em gel</div>
+<div class="hz-m">com Bianca · R$ 85,00</div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;border-top:1px solid #EBDDDC;"><span class="hz-link">Agendar de novo</span><span class="hz-link">Avaliar</span></div>
+</div>
+<div class="ds-cap"><b>Horário que já passou</b>Sem bloco de data. As ações ficam no rodapé do cartão.</div>
+</div>
+
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Listas</h2><p class="ds-sub">Linhas da mesma família ficam juntas num cartão só, separadas por uma linha fina. Cada linha tem pelo menos 52 de altura.</p></div>
+<div class="ds-g3">
+
+<div class="ds-s">
+<div class="hz-card" style="overflow:hidden;">
+<div class="hz-r"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c1.300-3.300 4.100-5 7.500-5s6.200 1.700 7.500 5"/></svg><span>Meus dados</span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+<div class="hz-r"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.500-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg><span>Como chegar</span><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;color:#7A5A67;margin-right:8px;stroke-width:1.8;"><path d="M7 17 17 7M9 7h8v8"/></svg></div>
+<div class="hz-s"><span><b>Localização</b><small>Só enquanto você usa o app</small></span><svg class="hz-ico hz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+<div class="hz-s"><span><b>Vagas da lista de espera</b><small>Quando abrir um horário que serve</small></span><span class="hz-sw" aria-hidden="true"><i></i></span></div>
+</div>
+<div class="ds-cap"><b>Linhas</b>Com ícone e seta (52); que sai do app, com a seta inclinada; com segunda linha (56); e com chave. A linha inteira responde ao toque.</div>
+</div>
+
+<div class="ds-s">
+<div class="hz-card">
+<div class="hz-n hz-new"><i aria-hidden="true"><svg class="hz-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg></i><span style="flex:1;min-width:0;padding-right:16px;"><b>Horário confirmado</b>O Studio Bela Flor confirmou sexta, 13 de novembro, às 15:00.<small>Há 10 min</small></span></div>
+<div class="hz-n"><i aria-hidden="true"><svg class="hz-ico" viewBox="0 0 24 24"><path d="M7 4h10M7 20h10M8 4v3.500l4 4.500 4-4.500V4M8 20v-3.500l4-4.500 4 4.500V20"/></svg></i><span style="flex:1;min-width:0;"><b>Abriu uma vaga</b>O Espaço Dália tem horário sábado, às 10:00.<span class="hz-link" style="display:flex;width:max-content;">Quero a vaga</span><small style="margin-top:0;">Há 1 h</small></span></div>
+</div>
+<div class="ds-cap"><b>Notificação</b>Ícone em círculo rosa bebê (40), título, frase e a hora. Ponto framboesa na que ainda não foi lida. Quando pede resposta, a ação vem dentro.</div>
+</div>
+
+<div class="ds-s">
+<div class="hz-card" style="padding:16px;">
+<div style="display:flex;align-items:center;gap:12px;">
+<div aria-hidden="true" style="width:40px;height:40px;border-radius:50%;background:#FAD8E2;display:flex;align-items:center;justify-content:center;flex:none;font-weight:600;color:#6B3B52;">JM</div>
+<div style="display:flex;flex-direction:column;flex:1;min-width:0;"><div style="font-weight:600;">Juliana M.</div><div style="font-size:12px;line-height:16px;color:#7A5A67;">2 de nov. · Manicure em gel</div></div>
+<svg viewBox="0 0 120 24" fill="currentColor" role="img" aria-label="5 de 5 estrelas" style="width:70px;height:14px;color:#B63B64;display:block;flex:none;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(24 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(48 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(72 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(96 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg>
+</div>
+<p style="margin:12px 0 0;">A Bianca é muito caprichosa. O esmalte durou três semanas sem lascar.</p>
+<div style="margin-top:12px;padding:10px 14px;border-radius:12px;background:#F8F5F2;border-left:3px solid #5E7A64;">
+<div style="font-size:12px;line-height:16px;font-weight:600;color:#6B3B52;">Resposta do Studio Bela Flor</div>
+<div style="margin-top:2px;">Que bom, Juliana. Até a próxima.</div>
+</div>
+</div>
+<div class="ds-cap"><b>Avaliação</b>Iniciais em círculo, primeiro nome, data, serviço e as estrelas. A resposta do salão vem recuada, com a borda na cor dele.</div>
+</div>
+
+</div>
+</section>
+
+<section class="ds-sec">
+<div><h2 class="ds-h2">Logo do salão e fotos de pessoas</h2><p class="ds-sub">O logo do salão é sempre um círculo branco com anel na cor dele. Sem logo enviado, entram as iniciais na mesma cor. O círculo nunca é preenchido com a cor do salão.</p></div>
+<div class="ds-panel" style="display:flex;align-items:flex-end;gap:36px;">
+<div class="ds-lg"><span class="hz-logo" aria-hidden="true" style="width:20px;height:20px;font-size:8px;color:#5E7A64;border:1.5px solid #5E7A64;">BF</span><b style="font-weight:600;color:#6B3B52;">20</b>cartão da lista</div>
+<div class="ds-lg"><span class="hz-logo" aria-hidden="true" style="width:24px;height:24px;font-size:10px;color:#5E7A64;border:1.5px solid #5E7A64;">BF</span><b style="font-weight:600;color:#6B3B52;">24</b>topo do agendar</div>
+<div class="ds-lg"><span class="hz-logo" aria-hidden="true" style="width:28px;height:28px;font-size:12px;color:#5E7A64;border:1.5px solid #5E7A64;">BF</span><b style="font-weight:600;color:#6B3B52;">28</b>barra de topo</div>
+<div class="ds-lg"><span class="hz-logo" aria-hidden="true" style="width:44px;height:44px;font-size:18px;color:#5E7A64;border:2px solid #5E7A64;">BF</span><b style="font-weight:600;color:#6B3B52;">44</b>cartão do horário</div>
+<div class="ds-lg"><span class="hz-logo" aria-hidden="true" style="width:64px;height:64px;font-size:22px;color:#5E7A64;border:3px solid #5E7A64;">BF</span><b style="font-weight:600;color:#6B3B52;">64</b>sobre a capa</div>
+<div class="ds-lg"><span class="hz-logo" aria-hidden="true" style="width:44px;height:44px;font-size:18px;color:#A4573F;border:2px solid #A4573F;">ED</span><b style="font-weight:600;color:#6B3B52;">Espaço Dália</b>terracota</div>
+<div class="ds-lg"><span class="hz-logo" aria-hidden="true" style="width:44px;height:44px;font-size:18px;color:#2F5D73;border:2px solid #2F5D73;">AÍ</span><b style="font-weight:600;color:#6B3B52;">Ateliê Íris</b>azul-petróleo</div>
+<div aria-hidden="true" style="width:1px;align-self:stretch;background:#EBDDDC;"></div>
+<div class="ds-lg"><img src="/_blob/8a5ef4d15cc3eb92d6936916766335c9" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;border:3px solid #FFFDFB;box-shadow:0 0 0 2px #5E7A64;"><b style="font-weight:600;color:#6B3B52;">Profissional</b>anel do salão</div>
+<div class="ds-lg"><img src="/_blob/872958403a543032fc8a015fb1f1a138" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;border:2px solid #FFFDFB;box-shadow:0 0 0 1.5px #FAD8E2;"><b style="font-weight:600;color:#6B3B52;">Cliente</b>anel rosa bebê</div>
+<div class="ds-lg"><span aria-hidden="true" style="width:40px;height:40px;border-radius:50%;background:#FAD8E2;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px;font-weight:600;color:#6B3B52;">JM</span><b style="font-weight:600;color:#6B3B52;">Sem foto</b>iniciais</div>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1980}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
