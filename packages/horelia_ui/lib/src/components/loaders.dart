@@ -1,0 +1,405 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:horelia_ui/src/components/button.dart';
+import 'package:horelia_ui/src/tokens/horelia_colors.dart';
+import 'package:horelia_ui/src/tokens/horelia_motion.dart';
+import 'package:horelia_ui/src/tokens/horelia_spacing.dart';
+import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
+
+/// The brand loader of DS-01: the Horélia flower stays still and the clock
+/// hand turns once every 2.4 s.
+///
+/// 72 for a full screen, 40 inside cards and when pulling a list. The flower
+/// is the logo image without hands; the hands are drawn on top, as in the
+/// DS-01 sheet. With reduced motion the hand stays still.
+class HBrandLoader extends StatefulWidget {
+  /// Creates the loader. [semanticLabel] is read by screen readers; leave it
+  /// null when a text next to the loader already says what is happening.
+  const HBrandLoader({this.size = 72, this.semanticLabel, super.key});
+
+  /// Full-screen size.
+  static const double large = 72;
+
+  /// Size inside cards and when pulling a list.
+  static const double small = 40;
+
+  /// Width and height of the flower.
+  final double size;
+
+  /// What is loading, for screen readers.
+  final String? semanticLabel;
+
+  @override
+  State<HBrandLoader> createState() => _HBrandLoaderState();
+}
+
+class _HBrandLoaderState extends State<HBrandLoader>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _turn = AnimationController(
+    vsync: this,
+    duration: HoreliaMotion.loaderTurn,
+  );
+
+  // The easing of the sheet: cubic-bezier(.65, 0, .35, 1).
+  static const Curve _curve = Cubic(0.65, 0, 0.35, 1);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _turn.stop();
+    } else if (!_turn.isAnimating) {
+      _turn.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loader = SizedBox.square(
+      dimension: widget.size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/brand/symbol_without_hands.png',
+            package: 'horelia_ui',
+            width: widget.size,
+            height: widget.size,
+            excludeFromSemantics: true,
+          ),
+          AnimatedBuilder(
+            animation: _turn,
+            builder: (context, _) => CustomPaint(
+              painter: _HandsPainter(turn: _curve.transform(_turn.value)),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Semantics(
+      label: widget.semanticLabel,
+      excludeSemantics: true,
+      child: loader,
+    );
+  }
+}
+
+/// Draws the two hands and the hub of the clock in the flower.
+class _HandsPainter extends CustomPainter {
+  _HandsPainter({required this.turn});
+
+  /// Progress of the minute hand along one turn, from 0 to 1.
+  final double turn;
+
+  // Colors of the logo drawing (not of the palette), from DS-01.
+  static const Color _hand = Color(0xFF6A2045);
+  static const Color _hub = Color(0xFF5A1838);
+
+  // Proportions of the 72 px loader in DS-01: hub at 41.1 × 41, hour hand of
+  // 13, minute hand of 14 starting at 62.8°.
+  static const double _centerX = 0.571;
+  static const double _centerY = 0.5695;
+  static const double _hourLength = 13 / 72;
+  static const double _minuteLength = 14 / 72;
+  static const double _minuteStart = 62.8;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final center = Offset(s * _centerX, s * _centerY);
+    final paint = Paint()
+      ..color = _hand
+      ..strokeWidth = math.max(1.5, s / 36)
+      ..strokeCap = StrokeCap.round;
+
+    void hand(double degrees, double length) {
+      final radians = degrees * math.pi / 180;
+      final tip =
+          center + Offset(math.sin(radians), -math.cos(radians)) * (length * s);
+      canvas.drawLine(center, tip, paint);
+    }
+
+    hand(0, _hourLength);
+    hand(_minuteStart + 360 * turn, _minuteLength);
+    canvas.drawCircle(
+      center,
+      math.max(1.5, s * 2.5 / 72),
+      Paint()..color = _hub,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_HandsPainter oldDelegate) => oldDelegate.turn != turn;
+}
+
+/// The ring of DS-01 and DS-03: inside buttons (20) and in small spots (24).
+///
+/// A light track with a quarter in the main color, one turn every 0.8 s.
+/// With reduced motion it stays still.
+class HRing extends StatefulWidget {
+  /// Creates a ring. The colors default to raspberry on baby pink.
+  const HRing({this.size = 24, this.color, this.trackColor, super.key});
+
+  /// Size inside buttons.
+  static const double inButton = 20;
+
+  /// Width and height of the ring.
+  final double size;
+
+  /// The turning quarter.
+  final Color? color;
+
+  /// The rest of the circle.
+  final Color? trackColor;
+
+  @override
+  State<HRing> createState() => _HRingState();
+}
+
+class _HRingState extends State<HRing> with SingleTickerProviderStateMixin {
+  late final AnimationController _spin = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _spin.stop();
+    } else if (!_spin.isAnimating) {
+      _spin.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _spin.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return ExcludeSemantics(
+      child: RotationTransition(
+        turns: _spin,
+        child: CustomPaint(
+          size: Size.square(widget.size),
+          painter: _RingPainter(
+            color: widget.color ?? colors.raspberry,
+            track: widget.trackColor ?? colors.babyPink,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.color, required this.track});
+
+  final Color color;
+  final Color track;
+
+  static const double _stroke = 2.5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final circle = rect.deflate(_stroke / 2);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _stroke
+      ..color = track;
+    // As a CSS circle with only border-top colored: the top quarter.
+    canvas
+      ..drawOval(circle, paint)
+      ..drawArc(
+        circle,
+        -math.pi * 3 / 4,
+        math.pi / 2,
+        false,
+        paint..color = color,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.track != track;
+}
+
+/// The skeleton of DS-01: the shape of the content that is coming, with a
+/// light sweeping across it every 1.6 s. With reduced motion it stays still.
+class HSkeleton extends StatefulWidget {
+  /// Creates a skeleton block.
+  const HSkeleton({
+    this.width,
+    this.height = 16,
+    this.borderRadius = const BorderRadius.all(Radius.circular(8)),
+    super.key,
+  });
+
+  /// Width of the block; null fills the available width.
+  final double? width;
+
+  /// Height of the block.
+  final double height;
+
+  /// Corners of the block.
+  final BorderRadius borderRadius;
+
+  @override
+  State<HSkeleton> createState() => _HSkeletonState();
+}
+
+class _HSkeletonState extends State<HSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _sweep = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _sweep.stop();
+    } else if (!_sweep.isAnimating) {
+      _sweep.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _sweep.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: _sweep,
+        builder: (context, _) {
+          // As the CSS of DS-06: a gradient twice as wide as the block,
+          // moved from background-position 100% to -100%.
+          final start = -3 + 4 * _sweep.value;
+          return Container(
+            width: widget.width,
+            height: widget.height,
+            decoration: BoxDecoration(
+              borderRadius: widget.borderRadius,
+              gradient: LinearGradient(
+                begin: Alignment(start, 0),
+                end: Alignment(start + 4, 0),
+                colors: [
+                  colors.skeleton,
+                  colors.skeletonShine,
+                  colors.skeleton,
+                ],
+                stops: const [0.25, 0.5, 0.75],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The full-screen loading of DS-01: the brand loader and a short phrase that
+/// says what is happening. For screen changes that take more than 1 s.
+class HLoadingView extends StatelessWidget {
+  /// Creates the full-screen loading.
+  const HLoadingView({required this.message, super.key});
+
+  /// What is happening, such as "Preparando tudo para você".
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return Center(
+      child: Semantics(
+        liveRegion: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const HBrandLoader(),
+            const SizedBox(height: HoreliaSpacing.s16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: HoreliaTextStyles.body.copyWith(
+                color: colors.muted,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// When loading takes too long (DS-01, after 8 s): the small loader, what
+/// happened and a way out.
+class HSlowLoadingView extends StatelessWidget {
+  /// Creates the slow loading message.
+  const HSlowLoadingView({
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+    super.key,
+  });
+
+  /// Such as "Está demorando mais que o normal".
+  final String title;
+
+  /// Such as "Sua internet pode estar lenta.".
+  final String message;
+
+  /// Such as "Tentar de novo".
+  final String actionLabel;
+
+  /// Called by the action.
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const HBrandLoader(size: HBrandLoader.small),
+          const SizedBox(height: HoreliaSpacing.s12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: HoreliaTextStyles.button.copyWith(color: colors.plum),
+          ),
+          const SizedBox(height: HoreliaSpacing.s4),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: HoreliaTextStyles.body.copyWith(color: colors.muted),
+          ),
+          const SizedBox(height: HoreliaSpacing.s4),
+          HButton.text(label: actionLabel, onPressed: onAction),
+        ],
+      ),
+    );
+  }
+}

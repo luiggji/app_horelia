@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:horelia_ui/src/components/pressable.dart';
+import 'package:horelia_ui/src/tokens/horelia_colors.dart';
+import 'package:horelia_ui/src/tokens/horelia_motion.dart';
+import 'package:horelia_ui/src/tokens/horelia_radii.dart';
+import 'package:horelia_ui/src/tokens/horelia_shadows.dart';
+import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
+import 'package:horelia_ui/src/tokens/horelia_spacing.dart';
+import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
+
+/// The kind of an [HChip].
+enum HChipVariant {
+  /// 40 high, sized to the text: filters and quick choices.
+  filter,
+
+  /// 44 high, filling its cell: the time slots in a four-column grid.
+  time,
+}
+
+/// A chip to tap (DS-03). The chosen one is always solid raspberry with white
+/// text. A chip is for tapping; to only inform, use `HTag`.
+class HChip extends StatelessWidget {
+  /// Creates a chip.
+  const HChip({
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+    this.variant = HChipVariant.filter,
+    super.key,
+  });
+
+  /// The text, such as "Horário hoje" or "15:00".
+  final String label;
+
+  /// Whether it is chosen.
+  final bool selected;
+
+  /// Called on tap. Null disables it.
+  final VoidCallback? onPressed;
+
+  /// Filter or time slot.
+  final HChipVariant variant;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    final time = variant == HChipVariant.time;
+    return HPressable(
+      onPressed: onPressed,
+      selected: selected,
+      builder: (context, states) {
+        final pressed = states.contains(WidgetState.pressed);
+        final background = selected
+            ? (pressed ? colors.raspberryPressed : colors.raspberry)
+            : (pressed
+                  ? Color.alphaBlend(
+                      colors.ink.withValues(alpha: 0.04),
+                      colors.surface,
+                    )
+                  : colors.surface);
+        final chip = AnimatedContainer(
+          duration: HoreliaMotion.of(context, HoreliaMotion.stateChange),
+          constraints: BoxConstraints(
+            minHeight: time ? HoreliaSizes.chipTime : HoreliaSizes.chipFilter,
+            minWidth: time ? 78 : 0,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: HoreliaSpacing.s16),
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: HoreliaRadii.pillRadius,
+            border: Border.all(color: selected ? background : colors.line),
+            boxShadow: [
+              if (selected && time) ..._selectedTimeShadow,
+              if (states.contains(WidgetState.focused))
+                ...HoreliaShadows.focusRing,
+            ],
+          ),
+          // Centered, but only as tall and wide as the text needs.
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              label,
+              maxLines: time ? 1 : 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: HoreliaTextStyles.body.copyWith(
+                color: selected ? colors.white : colors.ink,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
+          ),
+        );
+        // The filter chip is 40 high; 2 above and below make the 44 touch
+        // area.
+        return time
+            ? chip
+            : Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [chip]),
+              );
+      },
+    );
+  }
+
+  // DS-03 and DS-05: the chosen time slot lifts with 0 8 16, raspberry 24%.
+  static final List<BoxShadow> _selectedTimeShadow = [
+    HoreliaShadows.css(0, 8, 16, const Color.fromRGBO(182, 59, 100, 0.24)),
+  ];
+}

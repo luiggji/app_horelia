@@ -4,6 +4,14 @@
 /// DS-00 to DS-06 in the V2 canvas.
 library;
 
+export 'src/components/button.dart';
+export 'src/components/card.dart';
+export 'src/components/chip.dart';
+export 'src/components/icon_button.dart';
+export 'src/components/loaders.dart';
+export 'src/components/pressable.dart';
+export 'src/components/tag.dart';
+export 'src/components/text_field.dart';
 export 'src/fonts/horelia_fonts.dart';
 export 'src/icons/horelia_icons.dart';
 export 'src/theme/horelia_theme.dart';

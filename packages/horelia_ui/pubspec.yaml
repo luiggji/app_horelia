@@ -21,6 +21,7 @@ flutter:
     - assets/fonts/OFL-Montserrat.txt
     - assets/fonts/OFL-PlayfairDisplay.txt
     - assets/icons/LICENSE-Phosphor.txt
+    - assets/brand/
   fonts:
     - family: Montserrat
       fonts:
