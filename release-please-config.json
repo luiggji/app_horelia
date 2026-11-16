@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "include-component-in-tag": true,
+  "bump-minor-pre-major": true,
+  "pull-request-title-pattern": "chore(release): release${component} ${version}",
+  "group-pull-request-title-pattern": "chore(release): release ${branch}",
+  "packages": {
+    "apps/cliente": {
+      "release-type": "dart",
+      "component": "cliente"
+    },
+    "apps/negocios": {
+      "release-type": "dart",
+      "component": "negocios"
+    },
+    "supabase": {
+      "release-type": "simple",
+      "component": "supabase"
+    }
+  }
+}
