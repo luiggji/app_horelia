@@ -16,7 +16,17 @@
       "Bash(supabase db lint:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash",
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "WebFetch",
+      "WebSearch",
+      "Artifact",
+      "mcp__Figma"
     ],
     "deny": [
       "Read(./.env)",
@@ -26,7 +36,9 @@
       "Read(./**/config/prod.json)",
       "Read(./supabase/functions/.env)",
       "Bash(supabase db push --linked:*)",
-      "Bash(git push --force:*)"
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git commit --no-verify:*)"
     ]
   }
 }
