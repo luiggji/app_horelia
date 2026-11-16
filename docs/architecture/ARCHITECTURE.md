@@ -117,9 +117,11 @@ admin (opcional)    ─┘                packages/horelia_data ─▶ packages/
   Depois: `Env`, `Logger` e as interfaces de analytics e crash, quando os apps usarem.
 - `horelia_ui`: tokens, `HoreliaTheme`, componentes `H*`, ícones, animações, catálogo
   no Widgetbook, golden tests.
-- `horelia_data`: inicialização do Supabase por ambiente, armazenamento seguro da
-  sessão, tradução de `PostgrestException`/`AuthException` para `AppFailure`, helpers
-  de RPC e Realtime.
+- `horelia_data` (ADR-0019): `SupabaseConfig` por ambiente (recusa chave secreta),
+  `HoreliaSupabase.initialize` com PKCE e a sessão em armazenamento seguro, e
+  `mapSupabaseError`/`guardSupabase`, que traduzem todo erro do Supabase para
+  `AppFailure`. Regra recusada numa RPC: `RAISE EXCEPTION '<codigo>'` vira
+  `ConflictFailure(code)`. Depois: helpers de RPC e Realtime, quando as features usarem.
 
 ### 4.2 Camadas por feature
 

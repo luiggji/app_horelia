@@ -181,7 +181,7 @@ Regras:
 
 1. Dependências apontam para dentro: `presentation → domain ← data`. `domain` não importa Flutter, Supabase nem `data`.
 2. Cubit chama **use case**; use case chama **repositório**. Um use case por ação, com um `call()` público.
-3. Repositórios nunca lançam exceção: retornam `Result<T>` (sealed, de `horelia_core`) com `AppFailure` tipado.
+3. Repositórios nunca lançam exceção: retornam `Result<T>` (sealed, de `horelia_core`) com `AppFailure` tipado. Chamada ao Supabase passa por `guardSupabase` (`horelia_data`, ADR-0019).
 4. Estados do Cubit são `sealed` + `freezed`: `initial`, `loading`, `success`, `empty`, `failure`. **Toda tela trata carregando, vazio e erro**.
 5. Nada de regra de negócio em widget. Nada de Supabase fora de `data/`.
 6. DTO ≠ entidade. O mapeamento fica em `data/mappers`.
@@ -202,7 +202,7 @@ Detalhes e modelo de dados em `docs/architecture/ARCHITECTURE.md`.
 2. **Toda tabela nova nasce na mesma migration com:** `ENABLE ROW LEVEL SECURITY`, políticas, e `GRANT` explícito por papel (`anon`, `authenticated`). Projetos Supabase novos não expõem tabelas automaticamente na Data API: sem GRANT a tabela não aparece, com GRANT sem RLS ela vaza.
 3. **Regra crítica fica no banco**, não no app: criar, remarcar e cancelar agendamento, horários disponíveis, transições de status, retenção de sinal. O app chama RPC; `INSERT/UPDATE` direto em `appointments` é revogado para `authenticated`.
 4. **Conflito de agenda é impossível por construção:** `EXCLUDE USING gist` em `agenda_blocks` (profissional × intervalo). Ver ADR-0006.
-5. Funções `SECURITY DEFINER` sempre com `SET search_path = ''` e nomes qualificados (`public.tabela`). Valide o chamador dentro da função.
+5. Funções `SECURITY DEFINER` sempre com `SET search_path = ''` e nomes qualificados (`public.tabela`). Valide o chamador dentro da função. Regra de negócio recusada: `RAISE EXCEPTION '<codigo_em_snake_case>'` (o app recebe `ConflictFailure(code)`, ADR-0019).
 6. Convenções: tabelas e colunas em inglês e `snake_case`, plural nas tabelas; PK `uuid` (`gen_random_uuid()`); dinheiro em `bigint` `*_cents`; tempo em `timestamptz`; exclusão lógica com `deleted_at`; `created_at`/`updated_at` em toda tabela.
 7. Banco só muda por migration versionada em `supabase/migrations/`. Nunca altere pelo Studio em staging ou produção. Migration aplicada não se edita: crie outra.
 8. **Isolamento testado:** cada tabela com `establishment_id` tem teste pgTAP provando que um estabelecimento não lê nem escreve dados de outro. Sem o teste, o PR não passa.
