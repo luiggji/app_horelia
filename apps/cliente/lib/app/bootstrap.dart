@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:horelia_cliente/app/app.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
@@ -17,6 +18,15 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// (ADR-0023).
 Future<void> bootstrap(AppFlavor flavor) async {
   final observability = ObservabilityConfig.fromEnvironment();
+  if (kDebugMode) {
+    // Shows in the terminal whether the keys of config/<flavor>.json were read.
+    final sentry = observability.sentryEnabled ? 'on' : 'off';
+    final posthog = !observability.posthogEnabled
+        ? 'off'
+        : (kIsWeb ? 'off on web' : 'on');
+    final test = observability.sendSentryTestEvent ? ', test event' : '';
+    debugPrint('Horélia ${flavor.name}: Sentry $sentry, PostHog $posthog$test');
+  }
 
   Future<void> start() async {
     WidgetsFlutterBinding.ensureInitialized();
