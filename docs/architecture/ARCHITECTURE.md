@@ -163,9 +163,9 @@ Mesmo esquema para `negocios`, que no beta também gera a versão web (ADR-0013)
 5. `go_router` com redirecionamentos: rotas que exigem conta mandam para o login e
    voltam ao ponto de origem depois.
 
-Hoje (bloco 7, ADR-0020): Supabase, get_it e o app; a splash (CLI-01) fica pelo menos
-1,5 s e vai para o Início. Os passos 2 (Sentry, PostHog, Firebase), 3 e 4 entram com o
-bloco 10 e com a spec de onboarding. O iPhone ainda roda sem esquema por ambiente.
+Hoje (blocos 7 e 10, ADR-0020 e ADR-0023): Sentry (se houver chave), Supabase, PostHog (se houver chave), get_it e o app; a splash (CLI-01) fica pelo menos
+1,5 s e vai para o Início. O Firebase (push) entra com a spec de notificações, e os
+passos 3 e 4 com a spec de onboarding. O iPhone ainda roda sem esquema por ambiente.
 
 ### 4.5 Features do app Cliente (MVP)
 

@@ -39,6 +39,7 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Sprint 0, bloco 7 (16/11/2026): `apps/cliente` abre com a splash da CLI-01 e navega entre as 5 abas; flavors no Android, ícone e splash do sistema, `tools/create_feature.sh` (ADR-0020). Conferido na web; o emulador fica com o dono
 - [x] Sprint 0, bloco 8 (16/11/2026): `supabase/` com as extensões, GRANT explícito por padrão e testes pgTAP de guarda (RLS, `search_path`, GRANT), conferidos num Supabase local; um só projeto na nuvem até o beta (ADR-0021)
 - [x] Sprint 0, bloco 9 (16/11/2026): CI no GitHub Actions (`checks.yml`, `pr.yml`, `main.yml`), cada área só quando muda, ações fixadas por hash; primeira execução verde, com o primeiro build Android (APK `stg`). As migrations na nuvem esperam as credenciais do Environment `staging` (ADR-0022, `docs/engineering/chaves-e-segredos.md`)
+- [ ] Sprint 0, bloco 10 (17/11/2026): Sentry e PostHog no app, sem dado pessoal e desligados sem chave (ADR-0023). Falta o dono criar as contas e ver o evento de teste chegar ao Sentry
 
 ### Sprint 0: base técnica
 
@@ -57,7 +58,7 @@ regra de negócio aqui: só fundação. Cada bloco termina num commit (ou poucos
 | 7 ✅ | `apps/cliente` | flavors `dev`, `stg` e `prod`; `config/*.example.json`; DI com get_it; rotas tipadas com go_router e a barra das 5 abas; l10n pt-BR; a splash neutra (CLI-01) como primeira tela de verdade; `tools/create_feature.sh` | o app abre no emulador em `dev`, mostra a splash e navega entre as 5 abas (vazias, com estado de "em breve") |
 | 8 ✅ | Supabase | `supabase init`, migration de extensões (`btree_gist`, `postgis`, `pg_trgm`, `unaccent`, `pg_cron`, `pgmq`), pgTAP com um teste de exemplo, `seed.sql` vazio; projetos `staging` e `production` em `sa-east-1` (até o beta, um só projeto, ADR-0021) | `supabase db reset && supabase test db` passam na máquina e no CI |
 | 9 ✅ | CI | `pr.yml` e `main.yml` (seção 5 do `engineering/WORKFLOW.md`): commitlint, gitleaks, job Flutter e job Supabase; Environment `staging` no GitHub (o de `production` vem com o projeto de produção, ADR-0021) | push na `main` fica verde rodando um teste de cada camada |
-| 10 | Observabilidade | Sentry no app, PostHog para eventos e flags, Firebase só para push | um erro de teste chega ao Sentry a partir do app em `dev` (pode ir para o Sprint 1 se as contas atrasarem) |
+| 10 | Observabilidade | Sentry no app, PostHog para eventos e flags (o Firebase, só para push, foi para a spec de notificações: ADR-0023) | um erro de teste chega ao Sentry a partir do app em `dev` (pode ir para o Sprint 1 se as contas atrasarem) |
 
 **O que depende de você antes ou durante o Sprint 0**
 
