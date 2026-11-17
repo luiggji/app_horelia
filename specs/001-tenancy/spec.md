@@ -4,7 +4,7 @@
 
 **Created**: 17/11/2026
 
-**Status**: Draft
+**Status**: Aprovada pelo dono em 17/11/2026 (para o MVP)
 
 **Input**: User description: "Tenancy da Horélia (Fase 2, primeira spec de banco):
 estabelecimentos como tenant (salão, studio, clínica, autônoma = estabelecimento de uma
