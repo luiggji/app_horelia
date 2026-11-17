@@ -11,24 +11,64 @@ import 'package:horelia_cliente/features/splash/presentation/cubit/splash_state.
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
+/// Loads what the splash shows before it starts counting its time.
+typedef SplashPreparation = Future<void> Function(BuildContext context);
+
 /// The first screen (CLI-01): the brand while the app gets ready, then the
 /// destination the splash decided.
 class SplashPage extends StatelessWidget {
-  const SplashPage({super.key});
+  const SplashPage({this.prepare = HSplash.precache, super.key});
+
+  /// Loads the splash images; tests pass a function that does nothing.
+  final SplashPreparation prepare;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) {
-      final cubit = getIt<SplashCubit>();
-      unawaited(cubit.start());
-      return cubit;
-    },
-    child: const SplashView(),
+    create: (_) => getIt<SplashCubit>(),
+    child: SplashView(prepare: prepare),
   );
 }
 
-class SplashView extends StatelessWidget {
-  const SplashView({super.key});
+class SplashView extends StatefulWidget {
+  const SplashView({required this.prepare, super.key});
+
+  /// The longest wait for the images: on a slow connection the splash goes
+  /// on without them rather than holding the app.
+  static const Duration maxPreparation = Duration(seconds: 1);
+
+  final SplashPreparation prepare;
+
+  @override
+  State<SplashView> createState() => _SplashViewState();
+}
+
+class _SplashViewState extends State<SplashView> {
+  bool _prepared = false;
+  Timer? _timeout;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_timeout != null || _prepared) return;
+    // The splash time starts once the flower and the name are on screen, so
+    // the whole brand shows for the full time (slow image loading on the web
+    // preview cut it short). After maxPreparation it goes on without them.
+    _timeout = Timer(SplashView.maxPreparation, _start);
+    unawaited(widget.prepare(context).whenComplete(_start));
+  }
+
+  void _start() {
+    if (_prepared || !mounted) return;
+    _prepared = true;
+    _timeout?.cancel();
+    unawaited(context.read<SplashCubit>().start());
+  }
+
+  @override
+  void dispose() {
+    _timeout?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

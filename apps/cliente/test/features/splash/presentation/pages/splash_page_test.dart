@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,12 +18,15 @@ import '../../../../helpers/pump_app.dart';
 
 class _MockSplashCubit extends MockCubit<SplashState> implements SplashCubit;
 
+Future<void> _ready(BuildContext context) async {}
+
 void main() {
   late _MockSplashCubit cubit;
 
   setUp(() {
     cubit = _MockSplashCubit();
     when(() => cubit.start()).thenAnswer((_) async {});
+    when(() => cubit.isClosed).thenReturn(false);
     getIt.registerFactory<SplashCubit>(() => cubit);
   });
 
@@ -32,17 +37,29 @@ void main() {
   ) async {
     when(() => cubit.state).thenReturn(const SplashState.loading());
 
-    await tester.pumpApp(const SplashPage());
+    await tester.pumpApp(const SplashPage(prepare: _ready));
+    await tester.pump();
 
     expect(find.byType(HSplash), findsOneWidget);
     expect(find.text(l10n.brandTagline.toUpperCase()), findsOneWidget);
     verify(() => cubit.start()).called(1);
   });
 
+  testWidgets('starts anyway when the images take too long', (tester) async {
+    when(() => cubit.state).thenReturn(const SplashState.initial());
+
+    await tester.pumpApp(SplashPage(prepare: (_) => Completer<void>().future));
+    verifyNever(() => cubit.start());
+
+    await tester.pump(SplashView.maxPreparation);
+    verify(() => cubit.start()).called(1);
+  });
+
   testWidgets('shows the brand before starting', (tester) async {
     when(() => cubit.state).thenReturn(const SplashState.initial());
 
-    await tester.pumpApp(const SplashPage());
+    await tester.pumpApp(const SplashPage(prepare: _ready));
+    await tester.pump();
 
     expect(find.byType(HSplash), findsOneWidget);
   });
@@ -51,7 +68,8 @@ void main() {
     when(() => cubit.state)
         .thenReturn(const SplashState.failure(NetworkFailure()));
 
-    await tester.pumpApp(const SplashPage());
+    await tester.pumpApp(const SplashPage(prepare: _ready));
+    await tester.pump();
 
     expect(find.text(l10n.errorOfflineTitle), findsOneWidget);
     await tester.tap(find.text(l10n.tryAgain));
@@ -66,7 +84,10 @@ void main() {
     );
     final router = GoRouter(
       routes: [
-        GoRoute(path: '/', builder: (_, _) => const SplashPage()),
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const SplashPage(prepare: _ready),
+        ),
         GoRoute(path: '/home', builder: (_, _) => const Text('Início')),
       ],
     );

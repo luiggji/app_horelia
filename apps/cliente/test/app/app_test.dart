@@ -5,6 +5,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/shell/app_tab.dart';
 import 'package:horelia_cliente/features/splash/presentation/cubit/splash_cubit.dart';
+import 'package:horelia_cliente/features/splash/presentation/pages/splash_page.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
 import '../helpers/pump_app.dart';
@@ -23,7 +24,9 @@ void main() {
         child: HoreliaClienteApp(flavor: flavor),
       ),
     );
-    // The splash stays for its minimum time, then the Início tab opens.
+    // The splash waits for its images (here, up to the limit, as images do
+    // not load in widget tests), stays for its minimum time and opens Início.
+    await tester.pump(SplashView.maxPreparation);
     await tester.pump(SplashCubit.defaultMinimumDisplay);
     await tester.pumpAndSettle();
   }
@@ -51,6 +54,7 @@ void main() {
     expect(find.byType(HSplash), findsOneWidget);
     expect(find.byType(HBottomNavBar), findsNothing);
 
+    await tester.pump(SplashView.maxPreparation);
     await tester.pump(SplashCubit.defaultMinimumDisplay);
     await tester.pumpAndSettle();
   });
