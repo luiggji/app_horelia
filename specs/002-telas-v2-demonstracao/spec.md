@@ -4,7 +4,7 @@
 
 **Created**: 17/11/2026
 
-**Status**: Draft
+**Status**: Aprovada pelo dono em 17/11/2026
 
 **Input**: User description: "Codar as telas visuais do app da cliente para ver as telas e
 o desenvolvimento do app mobile." (dono, 17/11/2026)
