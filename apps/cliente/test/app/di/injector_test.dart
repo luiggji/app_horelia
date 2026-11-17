@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
+import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/features/splash/presentation/cubit/splash_cubit.dart';
 
 void main() {
@@ -10,6 +11,7 @@ void main() {
     configureDependencies(flavor: AppFlavor.stg, container: container);
 
     expect(container<AppFlavor>(), AppFlavor.stg);
+    expect(container<Analytics>(), isA<DisabledAnalytics>());
     final first = container<SplashCubit>();
     final second = container<SplashCubit>();
     expect(first, isNot(same(second)));

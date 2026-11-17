@@ -1,4 +1,8 @@
 {
   "SUPABASE_URL": "https://<id-do-projeto>.supabase.co",
-  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_cole_aqui_a_chave_publicavel_do_projeto"
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_cole_aqui_a_chave_publicavel_do_projeto",
+  "SENTRY_DSN": "",
+  "POSTHOG_KEY": "",
+  "POSTHOG_HOST": "https://us.i.posthog.com",
+  "SENTRY_TEST_EVENT": false
 }

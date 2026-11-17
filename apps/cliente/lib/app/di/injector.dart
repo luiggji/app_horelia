@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/flavor.dart';
+import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
 
 /// The app's service locator. Pages read their Cubit from it; everything
@@ -8,7 +9,13 @@ final GetIt getIt = GetIt.instance;
 
 /// Registers what the app needs, feature by feature. Each feature has its own
 /// `<feature>_di.dart`, added here when the feature is created.
-void configureDependencies({required AppFlavor flavor, GetIt? container}) {
-  final locator = (container ?? getIt)..registerSingleton<AppFlavor>(flavor);
+void configureDependencies({
+  required AppFlavor flavor,
+  Analytics analytics = const DisabledAnalytics(),
+  GetIt? container,
+}) {
+  final locator = (container ?? getIt)
+    ..registerSingleton<AppFlavor>(flavor)
+    ..registerSingleton<Analytics>(analytics);
   registerSplashFeature(locator);
 }
