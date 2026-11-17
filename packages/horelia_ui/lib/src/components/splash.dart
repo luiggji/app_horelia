@@ -35,6 +35,20 @@ class HSplash extends StatelessWidget {
   // The bottom of the CLI-01 gradient, a step warmer than the off-white.
   static const Color _blush = Color(0xFFF6ECEB);
 
+  /// The flower and the name, as images of this package.
+  static const List<AssetImage> images = [
+    AssetImage(
+      'assets/brand/symbol_without_hands_large.png',
+      package: 'horelia_ui',
+    ),
+    AssetImage('assets/brand/wordmark.png', package: 'horelia_ui'),
+  ];
+
+  /// Loads the images of the splash, so it appears whole at once. The app
+  /// starts counting the splash time after this.
+  static Future<void> precache(BuildContext context) =>
+      Future.wait([for (final image in images) precacheImage(image, context)]);
+
   // Room kept under the brand: the column is centered above it.
   static const double _bottomRoom = 56;
 
@@ -152,9 +166,8 @@ class _Brand extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 28),
-        Image.asset(
-          'assets/brand/wordmark.png',
-          package: 'horelia_ui',
+        Image(
+          image: HSplash.images.last,
           height: 48,
           excludeFromSemantics: true,
         ),

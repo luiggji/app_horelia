@@ -73,6 +73,15 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     });
 
+    testWidgets('loads its images ahead', (tester) async {
+      await tester.pumpWidget(app(reduceMotion: true));
+      final context = tester.element(find.byType(HSplash));
+
+      await tester.runAsync(() => HSplash.precache(context));
+
+      expect(HSplash.images, hasLength(2));
+    });
+
     testWidgets('starts moving when reduced motion is turned off', (
       tester,
     ) async {
