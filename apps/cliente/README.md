@@ -73,3 +73,11 @@ dart pub global run flutter_launcher_icons -f flutter_launcher_icons.yaml
 ```bash
 dart run flutter_native_splash:create --path=flutter_native_splash.yaml
 ```
+
+O favicon da prévia web é só o símbolo, recortado justo (`branding/favicon.png`, reduzido
+para 64 px em `web/favicon.png`). O `flutter_launcher_icons` sobrescreve esse arquivo;
+depois de rodá-lo, restaure com:
+
+```bash
+git checkout web/favicon.png
+```
