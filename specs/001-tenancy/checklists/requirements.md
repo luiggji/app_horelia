@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,10 +31,10 @@
 
 ## Notes
 
-- Pendentes: duas perguntas para o dono, uma no FR-014 (gerente e recepção, um papel ou
-  dois) e outra no FR-016 (canal do convite). Com as respostas, a spec segue para o
-  `/speckit-clarify` ou para o `/speckit-plan`.
+- Respostas do dono em 17/11/2026 (seção Clarifications da spec): gerência e recepção é
+  um papel só (FR-014), e o convite vai por e-mail ou por link de uso único confirmado pela
+  dona (FR-016). Nenhuma pergunta aberta: a spec segue para aprovação e depois para o
+  `/speckit-plan`.
 - O FR-025 ("regras aplicadas pelo banco, não pelo app") cita o banco de propósito: é o
   princípio II da constitution, não uma escolha desta spec.
-- Validação feita em 17/11/2026, primeira rodada: todos os itens passam, menos as duas
-  perguntas abertas.
+- Validação de 17/11/2026, segunda rodada: todos os itens passam.

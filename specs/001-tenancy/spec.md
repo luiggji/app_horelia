@@ -22,6 +22,21 @@ teste."
 (PER-01 a PER-09, EST-01 a EST-10), `CLAUDE.md` (seção 7), constitution (princípios I, II e
 VII).
 
+## Clarifications
+
+### Session 2026-11-17
+
+- Q: Gerente e recepção são um papel só ou dois? → A: Um papel só no MVP, "gerência e
+  recepção". Financeiro completo e gestão (faturamento total, relatórios, preços,
+  serviços, configurações, equipe e assinatura) são só da dona. Gerência e recepção vê e
+  encaixa na agenda de todas, cuida das fichas das clientes e do caixa do dia. A
+  profissional vê a própria agenda e o próprio faturamento e comissão. Os papéis valem só
+  para a equipe do salão (app Negócios); no app Cliente não há papel.
+- Q: Como o convite chega à pessoa? → A: Pelos dois caminhos. Por e-mail: só quem entra
+  com aquele e-mail aceita, e o acesso vale na hora. Por link de uso único que a dona
+  compartilha (por exemplo, no WhatsApp): quem aceita fica aguardando, e o acesso só vale
+  depois que a dona confirma.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Esta spec é a base de dados e de permissões que todas as outras usam. As telas que
@@ -90,9 +105,10 @@ funcionam.
 ### User Story 3 - Dona monta a equipe com papéis fixos (Priority: P1) · US-003
 
 A dona convida pessoas para o estabelecimento com um papel (gerência e recepção, ou
-profissional; ver FR-014). Quem aceita ganha acesso conforme o papel. A
-dona pode trocar o papel, desativar e reativar vínculos, e pode haver mais de uma dona,
-mas nunca nenhuma.
+profissional), pelo e-mail da pessoa ou por um link de uso único que ela compartilha.
+Quem aceita ganha o acesso do papel: na hora, se o convite foi pelo e-mail dela; depois
+da confirmação da dona, se foi pelo link. A dona pode trocar o papel, desativar e
+reativar vínculos, e pode haver mais de uma dona, mas nunca nenhuma.
 
 **Why this priority**: o salão com equipe é o caso principal do produto (planos Flor,
 Buquê e Jardim); sem papéis, recepção e profissionais não usam a agenda.
@@ -104,19 +120,28 @@ na hora e fica registrada.
 **Acceptance Scenarios**:
 
 1. **Dado** a dona do Salão A, **Quando** ela convida uma pessoa com um papel,
-   **Então** fica um convite pendente, com validade, que a dona pode cancelar e que chega
-   à pessoa pelo canal definido no FR-016.
-2. **Dado** um convite pendente e válido, **Quando** a pessoa convidada aceita, **Então**
-   ela ganha vínculo ativo com o papel do convite, e o convite não pode ser usado de
-   novo.
-3. **Dado** um convite vencido ou cancelado, **Quando** alguém tenta aceitá-lo, **Então** a
+   **Então** fica um convite pendente, com validade de 7 dias, que a dona pode cancelar,
+   endereçado a um e-mail ou na forma de um link de uso único.
+2. **Dado** um convite por e-mail, pendente e válido, **Quando** a pessoa entra com aquele
+   e-mail e aceita, **Então** ela ganha vínculo ativo com o papel do convite, e o convite
+   não pode ser usado de novo.
+3. **Dado** um convite por e-mail, **Quando** uma pessoa com outro e-mail tenta aceitá-lo,
+   **Então** a aceitação é recusada.
+4. **Dado** um convite por link, pendente e válido, **Quando** uma pessoa aceita, **Então**
+   o link deixa de valer para qualquer outra pessoa, e ela fica aguardando a
+   confirmação da dona, ainda sem acesso.
+5. **Dado** uma aceitação por link aguardando, **Quando** a dona confirma, **Então** a
+   pessoa ganha vínculo ativo com o papel do convite; **Quando** a dona recusa, **Então**
+   ela não ganha acesso e o convite termina.
+6. **Dado** um convite vencido ou cancelado, **Quando** alguém tenta aceitá-lo, **Então** a
    aceitação é recusada.
-4. **Dado** uma recepção ou profissional, **Quando** tenta convidar alguém, mudar papel ou
-   desativar vínculo, **Então** é recusada.
-5. **Dado** o Salão A com uma única dona ativa, **Quando** alguém tenta desativá-la ou
+7. **Dado** uma pessoa de gerência e recepção ou uma profissional, **Quando** tenta
+   convidar alguém, confirmar uma aceitação, mudar papel ou desativar vínculo, **Então**
+   é recusada.
+8. **Dado** o Salão A com uma única dona ativa, **Quando** alguém tenta desativá-la ou
    rebaixar o papel dela, **Então** a mudança é recusada.
-6. **Dado** uma pessoa que já tem vínculo com o Salão A, **Quando** recebe outro convite do
-   mesmo salão, **Então** o convite é recusado (uma pessoa tem um papel por
+9. **Dado** uma pessoa que já tem vínculo com o Salão A, **Quando** tenta aceitar outro
+   convite do mesmo salão, **Então** a aceitação é recusada (uma pessoa tem um papel por
    estabelecimento).
 
 ---
@@ -285,17 +310,19 @@ consegue alterar ou apagar um registro.
 
 - **FR-013**: Uma pessoa DEVE ter no máximo um papel por estabelecimento, e PODE ter
   vínculo com vários estabelecimentos (PER-02, PER-03).
-- **FR-014**: Os papéis de estabelecimento DEVEM ser fixos no MVP (PER-08): dona,
-  [NEEDS CLARIFICATION: gerente e recepção são um papel só ("gerência e recepção", como em
-  PER-01 e na matriz da arquitetura) ou dois papéis com permissões diferentes?] e
-  profissional, com as permissões da matriz da arquitetura (seção 5), que as specs
-  seguintes detalham por recurso.
+- **FR-014**: Os papéis de estabelecimento DEVEM ser fixos no MVP (PER-08): dona, gerência
+  e recepção (um papel só) e profissional, com as permissões da matriz da arquitetura
+  (seção 5), que as specs seguintes detalham por recurso. Financeiro completo e gestão
+  (faturamento total, relatórios, preços, serviços, configurações, equipe e assinatura)
+  ficam só com a dona.
 - **FR-015**: Só a dona DEVE poder convidar, mudar papéis, desativar e reativar vínculos
   no próprio estabelecimento.
 - **FR-016**: Convites DEVEM ter validade de 7 dias, poder ser cancelados pela dona e
-  valer para um único uso. [NEEDS CLARIFICATION: como o convite chega à pessoa: pelo
-  e-mail dela (só quem entra com aquele e-mail aceita), por um link que a dona compartilha
-  (por exemplo, no WhatsApp), ou pelos dois?]
+  valer para um único uso, em dois formatos:
+  - **por e-mail:** só a pessoa que entra com aquele e-mail aceita, e o vínculo fica ativo
+    na hora;
+  - **por link** compartilhado pela dona: a primeira pessoa que aceita consome o link e
+    fica aguardando; o vínculo só fica ativo quando a dona confirma, e a dona pode recusar.
 - **FR-017**: Todo estabelecimento DEVE ter sempre pelo menos uma dona ativa; qualquer
   mudança que deixe zero donas DEVE ser recusada.
 - **FR-018**: Vínculo desativado DEVE perder o acesso imediatamente, e o vínculo reativado
@@ -317,7 +344,7 @@ consegue alterar ou apagar um registro.
 - **FR-022**: O sistema DEVE registrar no histórico, com autor, data e hora, antes e depois
   e motivo (quando houver):
   - criação e mudança de status de estabelecimento;
-  - convites (criar, cancelar, aceitar);
+  - convites (criar, cancelar, aceitar, confirmar e recusar a aceitação por link);
   - vínculos (criar, mudar papel, desativar, reativar);
   - papéis da plataforma;
   - acessos do suporte;
@@ -342,8 +369,9 @@ consegue alterar ou apagar um registro.
   Horélia. Separados dos dados públicos.
 - **Vínculo**: liga uma pessoa a um estabelecimento com um papel e uma situação (ativo,
   desativado).
-- **Convite**: papel oferecido a uma pessoa por um estabelecimento, com validade, situação
-  (pendente, aceito, cancelado, vencido) e uso único.
+- **Convite**: papel oferecido por um estabelecimento, endereçado a um e-mail ou na forma
+  de link, com validade, uso único e situação (pendente, aguardando confirmação da dona,
+  aceito, recusado, cancelado, vencido).
 - **Papel da plataforma**: admin ou suporte Horélia, concedido a uma pessoa.
 - **Acesso do suporte**: quem, qual estabelecimento, motivo, início e fim.
 - **Registro do histórico**: quem, quando, o quê (registro e ação), antes e depois, motivo.
@@ -359,8 +387,8 @@ consegue alterar ou apagar um registro.
   aparece na busca.
 - **SC-003**: 100% das ações listadas no FR-022 geram exatamente um registro no
   histórico, com autor e data.
-- **SC-004**: A pessoa convidada passa a ter o acesso do papel assim que aceita o convite,
-  sem nenhuma ação manual da Horélia.
+- **SC-004**: A pessoa convidada por e-mail passa a ter o acesso do papel assim que aceita,
+  e a convidada por link, assim que a dona confirma, sem nenhuma ação manual da Horélia.
 - **SC-005**: Uma pessoa com vínculo em dois estabelecimentos alterna entre eles e, em
   100% dos testes, só vê os dados do estabelecimento em que está agindo.
 - **SC-006**: Um salão aprovado e listado aparece para clientes na consulta seguinte à
@@ -375,7 +403,7 @@ consegue alterar ou apagar um registro.
 - **A aprovação é manual pelo admin**, coerente com o beta fechado por convite.
 - **Suporte só lê**, por até 1 hora por acesso aberto. Alterar dados em nome da dona fica
   fora do MVP.
-- **Convites valem 7 dias.**
+- **Convites valem 7 dias**, nos dois formatos.
 - **O histórico é guardado sem prazo de exclusão no MVP.** A política de retenção entra
   com a revisão de LGPD (Horélia controladora e operadora, ainda provisório no
   `CLAUDE.md`).
