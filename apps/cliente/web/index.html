@@ -29,79 +29,88 @@
 
   <title>Horélia</title>
   <link rel="manifest" href="manifest.json">
+  <!-- Splash da CLI-01 enquanto o Flutter carrega. Mesmo desenho e posição do HSplash
+       (packages/horelia_ui), que entra no primeiro quadro; aí esta sai suavemente. -->
   <style id="splash-screen-style">
-    html {
-      height: 100%
+    @font-face {
+      font-family: "HoreliaSplash";
+      font-weight: 500;
+      font-display: swap;
+      src: url("assets/packages/horelia_ui/assets/fonts/Montserrat-Medium.ttf") format("truetype");
     }
-
-    body {
-      margin: 0;
-      min-height: 100%;
-      background-color: #F8F5F2;
-          background-size: 100% 100%;
+    html, body { height: 100%; margin: 0; }
+    body { background: #F8F5F2; }
+    #splash {
+      position: fixed; inset: 0; overflow: hidden;
+      background: linear-gradient(180deg, #FFFDFB 0%, #F8F5F2 50%, #F6ECEB 100%);
+      font-family: "HoreliaSplash", system-ui, sans-serif;
+      transition: opacity 200ms ease;
     }
-
-    .center {
-      margin: 0;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      -ms-transform: translate(-50%, -50%);
-      transform: translate(-50%, -50%);
+    #splash .leaf { position: absolute; border-radius: 0 100% 0 100%; }
+    #splash .leaf-top {
+      right: -130px; top: -110px; width: 320px; height: 320px; transform: rotate(18deg);
+      background: linear-gradient(135deg, rgba(201,161,217,.22), rgba(250,216,226,.10));
     }
-
-    .contain {
-      display:block;
-      width:100%; height:100%;
-      object-fit: contain;
+    #splash .leaf-bottom {
+      left: -150px; bottom: -120px; width: 360px; height: 360px; transform: rotate(-24deg);
+      background: linear-gradient(135deg, rgba(250,216,226,.5), rgba(250,216,226,.08));
     }
-
-    .stretch {
-      display:block;
-      width:100%; height:100%;
+    #splash .brand {
+      position: absolute; left: 0; right: 0; top: 0; bottom: 56px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-
-    .cover {
-      display:block;
-      width:100%; height:100%;
-      object-fit: cover;
+    #splash .symbol { position: relative; width: 144px; height: 144px; }
+    #splash .glow {
+      position: absolute; left: -188px; top: -188px; width: 520px; height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(250,216,226,.85), rgba(250,216,226,0));
     }
-
-    .bottom {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      -ms-transform: translate(-50%, 0);
-      transform: translate(-50%, 0);
+    #splash .symbol img { position: relative; display: block; width: 144px; height: 144px; }
+    /* Positioned, so they paint above the glow, as in the Flutter splash. */
+    #splash .wordmark { position: relative; display: block; height: 48px; margin-top: 28px; }
+    #splash .tagline {
+      position: relative; margin-top: 14px; padding-left: 3.6px; color: #6B3B52;
+      font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 3.6px;
+      text-transform: uppercase;
     }
-
-    .bottomLeft {
-      position: absolute;
-      bottom: 0;
-      left: 0;
+    #splash .bar {
+      position: absolute; left: 50%; bottom: 84px; width: 96px; height: 3px;
+      margin-left: -48px; border-radius: 2px; background: #EBDDDC; overflow: hidden;
     }
-
-    .bottomRight {
-      position: absolute;
-      bottom: 0;
-      right: 0;
+    #splash .bar i {
+      display: block; width: 36px; height: 3px; border-radius: 2px; background: #B63B64;
+      animation: horelia-slide 1.3s ease-in-out infinite alternate;
+    }
+    @keyframes horelia-slide { from { transform: translateX(-8px); } to { transform: translateX(68px); } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash .bar i { animation: none; transform: translateX(30px); }
     }
   </style>
   <script id="splash-screen-script">
-    function removeSplashFromWeb() {
-      document.getElementById("splash")?.remove();
-      document.getElementById("splash-branding")?.remove();
-      document.body.style.background = "transparent";
-    }
+    // The Flutter splash is identical, so the swap is not noticed.
+    window.addEventListener("flutter-first-frame", function () {
+      var splash = document.getElementById("splash");
+      if (!splash) return;
+      splash.style.opacity = "0";
+      setTimeout(function () { splash.remove(); }, 250);
+    });
   </script>
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
 </head>
 <body>
-  <picture id="splash">
-      <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
-      <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
-      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
-  </picture>
+  <div id="splash">
+    <div class="leaf leaf-top" aria-hidden="true"></div>
+    <div class="leaf leaf-bottom" aria-hidden="true"></div>
+    <div class="brand" role="img" aria-label="Horélia. Beleza no seu tempo">
+      <div class="symbol">
+        <div class="glow"></div>
+        <img src="splash/symbol-1x.png" srcset="splash/symbol-1x.png 1x, splash/symbol-2x.png 2x, splash/symbol-3x.png 3x" alt="">
+      </div>
+      <img class="wordmark" src="splash/wordmark-1x.png" srcset="splash/wordmark-1x.png 1x, splash/wordmark-2x.png 2x, splash/wordmark-3x.png 3x" alt="">
+      <div class="tagline">Beleza no seu tempo</div>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Carregando"><i></i></div>
+  </div>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

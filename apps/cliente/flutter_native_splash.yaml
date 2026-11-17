@@ -13,5 +13,6 @@ flutter_native_splash:
     color: "#F8F5F2"
   android: true
   ios: true
-  web: true
+  # A prévia web tem a splash da CLI-01 escrita à mão em web/index.html.
+  web: false
   fullscreen: false
