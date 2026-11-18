@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/shell/app_shell.dart';
 import 'package:horelia_cliente/app/shell/app_tab.dart';
-import 'package:horelia_cliente/app/shell/coming_soon_page.dart';
-import 'package:horelia_cliente/features/splash/presentation/pages/splash_page.dart';
+import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
+import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 
 part 'app_router.g.dart';
 
@@ -20,7 +20,7 @@ class SplashRoute extends GoRouteData with $SplashRoute {
   static const String path = '/';
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const SplashPage();
+  Widget build(BuildContext context, GoRouterState state) => const SplashView();
 }
 
 @TypedStatefulShellRoute<AppShellRoute>(
@@ -78,7 +78,7 @@ class HomeRoute extends GoRouteData with $HomeRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const ComingSoonPage(tab: AppTab.home);
+      const ComingSoonView(tab: AppTab.home);
 }
 
 class AppointmentsRoute extends GoRouteData with $AppointmentsRoute {
@@ -86,7 +86,7 @@ class AppointmentsRoute extends GoRouteData with $AppointmentsRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const ComingSoonPage(tab: AppTab.appointments);
+      const ComingSoonView(tab: AppTab.appointments);
 }
 
 class DiscoverRoute extends GoRouteData with $DiscoverRoute {
@@ -94,7 +94,7 @@ class DiscoverRoute extends GoRouteData with $DiscoverRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const ComingSoonPage(tab: AppTab.discover);
+      const ComingSoonView(tab: AppTab.discover);
 }
 
 class FavoritesRoute extends GoRouteData with $FavoritesRoute {
@@ -102,7 +102,7 @@ class FavoritesRoute extends GoRouteData with $FavoritesRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const ComingSoonPage(tab: AppTab.favorites);
+      const ComingSoonView(tab: AppTab.favorites);
 }
 
 class ProfileRoute extends GoRouteData with $ProfileRoute {
@@ -110,5 +110,5 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const ComingSoonPage(tab: AppTab.profile);
+      const ComingSoonView(tab: AppTab.profile);
 }

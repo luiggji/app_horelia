@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:horelia_cliente/features/splash/domain/usecases/get_start_destination.dart';
-import 'package:horelia_cliente/features/splash/presentation/cubit/splash_state.dart';
+import 'package:horelia_cliente/features/splash/domain/use_cases/get_start_destination.dart';
+import 'package:horelia_cliente/features/splash/ui/view_models/splash_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// Keeps the splash on screen while the app gets ready, and for at least
 /// [minimumDisplay], so it never flashes by.
-class SplashCubit extends Cubit<SplashState> {
-  SplashCubit({
+class SplashViewModel extends Cubit<SplashState> {
+  SplashViewModel({
     required this._getStartDestination,
     this.minimumDisplay = defaultMinimumDisplay,
   }) : super(const SplashState.initial());

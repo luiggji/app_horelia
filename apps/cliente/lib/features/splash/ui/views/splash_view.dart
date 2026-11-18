@@ -6,8 +6,8 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/splash/domain/entities/start_destination.dart';
-import 'package:horelia_cliente/features/splash/presentation/cubit/splash_cubit.dart';
-import 'package:horelia_cliente/features/splash/presentation/cubit/splash_state.dart';
+import 'package:horelia_cliente/features/splash/ui/view_models/splash_state.dart';
+import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -16,21 +16,21 @@ typedef SplashPreparation = Future<void> Function(BuildContext context);
 
 /// The first screen (CLI-01): the brand while the app gets ready, then the
 /// destination the splash decided.
-class SplashPage extends StatelessWidget {
-  const SplashPage({this.prepare = HSplash.precache, super.key});
+class SplashView extends StatelessWidget {
+  const SplashView({this.prepare = HSplash.precache, super.key});
 
   /// Loads the splash images; tests pass a function that does nothing.
   final SplashPreparation prepare;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => getIt<SplashCubit>(),
-    child: SplashView(prepare: prepare),
+    create: (_) => getIt<SplashViewModel>(),
+    child: SplashContent(prepare: prepare),
   );
 }
 
-class SplashView extends StatefulWidget {
-  const SplashView({required this.prepare, super.key});
+class SplashContent extends StatefulWidget {
+  const SplashContent({required this.prepare, super.key});
 
   /// The longest wait for the images: on a slow connection the splash goes
   /// on without them rather than holding the app.
@@ -39,10 +39,10 @@ class SplashView extends StatefulWidget {
   final SplashPreparation prepare;
 
   @override
-  State<SplashView> createState() => _SplashViewState();
+  State<SplashContent> createState() => _SplashContentState();
 }
 
-class _SplashViewState extends State<SplashView> {
+class _SplashContentState extends State<SplashContent> {
   bool _prepared = false;
   Timer? _timeout;
 
@@ -53,7 +53,7 @@ class _SplashViewState extends State<SplashView> {
     // The splash time starts once the flower and the name are on screen, so
     // the whole brand shows for the full time (slow image loading on the web
     // preview cut it short). After maxPreparation it goes on without them.
-    _timeout = Timer(SplashView.maxPreparation, _start);
+    _timeout = Timer(SplashContent.maxPreparation, _start);
     unawaited(widget.prepare(context).whenComplete(_start));
   }
 
@@ -61,7 +61,7 @@ class _SplashViewState extends State<SplashView> {
     if (_prepared || !mounted) return;
     _prepared = true;
     _timeout?.cancel();
-    unawaited(context.read<SplashCubit>().start());
+    unawaited(context.read<SplashViewModel>().start());
   }
 
   @override
@@ -73,7 +73,7 @@ class _SplashViewState extends State<SplashView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocConsumer<SplashCubit, SplashState>(
+    return BlocConsumer<SplashViewModel, SplashState>(
       listener: (context, state) {
         if (state case SplashSuccess(:final destination)) {
           switch (destination) {
@@ -87,7 +87,7 @@ class _SplashViewState extends State<SplashView> {
           SplashFailure(:final failure) => _Failure(
             message: failureMessage(l10n, failure),
             actionLabel: l10n.tryAgain,
-            onRetry: context.read<SplashCubit>().start,
+            onRetry: context.read<SplashViewModel>().start,
           ),
           _ => HSplash(
             tagline: l10n.brandTagline,

@@ -3,7 +3,7 @@ import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
 
-/// The app's service locator. Pages read their Cubit from it; everything
+/// The app's service locator. Views read their ViewModel from it; everything
 /// else receives its dependencies through the constructor.
 final GetIt getIt = GetIt.instance;
 

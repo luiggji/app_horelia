@@ -3,7 +3,7 @@
 // Reads `coverage/lcov.info` of every workspace package that has a `test/`
 // folder and fails when line coverage is below the minimum:
 // - `packages/horelia_core` and `packages/horelia_data`: the whole `lib/`;
-// - any other package or app: only files under `domain/` and `presentation/`.
+// - any other package or app: only files under `domain/` and `ui/` (MVVM, ADR-0024).
 //
 // Run from the repository root: `dart run tools/quality/check_coverage.dart`
 // (usually through `melos run test:coverage`).
@@ -39,7 +39,7 @@ void main() {
 
     checked++;
     final percent = totals.hit * 100 / totals.found;
-    final scope = wholeLibrary ? 'lib' : 'domain + presentation';
+    final scope = wholeLibrary ? 'lib' : 'domain + ui';
     final status = percent >= minimumPercent ? 'ok' : 'BELOW $minimumPercent%';
     stdout.writeln(
       '$package ($scope): ${percent.toStringAsFixed(1)}% '
@@ -85,9 +85,7 @@ List<String> _workspacePackages(File pubspec) {
       final path = _libraryPath(line.substring(3));
       include =
           path != null &&
-          (wholeLibrary ||
-              path.contains('/domain/') ||
-              path.contains('/presentation/'));
+          (wholeLibrary || path.contains('/domain/') || path.contains('/ui/'));
     } else if (include && line.startsWith('DA:')) {
       final fields = line.substring(3).split(',');
       found++;

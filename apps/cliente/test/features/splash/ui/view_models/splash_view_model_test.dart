@@ -2,9 +2,9 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/splash/domain/entities/start_destination.dart';
-import 'package:horelia_cliente/features/splash/domain/usecases/get_start_destination.dart';
-import 'package:horelia_cliente/features/splash/presentation/cubit/splash_cubit.dart';
-import 'package:horelia_cliente/features/splash/presentation/cubit/splash_state.dart';
+import 'package:horelia_cliente/features/splash/domain/use_cases/get_start_destination.dart';
+import 'package:horelia_cliente/features/splash/ui/view_models/splash_state.dart';
+import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -19,16 +19,17 @@ void main() {
         .thenAnswer((_) async => const Success(StartDestination.home));
   });
 
-  SplashCubit build({Duration minimumDisplay = Duration.zero}) => SplashCubit(
-    getStartDestination: getStartDestination,
-    minimumDisplay: minimumDisplay,
-  );
+  SplashViewModel build({Duration minimumDisplay = Duration.zero}) =>
+      SplashViewModel(
+        getStartDestination: getStartDestination,
+        minimumDisplay: minimumDisplay,
+      );
 
   test('starts in the initial state', () {
     expect(build().state, const SplashState.initial());
   });
 
-  blocTest<SplashCubit, SplashState>(
+  blocTest<SplashViewModel, SplashState>(
     'shows the splash, then goes to the destination',
     build: build,
     act: (cubit) => cubit.start(),
@@ -38,7 +39,7 @@ void main() {
     ],
   );
 
-  blocTest<SplashCubit, SplashState>(
+  blocTest<SplashViewModel, SplashState>(
     'shows the failure when the app cannot get ready',
     setUp: () =>
         when(() => getStartDestination())
@@ -51,7 +52,7 @@ void main() {
     ],
   );
 
-  blocTest<SplashCubit, SplashState>(
+  blocTest<SplashViewModel, SplashState>(
     'tries again after a failure',
     build: build,
     seed: () => const SplashState.failure(NetworkFailure()),
@@ -88,7 +89,7 @@ void main() {
 
   test('uses one and a half seconds by default', () {
     expect(
-      SplashCubit(getStartDestination: getStartDestination).minimumDisplay,
+      SplashViewModel(getStartDestination: getStartDestination).minimumDisplay,
       const Duration(milliseconds: 1500),
     );
   });

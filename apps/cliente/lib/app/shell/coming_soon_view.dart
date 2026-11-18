@@ -5,8 +5,8 @@ import 'package:horelia_ui/horelia_ui.dart';
 
 /// A tab that has no content yet: its title and a "coming soon" state that
 /// says what it will hold. Each tab gets its real page with its spec.
-class ComingSoonPage extends StatelessWidget {
-  const ComingSoonPage({required this.tab, super.key});
+class ComingSoonView extends StatelessWidget {
+  const ComingSoonView({required this.tab, super.key});
 
   final AppTab tab;
 

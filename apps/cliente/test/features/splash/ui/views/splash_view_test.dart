@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/features/splash/domain/entities/start_destination.dart';
-import 'package:horelia_cliente/features/splash/presentation/cubit/splash_cubit.dart';
-import 'package:horelia_cliente/features/splash/presentation/cubit/splash_state.dart';
-import 'package:horelia_cliente/features/splash/presentation/pages/splash_page.dart';
+import 'package:horelia_cliente/features/splash/ui/view_models/splash_state.dart';
+import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
+import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -16,18 +16,19 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/pump_app.dart';
 
-class _MockSplashCubit extends MockCubit<SplashState> implements SplashCubit;
+class _MockSplashViewModel extends MockCubit<SplashState>
+    implements SplashViewModel;
 
 Future<void> _ready(BuildContext context) async {}
 
 void main() {
-  late _MockSplashCubit cubit;
+  late _MockSplashViewModel cubit;
 
   setUp(() {
-    cubit = _MockSplashCubit();
+    cubit = _MockSplashViewModel();
     when(() => cubit.start()).thenAnswer((_) async {});
     when(() => cubit.isClosed).thenReturn(false);
-    getIt.registerFactory<SplashCubit>(() => cubit);
+    getIt.registerFactory<SplashViewModel>(() => cubit);
   });
 
   tearDown(getIt.reset);
@@ -37,7 +38,7 @@ void main() {
   ) async {
     when(() => cubit.state).thenReturn(const SplashState.loading());
 
-    await tester.pumpApp(const SplashPage(prepare: _ready));
+    await tester.pumpApp(const SplashView(prepare: _ready));
     await tester.pump();
 
     expect(find.byType(HSplash), findsOneWidget);
@@ -48,17 +49,17 @@ void main() {
   testWidgets('starts anyway when the images take too long', (tester) async {
     when(() => cubit.state).thenReturn(const SplashState.initial());
 
-    await tester.pumpApp(SplashPage(prepare: (_) => Completer<void>().future));
+    await tester.pumpApp(SplashView(prepare: (_) => Completer<void>().future));
     verifyNever(() => cubit.start());
 
-    await tester.pump(SplashView.maxPreparation);
+    await tester.pump(SplashContent.maxPreparation);
     verify(() => cubit.start()).called(1);
   });
 
   testWidgets('shows the brand before starting', (tester) async {
     when(() => cubit.state).thenReturn(const SplashState.initial());
 
-    await tester.pumpApp(const SplashPage(prepare: _ready));
+    await tester.pumpApp(const SplashView(prepare: _ready));
     await tester.pump();
 
     expect(find.byType(HSplash), findsOneWidget);
@@ -68,7 +69,7 @@ void main() {
     when(() => cubit.state)
         .thenReturn(const SplashState.failure(NetworkFailure()));
 
-    await tester.pumpApp(const SplashPage(prepare: _ready));
+    await tester.pumpApp(const SplashView(prepare: _ready));
     await tester.pump();
 
     expect(find.text(l10n.errorOfflineTitle), findsOneWidget);
@@ -86,7 +87,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, _) => const SplashPage(prepare: _ready),
+          builder: (_, _) => const SplashView(prepare: _ready),
         ),
         GoRoute(path: '/home', builder: (_, _) => const Text('Início')),
       ],

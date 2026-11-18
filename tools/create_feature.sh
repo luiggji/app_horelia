@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Creates the Clean Architecture skeleton of a feature (CLAUDE.md, section 6).
+# Creates the MVVM skeleton of a feature (CLAUDE.md, section 6; ADR-0024).
 #
 #   tools/create_feature.sh <app> <feature>
 #   tools/create_feature.sh cliente booking
 #
 # <app> is a folder under apps/; <feature> is snake_case. It creates
-# lib/features/<feature>/ with domain, data and presentation, the
+# lib/features/<feature>/ with ui, domain and data, the
 # <feature>_di.dart registration and the matching test folders. Then register
 # the feature in lib/app/di/injector.dart.
 set -euo pipefail
@@ -43,16 +43,16 @@ package="$(sed -n 's/^name: *//p' "$app_dir/pubspec.yaml" | head -n 1)"
 pascal="$(echo "$feature" | awk -F_ '{ for (i = 1; i <= NF; i++) printf "%s", toupper(substr($i, 1, 1)) substr($i, 2) }')"
 
 folders=(
+  ui/views
+  ui/view_models
+  ui/widgets
   domain/entities
   domain/repositories
-  domain/usecases
-  data/datasources
+  domain/use_cases
+  data/repositories
+  data/services
   data/models
   data/mappers
-  data/repositories
-  presentation/cubit
-  presentation/pages
-  presentation/widgets
 )
 for folder in "${folders[@]}"; do
   mkdir -p "$feature_dir/$folder" "$test_dir/$folder"
@@ -62,8 +62,9 @@ done
 cat > "$feature_dir/${feature}_di.dart" <<DART
 import 'package:get_it/get_it.dart';
 
-/// Registers the $feature feature: data sources and repositories as lazy
-/// singletons, use cases as lazy singletons, Cubits as factories.
+/// Registers the $feature feature: services and repositories as lazy
+/// singletons, use cases (when there are any) as lazy singletons, view models
+/// as factories.
 void register${pascal}Feature(GetIt getIt) {}
 DART
 
