@@ -1,0 +1,165 @@
+---
+description: "Tarefas da spec 002: telas V2 do app Cliente em modo demonstração"
+---
+
+# Tasks: Telas V2 do app Cliente navegáveis, com dados de demonstração
+
+**Input**: `specs/002-telas-v2-demonstracao/` (spec.md, plan.md, research.md, data-model.md,
+contracts/repositories.md, quickstart.md)
+
+**Prerequisites**: spec e plano aprovados pelo dono em 17/11/2026; MVVM do ADR-0024.
+
+**Tests**: obrigatórios pela constitution (princípio III):
+- `bloc_test` em todo ViewModel;
+- widget test de cada View nos estados carregando, vazio, erro e sucesso;
+- golden de cada componente novo (fonte normal e 2×);
+- golden de página em 390 × 844 comparado com o render da V2.
+
+**Organization**: uma fase por história, na ordem de entrega do plano. Rótulos: [US1] =
+US-007 (fluxo A), [US2] = US-008 (B), [US3] = US-009 (C), [US4] = US-010 (D), [US5] =
+US-011 (E), [US6] = US-012 (F). A base e o fluxo A estão detalhados tarefa a tarefa. Os
+fluxos B a F estão por tela e componente e serão detalhados quando cada um começar
+(como manda o pedido do dono).
+
+Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `features/`
+= `apps/cliente/lib/features/`, `ui-pkg/` = `packages/horelia_ui/lib/src/components/`.
+
+## Phase 1: Setup
+
+**Purpose**: o que todas as telas usam.
+
+- [ ] T001 Copiar as fotos usadas pelas telas de `docs/design/kit/fotos/` para `apps/cliente/assets/demo/` e declarar a pasta no `apps/cliente/pubspec.yaml` (todos os builds, research R4)
+- [ ] T002 [P] Acrescentar `alchemist` às dependências de desenvolvimento em `apps/cliente/pubspec.yaml` e criar `apps/cliente/test/flutter_test_config.dart`, com as fontes do `horelia_ui` e o tema dos goldens, como em `packages/horelia_ui/test/flutter_test_config.dart`
+- [ ] T003 [P] Criar `apps/cliente/test/helpers/page_golden.dart`: golden de página em 390 × 844 que pré-carrega as imagens, desliga animações e aceita fonte 1× e 2×
+- [ ] T004 [P] Criar `tools/quality/check_no_demo.sh`, que falha se `apps/cliente/assets/demo/` ou `apps/cliente/lib/demo/` existirem, para o futuro `release.yml` (FR-010, research R4)
+
+---
+
+## Phase 2: Foundational (demonstração)
+
+**Purpose**: sessão, cenários, painel e dados de demonstração. Bloqueia todas as histórias.
+
+- [ ] T005 Criar `app/demo/demo_controller.dart`:
+  - `DemoScenario` (normal, loading, empty, offline, error, slotUnavailable);
+  - `DemoSession` (guest ou signedIn, com o `ClientProfile` de demonstração);
+  - `DemoController`, que guarda os dois, avisa mudanças e tem `reset()`;
+  - os métodos `respond<T>()` e `respondList<T>()`, que aplicam o cenário: atraso de 400 ms; atraso longo em loading; lista vazia em empty; `NetworkFailure` em offline; `ServerFailure` em error; `ConflictFailure(ConflictCodes.slotUnavailable)` em slotUnavailable.
+- [ ] T006 [P] Testes do `DemoController` em `apps/cliente/test/app/demo/demo_controller_test.dart`: cada cenário devolve o `Result` esperado, e `reset()` volta à sessão inicial
+- [ ] T007 Criar `apps/cliente/lib/demo/demo_data.dart` com o perfil de demonstração e os textos fixos do fluxo A (código `123456`). Os salões entram na Phase 4
+- [ ] T008 Criar o painel em `app/demo/demo_panel.dart`: botão pequeno e arrastável por cima do app só quando `AppFlavor.showsEnvironment`; abre o `HBottomSheet` com chips dos cenários, alternância convidada ou com conta e "recomeçar"; textos novos em `apps/cliente/lib/l10n/app_pt.arb`
+- [ ] T009 Ligar o painel no `builder` do `MaterialApp` em `app/app.dart` e registrar o `DemoController` em `app/di/injector.dart`
+- [ ] T010 [P] Widget test do painel em `apps/cliente/test/app/demo/demo_panel_test.dart`: aparece em dev, some em prod, troca o cenário e recomeça
+
+**Checkpoint**: painel funcionando no Chrome e no celular, ainda com as abas "em breve".
+
+---
+
+## Phase 3: User Story 1 · fluxo A, primeira entrada (Priority: P1) 🎯 MVP
+
+**Goal**: da splash ao Início, entrando com código ou como convidada (CLI-02 a CLI-06).
+
+**Independent Test**: roteiro do fluxo A no `quickstart.md`, no Chrome e no celular.
+
+### Componentes (horelia_ui)
+
+- [ ] T011 [P] [US1] `HStepDots` (passos das boas-vindas, CLI-02) em `ui-pkg/step_dots.dart`, com golden em `packages/horelia_ui/test/components/step_dots_test.dart`
+- [ ] T012 [P] [US1] `HSocialButton` (Google e Apple, CLI-03) em `ui-pkg/social_button.dart`, com as marcas desenhadas conforme as diretrizes de cada empresa e golden em `packages/horelia_ui/test/components/social_button_test.dart`
+- [ ] T013 [P] [US1] `HCodeField` (6 dígitos, com erro e colar, CLI-04) em `ui-pkg/code_field.dart`, com golden e teste de digitação em `packages/horelia_ui/test/components/code_field_test.dart`
+- [ ] T014 [P] [US1] Ilustração de permissão (CLI-06) em `ui-pkg/permission_illustration.dart`, reaproveitando o halo do `HStateView`, com golden
+
+### Dados e domínio
+
+- [ ] T015 [P] [US1] `features/onboarding`:
+  - interface `OnboardingRepository` (`hasSeenWelcome`, `markWelcomeSeen`) em `domain/repositories/`;
+  - `DemoOnboardingRepository` em `data/repositories/`, em memória;
+  - teste do repositório.
+- [ ] T016 [P] [US1] `features/auth`:
+  - entidade `ClientProfile` (nome e celular, com os validadores `PersonName` e `BrazilianMobilePhone` do `horelia_core`);
+  - interfaces `AuthRepository` e `ProfileRepository`, conforme `contracts/repositories.md`;
+  - `DemoAuthRepository` (código `123456`; outro devolve `ValidationFailure(field: 'code', reason: ValidationReason.invalidCode)`) e `DemoProfileRepository`;
+  - testes dos dois repositórios.
+- [ ] T017 [P] [US1] `features/permissions`: interface `PermissionsRepository` e `DemoPermissionsRepository` (só registra a resposta; o pedido real ao sistema vem com as specs de Descobrir e notificações)
+- [ ] T018 [US1] O use case `GetStartDestination` (`features/splash/domain/use_cases/`) passa a juntar `OnboardingRepository` e `AuthRepository`:
+  - boas-vindas na primeira abertura;
+  - Início de convidada ou com conta depois;
+  - `StartDestination` ganha `welcome`;
+  - testes atualizados.
+
+### ViewModels e Views
+
+- [ ] T019 [US1] Boas-vindas (CLI-02, 3 telas e "pular") em `features/onboarding/ui/views/welcome_view.dart`; o passo atual é estado local da View
+- [ ] T020 [US1] Entrar (CLI-03): `SignInViewModel` e `SignInView` em `features/auth/ui/`, com os botões do Google (e o da Apple só no iPhone, ADR-0011), o e-mail para o código e "continuar como convidada"
+- [ ] T021 [US1] Código (CLI-04 e CLI-04 erro): `CodeViewModel` (verificar e reenviar com contagem) e `CodeView`
+- [ ] T022 [US1] Cadastro (CLI-05): `SignUpViewModel` (nome completo e celular, com erros no campo) e `SignUpView`
+- [ ] T023 [US1] Permissões (CLI-06 localização e notificações): `PermissionView` com variantes, em `features/permissions/ui/views/permission_view.dart`
+- [ ] T024 [US1] Rotas tipadas em `app/router/app_router.dart` (`/welcome`, `/sign-in`, `/sign-in/code`, `/sign-up`, `/permissions/location`, `/permissions/notifications`), splash para o destino do use case, e Início de convidada provisório até o fluxo B
+- [ ] T025 [US1] Registro no get_it: `features/onboarding/onboarding_di.dart`, `features/auth/auth_di.dart`, `features/permissions/permissions_di.dart` e `app/di/injector.dart`; textos do fluxo A no ARB
+
+### Testes do fluxo
+
+- [ ] T026 [P] [US1] `bloc_test` de `SignInViewModel`, `CodeViewModel` e `SignUpViewModel` em `apps/cliente/test/features/auth/ui/view_models/`, em todos os estados
+- [ ] T027 [P] [US1] Widget tests das Views do fluxo A em `apps/cliente/test/features/*/ui/views/`: carregando, erro e sucesso, e a navegação de cada botão
+- [ ] T028 [US1] Goldens de página do fluxo A (CLI-02 1 a 3, CLI-03, CLI-04, CLI-04 erro, CLI-05, CLI-06 nas duas variantes), em 1× e 2×, comparados lado a lado com `node tools/design/render_v2.cjs V2-CLI-0`
+- [ ] T029 [US1] Teste de ponta a ponta do fluxo em `apps/cliente/test/app/flow_a_test.dart`: splash → boas-vindas → entrar → código errado → código certo → cadastro → permissões → Início; e o caminho de convidada
+
+**Checkpoint**: mostrar o fluxo A ao dono (Chrome e celular por scrcpy).
+
+---
+
+## Phase 4: User Story 2 · fluxo B, Início e Descobrir (Priority: P1)
+
+**Goal**: CLI-10 a CLI-16, com os estados pelo painel. Detalhar ao começar.
+
+- [ ] T030 [US2] Dados de demonstração dos três salões em `apps/cliente/lib/demo/demo_data.dart` (serviços, equipe, avaliações, horários, identidade), conforme `data-model.md`
+- [ ] T031 [P] [US2] Componentes: busca, alternador lista e mapa, cartão de lugar, cartão de nicho, topo do Início e aviso, em `ui-pkg/` com goldens
+- [ ] T032 [US2] `features/home`: `HomeRepository` (interface e demonstração), `HomeViewModel` e `HomeView` (CLI-10, rolando, CLI-11 convidada)
+- [ ] T033 [US2] `features/discover`: `SearchRepository`, ViewModels e Views de Descobrir (CLI-12), filtros (CLI-13), sugestões (CLI-14), estados (CLI-15a a 15d) e mapa ilustrado (CLI-16)
+- [ ] T034 [US2] Testes, goldens de página e checkpoint com o dono
+
+## Phase 5: User Story 3 · fluxo C, perfil do lugar (Priority: P2)
+
+- [ ] T035 [P] [US3] Componentes: abas, cartão de serviço, cartão de profissional, estrelas e linha de lista, em `ui-pkg/` com goldens
+- [ ] T036 [US3] `features/establishment`: `PlaceRepository` e as Views CLI-20 (e seleção), CLI-21, CLI-22, CLI-23 (e foto do portfólio), CLI-24 (e vazio), CLI-25 (e rolando), com a identidade do salão da DS-02
+- [ ] T037 [US3] Testes, goldens de página e checkpoint com o dono
+
+## Phase 6: User Story 4 · fluxo D, agendar (Priority: P2)
+
+- [ ] T038 [P] [US4] Componentes: calendário do mês, opção e caixa de marcar, em `ui-pkg/` com goldens
+- [ ] T039 [US4] `features/booking`: `AvailabilityRepository`, `BookingRepository` e as Views CLI-30 (e 2), CLI-31, CLI-32, CLI-33, CLI-35 (marcado e pedido enviado), CLI-36, CLI-37; convidada vai entrar e volta para a revisão
+- [ ] T040 [US4] Testes, goldens de página e checkpoint com o dono
+
+## Phase 7: User Story 5 · fluxo E, meus agendamentos (Priority: P3)
+
+- [ ] T041 [US5] `features/appointments`: `AppointmentsRepository` e as Views CLI-40 (e anteriores), CLI-41 (e presença confirmada), CLI-42 (e fora do prazo), CLI-43, CLI-44, CLI-45 e CLI-46
+- [ ] T042 [US5] Testes, goldens de página e checkpoint com o dono
+
+## Phase 8: User Story 6 · fluxo F, favoritos, notificações e perfil (Priority: P3)
+
+- [ ] T043 [P] [US6] Componentes: chave e linha de configuração, em `ui-pkg/` com goldens
+- [ ] T044 [US6] `features/favorites`, `features/notifications` e `features/profile`: repositórios de demonstração e as Views CLI-50 (e vazio), CLI-51 (e vazio), CLI-60 (e convidada), CLI-61, CLI-62, CLI-63 e CLI-64 (para na confirmação)
+- [ ] T045 [US6] Testes, goldens de página e checkpoint com o dono
+
+---
+
+## Phase 9: Polish
+
+- [ ] T046 [P] Atualizar `docs/design/design-system.md` (componentes novos) e `apps/cliente/README.md` (painel e roteiro)
+- [ ] T047 Conferir as 60 telas e estados (SC-001), fonte 2× e 48 × 48 (SC-004) e nenhuma chamada de rede (SC-005); marcar a spec como entregue no `docs/ROADMAP.md`
+
+## Dependencies & Execution Order
+
+- **Phase 1 → Phase 2 → histórias.** O painel e os cenários (Phase 2) valem para todas as telas.
+- **Fluxos:** A não depende de B. B usa os dados dos salões (T030), que C, D, E e F reaproveitam. D depende de C (escolha do serviço). E depende do resultado de D só nos dados de demonstração.
+- **Entrega na ordem do plano (A, B, C, D, E, F),** com checkpoint do dono a cada fluxo.
+
+## Parallel Opportunities
+
+- Phase 1: T002, T003 e T004 juntos.
+- Fluxo A: os componentes T011 a T014 e os repositórios T015 a T017 juntos; depois as Views em sequência (T019 a T023), porque dividem rotas e ARB.
+- Os componentes de cada fluxo (T031, T035, T038, T043) podem adiantar enquanto o fluxo anterior está em revisão.
+
+## Implementation Strategy
+
+1. Phases 1 e 2, depois o fluxo A (Phase 3): é o MVP desta spec. O dono já navega da splash ao Início.
+2. Cada fluxo seguinte é um incremento mostrado ao dono antes do próximo.
+3. Todo commit na `main` com testes, `analyze` e `format` limpos e o CI verde (`CLAUDE.md` seção 10).
