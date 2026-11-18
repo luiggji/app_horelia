@@ -25,6 +25,7 @@ dependencies:
   sentry_flutter: ^10.4.0
 
 dev_dependencies:
+  alchemist: ^0.14.1
   bloc_test: ^10.0.0
   build_runner: ^2.16.1
   fake_async: ^1.3.3
@@ -38,3 +39,7 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    # Fotos de demonstração (spec 002). Ficam fora das lojas pela checagem do release
+    # (tools/quality/check_no_demo.sh, research R4).
+    - assets/demo/
