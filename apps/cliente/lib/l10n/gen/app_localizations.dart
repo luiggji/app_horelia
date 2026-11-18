@@ -213,6 +213,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tentar de novo'**
   String get tryAgain;
+
+  /// Nome do botão do painel, para o leitor de tela. Só nos builds de teste.
+  ///
+  /// In pt, this message translates to:
+  /// **'Painel de demonstração'**
+  String get demoPanelButton;
+
+  /// No description provided for @demoPanelTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Demonstração'**
+  String get demoPanelTitle;
+
+  /// No description provided for @demoPanelMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só aparece nos builds de teste. Os dados são fictícios e nada é gravado.'**
+  String get demoPanelMessage;
+
+  /// No description provided for @demoScenarioTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que as telas recebem'**
+  String get demoScenarioTitle;
+
+  /// No description provided for @demoScenarioNormal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Normal'**
+  String get demoScenarioNormal;
+
+  /// No description provided for @demoScenarioLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando'**
+  String get demoScenarioLoading;
+
+  /// No description provided for @demoScenarioEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vazio'**
+  String get demoScenarioEmpty;
+
+  /// No description provided for @demoScenarioOffline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem internet'**
+  String get demoScenarioOffline;
+
+  /// No description provided for @demoScenarioError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro'**
+  String get demoScenarioError;
+
+  /// No description provided for @demoScenarioSlotUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário indisponível'**
+  String get demoScenarioSlotUnavailable;
+
+  /// No description provided for @demoSessionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem está usando'**
+  String get demoSessionTitle;
+
+  /// No description provided for @demoSessionGuest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidada'**
+  String get demoSessionGuest;
+
+  /// No description provided for @demoSessionSignedIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com conta'**
+  String get demoSessionSignedIn;
+
+  /// No description provided for @demoRestart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomeçar do início'**
+  String get demoRestart;
 }
 
 class _AppLocalizationsDelegate

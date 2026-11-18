@@ -10,8 +10,14 @@ part 'app_router.g.dart';
 /// The app's routes. Screens move between them only through the typed routes
 /// below (`const HomeRoute().go(context)`), never with a path written by hand
 /// (CLAUDE.md, section 6, rule 11). Deep links are declared here too.
-GoRouter createRouter({String initialLocation = SplashRoute.path}) =>
-    GoRouter(initialLocation: initialLocation, routes: $appRoutes);
+GoRouter createRouter({
+  String initialLocation = SplashRoute.path,
+  GlobalKey<NavigatorState>? navigatorKey,
+}) => GoRouter(
+  initialLocation: initialLocation,
+  navigatorKey: navigatorKey,
+  routes: $appRoutes,
+);
 
 @TypedGoRoute<SplashRoute>(path: SplashRoute.path)
 class SplashRoute extends GoRouteData with $SplashRoute {

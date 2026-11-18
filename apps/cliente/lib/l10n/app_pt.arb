@@ -34,5 +34,22 @@
   "errorOfflineMessage": "Confira o Wi-Fi ou os dados móveis. Quando a internet voltar, é só tentar de novo.",
   "errorGenericTitle": "Algo deu errado do nosso lado",
   "errorGenericMessage": "Não foi nada que você fez. Tente de novo em instantes.",
-  "tryAgain": "Tentar de novo"
+  "tryAgain": "Tentar de novo",
+  "demoPanelButton": "Painel de demonstração",
+  "@demoPanelButton": {
+    "description": "Nome do botão do painel, para o leitor de tela. Só nos builds de teste."
+  },
+  "demoPanelTitle": "Demonstração",
+  "demoPanelMessage": "Só aparece nos builds de teste. Os dados são fictícios e nada é gravado.",
+  "demoScenarioTitle": "O que as telas recebem",
+  "demoScenarioNormal": "Normal",
+  "demoScenarioLoading": "Carregando",
+  "demoScenarioEmpty": "Vazio",
+  "demoScenarioOffline": "Sem internet",
+  "demoScenarioError": "Erro",
+  "demoScenarioSlotUnavailable": "Horário indisponível",
+  "demoSessionTitle": "Quem está usando",
+  "demoSessionGuest": "Convidada",
+  "demoSessionSignedIn": "Com conta",
+  "demoRestart": "Recomeçar do início"
 }

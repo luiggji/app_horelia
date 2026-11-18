@@ -28,10 +28,10 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 **Purpose**: o que todas as telas usam.
 
-- [ ] T001 Copiar as fotos usadas pelas telas de `docs/design/kit/fotos/` para `apps/cliente/assets/demo/` e declarar a pasta no `apps/cliente/pubspec.yaml` (todos os builds, research R4)
-- [ ] T002 [P] Acrescentar `alchemist` às dependências de desenvolvimento em `apps/cliente/pubspec.yaml` e criar `apps/cliente/test/flutter_test_config.dart`, com as fontes do `horelia_ui` e o tema dos goldens, como em `packages/horelia_ui/test/flutter_test_config.dart`
-- [ ] T003 [P] Criar `apps/cliente/test/helpers/page_golden.dart`: golden de página em 390 × 844 que pré-carrega as imagens, desliga animações e aceita fonte 1× e 2×
-- [ ] T004 [P] Criar `tools/quality/check_no_demo.sh`, que falha se `apps/cliente/assets/demo/` ou `apps/cliente/lib/demo/` existirem, para o futuro `release.yml` (FR-010, research R4)
+- [x] T001 Copiar as fotos usadas pelas telas de `docs/design/kit/fotos/` para `apps/cliente/assets/demo/` e declarar a pasta no `apps/cliente/pubspec.yaml` (todos os builds, research R4)
+- [x] T002 [P] Acrescentar `alchemist` às dependências de desenvolvimento em `apps/cliente/pubspec.yaml` e criar `apps/cliente/test/flutter_test_config.dart`, com as fontes do `horelia_ui` e o tema dos goldens, como em `packages/horelia_ui/test/flutter_test_config.dart`
+- [x] T003 [P] Criar `apps/cliente/test/helpers/page_golden.dart`: golden de página em 390 × 844 que pré-carrega as imagens, desliga animações e aceita fonte 1× e 2×
+- [x] T004 [P] Criar `tools/quality/check_no_demo.sh`, que falha se `apps/cliente/assets/demo/` ou `apps/cliente/lib/demo/` existirem, para o futuro `release.yml` (FR-010, research R4)
 
 ---
 
@@ -39,16 +39,16 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 **Purpose**: sessão, cenários, painel e dados de demonstração. Bloqueia todas as histórias.
 
-- [ ] T005 Criar `app/demo/demo_controller.dart`:
+- [x] T005 Criar `app/demo/demo_controller.dart`:
   - `DemoScenario` (normal, loading, empty, offline, error, slotUnavailable);
   - `DemoSession` (guest ou signedIn, com o `ClientProfile` de demonstração);
   - `DemoController`, que guarda os dois, avisa mudanças e tem `reset()`;
   - os métodos `respond<T>()` e `respondList<T>()`, que aplicam o cenário: atraso de 400 ms; atraso longo em loading; lista vazia em empty; `NetworkFailure` em offline; `ServerFailure` em error; `ConflictFailure(ConflictCodes.slotUnavailable)` em slotUnavailable.
-- [ ] T006 [P] Testes do `DemoController` em `apps/cliente/test/app/demo/demo_controller_test.dart`: cada cenário devolve o `Result` esperado, e `reset()` volta à sessão inicial
-- [ ] T007 Criar `apps/cliente/lib/demo/demo_data.dart` com o perfil de demonstração e os textos fixos do fluxo A (código `123456`). Os salões entram na Phase 4
-- [ ] T008 Criar o painel em `app/demo/demo_panel.dart`: botão pequeno e arrastável por cima do app só quando `AppFlavor.showsEnvironment`; abre o `HBottomSheet` com chips dos cenários, alternância convidada ou com conta e "recomeçar"; textos novos em `apps/cliente/lib/l10n/app_pt.arb`
-- [ ] T009 Ligar o painel no `builder` do `MaterialApp` em `app/app.dart` e registrar o `DemoController` em `app/di/injector.dart`
-- [ ] T010 [P] Widget test do painel em `apps/cliente/test/app/demo/demo_panel_test.dart`: aparece em dev, some em prod, troca o cenário e recomeça
+- [x] T006 [P] Testes do `DemoController` em `apps/cliente/test/app/demo/demo_controller_test.dart`: cada cenário devolve o `Result` esperado, e `reset()` volta à sessão inicial
+- [x] T007 Criar `apps/cliente/lib/demo/demo_data.dart` com o perfil de demonstração e os textos fixos do fluxo A (código `123456`). Os salões entram na Phase 4
+- [x] T008 Criar o painel em `app/demo/demo_panel.dart`: botão pequeno e arrastável por cima do app só quando `AppFlavor.showsEnvironment`; abre o `HBottomSheet` com chips dos cenários, alternância convidada ou com conta e "recomeçar"; textos novos em `apps/cliente/lib/l10n/app_pt.arb`
+- [x] T009 Ligar o painel no `builder` do `MaterialApp` em `app/app.dart` e registrar o `DemoController` em `app/di/injector.dart`
+- [x] T010 [P] Widget test do painel em `apps/cliente/test/app/demo/demo_panel_test.dart`: aparece em dev, some em prod, troca o cenário e recomeça
 
 **Checkpoint**: painel funcionando no Chrome e no celular, ainda com as abas "em breve".
 

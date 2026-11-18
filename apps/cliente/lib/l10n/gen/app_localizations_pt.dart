@@ -75,4 +75,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tryAgain => 'Tentar de novo';
+
+  @override
+  String get demoPanelButton => 'Painel de demonstração';
+
+  @override
+  String get demoPanelTitle => 'Demonstração';
+
+  @override
+  String get demoPanelMessage =>
+      'Só aparece nos builds de teste. Os dados são fictícios e nada é gravado.';
+
+  @override
+  String get demoScenarioTitle => 'O que as telas recebem';
+
+  @override
+  String get demoScenarioNormal => 'Normal';
+
+  @override
+  String get demoScenarioLoading => 'Carregando';
+
+  @override
+  String get demoScenarioEmpty => 'Vazio';
+
+  @override
+  String get demoScenarioOffline => 'Sem internet';
+
+  @override
+  String get demoScenarioError => 'Erro';
+
+  @override
+  String get demoScenarioSlotUnavailable => 'Horário indisponível';
+
+  @override
+  String get demoSessionTitle => 'Quem está usando';
+
+  @override
+  String get demoSessionGuest => 'Convidada';
+
+  @override
+  String get demoSessionSignedIn => 'Com conta';
+
+  @override
+  String get demoRestart => 'Recomeçar do início';
 }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/app/demo/demo_panel.dart';
+import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
@@ -20,7 +23,9 @@ class HoreliaClienteApp extends StatefulWidget {
 }
 
 class _HoreliaClienteAppState extends State<HoreliaClienteApp> {
-  late final GoRouter _router = widget.router ?? createRouter();
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  late final GoRouter _router =
+      widget.router ?? createRouter(navigatorKey: _navigatorKey);
 
   @override
   void dispose() {
@@ -40,7 +45,18 @@ class _HoreliaClienteAppState extends State<HoreliaClienteApp> {
     builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
       // Dark status bar icons on the light screens of the MVP.
       value: SystemUiOverlayStyle.dark,
-      child: _EnvironmentBanner(flavor: widget.flavor, child: child!),
+      child: _EnvironmentBanner(
+        flavor: widget.flavor,
+        child: widget.flavor.showsEnvironment && widget.router == null
+            ? DemoPanelHost(
+                controller: getIt<DemoController>(),
+                navigatorKey: _navigatorKey,
+                onSessionChanged: () => _router.go(const HomeRoute().location),
+                onRestart: () => _router.go(const SplashRoute().location),
+                child: child!,
+              )
+            : child!,
+      ),
     ),
   );
 }

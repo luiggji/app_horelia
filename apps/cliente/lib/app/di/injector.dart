@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
@@ -16,6 +17,11 @@ void configureDependencies({
 }) {
   final locator = (container ?? getIt)
     ..registerSingleton<AppFlavor>(flavor)
-    ..registerSingleton<Analytics>(analytics);
+    ..registerSingleton<Analytics>(analytics)
+    // Demonstration data of spec 002 until each epic brings the real data.
+    ..registerSingleton<DemoController>(
+      DemoController(),
+      dispose: (controller) => controller.dispose(),
+    );
   registerSplashFeature(locator);
 }
