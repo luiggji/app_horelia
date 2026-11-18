@@ -27,7 +27,8 @@ class HCheckbox extends StatelessWidget {
   /// What a screen reader says.
   final String semanticLabel;
 
-  static const double _box = 24;
+  /// Width and height of the drawn box, inside the 48 touch area.
+  static const double boxSize = 24;
 
   @override
   Widget build(BuildContext context) {
@@ -43,8 +44,8 @@ class HCheckbox extends StatelessWidget {
           child: Center(
             child: AnimatedContainer(
               duration: HoreliaMotion.of(context, HoreliaMotion.tap),
-              width: _box,
-              height: _box,
+              width: boxSize,
+              height: boxSize,
               decoration: BoxDecoration(
                 color: value ? colors.raspberry : colors.surface,
                 borderRadius: BorderRadius.circular(7),

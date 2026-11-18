@@ -58,6 +58,9 @@ class HTextDivider extends StatelessWidget {
   /// The text in the middle.
   final String text;
 
+  /// Past this width the text wraps, so the lines never vanish.
+  static const double _maxTextWidth = 240;
+
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
@@ -68,8 +71,8 @@ class HTextDivider extends StatelessWidget {
       spacing: HoreliaSpacing.s12,
       children: [
         line,
-        Flexible(
-          flex: 3,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxTextWidth),
           child: Text(
             text,
             textAlign: TextAlign.center,

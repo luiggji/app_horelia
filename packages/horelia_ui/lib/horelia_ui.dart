@@ -6,12 +6,14 @@ library;
 
 export 'src/components/bars.dart';
 export 'src/components/bottom_sheet.dart';
+export 'src/components/brand.dart';
 export 'src/components/button.dart';
 export 'src/components/card.dart';
 export 'src/components/checkbox.dart';
 export 'src/components/chip.dart';
 export 'src/components/code_field.dart';
 export 'src/components/icon_button.dart';
+export 'src/components/link.dart';
 export 'src/components/loaders.dart';
 export 'src/components/notice.dart';
 export 'src/components/permission_illustration.dart';

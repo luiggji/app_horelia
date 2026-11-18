@@ -137,6 +137,35 @@ void main() {
           ),
         ),
       ),
+      (
+        'Marca, selo e brilho',
+        stage(
+          width: 342,
+          const Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 16,
+            children: [
+              HBrandSymbol(),
+              HBrandSymbol(size: 32),
+              HIconBadge(icon: HoreliaIcons.email),
+              HLink(label: 'Trocar e-mail', onPressed: _noop),
+              HLink(
+                label: 'Enviar um código novo',
+                icon: HoreliaIcons.refresh,
+                onPressed: _noop,
+              ),
+              SizedBox(
+                width: 96,
+                height: 96,
+                child: ClipRRect(
+                  borderRadius: HoreliaRadii.cardRadius,
+                  child: HGlowBackground(child: SizedBox.shrink()),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     ]),
   );
 
@@ -270,3 +299,5 @@ void main() {
     });
   });
 }
+
+void _noop() {}

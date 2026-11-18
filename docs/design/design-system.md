@@ -212,9 +212,30 @@ existia. Valem como proposta até a revisão do dono.
 | Splash (`HSplash`, bloco 7) | a CLI-01 inteira vira um componente, para os dois apps: flor de 144 com o ponteiro girando, nome, frase e a barrinha. O ponteiro a 144 tem traço 3, como na CLI-01 (a 72 continua 2). Com "reduzir movimento", o ponteiro para e a barrinha fica no meio |
 
 Ficaram para quando as telas pedirem: botões redondos (sobre foto, favoritar, filtros),
-entrar com Google e Apple, código de 6 dígitos, busca, alternador, abas, passos, chave,
-caixa de marcar, opção, estrelas, os cartões de lugar, serviço e profissional, linhas de
-lista, avisos e os topos de Início, passo do agendar, perfil rolando e sobre foto.
+busca, alternador, abas, chave, opção, estrelas, os cartões de lugar, serviço e
+profissional, linhas de lista, avisos e os topos de Início, passo do agendar, perfil
+rolando e sobre foto.
+
+## 5a. Fluxo A da spec 002 (primeira entrada)
+
+Componentes que entraram com as telas CLI-02 a CLI-06, com testes de imagem em fonte normal
+e 2×.
+
+| Componente | Onde | Definição |
+|---|---|---|
+| `HStepDots` | boas-vindas e permissões | traço de 22 no passo atual, pontos de 6 em `taupe`; o leitor de tela lê "Foto 1 de 3" |
+| `HSocialButton` | entrar | pílula clara de 52 com a marca do Google ou da Apple e a etiqueta "Último acesso" no canto |
+| `HCodeField` | código | 6 caixas de 50 × 60; a ativa ganha borda framboesa e halo; com erro, fundo `errorBg` e texto `error`; aceita colar |
+| `HCheckbox` | cadastro | caixa de 24 (raio 7) dentro da área de 48 |
+| `HNotice` e `HTextDivider` | cadastro e entrar | caixa calma com ícone em `muted`; linha com texto no meio (o texto quebra depois de 240) |
+| `HLocationIllustration`, `HNotificationsIllustration` | permissões | mapa ilustrado e os dois avisos de exemplo |
+| `HBrandSymbol` | entrar | o símbolo da marca, com a exportação de 56 acima de 36 para ficar nítido em telas 3× |
+| `HGlowBackground` | entrar, código, cadastro, boas-vindas | fundo off-white com o brilho rosa num canto (em cima ou embaixo) |
+| `HIconBadge` | código | ícone de 24 num círculo `babyPink` de 56 |
+| `HLink` | código | link de texto framboesa, 14 seminegrito, só da largura do texto, com área de 48 e ícone opcional de 16 |
+
+Com a fonte do aparelho em 2×, a foto das boas-vindas encolhe (até 1,6 vez) para a frase
+caber, e as telas de entrar, código e cadastro rolam.
 
 ## 6. Falta definir
 
