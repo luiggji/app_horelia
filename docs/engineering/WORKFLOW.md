@@ -241,16 +241,16 @@ Convenções da spec:
 ```
             E2E Patrol (fluxos críticos)          poucos, lentos, noturnos
          Widget + golden (telas e componentes)
-      Cubit (bloc_test) + pgTAP (banco) + deno test
-   Unitário (use cases, repositórios, mappers, core)  muitos, rápidos, em todo PR
+      ViewModel (bloc_test) + pgTAP (banco) + deno test
+   Unitário (repositórios, use cases, mappers, core)  muitos, rápidos, em todo PR
 ```
 
 | Camada | O que testar | Meta |
 |---|---|---|
 | `horelia_core` | Money, ZonedTime, validadores CPF/CNPJ/telefone | 95% |
-| domain | use cases com repositório falso (`mocktail`) | 80% |
+| domain | use cases (quando existem) com repositório falso (`mocktail`) | 80% |
 | data | mappers DTO ↔ entidade, tradução de erros | 80% |
-| presentation | cada Cubit em todos os estados; páginas em carregando, vazio, erro, sucesso | 80% |
+| ui | cada ViewModel (Cubit) em todos os estados; Views em carregando, vazio, erro, sucesso | 80% |
 | `horelia_ui` | golden de cada componente em tamanhos de fonte 1.0 e 2.0 | todos os componentes |
 | banco | isolamento por tabela, RPCs com tabela de casos, transições de status, constraints | todas as tabelas e RPCs |
 | functions | handlers, verificação de assinatura, idempotência | 80% |

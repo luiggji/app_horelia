@@ -1,6 +1,6 @@
 # ADR-0003: Clean Architecture por feature com Cubit e get_it
 
-- Status: aceito (12/11/2026; padrão herdado do BIG-Z)
+- Status: aceito (12/11/2026; padrão herdado do BIG-Z). Camadas e regra do use case alteradas pelo ADR-0024 (MVVM do guia oficial do Flutter, 18/11/2026)
 - Data: 12/11/2026
 
 ## Contexto

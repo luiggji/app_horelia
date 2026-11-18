@@ -12,8 +12,8 @@ Decisões técnicas do plano da spec 002. Nenhuma pergunta aberta.
 - **Rationale**: cumpre o FR-004 (trocar a fonte não muda a tela). A spec de cada épico
   só registra a versão real no lugar. Um conjunto único evita, por exemplo, um salão com
   nome diferente no Início e no perfil.
-- **Alternatives considered**: dados fixos dentro de cada Cubit (quebra a regra 2 do
-  `CLAUDE.md` e teria que ser reescrito); um pacote `horelia_demo` separado (só o app
+- **Alternatives considered**: dados fixos dentro de cada ViewModel (quebra a regra 2
+  do `CLAUDE.md` e teria que ser reescrito); um pacote `horelia_demo` separado (só o app
   da cliente usa, e a regra de extração diz que nasce no app).
 
 ## R2. Cenários do painel de demonstração
@@ -30,7 +30,7 @@ Decisões técnicas do plano da spec 002. Nenhuma pergunta aberta.
 
   As telas tratam esses resultados como trataram os reais. Fora do cenário "carregando",
   cada resposta tem um atraso curto (cerca de 400 ms), para o esqueleto aparecer.
-- **Rationale**: os estados saem do mesmo caminho dos dados reais (Cubit → use case →
+- **Rationale**: os estados saem do mesmo caminho dos dados reais (ViewModel →
   repositório → `Result`), e as telas não sabem que é demonstração.
 - **Alternatives considered**: botões de estado dentro de cada tela (polui a tela e não
   testa o caminho real); argumentos de rota (não cobre os estados no meio do fluxo).

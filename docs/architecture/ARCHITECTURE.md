@@ -123,25 +123,29 @@ admin (opcional)    ─┘                packages/horelia_data ─▶ packages/
   `AppFailure`. Regra recusada numa RPC: `RAISE EXCEPTION '<codigo>'` vira
   `ConflictFailure(code)`. Depois: helpers de RPC e Realtime, quando as features usarem.
 
-### 4.2 Camadas por feature
+### 4.2 Camadas por feature (MVVM, ADR-0024)
 
 ```mermaid
 flowchart LR
-  subgraph presentation
-    P[Page / Widget] --> CU[Cubit]
+  subgraph ui
+    V[View / widgets] --> VM[ViewModel = Cubit]
   end
   subgraph domain
-    UC[UseCase] --> RI[Repository interface]
+    UC[Use case, opcional] --> RI[Repository interface]
     E[Entities]
   end
   subgraph data
-    RImpl[Repository impl] --> DS[Remote / Local DataSource]
-    DS --> DTO[DTO freezed]
+    RImpl[Repository] --> SV[Service]
+    RImpl --> DTO[Model freezed + mapper]
   end
-  CU --> UC
+  VM --> RI
+  VM -.regra ou reuso.-> UC
   RImpl -.implementa.-> RI
-  DS --> SB[(Supabase)]
+  SV --> SB[(Supabase / APIs)]
 ```
+
+O ViewModel chama o repositório direto; o use case só entra quando há regra de negócio,
+combinação de repositórios ou lógica reaproveitada.
 
 ### 4.3 Flavors e ambientes
 

@@ -174,26 +174,27 @@ migration na nuvem.
 
 ## 6. App Flutter: regras de arquitetura
 
-Clean Architecture por feature, com Cubit e get_it (padrão herdado do BIG-Z):
+MVVM do guia oficial do Flutter, por feature, com Cubit no papel de ViewModel e get_it
+(ADR-0024, que atualiza o ADR-0003):
 
 ```
 lib/
 ├── app/            # bootstrap, flavors, router, DI raiz, tema
 ├── features/<feature>/
-│   ├── domain/         # entities, repositories (abstratos), usecases. Dart puro.
-│   ├── data/           # datasources (remote/local), models (DTO freezed), repositories (impl), mappers
-│   ├── presentation/   # cubit/ (cubit + state sealed), pages/, widgets/
+│   ├── ui/             # views/ (páginas), view_models/ (Cubit + estado selado), widgets/
+│   ├── domain/         # entities, repositories (interfaces), use_cases (só quando precisa). Dart puro.
+│   ├── data/           # repositories (impl), services (Supabase, APIs, local), models (DTO freezed), mappers
 │   └── <feature>_di.dart
 └── l10n/           # ARB pt-BR
 ```
 
 Regras:
 
-1. Dependências apontam para dentro: `presentation → domain ← data`. `domain` não importa Flutter, Supabase nem `data`.
-2. Cubit chama **use case**; use case chama **repositório**. Um use case por ação, com um `call()` público.
-3. Repositórios nunca lançam exceção: retornam `Result<T>` (sealed, de `horelia_core`) com `AppFailure` tipado. Chamada ao Supabase passa por `guardSupabase` (`horelia_data`, ADR-0019).
-4. Estados do Cubit são `sealed` + `freezed`: `initial`, `loading`, `success`, `empty`, `failure`. **Toda tela trata carregando, vazio e erro**.
-5. Nada de regra de negócio em widget. Nada de Supabase fora de `data/`.
+1. Dependências apontam para dentro: `ui → domain ← data`. `domain` não importa Flutter, Supabase nem `data`. A View só fala com o ViewModel.
+2. O ViewModel (`XViewModel extends Cubit<XState>`) chama o **repositório** direto em leituras e ações simples. **Use case** só quando há regra de negócio, quando junta mais de um repositório ou quando mais de um ViewModel usa a mesma lógica (um por ação, com um `call()` público).
+3. Repositórios são a fonte única de cada dado e nunca lançam exceção: retornam `Result<T>` (sealed, de `horelia_core`) com `AppFailure` tipado. Services só embrulham uma fonte externa, sem regra. Chamada ao Supabase passa por `guardSupabase` (`horelia_data`, ADR-0019).
+4. Estados do ViewModel são `sealed` + `freezed`: `initial`, `loading`, `success`, `empty`, `failure`. **Toda tela trata carregando, vazio e erro**.
+5. Nada de regra de negócio em View ou widget. Nada de Supabase fora de `data/`.
 6. DTO ≠ entidade. O mapeamento fica em `data/mappers`.
 7. Dinheiro é `Money` (centavos, `int`). Data e hora são `DateTime` UTC + fuso do estabelecimento; nunca use hora local do aparelho para regra de agenda.
 8. Textos da interface só via `AppLocalizations` (ARB pt-BR). Código, nomes e comentários em inglês.
@@ -307,14 +308,14 @@ Pirâmide (detalhes em `docs/engineering/WORKFLOW.md`):
 | Nível | Ferramenta | Obrigatório para |
 |---|---|---|
 | Unitário | `test`, `mocktail` | use cases, repositórios, mappers, `horelia_core` |
-| Cubit | `bloc_test` | todo Cubit, todos os estados |
-| Widget | `flutter_test` | páginas: carregando, vazio, erro, sucesso |
+| ViewModel | `bloc_test` | todo ViewModel (Cubit), todos os estados |
+| Widget | `flutter_test` | Views: carregando, vazio, erro, sucesso |
 | Golden | `alchemist` | componentes do `horelia_ui` |
 | Banco | pgTAP | RLS, isolamento, RPCs, constraints, transições de status |
 | Functions | `deno test` | handlers e webhooks |
 | E2E | Patrol | fluxos críticos: login, buscar, agendar, cancelar, pagar sinal |
 
-- Cobertura mínima **80%** em `domain` e `presentation` e nas regras do banco.
+- Cobertura mínima **80%** em `domain` e `ui` e nas regras do banco.
 - **Definition of Ready:** spec aprovada, critérios Dado/Quando/Então, dependências resolvidas, design ou componente definido, estimativa (Fibonacci).
 - **Definition of Done:** critérios atendidos; testes no nível certo passando; `analyze` e `format` limpos; estados de carregando/vazio/erro; acessibilidade verificada; textos no ARB; migration com RLS + GRANT + pgTAP; CI verde; spec/ADR atualizados se o comportamento mudou; revisão feita (seção 14).
 

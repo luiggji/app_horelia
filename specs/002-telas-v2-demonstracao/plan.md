@@ -8,7 +8,7 @@
 
 As 60 telas e estados da V2 entram no `apps/cliente`, fluxo a fluxo (A, B, C, D, E, F),
 na arquitetura de sempre:
-- Clean Architecture por feature, Cubit, use case e get_it, com rotas tipadas;
+- MVVM do guia oficial do Flutter por feature (View, ViewModel em Cubit, repositório; use case só quando precisa, ADR-0024), get_it e rotas tipadas;
 - os dados vêm de repositórios de demonstração atrás das interfaces de domínio que os
   dados reais vão usar (R1);
 - um painel de demonstração, só em dev e stg, troca o cenário (carregando, vazio, sem
@@ -27,8 +27,9 @@ na arquitetura de sempre:
 
 **Storage**: nenhum. Sessão e escolhas da demonstração só em memória (FR-005).
 
-**Testing**: unitário (use cases e repositórios de demonstração), `bloc_test` em todo
-Cubit, widget test de cada página nos estados carregando, vazio, erro e sucesso, goldens
+**Testing**: unitário (repositórios de demonstração e use cases, quando houver),
+`bloc_test` em todo ViewModel, widget test de cada View nos estados carregando, vazio,
+erro e sucesso, goldens
 de componentes no `horelia_ui` e goldens de página no app.
 
 **Target Platform**: Android (celular por USB e APK `stg` do CI) e a prévia no Chrome.
@@ -58,7 +59,7 @@ de demonstração com cerca de 400 ms de atraso, para os esqueletos aparecerem.
 |---|---|---|
 | I. Isolamento | Sem banco nesta spec. As tabelas e o isolamento vêm da spec 001 e das próximas. | não se aplica |
 | II. Regra crítica no banco | A demonstração não implementa regra de agenda: só simula o resultado. A regra real fica nas RPCs das specs de agenda. | ok |
-| III. Teste junto | Cada tela com Cubit testado, widget test dos estados e golden; cobertura de 80% em domain e presentation. | ok |
+| III. Teste junto | Cada tela com ViewModel testado, widget test dos estados e golden; cobertura de 80% em domain e presentation. | ok |
 | IV. Spec antes do código | spec 002 aprovada em 17/11/2026; este plano passa pelo dono antes do código. | ok |
 | V. Dinheiro, tempo e idioma | `Money` nos preços; horários em UTC com o fuso do salão; textos pelo ARB. | ok |
 | VI. Experiência completa e acessível | Estados de carregando, vazio e erro pelo painel; fonte 2×, leitor de tela, 48 × 48, AA. | ok |
@@ -112,8 +113,8 @@ apps/cliente/
 └── test/                        # espelha lib/, com goldens de página
 ```
 
-Cada feature segue o `tools/create_feature.sh` (domain, data e presentation, mais o
-`<feature>_di.dart`).
+Cada feature segue o `tools/create_feature.sh` (ui, domain e data, mais o
+`<feature>_di.dart`, ADR-0024).
 
 **Structure Decision**: tudo dentro do `apps/cliente` (regra de extração do `CLAUDE.md`
 seção 4). Só os componentes visuais vão para o `horelia_ui`, porque o app Negócios vai

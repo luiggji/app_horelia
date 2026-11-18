@@ -1,6 +1,6 @@
 # Constitution da Horélia
 
-Versão 0.1.2 · ratificação pendente · última alteração 16/11/2026
+Versão 0.1.3 · ratificação pendente · última alteração 18/11/2026
 
 Estes princípios valem para toda spec, plano, tarefa e linha de código. Uma spec ou um
 plano que contradiga um princípio é rejeitado no `/speckit-analyze`. Mudar um princípio
@@ -20,8 +20,8 @@ Conflito de horário é impedido por exclusion constraint, não por checagem no 
 
 ## III. Teste junto com o código
 
-Nenhuma história é entregue sem testes no nível certo (unitário, Cubit, widget, golden,
-pgTAP, function, E2E). Cobertura mínima de 80% em domain, presentation e regras do banco.
+Nenhuma história é entregue sem testes no nível certo (unitário, ViewModel, widget,
+golden, pgTAP, function, E2E). Cobertura mínima de 80% em domain, ui e regras do banco.
 Bug corrigido ganha teste que falhava antes.
 
 ## IV. Spec antes do código
