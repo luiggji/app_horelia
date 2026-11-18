@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/app.dart';
+import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/shell/app_tab.dart';
+import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -14,10 +16,14 @@ void main() {
   setUp(() => configureDependencies(flavor: AppFlavor.dev));
   tearDown(getIt.reset);
 
+  /// Opens the app as a guest who has been in before, unless [session]
+  /// says otherwise.
   Future<void> openApp(
     WidgetTester tester, {
     AppFlavor flavor = AppFlavor.dev,
+    DemoSession session = DemoSession.guest,
   }) async {
+    getIt<DemoController>().session.value = session;
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(disableAnimations: true),
@@ -25,7 +31,8 @@ void main() {
       ),
     );
     // The splash waits for its images (here, up to the limit, as images do
-    // not load in widget tests), stays for its minimum time and opens Início.
+    // not load in widget tests), stays for its minimum time and opens the
+    // destination.
     await tester.pump(SplashContent.maxPreparation);
     await tester.pump(SplashViewModel.defaultMinimumDisplay);
     await tester.pumpAndSettle();
@@ -57,6 +64,13 @@ void main() {
     await tester.pump(SplashContent.maxPreparation);
     await tester.pump(SplashViewModel.defaultMinimumDisplay);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('the first time, goes on to the welcome screens', (tester) async {
+    await openApp(tester, session: DemoSession.none);
+
+    expect(find.byType(WelcomeView), findsOneWidget);
+    expect(find.byType(HBottomNavBar), findsNothing);
   });
 
   testWidgets('then shows the Início tab with the five tabs below', (
@@ -106,6 +120,8 @@ void main() {
     );
 
     await tester.pumpWidget(const SizedBox());
+    await getIt.reset();
+    configureDependencies(flavor: AppFlavor.prod);
     await openApp(tester, flavor: AppFlavor.prod);
     expect(find.byType(Banner), findsNothing);
   });

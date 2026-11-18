@@ -9,9 +9,11 @@ import 'package:horelia_ui/horelia_ui.dart';
 /// Text scale of the "fonte ampliada" page goldens.
 const double largeText = 2;
 
-/// A page golden: [page] on a 390 × 844 screen, with the app's theme and texts,
-/// no animations, and its images loaded before the frame. Writes
-/// `<fileName>.png` (normal text) and `<fileName>_large.png` (2×).
+/// A page golden: [page] on a 390 × 844 screen with the status bar (47) and
+/// home indicator (34) insets of the V2 frames, the app's theme and texts,
+/// no animations, and its images loaded before the frame. [before] can type
+/// or tap before the picture is taken. Writes `<fileName>.png` (normal text)
+/// and `<fileName>_large.png` (2×).
 ///
 /// The platform golden (Linux) is compared side by side with
 /// `node tools/design/render_v2.cjs <screen>` (spec 002, research R5).
@@ -19,13 +21,20 @@ void pageGolden(
   String fileName, {
   required Widget Function() page,
   String? description,
+  Future<void> Function(WidgetTester tester)? before,
 }) {
   for (final (suffix, scale) in [('', 1.0), ('_large', largeText)]) {
     unawaited(
       goldenTest(
         description == null ? '$fileName$suffix' : '$description$suffix',
         fileName: '$fileName$suffix',
-        pumpBeforeTest: _precacheAndPump,
+        pumpBeforeTest: (tester) async {
+          await _precacheAndPump(tester);
+          if (before != null) {
+            await before(tester);
+            await tester.pump();
+          }
+        },
         builder: () => SizedBox(
           width: HoreliaSizes.screenWidth,
           height: HoreliaSizes.screenHeight,
@@ -35,6 +44,8 @@ void pageGolden(
                 HoreliaSizes.screenWidth,
                 HoreliaSizes.screenHeight,
               ),
+              padding: _insets,
+              viewPadding: _insets,
               disableAnimations: true,
               textScaler: TextScaler.linear(scale),
             ),
@@ -52,6 +63,9 @@ void pageGolden(
     );
   }
 }
+
+/// The status bar and home indicator of the phone in the V2 frames.
+const EdgeInsets _insets = EdgeInsets.only(top: 47, bottom: 34);
 
 Future<void> _precacheAndPump(WidgetTester tester) async {
   await tester.pump();

@@ -2,6 +2,9 @@ import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
+import 'package:horelia_cliente/features/auth/auth_di.dart';
+import 'package:horelia_cliente/features/onboarding/onboarding_di.dart';
+import 'package:horelia_cliente/features/permissions/permissions_di.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
 
 /// The app's service locator. Views read their ViewModel from it; everything
@@ -23,5 +26,8 @@ void configureDependencies({
       DemoController(),
       dispose: (controller) => controller.dispose(),
     );
+  registerAuthFeature(locator);
+  registerOnboardingFeature(locator);
+  registerPermissionsFeature(locator);
   registerSplashFeature(locator);
 }

@@ -1,0 +1,45 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+part 'sign_in_state.freezed.dart';
+
+/// What the sign-in screen is doing right now.
+enum SignInBusy { google, apple, email }
+
+@freezed
+sealed class SignInState with _$SignInState {
+  /// Waiting for a choice. [lastMethod] marks "Último acesso".
+  const factory SignInState.initial({SignInMethod? lastMethod}) = SignInInitial;
+
+  /// Signing in or sending the code.
+  const factory SignInState.loading({
+    required SignInBusy busy,
+    SignInMethod? lastMethod,
+  }) = SignInLoading;
+
+  /// The e-mail was not accepted; the field shows why.
+  const factory SignInState.invalidEmail({
+    required ValidationReason reason,
+    SignInMethod? lastMethod,
+  }) = SignInInvalidEmail;
+
+  /// Something failed (no connection, error, too many attempts).
+  const factory SignInState.failure({
+    required AppFailure failure,
+    SignInMethod? lastMethod,
+  }) = SignInFailure;
+
+  /// The code went to [email]: the code screen comes next.
+  const factory SignInState.codeSent({
+    required String email,
+    SignInMethod? lastMethod,
+  }) = SignInCodeSent;
+
+  /// Signed in with Google or Apple. The sign-up comes next when
+  /// [needsProfile].
+  const factory SignInState.success({
+    required bool needsProfile,
+    SignInMethod? lastMethod,
+  }) = SignInSuccess;
+}

@@ -6,7 +6,14 @@ part of 'app_router.dart';
 // GoRouterGenerator
 // **************************************************************************
 
-List<RouteBase> get $appRoutes => [$splashRoute, $appShellRoute];
+List<RouteBase> get $appRoutes => [
+  $splashRoute,
+  $welcomeRoute,
+  $signInRoute,
+  $signUpRoute,
+  $permissionRoute,
+  $appShellRoute,
+];
 
 RouteBase get $splashRoute => GoRouteData.$route(
   path: '/',
@@ -32,6 +39,159 @@ mixin $SplashRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $welcomeRoute => GoRouteData.$route(
+  path: '/welcome',
+  hasOverriddenOnExit: false,
+  factory: $WelcomeRoute._fromState,
+);
+
+mixin $WelcomeRoute on GoRouteData {
+  static WelcomeRoute _fromState(GoRouterState state) => const WelcomeRoute();
+
+  @override
+  String get location => GoRouteData.$location('/welcome');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $signInRoute => GoRouteData.$route(
+  path: '/sign-in',
+  hasOverriddenOnExit: false,
+  factory: $SignInRoute._fromState,
+  routes: [
+    GoRouteData.$route(
+      path: 'code',
+      hasOverriddenOnExit: false,
+      factory: $CodeRoute._fromState,
+    ),
+  ],
+);
+
+mixin $SignInRoute on GoRouteData {
+  static SignInRoute _fromState(GoRouterState state) => const SignInRoute();
+
+  @override
+  String get location => GoRouteData.$location('/sign-in');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $CodeRoute on GoRouteData {
+  static CodeRoute _fromState(GoRouterState state) =>
+      CodeRoute(email: state.uri.queryParameters['email']!);
+
+  CodeRoute get _self => this as CodeRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/sign-in/code',
+    queryParams: {'email': _self.email},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $signUpRoute => GoRouteData.$route(
+  path: '/sign-up',
+  hasOverriddenOnExit: false,
+  factory: $SignUpRoute._fromState,
+);
+
+mixin $SignUpRoute on GoRouteData {
+  static SignUpRoute _fromState(GoRouterState state) => const SignUpRoute();
+
+  @override
+  String get location => GoRouteData.$location('/sign-up');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $permissionRoute => GoRouteData.$route(
+  path: '/permissions/:kind',
+  hasOverriddenOnExit: false,
+  factory: $PermissionRoute._fromState,
+);
+
+mixin $PermissionRoute on GoRouteData {
+  static PermissionRoute _fromState(GoRouterState state) => PermissionRoute(
+    kind: _$PermissionKindEnumMap._$fromName(state.pathParameters['kind']!)!,
+  );
+
+  PermissionRoute get _self => this as PermissionRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/permissions/${Uri.encodeComponent(_$PermissionKindEnumMap[_self.kind]!)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+const _$PermissionKindEnumMap = {
+  PermissionKind.location: 'location',
+  PermissionKind.notifications: 'notifications',
+};
+
+extension<T extends Enum> on Map<T, String> {
+  T? _$fromName(String? value) =>
+      entries.where((element) => element.value == value).firstOrNull?.key;
 }
 
 RouteBase get $appShellRoute => StatefulShellRouteData.$route(

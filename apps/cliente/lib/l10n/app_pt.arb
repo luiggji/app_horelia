@@ -51,5 +51,107 @@
   "demoSessionTitle": "Quem está usando",
   "demoSessionGuest": "Convidada",
   "demoSessionSignedIn": "Com conta",
-  "demoRestart": "Recomeçar do início"
+  "demoRestart": "Recomeçar do início",
+  "welcomeTitle1": "Agende. Cuide. Viva a sua melhor versão.",
+  "welcomeBody1": "Encontre profissionais de confiança perto de você e agende em poucos toques.",
+  "welcomePhoto1": "Mulher de cabelos cacheados sorrindo num salão claro",
+  "welcomeTitle2": "Seu tempo também é beleza.",
+  "welcomeBody2": "Veja os horários livres e marque na hora, sem ligar e sem esperar resposta.",
+  "welcomePhoto2": "Mulher de roupão, sorrindo e cuidando da pele num ambiente claro",
+  "welcomeTitle3": "Mãos de confiança, pertinho de você.",
+  "welcomeBody3": "Conheça o trabalho, os preços e as avaliações de quem já foi antes de escolher.",
+  "welcomePhoto3": "Profissional de cabelos cacheados sorrindo no salão",
+  "welcomeStep": "Foto {current} de {total}",
+  "@welcomeStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "signInOrCreate": "Entrar ou criar conta",
+  "continueAsGuest": "Continuar como convidada",
+  "signInTitle": "Bem-vinda à Horélia",
+  "signInSubtitle": "Entre em segundos. Se for a sua primeira vez, a conta é criada na hora.",
+  "signInGoogle": "Continuar com Google",
+  "signInApple": "Continuar com Apple",
+  "signInLastUsed": "Último acesso",
+  "signInOrEmail": "ou com o seu e-mail",
+  "emailLabel": "E-mail",
+  "emailHint": "voce@email.com",
+  "emailErrorRequired": "Digite o seu e-mail.",
+  "emailErrorInvalid": "Confira o e-mail: parece que falta alguma coisa.",
+  "signInSendCode": "Receber código",
+  "signInNoPassword": "Sem senha: enviamos um código de 6 dígitos.",
+  "legalContinue": "Ao continuar, você aceita os",
+  "legalTerms": "Termos de Uso",
+  "legalAnd": "e a",
+  "legalPrivacy": "Política de Privacidade",
+  "codeTitle": "Digite o código",
+  "codeSentTo": "Enviamos um código de 6 dígitos para",
+  "codeChangeEmail": "Trocar e-mail",
+  "codeFieldLabel": "Código de 6 dígitos",
+  "codeResendIn": "Reenviar código em",
+  "codeResend": "Enviar um código novo",
+  "codeSpamHint": "Não achou? Confira a caixa de spam. O código é conferido assim que você digitar o último número.",
+  "codeError": "Código incorreto. Confira e tente de novo.",
+  "codeTooManyAttempts": "Muitas tentativas. Espere um pouco e tente de novo.",
+  "signUpTitle": "Vamos nos conhecer",
+  "signUpSubtitle": "Com esses dados, o salão sabe quem vai atender.",
+  "nameLabel": "Nome completo",
+  "nameErrorRequired": "Digite o seu nome.",
+  "nameErrorFull": "Digite nome e sobrenome.",
+  "nameErrorInvalid": "Use só letras no nome.",
+  "nameErrorTooLong": "Esse nome está comprido demais.",
+  "phoneLabel": "Celular com WhatsApp",
+  "phoneHint": "(43) 99999-0000",
+  "phoneHelp": "É por aqui que chegam a confirmação e o lembrete do seu horário.",
+  "phoneErrorRequired": "Digite o seu celular.",
+  "phoneErrorInvalid": "Confira o número: DDD e 9 dígitos.",
+  "signUpAdult": "Tenho 18 anos ou mais e aceito os",
+  "signUpAdultLabel": "Tenho 18 anos ou mais e aceito os Termos de Uso e a Política de Privacidade",
+  "signUpAdultRequired": "Para criar a conta, confirme que tem 18 anos ou mais e aceite os termos.",
+  "signUpMarketing": "Quero receber novidades e ofertas.",
+  "signUpPrivacy": "Só pedimos o seu nome e o seu celular. Seus dados não são vendidos nem compartilhados.",
+  "signUpSubmit": "Concluir",
+  "permissionStep": "Passo {current} de {total}",
+  "@permissionStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notNow": "Agora não",
+  "locationTitle": "Veja o que está perto de você",
+  "locationBody": "Usamos a sua localização só para mostrar salões e profissionais próximos. Você pode desligar quando quiser.",
+  "locationAllow": "Ativar localização",
+  "locationIllustration": "Mapa com três lugares marcados perto de você",
+  "locationSamplePlace": "Studio Bela Flor",
+  "locationSampleDetail": "Cabelo · Unhas",
+  "locationSampleDistance": "450 m",
+  "notificationsTitle": "Nunca perca um horário",
+  "notificationsBody": "Avisamos quando o salão confirmar, antes do atendimento e quando abrir uma vaga para você.",
+  "notificationsAllow": "Ativar notificações",
+  "notificationsIllustration": "Exemplo de avisos: um lembrete de horário e uma vaga que abriu",
+  "notificationsSampleReminderTitle": "Lembrete: amanhã às 14:30",
+  "notificationsSampleReminderBody": "Manicure em gel no Studio Bela Flor",
+  "notificationsSampleReminderTime": "agora",
+  "notificationsSampleSlotTitle": "Abriu uma vaga",
+  "notificationsSampleSlotBody": "Sábado às 10:00 com Ana Paula",
+  "notificationsSampleSlotTime": "há 2 h",
+  "back": "Voltar",
+  "@back": {
+    "description": "Botão de voltar da barra de cima."
+  },
+  "codeChecking": "Conferindo o código…",
+  "@codeChecking": {
+    "description": "CLI-04, enquanto o código é conferido."
+  }
 }

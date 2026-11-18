@@ -5,7 +5,9 @@ import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model
 /// Registers the splash feature.
 void registerSplashFeature(GetIt getIt) {
   getIt
-    ..registerLazySingleton<GetStartDestination>(GetStartDestination.new)
+    ..registerLazySingleton<GetStartDestination>(
+      () => GetStartDestination(getIt()),
+    )
     ..registerFactory<SplashViewModel>(
       () => SplashViewModel(getStartDestination: getIt()),
     );

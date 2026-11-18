@@ -1,0 +1,171 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
+import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
+import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_state.dart';
+import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_view_model.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockAuthRepository extends Mock implements AuthRepository;
+
+void main() {
+  late _MockAuthRepository auth;
+
+  setUpAll(
+    () => registerFallbackValue(
+      (EmailAddress.parse('fallback@email.com') as Success<EmailAddress>).value,
+    ),
+  );
+
+  setUp(() {
+    auth = _MockAuthRepository();
+    when(() => auth.lastSignInMethod())
+        .thenAnswer((_) async => const Success(SignInMethod.google));
+    when(() => auth.requestEmailCode(any()))
+        .thenAnswer((_) async => const Success(null));
+  });
+
+  SignInViewModel build() => SignInViewModel(auth);
+
+  test('starts waiting, with no last method', () {
+    expect(build().state, const SignInState.initial());
+  });
+
+  blocTest<SignInViewModel, SignInState>(
+    'loads the last method for the badge',
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => const [SignInState.initial(lastMethod: SignInMethod.google)],
+  );
+
+  blocTest<SignInViewModel, SignInState>(
+    'keeps what the client did while the last method loads',
+    build: build,
+    seed: () =>
+        const SignInState.invalidEmail(reason: ValidationReason.required),
+    act: (viewModel) => viewModel.load(),
+    expect: () => const [
+      SignInState.invalidEmail(
+        reason: ValidationReason.required,
+        lastMethod: SignInMethod.google,
+      ),
+    ],
+  );
+
+  blocTest<SignInViewModel, SignInState>(
+    'ignores a failure to read the last method',
+    setUp: () =>
+        when(() => auth.lastSignInMethod())
+            .thenAnswer((_) async => const Failure(NetworkFailure())),
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => const <SignInState>[],
+  );
+
+  group('Google and Apple', () {
+    blocTest<SignInViewModel, SignInState>(
+      'Google goes on to the sign-up the first time',
+      setUp: () =>
+          when(() => auth.signInWithGoogle())
+              .thenAnswer((_) async => const Success(true)),
+      build: build,
+      act: (viewModel) => viewModel.signInWithGoogle(),
+      expect: () => const [
+        SignInState.loading(busy: SignInBusy.google),
+        SignInState.success(needsProfile: true),
+      ],
+    );
+
+    blocTest<SignInViewModel, SignInState>(
+      'Apple signs in straight away with a profile',
+      setUp: () =>
+          when(() => auth.signInWithApple())
+              .thenAnswer((_) async => const Success(false)),
+      build: build,
+      seed: () => const SignInState.initial(lastMethod: SignInMethod.apple),
+      act: (viewModel) => viewModel.signInWithApple(),
+      expect: () => const [
+        SignInState.loading(
+          busy: SignInBusy.apple,
+          lastMethod: SignInMethod.apple,
+        ),
+        SignInState.success(
+          needsProfile: false,
+          lastMethod: SignInMethod.apple,
+        ),
+      ],
+    );
+
+    blocTest<SignInViewModel, SignInState>(
+      'shows the failure',
+      setUp: () =>
+          when(() => auth.signInWithGoogle())
+              .thenAnswer((_) async => const Failure(NetworkFailure())),
+      build: build,
+      act: (viewModel) => viewModel.signInWithGoogle(),
+      expect: () => const [
+        SignInState.loading(busy: SignInBusy.google),
+        SignInState.failure(failure: NetworkFailure()),
+      ],
+    );
+  });
+
+  group('code by e-mail', () {
+    blocTest<SignInViewModel, SignInState>(
+      'asks for the e-mail when it is empty',
+      build: build,
+      act: (viewModel) => viewModel.requestCode('  '),
+      expect: () => const [
+        SignInState.invalidEmail(reason: ValidationReason.required),
+      ],
+      verify: (_) => verifyNever(() => auth.requestEmailCode(any())),
+    );
+
+    blocTest<SignInViewModel, SignInState>(
+      'points out an incomplete e-mail',
+      build: build,
+      act: (viewModel) => viewModel.requestCode('marina@'),
+      expect: () => [isA<SignInInvalidEmail>()],
+    );
+
+    blocTest<SignInViewModel, SignInState>(
+      'sends the code to the e-mail, trimmed and in lowercase',
+      build: build,
+      act: (viewModel) => viewModel.requestCode(' Marina@Email.com '),
+      expect: () => const [
+        SignInState.loading(busy: SignInBusy.email),
+        SignInState.codeSent(email: 'marina@email.com'),
+      ],
+    );
+
+    blocTest<SignInViewModel, SignInState>(
+      'shows the failure to send',
+      setUp: () => when(() => auth.requestEmailCode(any())).thenAnswer(
+        (_) async =>
+            const Failure(ConflictFailure(code: ConflictCodes.rateLimited)),
+      ),
+      build: build,
+      act: (viewModel) => viewModel.requestCode('marina@email.com'),
+      expect: () => const [
+        SignInState.loading(busy: SignInBusy.email),
+        SignInState.failure(
+          failure: ConflictFailure(code: ConflictCodes.rateLimited),
+        ),
+      ],
+    );
+  });
+
+  blocTest<SignInViewModel, SignInState>(
+    'goes back to waiting, keeping the last method',
+    build: build,
+    seed: () => const SignInState.codeSent(
+      email: 'marina@email.com',
+      lastMethod: SignInMethod.emailCode,
+    ),
+    act: (viewModel) => viewModel.reset(),
+    expect: () => const [
+      SignInState.initial(lastMethod: SignInMethod.emailCode),
+    ],
+  );
+}

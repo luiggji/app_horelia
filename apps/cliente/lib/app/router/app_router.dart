@@ -3,7 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/shell/app_shell.dart';
 import 'package:horelia_cliente/app/shell/app_tab.dart';
 import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/code_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
+import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
+import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
+import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
+import 'package:horelia_core/horelia_core.dart';
 
 part 'app_router.g.dart';
 
@@ -27,6 +34,63 @@ class SplashRoute extends GoRouteData with $SplashRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const SplashView();
+}
+
+@TypedGoRoute<WelcomeRoute>(path: '/welcome')
+class WelcomeRoute extends GoRouteData with $WelcomeRoute {
+  const WelcomeRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const WelcomeView();
+}
+
+@TypedGoRoute<SignInRoute>(
+  path: '/sign-in',
+  routes: [TypedGoRoute<CodeRoute>(path: 'code')],
+)
+class SignInRoute extends GoRouteData with $SignInRoute {
+  const SignInRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const SignInView();
+}
+
+/// The code sent to [email] (`/sign-in/code?email=`). A link with an invalid
+/// e-mail opens the sign-in instead.
+class CodeRoute extends GoRouteData with $CodeRoute {
+  const CodeRoute({required this.email});
+
+  final String email;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      switch (EmailAddress.parse(email)) {
+        Success(:final value) => CodeView(email: value),
+        Failure() => const SignInView(),
+      };
+}
+
+@TypedGoRoute<SignUpRoute>(path: '/sign-up')
+class SignUpRoute extends GoRouteData with $SignUpRoute {
+  const SignUpRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const SignUpView();
+}
+
+/// `/permissions/location` and `/permissions/notifications` (CLI-06).
+@TypedGoRoute<PermissionRoute>(path: '/permissions/:kind')
+class PermissionRoute extends GoRouteData with $PermissionRoute {
+  const PermissionRoute({required this.kind});
+
+  final PermissionKind kind;
+
+  /// Keyed by [kind], so going from location to notifications starts a new
+  /// screen instead of reusing the answered one.
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      PermissionView(key: ValueKey(kind), kind: kind);
 }
 
 @TypedStatefulShellRoute<AppShellRoute>(
