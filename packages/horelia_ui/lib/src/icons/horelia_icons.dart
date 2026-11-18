@@ -100,6 +100,14 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // chat
 
+  /// Recarregar, enviar de novo (CLI-04). Fora do catálogo [all], que é o da
+  /// folha DS-00.
+  static const IconData refresh = IconData(
+    0xe036,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // arrow-clockwise
+
   /// Voltar.
   static const IconData back = IconData(
     0xe058,
