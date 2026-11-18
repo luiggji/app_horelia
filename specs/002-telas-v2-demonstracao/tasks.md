@@ -62,24 +62,21 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 ### Componentes (horelia_ui)
 
-- [ ] T011 [P] [US1] `HStepDots` (passos das boas-vindas, CLI-02) em `ui-pkg/step_dots.dart`, com golden em `packages/horelia_ui/test/components/step_dots_test.dart`
-- [ ] T012 [P] [US1] `HSocialButton` (Google e Apple, CLI-03) em `ui-pkg/social_button.dart`, com as marcas desenhadas conforme as diretrizes de cada empresa e golden em `packages/horelia_ui/test/components/social_button_test.dart`
-- [ ] T013 [P] [US1] `HCodeField` (6 dígitos, com erro e colar, CLI-04) em `ui-pkg/code_field.dart`, com golden e teste de digitação em `packages/horelia_ui/test/components/code_field_test.dart`
-- [ ] T014 [P] [US1] Ilustração de permissão (CLI-06) em `ui-pkg/permission_illustration.dart`, reaproveitando o halo do `HStateView`, com golden
+- [x] T011 [P] [US1] `HStepDots` (passos das boas-vindas, CLI-02) em `ui-pkg/step_dots.dart`, com golden em `packages/horelia_ui/test/components/step_dots_test.dart`
+- [x] T012 [P] [US1] `HSocialButton` (Google e Apple, CLI-03) em `ui-pkg/social_button.dart`, com as marcas desenhadas conforme as diretrizes de cada empresa e golden em `packages/horelia_ui/test/components/social_button_test.dart`
+- [x] T013 [P] [US1] `HCodeField` (6 dígitos, com erro e colar, CLI-04) em `ui-pkg/code_field.dart`, com golden e teste de digitação em `packages/horelia_ui/test/components/code_field_test.dart`
+- [x] T014 [P] [US1] Ilustração de permissão (CLI-06) em `ui-pkg/permission_illustration.dart`, reaproveitando o halo do `HStateView`, com golden
 
 ### Dados e domínio
 
-- [ ] T015 [P] [US1] `features/onboarding`:
-  - interface `OnboardingRepository` (`hasSeenWelcome`, `markWelcomeSeen`) em `domain/repositories/`;
-  - `DemoOnboardingRepository` em `data/repositories/`, em memória;
-  - teste do repositório.
-- [ ] T016 [P] [US1] `features/auth`:
+- [x] T015 [P] [US1] `features/onboarding`: sem repositório próprio. A sessão já diz se é a primeira abertura (nenhuma sessão → boas-vindas), então o `OnboardingRepository` previsto seria só repasse (princípio IX). Fica o `WelcomeViewModel` (continuar como convidada) e o `onboarding_di.dart`.
+- [x] T016 [P] [US1] `features/auth`:
   - entidade `ClientProfile` (nome e celular, com os validadores `PersonName` e `BrazilianMobilePhone` do `horelia_core`);
   - interfaces `AuthRepository` e `ProfileRepository`, conforme `contracts/repositories.md`;
   - `DemoAuthRepository` (código `123456`; outro devolve `ValidationFailure(field: 'code', reason: ValidationReason.invalidCode)`) e `DemoProfileRepository`;
   - testes dos dois repositórios.
-- [ ] T017 [P] [US1] `features/permissions`: interface `PermissionsRepository` e `DemoPermissionsRepository` (só registra a resposta; o pedido real ao sistema vem com as specs de Descobrir e notificações)
-- [ ] T018 [US1] O use case `GetStartDestination` (`features/splash/domain/use_cases/`) passa a juntar `OnboardingRepository` e `AuthRepository`:
+- [x] T017 [P] [US1] `features/permissions`: interface `PermissionsRepository` e `DemoPermissionsRepository` (só registra a resposta; o pedido real ao sistema vem com as specs de Descobrir e notificações)
+- [x] T018 [US1] O use case `GetStartDestination` (`features/splash/domain/use_cases/`) passa a ler a sessão do `AuthRepository`:
   - boas-vindas na primeira abertura;
   - Início de convidada ou com conta depois;
   - `StartDestination` ganha `welcome`;
@@ -87,20 +84,20 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 ### ViewModels e Views
 
-- [ ] T019 [US1] Boas-vindas (CLI-02, 3 telas e "pular") em `features/onboarding/ui/views/welcome_view.dart`; o passo atual é estado local da View
-- [ ] T020 [US1] Entrar (CLI-03): `SignInViewModel` e `SignInView` em `features/auth/ui/`, com os botões do Google (e o da Apple só no iPhone, ADR-0011), o e-mail para o código e "continuar como convidada"
-- [ ] T021 [US1] Código (CLI-04 e CLI-04 erro): `CodeViewModel` (verificar e reenviar com contagem) e `CodeView`
-- [ ] T022 [US1] Cadastro (CLI-05): `SignUpViewModel` (nome completo e celular, com erros no campo) e `SignUpView`
-- [ ] T023 [US1] Permissões (CLI-06 localização e notificações): `PermissionView` com variantes, em `features/permissions/ui/views/permission_view.dart`
-- [ ] T024 [US1] Rotas tipadas em `app/router/app_router.dart` (`/welcome`, `/sign-in`, `/sign-in/code`, `/sign-up`, `/permissions/location`, `/permissions/notifications`), splash para o destino do use case, e Início de convidada provisório até o fluxo B
-- [ ] T025 [US1] Registro no get_it: `features/onboarding/onboarding_di.dart`, `features/auth/auth_di.dart`, `features/permissions/permissions_di.dart` e `app/di/injector.dart`; textos do fluxo A no ARB
+- [x] T019 [US1] Boas-vindas (CLI-02, 3 telas; sem "pular", porque os dois botões ficam em todas) em `features/onboarding/ui/views/welcome_view.dart`; o passo atual é estado local da View
+- [x] T020 [US1] Entrar (CLI-03): `SignInViewModel` e `SignInView` em `features/auth/ui/`, com os botões do Google (e o da Apple só no iPhone, ADR-0011) e o e-mail para o código; "continuar como convidada" fica nas boas-vindas, como na V2
+- [x] T021 [US1] Código (CLI-04 e CLI-04 erro): `CodeViewModel` (verificar e reenviar com contagem) e `CodeView`
+- [x] T022 [US1] Cadastro (CLI-05): `SignUpViewModel` (nome completo e celular, com erros no campo) e `SignUpView`
+- [x] T023 [US1] Permissões (CLI-06 localização e notificações): `PermissionView` com variantes, em `features/permissions/ui/views/permission_view.dart`
+- [x] T024 [US1] Rotas tipadas em `app/router/app_router.dart` (`/welcome`, `/sign-in`, `/sign-in/code`, `/sign-up`, `/permissions/location`, `/permissions/notifications`), splash para o destino do use case, e Início de convidada provisório até o fluxo B
+- [x] T025 [US1] Registro no get_it: `features/onboarding/onboarding_di.dart`, `features/auth/auth_di.dart`, `features/permissions/permissions_di.dart` e `app/di/injector.dart`; textos do fluxo A no ARB
 
 ### Testes do fluxo
 
-- [ ] T026 [P] [US1] `bloc_test` de `SignInViewModel`, `CodeViewModel` e `SignUpViewModel` em `apps/cliente/test/features/auth/ui/view_models/`, em todos os estados
-- [ ] T027 [P] [US1] Widget tests das Views do fluxo A em `apps/cliente/test/features/*/ui/views/`: carregando, erro e sucesso, e a navegação de cada botão
-- [ ] T028 [US1] Goldens de página do fluxo A (CLI-02 1 a 3, CLI-03, CLI-04, CLI-04 erro, CLI-05, CLI-06 nas duas variantes), em 1× e 2×, comparados lado a lado com `node tools/design/render_v2.cjs V2-CLI-0`
-- [ ] T029 [US1] Teste de ponta a ponta do fluxo em `apps/cliente/test/app/flow_a_test.dart`: splash → boas-vindas → entrar → código errado → código certo → cadastro → permissões → Início; e o caminho de convidada
+- [x] T026 [P] [US1] `bloc_test` de `SignInViewModel`, `CodeViewModel` e `SignUpViewModel` em `apps/cliente/test/features/auth/ui/view_models/`, em todos os estados
+- [x] T027 [P] [US1] Widget tests das Views do fluxo A em `apps/cliente/test/features/*/ui/views/`: carregando, erro e sucesso, e a navegação de cada botão
+- [x] T028 [US1] Goldens de página do fluxo A (CLI-02 1 a 3, CLI-03, CLI-04, CLI-04 erro, CLI-05, CLI-06 nas duas variantes), em 1× e 2×, comparados lado a lado com `node tools/design/render_v2.cjs V2-CLI-0`
+- [x] T029 [US1] Teste de ponta a ponta do fluxo em `apps/cliente/test/app/flow_a_test.dart`: splash → boas-vindas → entrar → código errado → código certo → cadastro → permissões → Início; e o caminho de convidada
 
 **Checkpoint**: mostrar o fluxo A ao dono (Chrome e celular por scrcpy).
 

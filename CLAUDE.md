@@ -45,7 +45,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 
 ## 2. Estado atual
 
-- **Fase:** 0, Fundação (arquitetura, processos e scaffolding). Ainda não há tela de feature: o app Cliente abre com a splash e as 5 abas vazias (bloco 7 do Sprint 0).
+- **Fase:** 0, Fundação (Sprint 0 feito até o bloco 9) e a spec 002 (telas V2 navegáveis com dados de demonstração). O fluxo A já roda: splash, boas-vindas, entrar, código (o de demonstração é `123456`), cadastro e permissões, até as 5 abas, que ainda estão vazias até o fluxo B.
 - **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. Próximo passo: o **Sprint 0**, com blocos e critério de pronto em `docs/ROADMAP.md`.
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.

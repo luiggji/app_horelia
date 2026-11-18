@@ -7,7 +7,7 @@ exceção, e a falha é um `AppFailure`.
 
 | Feature | Interface | Métodos | Falhas que a tela trata |
 |---|---|---|---|
-| `onboarding` | `OnboardingRepository` | `hasSeenWelcome()`, `markWelcomeSeen()` | nenhuma esperada |
+| `onboarding` | nenhuma: a sessão do `AuthRepository` decide (sem sessão → boas-vindas; convidada ou com conta → Início) | | |
 | `auth` | `AuthRepository` | `signInWithGoogle()`, `signInWithApple()`, `requestEmailCode(email)`, `verifyEmailCode(email, code)`, `continueAsGuest()`, `signOut()`, `currentSession()` | `ValidationFailure` (e-mail, código), `NetworkFailure`, `ConflictFailure(rate_limited)` |
 | `auth` | `ProfileRepository` | `saveProfile(fullName, phone)`, `getProfile()`, `updateProfile(...)`, `deleteAccount()` | `ValidationFailure`, `NetworkFailure`, `ServerFailure` |
 | `permissions` | `PermissionsRepository` | `requestLocation()`, `requestNotifications()` | permissão negada como resultado, não como falha |
