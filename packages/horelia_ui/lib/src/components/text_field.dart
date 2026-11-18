@@ -39,6 +39,7 @@ class HTextField extends StatefulWidget {
     this.maxLines = 1,
     this.obscureText = false,
     this.autofocus = false,
+    this.valid = false,
     super.key,
   });
 
@@ -101,6 +102,10 @@ class HTextField extends StatefulWidget {
 
   /// Takes the focus when shown.
   final bool autofocus;
+
+  /// Shows the success check at the end, when the value was accepted (as the
+  /// name on CLI-05). Ignored while there is an error.
+  final bool valid;
 
   @override
   State<HTextField> createState() => _HTextFieldState();
@@ -223,6 +228,12 @@ class _HTextFieldState extends State<HTextField> {
                 ),
               ),
             ),
+            if (widget.valid && !hasError && widget.enabled)
+              Icon(
+                HoreliaIcons.success,
+                size: HoreliaSizes.iconMd,
+                color: colors.success,
+              ),
             if (!widget.enabled)
               Icon(
                 HoreliaIcons.locked,

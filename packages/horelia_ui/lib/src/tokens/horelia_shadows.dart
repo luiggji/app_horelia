@@ -40,6 +40,10 @@ abstract final class HoreliaShadows {
   /// 0 12 28, plum 12%: the appointment ticket.
   static final List<BoxShadow> raised = [css(0, 12, 28, _plum12)];
 
+  /// Light shadow of outlined buttons on the screen background, such as the
+  /// sign-in buttons of CLI-03.
+  static final List<BoxShadow> soft = [css(0, 4, 14, _plum6)];
+
   /// 0 4 12, ink 20%: buttons and cards over photos and maps.
   static final List<BoxShadow> float = [css(0, 4, 12, _ink20)];
 
