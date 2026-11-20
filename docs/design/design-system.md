@@ -238,6 +238,33 @@ e 2×.
 Com a fonte do aparelho em 2×, a foto das boas-vindas encolhe (até 1,6 vez) para a frase
 caber, e as telas de entrar, código e cadastro rolam.
 
+## 5b. Fluxo B da spec 002 (Início e Descobrir)
+
+Componentes que entraram com as telas CLI-10 a CLI-16, com testes de imagem em fonte normal
+e 2× e testes de comportamento.
+
+| Componente | Onde | Definição |
+|---|---|---|
+| `HSearchField` | Início, Descobrir, busca | pílula de 52 com a lupa; digitável na tela de busca (borda framboesa e halo com foco, botão de limpar quando há texto) ou só um atalho que abre a busca |
+| `HSegmentedControl` | Descobrir | pílula clara com a opção escolhida em framboesa (Lista e Mapa); cada opção responde ao toque em 48 de altura |
+| `HRoundButton` | Descobrir, mapa | círculo claro com um ícone: 52 com borda (filtros, com ponto quando há filtro ligado) ou 44 flutuando (centralizar) |
+| `HFavoriteButton` | cartão de lugar | coração de contorno em ameixa; salvo, cheio em framboesa. Sobre foto, num círculo branco de 36 |
+| `HPlaceCard` | Início, Descobrir | capa de 148, nome e nota, tipos de serviço e distância, próximo horário em verde. Versão compacta sobre o mapa e esqueleto para o carregamento |
+| `HBrandBar`, `HAvatar` | Início | símbolo de 32 com o nome da marca; sino, foto ou "Entrar" à direita; a linha de baixo aparece ao rolar |
+| `HNicheItem` | Início | foto redonda de 64 com anel rosa e o nome embaixo |
+| `HHeroBanner` | Início | cartão ameixa de 156 com foto à direita, frase em Playfair e pílula branca |
+| `HSectionHeader`, `HGroupLabel` | Início, filtros | título de seção com link à direita; rótulo de grupo com ícone e valor |
+| `HCallout` | Início | caixa rosa bebê: lembrete com ícone e link, ou convite com botão |
+| `HThumbCard` | Início | cartão com foto quadrada (96 ou 56), linhas de texto, etiqueta e botão |
+| `HSwitchRow`, `HRangeSlider`, `HPanelSheet` | filtros | chave de 52 × 32, faixa de dois puxadores de 28 e folha com título, fechar e rodapé fixo |
+| `HListGroup`, `HListRow` | busca | cartão de linhas com divisor; a linha marca em negrito o começo que combina com a busca |
+| `HMapBlocks`, `HMapPin`, `HMapCluster`, `HMapUserDot`, `HFloatingPill` | Descobrir no mapa, permissão | quarteirões desenhados, marcador (38, ou 52 em ameixa com halo quando escolhido), grupo com número, "você está aqui" pulsando e pílula flutuante |
+
+**Leitor de tela.** Um componente tocável com rótulo próprio lê só o rótulo: o conteúdo
+de dentro vira desenho. Antes, links e botões com texto eram lidos duas vezes. Chave,
+caixa de marcar e coração dizem o estado (ligada, marcada, salvo) no mesmo item que
+responde ao toque.
+
 ## 6. Falta definir
 
 - Tema escuro (os tokens têm nome para isso, mas não há tela desenhada).

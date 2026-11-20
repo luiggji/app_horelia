@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:horelia_ui/src/components/map.dart';
 import 'package:horelia_ui/src/icons/horelia_icons.dart';
 import 'package:horelia_ui/src/tokens/horelia_colors.dart';
 import 'package:horelia_ui/src/tokens/horelia_radii.dart';
@@ -52,24 +53,20 @@ class HLocationIllustration extends StatelessWidget {
           color: colors.line,
           child: Stack(
             children: [
-              Positioned(
-                left: -70,
-                top: -80,
-                width: 490,
-                height: 460,
-                child: Transform.rotate(
-                  angle: -12 * math.pi / 180,
-                  child: _MapBlocks(colors: colors),
+              const Positioned.fill(
+                child: HMapBlocks(
+                  columns: 4,
+                  rows: 4,
+                  gap: 10,
+                  pink: {2, 11},
+                  green: {5},
+                  widthFactor: 1.43,
+                  heightFactor: 1.55,
                 ),
               ),
-              const Positioned(left: 156, top: 118, child: _Pulse()),
-              Positioned(
-                left: 161,
-                top: 123,
-                child: _Dot(size: 20, color: colors.lilac, ring: 3),
-              ),
-              Positioned(left: 58, top: 54, child: _Pin(colors: colors)),
-              Positioned(left: 246, top: 84, child: _Pin(colors: colors)),
+              const Positioned(left: 156, top: 118, child: HMapUserDot()),
+              const Positioned(left: 58, top: 54, child: HMapMarker()),
+              const Positioned(left: 246, top: 84, child: HMapMarker()),
               Positioned(
                 left: 214,
                 top: 22,
@@ -94,45 +91,6 @@ class HLocationIllustration extends StatelessWidget {
   }
 }
 
-class _MapBlocks extends StatelessWidget {
-  const _MapBlocks({required this.colors});
-
-  final HoreliaColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    Color block(int index) => switch (index) {
-      2 || 11 => colors.babyPink,
-      5 => colors.successBg,
-      _ => colors.offWhite,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
-        for (var row = 0; row < 4; row++)
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 10,
-              children: [
-                for (var column = 0; column < 4; column++)
-                  Expanded(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: block(row * 4 + column),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _Dot extends StatelessWidget {
   const _Dot({required this.size, required this.color, required this.ring});
 
@@ -151,83 +109,6 @@ class _Dot extends StatelessWidget {
       boxShadow: HoreliaShadows.float,
     ),
   );
-}
-
-class _Pin extends StatelessWidget {
-  const _Pin({required this.colors});
-
-  final HoreliaColors colors;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 38,
-    height: 38,
-    decoration: BoxDecoration(
-      color: colors.raspberry,
-      shape: BoxShape.circle,
-      border: Border.all(color: colors.white, width: 3),
-      boxShadow: HoreliaShadows.float,
-    ),
-    child: Icon(
-      HoreliaIcons.place,
-      size: HoreliaSizes.iconSm,
-      color: colors.white,
-    ),
-  );
-}
-
-class _Pulse extends StatefulWidget {
-  const _Pulse();
-
-  @override
-  State<_Pulse> createState() => _PulseState();
-}
-
-class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 2),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _pulse
-        ..stop()
-        ..value = 0.4;
-    } else if (!_pulse.isAnimating) {
-      _pulse.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final lilac = HoreliaColors.of(context).lilac;
-    return AnimatedBuilder(
-      animation: _pulse,
-      builder: (context, _) {
-        final t = Curves.easeOut.transform(_pulse.value);
-        return Transform.scale(
-          scale: 1 + t,
-          child: Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: lilac.withValues(alpha: 0.6 * (1 - t)),
-              shape: BoxShape.circle,
-            ),
-          ),
-        );
-      },
-    );
-  }
 }
 
 class _PlaceCard extends StatelessWidget {

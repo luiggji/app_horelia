@@ -108,6 +108,69 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // arrow-clockwise
 
+  /// Ver em lista (the list and map toggle of Descobrir). Outside [all].
+  static const IconData list = IconData(
+    0xe2f2,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // list-bullets
+
+  /// Ver no mapa. Outside [all].
+  static const IconData map = IconData(
+    0xe31a,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // map-trifold
+
+  /// Abrir opções (the city picker of Descobrir). Outside [all].
+  static const IconData expand = IconData(
+    0xe136,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // caret-down
+
+  /// Seguir (links such as "Agendar agora"). Outside [all].
+  static const IconData forward = IconData(
+    0xe06c,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // arrow-right
+
+  /// Sem horários (the empty state of a search for today). Outside [all].
+  static const IconData noSlots = IconData(
+    0xe10c,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // calendar-x
+
+  /// Ordenar (filters). Outside [all].
+  static const IconData sort = IconData(
+    0xe098,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // arrows-down-up
+
+  /// Preço (filters). Outside [all].
+  static const IconData price = IconData(
+    0xe478,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // tag
+
+  /// Centralizar em mim (map). Outside [all].
+  static const IconData locate = IconData(
+    0xe1d6,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // crosshair
+
+  /// Favorito marcado: the filled heart. Outside [all].
+  static const IconData favoriteOn = IconData(
+    0xe2a8,
+    fontFamily: _fill,
+    fontPackage: _package,
+  ); // heart (fill)
+
   /// Voltar.
   static const IconData back = IconData(
     0xe058,

@@ -19,6 +19,9 @@ class HStateView extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.secondaryLabel,
+    this.onSecondary,
+    this.footer,
     super.key,
   });
 
@@ -36,6 +39,15 @@ class HStateView extends StatelessWidget {
 
   /// Called by the button.
   final VoidCallback? onAction;
+
+  /// A lighter second way out, as a text button: "Limpar filtros".
+  final String? secondaryLabel;
+
+  /// Called by the second button.
+  final VoidCallback? onSecondary;
+
+  /// Something below the buttons, such as suggestions of other searches.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +76,12 @@ class HStateView extends StatelessWidget {
           if (actionLabel != null) ...[
             const SizedBox(height: HoreliaSpacing.s20),
             HButton.primary(label: actionLabel!, onPressed: onAction),
+          ],
+          if (secondaryLabel != null)
+            HButton.text(label: secondaryLabel!, onPressed: onSecondary),
+          if (footer != null) ...[
+            const SizedBox(height: HoreliaSpacing.s8),
+            footer!,
           ],
         ],
       ),

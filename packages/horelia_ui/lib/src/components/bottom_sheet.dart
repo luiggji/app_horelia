@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:horelia_ui/src/components/icon_button.dart';
+import 'package:horelia_ui/src/icons/horelia_icons.dart';
 import 'package:horelia_ui/src/tokens/horelia_colors.dart';
 import 'package:horelia_ui/src/tokens/horelia_motion.dart';
 import 'package:horelia_ui/src/tokens/horelia_radii.dart';
@@ -124,6 +126,131 @@ class HBottomSheet extends StatelessWidget {
                 ...children,
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A bottom sheet that holds a small form, such as the filters of Descobrir
+/// (CLI-13): the title with a button to close, the content, which scrolls,
+/// and [footer] fixed at the bottom with the action that applies it.
+class HPanelSheet extends StatelessWidget {
+  /// Creates the sheet content.
+  const HPanelSheet({
+    required this.title,
+    required this.closeLabel,
+    required this.onClose,
+    required this.child,
+    this.footer,
+    super.key,
+  });
+
+  /// The subject: "Filtros".
+  final String title;
+
+  /// What the close button does, for screen readers: "Fechar filtros".
+  final String closeLabel;
+
+  /// Called by the close button.
+  final VoidCallback onClose;
+
+  /// The form.
+  final Widget child;
+
+  /// The actions, fixed under the form.
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    final media = MediaQuery.of(context);
+    final bottom = math.max(media.padding.bottom, HoreliaSpacing.s16);
+    return Padding(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: Semantics(
+        scopesRoute: true,
+        namesRoute: true,
+        label: title,
+        explicitChildNodes: true,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: HoreliaRadii.sheetRadius,
+            boxShadow: HoreliaShadows.sheet,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(top: HoreliaSpacing.s10),
+                  decoration: BoxDecoration(
+                    color: colors.taupe,
+                    borderRadius: const BorderRadius.all(Radius.circular(2)),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  HoreliaSpacing.s24,
+                  HoreliaSpacing.s4,
+                  HoreliaSpacing.s10,
+                  0,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: HoreliaTextStyles.headline.copyWith(
+                            color: colors.plum,
+                          ),
+                        ),
+                      ),
+                    ),
+                    HIconButton(
+                      icon: HoreliaIcons.close,
+                      label: closeLabel,
+                      onPressed: onClose,
+                    ),
+                  ],
+                ),
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    HoreliaSpacing.s24,
+                    HoreliaSpacing.s8,
+                    HoreliaSpacing.s24,
+                    HoreliaSpacing.s8,
+                  ),
+                  child: child,
+                ),
+              ),
+              if (footer != null)
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: colors.line)),
+                  ),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    HoreliaSpacing.s12,
+                    HoreliaSpacing.s12,
+                    HoreliaSpacing.s24,
+                    bottom,
+                  ),
+                  child: footer,
+                )
+              else
+                SizedBox(height: bottom),
+            ],
           ),
         ),
       ),

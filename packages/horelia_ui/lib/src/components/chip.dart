@@ -26,6 +26,7 @@ class HChip extends StatelessWidget {
     required this.selected,
     required this.onPressed,
     this.variant = HChipVariant.filter,
+    this.icon,
     super.key,
   });
 
@@ -40,6 +41,9 @@ class HChip extends StatelessWidget {
 
   /// Filter or time slot.
   final HChipVariant variant;
+
+  /// A small icon before the text, such as the clock of a recent search.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +68,10 @@ class HChip extends StatelessWidget {
             minHeight: time ? HoreliaSizes.chipTime : HoreliaSizes.chipFilter,
             minWidth: time ? 78 : 0,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: HoreliaSpacing.s16),
+          padding: EdgeInsetsDirectional.only(
+            start: icon == null ? HoreliaSpacing.s16 : HoreliaSpacing.s12,
+            end: HoreliaSpacing.s16,
+          ),
           decoration: BoxDecoration(
             color: background,
             borderRadius: HoreliaRadii.pillRadius,
@@ -79,15 +86,29 @@ class HChip extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: Text(
-              label,
-              maxLines: time ? 1 : 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: HoreliaTextStyles.body.copyWith(
-                color: selected ? colors.white : colors.ink,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: HoreliaSpacing.s6,
+              children: [
+                if (icon != null)
+                  Icon(
+                    icon,
+                    size: HoreliaSizes.iconSm,
+                    color: selected ? colors.white : colors.muted,
+                  ),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: time ? 1 : 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: HoreliaTextStyles.body.copyWith(
+                      color: selected ? colors.white : colors.ink,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -101,7 +122,10 @@ class HChip extends StatelessWidget {
             ? Padding(padding: margin, child: chip)
             : Padding(
                 padding: margin,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [chip]),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [Flexible(child: chip)],
+                ),
               );
       },
     );

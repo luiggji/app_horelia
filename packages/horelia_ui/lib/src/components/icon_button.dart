@@ -15,6 +15,8 @@ class HIconButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.color,
+    this.badge = false,
+    this.small = false,
     super.key,
   });
 
@@ -29,6 +31,14 @@ class HIconButton extends StatelessWidget {
 
   /// The icon color; plum by default.
   final Color? color;
+
+  /// Draws the icon 20 wide instead of 24, inside fields. The touch area
+  /// stays 48.
+  final bool small;
+
+  /// Shows the raspberry dot of something new, as on the notifications bell.
+  /// Say it in [label] too ("Notificações, 1 não lida").
+  final bool badge;
 
   @override
   Widget build(BuildContext context) {
@@ -52,10 +62,34 @@ class HIconButton extends StatelessWidget {
                   ? HoreliaShadows.focusRing
                   : null,
             ),
-            child: Icon(
-              icon,
-              size: HoreliaSizes.iconLg,
-              color: onPressed == null ? colors.muted : color ?? colors.plum,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: small ? HoreliaSizes.iconMd : HoreliaSizes.iconLg,
+                  color: onPressed == null
+                      ? colors.muted
+                      : color ?? colors.plum,
+                ),
+                if (badge)
+                  PositionedDirectional(
+                    top: 11,
+                    end: 12,
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.raspberry,
+                        border: Border.all(
+                          color: colors.offWhite,
+                          width: HoreliaSizes.strokeRing,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         );
