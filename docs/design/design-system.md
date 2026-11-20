@@ -209,7 +209,8 @@ existia. Valem como proposta até a revisão do dono.
 | Foco pelo teclado | todo componente tocável mostra o halo `focusRing` quando recebe foco pelo teclado (importa no Negócios, que roda no navegador) |
 | Fonte do aparelho aumentada | o texto do botão quebra em até 3 linhas e o do chip de filtro e da etiqueta em até 2; o título da barra de topo e os nomes da barra de baixo encurtam com reticências, e o leitor de tela lê o nome inteiro |
 | Ícone do erro de campo | o triângulo de atenção, como na DS-03; o círculo com exclamação fica para o aviso de erro (DS-06) |
-| Splash (`HSplash`, bloco 7) | a CLI-01 inteira vira um componente, para os dois apps: flor de 144 com o ponteiro girando, nome, frase e a barrinha. O ponteiro a 144 tem traço 3, como na CLI-01 (a 72 continua 2). Com "reduzir movimento", o ponteiro para e a barrinha fica no meio |
+| Splash (`HSplash`, bloco 7) | a CLI-01 inteira vira um componente, para os dois apps: flor de 144 com o ponteiro girando, nome, frase e a barrinha. Com "reduzir movimento", o ponteiro para e a barrinha fica no meio |
+| Relógio do carregador (`HBrandLoader`, símbolo v3a) | os ponteiros são desenhados onde o símbolo os tem: o das horas parado, o dos minutos girando a partir das 2 horas, com o traço e o miolo na proporção do símbolo (mínimo de 1,25 no carregador de 40). O ponteiro alcança 14% da largura e a pétala mais próxima fica a 17%, então ele nunca toca nas pétalas. Parado, o carregador é igual ao símbolo |
 
 Ficaram para quando as telas pedirem: botões redondos (sobre foto, favoritar, filtros),
 busca, alternador, abas, chave, opção, estrelas, os cartões de lugar, serviço e

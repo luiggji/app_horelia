@@ -26,7 +26,7 @@ matriz de prioridades (P0/P1/P2) ainda sem resposta.
 | Assinatura do salão | Stripe, com checkout e webhook, no mesmo fluxo do 7BOX. Sem pagamento, plano inativo. | ✅ |
 | E-mail | Resend. Templates profissionais depois. | ✅ |
 | Lilás da marca | `#C9A1D9`. | ✅ |
-| Logo | SVG recebido em 13/11/2026 (`docs/references/logo/`). Mockup original ainda não chegou. | ✅ |
+| Logo | SVG recebido em 13/11/2026 (`docs/references/logo/`). Em 20/11/2026 o dono entregou o símbolo v3a, que passa a valer: contorno claro, pétala de baixo em framboesa e ponteiros dentro do mostrador, sem atravessar as pétalas. Mockup original ainda não chegou. | ✅ |
 | Segurança | Skill `security-audit` importada na conta. | ✅ |
 | App de referência | AppBarber: Cliente (mesmo nome no Android). Gravação do iOS recebida; emulador LDPlayer instalado para a rodada Android. | ✅ |
 | Backlog e prioridades | Organizar P0, P1 e P2 depois, com calma. | ⏳ |

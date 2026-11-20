@@ -6,6 +6,7 @@ desenvolve: nada daqui entra nos apps (ADR-0012).
 | Script | O que faz |
 |---|---|
 | `render_v2.cjs` | Renderiza cada prancha V2 (`docs/design/fontes/claude-design-v2/*.dc.html`) em PNG, no tamanho real, para conferir a tela e comparar com o Flutter. Avisa se a prancha não tem o tamanho declarado no `canvas.json` ou se uma folha do design system tem conteúdo cortado. |
+| `build_brand.cjs` | Gera todas as imagens da marca a partir de `docs/references/logo/horelia-simbolo.svg` e `horelia-logo.svg`: o kit de design, o símbolo e a flor do carregador no `horelia_ui`, e o ícone, o favicon e a splash do app da cliente. É o que se roda quando o símbolo muda. |
 | `export_svg.cjs` | Converte cada prancha em SVG editável (texto de verdade, vetores e fotos) para importar no Figma, mais um `meta.json` com a fonte de cada texto e as sombras que o SVG não carrega. |
 
 As pranchas apontam para as fotos do canvas (`/_blob/<id>`); `assets.json`, ao lado das
@@ -35,6 +36,31 @@ npm run render:figma && npm run export:figma
 ```
 
 Saída em `build/design/` (fora do git): `v2/` com os PNGs e `figma/` com os SVGs.
+
+## Trocar o símbolo da marca
+
+1. Substitua `docs/references/logo/horelia-simbolo.svg` (caixa de 1024, com os dois
+   ponteiros num `path` de pontas redondas e o miolo num `circle`, como na v3a).
+2. Gere as imagens:
+
+```bash
+node tools/design/build_brand.cjs
+```
+
+3. Em `apps/cliente`, rode os dois geradores do ícone e da splash do sistema (comandos no
+   `README.md` do app) e depois restaure o favicon, que o gerador de ícones sobrescreve:
+
+```bash
+node tools/design/build_brand.cjs --favicon-only
+```
+
+4. Regere os testes de imagem (`flutter test --update-goldens` no `horelia_ui` e no app).
+
+O script confere se o desenho continua centralizado no quadro de exportação. Se o símbolo
+novo mudar de lugar ou de tamanho dentro da caixa, ele para e pede para ajustar o quadro
+(`FRAME`) e, junto, a posição do relógio no `HBrandLoader` (`loaders.dart`) e nas
+pranchas `V2-CLI-01` e `V2-DS-01`. O logo completo (`horelia-logo.svg` e a versão de
+fundo escuro) embute o símbolo; ao trocar o símbolo, troque também o trecho dele ali.
 
 ## Importar no Figma
 

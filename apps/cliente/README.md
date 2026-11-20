@@ -59,8 +59,9 @@ melos run gen
 
 ## Ícone e splash do sistema
 
-As imagens de origem ficam em `branding/` (feitas a partir de `docs/design/kit/`). Depois
-de trocar alguma:
+As imagens de origem ficam em `branding/` e saem do símbolo da marca com
+`node tools/design/build_brand.cjs` (na raiz; passos em `tools/design/README.md`). Depois
+de gerá-las:
 
 ```bash
 dart pub global activate flutter_launcher_icons
@@ -74,10 +75,10 @@ dart pub global run flutter_launcher_icons -f flutter_launcher_icons.yaml
 dart run flutter_native_splash:create --path=flutter_native_splash.yaml
 ```
 
-O favicon da prévia web é só o símbolo, recortado justo (`branding/favicon.png`, reduzido
-para 64 px em `web/favicon.png`). O `flutter_launcher_icons` sobrescreve esse arquivo;
-depois de rodá-lo, restaure com:
+O favicon da prévia web é só o símbolo, recortado justo (`web/favicon.png`, 64 px). O
+`flutter_launcher_icons` sobrescreve esse arquivo; depois de rodá-lo, restaure com (na
+raiz):
 
 ```bash
-git checkout web/favicon.png
+node tools/design/build_brand.cjs --favicon-only
 ```

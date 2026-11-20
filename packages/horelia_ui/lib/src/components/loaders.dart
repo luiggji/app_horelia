@@ -12,7 +12,8 @@ import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
 ///
 /// 72 for a full screen, 40 inside cards and when pulling a list, 144 on the
 /// splash. The flower is the logo image without hands; the hands are drawn on
-/// top, as in the DS-01 sheet. With reduced motion the hand stays still.
+/// top, where the symbol has them. With reduced motion the hand stays still,
+/// and the loader looks exactly like the symbol.
 class HBrandLoader extends StatefulWidget {
   /// Creates the loader. [semanticLabel] is read by screen readers; leave it
   /// null when a text next to the loader already says what is happening.
@@ -96,33 +97,45 @@ class _HBrandLoaderState extends State<HBrandLoader>
   }
 }
 
-/// Draws the two hands and the hub of the clock in the flower.
+/// Draws the two hands and the hub of the clock in the flower, as in the
+/// symbol: the hour hand stays still and the minute hand turns inside the
+/// clock face, without reaching the petals.
 class _HandsPainter extends CustomPainter {
   _HandsPainter({required this.turn});
 
   /// Progress of the minute hand along one turn, from 0 to 1.
   final double turn;
 
-  // Colors of the logo drawing (not of the palette), from DS-01.
-  static const Color _hand = Color(0xFF6A2045);
-  static const Color _hub = Color(0xFF5A1838);
+  // Colors of the logo drawing (not of the palette).
+  static const Color _hand = Color(0xFF5E1B3C);
+  static const List<Color> _hub = [
+    Color(0xFFC76D93),
+    Color(0xFF7E2A50),
+    Color(0xFF4A0E2A),
+  ];
 
-  // Proportions of the 72 px loader in DS-01: hub at 41.1 × 41, hour hand of
-  // 13, minute hand of 14 starting at 62.8°.
-  static const double _centerX = 0.571;
-  static const double _centerY = 0.5695;
-  static const double _hourLength = 13 / 72;
-  static const double _minuteLength = 14 / 72;
-  static const double _minuteStart = 62.8;
+  // The clock of `horelia-simbolo.svg`, as fractions of the exported image
+  // (the frame of `tools/design/build_brand.cjs`): hub, hand lengths, the
+  // angle of each hand in degrees from 12 o'clock, stroke and hub radius.
+  static const double _centerX = 0.6528;
+  static const double _centerY = 0.5105;
+  static const double _hourLength = 0.0798;
+  static const double _hourAngle = 305;
+  static const double _minuteLength = 0.125;
+  static const double _minuteStart = 60;
+  static const double _stroke = 0.0226;
+  static const double _hubRadius = 0.0237;
+
+  // Below this the hands vanish on the smallest loader (40).
+  static const double _minStroke = 1.25;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width;
     final center = Offset(s * _centerX, s * _centerY);
-    // 1.5 at 40, 2 at 72 (DS-01) and 3 at 144 (CLI-01).
     final paint = Paint()
       ..color = _hand
-      ..strokeWidth = (s / 36).clamp(1.5, 3)
+      ..strokeWidth = math.max(_minStroke, s * _stroke)
       ..strokeCap = StrokeCap.round;
 
     void hand(double degrees, double length) {
@@ -132,12 +145,21 @@ class _HandsPainter extends CustomPainter {
       canvas.drawLine(center, tip, paint);
     }
 
-    hand(0, _hourLength);
+    hand(_hourAngle, _hourLength);
     hand(_minuteStart + 360 * turn, _minuteLength);
-    canvas.drawCircle(
-      center,
-      math.max(1.5, s * 2.5 / 72),
-      Paint()..color = _hub,
+    final hub = Rect.fromCircle(
+      center: center,
+      radius: math.max(_minStroke, s * _hubRadius),
+    );
+    canvas.drawOval(
+      hub,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.28, -0.4),
+          radius: 0.75,
+          colors: _hub,
+          stops: [0, 0.35, 1],
+        ).createShader(hub),
     );
   }
 
