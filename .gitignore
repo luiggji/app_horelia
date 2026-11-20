@@ -58,3 +58,7 @@ tools/design/.cache/
 
 # Hooks: configuração pessoal do lefthook
 lefthook-local.yml
+
+# Diff images that golden tests write when they fail.
+packages/horelia_ui/test/**/failures/
+apps/*/test/**/failures/
