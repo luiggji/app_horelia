@@ -107,11 +107,18 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 **Goal**: CLI-10 a CLI-16, com os estados pelo painel. Detalhar ao começar.
 
-- [ ] T030 [US2] Dados de demonstração dos três salões em `apps/cliente/lib/demo/demo_data.dart` (serviços, equipe, avaliações, horários, identidade), conforme `data-model.md`
-- [ ] T031 [P] [US2] Componentes: busca, alternador lista e mapa, cartão de lugar, cartão de nicho, topo do Início e aviso, em `ui-pkg/` com goldens
-- [ ] T032 [US2] `features/home`: `HomeRepository` (interface e demonstração), `HomeViewModel` e `HomeView` (CLI-10, rolando, CLI-11 convidada)
-- [ ] T033 [US2] `features/discover`: `SearchRepository`, ViewModels e Views de Descobrir (CLI-12), filtros (CLI-13), sugestões (CLI-14), estados (CLI-15a a 15d) e mapa ilustrado (CLI-16)
-- [ ] T034 [US2] Testes, goldens de página e checkpoint com o dono
+- [x] T030 [US2] Dados de demonstração dos três salões em `apps/cliente/lib/demo/demo_places.dart`: tipos de serviço, serviços, distância, coordenadas, nota, preço inicial e o próximo horário livre, relativo ao relógio (`Clock`) para nunca ficar no passado. Equipe, avaliações e identidade entram com o fluxo C, que é quem mostra
+- [x] T031 [P] [US2] Componentes em `ui-pkg/` com goldens em fonte normal e 2× e testes de comportamento: busca (`HSearchField`), alternador (`HSegmentedControl`), botões redondos e coração (`HRoundButton`, `HFavoriteButton`), cartão de lugar e o esqueleto dele (`HPlaceCard`, `HPlaceCardSkeleton`), peças do Início (`HBrandBar`, `HAvatar`, `HNicheItem`, `HHeroBanner`, `HSectionHeader`), aviso (`HCallout`), cartão com foto (`HThumbCard`), filtros (`HGroupLabel`, `HSwitchRow`, `HRangeSlider`, `HPanelSheet`), sugestões (`HListGroup`, `HListRow`) e mapa ilustrado (`HMapBlocks`, `HMapPin`, `HMapCluster`, `HMapUserDot`, `HFloatingPill`)
+- [x] T032 [US2] `features/home`: `HomeRepository` (interface e demonstração), `HomeViewModel` e `HomeView` (CLI-10, rolando, CLI-11 convidada). O Início recarrega quando a sessão muda (`AuthRepository.watchSession`)
+- [x] T033 [US2] `features/discover`: `SearchRepository`, ViewModels e Views de Descobrir (CLI-12), filtros (CLI-13, rota `/discover/filters` em folha), busca com sugestões (CLI-14, rota `/discover/search`), estados (CLI-15a a 15d) e mapa ilustrado (CLI-16). O coração usa o `FavoritesRepository` (`features/favorites`), que manda a convidada para o login
+- [x] T034 [US2] Testes (repositórios, ViewModels em todos os estados, Views, `test/app/flow_b_test.dart` de ponta a ponta) e goldens de página (`test/features/flow_b_pages_test.dart`) comparados com `node tools/design/render_v2.cjs V2-CLI-1`. Falta só o checkpoint com o dono
+
+**Ficou para depois, de propósito (fluxo B):**
+
+- "Escolher data" nos filtros (CLI-13): precisa do calendário do mês, que entra com o fluxo D.
+- Trocar de cidade no Descobrir: a V2 mostra a seta, mas não há tela desenhada para a escolha. A cidade aparece sem a seta.
+- O perfil do lugar e as notificações abrem uma tela provisória ("Em breve") até os fluxos C e F.
+- Agrupamento de marcadores no mapa (`HMapCluster` já existe): entra com o mapa de verdade, na spec do Descobrir.
 
 ## Phase 5: User Story 3 · fluxo C, perfil do lugar (Priority: P2)
 
