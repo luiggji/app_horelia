@@ -5,6 +5,9 @@ import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/shell/app_tab.dart';
+import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
+import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
+import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
 import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
@@ -15,6 +18,12 @@ import '../helpers/pump_app.dart';
 void main() {
   setUp(() => configureDependencies(flavor: AppFlavor.dev));
   tearDown(getIt.reset);
+
+  /// Waits for a demonstration answer and the screen that follows.
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump(getIt<DemoController>().latency);
+    await tester.pumpAndSettle();
+  }
 
   /// Opens the app as a guest who has been in before, unless [session]
   /// says otherwise.
@@ -35,14 +44,16 @@ void main() {
     // destination.
     await tester.pump(SplashContent.maxPreparation);
     await tester.pump(SplashViewModel.defaultMinimumDisplay);
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
-  /// The title of the open tab, in the top bar.
-  Finder tabTitle(AppTab tab) => find.descendant(
-    of: find.byType(HTopBar),
-    matching: find.text(tab.label(l10n)),
-  );
+  /// The screen of each tab: Início and Descobrir are built; the others
+  /// still say what they will hold.
+  Finder tabScreen(AppTab tab) => switch (tab) {
+    AppTab.home => find.byType(HomeView),
+    AppTab.discover => find.byType(DiscoverView),
+    _ => find.widgetWithText(ComingSoonView, tab.comingSoon(l10n)),
+  };
 
   Finder bottomBarTab(AppTab tab) => find.descendant(
     of: find.byType(HBottomNavBar),
@@ -79,12 +90,11 @@ void main() {
     await openApp(tester);
 
     expect(find.byType(HSplash), findsNothing);
-    expect(tabTitle(AppTab.home), findsOneWidget);
+    expect(tabScreen(AppTab.home), findsOneWidget);
+    expect(find.text(l10n.homeGreetingGuest), findsOneWidget);
     for (final tab in AppTab.values) {
       expect(bottomBarTab(tab), findsOneWidget, reason: tab.name);
     }
-    expect(find.text(l10n.comingSoonTitle), findsOneWidget);
-    expect(find.text(l10n.comingSoonHome), findsOneWidget);
   });
 
   testWidgets('moves between the tabs from the bottom bar', (tester) async {
@@ -92,22 +102,21 @@ void main() {
 
     for (final tab in AppTab.values.reversed) {
       await tester.tap(bottomBarTab(tab));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
-      expect(tabTitle(tab), findsOneWidget, reason: tab.name);
-      expect(find.text(tab.comingSoon(l10n)), findsOneWidget);
+      expect(tabScreen(tab), findsOneWidget, reason: tab.name);
     }
   });
 
   testWidgets('tapping the open tab again keeps it open', (tester) async {
     await openApp(tester);
 
-    await tester.tap(bottomBarTab(AppTab.discover));
+    await tester.tap(bottomBarTab(AppTab.favorites));
     await tester.pumpAndSettle();
-    await tester.tap(bottomBarTab(AppTab.discover));
+    await tester.tap(bottomBarTab(AppTab.favorites));
     await tester.pumpAndSettle();
 
-    expect(tabTitle(AppTab.discover), findsOneWidget);
+    expect(tabScreen(AppTab.favorites), findsOneWidget);
   });
 
   testWidgets('marks dev and stg builds, never production', (tester) async {
@@ -132,7 +141,7 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.locale, const Locale('pt', 'BR'));
     expect(
-      app.onGenerateTitle!(tester.element(find.byType(HTopBar))),
+      app.onGenerateTitle!(tester.element(find.byType(HomeView))),
       'Horélia',
     );
   });

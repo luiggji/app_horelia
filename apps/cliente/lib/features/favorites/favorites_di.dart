@@ -1,0 +1,12 @@
+import 'package:get_it/get_it.dart';
+import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
+
+/// Registers the favorites feature: the demonstration repository until the
+/// favorites spec brings the real one.
+void registerFavoritesFeature(GetIt getIt) {
+  getIt.registerLazySingleton<FavoritesRepository>(
+    () => DemoFavoritesRepository(getIt<DemoController>()),
+  );
+}

@@ -4,11 +4,11 @@ import 'package:horelia_cliente/app/app.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
-import 'package:horelia_cliente/app/shell/app_tab.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/features/auth/ui/views/code_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
+import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
 import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
 import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
@@ -66,10 +66,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder homeTitle() => find.descendant(
-    of: find.byType(HTopBar),
-    matching: find.text(AppTab.home.label(l10n)),
-  );
+  Finder homeTitle() => find.byType(HomeView);
 
   testWidgets('signs in with the code, fills the sign-up and the permissions', (
     tester,
@@ -126,7 +123,9 @@ void main() {
     expect(find.text(l10n.notificationsTitle), findsOneWidget);
 
     await tapText(tester, l10n.notNow);
+    await settle(tester);
     expect(homeTitle(), findsOneWidget);
+    expect(find.text(l10n.homeGreeting('Marina')), findsOneWidget);
     expect(getIt<DemoController>().session.value, DemoSession.signedIn);
   });
 
@@ -135,8 +134,10 @@ void main() {
 
     await tapText(tester, l10n.continueAsGuest);
     await settle(tester);
+    await settle(tester);
 
     expect(homeTitle(), findsOneWidget);
+    expect(find.text(l10n.homeGreetingGuest), findsOneWidget);
     expect(getIt<DemoController>().session.value, DemoSession.guest);
   });
 

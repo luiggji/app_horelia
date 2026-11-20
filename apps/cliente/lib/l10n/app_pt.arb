@@ -153,5 +153,520 @@
   "codeChecking": "Conferindo o código…",
   "@codeChecking": {
     "description": "CLI-04, enquanto o código é conferido."
+  },
+  "homeGreeting": "Olá, {name}!",
+  "@homeGreeting": {
+    "description": "CLI-10, saudação com o primeiro nome.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingGuest": "Bem-vinda!",
+  "@homeGreetingGuest": {
+    "description": "CLI-11, saudação da convidada."
+  },
+  "homeSubtitle": "O que vamos cuidar hoje?",
+  "@homeSubtitle": {
+    "description": "CLI-10, abaixo da saudação."
+  },
+  "searchHint": "Buscar serviços ou lugares",
+  "@searchHint": {
+    "description": "Texto do campo de busca."
+  },
+  "searchClear": "Limpar busca",
+  "@searchClear": {
+    "description": "Botão que apaga o texto da busca."
+  },
+  "nichesLabel": "Tipos de serviço",
+  "@nichesLabel": {
+    "description": "Nome da fileira de nichos, para leitor de tela."
+  },
+  "homeBannerTitle": "Seu tempo também é beleza",
+  "@homeBannerTitle": {
+    "description": "CLI-10, frase do destaque."
+  },
+  "homeBannerAction": "Agendar agora",
+  "@homeBannerAction": {
+    "description": "CLI-10, ação do destaque."
+  },
+  "homeNextAppointment": "Seu próximo horário",
+  "@homeNextAppointment": {
+    "description": "CLI-10, título da seção."
+  },
+  "seeAll": "Ver todos",
+  "@seeAll": {
+    "description": "Link que abre a lista completa."
+  },
+  "homeBookAgain": "Agendar de novo",
+  "@homeBookAgain": {
+    "description": "CLI-10, título da seção."
+  },
+  "repeat": "Repetir",
+  "@repeat": {
+    "description": "CLI-10, botão de agendar de novo."
+  },
+  "repeatLabel": "Repetir {service} em {place}",
+  "@repeatLabel": {
+    "description": "O mesmo botão, para leitor de tela.",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNearby": "Perto de você",
+  "@homeNearby": {
+    "description": "CLI-10 e CLI-11, título da seção."
+  },
+  "seeOnMap": "Ver no mapa",
+  "@seeOnMap": {
+    "description": "Link que abre o Descobrir no mapa."
+  },
+  "homeGuestTitle": "Entre para agendar",
+  "@homeGuestTitle": {
+    "description": "CLI-11, convite para criar conta."
+  },
+  "homeGuestMessage": "Crie sua conta em segundos e acompanhe seus horários.",
+  "@homeGuestMessage": {
+    "description": "CLI-11, convite para criar conta."
+  },
+  "signInShort": "Entrar",
+  "@signInShort": {
+    "description": "Botão e link curtos que abrem o login."
+  },
+  "notificationsLabel": "Notificações",
+  "@notificationsLabel": {
+    "description": "Sino do Início, sem aviso novo."
+  },
+  "notificationsUnread": "{count, plural, =1{Notificações, 1 não lida} other{Notificações, {count} não lidas}}",
+  "@notificationsUnread": {
+    "description": "Sino do Início, com avisos novos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myProfile": "Meu perfil",
+  "@myProfile": {
+    "description": "Foto do Início que abre o perfil."
+  },
+  "homeNoPlacesTitle": "Ainda não há lugares por perto",
+  "@homeNoPlacesTitle": {
+    "description": "Início sem lugares na região."
+  },
+  "homeNoPlacesMessage": "Estamos chegando à sua região. Volte em breve para ver os primeiros lugares.",
+  "@homeNoPlacesMessage": {
+    "description": "Início sem lugares na região."
+  },
+  "appointmentWith": "{place} · com {professional}",
+  "@appointmentWith": {
+    "description": "Cartão do próximo horário: lugar e quem atende.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "professional": {
+        "type": "String"
+      }
+    }
+  },
+  "statusConfirmed": "Confirmado",
+  "@statusConfirmed": {
+    "description": "Etiqueta do agendamento confirmado."
+  },
+  "statusPending": "Aguardando confirmação",
+  "@statusPending": {
+    "description": "Etiqueta do pedido que o salão ainda não confirmou."
+  },
+  "dayToday": "hoje",
+  "@dayToday": {
+    "description": "Dia relativo, em minúsculas."
+  },
+  "dayTomorrow": "amanhã",
+  "@dayTomorrow": {
+    "description": "Dia relativo, em minúsculas."
+  },
+  "weekdayName": "{day, select, d1{segunda} d2{terça} d3{quarta} d4{quinta} d5{sexta} d6{sábado} other{domingo}}",
+  "@weekdayName": {
+    "description": "Dia da semana por extenso, em minúsculas. d1 é segunda.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "slotAt": "{day} às {time}",
+  "@slotAt": {
+    "description": "Próximo horário livre: \"hoje às 16:30\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayCommaTime": "{day}, às {time}",
+  "@dayCommaTime": {
+    "description": "Dia e hora de um agendamento: \"Hoje, às 16:00\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "placeNextSlot": "Próximo horário:",
+  "@placeNextSlot": {
+    "description": "Cartão de lugar, antes do horário livre."
+  },
+  "placeRatingLabel": "{count, plural, =1{Nota {rating} de 5, 1 avaliação} other{Nota {rating} de 5, {count} avaliações}}",
+  "@placeRatingLabel": {
+    "description": "Nota do lugar, para leitor de tela.",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteAdd": "Favoritar {name}",
+  "@favoriteAdd": {
+    "description": "Coração do cartão, lugar ainda não salvo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemove": "Tirar {name} dos favoritos",
+  "@favoriteRemove": {
+    "description": "Coração do cartão, lugar já salvo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceInMeters": "{meters} m",
+  "@distanceInMeters": {
+    "description": "Distância curta.",
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceInKm": "{km} km",
+  "@distanceInKm": {
+    "description": "Distância em quilômetros, já com vírgula.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverViewToggle": "Ver em lista ou em mapa",
+  "@discoverViewToggle": {
+    "description": "Nome do alternador do Descobrir, para leitor de tela."
+  },
+  "viewList": "Lista",
+  "@viewList": {
+    "description": "Alternador do Descobrir."
+  },
+  "viewMap": "Mapa",
+  "@viewMap": {
+    "description": "Alternador do Descobrir."
+  },
+  "filtersLabel": "Filtros",
+  "@filtersLabel": {
+    "description": "Botão e título dos filtros."
+  },
+  "filtersActive": "{count, plural, =1{Filtros, 1 em uso} other{Filtros, {count} em uso}}",
+  "@filtersActive": {
+    "description": "Botão dos filtros quando há filtro ligado.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickFiltersLabel": "Filtros rápidos",
+  "@quickFiltersLabel": {
+    "description": "Nome da fileira de filtros rápidos, para leitor de tela."
+  },
+  "quickToday": "Horário hoje",
+  "@quickToday": {
+    "description": "Filtro rápido."
+  },
+  "quickNearest": "Mais perto",
+  "@quickNearest": {
+    "description": "Filtro rápido e ordem."
+  },
+  "quickBestRated": "Melhor avaliados",
+  "@quickBestRated": {
+    "description": "Filtro rápido e ordem."
+  },
+  "quickOpenNow": "Aberto agora",
+  "@quickOpenNow": {
+    "description": "Filtro rápido."
+  },
+  "placesCount": "{count, plural, =1{1 lugar} other{{count} lugares}}",
+  "@placesCount": {
+    "description": "Quantos lugares a busca achou.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverSearching": "Buscando lugares",
+  "@discoverSearching": {
+    "description": "CLI-15a, para leitor de tela."
+  },
+  "emptyTodayTitle": "Nenhum horário livre hoje",
+  "@emptyTodayTitle": {
+    "description": "CLI-15b."
+  },
+  "emptyTodayMessage": "Os lugares com {query} em {city} já estão com a agenda de hoje cheia.",
+  "@emptyTodayMessage": {
+    "description": "CLI-15b, com o que foi buscado.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyTodayMessageNoQuery": "Os lugares em {city} já estão com a agenda de hoje cheia.",
+  "@emptyTodayMessageNoQuery": {
+    "description": "CLI-15b, sem texto na busca.",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyTodayAction": "Ver os próximos dias",
+  "@emptyTodayAction": {
+    "description": "CLI-15b, tira o filtro de hoje."
+  },
+  "emptySearchTitle": "Nada encontrado por aqui",
+  "@emptySearchTitle": {
+    "description": "Busca sem resultado, sem o filtro de hoje."
+  },
+  "emptySearchMessage": "Não achamos lugares com “{query}” em {city}. Confira o nome ou tire algum filtro.",
+  "@emptySearchMessage": {
+    "description": "Busca sem resultado.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "emptySearchMessageNoQuery": "Não achamos lugares em {city} com esses filtros.",
+  "@emptySearchMessageNoQuery": {
+    "description": "Busca sem resultado e sem texto.",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "clearFilters": "Limpar filtros",
+  "@clearFilters": {
+    "description": "Tira todos os filtros da busca."
+  },
+  "emptyAlternatives": "Com horário hoje por aqui",
+  "@emptyAlternatives": {
+    "description": "CLI-15b, acima das buscas sugeridas."
+  },
+  "backToHome": "Voltar para o Início",
+  "@backToHome": {
+    "description": "CLI-15d, segunda saída."
+  },
+  "mapLabel": "{count, plural, =1{Mapa de {city} com 1 lugar marcado} other{Mapa de {city} com {count} lugares marcados}}",
+  "@mapLabel": {
+    "description": "CLI-16, descrição do mapa.",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapSearchArea": "Buscar nesta área",
+  "@mapSearchArea": {
+    "description": "CLI-16."
+  },
+  "mapLocate": "Centralizar em mim",
+  "@mapLocate": {
+    "description": "CLI-16."
+  },
+  "mapYouAreHere": "Você está aqui",
+  "@mapYouAreHere": {
+    "description": "CLI-16."
+  },
+  "mapSelected": "{name}, selecionado",
+  "@mapSelected": {
+    "description": "CLI-16, marcador escolhido.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filtersClose": "Fechar filtros",
+  "@filtersClose": {
+    "description": "CLI-13."
+  },
+  "filterSort": "Ordenar por",
+  "@filterSort": {
+    "description": "CLI-13."
+  },
+  "sortRelevance": "Relevância",
+  "@sortRelevance": {
+    "description": "CLI-13."
+  },
+  "sortLowestPrice": "Menor preço",
+  "@sortLowestPrice": {
+    "description": "CLI-13."
+  },
+  "filterWhen": "Quando",
+  "@filterWhen": {
+    "description": "CLI-13."
+  },
+  "whenToday": "Hoje",
+  "@whenToday": {
+    "description": "CLI-13."
+  },
+  "whenTomorrow": "Amanhã",
+  "@whenTomorrow": {
+    "description": "CLI-13."
+  },
+  "filterDistance": "Distância de você",
+  "@filterDistance": {
+    "description": "CLI-13."
+  },
+  "filterPrice": "Faixa de preço",
+  "@filterPrice": {
+    "description": "CLI-13."
+  },
+  "priceRange": "{min} a {max}",
+  "@priceRange": {
+    "description": "CLI-13, faixa de preço escolhida.",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "filterHomeService": "Atende a domicílio",
+  "@filterHomeService": {
+    "description": "CLI-13."
+  },
+  "filterWheelchair": "Acessível para cadeira de rodas",
+  "@filterWheelchair": {
+    "description": "CLI-13."
+  },
+  "filtersClear": "Limpar",
+  "@filtersClear": {
+    "description": "CLI-13, rodapé."
+  },
+  "filtersApply": "Ver lugares",
+  "@filtersApply": {
+    "description": "CLI-13, enquanto conta os lugares."
+  },
+  "filtersApplyCount": "{count, plural, =1{Ver 1 lugar} other{Ver {count} lugares}}",
+  "@filtersApplyCount": {
+    "description": "CLI-13, botão que aplica.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filtersApplyNone": "Nenhum lugar com esses filtros",
+  "@filtersApplyNone": {
+    "description": "CLI-13, quando nada combina."
+  },
+  "searchServices": "Serviços",
+  "@searchServices": {
+    "description": "CLI-14."
+  },
+  "searchPlaces": "Lugares",
+  "@searchPlaces": {
+    "description": "CLI-14."
+  },
+  "searchRecent": "Buscas recentes",
+  "@searchRecent": {
+    "description": "CLI-14."
+  },
+  "searchClearRecent": "Limpar",
+  "@searchClearRecent": {
+    "description": "CLI-14, apaga as buscas recentes."
+  },
+  "serviceSuggestionInfo": "{count, plural, =1{{niche} · 1 lugar} other{{niche} · {count} lugares}}",
+  "@serviceSuggestionInfo": {
+    "description": "CLI-14, ao lado do serviço sugerido.",
+    "placeholders": {
+      "niche": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchNothing": "Nada com “{query}” por enquanto. Confira se o nome está certo ou busque assim mesmo.",
+  "@searchNothing": {
+    "description": "CLI-14, sem sugestão.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchFor": "Buscar por “{query}”",
+  "@searchFor": {
+    "description": "CLI-14, busca exatamente o que foi digitado.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "comingSoonScreen": "Esta parte do app chega em breve.",
+  "@comingSoonScreen": {
+    "description": "Tela provisória de um fluxo que ainda não entrou."
+  },
+  "homeReminderAction": "Ver horários",
+  "@homeReminderAction": {
+    "description": "CLI-10, link do lembrete de manutenção."
+  },
+  "placeSoonTitle": "Perfil do lugar",
+  "@placeSoonTitle": {
+    "description": "Título provisório do perfil do lugar, até o fluxo C."
   }
 }

@@ -12,6 +12,10 @@ List<RouteBase> get $appRoutes => [
   $signInRoute,
   $signUpRoute,
   $permissionRoute,
+  $searchRoute,
+  $filtersRoute,
+  $placeRoute,
+  $notificationsRoute,
   $appShellRoute,
 ];
 
@@ -194,6 +198,126 @@ extension<T extends Enum> on Map<T, String> {
       entries.where((element) => element.value == value).firstOrNull?.key;
 }
 
+RouteBase get $searchRoute => GoRouteData.$route(
+  path: '/discover/search',
+  hasOverriddenOnExit: false,
+  factory: $SearchRoute._fromState,
+);
+
+mixin $SearchRoute on GoRouteData {
+  static SearchRoute _fromState(GoRouterState state) =>
+      SearchRoute(q: state.uri.queryParameters['q']);
+
+  SearchRoute get _self => this as SearchRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/discover/search',
+    queryParams: {if (_self.q != null) 'q': _self.q},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $filtersRoute => GoRouteData.$route(
+  path: '/discover/filters',
+  hasOverriddenOnExit: false,
+  factory: $FiltersRoute._fromState,
+);
+
+mixin $FiltersRoute on GoRouteData {
+  static FiltersRoute _fromState(GoRouterState state) =>
+      FiltersRoute($extra: state.extra as FiltersArgs?);
+
+  FiltersRoute get _self => this as FiltersRoute;
+
+  @override
+  String get location => GoRouteData.$location('/discover/filters');
+
+  @override
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
+
+  @override
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location, extra: _self.$extra);
+
+  @override
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
+}
+
+RouteBase get $placeRoute => GoRouteData.$route(
+  path: '/places/:slug',
+  hasOverriddenOnExit: false,
+  factory: $PlaceRoute._fromState,
+);
+
+mixin $PlaceRoute on GoRouteData {
+  static PlaceRoute _fromState(GoRouterState state) =>
+      PlaceRoute(slug: state.pathParameters['slug']!);
+
+  PlaceRoute get _self => this as PlaceRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/places/${Uri.encodeComponent(_self.slug)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $notificationsRoute => GoRouteData.$route(
+  path: '/notifications',
+  hasOverriddenOnExit: false,
+  factory: $NotificationsRoute._fromState,
+);
+
+mixin $NotificationsRoute on GoRouteData {
+  static NotificationsRoute _fromState(GoRouterState state) =>
+      const NotificationsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/notifications');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 RouteBase get $appShellRoute => StatefulShellRouteData.$route(
   factory: $AppShellRouteExtension._fromState,
   branches: [
@@ -291,10 +415,23 @@ mixin $AppointmentsRoute on GoRouteData {
 }
 
 mixin $DiscoverRoute on GoRouteData {
-  static DiscoverRoute _fromState(GoRouterState state) => const DiscoverRoute();
+  static DiscoverRoute _fromState(GoRouterState state) => DiscoverRoute(
+    q: state.uri.queryParameters['q'],
+    map:
+        _$convertMapValue('map', state.uri.queryParameters, _$boolConverter) ??
+        false,
+  );
+
+  DiscoverRoute get _self => this as DiscoverRoute;
 
   @override
-  String get location => GoRouteData.$location('/discover');
+  String get location => GoRouteData.$location(
+    '/discover',
+    queryParams: {
+      if (_self.q != null) 'q': _self.q,
+      if (_self.map != false) 'map': _self.map.toString(),
+    },
+  );
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -349,4 +486,24 @@ mixin $ProfileRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
+}
+
+bool _$boolConverter(String value) {
+  switch (value) {
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    default:
+      throw UnsupportedError('Cannot convert "$value" into a bool.');
+  }
 }

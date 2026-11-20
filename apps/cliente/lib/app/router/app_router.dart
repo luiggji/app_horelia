@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/shell/app_shell.dart';
 import 'package:horelia_cliente/app/shell/app_tab.dart';
@@ -6,11 +6,18 @@ import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/code_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
+import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
+import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
+import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
+import 'package:horelia_cliente/features/discover/ui/views/search_view.dart';
+import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
 import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
+import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_ui/horelia_ui.dart';
 
 part 'app_router.g.dart';
 
@@ -93,6 +100,82 @@ class PermissionRoute extends GoRouteData with $PermissionRoute {
       PermissionView(key: ValueKey(kind), kind: kind);
 }
 
+/// Buscar (CLI-14), over the tabs: `/discover/search?q=`.
+@TypedGoRoute<SearchRoute>(path: '/discover/search')
+class SearchRoute extends GoRouteData with $SearchRoute {
+  const SearchRoute({this.q});
+
+  final String? q;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      SearchView(query: q);
+}
+
+/// Filtros (CLI-13), a sheet over Descobrir. Push it with the search in
+/// `$extra`; it pops with the chosen `SearchFilters`.
+@TypedGoRoute<FiltersRoute>(path: '/discover/filters')
+class FiltersRoute extends GoRouteData with $FiltersRoute {
+  const FiltersRoute({this.$extra});
+
+  final FiltersArgs? $extra;
+
+  @override
+  Page<SearchFilters> buildPage(BuildContext context, GoRouterState state) =>
+      SheetPage<SearchFilters>(
+        key: state.pageKey,
+        builder: (_) => FiltersView(args: $extra ?? const FiltersArgs()),
+      );
+}
+
+/// The profile of a place: `/places/<slug>`. A placeholder until flow C of
+/// spec 002 brings the screens (CLI-20 to CLI-25).
+@TypedGoRoute<PlaceRoute>(path: '/places/:slug')
+class PlaceRoute extends GoRouteData with $PlaceRoute {
+  const PlaceRoute({required this.slug});
+
+  final String slug;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      ComingSoonScreen(title: AppLocalizations.of(context).placeSoonTitle);
+}
+
+/// Notificações. A placeholder until flow F of spec 002 (CLI-51).
+@TypedGoRoute<NotificationsRoute>(path: '/notifications')
+class NotificationsRoute extends GoRouteData with $NotificationsRoute {
+  const NotificationsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      ComingSoonScreen(title: AppLocalizations.of(context).notificationsLabel);
+}
+
+/// A route shown as a bottom sheet over the screen below it, which pops
+/// with a value.
+class SheetPage<T> extends Page<T> {
+  const SheetPage({required this.builder, super.key});
+
+  final WidgetBuilder builder;
+
+  @override
+  Route<T> createRoute(BuildContext context) => ModalBottomSheetRoute<T>(
+    settings: this,
+    builder: builder,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    modalBarrierColor: HoreliaColors.of(context).scrim,
+    sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: HoreliaMotion.sheet,
+            reverseDuration: HoreliaMotion.sheet,
+          ),
+  );
+}
+
 @TypedStatefulShellRoute<AppShellRoute>(
   branches: [
     TypedStatefulShellBranch<HomeBranch>(
@@ -147,8 +230,7 @@ class HomeRoute extends GoRouteData with $HomeRoute {
   const HomeRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      const ComingSoonView(tab: AppTab.home);
+  Widget build(BuildContext context, GoRouterState state) => const HomeView();
 }
 
 class AppointmentsRoute extends GoRouteData with $AppointmentsRoute {
@@ -159,12 +241,19 @@ class AppointmentsRoute extends GoRouteData with $AppointmentsRoute {
       const ComingSoonView(tab: AppTab.appointments);
 }
 
+/// Descobrir: `/discover?q=<search>&map=true`.
 class DiscoverRoute extends GoRouteData with $DiscoverRoute {
-  const DiscoverRoute();
+  const DiscoverRoute({this.q, this.map = false});
+
+  /// What to search for.
+  final String? q;
+
+  /// Opens on the map instead of the list.
+  final bool map;
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const ComingSoonView(tab: AppTab.discover);
+      DiscoverView(query: q, map: map);
 }
 
 class FavoritesRoute extends GoRouteData with $FavoritesRoute {

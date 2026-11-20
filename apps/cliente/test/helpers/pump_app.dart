@@ -23,3 +23,8 @@ extension PumpApp on WidgetTester {
     ),
   );
 }
+
+/// The delegates of the app's texts, for tests that build their own
+/// `MaterialApp`.
+const List<LocalizationsDelegate<Object?>> appLocalizationsDelegates =
+    AppLocalizations.localizationsDelegates;

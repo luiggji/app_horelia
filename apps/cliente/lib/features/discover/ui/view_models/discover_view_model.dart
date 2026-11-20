@@ -1,0 +1,169 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
+import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
+import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
+import 'package:horelia_cliente/features/discover/domain/entities/search_results.dart';
+import 'package:horelia_cliente/features/discover/domain/repositories/search_repository.dart';
+import 'package:horelia_cliente/features/discover/ui/view_models/discover_state.dart';
+import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
+import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+/// Descobrir (CLI-12 to CLI-16): the search, its filters, and the list or
+/// the map of what was found.
+class DiscoverViewModel extends Cubit<DiscoverState> {
+  DiscoverViewModel(this._search, this._favorites, AuthRepository auth)
+    : super(const DiscoverState.initial()) {
+    // The hearts depend on who is using the app: search again when it
+    // changes, once there is something on screen.
+    _session = auth.watchSession().listen((_) {
+      if (state is! DiscoverInitial) unawaited(retry());
+    });
+  }
+
+  final SearchRepository _search;
+  final FavoritesRepository _favorites;
+  late final StreamSubscription<AuthSession> _session;
+
+  @override
+  Future<void> close() async {
+    await _session.cancel();
+    await super.close();
+  }
+
+  // Only the answer of the latest search is shown.
+  int _request = 0;
+
+  /// Searches. What is not given stays as it was.
+  Future<void> search({
+    String? query,
+    SearchFilters? filters,
+    DiscoverLayout? layout,
+  }) async {
+    final request = ++_request;
+    final searched = (
+      query: query ?? state.query,
+      filters: filters ?? state.filters,
+      layout: layout ?? state.layout,
+    );
+    emit(
+      DiscoverState.loading(
+        query: searched.query,
+        filters: searched.filters,
+        layout: searched.layout,
+      ),
+    );
+    final result = await _search.search(searched.query, searched.filters);
+    if (isClosed || request != _request) return;
+    emit(switch (result) {
+      Success(:final value) when value.places.isEmpty => DiscoverState.empty(
+        query: searched.query,
+        filters: searched.filters,
+        layout: state.layout,
+        results: value,
+      ),
+      Success(:final value) => DiscoverState.success(
+        query: searched.query,
+        filters: searched.filters,
+        layout: state.layout,
+        results: value,
+        selectedPlaceId: value.places.first.id,
+      ),
+      Failure(:final failure) => DiscoverState.failure(
+        query: searched.query,
+        filters: searched.filters,
+        layout: state.layout,
+        failure: failure,
+      ),
+    });
+  }
+
+  /// Searches again with the same words and filters.
+  Future<void> retry() => search();
+
+  /// Shows the list or the map of the same results.
+  void setLayout(DiscoverLayout layout) => emit(state.copyWith(layout: layout));
+
+  /// Turns a quick filter on or off and searches again.
+  Future<void> toggleQuick(QuickFilter quick) {
+    final on = !state.isOn(quick);
+    final filters = state.filters;
+    return search(
+      filters: switch (quick) {
+        QuickFilter.availableToday => filters.copyWith(
+          when: on ? SearchWhen.today : SearchWhen.any,
+        ),
+        QuickFilter.nearest => filters.copyWith(
+          sort: on ? SearchSort.nearest : SearchSort.relevance,
+        ),
+        QuickFilter.bestRated => filters.copyWith(
+          sort: on ? SearchSort.bestRated : SearchSort.relevance,
+        ),
+        QuickFilter.openNow => filters.copyWith(openNow: on),
+      },
+    );
+  }
+
+  /// Back to no filter, keeping the words.
+  Future<void> clearFilters() => search(filters: const SearchFilters());
+
+  /// Any day instead of only today ("Ver os próximos dias", CLI-15b).
+  Future<void> showNextDays() =>
+      search(filters: state.filters.copyWith(when: SearchWhen.any));
+
+  /// Chooses a pin on the map.
+  void selectPlace(String placeId) {
+    if (state case final DiscoverSuccess current) {
+      emit(current.copyWith(selectedPlaceId: placeId));
+    }
+  }
+
+  /// Saves or removes a place. The heart changes at once and goes back if
+  /// the place could not be saved.
+  Future<FavoriteToggle> toggleFavorite(String placeId) async {
+    final before = state;
+    if (before is! DiscoverSuccess) return FavoriteToggle.failed;
+    final wasFavorite = before.results.places
+        .firstWhere((place) => place.id == placeId)
+        .isFavorite;
+    _mark(placeId, favorite: !wasFavorite);
+    final result = await _favorites.toggle(placeId);
+    if (isClosed) return FavoriteToggle.failed;
+    switch (result) {
+      case Success(:final value):
+        _mark(placeId, favorite: value);
+        return FavoriteToggle.done;
+      case Failure(:final failure):
+        _mark(placeId, favorite: wasFavorite);
+        return failure is UnauthenticatedFailure
+            ? FavoriteToggle.needsSignIn
+            : FavoriteToggle.failed;
+    }
+  }
+
+  void _mark(String placeId, {required bool favorite}) {
+    if (state case final DiscoverSuccess current) {
+      emit(
+        current.copyWith(
+          results: _marked(current.results, placeId, favorite: favorite),
+        ),
+      );
+    }
+  }
+
+  SearchResults _marked(
+    SearchResults results,
+    String placeId, {
+    required bool favorite,
+  }) => results.copyWith(
+    places: [
+      for (final place in results.places)
+        if (place.id == placeId)
+          place.copyWith(isFavorite: favorite)
+        else
+          place,
+    ],
+  );
+}

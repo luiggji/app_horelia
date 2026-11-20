@@ -98,4 +98,19 @@ void main() {
     );
     expect(demo.session.value, DemoSession.none);
   });
+
+  test('tells whoever watches about each change of session', () async {
+    final seen = <AuthSession>[];
+    final watching = repository.watchSession().listen(seen.add);
+
+    await repository.continueAsGuest();
+    demo.session.value = DemoSession.signedIn;
+    demo.session.value = DemoSession.none;
+    await pumpEventQueue();
+    await watching.cancel();
+    demo.session.value = DemoSession.guest;
+    await pumpEventQueue();
+
+    expect(seen, [AuthSession.guest, AuthSession.signedIn, AuthSession.none]);
+  });
 }

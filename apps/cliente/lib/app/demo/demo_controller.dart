@@ -42,7 +42,12 @@ class DemoController {
   DemoController({
     this.latency = const Duration(milliseconds: 400),
     this.loadingLatency = const Duration(minutes: 5),
+    this.clock = const SystemClock(),
   });
+
+  /// The "now" of the demonstration: its dates are relative to it (today,
+  /// tomorrow), so the data never looks old. Tests fix it.
+  final Clock clock;
 
   /// The usual wait of an answer, so loading skeletons show.
   final Duration latency;

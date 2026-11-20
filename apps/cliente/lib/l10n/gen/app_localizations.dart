@@ -753,6 +753,546 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Conferindo o código…'**
   String get codeChecking;
+
+  /// CLI-10, saudação com o primeiro nome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Olá, {name}!'**
+  String homeGreeting(String name);
+
+  /// CLI-11, saudação da convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem-vinda!'**
+  String get homeGreetingGuest;
+
+  /// CLI-10, abaixo da saudação.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que vamos cuidar hoje?'**
+  String get homeSubtitle;
+
+  /// Texto do campo de busca.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar serviços ou lugares'**
+  String get searchHint;
+
+  /// Botão que apaga o texto da busca.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar busca'**
+  String get searchClear;
+
+  /// Nome da fileira de nichos, para leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipos de serviço'**
+  String get nichesLabel;
+
+  /// CLI-10, frase do destaque.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu tempo também é beleza'**
+  String get homeBannerTitle;
+
+  /// CLI-10, ação do destaque.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendar agora'**
+  String get homeBannerAction;
+
+  /// CLI-10, título da seção.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu próximo horário'**
+  String get homeNextAppointment;
+
+  /// Link que abre a lista completa.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todos'**
+  String get seeAll;
+
+  /// CLI-10, título da seção.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendar de novo'**
+  String get homeBookAgain;
+
+  /// CLI-10, botão de agendar de novo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetir'**
+  String get repeat;
+
+  /// O mesmo botão, para leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetir {service} em {place}'**
+  String repeatLabel(String service, String place);
+
+  /// CLI-10 e CLI-11, título da seção.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perto de você'**
+  String get homeNearby;
+
+  /// Link que abre o Descobrir no mapa.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver no mapa'**
+  String get seeOnMap;
+
+  /// CLI-11, convite para criar conta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre para agendar'**
+  String get homeGuestTitle;
+
+  /// CLI-11, convite para criar conta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie sua conta em segundos e acompanhe seus horários.'**
+  String get homeGuestMessage;
+
+  /// Botão e link curtos que abrem o login.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get signInShort;
+
+  /// Sino do Início, sem aviso novo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notificações'**
+  String get notificationsLabel;
+
+  /// Sino do Início, com avisos novos.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Notificações, 1 não lida} other{Notificações, {count} não lidas}}'**
+  String notificationsUnread(int count);
+
+  /// Foto do Início que abre o perfil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu perfil'**
+  String get myProfile;
+
+  /// Início sem lugares na região.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há lugares por perto'**
+  String get homeNoPlacesTitle;
+
+  /// Início sem lugares na região.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estamos chegando à sua região. Volte em breve para ver os primeiros lugares.'**
+  String get homeNoPlacesMessage;
+
+  /// Cartão do próximo horário: lugar e quem atende.
+  ///
+  /// In pt, this message translates to:
+  /// **'{place} · com {professional}'**
+  String appointmentWith(String place, String professional);
+
+  /// Etiqueta do agendamento confirmado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmado'**
+  String get statusConfirmed;
+
+  /// Etiqueta do pedido que o salão ainda não confirmou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando confirmação'**
+  String get statusPending;
+
+  /// Dia relativo, em minúsculas.
+  ///
+  /// In pt, this message translates to:
+  /// **'hoje'**
+  String get dayToday;
+
+  /// Dia relativo, em minúsculas.
+  ///
+  /// In pt, this message translates to:
+  /// **'amanhã'**
+  String get dayTomorrow;
+
+  /// Dia da semana por extenso, em minúsculas. d1 é segunda.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day, select, d1{segunda} d2{terça} d3{quarta} d4{quinta} d5{sexta} d6{sábado} other{domingo}}'**
+  String weekdayName(String day);
+
+  /// Próximo horário livre: "hoje às 16:30".
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} às {time}'**
+  String slotAt(String day, String time);
+
+  /// Dia e hora de um agendamento: "Hoje, às 16:00".
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, às {time}'**
+  String dayCommaTime(String day, String time);
+
+  /// Cartão de lugar, antes do horário livre.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo horário:'**
+  String get placeNextSlot;
+
+  /// Nota do lugar, para leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Nota {rating} de 5, 1 avaliação} other{Nota {rating} de 5, {count} avaliações}}'**
+  String placeRatingLabel(String rating, int count);
+
+  /// Coração do cartão, lugar ainda não salvo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Favoritar {name}'**
+  String favoriteAdd(String name);
+
+  /// Coração do cartão, lugar já salvo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar {name} dos favoritos'**
+  String favoriteRemove(String name);
+
+  /// Distância curta.
+  ///
+  /// In pt, this message translates to:
+  /// **'{meters} m'**
+  String distanceInMeters(int meters);
+
+  /// Distância em quilômetros, já com vírgula.
+  ///
+  /// In pt, this message translates to:
+  /// **'{km} km'**
+  String distanceInKm(String km);
+
+  /// Nome do alternador do Descobrir, para leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver em lista ou em mapa'**
+  String get discoverViewToggle;
+
+  /// Alternador do Descobrir.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista'**
+  String get viewList;
+
+  /// Alternador do Descobrir.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mapa'**
+  String get viewMap;
+
+  /// Botão e título dos filtros.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtros'**
+  String get filtersLabel;
+
+  /// Botão dos filtros quando há filtro ligado.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Filtros, 1 em uso} other{Filtros, {count} em uso}}'**
+  String filtersActive(int count);
+
+  /// Nome da fileira de filtros rápidos, para leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtros rápidos'**
+  String get quickFiltersLabel;
+
+  /// Filtro rápido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário hoje'**
+  String get quickToday;
+
+  /// Filtro rápido e ordem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais perto'**
+  String get quickNearest;
+
+  /// Filtro rápido e ordem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Melhor avaliados'**
+  String get quickBestRated;
+
+  /// Filtro rápido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberto agora'**
+  String get quickOpenNow;
+
+  /// Quantos lugares a busca achou.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 lugar} other{{count} lugares}}'**
+  String placesCount(int count);
+
+  /// CLI-15a, para leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscando lugares'**
+  String get discoverSearching;
+
+  /// CLI-15b.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum horário livre hoje'**
+  String get emptyTodayTitle;
+
+  /// CLI-15b, com o que foi buscado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os lugares com {query} em {city} já estão com a agenda de hoje cheia.'**
+  String emptyTodayMessage(String query, String city);
+
+  /// CLI-15b, sem texto na busca.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os lugares em {city} já estão com a agenda de hoje cheia.'**
+  String emptyTodayMessageNoQuery(String city);
+
+  /// CLI-15b, tira o filtro de hoje.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver os próximos dias'**
+  String get emptyTodayAction;
+
+  /// Busca sem resultado, sem o filtro de hoje.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada encontrado por aqui'**
+  String get emptySearchTitle;
+
+  /// Busca sem resultado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não achamos lugares com “{query}” em {city}. Confira o nome ou tire algum filtro.'**
+  String emptySearchMessage(String query, String city);
+
+  /// Busca sem resultado e sem texto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não achamos lugares em {city} com esses filtros.'**
+  String emptySearchMessageNoQuery(String city);
+
+  /// Tira todos os filtros da busca.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar filtros'**
+  String get clearFilters;
+
+  /// CLI-15b, acima das buscas sugeridas.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com horário hoje por aqui'**
+  String get emptyAlternatives;
+
+  /// CLI-15d, segunda saída.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar para o Início'**
+  String get backToHome;
+
+  /// CLI-16, descrição do mapa.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Mapa de {city} com 1 lugar marcado} other{Mapa de {city} com {count} lugares marcados}}'**
+  String mapLabel(String city, int count);
+
+  /// CLI-16.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar nesta área'**
+  String get mapSearchArea;
+
+  /// CLI-16.
+  ///
+  /// In pt, this message translates to:
+  /// **'Centralizar em mim'**
+  String get mapLocate;
+
+  /// CLI-16.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está aqui'**
+  String get mapYouAreHere;
+
+  /// CLI-16, marcador escolhido.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, selecionado'**
+  String mapSelected(String name);
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar filtros'**
+  String get filtersClose;
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordenar por'**
+  String get filterSort;
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relevância'**
+  String get sortRelevance;
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menor preço'**
+  String get sortLowestPrice;
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando'**
+  String get filterWhen;
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje'**
+  String get whenToday;
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Amanhã'**
+  String get whenTomorrow;
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Distância de você'**
+  String get filterDistance;
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faixa de preço'**
+  String get filterPrice;
+
+  /// CLI-13, faixa de preço escolhida.
+  ///
+  /// In pt, this message translates to:
+  /// **'{min} a {max}'**
+  String priceRange(String min, String max);
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atende a domicílio'**
+  String get filterHomeService;
+
+  /// CLI-13.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acessível para cadeira de rodas'**
+  String get filterWheelchair;
+
+  /// CLI-13, rodapé.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar'**
+  String get filtersClear;
+
+  /// CLI-13, enquanto conta os lugares.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver lugares'**
+  String get filtersApply;
+
+  /// CLI-13, botão que aplica.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Ver 1 lugar} other{Ver {count} lugares}}'**
+  String filtersApplyCount(int count);
+
+  /// CLI-13, quando nada combina.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lugar com esses filtros'**
+  String get filtersApplyNone;
+
+  /// CLI-14.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get searchServices;
+
+  /// CLI-14.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugares'**
+  String get searchPlaces;
+
+  /// CLI-14.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscas recentes'**
+  String get searchRecent;
+
+  /// CLI-14, apaga as buscas recentes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar'**
+  String get searchClearRecent;
+
+  /// CLI-14, ao lado do serviço sugerido.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{{niche} · 1 lugar} other{{niche} · {count} lugares}}'**
+  String serviceSuggestionInfo(String niche, int count);
+
+  /// CLI-14, sem sugestão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada com “{query}” por enquanto. Confira se o nome está certo ou busque assim mesmo.'**
+  String searchNothing(String query);
+
+  /// CLI-14, busca exatamente o que foi digitado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar por “{query}”'**
+  String searchFor(String query);
+
+  /// Tela provisória de um fluxo que ainda não entrou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta parte do app chega em breve.'**
+  String get comingSoonScreen;
+
+  /// CLI-10, link do lembrete de manutenção.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver horários'**
+  String get homeReminderAction;
+
+  /// Título provisório do perfil do lugar, até o fluxo C.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil do lugar'**
+  String get placeSoonTitle;
 }
 
 class _AppLocalizationsDelegate

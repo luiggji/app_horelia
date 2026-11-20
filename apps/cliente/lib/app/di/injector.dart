@@ -3,9 +3,13 @@ import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/features/auth/auth_di.dart';
+import 'package:horelia_cliente/features/discover/discover_di.dart';
+import 'package:horelia_cliente/features/favorites/favorites_di.dart';
+import 'package:horelia_cliente/features/home/home_di.dart';
 import 'package:horelia_cliente/features/onboarding/onboarding_di.dart';
 import 'package:horelia_cliente/features/permissions/permissions_di.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
+import 'package:horelia_core/horelia_core.dart';
 
 /// The app's service locator. Views read their ViewModel from it; everything
 /// else receives its dependencies through the constructor.
@@ -16,18 +20,24 @@ final GetIt getIt = GetIt.instance;
 void configureDependencies({
   required AppFlavor flavor,
   Analytics analytics = const DisabledAnalytics(),
+  Clock clock = const SystemClock(),
   GetIt? container,
 }) {
   final locator = (container ?? getIt)
     ..registerSingleton<AppFlavor>(flavor)
     ..registerSingleton<Analytics>(analytics)
+    // "Now" for relative days (hoje, amanhã); tests fix it.
+    ..registerSingleton<Clock>(clock)
     // Demonstration data of spec 002 until each epic brings the real data.
     ..registerSingleton<DemoController>(
-      DemoController(),
+      DemoController(clock: clock),
       dispose: (controller) => controller.dispose(),
     );
   registerAuthFeature(locator);
   registerOnboardingFeature(locator);
+  registerFavoritesFeature(locator);
+  registerHomeFeature(locator);
+  registerDiscoverFeature(locator);
   registerPermissionsFeature(locator);
   registerSplashFeature(locator);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -11,6 +12,9 @@ extension RouterLocation on GoRouter {
 
 /// The stand-in screen of the route [name], shown after `go` or `push`.
 Finder routeShown(String name) => find.text('route:$name');
+
+/// What the stand-in of the filters sheet answers when tapped.
+const SearchFilters filtersFromSheet = SearchFilters(maxDistanceKm: 3);
 
 extension PumpRouted on WidgetTester {
   /// Pumps [page] at `/start` among stand-ins for the app's routes, so a test
@@ -37,6 +41,30 @@ extension PumpRouted on WidgetTester {
           builder: (_, state) => stand(state.pathParameters['kind']!),
         ),
         GoRoute(path: '/home', builder: (_, _) => stand('home')),
+        GoRoute(
+          path: '/appointments',
+          builder: (_, _) => stand('appointments'),
+        ),
+        GoRoute(path: '/profile', builder: (_, _) => stand('profile')),
+        GoRoute(
+          path: '/notifications',
+          builder: (_, _) => stand('notifications'),
+        ),
+        GoRoute(path: '/discover', builder: (_, _) => stand('discover')),
+        GoRoute(path: '/discover/search', builder: (_, _) => stand('search')),
+        GoRoute(
+          path: '/discover/filters',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.pop(filtersFromSheet),
+              child: const Text('route:filters'),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/places/:slug',
+          builder: (_, state) => stand('place ${state.pathParameters['slug']}'),
+        ),
       ],
     );
     addTearDown(router.dispose);

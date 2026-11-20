@@ -1,0 +1,277 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
+import 'package:horelia_cliente/features/home/ui/view_models/home_state.dart';
+import 'package:horelia_cliente/features/home/ui/view_models/home_view_model.dart';
+import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/flow_b_fixtures.dart';
+import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/pump_routed.dart';
+
+class _MockHomeViewModel extends MockCubit<HomeState> implements HomeViewModel;
+
+void main() {
+  late _MockHomeViewModel viewModel;
+
+  setUp(() {
+    viewModel = _MockHomeViewModel();
+    when(() => viewModel.state).thenReturn(HomeState.success(guestFeed));
+    when(() => viewModel.load()).thenAnswer((_) async {});
+    when(() => viewModel.toggleFavorite(any()))
+        .thenAnswer((_) async => FavoriteToggle.done);
+    getIt
+      ..registerFactory<HomeViewModel>(() => viewModel)
+      ..registerSingleton<Clock>(fixedClock);
+  });
+
+  tearDown(getIt.reset);
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('loads on opening and shows the skeleton meanwhile', (
+    tester,
+  ) async {
+    when(() => viewModel.state).thenReturn(const HomeState.loading());
+    await tester.pumpRouted(const HomeView());
+
+    verify(() => viewModel.load()).called(1);
+    expect(find.byType(HPlaceCardSkeleton), findsWidgets);
+    expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+  });
+
+  testWidgets('offers a retry when it fails', (tester) async {
+    when(() => viewModel.state)
+        .thenReturn(const HomeState.failure(NetworkFailure()));
+    await tester.pumpRouted(const HomeView());
+
+    expect(find.text(l10n.errorOfflineTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.tryAgain));
+    verify(() => viewModel.load()).called(2);
+  });
+
+  group('a guest', () {
+    testWidgets('is greeted and invited to sign in', (tester) async {
+      await tester.pumpRouted(const HomeView());
+
+      expect(find.text(l10n.homeGreetingGuest), findsOneWidget);
+      expect(find.text(l10n.homeSubtitle), findsNothing);
+      expect(find.text(l10n.homeGuestTitle), findsOneWidget);
+      expect(find.byType(HHeroBanner), findsNothing);
+      expect(find.text(l10n.homeNextAppointment), findsNothing);
+    });
+
+    testWidgets('opens the sign-in from the top or from the invitation', (
+      tester,
+    ) async {
+      final router = await tester.pumpRouted(const HomeView());
+
+      await tester.tap(find.widgetWithText(HLink, l10n.signInShort));
+      await tester.pumpAndSettle();
+      expect(routeShown('sign-in'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(HButton, l10n.signInShort));
+      await tester.pumpAndSettle();
+      expect(routeShown('sign-in'), findsOneWidget);
+    });
+
+    testWidgets('is sent to the sign-in when she taps a heart', (tester) async {
+      when(() => viewModel.toggleFavorite('studio'))
+          .thenAnswer((_) async => FavoriteToggle.needsSignIn);
+      await tester.pumpRouted(const HomeView());
+
+      final heart = find.bySemanticsLabel(l10n.favoriteAdd(studio.name));
+      await tester.ensureVisible(heart);
+      await tester.pumpAndSettle();
+      await tester.tap(heart);
+      await tester.pumpAndSettle();
+
+      expect(routeShown('sign-in'), findsOneWidget);
+    });
+  });
+
+  group('with an account', () {
+    setUp(
+      () =>
+          when(() => viewModel.state)
+              .thenReturn(HomeState.success(accountFeed)),
+    );
+
+    testWidgets('shows her name, her next time and what to repeat', (
+      tester,
+    ) async {
+      await tester.pumpRouted(const HomeView());
+
+      expect(find.text(l10n.homeGreeting('Marina')), findsOneWidget);
+      expect(find.text(l10n.homeSubtitle), findsOneWidget);
+      expect(find.text(l10n.homeGuestTitle), findsNothing);
+      expect(find.byType(HHeroBanner), findsOneWidget);
+      expect(find.text('Manicure em gel'), findsOneWidget);
+      expect(find.text('Hoje, às 16:00'), findsOneWidget);
+      expect(
+        find.text(l10n.appointmentWith('Studio Bela Flor', 'Bianca')),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.statusConfirmed), findsOneWidget);
+    });
+
+    testWidgets('the bell says how many are unread and opens them', (
+      tester,
+    ) async {
+      await tester.pumpRouted(const HomeView());
+
+      await tester.tap(find.bySemanticsLabel(l10n.notificationsUnread(2)));
+      await tester.pumpAndSettle();
+      expect(routeShown('notifications'), findsOneWidget);
+    });
+
+    testWidgets('the photo opens the profile', (tester) async {
+      final router = await tester.pumpRouted(const HomeView());
+
+      await tester.tap(find.bySemanticsLabel(l10n.myProfile));
+      await tester.pumpAndSettle();
+      expect(router.uri.path, '/profile');
+    });
+
+    testWidgets('without a photo, an icon opens the profile', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        HomeState.success(
+          accountFeed.copyWith(avatarRef: null, unreadNotifications: 0),
+        ),
+      );
+      final router = await tester.pumpRouted(const HomeView());
+
+      expect(find.bySemanticsLabel(l10n.notificationsLabel), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel(l10n.myProfile));
+      await tester.pumpAndSettle();
+      expect(router.uri.path, '/profile');
+    });
+
+    testWidgets('the banner opens Descobrir', (tester) async {
+      final router = await tester.pumpRouted(const HomeView());
+
+      await tester.tap(find.byType(HHeroBanner));
+      await tester.pumpAndSettle();
+      expect(router.uri.toString(), '/discover');
+    });
+
+    testWidgets('the next time and "ver todos" open Agendamentos', (
+      tester,
+    ) async {
+      final router = await tester.pumpRouted(const HomeView());
+
+      await tapText(tester, l10n.seeAll);
+      expect(router.uri.path, '/appointments');
+
+      router.go('/start');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Manicure em gel');
+      expect(router.uri.path, '/appointments');
+    });
+
+    testWidgets('"repetir" and the reminder open the place', (tester) async {
+      final router = await tester.pumpRouted(const HomeView());
+
+      await tapText(tester, l10n.repeat);
+      expect(routeShown('place espaco-dalia'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      await tapText(tester, l10n.homeReminderAction);
+      expect(routeShown('place atelie-iris'), findsOneWidget);
+    });
+
+    testWidgets('a waiting request shows its own tag', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        HomeState.success(
+          accountFeed.copyWith(
+            nextAppointment: accountFeed.nextAppointment!.copyWith(
+              status: AppointmentStatus.pending,
+              professionalName: null,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpRouted(const HomeView());
+
+      expect(find.text(l10n.statusPending), findsOneWidget);
+      expect(find.text('Studio Bela Flor'), findsWidgets);
+    });
+  });
+
+  testWidgets('the search and the types of service lead to Descobrir', (
+    tester,
+  ) async {
+    final router = await tester.pumpRouted(const HomeView());
+
+    await tester.tap(find.text(l10n.searchHint));
+    await tester.pumpAndSettle();
+    expect(routeShown('search'), findsOneWidget);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unhas'));
+    await tester.pumpAndSettle();
+    expect(router.uri.toString(), '/discover?q=Unhas');
+  });
+
+  testWidgets('lists the places nearby, each opening its profile', (
+    tester,
+  ) async {
+    final router = await tester.pumpRouted(const HomeView());
+
+    await tapText(tester, l10n.seeOnMap);
+    expect(router.uri.toString(), '/discover?map=true');
+
+    router.go('/start');
+    await tester.pumpAndSettle();
+    await tapText(tester, studio.name);
+    expect(routeShown('place studio-bela-flor'), findsOneWidget);
+  });
+
+  testWidgets('a heart asks the view model', (tester) async {
+    await tester.pumpRouted(const HomeView());
+
+    final heart = find.bySemanticsLabel(l10n.favoriteRemove(dalia.name));
+    await tester.ensureVisible(heart);
+    await tester.pumpAndSettle();
+    await tester.tap(heart);
+    await tester.pumpAndSettle();
+
+    verify(() => viewModel.toggleFavorite('dalia')).called(1);
+    expect(routeShown('sign-in'), findsNothing);
+  });
+
+  testWidgets('says so when there is no place nearby yet', (tester) async {
+    when(() => viewModel.state)
+        .thenReturn(HomeState.empty(guestFeed.copyWith(nearby: const [])));
+    await tester.pumpRouted(const HomeView());
+
+    expect(find.textContaining(l10n.homeNoPlacesTitle), findsOneWidget);
+    expect(find.text(l10n.seeOnMap), findsNothing);
+    expect(find.byType(HPlaceCard), findsNothing);
+  });
+
+  testWidgets('draws the line under the top once it scrolls', (tester) async {
+    when(() => viewModel.state).thenReturn(HomeState.success(accountFeed));
+    await tester.pumpRouted(const HomeView());
+    expect(tester.widget<HBrandBar>(find.byType(HBrandBar)).divider, isFalse);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.pump();
+    expect(tester.widget<HBrandBar>(find.byType(HBrandBar)).divider, isTrue);
+  });
+}

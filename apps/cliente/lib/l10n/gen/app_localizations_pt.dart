@@ -370,4 +370,377 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get codeChecking => 'Conferindo o código…';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Olá, $name!';
+  }
+
+  @override
+  String get homeGreetingGuest => 'Bem-vinda!';
+
+  @override
+  String get homeSubtitle => 'O que vamos cuidar hoje?';
+
+  @override
+  String get searchHint => 'Buscar serviços ou lugares';
+
+  @override
+  String get searchClear => 'Limpar busca';
+
+  @override
+  String get nichesLabel => 'Tipos de serviço';
+
+  @override
+  String get homeBannerTitle => 'Seu tempo também é beleza';
+
+  @override
+  String get homeBannerAction => 'Agendar agora';
+
+  @override
+  String get homeNextAppointment => 'Seu próximo horário';
+
+  @override
+  String get seeAll => 'Ver todos';
+
+  @override
+  String get homeBookAgain => 'Agendar de novo';
+
+  @override
+  String get repeat => 'Repetir';
+
+  @override
+  String repeatLabel(String service, String place) {
+    return 'Repetir $service em $place';
+  }
+
+  @override
+  String get homeNearby => 'Perto de você';
+
+  @override
+  String get seeOnMap => 'Ver no mapa';
+
+  @override
+  String get homeGuestTitle => 'Entre para agendar';
+
+  @override
+  String get homeGuestMessage =>
+      'Crie sua conta em segundos e acompanhe seus horários.';
+
+  @override
+  String get signInShort => 'Entrar';
+
+  @override
+  String get notificationsLabel => 'Notificações';
+
+  @override
+  String notificationsUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notificações, $count não lidas',
+      one: 'Notificações, 1 não lida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myProfile => 'Meu perfil';
+
+  @override
+  String get homeNoPlacesTitle => 'Ainda não há lugares por perto';
+
+  @override
+  String get homeNoPlacesMessage =>
+      'Estamos chegando à sua região. Volte em breve para ver os primeiros lugares.';
+
+  @override
+  String appointmentWith(String place, String professional) {
+    return '$place · com $professional';
+  }
+
+  @override
+  String get statusConfirmed => 'Confirmado';
+
+  @override
+  String get statusPending => 'Aguardando confirmação';
+
+  @override
+  String get dayToday => 'hoje';
+
+  @override
+  String get dayTomorrow => 'amanhã';
+
+  @override
+  String weekdayName(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'segunda',
+      'd2': 'terça',
+      'd3': 'quarta',
+      'd4': 'quinta',
+      'd5': 'sexta',
+      'd6': 'sábado',
+      'other': 'domingo',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String slotAt(String day, String time) {
+    return '$day às $time';
+  }
+
+  @override
+  String dayCommaTime(String day, String time) {
+    return '$day, às $time';
+  }
+
+  @override
+  String get placeNextSlot => 'Próximo horário:';
+
+  @override
+  String placeRatingLabel(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nota $rating de 5, $count avaliações',
+      one: 'Nota $rating de 5, 1 avaliação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteAdd(String name) {
+    return 'Favoritar $name';
+  }
+
+  @override
+  String favoriteRemove(String name) {
+    return 'Tirar $name dos favoritos';
+  }
+
+  @override
+  String distanceInMeters(int meters) {
+    return '$meters m';
+  }
+
+  @override
+  String distanceInKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get discoverViewToggle => 'Ver em lista ou em mapa';
+
+  @override
+  String get viewList => 'Lista';
+
+  @override
+  String get viewMap => 'Mapa';
+
+  @override
+  String get filtersLabel => 'Filtros';
+
+  @override
+  String filtersActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Filtros, $count em uso',
+      one: 'Filtros, 1 em uso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickFiltersLabel => 'Filtros rápidos';
+
+  @override
+  String get quickToday => 'Horário hoje';
+
+  @override
+  String get quickNearest => 'Mais perto';
+
+  @override
+  String get quickBestRated => 'Melhor avaliados';
+
+  @override
+  String get quickOpenNow => 'Aberto agora';
+
+  @override
+  String placesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lugares',
+      one: '1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get discoverSearching => 'Buscando lugares';
+
+  @override
+  String get emptyTodayTitle => 'Nenhum horário livre hoje';
+
+  @override
+  String emptyTodayMessage(String query, String city) {
+    return 'Os lugares com $query em $city já estão com a agenda de hoje cheia.';
+  }
+
+  @override
+  String emptyTodayMessageNoQuery(String city) {
+    return 'Os lugares em $city já estão com a agenda de hoje cheia.';
+  }
+
+  @override
+  String get emptyTodayAction => 'Ver os próximos dias';
+
+  @override
+  String get emptySearchTitle => 'Nada encontrado por aqui';
+
+  @override
+  String emptySearchMessage(String query, String city) {
+    return 'Não achamos lugares com “$query” em $city. Confira o nome ou tire algum filtro.';
+  }
+
+  @override
+  String emptySearchMessageNoQuery(String city) {
+    return 'Não achamos lugares em $city com esses filtros.';
+  }
+
+  @override
+  String get clearFilters => 'Limpar filtros';
+
+  @override
+  String get emptyAlternatives => 'Com horário hoje por aqui';
+
+  @override
+  String get backToHome => 'Voltar para o Início';
+
+  @override
+  String mapLabel(String city, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mapa de $city com $count lugares marcados',
+      one: 'Mapa de $city com 1 lugar marcado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapSearchArea => 'Buscar nesta área';
+
+  @override
+  String get mapLocate => 'Centralizar em mim';
+
+  @override
+  String get mapYouAreHere => 'Você está aqui';
+
+  @override
+  String mapSelected(String name) {
+    return '$name, selecionado';
+  }
+
+  @override
+  String get filtersClose => 'Fechar filtros';
+
+  @override
+  String get filterSort => 'Ordenar por';
+
+  @override
+  String get sortRelevance => 'Relevância';
+
+  @override
+  String get sortLowestPrice => 'Menor preço';
+
+  @override
+  String get filterWhen => 'Quando';
+
+  @override
+  String get whenToday => 'Hoje';
+
+  @override
+  String get whenTomorrow => 'Amanhã';
+
+  @override
+  String get filterDistance => 'Distância de você';
+
+  @override
+  String get filterPrice => 'Faixa de preço';
+
+  @override
+  String priceRange(String min, String max) {
+    return '$min a $max';
+  }
+
+  @override
+  String get filterHomeService => 'Atende a domicílio';
+
+  @override
+  String get filterWheelchair => 'Acessível para cadeira de rodas';
+
+  @override
+  String get filtersClear => 'Limpar';
+
+  @override
+  String get filtersApply => 'Ver lugares';
+
+  @override
+  String filtersApplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count lugares',
+      one: 'Ver 1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filtersApplyNone => 'Nenhum lugar com esses filtros';
+
+  @override
+  String get searchServices => 'Serviços';
+
+  @override
+  String get searchPlaces => 'Lugares';
+
+  @override
+  String get searchRecent => 'Buscas recentes';
+
+  @override
+  String get searchClearRecent => 'Limpar';
+
+  @override
+  String serviceSuggestionInfo(String niche, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$niche · $count lugares',
+      one: '$niche · 1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchNothing(String query) {
+    return 'Nada com “$query” por enquanto. Confira se o nome está certo ou busque assim mesmo.';
+  }
+
+  @override
+  String searchFor(String query) {
+    return 'Buscar por “$query”';
+  }
+
+  @override
+  String get comingSoonScreen => 'Esta parte do app chega em breve.';
+
+  @override
+  String get homeReminderAction => 'Ver horários';
+
+  @override
+  String get placeSoonTitle => 'Perfil do lugar';
 }

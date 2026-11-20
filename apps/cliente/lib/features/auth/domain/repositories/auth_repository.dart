@@ -7,6 +7,10 @@ abstract interface class AuthRepository {
   /// The current session.
   Future<Result<AuthSession>> currentSession();
 
+  /// Every change of the session from now on (signed in, signed out, guest),
+  /// so screens that depend on who is using the app can reload.
+  Stream<AuthSession> watchSession();
+
   /// The method used last time on this device, if any.
   Future<Result<SignInMethod?>> lastSignInMethod();
 

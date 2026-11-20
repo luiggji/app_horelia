@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_account.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
@@ -23,6 +25,17 @@ class DemoAuthRepository implements AuthRepository {
 
   @override
   Future<Result<AuthSession>> currentSession() => _demo.respond(() => _session);
+
+  @override
+  Stream<AuthSession> watchSession() {
+    late final StreamController<AuthSession> changes;
+    void forward() => changes.add(_session);
+    changes = StreamController<AuthSession>.broadcast(
+      onListen: () => _demo.session.addListener(forward),
+      onCancel: () => _demo.session.removeListener(forward),
+    );
+    return changes.stream;
+  }
 
   @override
   Future<Result<SignInMethod?>> lastSignInMethod() =>
