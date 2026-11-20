@@ -13,6 +13,8 @@ class HPressable extends StatefulWidget {
     required this.builder,
     required this.onPressed,
     this.selected,
+    this.toggled,
+    this.checked,
     this.semanticLabel,
     this.isButton = true,
     super.key,
@@ -27,7 +29,14 @@ class HPressable extends StatefulWidget {
   /// Whether the control is chosen, for chips, tabs and items.
   final bool? selected;
 
-  /// Replaces the label read from the children, when they have no text.
+  /// Whether a switch or a favorite is on, for screen readers.
+  final bool? toggled;
+
+  /// Whether a checkbox is marked, for screen readers.
+  final bool? checked;
+
+  /// What screen readers say. It replaces whatever the children would read:
+  /// with a label, nothing inside is announced on its own.
   final String? semanticLabel;
 
   /// Whether screen readers announce it as a button.
@@ -69,6 +78,8 @@ class _HPressableState extends State<HPressable> {
         button: widget.isButton,
         enabled: _enabled,
         selected: widget.selected,
+        toggled: widget.toggled,
+        checked: widget.checked,
         label: widget.semanticLabel,
         child: FocusableActionDetector(
           enabled: _enabled,
@@ -91,7 +102,10 @@ class _HPressableState extends State<HPressable> {
             onTapUp: _enabled ? (_) => _setPressed(false) : null,
             onTapCancel: _enabled ? () => _setPressed(false) : null,
             onTap: widget.onPressed,
-            child: widget.builder(context, states),
+            // With a label of its own, the content is only a picture of it.
+            child: widget.semanticLabel == null
+                ? widget.builder(context, states)
+                : ExcludeSemantics(child: widget.builder(context, states)),
           ),
         ),
       ),

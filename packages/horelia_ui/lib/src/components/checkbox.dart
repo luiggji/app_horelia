@@ -33,37 +33,35 @@ class HCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
-    return Semantics(
+    return HPressable(
+      isButton: false,
       checked: value,
-      label: semanticLabel,
-      child: HPressable(
-        isButton: false,
-        onPressed: onChanged == null ? null : () => onChanged!(!value),
-        builder: (context, states) => SizedBox.square(
-          dimension: HoreliaSizes.touchTarget,
-          child: Center(
-            child: AnimatedContainer(
-              duration: HoreliaMotion.of(context, HoreliaMotion.tap),
-              width: boxSize,
-              height: boxSize,
-              decoration: BoxDecoration(
-                color: value ? colors.raspberry : colors.surface,
-                borderRadius: BorderRadius.circular(7),
-                border: value
-                    ? null
-                    : Border.all(
-                        color: colors.taupe,
-                        width: HoreliaSizes.strokeEmphasis,
-                      ),
-              ),
-              child: value
-                  ? Icon(
-                      HoreliaIcons.selected,
-                      size: HoreliaSizes.iconSm,
-                      color: colors.white,
-                    )
-                  : null,
+      semanticLabel: semanticLabel,
+      onPressed: onChanged == null ? null : () => onChanged!(!value),
+      builder: (context, states) => SizedBox.square(
+        dimension: HoreliaSizes.touchTarget,
+        child: Center(
+          child: AnimatedContainer(
+            duration: HoreliaMotion.of(context, HoreliaMotion.tap),
+            width: boxSize,
+            height: boxSize,
+            decoration: BoxDecoration(
+              color: value ? colors.raspberry : colors.surface,
+              borderRadius: BorderRadius.circular(7),
+              border: value
+                  ? null
+                  : Border.all(
+                      color: colors.taupe,
+                      width: HoreliaSizes.strokeEmphasis,
+                    ),
             ),
+            child: value
+                ? Icon(
+                    HoreliaIcons.selected,
+                    size: HoreliaSizes.iconSm,
+                    color: colors.white,
+                  )
+                : null,
           ),
         ),
       ),
