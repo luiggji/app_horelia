@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/app.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
+import 'package:horelia_cliente/features/auth/ui/views/code_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
@@ -38,7 +40,7 @@ void main() {
     }
   }
 
-  Future<void> openApp(WidgetTester tester, String location) async {
+  Future<GoRouter> openApp(WidgetTester tester, String location) async {
     await tester.binding.setSurfaceSize(
       const Size(HoreliaSizes.screenWidth, HoreliaSizes.screenHeight),
     );
@@ -53,6 +55,7 @@ void main() {
       ),
     );
     await settle(tester);
+    return router;
   }
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
@@ -67,7 +70,7 @@ void main() {
     matching: find.byType(EditableText),
   );
 
-  /// Signs in with the code, fills the sign-up and answers the permissions.
+  /// Signs in with the code and fills the sign-up.
   Future<void> createAccount(WidgetTester tester) async {
     expect(find.byType(SignInView), findsOneWidget);
     await tester.enterText(field(l10n.emailLabel), DemoData.email);
@@ -85,17 +88,20 @@ void main() {
     await tester.enterText(field(l10n.phoneLabel), DemoData.phone);
     await tester.pump();
     await tap(tester, find.text(l10n.signUpSubmit));
-    expect(find.byType(PermissionView), findsOneWidget);
-    expect(find.text(l10n.locationTitle), findsOneWidget);
-    await tap(tester, find.text(l10n.locationAllow));
-    expect(find.text(l10n.notificationsTitle), findsOneWidget);
-    await tap(tester, find.text(l10n.notNow));
+  }
+
+  /// Nothing of the entry flow is left on screen or under it.
+  void expectNoEntryLeft() {
+    expect(find.byType(PermissionView, skipOffstage: false), findsNothing);
+    expect(find.byType(SignInView, skipOffstage: false), findsNothing);
+    expect(find.byType(CodeView, skipOffstage: false), findsNothing);
+    expect(find.byType(SignUpView, skipOffstage: false), findsNothing);
   }
 
   testWidgets('a guest who taps the heart of a place comes back to the place', (
     tester,
   ) async {
-    await openApp(tester, '/places/studio-bela-flor');
+    final router = await openApp(tester, '/places/studio-bela-flor');
 
     await tap(
       tester,
@@ -103,11 +109,12 @@ void main() {
     );
     await createAccount(tester);
 
-    expect(find.byType(PermissionView), findsNothing);
-    expect(find.byType(SignInView), findsNothing);
+    // Straight back, with no permission screens and nothing under it.
+    expectNoEntryLeft();
     expect(find.byType(PlaceView), findsOneWidget);
     expect(find.byType(HomeView), findsNothing);
     expect(demo().session.value, DemoSession.signedIn);
+    expect(router.canPop(), isFalse);
   });
 
   testWidgets('a guest who signs in from a tab comes back to the tab', (
@@ -119,7 +126,7 @@ void main() {
     await tap(tester, find.text(l10n.signInOrCreate));
     await createAccount(tester);
 
-    expect(find.byType(PermissionView), findsNothing);
+    expectNoEntryLeft();
     expect(find.byType(FavoritesView), findsOneWidget);
     expect(find.byType(HomeView), findsNothing);
     expect(demo().session.value, DemoSession.signedIn);

@@ -58,10 +58,17 @@ class _SignUpContentState extends State<SignUpContent> {
     return BlocConsumer<SignUpViewModel, SignUpState>(
       listener: (context, state) {
         if (state is SignUpSuccess) {
-          goToEntryStep(
-            context,
-            const PermissionRoute(kind: PermissionKind.location).location,
-          );
+          if (entryHasCaller(context)) {
+            // A new account made over another screen (a heart, the review
+            // of a booking) goes straight back to it, with no permission
+            // screens: notifications are asked once she books.
+            goAfterEntry(context);
+          } else {
+            goToEntryStep(
+              context,
+              const PermissionRoute(kind: PermissionKind.location).location,
+            );
+          }
         }
       },
       builder: (context, state) {

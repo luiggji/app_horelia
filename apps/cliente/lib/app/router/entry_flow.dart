@@ -5,10 +5,12 @@ import 'package:horelia_cliente/app/router/app_router.dart';
 /// How the entry flow (sign-in, code, sign-up and permissions) moves on and
 /// ends, for whoever opened it.
 ///
-/// Opened from the first opening of the app, it ends on Início. Opened over
-/// another screen, because a guest tapped something that asks for an
-/// account (a heart, Agendamentos, the review of a booking), it ends back on
-/// that screen, kept as she left it under the flow.
+/// Opened from the first opening of the app, it ends on Início, after the
+/// permission screens for a new account. Opened over another screen,
+/// because a guest tapped something that asks for an account (a heart,
+/// Agendamentos, the review of a booking), it ends back on that screen,
+/// kept as she left it under the flow, with no permission screens and no
+/// step of the flow left in between.
 
 /// The paths of the routes of the entry flow, as go_router names their
 /// pages.

@@ -107,7 +107,8 @@ void main() {
     expect(find.text('Sexta, 13 de novembro'), findsOneWidget);
   }
 
-  /// Signs in with the code, fills the sign-up and answers the permissions.
+  /// Signs in with the code and fills the sign-up: a new account goes
+  /// straight back, with no permission screens.
   Future<void> createAccount(WidgetTester tester) async {
     expect(find.byType(SignInView), findsOneWidget);
     await tester.enterText(field(l10n.emailLabel), DemoData.email);
@@ -119,9 +120,6 @@ void main() {
     await tester.enterText(field(l10n.phoneLabel), DemoData.phone);
     await tester.pump();
     await tap(tester, find.text(l10n.signUpSubmit));
-    expect(find.byType(PermissionView), findsOneWidget);
-    await tap(tester, find.text(l10n.locationAllow));
-    await tap(tester, find.text(l10n.notNow));
   }
 
   testWidgets('books a free time at once, and Agendamentos shows it', (
@@ -155,8 +153,11 @@ void main() {
     await tap(tester, find.text(l10n.bookingConfirm));
     await createAccount(tester);
 
-    // Back on the review, as she left it, and now it books.
-    expect(find.byType(PermissionView), findsNothing);
+    // Back on the review, as she left it, with nothing of the sign-in
+    // under it, and now it books.
+    expect(find.byType(PermissionView, skipOffstage: false), findsNothing);
+    expect(find.byType(SignInView, skipOffstage: false), findsNothing);
+    expect(find.byType(SignUpView, skipOffstage: false), findsNothing);
     expect(find.byType(BookingView), findsOneWidget);
     expect(find.text(l10n.bookingReviewTitle), findsOneWidget);
     expect(find.text('Sexta, 13 de novembro'), findsOneWidget);
