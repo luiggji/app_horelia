@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:horelia_ui/src/components/brand.dart';
 import 'package:horelia_ui/src/components/link.dart';
 import 'package:horelia_ui/src/components/pressable.dart';
 import 'package:horelia_ui/src/icons/horelia_icons.dart';
@@ -10,10 +9,13 @@ import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 import 'package:horelia_ui/src/tokens/horelia_spacing.dart';
 import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
 
-/// The top of Início (CLI-10, CLI-11): the symbol with the name of the brand
-/// and, on the right, the bell and the photo, or "Entrar" for a guest.
+/// The top of Início (CLI-10, CLI-11): the name of the brand and, on the
+/// right, the bell and the photo, or "Entrar" for a guest.
 ///
-/// [divider] draws the line that shows once the content scrolls under it.
+/// Inside the app the brand is only its name, without the symbol (the
+/// owner's choice): the symbol stays in the app icon, the splash and the
+/// loader. [divider] draws the line that shows once the content scrolls
+/// under it.
 class HBrandBar extends StatelessWidget {
   /// Creates the bar.
   const HBrandBar({
@@ -31,6 +33,10 @@ class HBrandBar extends StatelessWidget {
 
   /// The line under the bar.
   final bool divider;
+
+  // The capitals come out as tall as the Playfair 28 titles of the other
+  // tabs.
+  static const double _wordmarkHeight = 24;
 
   @override
   Widget build(BuildContext context) {
@@ -56,17 +62,10 @@ class HBrandBar extends StatelessWidget {
               header: true,
               label: brandLabel,
               child: ExcludeSemantics(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 3,
-                  children: [
-                    const HBrandSymbol(size: 32),
-                    Image.asset(
-                      'assets/brand/wordmark.png',
-                      package: 'horelia_ui',
-                      height: 20,
-                    ),
-                  ],
+                child: Image.asset(
+                  'assets/brand/wordmark.png',
+                  package: 'horelia_ui',
+                  height: _wordmarkHeight,
                 ),
               ),
             ),

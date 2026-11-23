@@ -86,11 +86,6 @@ class _SignInContentState extends State<SignInContent> {
               ? context.pop()
               : const WelcomeRoute().go(context),
           children: [
-            const Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: HBrandSymbol(),
-            ),
-            const SizedBox(height: HoreliaSpacing.s16),
             AuthHeading(
               title: l10n.signInTitle,
               subtitle: Text(l10n.signInSubtitle),
