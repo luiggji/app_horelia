@@ -7,6 +7,7 @@
 -- run again on the same database: the schema is rebuilt from scratch, so a
 -- helper whose signature changed never leaves an old overload behind.
 
+set client_min_messages = warning;
 drop schema if exists tests cascade;
 create schema tests;
 grant usage on schema tests to anon, authenticated;
