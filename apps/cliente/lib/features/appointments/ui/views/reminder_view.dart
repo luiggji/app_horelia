@@ -86,7 +86,10 @@ class ReminderContent extends StatelessWidget {
         HButton.primary(
           label: guest ? l10n.signInOrCreate : l10n.tryAgain,
           onPressed: guest
-              ? () => openSignIn(context)
+              ? () => openSignIn(
+                  context,
+                  onReturn: context.read<ReminderViewModel>().load,
+                )
               : context.read<ReminderViewModel>().load,
         ),
       ],

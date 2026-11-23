@@ -169,6 +169,7 @@ class AppointmentDetailContent extends StatelessWidget {
         icon: HoreliaIcons.calendar,
         title: l10n.appointmentsGuestTitle,
         message: l10n.appointmentsGuestMessage,
+        onReturn: context.read<AppointmentDetailViewModel>().load,
       ),
       _ => () {
         final message = failureMessage(l10n, failure);

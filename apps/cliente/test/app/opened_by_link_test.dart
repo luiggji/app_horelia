@@ -10,9 +10,11 @@ import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
 import 'package:horelia_cliente/app/shell/not_found_view.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
+import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
 import 'package:horelia_cliente/features/booking/ui/views/booking_view.dart';
 import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
@@ -248,6 +250,39 @@ void main() {
   });
 
   group('a screen of the account opened by a guest', () {
+    Finder field(String label) => find.descendant(
+      of: find.widgetWithText(HTextField, label),
+      matching: find.byType(EditableText),
+    );
+
+    /// Signs in with the code, and fills the sign-up of a new account.
+    Future<void> signIn(WidgetTester tester) async {
+      await tester.enterText(field(l10n.emailLabel), DemoData.email);
+      await tap(tester, find.text(l10n.signInSendCode));
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(HCodeField),
+          matching: find.byType(EditableText),
+        ),
+        DemoData.signInCode,
+      );
+      await settle(tester);
+      if (find.byType(SignUpView).evaluate().isNotEmpty) {
+        await tester.enterText(field(l10n.nameLabel), DemoData.fullName);
+        await tester.enterText(field(l10n.phoneLabel), DemoData.phone);
+        await tester.pump();
+        await tap(tester, find.text(l10n.signUpSubmit));
+      }
+    }
+
+    /// Back from the entry flow, the screen loaded again with the account.
+    void expectLoadedSignedIn() {
+      expect(demo().session.value, DemoSession.signedIn);
+      expect(find.byType(SignInView, skipOffstage: false), findsNothing);
+      expect(find.byType(AccountOnlyView), findsNothing);
+      expect(find.text(l10n.accountOnlyTitle), findsNothing);
+    }
+
     for (final (name, location) in [
       ('Meus dados', const AccountRoute().location),
       ('Excluir a conta', const DeleteAccountRoute().location),
@@ -275,8 +310,27 @@ void main() {
 
         await tap(tester, find.text(l10n.signInOrCreate));
         expect(find.byType(SignInView), findsOneWidget);
+        await signIn(tester);
+        expectLoadedSignedIn();
       });
     }
+
+    testWidgets('the appointment invites her to sign in and then shows it', (
+      tester,
+    ) async {
+      await openAt(
+        tester,
+        const AppointmentRoute(id: DemoAppointments.blowDryId).location,
+        session: DemoSession.guest,
+      );
+      expect(find.text(l10n.appointmentsGuestTitle), findsOneWidget);
+
+      await tap(tester, find.text(l10n.signInOrCreate));
+      await signIn(tester);
+
+      expectLoadedSignedIn();
+      expect(find.text(l10n.appointmentsGuestTitle), findsNothing);
+    });
 
     for (final (name, location) in [
       ('Cancelar', const CancelRoute(id: DemoAppointments.blowDryId).location),
@@ -294,6 +348,8 @@ void main() {
 
         await tap(tester, find.text(l10n.signInOrCreate));
         expect(find.byType(SignInView), findsOneWidget);
+        await signIn(tester);
+        expectLoadedSignedIn();
       });
     }
   });

@@ -8,16 +8,29 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
 /// Opens the entry screens over the current one, for a part of the app that
-/// needs an account.
-void openSignIn(BuildContext context) =>
-    unawaited(const SignInRoute().push<void>(context));
+/// needs an account. [onReturn] runs once she is back on it (the entry flow
+/// ends on the screen that opened it), so that screen loads again by itself
+/// and shows what the account has.
+void openSignIn(BuildContext context, {VoidCallback? onReturn}) =>
+    unawaited(_signIn(context, onReturn));
+
+Future<void> _signIn(BuildContext context, VoidCallback? onReturn) async {
+  await const SignInRoute().push<void>(context);
+  onReturn?.call();
+}
 
 /// The invitation to sign in on a screen that is only for an account, when a
 /// link or a session that ended brought a guest to it. A tab that a guest
 /// can open says, with [icon], [title] and [message], what the account would
 /// show there.
 class AccountOnlyView extends StatelessWidget {
-  const AccountOnlyView({this.icon, this.title, this.message, super.key});
+  const AccountOnlyView({
+    this.icon,
+    this.title,
+    this.message,
+    this.onReturn,
+    super.key,
+  });
 
   /// The icon of the tab; the profile one by default.
   final IconData? icon;
@@ -28,6 +41,9 @@ class AccountOnlyView extends StatelessWidget {
   /// What the account would show there; the general wording by default.
   final String? message;
 
+  /// Loads the screen again once she is back from the entry flow.
+  final VoidCallback? onReturn;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -36,7 +52,7 @@ class AccountOnlyView extends StatelessWidget {
       title: title ?? l10n.accountOnlyTitle,
       message: message ?? l10n.accountOnlyMessage,
       actionLabel: l10n.signInOrCreate,
-      onAction: () => openSignIn(context),
+      onAction: () => openSignIn(context, onReturn: onReturn),
     );
   }
 }
@@ -49,7 +65,7 @@ class FailureView extends StatelessWidget {
 
   final AppFailure failure;
 
-  /// Asks for the data again.
+  /// Asks for the data again; also when she comes back signed in.
   final VoidCallback onRetry;
 
   @override
@@ -57,7 +73,8 @@ class FailureView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final Widget view;
     if (failure is UnauthenticatedFailure) {
-      view = const AccountOnlyView();
+      // Back signed in, the screen asks for its data again by itself.
+      view = AccountOnlyView(onReturn: onRetry);
     } else {
       final message = failureMessage(l10n, failure);
       view = HStateView(
