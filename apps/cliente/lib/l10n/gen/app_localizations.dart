@@ -1269,6 +1269,570 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Perfil do lugar'**
   String get placeSoonTitle;
+
+  /// Aviso rápido, desfaz o que acabou de ser feito.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer'**
+  String get undo;
+
+  /// Botão que guarda um formulário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get save;
+
+  /// Botão de salvar, enquanto guarda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando…'**
+  String get saving;
+
+  /// CLI-50 vazio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus lugares preferidos ficam aqui'**
+  String get favoritesEmptyTitle;
+
+  /// CLI-50 vazio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no coração de um lugar para guardar e agendar de novo em dois toques.'**
+  String get favoritesEmptyMessage;
+
+  /// CLI-50 vazio, leva ao Descobrir.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descobrir lugares'**
+  String get favoritesEmptyAction;
+
+  /// Favoritos, convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre para guardar seus lugares'**
+  String get favoritesGuestTitle;
+
+  /// Favoritos, convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com a sua conta, os lugares que você favoritar ficam aqui, prontos para agendar de novo.'**
+  String get favoritesGuestMessage;
+
+  /// Aviso rápido depois de tirar um lugar dos favoritos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirado dos seus favoritos'**
+  String get favoriteRemoved;
+
+  /// Aviso rápido quando tirar dos favoritos falha.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para tirar dos favoritos. Tente de novo.'**
+  String get favoriteRemoveFailed;
+
+  /// CLI-51, marca todas as notificações como lidas.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar como lidas'**
+  String get notificationsMarkAllRead;
+
+  /// CLI-51, grupo das notificações de hoje.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje'**
+  String get notificationsToday;
+
+  /// CLI-51, grupo das notificações dos últimos dias.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta semana'**
+  String get notificationsThisWeek;
+
+  /// CLI-51, grupo das notificações mais antigas.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes'**
+  String get notificationsEarlier;
+
+  /// CLI-51 vazio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo em dia por aqui'**
+  String get notificationsEmptyTitle;
+
+  /// CLI-51 vazio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmações, lembretes e vagas da lista de espera aparecem aqui quando chegarem.'**
+  String get notificationsEmptyMessage;
+
+  /// CLI-51 vazio, leva às preferências.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher o que quero receber'**
+  String get notificationsEmptyAction;
+
+  /// Notificações, convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre para receber avisos'**
+  String get notificationsGuestTitle;
+
+  /// Notificações, convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com a sua conta, as confirmações, os lembretes e as vagas da lista de espera chegam aqui.'**
+  String get notificationsGuestMessage;
+
+  /// Lido pelo leitor de tela numa notificação com o ponto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não lida'**
+  String get notificationUnread;
+
+  /// CLI-51, resposta a uma vaga que abriu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quero a vaga'**
+  String get notificationWaitlistAction;
+
+  /// Quando algo acabou de chegar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora'**
+  String get timeNow;
+
+  /// Há quantos minutos algo chegou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há {minutes} min'**
+  String timeMinutesAgo(int minutes);
+
+  /// Há quantas horas algo chegou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há {hours} h'**
+  String timeHoursAgo(int hours);
+
+  /// Dia e hora de uma notificação: Segunda, 16:00.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, {time}'**
+  String dayAndTime(String day, String time);
+
+  /// CLI-62, primeiro grupo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sobre os seus horários'**
+  String get preferencesSectionAppointments;
+
+  /// CLI-62, avisos que não desligam.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmações e lembretes'**
+  String get preferencesAlwaysOnTitle;
+
+  /// CLI-62, por que não desligam.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sempre ligados: fazem parte do agendamento'**
+  String get preferencesAlwaysOnMessage;
+
+  /// CLI-62.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antecedência do lembrete'**
+  String get preferencesReminderLeadTitle;
+
+  /// Quanto tempo antes do horário o lembrete chega.
+  ///
+  /// In pt, this message translates to:
+  /// **'{lead, select, minutes30{30 minutos antes} hours2{2 horas antes} hours6{6 horas antes} other{24 horas antes}}'**
+  String reminderLead(String lead);
+
+  /// CLI-62, segundo grupo.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que mais você quer receber'**
+  String get preferencesSectionMore;
+
+  /// CLI-62.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vagas da lista de espera'**
+  String get preferencesWaitlistTitle;
+
+  /// CLI-62.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando abrir um horário que serve para você'**
+  String get preferencesWaitlistMessage;
+
+  /// CLI-62.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hora de voltar'**
+  String get preferencesCareTitle;
+
+  /// CLI-62.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete de manutenção dos seus serviços'**
+  String get preferencesCareMessage;
+
+  /// CLI-62 e CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novidades e ofertas'**
+  String get preferencesMarketingTitle;
+
+  /// CLI-62.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só enviamos se você deixar'**
+  String get preferencesMarketingMessage;
+
+  /// CLI-62, terceiro grupo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por onde avisar'**
+  String get preferencesSectionChannels;
+
+  /// CLI-62, canal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notificação do app'**
+  String get channelPush;
+
+  /// CLI-62, canal.
+  ///
+  /// In pt, this message translates to:
+  /// **'WhatsApp'**
+  String get channelWhatsapp;
+
+  /// CLI-62, horário de silêncio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Das 21h às 8h a Horélia não envia avisos, só o que for do mesmo dia.'**
+  String get preferencesQuietHours;
+
+  /// CLI-62, aviso de erro ao salvar uma chave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para guardar a sua escolha.'**
+  String get preferencesSaveFailedLead;
+
+  /// CLI-62, aviso de erro ao salvar uma chave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela voltou ao que era. Tente de novo.'**
+  String get preferencesSaveFailedMessage;
+
+  /// CLI-60 e título da CLI-61.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meus dados'**
+  String get profileMyData;
+
+  /// CLI-60, lido pelo leitor de tela no cartão com a foto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meus dados, {name}'**
+  String profileOpenAccount(String name);
+
+  /// CLI-60 e título da CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade'**
+  String get profilePrivacy;
+
+  /// CLI-60.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuda'**
+  String get profileHelp;
+
+  /// CLI-60.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termos e privacidade'**
+  String get profileTerms;
+
+  /// CLI-60.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sobre a Horélia'**
+  String get profileAbout;
+
+  /// CLI-60, versão do app.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão {version}'**
+  String profileVersion(String version);
+
+  /// CLI-60, convite para a Horélia Negócios.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem um salão ou atende por conta?'**
+  String get profileBusinessTitle;
+
+  /// CLI-60, convite para a Horélia Negócios.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conheça a Horélia Negócios'**
+  String get profileBusinessMessage;
+
+  /// Nome do app do negócio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horélia Negócios'**
+  String get profileBusinessName;
+
+  /// CLI-60.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da conta'**
+  String get profileSignOut;
+
+  /// CLI-60, enquanto sai da conta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saindo…'**
+  String get profileSigningOut;
+
+  /// CLI-60, aviso rápido quando sair da conta falha.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para sair agora. Tente de novo.'**
+  String get profileSignOutFailed;
+
+  /// CLI-60 convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está como convidada'**
+  String get profileGuestTitle;
+
+  /// CLI-60 convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre para agendar, guardar seus lugares preferidos e receber lembretes.'**
+  String get profileGuestMessage;
+
+  /// CLI-61.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar foto'**
+  String get accountChangePhoto;
+
+  /// CLI-61, ajuda do celular.
+  ///
+  /// In pt, this message translates to:
+  /// **'É por aqui que o salão fala com você e chegam os lembretes.'**
+  String get accountPhoneHelp;
+
+  /// CLI-61, ajuda do e-mail travado.
+  ///
+  /// In pt, this message translates to:
+  /// **'É o e-mail da sua conta. Para trocar, fale com a ajuda.'**
+  String get accountEmailHelp;
+
+  /// CLI-61.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formas de entrar'**
+  String get accountSignInMethods;
+
+  /// CLI-61, nome de cada forma de entrar.
+  ///
+  /// In pt, this message translates to:
+  /// **'{method, select, google{Google} apple{Apple} other{Código por e-mail}}'**
+  String signInMethodName(String method);
+
+  /// CLI-61, etiqueta de uma forma de entrar que está ligada à conta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligado'**
+  String get accountLinked;
+
+  /// Aviso rápido depois de salvar os dados.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados salvos'**
+  String get accountSaved;
+
+  /// CLI-61, aviso de erro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para salvar os seus dados.'**
+  String get accountSaveFailedLead;
+
+  /// CLI-61, aviso de erro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada mudou. Tente de novo.'**
+  String get accountSaveFailedMessage;
+
+  /// CLI-63, aviso no alto.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia guarda o seu nome, o seu celular e o seu e-mail para o salão atender você.'**
+  String get privacyNotice;
+
+  /// CLI-63, frase forte do aviso.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não vendemos nem repassamos esses dados.'**
+  String get privacyNoticeStrong;
+
+  /// CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Permissões do aparelho'**
+  String get privacySectionDevice;
+
+  /// CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Localização'**
+  String get privacyLocationTitle;
+
+  /// CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só enquanto você usa o app'**
+  String get privacyLocationMessage;
+
+  /// CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos'**
+  String get privacyPhotosTitle;
+
+  /// CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só quando você envia uma foto na avaliação'**
+  String get privacyPhotosMessage;
+
+  /// CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados'**
+  String get privacySectionData;
+
+  /// CLI-63, situação de novidades e ofertas.
+  ///
+  /// In pt, this message translates to:
+  /// **'{state, select, on{Ligadas · você escolhe por onde receber} off{Desligadas · você escolhe por onde receber} other{Você escolhe por onde receber}}'**
+  String privacyMarketing(String state);
+
+  /// CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Baixar uma cópia dos meus dados'**
+  String get privacyExportTitle;
+
+  /// CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviamos para o seu e-mail'**
+  String get privacyExportMessage;
+
+  /// CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta'**
+  String get privacySectionAccount;
+
+  /// CLI-63 e botão da CLI-64.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir minha conta'**
+  String get deleteAccountAction;
+
+  /// CLI-63.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apaga os seus dados da Horélia'**
+  String get privacyDeleteMessage;
+
+  /// CLI-64.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir a sua conta'**
+  String get deleteAccountTitle;
+
+  /// CLI-64.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vamos sentir a sua falta, {name}. Antes de confirmar, veja o que acontece.'**
+  String deleteAccountIntro(String name);
+
+  /// CLI-64. O trecho entre asteriscos aparece em destaque.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Você não tem horários marcados para cancelar.} =1{O seu *horário marcado* é cancelado, e o salão é avisado.} other{Os seus *{count} horários marcados* são cancelados, e os salões são avisados.}}'**
+  String deleteAccountAppointments(int count);
+
+  /// CLI-64.
+  ///
+  /// In pt, this message translates to:
+  /// **'O seu nome, o seu celular, o seu e-mail e a sua foto são apagados.'**
+  String get deleteAccountData;
+
+  /// CLI-64.
+  ///
+  /// In pt, this message translates to:
+  /// **'As suas avaliações continuam no ar, sem o seu nome.'**
+  String get deleteAccountReviews;
+
+  /// CLI-64.
+  ///
+  /// In pt, this message translates to:
+  /// **'O registro dos atendimentos já feitos fica guardado pelo prazo que a lei pede, sem os seus dados de contato.'**
+  String get deleteAccountRecords;
+
+  /// CLI-64, caixa de marcar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendo que não dá para desfazer.'**
+  String get deleteAccountUnderstand;
+
+  /// CLI-64, enquanto exclui.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluindo…'**
+  String get deleteAccountDeleting;
+
+  /// CLI-64.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter minha conta'**
+  String get deleteAccountKeep;
+
+  /// CLI-64, aviso de que nada é excluído nesta versão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta é uma demonstração.'**
+  String get deleteAccountDemoLead;
+
+  /// CLI-64, aviso de que nada é excluído nesta versão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada foi excluído: a sua conta continua aqui.'**
+  String get deleteAccountDemoMessage;
+
+  /// CLI-64, aviso de erro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para excluir a sua conta.'**
+  String get deleteAccountFailedLead;
+
+  /// CLI-64, aviso de erro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada foi apagado. Tente de novo.'**
+  String get deleteAccountFailedMessage;
 }
 
 class _AppLocalizationsDelegate

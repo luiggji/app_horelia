@@ -6,8 +6,10 @@ import 'package:horelia_cliente/features/auth/auth_di.dart';
 import 'package:horelia_cliente/features/discover/discover_di.dart';
 import 'package:horelia_cliente/features/favorites/favorites_di.dart';
 import 'package:horelia_cliente/features/home/home_di.dart';
+import 'package:horelia_cliente/features/notifications/notifications_di.dart';
 import 'package:horelia_cliente/features/onboarding/onboarding_di.dart';
 import 'package:horelia_cliente/features/permissions/permissions_di.dart';
+import 'package:horelia_cliente/features/profile/profile_di.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -36,6 +38,8 @@ void configureDependencies({
   registerAuthFeature(locator);
   registerOnboardingFeature(locator);
   registerFavoritesFeature(locator);
+  registerNotificationsFeature(locator);
+  registerProfileFeature(locator);
   registerHomeFeature(locator);
   registerDiscoverFeature(locator);
   registerPermissionsFeature(locator);

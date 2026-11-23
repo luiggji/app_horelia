@@ -3,28 +3,52 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
+import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
 import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:horelia_cliente/features/home/domain/entities/home_feed.dart';
 import 'package:horelia_cliente/features/home/domain/repositories/home_repository.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_state.dart';
+import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// Início (CLI-10 with an account, CLI-11 for a guest).
 class HomeViewModel extends Cubit<HomeState> {
-  HomeViewModel(this._home, this._favorites, AuthRepository auth)
-    : super(const HomeState.initial()) {
+  HomeViewModel(
+    this._home,
+    this._favorites,
+    AuthRepository auth,
+    NotificationsRepository notifications,
+  ) : super(const HomeState.initial()) {
     // Início differs for a guest and for an account: reload when it changes.
     _session = auth.watchSession().listen((_) => unawaited(load()));
+    // A heart tapped on another screen (Favoritos, Descobrir) shows here too.
+    _favoriteChanges = _favorites.changes().listen((change) {
+      final feed = _feed;
+      if (feed == null) return;
+      emit(
+        _showing(_marked(feed, change.placeId, favorite: change.isFavorite)),
+      );
+    });
+    // The dot on the bell leaves as the notifications are read.
+    _unread = notifications.watchUnreadCount().listen((count) {
+      final feed = _feed;
+      if (feed == null || feed.isGuest) return;
+      emit(_showing(feed.copyWith(unreadNotifications: count)));
+    });
   }
 
   final HomeRepository _home;
   final FavoritesRepository _favorites;
   late final StreamSubscription<AuthSession> _session;
+  late final StreamSubscription<FavoriteChange> _favoriteChanges;
+  late final StreamSubscription<int> _unread;
 
   @override
   Future<void> close() async {
     await _session.cancel();
+    await _favoriteChanges.cancel();
+    await _unread.cancel();
     await super.close();
   }
 

@@ -11,6 +11,7 @@ import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/search_view.dart';
 import 'package:horelia_cliente/features/discover/ui/widgets/discover_map.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
+import 'package:horelia_cliente/features/notifications/ui/views/notifications_view.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -206,11 +207,11 @@ void main() {
     expect(placeCard('Studio Bela Flor'), findsOneWidget);
   });
 
-  testWidgets('the bell opens the notifications placeholder', (tester) async {
+  testWidgets('the bell opens the notifications', (tester) async {
     await openApp(tester, DemoSession.signedIn);
 
-    await tap(tester, find.bySemanticsLabel(l10n.notificationsUnread(1)));
-    expect(find.byType(ComingSoonScreen), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel(l10n.notificationsUnread(2)));
+    expect(find.byType(NotificationsView), findsOneWidget);
     expect(find.text(l10n.notificationsLabel), findsOneWidget);
 
     await tester.tap(find.byType(HIconButton).first);

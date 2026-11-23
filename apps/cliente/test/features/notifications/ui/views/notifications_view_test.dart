@@ -1,0 +1,267 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/features/notifications/ui/notification_time.dart';
+import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_state.dart';
+import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_view_model.dart';
+import 'package:horelia_cliente/features/notifications/ui/views/notifications_view.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/flow_b_fixtures.dart';
+import '../../../../helpers/flow_f_fixtures.dart';
+import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/pump_routed.dart';
+
+class _MockNotificationsViewModel extends MockCubit<NotificationsState>
+    implements NotificationsViewModel;
+
+void main() {
+  late _MockNotificationsViewModel viewModel;
+
+  setUp(() {
+    viewModel = _MockNotificationsViewModel();
+    when(() => viewModel.state)
+        .thenReturn(NotificationsState.success(notifications));
+    when(() => viewModel.load()).thenAnswer((_) async {});
+    when(() => viewModel.markRead(any())).thenAnswer((_) async {});
+    when(() => viewModel.markAllRead()).thenAnswer((_) async {});
+    getIt
+      ..registerFactory<NotificationsViewModel>(() => viewModel)
+      ..registerSingleton<Clock>(fixedClock);
+  });
+
+  tearDown(getIt.reset);
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('loads on opening and shows the skeleton meanwhile', (
+    tester,
+  ) async {
+    when(() => viewModel.state).thenReturn(const NotificationsState.loading());
+    await tester.pumpRouted(const NotificationsView());
+
+    verify(() => viewModel.load()).called(1);
+    expect(find.text(l10n.notificationsLabel), findsOneWidget);
+    expect(find.byType(HSkeleton), findsWidgets);
+    expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+    expect(find.text(l10n.notificationsMarkAllRead), findsNothing);
+  });
+
+  testWidgets('groups by when each one came, with the dot on the unread', (
+    tester,
+  ) async {
+    await tester.pumpRouted(const NotificationsView());
+
+    expect(find.text(l10n.notificationsToday), findsOneWidget);
+    expect(find.text(l10n.notificationsThisWeek), findsOneWidget);
+    expect(find.text(l10n.notificationsEarlier), findsNothing);
+    expect(find.byType(HListGroup), findsNWidgets(2));
+    expect(find.text('Há 10 min'), findsOneWidget);
+    expect(find.text('Há 1 h'), findsOneWidget);
+    expect(find.text('Segunda, 16:00'), findsOneWidget);
+    expect(find.text('Terça, 18:30'), findsOneWidget);
+    expect(find.text('Domingo, 10:00'), findsOneWidget);
+    final unread = tester
+        .widgetList<HNotificationRow>(find.byType(HNotificationRow))
+        .map((row) => row.unread);
+    expect(unread, [true, true, false, false, false]);
+    expect(find.byIcon(HoreliaIcons.success), findsOneWidget);
+    expect(find.byIcon(HoreliaIcons.waitlist), findsOneWidget);
+    expect(find.byIcon(HoreliaIcons.notification), findsOneWidget);
+    expect(find.byIcon(HoreliaIcons.review), findsOneWidget);
+    expect(find.byIcon(HoreliaIcons.time), findsOneWidget);
+  });
+
+  testWidgets('"marcar como lidas" shows only with something unread', (
+    tester,
+  ) async {
+    await tester.pumpRouted(const NotificationsView());
+
+    await tester.tap(find.text(l10n.notificationsMarkAllRead));
+    verify(() => viewModel.markAllRead()).called(1);
+
+    when(() => viewModel.state).thenReturn(
+      NotificationsState.success([
+        for (final item in notifications) item.copyWith(read: true),
+      ]),
+    );
+    await tester.pumpRouted(const NotificationsView());
+    expect(find.text(l10n.notificationsMarkAllRead), findsNothing);
+  });
+
+  testWidgets('an appointment opens Agendamentos and is marked as read', (
+    tester,
+  ) async {
+    final router = await tester.pumpRouted(const NotificationsView());
+
+    await tapText(tester, 'Horário confirmado');
+
+    verify(() => viewModel.markRead('confirmed')).called(1);
+    expect(router.uri.path, '/appointments');
+  });
+
+  testWidgets('a reminder and a review open Agendamentos too', (tester) async {
+    for (final title in ['Lembrete do seu horário', 'Como foi?']) {
+      final router = await tester.pumpRouted(const NotificationsView());
+
+      await tapText(tester, title);
+
+      expect(router.uri.path, '/appointments', reason: title);
+    }
+  });
+
+  testWidgets('a time that opened is answered on its button', (tester) async {
+    await tester.pumpRouted(const NotificationsView());
+
+    // The row itself does not answer, only the button.
+    await tester.tap(find.text('Abriu uma vaga'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsView), findsOneWidget);
+    verifyNever(() => viewModel.markRead(any()));
+
+    await tapText(tester, l10n.notificationWaitlistAction);
+
+    verify(() => viewModel.markRead('waitlist')).called(1);
+    expect(routeShown('place espaco-dalia'), findsOneWidget);
+  });
+
+  testWidgets('a care reminder opens the place', (tester) async {
+    await tester.pumpRouted(const NotificationsView());
+
+    await tapText(tester, 'Hora de cuidar dos cílios');
+
+    expect(routeShown('place atelie-iris'), findsOneWidget);
+  });
+
+  testWidgets('one without a place stays on the list', (tester) async {
+    when(() => viewModel.state).thenReturn(
+      NotificationsState.success([
+        notifications.last.copyWith(placeSlug: null),
+      ]),
+    );
+    await tester.pumpRouted(const NotificationsView());
+
+    await tapText(tester, 'Hora de cuidar dos cílios');
+
+    verify(() => viewModel.markRead('care')).called(1);
+    expect(find.byType(NotificationsView), findsOneWidget);
+  });
+
+  testWidgets('older ones go under "antes", with the date', (tester) async {
+    when(() => viewModel.state).thenReturn(
+      NotificationsState.success([
+        notifications.last.copyWith(
+          sentAt: ZonedDateTime.local(
+            EstablishmentTimeZone.saoPaulo,
+            2026,
+            11,
+            3,
+            9,
+            5,
+          ),
+        ),
+      ]),
+    );
+    await tester.pumpRouted(const NotificationsView());
+
+    expect(find.text(l10n.notificationsEarlier), findsOneWidget);
+    expect(find.text(l10n.notificationsToday), findsNothing);
+    expect(find.text('03/11, 9:05'), findsOneWidget);
+  });
+
+  testWidgets('empty, it offers to choose what to receive', (tester) async {
+    when(() => viewModel.state).thenReturn(const NotificationsState.empty());
+    await tester.pumpRouted(const NotificationsView());
+
+    expect(find.text(l10n.notificationsEmptyTitle), findsOneWidget);
+    await tapText(tester, l10n.notificationsEmptyAction);
+    expect(routeShown('notification-preferences'), findsOneWidget);
+  });
+
+  testWidgets('a guest is invited to sign in', (tester) async {
+    when(() => viewModel.state).thenReturn(const NotificationsState.guest());
+    await tester.pumpRouted(const NotificationsView());
+
+    expect(find.text(l10n.notificationsGuestTitle), findsOneWidget);
+    await tapText(tester, l10n.signInOrCreate);
+    expect(routeShown('sign-in'), findsOneWidget);
+  });
+
+  testWidgets('offers a retry when it fails', (tester) async {
+    when(() => viewModel.state)
+        .thenReturn(const NotificationsState.failure(ServerFailure()));
+    await tester.pumpRouted(const NotificationsView());
+
+    expect(find.text(l10n.errorGenericTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.tryAgain));
+    verify(() => viewModel.load()).called(2);
+  });
+
+  testWidgets('back goes to Início when there is nothing under it', (
+    tester,
+  ) async {
+    final router = await tester.pumpRouted(const NotificationsView());
+
+    await tester.tap(find.byIcon(HoreliaIcons.back));
+    await tester.pumpAndSettle();
+
+    expect(router.uri.path, '/home');
+  });
+
+  group('when each one came', () {
+    ZonedDateTime at(int day, int hour, [int minute = 0]) =>
+        ZonedDateTime.local(
+          EstablishmentTimeZone.saoPaulo,
+          2026,
+          11,
+          day,
+          hour,
+          minute,
+        );
+
+    test('today counts minutes, then hours', () {
+      expect(formatNotificationTime(l10n, at(20, 10), nowUtc), 'Agora');
+      // A clock a little ahead is still "now".
+      expect(formatNotificationTime(l10n, at(20, 10, 2), nowUtc), 'Agora');
+      expect(formatNotificationTime(l10n, at(20, 9, 59), nowUtc), 'Há 1 min');
+      expect(formatNotificationTime(l10n, at(20, 9, 1), nowUtc), 'Há 59 min');
+      expect(formatNotificationTime(l10n, at(20, 9), nowUtc), 'Há 1 h');
+      expect(formatNotificationTime(l10n, at(20, 0, 30), nowUtc), 'Há 9 h');
+    });
+
+    test('the last six days say the weekday; before that, the date', () {
+      expect(
+        formatNotificationTime(l10n, at(19, 23, 50), nowUtc),
+        'Quinta, 23:50',
+      );
+      expect(formatNotificationTime(l10n, at(14, 8), nowUtc), 'Sábado, 8:00');
+      expect(formatNotificationTime(l10n, at(13, 8), nowUtc), '13/11, 8:00');
+    });
+
+    test('the groups follow the day of the place, not the hours elapsed', () {
+      expect(
+        notificationPeriod(at(20, 0, 1), nowUtc),
+        NotificationPeriod.today,
+      );
+      expect(
+        notificationPeriod(at(19, 23, 59), nowUtc),
+        NotificationPeriod.thisWeek,
+      );
+      expect(
+        notificationPeriod(at(14, 0), nowUtc),
+        NotificationPeriod.thisWeek,
+      );
+      expect(
+        notificationPeriod(at(13, 23, 59), nowUtc),
+        NotificationPeriod.earlier,
+      );
+    });
+  });
+}

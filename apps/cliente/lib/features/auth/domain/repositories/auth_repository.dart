@@ -11,6 +11,10 @@ abstract interface class AuthRepository {
   /// so screens that depend on who is using the app can reload.
   Stream<AuthSession> watchSession();
 
+  /// Ends the session on this device: the app goes back to the entry
+  /// screens. The account stays as it is.
+  Future<Result<void>> signOut();
+
   /// The method used last time on this device, if any.
   Future<Result<SignInMethod?>> lastSignInMethod();
 

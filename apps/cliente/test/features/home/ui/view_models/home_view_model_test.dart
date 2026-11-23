@@ -4,11 +4,13 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
+import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
 import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:horelia_cliente/features/home/domain/repositories/home_repository.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_state.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_view_model.dart';
+import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -20,24 +22,40 @@ class _MockFavoritesRepository extends Mock implements FavoritesRepository;
 
 class _MockAuthRepository extends Mock implements AuthRepository;
 
+class _MockNotificationsRepository extends Mock
+    implements NotificationsRepository;
+
 void main() {
   late _MockHomeRepository home;
   late _MockFavoritesRepository favorites;
   late _MockAuthRepository auth;
+  late _MockNotificationsRepository notifications;
   late StreamController<AuthSession> sessions;
+  late StreamController<FavoriteChange> hearts;
+  late StreamController<int> unread;
 
   setUp(() {
     home = _MockHomeRepository();
     favorites = _MockFavoritesRepository();
     auth = _MockAuthRepository();
+    notifications = _MockNotificationsRepository();
     sessions = StreamController<AuthSession>.broadcast();
+    hearts = StreamController<FavoriteChange>.broadcast();
+    unread = StreamController<int>.broadcast();
     when(() => auth.watchSession()).thenAnswer((_) => sessions.stream);
+    when(() => favorites.changes()).thenAnswer((_) => hearts.stream);
+    when(() => notifications.watchUnreadCount())
+        .thenAnswer((_) => unread.stream);
     when(() => home.getHome()).thenAnswer((_) async => Success(guestFeed));
   });
 
-  tearDown(() => sessions.close());
+  tearDown(() async {
+    await sessions.close();
+    await hearts.close();
+    await unread.close();
+  });
 
-  HomeViewModel build() => HomeViewModel(home, favorites, auth);
+  HomeViewModel build() => HomeViewModel(home, favorites, auth, notifications);
 
   HomeState marked({required bool studioFavorite}) => HomeState.success(
     guestFeed.copyWith(
@@ -167,6 +185,55 @@ void main() {
       },
       expect: () => const <HomeState>[],
       verify: (_) => verifyNever(() => favorites.toggle(any())),
+    );
+
+    blocTest<HomeViewModel, HomeState>(
+      'follows a heart tapped on another screen',
+      build: build,
+      seed: () => HomeState.success(guestFeed),
+      act: (viewModel) async {
+        hearts.add((placeId: 'studio', isFavorite: true));
+        await pumpEventQueue();
+      },
+      expect: () => [marked(studioFavorite: true)],
+    );
+
+    blocTest<HomeViewModel, HomeState>(
+      'ignores hearts while Início is not on screen',
+      build: build,
+      act: (viewModel) async {
+        hearts.add((placeId: 'studio', isFavorite: true));
+        await pumpEventQueue();
+      },
+      expect: () => const <HomeState>[],
+    );
+  });
+
+  group('the bell', () {
+    blocTest<HomeViewModel, HomeState>(
+      'follows the notifications as they are read',
+      build: build,
+      seed: () => HomeState.success(accountFeed),
+      act: (viewModel) async {
+        unread.add(0);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        HomeState.success(accountFeed.copyWith(unreadNotifications: 0)),
+      ],
+    );
+
+    blocTest<HomeViewModel, HomeState>(
+      'stays out of the Início of a guest and of one that did not load',
+      build: build,
+      act: (viewModel) async {
+        unread.add(3);
+        await pumpEventQueue();
+        await viewModel.load();
+        unread.add(3);
+        await pumpEventQueue();
+      },
+      expect: () => [const HomeState.loading(), HomeState.success(guestFeed)],
     );
   });
 }

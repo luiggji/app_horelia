@@ -38,6 +38,10 @@ class DemoAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Result<void>> signOut() =>
+      _demo.respond(() => _demo.session.value = DemoSession.none);
+
+  @override
   Future<Result<SignInMethod?>> lastSignInMethod() =>
       _demo.respond(() => _account.lastMethod);
 

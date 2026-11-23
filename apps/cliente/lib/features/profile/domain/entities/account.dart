@@ -1,0 +1,49 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+part 'account.freezed.dart';
+
+/// The account as the profile screens show it (CLI-60, CLI-61): who she is,
+/// how the place reaches her and how she signs in.
+@freezed
+abstract class Account with _$Account {
+  const factory Account({
+    /// Full name.
+    required PersonName name,
+
+    /// Mobile number with WhatsApp.
+    required BrazilianMobilePhone phone,
+
+    /// The e-mail of the account. It is not changed in the app.
+    required String email,
+
+    /// Where her photo is: an asset path or a URL. Null without one.
+    String? photoRef,
+
+    /// The ways of signing in linked to the account.
+    @Default(<SignInMethod>{}) Set<SignInMethod> signInMethods,
+  }) = _Account;
+}
+
+/// What deleting the account undoes, said before the confirmation (CLI-64).
+@freezed
+abstract class AccountDeletionSummary with _$AccountDeletionSummary {
+  const factory AccountDeletionSummary({
+    /// Her first name, for the goodbye.
+    required String firstName,
+
+    /// The appointments still ahead, which are cancelled with the account.
+    required int upcomingAppointments,
+  }) = _AccountDeletionSummary;
+}
+
+/// How a request to delete the account ended.
+enum AccountDeletion {
+  /// The account is gone: the app goes back to its first screen.
+  deleted,
+
+  /// Nothing was deleted, because this build only demonstrates the screens
+  /// (spec 002, US-012). The real repository never answers this.
+  simulated,
+}

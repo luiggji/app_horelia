@@ -4,14 +4,14 @@ import 'package:horelia_cliente/features/home/data/repositories/demo_home_reposi
 import 'package:horelia_cliente/features/home/domain/repositories/home_repository.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_view_model.dart';
 
-/// Registers Início. It reads the session and the favorites, registered
-/// before it.
+/// Registers Início. It reads the session, the favorites and the unread
+/// notifications, registered with their features.
 void registerHomeFeature(GetIt getIt) {
   getIt
     ..registerLazySingleton<HomeRepository>(
       () => DemoHomeRepository(getIt<DemoController>()),
     )
     ..registerFactory<HomeViewModel>(
-      () => HomeViewModel(getIt(), getIt(), getIt()),
+      () => HomeViewModel(getIt(), getIt(), getIt(), getIt()),
     );
 }

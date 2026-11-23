@@ -1,0 +1,355 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/app/text/marked_text.dart';
+import 'package:horelia_cliente/features/profile/domain/entities/account.dart';
+import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_state.dart';
+import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_view_model.dart';
+import 'package:horelia_cliente/features/profile/ui/view_models/privacy_state.dart';
+import 'package:horelia_cliente/features/profile/ui/view_models/privacy_view_model.dart';
+import 'package:horelia_cliente/features/profile/ui/views/delete_account_view.dart';
+import 'package:horelia_cliente/features/profile/ui/views/privacy_view.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/flow_f_fixtures.dart';
+import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/pump_routed.dart';
+
+class _MockPrivacyViewModel extends MockCubit<PrivacyState>
+    implements PrivacyViewModel;
+
+class _MockDeleteAccountViewModel extends MockCubit<DeleteAccountState>
+    implements DeleteAccountViewModel;
+
+void main() {
+  tearDown(getIt.reset);
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.scrollUntilVisible(
+      find.text(text),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  group('Privacidade', () {
+    late _MockPrivacyViewModel viewModel;
+
+    setUp(() {
+      viewModel = _MockPrivacyViewModel();
+      when(() => viewModel.state)
+          .thenReturn(const PrivacyState.success(marketingEnabled: false));
+      when(() => viewModel.load()).thenAnswer((_) async {});
+      getIt.registerFactory<PrivacyViewModel>(() => viewModel);
+    });
+
+    testWidgets('says what Horélia keeps, at the top', (tester) async {
+      await tester.pumpRouted(const PrivacyView());
+
+      verify(() => viewModel.load()).called(1);
+      expect(find.text(l10n.profilePrivacy), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byType(HAlert)),
+        isSemantics(label: '${l10n.privacyNotice} ${l10n.privacyNoticeStrong}'),
+      );
+      expect(find.byIcon(HoreliaIcons.privacy), findsOneWidget);
+    });
+
+    testWidgets('says whether news and offers are on', (tester) async {
+      for (final (state, text) in [
+        (
+          const PrivacyState.success(marketingEnabled: false),
+          'Desligadas · você escolhe por onde receber',
+        ),
+        (
+          const PrivacyState.success(marketingEnabled: true),
+          'Ligadas · você escolhe por onde receber',
+        ),
+        (const PrivacyState.loading(), 'Você escolhe por onde receber'),
+        (
+          const PrivacyState.failure(NetworkFailure()),
+          'Você escolhe por onde receber',
+        ),
+      ]) {
+        when(() => viewModel.state).thenReturn(state);
+        await tester.pumpRouted(const PrivacyView());
+
+        expect(find.text(text), findsOneWidget);
+      }
+    });
+
+    testWidgets('news and offers open the preferences and read them again', (
+      tester,
+    ) async {
+      await tester.pumpRouted(const PrivacyView());
+
+      await tapText(tester, l10n.preferencesMarketingTitle);
+      expect(routeShown('notification-preferences'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      verify(() => viewModel.load()).called(2);
+    });
+
+    testWidgets('each row opens its screen', (tester) async {
+      for (final (row, route) in [
+        (l10n.privacyLocationTitle, 'topic location-permission'),
+        (l10n.privacyPhotosTitle, 'topic photos-permission'),
+        (l10n.privacyExportTitle, 'topic data-export'),
+        (l10n.legalPrivacy, 'topic privacy-policy'),
+        (l10n.legalTerms, 'topic terms'),
+        (l10n.deleteAccountAction, 'delete-account'),
+      ]) {
+        await tester.pumpRouted(const PrivacyView());
+
+        await tapText(tester, row);
+
+        expect(routeShown(route), findsOneWidget, reason: row);
+      }
+    });
+
+    testWidgets('deleting the account is the only thing in red', (
+      tester,
+    ) async {
+      await tester.pumpRouted(const PrivacyView());
+      await tester.scrollUntilVisible(
+        find.text(l10n.deleteAccountAction),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      final rows = tester.widgetList<HSettingsRow>(find.byType(HSettingsRow));
+      expect(rows.where((row) => row.danger).map((row) => row.title), [
+        l10n.deleteAccountAction,
+      ]);
+    });
+
+    testWidgets('back goes to Perfil when there is nothing under it', (
+      tester,
+    ) async {
+      final router = await tester.pumpRouted(const PrivacyView());
+
+      await tester.tap(find.byIcon(HoreliaIcons.back));
+      await tester.pumpAndSettle();
+
+      expect(router.uri.path, '/profile');
+    });
+  });
+
+  group('Excluir a sua conta', () {
+    late _MockDeleteAccountViewModel viewModel;
+
+    setUp(() {
+      viewModel = _MockDeleteAccountViewModel();
+      when(() => viewModel.state)
+          .thenReturn(const DeleteAccountState.ready(marinaDeletion));
+      when(() => viewModel.load()).thenAnswer((_) async {});
+      when(() => viewModel.confirm()).thenAnswer((_) async {});
+      getIt.registerFactory<DeleteAccountViewModel>(() => viewModel);
+    });
+
+    testWidgets('loads on opening and shows the skeleton meanwhile', (
+      tester,
+    ) async {
+      when(() => viewModel.state)
+          .thenReturn(const DeleteAccountState.loading());
+      await tester.pumpRouted(const DeleteAccountView());
+
+      verify(() => viewModel.load()).called(1);
+      expect(find.byType(HSkeleton), findsWidgets);
+      expect(find.text(l10n.deleteAccountAction), findsNothing);
+    });
+
+    testWidgets('says what happens before asking', (tester) async {
+      await tester.pumpRouted(const DeleteAccountView());
+
+      expect(find.text(l10n.deleteAccountTitle), findsOneWidget);
+      expect(find.text(l10n.deleteAccountIntro('Marina')), findsOneWidget);
+      expect(
+        find.text(
+          'Os seus 2 horários marcados são cancelados, e os salões são '
+          'avisados.',
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.deleteAccountData, findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.deleteAccountReviews, findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.deleteAccountRecords, findRichText: true),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('counts the appointments in the right words', (tester) async {
+      for (final (count, text) in [
+        (0, 'Você não tem horários marcados para cancelar.'),
+        (1, 'O seu horário marcado é cancelado, e o salão é avisado.'),
+      ]) {
+        when(() => viewModel.state).thenReturn(
+          DeleteAccountState.ready(
+            AccountDeletionSummary(
+              firstName: 'Marina',
+              upcomingAppointments: count,
+            ),
+          ),
+        );
+        await tester.pumpRouted(const DeleteAccountView());
+
+        expect(find.text(text, findRichText: true), findsOneWidget);
+      }
+    });
+
+    testWidgets('the red button only works after she marks the box', (
+      tester,
+    ) async {
+      await tester.pumpRouted(const DeleteAccountView());
+
+      await tester.tap(find.text(l10n.deleteAccountAction));
+      verifyNever(() => viewModel.confirm());
+
+      // Tapping the sentence marks the box too.
+      await tester.tap(find.text(l10n.deleteAccountUnderstand));
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.byType(HCheckbox)),
+        isSemantics(label: l10n.deleteAccountUnderstand, isChecked: true),
+      );
+      await tester.tap(find.byType(HCheckbox));
+      await tester.pump();
+      await tester.tap(find.text(l10n.deleteAccountAction));
+      verifyNever(() => viewModel.confirm());
+
+      await tester.tap(find.byType(HCheckbox));
+      await tester.pump();
+      await tester.tap(find.text(l10n.deleteAccountAction));
+      verify(() => viewModel.confirm()).called(1);
+    });
+
+    testWidgets('while deleting, nothing else answers', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        const DeleteAccountState.ready(marinaDeletion, deleting: true),
+      );
+      final router = await tester.pumpRouted(const DeleteAccountView());
+
+      expect(find.text(l10n.deleteAccountDeleting), findsOneWidget);
+      await tester.tap(find.text(l10n.deleteAccountKeep));
+      await tester.tap(find.text(l10n.deleteAccountUnderstand));
+      await tester.pumpAndSettle();
+
+      expect(router.uri.path, '/start');
+      verifyNever(() => viewModel.confirm());
+    });
+
+    testWidgets('in the demonstration, says that nothing was deleted', (
+      tester,
+    ) async {
+      when(() => viewModel.state).thenReturn(
+        const DeleteAccountState.ready(marinaDeletion, simulated: true),
+      );
+      await tester.pumpRouted(const DeleteAccountView());
+
+      expect(
+        tester.getSemantics(find.byType(HAlert)),
+        isSemantics(
+          label:
+              '${l10n.deleteAccountDemoLead} ${l10n.deleteAccountDemoMessage}',
+          isLiveRegion: true,
+        ),
+      );
+    });
+
+    testWidgets('says when the account could not be deleted', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        const DeleteAccountState.ready(
+          marinaDeletion,
+          deleteFailure: NetworkFailure(),
+        ),
+      );
+      await tester.pumpRouted(const DeleteAccountView());
+
+      expect(
+        tester.getSemantics(find.byType(HAlert)),
+        isSemantics(
+          label:
+              '${l10n.deleteAccountFailedLead} '
+              '${l10n.deleteAccountFailedMessage}',
+          isLiveRegion: true,
+        ),
+      );
+    });
+
+    testWidgets('deleted, goes back to the first screen of the app', (
+      tester,
+    ) async {
+      whenListen(
+        viewModel,
+        Stream.fromIterable([const DeleteAccountState.deleted()]),
+        initialState: const DeleteAccountState.ready(
+          marinaDeletion,
+          deleting: true,
+        ),
+      );
+      await tester.pumpRouted(const DeleteAccountView());
+      await tester.pumpAndSettle();
+
+      expect(routeShown('welcome'), findsOneWidget);
+    });
+
+    testWidgets('"manter minha conta" and back leave the screen', (
+      tester,
+    ) async {
+      var router = await tester.pumpRouted(const DeleteAccountView());
+      await tester.tap(find.text(l10n.deleteAccountKeep));
+      await tester.pumpAndSettle();
+      expect(router.uri.path, '/profile');
+
+      router = await tester.pumpRouted(const DeleteAccountView());
+      await tester.tap(find.bySemanticsLabel(l10n.back));
+      await tester.pumpAndSettle();
+      expect(router.uri.path, '/profile');
+    });
+
+    testWidgets('offers a retry when it fails to load', (tester) async {
+      when(() => viewModel.state)
+          .thenReturn(const DeleteAccountState.failure(ServerFailure()));
+      await tester.pumpRouted(const DeleteAccountView());
+
+      expect(find.text(l10n.errorGenericTitle), findsOneWidget);
+      expect(find.text(l10n.deleteAccountAction), findsNothing);
+      await tester.tap(find.text(l10n.tryAgain));
+      verify(() => viewModel.load()).called(2);
+    });
+  });
+
+  test('marked text puts in evidence what sits between asterisks', () {
+    const strong = TextStyle(fontWeight: FontWeight.w600);
+
+    final spans = markedSpans(
+      'Os seus *2 horários* são *seus*.',
+      strong: strong,
+    );
+
+    expect(spans.map((span) => (span as TextSpan).text), [
+      'Os seus ',
+      '2 horários',
+      ' são ',
+      'seus',
+      '.',
+    ]);
+    expect(spans.map((span) => span.style), [null, strong, null, strong, null]);
+    expect(markedSpans('Sem destaque.', strong: strong), hasLength(1));
+  });
+}

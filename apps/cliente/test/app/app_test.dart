@@ -7,8 +7,10 @@ import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/shell/app_tab.dart';
 import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
+import 'package:horelia_cliente/features/favorites/ui/views/favorites_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
 import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
+import 'package:horelia_cliente/features/profile/ui/views/profile_view.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -47,12 +49,17 @@ void main() {
     await settle(tester);
   }
 
-  /// The screen of each tab: Início and Descobrir are built; the others
-  /// still say what they will hold.
+  /// The screen of each tab: all are built but Agendamentos, which still
+  /// says what it will hold.
   Finder tabScreen(AppTab tab) => switch (tab) {
     AppTab.home => find.byType(HomeView),
     AppTab.discover => find.byType(DiscoverView),
-    _ => find.widgetWithText(ComingSoonView, tab.comingSoon(l10n)),
+    AppTab.favorites => find.byType(FavoritesView),
+    AppTab.profile => find.byType(ProfileView),
+    AppTab.appointments => find.widgetWithText(
+      ComingSoonView,
+      tab.comingSoon(l10n),
+    ),
   };
 
   Finder bottomBarTab(AppTab tab) => find.descendant(
@@ -138,9 +145,9 @@ void main() {
     await openApp(tester);
 
     await tester.tap(bottomBarTab(AppTab.favorites));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.tap(bottomBarTab(AppTab.favorites));
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     expect(tabScreen(AppTab.favorites), findsOneWidget);
   });

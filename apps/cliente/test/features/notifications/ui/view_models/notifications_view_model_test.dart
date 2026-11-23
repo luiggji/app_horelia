@@ -1,0 +1,146 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
+import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_state.dart';
+import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_view_model.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/flow_f_fixtures.dart';
+
+class _MockNotificationsRepository extends Mock
+    implements NotificationsRepository;
+
+void main() {
+  late _MockNotificationsRepository repository;
+
+  setUp(() {
+    repository = _MockNotificationsRepository();
+    when(() => repository.list())
+        .thenAnswer((_) async => Success(notifications));
+  });
+
+  NotificationsViewModel build() => NotificationsViewModel(repository);
+
+  /// The list with [read] marked as read, besides the ones that already are.
+  NotificationsState shown({Set<String> read = const {}}) =>
+      NotificationsState.success([
+        for (final item in notifications)
+          if (read.contains(item.id)) item.copyWith(read: true) else item,
+      ]);
+
+  test('starts before the first load, with nothing unread', () {
+    final viewModel = build();
+    addTearDown(viewModel.close);
+    expect(viewModel.state, const NotificationsState.initial());
+    expect(viewModel.state.hasUnread, isFalse);
+  });
+
+  blocTest<NotificationsViewModel, NotificationsState>(
+    'loads the notifications',
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => [const NotificationsState.loading(), shown()],
+    verify: (viewModel) => expect(viewModel.state.hasUnread, isTrue),
+  );
+
+  blocTest<NotificationsViewModel, NotificationsState>(
+    'is empty without notifications',
+    setUp: () =>
+        when(() => repository.list())
+            .thenAnswer((_) async => const Success(<NotificationItem>[])),
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => const [
+      NotificationsState.loading(),
+      NotificationsState.empty(),
+    ],
+  );
+
+  blocTest<NotificationsViewModel, NotificationsState>(
+    'invites a guest to sign in',
+    setUp: () =>
+        when(() => repository.list())
+            .thenAnswer((_) async => const Failure(UnauthenticatedFailure())),
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => const [
+      NotificationsState.loading(),
+      NotificationsState.guest(),
+    ],
+  );
+
+  blocTest<NotificationsViewModel, NotificationsState>(
+    'shows the failure',
+    setUp: () =>
+        when(() => repository.list())
+            .thenAnswer((_) async => const Failure(ServerFailure())),
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => const [
+      NotificationsState.loading(),
+      NotificationsState.failure(ServerFailure()),
+    ],
+  );
+
+  group('reading', () {
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'marks one as read at once',
+      setUp: () =>
+          when(() => repository.markRead('confirmed'))
+              .thenAnswer((_) async => const Success(null)),
+      build: build,
+      seed: shown,
+      act: (viewModel) => viewModel.markRead('confirmed'),
+      expect: () => [
+        shown(read: {'confirmed'}),
+      ],
+      verify: (viewModel) => expect(viewModel.state.hasUnread, isTrue),
+    );
+
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'marks all as read',
+      setUp: () =>
+          when(() => repository.markAllRead())
+              .thenAnswer((_) async => const Success(null)),
+      build: build,
+      seed: shown,
+      act: (viewModel) => viewModel.markAllRead(),
+      expect: () => [
+        shown(read: {'confirmed', 'waitlist'}),
+      ],
+      verify: (viewModel) => expect(viewModel.state.hasUnread, isFalse),
+    );
+
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'brings the dots back when it could not be saved',
+      setUp: () =>
+          when(() => repository.markAllRead())
+              .thenAnswer((_) async => const Failure(NetworkFailure())),
+      build: build,
+      seed: shown,
+      act: (viewModel) => viewModel.markAllRead(),
+      expect: () => [
+        shown(read: {'confirmed', 'waitlist'}),
+        shown(),
+      ],
+    );
+
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'saves nothing for what is already read, or without a list',
+      build: build,
+      act: (viewModel) async {
+        await viewModel.markAllRead();
+        await viewModel.load();
+        await viewModel.markRead('care');
+        await viewModel.markRead('unknown');
+      },
+      expect: () => [const NotificationsState.loading(), shown()],
+      verify: (_) {
+        verifyNever(() => repository.markRead(any()));
+        verifyNever(() => repository.markAllRead());
+      },
+    );
+  });
+}

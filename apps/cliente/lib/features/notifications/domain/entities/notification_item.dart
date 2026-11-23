@@ -1,0 +1,45 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+part 'notification_item.freezed.dart';
+
+/// What a notification is about. It decides the icon and where a tap goes.
+enum NotificationKind {
+  /// The place confirmed an appointment.
+  appointmentConfirmed,
+
+  /// A time opened for someone on the waiting list; first to confirm
+  /// gets it.
+  waitlistOpening,
+
+  /// The reminder of an appointment that is coming.
+  appointmentReminder,
+
+  /// An invitation to review an appointment that was attended.
+  reviewRequest,
+
+  /// A service is due again ("Hora de cuidar dos cílios").
+  careReminder,
+}
+
+/// One notification of the list (CLI-51). The texts are written by the back
+/// end, as the ones pushed to the phone.
+@freezed
+abstract class NotificationItem with _$NotificationItem {
+  const factory NotificationItem({
+    required String id,
+    required NotificationKind kind,
+    required String title,
+    required String body,
+
+    /// When it was sent, in the time zone of the place it is about.
+    required ZonedDateTime sentAt,
+    @Default(false) bool read,
+
+    /// The place it is about, to open its profile.
+    String? placeSlug,
+
+    /// The appointment it is about, to open its details.
+    String? appointmentId,
+  }) = _NotificationItem;
+}

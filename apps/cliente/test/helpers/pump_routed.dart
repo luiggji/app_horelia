@@ -50,6 +50,22 @@ extension PumpRouted on WidgetTester {
           path: '/notifications',
           builder: (_, _) => stand('notifications'),
         ),
+        GoRoute(path: '/favorites', builder: (_, _) => stand('favorites')),
+        GoRoute(path: '/profile/account', builder: (_, _) => stand('account')),
+        GoRoute(
+          path: '/profile/notifications',
+          builder: (_, _) => stand('notification-preferences'),
+        ),
+        GoRoute(path: '/profile/privacy', builder: (_, _) => stand('privacy')),
+        GoRoute(
+          path: '/profile/delete-account',
+          builder: (_, _) => stand('delete-account'),
+        ),
+        GoRoute(
+          path: '/profile/topics/:topic',
+          builder: (_, state) =>
+              stand('topic ${state.pathParameters['topic']}'),
+        ),
         GoRoute(path: '/discover', builder: (_, _) => stand('discover')),
         GoRoute(path: '/discover/search', builder: (_, _) => stand('search')),
         GoRoute(

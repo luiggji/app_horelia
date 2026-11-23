@@ -1,6 +1,7 @@
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_account.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
+import 'package:horelia_cliente/demo/demo_notifications.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
@@ -37,7 +38,10 @@ class DemoHomeRepository implements HomeRepository {
       nearby: places,
       firstName: fullName.split(' ').first,
       avatarRef: DemoPlaces.avatar,
-      unreadNotifications: 1,
+      unreadNotifications: DemoNotifications.all(
+        now,
+        read: _demo.memory(DemoNotificationsMemory.new).readIds,
+      ).where((notification) => !notification.read).length,
       nextAppointment: AppointmentSummary(
         id: 'appointment-manicure',
         serviceName: 'Manicure em gel',

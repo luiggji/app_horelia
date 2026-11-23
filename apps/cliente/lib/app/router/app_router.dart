@@ -10,10 +10,18 @@ import 'package:horelia_cliente/features/discover/domain/entities/search_filters
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/search_view.dart';
+import 'package:horelia_cliente/features/favorites/ui/views/favorites_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
+import 'package:horelia_cliente/features/notifications/ui/views/notification_preferences_view.dart';
+import 'package:horelia_cliente/features/notifications/ui/views/notifications_view.dart';
 import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
+import 'package:horelia_cliente/features/profile/ui/views/account_view.dart';
+import 'package:horelia_cliente/features/profile/ui/views/delete_account_view.dart';
+import 'package:horelia_cliente/features/profile/ui/views/privacy_view.dart';
+import 'package:horelia_cliente/features/profile/ui/views/profile_topic_view.dart';
+import 'package:horelia_cliente/features/profile/ui/views/profile_view.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -159,14 +167,14 @@ class PlaceRoute extends GoRouteData with $PlaceRoute {
       ComingSoonScreen(title: AppLocalizations.of(context).placeSoonTitle);
 }
 
-/// Notificações. A placeholder until flow F of spec 002 (CLI-51).
+/// Notificações (CLI-51), over the tabs.
 @TypedGoRoute<NotificationsRoute>(path: '/notifications')
 class NotificationsRoute extends GoRouteData with $NotificationsRoute {
   const NotificationsRoute();
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      ComingSoonScreen(title: AppLocalizations.of(context).notificationsLabel);
+      const NotificationsView();
 }
 
 /// A route shown as a bottom sheet over the screen below it, which pops
@@ -192,6 +200,60 @@ class SheetPage<T> extends Page<T> {
             reverseDuration: HoreliaMotion.sheet,
           ),
   );
+}
+
+/// Meus dados (CLI-61), over the tabs: `/profile/account`.
+@TypedGoRoute<AccountRoute>(path: '/profile/account')
+class AccountRoute extends GoRouteData with $AccountRoute {
+  const AccountRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const AccountView();
+}
+
+/// Preferências de notificação (CLI-62): `/profile/notifications`.
+@TypedGoRoute<NotificationPreferencesRoute>(path: '/profile/notifications')
+class NotificationPreferencesRoute extends GoRouteData
+    with $NotificationPreferencesRoute {
+  const NotificationPreferencesRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const NotificationPreferencesView();
+}
+
+/// Privacidade (CLI-63): `/profile/privacy`.
+@TypedGoRoute<PrivacyRoute>(path: '/profile/privacy')
+class PrivacyRoute extends GoRouteData with $PrivacyRoute {
+  const PrivacyRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const PrivacyView();
+}
+
+/// Excluir a sua conta (CLI-64): `/profile/delete-account`.
+@TypedGoRoute<DeleteAccountRoute>(path: '/profile/delete-account')
+class DeleteAccountRoute extends GoRouteData with $DeleteAccountRoute {
+  const DeleteAccountRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const DeleteAccountView();
+}
+
+/// What the profile links to and is not built yet (help, legal pages,
+/// device permissions...): `/profile/topics/<topic>`. A placeholder each.
+@TypedGoRoute<ProfileTopicRoute>(path: '/profile/topics/:topic')
+class ProfileTopicRoute extends GoRouteData with $ProfileTopicRoute {
+  const ProfileTopicRoute({required this.topic});
+
+  final ProfileTopic topic;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      ProfileTopicView(topic: topic);
 }
 
 @TypedStatefulShellRoute<AppShellRoute>(
@@ -279,7 +341,7 @@ class FavoritesRoute extends GoRouteData with $FavoritesRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const ComingSoonView(tab: AppTab.favorites);
+      const FavoritesView();
 }
 
 class ProfileRoute extends GoRouteData with $ProfileRoute {
@@ -287,5 +349,5 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const ComingSoonView(tab: AppTab.profile);
+      const ProfileView();
 }

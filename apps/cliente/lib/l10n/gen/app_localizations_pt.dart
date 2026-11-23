@@ -729,4 +729,349 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get placeSoonTitle => 'Perfil do lugar';
+
+  @override
+  String get undo => 'Desfazer';
+
+  @override
+  String get save => 'Salvar';
+
+  @override
+  String get saving => 'Salvando…';
+
+  @override
+  String get favoritesEmptyTitle => 'Seus lugares preferidos ficam aqui';
+
+  @override
+  String get favoritesEmptyMessage =>
+      'Toque no coração de um lugar para guardar e agendar de novo em dois toques.';
+
+  @override
+  String get favoritesEmptyAction => 'Descobrir lugares';
+
+  @override
+  String get favoritesGuestTitle => 'Entre para guardar seus lugares';
+
+  @override
+  String get favoritesGuestMessage =>
+      'Com a sua conta, os lugares que você favoritar ficam aqui, prontos para agendar de novo.';
+
+  @override
+  String get favoriteRemoved => 'Tirado dos seus favoritos';
+
+  @override
+  String get favoriteRemoveFailed =>
+      'Não deu para tirar dos favoritos. Tente de novo.';
+
+  @override
+  String get notificationsMarkAllRead => 'Marcar como lidas';
+
+  @override
+  String get notificationsToday => 'Hoje';
+
+  @override
+  String get notificationsThisWeek => 'Esta semana';
+
+  @override
+  String get notificationsEarlier => 'Antes';
+
+  @override
+  String get notificationsEmptyTitle => 'Tudo em dia por aqui';
+
+  @override
+  String get notificationsEmptyMessage =>
+      'Confirmações, lembretes e vagas da lista de espera aparecem aqui quando chegarem.';
+
+  @override
+  String get notificationsEmptyAction => 'Escolher o que quero receber';
+
+  @override
+  String get notificationsGuestTitle => 'Entre para receber avisos';
+
+  @override
+  String get notificationsGuestMessage =>
+      'Com a sua conta, as confirmações, os lembretes e as vagas da lista de espera chegam aqui.';
+
+  @override
+  String get notificationUnread => 'Não lida';
+
+  @override
+  String get notificationWaitlistAction => 'Quero a vaga';
+
+  @override
+  String get timeNow => 'Agora';
+
+  @override
+  String timeMinutesAgo(int minutes) {
+    return 'Há $minutes min';
+  }
+
+  @override
+  String timeHoursAgo(int hours) {
+    return 'Há $hours h';
+  }
+
+  @override
+  String dayAndTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get preferencesSectionAppointments => 'Sobre os seus horários';
+
+  @override
+  String get preferencesAlwaysOnTitle => 'Confirmações e lembretes';
+
+  @override
+  String get preferencesAlwaysOnMessage =>
+      'Sempre ligados: fazem parte do agendamento';
+
+  @override
+  String get preferencesReminderLeadTitle => 'Antecedência do lembrete';
+
+  @override
+  String reminderLead(String lead) {
+    String _temp0 = intl.Intl.selectLogic(lead, {
+      'minutes30': '30 minutos antes',
+      'hours2': '2 horas antes',
+      'hours6': '6 horas antes',
+      'other': '24 horas antes',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get preferencesSectionMore => 'O que mais você quer receber';
+
+  @override
+  String get preferencesWaitlistTitle => 'Vagas da lista de espera';
+
+  @override
+  String get preferencesWaitlistMessage =>
+      'Quando abrir um horário que serve para você';
+
+  @override
+  String get preferencesCareTitle => 'Hora de voltar';
+
+  @override
+  String get preferencesCareMessage =>
+      'Lembrete de manutenção dos seus serviços';
+
+  @override
+  String get preferencesMarketingTitle => 'Novidades e ofertas';
+
+  @override
+  String get preferencesMarketingMessage => 'Só enviamos se você deixar';
+
+  @override
+  String get preferencesSectionChannels => 'Por onde avisar';
+
+  @override
+  String get channelPush => 'Notificação do app';
+
+  @override
+  String get channelWhatsapp => 'WhatsApp';
+
+  @override
+  String get preferencesQuietHours =>
+      'Das 21h às 8h a Horélia não envia avisos, só o que for do mesmo dia.';
+
+  @override
+  String get preferencesSaveFailedLead => 'Não deu para guardar a sua escolha.';
+
+  @override
+  String get preferencesSaveFailedMessage =>
+      'Ela voltou ao que era. Tente de novo.';
+
+  @override
+  String get profileMyData => 'Meus dados';
+
+  @override
+  String profileOpenAccount(String name) {
+    return 'Meus dados, $name';
+  }
+
+  @override
+  String get profilePrivacy => 'Privacidade';
+
+  @override
+  String get profileHelp => 'Ajuda';
+
+  @override
+  String get profileTerms => 'Termos e privacidade';
+
+  @override
+  String get profileAbout => 'Sobre a Horélia';
+
+  @override
+  String profileVersion(String version) {
+    return 'Versão $version';
+  }
+
+  @override
+  String get profileBusinessTitle => 'Tem um salão ou atende por conta?';
+
+  @override
+  String get profileBusinessMessage => 'Conheça a Horélia Negócios';
+
+  @override
+  String get profileBusinessName => 'Horélia Negócios';
+
+  @override
+  String get profileSignOut => 'Sair da conta';
+
+  @override
+  String get profileSigningOut => 'Saindo…';
+
+  @override
+  String get profileSignOutFailed => 'Não deu para sair agora. Tente de novo.';
+
+  @override
+  String get profileGuestTitle => 'Você está como convidada';
+
+  @override
+  String get profileGuestMessage =>
+      'Entre para agendar, guardar seus lugares preferidos e receber lembretes.';
+
+  @override
+  String get accountChangePhoto => 'Trocar foto';
+
+  @override
+  String get accountPhoneHelp =>
+      'É por aqui que o salão fala com você e chegam os lembretes.';
+
+  @override
+  String get accountEmailHelp =>
+      'É o e-mail da sua conta. Para trocar, fale com a ajuda.';
+
+  @override
+  String get accountSignInMethods => 'Formas de entrar';
+
+  @override
+  String signInMethodName(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'google': 'Google',
+      'apple': 'Apple',
+      'other': 'Código por e-mail',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get accountLinked => 'Ligado';
+
+  @override
+  String get accountSaved => 'Dados salvos';
+
+  @override
+  String get accountSaveFailedLead => 'Não deu para salvar os seus dados.';
+
+  @override
+  String get accountSaveFailedMessage => 'Nada mudou. Tente de novo.';
+
+  @override
+  String get privacyNotice =>
+      'A Horélia guarda o seu nome, o seu celular e o seu e-mail para o salão atender você.';
+
+  @override
+  String get privacyNoticeStrong => 'Não vendemos nem repassamos esses dados.';
+
+  @override
+  String get privacySectionDevice => 'Permissões do aparelho';
+
+  @override
+  String get privacyLocationTitle => 'Localização';
+
+  @override
+  String get privacyLocationMessage => 'Só enquanto você usa o app';
+
+  @override
+  String get privacyPhotosTitle => 'Fotos';
+
+  @override
+  String get privacyPhotosMessage =>
+      'Só quando você envia uma foto na avaliação';
+
+  @override
+  String get privacySectionData => 'Seus dados';
+
+  @override
+  String privacyMarketing(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'on': 'Ligadas · você escolhe por onde receber',
+      'off': 'Desligadas · você escolhe por onde receber',
+      'other': 'Você escolhe por onde receber',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get privacyExportTitle => 'Baixar uma cópia dos meus dados';
+
+  @override
+  String get privacyExportMessage => 'Enviamos para o seu e-mail';
+
+  @override
+  String get privacySectionAccount => 'Conta';
+
+  @override
+  String get deleteAccountAction => 'Excluir minha conta';
+
+  @override
+  String get privacyDeleteMessage => 'Apaga os seus dados da Horélia';
+
+  @override
+  String get deleteAccountTitle => 'Excluir a sua conta';
+
+  @override
+  String deleteAccountIntro(String name) {
+    return 'Vamos sentir a sua falta, $name. Antes de confirmar, veja o que acontece.';
+  }
+
+  @override
+  String deleteAccountAppointments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Os seus *$count horários marcados* são cancelados, e os salões são avisados.',
+      one: 'O seu *horário marcado* é cancelado, e o salão é avisado.',
+      zero: 'Você não tem horários marcados para cancelar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountData =>
+      'O seu nome, o seu celular, o seu e-mail e a sua foto são apagados.';
+
+  @override
+  String get deleteAccountReviews =>
+      'As suas avaliações continuam no ar, sem o seu nome.';
+
+  @override
+  String get deleteAccountRecords =>
+      'O registro dos atendimentos já feitos fica guardado pelo prazo que a lei pede, sem os seus dados de contato.';
+
+  @override
+  String get deleteAccountUnderstand => 'Entendo que não dá para desfazer.';
+
+  @override
+  String get deleteAccountDeleting => 'Excluindo…';
+
+  @override
+  String get deleteAccountKeep => 'Manter minha conta';
+
+  @override
+  String get deleteAccountDemoLead => 'Esta é uma demonstração.';
+
+  @override
+  String get deleteAccountDemoMessage =>
+      'Nada foi excluído: a sua conta continua aqui.';
+
+  @override
+  String get deleteAccountFailedLead => 'Não deu para excluir a sua conta.';
+
+  @override
+  String get deleteAccountFailedMessage => 'Nada foi apagado. Tente de novo.';
 }

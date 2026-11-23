@@ -1,0 +1,579 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'account.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$Account {
+
+/// Full name.
+ PersonName get name;/// Mobile number with WhatsApp.
+ BrazilianMobilePhone get phone;/// The e-mail of the account. It is not changed in the app.
+ String get email;/// Where her photo is: an asset path or a URL. Null without one.
+ String? get photoRef;/// The ways of signing in linked to the account.
+ Set<SignInMethod> get signInMethods;
+/// Create a copy of Account
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AccountCopyWith<Account> get copyWith => _$AccountCopyWithImpl<Account>(this as Account, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as Account;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Account&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.photoRef, _this.photoRef) || other.photoRef == _this.photoRef)&&const DeepCollectionEquality().equals(other.signInMethods, _this.signInMethods));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as Account;
+  return Object.hash(runtimeType,_this.name,_this.phone,_this.email,_this.photoRef,const DeepCollectionEquality().hash(_this.signInMethods));
+}
+
+@override
+String toString() {
+  final _this = this as Account;
+  return 'Account(name: ${_this.name}, phone: ${_this.phone}, email: ${_this.email}, photoRef: ${_this.photoRef}, signInMethods: ${_this.signInMethods})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AccountCopyWith<$Res>  {
+  factory $AccountCopyWith(Account value, $Res Function(Account) _then) = _$AccountCopyWithImpl;
+@useResult
+$Res call({
+ PersonName name, BrazilianMobilePhone phone, String email, String? photoRef, Set<SignInMethod> signInMethods
+});
+
+
+
+
+}
+/// @nodoc
+class _$AccountCopyWithImpl<$Res>
+    implements $AccountCopyWith<$Res> {
+  _$AccountCopyWithImpl(this._self, this._then);
+
+  final Account _self;
+  final $Res Function(Account) _then;
+
+/// Create a copy of Account
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? phone = null,Object? email = null,Object? photoRef = freezed,Object? signInMethods = null,}) {
+  return _then(Account(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as PersonName,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as BrazilianMobilePhone,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,photoRef: freezed == photoRef ? _self.photoRef : photoRef // ignore: cast_nullable_to_non_nullable
+as String?,signInMethods: null == signInMethods ? _self.signInMethods : signInMethods // ignore: cast_nullable_to_non_nullable
+as Set<SignInMethod>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [Account].
+extension AccountPatterns on Account {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Account value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Account() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Account value)  $default,){
+final _that = this;
+switch (_that) {
+case _Account():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Account value)?  $default,){
+final _that = this;
+switch (_that) {
+case _Account() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PersonName name,  BrazilianMobilePhone phone,  String email,  String? photoRef,  Set<SignInMethod> signInMethods)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Account() when $default != null:
+return $default(_that.name,_that.phone,_that.email,_that.photoRef,_that.signInMethods);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PersonName name,  BrazilianMobilePhone phone,  String email,  String? photoRef,  Set<SignInMethod> signInMethods)  $default,) {final _that = this;
+switch (_that) {
+case _Account():
+return $default(_that.name,_that.phone,_that.email,_that.photoRef,_that.signInMethods);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PersonName name,  BrazilianMobilePhone phone,  String email,  String? photoRef,  Set<SignInMethod> signInMethods)?  $default,) {final _that = this;
+switch (_that) {
+case _Account() when $default != null:
+return $default(_that.name,_that.phone,_that.email,_that.photoRef,_that.signInMethods);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _Account implements Account {
+  const _Account({required this.name, required this.phone, required this.email, this.photoRef,  Set<SignInMethod> signInMethods = const <SignInMethod>{}}): _signInMethods = signInMethods;
+  
+
+/// Full name.
+@override final  PersonName name;
+/// Mobile number with WhatsApp.
+@override final  BrazilianMobilePhone phone;
+/// The e-mail of the account. It is not changed in the app.
+@override final  String email;
+/// Where her photo is: an asset path or a URL. Null without one.
+@override final  String? photoRef;
+/// The ways of signing in linked to the account.
+ final  Set<SignInMethod> _signInMethods;
+/// The ways of signing in linked to the account.
+@override@JsonKey() Set<SignInMethod> get signInMethods {
+  if (_signInMethods is EqualUnmodifiableSetView) return _signInMethods;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_signInMethods);
+}
+
+
+/// Create a copy of Account
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AccountCopyWith<_Account> get copyWith => __$AccountCopyWithImpl<_Account>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Account&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.email, email) || other.email == email)&&(identical(other.photoRef, photoRef) || other.photoRef == photoRef)&&const DeepCollectionEquality().equals(other.signInMethods, _signInMethods));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,name,phone,email,photoRef,const DeepCollectionEquality().hash(_signInMethods));
+}
+
+@override
+String toString() {
+    return 'Account(name: $name, phone: $phone, email: $email, photoRef: $photoRef, signInMethods: $signInMethods)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AccountCopyWith<$Res> implements $AccountCopyWith<$Res> {
+  factory _$AccountCopyWith(_Account value, $Res Function(_Account) _then) = __$AccountCopyWithImpl;
+@override @useResult
+$Res call({
+ PersonName name, BrazilianMobilePhone phone, String email, String? photoRef, Set<SignInMethod> signInMethods
+});
+
+
+
+
+}
+/// @nodoc
+class __$AccountCopyWithImpl<$Res>
+    implements _$AccountCopyWith<$Res> {
+  __$AccountCopyWithImpl(this._self, this._then);
+
+  final _Account _self;
+  final $Res Function(_Account) _then;
+
+/// Create a copy of Account
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? phone = null,Object? email = null,Object? photoRef = freezed,Object? signInMethods = null,}) {
+  return _then(_Account(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as PersonName,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as BrazilianMobilePhone,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,photoRef: freezed == photoRef ? _self.photoRef : photoRef // ignore: cast_nullable_to_non_nullable
+as String?,signInMethods: null == signInMethods ? _self._signInMethods : signInMethods // ignore: cast_nullable_to_non_nullable
+as Set<SignInMethod>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$AccountDeletionSummary {
+
+/// Her first name, for the goodbye.
+ String get firstName;/// The appointments still ahead, which are cancelled with the account.
+ int get upcomingAppointments;
+/// Create a copy of AccountDeletionSummary
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AccountDeletionSummaryCopyWith<AccountDeletionSummary> get copyWith => _$AccountDeletionSummaryCopyWithImpl<AccountDeletionSummary>(this as AccountDeletionSummary, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AccountDeletionSummary;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountDeletionSummary&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.upcomingAppointments, _this.upcomingAppointments) || other.upcomingAppointments == _this.upcomingAppointments));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as AccountDeletionSummary;
+  return Object.hash(runtimeType,_this.firstName,_this.upcomingAppointments);
+}
+
+@override
+String toString() {
+  final _this = this as AccountDeletionSummary;
+  return 'AccountDeletionSummary(firstName: ${_this.firstName}, upcomingAppointments: ${_this.upcomingAppointments})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AccountDeletionSummaryCopyWith<$Res>  {
+  factory $AccountDeletionSummaryCopyWith(AccountDeletionSummary value, $Res Function(AccountDeletionSummary) _then) = _$AccountDeletionSummaryCopyWithImpl;
+@useResult
+$Res call({
+ String firstName, int upcomingAppointments
+});
+
+
+
+
+}
+/// @nodoc
+class _$AccountDeletionSummaryCopyWithImpl<$Res>
+    implements $AccountDeletionSummaryCopyWith<$Res> {
+  _$AccountDeletionSummaryCopyWithImpl(this._self, this._then);
+
+  final AccountDeletionSummary _self;
+  final $Res Function(AccountDeletionSummary) _then;
+
+/// Create a copy of AccountDeletionSummary
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? firstName = null,Object? upcomingAppointments = null,}) {
+  return _then(AccountDeletionSummary(
+firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
+as String,upcomingAppointments: null == upcomingAppointments ? _self.upcomingAppointments : upcomingAppointments // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AccountDeletionSummary].
+extension AccountDeletionSummaryPatterns on AccountDeletionSummary {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AccountDeletionSummary value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AccountDeletionSummary() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AccountDeletionSummary value)  $default,){
+final _that = this;
+switch (_that) {
+case _AccountDeletionSummary():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AccountDeletionSummary value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AccountDeletionSummary() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String firstName,  int upcomingAppointments)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AccountDeletionSummary() when $default != null:
+return $default(_that.firstName,_that.upcomingAppointments);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String firstName,  int upcomingAppointments)  $default,) {final _that = this;
+switch (_that) {
+case _AccountDeletionSummary():
+return $default(_that.firstName,_that.upcomingAppointments);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String firstName,  int upcomingAppointments)?  $default,) {final _that = this;
+switch (_that) {
+case _AccountDeletionSummary() when $default != null:
+return $default(_that.firstName,_that.upcomingAppointments);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _AccountDeletionSummary implements AccountDeletionSummary {
+  const _AccountDeletionSummary({required this.firstName, required this.upcomingAppointments});
+  
+
+/// Her first name, for the goodbye.
+@override final  String firstName;
+/// The appointments still ahead, which are cancelled with the account.
+@override final  int upcomingAppointments;
+
+/// Create a copy of AccountDeletionSummary
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AccountDeletionSummaryCopyWith<_AccountDeletionSummary> get copyWith => __$AccountDeletionSummaryCopyWithImpl<_AccountDeletionSummary>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountDeletionSummary&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.upcomingAppointments, upcomingAppointments) || other.upcomingAppointments == upcomingAppointments));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,firstName,upcomingAppointments);
+}
+
+@override
+String toString() {
+    return 'AccountDeletionSummary(firstName: $firstName, upcomingAppointments: $upcomingAppointments)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AccountDeletionSummaryCopyWith<$Res> implements $AccountDeletionSummaryCopyWith<$Res> {
+  factory _$AccountDeletionSummaryCopyWith(_AccountDeletionSummary value, $Res Function(_AccountDeletionSummary) _then) = __$AccountDeletionSummaryCopyWithImpl;
+@override @useResult
+$Res call({
+ String firstName, int upcomingAppointments
+});
+
+
+
+
+}
+/// @nodoc
+class __$AccountDeletionSummaryCopyWithImpl<$Res>
+    implements _$AccountDeletionSummaryCopyWith<$Res> {
+  __$AccountDeletionSummaryCopyWithImpl(this._self, this._then);
+
+  final _AccountDeletionSummary _self;
+  final $Res Function(_AccountDeletionSummary) _then;
+
+/// Create a copy of AccountDeletionSummary
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? firstName = null,Object? upcomingAppointments = null,}) {
+  return _then(_AccountDeletionSummary(
+firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
+as String,upcomingAppointments: null == upcomingAppointments ? _self.upcomingAppointments : upcomingAppointments // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+// dart format on

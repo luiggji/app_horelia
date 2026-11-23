@@ -7,6 +7,7 @@ import 'package:horelia_cliente/features/discover/domain/entities/search_filters
 import 'package:horelia_cliente/features/discover/domain/entities/search_results.dart';
 import 'package:horelia_cliente/features/discover/domain/repositories/search_repository.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/discover_state.dart';
+import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
 import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -21,15 +22,21 @@ class DiscoverViewModel extends Cubit<DiscoverState> {
     _session = auth.watchSession().listen((_) {
       if (state is! DiscoverInitial) unawaited(retry());
     });
+    // A heart tapped on another screen (Favoritos, Início) shows here too.
+    _favoriteChanges = _favorites.changes().listen(
+      (change) => _mark(change.placeId, favorite: change.isFavorite),
+    );
   }
 
   final SearchRepository _search;
   final FavoritesRepository _favorites;
   late final StreamSubscription<AuthSession> _session;
+  late final StreamSubscription<FavoriteChange> _favoriteChanges;
 
   @override
   Future<void> close() async {
     await _session.cancel();
+    await _favoriteChanges.cancel();
     await super.close();
   }
 

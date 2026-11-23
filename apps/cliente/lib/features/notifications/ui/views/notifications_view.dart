@@ -1,0 +1,224 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/app/l10n/failure_messages.dart';
+import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
+import 'package:horelia_cliente/features/notifications/ui/notification_time.dart';
+import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_state.dart';
+import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_view_model.dart';
+import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+
+/// Notificações (CLI-51): what the places and the app told the client,
+/// grouped by when it came.
+class NotificationsView extends StatelessWidget {
+  const NotificationsView({super.key});
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) {
+      final viewModel = getIt<NotificationsViewModel>();
+      unawaited(viewModel.load());
+      return viewModel;
+    },
+    child: NotificationsContent(clock: getIt<Clock>()),
+  );
+}
+
+class NotificationsContent extends StatelessWidget {
+  const NotificationsContent({required this.clock, super.key});
+
+  /// "Now", for "Há 10 min" and for the groups by day.
+  final Clock clock;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BlocBuilder<NotificationsViewModel, NotificationsState>(
+      builder: (context, state) {
+        final viewModel = context.read<NotificationsViewModel>();
+        return Scaffold(
+          appBar: HTopBar.inner(
+            title: l10n.notificationsLabel,
+            onBack: () => context.canPop()
+                ? context.pop()
+                : const HomeRoute().go(context),
+            actions: [
+              if (state.hasUnread)
+                HLink(
+                  label: l10n.notificationsMarkAllRead,
+                  onPressed: () => unawaited(viewModel.markAllRead()),
+                ),
+            ],
+          ),
+          body: switch (state) {
+            NotificationsInitial() || NotificationsLoading() => RowsSkeleton(
+              label: l10n.loading,
+              groups: const [2, 3],
+              withIcon: true,
+            ),
+            NotificationsSuccess(:final items) => _list(context, l10n, items),
+            NotificationsEmpty() => _state(
+              HStateView(
+                icon: HoreliaIcons.notification,
+                title: l10n.notificationsEmptyTitle,
+                message: l10n.notificationsEmptyMessage,
+                secondaryLabel: l10n.notificationsEmptyAction,
+                onSecondary: () => unawaited(
+                  const NotificationPreferencesRoute().push<void>(context),
+                ),
+              ),
+            ),
+            NotificationsGuest() => _state(
+              HStateView(
+                icon: HoreliaIcons.notification,
+                title: l10n.notificationsGuestTitle,
+                message: l10n.notificationsGuestMessage,
+                actionLabel: l10n.signInOrCreate,
+                onAction: () =>
+                    unawaited(const SignInRoute().push<void>(context)),
+              ),
+            ),
+            NotificationsFailure(:final failure) => _failure(
+              l10n,
+              failure,
+              viewModel,
+            ),
+          },
+        );
+      },
+    );
+  }
+
+  Widget _state(Widget view) =>
+      Center(child: SingleChildScrollView(child: view));
+
+  Widget _failure(
+    AppLocalizations l10n,
+    AppFailure failure,
+    NotificationsViewModel viewModel,
+  ) {
+    final message = failureMessage(l10n, failure);
+    return _state(
+      HStateView(
+        icon: message.icon,
+        title: message.title,
+        message: message.message,
+        actionLabel: l10n.tryAgain,
+        onAction: viewModel.load,
+      ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<NotificationItem> items,
+  ) {
+    final colors = HoreliaColors.of(context);
+    final nowUtc = clock.nowUtc();
+    final groups = <NotificationPeriod, List<NotificationItem>>{};
+    for (final item in items) {
+      groups
+          .putIfAbsent(notificationPeriod(item.sentAt, nowUtc), () => [])
+          .add(item);
+    }
+    final first = NotificationPeriod.values.firstWhere(groups.containsKey);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        HoreliaSpacing.listMargin,
+        0,
+        HoreliaSpacing.listMargin,
+        HoreliaSpacing.s24,
+      ),
+      children: [
+        for (final period in NotificationPeriod.values)
+          if (groups[period] case final group?) ...[
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                HoreliaSpacing.s4,
+                period == first ? HoreliaSpacing.s8 : HoreliaSpacing.s20,
+                HoreliaSpacing.s4,
+                HoreliaSpacing.s8,
+              ),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  switch (period) {
+                    NotificationPeriod.today => l10n.notificationsToday,
+                    NotificationPeriod.thisWeek => l10n.notificationsThisWeek,
+                    NotificationPeriod.earlier => l10n.notificationsEarlier,
+                  },
+                  style: HoreliaTextStyles.body.copyWith(
+                    color: colors.muted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            HListGroup(
+              children: [
+                for (final item in group) _row(context, l10n, item, nowUtc),
+              ],
+            ),
+          ],
+      ],
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    AppLocalizations l10n,
+    NotificationItem item,
+    DateTime nowUtc,
+  ) {
+    final viewModel = context.read<NotificationsViewModel>();
+    void open() {
+      unawaited(viewModel.markRead(item.id));
+      _open(context, item);
+    }
+
+    final answers = item.kind == NotificationKind.waitlistOpening;
+    return HNotificationRow(
+      key: ValueKey(item.id),
+      icon: switch (item.kind) {
+        NotificationKind.appointmentConfirmed => HoreliaIcons.success,
+        NotificationKind.waitlistOpening => HoreliaIcons.waitlist,
+        NotificationKind.appointmentReminder => HoreliaIcons.notification,
+        NotificationKind.reviewRequest => HoreliaIcons.review,
+        NotificationKind.careReminder => HoreliaIcons.time,
+      },
+      title: item.title,
+      message: item.body,
+      time: formatNotificationTime(l10n, item.sentAt, nowUtc),
+      unread: !item.read,
+      unreadLabel: l10n.notificationUnread,
+      actionLabel: answers ? l10n.notificationWaitlistAction : null,
+      onAction: answers ? open : null,
+      onPressed: open,
+    );
+  }
+
+  /// Where a notification leads. An appointment opens the Agendamentos tab
+  /// and a place its profile; the details of an appointment and the
+  /// booking of a time that opened come with flows D and E of spec 002.
+  void _open(BuildContext context, NotificationItem item) {
+    final placeSlug = item.placeSlug;
+    switch (item.kind) {
+      case NotificationKind.appointmentConfirmed ||
+          NotificationKind.appointmentReminder ||
+          NotificationKind.reviewRequest:
+        const AppointmentsRoute().go(context);
+      case NotificationKind.waitlistOpening || NotificationKind.careReminder:
+        if (placeSlug != null) {
+          unawaited(PlaceRoute(slug: placeSlug).push<void>(context));
+        }
+    }
+  }
+}

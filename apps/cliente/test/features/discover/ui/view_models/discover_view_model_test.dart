@@ -9,6 +9,7 @@ import 'package:horelia_cliente/features/discover/domain/entities/search_results
 import 'package:horelia_cliente/features/discover/domain/repositories/search_repository.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/discover_state.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/discover_view_model.dart';
+import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
 import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -27,6 +28,7 @@ void main() {
   late _MockFavoritesRepository favorites;
   late _MockAuthRepository auth;
   late StreamController<AuthSession> sessions;
+  late StreamController<FavoriteChange> hearts;
   const none = SearchFilters();
   const today = SearchFilters(when: SearchWhen.today);
 
@@ -37,12 +39,17 @@ void main() {
     favorites = _MockFavoritesRepository();
     auth = _MockAuthRepository();
     sessions = StreamController<AuthSession>.broadcast();
+    hearts = StreamController<FavoriteChange>.broadcast();
     when(() => auth.watchSession()).thenAnswer((_) => sessions.stream);
+    when(() => favorites.changes()).thenAnswer((_) => hearts.stream);
     when(() => search.search(any(), any()))
         .thenAnswer((_) async => Success(twoPlaces));
   });
 
-  tearDown(() => sessions.close());
+  tearDown(() async {
+    await sessions.close();
+    await hearts.close();
+  });
 
   DiscoverViewModel build() => DiscoverViewModel(search, favorites, auth);
 
@@ -285,6 +292,17 @@ void main() {
         expect(await viewModel.toggleFavorite('studio'), FavoriteToggle.failed);
       },
       expect: () => const <DiscoverState>[],
+    );
+
+    blocTest<DiscoverViewModel, DiscoverState>(
+      'follows a heart tapped on another screen',
+      build: build,
+      seed: found,
+      act: (viewModel) async {
+        hearts.add((placeId: 'studio', isFavorite: true));
+        await pumpEventQueue();
+      },
+      expect: () => [found(results: marked(studioFavorite: true))],
     );
   });
 

@@ -664,5 +664,434 @@
   "placeSoonTitle": "Perfil do lugar",
   "@placeSoonTitle": {
     "description": "Título provisório do perfil do lugar, até o fluxo C."
+  },
+  "undo": "Desfazer",
+  "@undo": {
+    "description": "Aviso rápido, desfaz o que acabou de ser feito."
+  },
+  "save": "Salvar",
+  "@save": {
+    "description": "Botão que guarda um formulário."
+  },
+  "saving": "Salvando…",
+  "@saving": {
+    "description": "Botão de salvar, enquanto guarda."
+  },
+  "favoritesEmptyTitle": "Seus lugares preferidos ficam aqui",
+  "@favoritesEmptyTitle": {
+    "description": "CLI-50 vazio."
+  },
+  "favoritesEmptyMessage": "Toque no coração de um lugar para guardar e agendar de novo em dois toques.",
+  "@favoritesEmptyMessage": {
+    "description": "CLI-50 vazio."
+  },
+  "favoritesEmptyAction": "Descobrir lugares",
+  "@favoritesEmptyAction": {
+    "description": "CLI-50 vazio, leva ao Descobrir."
+  },
+  "favoritesGuestTitle": "Entre para guardar seus lugares",
+  "@favoritesGuestTitle": {
+    "description": "Favoritos, convidada."
+  },
+  "favoritesGuestMessage": "Com a sua conta, os lugares que você favoritar ficam aqui, prontos para agendar de novo.",
+  "@favoritesGuestMessage": {
+    "description": "Favoritos, convidada."
+  },
+  "favoriteRemoved": "Tirado dos seus favoritos",
+  "@favoriteRemoved": {
+    "description": "Aviso rápido depois de tirar um lugar dos favoritos."
+  },
+  "favoriteRemoveFailed": "Não deu para tirar dos favoritos. Tente de novo.",
+  "@favoriteRemoveFailed": {
+    "description": "Aviso rápido quando tirar dos favoritos falha."
+  },
+  "notificationsMarkAllRead": "Marcar como lidas",
+  "@notificationsMarkAllRead": {
+    "description": "CLI-51, marca todas as notificações como lidas."
+  },
+  "notificationsToday": "Hoje",
+  "@notificationsToday": {
+    "description": "CLI-51, grupo das notificações de hoje."
+  },
+  "notificationsThisWeek": "Esta semana",
+  "@notificationsThisWeek": {
+    "description": "CLI-51, grupo das notificações dos últimos dias."
+  },
+  "notificationsEarlier": "Antes",
+  "@notificationsEarlier": {
+    "description": "CLI-51, grupo das notificações mais antigas."
+  },
+  "notificationsEmptyTitle": "Tudo em dia por aqui",
+  "@notificationsEmptyTitle": {
+    "description": "CLI-51 vazio."
+  },
+  "notificationsEmptyMessage": "Confirmações, lembretes e vagas da lista de espera aparecem aqui quando chegarem.",
+  "@notificationsEmptyMessage": {
+    "description": "CLI-51 vazio."
+  },
+  "notificationsEmptyAction": "Escolher o que quero receber",
+  "@notificationsEmptyAction": {
+    "description": "CLI-51 vazio, leva às preferências."
+  },
+  "notificationsGuestTitle": "Entre para receber avisos",
+  "@notificationsGuestTitle": {
+    "description": "Notificações, convidada."
+  },
+  "notificationsGuestMessage": "Com a sua conta, as confirmações, os lembretes e as vagas da lista de espera chegam aqui.",
+  "@notificationsGuestMessage": {
+    "description": "Notificações, convidada."
+  },
+  "notificationUnread": "Não lida",
+  "@notificationUnread": {
+    "description": "Lido pelo leitor de tela numa notificação com o ponto."
+  },
+  "notificationWaitlistAction": "Quero a vaga",
+  "@notificationWaitlistAction": {
+    "description": "CLI-51, resposta a uma vaga que abriu."
+  },
+  "timeNow": "Agora",
+  "@timeNow": {
+    "description": "Quando algo acabou de chegar."
+  },
+  "timeMinutesAgo": "Há {minutes} min",
+  "@timeMinutesAgo": {
+    "description": "Há quantos minutos algo chegou.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "Há {hours} h",
+  "@timeHoursAgo": {
+    "description": "Há quantas horas algo chegou.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "dayAndTime": "{day}, {time}",
+  "@dayAndTime": {
+    "description": "Dia e hora de uma notificação: Segunda, 16:00.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesSectionAppointments": "Sobre os seus horários",
+  "@preferencesSectionAppointments": {
+    "description": "CLI-62, primeiro grupo."
+  },
+  "preferencesAlwaysOnTitle": "Confirmações e lembretes",
+  "@preferencesAlwaysOnTitle": {
+    "description": "CLI-62, avisos que não desligam."
+  },
+  "preferencesAlwaysOnMessage": "Sempre ligados: fazem parte do agendamento",
+  "@preferencesAlwaysOnMessage": {
+    "description": "CLI-62, por que não desligam."
+  },
+  "preferencesReminderLeadTitle": "Antecedência do lembrete",
+  "@preferencesReminderLeadTitle": {
+    "description": "CLI-62."
+  },
+  "reminderLead": "{lead, select, minutes30{30 minutos antes} hours2{2 horas antes} hours6{6 horas antes} other{24 horas antes}}",
+  "@reminderLead": {
+    "description": "Quanto tempo antes do horário o lembrete chega.",
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesSectionMore": "O que mais você quer receber",
+  "@preferencesSectionMore": {
+    "description": "CLI-62, segundo grupo."
+  },
+  "preferencesWaitlistTitle": "Vagas da lista de espera",
+  "@preferencesWaitlistTitle": {
+    "description": "CLI-62."
+  },
+  "preferencesWaitlistMessage": "Quando abrir um horário que serve para você",
+  "@preferencesWaitlistMessage": {
+    "description": "CLI-62."
+  },
+  "preferencesCareTitle": "Hora de voltar",
+  "@preferencesCareTitle": {
+    "description": "CLI-62."
+  },
+  "preferencesCareMessage": "Lembrete de manutenção dos seus serviços",
+  "@preferencesCareMessage": {
+    "description": "CLI-62."
+  },
+  "preferencesMarketingTitle": "Novidades e ofertas",
+  "@preferencesMarketingTitle": {
+    "description": "CLI-62 e CLI-63."
+  },
+  "preferencesMarketingMessage": "Só enviamos se você deixar",
+  "@preferencesMarketingMessage": {
+    "description": "CLI-62."
+  },
+  "preferencesSectionChannels": "Por onde avisar",
+  "@preferencesSectionChannels": {
+    "description": "CLI-62, terceiro grupo."
+  },
+  "channelPush": "Notificação do app",
+  "@channelPush": {
+    "description": "CLI-62, canal."
+  },
+  "channelWhatsapp": "WhatsApp",
+  "@channelWhatsapp": {
+    "description": "CLI-62, canal."
+  },
+  "preferencesQuietHours": "Das 21h às 8h a Horélia não envia avisos, só o que for do mesmo dia.",
+  "@preferencesQuietHours": {
+    "description": "CLI-62, horário de silêncio."
+  },
+  "preferencesSaveFailedLead": "Não deu para guardar a sua escolha.",
+  "@preferencesSaveFailedLead": {
+    "description": "CLI-62, aviso de erro ao salvar uma chave."
+  },
+  "preferencesSaveFailedMessage": "Ela voltou ao que era. Tente de novo.",
+  "@preferencesSaveFailedMessage": {
+    "description": "CLI-62, aviso de erro ao salvar uma chave."
+  },
+  "profileMyData": "Meus dados",
+  "@profileMyData": {
+    "description": "CLI-60 e título da CLI-61."
+  },
+  "profileOpenAccount": "Meus dados, {name}",
+  "@profileOpenAccount": {
+    "description": "CLI-60, lido pelo leitor de tela no cartão com a foto.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePrivacy": "Privacidade",
+  "@profilePrivacy": {
+    "description": "CLI-60 e título da CLI-63."
+  },
+  "profileHelp": "Ajuda",
+  "@profileHelp": {
+    "description": "CLI-60."
+  },
+  "profileTerms": "Termos e privacidade",
+  "@profileTerms": {
+    "description": "CLI-60."
+  },
+  "profileAbout": "Sobre a Horélia",
+  "@profileAbout": {
+    "description": "CLI-60."
+  },
+  "profileVersion": "Versão {version}",
+  "@profileVersion": {
+    "description": "CLI-60, versão do app.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBusinessTitle": "Tem um salão ou atende por conta?",
+  "@profileBusinessTitle": {
+    "description": "CLI-60, convite para a Horélia Negócios."
+  },
+  "profileBusinessMessage": "Conheça a Horélia Negócios",
+  "@profileBusinessMessage": {
+    "description": "CLI-60, convite para a Horélia Negócios."
+  },
+  "profileBusinessName": "Horélia Negócios",
+  "@profileBusinessName": {
+    "description": "Nome do app do negócio."
+  },
+  "profileSignOut": "Sair da conta",
+  "@profileSignOut": {
+    "description": "CLI-60."
+  },
+  "profileSigningOut": "Saindo…",
+  "@profileSigningOut": {
+    "description": "CLI-60, enquanto sai da conta."
+  },
+  "profileSignOutFailed": "Não deu para sair agora. Tente de novo.",
+  "@profileSignOutFailed": {
+    "description": "CLI-60, aviso rápido quando sair da conta falha."
+  },
+  "profileGuestTitle": "Você está como convidada",
+  "@profileGuestTitle": {
+    "description": "CLI-60 convidada."
+  },
+  "profileGuestMessage": "Entre para agendar, guardar seus lugares preferidos e receber lembretes.",
+  "@profileGuestMessage": {
+    "description": "CLI-60 convidada."
+  },
+  "accountChangePhoto": "Trocar foto",
+  "@accountChangePhoto": {
+    "description": "CLI-61."
+  },
+  "accountPhoneHelp": "É por aqui que o salão fala com você e chegam os lembretes.",
+  "@accountPhoneHelp": {
+    "description": "CLI-61, ajuda do celular."
+  },
+  "accountEmailHelp": "É o e-mail da sua conta. Para trocar, fale com a ajuda.",
+  "@accountEmailHelp": {
+    "description": "CLI-61, ajuda do e-mail travado."
+  },
+  "accountSignInMethods": "Formas de entrar",
+  "@accountSignInMethods": {
+    "description": "CLI-61."
+  },
+  "signInMethodName": "{method, select, google{Google} apple{Apple} other{Código por e-mail}}",
+  "@signInMethodName": {
+    "description": "CLI-61, nome de cada forma de entrar.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "accountLinked": "Ligado",
+  "@accountLinked": {
+    "description": "CLI-61, etiqueta de uma forma de entrar que está ligada à conta."
+  },
+  "accountSaved": "Dados salvos",
+  "@accountSaved": {
+    "description": "Aviso rápido depois de salvar os dados."
+  },
+  "accountSaveFailedLead": "Não deu para salvar os seus dados.",
+  "@accountSaveFailedLead": {
+    "description": "CLI-61, aviso de erro."
+  },
+  "accountSaveFailedMessage": "Nada mudou. Tente de novo.",
+  "@accountSaveFailedMessage": {
+    "description": "CLI-61, aviso de erro."
+  },
+  "privacyNotice": "A Horélia guarda o seu nome, o seu celular e o seu e-mail para o salão atender você.",
+  "@privacyNotice": {
+    "description": "CLI-63, aviso no alto."
+  },
+  "privacyNoticeStrong": "Não vendemos nem repassamos esses dados.",
+  "@privacyNoticeStrong": {
+    "description": "CLI-63, frase forte do aviso."
+  },
+  "privacySectionDevice": "Permissões do aparelho",
+  "@privacySectionDevice": {
+    "description": "CLI-63."
+  },
+  "privacyLocationTitle": "Localização",
+  "@privacyLocationTitle": {
+    "description": "CLI-63."
+  },
+  "privacyLocationMessage": "Só enquanto você usa o app",
+  "@privacyLocationMessage": {
+    "description": "CLI-63."
+  },
+  "privacyPhotosTitle": "Fotos",
+  "@privacyPhotosTitle": {
+    "description": "CLI-63."
+  },
+  "privacyPhotosMessage": "Só quando você envia uma foto na avaliação",
+  "@privacyPhotosMessage": {
+    "description": "CLI-63."
+  },
+  "privacySectionData": "Seus dados",
+  "@privacySectionData": {
+    "description": "CLI-63."
+  },
+  "privacyMarketing": "{state, select, on{Ligadas · você escolhe por onde receber} off{Desligadas · você escolhe por onde receber} other{Você escolhe por onde receber}}",
+  "@privacyMarketing": {
+    "description": "CLI-63, situação de novidades e ofertas.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyExportTitle": "Baixar uma cópia dos meus dados",
+  "@privacyExportTitle": {
+    "description": "CLI-63."
+  },
+  "privacyExportMessage": "Enviamos para o seu e-mail",
+  "@privacyExportMessage": {
+    "description": "CLI-63."
+  },
+  "privacySectionAccount": "Conta",
+  "@privacySectionAccount": {
+    "description": "CLI-63."
+  },
+  "deleteAccountAction": "Excluir minha conta",
+  "@deleteAccountAction": {
+    "description": "CLI-63 e botão da CLI-64."
+  },
+  "privacyDeleteMessage": "Apaga os seus dados da Horélia",
+  "@privacyDeleteMessage": {
+    "description": "CLI-63."
+  },
+  "deleteAccountTitle": "Excluir a sua conta",
+  "@deleteAccountTitle": {
+    "description": "CLI-64."
+  },
+  "deleteAccountIntro": "Vamos sentir a sua falta, {name}. Antes de confirmar, veja o que acontece.",
+  "@deleteAccountIntro": {
+    "description": "CLI-64.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountAppointments": "{count, plural, =0{Você não tem horários marcados para cancelar.} =1{O seu *horário marcado* é cancelado, e o salão é avisado.} other{Os seus *{count} horários marcados* são cancelados, e os salões são avisados.}}",
+  "@deleteAccountAppointments": {
+    "description": "CLI-64. O trecho entre asteriscos aparece em destaque.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountData": "O seu nome, o seu celular, o seu e-mail e a sua foto são apagados.",
+  "@deleteAccountData": {
+    "description": "CLI-64."
+  },
+  "deleteAccountReviews": "As suas avaliações continuam no ar, sem o seu nome.",
+  "@deleteAccountReviews": {
+    "description": "CLI-64."
+  },
+  "deleteAccountRecords": "O registro dos atendimentos já feitos fica guardado pelo prazo que a lei pede, sem os seus dados de contato.",
+  "@deleteAccountRecords": {
+    "description": "CLI-64."
+  },
+  "deleteAccountUnderstand": "Entendo que não dá para desfazer.",
+  "@deleteAccountUnderstand": {
+    "description": "CLI-64, caixa de marcar."
+  },
+  "deleteAccountDeleting": "Excluindo…",
+  "@deleteAccountDeleting": {
+    "description": "CLI-64, enquanto exclui."
+  },
+  "deleteAccountKeep": "Manter minha conta",
+  "@deleteAccountKeep": {
+    "description": "CLI-64."
+  },
+  "deleteAccountDemoLead": "Esta é uma demonstração.",
+  "@deleteAccountDemoLead": {
+    "description": "CLI-64, aviso de que nada é excluído nesta versão."
+  },
+  "deleteAccountDemoMessage": "Nada foi excluído: a sua conta continua aqui.",
+  "@deleteAccountDemoMessage": {
+    "description": "CLI-64, aviso de que nada é excluído nesta versão."
+  },
+  "deleteAccountFailedLead": "Não deu para excluir a sua conta.",
+  "@deleteAccountFailedLead": {
+    "description": "CLI-64, aviso de erro."
+  },
+  "deleteAccountFailedMessage": "Nada foi apagado. Tente de novo.",
+  "@deleteAccountFailedMessage": {
+    "description": "CLI-64, aviso de erro."
   }
 }

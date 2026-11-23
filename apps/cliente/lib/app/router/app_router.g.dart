@@ -16,6 +16,11 @@ List<RouteBase> get $appRoutes => [
   $filtersRoute,
   $placeRoute,
   $notificationsRoute,
+  $accountRoute,
+  $notificationPreferencesRoute,
+  $privacyRoute,
+  $deleteAccountRoute,
+  $profileTopicRoute,
   $appShellRoute,
 ];
 
@@ -317,6 +322,156 @@ mixin $NotificationsRoute on GoRouteData {
   @override
   void replace(BuildContext context) => context.replace(location);
 }
+
+RouteBase get $accountRoute => GoRouteData.$route(
+  path: '/profile/account',
+  hasOverriddenOnExit: false,
+  factory: $AccountRoute._fromState,
+);
+
+mixin $AccountRoute on GoRouteData {
+  static AccountRoute _fromState(GoRouterState state) => const AccountRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/account');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $notificationPreferencesRoute => GoRouteData.$route(
+  path: '/profile/notifications',
+  hasOverriddenOnExit: false,
+  factory: $NotificationPreferencesRoute._fromState,
+);
+
+mixin $NotificationPreferencesRoute on GoRouteData {
+  static NotificationPreferencesRoute _fromState(GoRouterState state) =>
+      const NotificationPreferencesRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/notifications');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $privacyRoute => GoRouteData.$route(
+  path: '/profile/privacy',
+  hasOverriddenOnExit: false,
+  factory: $PrivacyRoute._fromState,
+);
+
+mixin $PrivacyRoute on GoRouteData {
+  static PrivacyRoute _fromState(GoRouterState state) => const PrivacyRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/privacy');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $deleteAccountRoute => GoRouteData.$route(
+  path: '/profile/delete-account',
+  hasOverriddenOnExit: false,
+  factory: $DeleteAccountRoute._fromState,
+);
+
+mixin $DeleteAccountRoute on GoRouteData {
+  static DeleteAccountRoute _fromState(GoRouterState state) =>
+      const DeleteAccountRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/delete-account');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $profileTopicRoute => GoRouteData.$route(
+  path: '/profile/topics/:topic',
+  hasOverriddenOnExit: false,
+  factory: $ProfileTopicRoute._fromState,
+);
+
+mixin $ProfileTopicRoute on GoRouteData {
+  static ProfileTopicRoute _fromState(GoRouterState state) => ProfileTopicRoute(
+    topic: _$ProfileTopicEnumMap._$fromName(state.pathParameters['topic']!)!,
+  );
+
+  ProfileTopicRoute get _self => this as ProfileTopicRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/profile/topics/${Uri.encodeComponent(_$ProfileTopicEnumMap[_self.topic]!)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+const _$ProfileTopicEnumMap = {
+  ProfileTopic.help: 'help',
+  ProfileTopic.legal: 'legal',
+  ProfileTopic.terms: 'terms',
+  ProfileTopic.privacyPolicy: 'privacy-policy',
+  ProfileTopic.business: 'business',
+  ProfileTopic.dataExport: 'data-export',
+  ProfileTopic.locationPermission: 'location-permission',
+  ProfileTopic.photosPermission: 'photos-permission',
+  ProfileTopic.changePhoto: 'change-photo',
+};
 
 RouteBase get $appShellRoute => StatefulShellRouteData.$route(
   factory: $AppShellRouteExtension._fromState,

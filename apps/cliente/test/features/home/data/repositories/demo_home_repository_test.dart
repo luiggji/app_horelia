@@ -46,7 +46,7 @@ void main() {
     expect(feed.isGuest, isFalse);
     expect(feed.firstName, 'Marina');
     expect(feed.avatarRef, DemoPlaces.avatar);
-    expect(feed.unreadNotifications, 1);
+    expect(feed.unreadNotifications, 2);
     final next = feed.nextAppointment!;
     expect(next.serviceName, 'Manicure em gel');
     expect(next.status, AppointmentStatus.confirmed);
