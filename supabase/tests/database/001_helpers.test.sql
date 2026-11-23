@@ -190,12 +190,12 @@ begin
     state = 'PR',
     latitude = -23.295123,
     longitude = -50.076789,
-    whatsapp_e164 = '+5543991234567'
+    whatsapp_e164 = '+5543900000001'
   where id = p_id;
   update public.establishments_private
   set document_type = 'cpf',
     document_number = '52998224725',
-    contact_email = 'contato@exemplo.com'
+    contact_email = 'contato@example.com'
   where establishment_id = p_id;
 end;
 $$;

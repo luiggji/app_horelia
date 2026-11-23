@@ -5,17 +5,17 @@ begin;
 
 select plan(70);
 
-select tests.create_user('ana@exemplo.com', 'Ana Dona', '10000000-0000-4000-8000-000000000001');
-select tests.create_user('mia@exemplo.com', 'Mia Gerente', '10000000-0000-4000-8000-000000000002');
-select tests.create_user('ive@exemplo.com', 'Ive Convidada', '10000000-0000-4000-8000-000000000003');
-select tests.create_user('oto@exemplo.com', 'Oto Outra', '10000000-0000-4000-8000-000000000004');
+select tests.create_user('ana@example.com', 'Ana Dona', '10000000-0000-4000-8000-000000000001');
+select tests.create_user('mia@example.com', 'Mia Gerente', '10000000-0000-4000-8000-000000000002');
+select tests.create_user('ive@example.com', 'Ive Convidada', '10000000-0000-4000-8000-000000000003');
+select tests.create_user('oto@example.com', 'Oto Outra', '10000000-0000-4000-8000-000000000004');
 
 select tests.create_establishment('10000000-0000-4000-8000-000000000001', 'Studio Ana', 'studio', '1a000000-0000-4000-8000-000000000001');
 select tests.add_member('1a000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'manager');
 
 select tests.add_invitation(
   '1a000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
-  'professional', 'Ive@Exemplo.com'
+  'professional', 'Ive@Example.com'
 );
 select tests.add_invitation(
   '1a000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
@@ -23,7 +23,7 @@ select tests.add_invitation(
 );
 select tests.add_invitation(
   '1a000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
-  'professional', 'ive@exemplo.com', null, now() - interval '1 day'
+  'professional', 'ive@example.com', null, now() - interval '1 day'
 );
 
 -- Who reads the invitations.
@@ -43,7 +43,7 @@ select tests.act_as('10000000-0000-4000-8000-000000000002');
 select is_empty($$ select * from public.invitations $$, 'the manager does not read invitations (Q5)');
 select tests.act_as('10000000-0000-4000-8000-000000000003');
 select is(
-  (select count(*)::int from public.invitations where email = 'ive@exemplo.com'),
+  (select count(*)::int from public.invitations where email = 'ive@example.com'),
   2,
   'the invitee reads the invitations sent to her e-mail'
 );
@@ -67,7 +67,7 @@ select is_empty($$ select * from public.invitations $$, 'an unconfirmed e-mail r
 select tests.act_as('10000000-0000-4000-8000-000000000004');
 select set_config(
   'request.jwt.claims',
-  '{"sub": "10000000-0000-4000-8000-000000000004", "role": "authenticated", "email": "ive@exemplo.com"}',
+  '{"sub": "10000000-0000-4000-8000-000000000004", "role": "authenticated", "email": "ive@example.com"}',
   true
 );
 select is_empty($$ select * from public.invitations $$, 'an e-mail claim in the token alone reads nothing');
@@ -78,7 +78,7 @@ select throws_ok($$ select * from public.invitations $$, '42501', null, 'a visit
 select tests.act_as('10000000-0000-4000-8000-000000000001');
 select throws_ok(
   $$ insert into public.invitations (establishment_id, role, email, invited_by)
-     values ('1a000000-0000-4000-8000-000000000001', 'manager', 'x@exemplo.com', '10000000-0000-4000-8000-000000000001') $$,
+     values ('1a000000-0000-4000-8000-000000000001', 'manager', 'x@example.com', '10000000-0000-4000-8000-000000000001') $$,
   '42501', null, 'nobody inserts an invitation directly'
 );
 select throws_ok(
@@ -90,12 +90,12 @@ select throws_ok(
 -- stored expired status, whoever writes.
 select tests.act_as_postgres();
 select throws_ok(
-  $$ select tests.add_invitation('1a000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'owner', 'x@exemplo.com') $$,
+  $$ select tests.add_invitation('1a000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'owner', 'x@example.com') $$,
   '23514', null, 'an invitation never offers the owner role'
 );
 select throws_ok(
   $$ insert into public.invitations (establishment_id, role, email, token_hash, invited_by)
-     values ('1a000000-0000-4000-8000-000000000001', 'manager', 'x@exemplo.com', 'abc', '10000000-0000-4000-8000-000000000001') $$,
+     values ('1a000000-0000-4000-8000-000000000001', 'manager', 'x@example.com', 'abc', '10000000-0000-4000-8000-000000000001') $$,
   '23514', null, 'an invitation is by e-mail or by link, not both'
 );
 select throws_ok(
@@ -106,7 +106,7 @@ select throws_ok(
 -- Read-only when closed.
 select tests.set_establishment_status('1a000000-0000-4000-8000-000000000001', 'closed');
 select throws_ok(
-  $$ select tests.add_invitation('1a000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'manager', 'y@exemplo.com') $$,
+  $$ select tests.add_invitation('1a000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'manager', 'y@example.com') $$,
   'P0001', 'establishment_closed', 'a closed establishment sends no invitation'
 );
 
@@ -114,13 +114,13 @@ select throws_ok(
 -- Functions of migration 8 (US-003 scenarios 1 to 9).
 -- ---------------------------------------------------------------------------
 select tests.act_as_postgres();
-select tests.create_user('dani@exemplo.com', 'Dani Dona', '11000000-0000-4000-8000-000000000001');
-select tests.create_user('gil@exemplo.com', 'Gil Gerente', '11000000-0000-4000-8000-000000000002');
-select tests.create_user('pam@exemplo.com', 'Pam Profissional', '11000000-0000-4000-8000-000000000003');
-select tests.create_user('iris@exemplo.com', 'Iris Convidada', '11000000-0000-4000-8000-000000000004');
-select tests.create_user('lu@exemplo.com', 'Lu do Link', '11000000-0000-4000-8000-000000000005');
-select tests.create_user('otto@exemplo.com', 'Otto Outro', '11000000-0000-4000-8000-000000000006');
-select tests.create_user('nao@exemplo.com', 'Nao Confirmada', '11000000-0000-4000-8000-000000000007');
+select tests.create_user('dani@example.com', 'Dani Dona', '11000000-0000-4000-8000-000000000001');
+select tests.create_user('gil@example.com', 'Gil Gerente', '11000000-0000-4000-8000-000000000002');
+select tests.create_user('pam@example.com', 'Pam Profissional', '11000000-0000-4000-8000-000000000003');
+select tests.create_user('iris@example.com', 'Iris Convidada', '11000000-0000-4000-8000-000000000004');
+select tests.create_user('lu@example.com', 'Lu do Link', '11000000-0000-4000-8000-000000000005');
+select tests.create_user('otto@example.com', 'Otto Outro', '11000000-0000-4000-8000-000000000006');
+select tests.create_user('nao@example.com', 'Nao Confirmada', '11000000-0000-4000-8000-000000000007');
 update auth.users set email_confirmed_at = null where id = '11000000-0000-4000-8000-000000000007';
 select tests.create_establishment('11000000-0000-4000-8000-000000000001', 'Salao da Dani', 'salon', '1b000000-0000-4000-8000-000000000001');
 select set_config('tests.gil', tests.add_member('1b000000-0000-4000-8000-000000000001', '11000000-0000-4000-8000-000000000002', 'manager')::text, true);
@@ -128,7 +128,7 @@ select set_config('tests.pam', tests.add_member('1b000000-0000-4000-8000-0000000
 select set_config('tests.dani', (select id::text from public.memberships where profile_id = '11000000-0000-4000-8000-000000000001'), true);
 select tests.add_invitation(
   '1b000000-0000-4000-8000-000000000001', '11000000-0000-4000-8000-000000000001',
-  'professional', 'otto@exemplo.com', null, now() - interval '1 minute'
+  'professional', 'otto@example.com', null, now() - interval '1 minute'
 );
 select tests.add_invitation(
   '1b000000-0000-4000-8000-000000000001', '11000000-0000-4000-8000-000000000001',
@@ -139,14 +139,14 @@ select tests.add_invitation(
 select tests.act_as('11000000-0000-4000-8000-000000000001');
 select set_config(
   'tests.inv_iris',
-  (select invitation_id::text from public.create_invitation('1b000000-0000-4000-8000-000000000001', 'professional', ' Iris@Exemplo.com ')),
+  (select invitation_id::text from public.create_invitation('1b000000-0000-4000-8000-000000000001', 'professional', ' Iris@Example.com ')),
   true
 );
 select results_eq(
   $$ select email, status::text, token_hash is null,
        expires_at between now() + interval '7 days' - interval '1 minute' and now() + interval '7 days'
      from public.invitations where id = current_setting('tests.inv_iris')::uuid $$,
-  $$ values ('iris@exemplo.com', 'pending', true, true) $$,
+  $$ values ('iris@example.com', 'pending', true, true) $$,
   'an e-mail invitation is pending for 7 days, with the e-mail in lower case'
 );
 select set_config(
@@ -169,7 +169,7 @@ select is_empty(
   'the token itself is stored nowhere'
 );
 select throws_ok(
-  $$ select public.create_invitation('1b000000-0000-4000-8000-000000000001', 'owner', 'x@exemplo.com') $$,
+  $$ select public.create_invitation('1b000000-0000-4000-8000-000000000001', 'owner', 'x@example.com') $$,
   'P0001', 'invalid_role', 'nobody is invited as owner'
 );
 select throws_ok(
@@ -177,12 +177,12 @@ select throws_ok(
   'P0001', 'invalid_email', 'the e-mail must be valid'
 );
 select throws_ok(
-  $$ select public.create_invitation('1b000000-0000-4000-8000-000000000001', 'manager', 'GIL@exemplo.com') $$,
+  $$ select public.create_invitation('1b000000-0000-4000-8000-000000000001', 'manager', 'GIL@example.com') $$,
   'P0001', 'already_member', 'whoever is already on the team is not invited again'
 );
 select set_config(
   'tests.inv_cancel',
-  (select invitation_id::text from public.create_invitation('1b000000-0000-4000-8000-000000000001', 'manager', 'cancelada@exemplo.com')),
+  (select invitation_id::text from public.create_invitation('1b000000-0000-4000-8000-000000000001', 'manager', 'cancelada@example.com')),
   true
 );
 select lives_ok(
@@ -203,7 +203,7 @@ select throws_ok(
 select tests.act_as('11000000-0000-4000-8000-000000000001');
 select set_config(
   'tests.inv_nao',
-  (select invitation_id::text from public.create_invitation('1b000000-0000-4000-8000-000000000001', 'manager', 'nao@exemplo.com')),
+  (select invitation_id::text from public.create_invitation('1b000000-0000-4000-8000-000000000001', 'manager', 'nao@example.com')),
   true
 );
 select tests.act_as('11000000-0000-4000-8000-000000000007');
@@ -231,7 +231,7 @@ select throws_ok(
 select tests.act_as('11000000-0000-4000-8000-000000000006');
 select throws_ok(
   $$ select public.accept_invitation(
-       (select id from public.invitations where email = 'otto@exemplo.com')) $$,
+       (select id from public.invitations where email = 'otto@example.com')) $$,
   'P0001', 'invitation_expired', 'an expired invitation is refused'
 );
 select throws_ok(
@@ -311,7 +311,7 @@ select throws_ok(
 -- Scenario 7: managers and professionals do not manage the team.
 select tests.act_as('11000000-0000-4000-8000-000000000002');
 select throws_ok(
-  $$ select public.create_invitation('1b000000-0000-4000-8000-000000000001', 'professional', 'z@exemplo.com') $$,
+  $$ select public.create_invitation('1b000000-0000-4000-8000-000000000001', 'professional', 'z@example.com') $$,
   '42501', null, 'the manager cannot invite'
 );
 select throws_ok(

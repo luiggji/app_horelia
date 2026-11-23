@@ -4,9 +4,9 @@ begin;
 
 select plan(17);
 
-select tests.create_user('ana@exemplo.com', 'Ana Souza', 'a0000000-0000-4000-8000-000000000001');
-select tests.create_user('bia@exemplo.com', null, 'a0000000-0000-4000-8000-000000000002');
-select tests.create_user('cy@exemplo.com', 'C', 'a0000000-0000-4000-8000-000000000003');
+select tests.create_user('ana@example.com', 'Ana Souza', 'a0000000-0000-4000-8000-000000000001');
+select tests.create_user('bia@example.com', null, 'a0000000-0000-4000-8000-000000000002');
+select tests.create_user('cy@example.com', 'C', 'a0000000-0000-4000-8000-000000000003');
 
 -- Born with the account.
 select is(
@@ -38,7 +38,7 @@ select results_eq(
 select is(
   tests.affected($$
     update public.profiles
-    set full_name = 'Ana Lima', phone_e164 = '+5543991234567'
+    set full_name = 'Ana Lima', phone_e164 = '+5543900000001'
     where id = 'a0000000-0000-4000-8000-000000000001'
   $$),
   1,
@@ -46,7 +46,7 @@ select is(
 );
 select is(
   (select phone_e164 from public.profiles where id = 'a0000000-0000-4000-8000-000000000001'),
-  '+5543991234567',
+  '+5543900000001',
   'the phone is saved'
 );
 
@@ -85,7 +85,7 @@ select throws_ok(
 
 -- Validation with codes.
 select throws_ok(
-  $$ update public.profiles set phone_e164 = '+554335341234' where id = 'a0000000-0000-4000-8000-000000000001' $$,
+  $$ update public.profiles set phone_e164 = '+554300000001' where id = 'a0000000-0000-4000-8000-000000000001' $$,
   'P0001',
   'invalid_phone',
   'the phone must be a mobile with the 9'

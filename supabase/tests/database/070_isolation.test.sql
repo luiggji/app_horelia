@@ -7,12 +7,12 @@ begin;
 select plan(52);
 
 -- People.
-select tests.create_user('ana@a.com', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
-select tests.create_user('mia@a.com', 'Mia Gerente A', 'f0000000-0000-4000-8000-000000000002');
-select tests.create_user('pri@ab.com', 'Pri Profissional A e B', 'f0000000-0000-4000-8000-000000000003');
-select tests.create_user('ex@a.com', 'Ex Desativada A', 'f0000000-0000-4000-8000-000000000004');
-select tests.create_user('bob@b.com', 'Bob Dono B', 'f0000000-0000-4000-8000-000000000005');
-select tests.create_user('sup@horelia.dev', 'Suporte', 'f0000000-0000-4000-8000-000000000006');
+select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
+select tests.create_user('mia@a.test', 'Mia Gerente A', 'f0000000-0000-4000-8000-000000000002');
+select tests.create_user('pri@ab.test', 'Pri Profissional A e B', 'f0000000-0000-4000-8000-000000000003');
+select tests.create_user('ex@a.test', 'Ex Desativada A', 'f0000000-0000-4000-8000-000000000004');
+select tests.create_user('bob@b.test', 'Bob Dono B', 'f0000000-0000-4000-8000-000000000005');
+select tests.create_user('sup@horelia.test', 'Suporte', 'f0000000-0000-4000-8000-000000000006');
 
 -- Salon A and Salon B, complete and approved.
 select tests.create_establishment('f0000000-0000-4000-8000-000000000001', 'Salao A', 'salon', 'fa000000-0000-4000-8000-00000000000a');
@@ -91,7 +91,7 @@ select results_eq(
 );
 select is(
   tests.affected($$
-    update public.establishments_private set contact_email = 'invadido@a.com'
+    update public.establishments_private set contact_email = 'invadido@a.test'
     where establishment_id = 'fa000000-0000-4000-8000-00000000000b'
   $$),
   0,
@@ -115,7 +115,7 @@ select is_empty(
 select tests.act_as_postgres();
 select is(
   (select contact_email from public.establishments_private where establishment_id = 'fa000000-0000-4000-8000-00000000000b'),
-  'contato@exemplo.com',
+  'contato@example.com',
   'establishments_private: nothing changed in B'
 );
 
@@ -210,7 +210,7 @@ select throws_ok(
 select tests.act_as_postgres();
 select tests.add_invitation(
   'fa000000-0000-4000-8000-00000000000a', 'f0000000-0000-4000-8000-000000000001',
-  'professional', 'nova@a.com'
+  'professional', 'nova@a.test'
 );
 select tests.add_invitation(
   'fa000000-0000-4000-8000-00000000000b', 'f0000000-0000-4000-8000-000000000005',
@@ -304,13 +304,13 @@ select set_config(
   'tests.b_invitation',
   tests.add_invitation(
     'fa000000-0000-4000-8000-00000000000b', 'f0000000-0000-4000-8000-000000000005',
-    'professional', 'outra@b.com'
+    'professional', 'outra@b.test'
   )::text,
   true
 );
 select tests.act_as('f0000000-0000-4000-8000-000000000001');
 select throws_ok(
-  $$ select public.create_invitation('fa000000-0000-4000-8000-00000000000b', 'professional', 'x@b.com') $$,
+  $$ select public.create_invitation('fa000000-0000-4000-8000-00000000000b', 'professional', 'x@b.test') $$,
   '42501', null,
   'functions: the owner of A, professional of B, cannot invite to B'
 );

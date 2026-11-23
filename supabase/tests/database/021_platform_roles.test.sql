@@ -4,9 +4,9 @@ begin;
 
 select plan(29);
 
-select tests.create_user('admin@horelia.dev', 'Admin', 'b0000000-0000-4000-8000-000000000001');
-select tests.create_user('suporte@horelia.dev', 'Suporte', 'b0000000-0000-4000-8000-000000000002');
-select tests.create_user('cliente@exemplo.com', 'Cliente', 'b0000000-0000-4000-8000-000000000003');
+select tests.create_user('admin@horelia.test', 'Admin', 'b0000000-0000-4000-8000-000000000001');
+select tests.create_user('suporte@horelia.test', 'Suporte', 'b0000000-0000-4000-8000-000000000002');
+select tests.create_user('cliente@example.com', 'Cliente', 'b0000000-0000-4000-8000-000000000003');
 
 insert into public.platform_roles (profile_id, role)
 values ('b0000000-0000-4000-8000-000000000001', 'admin'),
@@ -91,20 +91,20 @@ select throws_ok(
 -- ---------------------------------------------------------------------------
 select tests.act_as('b0000000-0000-4000-8000-000000000003');
 select throws_ok(
-  $$ select public.grant_platform_role('cliente@exemplo.com', 'admin') $$,
+  $$ select public.grant_platform_role('cliente@example.com', 'admin') $$,
   '42501', null, 'a person without a platform role cannot grant one'
 );
 select tests.act_as('b0000000-0000-4000-8000-000000000001');
 select lives_ok(
-  $$ select public.grant_platform_role(' Cliente@Exemplo.com ', 'support') $$,
+  $$ select public.grant_platform_role(' Cliente@Example.com ', 'support') $$,
   'the admin grants support by e-mail'
 );
 select throws_ok(
-  $$ select public.grant_platform_role('cliente@exemplo.com', 'support') $$,
+  $$ select public.grant_platform_role('cliente@example.com', 'support') $$,
   'P0001', 'role_already_granted', 'the same role is not granted twice'
 );
 select throws_ok(
-  $$ select public.grant_platform_role('ninguem@exemplo.com', 'support') $$,
+  $$ select public.grant_platform_role('ninguem@example.com', 'support') $$,
   'P0002', 'not_found', 'an e-mail without an account is not found'
 );
 select tests.act_as('b0000000-0000-4000-8000-000000000003');
@@ -156,17 +156,17 @@ select throws_ok(
 -- The first admin, once, outside the app (quickstart.md).
 select tests.act_as('b0000000-0000-4000-8000-000000000003');
 select throws_ok(
-  $$ select private.bootstrap_platform_admin('cliente@exemplo.com') $$,
+  $$ select private.bootstrap_platform_admin('cliente@example.com') $$,
   '42501', null, 'no API role can run the first-admin command'
 );
 select tests.act_as_postgres();
 select throws_ok(
-  $$ select private.bootstrap_platform_admin('cliente@exemplo.com') $$,
+  $$ select private.bootstrap_platform_admin('cliente@example.com') $$,
   'P0001', 'platform_admin_exists', 'the command refuses when there is an active admin'
 );
 update public.platform_roles set revoked_at = now() where role = 'admin';
 select throws_ok(
-  $$ select private.bootstrap_platform_admin('ninguem@exemplo.com') $$,
+  $$ select private.bootstrap_platform_admin('ninguem@example.com') $$,
   'P0002', 'not_found', 'the command needs an existing account'
 );
 select throws_ok(
@@ -174,7 +174,7 @@ select throws_ok(
   'P0001', 'account_not_eligible', 'the first admin needs a confirmed e-mail too'
 );
 select lives_ok(
-  $$ select private.bootstrap_platform_admin('Cliente@Exemplo.com') $$,
+  $$ select private.bootstrap_platform_admin('Cliente@Example.com') $$,
   'with no active admin, the command makes the first one'
 );
 select results_eq(

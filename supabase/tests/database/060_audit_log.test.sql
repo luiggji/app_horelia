@@ -6,11 +6,11 @@ begin;
 
 select plan(29);
 
-select tests.create_user('ana@exemplo.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
-select tests.create_user('mia@exemplo.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
-select tests.create_user('bob@exemplo.com', 'Bob Dono', '20000000-0000-4000-8000-000000000003');
-select tests.create_user('adm@horelia.dev', 'Admin', '20000000-0000-4000-8000-000000000004');
-select tests.create_user('sup@horelia.dev', 'Suporte', '20000000-0000-4000-8000-000000000005');
+select tests.create_user('ana@example.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
+select tests.create_user('mia@example.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
+select tests.create_user('bob@example.com', 'Bob Dono', '20000000-0000-4000-8000-000000000003');
+select tests.create_user('adm@horelia.test', 'Admin', '20000000-0000-4000-8000-000000000004');
+select tests.create_user('sup@horelia.test', 'Suporte', '20000000-0000-4000-8000-000000000005');
 select tests.add_platform_role('20000000-0000-4000-8000-000000000004', 'admin');
 select tests.add_platform_role('20000000-0000-4000-8000-000000000005', 'support');
 
@@ -45,7 +45,7 @@ select is(
 -- document masked.
 select tests.act_as('20000000-0000-4000-8000-000000000001');
 update public.establishments_private
-set document_type = 'cpf', document_number = '52998224725', contact_email = 'ana@exemplo.com'
+set document_type = 'cpf', document_number = '52998224725', contact_email = 'ana@example.com'
 where establishment_id = '2a000000-0000-4000-8000-000000000001';
 select tests.act_as_postgres();
 select results_eq(
@@ -64,14 +64,14 @@ select is(
 -- the color and the tagline are not logged.
 select tests.act_as('20000000-0000-4000-8000-000000000001');
 update public.establishments
-set whatsapp_e164 = '+5543991234567', tagline = 'Nova frase'
+set whatsapp_e164 = '+5543900000001', tagline = 'Nova frase'
 where id = '2a000000-0000-4000-8000-000000000001';
 update public.establishments set accent_color = '#6B3B52' where id = '2a000000-0000-4000-8000-000000000001';
 select tests.act_as_postgres();
 select results_eq(
   $$ select actor_capacity, old_data, new_data from public.audit_log
      where action = 'establishment.updated' and establishment_id = '2a000000-0000-4000-8000-000000000001' $$,
-  $$ values ('owner', '{"whatsapp_e164": null}'::jsonb, '{"whatsapp_e164": "+5543991234567"}'::jsonb) $$,
+  $$ values ('owner', '{"whatsapp_e164": null}'::jsonb, '{"whatsapp_e164": "+5543900000001"}'::jsonb) $$,
   'an edit of the public data is one record with only the columns that changed'
 );
 select is(
@@ -149,7 +149,7 @@ select is_empty($$ select * from public.audit_log $$, 'support does not read the
 -- Functions of migration 7.
 -- ---------------------------------------------------------------------------
 select tests.act_as_postgres();
-select tests.create_user('lia@exemplo.com', 'Lia Dona', '21000000-0000-4000-8000-000000000001');
+select tests.create_user('lia@example.com', 'Lia Dona', '21000000-0000-4000-8000-000000000001');
 select tests.act_as('21000000-0000-4000-8000-000000000001');
 select set_config('tests.lia', public.create_establishment('Lia Studio', 'studio')::text, true);
 select is(
@@ -183,23 +183,23 @@ select results_eq(
 -- ---------------------------------------------------------------------------
 -- Functions of migration 8: one record per action, with its capacity.
 -- ---------------------------------------------------------------------------
-select tests.create_user('tea@exemplo.com', 'Tea Dona', '22000000-0000-4000-8000-000000000001');
-select tests.create_user('eva@exemplo.com', 'Eva Convidada', '22000000-0000-4000-8000-000000000002');
-select tests.create_user('liz@exemplo.com', 'Liz do Link', '22000000-0000-4000-8000-000000000003');
-select tests.create_user('rex@exemplo.com', 'Rex Recusado', '22000000-0000-4000-8000-000000000004');
+select tests.create_user('tea@example.com', 'Tea Dona', '22000000-0000-4000-8000-000000000001');
+select tests.create_user('eva@example.com', 'Eva Convidada', '22000000-0000-4000-8000-000000000002');
+select tests.create_user('liz@example.com', 'Liz do Link', '22000000-0000-4000-8000-000000000003');
+select tests.create_user('rex@example.com', 'Rex Recusado', '22000000-0000-4000-8000-000000000004');
 select tests.create_establishment('22000000-0000-4000-8000-000000000001', 'Salao Tea', 'salon', '2b000000-0000-4000-8000-000000000001');
 -- Only what the functions write below counts.
 select set_config('tests.audit_before', (select count(*) from public.audit_log)::text, true);
 
 select tests.act_as('22000000-0000-4000-8000-000000000001');
 select set_config('tests.eva_invitation',
-  (select invitation_id::text from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'professional', 'eva@exemplo.com')), true);
+  (select invitation_id::text from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'professional', 'eva@example.com')), true);
 select set_config('tests.liz_token',
   (select token from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'manager')), true);
 select set_config('tests.rex_token',
   (select token from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'professional')), true);
 select public.cancel_invitation(
-  (select invitation_id from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'manager', 'nunca@exemplo.com')));
+  (select invitation_id from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'manager', 'nunca@example.com')));
 select tests.act_as('22000000-0000-4000-8000-000000000002');
 select set_config('tests.eva_membership', public.accept_invitation(current_setting('tests.eva_invitation')::uuid)::text, true);
 select tests.act_as('22000000-0000-4000-8000-000000000003');
@@ -254,8 +254,8 @@ select is(
 -- platform_support (SC-003 for the whole FR-022 list).
 -- ---------------------------------------------------------------------------
 select tests.act_as_postgres();
-select tests.create_user('ola@exemplo.com', 'Ola Dona', '23000000-0000-4000-8000-000000000001');
-select tests.create_user('nova@horelia.dev', 'Nova Suporte', '23000000-0000-4000-8000-000000000002');
+select tests.create_user('ola@example.com', 'Ola Dona', '23000000-0000-4000-8000-000000000001');
+select tests.create_user('nova@horelia.test', 'Nova Suporte', '23000000-0000-4000-8000-000000000002');
 select tests.create_establishment('23000000-0000-4000-8000-000000000001', 'Salao Ola', 'salon', '2c000000-0000-4000-8000-000000000001');
 select tests.complete_establishment('2c000000-0000-4000-8000-000000000001');
 select tests.set_establishment_status('2c000000-0000-4000-8000-000000000001', 'pending_review');
@@ -269,7 +269,7 @@ select tests.act_as('20000000-0000-4000-8000-000000000004');
 select public.approve_establishment('2c000000-0000-4000-8000-000000000001');
 select public.suspend_establishment('2c000000-0000-4000-8000-000000000001', 'Denúncia');
 select public.reactivate_establishment('2c000000-0000-4000-8000-000000000001');
-select public.grant_platform_role('nova@horelia.dev', 'support');
+select public.grant_platform_role('nova@horelia.test', 'support');
 select tests.act_as('23000000-0000-4000-8000-000000000002');
 select set_config('tests.nova_grant', public.open_support_access('2c000000-0000-4000-8000-000000000001', 'Ajuda com a agenda')::text, true);
 select * from public.read_establishment_private('2c000000-0000-4000-8000-000000000001');

@@ -4,10 +4,10 @@ begin;
 
 select plan(19);
 
-select tests.create_user('ana@exemplo.com', 'Ana Dona', 'd0000000-0000-4000-8000-000000000001');
-select tests.create_user('mia@exemplo.com', 'Mia Gerente', 'd0000000-0000-4000-8000-000000000002');
-select tests.create_user('pri@exemplo.com', 'Pri Profissional', 'd0000000-0000-4000-8000-000000000003');
-select tests.create_user('cli@exemplo.com', 'Cli Cliente', 'd0000000-0000-4000-8000-000000000004');
+select tests.create_user('ana@example.com', 'Ana Dona', 'd0000000-0000-4000-8000-000000000001');
+select tests.create_user('mia@example.com', 'Mia Gerente', 'd0000000-0000-4000-8000-000000000002');
+select tests.create_user('pri@example.com', 'Pri Profissional', 'd0000000-0000-4000-8000-000000000003');
+select tests.create_user('cli@example.com', 'Cli Cliente', 'd0000000-0000-4000-8000-000000000004');
 
 select tests.create_establishment(
   'd0000000-0000-4000-8000-000000000001', 'Studio Bela Flor', 'studio',
@@ -36,7 +36,7 @@ select is(
   tests.affected($$
     update public.establishments_private
     set document_type = 'cpf', document_number = '529.982.247-25',
-      contact_email = ' Contato@Exemplo.com ', contact_phone_e164 = '+554335341234'
+      contact_email = ' Contato@Example.com ', contact_phone_e164 = '+554300000001'
     where establishment_id = 'da000000-0000-4000-8000-000000000001'
   $$),
   1,
@@ -44,7 +44,7 @@ select is(
 );
 select results_eq(
   $$ select document_number, contact_email from public.establishments_private $$,
-  $$ values ('52998224725', 'contato@exemplo.com') $$,
+  $$ values ('52998224725', 'contato@example.com') $$,
   'the CPF is stored without punctuation and the e-mail in lower case'
 );
 select lives_ok(
@@ -77,7 +77,7 @@ select throws_ok(
   'P0001', 'invalid_email', 'the contact e-mail must be valid'
 );
 select throws_ok(
-  $$ update public.establishments_private set contact_phone_e164 = '3534-1234' $$,
+  $$ update public.establishments_private set contact_phone_e164 = '3000-0000' $$,
   'P0001', 'invalid_phone', 'the contact phone must be in E.164'
 );
 select throws_ok(
@@ -88,7 +88,7 @@ select throws_ok(
 -- The team cannot edit, and nobody inserts or deletes.
 select tests.act_as('d0000000-0000-4000-8000-000000000002');
 select is(
-  tests.affected($$ update public.establishments_private set contact_email = 'mia@exemplo.com' $$),
+  tests.affected($$ update public.establishments_private set contact_email = 'mia@example.com' $$),
   0,
   'the manager cannot edit the private data'
 );
@@ -103,7 +103,7 @@ select tests.act_as_postgres();
 select tests.set_establishment_status('da000000-0000-4000-8000-000000000001', 'closed');
 select tests.act_as('d0000000-0000-4000-8000-000000000001');
 select throws_ok(
-  $$ update public.establishments_private set contact_email = 'novo@exemplo.com' $$,
+  $$ update public.establishments_private set contact_email = 'novo@example.com' $$,
   'P0001', 'establishment_closed', 'the private data of a closed establishment are read-only'
 );
 

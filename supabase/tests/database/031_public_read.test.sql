@@ -6,8 +6,8 @@ begin;
 
 select plan(20);
 
-select tests.create_user('dona@exemplo.com', 'Dona', 'e0000000-0000-4000-8000-000000000001');
-select tests.create_user('cli@exemplo.com', 'Cliente', 'e0000000-0000-4000-8000-000000000002');
+select tests.create_user('dona@example.com', 'Dona', 'e0000000-0000-4000-8000-000000000001');
+select tests.create_user('cli@example.com', 'Cliente', 'e0000000-0000-4000-8000-000000000002');
 
 -- One establishment in each status, all complete.
 select tests.create_establishment('e0000000-0000-4000-8000-000000000001', 'Aprovado Listado', 'salon', 'ea000000-0000-4000-8000-000000000001');
@@ -155,7 +155,7 @@ select is(
 -- ---------------------------------------------------------------------------
 -- Through the admin functions of migration 9 (SC-006).
 -- ---------------------------------------------------------------------------
-select tests.create_user('adm@horelia.dev', 'Admin', 'e0000000-0000-4000-8000-000000000003');
+select tests.create_user('adm@horelia.test', 'Admin', 'e0000000-0000-4000-8000-000000000003');
 select tests.add_platform_role('e0000000-0000-4000-8000-000000000003', 'admin');
 select tests.act_as('e0000000-0000-4000-8000-000000000003');
 select public.approve_establishment('ea000000-0000-4000-8000-000000000003');

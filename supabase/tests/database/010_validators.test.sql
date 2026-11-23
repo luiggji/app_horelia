@@ -149,14 +149,14 @@ select is_empty(
 select is_empty(
   $$
     select v, mobile from (values
-      ('+5543991234567', true, true),
-      ('+5543991234567', false, true),
-      ('+554335341234', false, true),
-      ('+554335341234', true, false),
-      ('+5543891234567', true, false),
-      ('+5503991234567', false, false),
-      ('5543991234567', false, false),
-      ('+55 43 99123-4567', false, false),
+      ('+5543900000001', true, true),
+      ('+5543900000001', false, true),
+      ('+554300000001', false, true),
+      ('+554300000001', true, false),
+      ('+5543800000001', true, false),
+      ('+5503900000001', false, false),
+      ('5543900000001', false, false),
+      ('+55 43 90000-0001', false, false),
       ('+1415555123', false, false),
       (null, false, false)
     ) as t(v, mobile, expected)
@@ -168,12 +168,12 @@ select is_empty(
 select is_empty(
   $$
     select v from (values
-      ('ana@exemplo.com.br', true),
-      ('a.b+c@d.co', true),
-      ('Ana@exemplo.com', false),
-      ('ana@exemplo', false),
-      ('ana exemplo@x.com', false),
-      ('@x.com', false),
+      ('ana@example.test', true),
+      ('a.b+c@d.test', true),
+      ('Ana@example.com', false),
+      ('ana@example', false),
+      ('ana example@x.test', false),
+      ('@x.test', false),
       (null, false)
     ) as t(v, expected)
     where private.is_valid_email(v) is distinct from expected

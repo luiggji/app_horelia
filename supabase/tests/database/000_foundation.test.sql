@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(20);
+select plan(21);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -72,6 +72,22 @@ select is_empty(
       )
   $$,
   'authenticated executes in private only the policy helpers'
+);
+
+-- Development data (seed.sql) uses only fake contacts: reserved e-mail
+-- domains and phone numbers made of zeros, never a real person's.
+select is_empty(
+  $$
+    select u.email from auth.users u
+    where u.email !~ '@(example\.(com|org|net)|[a-z0-9.-]+\.test)$'
+    union all
+    select e.whatsapp_e164 from public.establishments e
+    where e.whatsapp_e164 !~ '^\+55[1-9]{2}9?0000'
+    union all
+    select p.contact_email from public.establishments_private p
+    where p.contact_email !~ '@(example\.(com|org|net)|[a-z0-9.-]+\.test)$'
+  $$,
+  'the development data has only fake e-mails and phone numbers'
 );
 
 -- Rule 2 in the catalog: visitors hold no privilege on any table or view of

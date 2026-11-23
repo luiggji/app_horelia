@@ -5,10 +5,10 @@ begin;
 
 select plan(28);
 
-select tests.create_user('adm@horelia.dev', 'Admin Horelia', '30000000-0000-4000-8000-000000000001');
-select tests.create_user('ana@exemplo.com', 'Ana Dona', '30000000-0000-4000-8000-000000000002');
-select tests.create_user('sup@horelia.dev', 'Suporte', '30000000-0000-4000-8000-000000000003');
-select tests.create_user('cli@exemplo.com', 'Cliente', '30000000-0000-4000-8000-000000000004');
+select tests.create_user('adm@horelia.test', 'Admin Horelia', '30000000-0000-4000-8000-000000000001');
+select tests.create_user('ana@example.com', 'Ana Dona', '30000000-0000-4000-8000-000000000002');
+select tests.create_user('sup@horelia.test', 'Suporte', '30000000-0000-4000-8000-000000000003');
+select tests.create_user('cli@example.com', 'Cliente', '30000000-0000-4000-8000-000000000004');
 select tests.add_platform_role('30000000-0000-4000-8000-000000000001', 'admin');
 select tests.add_platform_role('30000000-0000-4000-8000-000000000003', 'support');
 

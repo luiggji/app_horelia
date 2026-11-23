@@ -4,11 +4,11 @@ begin;
 
 select plan(31);
 
-select tests.create_user('sup@horelia.dev', 'Suporte Um', '40000000-0000-4000-8000-000000000001');
-select tests.create_user('sup2@horelia.dev', 'Suporte Dois', '40000000-0000-4000-8000-000000000002');
-select tests.create_user('ana@exemplo.com', 'Ana Dona', '40000000-0000-4000-8000-000000000003');
-select tests.create_user('bob@exemplo.com', 'Bob Dono', '40000000-0000-4000-8000-000000000004');
-select tests.create_user('adm@horelia.dev', 'Admin', '40000000-0000-4000-8000-000000000005');
+select tests.create_user('sup@horelia.test', 'Suporte Um', '40000000-0000-4000-8000-000000000001');
+select tests.create_user('sup2@horelia.test', 'Suporte Dois', '40000000-0000-4000-8000-000000000002');
+select tests.create_user('ana@example.com', 'Ana Dona', '40000000-0000-4000-8000-000000000003');
+select tests.create_user('bob@example.com', 'Bob Dono', '40000000-0000-4000-8000-000000000004');
+select tests.create_user('adm@horelia.test', 'Admin', '40000000-0000-4000-8000-000000000005');
 select tests.add_platform_role('40000000-0000-4000-8000-000000000001', 'support');
 select tests.add_platform_role('40000000-0000-4000-8000-000000000002', 'support');
 select tests.add_platform_role('40000000-0000-4000-8000-000000000005', 'admin');
@@ -68,7 +68,7 @@ select is(
   0, 'support cannot edit the establishment'
 );
 select is(
-  tests.affected($$ update public.establishments_private set contact_email = 'sup@horelia.dev' $$),
+  tests.affected($$ update public.establishments_private set contact_email = 'sup@horelia.test' $$),
   0, 'nor its private data'
 );
 select throws_ok(
@@ -76,7 +76,7 @@ select throws_ok(
   '42501', null, 'nor act as the owner'
 );
 select throws_ok(
-  $$ select public.create_invitation('4a000000-0000-4000-8000-000000000001', 'manager', 'x@exemplo.com') $$,
+  $$ select public.create_invitation('4a000000-0000-4000-8000-000000000001', 'manager', 'x@example.com') $$,
   '42501', null, 'nor invite anyone'
 );
 
@@ -142,7 +142,7 @@ select throws_ok(
 select tests.act_as('40000000-0000-4000-8000-000000000005');
 select is(
   (select contact_email from public.read_establishment_private('4a000000-0000-4000-8000-000000000002')),
-  'contato@exemplo.com',
+  'contato@example.com',
   'the admin reads the private data through the same function'
 );
 select is(

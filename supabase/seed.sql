@@ -18,16 +18,16 @@ insert into auth.users (
 )
 values
   ('5eed0000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-000000000000',
-    'authenticated', 'authenticated', 'dona.belaflor@exemplo.com', now(),
+    'authenticated', 'authenticated', 'dona.belaflor@example.com', now(),
     '{"provider": "email", "providers": ["email"]}', '{"full_name": "Marina Alves"}', now(), now()),
   ('5eed0000-0000-4000-8000-000000000002', '00000000-0000-0000-0000-000000000000',
-    'authenticated', 'authenticated', 'dona.dalia@exemplo.com', now(),
+    'authenticated', 'authenticated', 'dona.dalia@example.com', now(),
     '{"provider": "email", "providers": ["email"]}', '{"full_name": "Dália Rocha"}', now(), now()),
   ('5eed0000-0000-4000-8000-000000000003', '00000000-0000-0000-0000-000000000000',
-    'authenticated', 'authenticated', 'dona.iris@exemplo.com', now(),
+    'authenticated', 'authenticated', 'dona.iris@example.com', now(),
     '{"provider": "email", "providers": ["email"]}', '{"full_name": "Íris Campos"}', now(), now()),
   ('5eed0000-0000-4000-8000-000000000004', '00000000-0000-0000-0000-000000000000',
-    'authenticated', 'authenticated', 'dona.jasmim@exemplo.com', now(),
+    'authenticated', 'authenticated', 'dona.jasmim@example.com', now(),
     '{"provider": "email", "providers": ["email"]}', '{"full_name": "Joana Lima"}', now(), now());
 
 insert into public.organizations (id, name, owner_profile_id)
@@ -46,26 +46,26 @@ values
   ('5eed0000-0000-4000-8000-0000000000e1', '5eed0000-0000-4000-8000-0000000000a1',
     'studio-bela-flor', 'Studio Bela Flor', 'studio', true,
     '86430000', 'Rua Rui Barbosa', '120', 'Sala 2', 'Centro', 'Santo Antônio da Platina', 'PR',
-    -23.2930, -50.0795, '+5543991110001', '#B63B64', 'Beleza no seu tempo'),
+    -23.2930, -50.0795, '+5543900000011', '#B63B64', 'Beleza no seu tempo'),
   ('5eed0000-0000-4000-8000-0000000000e2', '5eed0000-0000-4000-8000-0000000000a2',
     'espaco-dalia', 'Espaço Dália', 'home_service', true,
     '86430000', 'Rua das Hortênsias', '45', null, 'Vila Maria', 'Santo Antônio da Platina', 'PR',
-    -23.290512, -50.069044, '+5543991110002', '#6B3B52', 'Cuidado que vai até você'),
+    -23.290512, -50.069044, '+5543900000012', '#6B3B52', 'Cuidado que vai até você'),
   ('5eed0000-0000-4000-8000-0000000000e3', '5eed0000-0000-4000-8000-0000000000a3',
     'atelie-iris', 'Ateliê Íris', 'studio', false,
     '86430000', 'Avenida Oliveira Motta', '800', null, 'Centro', 'Santo Antônio da Platina', 'PR',
-    -23.2915, -50.0930, '+5543991110003', null, null),
+    -23.2915, -50.0930, '+5543900000013', null, null),
   ('5eed0000-0000-4000-8000-0000000000e4', '5eed0000-0000-4000-8000-0000000000a4',
     'salao-jasmim', 'Salão Jasmim', 'salon', true,
     '86430000', 'Rua Marechal Deodoro', '15', null, 'Centro', 'Santo Antônio da Platina', 'PR',
-    -23.2948, -50.0811, '+5543991110004', null, null);
+    -23.2948, -50.0811, '+5543900000014', null, null);
 
 insert into public.establishments_private (establishment_id, document_type, document_number, contact_email)
 values
-  ('5eed0000-0000-4000-8000-0000000000e1', 'cnpj', '11222333000181', 'contato.belaflor@exemplo.com'),
-  ('5eed0000-0000-4000-8000-0000000000e2', 'cpf', '52998224725', 'contato.dalia@exemplo.com'),
-  ('5eed0000-0000-4000-8000-0000000000e3', 'cnpj', '12ABC34501DE35', 'contato.iris@exemplo.com'),
-  ('5eed0000-0000-4000-8000-0000000000e4', 'cpf', '10000000108', 'contato.jasmim@exemplo.com');
+  ('5eed0000-0000-4000-8000-0000000000e1', 'cnpj', '11222333000181', 'contato.belaflor@example.com'),
+  ('5eed0000-0000-4000-8000-0000000000e2', 'cpf', '52998224725', 'contato.dalia@example.com'),
+  ('5eed0000-0000-4000-8000-0000000000e3', 'cnpj', '12ABC34501DE35', 'contato.iris@example.com'),
+  ('5eed0000-0000-4000-8000-0000000000e4', 'cpf', '10000000108', 'contato.jasmim@example.com');
 
 insert into public.memberships (establishment_id, profile_id, role)
 values

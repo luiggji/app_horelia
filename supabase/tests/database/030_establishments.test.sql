@@ -5,11 +5,11 @@ begin;
 
 select plan(57);
 
-select tests.create_user('ana@exemplo.com', 'Ana Dona', 'c0000000-0000-4000-8000-000000000001');
-select tests.create_user('mia@exemplo.com', 'Mia Gerente', 'c0000000-0000-4000-8000-000000000002');
-select tests.create_user('pri@exemplo.com', 'Pri Profissional', 'c0000000-0000-4000-8000-000000000003');
-select tests.create_user('cli@exemplo.com', 'Cli Cliente', 'c0000000-0000-4000-8000-000000000004');
-select tests.create_user('bea@exemplo.com', 'Bea Sócia', 'c0000000-0000-4000-8000-000000000005');
+select tests.create_user('ana@example.com', 'Ana Dona', 'c0000000-0000-4000-8000-000000000001');
+select tests.create_user('mia@example.com', 'Mia Gerente', 'c0000000-0000-4000-8000-000000000002');
+select tests.create_user('pri@example.com', 'Pri Profissional', 'c0000000-0000-4000-8000-000000000003');
+select tests.create_user('cli@example.com', 'Cli Cliente', 'c0000000-0000-4000-8000-000000000004');
+select tests.create_user('bea@example.com', 'Bea Sócia', 'c0000000-0000-4000-8000-000000000005');
 
 select tests.create_establishment(
   'c0000000-0000-4000-8000-000000000001', 'Studio Bela Flor', 'studio',
@@ -49,7 +49,7 @@ select tests.act_as('c0000000-0000-4000-8000-000000000001');
 select is(
   tests.affected($$
     update public.establishments
-    set name = '  Studio Bela Flor Centro ', whatsapp_e164 = '+5543991234567',
+    set name = '  Studio Bela Flor Centro ', whatsapp_e164 = '+5543900000001',
       accent_color = '#b63b64', tagline = 'Beleza no seu tempo', listed = false
     where id = 'ca000000-0000-4000-8000-000000000001'
   $$),
@@ -122,7 +122,7 @@ select throws_ok(
   'P0001', 'invalid_accent_color', 'a color without AA contrast is refused'
 );
 select throws_ok(
-  $$ update public.establishments set whatsapp_e164 = '43991234567' where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  $$ update public.establishments set whatsapp_e164 = '43900000001' where id = 'ca000000-0000-4000-8000-000000000001' $$,
   'P0001', 'invalid_phone', 'the WhatsApp must be in E.164'
 );
 select throws_ok(
@@ -190,9 +190,9 @@ select throws_ok(
 -- Functions of migration 7 (US-001 scenarios 1 to 5).
 -- ---------------------------------------------------------------------------
 select tests.act_as_postgres();
-select tests.create_user('lia@exemplo.com', 'Lia Nova Dona', 'c1000000-0000-4000-8000-000000000001');
-select tests.create_user('rui@exemplo.com', 'Rui Outro Dono', 'c1000000-0000-4000-8000-000000000002');
-select tests.create_user('adm@horelia.dev', 'Admin', 'c1000000-0000-4000-8000-000000000003');
+select tests.create_user('lia@example.com', 'Lia Nova Dona', 'c1000000-0000-4000-8000-000000000001');
+select tests.create_user('rui@example.com', 'Rui Outro Dono', 'c1000000-0000-4000-8000-000000000002');
+select tests.create_user('adm@horelia.test', 'Admin', 'c1000000-0000-4000-8000-000000000003');
 select tests.add_platform_role('c1000000-0000-4000-8000-000000000003', 'admin');
 
 -- Scenario 1: born a draft, with its own web address, the creator as owner.
@@ -262,10 +262,10 @@ select is(
 update public.establishments
 set postal_code = '86430-000', street = 'Rua Rui Barbosa', street_number = 's/n',
   district = 'Centro', city = 'Santo Antônio da Platina', state = 'pr',
-  latitude = -23.29, longitude = -50.07, whatsapp_e164 = '+5543991234567'
+  latitude = -23.29, longitude = -50.07, whatsapp_e164 = '+5543900000001'
 where id = current_setting('tests.lia_salon')::uuid;
 update public.establishments_private
-set document_type = 'cpf', document_number = '529.982.247-25', contact_email = 'lia@exemplo.com'
+set document_type = 'cpf', document_number = '529.982.247-25', contact_email = 'lia@example.com'
 where establishment_id = current_setting('tests.lia_salon')::uuid;
 select is(
   public.establishment_missing_requirements(current_setting('tests.lia_salon')::uuid),
