@@ -21,6 +21,7 @@ typedef WaitlistArgs = ({
   String slug,
   List<String> serviceCodes,
   DateTime dayUtc,
+  String? professionalId,
 });
 
 /// Registers booking: the demonstration repositories until the spec of the
@@ -61,6 +62,7 @@ void registerBookingFeature(GetIt getIt) {
         slug: args.slug,
         serviceCodes: args.serviceCodes,
         dayUtc: args.dayUtc,
+        professionalId: args.professionalId,
       ),
     );
 }

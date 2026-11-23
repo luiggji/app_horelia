@@ -13,6 +13,8 @@ import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
+import 'package:horelia_cliente/features/booking/ui/views/booking_view.dart';
+import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/portfolio_photo_view.dart';
@@ -332,5 +334,76 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(DiscoverView), findsOneWidget);
+  });
+
+  group('the waitlist opened by a link', () {
+    const slug = 'studio-bela-flor';
+    const escova = ['bela-flor-escova-modelada'];
+
+    testWidgets('takes a day with no zone as no day: the booking opens', (
+      tester,
+    ) async {
+      // Read in the zone of the phone, it could be the day before.
+      await openAt(
+        tester,
+        const WaitlistRoute(
+          slug: slug,
+          day: '2026-11-25',
+          services: escova,
+        ).location,
+      );
+
+      expect(find.byType(WaitlistView), findsNothing);
+      expect(find.byType(BookingView), findsOneWidget);
+    });
+
+    for (final day in ['2026-11-25T03:00:00Z', '2026-11-25T00:00:00-03:00']) {
+      testWidgets('reads $day as the 25th in the zone of the place', (
+        tester,
+      ) async {
+        await openAt(
+          tester,
+          WaitlistRoute(slug: slug, day: day, services: escova).location,
+        );
+
+        expect(find.byType(WaitlistView), findsOneWidget);
+        expect(
+          tester.widget<HChip>(find.widgetWithText(HChip, 'Qua, 25')).selected,
+          isTrue,
+        );
+      });
+    }
+
+    testWidgets('a day that is gone leads to the calendar instead', (
+      tester,
+    ) async {
+      await openAt(
+        tester,
+        const WaitlistRoute(
+          slug: slug,
+          day: '2026-11-10T15:00:00Z',
+          services: escova,
+        ).location,
+      );
+
+      expect(find.text(l10n.waitlistDayUnavailableTitle), findsOneWidget);
+      expect(find.text(l10n.waitlistJoin), findsNothing);
+      await tap(tester, find.text(l10n.bookingSeeAllTimes));
+      expect(find.byType(BookingView), findsOneWidget);
+    });
+
+    testWidgets('a service that does not exist asks for one', (tester) async {
+      await openAt(
+        tester,
+        const WaitlistRoute(
+          slug: slug,
+          day: '2026-11-25T15:00:00Z',
+          services: ['nothing-like-it'],
+        ).location,
+      );
+
+      expect(find.text(l10n.bookingNoServicesTitle), findsOneWidget);
+      expect(find.text(l10n.bookingPlaceMissingTitle), findsNothing);
+    });
   });
 }

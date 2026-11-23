@@ -377,6 +377,34 @@ void main() {
       expect(added.first.id, isNot(added.last.id));
     });
 
+    test('keeps who she waits for, when she chose', () async {
+      final before = value(await appointments.upcoming()).waitlist.length;
+
+      await booking.joinWaitlist(
+        WaitlistRequest(
+          draft: free.copyWith(
+            lines: [
+              for (final line in free.lines) line.copyWith(professional: ana),
+            ],
+          ),
+          days: [november(16)],
+          periods: const [DayPart.morning],
+        ),
+      );
+      await booking.joinWaitlist(
+        WaitlistRequest(
+          draft: free,
+          days: [november(17)],
+          periods: const [DayPart.morning],
+        ),
+      );
+
+      final added = value(await appointments.upcoming()).waitlist
+          .sublist(before);
+      expect(added.first.professionalName, ana.name);
+      expect(added.last.professionalName, isNull);
+    });
+
     test('refuses with no day or no part of the day', () async {
       for (final request in [
         WaitlistRequest(

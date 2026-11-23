@@ -36,5 +36,8 @@ abstract class WaitlistItem with _$WaitlistItem {
 
     /// The parts of the day that work for her.
     required List<DayPart> periods,
+
+    /// Who she is waiting for; null when anyone of the place will do.
+    String? professionalName,
   }) = _WaitlistItem;
 }

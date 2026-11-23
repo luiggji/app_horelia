@@ -8,13 +8,17 @@ import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
-/// The waitlist of [day] for the services of [draft].
-WaitlistRoute waitlistRouteOf(BookingDraft draft, ZonedDateTime day) =>
-    WaitlistRoute(
-      slug: draft.place.slug,
-      day: day.utc.toIso8601String(),
-      services: [for (final choice in draft.choices) choice.code],
-    );
+/// The waitlist of [day] for the services of [draft], with the
+/// professional she chose for all of them.
+WaitlistRoute waitlistRouteOf(BookingDraft draft, ZonedDateTime day) {
+  final chosen = {for (final line in draft.lines) line.professional?.id};
+  return WaitlistRoute(
+    slug: draft.place.slug,
+    day: day.utc.toIso8601String(),
+    services: [for (final choice in draft.choices) choice.code],
+    professional: chosen.length == 1 ? chosen.single : null,
+  );
+}
 
 /// The logo of [place]: its image, or its initials in the color it chose
 /// (DS-02).

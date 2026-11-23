@@ -106,6 +106,8 @@ class DemoBookingRepository implements BookingRepository {
     }
     final draft = request.draft;
     final days = [...request.days]..sort((a, b) => a.compareTo(b));
+    // The professional she chose for every service, if she chose one.
+    final chosen = {for (final line in draft.lines) line.professional?.name};
     _appointments.addWaitlist([
       for (final day in days)
         WaitlistItem(
@@ -119,6 +121,7 @@ class DemoBookingRepository implements BookingRepository {
             for (final period in DayPart.values)
               if (request.periods.contains(period)) period,
           ],
+          professionalName: chosen.length == 1 ? chosen.single : null,
         ),
     ]);
     return const Success(null);

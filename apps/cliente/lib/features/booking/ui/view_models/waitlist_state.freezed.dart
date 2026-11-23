@@ -56,13 +56,15 @@ extension WaitlistStatePatterns on WaitlistState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( WaitlistInitial value)?  initial,TResult Function( WaitlistLoading value)?  loading,TResult Function( WaitlistFailure value)?  failure,TResult Function( WaitlistReady value)?  ready,TResult Function( WaitlistDone value)?  done,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( WaitlistInitial value)?  initial,TResult Function( WaitlistLoading value)?  loading,TResult Function( WaitlistFailure value)?  failure,TResult Function( WaitlistNoServices value)?  noServices,TResult Function( WaitlistDayUnavailable value)?  dayUnavailable,TResult Function( WaitlistReady value)?  ready,TResult Function( WaitlistDone value)?  done,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case WaitlistInitial() when initial != null:
 return initial(_that);case WaitlistLoading() when loading != null:
 return loading(_that);case WaitlistFailure() when failure != null:
-return failure(_that);case WaitlistReady() when ready != null:
+return failure(_that);case WaitlistNoServices() when noServices != null:
+return noServices(_that);case WaitlistDayUnavailable() when dayUnavailable != null:
+return dayUnavailable(_that);case WaitlistReady() when ready != null:
 return ready(_that);case WaitlistDone() when done != null:
 return done(_that);case _:
   return orElse();
@@ -82,13 +84,15 @@ return done(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( WaitlistInitial value)  initial,required TResult Function( WaitlistLoading value)  loading,required TResult Function( WaitlistFailure value)  failure,required TResult Function( WaitlistReady value)  ready,required TResult Function( WaitlistDone value)  done,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( WaitlistInitial value)  initial,required TResult Function( WaitlistLoading value)  loading,required TResult Function( WaitlistFailure value)  failure,required TResult Function( WaitlistNoServices value)  noServices,required TResult Function( WaitlistDayUnavailable value)  dayUnavailable,required TResult Function( WaitlistReady value)  ready,required TResult Function( WaitlistDone value)  done,}){
 final _that = this;
 switch (_that) {
 case WaitlistInitial():
 return initial(_that);case WaitlistLoading():
 return loading(_that);case WaitlistFailure():
-return failure(_that);case WaitlistReady():
+return failure(_that);case WaitlistNoServices():
+return noServices(_that);case WaitlistDayUnavailable():
+return dayUnavailable(_that);case WaitlistReady():
 return ready(_that);case WaitlistDone():
 return done(_that);}
 }
@@ -104,13 +108,15 @@ return done(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( WaitlistInitial value)?  initial,TResult? Function( WaitlistLoading value)?  loading,TResult? Function( WaitlistFailure value)?  failure,TResult? Function( WaitlistReady value)?  ready,TResult? Function( WaitlistDone value)?  done,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( WaitlistInitial value)?  initial,TResult? Function( WaitlistLoading value)?  loading,TResult? Function( WaitlistFailure value)?  failure,TResult? Function( WaitlistNoServices value)?  noServices,TResult? Function( WaitlistDayUnavailable value)?  dayUnavailable,TResult? Function( WaitlistReady value)?  ready,TResult? Function( WaitlistDone value)?  done,}){
 final _that = this;
 switch (_that) {
 case WaitlistInitial() when initial != null:
 return initial(_that);case WaitlistLoading() when loading != null:
 return loading(_that);case WaitlistFailure() when failure != null:
-return failure(_that);case WaitlistReady() when ready != null:
+return failure(_that);case WaitlistNoServices() when noServices != null:
+return noServices(_that);case WaitlistDayUnavailable() when dayUnavailable != null:
+return dayUnavailable(_that);case WaitlistReady() when ready != null:
 return ready(_that);case WaitlistDone() when done != null:
 return done(_that);case _:
   return null;
@@ -129,12 +135,14 @@ return done(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( AppFailure failure)?  failure,TResult Function( BookingDraft draft,  List<ZonedDateTime> dayOptions,  List<ZonedDateTime> days,  List<DayPart> periods,  bool submitting,  AppFailure? failure)?  ready,TResult Function()?  done,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( AppFailure failure)?  failure,TResult Function( String slug)?  noServices,TResult Function( String slug,  List<String> services,  String? professionalId)?  dayUnavailable,TResult Function( BookingDraft draft,  List<ZonedDateTime> dayOptions,  List<ZonedDateTime> days,  List<DayPart> periods,  bool submitting,  AppFailure? failure)?  ready,TResult Function()?  done,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case WaitlistInitial() when initial != null:
 return initial();case WaitlistLoading() when loading != null:
 return loading();case WaitlistFailure() when failure != null:
-return failure(_that.failure);case WaitlistReady() when ready != null:
+return failure(_that.failure);case WaitlistNoServices() when noServices != null:
+return noServices(_that.slug);case WaitlistDayUnavailable() when dayUnavailable != null:
+return dayUnavailable(_that.slug,_that.services,_that.professionalId);case WaitlistReady() when ready != null:
 return ready(_that.draft,_that.dayOptions,_that.days,_that.periods,_that.submitting,_that.failure);case WaitlistDone() when done != null:
 return done();case _:
   return orElse();
@@ -154,12 +162,14 @@ return done();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( AppFailure failure)  failure,required TResult Function( BookingDraft draft,  List<ZonedDateTime> dayOptions,  List<ZonedDateTime> days,  List<DayPart> periods,  bool submitting,  AppFailure? failure)  ready,required TResult Function()  done,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( AppFailure failure)  failure,required TResult Function( String slug)  noServices,required TResult Function( String slug,  List<String> services,  String? professionalId)  dayUnavailable,required TResult Function( BookingDraft draft,  List<ZonedDateTime> dayOptions,  List<ZonedDateTime> days,  List<DayPart> periods,  bool submitting,  AppFailure? failure)  ready,required TResult Function()  done,}) {final _that = this;
 switch (_that) {
 case WaitlistInitial():
 return initial();case WaitlistLoading():
 return loading();case WaitlistFailure():
-return failure(_that.failure);case WaitlistReady():
+return failure(_that.failure);case WaitlistNoServices():
+return noServices(_that.slug);case WaitlistDayUnavailable():
+return dayUnavailable(_that.slug,_that.services,_that.professionalId);case WaitlistReady():
 return ready(_that.draft,_that.dayOptions,_that.days,_that.periods,_that.submitting,_that.failure);case WaitlistDone():
 return done();}
 }
@@ -175,12 +185,14 @@ return done();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( AppFailure failure)?  failure,TResult? Function( BookingDraft draft,  List<ZonedDateTime> dayOptions,  List<ZonedDateTime> days,  List<DayPart> periods,  bool submitting,  AppFailure? failure)?  ready,TResult? Function()?  done,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( AppFailure failure)?  failure,TResult? Function( String slug)?  noServices,TResult? Function( String slug,  List<String> services,  String? professionalId)?  dayUnavailable,TResult? Function( BookingDraft draft,  List<ZonedDateTime> dayOptions,  List<ZonedDateTime> days,  List<DayPart> periods,  bool submitting,  AppFailure? failure)?  ready,TResult? Function()?  done,}) {final _that = this;
 switch (_that) {
 case WaitlistInitial() when initial != null:
 return initial();case WaitlistLoading() when loading != null:
 return loading();case WaitlistFailure() when failure != null:
-return failure(_that.failure);case WaitlistReady() when ready != null:
+return failure(_that.failure);case WaitlistNoServices() when noServices != null:
+return noServices(_that.slug);case WaitlistDayUnavailable() when dayUnavailable != null:
+return dayUnavailable(_that.slug,_that.services,_that.professionalId);case WaitlistReady() when ready != null:
 return ready(_that.draft,_that.dayOptions,_that.days,_that.periods,_that.submitting,_that.failure);case WaitlistDone() when done != null:
 return done();case _:
   return null;
@@ -316,6 +328,154 @@ class _$WaitlistFailureCopyWithImpl<$Res>
   return _then(WaitlistFailure(
 null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as AppFailure,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class WaitlistNoServices implements WaitlistState {
+  const WaitlistNoServices({required this.slug});
+  
+
+ final  String slug;
+
+/// Create a copy of WaitlistState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$WaitlistNoServicesCopyWith<WaitlistNoServices> get copyWith => _$WaitlistNoServicesCopyWithImpl<WaitlistNoServices>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WaitlistNoServices&&(identical(other.slug, slug) || other.slug == slug));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,slug);
+}
+
+@override
+String toString() {
+    return 'WaitlistState.noServices(slug: $slug)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $WaitlistNoServicesCopyWith<$Res> implements $WaitlistStateCopyWith<$Res> {
+  factory $WaitlistNoServicesCopyWith(WaitlistNoServices value, $Res Function(WaitlistNoServices) _then) = _$WaitlistNoServicesCopyWithImpl;
+@useResult
+$Res call({
+ String slug
+});
+
+
+
+
+}
+/// @nodoc
+class _$WaitlistNoServicesCopyWithImpl<$Res>
+    implements $WaitlistNoServicesCopyWith<$Res> {
+  _$WaitlistNoServicesCopyWithImpl(this._self, this._then);
+
+  final WaitlistNoServices _self;
+  final $Res Function(WaitlistNoServices) _then;
+
+/// Create a copy of WaitlistState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? slug = null,}) {
+  return _then(WaitlistNoServices(
+slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class WaitlistDayUnavailable implements WaitlistState {
+  const WaitlistDayUnavailable({required this.slug, required  List<String> services, this.professionalId}): _services = services;
+  
+
+ final  String slug;
+/// The services of the link, as `ServiceChoice.code`.
+ final  List<String> _services;
+/// The services of the link, as `ServiceChoice.code`.
+ List<String> get services {
+  if (_services is EqualUnmodifiableListView) return _services;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_services);
+}
+
+ final  String? professionalId;
+
+/// Create a copy of WaitlistState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$WaitlistDayUnavailableCopyWith<WaitlistDayUnavailable> get copyWith => _$WaitlistDayUnavailableCopyWithImpl<WaitlistDayUnavailable>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WaitlistDayUnavailable&&(identical(other.slug, slug) || other.slug == slug)&&const DeepCollectionEquality().equals(other.services, _services)&&(identical(other.professionalId, professionalId) || other.professionalId == professionalId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,slug,const DeepCollectionEquality().hash(_services),professionalId);
+}
+
+@override
+String toString() {
+    return 'WaitlistState.dayUnavailable(slug: $slug, services: $services, professionalId: $professionalId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $WaitlistDayUnavailableCopyWith<$Res> implements $WaitlistStateCopyWith<$Res> {
+  factory $WaitlistDayUnavailableCopyWith(WaitlistDayUnavailable value, $Res Function(WaitlistDayUnavailable) _then) = _$WaitlistDayUnavailableCopyWithImpl;
+@useResult
+$Res call({
+ String slug, List<String> services, String? professionalId
+});
+
+
+
+
+}
+/// @nodoc
+class _$WaitlistDayUnavailableCopyWithImpl<$Res>
+    implements $WaitlistDayUnavailableCopyWith<$Res> {
+  _$WaitlistDayUnavailableCopyWithImpl(this._self, this._then);
+
+  final WaitlistDayUnavailable _self;
+  final $Res Function(WaitlistDayUnavailable) _then;
+
+/// Create a copy of WaitlistState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? slug = null,Object? services = null,Object? professionalId = freezed,}) {
+  return _then(WaitlistDayUnavailable(
+slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
+as String,services: null == services ? _self._services : services // ignore: cast_nullable_to_non_nullable
+as List<String>,professionalId: freezed == professionalId ? _self.professionalId : professionalId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -28,8 +28,22 @@ sealed class WaitlistState with _$WaitlistState {
   /// Loading the place and the days around the one she wanted.
   const factory WaitlistState.loading() = WaitlistLoading;
 
-  /// The place could not load, or the link brought no service.
+  /// The place could not load.
   const factory WaitlistState.failure(AppFailure failure) = WaitlistFailure;
+
+  /// The link brought no service to wait for: she picks one at the place.
+  const factory WaitlistState.noServices({required String slug}) =
+      WaitlistNoServices;
+
+  /// The day of the link is gone, beyond the booking horizon or a day the
+  /// place is closed: she picks a day on the calendar of the booking.
+  const factory WaitlistState.dayUnavailable({
+    required String slug,
+
+    /// The services of the link, as `ServiceChoice.code`.
+    required List<String> services,
+    String? professionalId,
+  }) = WaitlistDayUnavailable;
 
   /// Choosing the days and the parts of the day (CLI-36).
   const factory WaitlistState.ready({

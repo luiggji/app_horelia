@@ -2359,4 +2359,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String bookingPickServiceLead(String name) {
     return 'Escolha o que você quer fazer com $name.';
   }
+
+  @override
+  String get waitlistDayUnavailableTitle => 'Este dia não está na agenda';
+
+  @override
+  String get waitlistDayUnavailableMessage =>
+      'Ele já passou, está fora do prazo de agendamento ou o salão não abre. Escolha um dia no calendário.';
 }

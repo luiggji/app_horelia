@@ -23,6 +23,7 @@ class WaitlistView extends StatelessWidget {
     required this.slug,
     required this.services,
     required this.dayUtc,
+    this.professionalId,
     super.key,
   });
 
@@ -34,11 +35,19 @@ class WaitlistView extends StatelessWidget {
   /// Any instant of the day she wanted.
   final DateTime dayUtc;
 
+  /// Who she chose, when she chose.
+  final String? professionalId;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) {
       final viewModel = getIt<WaitlistViewModel>(
-        param1: (slug: slug, serviceCodes: services, dayUtc: dayUtc),
+        param1: (
+          slug: slug,
+          serviceCodes: services,
+          dayUtc: dayUtc,
+          professionalId: professionalId,
+        ),
       );
       unawaited(viewModel.load());
       return viewModel;
@@ -95,6 +104,39 @@ class WaitlistContent extends StatelessWidget {
                   ),
                 ),
               ),
+              WaitlistNoServices() => _plain(
+                context,
+                Center(
+                  child: SingleChildScrollView(
+                    child: HStateView(
+                      icon: HoreliaIcons.calendar,
+                      title: l10n.bookingNoServicesTitle,
+                      message: l10n.bookingNoServicesMessage,
+                      actionLabel: l10n.bookingSeeServices,
+                      onAction: () => PlaceRoute(slug: slug).go(context),
+                    ),
+                  ),
+                ),
+              ),
+              WaitlistDayUnavailable(:final services, :final professionalId) =>
+                _plain(
+                  context,
+                  Center(
+                    child: SingleChildScrollView(
+                      child: HStateView(
+                        icon: HoreliaIcons.calendar,
+                        title: l10n.waitlistDayUnavailableTitle,
+                        message: l10n.waitlistDayUnavailableMessage,
+                        actionLabel: l10n.bookingSeeAllTimes,
+                        onAction: () => BookingRoute(
+                          slug: slug,
+                          services: services,
+                          professional: professionalId,
+                        ).pushReplacement(context),
+                      ),
+                    ),
+                  ),
+                ),
               WaitlistReady() => Column(
                 children: [
                   BookingHeader(

@@ -17,7 +17,8 @@ mixin _$WaitlistItem {
 
  String get id; String get placeName; String get serviceName;/// The day she wants, in the time zone of the place.
  ZonedDateTime get day;/// The parts of the day that work for her.
- List<DayPart> get periods;
+ List<DayPart> get periods;/// Who she is waiting for; null when anyone of the place will do.
+ String? get professionalName;
 /// Create a copy of WaitlistItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +30,20 @@ $WaitlistItemCopyWith<WaitlistItem> get copyWith => _$WaitlistItemCopyWithImpl<W
 @override
 bool operator ==(Object other) {
   final _this = this as WaitlistItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WaitlistItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.placeName, _this.placeName) || other.placeName == _this.placeName)&&(identical(other.serviceName, _this.serviceName) || other.serviceName == _this.serviceName)&&(identical(other.day, _this.day) || other.day == _this.day)&&const DeepCollectionEquality().equals(other.periods, _this.periods));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WaitlistItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.placeName, _this.placeName) || other.placeName == _this.placeName)&&(identical(other.serviceName, _this.serviceName) || other.serviceName == _this.serviceName)&&(identical(other.day, _this.day) || other.day == _this.day)&&const DeepCollectionEquality().equals(other.periods, _this.periods)&&(identical(other.professionalName, _this.professionalName) || other.professionalName == _this.professionalName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as WaitlistItem;
-  return Object.hash(runtimeType,_this.id,_this.placeName,_this.serviceName,_this.day,const DeepCollectionEquality().hash(_this.periods));
+  return Object.hash(runtimeType,_this.id,_this.placeName,_this.serviceName,_this.day,const DeepCollectionEquality().hash(_this.periods),_this.professionalName);
 }
 
 @override
 String toString() {
   final _this = this as WaitlistItem;
-  return 'WaitlistItem(id: ${_this.id}, placeName: ${_this.placeName}, serviceName: ${_this.serviceName}, day: ${_this.day}, periods: ${_this.periods})';
+  return 'WaitlistItem(id: ${_this.id}, placeName: ${_this.placeName}, serviceName: ${_this.serviceName}, day: ${_this.day}, periods: ${_this.periods}, professionalName: ${_this.professionalName})';
 }
 
 
@@ -53,7 +54,7 @@ abstract mixin class $WaitlistItemCopyWith<$Res>  {
   factory $WaitlistItemCopyWith(WaitlistItem value, $Res Function(WaitlistItem) _then) = _$WaitlistItemCopyWithImpl;
 @useResult
 $Res call({
- String id, String placeName, String serviceName, ZonedDateTime day, List<DayPart> periods
+ String id, String placeName, String serviceName, ZonedDateTime day, List<DayPart> periods, String? professionalName
 });
 
 
@@ -70,14 +71,15 @@ class _$WaitlistItemCopyWithImpl<$Res>
 
 /// Create a copy of WaitlistItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? placeName = null,Object? serviceName = null,Object? day = null,Object? periods = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? placeName = null,Object? serviceName = null,Object? day = null,Object? periods = null,Object? professionalName = freezed,}) {
   return _then(WaitlistItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,placeName: null == placeName ? _self.placeName : placeName // ignore: cast_nullable_to_non_nullable
 as String,serviceName: null == serviceName ? _self.serviceName : serviceName // ignore: cast_nullable_to_non_nullable
 as String,day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as ZonedDateTime,periods: null == periods ? _self.periods : periods // ignore: cast_nullable_to_non_nullable
-as List<DayPart>,
+as List<DayPart>,professionalName: freezed == professionalName ? _self.professionalName : professionalName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -162,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String placeName,  String serviceName,  ZonedDateTime day,  List<DayPart> periods)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String placeName,  String serviceName,  ZonedDateTime day,  List<DayPart> periods,  String? professionalName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WaitlistItem() when $default != null:
-return $default(_that.id,_that.placeName,_that.serviceName,_that.day,_that.periods);case _:
+return $default(_that.id,_that.placeName,_that.serviceName,_that.day,_that.periods,_that.professionalName);case _:
   return orElse();
 
 }
@@ -183,10 +185,10 @@ return $default(_that.id,_that.placeName,_that.serviceName,_that.day,_that.perio
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String placeName,  String serviceName,  ZonedDateTime day,  List<DayPart> periods)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String placeName,  String serviceName,  ZonedDateTime day,  List<DayPart> periods,  String? professionalName)  $default,) {final _that = this;
 switch (_that) {
 case _WaitlistItem():
-return $default(_that.id,_that.placeName,_that.serviceName,_that.day,_that.periods);case _:
+return $default(_that.id,_that.placeName,_that.serviceName,_that.day,_that.periods,_that.professionalName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +205,10 @@ return $default(_that.id,_that.placeName,_that.serviceName,_that.day,_that.perio
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String placeName,  String serviceName,  ZonedDateTime day,  List<DayPart> periods)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String placeName,  String serviceName,  ZonedDateTime day,  List<DayPart> periods,  String? professionalName)?  $default,) {final _that = this;
 switch (_that) {
 case _WaitlistItem() when $default != null:
-return $default(_that.id,_that.placeName,_that.serviceName,_that.day,_that.periods);case _:
+return $default(_that.id,_that.placeName,_that.serviceName,_that.day,_that.periods,_that.professionalName);case _:
   return null;
 
 }
@@ -218,7 +220,7 @@ return $default(_that.id,_that.placeName,_that.serviceName,_that.day,_that.perio
 
 
 class _WaitlistItem implements WaitlistItem {
-  const _WaitlistItem({required this.id, required this.placeName, required this.serviceName, required this.day, required  List<DayPart> periods}): _periods = periods;
+  const _WaitlistItem({required this.id, required this.placeName, required this.serviceName, required this.day, required  List<DayPart> periods, this.professionalName}): _periods = periods;
   
 
 @override final  String id;
@@ -235,6 +237,8 @@ class _WaitlistItem implements WaitlistItem {
   return EqualUnmodifiableListView(_periods);
 }
 
+/// Who she is waiting for; null when anyone of the place will do.
+@override final  String? professionalName;
 
 /// Create a copy of WaitlistItem
 /// with the given fields replaced by the non-null parameter values.
@@ -246,18 +250,18 @@ _$WaitlistItemCopyWith<_WaitlistItem> get copyWith => __$WaitlistItemCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WaitlistItem&&(identical(other.id, id) || other.id == id)&&(identical(other.placeName, placeName) || other.placeName == placeName)&&(identical(other.serviceName, serviceName) || other.serviceName == serviceName)&&(identical(other.day, day) || other.day == day)&&const DeepCollectionEquality().equals(other.periods, _periods));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WaitlistItem&&(identical(other.id, id) || other.id == id)&&(identical(other.placeName, placeName) || other.placeName == placeName)&&(identical(other.serviceName, serviceName) || other.serviceName == serviceName)&&(identical(other.day, day) || other.day == day)&&const DeepCollectionEquality().equals(other.periods, _periods)&&(identical(other.professionalName, professionalName) || other.professionalName == professionalName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,placeName,serviceName,day,const DeepCollectionEquality().hash(_periods));
+    return Object.hash(runtimeType,id,placeName,serviceName,day,const DeepCollectionEquality().hash(_periods),professionalName);
 }
 
 @override
 String toString() {
-    return 'WaitlistItem(id: $id, placeName: $placeName, serviceName: $serviceName, day: $day, periods: $periods)';
+    return 'WaitlistItem(id: $id, placeName: $placeName, serviceName: $serviceName, day: $day, periods: $periods, professionalName: $professionalName)';
 }
 
 
@@ -268,7 +272,7 @@ abstract mixin class _$WaitlistItemCopyWith<$Res> implements $WaitlistItemCopyWi
   factory _$WaitlistItemCopyWith(_WaitlistItem value, $Res Function(_WaitlistItem) _then) = __$WaitlistItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String placeName, String serviceName, ZonedDateTime day, List<DayPart> periods
+ String id, String placeName, String serviceName, ZonedDateTime day, List<DayPart> periods, String? professionalName
 });
 
 
@@ -285,14 +289,15 @@ class __$WaitlistItemCopyWithImpl<$Res>
 
 /// Create a copy of WaitlistItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? placeName = null,Object? serviceName = null,Object? day = null,Object? periods = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? placeName = null,Object? serviceName = null,Object? day = null,Object? periods = null,Object? professionalName = freezed,}) {
   return _then(_WaitlistItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,placeName: null == placeName ? _self.placeName : placeName // ignore: cast_nullable_to_non_nullable
 as String,serviceName: null == serviceName ? _self.serviceName : serviceName // ignore: cast_nullable_to_non_nullable
 as String,day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as ZonedDateTime,periods: null == periods ? _self._periods : periods // ignore: cast_nullable_to_non_nullable
-as List<DayPart>,
+as List<DayPart>,professionalName: freezed == professionalName ? _self.professionalName : professionalName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

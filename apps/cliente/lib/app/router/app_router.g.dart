@@ -510,6 +510,7 @@ mixin $WaitlistRoute on GoRouteData {
     services:
         state.uri.queryParametersAll['services']?.map((e) => e).toList() ??
         const [],
+    professional: state.uri.queryParameters['professional'],
   );
 
   WaitlistRoute get _self => this as WaitlistRoute;
@@ -521,6 +522,7 @@ mixin $WaitlistRoute on GoRouteData {
       'day': _self.day,
       if (!_$iterablesEqual(_self.services, const []))
         'services': _self.services.map((e) => e).toList(),
+      if (_self.professional != null) 'professional': _self.professional,
     },
   );
 

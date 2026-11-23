@@ -2873,5 +2873,13 @@
         "example": "Ana Paula"
       }
     }
+  },
+  "waitlistDayUnavailableTitle": "Este dia não está na agenda",
+  "@waitlistDayUnavailableTitle": {
+    "description": "CLI-36 aberta por link com um dia que já passou, fora do prazo ou com o salão fechado."
+  },
+  "waitlistDayUnavailableMessage": "Ele já passou, está fora do prazo de agendamento ou o salão não abre. Escolha um dia no calendário.",
+  "@waitlistDayUnavailableMessage": {
+    "description": "CLI-36 aberta por link com um dia que não vale."
   }
 }

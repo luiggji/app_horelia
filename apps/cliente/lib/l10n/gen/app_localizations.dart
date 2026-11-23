@@ -3591,6 +3591,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Escolha o que você quer fazer com {name}.'**
   String bookingPickServiceLead(String name);
+
+  /// CLI-36 aberta por link com um dia que já passou, fora do prazo ou com o salão fechado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este dia não está na agenda'**
+  String get waitlistDayUnavailableTitle;
+
+  /// CLI-36 aberta por link com um dia que não vale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele já passou, está fora do prazo de agendamento ou o salão não abre. Escolha um dia no calendário.'**
+  String get waitlistDayUnavailableMessage;
 }
 
 class _AppLocalizationsDelegate

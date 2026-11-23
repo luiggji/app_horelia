@@ -307,30 +307,41 @@ class BookingRoute extends GoRouteData with $BookingRoute {
       BookingView(slug: slug, services: services, professionalId: professional);
 }
 
-/// Lista de espera (CLI-36): `/places/<slug>/book/waitlist?services=&day=`.
-/// [day] is any instant of the day she wanted, in UTC (ISO 8601); a link
-/// without a valid day opens the booking instead.
+/// Lista de espera (CLI-36):
+/// `/places/<slug>/book/waitlist?services=&day=&professional=`. [day] is any
+/// instant of the day she wanted, in ISO 8601 in UTC (`Z`) or with its
+/// offset (`-03:00`); a link with no valid day, or with a time in no zone
+/// (it would be read in the zone of the phone), opens the booking instead.
+/// [professional] is who she chose, when she chose.
 @TypedGoRoute<WaitlistRoute>(path: '/places/:slug/book/waitlist')
 class WaitlistRoute extends GoRouteData with $WaitlistRoute {
   const WaitlistRoute({
     required this.slug,
     required this.day,
     this.services = const [],
+    this.professional,
   });
 
   final String slug;
   final String day;
   final List<String> services;
+  final String? professional;
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       switch (DateTime.tryParse(day)) {
-        final parsed? => WaitlistView(
+        // Dart reads a time with `Z` or an offset as UTC.
+        final parsed? when parsed.isUtc => WaitlistView(
           slug: slug,
           services: services,
-          dayUtc: parsed.toUtc(),
+          dayUtc: parsed,
+          professionalId: professional,
         ),
-        null => BookingView(slug: slug, services: services),
+        _ => BookingView(
+          slug: slug,
+          services: services,
+          professionalId: professional,
+        ),
       };
 }
 

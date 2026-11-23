@@ -7,6 +7,7 @@ import 'package:horelia_cliente/features/booking/domain/repositories/availabilit
 import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -21,6 +22,7 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
     required this.slug,
     required this.serviceCodes,
     required this.dayUtc,
+    this.professionalId,
   }) : super(const WaitlistState.initial());
 
   final PlaceRepository _places;
@@ -35,6 +37,9 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
 
   /// The day she wanted, at any instant of it.
   final DateTime dayUtc;
+
+  /// Who she chose for the services she does; null for anyone.
+  final String? professionalId;
 
   /// How many open days before and after the one she wanted are offered.
   static const int _before = 1;
@@ -63,16 +68,44 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
         return;
     }
     if (isClosed) return;
+    // As in the booking: only services that exist, with nothing left to
+    // choose.
     final choices = [
-      for (final code in serviceCodes) ?ServiceChoice.fromCode(code, services),
+      for (final code in serviceCodes)
+        if (ServiceChoice.fromCode(code, services) case final choice?
+            when choice.isComplete)
+          choice,
     ];
     if (choices.isEmpty) {
-      emit(const WaitlistState.failure(NotFoundFailure()));
+      emit(WaitlistState.noServices(slug: slug));
       return;
+    }
+    Professional? professional;
+    if (professionalId != null) {
+      switch (await _places.getTeam(place.id)) {
+        case Success(:final value):
+          for (final member in value) {
+            if (member.id == professionalId) professional = member;
+          }
+        case Failure(:final failure):
+          if (!isClosed) emit(WaitlistState.failure(failure));
+          return;
+      }
+      if (isClosed) return;
     }
     final draft = BookingDraft(
       place: place,
-      lines: [for (final choice in choices) BookingLine(choice: choice)],
+      lines: [
+        for (final choice in choices)
+          BookingLine(
+            choice: choice,
+            professional:
+                professional != null &&
+                    professional.serviceIds.contains(choice.service.id)
+                ? professional
+                : null,
+          ),
+      ],
     );
     final day = ZonedDateTime.fromUtc(dayUtc, place.timeZone).startOfDay();
     final MonthAvailability month;
@@ -88,6 +121,17 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
         return;
     }
     if (isClosed) return;
+    // The agenda says which days can be booked at all.
+    if (month.levelOf(day) == AvailabilityLevel.closed) {
+      emit(
+        WaitlistState.dayUnavailable(
+          slug: slug,
+          services: [for (final choice in choices) choice.code],
+          professionalId: professional?.id,
+        ),
+      );
+      return;
+    }
     emit(
       WaitlistState.ready(
         draft: draft,

@@ -4,10 +4,12 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/booking/booking_di.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
+import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -85,5 +87,64 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(routeShown('home'), findsOneWidget);
+  });
+
+  testWidgets('sends to the services of the place when the link has none', (
+    tester,
+  ) async {
+    show(WaitlistState.noServices(slug: belaFlor.slug));
+    final router = await open(tester);
+
+    expect(find.text(l10n.bookingNoServicesTitle), findsOneWidget);
+    expect(find.text(l10n.bookingPlaceMissingTitle), findsNothing);
+    await tester.tap(find.text(l10n.bookingSeeServices));
+    await tester.pumpAndSettle();
+
+    expect(router.uri.path, '/places/${belaFlor.slug}');
+  });
+
+  testWidgets('sends a day off the agenda to the calendar of the booking', (
+    tester,
+  ) async {
+    show(
+      WaitlistState.dayUnavailable(
+        slug: belaFlor.slug,
+        services: const ['escova'],
+        professionalId: 'ana',
+      ),
+    );
+    await open(tester);
+
+    expect(find.text(l10n.waitlistDayUnavailableTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.bookingSeeAllTimes));
+    await tester.pumpAndSettle();
+
+    expect(routeShown('book services=escova&professional=ana'), findsOneWidget);
+  });
+
+  group('the link of the waitlist', () {
+    test('carries the professional chosen for every service', () {
+      expect(
+        waitlistRouteOf(
+          bookingDraft(first: ana, second: ana),
+          november(14),
+        ).location,
+        WaitlistRoute(
+          slug: belaFlor.slug,
+          day: november(14).utc.toIso8601String(),
+          services: const ['escova', 'manicure'],
+          professional: 'ana',
+        ).location,
+      );
+    });
+
+    test('carries no professional when the services have different ones', () {
+      for (final draft in [
+        bookingDraft(first: ana, second: bianca),
+        bookingDraft(second: bianca),
+      ]) {
+        expect(waitlistRouteOf(draft, november(14)).professional, isNull);
+      }
+    });
   });
 }

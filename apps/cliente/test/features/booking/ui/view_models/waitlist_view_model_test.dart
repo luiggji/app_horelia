@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/availability_repository.dart';
@@ -50,6 +51,8 @@ void main() {
 
   WaitlistViewModel build({
     List<String> codes = const ['escova', 'manicure'],
+    ZonedDateTime? day,
+    String? professionalId,
   }) => WaitlistViewModel(
     places,
     availability,
@@ -57,7 +60,8 @@ void main() {
     slug: belaFlor.slug,
     serviceCodes: codes,
     // Any instant of Saturday, the 14th.
-    dayUtc: november(14, 15).utc,
+    dayUtc: (day ?? november(14, 15)).utc,
+    professionalId: professionalId,
   );
 
   test('starts before the first load', () {
@@ -97,16 +101,6 @@ void main() {
     expect: () => [
       const WaitlistState.loading(),
       const WaitlistState.failure(offline),
-    ],
-  );
-
-  blocTest<WaitlistViewModel, WaitlistState>(
-    'fails when the link brings no service of the place',
-    build: () => build(codes: const ['nothing-like-it']),
-    act: (viewModel) => viewModel.load(),
-    expect: () => [
-      const WaitlistState.loading(),
-      const WaitlistState.failure(NotFoundFailure()),
     ],
   );
 
@@ -214,6 +208,125 @@ void main() {
     ],
     verify: (_) => verify(() => booking.joinWaitlist(any())).called(1),
   );
+
+  group('a link that does not fit', () {
+    for (final codes in const [
+      <String>[],
+      ['nothing-like-it'],
+      // It has options and none was chosen.
+      ['progressiva'],
+    ]) {
+      blocTest<WaitlistViewModel, WaitlistState>(
+        'asks for a service when the link brings $codes',
+        build: () => build(codes: codes),
+        act: (viewModel) => viewModel.load(),
+        expect: () => [
+          const WaitlistState.loading(),
+          WaitlistState.noServices(slug: belaFlor.slug),
+        ],
+      );
+    }
+
+    for (final (name, day) in [
+      ('gone', november(9, 12)),
+      ('a day the place is closed', november(15, 12)),
+    ]) {
+      blocTest<WaitlistViewModel, WaitlistState>(
+        'says the day is not on the agenda when it is $name',
+        build: () => build(day: day, professionalId: 'bianca'),
+        setUp: () =>
+            when(() => places.getTeam(belaFlor.id))
+                .thenAnswer((_) async => Success(bookingTeam)),
+        act: (viewModel) => viewModel.load(),
+        expect: () => [
+          const WaitlistState.loading(),
+          WaitlistState.dayUnavailable(
+            slug: belaFlor.slug,
+            services: const ['escova', 'manicure'],
+            professionalId: 'bianca',
+          ),
+        ],
+      );
+    }
+
+    blocTest<WaitlistViewModel, WaitlistState>(
+      'says the day is not on the agenda when it is beyond the horizon',
+      setUp: () =>
+          when(() => availability.daysWithSlots(any(), year: 2027, month: 3))
+              .thenAnswer(
+                (_) async => Success(
+                  novemberMonth.copyWith(
+                    year: 2027,
+                    month: 3,
+                    days: [
+                      DayAvailability(
+                        day: ZonedDateTime.local(zone, 2027, 3, 10),
+                        level: AvailabilityLevel.closed,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+      build: () => build(day: ZonedDateTime.local(zone, 2027, 3, 10, 12)),
+      act: (viewModel) => viewModel.load(),
+      expect: () => [
+        const WaitlistState.loading(),
+        WaitlistState.dayUnavailable(
+          slug: belaFlor.slug,
+          services: const ['escova', 'manicure'],
+        ),
+      ],
+    );
+  });
+
+  group('a professional chosen in the booking', () {
+    setUp(
+      () =>
+          when(() => places.getTeam(belaFlor.id))
+              .thenAnswer((_) async => Success(bookingTeam)),
+    );
+
+    blocTest<WaitlistViewModel, WaitlistState>(
+      'waits for her on the services she does, and joins with her',
+      setUp: () => answerJoin(const Success(null)),
+      build: () => build(professionalId: 'bianca'),
+      act: (viewModel) async {
+        await viewModel.load();
+        await viewModel.join();
+      },
+      expect: () => [
+        const WaitlistState.loading(),
+        waitlistOfSaturday.copyWith(draft: bookingDraft(second: bianca)),
+        waitlistOfSaturday.copyWith(
+          draft: bookingDraft(second: bianca),
+          submitting: true,
+        ),
+        const WaitlistState.done(),
+      ],
+      verify: (_) => verify(
+        () => booking.joinWaitlist(
+          WaitlistRequest(
+            draft: bookingDraft(second: bianca),
+            days: [november(14)],
+            periods: const [DayPart.morning, DayPart.afternoon],
+          ),
+        ),
+      ).called(1),
+    );
+
+    blocTest<WaitlistViewModel, WaitlistState>(
+      'fails when the team does not load',
+      setUp: () =>
+          when(() => places.getTeam(belaFlor.id))
+              .thenAnswer((_) async => const Failure(offline)),
+      build: () => build(professionalId: 'bianca'),
+      act: (viewModel) => viewModel.load(),
+      expect: () => [
+        const WaitlistState.loading(),
+        const WaitlistState.failure(offline),
+      ],
+    );
+  });
 
   test('does nothing once the screen is gone', () async {
     final viewModel = build();
