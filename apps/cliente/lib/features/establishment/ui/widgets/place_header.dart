@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
@@ -39,6 +41,44 @@ class PlaceHeaderDelegate extends SliverPersistentHeaderDelegate {
   /// The cover grows with the text, so a long name in large text fits.
   static double expandedHeightFor(TextScaler textScaler) =>
       coverHeight + (textScaler.scale(28) - 28) * 3;
+
+  /// The name on the bar: Montserrat 16 in seminegrito.
+  static final TextStyle _barNameStyle = HoreliaTextStyles.bodyLg.copyWith(
+    fontWeight: FontWeight.w600,
+  );
+
+  /// What the bar keeps beside the name: the back button on the left, two
+  /// buttons on the right and the logo.
+  static const double _barNameInset =
+      2 * HoreliaSpacing.s8 +
+      3 * HoreliaSizes.touchTarget +
+      HSalonLogo.defaultSize +
+      HoreliaSpacing.s10;
+
+  /// The height of the bar, without the status bar: 56, more when [name]
+  /// wraps on a phone [width] wide (it wraps, never shrinks: DS 5f).
+  static double barHeightFor({
+    required String name,
+    required double width,
+    required TextScaler textScaler,
+  }) {
+    final room = width - _barNameInset;
+    if (name.isEmpty || room <= 0 || !room.isFinite) {
+      return HoreliaSizes.topBar;
+    }
+    final painter = TextPainter(
+      text: TextSpan(text: name, style: _barNameStyle),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    )..layout();
+    // As HWrapText: only a word longer than the line shrinks.
+    final word = painter.minIntrinsicWidth;
+    final scale = word > room ? room / word : 1.0;
+    painter.layout(maxWidth: room / scale);
+    final height = painter.height * scale;
+    painter.dispose();
+    return math.max(HoreliaSizes.topBar, height + 2 * HoreliaSpacing.s4);
+  }
 
   @override
   double get maxExtent => expandedHeight;
@@ -156,15 +196,10 @@ class _PlaceHeader extends StatelessWidget {
                         Expanded(
                           child: Semantics(
                             header: true,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                place.name,
-                                style: HoreliaTextStyles.bodyLg.copyWith(
-                                  color: colors.plum,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            child: HWrapText(
+                              place.name,
+                              style: PlaceHeaderDelegate._barNameStyle.copyWith(
+                                color: colors.plum,
                               ),
                             ),
                           ),
@@ -177,7 +212,12 @@ class _PlaceHeader extends StatelessWidget {
             Positioned(
               left: HoreliaSpacing.s8,
               right: HoreliaSpacing.s8,
-              top: top + (HoreliaSizes.topBar - HoreliaSizes.touchTarget) / 2,
+              // At the top of the cover, sliding to the middle of the bar,
+              // which grows when the name wraps.
+              top:
+                  top +
+                  (HoreliaSizes.topBar - HoreliaSizes.touchTarget) / 2 +
+                  (collapsedHeight - top - HoreliaSizes.topBar) / 2 * bar,
               child: Row(
                 children: [
                   if (onBar)

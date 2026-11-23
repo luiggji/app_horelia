@@ -129,8 +129,17 @@ class _PlaceContentState extends State<PlaceContent> {
     super.dispose();
   }
 
-  double get _collapsedHeight =>
-      MediaQuery.paddingOf(context).top + HoreliaSizes.topBar;
+  /// The bar the cover shrinks into, taller when the name of the place
+  /// wraps.
+  double get _collapsedHeight {
+    final state = _viewModel.state;
+    return MediaQuery.paddingOf(context).top +
+        PlaceHeaderDelegate.barHeightFor(
+          name: state is PlaceSuccess ? state.place.name : '',
+          width: MediaQuery.sizeOf(context).width,
+          textScaler: MediaQuery.textScalerOf(context),
+        );
+  }
 
   double get _expandedHeight => math.max(
     _collapsedHeight,
