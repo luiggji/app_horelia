@@ -149,8 +149,10 @@ No tipo `home_service` o endereço é a casa da profissional:
 
 - Formato: letras minúsculas sem acento, números e hífens, sem hífen no começo, no fim
   ou repetido; de 3 a 60 caracteres (`slug_invalid`).
-- Sugerido a partir do nome na criação. Se já existir, ganha `-2`, `-3` e assim por
-  diante.
+- Sugerido a partir do nome na criação (até 56 caracteres, para caber o sufixo). Se já
+  existir, ganha `-2`, `-3` e assim por diante até `-50`; depois disso,
+  `slug_unavailable`. Uma conta tem no máximo 3 estabelecimentos em rascunho
+  (`too_many_drafts`).
 - A dona pode editar (FR-006). Endereço já usado: `already_exists`. Palavra reservada:
   `slug_reserved`.
 - Lista inicial de palavras reservadas (o dono pode ajustar na aprovação): `admin`,

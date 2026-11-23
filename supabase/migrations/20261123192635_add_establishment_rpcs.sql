@@ -32,8 +32,10 @@ as $$
 $$;
 
 -- Any signed-in person creates an establishment and becomes its owner
--- (FR-003). Reuses her organization, or creates one (FR-002). The web address
--- comes from the name; taken or reserved, it gets -2, -3 and so on (FR-006).
+-- (FR-003), with at most 3 in draft at a time (too_many_drafts). Reuses her
+-- organization, or creates one (FR-002). The web address comes from the
+-- name; taken or reserved, it gets -2, -3 and so on up to -50, then
+-- slug_unavailable (FR-006).
 create function public.create_establishment(p_name text, p_kind public.establishment_kind)
 returns uuid
 language plpgsql
@@ -47,13 +49,26 @@ declare
   v_id uuid;
   v_base text;
   v_slug text;
-  v_suffix int := 1;
 begin
   if v_uid is null then
     raise exception 'forbidden' using errcode = '42501';
   end if;
   if v_name is null or char_length(v_name) not between 2 and 80 then
     raise exception 'invalid_name';
+  end if;
+
+  -- One account at a time, so two calls cannot both pass the draft limit.
+  perform 1 from public.profiles p where p.id = v_uid for update;
+  if (
+    select count(*)
+    from public.memberships m
+    join public.establishments e on e.id = m.establishment_id
+    where m.profile_id = v_uid
+      and m.role = 'owner'
+      and m.status = 'active'
+      and e.status = 'draft'
+  ) >= 3 then
+    raise exception 'too_many_drafts';
   end if;
 
   perform private.set_audit_context('owner');
@@ -69,9 +84,10 @@ begin
     returning id into v_organization;
   end if;
 
+  -- 56 characters leave room for the longest suffix (-50) within 60.
   v_base := coalesce(nullif(btrim(left(private.slugify(v_name), 56), '-'), ''), 'estabelecimento');
-  v_slug := v_base;
-  loop
+  for v_suffix in 1..50 loop
+    v_slug := case when v_suffix = 1 then v_base else v_base || '-' || v_suffix end;
     if private.is_valid_slug(v_slug)
       and not private.is_reserved_slug(v_slug)
       and not exists (select 1 from public.establishments e where e.slug = v_slug) then
@@ -86,9 +102,10 @@ begin
           null;
       end;
     end if;
-    v_suffix := v_suffix + 1;
-    v_slug := v_base || '-' || v_suffix;
   end loop;
+  if v_id is null then
+    raise exception 'slug_unavailable';
+  end if;
 
   insert into public.establishments_private (establishment_id) values (v_id);
   insert into public.memberships (establishment_id, profile_id, role)

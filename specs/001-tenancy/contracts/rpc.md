@@ -40,6 +40,8 @@ Códigos de regra (`P0001`):
 | `reason_required` | devolver, suspender ou abrir acesso do suporte sem motivo |
 | `invalid_name` | nome fora do tamanho |
 | `slug_invalid`, `slug_reserved` | endereço na web fora do formato ou com palavra reservada |
+| `slug_unavailable` | o nome e os sufixos de `-2` a `-50` já estão em uso |
+| `too_many_drafts` | a conta já tem 3 estabelecimentos em rascunho |
 | `invalid_document` | CPF ou CNPJ inválido, ou tipo sem número |
 | `invalid_accent_color` | cor fora do formato ou sem contraste |
 | `invalid_timezone` | fuso que não existe |
@@ -94,8 +96,10 @@ e a ordenação da API (`?city=eq...`, `?order=name`).
 - **Faz**: cria a organização da pessoa, se ela ainda não tem; cria o estabelecimento em
   `draft`, com o endereço na web sugerido; cria a linha de dados privados, vazia; cria o
   vínculo `owner` ativo.
+- **Limites**: no máximo 3 estabelecimentos em rascunho por conta; o endereço na web
+  tenta o nome e depois `-2` até `-50`.
 - **Histórico**: `establishment.created` e `membership.created`.
-- **Erros**: `invalid_name`.
+- **Erros**: `invalid_name`, `too_many_drafts`, `slug_unavailable`.
 
 ### `establishment_missing_requirements(p_establishment_id uuid) returns text[]`
 

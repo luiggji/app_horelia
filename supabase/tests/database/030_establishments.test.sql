@@ -3,7 +3,7 @@
 -- last owner; then the owner's functions of migration 7.
 begin;
 
-select plan(53);
+select plan(57);
 
 select tests.create_user('ana@exemplo.com', 'Ana Dona', 'c0000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@exemplo.com', 'Mia Gerente', 'c0000000-0000-4000-8000-000000000002');
@@ -327,6 +327,47 @@ select lives_ok(
 select throws_ok(
   format('select public.close_establishment(%L)', current_setting('tests.lia_second')),
   'P0001', 'invalid_status_transition', 'a closed establishment cannot be closed again'
+);
+
+-- ---------------------------------------------------------------------------
+-- Limits of create_establishment: at most 3 drafts per account, and a
+-- bounded search for a free web address.
+-- ---------------------------------------------------------------------------
+select tests.act_as('c1000000-0000-4000-8000-000000000002');
+select lives_ok(
+  $$ select public.create_establishment('Terceiro Rascunho', 'salon') $$,
+  'an account can keep up to 3 establishments in draft'
+);
+select throws_ok(
+  $$ select public.create_establishment('Quarto Rascunho', 'salon') $$,
+  'P0001', 'too_many_drafts', 'a fourth draft is refused'
+);
+
+select tests.act_as_postgres();
+select tests.create_user('cheio@example.test', 'Dono Cheio', 'c1000000-0000-4000-8000-000000000004');
+select tests.create_user('vic@example.test', 'Vic Nova', 'c1000000-0000-4000-8000-000000000005');
+do $$
+begin
+  for i in 1..50 loop
+    perform tests.create_establishment('c1000000-0000-4000-8000-000000000004', 'Cheio ' || i);
+    update public.establishments
+    set slug = case when i = 1 then 'cheio' else 'cheio-' || i end
+    where name = 'Cheio ' || i;
+  end loop;
+end;
+$$;
+select tests.act_as('c1000000-0000-4000-8000-000000000005');
+select throws_ok(
+  $$ select public.create_establishment('Cheio', 'salon') $$,
+  'P0001', 'slug_unavailable', 'after 50 taken addresses the search stops'
+);
+select set_config('tests.long_one', public.create_establishment(repeat('Bela ', 16), 'salon')::text, true);
+select set_config('tests.long_two', public.create_establishment(repeat('Bela ', 16), 'salon')::text, true);
+select results_eq(
+  $$ select char_length(slug) <= 60, slug ~ '-2$' from public.establishments
+     where id = current_setting('tests.long_two')::uuid $$,
+  $$ values (true, true) $$,
+  'a long name leaves room for the suffix within 60 characters'
 );
 
 select * from finish();
