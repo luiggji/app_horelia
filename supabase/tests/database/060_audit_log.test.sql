@@ -4,7 +4,7 @@
 -- their cases below.
 begin;
 
-select plan(26);
+select plan(28);
 
 select tests.create_user('ana@exemplo.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@exemplo.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
@@ -235,6 +235,61 @@ select is(
      and establishment_id = '2b000000-0000-4000-8000-000000000001'),
   'Pediu para sair',
   'deactivating keeps the reason given'
+);
+
+-- ---------------------------------------------------------------------------
+-- Functions of migration 9: one record per action, as platform_admin or
+-- platform_support (SC-003 for the whole FR-022 list).
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.create_user('ola@exemplo.com', 'Ola Dona', '23000000-0000-4000-8000-000000000001');
+select tests.create_user('nova@horelia.dev', 'Nova Suporte', '23000000-0000-4000-8000-000000000002');
+select tests.create_establishment('23000000-0000-4000-8000-000000000001', 'Salao Ola', 'salon', '2c000000-0000-4000-8000-000000000001');
+select tests.complete_establishment('2c000000-0000-4000-8000-000000000001');
+select tests.set_establishment_status('2c000000-0000-4000-8000-000000000001', 'pending_review');
+select set_config('tests.audit_before', (select count(*) from public.audit_log)::text, true);
+
+select tests.act_as('20000000-0000-4000-8000-000000000004');
+select public.return_establishment_to_draft('2c000000-0000-4000-8000-000000000001', 'Falta a foto');
+select tests.act_as('23000000-0000-4000-8000-000000000001');
+select public.submit_establishment_for_review('2c000000-0000-4000-8000-000000000001');
+select tests.act_as('20000000-0000-4000-8000-000000000004');
+select public.approve_establishment('2c000000-0000-4000-8000-000000000001');
+select public.suspend_establishment('2c000000-0000-4000-8000-000000000001', 'Denúncia');
+select public.reactivate_establishment('2c000000-0000-4000-8000-000000000001');
+select public.grant_platform_role('nova@horelia.dev', 'support');
+select tests.act_as('23000000-0000-4000-8000-000000000002');
+select set_config('tests.nova_grant', public.open_support_access('2c000000-0000-4000-8000-000000000001', 'Ajuda')::text, true);
+select * from public.read_establishment_private('2c000000-0000-4000-8000-000000000001');
+select public.close_support_access(current_setting('tests.nova_grant')::uuid);
+select tests.act_as('20000000-0000-4000-8000-000000000004');
+select public.revoke_platform_role('23000000-0000-4000-8000-000000000002', 'support');
+
+select tests.act_as_postgres();
+select bag_eq(
+  $$ select action, actor_capacity, coalesce(reason, ''), count(*)::int from public.audit_log
+     where created_at = now()
+       and (establishment_id = '2c000000-0000-4000-8000-000000000001' or table_name = 'platform_roles')
+       and actor_capacity in ('owner', 'platform_admin', 'platform_support')
+       and (table_name <> 'platform_roles' or record_id in (
+         select id from public.platform_roles where profile_id = '23000000-0000-4000-8000-000000000002'))
+     group by 1, 2, 3 $$,
+  $$ values
+       ('establishment.status_changed', 'owner', '', 1),
+       ('establishment.status_changed', 'platform_admin', '', 2),
+       ('establishment.status_changed', 'platform_admin', 'Denúncia', 1),
+       ('establishment.status_changed', 'platform_admin', 'Falta a foto', 1),
+       ('establishment_private.read', 'platform_support', '', 1),
+       ('platform_role.granted', 'platform_admin', '', 1),
+       ('platform_role.revoked', 'platform_admin', '', 1),
+       ('support_access.closed', 'platform_support', '', 1),
+       ('support_access.opened', 'platform_support', 'Ajuda', 1) $$,
+  'each platform action writes exactly one record, with its capacity and reason'
+);
+select is(
+  (select count(*)::int from public.audit_log) - current_setting('tests.audit_before')::int,
+  10,
+  'and nothing else'
 );
 
 select * from finish();

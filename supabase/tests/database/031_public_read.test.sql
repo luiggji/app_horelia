@@ -4,7 +4,7 @@
 -- only district, city and an approximate point.
 begin;
 
-select plan(18);
+select plan(20);
 
 select tests.create_user('dona@exemplo.com', 'Dona', 'e0000000-0000-4000-8000-000000000001');
 select tests.create_user('cli@exemplo.com', 'Cliente', 'e0000000-0000-4000-8000-000000000002');
@@ -150,6 +150,26 @@ select is(
     where p.oid = 'public.list_public_establishments()'::regprocedure and a.mode = 't'
   ),
   'the read by web address returns the same columns'
+);
+
+-- ---------------------------------------------------------------------------
+-- Through the admin functions of migration 9 (SC-006).
+-- ---------------------------------------------------------------------------
+select tests.create_user('adm@horelia.dev', 'Admin', 'e0000000-0000-4000-8000-000000000003');
+select tests.add_platform_role('e0000000-0000-4000-8000-000000000003', 'admin');
+select tests.act_as('e0000000-0000-4000-8000-000000000003');
+select public.approve_establishment('ea000000-0000-4000-8000-000000000003');
+select tests.act_as_anon();
+select ok(
+  exists (select 1 from public.list_public_establishments() where slug = 'em-analise'),
+  'an establishment approved by the admin is listed on the next query'
+);
+select tests.act_as('e0000000-0000-4000-8000-000000000003');
+select public.suspend_establishment('ea000000-0000-4000-8000-000000000001', 'Em análise');
+select tests.act_as_anon();
+select ok(
+  not exists (select 1 from public.list_public_establishments() where slug = 'aprovado-listado'),
+  'an establishment suspended by the admin leaves the list on the next query'
 );
 
 select * from finish();

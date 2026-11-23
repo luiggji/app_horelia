@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(47);
+select plan(51);
 
 -- People.
 select tests.create_user('ana@a.com', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -348,6 +348,32 @@ select throws_ok(
   format('select public.reactivate_membership(%L)', current_setting('tests.bob_membership')),
   '42501', null,
   'functions: nor reactivate anyone in B'
+);
+
+-- ---------------------------------------------------------------------------
+-- Functions of migration 9, called with an id of B
+-- ---------------------------------------------------------------------------
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select throws_ok(
+  $$ select * from public.read_establishment_private('fa000000-0000-4000-8000-00000000000b') $$,
+  '42501', null,
+  'functions: the owner of A cannot read the private data of B'
+);
+select throws_ok(
+  $$ select * from public.get_establishment_review('fa000000-0000-4000-8000-00000000000b') $$,
+  '42501', null,
+  'functions: nor the review data of B'
+);
+select throws_ok(
+  $$ select public.open_support_access('fa000000-0000-4000-8000-00000000000b', 'Quero ver') $$,
+  '42501', null,
+  'functions: nor open an access to B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select throws_ok(
+  $$ select * from public.read_establishment_private('fa000000-0000-4000-8000-00000000000b') $$,
+  '42501', null,
+  'functions: support with access to A cannot read the private data of B'
 );
 
 select * from finish();

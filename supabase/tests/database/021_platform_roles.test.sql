@@ -2,7 +2,7 @@
 -- the establishments' roles.
 begin;
 
-select plan(11);
+select plan(25);
 
 select tests.create_user('admin@horelia.dev', 'Admin', 'b0000000-0000-4000-8000-000000000001');
 select tests.create_user('suporte@horelia.dev', 'Suporte', 'b0000000-0000-4000-8000-000000000002');
@@ -84,6 +84,79 @@ select throws_ok(
   '42501',
   null,
   'a visitor cannot read platform roles'
+);
+
+-- ---------------------------------------------------------------------------
+-- Functions of migration 9: only an admin grants and revokes (FR-019).
+-- ---------------------------------------------------------------------------
+select tests.act_as('b0000000-0000-4000-8000-000000000003');
+select throws_ok(
+  $$ select public.grant_platform_role('cliente@exemplo.com', 'admin') $$,
+  '42501', null, 'a person without a platform role cannot grant one'
+);
+select tests.act_as('b0000000-0000-4000-8000-000000000001');
+select lives_ok(
+  $$ select public.grant_platform_role(' Cliente@Exemplo.com ', 'support') $$,
+  'the admin grants support by e-mail'
+);
+select throws_ok(
+  $$ select public.grant_platform_role('cliente@exemplo.com', 'support') $$,
+  'P0001', 'role_already_granted', 'the same role is not granted twice'
+);
+select throws_ok(
+  $$ select public.grant_platform_role('ninguem@exemplo.com', 'support') $$,
+  'P0002', 'not_found', 'an e-mail without an account is not found'
+);
+select tests.act_as('b0000000-0000-4000-8000-000000000003');
+select ok(private.is_platform_support(), 'the new support role works on the next query');
+select throws_ok(
+  $$ select public.revoke_platform_role('b0000000-0000-4000-8000-000000000001', 'admin') $$,
+  '42501', null, 'support cannot revoke a role'
+);
+select tests.act_as('b0000000-0000-4000-8000-000000000001');
+select lives_ok(
+  $$ select public.revoke_platform_role('b0000000-0000-4000-8000-000000000003', 'support') $$,
+  'the admin revokes it'
+);
+select throws_ok(
+  $$ select public.revoke_platform_role('b0000000-0000-4000-8000-000000000003', 'support') $$,
+  'P0001', 'role_not_granted', 'a role already revoked cannot be revoked again'
+);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select action, actor_capacity from public.audit_log
+     where table_name = 'platform_roles' and actor_capacity = 'platform_admin' order by action $$,
+  $$ values ('platform_role.granted', 'platform_admin'), ('platform_role.revoked', 'platform_admin') $$,
+  'granting and revoking are logged as admin actions'
+);
+
+-- The first admin, once, outside the app (quickstart.md).
+select tests.act_as('b0000000-0000-4000-8000-000000000003');
+select throws_ok(
+  $$ select private.bootstrap_platform_admin('cliente@exemplo.com') $$,
+  '42501', null, 'no API role can run the first-admin command'
+);
+select tests.act_as_postgres();
+select throws_ok(
+  $$ select private.bootstrap_platform_admin('cliente@exemplo.com') $$,
+  'P0001', 'platform_admin_exists', 'the command refuses when there is an active admin'
+);
+update public.platform_roles set revoked_at = now() where role = 'admin';
+select throws_ok(
+  $$ select private.bootstrap_platform_admin('ninguem@exemplo.com') $$,
+  'P0002', 'not_found', 'the command needs an existing account'
+);
+select lives_ok(
+  $$ select private.bootstrap_platform_admin('Cliente@Exemplo.com') $$,
+  'with no active admin, the command makes the first one'
+);
+select results_eq(
+  $$ select r.granted_by, l.actor_capacity
+     from public.platform_roles r
+     join public.audit_log l on l.record_id = r.id and l.action = 'platform_role.granted'
+     where r.profile_id = 'b0000000-0000-4000-8000-000000000003' and r.role = 'admin' $$,
+  $$ values (null::uuid, 'system') $$,
+  'granted by nobody, and logged as the system'
 );
 
 select * from finish();
