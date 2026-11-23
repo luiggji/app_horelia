@@ -61,8 +61,4 @@ abstract class BookingDraft with _$BookingDraft {
     }
     return starts;
   }
-
-  /// The place confirms this booking by hand instead of at once.
-  bool get requiresApproval =>
-      lines.any((line) => line.choice.service.requiresApproval);
 }

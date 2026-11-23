@@ -215,7 +215,7 @@ void main() {
     expect(memory().waitlist.last.day.day, 14);
   });
 
-  testWidgets('sends a request at a place that confirms by hand', (
+  testWidgets('confirms at once at every place, with no approval', (
     tester,
   ) async {
     await openApp(tester, DemoSession.signedIn, '/places/espaco-dalia');
@@ -231,8 +231,9 @@ void main() {
     await tap(tester, find.text(l10n.bookingContinue));
     await tap(tester, find.text(l10n.bookingConfirm));
 
-    expect(find.text(l10n.bookingPendingTitle), findsOneWidget);
-    expect(find.text(l10n.bookingPendingStatus), findsOneWidget);
-    expect(memory().appointments.last.status, AppointmentStatus.pending);
+    expect(find.text(l10n.bookingDoneTitle), findsOneWidget);
+    expect(find.text(l10n.bookingDoneMessage('Espaço Dália')), findsOneWidget);
+    expect(memory().appointments.last.status, AppointmentStatus.confirmed);
+    expect(memory().appointments.last.serviceNames, ['Limpeza de pele']);
   });
 }

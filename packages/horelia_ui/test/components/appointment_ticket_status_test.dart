@@ -60,6 +60,5 @@ void main() {
     final withStatus = tester.getSize(find.byType(HAppointmentTicket));
 
     expect(withStatus.height, greaterThan(without.height));
-    expect(HoreliaIcons.team, isNot(HoreliaIcons.sent));
   });
 }

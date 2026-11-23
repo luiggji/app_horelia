@@ -493,10 +493,6 @@
   "@appointmentsPast": {
     "description": "CLI-40."
   },
-  "appointmentStatusWaiting": "Aguardando o salão",
-  "@appointmentStatusWaiting": {
-    "description": "Selo do horário que o salão ainda não confirmou (DS-06)."
-  },
   "appointmentStatusAttendance": "Presença confirmada",
   "@appointmentStatusAttendance": {
     "description": "Selo do horário depois que a cliente confirma que vai (DS-06)."
@@ -2307,22 +2303,6 @@
         "type": "String"
       }
     }
-  },
-  "bookingPendingTitle": "Pedido enviado",
-  "@bookingPendingTitle": {
-    "description": "CLI-35, salão que confirma à mão."
-  },
-  "bookingPendingMessage": "Este salão confirma cada horário. Avisamos você assim que ele responder.",
-  "@bookingPendingMessage": {
-    "description": "CLI-35, salão que confirma à mão."
-  },
-  "bookingPendingStatus": "Aguardando o salão confirmar",
-  "@bookingPendingStatus": {
-    "description": "CLI-35, etiqueta do pedido."
-  },
-  "bookingPendingHold": "O horário fica reservado para você enquanto o salão responde.",
-  "@bookingPendingHold": {
-    "description": "CLI-35, aviso do pedido."
   },
   "bookingAddToCalendar": "Pôr no calendário",
   "@bookingAddToCalendar": {

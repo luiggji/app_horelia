@@ -84,11 +84,10 @@ final Appointment friday = appointmentAt(
 /// Today at 16:00: the notice to cancel is over.
 final Appointment today = appointmentAt(november(11, 16), id: 'today');
 
-/// Next Tuesday, waiting for the place.
-final Appointment waiting = appointmentAt(
+/// Next Tuesday, at another place, and nobody asked her anything yet.
+final Appointment tuesday = appointmentAt(
   november(17, 9, 30),
-  id: 'waiting',
-  status: AppointmentStatus.pending,
+  id: 'tuesday',
   place: daliaPlace,
 );
 
@@ -126,7 +125,7 @@ final WaitlistItem saturday = WaitlistItem(
 
 /// What "Próximos" shows.
 final UpcomingAppointments upcomingList = UpcomingAppointments(
-  appointments: [friday, waiting],
+  appointments: [friday, tuesday],
   waitlist: [saturday],
 );
 

@@ -383,9 +383,8 @@ class _HomeContentState extends State<HomeContent> {
           ? next.placeName
           : l10n.appointmentWith(next.placeName, professional),
       footer: switch (next.status) {
-        AppointmentStatus.confirmed ||
-        AppointmentStatus.attendanceConfirmed ||
-        AppointmentStatus.pending => appointmentStatusTag(l10n, next.status),
+        AppointmentStatus.confirmed || AppointmentStatus.attendanceConfirmed =>
+          appointmentStatusTag(l10n, next.status),
         // Início only shows what is still to come.
         AppointmentStatus.completed ||
         AppointmentStatus.cancelledByClient => null,

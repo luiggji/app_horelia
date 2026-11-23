@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
@@ -51,12 +50,6 @@ Widget _waitlist(WaitlistState state) => BlocProvider<WaitlistViewModel>.value(
 void main() {
   final booked = AppointmentDetailState.success(
     appointment: appointmentAt(november(13, 15)),
-  );
-  final requested = AppointmentDetailState.success(
-    appointment: appointmentAt(
-      november(13, 15),
-      status: AppointmentStatus.pending,
-    ),
   );
 
   pageGolden(
@@ -117,11 +110,6 @@ void main() {
     description: 'CLI-35 on Android above the system bar',
     insets: androidInsets,
     page: () => _done(booked),
-  );
-  pageGolden(
-    'cli_35_request_sent',
-    description: 'CLI-35 Pedido enviado',
-    page: () => _done(requested),
   );
   pageGolden(
     'cli_36_waitlist',

@@ -6,22 +6,13 @@ import 'package:horelia_core/horelia_core.dart';
 
 part 'booking_outcome.freezed.dart';
 
-/// How a booking ended (CLI-35).
-enum BookingOutcomeKind {
-  /// "Horário marcado": the agenda was free, so it is booked at once.
-  confirmed,
-
-  /// "Pedido enviado": this place confirms each time by hand.
-  pendingApproval,
-}
-
-/// A booking that went through, with the appointment it created.
+/// A booking that went through (CLI-35, "Horário marcado"), with the
+/// appointment it created. With a free time it is confirmed at once: there
+/// is no approval by the place in the MVP (owner, 23/11/2026).
 @freezed
 abstract class BookingOutcome with _$BookingOutcome {
-  const factory BookingOutcome({
-    required BookingOutcomeKind kind,
-    required Appointment appointment,
-  }) = _BookingOutcome;
+  const factory BookingOutcome({required Appointment appointment}) =
+      _BookingOutcome;
 }
 
 /// What the client asks the waitlist for (CLI-36): the same services, on the

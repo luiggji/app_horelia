@@ -572,8 +572,7 @@ mixin _$Service {
  String? get coverRef;/// What the large photo shows, for screen readers.
  String? get coverDescription;/// The question the options answer: "Escolha o comprimento".
  String? get optionsTitle; List<ServiceOption> get options; List<ServiceAddOn> get addOns;/// What to do before coming: "venha com o cabelo lavado e sem creme."
- String? get preparation;/// The salon confirms the booking by hand instead of at once.
- bool get requiresApproval;
+ String? get preparation;
 /// Create a copy of Service
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -585,20 +584,20 @@ $ServiceCopyWith<Service> get copyWith => _$ServiceCopyWithImpl<Service>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Service;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Service&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.placeId, _this.placeId) || other.placeId == _this.placeId)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.priceMode, _this.priceMode) || other.priceMode == _this.priceMode)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.durationMinutes, _this.durationMinutes) || other.durationMinutes == _this.durationMinutes)&&(identical(other.imageRef, _this.imageRef) || other.imageRef == _this.imageRef)&&(identical(other.coverRef, _this.coverRef) || other.coverRef == _this.coverRef)&&(identical(other.coverDescription, _this.coverDescription) || other.coverDescription == _this.coverDescription)&&(identical(other.optionsTitle, _this.optionsTitle) || other.optionsTitle == _this.optionsTitle)&&const DeepCollectionEquality().equals(other.options, _this.options)&&const DeepCollectionEquality().equals(other.addOns, _this.addOns)&&(identical(other.preparation, _this.preparation) || other.preparation == _this.preparation)&&(identical(other.requiresApproval, _this.requiresApproval) || other.requiresApproval == _this.requiresApproval));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Service&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.placeId, _this.placeId) || other.placeId == _this.placeId)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.priceMode, _this.priceMode) || other.priceMode == _this.priceMode)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.durationMinutes, _this.durationMinutes) || other.durationMinutes == _this.durationMinutes)&&(identical(other.imageRef, _this.imageRef) || other.imageRef == _this.imageRef)&&(identical(other.coverRef, _this.coverRef) || other.coverRef == _this.coverRef)&&(identical(other.coverDescription, _this.coverDescription) || other.coverDescription == _this.coverDescription)&&(identical(other.optionsTitle, _this.optionsTitle) || other.optionsTitle == _this.optionsTitle)&&const DeepCollectionEquality().equals(other.options, _this.options)&&const DeepCollectionEquality().equals(other.addOns, _this.addOns)&&(identical(other.preparation, _this.preparation) || other.preparation == _this.preparation));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Service;
-  return Object.hash(runtimeType,_this.id,_this.placeId,_this.category,_this.name,_this.description,_this.priceMode,_this.price,_this.durationMinutes,_this.imageRef,_this.coverRef,_this.coverDescription,_this.optionsTitle,const DeepCollectionEquality().hash(_this.options),const DeepCollectionEquality().hash(_this.addOns),_this.preparation,_this.requiresApproval);
+  return Object.hash(runtimeType,_this.id,_this.placeId,_this.category,_this.name,_this.description,_this.priceMode,_this.price,_this.durationMinutes,_this.imageRef,_this.coverRef,_this.coverDescription,_this.optionsTitle,const DeepCollectionEquality().hash(_this.options),const DeepCollectionEquality().hash(_this.addOns),_this.preparation);
 }
 
 @override
 String toString() {
   final _this = this as Service;
-  return 'Service(id: ${_this.id}, placeId: ${_this.placeId}, category: ${_this.category}, name: ${_this.name}, description: ${_this.description}, priceMode: ${_this.priceMode}, price: ${_this.price}, durationMinutes: ${_this.durationMinutes}, imageRef: ${_this.imageRef}, coverRef: ${_this.coverRef}, coverDescription: ${_this.coverDescription}, optionsTitle: ${_this.optionsTitle}, options: ${_this.options}, addOns: ${_this.addOns}, preparation: ${_this.preparation}, requiresApproval: ${_this.requiresApproval})';
+  return 'Service(id: ${_this.id}, placeId: ${_this.placeId}, category: ${_this.category}, name: ${_this.name}, description: ${_this.description}, priceMode: ${_this.priceMode}, price: ${_this.price}, durationMinutes: ${_this.durationMinutes}, imageRef: ${_this.imageRef}, coverRef: ${_this.coverRef}, coverDescription: ${_this.coverDescription}, optionsTitle: ${_this.optionsTitle}, options: ${_this.options}, addOns: ${_this.addOns}, preparation: ${_this.preparation})';
 }
 
 
@@ -609,7 +608,7 @@ abstract mixin class $ServiceCopyWith<$Res>  {
   factory $ServiceCopyWith(Service value, $Res Function(Service) _then) = _$ServiceCopyWithImpl;
 @useResult
 $Res call({
- String id, String placeId, String category, String name, String description, PriceMode priceMode, Money price, int durationMinutes, String imageRef, String? coverRef, String? coverDescription, String? optionsTitle, List<ServiceOption> options, List<ServiceAddOn> addOns, String? preparation, bool requiresApproval
+ String id, String placeId, String category, String name, String description, PriceMode priceMode, Money price, int durationMinutes, String imageRef, String? coverRef, String? coverDescription, String? optionsTitle, List<ServiceOption> options, List<ServiceAddOn> addOns, String? preparation
 });
 
 
@@ -626,7 +625,7 @@ class _$ServiceCopyWithImpl<$Res>
 
 /// Create a copy of Service
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? placeId = null,Object? category = null,Object? name = null,Object? description = null,Object? priceMode = null,Object? price = null,Object? durationMinutes = null,Object? imageRef = null,Object? coverRef = freezed,Object? coverDescription = freezed,Object? optionsTitle = freezed,Object? options = null,Object? addOns = null,Object? preparation = freezed,Object? requiresApproval = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? placeId = null,Object? category = null,Object? name = null,Object? description = null,Object? priceMode = null,Object? price = null,Object? durationMinutes = null,Object? imageRef = null,Object? coverRef = freezed,Object? coverDescription = freezed,Object? optionsTitle = freezed,Object? options = null,Object? addOns = null,Object? preparation = freezed,}) {
   return _then(Service(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,placeId: null == placeId ? _self.placeId : placeId // ignore: cast_nullable_to_non_nullable
@@ -643,8 +642,7 @@ as String?,optionsTitle: freezed == optionsTitle ? _self.optionsTitle : optionsT
 as String?,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as List<ServiceOption>,addOns: null == addOns ? _self.addOns : addOns // ignore: cast_nullable_to_non_nullable
 as List<ServiceAddOn>,preparation: freezed == preparation ? _self.preparation : preparation // ignore: cast_nullable_to_non_nullable
-as String?,requiresApproval: null == requiresApproval ? _self.requiresApproval : requiresApproval // ignore: cast_nullable_to_non_nullable
-as bool,
+as String?,
   ));
 }
 
@@ -729,10 +727,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String placeId,  String category,  String name,  String description,  PriceMode priceMode,  Money price,  int durationMinutes,  String imageRef,  String? coverRef,  String? coverDescription,  String? optionsTitle,  List<ServiceOption> options,  List<ServiceAddOn> addOns,  String? preparation,  bool requiresApproval)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String placeId,  String category,  String name,  String description,  PriceMode priceMode,  Money price,  int durationMinutes,  String imageRef,  String? coverRef,  String? coverDescription,  String? optionsTitle,  List<ServiceOption> options,  List<ServiceAddOn> addOns,  String? preparation)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Service() when $default != null:
-return $default(_that.id,_that.placeId,_that.category,_that.name,_that.description,_that.priceMode,_that.price,_that.durationMinutes,_that.imageRef,_that.coverRef,_that.coverDescription,_that.optionsTitle,_that.options,_that.addOns,_that.preparation,_that.requiresApproval);case _:
+return $default(_that.id,_that.placeId,_that.category,_that.name,_that.description,_that.priceMode,_that.price,_that.durationMinutes,_that.imageRef,_that.coverRef,_that.coverDescription,_that.optionsTitle,_that.options,_that.addOns,_that.preparation);case _:
   return orElse();
 
 }
@@ -750,10 +748,10 @@ return $default(_that.id,_that.placeId,_that.category,_that.name,_that.descripti
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String placeId,  String category,  String name,  String description,  PriceMode priceMode,  Money price,  int durationMinutes,  String imageRef,  String? coverRef,  String? coverDescription,  String? optionsTitle,  List<ServiceOption> options,  List<ServiceAddOn> addOns,  String? preparation,  bool requiresApproval)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String placeId,  String category,  String name,  String description,  PriceMode priceMode,  Money price,  int durationMinutes,  String imageRef,  String? coverRef,  String? coverDescription,  String? optionsTitle,  List<ServiceOption> options,  List<ServiceAddOn> addOns,  String? preparation)  $default,) {final _that = this;
 switch (_that) {
 case _Service():
-return $default(_that.id,_that.placeId,_that.category,_that.name,_that.description,_that.priceMode,_that.price,_that.durationMinutes,_that.imageRef,_that.coverRef,_that.coverDescription,_that.optionsTitle,_that.options,_that.addOns,_that.preparation,_that.requiresApproval);case _:
+return $default(_that.id,_that.placeId,_that.category,_that.name,_that.description,_that.priceMode,_that.price,_that.durationMinutes,_that.imageRef,_that.coverRef,_that.coverDescription,_that.optionsTitle,_that.options,_that.addOns,_that.preparation);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -770,10 +768,10 @@ return $default(_that.id,_that.placeId,_that.category,_that.name,_that.descripti
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String placeId,  String category,  String name,  String description,  PriceMode priceMode,  Money price,  int durationMinutes,  String imageRef,  String? coverRef,  String? coverDescription,  String? optionsTitle,  List<ServiceOption> options,  List<ServiceAddOn> addOns,  String? preparation,  bool requiresApproval)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String placeId,  String category,  String name,  String description,  PriceMode priceMode,  Money price,  int durationMinutes,  String imageRef,  String? coverRef,  String? coverDescription,  String? optionsTitle,  List<ServiceOption> options,  List<ServiceAddOn> addOns,  String? preparation)?  $default,) {final _that = this;
 switch (_that) {
 case _Service() when $default != null:
-return $default(_that.id,_that.placeId,_that.category,_that.name,_that.description,_that.priceMode,_that.price,_that.durationMinutes,_that.imageRef,_that.coverRef,_that.coverDescription,_that.optionsTitle,_that.options,_that.addOns,_that.preparation,_that.requiresApproval);case _:
+return $default(_that.id,_that.placeId,_that.category,_that.name,_that.description,_that.priceMode,_that.price,_that.durationMinutes,_that.imageRef,_that.coverRef,_that.coverDescription,_that.optionsTitle,_that.options,_that.addOns,_that.preparation);case _:
   return null;
 
 }
@@ -785,7 +783,7 @@ return $default(_that.id,_that.placeId,_that.category,_that.name,_that.descripti
 
 
 class _Service extends Service {
-  const _Service({required this.id, required this.placeId, required this.category, required this.name, required this.description, required this.priceMode, required this.price, required this.durationMinutes, required this.imageRef, this.coverRef, this.coverDescription, this.optionsTitle,  List<ServiceOption> options = const <ServiceOption>[],  List<ServiceAddOn> addOns = const <ServiceAddOn>[], this.preparation, this.requiresApproval = false}): _options = options,_addOns = addOns,super._();
+  const _Service({required this.id, required this.placeId, required this.category, required this.name, required this.description, required this.priceMode, required this.price, required this.durationMinutes, required this.imageRef, this.coverRef, this.coverDescription, this.optionsTitle,  List<ServiceOption> options = const <ServiceOption>[],  List<ServiceAddOn> addOns = const <ServiceAddOn>[], this.preparation}): _options = options,_addOns = addOns,super._();
   
 
 @override final  String id;
@@ -822,8 +820,6 @@ class _Service extends Service {
 
 /// What to do before coming: "venha com o cabelo lavado e sem creme."
 @override final  String? preparation;
-/// The salon confirms the booking by hand instead of at once.
-@override@JsonKey() final  bool requiresApproval;
 
 /// Create a copy of Service
 /// with the given fields replaced by the non-null parameter values.
@@ -835,18 +831,18 @@ _$ServiceCopyWith<_Service> get copyWith => __$ServiceCopyWithImpl<_Service>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Service&&(identical(other.id, id) || other.id == id)&&(identical(other.placeId, placeId) || other.placeId == placeId)&&(identical(other.category, category) || other.category == category)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.priceMode, priceMode) || other.priceMode == priceMode)&&(identical(other.price, price) || other.price == price)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.imageRef, imageRef) || other.imageRef == imageRef)&&(identical(other.coverRef, coverRef) || other.coverRef == coverRef)&&(identical(other.coverDescription, coverDescription) || other.coverDescription == coverDescription)&&(identical(other.optionsTitle, optionsTitle) || other.optionsTitle == optionsTitle)&&const DeepCollectionEquality().equals(other.options, _options)&&const DeepCollectionEquality().equals(other.addOns, _addOns)&&(identical(other.preparation, preparation) || other.preparation == preparation)&&(identical(other.requiresApproval, requiresApproval) || other.requiresApproval == requiresApproval));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Service&&(identical(other.id, id) || other.id == id)&&(identical(other.placeId, placeId) || other.placeId == placeId)&&(identical(other.category, category) || other.category == category)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.priceMode, priceMode) || other.priceMode == priceMode)&&(identical(other.price, price) || other.price == price)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.imageRef, imageRef) || other.imageRef == imageRef)&&(identical(other.coverRef, coverRef) || other.coverRef == coverRef)&&(identical(other.coverDescription, coverDescription) || other.coverDescription == coverDescription)&&(identical(other.optionsTitle, optionsTitle) || other.optionsTitle == optionsTitle)&&const DeepCollectionEquality().equals(other.options, _options)&&const DeepCollectionEquality().equals(other.addOns, _addOns)&&(identical(other.preparation, preparation) || other.preparation == preparation));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,placeId,category,name,description,priceMode,price,durationMinutes,imageRef,coverRef,coverDescription,optionsTitle,const DeepCollectionEquality().hash(_options),const DeepCollectionEquality().hash(_addOns),preparation,requiresApproval);
+    return Object.hash(runtimeType,id,placeId,category,name,description,priceMode,price,durationMinutes,imageRef,coverRef,coverDescription,optionsTitle,const DeepCollectionEquality().hash(_options),const DeepCollectionEquality().hash(_addOns),preparation);
 }
 
 @override
 String toString() {
-    return 'Service(id: $id, placeId: $placeId, category: $category, name: $name, description: $description, priceMode: $priceMode, price: $price, durationMinutes: $durationMinutes, imageRef: $imageRef, coverRef: $coverRef, coverDescription: $coverDescription, optionsTitle: $optionsTitle, options: $options, addOns: $addOns, preparation: $preparation, requiresApproval: $requiresApproval)';
+    return 'Service(id: $id, placeId: $placeId, category: $category, name: $name, description: $description, priceMode: $priceMode, price: $price, durationMinutes: $durationMinutes, imageRef: $imageRef, coverRef: $coverRef, coverDescription: $coverDescription, optionsTitle: $optionsTitle, options: $options, addOns: $addOns, preparation: $preparation)';
 }
 
 
@@ -857,7 +853,7 @@ abstract mixin class _$ServiceCopyWith<$Res> implements $ServiceCopyWith<$Res> {
   factory _$ServiceCopyWith(_Service value, $Res Function(_Service) _then) = __$ServiceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String placeId, String category, String name, String description, PriceMode priceMode, Money price, int durationMinutes, String imageRef, String? coverRef, String? coverDescription, String? optionsTitle, List<ServiceOption> options, List<ServiceAddOn> addOns, String? preparation, bool requiresApproval
+ String id, String placeId, String category, String name, String description, PriceMode priceMode, Money price, int durationMinutes, String imageRef, String? coverRef, String? coverDescription, String? optionsTitle, List<ServiceOption> options, List<ServiceAddOn> addOns, String? preparation
 });
 
 
@@ -874,7 +870,7 @@ class __$ServiceCopyWithImpl<$Res>
 
 /// Create a copy of Service
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? placeId = null,Object? category = null,Object? name = null,Object? description = null,Object? priceMode = null,Object? price = null,Object? durationMinutes = null,Object? imageRef = null,Object? coverRef = freezed,Object? coverDescription = freezed,Object? optionsTitle = freezed,Object? options = null,Object? addOns = null,Object? preparation = freezed,Object? requiresApproval = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? placeId = null,Object? category = null,Object? name = null,Object? description = null,Object? priceMode = null,Object? price = null,Object? durationMinutes = null,Object? imageRef = null,Object? coverRef = freezed,Object? coverDescription = freezed,Object? optionsTitle = freezed,Object? options = null,Object? addOns = null,Object? preparation = freezed,}) {
   return _then(_Service(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,placeId: null == placeId ? _self.placeId : placeId // ignore: cast_nullable_to_non_nullable
@@ -891,8 +887,7 @@ as String?,optionsTitle: freezed == optionsTitle ? _self.optionsTitle : optionsT
 as String?,options: null == options ? _self._options : options // ignore: cast_nullable_to_non_nullable
 as List<ServiceOption>,addOns: null == addOns ? _self._addOns : addOns // ignore: cast_nullable_to_non_nullable
 as List<ServiceAddOn>,preparation: freezed == preparation ? _self.preparation : preparation // ignore: cast_nullable_to_non_nullable
-as String?,requiresApproval: null == requiresApproval ? _self.requiresApproval : requiresApproval // ignore: cast_nullable_to_non_nullable
-as bool,
+as String?,
   ));
 }
 

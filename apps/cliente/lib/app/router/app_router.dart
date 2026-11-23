@@ -334,8 +334,8 @@ class WaitlistRoute extends GoRouteData with $WaitlistRoute {
       };
 }
 
-/// Horário marcado and Pedido enviado (CLI-35): `/appointments/<id>/booked`,
-/// right after a booking.
+/// Horário marcado (CLI-35): `/appointments/<id>/booked`, right after a
+/// booking.
 @TypedGoRoute<BookingDoneRoute>(path: '/appointments/:id/booked')
 class BookingDoneRoute extends GoRouteData with $BookingDoneRoute {
   const BookingDoneRoute({required this.id});

@@ -195,12 +195,12 @@ void main() {
       expect(routeShown('place atelie-iris'), findsOneWidget);
     });
 
-    testWidgets('a waiting request shows its own tag', (tester) async {
+    testWidgets('with no preference of professional it names only the '
+        'place', (tester) async {
       when(() => viewModel.state).thenReturn(
         HomeState.success(
           accountFeed.copyWith(
             nextAppointment: accountFeed.nextAppointment!.copyWith(
-              status: AppointmentStatus.pending,
               professionalName: null,
             ),
           ),
@@ -208,7 +208,7 @@ void main() {
       );
       await tester.pumpRouted(const HomeView());
 
-      expect(find.text(l10n.appointmentStatusWaiting), findsOneWidget);
+      expect(find.text(l10n.statusConfirmed), findsOneWidget);
       expect(find.text('Studio Bela Flor'), findsWidgets);
     });
 

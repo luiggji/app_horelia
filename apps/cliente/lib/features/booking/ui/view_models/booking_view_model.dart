@@ -13,7 +13,7 @@ import 'package:horelia_core/horelia_core.dart';
 
 /// Booking at a place (CLI-30 to CLI-37): who, when, review and confirm. It
 /// keeps the draft through the steps; the rules (a time still free, who
-/// confirms by hand) are the repositories'.
+/// attends) are the repositories'.
 class BookingViewModel extends Cubit<BookingState> {
   BookingViewModel(
     this._places,

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BookingOutcome {
 
- BookingOutcomeKind get kind; Appointment get appointment;
+ Appointment get appointment;
 /// Create a copy of BookingOutcome
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $BookingOutcomeCopyWith<BookingOutcome> get copyWith => _$BookingOutcomeCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as BookingOutcome;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingOutcome&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.appointment, _this.appointment) || other.appointment == _this.appointment));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingOutcome&&(identical(other.appointment, _this.appointment) || other.appointment == _this.appointment));
 }
 
 
 @override
 int get hashCode {
   final _this = this as BookingOutcome;
-  return Object.hash(runtimeType,_this.kind,_this.appointment);
+  return Object.hash(runtimeType,_this.appointment);
 }
 
 @override
 String toString() {
   final _this = this as BookingOutcome;
-  return 'BookingOutcome(kind: ${_this.kind}, appointment: ${_this.appointment})';
+  return 'BookingOutcome(appointment: ${_this.appointment})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $BookingOutcomeCopyWith<$Res>  {
   factory $BookingOutcomeCopyWith(BookingOutcome value, $Res Function(BookingOutcome) _then) = _$BookingOutcomeCopyWithImpl;
 @useResult
 $Res call({
- BookingOutcomeKind kind, Appointment appointment
+ Appointment appointment
 });
 
 
@@ -68,10 +68,9 @@ class _$BookingOutcomeCopyWithImpl<$Res>
 
 /// Create a copy of BookingOutcome
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? kind = null,Object? appointment = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? appointment = null,}) {
   return _then(BookingOutcome(
-kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as BookingOutcomeKind,appointment: null == appointment ? _self.appointment : appointment // ignore: cast_nullable_to_non_nullable
+appointment: null == appointment ? _self.appointment : appointment // ignore: cast_nullable_to_non_nullable
 as Appointment,
   ));
 }
@@ -166,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BookingOutcomeKind kind,  Appointment appointment)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Appointment appointment)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BookingOutcome() when $default != null:
-return $default(_that.kind,_that.appointment);case _:
+return $default(_that.appointment);case _:
   return orElse();
 
 }
@@ -187,10 +186,10 @@ return $default(_that.kind,_that.appointment);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BookingOutcomeKind kind,  Appointment appointment)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Appointment appointment)  $default,) {final _that = this;
 switch (_that) {
 case _BookingOutcome():
-return $default(_that.kind,_that.appointment);case _:
+return $default(_that.appointment);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +206,10 @@ return $default(_that.kind,_that.appointment);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BookingOutcomeKind kind,  Appointment appointment)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Appointment appointment)?  $default,) {final _that = this;
 switch (_that) {
 case _BookingOutcome() when $default != null:
-return $default(_that.kind,_that.appointment);case _:
+return $default(_that.appointment);case _:
   return null;
 
 }
@@ -222,10 +221,9 @@ return $default(_that.kind,_that.appointment);case _:
 
 
 class _BookingOutcome implements BookingOutcome {
-  const _BookingOutcome({required this.kind, required this.appointment});
+  const _BookingOutcome({required this.appointment});
   
 
-@override final  BookingOutcomeKind kind;
 @override final  Appointment appointment;
 
 /// Create a copy of BookingOutcome
@@ -238,18 +236,18 @@ _$BookingOutcomeCopyWith<_BookingOutcome> get copyWith => __$BookingOutcomeCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingOutcome&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.appointment, appointment) || other.appointment == appointment));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingOutcome&&(identical(other.appointment, appointment) || other.appointment == appointment));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,kind,appointment);
+    return Object.hash(runtimeType,appointment);
 }
 
 @override
 String toString() {
-    return 'BookingOutcome(kind: $kind, appointment: $appointment)';
+    return 'BookingOutcome(appointment: $appointment)';
 }
 
 
@@ -260,7 +258,7 @@ abstract mixin class _$BookingOutcomeCopyWith<$Res> implements $BookingOutcomeCo
   factory _$BookingOutcomeCopyWith(_BookingOutcome value, $Res Function(_BookingOutcome) _then) = __$BookingOutcomeCopyWithImpl;
 @override @useResult
 $Res call({
- BookingOutcomeKind kind, Appointment appointment
+ Appointment appointment
 });
 
 
@@ -277,10 +275,9 @@ class __$BookingOutcomeCopyWithImpl<$Res>
 
 /// Create a copy of BookingOutcome
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? appointment = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? appointment = null,}) {
   return _then(_BookingOutcome(
-kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as BookingOutcomeKind,appointment: null == appointment ? _self.appointment : appointment // ignore: cast_nullable_to_non_nullable
+appointment: null == appointment ? _self.appointment : appointment // ignore: cast_nullable_to_non_nullable
 as Appointment,
   ));
 }

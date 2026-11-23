@@ -89,7 +89,7 @@ void main() {
     await appointments.cancel(DemoAppointments.blowDryId, acceptLate: true);
     next = _feedOf(await home.getHome()).nextAppointment!;
     expect(next.id, DemoAppointments.browsId);
-    expect(next.status, AppointmentStatus.pending);
+    expect(next.status, AppointmentStatus.confirmed);
     expect(next.imageRef, DemoPlaces.browsPhoto);
     await appointments.cancel(DemoAppointments.browsId, acceptLate: true);
     expect(_feedOf(await home.getHome()).nextAppointment, isNull);

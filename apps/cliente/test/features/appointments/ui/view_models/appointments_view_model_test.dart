@@ -203,7 +203,7 @@ void main() {
         showingUpcoming.copyWith(confirmingId: friday.id),
         AppointmentsState.success(
           tab: upcoming,
-          upcoming: upcomingList.copyWith(appointments: [confirmed, waiting]),
+          upcoming: upcomingList.copyWith(appointments: [confirmed, tuesday]),
         ),
       ],
     );
@@ -335,7 +335,7 @@ void main() {
     act: (viewModel) async {
       await viewModel.load();
       when(() => appointments.upcoming()).thenAnswer(
-        (_) async => Success(upcomingList.copyWith(appointments: [waiting])),
+        (_) async => Success(upcomingList.copyWith(appointments: [tuesday])),
       );
       changes.add(null);
       await Future<void>.delayed(Duration.zero);
@@ -344,7 +344,7 @@ void main() {
     expect: () => [
       AppointmentsState.success(
         tab: upcoming,
-        upcoming: upcomingList.copyWith(appointments: [waiting]),
+        upcoming: upcomingList.copyWith(appointments: [tuesday]),
       ),
     ],
   );

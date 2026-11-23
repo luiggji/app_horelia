@@ -29,10 +29,7 @@ void main() {
 
   const offline = NetworkFailure();
   const slotTaken = ConflictFailure(code: ConflictCodes.slotUnavailable);
-  final outcome = BookingOutcome(
-    kind: BookingOutcomeKind.confirmed,
-    appointment: appointmentAt(november(13, 15)),
-  );
+  final outcome = BookingOutcome(appointment: appointmentAt(november(13, 15)));
 
   void answerMonth(int month, Result<MonthAvailability> result) =>
       when(() => availability.daysWithSlots(any(), year: 2026, month: month))

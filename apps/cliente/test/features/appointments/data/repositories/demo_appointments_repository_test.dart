@@ -174,9 +174,11 @@ void main() {
       expect(_value(again).status, AppointmentStatus.attendanceConfirmed);
     });
 
-    test('is refused before the place confirms and after the visit', () async {
+    test('is refused once cancelled and after the visit', () async {
       expect(
-        _failure(await repository.confirmAttendance(DemoAppointments.browsId)),
+        _failure(
+          await repository.confirmAttendance(DemoAppointments.pastCleansingId),
+        ),
         _invalidStatus,
       );
       expect(
@@ -298,14 +300,6 @@ void main() {
         expect(moved.total, const Money.fromReais(145));
       },
     );
-
-    test('keeps waiting for the place when it was waiting', () async {
-      final moved = _value(
-        await repository.reschedule(DemoAppointments.browsId, november(18, 9)),
-      );
-
-      expect(moved.status, AppointmentStatus.pending);
-    });
 
     test('is refused for a time that is not free', () async {
       final taken = await repository.reschedule(

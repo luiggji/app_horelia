@@ -5,10 +5,7 @@ part 'appointment_summary.freezed.dart';
 
 /// Where an appointment stands, for the client.
 enum AppointmentStatus {
-  /// Sent to a place that approves each request; not confirmed yet.
-  pending,
-
-  /// Confirmed by the place.
+  /// Booked: with a free time it is confirmed at once.
   confirmed,
 
   /// Confirmed, and the client told the place she is coming.

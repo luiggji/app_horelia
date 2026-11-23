@@ -13,10 +13,10 @@ import 'package:horelia_cliente/features/notifications/domain/repositories/notif
 import 'package:horelia_core/horelia_core.dart';
 
 /// [BookingRepository] of the demonstration (spec 002, FR-005). It plays the
-/// part of the agenda, so the rules are here: only a signed in client books,
-/// the time has to be free still (and far enough ahead), and a service the
-/// place confirms by hand leaves the appointment waiting. What it books goes
-/// to the same memory Agendamentos reads, so it shows up there.
+/// part of the agenda, so the rules are here: only a signed in client books
+/// and the time has to be free still (and far enough ahead). With a free time
+/// the appointment is confirmed at once. What it books goes to the same
+/// memory Agendamentos reads, so it shows up there.
 class DemoBookingRepository implements BookingRepository {
   DemoBookingRepository(this._demo, this._appointments, this._notifications);
 
@@ -45,7 +45,6 @@ class DemoBookingRepository implements BookingRepository {
         ConflictFailure(code: ConflictCodes.slotUnavailable),
       );
     }
-    final pending = draft.requiresApproval;
     final place = draft.place;
     final noticeHours =
         place.freeCancelHours ?? DemoAppointments.cancelNoticeHours;
@@ -74,21 +73,14 @@ class DemoBookingRepository implements BookingRepository {
       ],
       start: start,
       end: start.add(Duration(minutes: draft.totalMinutes)),
-      status: pending ? AppointmentStatus.pending : AppointmentStatus.confirmed,
+      status: AppointmentStatus.confirmed,
       freeCancelUntil: start.add(Duration(hours: -noticeHours)),
       cancelNoticeHours: noticeHours,
       total: draft.total,
       reminder: await _reminderLead(),
     );
     _appointments.addBooked(appointment);
-    return Success(
-      BookingOutcome(
-        kind: pending
-            ? BookingOutcomeKind.pendingApproval
-            : BookingOutcomeKind.confirmed,
-        appointment: appointment,
-      ),
-    );
+    return Success(BookingOutcome(appointment: appointment));
   }
 
   @override

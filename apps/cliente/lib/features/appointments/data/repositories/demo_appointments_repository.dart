@@ -160,9 +160,7 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
               Duration(hours: -appointment.cancelNoticeHours),
             ),
             // A new time: she confirms her presence again when the place asks.
-            status: appointment.status == AppointmentStatus.pending
-                ? AppointmentStatus.pending
-                : AppointmentStatus.confirmed,
+            status: AppointmentStatus.confirmed,
             attendanceRequested: false,
           ),
         );

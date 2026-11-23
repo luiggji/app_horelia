@@ -656,14 +656,11 @@ abstract final class DemoPlaceProfiles {
         placeId: 'place-espaco-dalia',
         category: 'Estética',
         name: 'Limpeza de pele',
-        description:
-            'Limpeza profunda com extração. O salão confirma o horário '
-            'depois de ver o seu pedido.',
+        description: 'Limpeza profunda com extração, feita com calma.',
         priceMode: PriceMode.from,
         price: Money.fromReais(150),
         durationMinutes: 90,
         imageRef: '$_photos/banner-rosto.jpg',
-        requiresApproval: true,
         preparation: 'venha sem maquiagem.',
       ),
       Service(

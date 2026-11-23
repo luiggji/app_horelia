@@ -369,7 +369,6 @@ void main() {
 
     testWidgets('goes to the result once booked', (tester) async {
       final outcome = BookingOutcome(
-        kind: BookingOutcomeKind.confirmed,
         appointment: appointmentAt(november(13, 15), id: 'novo'),
       );
       whenListen(

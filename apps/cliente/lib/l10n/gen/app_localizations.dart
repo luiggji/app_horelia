@@ -1018,12 +1018,6 @@ abstract class AppLocalizations {
   /// **'Anteriores'**
   String get appointmentsPast;
 
-  /// Selo do horário que o salão ainda não confirmou (DS-06).
-  ///
-  /// In pt, this message translates to:
-  /// **'Aguardando o salão'**
-  String get appointmentStatusWaiting;
-
   /// Selo do horário depois que a cliente confirma que vai (DS-06).
   ///
   /// In pt, this message translates to:
@@ -2865,30 +2859,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{place} já sabe que você vem.'**
   String bookingDoneMessage(String place);
-
-  /// CLI-35, salão que confirma à mão.
-  ///
-  /// In pt, this message translates to:
-  /// **'Pedido enviado'**
-  String get bookingPendingTitle;
-
-  /// CLI-35, salão que confirma à mão.
-  ///
-  /// In pt, this message translates to:
-  /// **'Este salão confirma cada horário. Avisamos você assim que ele responder.'**
-  String get bookingPendingMessage;
-
-  /// CLI-35, etiqueta do pedido.
-  ///
-  /// In pt, this message translates to:
-  /// **'Aguardando o salão confirmar'**
-  String get bookingPendingStatus;
-
-  /// CLI-35, aviso do pedido.
-  ///
-  /// In pt, this message translates to:
-  /// **'O horário fica reservado para você enquanto o salão responde.'**
-  String get bookingPendingHold;
 
   /// CLI-35, link.
   ///

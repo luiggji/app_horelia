@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
@@ -94,7 +93,6 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('13 de novembro'), findsOneWidget);
-      expect(find.text(l10n.bookingPendingStatus), findsNothing);
       expect(
         find.bySemanticsLabel(l10n.appointmentReminderLabel('24 h antes')),
         findsOneWidget,
@@ -121,25 +119,6 @@ void main() {
       router = await open(tester);
       await tap(tester, find.text(l10n.backToHome));
       expect(router.uri.path, '/home');
-    });
-
-    testWidgets('says the request was sent at a place that confirms by '
-        'hand', (tester) async {
-      show(
-        AppointmentDetailState.success(
-          appointment: appointmentAt(
-            november(13, 15),
-            status: AppointmentStatus.pending,
-          ),
-        ),
-      );
-      await open(tester);
-
-      expect(find.text(l10n.bookingPendingTitle), findsOneWidget);
-      expect(find.text(l10n.bookingPendingMessage), findsOneWidget);
-      expect(find.text(l10n.bookingPendingStatus), findsOneWidget);
-      expect(find.text(l10n.bookingPendingHold), findsOneWidget);
-      expect(find.text(l10n.appointmentReminderChange), findsNothing);
     });
   });
 

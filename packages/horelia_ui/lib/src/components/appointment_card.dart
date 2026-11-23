@@ -690,8 +690,8 @@ class HAppointmentTicket extends StatelessWidget {
   /// What the header opens, for screen readers.
   final String? placeSemanticLabel;
 
-  /// Its situation under the day and the time, when it is worth telling:
-  /// the tag "Aguardando o salão confirmar" of a request (CLI-35).
+  /// Its situation under the day and the time, when it is worth telling,
+  /// such as an `HTag`.
   final Widget? status;
 
   static const double _strip = 5;

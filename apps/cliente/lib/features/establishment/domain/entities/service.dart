@@ -75,9 +75,6 @@ abstract class Service with _$Service {
 
     /// What to do before coming: "venha com o cabelo lavado e sem creme."
     String? preparation,
-
-    /// The salon confirms the booking by hand instead of at once.
-    @Default(false) bool requiresApproval,
   }) = _Service;
 
   const Service._();

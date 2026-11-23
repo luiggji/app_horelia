@@ -9,7 +9,6 @@ import 'package:horelia_cliente/features/booking/data/repositories/demo_availabi
 import 'package:horelia_cliente/features/booking/data/repositories/demo_booking_repository.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -130,7 +129,6 @@ void main() {
 
       await changed;
       final appointment = outcome.appointment;
-      expect(outcome.kind, BookingOutcomeKind.confirmed);
       expect(appointment.status, AppointmentStatus.confirmed);
       expect(appointment.place.slug, belaFlor.slug);
       expect(appointment.place.addressLine, 'Rua das Flores, 120 · Centro');
@@ -164,26 +162,6 @@ void main() {
       );
 
       expect(outcome.appointment.professionalNames, isEmpty);
-    });
-
-    test('leaves the appointment waiting at a place that confirms by '
-        'hand', () async {
-      final byHand = BookingDraft(
-        place: belaFlor,
-        lines: [
-          BookingLine(
-            choice: ServiceChoice(
-              service: escova.copyWith(requiresApproval: true),
-            ),
-          ),
-        ],
-        start: november(13, 14),
-      );
-
-      final outcome = value(await booking.book(byHand));
-
-      expect(outcome.kind, BookingOutcomeKind.pendingApproval);
-      expect(outcome.appointment.status, AppointmentStatus.pending);
     });
 
     test('refuses a time that is not free anymore', () async {

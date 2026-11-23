@@ -164,14 +164,12 @@ void main() {
       );
     });
 
-    testWidgets('is not asked while the place has not confirmed', (
-      tester,
-    ) async {
-      showAppointment(waiting);
+    testWidgets('is not asked until the place asks', (tester) async {
+      showAppointment(tuesday);
       await open(tester);
 
       expect(find.text(l10n.appointmentAttendanceQuestion), findsNothing);
-      expect(find.text(l10n.appointmentStatusWaiting), findsOneWidget);
+      expect(find.text(l10n.statusConfirmed), findsOneWidget);
     });
   });
 
@@ -224,7 +222,7 @@ void main() {
     testWidgets('the WhatsApp link only shows when the place has one', (
       tester,
     ) async {
-      showAppointment(waiting);
+      showAppointment(tuesday);
       await open(tester);
 
       expect(find.text(l10n.appointmentWhatsapp), findsNothing);

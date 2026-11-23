@@ -602,9 +602,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appointmentsPast => 'Anteriores';
 
   @override
-  String get appointmentStatusWaiting => 'Aguardando o salão';
-
-  @override
   String get appointmentStatusAttendance => 'Presença confirmada';
 
   @override
@@ -1900,20 +1897,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String bookingDoneMessage(String place) {
     return '$place já sabe que você vem.';
   }
-
-  @override
-  String get bookingPendingTitle => 'Pedido enviado';
-
-  @override
-  String get bookingPendingMessage =>
-      'Este salão confirma cada horário. Avisamos você assim que ele responder.';
-
-  @override
-  String get bookingPendingStatus => 'Aguardando o salão confirmar';
-
-  @override
-  String get bookingPendingHold =>
-      'O horário fica reservado para você enquanto o salão responde.';
 
   @override
   String get bookingAddToCalendar => 'Pôr no calendário';

@@ -8,8 +8,8 @@ import 'package:horelia_core/horelia_core.dart';
 /// data-model.md). Dates are relative to the day the app opens, so they
 /// never look old: one appointment within a day (outside the notice to
 /// cancel), one in two days (within it, and the place asks whether she is
-/// coming), one waiting for the place, a day on the waitlist and three past
-/// ones. Never real data.
+/// coming), one at Ateliê Íris, a day on the waitlist and three past ones.
+/// Never real data.
 class DemoAppointments {
   DemoAppointments(DateTime nowUtc)
     : appointments = _appointments(nowUtc),
@@ -22,7 +22,7 @@ class DemoAppointments {
   /// two days.
   static const String blowDryId = 'appointment-escova';
 
-  /// Waiting for the place to answer.
+  /// At another place, Ateliê Íris, in six days.
   static const String browsId = 'appointment-sobrancelhas';
 
   /// Done, not rated yet.
@@ -187,7 +187,7 @@ class DemoAppointments {
         id: browsId,
         place: atelieIris,
         start: _atOpenDay(nowUtc, 6, 9, 30),
-        status: AppointmentStatus.pending,
+        status: AppointmentStatus.confirmed,
         services: const [
           ('Design de sobrancelhas', 'Helena', 40, Money.fromReais(80)),
         ],

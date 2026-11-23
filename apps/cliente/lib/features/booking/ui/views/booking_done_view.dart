@@ -7,7 +7,6 @@ import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
-import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
@@ -16,9 +15,9 @@ import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
-/// What a booking became (CLI-35): "Horário marcado!" when the agenda was
-/// free, "Pedido enviado" at a place that confirms by hand. It shows the
-/// appointment itself, so changing the reminder here changes it everywhere.
+/// What a booking became (CLI-35): "Horário marcado!", since a free time is
+/// confirmed at once. It shows the appointment itself, so changing the
+/// reminder here changes it everywhere.
 class BookingDoneView extends StatelessWidget {
   const BookingDoneView({required this.id, super.key});
 
@@ -104,7 +103,6 @@ class _Done extends StatelessWidget {
     final colors = HoreliaColors.of(context);
     final place = appointment.place;
     final start = appointment.start;
-    final pending = appointment.status == AppointmentStatus.pending;
     final lead = l10n.reminderLeadShort(appointment.reminder.name);
 
     void changeReminder() => unawaited(
@@ -122,25 +120,17 @@ class _Done extends StatelessWidget {
         HoreliaSpacing.s24,
       ),
       children: [
-        Center(
-          child: ResultBadge(
-            icon: pending ? HoreliaIcons.sent : HoreliaIcons.selected,
-            filled: !pending,
-          ),
+        const Center(
+          child: ResultBadge(icon: HoreliaIcons.selected, filled: true),
         ),
         const SizedBox(height: HoreliaSpacing.s12),
         Semantics(
           liveRegion: true,
-          child: BookingTitle(
-            pending ? l10n.bookingPendingTitle : l10n.bookingDoneTitle,
-            centered: true,
-          ),
+          child: BookingTitle(l10n.bookingDoneTitle, centered: true),
         ),
         const SizedBox(height: HoreliaSpacing.s8),
         Text(
-          pending
-              ? l10n.bookingPendingMessage
-              : l10n.bookingDoneMessage(place.name),
+          l10n.bookingDoneMessage(place.name),
           textAlign: TextAlign.center,
           style: HoreliaTextStyles.bodyLg.copyWith(color: colors.ink),
         ),
@@ -154,13 +144,6 @@ class _Done extends StatelessWidget {
           day: formatLongDate(l10n, start),
           timeLabel: l10n.appointmentTimeLabel.toUpperCase(),
           time: formatTime(start),
-          status: pending
-              ? HTag(
-                  label: l10n.bookingPendingStatus,
-                  tone: HTagTone.warning,
-                  icon: HoreliaIcons.time,
-                )
-              : null,
           lines: [
             for (final service in appointment.services)
               HTicketLine(
@@ -173,105 +156,80 @@ class _Done extends StatelessWidget {
           total: appointment.total.format(),
         ),
         const SizedBox(height: HoreliaSpacing.s12),
-        if (pending)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: HoreliaSpacing.s8,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(
-                  HoreliaIcons.info,
-                  size: HoreliaSizes.iconSm,
-                  color: colors.muted,
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  l10n.bookingPendingHold,
-                  style: HoreliaTextStyles.body.copyWith(color: colors.muted),
-                ),
-              ),
-            ],
-          )
-        else ...[
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: HoreliaRadii.cardRadius,
-              boxShadow: HoreliaShadows.soft,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: HoreliaRadii.cardRadius,
+            boxShadow: HoreliaShadows.soft,
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              HoreliaSpacing.s16,
+              HoreliaSpacing.s4,
+              HoreliaSpacing.s16,
+              HoreliaSpacing.s4,
             ),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                HoreliaSpacing.s16,
-                HoreliaSpacing.s4,
-                HoreliaSpacing.s16,
-                HoreliaSpacing.s4,
-              ),
-              child: Row(
-                spacing: HoreliaSpacing.s12,
-                children: [
-                  ExcludeSemantics(
-                    child: Icon(
-                      HoreliaIcons.notification,
-                      size: HoreliaSizes.iconMd,
-                      color: colors.plum,
-                    ),
+            child: Row(
+              spacing: HoreliaSpacing.s12,
+              children: [
+                ExcludeSemantics(
+                  child: Icon(
+                    HoreliaIcons.notification,
+                    size: HoreliaSizes.iconMd,
+                    color: colors.plum,
                   ),
-                  Expanded(
-                    child: ExcludeSemantics(
-                      child: Text.rich(
-                        TextSpan(
-                          text: '${l10n.appointmentReminder} ',
-                          children: [
-                            TextSpan(
-                              text: lead,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                        style: HoreliaTextStyles.body.copyWith(
-                          color: colors.plum,
-                        ),
+                ),
+                Expanded(
+                  child: ExcludeSemantics(
+                    child: Text.rich(
+                      TextSpan(
+                        text: '${l10n.appointmentReminder} ',
+                        children: [
+                          TextSpan(
+                            text: lead,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                      style: HoreliaTextStyles.body.copyWith(
+                        color: colors.plum,
                       ),
                     ),
                   ),
-                  Semantics(
-                    label: l10n.appointmentReminderLabel(lead),
-                    button: true,
-                    excludeSemantics: true,
-                    onTap: changeReminder,
-                    child: HLink(
-                      label: l10n.appointmentReminderChange,
-                      onPressed: changeReminder,
-                    ),
+                ),
+                Semantics(
+                  label: l10n.appointmentReminderLabel(lead),
+                  button: true,
+                  excludeSemantics: true,
+                  onTap: changeReminder,
+                  child: HLink(
+                    label: l10n.appointmentReminderChange,
+                    onPressed: changeReminder,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: HoreliaSpacing.s4),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: HoreliaSpacing.s16,
-            children: [
-              HLink(
-                label: l10n.bookingAddToCalendar,
-                icon: HoreliaIcons.calendarAdd,
-                onPressed: () =>
-                    HToast.show(context, message: l10n.demoOutsideApp),
-              ),
-              HLink(
-                label: l10n.appointmentDirections,
-                icon: HoreliaIcons.place,
-                onPressed: () =>
-                    unawaited(PlaceRoute(slug: place.slug).push<void>(context)),
-              ),
-            ],
-          ),
-        ],
+        ),
+        const SizedBox(height: HoreliaSpacing.s4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: HoreliaSpacing.s16,
+          children: [
+            HLink(
+              label: l10n.bookingAddToCalendar,
+              icon: HoreliaIcons.calendarAdd,
+              onPressed: () =>
+                  HToast.show(context, message: l10n.demoOutsideApp),
+            ),
+            HLink(
+              label: l10n.appointmentDirections,
+              icon: HoreliaIcons.place,
+              onPressed: () =>
+                  unawaited(PlaceRoute(slug: place.slug).push<void>(context)),
+            ),
+          ],
+        ),
       ],
     );
   }

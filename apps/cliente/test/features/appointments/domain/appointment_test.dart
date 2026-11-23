@@ -32,10 +32,6 @@ void main() {
             .asksAttendance,
         isFalse,
       );
-      expect(
-        friday.copyWith(status: AppointmentStatus.pending).asksAttendance,
-        isFalse,
-      );
     });
 
     test('can be reviewed once, after the visit', () {

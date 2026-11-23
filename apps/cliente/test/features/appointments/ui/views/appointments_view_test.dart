@@ -107,8 +107,7 @@ void main() {
       expect(find.text('13'), findsOneWidget);
       expect(find.text('Studio Bela Flor'), findsOneWidget);
       expect(find.text('Escova modelada · Manicure em gel'), findsNWidgets(2));
-      expect(find.text(l10n.statusConfirmed), findsOneWidget);
-      expect(find.text(l10n.appointmentStatusWaiting), findsOneWidget);
+      expect(find.text(l10n.statusConfirmed), findsNWidgets(2));
       // Only the appointment the place asked about has the question.
       expect(find.text(l10n.appointmentAttendanceQuestion), findsOneWidget);
       expect(

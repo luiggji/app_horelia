@@ -24,24 +24,18 @@ String? appointmentStatusText(
   AppLocalizations l10n,
   AppointmentStatus status,
 ) => switch (status) {
-  AppointmentStatus.pending => l10n.appointmentStatusWaiting,
   AppointmentStatus.confirmed => l10n.statusConfirmed,
   AppointmentStatus.attendanceConfirmed => l10n.appointmentStatusAttendance,
   AppointmentStatus.cancelledByClient => l10n.appointmentStatusCancelledByYou,
   AppointmentStatus.completed => null,
 };
 
-/// The tag of a status: amber while the place has not answered, green once
-/// confirmed and neutral when cancelled (it is the past, not an alert).
+/// The tag of a status: green once confirmed and neutral when cancelled (it
+/// is the past, not an alert).
 HTag? appointmentStatusTag(AppLocalizations l10n, AppointmentStatus status) {
   final label = appointmentStatusText(l10n, status);
   if (label == null) return null;
   return switch (status) {
-    AppointmentStatus.pending => HTag(
-      label: label,
-      tone: HTagTone.warning,
-      icon: HoreliaIcons.time,
-    ),
     AppointmentStatus.confirmed || AppointmentStatus.attendanceConfirmed =>
       HTag(label: label, tone: HTagTone.success, icon: HoreliaIcons.selected),
     _ => HTag(label: label, tone: HTagTone.neutral),

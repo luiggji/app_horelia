@@ -122,10 +122,8 @@ abstract class Appointment with _$Appointment {
 
   const Appointment._();
 
-  /// Still to come: waiting for the place, confirmed or with her presence
-  /// confirmed.
+  /// Still to come: confirmed, or with her presence confirmed.
   bool get isUpcoming => switch (status) {
-    AppointmentStatus.pending ||
     AppointmentStatus.confirmed ||
     AppointmentStatus.attendanceConfirmed => true,
     AppointmentStatus.completed || AppointmentStatus.cancelledByClient => false,
