@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/ui/place_formatters.dart';
@@ -24,36 +25,48 @@ void main() {
   });
 
   test('clock times keep two digits', () {
-    expect(formatClock(9 * 60), '09:00');
-    expect(formatClock(19 * 60 + 5), '19:05');
-    expect(formatWallTime(ZonedDateTime.local(zone, 2026, 11, 20, 9)), '09:00');
+    expect(formatMinutesOfDay(9 * 60), '09:00');
+    expect(formatMinutesOfDay(19 * 60 + 5), '19:05');
+    expect(formatTime(ZonedDateTime.local(zone, 2026, 11, 20, 9)), '09:00');
   });
 
   test('a free time is told by the day and the time', () {
     final today = ZonedDateTime.local(zone, 2026, 11, 20, 15);
 
-    expect(formatFreeSlot(l10n, today, now), 'hoje às 15:00');
-    expect(formatFreeSlot(l10n, today.plusDays(1), now), 'amanhã às 15:00');
+    expect(formatSlot(l10n, today, now), 'hoje às 15:00');
+    expect(formatSlot(l10n, today.plusDays(1), now), 'amanhã às 15:00');
     expect(isToday(today, now), isTrue);
     expect(isToday(today.plusDays(1), now), isFalse);
   });
 
   test('a short date reads the day in the zone of the place', () {
     expect(
-      formatShortDate(l10n, DateTime.utc(2026, 11, 2, 15), zone),
+      formatShortDate(
+        l10n,
+        ZonedDateTime.fromUtc(DateTime.utc(2026, 11, 2, 15), zone),
+      ),
       '2 de nov.',
     );
     // 01:00 UTC of the 20th is still the 19th in São Paulo.
     expect(
-      formatShortDate(l10n, DateTime.utc(2026, 10, 20, 1), zone),
+      formatShortDate(
+        l10n,
+        ZonedDateTime.fromUtc(DateTime.utc(2026, 10, 20, 1), zone),
+      ),
       '19 de out.',
     );
     expect(
-      formatShortDate(l10n, DateTime.utc(2026, 5, 9, 15), zone),
+      formatShortDate(
+        l10n,
+        ZonedDateTime.fromUtc(DateTime.utc(2026, 5, 9, 15), zone),
+      ),
       '9 de maio',
     );
     expect(
-      formatShortDate(l10n, DateTime.utc(2026, 12, 24, 15), zone),
+      formatShortDate(
+        l10n,
+        ZonedDateTime.fromUtc(DateTime.utc(2026, 12, 24, 15), zone),
+      ),
       '24 de dez.',
     );
   });
@@ -100,11 +113,11 @@ void main() {
   });
 
   test('a written list joins the last item with "e"', () {
-    expect(formatList(l10n, []), '');
-    expect(formatList(l10n, ['Pix']), 'Pix');
-    expect(formatList(l10n, ['Pix', 'cartão']), 'Pix e cartão');
+    expect(formatList([], l10n.listAnd), '');
+    expect(formatList(['Pix'], l10n.listAnd), 'Pix');
+    expect(formatList(['Pix', 'cartão'], l10n.listAnd), 'Pix e cartão');
     expect(
-      formatList(l10n, ['Pix', 'cartão', 'dinheiro']),
+      formatList(['Pix', 'cartão', 'dinheiro'], l10n.listAnd),
       'Pix, cartão e dinheiro',
     );
   });

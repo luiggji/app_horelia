@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
+import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
@@ -53,7 +53,7 @@ class UnavailableStep extends StatelessWidget {
           const SizedBox(height: HoreliaSpacing.s8),
           Text(
             l10n.bookingTakenMessage(
-              formatClock(taken),
+              formatTime(taken),
               l10n.weekdayName('d${taken.weekday}'),
             ),
             textAlign: TextAlign.center,

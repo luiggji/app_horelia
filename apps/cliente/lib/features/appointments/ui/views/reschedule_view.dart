@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_state.dart';
@@ -154,7 +153,7 @@ class _Body extends StatelessWidget {
                     TextSpan(
                       text: l10n.dayCommaTime(
                         formatWeekdayDate(l10n, appointment.start),
-                        formatClock(appointment.start),
+                        formatTime(appointment.start),
                       ),
                       style: TextStyle(
                         color: colors.ink,
@@ -282,7 +281,7 @@ class _Summary extends StatelessWidget {
       (_, final slot?) => (
         l10n.summaryDayTime(
           capitalize(formatWeekdayDate(l10n, slot)),
-          formatClock(slot),
+          formatTime(slot),
         ),
         l10n.rescheduleSame,
       ),

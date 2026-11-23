@@ -1,8 +1,9 @@
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 
-/// How the app writes distances, ratings, days and times, in Brazilian
-/// Portuguese. Days are relative to "now" in the time zone of the place
+/// How the app writes distances, ratings, days, times, lengths and lists,
+/// in Brazilian Portuguese: the one place for it, so that every screen reads
+/// the same. Days are relative to "now" in the time zone of the place
 /// (CLAUDE.md, section 6, rule 7), never to the device.
 
 /// "450 m" up to a kilometer, then "1,2 km".
@@ -52,6 +53,73 @@ String formatDayTime(
 ) => capitalize(
   l10n.dayCommaTime(formatRelativeDay(l10n, start, nowUtc), formatTime(start)),
 );
+
+/// Whether [a] and [b] are the same day of the calendar.
+bool isSameDay(ZonedDateTime a, ZonedDateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// Whether [day] is today in its own zone (the one of the place), seen from
+/// [nowUtc]: never the day of the phone.
+bool isToday(ZonedDateTime day, DateTime nowUtc) =>
+    isSameDay(day, ZonedDateTime.fromUtc(nowUtc, day.zone));
+
+/// "13 de novembro".
+String formatLongDate(AppLocalizations l10n, ZonedDateTime day) =>
+    l10n.dateLong(day.day, l10n.monthName('m${day.month}'));
+
+/// "2 de nov." (and "2 de maio", which has no shorter form): a day that is
+/// gone, on a past appointment or on a review.
+String formatShortDate(AppLocalizations l10n, ZonedDateTime day) =>
+    l10n.dateLong(day.day, l10n.monthAbbreviation('m${day.month}'));
+
+/// "sex, 13 nov".
+String formatWeekdayDate(AppLocalizations l10n, ZonedDateTime day) =>
+    l10n.dateWeekdayShort(
+      l10n.weekdayShort('d${day.weekday}'),
+      day.day,
+      l10n.monthShort('m${day.month}'),
+    );
+
+/// "quinta, 12 nov": the weekday in full and the day with the short month,
+/// as in "Você pode cancelar ou remarcar até quinta, 12 nov".
+String formatDeadlineDay(AppLocalizations l10n, ZonedDateTime day) =>
+    l10n.dateWeekdayShort(
+      l10n.weekdayName('d${day.weekday}'),
+      day.day,
+      l10n.monthShort('m${day.month}'),
+    );
+
+/// "sexta, 13 de novembro".
+String formatLongWeekdayDate(AppLocalizations l10n, ZonedDateTime day) =>
+    l10n.dateWeekdayLong(
+      l10n.weekdayName('d${day.weekday}'),
+      formatLongDate(l10n, day),
+    );
+
+/// "Novembro de 2026": the title of the calendar.
+String formatMonthYear(AppLocalizations l10n, int year, int month) =>
+    capitalize(l10n.monthYear(l10n.monthName('m$month'), year));
+
+/// "40 min", "2h" or "1h15".
+String formatDuration(AppLocalizations l10n, int minutes) {
+  final hours = minutes ~/ 60;
+  final rest = minutes % 60;
+  if (hours == 0) return l10n.durationMinutes(rest);
+  if (rest == 0) return l10n.durationHours(hours);
+  return l10n.durationHoursMinutes(hours, rest.toString().padLeft(2, '0'));
+}
+
+/// "Ana Paula e Bianca" or "manhã, tarde ou noite": [items] in a sentence,
+/// with [join] between the last two (`l10n.listAnd` or `l10n.listOr`).
+String formatList(
+  List<String> items,
+  String Function(String first, String last) join,
+) {
+  if (items.isEmpty) return '';
+  if (items.length == 1) return items.single;
+  final head = items.sublist(0, items.length - 1).join(', ');
+  return join(head, items.last);
+}
 
 /// [text] with its first letter in uppercase.
 String capitalize(String text) =>

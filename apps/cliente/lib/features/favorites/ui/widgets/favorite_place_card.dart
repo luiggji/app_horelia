@@ -3,7 +3,6 @@ import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place_summary.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
-import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
 /// A saved place in the list of Favoritos (CLI-50): the photo on the left,
@@ -44,7 +43,7 @@ class FavoritePlaceCard extends StatelessWidget {
       nextSlot: slot == null
           ? null
           : capitalize(formatSlot(l10n, slot, nowUtc)),
-      nextSlotToday: slot != null && _isToday(slot),
+      nextSlotToday: slot != null && isToday(slot, nowUtc),
       favorite: HFavoriteButton(
         isFavorite: true,
         onPhoto: false,
@@ -54,9 +53,4 @@ class FavoritePlaceCard extends StatelessWidget {
       onPressed: onOpen,
     );
   }
-
-  // "Today" is the day of the place, not of the phone.
-  bool _isToday(ZonedDateTime slot) =>
-      ZonedDateTime.fromUtc(nowUtc, slot.zone).startOfDay() ==
-      slot.startOfDay();
 }

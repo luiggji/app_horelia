@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
+import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
@@ -221,13 +221,13 @@ class _Body extends StatelessWidget {
           dayLabel: l10n.weekdayName('d${start.weekday}').toUpperCase(),
           day: formatLongDate(l10n, start),
           timeLabel: l10n.appointmentTimeLabel.toUpperCase(),
-          time: formatClock(start),
+          time: formatTime(start),
           lines: [
             for (final service in appointment.services)
               HTicketLine(
                 title: service.name,
                 detail: service.professionalName,
-                time: formatClock(service.start),
+                time: formatTime(service.start),
               ),
           ],
           totalLabel: l10n.appointmentTotalLabel,
@@ -311,7 +311,7 @@ class _Body extends StatelessWidget {
               state.withinNotice
                   ? l10n.appointmentChangeUntil(
                       formatDeadlineDay(l10n, appointment.freeCancelUntil),
-                      formatClock(appointment.freeCancelUntil),
+                      formatTime(appointment.freeCancelUntil),
                     )
                   : l10n.appointmentNoticePassed(appointment.cancelNoticeHours),
               style: HoreliaTextStyles.body.copyWith(color: colors.muted),

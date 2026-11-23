@@ -170,10 +170,10 @@ class AboutTab extends StatelessWidget {
                   subtitle: place.paymentMethods.isEmpty
                       ? null
                       : l10n.aboutPaymentMethods(
-                          formatList(l10n, [
+                          formatList([
                             for (final method in place.paymentMethods)
                               l10n.paymentMethodName(method.name),
-                          ]),
+                          ], l10n.listAnd),
                         ),
                   strong: true,
                 ),

@@ -6,7 +6,6 @@ import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/ui/place_formatters.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/team_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/team_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/tab_states.dart';
@@ -81,7 +80,7 @@ class TeamTab extends StatelessWidget {
       role: member.role,
       nextSlot: slot == null
           ? null
-          : capitalize(formatFreeSlot(l10n, slot, nowUtc)),
+          : capitalize(formatSlot(l10n, slot, nowUtc)),
       nextSlotSoon: slot != null && isToday(slot, nowUtc),
       portfolio: [
         for (final item in photos.take(3)) imageFromRef(item.imageRef),

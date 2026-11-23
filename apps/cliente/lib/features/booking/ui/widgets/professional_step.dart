@@ -3,16 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
-import 'package:horelia_cliente/features/appointments/ui/widgets/schedule_pieces.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
-import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
 /// "Com quem?" (CLI-30): for the service on screen, "Sem preferência" or one
@@ -155,9 +152,7 @@ class ProfessionalStep extends StatelessWidget {
       nextSlot: slot == null
           ? null
           : capitalize(formatSlot(l10n, slot, nowUtc)),
-      nextSlotSoon:
-          slot != null &&
-          isSameDay(slot, ZonedDateTime.fromUtc(nowUtc, slot.zone)),
+      nextSlotSoon: slot != null && isToday(slot, nowUtc),
       selected: state.line.professional?.id == professional.id,
       onPressed: () => viewModel.selectProfessional(professional),
     );

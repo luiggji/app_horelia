@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
@@ -206,7 +205,7 @@ class _ReviewCard extends StatelessWidget {
                           SizedBox(
                             width: scale.scale(_timeWidth),
                             child: Text(
-                              formatClock(starts[index]),
+                              formatTime(starts[index]),
                               style: HoreliaTextStyles.body.copyWith(
                                 color: colors.plum,
                                 fontWeight: FontWeight.w600,
@@ -349,7 +348,7 @@ class _WhenRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  l10n.bookingTimeRange(formatClock(start), formatClock(end)),
+                  l10n.bookingTimeRange(formatTime(start), formatTime(end)),
                   style: HoreliaTextStyles.body.copyWith(color: colors.muted),
                 ),
               ],

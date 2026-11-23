@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
+import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 import '../../helpers/flow_e_fixtures.dart';
@@ -7,8 +7,8 @@ import '../../helpers/pump_app.dart';
 
 void main() {
   test('writes the time with two digits', () {
-    expect(formatClock(november(13, 9, 5)), '09:05');
-    expect(formatClock(november(13, 15)), '15:00');
+    expect(formatTime(november(13, 9, 5)), '09:05');
+    expect(formatTime(november(13, 15)), '15:00');
   });
 
   test('writes the day as each screen needs it', () {

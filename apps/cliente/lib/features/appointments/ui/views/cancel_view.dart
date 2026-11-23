@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
@@ -128,7 +127,7 @@ class CancelContent extends StatelessWidget {
       title: l10n.cancelTitle,
       message: l10n.cancelWhen(
         capitalize(formatLongWeekdayDate(l10n, appointment.start)),
-        formatClock(appointment.start),
+        formatTime(appointment.start),
         appointment.place.name,
       ),
       children: [
@@ -205,7 +204,7 @@ class CancelContent extends StatelessWidget {
       title: l10n.cancelLateTitle(hours),
       message: l10n.cancelLateWhen(
         formatRelativeDay(l10n, appointment.start, clock.nowUtc()),
-        formatClock(appointment.start),
+        formatTime(appointment.start),
         appointment.place.name,
       ),
       children: [

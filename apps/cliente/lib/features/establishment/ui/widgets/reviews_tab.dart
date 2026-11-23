@@ -7,11 +7,11 @@ import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
-import 'package:horelia_cliente/features/establishment/ui/place_formatters.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/tab_states.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
 /// The "Avaliações" tab (CLI-24): the rating of the place with its summary,
@@ -141,7 +141,10 @@ class ReviewsTab extends StatelessWidget {
     initials: initialsOf(review.authorName),
     author: review.authorName,
     meta: l10n.reviewMeta(
-      formatShortDate(l10n, review.createdAt, place.timeZone),
+      formatShortDate(
+        l10n,
+        ZonedDateTime.fromUtc(review.createdAt, place.timeZone),
+      ),
       review.serviceName,
     ),
     rating: review.rating,

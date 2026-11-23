@@ -5,11 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
+import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/ui/place_formatters.dart';
 import 'package:horelia_cliente/features/establishment/ui/place_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/professional_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/professional_view_model.dart';
@@ -226,7 +226,7 @@ class _ProfessionalContentState extends State<ProfessionalContent> {
                           tone: HTagTone.success,
                           icon: HoreliaIcons.time,
                           label: l10n.professionalNextSlot(
-                            formatFreeSlot(l10n, slot, now),
+                            formatSlot(l10n, slot, now),
                           ),
                         ),
                       ],

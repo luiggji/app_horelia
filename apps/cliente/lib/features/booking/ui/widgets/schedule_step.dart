@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/schedule_pieces.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
@@ -195,9 +194,9 @@ class ScheduleFooter extends StatelessWidget {
       (_, final start?) => (
         l10n.summaryDayTime(
           capitalize(formatWeekdayDate(l10n, start)),
-          formatClock(start),
+          formatTime(start),
         ),
-        end == null ? '' : l10n.bookingEndsAt(formatClock(end)),
+        end == null ? '' : l10n.bookingEndsAt(formatTime(end)),
       ),
       (final day?, _) => (
         capitalize(formatWeekdayDate(l10n, day)),

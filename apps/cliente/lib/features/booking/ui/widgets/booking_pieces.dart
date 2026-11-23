@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
@@ -241,7 +240,7 @@ class SlotAlternatives extends StatelessWidget {
                           Text(
                             l10n.summaryDayTime(
                               capitalize(formatDeadlineDay(l10n, slot)),
-                              formatClock(slot),
+                              formatTime(slot),
                             ),
                             style: HoreliaTextStyles.bodyLg.copyWith(
                               color: colors.plum,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
@@ -9,10 +8,6 @@ import 'package:horelia_ui/horelia_ui.dart';
 
 /// The pieces booking (CLI-31) and rescheduling (CLI-43) share: the calendar
 /// of a month as the agenda sees it and the free times of a day.
-
-/// Whether [a] and [b] are the same day of the calendar.
-bool isSameDay(ZonedDateTime a, ZonedDateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
 
 HDayAvailability _dot(AvailabilityLevel level) => switch (level) {
   AvailabilityLevel.available => HDayAvailability.available,
@@ -196,7 +191,7 @@ class DaySlots extends StatelessWidget {
             slots: [
               for (final slot in slots)
                 if (DayPart.of(slot) == period)
-                  HTimeSlot(value: slot, label: formatClock(slot)),
+                  HTimeSlot(value: slot, label: formatTime(slot)),
             ],
             selected: selected,
             onSelected: onSelected,

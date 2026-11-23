@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
-import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
@@ -281,7 +280,7 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
   }) {
     final start = appointment.start;
     final services = appointment.serviceNames;
-    final time = formatClock(start);
+    final time = formatTime(start);
     final status = appointmentStatusText(l10n, appointment.status) ?? '';
     return HAppointmentCard(
       weekday: l10n.weekdayShort('d${start.weekday}').toUpperCase(),
