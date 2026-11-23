@@ -55,7 +55,7 @@ void main() {
     expect(find.byType(HPlaceCard), findsNWidgets(3));
     expect(find.text('Cabelo · Unhas · Sobrancelhas'), findsOneWidget);
     expect(find.text('Hoje às 16:30', findRichText: true), findsOneWidget);
-    expect(find.text('Amanhã às 9:00', findRichText: true), findsOneWidget);
+    expect(find.text('Amanhã às 09:00', findRichText: true), findsOneWidget);
     // Only a time of today is green.
     final slots = tester
         .widgetList<HPlaceCard>(find.byType(HPlaceCard))

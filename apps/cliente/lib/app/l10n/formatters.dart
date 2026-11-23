@@ -19,9 +19,11 @@ String formatDistance(AppLocalizations l10n, int meters) {
 String formatRating(double rating) =>
     rating.toStringAsFixed(1).replaceAll('.', ',');
 
-/// "16:30".
+/// "09:30": hour and minute always with two figures, the same on every
+/// screen (cards, chips, tickets and notifications).
 String formatTime(ZonedDateTime time) =>
-    '${time.hour}:${time.minute.toString().padLeft(2, '0')}';
+    '${time.hour.toString().padLeft(2, '0')}:'
+    '${time.minute.toString().padLeft(2, '0')}';
 
 /// "hoje", "amanhã", the weekday within a week, or "25/11".
 String formatRelativeDay(

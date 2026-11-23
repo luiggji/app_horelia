@@ -197,7 +197,7 @@ void main() {
 
     expect(find.text(l10n.notificationsEarlier), findsOneWidget);
     expect(find.text(l10n.notificationsToday), findsNothing);
-    expect(find.text('03/11, 9:05'), findsOneWidget);
+    expect(find.text('03/11, 09:05'), findsOneWidget);
   });
 
   testWidgets('empty, it offers to choose what to receive', (tester) async {
@@ -265,8 +265,8 @@ void main() {
         formatNotificationTime(l10n, at(19, 23, 50), nowUtc),
         'Quinta, 23:50',
       );
-      expect(formatNotificationTime(l10n, at(14, 8), nowUtc), 'Sábado, 8:00');
-      expect(formatNotificationTime(l10n, at(13, 8), nowUtc), '13/11, 8:00');
+      expect(formatNotificationTime(l10n, at(14, 8), nowUtc), 'Sábado, 08:00');
+      expect(formatNotificationTime(l10n, at(13, 8), nowUtc), '13/11, 08:00');
     });
 
     test('the groups follow the day of the place, not the hours elapsed', () {

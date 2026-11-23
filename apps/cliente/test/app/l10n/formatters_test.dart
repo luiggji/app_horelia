@@ -22,7 +22,7 @@ void main() {
   test('writes ratings and times the Brazilian way', () {
     expect(formatRating(4.9), '4,9');
     expect(formatRating(5), '5,0');
-    expect(formatTime(at(20, 9)), '9:00');
+    expect(formatTime(at(20, 9)), '09:00');
     expect(formatTime(at(20, 16, 5)), '16:05');
   });
 
@@ -45,7 +45,7 @@ void main() {
 
   test('writes the next free time and the time of an appointment', () {
     expect(formatSlot(l10n, at(20, 16, 30), now), 'hoje às 16:30');
-    expect(formatSlot(l10n, at(21, 9), now), 'amanhã às 9:00');
+    expect(formatSlot(l10n, at(21, 9), now), 'amanhã às 09:00');
     expect(formatDayTime(l10n, at(20, 16), now), 'Hoje, às 16:00');
     expect(formatDayTime(l10n, at(24, 14, 30), now), 'Terça, às 14:30');
   });
