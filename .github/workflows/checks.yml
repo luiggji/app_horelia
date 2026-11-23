@@ -1,6 +1,7 @@
 # Checks shared by pr.yml and main.yml (docs/engineering/WORKFLOW.md, section 5; ADR-0022).
 # Each part runs only when its files changed, to save the Actions minutes of the
-# private repository. A manual run (workflow_dispatch) runs everything.
+# private repository. A manual run (workflow_dispatch) runs everything. On main,
+# "changed" means since the last green run of main.yml, not only in this push.
 name: checks
 
 on:
@@ -21,16 +22,77 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # actions: read lets a push to main list the runs of main.yml (private repository).
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
     outputs:
-      flutter: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.flutter == 'true' }}
-      supabase: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.supabase == 'true' }}
-      android: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.android == 'true' }}
-      migrations: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.migrations == 'true' }}
+      flutter: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.flutter == 'true' }}
+      # Pending migrations always bring the Supabase checks along: the migrations
+      # job of main.yml needs this whole workflow to pass, so nothing reaches the
+      # cloud project without db start and pgTAP in the same run.
+      supabase: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.supabase == 'true' || steps.filter.outputs.migrations == 'true' }}
+      android: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.android == 'true' }}
+      migrations: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.migrations == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # A push to main is compared with the head of the last green run of main.yml.
+      # main.yml runs one at a time, and GitHub keeps only the newest pending run,
+      # so a run can be dropped before it starts; comparing with the push's own
+      # `before` would then forget its changes (a migration, say). A run that
+      # failed is covered again by the next push. Pull requests keep their diff.
+      - name: Choose what to compare with
+        id: base
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            echo "Manual run: everything runs."
+            echo "all=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT" != push ] || [ "$REF" != refs/heads/main ]; then
+            exit 0
+          fi
+          if ! last=$(gh api "repos/$REPO/actions/workflows/main.yml/runs?branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // ""'); then
+            echo "::warning::Could not list the runs of main.yml; everything runs."
+            echo "all=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$last" ]; then
+            echo "::notice::No green run of main.yml on main yet; everything runs."
+            echo "all=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          status=$(gh api "repos/$REPO/compare/$last...$HEAD_SHA?per_page=1" --jq .status) || status=unknown
+          case "$status" in
+            ahead)
+              echo "Changes since $last, the head of the last green run of main."
+              echo "sha=$last" >> "$GITHUB_OUTPUT"
+              ;;
+            identical|behind)
+              # A green run already covers this commit (a re-run of an older run,
+              # say): keep the push's own diff, as before.
+              echo "The last green run of main ($last) already covers $HEAD_SHA; comparing with the push's own before."
+              ;;
+            *)
+              echo "::notice::Could not place the last green run of main ($last) before $HEAD_SHA (compare: $status); everything runs."
+              echo "all=true" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
+        if: steps.base.outputs.all != 'true'
         with:
+          # Empty: the push's own before, or the pull request diff.
+          base: ${{ steps.base.outputs.sha }}
           filters: |
             flutter:
               - 'apps/**'

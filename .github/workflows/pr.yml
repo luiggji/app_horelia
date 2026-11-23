@@ -31,4 +31,11 @@ jobs:
         run: printf '%s\n' "$TITLE" | npx --no -- commitlint --verbose
 
   checks:
+    # The change detection job of checks.yml declares actions: read, and a called
+    # workflow can never ask for more than its caller grants. On pull requests it
+    # goes unused: the diff still comes from the pull request.
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
     uses: ./.github/workflows/checks.yml
