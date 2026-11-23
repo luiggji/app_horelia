@@ -210,4 +210,49 @@ void main() {
       ),
     );
   });
+
+  // The same screens on Android phones, for what sits at the bottom: the
+  // tab bar, the card over the map and the actions of the filters.
+  group('flow B pages on Android', () {
+    pageGolden(
+      'cli_10_home_android',
+      insets: androidInsets,
+      page: () => home(feed),
+    );
+
+    pageGolden(
+      'cli_16_discover_map_android_gesture',
+      insets: androidGestureInsets,
+      page: () => discover(
+        DiscoverState.success(
+          query: 'manicure',
+          filters: today,
+          layout: DiscoverLayout.map,
+          results: results,
+          selectedPlaceId: results.places.first.id,
+        ),
+      ),
+    );
+
+    pageGolden(
+      'cli_13_filters_android',
+      insets: androidInsets,
+      page: () => Scaffold(
+        backgroundColor: HoreliaColors.light.scrim,
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: _provide<FiltersViewModel>(
+            _showing(
+              _Filters(),
+              const FiltersState.success(
+                filters: SearchFilters(when: SearchWhen.today),
+                total: 8,
+              ),
+            ),
+            const FiltersContent(),
+          ),
+        ),
+      ),
+    );
+  });
 }
