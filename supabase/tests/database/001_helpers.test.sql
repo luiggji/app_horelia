@@ -101,6 +101,21 @@ begin
 end;
 $$;
 
+-- Runs a write as the current role and returns how many rows it changed. A
+-- write that RLS filters out changes zero rows without an error.
+create or replace function tests.affected(p_sql text)
+returns int
+language plpgsql
+as $$
+declare
+  v_count int;
+begin
+  execute p_sql;
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);

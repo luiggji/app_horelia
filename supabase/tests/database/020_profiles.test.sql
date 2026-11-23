@@ -1,0 +1,131 @@
+-- profiles (spec 001, FR-001; research R9): the profile is born with the
+-- account, and each person reads and edits only her own name and phone.
+begin;
+
+select plan(17);
+
+select tests.create_user('ana@exemplo.com', 'Ana Souza', 'a0000000-0000-4000-8000-000000000001');
+select tests.create_user('bia@exemplo.com', null, 'a0000000-0000-4000-8000-000000000002');
+select tests.create_user('cy@exemplo.com', 'C', 'a0000000-0000-4000-8000-000000000003');
+
+-- Born with the account.
+select is(
+  (select full_name from public.profiles where id = 'a0000000-0000-4000-8000-000000000001'),
+  'Ana Souza',
+  'the profile is created with the name the provider sent'
+);
+select ok(
+  exists (
+    select 1 from public.profiles
+    where id = 'a0000000-0000-4000-8000-000000000002' and full_name is null and phone_e164 is null
+  ),
+  'without a name from the provider, the profile starts empty'
+);
+select is(
+  (select full_name from public.profiles where id = 'a0000000-0000-4000-8000-000000000003'),
+  null,
+  'a name outside the rule is dropped instead of blocking the account'
+);
+
+-- Each person sees only her own profile.
+select tests.act_as('a0000000-0000-4000-8000-000000000001');
+select results_eq(
+  $$ select id from public.profiles $$,
+  $$ values ('a0000000-0000-4000-8000-000000000001'::uuid) $$,
+  'a person reads only her own profile'
+);
+
+select is(
+  tests.affected($$
+    update public.profiles
+    set full_name = 'Ana Lima', phone_e164 = '+5543991234567'
+    where id = 'a0000000-0000-4000-8000-000000000001'
+  $$),
+  1,
+  'she edits her own name and phone'
+);
+select is(
+  (select phone_e164 from public.profiles where id = 'a0000000-0000-4000-8000-000000000001'),
+  '+5543991234567',
+  'the phone is saved'
+);
+
+select is(
+  tests.affected($$
+    update public.profiles set full_name = 'Outra' where id = 'a0000000-0000-4000-8000-000000000002'
+  $$),
+  0,
+  'she cannot edit another person''s profile'
+);
+
+select throws_ok(
+  $$ update public.profiles set id = gen_random_uuid() where id = 'a0000000-0000-4000-8000-000000000001' $$,
+  '42501',
+  null,
+  'the id is not editable'
+);
+select throws_ok(
+  $$ update public.profiles set created_at = now() where id = 'a0000000-0000-4000-8000-000000000001' $$,
+  '42501',
+  null,
+  'created_at is not editable'
+);
+select throws_ok(
+  $$ insert into public.profiles (id) values (gen_random_uuid()) $$,
+  '42501',
+  null,
+  'nobody inserts a profile directly'
+);
+select throws_ok(
+  $$ delete from public.profiles where id = 'a0000000-0000-4000-8000-000000000001' $$,
+  '42501',
+  null,
+  'nobody deletes a profile directly'
+);
+
+-- Validation with codes.
+select throws_ok(
+  $$ update public.profiles set phone_e164 = '+554335341234' where id = 'a0000000-0000-4000-8000-000000000001' $$,
+  'P0001',
+  'invalid_phone',
+  'the phone must be a mobile with the 9'
+);
+select throws_ok(
+  $$ update public.profiles set full_name = 'A' where id = 'a0000000-0000-4000-8000-000000000001' $$,
+  'P0001',
+  'invalid_name',
+  'the name needs 2 to 120 characters'
+);
+select is(
+  tests.affected($$
+    update public.profiles set full_name = '   ' where id = 'a0000000-0000-4000-8000-000000000001'
+  $$),
+  1,
+  'a blank name is accepted'
+);
+select is(
+  (select full_name from public.profiles where id = 'a0000000-0000-4000-8000-000000000001'),
+  null,
+  'and stored as empty'
+);
+
+-- Visitors read nothing.
+select tests.act_as_anon();
+select throws_ok(
+  $$ select * from public.profiles $$,
+  '42501',
+  null,
+  'a visitor cannot read profiles'
+);
+
+-- Deleting the account deletes the profile.
+select tests.act_as_postgres();
+delete from auth.users where id = 'a0000000-0000-4000-8000-000000000002';
+select is(
+  (select count(*)::int from public.profiles where id = 'a0000000-0000-4000-8000-000000000002'),
+  0,
+  'deleting the account deletes its profile'
+);
+
+select * from finish();
+rollback;
