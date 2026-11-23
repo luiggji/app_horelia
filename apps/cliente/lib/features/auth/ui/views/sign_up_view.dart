@@ -9,15 +9,17 @@ import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_state.dart'
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_view_model.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/auth_layout.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/form_message.dart';
-import 'package:horelia_cliente/features/auth/ui/widgets/legal_text.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/phone_input_formatter.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
-/// Vamos nos conhecer (CLI-05): full name, mobile with WhatsApp and the age
-/// and terms confirmation.
+/// Vamos nos conhecer (CLI-05): full name and mobile with WhatsApp, and the
+/// notice about what is done with them.
+///
+/// There is no check box: the app has no age rule (the owner's decision),
+/// and the terms are accepted on the sign-in screen, which says so.
 class SignUpView extends StatelessWidget {
   const SignUpView({super.key});
 
@@ -38,7 +40,6 @@ class SignUpContent extends StatefulWidget {
 class _SignUpContentState extends State<SignUpContent> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _phone = TextEditingController();
-  bool _adult = false;
 
   @override
   void dispose() {
@@ -47,9 +48,8 @@ class _SignUpContentState extends State<SignUpContent> {
     super.dispose();
   }
 
-  void _submit(SignUpViewModel viewModel) => unawaited(
-    viewModel.submit(name: _name.text, phone: _phone.text, adult: _adult),
-  );
+  void _submit(SignUpViewModel viewModel) =>
+      unawaited(viewModel.submit(name: _name.text, phone: _phone.text));
 
   @override
   Widget build(BuildContext context) {
@@ -105,20 +105,6 @@ class _SignUpContentState extends State<SignUpContent> {
               inputFormatters: const [PhoneInputFormatter()],
             ),
             const SizedBox(height: HoreliaSpacing.s24),
-            _CheckRow(
-              value: _adult,
-              semanticLabel: l10n.signUpAdultLabel,
-              label: legalSpan(context, lead: l10n.signUpAdult),
-              onChanged: loading
-                  ? null
-                  : (value) => setState(() => _adult = value),
-            ),
-            if (form?.adultMissing ?? false)
-              Padding(
-                padding: const EdgeInsets.only(top: HoreliaSpacing.s4),
-                child: FormMessage(message: l10n.signUpAdultRequired),
-              ),
-            const SizedBox(height: HoreliaSpacing.s24),
             HNotice(icon: HoreliaIcons.locked, message: l10n.signUpPrivacy),
             if (state case SignUpFailure(:final failure)) ...[
               const SizedBox(height: HoreliaSpacing.s16),
@@ -146,60 +132,4 @@ class _SignUpContentState extends State<SignUpContent> {
         ValidationReason.required => l10n.phoneErrorRequired,
         _ => l10n.phoneErrorInvalid,
       };
-}
-
-/// A checkbox with its text; tapping the text also toggles it. The 24 box
-/// lines up with the first line of the text.
-class _CheckRow extends StatelessWidget {
-  const _CheckRow({
-    required this.value,
-    required this.semanticLabel,
-    required this.label,
-    required this.onChanged,
-  });
-
-  final bool value;
-  final String semanticLabel;
-  final InlineSpan label;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = HoreliaColors.of(context);
-    // The box is 24 wide inside its 48 touch area: the area reaches 12 past
-    // the box on each side, so the box lines up with the text's first line.
-    const overhang = (HoreliaSizes.touchTarget - HCheckbox.boxSize) / 2;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: HCheckbox.boxSize + HoreliaSpacing.s12,
-          ),
-          child: ExcludeSemantics(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onChanged == null ? null : () => onChanged!(!value),
-              child: Text.rich(
-                label,
-                style: HoreliaTextStyles.body.copyWith(
-                  color: colors.ink,
-                  height: 22 / 14,
-                ),
-              ),
-            ),
-          ),
-        ),
-        PositionedDirectional(
-          start: -overhang,
-          top: -overhang,
-          child: HCheckbox(
-            value: value,
-            semanticLabel: semanticLabel,
-            onChanged: onChanged,
-          ),
-        ),
-      ],
-    );
-  }
 }

@@ -281,17 +281,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get phoneErrorInvalid => 'Confira o número: DDD e 9 dígitos.';
 
   @override
-  String get signUpAdult => 'Tenho 18 anos ou mais e aceito os';
-
-  @override
-  String get signUpAdultLabel =>
-      'Tenho 18 anos ou mais e aceito os Termos de Uso e a Política de Privacidade';
-
-  @override
-  String get signUpAdultRequired =>
-      'Para criar a conta, confirme que tem 18 anos ou mais e aceite os termos.';
-
-  @override
   String get signUpPrivacy =>
       'Só pedimos o seu nome e o seu celular. Seus dados não são vendidos nem compartilhados.';
 

@@ -107,11 +107,10 @@ void main() {
 
     await tapText(tester, l10n.signUpSubmit);
     expect(find.text(l10n.nameErrorRequired), findsOneWidget);
-    expect(find.text(l10n.signUpAdultRequired), findsOneWidget);
+    expect(find.text(l10n.phoneErrorRequired), findsOneWidget);
 
     await tester.enterText(field(l10n.nameLabel), DemoData.fullName);
     await tester.enterText(field(l10n.phoneLabel), DemoData.phone);
-    await tester.tap(find.byType(HCheckbox).first);
     await tester.pump();
     await tapText(tester, l10n.signUpSubmit);
     await settle(tester);

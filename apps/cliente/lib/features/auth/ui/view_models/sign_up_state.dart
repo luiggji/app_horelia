@@ -11,7 +11,6 @@ sealed class SignUpState with _$SignUpState {
     @Default(false) bool nameValid,
     ValidationReason? nameError,
     ValidationReason? phoneError,
-    @Default(false) bool adultMissing,
   }) = SignUpInitial;
 
   /// Saving the profile.

@@ -126,10 +126,10 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError,  bool adultMissing)?  initial,TResult Function()?  loading,TResult Function( AppFailure failure)?  failure,TResult Function()?  success,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError)?  initial,TResult Function()?  loading,TResult Function( AppFailure failure)?  failure,TResult Function()?  success,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SignUpInitial() when initial != null:
-return initial(_that.nameValid,_that.nameError,_that.phoneError,_that.adultMissing);case SignUpLoading() when loading != null:
+return initial(_that.nameValid,_that.nameError,_that.phoneError);case SignUpLoading() when loading != null:
 return loading();case SignUpFailure() when failure != null:
 return failure(_that.failure);case SignUpSuccess() when success != null:
 return success();case _:
@@ -150,10 +150,10 @@ return success();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError,  bool adultMissing)  initial,required TResult Function()  loading,required TResult Function( AppFailure failure)  failure,required TResult Function()  success,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError)  initial,required TResult Function()  loading,required TResult Function( AppFailure failure)  failure,required TResult Function()  success,}) {final _that = this;
 switch (_that) {
 case SignUpInitial():
-return initial(_that.nameValid,_that.nameError,_that.phoneError,_that.adultMissing);case SignUpLoading():
+return initial(_that.nameValid,_that.nameError,_that.phoneError);case SignUpLoading():
 return loading();case SignUpFailure():
 return failure(_that.failure);case SignUpSuccess():
 return success();}
@@ -170,10 +170,10 @@ return success();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError,  bool adultMissing)?  initial,TResult? Function()?  loading,TResult? Function( AppFailure failure)?  failure,TResult? Function()?  success,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError)?  initial,TResult? Function()?  loading,TResult? Function( AppFailure failure)?  failure,TResult? Function()?  success,}) {final _that = this;
 switch (_that) {
 case SignUpInitial() when initial != null:
-return initial(_that.nameValid,_that.nameError,_that.phoneError,_that.adultMissing);case SignUpLoading() when loading != null:
+return initial(_that.nameValid,_that.nameError,_that.phoneError);case SignUpLoading() when loading != null:
 return loading();case SignUpFailure() when failure != null:
 return failure(_that.failure);case SignUpSuccess() when success != null:
 return success();case _:
@@ -188,13 +188,12 @@ return success();case _:
 
 
 class SignUpInitial implements SignUpState {
-  const SignUpInitial({this.nameValid = false, this.nameError, this.phoneError, this.adultMissing = false});
+  const SignUpInitial({this.nameValid = false, this.nameError, this.phoneError});
   
 
 @JsonKey() final  bool nameValid;
  final  ValidationReason? nameError;
  final  ValidationReason? phoneError;
-@JsonKey() final  bool adultMissing;
 
 /// Create a copy of SignUpState
 /// with the given fields replaced by the non-null parameter values.
@@ -206,18 +205,18 @@ $SignUpInitialCopyWith<SignUpInitial> get copyWith => _$SignUpInitialCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpInitial&&(identical(other.nameValid, nameValid) || other.nameValid == nameValid)&&(identical(other.nameError, nameError) || other.nameError == nameError)&&(identical(other.phoneError, phoneError) || other.phoneError == phoneError)&&(identical(other.adultMissing, adultMissing) || other.adultMissing == adultMissing));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpInitial&&(identical(other.nameValid, nameValid) || other.nameValid == nameValid)&&(identical(other.nameError, nameError) || other.nameError == nameError)&&(identical(other.phoneError, phoneError) || other.phoneError == phoneError));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,nameValid,nameError,phoneError,adultMissing);
+    return Object.hash(runtimeType,nameValid,nameError,phoneError);
 }
 
 @override
 String toString() {
-    return 'SignUpState.initial(nameValid: $nameValid, nameError: $nameError, phoneError: $phoneError, adultMissing: $adultMissing)';
+    return 'SignUpState.initial(nameValid: $nameValid, nameError: $nameError, phoneError: $phoneError)';
 }
 
 
@@ -228,7 +227,7 @@ abstract mixin class $SignUpInitialCopyWith<$Res> implements $SignUpStateCopyWit
   factory $SignUpInitialCopyWith(SignUpInitial value, $Res Function(SignUpInitial) _then) = _$SignUpInitialCopyWithImpl;
 @useResult
 $Res call({
- bool nameValid, ValidationReason? nameError, ValidationReason? phoneError, bool adultMissing
+ bool nameValid, ValidationReason? nameError, ValidationReason? phoneError
 });
 
 
@@ -245,13 +244,12 @@ class _$SignUpInitialCopyWithImpl<$Res>
 
 /// Create a copy of SignUpState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? nameValid = null,Object? nameError = freezed,Object? phoneError = freezed,Object? adultMissing = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? nameValid = null,Object? nameError = freezed,Object? phoneError = freezed,}) {
   return _then(SignUpInitial(
 nameValid: null == nameValid ? _self.nameValid : nameValid // ignore: cast_nullable_to_non_nullable
 as bool,nameError: freezed == nameError ? _self.nameError : nameError // ignore: cast_nullable_to_non_nullable
 as ValidationReason?,phoneError: freezed == phoneError ? _self.phoneError : phoneError // ignore: cast_nullable_to_non_nullable
-as ValidationReason?,adultMissing: null == adultMissing ? _self.adultMissing : adultMissing // ignore: cast_nullable_to_non_nullable
-as bool,
+as ValidationReason?,
   ));
 }
 

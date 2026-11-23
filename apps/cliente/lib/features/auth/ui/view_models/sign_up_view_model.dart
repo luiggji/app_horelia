@@ -4,11 +4,13 @@ import 'package:horelia_cliente/features/auth/domain/repositories/profile_reposi
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
-/// The sign-up (CLI-05): full name, mobile with WhatsApp and the age and
-/// terms confirmation (ADR-0011).
+/// The sign-up (CLI-05): full name and mobile with WhatsApp (ADR-0011). A
+/// valid name and a valid mobile are all it takes.
 ///
-/// The sign-up does not ask about marketing: the profile is saved without
-/// that consent, which is given later, per channel, apart from the sign-up.
+/// There is no age rule (the owner's decision), and the terms are accepted
+/// on the sign-in screen. The sign-up does not ask about marketing either:
+/// the profile is saved without that consent, which is given later, per
+/// channel.
 class SignUpViewModel extends Cubit<SignUpState> {
   SignUpViewModel(this._profiles) : super(const SignUpState.initial());
 
@@ -27,11 +29,7 @@ class SignUpViewModel extends Cubit<SignUpState> {
   }
 
   /// Validates and saves the profile.
-  Future<void> submit({
-    required String name,
-    required String phone,
-    required bool adult,
-  }) async {
+  Future<void> submit({required String name, required String phone}) async {
     final parsedName = PersonName.parse(name);
     final parsedPhone = BrazilianMobilePhone.parse(phone);
     ValidationReason? reasonOf<T>(Result<T> result) => switch (result) {
@@ -39,7 +37,7 @@ class SignUpViewModel extends Cubit<SignUpState> {
       _ => null,
     };
     if (parsedName case Success(value: final validName)) {
-      if (parsedPhone case Success(value: final validPhone) when adult) {
+      if (parsedPhone case Success(value: final validPhone)) {
         emit(const SignUpState.loading());
         final result = await _profiles.saveProfile(
           ClientProfile(
@@ -61,7 +59,6 @@ class SignUpViewModel extends Cubit<SignUpState> {
         nameValid: parsedName is Success,
         nameError: reasonOf(parsedName),
         phoneError: reasonOf(parsedPhone),
-        adultMissing: !adult,
       ),
     );
   }

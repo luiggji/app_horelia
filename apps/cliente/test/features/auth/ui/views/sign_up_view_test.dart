@@ -25,7 +25,6 @@ void main() {
       () => viewModel.submit(
         name: any(named: 'name'),
         phone: any(named: 'phone'),
-        adult: any(named: 'adult'),
       ),
     ).thenAnswer((_) async {});
     getIt.registerFactory<SignUpViewModel>(() => viewModel);
@@ -38,7 +37,7 @@ void main() {
     matching: find.byType(EditableText),
   );
 
-  testWidgets('sends what was typed and marked', (tester) async {
+  testWidgets('sends what was typed', (tester) async {
     await tester.pumpRouted(const SignUpView());
 
     await tester.enterText(field(l10n.nameLabel), 'Marina Souza');
@@ -46,26 +45,27 @@ void main() {
     await tester.enterText(field(l10n.phoneLabel), '43998765432');
     expect(find.text('(43) 99876-5432'), findsOneWidget);
 
-    await tester.tap(find.byType(HCheckbox));
-    await tester.pump();
     await tester.tap(find.text(l10n.signUpSubmit));
 
     verify(
-      () => viewModel.submit(
-        name: 'Marina Souza',
-        phone: '(43) 99876-5432',
-        adult: true,
-      ),
+      () => viewModel.submit(name: 'Marina Souza', phone: '(43) 99876-5432'),
     ).called(1);
   });
 
-  testWidgets('asks only for the age and terms, not for marketing', (
+  testWidgets('asks for the name and the mobile only: no box to mark', (
     tester,
   ) async {
     await tester.pumpRouted(const SignUpView());
 
-    expect(find.byType(HCheckbox), findsOneWidget);
-    expect(find.bySemanticsLabel(l10n.signUpAdultLabel), findsOneWidget);
+    expect(find.byType(HTextField), findsNWidgets(2));
+    expect(find.byType(HCheckbox), findsNothing);
+    expect(find.text(l10n.signUpPrivacy), findsOneWidget);
+    expect(
+      tester
+          .widget<HButton>(find.widgetWithText(HButton, l10n.signUpSubmit))
+          .onPressed,
+      isNotNull,
+    );
   });
 
   for (final (reason, message) in [
@@ -96,14 +96,6 @@ void main() {
     });
   }
 
-  testWidgets('asks for the age and terms confirmation', (tester) async {
-    when(() => viewModel.state)
-        .thenReturn(const SignUpState.initial(adultMissing: true));
-    await tester.pumpRouted(const SignUpView());
-
-    expect(find.text(l10n.signUpAdultRequired), findsOneWidget);
-  });
-
   testWidgets('waits with the button turning and the form off', (tester) async {
     when(() => viewModel.state).thenReturn(const SignUpState.loading());
     await tester.pumpRouted(const SignUpView());
@@ -112,10 +104,11 @@ void main() {
       find.widgetWithText(HButton, l10n.signUpSubmit),
     );
     expect(submit.loading, isTrue);
-    expect(
-      tester.widget<HCheckbox>(find.byType(HCheckbox).first).onChanged,
-      isNull,
-    );
+    for (final input in tester.widgetList<HTextField>(
+      find.byType(HTextField),
+    )) {
+      expect(input.enabled, isFalse);
+    }
   });
 
   testWidgets('shows a failure to save', (tester) async {

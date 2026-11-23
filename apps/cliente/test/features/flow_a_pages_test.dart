@@ -110,7 +110,6 @@ void main() {
       ),
       before: (tester) async {
         await tester.enterText(_editable.first, 'Marina Souza');
-        await tester.tap(find.byType(HCheckbox).first);
         await tester.showKeyboard(_editable.at(1));
       },
     );
@@ -136,10 +135,7 @@ void main() {
         _showing(_SignUp(), const SignUpState.initial(nameValid: true)),
         const SignUpContent(),
       ),
-      before: (tester) async {
-        await tester.enterText(_editable.first, 'Marina Souza');
-        await tester.tap(find.byType(HCheckbox));
-      },
+      before: (tester) => tester.enterText(_editable.first, 'Marina Souza'),
     );
 
     pageGolden(

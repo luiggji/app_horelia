@@ -592,24 +592,6 @@ abstract class AppLocalizations {
   /// **'Confira o número: DDD e 9 dígitos.'**
   String get phoneErrorInvalid;
 
-  /// No description provided for @signUpAdult.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tenho 18 anos ou mais e aceito os'**
-  String get signUpAdult;
-
-  /// No description provided for @signUpAdultLabel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tenho 18 anos ou mais e aceito os Termos de Uso e a Política de Privacidade'**
-  String get signUpAdultLabel;
-
-  /// No description provided for @signUpAdultRequired.
-  ///
-  /// In pt, this message translates to:
-  /// **'Para criar a conta, confirme que tem 18 anos ou mais e aceite os termos.'**
-  String get signUpAdultRequired;
-
   /// No description provided for @signUpPrivacy.
   ///
   /// In pt, this message translates to:

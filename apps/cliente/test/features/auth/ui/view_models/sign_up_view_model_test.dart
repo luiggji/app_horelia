@@ -26,11 +26,8 @@ void main() {
 
   SignUpViewModel build() => SignUpViewModel(profiles);
 
-  Future<void> submitValid(SignUpViewModel viewModel) => viewModel.submit(
-    name: 'Marina Souza',
-    phone: '(43) 99876-5432',
-    adult: true,
-  );
+  Future<void> submitValid(SignUpViewModel viewModel) =>
+      viewModel.submit(name: 'Marina Souza', phone: '(43) 99876-5432');
 
   test('starts with the empty form', () {
     expect(build().state, const SignUpState.initial());
@@ -67,12 +64,11 @@ void main() {
   blocTest<SignUpViewModel, SignUpState>(
     'points out every missing field at once',
     build: build,
-    act: (viewModel) => viewModel.submit(name: '', phone: '', adult: false),
+    act: (viewModel) => viewModel.submit(name: '', phone: ''),
     expect: () => const [
       SignUpState.initial(
         nameError: ValidationReason.required,
         phoneError: ValidationReason.required,
-        adultMissing: true,
       ),
     ],
     verify: (_) => verifyNever(() => profiles.saveProfile(any())),
@@ -82,30 +78,31 @@ void main() {
     'asks for the surname and a mobile number',
     build: build,
     act: (viewModel) =>
-        viewModel.submit(name: 'Marina', phone: '(43) 3333-4444', adult: true),
+        viewModel.submit(name: 'Marina', phone: '(43) 3333-4444'),
     expect: () => [
       isA<SignUpInitial>()
           .having((s) => s.nameError, 'name', ValidationReason.fullNameRequired)
-          .having((s) => s.phoneError, 'phone', isNotNull)
-          .having((s) => s.adultMissing, 'adult', isFalse),
+          .having((s) => s.phoneError, 'phone', isNotNull),
     ],
   );
 
   blocTest<SignUpViewModel, SignUpState>(
-    'requires the age and terms confirmation',
+    'keeps the check on a valid name while the mobile is wrong',
     build: build,
-    act: (viewModel) => viewModel.submit(
-      name: 'Marina Souza',
-      phone: '(43) 99876-5432',
-      adult: false,
-    ),
-    expect: () => const [
-      SignUpState.initial(nameValid: true, adultMissing: true),
+    act: (viewModel) =>
+        viewModel.submit(name: 'Marina Souza', phone: '(43) 3333-4444'),
+    expect: () => [
+      isA<SignUpInitial>()
+          .having((s) => s.nameValid, 'name valid', isTrue)
+          .having((s) => s.nameError, 'name', isNull)
+          .having((s) => s.phoneError, 'phone', isNotNull),
     ],
+    verify: (_) => verifyNever(() => profiles.saveProfile(any())),
   );
 
   blocTest<SignUpViewModel, SignUpState>(
-    'saves the profile, without marketing consent',
+    'a valid name and mobile are enough: saves the profile, without '
+    'marketing consent',
     build: build,
     act: submitValid,
     expect: () => const [SignUpState.loading(), SignUpState.success()],
