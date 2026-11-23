@@ -116,6 +116,150 @@ begin
 end;
 $$;
 
+-- Scenario builders. They write as `postgres`, straight into the tables, so
+-- the tests of each table do not depend on the functions of later migrations.
+
+-- An establishment in draft, with its organization, empty private data and
+-- the owner's membership.
+create or replace function tests.create_establishment(
+  p_owner uuid,
+  p_name text,
+  p_kind public.establishment_kind default 'salon',
+  p_id uuid default null
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := coalesce(p_id, gen_random_uuid());
+  v_organization uuid;
+begin
+  select o.id into v_organization
+  from public.organizations o
+  where o.owner_profile_id = p_owner
+  order by o.created_at
+  limit 1;
+  if v_organization is null then
+    insert into public.organizations (name, owner_profile_id)
+    values (p_name, p_owner)
+    returning id into v_organization;
+  end if;
+
+  insert into public.establishments (id, organization_id, slug, name, kind)
+  values (
+    v_id, v_organization,
+    private.slugify(p_name) || '-' || left(replace(v_id::text, '-', ''), 8),
+    p_name, p_kind
+  );
+  insert into public.establishments_private (establishment_id) values (v_id);
+  insert into public.memberships (establishment_id, profile_id, role)
+  values (v_id, p_owner, 'owner');
+  return v_id;
+end;
+$$;
+
+-- Fills every field required to send the establishment for review.
+create or replace function tests.complete_establishment(p_id uuid)
+returns void
+language plpgsql
+as $$
+begin
+  update public.establishments
+  set postal_code = '86430000',
+    street = 'Rua das Flores',
+    street_number = '100',
+    district = 'Centro',
+    city = 'Santo Antônio da Platina',
+    state = 'PR',
+    latitude = -23.295123,
+    longitude = -50.076789,
+    whatsapp_e164 = '+5543991234567'
+  where id = p_id;
+  update public.establishments_private
+  set document_type = 'cpf',
+    document_number = '52998224725',
+    contact_email = 'contato@exemplo.com'
+  where establishment_id = p_id;
+end;
+$$;
+
+-- Walks the valid transitions up to the status asked for.
+create or replace function tests.set_establishment_status(
+  p_id uuid,
+  p_status public.establishment_status
+)
+returns void
+language plpgsql
+as $$
+begin
+  if p_status = 'closed' then
+    update public.establishments set status = 'closed' where id = p_id;
+    return;
+  end if;
+  if p_status in ('pending_review', 'approved', 'suspended') then
+    update public.establishments set status = 'pending_review' where id = p_id and status = 'draft';
+  end if;
+  if p_status in ('approved', 'suspended') then
+    update public.establishments set status = 'approved' where id = p_id and status = 'pending_review';
+  end if;
+  if p_status = 'suspended' then
+    update public.establishments set status = 'suspended' where id = p_id and status = 'approved';
+  end if;
+end;
+$$;
+
+create or replace function tests.add_member(
+  p_establishment uuid,
+  p_profile uuid,
+  p_role public.membership_role,
+  p_status public.membership_status default 'active'
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.memberships (establishment_id, profile_id, role, status)
+  values (p_establishment, p_profile, p_role, p_status)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+create or replace function tests.add_platform_role(p_profile uuid, p_role public.platform_role)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.platform_roles (profile_id, role)
+  values (p_profile, p_role)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+-- An open support access, written straight into the table.
+create or replace function tests.add_support_access(
+  p_establishment uuid,
+  p_support uuid,
+  p_minutes int default 60
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.support_access_grants (establishment_id, support_profile_id, reason, expires_at)
+  values (p_establishment, p_support, 'Ajuda pedida pela dona', now() + make_interval(mins => p_minutes))
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);

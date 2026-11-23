@@ -1,0 +1,208 @@
+-- Isolation between establishments (constitution, principle I; spec 001,
+-- US-002, FR-025, SC-001, SC-005). Salon A and Salon B, one person of each
+-- role, a person who works in both, and a person whose membership in A was
+-- deactivated. One section per table with establishment_id.
+begin;
+
+select plan(29);
+
+-- People.
+select tests.create_user('ana@a.com', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
+select tests.create_user('mia@a.com', 'Mia Gerente A', 'f0000000-0000-4000-8000-000000000002');
+select tests.create_user('pri@ab.com', 'Pri Profissional A e B', 'f0000000-0000-4000-8000-000000000003');
+select tests.create_user('ex@a.com', 'Ex Desativada A', 'f0000000-0000-4000-8000-000000000004');
+select tests.create_user('bob@b.com', 'Bob Dono B', 'f0000000-0000-4000-8000-000000000005');
+select tests.create_user('sup@horelia.dev', 'Suporte', 'f0000000-0000-4000-8000-000000000006');
+
+-- Salon A and Salon B, complete and approved.
+select tests.create_establishment('f0000000-0000-4000-8000-000000000001', 'Salao A', 'salon', 'fa000000-0000-4000-8000-00000000000a');
+select tests.create_establishment('f0000000-0000-4000-8000-000000000005', 'Salao B', 'salon', 'fa000000-0000-4000-8000-00000000000b');
+select tests.complete_establishment('fa000000-0000-4000-8000-00000000000a');
+select tests.complete_establishment('fa000000-0000-4000-8000-00000000000b');
+select tests.set_establishment_status('fa000000-0000-4000-8000-00000000000a', 'approved');
+select tests.set_establishment_status('fa000000-0000-4000-8000-00000000000b', 'approved');
+select tests.add_member('fa000000-0000-4000-8000-00000000000a', 'f0000000-0000-4000-8000-000000000002', 'manager');
+select tests.add_member('fa000000-0000-4000-8000-00000000000a', 'f0000000-0000-4000-8000-000000000003', 'professional');
+select tests.add_member('fa000000-0000-4000-8000-00000000000b', 'f0000000-0000-4000-8000-000000000003', 'professional');
+select tests.add_member('fa000000-0000-4000-8000-00000000000a', 'f0000000-0000-4000-8000-000000000004', 'professional', 'inactive');
+select tests.add_platform_role('f0000000-0000-4000-8000-000000000006', 'support');
+select tests.add_support_access('fa000000-0000-4000-8000-00000000000a', 'f0000000-0000-4000-8000-000000000006');
+
+-- ---------------------------------------------------------------------------
+-- establishments
+-- ---------------------------------------------------------------------------
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select is_empty(
+  $$ select * from public.establishments where id = 'fa000000-0000-4000-8000-00000000000b' $$,
+  'establishments: the owner of A does not read B'
+);
+select is(
+  tests.affected($$ update public.establishments set name = 'Invadido' where id = 'fa000000-0000-4000-8000-00000000000b' $$),
+  0,
+  'establishments: the owner of A cannot edit B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select is_empty(
+  $$ select * from public.establishments where id = 'fa000000-0000-4000-8000-00000000000b' $$,
+  'establishments: the manager of A does not read B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select results_eq(
+  $$ select id from public.establishments where id = 'fa000000-0000-4000-8000-00000000000a' $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'establishments: acting in A, the professional of both gets only A (SC-005)'
+);
+select is(
+  tests.affected($$ update public.establishments set name = 'Mudado' $$),
+  0,
+  'establishments: her professional role edits neither A nor B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select is_empty(
+  $$ select * from public.establishments $$,
+  'establishments: a deactivated membership reads nothing'
+);
+select is(
+  tests.affected($$ update public.establishments set name = 'Mudado' $$),
+  0,
+  'establishments: a deactivated membership edits nothing'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select results_eq(
+  $$ select id from public.establishments $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'establishments: support with access to A reads A and not B'
+);
+select tests.act_as_postgres();
+select is(
+  (select name from public.establishments where id = 'fa000000-0000-4000-8000-00000000000b'),
+  'Salao B',
+  'establishments: nothing changed in B'
+);
+
+-- ---------------------------------------------------------------------------
+-- establishments_private
+-- ---------------------------------------------------------------------------
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select results_eq(
+  $$ select establishment_id from public.establishments_private $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'establishments_private: the owner of A reads only A'
+);
+select is(
+  tests.affected($$
+    update public.establishments_private set contact_email = 'invadido@a.com'
+    where establishment_id = 'fa000000-0000-4000-8000-00000000000b'
+  $$),
+  0,
+  'establishments_private: the owner of A cannot edit B'
+);
+select throws_ok(
+  $$ insert into public.establishments_private (establishment_id) values (gen_random_uuid()) $$,
+  '42501', null,
+  'establishments_private: nobody inserts directly'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select is_empty(
+  $$ select * from public.establishments_private $$,
+  'establishments_private: the professional of both reads neither'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select is_empty(
+  $$ select * from public.establishments_private $$,
+  'establishments_private: support reads it only through the logged function (Q1)'
+);
+select tests.act_as_postgres();
+select is(
+  (select contact_email from public.establishments_private where establishment_id = 'fa000000-0000-4000-8000-00000000000b'),
+  'contato@exemplo.com',
+  'establishments_private: nothing changed in B'
+);
+
+-- ---------------------------------------------------------------------------
+-- memberships
+-- ---------------------------------------------------------------------------
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select is(
+  (select count(*)::int from public.memberships where establishment_id = 'fa000000-0000-4000-8000-00000000000a'),
+  4,
+  'memberships: the owner of A reads the team of A'
+);
+select is_empty(
+  $$ select * from public.memberships where establishment_id = 'fa000000-0000-4000-8000-00000000000b' $$,
+  'memberships: and nothing of B'
+);
+select throws_ok(
+  $$ update public.memberships set role = 'owner' where establishment_id = 'fa000000-0000-4000-8000-00000000000b' $$,
+  '42501', null,
+  'memberships: nobody writes directly, only through the functions'
+);
+select throws_ok(
+  $$ insert into public.memberships (establishment_id, profile_id, role)
+     values ('fa000000-0000-4000-8000-00000000000b', 'f0000000-0000-4000-8000-000000000001', 'owner') $$,
+  '42501', null,
+  'memberships: nobody joins B by inserting a row'
+);
+select throws_ok(
+  $$ delete from public.memberships $$,
+  '42501', null,
+  'memberships: nobody deletes directly'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select results_eq(
+  $$ select profile_id from public.memberships $$,
+  $$ values ('f0000000-0000-4000-8000-000000000002'::uuid) $$,
+  'memberships: the manager reads only her own membership (Q5)'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select results_eq(
+  $$ select establishment_id from public.memberships order by establishment_id $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid), ('fa000000-0000-4000-8000-00000000000b'::uuid) $$,
+  'memberships: the professional of both reads her two memberships and no colleague'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select results_eq(
+  $$ select status::text from public.memberships $$,
+  $$ values ('inactive') $$,
+  'memberships: a deactivated person sees only her own inactive membership'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select is_empty(
+  $$ select * from public.memberships where establishment_id = 'fa000000-0000-4000-8000-00000000000b' $$,
+  'memberships: support with access to A reads nothing of B'
+);
+
+-- ---------------------------------------------------------------------------
+-- support_access_grants
+-- ---------------------------------------------------------------------------
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select is(
+  (select count(*)::int from public.support_access_grants),
+  1,
+  'support_access_grants: the owner of A sees the access to A'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000005');
+select is_empty(
+  $$ select * from public.support_access_grants $$,
+  'support_access_grants: the owner of B sees nothing of A'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select is_empty(
+  $$ select * from public.support_access_grants $$,
+  'support_access_grants: the manager of A does not see them (Q5)'
+);
+select throws_ok(
+  $$ insert into public.support_access_grants (establishment_id, support_profile_id, reason, expires_at)
+     values ('fa000000-0000-4000-8000-00000000000b', 'f0000000-0000-4000-8000-000000000002', 'x', now() + interval '1 minute') $$,
+  '42501', null,
+  'support_access_grants: nobody opens an access by inserting a row'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select throws_ok(
+  $$ update public.support_access_grants set expires_at = now() + interval '1 day' $$,
+  '42501', null,
+  'support_access_grants: support cannot extend its own access'
+);
+
+select * from finish();
+rollback;
