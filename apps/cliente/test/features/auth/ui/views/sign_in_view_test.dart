@@ -73,6 +73,9 @@ void main() {
     await tester.tap(find.text(l10n.signInSendCode));
     verify(() => viewModel.requestCode('marina@email.com')).called(1);
 
+    // The tap on the button closed the keyboard: back to the field to use
+    // its "send" key.
+    await tester.showKeyboard(emailField());
     await tester.testTextInput.receiveAction(TextInputAction.send);
     verify(() => viewModel.requestCode('marina@email.com')).called(1);
   });
