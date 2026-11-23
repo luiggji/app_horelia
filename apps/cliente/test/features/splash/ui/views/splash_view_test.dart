@@ -56,6 +56,53 @@ void main() {
     verify(() => cubit.start()).called(1);
   });
 
+  HSplashEntrance entrance(WidgetTester tester) =>
+      tester.widget<HSplash>(find.byType(HSplash)).entrance;
+
+  testWidgets('waits as the system splash and opens when the images are '
+      'ready', (tester) async {
+    when(() => cubit.state).thenReturn(const SplashState.initial());
+    final images = Completer<void>();
+
+    await tester.pumpApp(SplashView(prepare: (_) => images.future));
+    expect(entrance(tester), HSplashEntrance.waiting);
+
+    images.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(entrance(tester), HSplashEntrance.opening);
+  });
+
+  testWidgets('comes back whole, without opening again, after a failure', (
+    tester,
+  ) async {
+    whenListen(
+      cubit,
+      Stream.fromIterable(const [
+        SplashState.failure(NetworkFailure()),
+        SplashState.loading(),
+      ]),
+      initialState: const SplashState.loading(),
+    );
+
+    await tester.pumpApp(const SplashView(prepare: _ready));
+    await tester.pump();
+    await tester.pump();
+
+    expect(entrance(tester), HSplashEntrance.open);
+  });
+
+  testWidgets('holds the first frame only while the images load', (
+    tester,
+  ) async {
+    await tester.pumpApp(const SizedBox.shrink());
+    final context = tester.element(find.byType(SizedBox));
+
+    await tester.runAsync(() => prepareSplash(context));
+
+    expect(tester.binding.sendFramesToEngine, isTrue);
+  });
+
   testWidgets('shows the brand before starting', (tester) async {
     when(() => cubit.state).thenReturn(const SplashState.initial());
 

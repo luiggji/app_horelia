@@ -48,8 +48,26 @@ class WelcomeRoute extends GoRouteData with $WelcomeRoute {
   const WelcomeRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      const WelcomeView();
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      fadePage(context, state, const WelcomeView());
+}
+
+/// A screen that fades in over the one before it. It is how the splash gives
+/// way to the first screen (boas-vindas or the tabs), instead of the screen
+/// sliding in. Instant with reduced motion.
+Page<void> fadePage(BuildContext context, GoRouterState state, Widget child) {
+  final duration = HoreliaMotion.of(context, HoreliaMotion.screenFade);
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: duration,
+    reverseTransitionDuration: duration,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+        FadeTransition(
+          opacity: CurveTween(curve: Curves.easeOut).animate(animation),
+          child: child,
+        ),
+    child: child,
+  );
 }
 
 @TypedGoRoute<SignInRoute>(
@@ -199,11 +217,11 @@ class AppShellRoute extends StatefulShellRouteData {
   const AppShellRoute();
 
   @override
-  Widget builder(
+  Page<void> pageBuilder(
     BuildContext context,
     GoRouterState state,
     StatefulNavigationShell navigationShell,
-  ) => AppShell(navigationShell: navigationShell);
+  ) => fadePage(context, state, AppShell(navigationShell: navigationShell));
 }
 
 class HomeBranch extends StatefulShellBranchData {

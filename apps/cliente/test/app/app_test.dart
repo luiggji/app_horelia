@@ -84,6 +84,32 @@ void main() {
     expect(find.byType(HBottomNavBar), findsNothing);
   });
 
+  testWidgets('the first screen fades in over the splash', (tester) async {
+    getIt<DemoController>().session.value = DemoSession.none;
+    await tester.pumpWidget(const HoreliaClienteApp(flavor: AppFlavor.dev));
+    await tester.pump(SplashContent.maxPreparation);
+    await tester.pump(SplashViewModel.defaultMinimumDisplay);
+    await tester.pump();
+    await tester.pump(HoreliaMotion.screenFade ~/ 2);
+
+    // Halfway: the welcome screen is coming in over the splash.
+    expect(find.byType(HSplash), findsOneWidget);
+    final fade = tester.widget<FadeTransition>(
+      find
+          .ancestor(
+            of: find.byType(WelcomeView),
+            matching: find.byType(FadeTransition),
+          )
+          .last,
+    );
+    expect(fade.opacity.value, inExclusiveRange(0, 1));
+
+    await tester.pump(HoreliaMotion.screenFade);
+    await tester.pump();
+    expect(find.byType(HSplash), findsNothing);
+    expect(find.byType(WelcomeView), findsOneWidget);
+  });
+
   testWidgets('then shows the Início tab with the five tabs below', (
     tester,
   ) async {

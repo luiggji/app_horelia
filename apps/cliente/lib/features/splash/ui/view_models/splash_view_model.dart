@@ -11,8 +11,9 @@ class SplashViewModel extends Cubit<SplashState> {
     this.minimumDisplay = defaultMinimumDisplay,
   }) : super(const SplashState.initial());
 
-  /// Long enough to see the brand, short enough not to make anyone wait.
-  static const Duration defaultMinimumDisplay = Duration(milliseconds: 1500);
+  /// Long enough for the splash to open and show the whole brand for a
+  /// moment, short enough not to make anyone wait.
+  static const Duration defaultMinimumDisplay = Duration(seconds: 2);
 
   final GetStartDestination _getStartDestination;
 

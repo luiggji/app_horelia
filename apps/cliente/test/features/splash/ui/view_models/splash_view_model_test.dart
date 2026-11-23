@@ -87,10 +87,10 @@ void main() {
     await expectLater(done, completes);
   });
 
-  test('uses one and a half seconds by default', () {
-    expect(
-      SplashViewModel(getStartDestination: getStartDestination).minimumDisplay,
-      const Duration(milliseconds: 1500),
-    );
+  test('uses two seconds by default: the splash opens and stays a moment', () {
+    final minimum = SplashViewModel(getStartDestination: getStartDestination)
+        .minimumDisplay;
+
+    expect(minimum, const Duration(seconds: 2));
   });
 }

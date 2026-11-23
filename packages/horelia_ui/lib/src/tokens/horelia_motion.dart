@@ -21,6 +21,13 @@ abstract final class HoreliaMotion {
   /// 1.3 s: one way of the bar under the splash (CLI-01), back and forth.
   static const Duration splashBar = Duration(milliseconds: 1300);
 
+  /// 700 ms: the splash opens from the system splash (the flower goes to its
+  /// place while the name and the bar appear).
+  static const Duration splashOpening = Duration(milliseconds: 700);
+
+  /// 360 ms: the splash gives way to the first screen, which fades in.
+  static const Duration screenFade = Duration(milliseconds: 360);
+
   /// [duration], or zero when the device asks for reduced motion.
   static Duration of(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
