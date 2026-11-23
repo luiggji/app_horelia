@@ -197,6 +197,7 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 - [x] T051 Sobras da correção do agendamento: filtros abertos por link mantêm os filtros ao aplicar; cartão da lista de espera mostra a profissional; a folha de cancelar não fecha arrastando enquanto cancela; o próximo horário dos cartões de lugar (Início, Descobrir, Favoritos) vem da agenda; a agenda de demonstração varia por profissional, para as telas lembrarem as pranchas; goldens do passo "Qual serviço?" e do cartão de notificações
 - [x] T052 Barra de abas com fonte muito grande: hoje os nomes aparecem cortados ("In…", "Agenda…"). Decidir entre mostrar só os ícones (com o nome no leitor de tela e ao segurar o dedo) ou outra saída.
   - Feito em 23/11/2026: com fonte muito grande, só os ícones (nome no leitor de tela e ao segurar o dedo), com um traço framboesa sob a aba escolhida para não depender só da cor. Junto: o app passou a desenhar até a borda da tela, sem a faixa preta embaixo no Android, e a exclusão de conta ganhou a confirmação final com o código de 6 dígitos.
+- [ ] T053 Demonstração: o próximo horário de Sobrancelhas no Ateliê Íris está às 09:30 e pode cair numa segunda, mas o Ateliê abre às 13:00 e fecha domingo e segunda. Ajustar para um horário em que ele atende.
 
 ## Dependencies & Execution Order
 
