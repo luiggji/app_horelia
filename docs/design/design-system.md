@@ -105,7 +105,7 @@ círculo (8 a 22) e ficam fora desta escala.
 | Chip de filtro / de horário / etiqueta | 40 / 44 / 24 |
 | Barra de topo | 56 |
 | Barra de baixo | 64 + 34 |
-| Barra de ação | respiro 12 em cima, 20 dos lados, 34 embaixo |
+| Barra de ação | respiro 12 em cima, 20 dos lados, 34 embaixo (ver "Rodapé" na seção 5c) |
 | Linha de lista | 52 (56 com segunda linha) |
 | Dia do calendário | 44 |
 
@@ -250,7 +250,7 @@ e 2× e testes de comportamento.
 | `HRoundButton` | Descobrir, mapa | círculo claro com um ícone: 52 com borda (filtros, com ponto quando há filtro ligado) ou 44 flutuando (centralizar) |
 | `HFavoriteButton` | cartão de lugar | coração de contorno em ameixa; salvo, cheio em framboesa. Sobre foto, num círculo branco de 36 |
 | `HPlaceCard` | Início, Descobrir | capa de 148, nome e nota, tipos de serviço e distância, próximo horário em verde. Versão compacta sobre o mapa e esqueleto para o carregamento |
-| `HBrandBar`, `HAvatar` | Início | símbolo de 32 com o nome da marca; sino, foto ou "Entrar" à direita; a linha de baixo aparece ao rolar |
+| `HBrandBar`, `HAvatar` | Início | só o nome da marca, com 24 de altura (sem o símbolo: seção 5c); sino, foto ou "Entrar" à direita; a linha de baixo aparece ao rolar |
 | `HNicheItem` | Início | foto redonda de 64 com anel rosa e o nome embaixo |
 | `HHeroBanner` | Início | cartão ameixa de 156 com foto à direita, frase em Playfair e pílula branca |
 | `HSectionHeader`, `HGroupLabel` | Início, filtros | título de seção com link à direita; rótulo de grupo com ícone e valor |
@@ -264,6 +264,18 @@ e 2× e testes de comportamento.
 de dentro vira desenho. Antes, links e botões com texto eram lidos duas vezes. Chave,
 caixa de marcar e coração dizem o estado (ligada, marcada, salvo) no mesmo item que
 responde ao toque.
+
+## 5c. Ajustes depois do primeiro teste no Android
+
+O dono instalou o app no celular e pediu estes ajustes. Valem para todas as telas.
+
+| Assunto | Definição |
+|---|---|
+| Marca dentro do app | nos topos (`HBrandBar`) e na tela de entrar aparece só o nome "Horélia". O símbolo fica no ícone do app, na splash, no carregamento e no exemplo de notificação |
+| Ícone do app | símbolo sobre fundo ameixa em degradê, ocupando 82% da moldura (antes 62%), com folga na máscara redonda. O fundo é uma constante em `tools/design/build_brand.cjs` (`ICON_BACKGROUND`) |
+| Splash (`HSplash`) | a splash do sistema mostra só o símbolo de 144 no centro; o app abre desse mesmo quadro: o símbolo sobe para o lugar enquanto o nome, a frase e a barrinha aparecem (700 ms, `HoreliaMotion.splashOpening`). Fica no mínimo 2 s e a primeira tela entra esmaecendo (360 ms, `HoreliaMotion.screenFade`). Com "reduzir movimento", tudo aparece parado |
+| Rodapé | ação fixa embaixo nunca encosta na borda: `HoreliaSpacing.bottomAction(context)` deixa 24 quando o aparelho não reserva nada, 34 quando reserva até 34 (`HoreliaSizes.gestureArea`, o celular das pranchas) e o valor do aparelho acima disso. Vale em telas, folhas e na barra de ação |
+| Cadastro | saiu a caixa "Quero receber novidades e ofertas" |
 
 ## 6. Falta definir
 

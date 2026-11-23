@@ -101,6 +101,8 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 **Checkpoint**: mostrar o fluxo A ao dono (Chrome e celular por scrcpy).
 
+**Ajustes depois do teste do dono no Android (feitos):** ícone do app em fundo ameixa com o símbolo maior; splash contínua, da splash do sistema até a primeira tela; cadastro sem a caixa de novidades (a CLI-05 mudou); entrada de convidada sem o anel de carregamento; só o nome "Horélia" nos topos e na tela de entrar; ação do rodapé sem encostar na borda. Em aberto com o dono: a regra de idade do cadastro e se as três telas de boas-vindas continuam.
+
 ---
 
 ## Phase 4: User Story 2 · fluxo B, Início e Descobrir (Priority: P1)
