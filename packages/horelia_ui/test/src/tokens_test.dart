@@ -250,4 +250,16 @@ void main() {
       expect(results, [false, false, true, true]);
     });
   });
+
+  test('an icon of 16 sits 2 down on the body text, a dot of 14, 3', () {
+    expect(
+      HoreliaSpacing.onFirstLine(HoreliaSizes.iconSm, HoreliaTextStyles.body),
+      2,
+    );
+    expect(HoreliaSpacing.onFirstLine(14, HoreliaTextStyles.body), 3);
+    expect(
+      HoreliaColors.light.pressed,
+      HoreliaColors.light.ink.withValues(alpha: 0.04),
+    );
+  });
 }

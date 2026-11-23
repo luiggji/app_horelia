@@ -134,7 +134,9 @@ class _Body extends StatelessWidget {
               child: Container(
                 width: 14,
                 height: 14,
-                margin: const EdgeInsets.only(top: 3),
+                margin: EdgeInsets.only(
+                  top: HoreliaSpacing.onFirstLine(14, HoreliaTextStyles.body),
+                ),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: colors.babyPink,

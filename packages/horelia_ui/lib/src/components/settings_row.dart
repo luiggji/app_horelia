@@ -167,9 +167,7 @@ class HSettingsRow extends StatelessWidget {
 
     Widget row(Set<WidgetState> states) => Container(
       constraints: BoxConstraints(minHeight: minHeight),
-      color: states.contains(WidgetState.pressed)
-          ? colors.ink.withValues(alpha: 0.04)
-          : null,
+      color: states.contains(WidgetState.pressed) ? colors.pressed : null,
       padding: EdgeInsetsDirectional.fromSTEB(
         HoreliaSpacing.s16,
         HoreliaSpacing.s8,

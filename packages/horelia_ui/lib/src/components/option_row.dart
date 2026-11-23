@@ -104,9 +104,7 @@ class HOptionRow extends StatelessWidget {
           minHeight: HoreliaSizes.listRowTwoLines,
         ),
         decoration: BoxDecoration(
-          color: states.contains(WidgetState.pressed)
-              ? colors.ink.withValues(alpha: 0.04)
-              : null,
+          color: states.contains(WidgetState.pressed) ? colors.pressed : null,
           boxShadow: states.contains(WidgetState.focused)
               ? HoreliaShadows.focusRing
               : null,

@@ -26,7 +26,12 @@ class FormMessage extends StatelessWidget {
         children: [
           // 16 icon on the 20 line of the text.
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: EdgeInsets.only(
+              top: HoreliaSpacing.onFirstLine(
+                HoreliaSizes.iconSm,
+                HoreliaTextStyles.body,
+              ),
+            ),
             child: ExcludeSemantics(
               child: Icon(
                 HoreliaIcons.warning,

@@ -119,7 +119,12 @@ class _DeleteAccountContentState extends State<DeleteAccountContent> {
       children: [
         // 20 icon on the 24 line of the text.
         Padding(
-          padding: const EdgeInsets.only(top: 2),
+          padding: EdgeInsets.only(
+            top: HoreliaSpacing.onFirstLine(
+              HoreliaSizes.iconMd,
+              HoreliaTextStyles.bodyLg,
+            ),
+          ),
           child: ExcludeSemantics(
             child: Icon(icon, size: HoreliaSizes.iconMd, color: colors.plum),
           ),

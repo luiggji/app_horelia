@@ -112,7 +112,7 @@ class HAppointmentCard extends StatelessWidget {
             builder: (context, states) => AnimatedContainer(
               duration: HoreliaMotion.of(context, HoreliaMotion.tap),
               color: states.contains(WidgetState.pressed)
-                  ? colors.ink.withValues(alpha: 0.04)
+                  ? colors.pressed
                   : colors.surface,
               padding: EdgeInsetsDirectional.fromSTEB(
                 HoreliaSpacing.s14,
@@ -700,9 +700,7 @@ class HAppointmentTicket extends StatelessWidget {
     final small = HoreliaTextStyles.overline.copyWith(color: colors.muted);
 
     Widget header(Set<WidgetState> states) => Container(
-      color: states.contains(WidgetState.pressed)
-          ? colors.ink.withValues(alpha: 0.04)
-          : null,
+      color: states.contains(WidgetState.pressed) ? colors.pressed : null,
       padding: const EdgeInsets.symmetric(
         horizontal: HoreliaSpacing.s16,
         vertical: HoreliaSpacing.s12,

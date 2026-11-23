@@ -172,7 +172,7 @@ class _ServiceDetailContentState extends State<ServiceDetailContent> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: HoreliaSpacing.s2),
                   Text(
                     place == null
                         ? service.category

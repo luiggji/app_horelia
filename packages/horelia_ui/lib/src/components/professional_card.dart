@@ -319,10 +319,7 @@ class HProfessionalOption extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: states.contains(WidgetState.pressed)
-              ? Color.alphaBlend(
-                  colors.ink.withValues(alpha: 0.04),
-                  colors.surface,
-                )
+              ? Color.alphaBlend(colors.pressed, colors.surface)
               : colors.surface,
           borderRadius: HoreliaRadii.cardLgRadius,
           boxShadow: [

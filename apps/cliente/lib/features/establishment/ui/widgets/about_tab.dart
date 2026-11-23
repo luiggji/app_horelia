@@ -312,9 +312,7 @@ class _HoursCardState extends State<_HoursCard> {
             constraints: const BoxConstraints(
               minHeight: HoreliaSizes.touchTarget,
             ),
-            color: states.contains(WidgetState.pressed)
-                ? colors.ink.withValues(alpha: 0.04)
-                : null,
+            color: states.contains(WidgetState.pressed) ? colors.pressed : null,
             padding: const EdgeInsets.symmetric(horizontal: HoreliaSpacing.s16),
             child: Row(
               spacing: HoreliaSpacing.s8,

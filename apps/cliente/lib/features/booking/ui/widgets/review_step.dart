@@ -81,7 +81,12 @@ class _ReviewStepState extends State<ReviewStep> {
             spacing: HoreliaSpacing.s8,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: EdgeInsets.only(
+                  top: HoreliaSpacing.onFirstLine(
+                    HoreliaSizes.iconSm,
+                    HoreliaTextStyles.body,
+                  ),
+                ),
                 child: Icon(
                   HoreliaIcons.info,
                   size: HoreliaSizes.iconSm,

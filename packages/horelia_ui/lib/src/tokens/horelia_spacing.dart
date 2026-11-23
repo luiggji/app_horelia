@@ -44,6 +44,16 @@ abstract final class HoreliaSpacing {
   /// The half steps, in order.
   static const List<double> halfSteps = [s6, s10, s14];
 
+  /// 2: the gap between two lines of text that belong together, as a name
+  /// and the note under it. Inside a component only.
+  static const double s2 = 2;
+
+  /// How far down an icon or a dot of [item] goes so it sits in the middle
+  /// of the first line of a text in [style]: 2 for an icon of 16 on the body
+  /// text, 3 for a dot of 14.
+  static double onFirstLine(double item, TextStyle style) =>
+      (style.fontSize! * style.height! - item) / 2;
+
   /// Side margin of list screens.
   static const double listMargin = s20;
 

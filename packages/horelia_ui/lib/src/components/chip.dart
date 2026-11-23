@@ -57,10 +57,7 @@ class HChip extends StatelessWidget {
         final background = selected
             ? (pressed ? colors.raspberryPressed : colors.raspberry)
             : (pressed
-                  ? Color.alphaBlend(
-                      colors.ink.withValues(alpha: 0.04),
-                      colors.surface,
-                    )
+                  ? Color.alphaBlend(colors.pressed, colors.surface)
                   : colors.surface);
         final chip = AnimatedContainer(
           duration: HoreliaMotion.of(context, HoreliaMotion.stateChange),

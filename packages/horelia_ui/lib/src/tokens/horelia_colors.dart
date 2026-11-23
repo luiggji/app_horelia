@@ -88,6 +88,10 @@ class HoreliaColors extends ThemeExtension<HoreliaColors> {
   /// Apoio: supporting text, captions and secondary icons.
   final Color muted;
 
+  /// The veil over a row, card or chip while it is pressed (DS-03,
+  /// "tocado"): ink at 4%.
+  Color get pressed => ink.withValues(alpha: 0.04);
+
   /// Cards, fields, bars and sheets.
   final Color surface;
 

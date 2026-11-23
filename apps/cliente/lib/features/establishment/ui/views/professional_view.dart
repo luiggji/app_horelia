@@ -193,7 +193,7 @@ class _ProfessionalContentState extends State<ProfessionalContent> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: HoreliaSpacing.s2),
                       Text(
                         professional.fullRole ?? professional.role,
                         textAlign: TextAlign.center,

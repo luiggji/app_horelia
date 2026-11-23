@@ -63,10 +63,7 @@ class HRoundButton extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: pressed
-                    ? Color.alphaBlend(
-                        colors.ink.withValues(alpha: 0.04),
-                        colors.surface,
-                      )
+                    ? Color.alphaBlend(colors.pressed, colors.surface)
                     : colors.surface,
                 border: outlined ? Border.all(color: colors.taupe) : null,
                 boxShadow: [

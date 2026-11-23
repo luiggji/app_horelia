@@ -314,7 +314,7 @@ class _CoverState extends State<_Cover> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: HoreliaSpacing.s2),
                       Text(
                         place.identity.tagline,
                         maxLines: 2,

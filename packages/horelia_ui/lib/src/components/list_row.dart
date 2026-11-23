@@ -99,9 +99,7 @@ class HListRow extends StatelessWidget {
               ? HoreliaSizes.listRowTwoLines
               : HoreliaSizes.listRowTwoLines + HoreliaSpacing.s12,
         ),
-        color: states.contains(WidgetState.pressed)
-            ? colors.ink.withValues(alpha: 0.04)
-            : null,
+        color: states.contains(WidgetState.pressed) ? colors.pressed : null,
         padding: EdgeInsetsDirectional.fromSTEB(
           image == null ? HoreliaSpacing.s16 : HoreliaSpacing.s12,
           HoreliaSpacing.s8,

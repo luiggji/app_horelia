@@ -70,9 +70,7 @@ class HNotificationRow extends StatelessWidget {
     Widget row(Set<WidgetState> states) => Stack(
       children: [
         Container(
-          color: states.contains(WidgetState.pressed)
-              ? colors.ink.withValues(alpha: 0.04)
-              : null,
+          color: states.contains(WidgetState.pressed) ? colors.pressed : null,
           padding: const EdgeInsets.symmetric(
             horizontal: HoreliaSpacing.s16,
             vertical: HoreliaSpacing.s14,

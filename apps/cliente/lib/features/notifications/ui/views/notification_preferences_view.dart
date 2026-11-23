@@ -201,7 +201,9 @@ class NotificationPreferencesContent extends StatelessWidget {
             children: [
               // 18 icon on the 20 line of the text.
               Padding(
-                padding: const EdgeInsets.only(top: 1),
+                padding: EdgeInsets.only(
+                  top: HoreliaSpacing.onFirstLine(18, HoreliaTextStyles.body),
+                ),
                 child: ExcludeSemantics(
                   child: Icon(
                     HoreliaIcons.quietHours,
