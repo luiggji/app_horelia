@@ -82,3 +82,44 @@ raiz):
 ```bash
 node tools/design/build_brand.cjs --favicon-only
 ```
+
+**Ícone.** O símbolo sobre um fundo ameixa com um brilho rosado, ocupando 82% da moldura
+que a pessoa vê. Para testar outro fundo (`rose`, `creme` ou `framboesa`), troque
+`ICON_BACKGROUND` no `build_brand.cjs` e rode os comandos acima de novo. No Android o
+ícone tem duas camadas (`app_icon_background.png` e `app_icon_foreground.png`); o
+gerador encolhe a camada do símbolo em 16% de cada lado, e o script já desconta isso.
+
+**Splash.** A do sistema mostra só o símbolo, com 144 dp, no centro exato da tela, sobre
+o off-white. A splash do app (CLI-01) começa desse mesmo quadro: o símbolo sobe para o
+lugar dele enquanto o nome, a frase e a barra aparecem; depois de 2 segundos a primeira
+tela entra por cima, esmaecendo. Com "reduzir movimento" nada se mexe. O app só desenha
+o primeiro quadro quando as imagens da splash estão carregadas, para não piscar entre a
+splash do sistema e a do app. Em modo debug a splash do sistema dura mais (o app demora
+a iniciar); no APK de `stg` e de `prod` ela passa rápido.
+
+## QA no celular com scrcpy e hot reload
+
+Para ver o app no celular e espelhar a tela no computador enquanto mexe no código:
+
+1. No celular, ligue as opções de desenvolvedor e a depuração USB. Em aparelhos Xiaomi
+   e parecidos, ligue também "Instalar via USB" (sem isso a instalação falha com
+   `INSTALL_FAILED_USER_RESTRICTED`). Conecte o cabo e aceite o aviso de depuração.
+2. Num terminal, espelhe a tela:
+
+   ```bash
+   scrcpy
+   ```
+
+3. Em outro terminal, dentro de `apps\cliente`, rode o app:
+
+   ```bash
+   fvm flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=config/dev.json
+   ```
+
+4. Com o app aberto, nesse segundo terminal: `r` aplica a mudança de código na hora
+   (hot reload, mantém a tela em que você está), `R` reinicia o app do começo (hot
+   restart, volta para a splash) e `q` encerra.
+
+O hot reload cobre telas, textos e cores. Mudança no ícone, na splash do sistema, em
+`config/dev.json` ou em arquivos do Android pede parar (`q`) e rodar de novo. O painel de
+demonstração (só em `dev` e `stg`) troca o cenário sem reiniciar.
