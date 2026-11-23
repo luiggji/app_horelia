@@ -54,6 +54,8 @@ Códigos de regra (`P0001`):
 | `invalid_membership_state` | desativar quem já está desativada, reativar quem já está ativa |
 | `invalid_duration` | acesso do suporte fora de 1 a 60 minutos |
 | `role_already_granted`, `role_not_granted` | papel da plataforma repetido ou inexistente |
+| `account_not_eligible` | papel da plataforma para uma conta com e-mail não confirmado ou de SSO |
+| `account_ambiguous` | o e-mail bate com mais de uma conta |
 | `audit_log_immutable` | qualquer tentativa de alterar, apagar ou truncar o histórico |
 | `platform_admin_exists` | o comando do primeiro admin, quando já há um admin ativo |
 
@@ -203,7 +205,7 @@ sempre `platform_admin`, mesmo que a pessoa também seja dona daquele salão.
 | `suspend_establishment(p_establishment_id uuid, p_reason text)` | `approved` → `suspended` | idem, com motivo | `reason_required`, `invalid_status_transition` |
 | `reactivate_establishment(p_establishment_id uuid)` | `suspended` → `approved` | idem | `invalid_status_transition` |
 | `get_establishment_review(p_establishment_id uuid)` | devolve os nomes das donas e em quantos outros salões o mesmo documento aparece (aviso da análise) | nenhum | |
-| `grant_platform_role(p_email text, p_role platform_role)` | dá `admin` ou `support` à conta daquele e-mail | `platform_role.granted` | `not_found`, `role_already_granted` |
+| `grant_platform_role(p_email text, p_role platform_role)` | dá `admin` ou `support` à única conta daquele e-mail, confirmado e sem SSO | `platform_role.granted` | `not_found`, `account_not_eligible`, `account_ambiguous`, `role_already_granted` |
 | `revoke_platform_role(p_profile_id uuid, p_role platform_role)` | retira o papel | `platform_role.revoked` | `role_not_granted` |
 
 ## Admin e suporte
@@ -234,7 +236,9 @@ sempre `platform_admin`, mesmo que a pessoa também seja dona daquele salão.
 ### `private.bootstrap_platform_admin(p_email text)`
 
 - Sem `GRANT` para nenhum papel da API: só roda no SQL Editor do painel do Supabase.
-- Dá o papel `admin` à conta daquele e-mail, se ainda não existe nenhum admin ativo.
+- Dá o papel `admin` à única conta daquele e-mail, confirmado e sem SSO, se ainda não
+  existe nenhum admin ativo (`platform_admin_exists`, `not_found`, `account_not_eligible`,
+  `account_ambiguous`).
 - **Histórico**: `platform_role.granted`, com a condição `system`.
 - É o "primeiro admin definido pelo dono fora do app" do FR-019. Passo a passo no
   [quickstart.md](../quickstart.md).

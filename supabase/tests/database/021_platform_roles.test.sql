@@ -2,7 +2,7 @@
 -- the establishments' roles.
 begin;
 
-select plan(25);
+select plan(29);
 
 select tests.create_user('admin@horelia.dev', 'Admin', 'b0000000-0000-4000-8000-000000000001');
 select tests.create_user('suporte@horelia.dev', 'Suporte', 'b0000000-0000-4000-8000-000000000002');
@@ -130,6 +130,29 @@ select results_eq(
   'granting and revoking are logged as admin actions'
 );
 
+-- A platform role goes only to one confirmed, non-SSO account.
+select tests.act_as_postgres();
+select tests.create_user('pendente@example.test', 'Pendente', 'b0000000-0000-4000-8000-000000000004');
+update auth.users set email_confirmed_at = null where id = 'b0000000-0000-4000-8000-000000000004';
+select tests.create_user('sso@example.test', 'SSO', 'b0000000-0000-4000-8000-000000000005');
+update auth.users set is_sso_user = true where id = 'b0000000-0000-4000-8000-000000000005';
+select tests.create_user('duplo@example.test', 'Duplo Um', 'b0000000-0000-4000-8000-000000000006');
+select tests.create_user('duplo2@example.test', 'Duplo Dois', 'b0000000-0000-4000-8000-000000000007');
+update auth.users set email = 'Duplo@example.test' where id = 'b0000000-0000-4000-8000-000000000007';
+select tests.act_as('b0000000-0000-4000-8000-000000000001');
+select throws_ok(
+  $$ select public.grant_platform_role('pendente@example.test', 'support') $$,
+  'P0001', 'account_not_eligible', 'an account with an unconfirmed e-mail gets no platform role'
+);
+select throws_ok(
+  $$ select public.grant_platform_role('sso@example.test', 'support') $$,
+  'P0001', 'account_not_eligible', 'nor a single sign-on account'
+);
+select throws_ok(
+  $$ select public.grant_platform_role('duplo@example.test', 'support') $$,
+  'P0001', 'account_ambiguous', 'nor an e-mail that matches two accounts'
+);
+
 -- The first admin, once, outside the app (quickstart.md).
 select tests.act_as('b0000000-0000-4000-8000-000000000003');
 select throws_ok(
@@ -145,6 +168,10 @@ update public.platform_roles set revoked_at = now() where role = 'admin';
 select throws_ok(
   $$ select private.bootstrap_platform_admin('ninguem@exemplo.com') $$,
   'P0002', 'not_found', 'the command needs an existing account'
+);
+select throws_ok(
+  $$ select private.bootstrap_platform_admin('pendente@example.test') $$,
+  'P0001', 'account_not_eligible', 'the first admin needs a confirmed e-mail too'
 );
 select lives_ok(
   $$ select private.bootstrap_platform_admin('Cliente@Exemplo.com') $$,

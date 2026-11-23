@@ -184,6 +184,37 @@ $$;
 -- whether an e-mail has an account.
 -- ---------------------------------------------------------------------------
 
+-- The one account a platform role can go to: that e-mail, confirmed, and not
+-- a single sign-on account. None at all: not_found. Only unconfirmed or SSO
+-- accounts: account_not_eligible. More than one: account_ambiguous.
+create function private.confirmed_account_id(p_email text)
+returns uuid
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_ids uuid[];
+begin
+  select array_agg(u.id) into v_ids
+  from auth.users u
+  where lower(u.email) = lower(btrim(p_email))
+    and u.email_confirmed_at is not null
+    and not u.is_sso_user;
+  if cardinality(v_ids) = 1 then
+    return v_ids[1];
+  end if;
+  if cardinality(v_ids) > 1 then
+    raise exception 'account_ambiguous';
+  end if;
+  if exists (select 1 from auth.users u where lower(u.email) = lower(btrim(p_email))) then
+    raise exception 'account_not_eligible';
+  end if;
+  raise exception 'not_found' using errcode = 'P0002';
+end;
+$$;
+
 create function public.grant_platform_role(p_email text, p_role public.platform_role)
 returns uuid
 language plpgsql
@@ -198,10 +229,7 @@ begin
   if v_uid is null or not private.is_platform_admin() then
     raise exception 'forbidden' using errcode = '42501';
   end if;
-  select u.id into v_profile from auth.users u where lower(u.email) = lower(btrim(p_email));
-  if not found then
-    raise exception 'not_found' using errcode = 'P0002';
-  end if;
+  v_profile := private.confirmed_account_id(p_email);
   if p_role is null then
     raise exception 'invalid_role';
   end if;
@@ -344,10 +372,7 @@ begin
   if exists (select 1 from public.platform_roles r where r.role = 'admin' and r.revoked_at is null) then
     raise exception 'platform_admin_exists';
   end if;
-  select u.id into v_profile from auth.users u where lower(u.email) = lower(btrim(p_email));
-  if not found then
-    raise exception 'not_found' using errcode = 'P0002';
-  end if;
+  v_profile := private.confirmed_account_id(p_email);
 
   perform private.set_audit_context('system');
   insert into public.platform_roles (profile_id, role) values (v_profile, 'admin') returning id into v_id;
