@@ -1,8 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
+import 'package:horelia_cliente/demo/demo_notifications.dart';
 import 'package:horelia_cliente/demo/demo_place_details.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/home/data/repositories/demo_home_repository.dart';
+import 'package:horelia_cliente/features/home/domain/entities/home_feed.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 import '../helpers/flow_e_fixtures.dart';
@@ -111,5 +117,160 @@ void main() {
         reason: place.name,
       );
     }
+  });
+
+  group('Início, Anteriores and the reminders tell the same story', () {
+    // Every day of a week, so a past day the place is closed (Sunday, or
+    // Monday at Ateliê Íris) is never chosen.
+    final clocks = [
+      for (var day = 0; day < 7; day++)
+        FixedClock(DateTime.utc(2026, 11, 9 + day, 13)),
+    ];
+
+    Future<HomeFeed> home(Clock clock) async {
+      final controller = DemoController(latency: Duration.zero, clock: clock)
+        ..session.value = DemoSession.signedIn;
+      addTearDown(controller.dispose);
+      final result = await DemoHomeRepository(controller).getHome();
+      return (result as Success<HomeFeed>).value;
+    }
+
+    int daysBetween(ZonedDateTime from, ZonedDateTime to) => DateTime.utc(
+      to.year,
+      to.month,
+      to.day,
+    ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+    Iterable<Appointment> doneAt(
+      DemoAppointments demo,
+      String placeSlug,
+      bool Function(String service) service,
+    ) => demo.appointments.where(
+      (appointment) =>
+          appointment.status == AppointmentStatus.completed &&
+          appointment.place.slug == placeSlug &&
+          appointment.services.any((line) => service(line.name)),
+    );
+
+    test(
+      'every "Agendar de novo" is a service she had at that place',
+      () async {
+        for (final clock in clocks) {
+          final now = clock.nowUtc();
+          final demo = DemoAppointments(now);
+          final feed = await home(clock);
+          expect(feed.bookAgain, isNotEmpty);
+          for (final suggestion in feed.bookAgain) {
+            final done = doneAt(
+              demo,
+              suggestion.placeSlug,
+              (service) => service == suggestion.serviceName,
+            );
+            expect(
+              done,
+              isNotEmpty,
+              reason: '${suggestion.serviceName} at ${suggestion.placeName}',
+            );
+            expect(
+              done.every((appointment) => appointment.start.utc.isBefore(now)),
+              isTrue,
+            );
+          }
+        }
+      },
+    );
+
+    test(
+      'the care reminder counts the days since the lashes she had',
+      () async {
+        for (final clock in clocks) {
+          final now = clock.nowUtc();
+          final demo = DemoAppointments(now);
+          final reminder = (await home(clock)).reminder!;
+          final lashes = doneAt(
+            demo,
+            reminder.placeSlug,
+            (service) => service.contains('cílios'),
+          ).toList();
+          expect(lashes, hasLength(1));
+          final today = ZonedDateTime.fromUtc(now, lashes.single.start.zone);
+          expect(
+            reminder.title,
+            'Seus cílios estão no ${daysBetween(lashes.single.start, today)}º '
+            'dia',
+          );
+
+          final care = DemoNotifications.all(
+            now,
+            read: const {},
+          ).singleWhere((item) => item.kind == NotificationKind.careReminder);
+          expect(care.placeSlug, reminder.placeSlug);
+          expect(
+            care.body,
+            startsWith(
+              'Faz ${daysBetween(lashes.single.start, care.sentAt)} dias.',
+            ),
+          );
+          expect(care.sentAt.isAfter(lashes.single.end), isTrue);
+        }
+      },
+    );
+
+    test('the reminder and the review are about the blow-dry she had', () {
+      for (final clock in clocks) {
+        final now = clock.nowUtc();
+        final demo = DemoAppointments(now);
+        final blowDry = doneAt(
+          demo,
+          DemoPlaces.espacoDalia.slug,
+          (service) => service == 'Escova modelada',
+        ).single;
+        final notifications = DemoNotifications.all(now, read: const {});
+        final reminder = notifications.singleWhere(
+          (item) => item.kind == NotificationKind.appointmentReminder,
+        );
+        final review = notifications.singleWhere(
+          (item) => item.kind == NotificationKind.reviewRequest,
+        );
+
+        // "Amanhã, às 16:00": sent the day before, at the same time.
+        expect(reminder.body, startsWith('Amanhã, às 16:00: Escova modelada'));
+        expect(reminder.sentAt, blowDry.start.plusDays(-1));
+        expect(blowDry.start.hour, 16);
+        // "Como foi?" comes after it ends and she has not rated it yet.
+        expect(review.body, contains('escova modelada'));
+        expect(review.sentAt.isAfter(blowDry.end), isTrue);
+        expect(review.sentAt.utc.isBefore(now), isTrue);
+        expect(blowDry.rating, isNull);
+        // The list stays newest first.
+        final sent = [for (final item in notifications) item.sentAt.utc];
+        expect(sent, [...sent]..sort((a, b) => b.compareTo(a)));
+      }
+    });
+
+    test('what she had took place on a day and at an hour the place opens', () {
+      for (final clock in clocks) {
+        final demo = DemoAppointments(clock.nowUtc());
+        for (final id in [
+          DemoAppointments.pastDaliaBlowDryId,
+          DemoAppointments.pastLashesId,
+          DemoAppointments.pastBrowsId,
+        ]) {
+          final appointment = demo.appointments.singleWhere(
+            (item) => item.id == id,
+          );
+          final day = DemoPlaceProfiles.byId(appointment.place.id)!.weekHours
+              .singleWhere(
+                (hours) => hours.weekday == appointment.start.weekday,
+              );
+          final opens = appointment.start.hour * 60 + appointment.start.minute;
+          final closes = appointment.end.hour * 60 + appointment.end.minute;
+          expect(day.isClosed, isFalse, reason: '$id on ${clock.nowUtc()}');
+          expect(opens, greaterThanOrEqualTo(day.opensAt!), reason: id);
+          expect(closes, lessThanOrEqualTo(day.closesAt!), reason: id);
+          expect(appointment.start.utc.isBefore(clock.nowUtc()), isTrue);
+        }
+      }
+    });
   });
 }

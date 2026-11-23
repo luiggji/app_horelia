@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
+import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
@@ -74,14 +75,23 @@ void main() {
       expect(
         [for (final appointment in past) appointment.id],
         [
+          DemoAppointments.pastDaliaBlowDryId,
           DemoAppointments.pastManicureId,
+          DemoAppointments.pastLashesId,
           DemoAppointments.pastStraighteningId,
+          DemoAppointments.pastBrowsId,
           DemoAppointments.pastCleansingId,
         ],
       );
       expect(past[0].canReview, isTrue);
-      expect(past[1].rating, 5);
-      expect(past[2].status, AppointmentStatus.cancelledByClient);
+      expect(past[0].start, november(10, 16));
+      expect(past[1].canReview, isTrue);
+      expect(
+        past[2].start,
+        ZonedDateTime.local(DemoPlaces.timeZone, 2026, 10, 24, 14),
+      );
+      expect(past[3].rating, 5);
+      expect(past[5].status, AppointmentStatus.cancelledByClient);
     });
 
     test('the next one is the one Início shows', () async {

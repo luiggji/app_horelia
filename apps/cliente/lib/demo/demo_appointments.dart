@@ -9,8 +9,9 @@ import 'package:horelia_core/horelia_core.dart';
 /// data-model.md). Dates are relative to the day the app opens, so they
 /// never look old: one appointment within a day (outside the notice to
 /// cancel), one in two days (within it, and the place asks whether she is
-/// coming), one at Ateliê Íris, a day on the waitlist and three past ones.
-/// Never real data.
+/// coming), one at Ateliê Íris, a day on the waitlist and six past ones:
+/// among them the services Início offers to book again and the lashes of
+/// its care reminder. Never real data.
 class DemoAppointments {
   DemoAppointments(DateTime nowUtc)
     : appointments = _appointments(nowUtc),
@@ -34,6 +35,31 @@ class DemoAppointments {
 
   /// Cancelled by her.
   static const String pastCleansingId = 'appointment-limpeza';
+
+  /// The blow-dry at Espaço Dália of the day before, not rated yet: the
+  /// first "Agendar de novo" of Início and the subject of the notifications
+  /// "Lembrete do seu horário" and "Como foi?".
+  static const String pastDaliaBlowDryId = 'appointment-escova-dalia';
+
+  /// The lash extension at Ateliê Íris of the care reminder of Início.
+  static const String pastLashesId = 'appointment-cilios';
+
+  /// The brows at Ateliê Íris, the second "Agendar de novo" of Início.
+  static const String pastBrowsId = 'appointment-sobrancelhas-anterior';
+
+  /// How many days ago the lashes were done (the care reminder of Início:
+  /// "Seus cílios estão no 18º dia").
+  static const int lashesDaysAgo = 18;
+
+  /// When the blow-dry at Espaço Dália was: the day before at 16:00, or the
+  /// last day before it that the place opened.
+  static ZonedDateTime pastDaliaBlowDryStart(DateTime nowUtc) =>
+      _atOpenDayBefore(nowUtc, espacoDalia, 1, 16);
+
+  /// When the lashes at Ateliê Íris were done: [lashesDaysAgo] days ago at
+  /// 14:00, or the last day before it that the place opened.
+  static ZonedDateTime pastLashesStart(DateTime nowUtc) =>
+      _atOpenDayBefore(nowUtc, atelieIris, lashesDaysAgo, 14);
 
   /// The day she is on the waitlist for.
   static const String waitlistId = 'waitlist-limpeza';
@@ -111,6 +137,23 @@ class DemoAppointments {
   ]) {
     final at = _at(nowUtc, days, hour, minute);
     return at.weekday == DateTime.sunday ? at.plusDays(1) : at;
+  }
+
+  /// [hour]:[minute] of the day [days] before today, or of the last day
+  /// before it that [place] opened.
+  static ZonedDateTime _atOpenDayBefore(
+    DateTime nowUtc,
+    AppointmentPlace place,
+    int days,
+    int hour, [
+    int minute = 0,
+  ]) {
+    final week = DemoPlaceProfiles.byId(place.id)!.weekHours;
+    var at = _at(nowUtc, -days, hour, minute);
+    while (week.any((day) => day.weekday == at.weekday && day.isClosed)) {
+      at = at.plusDays(-1);
+    }
+    return at;
   }
 
   /// The id of [name] in the team of [place], so the appointment takes her
@@ -206,6 +249,33 @@ class DemoAppointments {
         status: AppointmentStatus.completed,
         services: const [
           ('Manicure em gel', 'Bianca', 75, Money.fromReais(85)),
+        ],
+      ),
+      _appointment(
+        id: pastDaliaBlowDryId,
+        place: espacoDalia,
+        start: pastDaliaBlowDryStart(nowUtc),
+        status: AppointmentStatus.completed,
+        services: const [('Escova modelada', 'Carla', 45, Money.fromReais(65))],
+      ),
+      _appointment(
+        id: pastLashesId,
+        place: atelieIris,
+        start: pastLashesStart(nowUtc),
+        status: AppointmentStatus.completed,
+        rating: 5,
+        services: const [
+          ('Extensão de cílios', 'Íris Nogueira', 120, Money.fromReais(180)),
+        ],
+      ),
+      _appointment(
+        id: pastBrowsId,
+        place: atelieIris,
+        start: _atOpenDayBefore(nowUtc, atelieIris, 30, 15),
+        status: AppointmentStatus.completed,
+        rating: 5,
+        services: const [
+          ('Design de sobrancelhas', 'Íris Nogueira', 40, Money.fromReais(80)),
         ],
       ),
       _appointment(

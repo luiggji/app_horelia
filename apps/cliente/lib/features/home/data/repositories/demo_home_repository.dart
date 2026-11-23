@@ -66,8 +66,9 @@ class DemoHomeRepository implements HomeRepository {
           imageRef: DemoPlaces.browsPhoto,
         ),
       ],
+      // The lashes of the past appointment at Ateliê Íris.
       reminder: CareReminder(
-        title: 'Seus cílios estão no 18º dia',
+        title: 'Seus cílios estão no ${_lashesDay(now)}º dia',
         message:
             'O ${DemoPlaces.atelieIris.name} indica a manutenção a cada '
             '21 dias.',
@@ -75,6 +76,18 @@ class DemoHomeRepository implements HomeRepository {
       ),
     );
   });
+
+  /// Whole days from the day of the past lashes at Ateliê Íris to today, in
+  /// the zone of the place.
+  static int _lashesDay(DateTime now) {
+    final start = DemoAppointments.pastLashesStart(now);
+    final today = ZonedDateTime.fromUtc(now, start.zone);
+    return DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ).difference(DateTime.utc(start.year, start.month, start.day)).inDays;
+  }
 
   /// The soonest appointment still to come, with its first service.
   AppointmentSummary? _nextAppointment(DateTime now) {

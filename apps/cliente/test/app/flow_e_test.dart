@@ -166,7 +166,8 @@ void main() {
     expect(find.byType(CancelView), findsNothing);
     expect(find.byType(AppointmentDetailView), findsNothing);
     expect(find.byType(HPastAppointmentCard), findsNWidgets(4));
-    expect(find.text(l10n.appointmentStatusCancelledByYou), findsNWidgets(2));
+    // It opens the list; the one she cancelled before is further down.
+    expect(find.text(l10n.appointmentStatusCancelledByYou), findsOneWidget);
 
     // Today's appointment: less than 24 hours ahead.
     await tap(tester, find.text(l10n.appointmentsUpcoming));
@@ -188,8 +189,8 @@ void main() {
       findsAtLeastNWidgets(2),
     );
 
-    // A visit that happened: five stars.
-    await tap(tester, find.text(l10n.appointmentReview));
+    // A visit that happened, the blow-dry at Espaço Dália: five stars.
+    await tap(tester, find.text(l10n.appointmentReview).first);
     expect(find.byType(ReviewView), findsOneWidget);
     await tap(tester, find.bySemanticsLabel(l10n.reviewStar(5)));
     expect(find.text(l10n.reviewWord('r5')), findsOneWidget);
@@ -197,8 +198,10 @@ void main() {
     await tap(tester, find.text(l10n.reviewSend));
 
     expect(find.byType(ReviewView), findsNothing);
-    expect(find.text(l10n.appointmentReview), findsNothing);
-    expect(find.text(l10n.appointmentReviewed), findsNWidgets(2));
+    // The manicure of last week still waits for her stars.
+    expect(find.text(l10n.appointmentReview), findsOneWidget);
+    // The blow-dry, the lashes, the straightening and the brows.
+    expect(find.text(l10n.appointmentReviewed), findsNWidgets(4));
   });
 
   testWidgets('prefers to reschedule from the cancel sheet, and loses the '

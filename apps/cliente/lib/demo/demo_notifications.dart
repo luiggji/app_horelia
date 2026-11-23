@@ -44,6 +44,16 @@ abstract final class DemoNotifications {
     const studio = DemoPlaces.studioBelaFlor;
     const dalia = DemoPlaces.espacoDalia;
     const iris = DemoPlaces.atelieIris;
+    // The reminder and the review ask about the past blow-dry at Dália; the
+    // care reminder counts the days since the past lashes at Íris.
+    final blowDry = DemoAppointments.pastDaliaBlowDryStart(now);
+    final careSent = daysAgo(4, 10);
+    final lashes = DemoAppointments.pastLashesStart(now);
+    final lashesDays = DateTime.utc(
+      careSent.year,
+      careSent.month,
+      careSent.day,
+    ).difference(DateTime.utc(lashes.year, lashes.month, lashes.day)).inDays;
     return [
       NotificationItem(
         id: confirmed,
@@ -71,7 +81,7 @@ abstract final class DemoNotifications {
         kind: NotificationKind.reviewRequest,
         title: 'Como foi?',
         body: 'Conte como foi a sua escova modelada no ${dalia.name}.',
-        sentAt: daysAgo(1, 18, 30),
+        sentAt: blowDry.add(const Duration(hours: 2, minutes: 30)),
         placeSlug: dalia.slug,
       ),
       NotificationItem(
@@ -79,15 +89,17 @@ abstract final class DemoNotifications {
         kind: NotificationKind.appointmentReminder,
         title: 'Lembrete do seu horário',
         body: 'Amanhã, às 16:00: Escova modelada no ${dalia.name}.',
-        sentAt: daysAgo(2, 16),
+        sentAt: blowDry.plusDays(-1),
         placeSlug: dalia.slug,
       ),
       NotificationItem(
         id: care,
         kind: NotificationKind.careReminder,
         title: 'Hora de cuidar dos cílios',
-        body: 'Faz 18 dias. O ${iris.name} indica a manutenção a cada 21.',
-        sentAt: daysAgo(4, 10),
+        body:
+            'Faz $lashesDays dias. O ${iris.name} indica a manutenção a '
+            'cada 21.',
+        sentAt: careSent,
         placeSlug: iris.slug,
       ),
     ].map((item) => item.copyWith(read: read.contains(item.id))).toList();
