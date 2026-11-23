@@ -42,9 +42,16 @@ const FRAME = { x: -6, y: -6.5, size: 1000 };
 // written for the tile a person sees (percentages of its side), topmost first,
 // as in CSS: a radial gradient (radii, centre, stops) or a linear one (angle,
 // stops).
-const ICON_BACKGROUND = 'ameixa';
+const ICON_BACKGROUND = 'rose';
 const ICON_BACKGROUNDS = {
-  // Plum with a soft pink glow behind the flower: the symbol stands out most.
+  // Light rosé, the owner's choice: a tone deeper than the first proposal,
+  // still light enough for the pale petals and the white outline to show.
+  rose: [{ radial: [120, 120, 30, 20], stops: [['#FDF1F3', 0], ['#F8D6DF', 55], ['#EFB7C8', 100]] }],
+  // The first proposal, lighter, and one tone deeper than the choice.
+  roseClaro: [{ radial: [120, 120, 30, 20], stops: [['#FFFDFB', 0], ['#FCE7EC', 55], ['#F6C9D6', 100]] }],
+  roseForte: [{ radial: [120, 120, 30, 20], stops: [['#FBE6EA', 0], ['#F3C3D0', 55], ['#E6A1B7', 100]] }],
+  creme: [{ radial: [75, 75, 50, 46], stops: [['#FFFFFF', 0], ['#FBF3F0', 60], ['#F3E4E2', 100]] }],
+  // Dark options, set aside by the owner.
   ameixa: [
     { radial: [70, 70, 50, 46], stops: [['rgba(214,116,152,.55)', 0], ['rgba(214,116,152,0)', 100]] },
     { linear: 150, stops: [['#7C3F60', 0], ['#5A2C47', 50], ['#3D1F33', 100]] },
@@ -53,8 +60,6 @@ const ICON_BACKGROUNDS = {
     { radial: [70, 70, 50, 45], stops: [['rgba(255,214,226,.45)', 0], ['rgba(255,214,226,0)', 100]] },
     { linear: 150, stops: [['#CE5580', 0], ['#B63B64', 50], ['#8E2449', 100]] },
   ],
-  rose: [{ radial: [120, 120, 30, 20], stops: [['#FFFDFB', 0], ['#FCE7EC', 55], ['#F6C9D6', 100]] }],
-  creme: [{ radial: [75, 75, 50, 46], stops: [['#FFFFFF', 0], ['#FBF3F0', 60], ['#F3E4E2', 100]] }],
 };
 
 // Side of the symbol's frame, as a share of the tile a person sees. The
