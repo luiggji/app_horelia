@@ -231,6 +231,7 @@ void main() {
       when(() => viewModel.state).thenReturn(const PlaceState.loading());
       await pump(tester);
 
+      await tester.pump(HoreliaMotion.loadingDelay);
       expect(find.bySemanticsLabel('Abrindo o lugar'), findsOneWidget);
       expect(find.byType(HSkeleton), findsWidgets);
 
@@ -535,6 +536,7 @@ void main() {
     ) async {
       when(() => services.state).thenReturn(const ServicesState.loading());
       await pump(tester);
+      await tester.pump(HoreliaMotion.loadingDelay);
       expect(find.bySemanticsLabel('Carregando'), findsOneWidget);
 
       when(() => services.state).thenReturn(const ServicesState.empty());
@@ -596,6 +598,7 @@ void main() {
     ) async {
       when(() => team.state).thenReturn(const TeamState.loading());
       await pump(tester, tab: PlaceTab.team);
+      await tester.pump(HoreliaMotion.loadingDelay);
       expect(find.bySemanticsLabel('Carregando'), findsOneWidget);
 
       when(() => team.state).thenReturn(const TeamState.empty());
@@ -689,6 +692,7 @@ void main() {
     ) async {
       when(() => reviews.state).thenReturn(const ReviewsState.loading());
       await pump(tester, tab: PlaceTab.reviews);
+      await tester.pump(HoreliaMotion.loadingDelay);
       expect(find.bySemanticsLabel('Carregando'), findsOneWidget);
 
       when(() => reviews.state)

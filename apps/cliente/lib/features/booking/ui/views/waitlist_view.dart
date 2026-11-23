@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/content_skeleton.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
@@ -90,12 +91,8 @@ class WaitlistContent extends StatelessWidget {
           body: SafeArea(
             bottom: false,
             child: switch (state) {
-              WaitlistInitial() ||
-              WaitlistLoading() ||
-              WaitlistDone() => _plain(
-                context,
-                Center(child: HBrandLoader(semanticLabel: l10n.loading)),
-              ),
+              WaitlistInitial() || WaitlistLoading() || WaitlistDone() =>
+                _plain(context, _WaitlistSkeleton(label: l10n.loading)),
               WaitlistFailure(:final failure) => _plain(
                 context,
                 _failure(context, l10n, failure),
@@ -417,4 +414,43 @@ class _RequestLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lista de espera while the booking loads: the place, the title, and the
+/// chips of the days and of the periods, where they will be.
+class _WaitlistSkeleton extends StatelessWidget {
+  const _WaitlistSkeleton({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => ContentSkeleton(
+    label: label,
+    blocks: const [
+      HSkeleton(
+        height: HoreliaSkeletonSizes.bookingHeader,
+        borderRadius: HoreliaRadii.cardRadius,
+      ),
+      SizedBox(height: HoreliaSpacing.s20),
+      SkeletonLine(widthFactor: 0.5, height: HoreliaSkeletonSizes.title),
+      SizedBox(height: HoreliaSpacing.s12),
+      SkeletonLine(widthFactor: 0.85),
+      SizedBox(height: HoreliaSpacing.s24),
+      SkeletonLine(widthFactor: 0.35, height: HoreliaSkeletonSizes.label),
+      SizedBox(height: HoreliaSpacing.s12),
+      SkeletonLine(
+        widthFactor: 0.9,
+        height: HoreliaSizes.chipFilter,
+        borderRadius: HoreliaRadii.pillRadius,
+      ),
+      SizedBox(height: HoreliaSpacing.s24),
+      SkeletonLine(widthFactor: 0.35, height: HoreliaSkeletonSizes.label),
+      SizedBox(height: HoreliaSpacing.s12),
+      SkeletonLine(
+        widthFactor: 0.7,
+        height: HoreliaSizes.chipFilter,
+        borderRadius: HoreliaRadii.pillRadius,
+      ),
+    ],
+  );
 }

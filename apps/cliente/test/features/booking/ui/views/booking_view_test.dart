@@ -94,6 +94,7 @@ void main() {
     expect(args?.slug, belaFlor.slug);
     expect(args?.serviceCodes, ['escova', 'manicure']);
     expect(args?.professionalId, 'ana');
+    await tester.pump(HoreliaMotion.loadingDelay);
     expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
   });
 
@@ -254,6 +255,7 @@ void main() {
     ) async {
       show(bookingReady(step: BookingStep.schedule, monthLoading: true));
       await open(tester);
+      await tester.pump(HoreliaMotion.loadingDelay);
       expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
 
       show(bookingReady(step: BookingStep.schedule, failure: offline));
@@ -302,6 +304,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await open(tester);
       expect(find.text(l10n.reschedulePickSlot), findsOneWidget);
+      await tester.pump(HoreliaMotion.loadingDelay);
       expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
     });
 

@@ -7,6 +7,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/content_skeleton.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/cancel_state.dart';
@@ -84,7 +85,31 @@ class CancelContent extends StatelessWidget {
             children: [
               SizedBox(
                 height: HoreliaSkeletonSizes.sheet,
-                child: HLoadingView(message: l10n.loading),
+                child: ContentSkeleton(
+                  label: l10n.loading,
+                  padding: const EdgeInsets.only(top: HoreliaSpacing.s12),
+                  blocks: const [
+                    SkeletonLine(
+                      widthFactor: 0.6,
+                      height: HoreliaSkeletonSizes.title,
+                    ),
+                    SizedBox(height: HoreliaSpacing.s12),
+                    SkeletonLine(widthFactor: 0.9),
+                    SizedBox(height: HoreliaSpacing.s8),
+                    SkeletonLine(widthFactor: 0.7),
+                    SizedBox(height: HoreliaSpacing.s24),
+                    HSkeleton(
+                      height: HoreliaSizes.control,
+                      borderRadius: HoreliaRadii.pillRadius,
+                    ),
+                    SizedBox(height: HoreliaSpacing.s16),
+                    SkeletonLine(
+                      widthFactor: 0.4,
+                      height: HoreliaSkeletonSizes.label,
+                      centered: true,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

@@ -7,6 +7,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/content_skeleton.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_state.dart';
@@ -63,7 +64,28 @@ class ReminderContent extends StatelessWidget {
           children: [
             SizedBox(
               height: HoreliaSkeletonSizes.sheet,
-              child: HLoadingView(message: l10n.loading),
+              child: ContentSkeleton(
+                label: l10n.loading,
+                padding: const EdgeInsets.only(top: HoreliaSpacing.s12),
+                blocks: const [
+                  SkeletonLine(
+                    widthFactor: 0.6,
+                    height: HoreliaSkeletonSizes.title,
+                  ),
+                  SizedBox(height: HoreliaSpacing.s12),
+                  SkeletonLine(widthFactor: 0.8),
+                  SizedBox(height: HoreliaSpacing.s20),
+                  HSkeleton(
+                    height: HoreliaSizes.listRow,
+                    borderRadius: HoreliaRadii.cardRadius,
+                  ),
+                  SizedBox(height: HoreliaSpacing.s8),
+                  HSkeleton(
+                    height: HoreliaSizes.listRow,
+                    borderRadius: HoreliaRadii.cardRadius,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

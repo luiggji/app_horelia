@@ -401,29 +401,31 @@ class _Skeleton extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    liveRegion: true,
-    child: ExcludeSemantics(
-      child: ListView(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          HoreliaSpacing.listMargin,
-          HoreliaSpacing.s8,
-          HoreliaSpacing.listMargin,
-          HoreliaSpacing.s24,
+  Widget build(BuildContext context) => HDelayedLoading(
+    child: Semantics(
+      label: label,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            HoreliaSpacing.listMargin,
+            HoreliaSpacing.s8,
+            HoreliaSpacing.listMargin,
+            HoreliaSpacing.s24,
+          ),
+          children: const [
+            HSkeleton(
+              height: HoreliaSkeletonSizes.ticket,
+              borderRadius: HoreliaRadii.cardLgRadius,
+            ),
+            SizedBox(height: HoreliaSpacing.s12),
+            HSkeleton(
+              height: HoreliaSkeletonSizes.rowsGroup,
+              borderRadius: HoreliaRadii.cardRadius,
+            ),
+          ],
         ),
-        children: const [
-          HSkeleton(
-            height: HoreliaSkeletonSizes.ticket,
-            borderRadius: HoreliaRadii.cardLgRadius,
-          ),
-          SizedBox(height: HoreliaSpacing.s12),
-          HSkeleton(
-            height: HoreliaSkeletonSizes.rowsGroup,
-            borderRadius: HoreliaRadii.cardRadius,
-          ),
-        ],
       ),
     ),
   );

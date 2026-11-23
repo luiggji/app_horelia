@@ -146,52 +146,54 @@ class _FavoritesSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
-    return Semantics(
-      label: label,
-      liveRegion: true,
-      child: ExcludeSemantics(
-        child: ListView.separated(
-          physics: const NeverScrollableScrollPhysics(),
-          padding: _listPadding,
-          itemCount: 3,
-          separatorBuilder: (_, _) =>
-              const SizedBox(height: HoreliaSpacing.s12),
-          itemBuilder: (_, _) => Container(
-            padding: const EdgeInsets.all(HoreliaSpacing.s12),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: HoreliaRadii.cardRadius,
-              boxShadow: HoreliaShadows.card,
-            ),
-            child: const Row(
-              spacing: HoreliaSpacing.s14,
-              children: [
-                HSkeleton(
-                  width: 96,
-                  height: 96,
-                  borderRadius: HoreliaRadii.thumbRadius,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: HoreliaSpacing.s10,
-                    children: [
-                      FractionallySizedBox(
-                        widthFactor: 0.7,
-                        child: HSkeleton(),
-                      ),
-                      FractionallySizedBox(
-                        widthFactor: 0.9,
-                        child: HSkeleton(height: HoreliaSkeletonSizes.line),
-                      ),
-                      FractionallySizedBox(
-                        widthFactor: 0.5,
-                        child: HSkeleton(height: HoreliaSkeletonSizes.line),
-                      ),
-                    ],
+    return HDelayedLoading(
+      child: Semantics(
+        label: label,
+        liveRegion: true,
+        child: ExcludeSemantics(
+          child: ListView.separated(
+            physics: const NeverScrollableScrollPhysics(),
+            padding: _listPadding,
+            itemCount: 3,
+            separatorBuilder: (_, _) =>
+                const SizedBox(height: HoreliaSpacing.s12),
+            itemBuilder: (_, _) => Container(
+              padding: const EdgeInsets.all(HoreliaSpacing.s12),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: HoreliaRadii.cardRadius,
+                boxShadow: HoreliaShadows.card,
+              ),
+              child: const Row(
+                spacing: HoreliaSpacing.s14,
+                children: [
+                  HSkeleton(
+                    width: 96,
+                    height: 96,
+                    borderRadius: HoreliaRadii.thumbRadius,
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: HoreliaSpacing.s10,
+                      children: [
+                        FractionallySizedBox(
+                          widthFactor: 0.7,
+                          child: HSkeleton(),
+                        ),
+                        FractionallySizedBox(
+                          widthFactor: 0.9,
+                          child: HSkeleton(height: HoreliaSkeletonSizes.line),
+                        ),
+                        FractionallySizedBox(
+                          widthFactor: 0.5,
+                          child: HSkeleton(height: HoreliaSkeletonSizes.line),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

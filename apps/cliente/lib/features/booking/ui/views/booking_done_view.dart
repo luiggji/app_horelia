@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/content_skeleton.dart';
 import 'package:horelia_cliente/app/widgets/external_link_notice.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
@@ -92,9 +93,7 @@ class BookingDoneContent extends StatelessWidget {
                 ),
               AppointmentDetailInitial() ||
               AppointmentDetailLoading() ||
-              AppointmentDetailSuccess() => Center(
-                child: HBrandLoader(semanticLabel: l10n.loading),
-              ),
+              AppointmentDetailSuccess() => _DoneSkeleton(label: l10n.loading),
               // A guest is invited to sign in, and it loads again after.
               AppointmentDetailFailure(:final failure) => FailureView(
                 failure: failure,
@@ -295,4 +294,55 @@ class _Actions extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Horário marcado!" while the appointment loads: the badge, the title, the
+/// message, the ticket and the reminder, where they will be.
+class _DoneSkeleton extends StatelessWidget {
+  const _DoneSkeleton({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => ContentSkeleton(
+    label: label,
+    padding: const EdgeInsets.fromLTRB(
+      HoreliaSpacing.listMargin,
+      HoreliaSpacing.s24,
+      HoreliaSpacing.listMargin,
+      HoreliaSpacing.s24,
+    ),
+    blocks: [
+      SizedBox.fromSize(
+        size: HResultBadge.size,
+        child: const Center(
+          child: HSkeleton(
+            width: HResultBadge.circle,
+            height: HResultBadge.circle,
+            borderRadius: HoreliaRadii.pillRadius,
+          ),
+        ),
+      ),
+      const SizedBox(height: HoreliaSpacing.s12),
+      const SkeletonLine(
+        widthFactor: 0.6,
+        height: HoreliaSkeletonSizes.title,
+        centered: true,
+      ),
+      const SizedBox(height: HoreliaSpacing.s12),
+      const SkeletonLine(widthFactor: 0.8, centered: true),
+      const SizedBox(height: HoreliaSpacing.s8),
+      const SkeletonLine(widthFactor: 0.5, centered: true),
+      const SizedBox(height: HoreliaSpacing.s20),
+      const HSkeleton(
+        height: HoreliaSkeletonSizes.ticket,
+        borderRadius: HoreliaRadii.cardLgRadius,
+      ),
+      const SizedBox(height: HoreliaSpacing.s12),
+      const HSkeleton(
+        height: HoreliaSizes.listRowTwoLines,
+        borderRadius: HoreliaRadii.cardRadius,
+      ),
+    ],
+  );
 }

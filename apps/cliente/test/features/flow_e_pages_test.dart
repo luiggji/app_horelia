@@ -270,6 +270,35 @@ void main() {
       ),
     );
 
+    // While they load, the shape of what is coming (DS-01; no board).
+    pageGolden(
+      'cli_42_cancel_loading',
+      page: () => _sheet(
+        _provide<CancelViewModel>(
+          _showing(_Cancel(), const CancelState.loading()),
+          CancelContent(id: blowDry.id, clock: _clock),
+        ),
+      ),
+    );
+
+    pageGolden(
+      'cli_44_review_loading',
+      page: () => _provide<ReviewViewModel>(
+        _showing(_Review(), const ReviewState.loading()),
+        const ReviewContent(),
+      ),
+    );
+
+    pageGolden(
+      'cli_46_reminder_loading',
+      page: () => _sheet(
+        _provide<ReminderViewModel>(
+          _showing(_Reminder(), const ReminderState.loading()),
+          ReminderContent(id: blowDry.id),
+        ),
+      ),
+    );
+
     pageGolden(
       'cli_45_appointments_empty',
       page: () =>

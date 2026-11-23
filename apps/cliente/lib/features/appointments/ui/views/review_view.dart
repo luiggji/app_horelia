@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/content_skeleton.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/review_state.dart';
@@ -97,7 +98,7 @@ class _ReviewContentState extends State<ReviewContent> {
                       child: switch (state) {
                         ReviewInitial() ||
                         ReviewLoading() ||
-                        ReviewDone() => HLoadingView(message: l10n.loading),
+                        ReviewDone() => _ReviewSkeleton(label: l10n.loading),
                         ReviewFailure(:final failure) => _failure(
                           l10n,
                           failure,
@@ -301,4 +302,50 @@ class _ReviewContentState extends State<ReviewContent> {
       ],
     );
   }
+}
+
+/// Avaliar while the appointment loads: the title, the place, the stars and
+/// the comment, where they will be.
+class _ReviewSkeleton extends StatelessWidget {
+  const _ReviewSkeleton({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => ContentSkeleton(
+    label: label,
+    padding: const EdgeInsets.fromLTRB(
+      HoreliaSpacing.listMargin,
+      0,
+      HoreliaSpacing.listMargin,
+      HoreliaSpacing.s24,
+    ),
+    blocks: const [
+      SkeletonLine(
+        widthFactor: 0.6,
+        height: HoreliaSkeletonSizes.title,
+        centered: true,
+      ),
+      SizedBox(height: HoreliaSpacing.s12),
+      SkeletonLine(
+        widthFactor: 0.5,
+        height: HoreliaSkeletonSizes.label,
+        centered: true,
+      ),
+      SizedBox(height: HoreliaSpacing.s24),
+      SkeletonLine(
+        widthFactor: 0.7,
+        height: HoreliaSizes.touchTarget,
+        centered: true,
+        borderRadius: HoreliaRadii.pillRadius,
+      ),
+      SizedBox(height: HoreliaSpacing.s24),
+      SkeletonLine(widthFactor: 0.55, height: HoreliaSkeletonSizes.label),
+      SizedBox(height: HoreliaSpacing.s12),
+      HSkeleton(
+        height: HoreliaSkeletonSizes.reviewCard,
+        borderRadius: HoreliaRadii.cardRadius,
+      ),
+    ],
+  );
 }

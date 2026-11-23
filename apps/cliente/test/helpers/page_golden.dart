@@ -112,4 +112,6 @@ Future<void> _precacheAndPump(WidgetTester tester) async {
     }
   });
   await tester.pump();
+  // A screen that loads shows its skeleton only after a moment (DS-01).
+  await tester.pump(HoreliaMotion.loadingDelay);
 }

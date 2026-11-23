@@ -136,6 +136,7 @@ void main() {
     await tester.pumpRouted(const DiscoverView());
 
     expect(find.byType(HPlaceCardSkeleton), findsWidgets);
+    await tester.pump(HoreliaMotion.loadingDelay);
     expect(find.bySemanticsLabel(l10n.discoverSearching), findsOneWidget);
     expect(find.byType(HPlaceCard), findsNothing);
   });

@@ -474,40 +474,42 @@ class _PlaceLoadingView extends StatelessWidget {
     return Scaffold(
       backgroundColor: HoreliaColors.of(context).offWhite,
       appBar: HTopBar.inner(title: '', onBack: () => _leavePlace(context)),
-      body: Semantics(
-        label: l10n.placeLoading,
-        child: const SingleChildScrollView(
-          physics: NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            HoreliaSpacing.s20,
-            HoreliaSpacing.s8,
-            HoreliaSpacing.s20,
-            HoreliaSpacing.s24,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: HoreliaSpacing.s12,
-            children: [
-              HSkeleton(
-                height: HoreliaSkeletonSizes.cover,
-                borderRadius: HoreliaRadii.cardRadius,
-              ),
-              HSkeleton(width: 200, height: 20),
-              HSkeleton(width: 240),
-              SizedBox(height: HoreliaSpacing.s8),
-              HSkeleton(
-                height: HoreliaSkeletonSizes.serviceCard,
-                borderRadius: HoreliaRadii.cardRadius,
-              ),
-              HSkeleton(
-                height: HoreliaSkeletonSizes.serviceCard,
-                borderRadius: HoreliaRadii.cardRadius,
-              ),
-              HSkeleton(
-                height: HoreliaSkeletonSizes.serviceCard,
-                borderRadius: HoreliaRadii.cardRadius,
-              ),
-            ],
+      body: HDelayedLoading(
+        child: Semantics(
+          label: l10n.placeLoading,
+          child: const SingleChildScrollView(
+            physics: NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+              HoreliaSpacing.s20,
+              HoreliaSpacing.s8,
+              HoreliaSpacing.s20,
+              HoreliaSpacing.s24,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: HoreliaSpacing.s12,
+              children: [
+                HSkeleton(
+                  height: HoreliaSkeletonSizes.cover,
+                  borderRadius: HoreliaRadii.cardRadius,
+                ),
+                HSkeleton(width: 200, height: 20),
+                HSkeleton(width: 240),
+                SizedBox(height: HoreliaSpacing.s8),
+                HSkeleton(
+                  height: HoreliaSkeletonSizes.serviceCard,
+                  borderRadius: HoreliaRadii.cardRadius,
+                ),
+                HSkeleton(
+                  height: HoreliaSkeletonSizes.serviceCard,
+                  borderRadius: HoreliaRadii.cardRadius,
+                ),
+                HSkeleton(
+                  height: HoreliaSkeletonSizes.serviceCard,
+                  borderRadius: HoreliaRadii.cardRadius,
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -164,6 +164,7 @@ void main() {
     await tester.pumpRouted(const SearchView());
 
     expect(find.byType(HSkeleton), findsWidgets);
+    await tester.pump(HoreliaMotion.loadingDelay);
     expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
   });
 

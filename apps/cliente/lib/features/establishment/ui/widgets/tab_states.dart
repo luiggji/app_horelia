@@ -67,28 +67,30 @@ class TabSkeleton extends StatelessWidget {
   final int cards;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: AppLocalizations.of(context).loading,
-    liveRegion: true,
-    child: ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          HoreliaSpacing.s20,
-          HoreliaSpacing.s16,
-          HoreliaSpacing.s20,
-          HoreliaSpacing.s24,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: HoreliaSpacing.s12,
-          children: [
-            const HSkeleton(width: 120, height: HoreliaSkeletonSizes.label),
-            for (var i = 0; i < cards; i++)
-              HSkeleton(
-                height: cardHeight,
-                borderRadius: HoreliaRadii.cardRadius,
-              ),
-          ],
+  Widget build(BuildContext context) => HDelayedLoading(
+    child: Semantics(
+      label: AppLocalizations.of(context).loading,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            HoreliaSpacing.s20,
+            HoreliaSpacing.s16,
+            HoreliaSpacing.s20,
+            HoreliaSpacing.s24,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: HoreliaSpacing.s12,
+            children: [
+              const HSkeleton(width: 120, height: HoreliaSkeletonSizes.label),
+              for (var i = 0; i < cards; i++)
+                HSkeleton(
+                  height: cardHeight,
+                  borderRadius: HoreliaRadii.cardRadius,
+                ),
+            ],
+          ),
         ),
       ),
     ),

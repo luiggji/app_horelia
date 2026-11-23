@@ -252,7 +252,9 @@ class _DiscoverContentState extends State<DiscoverContent> {
         l10n.placesCount(results.total),
         style: HoreliaTextStyles.body.copyWith(color: colors.muted),
       ),
-      DiscoverLoading() => const HSkeleton(width: 72, height: 12),
+      DiscoverLoading() => const HDelayedLoading(
+        child: HSkeleton(width: 72, height: 12),
+      ),
       _ => null,
     };
     if (city == null && count == null || state is DiscoverFailure) {
@@ -307,16 +309,18 @@ class _DiscoverContentState extends State<DiscoverContent> {
     );
     switch (state) {
       case DiscoverInitial() || DiscoverLoading():
-        return Semantics(
-          label: l10n.discoverSearching,
-          liveRegion: true,
-          child: ListView.separated(
-            physics: const NeverScrollableScrollPhysics(),
-            padding: listPadding,
-            itemCount: 3,
-            separatorBuilder: (_, _) =>
-                const SizedBox(height: HoreliaSpacing.s16),
-            itemBuilder: (_, _) => const HPlaceCardSkeleton(),
+        return HDelayedLoading(
+          child: Semantics(
+            label: l10n.discoverSearching,
+            liveRegion: true,
+            child: ListView.separated(
+              physics: const NeverScrollableScrollPhysics(),
+              padding: listPadding,
+              itemCount: 3,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: HoreliaSpacing.s16),
+              itemBuilder: (_, _) => const HPlaceCardSkeleton(),
+            ),
           ),
         );
       case DiscoverSuccess(:final results, :final selectedPlaceId):

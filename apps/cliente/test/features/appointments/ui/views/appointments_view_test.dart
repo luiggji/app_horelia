@@ -49,6 +49,7 @@ void main() {
 
     verify(() => viewModel.load()).called(1);
     expect(find.byType(HSkeleton), findsNWidgets(2));
+    await tester.pump(HoreliaMotion.loadingDelay);
     expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
     expect(find.text(l10n.tabAppointments), findsOneWidget);
   });

@@ -70,6 +70,7 @@ void main() {
     await open(tester);
 
     verify(() => viewModel.load()).called(1);
+    await tester.pump(HoreliaMotion.loadingDelay);
     expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
     expect(find.byType(HMonthCalendar), findsNothing);
     expect(find.byType(HActionBar), findsNothing);

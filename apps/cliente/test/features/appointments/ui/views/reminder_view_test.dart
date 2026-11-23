@@ -49,12 +49,15 @@ void main() {
     ),
   );
 
-  testWidgets('shows the loader while the appointment loads', (tester) async {
+  testWidgets('shows the skeleton while the appointment loads', (tester) async {
     show(const ReminderState.loading());
     await open(tester);
 
     verify(() => viewModel.load()).called(1);
-    expect(find.byType(HLoadingView), findsOneWidget);
+    await tester.pump(HoreliaMotion.loadingDelay);
+    expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+    expect(find.byType(HSkeleton), findsWidgets);
+    expect(find.byType(HLoadingView), findsNothing);
   });
 
   testWidgets('offers a retry when it fails', (tester) async {

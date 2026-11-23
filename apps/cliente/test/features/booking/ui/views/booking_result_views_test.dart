@@ -86,7 +86,12 @@ void main() {
       await open(tester);
 
       verify(() => viewModel.load()).called(1);
+      // A quick answer shows nothing; a slow one, the shape of the result.
+      expect(find.bySemanticsLabel(l10n.loading), findsNothing);
+      await tester.pump(HoreliaMotion.loadingDelay);
       expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+      expect(find.byType(HSkeleton), findsWidgets);
+      expect(find.byType(HBrandLoader), findsNothing);
     });
 
     testWidgets('offers to try again, or the list when it is not hers', (
@@ -256,7 +261,10 @@ void main() {
       expect(args?.slug, belaFlor.slug);
       expect(args?.serviceCodes, ['escova', 'manicure']);
       expect(args?.dayUtc, november(14).utc);
+      await tester.pump(HoreliaMotion.loadingDelay);
       expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+      expect(find.byType(HSkeleton), findsWidgets);
+      expect(find.byType(HBrandLoader), findsNothing);
     });
 
     testWidgets('offers to try again, or Descobrir when the place is gone', (

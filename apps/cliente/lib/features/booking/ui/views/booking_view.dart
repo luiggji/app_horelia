@@ -254,30 +254,34 @@ class _Skeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Plain(
     onBack: onBack,
-    child: Semantics(
-      label: label,
-      liveRegion: true,
-      child: const ExcludeSemantics(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: HoreliaSpacing.listMargin),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FractionallySizedBox(
-                widthFactor: 0.6,
-                child: HSkeleton(height: HoreliaSkeletonSizes.title),
-              ),
-              SizedBox(height: HoreliaSpacing.s20),
-              HSkeleton(
-                height: HoreliaSkeletonSizes.bookingHeader,
-                borderRadius: HoreliaRadii.cardRadius,
-              ),
-              SizedBox(height: HoreliaSpacing.s16),
-              HSkeleton(
-                height: HoreliaSkeletonSizes.bookingCalendar,
-                borderRadius: HoreliaRadii.cardLgRadius,
-              ),
-            ],
+    child: HDelayedLoading(
+      child: Semantics(
+        label: label,
+        liveRegion: true,
+        child: const ExcludeSemantics(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: HoreliaSpacing.listMargin,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FractionallySizedBox(
+                  widthFactor: 0.6,
+                  child: HSkeleton(height: HoreliaSkeletonSizes.title),
+                ),
+                SizedBox(height: HoreliaSpacing.s20),
+                HSkeleton(
+                  height: HoreliaSkeletonSizes.bookingHeader,
+                  borderRadius: HoreliaRadii.cardRadius,
+                ),
+                SizedBox(height: HoreliaSpacing.s16),
+                HSkeleton(
+                  height: HoreliaSkeletonSizes.bookingCalendar,
+                  borderRadius: HoreliaRadii.cardLgRadius,
+                ),
+              ],
+            ),
           ),
         ),
       ),

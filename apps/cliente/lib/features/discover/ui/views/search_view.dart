@@ -153,19 +153,21 @@ class _SearchContentState extends State<SearchContent> {
     );
     switch (state) {
       case SearchInitial() || SearchLoading():
-        return Semantics(
-          label: l10n.loading,
-          child: ListView(
-            physics: const NeverScrollableScrollPhysics(),
-            padding: padding,
-            children: const [
-              HSkeleton(width: 96, height: 14),
-              SizedBox(height: HoreliaSpacing.s12),
-              HSkeleton(
-                height: HoreliaSizes.listRowTwoLines * 2,
-                borderRadius: HoreliaRadii.cardRadius,
-              ),
-            ],
+        return HDelayedLoading(
+          child: Semantics(
+            label: l10n.loading,
+            child: ListView(
+              physics: const NeverScrollableScrollPhysics(),
+              padding: padding,
+              children: const [
+                HSkeleton(width: 96, height: 14),
+                SizedBox(height: HoreliaSpacing.s12),
+                HSkeleton(
+                  height: HoreliaSizes.listRowTwoLines * 2,
+                  borderRadius: HoreliaRadii.cardRadius,
+                ),
+              ],
+            ),
           ),
         );
       case SearchFailure(:final failure):

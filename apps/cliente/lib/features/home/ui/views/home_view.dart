@@ -400,46 +400,48 @@ class _HomeSkeleton extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    liveRegion: true,
-    child: ExcludeSemantics(
-      child: ListView(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          HoreliaSpacing.listMargin,
-          HoreliaSpacing.s12,
-          HoreliaSpacing.listMargin,
-          HoreliaSpacing.s24,
+  Widget build(BuildContext context) => HDelayedLoading(
+    child: Semantics(
+      label: label,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            HoreliaSpacing.listMargin,
+            HoreliaSpacing.s12,
+            HoreliaSpacing.listMargin,
+            HoreliaSpacing.s24,
+          ),
+          children: [
+            const FractionallySizedBox(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: 0.5,
+              child: HSkeleton(height: HoreliaSkeletonSizes.title),
+            ),
+            const SizedBox(height: HoreliaSpacing.s20),
+            const HSkeleton(
+              height: HoreliaSizes.control,
+              borderRadius: HoreliaRadii.pillRadius,
+            ),
+            const SizedBox(height: HoreliaSpacing.s24),
+            Row(
+              spacing: HoreliaSpacing.s14,
+              children: [
+                for (var i = 0; i < 4; i++)
+                  const HSkeleton(
+                    width: HNicheItem.photo,
+                    height: HNicheItem.photo,
+                    borderRadius: HoreliaRadii.pillRadius,
+                  ),
+              ],
+            ),
+            const SizedBox(height: HoreliaSpacing.s32),
+            const HPlaceCardSkeleton(),
+            const SizedBox(height: HoreliaSpacing.s16),
+            const HPlaceCardSkeleton(),
+          ],
         ),
-        children: [
-          const FractionallySizedBox(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: 0.5,
-            child: HSkeleton(height: HoreliaSkeletonSizes.title),
-          ),
-          const SizedBox(height: HoreliaSpacing.s20),
-          const HSkeleton(
-            height: HoreliaSizes.control,
-            borderRadius: HoreliaRadii.pillRadius,
-          ),
-          const SizedBox(height: HoreliaSpacing.s24),
-          Row(
-            spacing: HoreliaSpacing.s14,
-            children: [
-              for (var i = 0; i < 4; i++)
-                const HSkeleton(
-                  width: HNicheItem.photo,
-                  height: HNicheItem.photo,
-                  borderRadius: HoreliaRadii.pillRadius,
-                ),
-            ],
-          ),
-          const SizedBox(height: HoreliaSpacing.s32),
-          const HPlaceCardSkeleton(),
-          const SizedBox(height: HoreliaSpacing.s16),
-          const HPlaceCardSkeleton(),
-        ],
       ),
     ),
   );

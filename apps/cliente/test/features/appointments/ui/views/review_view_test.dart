@@ -54,12 +54,15 @@ void main() {
   HButton sendButton(WidgetTester tester) =>
       tester.widget<HButton>(find.widgetWithText(HButton, l10n.reviewSend));
 
-  testWidgets('shows the loader while the appointment loads', (tester) async {
+  testWidgets('shows the skeleton while the appointment loads', (tester) async {
     show(const ReviewState.loading());
     await open(tester);
 
     verify(() => viewModel.load()).called(1);
-    expect(find.byType(HLoadingView), findsOneWidget);
+    await tester.pump(HoreliaMotion.loadingDelay);
+    expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+    expect(find.byType(HSkeleton), findsWidgets);
+    expect(find.byType(HLoadingView), findsNothing);
     expect(find.byType(HActionBar), findsNothing);
   });
 

@@ -207,21 +207,23 @@ class DaySlotsSkeleton extends StatelessWidget {
   const DaySlotsSkeleton({super.key});
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: AppLocalizations.of(context).loading,
-    liveRegion: true,
-    child: ExcludeSemantics(
-      child: Row(
-        spacing: HoreliaSpacing.s8,
-        children: [
-          for (var i = 0; i < 4; i++)
-            const Expanded(
-              child: HSkeleton(
-                height: HoreliaSizes.chipTime,
-                borderRadius: HoreliaRadii.pillRadius,
+  Widget build(BuildContext context) => HDelayedLoading(
+    child: Semantics(
+      label: AppLocalizations.of(context).loading,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: Row(
+          spacing: HoreliaSpacing.s8,
+          children: [
+            for (var i = 0; i < 4; i++)
+              const Expanded(
+                child: HSkeleton(
+                  height: HoreliaSizes.chipTime,
+                  borderRadius: HoreliaRadii.pillRadius,
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   );

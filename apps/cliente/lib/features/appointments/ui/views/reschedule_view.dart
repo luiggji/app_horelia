@@ -404,30 +404,32 @@ class _Skeleton extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    liveRegion: true,
-    child: ExcludeSemantics(
-      child: ListView(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          HoreliaSpacing.listMargin,
-          HoreliaSpacing.s8,
-          HoreliaSpacing.listMargin,
-          HoreliaSpacing.s24,
+  Widget build(BuildContext context) => HDelayedLoading(
+    child: Semantics(
+      label: label,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            HoreliaSpacing.listMargin,
+            HoreliaSpacing.s8,
+            HoreliaSpacing.listMargin,
+            HoreliaSpacing.s24,
+          ),
+          children: const [
+            FractionallySizedBox(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: 0.7,
+              child: HSkeleton(height: HoreliaSkeletonSizes.title),
+            ),
+            SizedBox(height: HoreliaSpacing.s20),
+            HSkeleton(
+              height: HoreliaSkeletonSizes.calendar,
+              borderRadius: HoreliaRadii.cardLgRadius,
+            ),
+          ],
         ),
-        children: const [
-          FractionallySizedBox(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: 0.7,
-            child: HSkeleton(height: HoreliaSkeletonSizes.title),
-          ),
-          SizedBox(height: HoreliaSpacing.s20),
-          HSkeleton(
-            height: HoreliaSkeletonSizes.calendar,
-            borderRadius: HoreliaRadii.cardLgRadius,
-          ),
-        ],
       ),
     ),
   );

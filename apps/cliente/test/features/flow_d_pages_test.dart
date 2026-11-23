@@ -172,6 +172,17 @@ void main() {
     insets: androidInsets,
     page: () => _waitlist(waitlistOfSaturday),
   );
+  // While they load, the shape of what is coming (DS-01; no board).
+  pageGolden(
+    'cli_35_booked_loading',
+    description: 'CLI-35 while the appointment loads',
+    page: () => _done(const AppointmentDetailState.loading()),
+  );
+  pageGolden(
+    'cli_36_waitlist_loading',
+    description: 'CLI-36 while the booking loads',
+    page: () => _waitlist(const WaitlistState.loading()),
+  );
   pageGolden(
     'cli_37_unavailable',
     description: 'CLI-37 Horário indisponível',
