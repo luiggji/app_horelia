@@ -212,6 +212,62 @@ void main() {
       );
       handle.dispose();
     });
+
+    for (final scale in [1.0, 2.0, 3.0]) {
+      testWidgets('keeps every tab 48 wide to the touch at ${scale}x text', (
+        tester,
+      ) async {
+        tester.view
+          ..physicalSize = const Size(
+            HoreliaSizes.screenWidth,
+            HoreliaSizes.screenHeight,
+          )
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(
+              size: const Size(
+                HoreliaSizes.screenWidth,
+                HoreliaSizes.screenHeight,
+              ),
+              padding: const EdgeInsets.only(bottom: 34),
+              textScaler: TextScaler.linear(scale),
+            ),
+            child: MaterialApp(
+              home: Scaffold(
+                bottomNavigationBar: HBottomNavBar(
+                  items: _tabs,
+                  currentIndex: 1,
+                  onSelected: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        final widths = [
+          for (final tab in _tabs)
+            tester
+                .getSize(
+                  find
+                      .ancestor(
+                        of: find.text(tab.label),
+                        matching: find.byType(HPressable),
+                      )
+                      .first,
+                )
+                .width,
+        ];
+        expect(
+          widths.fold<double>(0, (total, width) => total + width),
+          lessThanOrEqualTo(HoreliaSizes.screenWidth - 2 * HoreliaSpacing.s12),
+        );
+        handle.dispose();
+      });
+    }
   });
 
   group('HActionBar', () {

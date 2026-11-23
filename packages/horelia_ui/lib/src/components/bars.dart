@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:horelia_ui/src/components/icon_button.dart';
 import 'package:horelia_ui/src/components/pressable.dart';
 import 'package:horelia_ui/src/icons/horelia_icons.dart';
@@ -60,26 +62,216 @@ class HBottomNavBar extends StatelessWidget {
       child: Semantics(
         container: true,
         explicitChildNodes: true,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        // Each tab takes the width of its name, as in DS-05, so when the
+        // names fit nobody is cut. When they do not (very large text) all
+        // shrink alike, but none below the touch target.
+        child: _TabRow(
+          naturalWidths: [
+            for (final item in items) _naturalWidth(context, item),
+          ],
           children: [
-            // Each tab takes the width of its name, as in DS-05: the flex is
-            // the natural width, so when the names fit nobody is cut, and
-            // when they do not (very large text) all shrink alike.
             for (var i = 0; i < items.length; i++)
-              Flexible(
-                flex: (_naturalWidth(context, items[i]) * 10).round(),
-                child: _NavTab(
-                  item: items[i],
-                  active: i == currentIndex,
-                  onPressed: () => onSelected(i),
-                ),
+              _NavTab(
+                item: items[i],
+                active: i == currentIndex,
+                onPressed: () => onSelected(i),
               ),
           ],
         ),
       ),
     );
   }
+}
+
+/// The room of each tab in [available]. When the names fit, each tab may
+/// take its share of the bar and keeps the width of its name (`tight` is
+/// false). When they do not, all shrink by the same factor, but none below
+/// the touch target (ADR-0018), and the tabs fill the bar.
+({List<double> widths, bool tight}) _tabWidths(
+  List<double> natural,
+  double available,
+) {
+  const minimum = HoreliaSizes.touchTarget;
+  double sum(Iterable<double> widths) =>
+      widths.fold(0, (total, width) => total + width);
+  final total = sum(natural);
+  if (!available.isFinite) return (widths: natural, tight: false);
+  final proportional = [for (final width in natural) width * available / total];
+  if (total <= available) return (widths: proportional, tight: false);
+  if (natural.length * minimum > available) {
+    return (widths: proportional, tight: true);
+  }
+  final atMinimum = <int>{};
+  while (true) {
+    final free = [
+      for (var i = 0; i < natural.length; i++)
+        if (!atMinimum.contains(i)) i,
+    ];
+    final scale =
+        (available - atMinimum.length * minimum) /
+        sum(free.map((i) => natural[i]));
+    final tooNarrow = [
+      for (final i in free)
+        if (natural[i] * scale < minimum) i,
+    ];
+    if (tooNarrow.isEmpty) {
+      return (
+        widths: [
+          for (var i = 0; i < natural.length; i++)
+            if (atMinimum.contains(i)) minimum else natural[i] * scale,
+        ],
+        tight: true,
+      );
+    }
+    atMinimum.addAll(tooNarrow);
+  }
+}
+
+/// The row of tabs: like a `Row` with `spaceBetween` and each tab in a
+/// `Flexible` of its natural width, but a tab never gets less than the touch
+/// target while another one still has room to give.
+class _TabRow extends MultiChildRenderObjectWidget {
+  const _TabRow({required this.naturalWidths, required super.children});
+
+  /// The width each tab needs to show its name in full.
+  final List<double> naturalWidths;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTabRow(naturalWidths);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderTabRow renderObject) {
+    renderObject.naturalWidths = naturalWidths;
+  }
+}
+
+class _TabParentData extends ContainerBoxParentData<RenderBox>;
+
+class _RenderTabRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _TabParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _TabParentData> {
+  _RenderTabRow(this._naturalWidths);
+
+  List<double> _naturalWidths;
+  List<double> get naturalWidths => _naturalWidths;
+  set naturalWidths(List<double> value) {
+    if (listEquals(value, _naturalWidths)) return;
+    _naturalWidths = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _TabParentData) {
+      child.parentData = _TabParentData();
+    }
+  }
+
+  List<BoxConstraints> _childConstraints(BoxConstraints constraints) {
+    final (:widths, :tight) = _tabWidths(_naturalWidths, constraints.maxWidth);
+    return [
+      for (final width in widths)
+        BoxConstraints(
+          minWidth: tight ? width : 0,
+          maxWidth: width,
+          maxHeight: constraints.maxHeight,
+        ),
+    ];
+  }
+
+  Size _size(BoxConstraints constraints, Iterable<Size> children) =>
+      constraints.constrain(
+        Size(
+          constraints.hasBoundedWidth
+              ? constraints.maxWidth
+              : children.fold(0, (width, child) => width + child.width),
+          children.fold(0, (height, child) => math.max(height, child.height)),
+        ),
+      );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final childConstraints = _childConstraints(constraints);
+    return _size(constraints, [
+      for (final (i, child) in getChildrenAsList().indexed)
+        child.getDryLayout(childConstraints[i]),
+    ]);
+  }
+
+  @override
+  void performLayout() {
+    final children = getChildrenAsList();
+    final childConstraints = _childConstraints(constraints);
+    for (final (i, child) in children.indexed) {
+      child.layout(childConstraints[i], parentUsesSize: true);
+    }
+    size = _size(constraints, children.map((child) => child.size));
+    final used = children.fold<double>(
+      0,
+      (width, child) => width + child.size.width,
+    );
+    final between = children.length < 2
+        ? 0.0
+        : math.max(0, size.width - used) / (children.length - 1);
+    var x = 0.0;
+    for (final child in children) {
+      (child.parentData! as _TabParentData).offset = Offset(
+        x,
+        (size.height - child.size.height) / 2,
+      );
+      x += child.size.width + between;
+    }
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => getChildrenAsList().fold(
+    0,
+    (width, child) => width + child.getMinIntrinsicWidth(height),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => getChildrenAsList().fold(
+    0,
+    (width, child) => width + child.getMaxIntrinsicWidth(height),
+  );
+
+  double _intrinsicHeight(
+    double width,
+    double Function(RenderBox child, double width) childHeight,
+  ) {
+    final (:widths, tight: _) = _tabWidths(_naturalWidths, width);
+    return getChildrenAsList().indexed.fold(
+      0,
+      (height, entry) =>
+          math.max(height, childHeight(entry.$2, widths[entry.$1])),
+    );
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _intrinsicHeight(
+    width,
+    (child, width) => child.getMinIntrinsicHeight(width),
+  );
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _intrinsicHeight(
+    width,
+    (child, width) => child.getMaxIntrinsicHeight(width),
+  );
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToHighestActualBaseline(baseline);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 /// The width of a tab when its name is shown in full.
