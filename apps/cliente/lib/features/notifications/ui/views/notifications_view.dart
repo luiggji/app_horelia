@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
 import 'package:horelia_cliente/features/notifications/ui/notification_time.dart';
@@ -76,13 +76,10 @@ class NotificationsContent extends StatelessWidget {
               ),
             ),
             NotificationsGuest() => _state(
-              HStateView(
+              AccountOnlyView(
                 icon: HoreliaIcons.notification,
                 title: l10n.notificationsGuestTitle,
                 message: l10n.notificationsGuestMessage,
-                actionLabel: l10n.signInOrCreate,
-                onAction: () =>
-                    unawaited(const SignInRoute().push<void>(context)),
               ),
             ),
             NotificationsFailure(:final failure) => _failure(
@@ -104,16 +101,7 @@ class NotificationsContent extends StatelessWidget {
     AppFailure failure,
     NotificationsViewModel viewModel,
   ) {
-    final message = failureMessage(l10n, failure);
-    return _state(
-      HStateView(
-        icon: message.icon,
-        title: message.title,
-        message: message.message,
-        actionLabel: l10n.tryAgain,
-        onAction: viewModel.load,
-      ),
-    );
+    return FailureView(failure: failure, onRetry: viewModel.load);
   }
 
   Widget _list(

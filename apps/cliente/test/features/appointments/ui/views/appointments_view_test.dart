@@ -54,7 +54,7 @@ void main() {
   });
 
   testWidgets('invites a guest to sign in', (tester) async {
-    show(const AppointmentsState.signedOut(tab: upcoming));
+    show(const AppointmentsState.guest(tab: upcoming));
     await tester.pumpRouted(const AppointmentsView());
 
     expect(find.text(l10n.appointmentsGuestTitle), findsOneWidget);

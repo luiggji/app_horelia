@@ -100,8 +100,8 @@ void main() {
     },
     expect: () => const [
       AppointmentsState.loading(tab: upcoming),
-      AppointmentsState.signedOut(tab: upcoming),
-      AppointmentsState.signedOut(tab: past),
+      AppointmentsState.guest(tab: upcoming),
+      AppointmentsState.guest(tab: past),
     ],
     verify: (_) => verifyNever(() => appointments.past()),
   );

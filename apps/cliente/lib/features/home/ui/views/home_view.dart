@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
@@ -160,17 +160,9 @@ class _HomeContentState extends State<HomeContent> {
     AppLocalizations l10n,
     AppFailure failure,
   ) {
-    final message = failureMessage(l10n, failure);
-    return Center(
-      child: SingleChildScrollView(
-        child: HStateView(
-          icon: message.icon,
-          title: message.title,
-          message: message.message,
-          actionLabel: l10n.tryAgain,
-          onAction: context.read<HomeViewModel>().load,
-        ),
-      ),
+    return FailureView(
+      failure: failure,
+      onRetry: context.read<HomeViewModel>().load,
     );
   }
 

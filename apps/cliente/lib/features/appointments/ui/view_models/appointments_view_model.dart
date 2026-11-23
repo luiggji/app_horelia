@@ -58,8 +58,8 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
   /// Shows the other list, loading it the first time.
   Future<void> selectTab(AppointmentsTab tab) async {
     if (tab == state.tab) return;
-    if (state is AppointmentsSignedOut) {
-      emit(AppointmentsState.signedOut(tab: tab));
+    if (state is AppointmentsGuest) {
+      emit(AppointmentsState.guest(tab: tab));
       return;
     }
     if (_isLoaded(tab)) {
@@ -126,7 +126,7 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
     }
     emit(switch (failure) {
       null => _showing(tab),
-      UnauthenticatedFailure() => AppointmentsState.signedOut(tab: tab),
+      UnauthenticatedFailure() => AppointmentsState.guest(tab: tab),
       _ => AppointmentsState.failure(tab: tab, failure: failure),
     });
   }

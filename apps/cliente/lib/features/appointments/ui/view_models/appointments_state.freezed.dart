@@ -92,15 +92,15 @@ extension AppointmentsStatePatterns on AppointmentsState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AppointmentsInitial value)?  initial,TResult Function( AppointmentsLoading value)?  loading,TResult Function( AppointmentsSuccess value)?  success,TResult Function( AppointmentsEmpty value)?  empty,TResult Function( AppointmentsSignedOut value)?  signedOut,TResult Function( AppointmentsFailure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AppointmentsInitial value)?  initial,TResult Function( AppointmentsLoading value)?  loading,TResult Function( AppointmentsSuccess value)?  success,TResult Function( AppointmentsEmpty value)?  empty,TResult Function( AppointmentsGuest value)?  guest,TResult Function( AppointmentsFailure value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AppointmentsInitial() when initial != null:
 return initial(_that);case AppointmentsLoading() when loading != null:
 return loading(_that);case AppointmentsSuccess() when success != null:
 return success(_that);case AppointmentsEmpty() when empty != null:
-return empty(_that);case AppointmentsSignedOut() when signedOut != null:
-return signedOut(_that);case AppointmentsFailure() when failure != null:
+return empty(_that);case AppointmentsGuest() when guest != null:
+return guest(_that);case AppointmentsFailure() when failure != null:
 return failure(_that);case _:
   return orElse();
 
@@ -119,15 +119,15 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AppointmentsInitial value)  initial,required TResult Function( AppointmentsLoading value)  loading,required TResult Function( AppointmentsSuccess value)  success,required TResult Function( AppointmentsEmpty value)  empty,required TResult Function( AppointmentsSignedOut value)  signedOut,required TResult Function( AppointmentsFailure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AppointmentsInitial value)  initial,required TResult Function( AppointmentsLoading value)  loading,required TResult Function( AppointmentsSuccess value)  success,required TResult Function( AppointmentsEmpty value)  empty,required TResult Function( AppointmentsGuest value)  guest,required TResult Function( AppointmentsFailure value)  failure,}){
 final _that = this;
 switch (_that) {
 case AppointmentsInitial():
 return initial(_that);case AppointmentsLoading():
 return loading(_that);case AppointmentsSuccess():
 return success(_that);case AppointmentsEmpty():
-return empty(_that);case AppointmentsSignedOut():
-return signedOut(_that);case AppointmentsFailure():
+return empty(_that);case AppointmentsGuest():
+return guest(_that);case AppointmentsFailure():
 return failure(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -142,15 +142,15 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AppointmentsInitial value)?  initial,TResult? Function( AppointmentsLoading value)?  loading,TResult? Function( AppointmentsSuccess value)?  success,TResult? Function( AppointmentsEmpty value)?  empty,TResult? Function( AppointmentsSignedOut value)?  signedOut,TResult? Function( AppointmentsFailure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AppointmentsInitial value)?  initial,TResult? Function( AppointmentsLoading value)?  loading,TResult? Function( AppointmentsSuccess value)?  success,TResult? Function( AppointmentsEmpty value)?  empty,TResult? Function( AppointmentsGuest value)?  guest,TResult? Function( AppointmentsFailure value)?  failure,}){
 final _that = this;
 switch (_that) {
 case AppointmentsInitial() when initial != null:
 return initial(_that);case AppointmentsLoading() when loading != null:
 return loading(_that);case AppointmentsSuccess() when success != null:
 return success(_that);case AppointmentsEmpty() when empty != null:
-return empty(_that);case AppointmentsSignedOut() when signedOut != null:
-return signedOut(_that);case AppointmentsFailure() when failure != null:
+return empty(_that);case AppointmentsGuest() when guest != null:
+return guest(_that);case AppointmentsFailure() when failure != null:
 return failure(_that);case _:
   return null;
 
@@ -168,14 +168,14 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AppointmentsTab tab)?  initial,TResult Function( AppointmentsTab tab)?  loading,TResult Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  AppFailure? actionFailure)?  success,TResult Function( AppointmentsTab tab)?  empty,TResult Function( AppointmentsTab tab)?  signedOut,TResult Function( AppointmentsTab tab,  AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AppointmentsTab tab)?  initial,TResult Function( AppointmentsTab tab)?  loading,TResult Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  AppFailure? actionFailure)?  success,TResult Function( AppointmentsTab tab)?  empty,TResult Function( AppointmentsTab tab)?  guest,TResult Function( AppointmentsTab tab,  AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AppointmentsInitial() when initial != null:
 return initial(_that.tab);case AppointmentsLoading() when loading != null:
 return loading(_that.tab);case AppointmentsSuccess() when success != null:
 return success(_that.tab,_that.upcoming,_that.past,_that.confirmingId,_that.actionFailure);case AppointmentsEmpty() when empty != null:
-return empty(_that.tab);case AppointmentsSignedOut() when signedOut != null:
-return signedOut(_that.tab);case AppointmentsFailure() when failure != null:
+return empty(_that.tab);case AppointmentsGuest() when guest != null:
+return guest(_that.tab);case AppointmentsFailure() when failure != null:
 return failure(_that.tab,_that.failure);case _:
   return orElse();
 
@@ -194,14 +194,14 @@ return failure(_that.tab,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AppointmentsTab tab)  initial,required TResult Function( AppointmentsTab tab)  loading,required TResult Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  AppFailure? actionFailure)  success,required TResult Function( AppointmentsTab tab)  empty,required TResult Function( AppointmentsTab tab)  signedOut,required TResult Function( AppointmentsTab tab,  AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AppointmentsTab tab)  initial,required TResult Function( AppointmentsTab tab)  loading,required TResult Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  AppFailure? actionFailure)  success,required TResult Function( AppointmentsTab tab)  empty,required TResult Function( AppointmentsTab tab)  guest,required TResult Function( AppointmentsTab tab,  AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case AppointmentsInitial():
 return initial(_that.tab);case AppointmentsLoading():
 return loading(_that.tab);case AppointmentsSuccess():
 return success(_that.tab,_that.upcoming,_that.past,_that.confirmingId,_that.actionFailure);case AppointmentsEmpty():
-return empty(_that.tab);case AppointmentsSignedOut():
-return signedOut(_that.tab);case AppointmentsFailure():
+return empty(_that.tab);case AppointmentsGuest():
+return guest(_that.tab);case AppointmentsFailure():
 return failure(_that.tab,_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -216,14 +216,14 @@ return failure(_that.tab,_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AppointmentsTab tab)?  initial,TResult? Function( AppointmentsTab tab)?  loading,TResult? Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  AppFailure? actionFailure)?  success,TResult? Function( AppointmentsTab tab)?  empty,TResult? Function( AppointmentsTab tab)?  signedOut,TResult? Function( AppointmentsTab tab,  AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AppointmentsTab tab)?  initial,TResult? Function( AppointmentsTab tab)?  loading,TResult? Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  AppFailure? actionFailure)?  success,TResult? Function( AppointmentsTab tab)?  empty,TResult? Function( AppointmentsTab tab)?  guest,TResult? Function( AppointmentsTab tab,  AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case AppointmentsInitial() when initial != null:
 return initial(_that.tab);case AppointmentsLoading() when loading != null:
 return loading(_that.tab);case AppointmentsSuccess() when success != null:
 return success(_that.tab,_that.upcoming,_that.past,_that.confirmingId,_that.actionFailure);case AppointmentsEmpty() when empty != null:
-return empty(_that.tab);case AppointmentsSignedOut() when signedOut != null:
-return signedOut(_that.tab);case AppointmentsFailure() when failure != null:
+return empty(_that.tab);case AppointmentsGuest() when guest != null:
+return guest(_that.tab);case AppointmentsFailure() when failure != null:
 return failure(_that.tab,_that.failure);case _:
   return null;
 
@@ -532,8 +532,8 @@ as AppointmentsTab,
 /// @nodoc
 
 
-class AppointmentsSignedOut implements AppointmentsState {
-  const AppointmentsSignedOut({required this.tab});
+class AppointmentsGuest implements AppointmentsState {
+  const AppointmentsGuest({required this.tab});
   
 
 @override final  AppointmentsTab tab;
@@ -542,13 +542,13 @@ class AppointmentsSignedOut implements AppointmentsState {
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$AppointmentsSignedOutCopyWith<AppointmentsSignedOut> get copyWith => _$AppointmentsSignedOutCopyWithImpl<AppointmentsSignedOut>(this, _$identity);
+$AppointmentsGuestCopyWith<AppointmentsGuest> get copyWith => _$AppointmentsGuestCopyWithImpl<AppointmentsGuest>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppointmentsSignedOut&&(identical(other.tab, tab) || other.tab == tab));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppointmentsGuest&&(identical(other.tab, tab) || other.tab == tab));
 }
 
 
@@ -559,15 +559,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'AppointmentsState.signedOut(tab: $tab)';
+    return 'AppointmentsState.guest(tab: $tab)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $AppointmentsSignedOutCopyWith<$Res> implements $AppointmentsStateCopyWith<$Res> {
-  factory $AppointmentsSignedOutCopyWith(AppointmentsSignedOut value, $Res Function(AppointmentsSignedOut) _then) = _$AppointmentsSignedOutCopyWithImpl;
+abstract mixin class $AppointmentsGuestCopyWith<$Res> implements $AppointmentsStateCopyWith<$Res> {
+  factory $AppointmentsGuestCopyWith(AppointmentsGuest value, $Res Function(AppointmentsGuest) _then) = _$AppointmentsGuestCopyWithImpl;
 @override @useResult
 $Res call({
  AppointmentsTab tab
@@ -578,17 +578,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$AppointmentsSignedOutCopyWithImpl<$Res>
-    implements $AppointmentsSignedOutCopyWith<$Res> {
-  _$AppointmentsSignedOutCopyWithImpl(this._self, this._then);
+class _$AppointmentsGuestCopyWithImpl<$Res>
+    implements $AppointmentsGuestCopyWith<$Res> {
+  _$AppointmentsGuestCopyWithImpl(this._self, this._then);
 
-  final AppointmentsSignedOut _self;
-  final $Res Function(AppointmentsSignedOut) _then;
+  final AppointmentsGuest _self;
+  final $Res Function(AppointmentsGuest) _then;
 
 /// Create a copy of AppointmentsState
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? tab = null,}) {
-  return _then(AppointmentsSignedOut(
+  return _then(AppointmentsGuest(
 tab: null == tab ? _self.tab : tab // ignore: cast_nullable_to_non_nullable
 as AppointmentsTab,
   ));

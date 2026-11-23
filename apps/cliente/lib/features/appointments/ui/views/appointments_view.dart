@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
@@ -74,8 +74,6 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
       unawaited(_viewModel.selectTab(widget.tab));
     }
   }
-
-  void _signIn() => unawaited(const SignInRoute().push<void>(context));
 
   void _discover() => const DiscoverRoute().go(context);
 
@@ -163,13 +161,11 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
               child: switch (state) {
                 AppointmentsInitial() ||
                 AppointmentsLoading() => _Skeleton(label: l10n.loading),
-                AppointmentsSignedOut() => _centered(
-                  HStateView(
+                AppointmentsGuest() => _centered(
+                  AccountOnlyView(
                     icon: HoreliaIcons.calendar,
                     title: l10n.appointmentsGuestTitle,
                     message: l10n.appointmentsGuestMessage,
-                    actionLabel: l10n.signInOrCreate,
-                    onAction: _signIn,
                   ),
                 ),
                 AppointmentsFailure(:final failure) => _failure(l10n, failure),
@@ -199,16 +195,7 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
       Center(child: SingleChildScrollView(child: child));
 
   Widget _failure(AppLocalizations l10n, AppFailure failure) {
-    final message = failureMessage(l10n, failure);
-    return _centered(
-      HStateView(
-        icon: message.icon,
-        title: message.title,
-        message: message.message,
-        actionLabel: l10n.tryAgain,
-        onAction: _viewModel.load,
-      ),
-    );
+    return FailureView(failure: failure, onRetry: _viewModel.load);
   }
 
   Widget _list(

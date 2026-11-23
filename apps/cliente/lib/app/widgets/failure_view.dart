@@ -13,17 +13,28 @@ void openSignIn(BuildContext context) =>
     unawaited(const SignInRoute().push<void>(context));
 
 /// The invitation to sign in on a screen that is only for an account, when a
-/// link or a session that ended brought a guest to it.
+/// link or a session that ended brought a guest to it. A tab that a guest
+/// can open says, with [icon], [title] and [message], what the account would
+/// show there.
 class AccountOnlyView extends StatelessWidget {
-  const AccountOnlyView({super.key});
+  const AccountOnlyView({this.icon, this.title, this.message, super.key});
+
+  /// The icon of the tab; the profile one by default.
+  final IconData? icon;
+
+  /// "Entre para ver seus favoritos"; the general wording by default.
+  final String? title;
+
+  /// What the account would show there; the general wording by default.
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return HStateView(
-      icon: HoreliaIcons.profile,
-      title: l10n.accountOnlyTitle,
-      message: l10n.accountOnlyMessage,
+      icon: icon ?? HoreliaIcons.profile,
+      title: title ?? l10n.accountOnlyTitle,
+      message: message ?? l10n.accountOnlyMessage,
       actionLabel: l10n.signInOrCreate,
       onAction: () => openSignIn(context),
     );

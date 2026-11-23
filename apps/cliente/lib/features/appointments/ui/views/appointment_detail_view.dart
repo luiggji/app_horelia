@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/external_link_notice.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
@@ -164,12 +165,10 @@ class AppointmentDetailContent extends StatelessWidget {
         actionLabel: l10n.appointmentsSeeMine,
         onAction: () => const AppointmentsRoute().go(context),
       ),
-      UnauthenticatedFailure() => HStateView(
+      UnauthenticatedFailure() => AccountOnlyView(
         icon: HoreliaIcons.calendar,
         title: l10n.appointmentsGuestTitle,
         message: l10n.appointmentsGuestMessage,
-        actionLabel: l10n.signInOrCreate,
-        onAction: () => unawaited(const SignInRoute().push<void>(context)),
       ),
       _ => () {
         final message = failureMessage(l10n, failure);

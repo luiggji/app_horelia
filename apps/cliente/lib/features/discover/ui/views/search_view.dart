@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/text/search_text.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_results.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/search_state.dart';
@@ -169,18 +169,10 @@ class _SearchContentState extends State<SearchContent> {
           ),
         );
       case SearchFailure(:final failure):
-        final message = failureMessage(l10n, failure);
-        return Center(
-          child: SingleChildScrollView(
-            child: HStateView(
-              icon: message.icon,
-              title: message.title,
-              message: message.message,
-              actionLabel: l10n.tryAgain,
-              onAction: () => unawaited(
-                context.read<SearchViewModel>().queryChanged(_text.text),
-              ),
-            ),
+        return FailureView(
+          failure: failure,
+          onRetry: () => unawaited(
+            context.read<SearchViewModel>().queryChanged(_text.text),
           ),
         );
       case SearchEmpty(:final query):

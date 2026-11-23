@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place_summary.dart';
 import 'package:horelia_cliente/features/favorites/ui/view_models/favorites_state.dart';
 import 'package:horelia_cliente/features/favorites/ui/view_models/favorites_view_model.dart';
@@ -82,13 +82,10 @@ class FavoritesContent extends StatelessWidget {
             ),
           ),
           FavoritesGuest() => _state(
-            HStateView(
+            AccountOnlyView(
               icon: HoreliaIcons.favorite,
               title: l10n.favoritesGuestTitle,
               message: l10n.favoritesGuestMessage,
-              actionLabel: l10n.signInOrCreate,
-              onAction: () =>
-                  unawaited(const SignInRoute().push<void>(context)),
             ),
           ),
           FavoritesFailure(:final failure) => _failure(context, l10n, failure),
@@ -105,15 +102,9 @@ class FavoritesContent extends StatelessWidget {
     AppLocalizations l10n,
     AppFailure failure,
   ) {
-    final message = failureMessage(l10n, failure);
-    return _state(
-      HStateView(
-        icon: message.icon,
-        title: message.title,
-        message: message.message,
-        actionLabel: l10n.tryAgain,
-        onAction: context.read<FavoritesViewModel>().load,
-      ),
+    return FailureView(
+      failure: failure,
+      onRetry: context.read<FavoritesViewModel>().load,
     );
   }
 

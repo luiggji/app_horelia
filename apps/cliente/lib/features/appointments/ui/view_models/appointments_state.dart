@@ -44,8 +44,8 @@ sealed class AppointmentsState with _$AppointmentsState {
       AppointmentsEmpty;
 
   /// A guest: appointments need an account.
-  const factory AppointmentsState.signedOut({required AppointmentsTab tab}) =
-      AppointmentsSignedOut;
+  const factory AppointmentsState.guest({required AppointmentsTab tab}) =
+      AppointmentsGuest;
 
   /// The list of [tab] could not load.
   const factory AppointmentsState.failure({

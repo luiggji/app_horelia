@@ -210,17 +210,19 @@ class DaySlotsSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: AppLocalizations.of(context).loading,
     liveRegion: true,
-    child: Row(
-      spacing: HoreliaSpacing.s8,
-      children: [
-        for (var i = 0; i < 4; i++)
-          const Expanded(
-            child: HSkeleton(
-              height: HoreliaSizes.chipTime,
-              borderRadius: HoreliaRadii.pillRadius,
+    child: ExcludeSemantics(
+      child: Row(
+        spacing: HoreliaSpacing.s8,
+        children: [
+          for (var i = 0; i < 4; i++)
+            const Expanded(
+              child: HSkeleton(
+                height: HoreliaSizes.chipTime,
+                borderRadius: HoreliaRadii.pillRadius,
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     ),
   );
 }

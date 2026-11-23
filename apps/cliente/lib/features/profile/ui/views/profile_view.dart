@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/app_info.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
 import 'package:horelia_cliente/features/profile/domain/entities/account.dart';
@@ -74,20 +74,10 @@ class ProfileContent extends StatelessWidget {
                   signingOut: signingOut,
                 ),
                 ProfileGuest() => _guest(context, l10n),
-                ProfileFailure(:final failure) => () {
-                  final message = failureMessage(l10n, failure);
-                  return Center(
-                    child: SingleChildScrollView(
-                      child: HStateView(
-                        icon: message.icon,
-                        title: message.title,
-                        message: message.message,
-                        actionLabel: l10n.tryAgain,
-                        onAction: context.read<ProfileViewModel>().load,
-                      ),
-                    ),
-                  );
-                }(),
+                ProfileFailure(:final failure) => FailureView(
+                  failure: failure,
+                  onRetry: context.read<ProfileViewModel>().load,
+                ),
               },
             ),
           ],
