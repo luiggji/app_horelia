@@ -192,6 +192,7 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
   - Conferência de 23/11/2026: 59 das 60 pranchas têm golden de página (falta a CLI-01, que só tem o do componente); toda página tem a versão com fonte 2×; o 48 × 48 é testado só nos componentes do `horelia_ui`; nenhuma chamada de rede fora do Supabase, do Sentry e do PostHog. O que falta está na T049.
 - [x] T048 Decisões do dono de 23/11/2026: tirar da demonstração o modo com aprovação ("Pedido enviado" e "Aguardando o salão"), fazer o horário agendado sair dos horários livres (cancelar devolve, remarcar troca) e trocar o texto da lista de espera para "Você está na lista de espera."
 - [ ] T049 Fechar o que a conferência da T047 achou: golden de página da CLI-01 (splash); teste de área de toque (48 × 48) nas páginas, com `androidTapTargetGuideline`; erro e convidada das telas com variação própria (agendar, resultado, lista de espera, serviço, profissional, lugar, Descobrir) sobre `FailureView` e `AccountOnlyView`; medidas soltas que sobraram (espaço de 18 nas preferências, alturas dos esqueletos, o 200 do cancelar)
+- [ ] T050 Remarcar depois do prazo, uma vez por agendamento: regra no repositório de demonstração, aviso na tela de remarcar (CLI-43) e na folha de cancelar fora do prazo (CLI-42), "Remarcar" some do detalhe quando já foi usado; testes da regra e dos casos de borda (WORKFLOW 4.5)
 
 ## Dependencies & Execution Order
 

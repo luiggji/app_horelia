@@ -169,6 +169,10 @@ cancelar, remarcar e avaliar.
 3. **Dado** um agendamento dentro do prazo, **Quando** cancela, **Então** vê a CLI-42;
    **Dado** um fora do prazo, **Então** vê o aviso "fora do prazo".
 4. **Dado** um atendimento concluído, **Quando** avalia, **Então** vê a CLI-44.
+5. **Dado** um agendamento fora do prazo que ainda não foi remarcado, **Quando** a cliente
+   remarca, **Então** vê o aviso de que pode remarcar uma vez e o salão é avisado; **Dado**
+   um agendamento já remarcado fora do prazo e de novo dentro do prazo, **Então** "Remarcar"
+   não aparece, só "Cancelar" (decisão de 23/11/2026).
 
 ---
 
