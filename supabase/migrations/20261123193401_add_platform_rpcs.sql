@@ -12,7 +12,8 @@ create function private.admin_change_status(
   p_from public.establishment_status,
   p_to public.establishment_status,
   p_reason text,
-  p_reason_required boolean
+  p_reason_required boolean,
+  p_require_complete boolean default false
 )
 returns void
 language plpgsql
@@ -21,6 +22,7 @@ set search_path = ''
 as $$
 declare
   v_status public.establishment_status;
+  v_missing text[];
 begin
   if (select auth.uid()) is null then
     raise exception 'forbidden' using errcode = '42501';
@@ -41,6 +43,13 @@ begin
   if v_status <> p_from then
     raise exception 'invalid_status_transition';
   end if;
+  -- The owner may have edited it while in review (Q3): check again.
+  if p_require_complete then
+    v_missing := private.missing_requirements(p_establishment_id);
+    if cardinality(v_missing) > 0 then
+      raise exception 'establishment_incomplete' using detail = array_to_string(v_missing, ',');
+    end if;
+  end if;
 
   perform private.set_audit_context('platform_admin', p_reason);
   update public.establishments set status = p_to where id = p_establishment_id;
@@ -48,15 +57,15 @@ begin
 end;
 $$;
 
--- pending_review → approved. With `listed`, it appears on the next query
--- (SC-006).
+-- pending_review → approved, only if nothing required is missing. With
+-- `listed`, it appears on the next query (SC-006).
 create function public.approve_establishment(p_establishment_id uuid)
 returns void
 language sql
 security definer
 set search_path = ''
 as $$
-  select private.admin_change_status(p_establishment_id, 'pending_review', 'approved', null, false);
+  select private.admin_change_status(p_establishment_id, 'pending_review', 'approved', null, false, true);
 $$;
 
 -- pending_review → draft, with the reason the owner reads in the log.

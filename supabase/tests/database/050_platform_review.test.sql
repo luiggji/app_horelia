@@ -3,7 +3,7 @@
 -- CNPJ em dois salões").
 begin;
 
-select plan(25);
+select plan(28);
 
 select tests.create_user('adm@horelia.dev', 'Admin Horelia', '30000000-0000-4000-8000-000000000001');
 select tests.create_user('ana@exemplo.com', 'Ana Dona', '30000000-0000-4000-8000-000000000002');
@@ -169,6 +169,30 @@ select is(
   public.establishment_missing_requirements('3a000000-0000-4000-8000-000000000003'),
   '{}'::text[],
   'the owner keeps her own tools on the second establishment'
+);
+
+-- ---------------------------------------------------------------------------
+-- The owner edits freely while in review, but approving checks again that
+-- nothing required is missing (no new review on edit: owner's decision).
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.create_establishment('30000000-0000-4000-8000-000000000002', 'Ana Terceira', 'salon', '3a000000-0000-4000-8000-000000000004');
+select tests.complete_establishment('3a000000-0000-4000-8000-000000000004');
+select tests.set_establishment_status('3a000000-0000-4000-8000-000000000004', 'pending_review');
+select tests.act_as('30000000-0000-4000-8000-000000000002');
+select lives_ok(
+  $$ update public.establishments set whatsapp_e164 = null where id = '3a000000-0000-4000-8000-000000000004' $$,
+  'the owner can still edit while in review'
+);
+select tests.act_as('30000000-0000-4000-8000-000000000001');
+select throws_ok(
+  $$ select public.approve_establishment('3a000000-0000-4000-8000-000000000004') $$,
+  'P0001', 'establishment_incomplete', 'the admin cannot approve it with a required field missing'
+);
+select is(
+  tests.error_detail($$ select public.approve_establishment('3a000000-0000-4000-8000-000000000004') $$),
+  'whatsapp',
+  'and the refusal says what is missing'
 );
 
 select * from finish();

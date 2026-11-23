@@ -266,6 +266,7 @@ Ações gravadas (FR-022):
 |---|---|
 | `establishment.created` | `create_establishment` |
 | `establishment.status_changed` | enviar para análise, aprovar, devolver, suspender, reativar, encerrar |
+| `establishment.updated` | a dona muda nome, endereço na web, tipo, aparecer na busca, WhatsApp, endereço ou localização (só as colunas que mudaram; cor, frase, logo e capa não entram) |
 | `establishment_private.updated` | a dona muda documento ou contatos (documento mascarado) |
 | `establishment_private.read` | admin ou suporte lê os dados privados (Q1) |
 | `invitation.created`, `invitation.cancelled`, `invitation.accepted`, `invitation.confirmed`, `invitation.declined` | funções de convite |

@@ -153,23 +153,69 @@ $$;
 -- for the action changes, and keeps only those columns (SC-003).
 -- ---------------------------------------------------------------------------
 
+-- The public data whose changes are logged (the owner edits them at any
+-- time, with no new review: spec 001, Q3). Color, tagline, logo and cover
+-- are not logged.
+create function private.establishment_tracked_columns(p_row public.establishments)
+returns jsonb
+language sql
+immutable
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'name', p_row.name,
+    'slug', p_row.slug,
+    'kind', p_row.kind,
+    'listed', p_row.listed,
+    'whatsapp_e164', p_row.whatsapp_e164,
+    'postal_code', p_row.postal_code,
+    'street', p_row.street,
+    'street_number', p_row.street_number,
+    'address_complement', p_row.address_complement,
+    'district', p_row.district,
+    'city', p_row.city,
+    'state', p_row.state,
+    'latitude', p_row.latitude,
+    'longitude', p_row.longitude
+  );
+$$;
+
 create function private.audit_establishments()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_old jsonb;
+  v_new jsonb;
 begin
   if tg_op = 'INSERT' then
     perform private.write_audit(
       new.id, 'establishment.created', 'establishments', new.id, null,
       jsonb_build_object('name', new.name, 'slug', new.slug, 'kind', new.kind, 'status', new.status)
     );
-  elsif new.status is distinct from old.status then
+    return null;
+  end if;
+
+  if new.status is distinct from old.status then
     perform private.write_audit(
       new.id, 'establishment.status_changed', 'establishments', new.id,
       jsonb_build_object('status', old.status),
       jsonb_build_object('status', new.status)
+    );
+  end if;
+
+  -- Only the tracked columns that changed, before and after.
+  select jsonb_object_agg(k.key, o.value), jsonb_object_agg(k.key, n.value)
+  into v_old, v_new
+  from jsonb_each(private.establishment_tracked_columns(new)) as k
+  join jsonb_each(private.establishment_tracked_columns(new)) as n on n.key = k.key
+  join jsonb_each(private.establishment_tracked_columns(old)) as o on o.key = k.key
+  where o.value is distinct from n.value;
+  if v_new is not null then
+    perform private.write_audit(
+      new.id, 'establishment.updated', 'establishments', new.id, v_old, v_new
     );
   end if;
   return null;

@@ -4,7 +4,7 @@
 -- their cases below.
 begin;
 
-select plan(28);
+select plan(29);
 
 select tests.create_user('ana@exemplo.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@exemplo.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
@@ -60,14 +60,24 @@ select is(
   'the full document appears nowhere in the log'
 );
 
--- Editing the phone of the salon is not a logged action.
+-- Editing the public data is logged with only the columns that changed;
+-- the color and the tagline are not logged.
 select tests.act_as('20000000-0000-4000-8000-000000000001');
-update public.establishments set whatsapp_e164 = '+5543991234567' where id = '2a000000-0000-4000-8000-000000000001';
+update public.establishments
+set whatsapp_e164 = '+5543991234567', tagline = 'Nova frase'
+where id = '2a000000-0000-4000-8000-000000000001';
+update public.establishments set accent_color = '#6B3B52' where id = '2a000000-0000-4000-8000-000000000001';
 select tests.act_as_postgres();
+select results_eq(
+  $$ select actor_capacity, old_data, new_data from public.audit_log
+     where action = 'establishment.updated' and establishment_id = '2a000000-0000-4000-8000-000000000001' $$,
+  $$ values ('owner', '{"whatsapp_e164": null}'::jsonb, '{"whatsapp_e164": "+5543991234567"}'::jsonb) $$,
+  'an edit of the public data is one record with only the columns that changed'
+);
 select is(
   (select count(*)::int from public.audit_log where establishment_id = '2a000000-0000-4000-8000-000000000001'),
-  5,
-  'a common edit adds no record'
+  6,
+  'and editing only the color or the tagline adds no record'
 );
 
 -- Status changes carry the capacity and the reason of the context.

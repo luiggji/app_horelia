@@ -210,7 +210,7 @@ sempre `platform_admin`, mesmo que a pessoa também seja dona daquele salão.
 
 | Função | Faz | Histórico | Erros |
 |---|---|---|---|
-| `approve_establishment(p_establishment_id uuid)` | `pending_review` → `approved` | `establishment.status_changed` | `invalid_status_transition` |
+| `approve_establishment(p_establishment_id uuid)` | `pending_review` → `approved`, conferindo de novo os dados obrigatórios (a dona pode ter editado durante a análise) | `establishment.status_changed` | `invalid_status_transition`, `establishment_incomplete` |
 | `return_establishment_to_draft(p_establishment_id uuid, p_reason text)` | `pending_review` → `draft` | idem, com motivo | `reason_required`, `invalid_status_transition` |
 | `suspend_establishment(p_establishment_id uuid, p_reason text)` | `approved` → `suspended` | idem, com motivo | `reason_required`, `invalid_status_transition` |
 | `reactivate_establishment(p_establishment_id uuid)` | `suspended` → `approved` | idem | `invalid_status_transition` |
