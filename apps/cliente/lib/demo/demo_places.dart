@@ -1,3 +1,5 @@
+import 'package:horelia_cliente/demo/demo_place_details.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/niche.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place_summary.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -18,9 +20,6 @@ class DemoPlace {
     required this.rating,
     required this.reviewCount,
     required this.fromPrice,
-    required this.slotHour,
-    required this.slotMinute,
-    this.slotToday = true,
     this.homeService = false,
     this.wheelchairAccessible = false,
     this.openNow = true,
@@ -42,13 +41,6 @@ class DemoPlace {
   /// Its cheapest service.
   final Money fromPrice;
 
-  /// The time of its next free slot.
-  final int slotHour;
-  final int slotMinute;
-
-  /// The slot is today while there is time to get there; otherwise, and for
-  /// places with [slotToday] false, it is tomorrow morning.
-  final bool slotToday;
   final bool homeService;
   final bool wheelchairAccessible;
   final bool openNow;
@@ -56,44 +48,33 @@ class DemoPlace {
   /// Saved by the demonstration client from the start.
   final bool favorite;
 
-  /// The next free slot seen from [now].
-  ZonedDateTime nextFreeSlot(DateTime now) {
-    final today = ZonedDateTime.fromUtc(now, DemoPlaces.timeZone);
-    final slot = ZonedDateTime.local(
-      DemoPlaces.timeZone,
-      today.year,
-      today.month,
-      today.day,
-      slotHour,
-      slotMinute,
-    );
-    final reachable = today.add(const Duration(minutes: 30)).isBefore(slot);
-    if (slotToday && reachable) return slot;
-    return ZonedDateTime.local(
-      DemoPlaces.timeZone,
-      today.year,
-      today.month,
-      today.day + 1,
-      9,
-    );
-  }
+  /// The first time anyone of its team is free, seen from [now], with what
+  /// [booked] already takes: the agenda decides, as on the team tab.
+  ZonedDateTime? nextFreeSlot(
+    DateTime now, [
+    Iterable<Appointment> booked = const [],
+  ]) => DemoPlaceProfiles.byId(id)?.nextFreeSlot(now, booked);
 
-  /// The card of the place, seen from [now].
-  PlaceSummary summary(DateTime now, {required bool isFavorite}) =>
-      PlaceSummary(
-        id: id,
-        slug: slug,
-        name: name,
-        nicheNames: niches,
-        distanceMeters: distanceMeters,
-        latitude: latitude,
-        longitude: longitude,
-        coverRef: cover,
-        rating: rating,
-        reviewCount: reviewCount,
-        nextFreeSlot: nextFreeSlot(now),
-        isFavorite: isFavorite,
-      );
+  /// The card of the place, seen from [now], with what [booked] takes from
+  /// the agenda.
+  PlaceSummary summary(
+    DateTime now, {
+    required bool isFavorite,
+    Iterable<Appointment> booked = const [],
+  }) => PlaceSummary(
+    id: id,
+    slug: slug,
+    name: name,
+    nicheNames: niches,
+    distanceMeters: distanceMeters,
+    latitude: latitude,
+    longitude: longitude,
+    coverRef: cover,
+    rating: rating,
+    reviewCount: reviewCount,
+    nextFreeSlot: nextFreeSlot(now, booked),
+    isFavorite: isFavorite,
+  );
 }
 
 /// The places, types of service and searches of the demonstration (spec
@@ -130,8 +111,6 @@ abstract final class DemoPlaces {
     rating: 4.9,
     reviewCount: 128,
     fromPrice: Money.fromReais(45),
-    slotHour: 16,
-    slotMinute: 30,
     wheelchairAccessible: true,
   );
 
@@ -155,8 +134,6 @@ abstract final class DemoPlaces {
     rating: 4.8,
     reviewCount: 86,
     fromPrice: Money.fromReais(60),
-    slotHour: 17,
-    slotMinute: 15,
     homeService: true,
     favorite: true,
   );
@@ -178,9 +155,6 @@ abstract final class DemoPlaces {
     rating: 4.7,
     reviewCount: 54,
     fromPrice: Money.fromReais(80),
-    slotHour: 9,
-    slotMinute: 0,
-    slotToday: false,
     openNow: false,
   );
 

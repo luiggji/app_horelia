@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place_summary.dart';
 import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
@@ -21,6 +23,11 @@ class DemoFavoritesRepository implements FavoritesRepository {
   DemoFavoritesRepository(this._demo);
 
   final DemoController _demo;
+
+  /// What the client booked, as the agenda of the places sees it: the next
+  /// free time on the cards leaves it out.
+  List<Appointment> get _booked =>
+      _demo.memory(() => DemoAppointments(_demo.clock.nowUtc())).appointments;
   final StreamController<FavoriteChange> _changes =
       StreamController<FavoriteChange>.broadcast();
 
@@ -45,7 +52,8 @@ class DemoFavoritesRepository implements FavoritesRepository {
       final saved = _demo.memory(DemoFavorites.new).placeIds;
       return [
         for (final place in DemoPlaces.all)
-          if (saved.contains(place.id)) place.summary(now, isFavorite: true),
+          if (saved.contains(place.id))
+            place.summary(now, isFavorite: true, booked: _booked),
       ];
     });
     if (answer is Success && !_signedIn) {

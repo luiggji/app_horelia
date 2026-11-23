@@ -16,6 +16,46 @@ void main() {
     expect(DemoAvailability.daysAhead(november(10, 9), now), -1);
   });
 
+  test('other clients took part of today, a different part for each '
+      'professional', () {
+    ZonedDateTime? next(String professionalId) => DemoAvailability.nextFree(
+      zone,
+      now,
+      placeId: 'place-studio-bela-flor',
+      professionalId: professionalId,
+      minutes: 40,
+      booked: const [],
+    );
+    List<ZonedDateTime> free(String professionalId, ZonedDateTime day) =>
+        DemoAvailability.freeSlots(
+          day,
+          now,
+          placeId: 'place-studio-bela-flor',
+          seats: [
+            (
+              offset: Duration.zero,
+              minutes: 40,
+              professionalIds: [professionalId],
+            ),
+          ],
+          booked: const [],
+        );
+
+    // Today has 11:00 and 16:30: Ana Paula's morning is taken, Carol's
+    // whole day.
+    expect(next('pro-ana-paula'), november(11, 16, 30));
+    expect(next('pro-carol'), november(12, 9));
+    expect(free('pro-ana-paula', november(11)), [november(11, 16, 30)]);
+    expect(free('pro-carol', november(11)), isEmpty);
+    // Only today: tomorrow they are free from the first time.
+    expect(free('pro-carol', november(12)).first, november(12, 9));
+    // Who has nothing taken keeps every time of today.
+    expect(free('pro-nobody', november(11)), [
+      november(11, 11),
+      november(11, 16, 30),
+    ]);
+  });
+
   test('a day is as free as the times it still has', () {
     AvailabilityLevel level(int day) =>
         DemoAvailability.level(november(day), now);
@@ -117,6 +157,7 @@ void main() {
     ) => DemoAvailability.assign(
       start,
       [seat],
+      nowUtc: now,
       placeId: studioPlace.id,
       booked: booked,
     );

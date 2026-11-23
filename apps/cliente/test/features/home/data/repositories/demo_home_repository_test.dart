@@ -114,11 +114,50 @@ void main() {
         place.slug: (place.nextFreeSlot!.day, place.nextFreeSlot!.hour),
     };
 
+    // The first free time of anyone of the team: this morning is taken.
     expect(slots, {
       'studio-bela-flor': (20, 16),
-      'espaco-dalia': (20, 17),
+      'espaco-dalia': (20, 16),
       'atelie-iris': (21, 9),
     });
+  });
+
+  test('the time on the card follows the agenda of the team', () async {
+    final demo = demoAt(morning, DemoSession.signedIn);
+    final booked = demo.memory(() => DemoAppointments(morning)).appointments;
+    // Take 16:30 today from Ana Paula and Bianca, the two free then.
+    final start = ZonedDateTime.local(
+      DemoPlaces.timeZone,
+      2026,
+      11,
+      20,
+      16,
+      30,
+    );
+    final model = booked.firstWhere(
+      (appointment) => appointment.id == DemoAppointments.blowDryId,
+    );
+    booked.add(
+      model.copyWith(
+        id: 'taken',
+        start: start,
+        end: start.add(const Duration(hours: 2)),
+        services: [
+          for (final service in model.services)
+            service.copyWith(start: start, durationMinutes: 120),
+        ],
+      ),
+    );
+
+    final feed = _feedOf(await DemoHomeRepository(demo).getHome());
+    final studio = feed.nearby.firstWhere(
+      (place) => place.slug == 'studio-bela-flor',
+    );
+
+    expect(
+      studio.nextFreeSlot,
+      ZonedDateTime.local(DemoPlaces.timeZone, 2026, 11, 21, 9),
+    );
   });
 
   test('the "empty" scenario has no place nearby', () async {

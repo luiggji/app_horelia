@@ -20,7 +20,23 @@ typedef DemoSeat = ({
 /// The agenda of each professional comes from the appointments in memory
 /// (owner, 23/11/2026): what is still to come takes her time, so a booked
 /// time leaves her free times, and cancelling or rescheduling gives it back.
+/// Other clients, never shown, already took part of today, a different part
+/// for each professional, so the team and the place cards do not all show
+/// the same next time (CLI-12, CLI-22, CLI-50).
 abstract final class DemoAvailability {
+  /// What other clients took today, by professional, as hour, minute and
+  /// minutes in the time zone of the place.
+  static const Map<String, List<(int, int, int)>> _othersToday = {
+    // The morning: free next in the afternoon.
+    'pro-ana-paula': [(9, 0, 180)],
+    'pro-bianca': [(9, 0, 180)],
+    'pro-juliana': [(9, 0, 180)],
+    'pro-carla': [(9, 0, 180)],
+    // The whole day: free next tomorrow morning.
+    'pro-carol': [(9, 0, 600)],
+    'pro-iris': [(9, 0, 600)],
+  };
+
   /// How far ahead a time can be booked.
   static const int horizonDays = 60;
 
@@ -80,22 +96,24 @@ abstract final class DemoAvailability {
     required List<DemoSeat> seats,
     required Iterable<Appointment> booked,
   }) {
-    final agenda = _Agenda(booked);
+    final agenda = _Agenda(booked, nowUtc, day.zone);
     return [
       for (final slot in slots(day, nowUtc))
         if (agenda.fit(slot, seats, placeId) != null) slot,
     ];
   }
 
-  /// Who takes each of [seats] when the first starts at [start]: the first
-  /// of its professionals free for the whole service, or null for the
-  /// agenda of the place. Null when one of them has nobody free.
+  /// Who takes each of [seats] when the first starts at [start], seen from
+  /// [nowUtc]: the first of its professionals free for the whole service,
+  /// or null for the agenda of the place. Null when one of them has nobody
+  /// free.
   static List<String?>? assign(
     ZonedDateTime start,
     List<DemoSeat> seats, {
+    required DateTime nowUtc,
     required String placeId,
     required Iterable<Appointment> booked,
-  }) => _Agenda(booked).fit(start, seats, placeId);
+  }) => _Agenda(booked, nowUtc, start.zone).fit(start, seats, placeId);
 
   /// The first time, from [nowUtc] to the horizon, when [professionalId] is
   /// free for [minutes] at [placeId], with what [booked] already takes; null
@@ -108,7 +126,7 @@ abstract final class DemoAvailability {
     required int minutes,
     required Iterable<Appointment> booked,
   }) {
-    final agenda = _Agenda(booked);
+    final agenda = _Agenda(booked, nowUtc, zone);
     final seats = <DemoSeat>[
       (
         offset: Duration.zero,
@@ -176,10 +194,32 @@ abstract final class DemoAvailability {
   }
 }
 
-/// The time already taken, from the appointments still to come: by
-/// professional, and by place for a service nobody is known to do.
+/// The time already taken, from the appointments still to come and from
+/// what other clients took today: by professional, and by place for a
+/// service nobody is known to do.
 class _Agenda {
-  _Agenda(Iterable<Appointment> booked) {
+  _Agenda(
+    Iterable<Appointment> booked,
+    DateTime nowUtc,
+    EstablishmentTimeZone zone,
+  ) {
+    final today = ZonedDateTime.fromUtc(nowUtc, zone);
+    DemoAvailability._othersToday.forEach((id, taken) {
+      for (final (hour, minute, minutes) in taken) {
+        final from = ZonedDateTime.local(
+          zone,
+          today.year,
+          today.month,
+          today.day,
+          hour,
+          minute,
+        ).utc;
+        (_byProfessional[id] ??= []).add((
+          from,
+          from.add(Duration(minutes: minutes)),
+        ));
+      }
+    });
     for (final appointment in booked) {
       if (!appointment.isUpcoming) continue;
       for (final service in appointment.services) {

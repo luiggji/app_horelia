@@ -23,13 +23,19 @@ class DemoHomeRepository implements HomeRepository {
   Future<Result<HomeFeed>> getHome() => _demo.respond(() {
     final now = _demo.clock.nowUtc();
     final saved = _demo.memory(DemoFavorites.new).placeIds;
+    // What the client booked takes its time from the agenda of the places.
+    final booked = _demo.memory(() => DemoAppointments(now)).appointments;
     final signedIn = _demo.session.value == DemoSession.signedIn;
     final nearby = _demo.scenario.value == DemoScenario.empty
         ? <DemoPlace>[]
         : DemoPlaces.all;
     final places = [
       for (final place in nearby)
-        place.summary(now, isFavorite: signedIn && saved.contains(place.id)),
+        place.summary(
+          now,
+          isFavorite: signedIn && saved.contains(place.id),
+          booked: booked,
+        ),
     ];
     if (!signedIn) {
       return HomeFeed(niches: DemoPlaces.niches, nearby: places);

@@ -200,6 +200,22 @@ class DemoPlaceProfile {
     );
   }
 
+  /// The first time anyone of the team is free, seen from [now], with what
+  /// [booked] takes: the next time on the card of the place.
+  ZonedDateTime? nextFreeSlot(
+    DateTime now, [
+    Iterable<Appointment> booked = const [],
+  ]) {
+    ZonedDateTime? first;
+    for (final professional in professionals(now, booked)) {
+      final slot = professional.nextFreeSlot;
+      if (slot != null && (first == null || slot.isBefore(first))) {
+        first = slot;
+      }
+    }
+    return first;
+  }
+
   /// The reviews with their summary, seen from [now].
   PlaceReviews placeReviews(DateTime now) => PlaceReviews(
     average: summary.rating,

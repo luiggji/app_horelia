@@ -152,25 +152,27 @@ void main() {
         'Bianca',
         'Carol',
       ]);
-      // The first free time of the agenda today (a day of few times).
-      for (final member in team) {
-        expect(
-          member.nextFreeSlot,
-          ZonedDateTime.local(zone, 2026, 11, 20, 11),
-          reason: member.name,
-        );
-      }
+      // The first free time of her agenda: today is a day of few times,
+      // Ana Paula and Bianca are taken this morning and Carol all day.
+      expect(
+        [for (final member in team) member.nextFreeSlot],
+        [
+          ZonedDateTime.local(zone, 2026, 11, 20, 16, 30),
+          ZonedDateTime.local(zone, 2026, 11, 20, 16, 30),
+          ZonedDateTime.local(zone, 2026, 11, 21, 9),
+        ],
+      );
       expect(team[2].portfolio, isEmpty);
     });
 
     test('a booked time is not her next free time any more', () async {
       final zone = EstablishmentTimeZone.saoPaulo;
-      final eleven = ZonedDateTime.local(zone, 2026, 11, 20, 11);
-      final booked = appointmentAt(eleven);
+      final afternoon = ZonedDateTime.local(zone, 2026, 11, 20, 16, 30);
+      final booked = appointmentAt(afternoon);
       final withAna = booked.copyWith(
         services: [
           booked.services.first.copyWith(
-            start: eleven,
+            start: afternoon,
             durationMinutes: 60,
             professionalId: 'pro-ana-paula',
           ),
@@ -181,11 +183,11 @@ void main() {
       final team = _value(await agenda.getTeam('place-studio-bela-flor'));
       final ana = _value(await agenda.getProfessional('pro-ana-paula'));
 
-      final next = ZonedDateTime.local(zone, 2026, 11, 20, 16, 30);
+      final next = ZonedDateTime.local(zone, 2026, 11, 21, 9);
       expect(team.first.nextFreeSlot, next);
       expect(ana.nextFreeSlot, next);
-      // The others keep 11:00.
-      expect(team[1].nextFreeSlot, eleven);
+      // The others keep their time.
+      expect(team[1].nextFreeSlot, afternoon);
     });
 
     test('a time that already passed today is not offered', () async {

@@ -57,13 +57,15 @@ class DemoAvailabilityRepository implements AvailabilityRepository {
   /// not free for every service.
   static List<String?>? assign(
     BookingDraft draft,
-    Iterable<Appointment> booked,
-  ) {
+    Iterable<Appointment> booked, {
+    required DateTime nowUtc,
+  }) {
     final start = draft.start;
     if (start == null) return null;
     return DemoAvailability.assign(
       start,
       seatsOf(draft),
+      nowUtc: nowUtc,
       placeId: draft.place.id,
       booked: booked,
     );

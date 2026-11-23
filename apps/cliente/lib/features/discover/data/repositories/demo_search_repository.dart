@@ -1,6 +1,8 @@
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/text/search_text.dart';
+import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_results.dart';
 import 'package:horelia_cliente/features/discover/domain/repositories/search_repository.dart';
@@ -19,6 +21,11 @@ class DemoSearchRepository implements SearchRepository {
 
   final DemoController _demo;
 
+  /// What the client booked, as the agenda of the places sees it: the next
+  /// free time on the cards leaves it out.
+  List<Appointment> get _booked =>
+      _demo.memory(() => DemoAppointments(_demo.clock.nowUtc())).appointments;
+
   static const int _maxRecent = 6;
 
   List<String> get _recent => _demo.memory(DemoRecentSearches.new).queries;
@@ -26,31 +33,28 @@ class DemoSearchRepository implements SearchRepository {
   bool get _empty => _demo.scenario.value == DemoScenario.empty;
 
   @override
-  Future<Result<SearchSuggestions>> suggestions(String query) =>
-      _demo.respond(() {
-        final typed = foldForSearch(query);
-        final recent = [..._recent];
-        if (typed.isEmpty) return SearchSuggestions(recent: recent);
-        if (_empty) return const SearchSuggestions();
-        final now = _demo.clock.nowUtc();
-        return SearchSuggestions(
-          services: [
-            for (final (name, niche, count) in DemoPlaces.serviceCatalog)
-              if (_startsAWord(name, typed))
-                ServiceSuggestion(
-                  name: name,
-                  nicheName: niche,
-                  placeCount: count,
-                ),
-          ],
-          places: [
-            for (final place in DemoPlaces.all)
-              if (_startsAWord(place.name, typed))
-                place.summary(now, isFavorite: _isFavorite(place)),
-          ],
-          recent: recent,
-        );
-      });
+  Future<Result<SearchSuggestions>> suggestions(
+    String query,
+  ) => _demo.respond(() {
+    final typed = foldForSearch(query);
+    final recent = [..._recent];
+    if (typed.isEmpty) return SearchSuggestions(recent: recent);
+    if (_empty) return const SearchSuggestions();
+    final now = _demo.clock.nowUtc();
+    return SearchSuggestions(
+      services: [
+        for (final (name, niche, count) in DemoPlaces.serviceCatalog)
+          if (_startsAWord(name, typed))
+            ServiceSuggestion(name: name, nicheName: niche, placeCount: count),
+      ],
+      places: [
+        for (final place in DemoPlaces.all)
+          if (_startsAWord(place.name, typed))
+            place.summary(now, isFavorite: _isFavorite(place), booked: _booked),
+      ],
+      recent: recent,
+    );
+  });
 
   /// Whether a word of [text] starts with [typed] ("es" finds "Estética
   /// facial" and "Espaço Dália", not "Design").
@@ -66,16 +70,18 @@ class DemoSearchRepository implements SearchRepository {
     final now = _demo.clock.nowUtc();
     final today = ZonedDateTime.fromUtc(now, DemoPlaces.timeZone);
     final typed = foldForSearch(query);
+    final booked = _booked;
     bool matches(DemoPlace place) {
-      final slot = place.nextFreeSlot(now);
-      final daysAhead =
-          slot.startOfDay().utc.difference(today.startOfDay().utc).inHours ~/
-          23;
+      final slot = place.nextFreeSlot(now, booked);
+      final daysAhead = slot == null
+          ? null
+          : slot.startOfDay().utc.difference(today.startOfDay().utc).inHours ~/
+                23;
       return (typed.isEmpty || _mentions(place, typed)) &&
           switch (filters.when) {
             SearchWhen.any => true,
             SearchWhen.today => daysAhead == 0,
-            SearchWhen.tomorrow => daysAhead <= 1,
+            SearchWhen.tomorrow => daysAhead != null && daysAhead <= 1,
           } &&
           (filters.maxDistanceKm == null ||
               place.distanceMeters <= filters.maxDistanceKm! * 1000) &&
@@ -97,7 +103,7 @@ class DemoSearchRepository implements SearchRepository {
     return SearchResults(
       places: [
         for (final place in sorted)
-          place.summary(now, isFavorite: _isFavorite(place)),
+          place.summary(now, isFavorite: _isFavorite(place), booked: _booked),
       ],
       total: sorted.length,
       cityName: DemoPlaces.city,

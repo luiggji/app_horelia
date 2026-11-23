@@ -356,7 +356,8 @@ void main() {
     Future<ZonedDateTime?> nextOfAna() async =>
         value(await places.getProfessional('pro-ana-paula')).nextFreeSlot;
     final first = await nextOfAna();
-    expect(first, november(11, 11));
+    // Her morning is taken by other clients.
+    expect(first, november(11, 16, 30));
 
     final place = value(await places.getPlace('studio-bela-flor'));
     final escova = value(await places.getServices(place.id))
@@ -376,7 +377,7 @@ void main() {
     );
 
     expect(await nextOfAna(), isNot(first));
-    expect(await nextOfAna(), november(11, 16, 30));
+    expect(await nextOfAna(), november(12, 9));
   });
 
   group('waitlist', () {

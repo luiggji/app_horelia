@@ -47,6 +47,7 @@ class DemoBookingRepository implements BookingRepository {
     final attends = DemoAvailabilityRepository.assign(
       draft,
       _appointments.booked,
+      nowUtc: _now,
     );
     if (!open.contains(start) || attends == null) {
       return const Failure(
