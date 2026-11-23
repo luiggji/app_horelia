@@ -55,6 +55,7 @@ export 'src/components/time_slots.dart';
 export 'src/components/toggles.dart';
 export 'src/fonts/horelia_fonts.dart';
 export 'src/icons/horelia_icons.dart';
+export 'src/theme/horelia_system_ui.dart';
 export 'src/theme/horelia_theme.dart';
 export 'src/tokens/horelia_colors.dart';
 export 'src/tokens/horelia_motion.dart';

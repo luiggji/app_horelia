@@ -227,7 +227,7 @@ void main() {
   });
 
   // The same screens on Android phones, for what sits at the bottom: the
-  // save button and the two actions of excluir a conta.
+  // tab bar, the save button and the two actions of excluir a conta.
   group('flow F pages on Android', () {
     pageGolden(
       'cli_61_account_android',
@@ -235,6 +235,44 @@ void main() {
       page: () => _provide<AccountViewModel>(
         _showing(_Account(), AccountState.form(marina)),
         const AccountContent(),
+      ),
+    );
+
+    // Edge to edge: the tab bar and the action bar paint down to the edge
+    // and keep their content above the system bar, whatever its height.
+    for (final (suffix, insets) in [
+      ('android', androidInsets),
+      ('android_gesture', androidGestureInsets),
+      ('android_buttons', androidButtonsInsets),
+    ]) {
+      pageGolden(
+        'cli_60_profile_$suffix',
+        insets: insets,
+        page: () => profile(ProfileState.success(marina)),
+      );
+    }
+
+    pageGolden(
+      'cli_64_delete_account_android',
+      insets: androidInsets,
+      page: () => _provide<DeleteAccountViewModel>(
+        _showing(
+          _DeleteAccount(),
+          const DeleteAccountState.ready(marinaDeletion),
+        ),
+        const DeleteAccountContent(understood: true),
+      ),
+    );
+
+    pageGolden(
+      'cli_64_delete_account_android_buttons',
+      insets: androidButtonsInsets,
+      page: () => _provide<DeleteAccountViewModel>(
+        _showing(
+          _DeleteAccount(),
+          const DeleteAccountState.ready(marinaDeletion),
+        ),
+        const DeleteAccountContent(understood: true),
       ),
     );
 

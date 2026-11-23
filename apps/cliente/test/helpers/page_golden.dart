@@ -15,8 +15,9 @@ const double largeText = 2;
 /// or tap before the picture is taken. Writes `<fileName>.png` (normal text)
 /// and `<fileName>_large.png` (2×).
 ///
-/// [insets] takes the picture on another phone: [androidInsets] or
-/// [androidGestureInsets], for what is fixed at the bottom of the screen.
+/// [insets] takes the picture on another phone: [androidInsets],
+/// [androidGestureInsets] or [androidButtonsInsets], for what is fixed at
+/// the bottom of the screen.
 ///
 /// The platform golden (Linux) is compared side by side with
 /// `node tools/design/render_v2.cjs <screen>` (spec 002, research R5).
@@ -82,6 +83,10 @@ const EdgeInsets androidInsets = EdgeInsets.only(top: 24);
 /// An Android phone with gesture navigation, where the app goes on under the
 /// thin gesture bar.
 const EdgeInsets androidGestureInsets = EdgeInsets.only(top: 24, bottom: 24);
+
+/// An Android phone with the three buttons below, the app drawn edge to edge
+/// behind them (as on a Xiaomi with the button navigation).
+const EdgeInsets androidButtonsInsets = EdgeInsets.only(top: 24, bottom: 48);
 
 /// Every target on the page, as it is in the picture, can be touched: at
 /// least 48 × 48 on Android (ADR-0018), 44 × 44 on the iPhone, and named for

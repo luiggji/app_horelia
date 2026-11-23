@@ -7,11 +7,12 @@ import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/app/observability/observability_config.dart';
 import 'package:horelia_cliente/app/observability/sentry_setup.dart';
 import 'package:horelia_data/horelia_data.dart';
+import 'package:horelia_ui/horelia_ui.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// Starts the app for a [flavor]: error reporting first, so a failure while
-/// starting is caught, then Supabase, analytics, the dependencies and the
-/// first screen.
+/// starting is caught, then the system bars (edge to edge), Supabase,
+/// analytics, the dependencies and the first screen.
 ///
 /// A missing or unsafe Supabase config stops the app here, with the reason in
 /// the error (ADR-0019). Sentry and PostHog stay off without their keys
@@ -30,6 +31,8 @@ Future<void> bootstrap(AppFlavor flavor) async {
 
   Future<void> start() async {
     WidgetsFlutterBinding.ensureInitialized();
+    // Behind the system bars, with no band of another color under the app.
+    await HoreliaSystemUi.drawEdgeToEdge();
     await HoreliaSupabase.initialize(SupabaseConfig.fromEnvironment());
     final analytics = await startAnalytics(observability);
     configureDependencies(flavor: flavor, analytics: analytics);

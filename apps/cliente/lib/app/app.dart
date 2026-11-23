@@ -43,8 +43,10 @@ class _HoreliaClienteAppState extends State<HoreliaClienteApp> {
     routerConfig: _router,
     debugShowCheckedModeBanner: false,
     builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-      // Dark status bar icons on the light screens of the MVP.
-      value: SystemUiOverlayStyle.dark,
+      // Transparent system bars with dark icons on the light screens of the
+      // MVP, drawn edge to edge (`SystemUiOverlayStyle.dark` would paint the
+      // Android navigation bar black under the app).
+      value: HoreliaSystemUi.light,
       child: _EnvironmentBanner(
         flavor: widget.flavor,
         child: widget.flavor.showsEnvironment && widget.router == null
