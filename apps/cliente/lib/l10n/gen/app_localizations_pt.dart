@@ -483,18 +483,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String monthShort(String month) {
     String _temp0 = intl.Intl.selectLogic(month, {
-      'm1': 'jan.',
-      'm2': 'fev.',
-      'm3': 'mar.',
-      'm4': 'abr.',
-      'm5': 'maio',
-      'm6': 'jun.',
-      'm7': 'jul.',
-      'm8': 'ago.',
-      'm9': 'set.',
-      'm10': 'out.',
-      'm11': 'nov.',
-      'other': 'dez.',
+      'm1': 'jan',
+      'm2': 'fev',
+      'm3': 'mar',
+      'm4': 'abr',
+      'm5': 'mai',
+      'm6': 'jun',
+      'm7': 'jul',
+      'm8': 'ago',
+      'm9': 'set',
+      'm10': 'out',
+      'm11': 'nov',
+      'other': 'dez',
     });
     return '$_temp0';
   }
@@ -1619,6 +1619,25 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String shortDate(int day, String month) {
     return '$day de $month';
+  }
+
+  @override
+  String monthAbbreviation(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'jan.',
+      'm2': 'fev.',
+      'm3': 'mar.',
+      'm4': 'abr.',
+      'm5': 'maio',
+      'm6': 'jun.',
+      'm7': 'jul.',
+      'm8': 'ago.',
+      'm9': 'set.',
+      'm10': 'out.',
+      'm11': 'nov.',
+      'other': 'dez.',
+    });
+    return '$_temp0';
   }
 
   @override

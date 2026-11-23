@@ -1647,36 +1647,6 @@
   "@servicePriceOnRequest": {
     "description": "CLI-20, serviço com preço definido pelo salão."
   },
-  "durationMinutes": "{minutes} min",
-  "@durationMinutes": {
-    "description": "Duração de um serviço com menos de uma hora.",
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "durationHours": "{hours}h",
-  "@durationHours": {
-    "description": "Duração de um serviço em horas cheias.",
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "durationHoursMinutes": "{hours}h{minutes}",
-  "@durationHoursMinutes": {
-    "description": "Duração de um serviço: \"2h30\".",
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "selectionSummary": "{count, plural, =1{1 serviço} other{{count} serviços}} · {duration}",
   "@selectionSummary": {
     "description": "CLI-20 seleção, resumo na barra de baixo.",
@@ -1944,9 +1914,9 @@
       }
     }
   },
-  "monthShort": "{month, select, m1{jan.} m2{fev.} m3{mar.} m4{abr.} m5{maio} m6{jun.} m7{jul.} m8{ago.} m9{set.} m10{out.} m11{nov.} other{dez.}}",
-  "@monthShort": {
-    "description": "Mês abreviado, de m1 a m12.",
+  "monthAbbreviation": "{month, select, m1{jan.} m2{fev.} m3{mar.} m4{abr.} m5{maio} m6{jun.} m7{jul.} m8{ago.} m9{set.} m10{out.} m11{nov.} other{dez.}}",
+  "@monthAbbreviation": {
+    "description": "Mês abreviado com ponto, de m1 a m12: \"nov.\"",
     "placeholders": {
       "month": {
         "type": "String"
@@ -2091,18 +2061,6 @@
     "description": "CLI-25, formas de pagamento: pix, card e cash.",
     "placeholders": {
       "method": {
-        "type": "String"
-      }
-    }
-  },
-  "listAnd": "{first} e {last}",
-  "@listAnd": {
-    "description": "Junta os dois últimos itens de uma lista escrita.",
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "last": {
         "type": "String"
       }
     }

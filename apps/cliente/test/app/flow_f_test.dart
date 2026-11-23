@@ -7,6 +7,7 @@ import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
+import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
 import 'package:horelia_cliente/features/favorites/ui/views/favorites_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notification_preferences_view.dart';
@@ -191,10 +192,11 @@ void main() {
     await tap(tester, tab(l10n.tabFavorites));
 
     await tap(tester, find.widgetWithText(HPlaceCard, 'Espaço Dália'));
-    // The profile of the place comes with flow C.
-    expect(find.byType(FavoritesView), findsNothing);
-    await tester.tap(find.byType(HIconButton).first);
+    // The card opens the profile of the place (flow C).
+    expect(find.byType(PlaceView), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(l10n.back));
     await settle(tester);
+    expect(find.byType(FavoritesView), findsOneWidget);
 
     await tap(
       tester,

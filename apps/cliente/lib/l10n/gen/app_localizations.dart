@@ -892,10 +892,10 @@ abstract class AppLocalizations {
   /// **'{month, select, m1{janeiro} m2{fevereiro} m3{março} m4{abril} m5{maio} m6{junho} m7{julho} m8{agosto} m9{setembro} m10{outubro} m11{novembro} other{dezembro}}'**
   String monthName(String month);
 
-  /// Mês abreviado, de m1 a m12.
+  /// Mês em três letras, em minúsculas.
   ///
   /// In pt, this message translates to:
-  /// **'{month, select, m1{jan.} m2{fev.} m3{mar.} m4{abr.} m5{maio} m6{jun.} m7{jul.} m8{ago.} m9{set.} m10{out.} m11{nov.} other{dez.}}'**
+  /// **'{month, select, m1{jan} m2{fev} m3{mar} m4{abr} m5{mai} m6{jun} m7{jul} m8{ago} m9{set} m10{out} m11{nov} other{dez}}'**
   String monthShort(String month);
 
   /// Dia da semana em três letras, em minúsculas. d1 é segunda.
@@ -940,25 +940,25 @@ abstract class AppLocalizations {
   /// **'{month} de {year}'**
   String monthYear(String month, int year);
 
-  /// Duração de um serviço com menos de uma hora.
+  /// Duração de menos de uma hora: "40 min".
   ///
   /// In pt, this message translates to:
   /// **'{minutes} min'**
   String durationMinutes(int minutes);
 
-  /// Duração de um serviço em horas cheias.
+  /// Duração de horas inteiras: "2h".
   ///
   /// In pt, this message translates to:
   /// **'{hours}h'**
   String durationHours(int hours);
 
-  /// Duração de um serviço: "2h30".
+  /// Duração com horas e minutos: "1h15".
   ///
   /// In pt, this message translates to:
   /// **'{hours}h{minutes}'**
   String durationHoursMinutes(int hours, String minutes);
 
-  /// Junta os dois últimos itens de uma lista escrita.
+  /// Junta dois nomes: "Ana Paula e Bianca".
   ///
   /// In pt, this message translates to:
   /// **'{first} e {last}'**
@@ -2451,6 +2451,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{day} de {month}'**
   String shortDate(int day, String month);
+
+  /// Mês abreviado com ponto, de m1 a m12: "nov."
+  ///
+  /// In pt, this message translates to:
+  /// **'{month, select, m1{jan.} m2{fev.} m3{mar.} m4{abr.} m5{maio} m6{jun.} m7{jul.} m8{ago.} m9{set.} m10{out.} m11{nov.} other{dez.}}'**
+  String monthAbbreviation(String month);
 
   /// CLI-24, título da resposta do lugar.
   ///
