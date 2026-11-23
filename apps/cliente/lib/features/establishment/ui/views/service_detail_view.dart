@@ -230,9 +230,9 @@ class _ServiceDetailContentState extends State<ServiceDetailContent> {
                   ],
                   if (service.preparation != null) ...[
                     const SizedBox(height: HoreliaSpacing.s16),
-                    HInlineNote(
+                    HAlert(
                       lead: l10n.servicePreparationLead,
-                      text: service.preparation!,
+                      message: service.preparation!,
                     ),
                   ],
                 ],

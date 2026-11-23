@@ -191,9 +191,9 @@ void main() {
                   ),
                 ],
               ),
-              const HInlineNote(
+              const HAlert(
                 lead: 'Antes de vir:',
-                text: 'venha com o cabelo lavado e sem creme.',
+                message: 'venha com o cabelo lavado e sem creme.',
               ),
             ],
           ),

@@ -192,7 +192,7 @@ void main() {
 
     expect(find.text('Obrigatório'), findsNothing);
     expect(find.text('Adicionais'), findsNothing);
-    expect(find.byType(HInlineNote), findsNothing);
+    expect(find.byType(HAlert), findsNothing);
     expect(find.text('Adicionar · ${_reais(60)}'), findsOneWidget);
   });
 
