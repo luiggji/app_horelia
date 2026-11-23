@@ -256,4 +256,47 @@ void main() {
       ),
     );
   });
+
+  // The same screens on Android phones, for what sits at the bottom: the
+  // two actions of the appointment, the sheet and the summary with its
+  // button. None of them touches the edge of the screen.
+  group('flow E pages on Android', () {
+    pageGolden(
+      'cli_41_appointment_android',
+      insets: androidInsets,
+      page: () => detail(blowDry),
+    );
+
+    pageGolden(
+      'cli_42_cancel_android',
+      insets: androidInsets,
+      page: () => _sheet(
+        _provide<CancelViewModel>(
+          _showing(
+            _Cancel(),
+            CancelState.success(appointment: blowDry, late: false),
+          ),
+          CancelContent(id: blowDry.id, clock: _clock),
+        ),
+      ),
+    );
+
+    pageGolden(
+      'cli_43_reschedule_android_gesture',
+      insets: androidGestureInsets,
+      page: () => _provide<RescheduleViewModel>(
+        _showing(
+          _Reschedule(),
+          RescheduleState.success(
+            appointment: blowDry,
+            month: november,
+            day: ZonedDateTime.local(blowDry.start.zone, 2026, 11, 16),
+            slots: slots,
+            slot: slots[1],
+          ),
+        ),
+        RescheduleContent(id: blowDry.id),
+      ),
+    );
+  });
 }
