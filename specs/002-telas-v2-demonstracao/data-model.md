@@ -27,8 +27,9 @@ tempo em UTC com o fuso do salão (`EstablishmentTimeZone`).
 | Entidade | Campos | Observação |
 |---|---|---|
 | `DaySlots` | `date`, `slots` (lista de horários em UTC), `isFull` | CLI-31, CLI-32 |
-| `BookingDraft` | `placeId`, `serviceIds`, `professionalId?` (nulo = sem preferência), `start?` | montado ao longo do fluxo D |
-| `BookingOutcome` | `confirmed` (horário marcado) ou `pendingApproval` (pedido enviado) | CLI-35 |
+| `BookingDraft` | `place`, `lines` (um `BookingLine` por serviço: o `ServiceChoice` e a `professional?`, nula = sem preferência), `start?`, `note?` (recado para o salão) | montado ao longo do fluxo D; o total, a duração e o início de cada serviço saem dele |
+| `BookingOutcome` | `kind` (`confirmed` = horário marcado, `pendingApproval` = pedido enviado) e o `appointment` criado | CLI-35 |
+| `WaitlistRequest` | `draft`, `days` (os dias que servem), `periods` (manhã, tarde, noite) | CLI-36 |
 | `Appointment` | `id`, `place` (resumo + cor), `services`, `professional`, `start`, `end`, `status` (próximo, presença confirmada, concluído, cancelado), `freeCancelUntil`, `total` (`Money`) | CLI-40 a CLI-44 |
 | `WaitlistEntry` | `placeId`, `serviceId`, `professionalId?`, `date`, `window` | CLI-36 |
 
@@ -57,8 +58,14 @@ tempo em UTC com o fuso do salão (`EstablishmentTimeZone`).
   `ValidationFailure(code, invalidCode)`.
 - **Cadastro:** nome e celular validados pelos validadores do `horelia_core` (nome
   completo, celular brasileiro).
-- **Confirmação:** o Studio Bela Flor confirma na hora; o Espaço Dália exige aprovação,
-  e a revisão termina em "pedido enviado".
+- **Confirmação:** com a agenda livre, o horário é marcado na hora. Só um serviço do
+  Espaço Dália ("Limpeza de pele", `requiresApproval`) pede aprovação do salão, e a
+  revisão dele termina em "pedido enviado".
+- **Horários livres:** os mesmos de remarcar (`DemoAvailability`): fechado aos domingos,
+  poucas vagas hoje, lotado daqui a três dias. O horário é conferido de novo ao
+  confirmar; se não estiver mais livre, a resposta é `slot_unavailable` (CLI-37).
+- **Lembrete:** o agendamento novo nasce com a antecedência das preferências de
+  notificação (CLI-62).
 - **Prazo de cancelamento:** um agendamento de demonstração está dentro do prazo e outro
   fora, para mostrar as duas versões da CLI-42.
 - **Datas:** relativas ao dia em que o app abre (amanhã, daqui a 3 dias…), para a
