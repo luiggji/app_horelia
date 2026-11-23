@@ -60,11 +60,12 @@ class PrivacyContent extends StatelessWidget {
             context.canPop() ? context.pop() : const ProfileRoute().go(context),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(
+        // The last row stays clear of the gesture area of the phone.
+        padding: EdgeInsets.fromLTRB(
           HoreliaSpacing.listMargin,
           HoreliaSpacing.s4,
           HoreliaSpacing.listMargin,
-          HoreliaSpacing.s24,
+          HoreliaSpacing.s24 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           HAlert(

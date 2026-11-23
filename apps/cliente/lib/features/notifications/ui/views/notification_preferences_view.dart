@@ -105,11 +105,12 @@ class NotificationPreferencesContent extends StatelessWidget {
     );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      // The last row stays clear of the gesture area of the phone.
+      padding: EdgeInsets.fromLTRB(
         HoreliaSpacing.listMargin,
         0,
         HoreliaSpacing.listMargin,
-        HoreliaSpacing.s24,
+        HoreliaSpacing.s24 + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
         if (failed)
