@@ -380,18 +380,6 @@
       }
     }
   },
-  "dateShortMonth": "{day} de {month}.",
-  "@dateShortMonth": {
-    "description": "Data curta de um horário que já passou: \"2 de nov.\".",
-    "placeholders": {
-      "day": {
-        "type": "int"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
   "dateWeekdayShort": "{weekday}, {day} {month}",
   "@dateWeekdayShort": {
     "description": "Data curta com o dia da semana: \"sex, 13 nov\".",
@@ -1934,18 +1922,6 @@
         "type": "String"
       },
       "service": {
-        "type": "String"
-      }
-    }
-  },
-  "shortDate": "{day} de {month}",
-  "@shortDate": {
-    "description": "Dia e mês abreviado: \"2 de nov.\"",
-    "placeholders": {
-      "day": {
-        "type": "int"
-      },
-      "month": {
         "type": "String"
       }
     }

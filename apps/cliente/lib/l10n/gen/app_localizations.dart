@@ -940,12 +940,6 @@ abstract class AppLocalizations {
   /// **'{day} de {month}'**
   String dateLong(int day, String month);
 
-  /// Data curta de um horário que já passou: "2 de nov.".
-  ///
-  /// In pt, this message translates to:
-  /// **'{day} de {month}.'**
-  String dateShortMonth(int day, String month);
-
   /// Data curta com o dia da semana: "sex, 13 nov".
   ///
   /// In pt, this message translates to:
@@ -2499,12 +2493,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{date} · {service}'**
   String reviewMeta(String date, String service);
-
-  /// Dia e mês abreviado: "2 de nov."
-  ///
-  /// In pt, this message translates to:
-  /// **'{day} de {month}'**
-  String shortDate(int day, String month);
 
   /// Mês abreviado com ponto, de m1 a m12: "nov."
   ///

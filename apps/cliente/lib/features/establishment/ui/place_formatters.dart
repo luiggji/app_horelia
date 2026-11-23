@@ -48,7 +48,7 @@ String formatShortDate(
   EstablishmentTimeZone zone,
 ) {
   final day = ZonedDateTime.fromUtc(instant, zone);
-  return l10n.shortDate(day.day, l10n.monthAbbreviation('m${day.month}'));
+  return l10n.dateLong(day.day, l10n.monthAbbreviation('m${day.month}'));
 }
 
 /// The price of a service on its card: "R$ 60,00", with "a partir de" apart

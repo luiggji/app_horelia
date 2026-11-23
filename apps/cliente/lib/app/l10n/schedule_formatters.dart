@@ -16,9 +16,10 @@ String formatClock(ZonedDateTime time) =>
 String formatLongDate(AppLocalizations l10n, ZonedDateTime day) =>
     l10n.dateLong(day.day, l10n.monthName('m${day.month}'));
 
-/// "2 de nov.": a day that is gone, on a past appointment.
+/// "2 de nov." (and "2 de maio", which has no shorter form): a day that is
+/// gone, on a past appointment or on a review.
 String formatShortDate(AppLocalizations l10n, ZonedDateTime day) =>
-    l10n.dateShortMonth(day.day, l10n.monthShort('m${day.month}'));
+    l10n.dateLong(day.day, l10n.monthAbbreviation('m${day.month}'));
 
 /// "sex, 13 nov".
 String formatWeekdayDate(AppLocalizations l10n, ZonedDateTime day) =>

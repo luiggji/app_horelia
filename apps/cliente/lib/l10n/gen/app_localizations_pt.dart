@@ -547,11 +547,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String dateShortMonth(int day, String month) {
-    return '$day de $month.';
-  }
-
-  @override
   String dateWeekdayShort(String weekday, int day, String month) {
     return '$weekday, $day $month';
   }
@@ -1645,11 +1640,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String reviewMeta(String date, String service) {
     return '$date · $service';
-  }
-
-  @override
-  String shortDate(int day, String month) {
-    return '$day de $month';
   }
 
   @override

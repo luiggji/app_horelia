@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
+import 'package:horelia_core/horelia_core.dart';
 
 import '../../helpers/flow_e_fixtures.dart';
 import '../../helpers/pump_app.dart';
@@ -15,6 +16,10 @@ void main() {
 
     expect(formatLongDate(l10n, friday), '13 de novembro');
     expect(formatShortDate(l10n, november(2)), '2 de nov.');
+    expect(
+      formatShortDate(l10n, ZonedDateTime.local(zone, 2026, 5, 2)),
+      '2 de maio',
+    );
     expect(formatWeekdayDate(l10n, friday), 'sex, 13 nov');
     expect(formatDeadlineDay(l10n, november(12)), 'quinta, 12 nov');
     expect(formatLongWeekdayDate(l10n, friday), 'sexta, 13 de novembro');
