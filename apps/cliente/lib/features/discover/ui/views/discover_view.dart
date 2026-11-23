@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_results.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/discover_state.dart';
@@ -349,17 +349,11 @@ class _DiscoverContentState extends State<DiscoverContent> {
       case DiscoverEmpty(:final results):
         return _centered(_empty(l10n, state, results));
       case DiscoverFailure(:final failure):
-        final message = failureMessage(l10n, failure);
-        return _centered(
-          HStateView(
-            icon: message.icon,
-            title: message.title,
-            message: message.message,
-            actionLabel: l10n.tryAgain,
-            onAction: _viewModel.retry,
-            secondaryLabel: failure is NetworkFailure ? null : l10n.backToHome,
-            onSecondary: () => const HomeRoute().go(context),
-          ),
+        return FailureView(
+          failure: failure,
+          onRetry: _viewModel.retry,
+          secondaryLabel: failure is NetworkFailure ? null : l10n.backToHome,
+          onSecondary: () => const HomeRoute().go(context),
         );
     }
   }

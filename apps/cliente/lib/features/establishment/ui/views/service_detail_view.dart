@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/service_detail_state.dart';
@@ -116,26 +116,22 @@ class _ServiceDetailContentState extends State<ServiceDetailContent> {
         ServiceDetailFailure(:final failure) => Scaffold(
           backgroundColor: colors.offWhite,
           appBar: HTopBar.inner(title: '', onBack: _back),
-          body: Center(
-            child: SingleChildScrollView(child: _failure(l10n, failure)),
-          ),
+          body: _failure(l10n, failure),
         ),
         final ServiceDetailSuccess loaded => _page(l10n, colors, loaded),
       },
     );
   }
 
-  Widget _failure(AppLocalizations l10n, AppFailure failure) {
-    final missing = failure is NotFoundFailure;
-    final text = failureMessage(l10n, failure);
-    return HStateView(
-      icon: missing ? HoreliaIcons.search : text.icon,
-      title: missing ? l10n.serviceNotFoundTitle : text.title,
-      message: missing ? l10n.serviceNotFoundMessage : text.message,
-      actionLabel: missing ? null : l10n.tryAgain,
-      onAction: missing ? null : () => unawaited(_viewModel.load()),
-    );
-  }
+  Widget _failure(AppLocalizations l10n, AppFailure failure) => FailureView(
+    failure: failure,
+    onRetry: () => unawaited(_viewModel.load()),
+    notFound: NotFoundContent(
+      icon: HoreliaIcons.search,
+      title: l10n.serviceNotFoundTitle,
+      message: l10n.serviceNotFoundMessage,
+    ),
+  );
 
   Widget _page(
     AppLocalizations l10n,

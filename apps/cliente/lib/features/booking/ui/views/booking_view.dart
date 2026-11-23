@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
@@ -197,22 +197,18 @@ class BookingContent extends StatelessWidget {
     AppLocalizations l10n,
     AppFailure failure,
   ) {
-    if (failure is NotFoundFailure) {
-      return HStateView(
+    // [_Plain] already centers it.
+    return FailureView(
+      failure: failure,
+      onRetry: context.read<BookingViewModel>().load,
+      centered: false,
+      notFound: NotFoundContent(
         icon: HoreliaIcons.place,
         title: l10n.bookingPlaceMissingTitle,
         message: l10n.bookingPlaceMissingMessage,
         actionLabel: l10n.bookingSeePlaces,
         onAction: () => const DiscoverRoute().go(context),
-      );
-    }
-    final message = failureMessage(l10n, failure);
-    return HStateView(
-      icon: message.icon,
-      title: message.title,
-      message: message.message,
-      actionLabel: l10n.tryAgain,
-      onAction: context.read<BookingViewModel>().load,
+      ),
     );
   }
 }

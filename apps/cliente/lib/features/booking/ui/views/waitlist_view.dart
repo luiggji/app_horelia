@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
@@ -98,11 +98,7 @@ class WaitlistContent extends StatelessWidget {
               ),
               WaitlistFailure(:final failure) => _plain(
                 context,
-                Center(
-                  child: SingleChildScrollView(
-                    child: _failure(context, l10n, failure),
-                  ),
-                ),
+                _failure(context, l10n, failure),
               ),
               WaitlistNoServices() => _plain(
                 context,
@@ -196,22 +192,16 @@ class WaitlistContent extends StatelessWidget {
     AppLocalizations l10n,
     AppFailure failure,
   ) {
-    if (failure is NotFoundFailure) {
-      return HStateView(
+    return FailureView(
+      failure: failure,
+      onRetry: context.read<WaitlistViewModel>().load,
+      notFound: NotFoundContent(
         icon: HoreliaIcons.place,
         title: l10n.bookingPlaceMissingTitle,
         message: l10n.bookingPlaceMissingMessage,
         actionLabel: l10n.bookingSeePlaces,
         onAction: () => const DiscoverRoute().go(context),
-      );
-    }
-    final message = failureMessage(l10n, failure);
-    return HStateView(
-      icon: message.icon,
-      title: message.title,
-      message: message.message,
-      actionLabel: l10n.tryAgain,
-      onAction: context.read<WaitlistViewModel>().load,
+      ),
     );
   }
 }

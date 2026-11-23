@@ -57,24 +57,76 @@ class AccountOnlyView extends StatelessWidget {
   }
 }
 
+/// What a screen says when what it was opened for is not there anymore (a
+/// link to a place, a service or a professional that is gone): its own
+/// wording and, when there is one, the way on.
+class NotFoundContent {
+  const NotFoundContent({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+
+  /// The way on, such as "Ver lugares"; none when there is only back.
+  final String? actionLabel;
+  final VoidCallback? onAction;
+}
+
 /// What a whole screen shows when its data could not load: the general
-/// wording with "Tentar de novo", or the invitation to sign in when the
-/// failure is the lack of an account, which no retry would solve.
+/// wording with "Tentar de novo", the invitation to sign in when the
+/// failure is the lack of an account, which no retry would solve, and the
+/// screen's own [notFound] when what it was opened for is gone.
 class FailureView extends StatelessWidget {
-  const FailureView({required this.failure, required this.onRetry, super.key});
+  const FailureView({
+    required this.failure,
+    required this.onRetry,
+    this.notFound,
+    this.secondaryLabel,
+    this.onSecondary,
+    this.centered = true,
+    super.key,
+  });
 
   final AppFailure failure;
 
   /// Asks for the data again; also when she comes back signed in.
   final VoidCallback onRetry;
 
+  /// What the screen says for a `NotFoundFailure`; the general wording when
+  /// null.
+  final NotFoundContent? notFound;
+
+  /// A second way out under "Tentar de novo", such as "Voltar para o
+  /// Início".
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
+
+  /// Centers the message on the screen, scrolling when it does not fit.
+  /// Off for a screen that already does it around it.
+  final bool centered;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final missing = notFound;
     final Widget view;
     if (failure is UnauthenticatedFailure) {
       // Back signed in, the screen asks for its data again by itself.
       view = AccountOnlyView(onReturn: onRetry);
+    } else if (failure is NotFoundFailure && missing != null) {
+      view = HStateView(
+        icon: missing.icon,
+        title: missing.title,
+        message: missing.message,
+        actionLabel: missing.actionLabel,
+        onAction: missing.onAction,
+      );
     } else {
       final message = failureMessage(l10n, failure);
       view = HStateView(
@@ -83,8 +135,10 @@ class FailureView extends StatelessWidget {
         message: message.message,
         actionLabel: l10n.tryAgain,
         onAction: onRetry,
+        secondaryLabel: secondaryLabel,
+        onSecondary: onSecondary,
       );
     }
-    return Center(child: SingleChildScrollView(child: view));
+    return centered ? Center(child: SingleChildScrollView(child: view)) : view;
   }
 }

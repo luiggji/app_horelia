@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
@@ -276,14 +276,16 @@ class ProfessionalFailureMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final missing = failure is NotFoundFailure;
-    final text = failureMessage(l10n, failure);
-    return HStateView(
-      icon: missing ? HoreliaIcons.profile : text.icon,
-      title: missing ? l10n.professionalNotFoundTitle : text.title,
-      message: missing ? l10n.professionalNotFoundMessage : text.message,
-      actionLabel: missing ? null : l10n.tryAgain,
-      onAction: missing ? null : onRetry,
+    return FailureView(
+      failure: failure,
+      onRetry: onRetry,
+      // The pages center it already.
+      centered: false,
+      notFound: NotFoundContent(
+        icon: HoreliaIcons.profile,
+        title: l10n.professionalNotFoundTitle,
+        message: l10n.professionalNotFoundMessage,
+      ),
     );
   }
 }

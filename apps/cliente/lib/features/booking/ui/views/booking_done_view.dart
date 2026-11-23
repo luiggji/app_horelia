@@ -17,7 +17,6 @@ import 'package:horelia_cliente/features/permissions/domain/entities/permission_
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
 import 'package:horelia_cliente/features/permissions/ui/widgets/notifications_ask.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
-import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
 /// What a booking became (CLI-35): "Horário marcado!", since a free time is
@@ -96,21 +95,17 @@ class BookingDoneContent extends StatelessWidget {
               AppointmentDetailSuccess() => Center(
                 child: HBrandLoader(semanticLabel: l10n.loading),
               ),
-              AppointmentDetailFailure(failure: NotFoundFailure()) => Center(
-                child: SingleChildScrollView(
-                  child: HStateView(
-                    icon: HoreliaIcons.calendar,
-                    title: l10n.appointmentNotFoundTitle,
-                    message: l10n.appointmentNotFoundMessage,
-                    actionLabel: l10n.appointmentsSeeMine,
-                    onAction: () => const AppointmentsRoute().go(context),
-                  ),
-                ),
-              ),
               // A guest is invited to sign in, and it loads again after.
               AppointmentDetailFailure(:final failure) => FailureView(
                 failure: failure,
                 onRetry: context.read<AppointmentDetailViewModel>().load,
+                notFound: NotFoundContent(
+                  icon: HoreliaIcons.calendar,
+                  title: l10n.appointmentNotFoundTitle,
+                  message: l10n.appointmentNotFoundMessage,
+                  actionLabel: l10n.appointmentsSeeMine,
+                  onAction: () => const AppointmentsRoute().go(context),
+                ),
               ),
             },
           ),

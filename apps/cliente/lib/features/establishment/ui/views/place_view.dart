@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/external_link_notice.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
@@ -514,20 +514,16 @@ class _PlaceFailureView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final missing = failure is NotFoundFailure;
-    final text = failureMessage(l10n, failure);
     return Scaffold(
       backgroundColor: HoreliaColors.of(context).offWhite,
       appBar: HTopBar.inner(title: '', onBack: () => _leavePlace(context)),
-      body: Center(
-        child: SingleChildScrollView(
-          child: HStateView(
-            icon: missing ? HoreliaIcons.place : text.icon,
-            title: missing ? l10n.placeNotFoundTitle : text.title,
-            message: missing ? l10n.placeNotFoundMessage : text.message,
-            actionLabel: missing ? null : l10n.tryAgain,
-            onAction: missing ? null : onRetry,
-          ),
+      body: FailureView(
+        failure: failure,
+        onRetry: onRetry,
+        notFound: NotFoundContent(
+          icon: HoreliaIcons.place,
+          title: l10n.placeNotFoundTitle,
+          message: l10n.placeNotFoundMessage,
         ),
       ),
     );
