@@ -10,6 +10,7 @@ import 'package:horelia_cliente/features/auth/ui/view_models/code_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_view_model.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/auth_layout.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/form_message.dart';
+import 'package:horelia_cliente/features/auth/ui/widgets/resend_code.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -147,7 +148,7 @@ class _CodeContentState extends State<CodeContent> {
                   FormMessage.failure(l10n, failure),
                   const SizedBox(height: HoreliaSpacing.s8),
                 ],
-                _Resend(
+                ResendCode(
                   seconds: state.secondsToResend,
                   onResend: () => _resend(viewModel),
                 ),
@@ -162,64 +163,6 @@ class _CodeContentState extends State<CodeContent> {
           ],
         );
       },
-    );
-  }
-}
-
-/// "Reenviar código em 0:45", then the link to send a new one.
-class _Resend extends StatelessWidget {
-  const _Resend({required this.seconds, required this.onResend});
-
-  final int seconds;
-  final VoidCallback onResend;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = HoreliaColors.of(context);
-    if (seconds <= 0) {
-      return Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: HLink(
-          label: l10n.codeResend,
-          icon: HoreliaIcons.refresh,
-          onPressed: onResend,
-        ),
-      );
-    }
-    final time =
-        '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
-    return Row(
-      spacing: HoreliaSpacing.s8,
-      children: [
-        ExcludeSemantics(
-          child: Icon(
-            HoreliaIcons.time,
-            size: HoreliaSizes.iconSm,
-            color: colors.muted,
-          ),
-        ),
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: '${l10n.codeResendIn} '),
-                TextSpan(
-                  text: time,
-                  style: TextStyle(
-                    color: colors.ink,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            style: HoreliaTextStyles.body.copyWith(
-              color: colors.muted,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
