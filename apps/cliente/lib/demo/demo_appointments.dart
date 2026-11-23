@@ -1,3 +1,4 @@
+import 'package:horelia_cliente/demo/demo_place_details.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
@@ -118,6 +119,17 @@ class DemoAppointments {
     return at.weekday == DateTime.sunday ? at.plusDays(1) : at;
   }
 
+  /// The id of [name] in the team of [place], so the appointment takes her
+  /// agenda; null when she is not there.
+  static String? _professionalId(AppointmentPlace place, String name) {
+    for (final member
+        in DemoPlaceProfiles.byId(place.id)?.team ??
+            const <DemoProfessional>[]) {
+      if (member.name == name) return member.id;
+    }
+    return null;
+  }
+
   /// An appointment of [services], each given as name, professional, minutes
   /// and price, one after the other from [start].
   static Appointment _appointment({
@@ -136,6 +148,7 @@ class DemoAppointments {
         AppointmentService(
           name: name,
           professionalName: professional,
+          professionalId: _professionalId(place, professional),
           start: cursor,
           durationMinutes: minutes,
           price: price,
@@ -189,7 +202,7 @@ class DemoAppointments {
         start: _atOpenDay(nowUtc, 6, 9, 30),
         status: AppointmentStatus.confirmed,
         services: const [
-          ('Design de sobrancelhas', 'Helena', 40, Money.fromReais(80)),
+          ('Design de sobrancelhas', 'Íris Nogueira', 40, Money.fromReais(80)),
         ],
       ),
       _appointment(

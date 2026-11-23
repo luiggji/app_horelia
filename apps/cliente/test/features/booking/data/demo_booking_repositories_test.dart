@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/demo/demo_place_details.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
@@ -9,6 +10,7 @@ import 'package:horelia_cliente/features/booking/data/repositories/demo_availabi
 import 'package:horelia_cliente/features/booking/data/repositories/demo_booking_repository.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -35,7 +37,7 @@ void main() {
       ..session.value = DemoSession.signedIn;
     appointments = DemoAppointmentsRepository(demo);
     notifications = DemoNotificationsRepository(demo);
-    availability = DemoAvailabilityRepository(demo);
+    availability = DemoAvailabilityRepository(demo, appointments);
     booking = DemoBookingRepository(demo, appointments, notifications);
   });
 
@@ -249,6 +251,102 @@ void main() {
         ),
         isA<NetworkFailure>(),
       );
+    });
+  });
+
+  group('the agenda', () {
+    // The blow-dry with Ana and the manicure with Carla, for whom 14:00 of
+    // Friday is free; and the same with Juliana.
+    final withAna = bookingDraft(first: ana, second: carla);
+    final withJuliana = bookingDraft(first: juliana, second: carla);
+
+    Future<List<ZonedDateTime>> friday(BookingDraft draft) async {
+      final slots = await availability.slots(draft, november(13));
+      return value<List<ZonedDateTime>>(slots);
+    }
+
+    test('a booked time leaves the free times of who attends, and is not '
+        'booked twice', () async {
+      expect(await friday(withAna), contains(november(13, 14)));
+
+      final first = value(await booking.book(free));
+      final twice = await booking.book(free);
+
+      expect(first.appointment.services.first.professionalId, ana.id);
+      expect(first.appointment.services.last.professionalId, bianca.id);
+      expect(
+        failureOf(twice),
+        isA<ConflictFailure>().having(
+          (failure) => failure.code,
+          'code',
+          ConflictCodes.slotUnavailable,
+        ),
+      );
+      expect(value(await appointments.upcoming()).appointments, hasLength(4));
+      expect(await friday(withAna), isNot(contains(november(13, 14))));
+      expect(await friday(withJuliana), contains(november(13, 14)));
+    });
+
+    test('with no one known for the service, the place itself is not booked '
+        'twice', () async {
+      final anyone = bookingDraft(start: november(13, 14));
+
+      final outcome = value(await booking.book(anyone));
+
+      expect(outcome.appointment.services.first.professionalId, isNull);
+      expect(failureOf(await booking.book(anyone)), isA<ConflictFailure>());
+    });
+
+    test('cancelling gives the time back, rescheduling swaps it', () async {
+      final booked = value(await booking.book(free)).appointment;
+      await appointments.cancel(booked.id);
+
+      expect(await friday(withAna), contains(november(13, 14)));
+
+      final again = value(await booking.book(free)).appointment;
+      await appointments.reschedule(again.id, november(13, 16, 30));
+
+      final slots = await friday(withAna);
+      expect(slots, contains(november(13, 14)));
+      expect(slots, isNot(contains(november(13, 16, 30))));
+      final nearest = value(
+        await availability.nearestSlots(withAna, november(13, 15, 30)),
+      );
+      expect(nearest, isNot(contains(november(13, 16, 30))));
+    });
+
+    test('with no preference, the first of the team who is free attends, '
+        'and the appointments of the demonstration take their time', () async {
+      final profile = DemoPlaceProfiles.studioBelaFlor;
+      final escova = profile.services.firstWhere(
+        (service) => service.id == 'bela-flor-escova-modelada',
+      );
+      final draft = BookingDraft(
+        place: profile.place(isFavorite: false),
+        lines: [BookingLine(choice: ServiceChoice(service: escova))],
+      );
+
+      // Ana Paula, the only one who does it, has a blow-dry at 15:00.
+      expect(await friday(draft), [
+        november(13, 9),
+        november(13, 10, 30),
+        november(13, 11),
+        november(13, 14),
+        november(13, 16, 30),
+      ]);
+
+      final outcome = value(
+        await booking.book(draft.copyWith(start: november(13, 14))),
+      );
+
+      final service = outcome.appointment.services.single;
+      expect(service.professionalId, 'pro-ana-paula');
+      expect(service.professionalName, isNull);
+      expect(await friday(draft), isNot(contains(november(13, 14))));
+      final month = value(
+        await availability.daysWithSlots(draft, year: 2026, month: 11),
+      );
+      expect(month.levelOf(november(13)), AvailabilityLevel.available);
     });
   });
 

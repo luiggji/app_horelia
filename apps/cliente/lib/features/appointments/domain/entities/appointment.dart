@@ -78,6 +78,10 @@ abstract class AppointmentService with _$AppointmentService {
 
     /// Who attends; null when the client had no preference.
     String? professionalName,
+
+    /// Whose agenda this service takes: the professional she chose or, with
+    /// no preference, the one the place assigned. Null when nobody is known.
+    String? professionalId,
   }) = _AppointmentService;
 }
 

@@ -1,10 +1,25 @@
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_core/horelia_core.dart';
+
+/// One service a time has to fit in the agenda: how long after the first
+/// service it starts, how long it lasts and who can do it, in the order the
+/// place prefers. With nobody in `professionalIds`, it takes the agenda of
+/// the place itself.
+typedef DemoSeat = ({
+  Duration offset,
+  int minutes,
+  List<String> professionalIds,
+});
 
 /// The free times of the demonstration places (spec 002, data-model.md,
 /// "Horário de demonstração"), relative to today so the calendar never looks
 /// old. The same for every place, as on the V2 screens: closed on Sundays,
 /// few times today and every eighth day, and a full day three days ahead.
+///
+/// The agenda of each professional comes from the appointments in memory
+/// (owner, 23/11/2026): what is still to come takes her time, so a booked
+/// time leaves her free times, and cancelling or rescheduling gives it back.
 abstract final class DemoAvailability {
   /// How far ahead a time can be booked.
   static const int horizonDays = 60;
@@ -56,22 +71,55 @@ abstract final class DemoAvailability {
     ].where((slot) => slot.utc.isAfter(earliest)).toList();
   }
 
-  /// How free [day] is.
-  static AvailabilityLevel level(ZonedDateTime day, DateTime nowUtc) {
+  /// The times of [day] when every one of [seats] fits the agenda at
+  /// [placeId], with what [booked] already takes.
+  static List<ZonedDateTime> freeSlots(
+    ZonedDateTime day,
+    DateTime nowUtc, {
+    required String placeId,
+    required List<DemoSeat> seats,
+    required Iterable<Appointment> booked,
+  }) {
+    final agenda = _Agenda(booked);
+    return [
+      for (final slot in slots(day, nowUtc))
+        if (agenda.fit(slot, seats, placeId) != null) slot,
+    ];
+  }
+
+  /// Who takes each of [seats] when the first starts at [start]: the first
+  /// of its professionals free for the whole service, or null for the
+  /// agenda of the place. Null when one of them has nobody free.
+  static List<String?>? assign(
+    ZonedDateTime start,
+    List<DemoSeat> seats, {
+    required String placeId,
+    required Iterable<Appointment> booked,
+  }) => _Agenda(booked).fit(start, seats, placeId);
+
+  /// How free [day] is, with [free] giving its free times; the times of the
+  /// place when null.
+  static AvailabilityLevel level(
+    ZonedDateTime day,
+    DateTime nowUtc, {
+    List<ZonedDateTime> Function(ZonedDateTime day)? free,
+  }) {
     if (!isOpen(day, nowUtc)) return AvailabilityLevel.closed;
-    final free = slots(day, nowUtc).length;
-    if (free == 0) return AvailabilityLevel.full;
-    return free <= _few.length
+    final count = (free ?? (day) => slots(day, nowUtc))(day).length;
+    if (count == 0) return AvailabilityLevel.full;
+    return count <= _few.length
         ? AvailabilityLevel.few
         : AvailabilityLevel.available;
   }
 
-  /// The calendar of [month] of [year], seen from [nowUtc] in [zone].
+  /// The calendar of [month] of [year], seen from [nowUtc] in [zone], with
+  /// [free] giving the free times of each day (see [level]).
   static MonthAvailability month(
     EstablishmentTimeZone zone,
     DateTime nowUtc, {
     required int year,
     required int month,
+    List<ZonedDateTime> Function(ZonedDateTime day)? free,
   }) {
     final today = ZonedDateTime.fromUtc(nowUtc, zone).startOfDay();
     final last = today.plusDays(horizonDays);
@@ -89,10 +137,74 @@ abstract final class DemoAvailability {
       today: today,
       days: [
         for (final day in days)
-          DayAvailability(day: day, level: level(day, nowUtc)),
+          DayAvailability(
+            day: day,
+            level: level(day, nowUtc, free: free),
+          ),
       ],
       hasPrevious: !isCurrent && days.first.isAfter(today),
       hasNext: !isLast && days.last.isBefore(last),
     );
+  }
+}
+
+/// The time already taken, from the appointments still to come: by
+/// professional, and by place for a service nobody is known to do.
+class _Agenda {
+  _Agenda(Iterable<Appointment> booked) {
+    for (final appointment in booked) {
+      if (!appointment.isUpcoming) continue;
+      for (final service in appointment.services) {
+        final from = service.start.utc;
+        final busy = (
+          from,
+          from.add(Duration(minutes: service.durationMinutes)),
+        );
+        final id = service.professionalId;
+        if (id == null) {
+          (_byPlace[appointment.place.id] ??= []).add(busy);
+        } else {
+          (_byProfessional[id] ??= []).add(busy);
+        }
+      }
+    }
+  }
+
+  final Map<String, List<(DateTime, DateTime)>> _byProfessional = {};
+  final Map<String, List<(DateTime, DateTime)>> _byPlace = {};
+
+  static bool _isFree(
+    List<(DateTime, DateTime)>? busy,
+    DateTime from,
+    DateTime to,
+  ) => !(busy ?? const []).any(
+    (taken) => taken.$1.isBefore(to) && from.isBefore(taken.$2),
+  );
+
+  List<String?>? fit(
+    ZonedDateTime start,
+    List<DemoSeat> seats,
+    String placeId,
+  ) {
+    final taken = <String?>[];
+    for (final seat in seats) {
+      final from = start.utc.add(seat.offset);
+      final to = from.add(Duration(minutes: seat.minutes));
+      if (seat.professionalIds.isEmpty) {
+        if (!_isFree(_byPlace[placeId], from, to)) return null;
+        taken.add(null);
+        continue;
+      }
+      String? found;
+      for (final id in seat.professionalIds) {
+        if (_isFree(_byProfessional[id], from, to)) {
+          found = id;
+          break;
+        }
+      }
+      if (found == null) return null;
+      taken.add(found);
+    }
+    return taken;
   }
 }

@@ -5,6 +5,7 @@ import 'package:horelia_cliente/features/appointments/data/repositories/demo_app
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
+import 'package:horelia_cliente/features/booking/data/repositories/demo_availability_repository.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
@@ -14,9 +15,11 @@ import 'package:horelia_core/horelia_core.dart';
 
 /// [BookingRepository] of the demonstration (spec 002, FR-005). It plays the
 /// part of the agenda, so the rules are here: only a signed in client books
-/// and the time has to be free still (and far enough ahead). With a free time
-/// the appointment is confirmed at once. What it books goes to the same
-/// memory Agendamentos reads, so it shows up there.
+/// and the time has to be free still (and far enough ahead) for whoever
+/// attends. With a free time the appointment is confirmed at once and takes
+/// her agenda; with no preference, the first of the team free for it. What
+/// it books goes to the same memory Agendamentos and the free times read,
+/// so it shows up there and the time is no longer offered.
 class DemoBookingRepository implements BookingRepository {
   DemoBookingRepository(this._demo, this._appointments, this._notifications);
 
@@ -40,7 +43,12 @@ class DemoBookingRepository implements BookingRepository {
       return const Failure(UnauthenticatedFailure());
     }
     // Someone took the time, or it is too close now.
-    if (!DemoAvailability.slots(start.startOfDay(), _now).contains(start)) {
+    final open = DemoAvailability.slots(start.startOfDay(), _now);
+    final attends = DemoAvailabilityRepository.assign(
+      draft,
+      _appointments.booked,
+    );
+    if (!open.contains(start) || attends == null) {
       return const Failure(
         ConflictFailure(code: ConflictCodes.slotUnavailable),
       );
@@ -69,6 +77,7 @@ class DemoBookingRepository implements BookingRepository {
             durationMinutes: line.choice.durationMinutes,
             price: line.choice.price,
             professionalName: line.professional?.name,
+            professionalId: attends[index],
           ),
       ],
       start: start,

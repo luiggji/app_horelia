@@ -9,6 +9,7 @@ import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
@@ -235,5 +236,47 @@ void main() {
     expect(find.text(l10n.bookingDoneMessage('Espaço Dália')), findsOneWidget);
     expect(memory().appointments.last.status, AppointmentStatus.confirmed);
     expect(memory().appointments.last.serviceNames, ['Limpeza de pele']);
+  });
+
+  testWidgets('a booked time leaves the agenda of the professional, and '
+      'cancelling gives it back', (tester) async {
+    final router = await openApp(
+      tester,
+      DemoSession.signedIn,
+      '/places/studio-bela-flor',
+    );
+    await reachReview(tester);
+    await tap(tester, find.text(l10n.bookingConfirm));
+    expect(find.text(l10n.bookingDoneTitle), findsOneWidget);
+    final booked = memory().appointments.last;
+    // With no preference, Ana Paula, who does the blow-dry, attends.
+    expect(booked.services.single.professionalId, 'pro-ana-paula');
+
+    /// A new blow-dry with Ana Paula, on the calendar of Friday.
+    Future<void> bookWithAnaOnFriday() async {
+      router.go(const AppointmentsRoute().location);
+      await settle(tester);
+      router.go(
+        const BookingRoute(
+          slug: 'studio-bela-flor',
+          services: ['bela-flor-escova-modelada'],
+          professional: 'pro-ana-paula',
+        ).location,
+      );
+      await settle(tester);
+      expect(find.text(l10n.bookingWhenTitle), findsOneWidget);
+      await tap(tester, day(13));
+    }
+
+    await bookWithAnaOnFriday();
+    expect(find.text('14:00'), findsNothing);
+    expect(find.text('16:30'), findsOneWidget);
+
+    final cancelling = getIt<AppointmentsRepository>().cancel(booked.id);
+    await settle(tester);
+    expect(await cancelling, isA<Success<Object?>>());
+
+    await bookWithAnaOnFriday();
+    expect(find.text('14:00'), findsOneWidget);
   });
 }

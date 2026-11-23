@@ -30,7 +30,10 @@ typedef WaitlistArgs = ({
 void registerBookingFeature(GetIt getIt) {
   getIt
     ..registerLazySingleton<AvailabilityRepository>(
-      () => DemoAvailabilityRepository(getIt<DemoController>()),
+      () => DemoAvailabilityRepository(
+        getIt<DemoController>(),
+        getIt<DemoAppointmentsRepository>(),
+      ),
     )
     ..registerLazySingleton<BookingRepository>(
       () => DemoBookingRepository(

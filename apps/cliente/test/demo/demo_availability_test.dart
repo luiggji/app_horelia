@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/demo/demo_availability.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -73,5 +75,122 @@ void main() {
       last.levelOf(ZonedDateTime.local(zone, 2027, 1, 12)),
       AvailabilityLevel.closed,
     );
+  });
+
+  group('the agenda of each professional', () {
+    /// The blow-dry and the manicure of [appointmentAt], taking the agendas
+    /// of [first] and [second].
+    Appointment taking(
+      ZonedDateTime start, {
+      String? first,
+      String? second,
+      AppointmentStatus status = AppointmentStatus.confirmed,
+    }) {
+      final appointment = appointmentAt(start, status: status);
+      return appointment.copyWith(
+        services: [
+          appointment.services.first.copyWith(professionalId: first),
+          appointment.services.last.copyWith(professionalId: second),
+        ],
+      );
+    }
+
+    DemoSeat seat(List<String> professionalIds, {int minutes = 45}) => (
+      offset: Duration.zero,
+      minutes: minutes,
+      professionalIds: professionalIds,
+    );
+
+    List<ZonedDateTime> free(DemoSeat seat, List<Appointment> booked) =>
+        DemoAvailability.freeSlots(
+          november(13),
+          now,
+          placeId: studioPlace.id,
+          seats: [seat],
+          booked: booked,
+        );
+
+    List<String?>? assign(
+      ZonedDateTime start,
+      DemoSeat seat,
+      List<Appointment> booked,
+    ) => DemoAvailability.assign(
+      start,
+      [seat],
+      placeId: studioPlace.id,
+      booked: booked,
+    );
+
+    // Friday: Ana from 14:00 to 14:45, then Bianca until 16:00.
+    final friday = [taking(november(13, 14), first: 'ana', second: 'bianca')];
+
+    test('a booked time leaves the free times of who attends, and only '
+        'hers', () {
+      expect(free(seat(['ana']), friday), [
+        november(13, 9),
+        november(13, 10, 30),
+        november(13, 11),
+        november(13, 15, 30),
+        november(13, 16, 30),
+      ]);
+      expect(free(seat(['juliana']), friday), contains(november(13, 14)));
+      // Nor a time that would run into hers.
+      expect(free(seat(['bianca'], minutes: 75), friday), [
+        november(13, 9),
+        november(13, 10, 30),
+        november(13, 11),
+        november(13, 16, 30),
+      ]);
+    });
+
+    test('with no preference, the first of the team who is free attends', () {
+      final anyone = seat(['ana', 'juliana']);
+
+      expect(assign(november(13, 9), anyone, friday), ['ana']);
+      expect(assign(november(13, 14), anyone, friday), ['juliana']);
+      expect(free(anyone, friday), contains(november(13, 14)));
+      final both = [...friday, taking(november(13, 14), first: 'juliana')];
+      expect(assign(november(13, 14), anyone, both), isNull);
+      expect(free(anyone, both), isNot(contains(november(13, 14))));
+    });
+
+    test('what is cancelled or over takes the time of nobody', () {
+      final gone = [
+        taking(
+          november(13, 14),
+          first: 'ana',
+          status: AppointmentStatus.cancelledByClient,
+        ),
+        taking(
+          november(13, 9),
+          first: 'ana',
+          status: AppointmentStatus.completed,
+        ),
+      ];
+
+      expect(free(seat(['ana']), gone), hasLength(6));
+    });
+
+    test('a service nobody is known to do takes the agenda of the '
+        'place', () {
+      final unknown = [taking(november(13, 14))];
+
+      expect(free(seat([]), unknown), isNot(contains(november(13, 14))));
+      expect(assign(november(13, 9), seat([]), unknown), [null]);
+      expect(free(seat(['ana']), unknown), hasLength(6));
+    });
+
+    test('a day the agenda filled up is full on the calendar', () {
+      final month = DemoAvailability.month(
+        zone,
+        now,
+        year: 2026,
+        month: 11,
+        free: (day) => day.day == 13 ? const [] : [day],
+      );
+
+      expect(month.levelOf(november(13)), AvailabilityLevel.full);
+      expect(month.levelOf(november(12)), AvailabilityLevel.few);
+    });
   });
 }

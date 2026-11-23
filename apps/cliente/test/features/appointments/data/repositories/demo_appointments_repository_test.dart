@@ -301,6 +301,50 @@ void main() {
       },
     );
 
+    test('offers what the agenda of her professionals leaves, and frees '
+        'the old time once moved', () async {
+      Future<List<ZonedDateTime>> manicureOn(ZonedDateTime day) async {
+        final slots = await repository.rescheduleSlots(
+          DemoAppointments.nextId,
+          day,
+        );
+        return _value<List<ZonedDateTime>>(slots);
+      }
+
+      // Bianca does the manicure of the blow-dry on Friday, 15:45 to 17:00.
+      expect(await manicureOn(november(13)), [
+        november(13, 9),
+        november(13, 10, 30),
+        november(13, 11),
+        november(13, 14),
+      ]);
+      expect(
+        _failure(
+          await repository.reschedule(
+            DemoAppointments.nextId,
+            november(13, 16, 30),
+          ),
+        ),
+        const ConflictFailure(code: ConflictCodes.slotUnavailable),
+      );
+
+      await repository.reschedule(
+        DemoAppointments.blowDryId,
+        november(16, 10, 30),
+      );
+
+      expect(await manicureOn(november(13)), hasLength(6));
+      expect(await manicureOn(november(16)), [
+        november(16, 9),
+        november(16, 14),
+        november(16, 15, 30),
+        november(16, 16, 30),
+      ]);
+
+      await repository.cancel(DemoAppointments.blowDryId);
+      expect(await manicureOn(november(16)), hasLength(6));
+    });
+
     test('is refused for a time that is not free', () async {
       final taken = await repository.reschedule(
         DemoAppointments.blowDryId,

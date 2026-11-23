@@ -16,7 +16,10 @@ import 'package:horelia_core/horelia_core.dart';
 /// screens, changed only in memory (spec 002, FR-005). It plays the part of
 /// the back end, so the rules are here and not in the screens: the notice to
 /// cancel, which status allows what, and where a rescheduled appointment
-/// lands. The "empty" scenario brings no appointment.
+/// lands. What is still to come takes the agenda of whoever attends
+/// ([DemoAvailability]): cancelling gives the time back and rescheduling
+/// swaps the old time for the new one. The "empty" scenario brings no
+/// appointment.
 class DemoAppointmentsRepository implements AppointmentsRepository {
   DemoAppointmentsRepository(this._demo);
 
@@ -35,6 +38,10 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
       _demo.memory(() => DemoAppointments(_demo.clock.nowUtc()));
 
   int _created = 0;
+
+  /// Every appointment in memory, as the agenda of the places sees them:
+  /// what is still to come takes the time of whoever attends.
+  List<Appointment> get booked => List.unmodifiable(_data.appointments);
 
   /// An id for what the demonstration creates, such as a booking.
   String newId(String prefix) => '$prefix-${++_created}';
@@ -128,6 +135,7 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
         _now,
         year: year,
         month: month,
+        free: (day) => _freeSlots(appointment, day),
       ),
     ),
   );
@@ -206,13 +214,32 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
     ConflictFailure(code: AppointmentConflicts.invalidStatus),
   );
 
-  /// The free times of the day of [day] this appointment could move to: the
-  /// ones of the place, without the time it already has.
-  List<ZonedDateTime> _freeSlots(Appointment appointment, ZonedDateTime day) =>
-      [
-        for (final slot in DemoAvailability.slots(day, _now))
-          if (slot != appointment.start) slot,
-      ];
+  /// The free times of the day of [day] this appointment could move to,
+  /// with the same professionals: the agenda as the other appointments
+  /// leave it, without the time it already has.
+  List<ZonedDateTime> _freeSlots(Appointment appointment, ZonedDateTime day) {
+    final start = appointment.start.utc;
+    return [
+      for (final slot in DemoAvailability.freeSlots(
+        day.startOfDay(),
+        _now,
+        placeId: appointment.place.id,
+        seats: [
+          for (final service in appointment.services)
+            (
+              offset: service.start.utc.difference(start),
+              minutes: service.durationMinutes,
+              professionalIds: [?service.professionalId],
+            ),
+        ],
+        booked: [
+          for (final other in _data.appointments)
+            if (other.id != appointment.id) other,
+        ],
+      ))
+        if (slot != appointment.start) slot,
+    ];
+  }
 
   /// Waits as the scenario says and answers only to a signed in client.
   Future<Result<T>> _answer<T>(
