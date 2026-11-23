@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/upcoming_appointments.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
@@ -225,6 +226,63 @@ void main() {
     );
 
     blocTest<AppointmentsViewModel, AppointmentsState>(
+      'keeps the card marked while she looks at the other tab',
+      setUp: () {
+        final answer = Completer<Result<Appointment>>();
+        when(() => appointments.confirmAttendance(friday.id))
+            .thenAnswer((_) => answer.future);
+        addTearDown(() => answer.complete(Success(confirmed)));
+      },
+      build: build,
+      act: (viewModel) async {
+        await viewModel.load();
+        unawaited(viewModel.confirmAttendance(friday.id));
+        await viewModel.selectTab(past);
+        await viewModel.selectTab(upcoming);
+        // A second tap while the first is on its way is ignored.
+        await viewModel.confirmAttendance(friday.id);
+      },
+      skip: 2,
+      expect: () => [
+        showingUpcoming.copyWith(confirmingId: friday.id),
+        const AppointmentsState.loading(tab: past),
+        showingPast.copyWith(confirmingId: friday.id),
+        showingPast.copyWith(tab: upcoming, confirmingId: friday.id),
+      ],
+      verify: (_) =>
+          verify(() => appointments.confirmAttendance(friday.id)).called(1),
+    );
+
+    blocTest<AppointmentsViewModel, AppointmentsState>(
+      'keeps the card marked when the list refreshes meanwhile',
+      setUp: () {
+        final answer = Completer<Result<Appointment>>();
+        when(() => appointments.confirmAttendance(friday.id))
+            .thenAnswer((_) => answer.future);
+        addTearDown(() => answer.complete(Success(confirmed)));
+      },
+      build: build,
+      act: (viewModel) async {
+        await viewModel.load();
+        unawaited(viewModel.confirmAttendance(friday.id));
+        when(() => appointments.upcoming()).thenAnswer(
+          (_) async => Success(upcomingList.copyWith(waitlist: const [])),
+        );
+        changes.add(null);
+        await pumpEventQueue();
+      },
+      skip: 2,
+      expect: () => [
+        showingUpcoming.copyWith(confirmingId: friday.id),
+        AppointmentsState.success(
+          tab: upcoming,
+          upcoming: upcomingList.copyWith(waitlist: const []),
+          confirmingId: friday.id,
+        ),
+      ],
+    );
+
+    blocTest<AppointmentsViewModel, AppointmentsState>(
       'does nothing before the list is there',
       build: build,
       act: (viewModel) => viewModel.confirmAttendance(friday.id),
@@ -300,6 +358,40 @@ void main() {
     },
     expect: () => const <AppointmentsState>[],
     verify: (_) => verifyNever(() => appointments.upcoming()),
+  );
+
+  blocTest<AppointmentsViewModel, AppointmentsState>(
+    'shows the lists of who is signed in now, not of who was before',
+    setUp: () {
+      // The first answer (the account that left) comes after the session
+      // changed; the second is of the account that came in.
+      final first = Completer<Result<UpcomingAppointments>>();
+      final other = upcomingList.copyWith(waitlist: const []);
+      var calls = 0;
+      when(() => appointments.upcoming()).thenAnswer((_) {
+        if (calls++ == 0) return first.future;
+        return Future(() {
+          first.complete(Success(upcomingList));
+          return Future.delayed(
+            const Duration(milliseconds: 1),
+            () => Success(other),
+          );
+        });
+      });
+    },
+    build: build,
+    act: (viewModel) async {
+      unawaited(viewModel.load());
+      sessions.add(AuthSession.signedIn);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    },
+    expect: () => [
+      const AppointmentsState.loading(tab: upcoming),
+      AppointmentsState.success(
+        tab: upcoming,
+        upcoming: upcomingList.copyWith(waitlist: const []),
+      ),
+    ],
   );
 
   blocTest<AppointmentsViewModel, AppointmentsState>(

@@ -20,6 +20,7 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
   }) : super(AppointmentsState.initial(tab: tab)) {
     // The lists are of whoever is signed in: start over when that changes.
     _session = auth.watchSession().listen((_) {
+      _generation++;
       _upcoming = null;
       _past = null;
       unawaited(load());
@@ -35,6 +36,14 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
 
   UpcomingAppointments? _upcoming;
   List<Appointment>? _past;
+
+  // Goes up when the session changes: an answer asked for before that is of
+  // someone else's lists and is dropped.
+  int _generation = 0;
+
+  // Kept here, and not only in the state, so that changing tab or a refresh
+  // while the confirmation is on its way does not lose it.
+  String? _confirmingId;
 
   @override
   Future<void> close() async {
@@ -63,9 +72,11 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
   /// Tells the place she is coming to the appointment [id].
   Future<void> confirmAttendance(String id) async {
     final before = state;
-    if (before is! AppointmentsSuccess || before.confirmingId != null) return;
+    if (before is! AppointmentsSuccess || _confirmingId != null) return;
+    _confirmingId = id;
     emit(before.copyWith(confirmingId: id, actionFailure: null));
     final result = await _appointments.confirmAttendance(id);
+    _confirmingId = null;
     if (isClosed) return;
     switch (result) {
       case Success(:final value):
@@ -102,10 +113,17 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
   }
 
   Future<void> _load(AppointmentsTab tab) async {
+    final generation = _generation;
     emit(AppointmentsState.loading(tab: tab));
     final failure = await _fetch(tab);
-    // Closed, or she moved to the other tab while this one loaded.
-    if (isClosed || state.tab != tab || state is! AppointmentsLoading) return;
+    // Closed, the session changed (its own load is on the way), or she
+    // moved to the other tab while this one loaded.
+    if (isClosed ||
+        generation != _generation ||
+        state.tab != tab ||
+        state is! AppointmentsLoading) {
+      return;
+    }
     emit(switch (failure) {
       null => _showing(tab),
       UnauthenticatedFailure() => AppointmentsState.signedOut(tab: tab),
@@ -113,15 +131,19 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
     });
   }
 
-  /// Fetches the list of [tab] into memory. Null when it worked.
+  /// Fetches the list of [tab] into memory. Null when it worked. The answer
+  /// of a session that is gone is not kept.
   Future<AppFailure?> _fetch(AppointmentsTab tab) async {
+    final generation = _generation;
     switch (tab) {
       case AppointmentsTab.upcoming:
         final result = await _appointments.upcoming();
+        if (generation != _generation) return null;
         if (result case Success(:final value)) _upcoming = value;
         return result.failureOrNull;
       case AppointmentsTab.past:
         final result = await _appointments.past();
+        if (generation != _generation) return null;
         if (result case Success(:final value)) _past = value;
         return result.failureOrNull;
     }
@@ -154,7 +176,12 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
     };
     return isEmpty
         ? AppointmentsState.empty(tab: tab)
-        : AppointmentsState.success(tab: tab, upcoming: upcoming, past: past);
+        : AppointmentsState.success(
+            tab: tab,
+            upcoming: upcoming,
+            past: past,
+            confirmingId: _confirmingId,
+          );
   }
 
   void _replace(Appointment appointment) {
