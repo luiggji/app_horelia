@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,10 +40,7 @@ class PermissionContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
-    final bottomInset = math.max(
-      MediaQuery.paddingOf(context).bottom,
-      HoreliaSpacing.s16,
-    );
+    final bottomInset = HoreliaSpacing.bottomAction(context);
     final (title, body, allow) = switch (kind) {
       PermissionKind.location => (
         l10n.locationTitle,

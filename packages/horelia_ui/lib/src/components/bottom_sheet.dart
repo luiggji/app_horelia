@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:horelia_ui/src/components/icon_button.dart';
 import 'package:horelia_ui/src/icons/horelia_icons.dart';
@@ -67,7 +65,7 @@ class HBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
     final media = MediaQuery.of(context);
-    final bottom = math.max(media.padding.bottom, HoreliaSpacing.s24);
+    final bottom = HoreliaSpacing.bottomAction(context);
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: Semantics(
@@ -166,7 +164,7 @@ class HPanelSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
     final media = MediaQuery.of(context);
-    final bottom = math.max(media.padding.bottom, HoreliaSpacing.s16);
+    final bottom = HoreliaSpacing.bottomAction(context);
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: Semantics(

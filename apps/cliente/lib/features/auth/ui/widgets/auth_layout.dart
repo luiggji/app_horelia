@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -23,10 +21,7 @@ class AuthLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = math.max(
-      MediaQuery.paddingOf(context).bottom,
-      HoreliaSpacing.s16,
-    );
+    final bottomInset = HoreliaSpacing.bottomAction(context);
     return Scaffold(
       body: HGlowBackground(
         child: SafeArea(

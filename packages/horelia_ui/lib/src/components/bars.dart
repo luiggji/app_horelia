@@ -169,9 +169,9 @@ class HActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
-    final bottom = math.max(
-      MediaQuery.paddingOf(context).bottom,
-      HoreliaSpacing.s12,
+    final bottom = HoreliaSpacing.bottomAction(
+      context,
+      min: HoreliaSpacing.s12,
     );
     return Container(
       decoration: BoxDecoration(

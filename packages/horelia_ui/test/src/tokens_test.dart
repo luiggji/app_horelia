@@ -145,8 +145,64 @@ void main() {
     });
   });
 
+  group('HoreliaSpacing.bottomAction', () {
+    Future<double> under(
+      WidgetTester tester,
+      double inset, {
+      double? min,
+    }) async {
+      late double result;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(padding: EdgeInsets.only(bottom: inset)),
+          child: Builder(
+            builder: (context) {
+              result = min == null
+                  ? HoreliaSpacing.bottomAction(context)
+                  : HoreliaSpacing.bottomAction(context, min: min);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      return result;
+    }
+
+    testWidgets('keeps 24 where the app ends above the system bar', (
+      tester,
+    ) async {
+      expect(await under(tester, 0), 24);
+    });
+
+    testWidgets('clears a thin gesture bar with the 34 of the designs', (
+      tester,
+    ) async {
+      expect(await under(tester, 16), 34);
+      expect(await under(tester, 24), 34);
+    });
+
+    testWidgets('is the gesture area on the phone of the designs', (
+      tester,
+    ) async {
+      expect(await under(tester, 34), HoreliaSizes.gestureArea);
+    });
+
+    testWidgets('keeps a taller system bar whole', (tester) async {
+      expect(await under(tester, 48), 48);
+    });
+
+    testWidgets('a bar with its own background starts from 12', (tester) async {
+      expect(await under(tester, 0, min: HoreliaSpacing.s12), 12);
+      expect(await under(tester, 16, min: HoreliaSpacing.s12), 28);
+      expect(await under(tester, 24, min: HoreliaSpacing.s12), 34);
+      expect(await under(tester, 34, min: HoreliaSpacing.s12), 34);
+    });
+  });
+
   group('HoreliaMotion', () {
     test('has the proposed durations', () {
+      expect(HoreliaMotion.splashOpening.inMilliseconds, 700);
+      expect(HoreliaMotion.screenFade.inMilliseconds, 360);
       expect(HoreliaMotion.tap.inMilliseconds, 120);
       expect(HoreliaMotion.stateChange.inMilliseconds, 200);
       expect(HoreliaMotion.sheet.inMilliseconds, 280);

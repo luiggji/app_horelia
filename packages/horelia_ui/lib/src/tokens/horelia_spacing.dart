@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
+import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 
 /// The spacing scale of `docs/design/design-system.md`.
 ///
@@ -56,4 +59,19 @@ abstract final class HoreliaSpacing {
   static const EdgeInsets readingPadding = EdgeInsets.symmetric(
     horizontal: readingMargin,
   );
+
+  /// Space under an action fixed at the bottom of the screen (a button, the
+  /// actions of a sheet, a bar), so it never touches the edge of the screen
+  /// nor the system bar.
+  ///
+  /// On the phone of the V2 designs it is the gesture area
+  /// ([HoreliaSizes.gestureArea], 34). A phone with a thinner bar under the
+  /// app gets up to the same 34, so the action stays clear of that bar.
+  /// Where the app ends above the system bar it keeps [min]: 24 for an
+  /// action on the screen, 12 inside a bar with its own background. A taller
+  /// system bar is kept whole.
+  static double bottomAction(BuildContext context, {double min = s24}) {
+    final inset = MediaQuery.paddingOf(context).bottom;
+    return math.max(inset, math.min(inset + min, HoreliaSizes.gestureArea));
+  }
 }

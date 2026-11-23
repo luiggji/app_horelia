@@ -53,6 +53,10 @@ abstract final class HoreliaSizes {
   /// Icons next to text.
   static const double iconSm = 16;
 
+  /// The system gesture area under the screens of the V2 designs: what they
+  /// keep under an action fixed at the bottom.
+  static const double gestureArea = 34;
+
   /// Width of the reference screen of the V2 designs.
   static const double screenWidth = 390;
 

@@ -83,10 +83,7 @@ class _WelcomeContentState extends State<WelcomeContent> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final bottomInset = math.max(
-      MediaQuery.paddingOf(context).bottom,
-      HoreliaSpacing.s16,
-    );
+    final bottomInset = HoreliaSpacing.bottomAction(context);
     return BlocConsumer<WelcomeViewModel, WelcomeState>(
       listener: (context, state) {
         if (state is WelcomeSuccess) const HomeRoute().go(context);

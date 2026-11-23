@@ -15,6 +15,9 @@ const double largeText = 2;
 /// or tap before the picture is taken. Writes `<fileName>.png` (normal text)
 /// and `<fileName>_large.png` (2×).
 ///
+/// [insets] takes the picture on another phone: [androidInsets] or
+/// [androidGestureInsets], for what is fixed at the bottom of the screen.
+///
 /// The platform golden (Linux) is compared side by side with
 /// `node tools/design/render_v2.cjs <screen>` (spec 002, research R5).
 void pageGolden(
@@ -22,6 +25,7 @@ void pageGolden(
   required Widget Function() page,
   String? description,
   Future<void> Function(WidgetTester tester)? before,
+  EdgeInsets insets = _insets,
 }) {
   for (final (suffix, scale) in [('', 1.0), ('_large', largeText)]) {
     unawaited(
@@ -44,8 +48,8 @@ void pageGolden(
                 HoreliaSizes.screenWidth,
                 HoreliaSizes.screenHeight,
               ),
-              padding: _insets,
-              viewPadding: _insets,
+              padding: insets,
+              viewPadding: insets,
               disableAnimations: true,
               textScaler: TextScaler.linear(scale),
             ),
@@ -66,6 +70,14 @@ void pageGolden(
 
 /// The status bar and home indicator of the phone in the V2 frames.
 const EdgeInsets _insets = EdgeInsets.only(top: 47, bottom: 34);
+
+/// An Android phone where the app ends above the system navigation bar:
+/// only the status bar takes room.
+const EdgeInsets androidInsets = EdgeInsets.only(top: 24);
+
+/// An Android phone with gesture navigation, where the app goes on under the
+/// thin gesture bar.
+const EdgeInsets androidGestureInsets = EdgeInsets.only(top: 24, bottom: 24);
 
 Future<void> _precacheAndPump(WidgetTester tester) async {
   await tester.pump();

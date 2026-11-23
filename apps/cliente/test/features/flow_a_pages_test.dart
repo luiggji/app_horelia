@@ -19,6 +19,7 @@ import 'package:horelia_cliente/features/permissions/domain/entities/permission_
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_state.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
 import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
+import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -122,6 +123,136 @@ void main() {
           PermissionContent(kind: kind),
         ),
       );
+    }
+  });
+
+  // The same screens on Android phones, for what is fixed at the bottom: it
+  // must not touch the edge of the screen nor the gesture bar.
+  group('flow A pages on Android', () {
+    pageGolden(
+      'cli_05_sign_up_android',
+      insets: androidInsets,
+      page: () => _provide<SignUpViewModel>(
+        _showing(_SignUp(), const SignUpState.initial(nameValid: true)),
+        const SignUpContent(),
+      ),
+      before: (tester) async {
+        await tester.enterText(_editable.first, 'Marina Souza');
+        await tester.tap(find.byType(HCheckbox));
+      },
+    );
+
+    pageGolden(
+      'cli_02_welcome_1_android_gesture',
+      insets: androidGestureInsets,
+      page: () => _provide<WelcomeViewModel>(
+        _showing(_Welcome(), const WelcomeState.initial()),
+        const WelcomeContent(),
+      ),
+    );
+
+    pageGolden(
+      'cli_06_permission_location_android',
+      insets: androidInsets,
+      page: () => _provide<PermissionViewModel>(
+        _showing(_Permission(), const PermissionState.initial()),
+        const PermissionContent(kind: PermissionKind.location),
+      ),
+    );
+  });
+
+  group('the actions at the bottom keep clear of the edge', () {
+    // Bottom inset of the phone -> room under the last action.
+    const rooms = [
+      (0.0, 24.0),
+      (16.0, 34.0),
+      (24.0, 34.0),
+      (34.0, 34.0),
+      (48.0, 48.0),
+    ];
+
+    Future<void> pumpPage(
+      WidgetTester tester,
+      Widget page,
+      double inset,
+    ) async {
+      const size = Size(HoreliaSizes.screenWidth, HoreliaSizes.screenHeight);
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final insets = EdgeInsets.only(top: 24, bottom: inset);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(
+            size: size,
+            padding: insets,
+            viewPadding: insets,
+            disableAnimations: true,
+          ),
+          child: MaterialApp(
+            theme: HoreliaTheme.light(),
+            locale: const Locale('pt', 'BR'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: page,
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    double roomUnder(WidgetTester tester, Finder action) =>
+        HoreliaSizes.screenHeight - tester.getRect(action).bottom;
+
+    final l10n = lookupAppLocalizations(const Locale('pt'));
+
+    for (final (inset, room) in rooms) {
+      testWidgets('sign-up, bottom inset $inset', (tester) async {
+        await pumpPage(
+          tester,
+          _provide<SignUpViewModel>(
+            _showing(_SignUp(), const SignUpState.initial()),
+            const SignUpContent(),
+          ),
+          inset,
+        );
+
+        expect(
+          roomUnder(tester, find.widgetWithText(HButton, l10n.signUpSubmit)),
+          room,
+        );
+      });
+
+      testWidgets('welcome, bottom inset $inset', (tester) async {
+        await pumpPage(
+          tester,
+          _provide<WelcomeViewModel>(
+            _showing(_Welcome(), const WelcomeState.initial()),
+            const WelcomeContent(),
+          ),
+          inset,
+        );
+
+        expect(
+          roomUnder(tester, find.widgetWithText(HButton, l10n.continueAsGuest)),
+          room,
+        );
+      });
+
+      testWidgets('permission, bottom inset $inset', (tester) async {
+        await pumpPage(
+          tester,
+          _provide<PermissionViewModel>(
+            _showing(_Permission(), const PermissionState.initial()),
+            const PermissionContent(kind: PermissionKind.location),
+          ),
+          inset,
+        );
+
+        expect(
+          roomUnder(tester, find.widgetWithText(HButton, l10n.notNow)),
+          room,
+        );
+      });
     }
   });
 }
