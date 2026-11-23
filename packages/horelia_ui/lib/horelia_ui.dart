@@ -20,7 +20,7 @@ export 'src/components/dashed.dart';
 export 'src/components/home_pieces.dart';
 export 'src/components/icon_button.dart';
 export 'src/components/identity.dart';
-export 'src/components/info_row.dart';
+export 'src/components/info_pill.dart';
 export 'src/components/link.dart';
 export 'src/components/list_row.dart';
 export 'src/components/loaders.dart';

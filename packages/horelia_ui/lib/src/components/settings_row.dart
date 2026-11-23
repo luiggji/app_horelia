@@ -7,15 +7,20 @@ import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 import 'package:horelia_ui/src/tokens/horelia_spacing.dart';
 import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
 
-/// A row of a profile, preferences or privacy screen (DS-04, "Linhas"),
-/// inside an `HListGroup`. The whole row answers the tap.
+/// A row with an icon, a text and a mark of what a tap does (DS-04,
+/// "Linhas"), inside an `HListGroup`. The whole row answers the tap.
 ///
 /// With an [icon] and one line it is 52 high (CLI-60); otherwise 56, with an
 /// optional second line (CLI-62, CLI-63). On the right it shows, in this
 /// order: a short [trailingText] ("Versão 1.0"), a [trailing] widget such as
-/// a tag, and one mark of what a tap does: the arrow when it opens a screen,
-/// the inclined arrow when it leaves the app ([external]) or the padlock of
-/// something that cannot be changed ([locked]).
+/// a tag, and one mark of what a tap does: a raspberry word
+/// ([trailingLink]), the arrow when it opens a screen, the inclined arrow
+/// when it leaves the app ([external]) or the padlock of something that
+/// cannot be changed ([locked]).
+///
+/// [compact] is the row of a place (CLI-25) and of an appointment (CLI-41):
+/// text of 14, the mark 16 from the edge, 48 high when it only informs, 52
+/// when it leads somewhere and 64 with a second line.
 ///
 /// [HSettingsRow.toggle] has a switch on the right instead.
 class HSettingsRow extends StatelessWidget {
@@ -31,6 +36,12 @@ class HSettingsRow extends StatelessWidget {
     this.external = false,
     this.locked = false,
     this.danger = false,
+    this.compact = false,
+    this.titleDetail,
+    this.titleStrong,
+    this.strongTitle = false,
+    this.trailingLink,
+    this.semanticLabel,
     super.key,
   }) : value = null,
        onChanged = null;
@@ -49,7 +60,13 @@ class HSettingsRow extends StatelessWidget {
        onPressed = null,
        external = false,
        locked = false,
-       danger = false;
+       danger = false,
+       compact = false,
+       titleDetail = null,
+       titleStrong = null,
+       strongTitle = false,
+       trailingLink = null,
+       semanticLabel = null;
 
   /// The main text.
   final String title;
@@ -81,6 +98,25 @@ class HSettingsRow extends StatelessWidget {
   /// Red title in 600, only for what deletes ("Excluir minha conta").
   final bool danger;
 
+  /// The row of a place or of an appointment: text of 14 and the mark 16
+  /// from the edge (CLI-25, CLI-41).
+  final bool compact;
+
+  /// A lighter continuation of [title], on the same line: "no Instagram".
+  final String? titleDetail;
+
+  /// A continuation of [title] in 600, on the same line: "24 h antes".
+  final String? titleStrong;
+
+  /// Whether [title] is in 600, as in the rows of a place (CLI-25).
+  final bool strongTitle;
+
+  /// A raspberry word on the right instead of the arrow: "Alterar".
+  final String? trailingLink;
+
+  /// What a screen reader says instead of the texts of the row.
+  final String? semanticLabel;
+
   /// On or off, in a row with a switch.
   final bool? value;
 
@@ -89,6 +125,9 @@ class HSettingsRow extends StatelessWidget {
 
   static const double _leading = 22;
 
+  // A compact row with a second line, as the WhatsApp row of CLI-25.
+  static const double _compactTwoLines = 64;
+
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
@@ -96,8 +135,27 @@ class HSettingsRow extends StatelessWidget {
     final hasLeading = icon != null || leading != null;
     final singleLine = hasLeading && subtitle == null;
     // Rows without an icon keep their mark 16 from the edge; rows with one,
-    // 12 (DS-04).
-    final markInset = hasLeading ? 0.0 : HoreliaSpacing.s4;
+    // 12 (DS-04). Compact rows keep 16 on both sides, mark or not.
+    final markInset = hasLeading || compact ? 0.0 : HoreliaSpacing.s4;
+    final minHeight = compact
+        ? subtitle != null
+              ? _compactTwoLines
+              : onPressed != null
+              ? HoreliaSizes.listRow
+              : HoreliaSizes.touchTarget
+        : singleLine
+        ? HoreliaSizes.listRow
+        : HoreliaSizes.listRowTwoLines;
+    final titleStyle =
+        (compact
+                ? HoreliaTextStyles.body
+                : singleLine
+                ? HoreliaTextStyles.bodyLg
+                : HoreliaTextStyles.label.copyWith(fontWeight: FontWeight.w400))
+            .copyWith(
+              color: danger ? colors.error : colors.ink,
+              fontWeight: danger || strongTitle ? FontWeight.w600 : null,
+            );
 
     Widget mark(IconData icon, {double size = HoreliaSizes.iconMd}) =>
         ExcludeSemantics(
@@ -108,18 +166,14 @@ class HSettingsRow extends StatelessWidget {
         );
 
     Widget row(Set<WidgetState> states) => Container(
-      constraints: BoxConstraints(
-        minHeight: singleLine
-            ? HoreliaSizes.listRow
-            : HoreliaSizes.listRowTwoLines,
-      ),
+      constraints: BoxConstraints(minHeight: minHeight),
       color: states.contains(WidgetState.pressed)
           ? colors.ink.withValues(alpha: 0.04)
           : null,
-      padding: const EdgeInsetsDirectional.fromSTEB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         HoreliaSpacing.s16,
         HoreliaSpacing.s8,
-        HoreliaSpacing.s12,
+        compact ? HoreliaSpacing.s16 : HoreliaSpacing.s12,
         HoreliaSpacing.s8,
       ),
       child: Row(
@@ -136,20 +190,28 @@ class HSettingsRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style:
-                      (singleLine
-                              ? HoreliaTextStyles.bodyLg
-                              : HoreliaTextStyles.label.copyWith(
-                                  fontWeight: FontWeight.w400,
-                                ))
-                          .copyWith(
-                            color: danger ? colors.error : colors.ink,
-                            fontWeight: danger ? FontWeight.w600 : null,
+                Text.rich(
+                  TextSpan(
+                    text: title,
+                    children: [
+                      if (titleDetail != null)
+                        TextSpan(
+                          text: ' $titleDetail',
+                          style: TextStyle(
+                            color: colors.muted,
+                            fontWeight: FontWeight.w400,
                           ),
+                        ),
+                      if (titleStrong != null)
+                        TextSpan(
+                          text: ' $titleStrong',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                    ],
+                  ),
+                  maxLines: compact ? null : 3,
+                  overflow: compact ? null : TextOverflow.ellipsis,
+                  style: titleStyle,
                 ),
                 if (subtitle != null)
                   Text(
@@ -172,6 +234,17 @@ class HSettingsRow extends StatelessWidget {
               child: HSwitch(
                 value: value,
                 focused: states.contains(WidgetState.focused),
+              ),
+            )
+          else if (trailingLink != null)
+            Padding(
+              padding: EdgeInsetsDirectional.only(end: markInset),
+              child: Text(
+                trailingLink!,
+                style: HoreliaTextStyles.body.copyWith(
+                  color: colors.raspberry,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             )
           else if (locked)
@@ -197,6 +270,7 @@ class HSettingsRow extends StatelessWidget {
     }
     return HPressable(
       onPressed: onPressed,
+      semanticLabel: semanticLabel,
       builder: (context, states) => row(states),
     );
   }

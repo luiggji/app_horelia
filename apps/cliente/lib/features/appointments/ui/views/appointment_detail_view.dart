@@ -259,19 +259,21 @@ class _Body extends StatelessWidget {
         const SizedBox(height: HoreliaSpacing.s12),
         HListGroup(
           children: [
-            _Row(
+            HSettingsRow(
+              compact: true,
               icon: HoreliaIcons.place,
-              label: l10n.appointmentDirections,
-              trailing: _RowTrailing.external,
+              title: l10n.appointmentDirections,
+              external: true,
+              semanticLabel: l10n.opensOutside(l10n.appointmentDirections),
               onPressed: openPlace,
             ),
             if (appointment.isUpcoming) ...[
-              _Row(
+              HSettingsRow(
+                compact: true,
                 icon: HoreliaIcons.notification,
-                label: l10n.appointmentReminder,
-                strong: l10n.reminderLeadShort(appointment.reminder.name),
-                trailing: _RowTrailing.link,
-                linkLabel: l10n.appointmentReminderChange,
+                title: l10n.appointmentReminder,
+                titleStrong: l10n.reminderLeadShort(appointment.reminder.name),
+                trailingLink: l10n.appointmentReminderChange,
                 semanticLabel: l10n.appointmentReminderLabel(
                   l10n.reminderLeadShort(appointment.reminder.name),
                 ),
@@ -282,19 +284,21 @@ class _Body extends StatelessWidget {
                   ).push<void>(context),
                 ),
               ),
-              _Row(
+              HSettingsRow(
+                compact: true,
                 icon: HoreliaIcons.calendarAdd,
-                label: l10n.appointmentAddToCalendar,
-                trailing: _RowTrailing.chevron,
+                title: l10n.appointmentAddToCalendar,
                 onPressed: outsideApp,
               ),
               // A discreet link, never a main button: booking is always in
               // the app (CLAUDE.md, section 8).
               if (place.whatsapp != null)
-                _Row(
+                HSettingsRow(
+                  compact: true,
                   icon: HoreliaIcons.chat,
-                  label: l10n.appointmentWhatsapp,
-                  trailing: _RowTrailing.external,
+                  title: l10n.appointmentWhatsapp,
+                  external: true,
+                  semanticLabel: l10n.opensOutside(l10n.appointmentWhatsapp),
                   onPressed: outsideApp,
                 ),
             ],
@@ -379,108 +383,6 @@ class _AttendancePrompt extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// What a row of the detail shows on the right.
-enum _RowTrailing {
-  /// The arrow of "opens another screen".
-  chevron,
-
-  /// The tilted arrow of "leaves the app".
-  external,
-
-  /// A raspberry word, such as "Alterar".
-  link,
-}
-
-/// A row of the detail (CLI-41): 52 high, a plum icon, the text and what it
-/// does on the right. The whole row answers the tap.
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.icon,
-    required this.label,
-    required this.trailing,
-    required this.onPressed,
-    this.strong,
-    this.linkLabel,
-    this.semanticLabel,
-  });
-
-  final IconData icon;
-  final String label;
-
-  /// A part in 600 after the label: "24 h antes".
-  final String? strong;
-  final _RowTrailing trailing;
-  final String? linkLabel;
-  final String? semanticLabel;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = HoreliaColors.of(context);
-    return HPressable(
-      onPressed: onPressed,
-      semanticLabel:
-          semanticLabel ??
-          (trailing == _RowTrailing.external
-              ? l10n.opensOutside(label)
-              : label),
-      builder: (context, states) => Container(
-        constraints: const BoxConstraints(minHeight: HoreliaSizes.listRow),
-        color: states.contains(WidgetState.pressed)
-            ? colors.ink.withValues(alpha: 0.04)
-            : null,
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          HoreliaSpacing.s16,
-          HoreliaSpacing.s8,
-          HoreliaSpacing.s16,
-          HoreliaSpacing.s8,
-        ),
-        child: Row(
-          spacing: HoreliaSpacing.s12,
-          children: [
-            Icon(icon, size: 22, color: colors.plum),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  text: label,
-                  children: [
-                    if (strong != null)
-                      TextSpan(
-                        text: ' $strong',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                  ],
-                ),
-                style: HoreliaTextStyles.body.copyWith(color: colors.ink),
-              ),
-            ),
-            switch (trailing) {
-              _RowTrailing.chevron => Icon(
-                HoreliaIcons.open,
-                size: HoreliaSizes.iconMd,
-                color: colors.muted,
-              ),
-              _RowTrailing.external => Icon(
-                HoreliaIcons.external,
-                size: HoreliaSizes.iconSm,
-                color: colors.muted,
-              ),
-              _RowTrailing.link => Text(
-                linkLabel ?? '',
-                style: HoreliaTextStyles.body.copyWith(
-                  color: colors.raspberry,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            },
-          ],
-        ),
       ),
     );
   }

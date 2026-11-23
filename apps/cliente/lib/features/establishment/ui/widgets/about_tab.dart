@@ -127,7 +127,9 @@ class AboutTab extends StatelessWidget {
               HListGroup(
                 children: [
                   if (place.whatsapp != null)
-                    HInfoRow(
+                    HSettingsRow(
+                      compact: true,
+                      strongTitle: true,
                       icon: HoreliaIcons.chat,
                       title: l10n.aboutWhatsapp,
                       subtitle: l10n.aboutWhatsappHint,
@@ -135,7 +137,9 @@ class AboutTab extends StatelessWidget {
                       onPressed: onWhatsapp,
                     ),
                   if (place.instagram != null)
-                    HInfoRow(
+                    HSettingsRow(
+                      compact: true,
+                      strongTitle: true,
                       icon: HoreliaIcons.instagram,
                       title: l10n.aboutInstagramHandle(place.instagram!),
                       titleDetail: l10n.aboutInstagramSuffix,
@@ -164,7 +168,9 @@ class AboutTab extends StatelessWidget {
             l10n.aboutPayment,
             HListGroup(
               children: [
-                HInfoRow(
+                HSettingsRow(
+                  compact: true,
+                  strongTitle: true,
                   icon: HoreliaIcons.card,
                   title: l10n.aboutPaymentTitle,
                   subtitle: place.paymentMethods.isEmpty
@@ -175,7 +181,6 @@ class AboutTab extends StatelessWidget {
                               l10n.paymentMethodName(method.name),
                           ], l10n.listAnd),
                         ),
-                  strong: true,
                 ),
               ],
             ),
@@ -187,12 +192,14 @@ class AboutTab extends StatelessWidget {
               HListGroup(
                 children: [
                   if (place.freeCancelHours != null)
-                    HInfoRow(
+                    HSettingsRow(
+                      compact: true,
                       icon: HoreliaIcons.noSlots,
                       title: l10n.policyCancel(place.freeCancelHours!),
                     ),
                   if (place.lateToleranceMinutes != null)
-                    HInfoRow(
+                    HSettingsRow(
+                      compact: true,
                       icon: HoreliaIcons.time,
                       title: l10n.policyLate(place.lateToleranceMinutes!),
                     ),

@@ -367,14 +367,18 @@ void main() {
             children: [
               HListGroup(
                 children: [
-                  HInfoRow(
+                  HSettingsRow(
+                    compact: true,
+                    strongTitle: true,
                     icon: HoreliaIcons.chat,
                     title: 'Tirar uma dúvida pelo WhatsApp',
                     subtitle: 'Para agendar, use o app.',
                     external: true,
                     onPressed: () {},
                   ),
-                  HInfoRow(
+                  HSettingsRow(
+                    compact: true,
+                    strongTitle: true,
                     icon: HoreliaIcons.instagram,
                     title: '@studiobelaflor',
                     titleDetail: 'no Instagram',
@@ -398,7 +402,9 @@ void main() {
               ),
               const HListGroup(
                 children: [
-                  HInfoRow(
+                  HSettingsRow(
+                    compact: true,
+                    strongTitle: true,
                     icon: HoreliaIcons.card,
                     title: 'Você paga no salão, depois do atendimento',
                     subtitle: 'Aceita Pix, cartão e dinheiro.',
@@ -407,11 +413,13 @@ void main() {
               ),
               const HListGroup(
                 children: [
-                  HInfoRow(
+                  HSettingsRow(
+                    compact: true,
                     icon: HoreliaIcons.noSlots,
                     title: 'Cancele ou remarque até 24 h antes',
                   ),
-                  HInfoRow(
+                  HSettingsRow(
+                    compact: true,
                     icon: HoreliaIcons.time,
                     title: 'Tolerância de atraso: 15 min',
                   ),
@@ -878,14 +886,18 @@ void main() {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              HInfoRow(
+              HSettingsRow(
+                compact: true,
                 icon: HoreliaIcons.chat,
                 title: 'Tirar uma dúvida pelo WhatsApp',
                 subtitle: 'Para agendar, use o app.',
                 external: true,
                 onPressed: () => taps++,
               ),
-              const HInfoRow(title: 'Tolerância de atraso: 15 min'),
+              const HSettingsRow(
+                compact: true,
+                title: 'Tolerância de atraso: 15 min',
+              ),
             ],
           ),
         ),
