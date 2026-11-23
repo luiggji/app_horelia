@@ -69,11 +69,12 @@ class CancelContent extends StatelessWidget {
           AppointmentRoute(id: id).pushReplacement(context);
         }
       },
-      // Cancelling: back and the scrim do not close the sheet until it
-      // answers.
-      builder: (context, state) => PopScope(
-        canPop: !(state is CancelSuccess && state.submitting),
-        child: switch (state) {
+      // Cancelling: back, the scrim and dragging it down do not close the
+      // sheet until it answers. The sheet's own drag closes it without
+      // asking PopScope, so a drag that starts on it is taken here.
+      builder: (context, state) {
+        final submitting = state is CancelSuccess && state.submitting;
+        final sheet = switch (state) {
           CancelInitial() ||
           CancelLoading() ||
           CancelDone() ||
@@ -87,8 +88,16 @@ class CancelContent extends StatelessWidget {
           CancelFailure(:final failure) => _failure(context, l10n, failure),
           CancelSuccess(late: false) => _within(context, l10n, state),
           CancelSuccess() => _late(context, l10n, state),
-        },
-      ),
+        };
+        return PopScope(
+          canPop: !submitting,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragStart: submitting ? (_) {} : null,
+            child: sheet,
+          ),
+        );
+      },
     );
   }
 

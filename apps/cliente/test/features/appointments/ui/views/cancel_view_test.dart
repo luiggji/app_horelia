@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
@@ -184,6 +185,51 @@ void main() {
     expect(find.text(l10n.cancelConfirming), findsOneWidget);
     expect(routeShown('home'), findsNothing);
     expect(router.canPop(), isTrue);
+  });
+
+  group('dragged down, as the sheet of its route', () {
+    Future<void> openSheet(WidgetTester tester) async {
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => BlocProvider<CancelViewModel>.value(
+                  value: viewModel,
+                  child: CancelContent(id: friday.id, clock: wednesday),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('stays while it cancels', (tester) async {
+      show(
+        CancelState.success(appointment: friday, late: false, submitting: true),
+      );
+      await openSheet(tester);
+
+      await tester.drag(find.text(l10n.cancelTitle), const Offset(0, 600));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.cancelConfirming), findsOneWidget);
+    });
+
+    testWidgets('closes otherwise', (tester) async {
+      await openSheet(tester);
+
+      await tester.drag(find.text(l10n.cancelTitle), const Offset(0, 600));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.cancelTitle), findsNothing);
+    });
   });
 
   group('after the notice', () {
