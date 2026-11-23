@@ -1,6 +1,6 @@
 # ADR-0022: CI no GitHub Actions: checagens por área, ações fixadas e minutos contados
 
-- Status: aceito
+- Status: aceito (atualizado em 23/11/2026: na `main`, a comparação parte da última execução verde)
 - Data: 16/11/2026
 
 ## Contexto
@@ -78,3 +78,13 @@ o build roda com os valores de exemplo, só para conferir a configuração do An
   caminho no filtro dela em `checks.yml`.
 - Se os minutos apertarem, o primeiro corte é o APK, que pode passar a rodar só sob
   demanda.
+- **Na `main`, "mudou" é desde a última execução verde** (23/11/2026). O GitHub guarda
+  só a execução pendente mais nova do grupo `main`: as outras são descartadas antes de
+  começar. Comparando só com o `before` do push, uma migration de uma execução
+  descartada ficou sem aplicar. Agora o job `changes` busca pela API (`gh`, permissão
+  `actions: read`) o commit da última execução verde do `main.yml` e compara com ele.
+  - Sem execução verde, ou com a API fora, roda tudo.
+  - Uma execução que falhou volta a ser conferida no push seguinte, até ficar verde.
+  - Migration pendente sempre leva junto as checagens do Supabase da mesma execução.
+  - No dia a dia o custo é o mesmo: a base é o `before` do push. Só se paga a mais pelo
+    que ficou sem conferir.
