@@ -36,6 +36,47 @@ ADR-0020; as regras de arquitetura, no `CLAUDE.md` (seção 6).
 `stg` e `prod` seguem o mesmo padrão (`--flavor stg -t lib/main_stg.dart
 --dart-define-from-file=config/stg.json`).
 
+## Demonstração
+
+Até o backend chegar, o app roda com dados fictícios em memória (spec 002): nada vai
+para a rede e nada é gravado; fechar o app volta tudo ao começo. Os lugares são o
+Studio Bela Flor, o Espaço Dália e o Ateliê Íris.
+
+**Painel de demonstração.** Só nos builds `dev` e `stg`, um botão redondo fica por cima
+de todas as telas; dá para arrastá-lo para fora do caminho. Ele abre uma folha com:
+
+- **O que as telas recebem:** Normal, Carregando, Vazio, Sem internet, Erro e Horário
+  indisponível. As telas passam a receber esse estado, e cada um aparece sem mexer em
+  código. "Horário indisponível" faz o horário escolhido ser tomado na hora de
+  confirmar o agendamento (CLI-37).
+- **Quem está usando:** Convidada ou Com conta, sem passar pelo login.
+- **Recomeçar do início:** apaga o que foi feito (favoritos, agendamentos, avaliações) e
+  começa de novo pela entrada.
+
+### Roteiro
+
+1. **Entrada.** Splash, três telas de boas-vindas, "Entrar ou criar conta". Google e
+   Apple entram direto; por e-mail, o código é sempre `123456` (qualquer outro mostra o
+   erro). Na primeira vez vem o cadastro (nome e celular com WhatsApp) e os pedidos de
+   localização e notificações. "Continuar como convidada" pula tudo isso.
+2. **Início.** Saudação, o próximo horário, os nichos e os lugares perto. A convidada
+   vê o Início sem os dados da conta (CLI-11).
+3. **Descobrir.** Lista e mapa, a busca com sugestões e os filtros.
+4. **Lugar.** O perfil com as abas Serviços, Equipe, Avaliações e Sobre. Um serviço com
+   opções (comprimento, adicionais), o perfil da profissional e as fotos do portfólio.
+   Os atalhos que sairiam do app (WhatsApp, Instagram, mapa, compartilhar) só mostram um
+   aviso.
+5. **Agendar.** Escolha um ou mais serviços e toque em "Agendar": com quem, quando
+   (calendário do mês e horários do dia) e conferir. Um dia lotado oferece outros dias e
+   a lista de espera. A convidada entra no meio do caminho e volta para a conferência.
+6. **Agendamentos.** Próximos e anteriores. O detalhe confirma presença, muda o
+   lembrete, remarca e cancela (com o aviso de prazo quando já passou). Um atendimento
+   anterior sem nota pode ser avaliado.
+7. **Favoritos.** O coração no perfil do lugar guarda o lugar; aqui ele sai com
+   "Desfazer".
+8. **Perfil.** Meus dados, preferências de notificação, privacidade, excluir conta e
+   sair. O sino do Início abre as notificações.
+
 ## Pastas
 
 ```
