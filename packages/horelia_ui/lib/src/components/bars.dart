@@ -7,6 +7,7 @@ import 'package:horelia_ui/src/components/icon_button.dart';
 import 'package:horelia_ui/src/components/pressable.dart';
 import 'package:horelia_ui/src/icons/horelia_icons.dart';
 import 'package:horelia_ui/src/tokens/horelia_colors.dart';
+import 'package:horelia_ui/src/tokens/horelia_radii.dart';
 import 'package:horelia_ui/src/tokens/horelia_shadows.dart';
 import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 import 'package:horelia_ui/src/tokens/horelia_spacing.dart';
@@ -21,13 +22,20 @@ class HNavItem {
   /// The icon, 24 wide.
   final IconData icon;
 
-  /// The name under the icon, always shown.
+  /// The name under the icon. When the names of the bar no longer fit
+  /// (very large text), it is said by screen readers and shown on a long
+  /// press instead.
   final String label;
 }
 
-/// The navigation bar of DS-05: five tabs, always with icon and name. The
-/// active one is raspberry in 600; the others are muted. It stays fixed while
-/// the screen scrolls and keeps the system gesture area free below.
+/// The navigation bar of DS-05: five tabs with icon and name. The active one
+/// is raspberry in 600; the others are muted. It stays fixed while the screen
+/// scrolls and keeps the system gesture area free below.
+///
+/// A name is never cut: when the names no longer fit in full (very large
+/// text), every tab shows only its icon, keeps its name for screen readers
+/// and in a tooltip on a long press, and the active one gets a raspberry
+/// mark under the icon, which the bold name gave before (T052).
 class HBottomNavBar extends StatelessWidget {
   /// Creates the navigation bar.
   const HBottomNavBar({
@@ -49,6 +57,15 @@ class HBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
+    // Each tab takes the width of its name, as in DS-05. When the names do
+    // not fit (very large text), only the icons are shown. On a screen too
+    // narrow even for them, all shrink alike, but none below the touch
+    // target. The bar spans the screen (no LayoutBuilder, so it also works
+    // where intrinsic sizes are asked, as in golden tables).
+    final natural = [for (final item in items) _naturalWidth(context, item)];
+    final room = MediaQuery.sizeOf(context).width - 2 * HoreliaSpacing.s12;
+    final iconsOnly =
+        natural.fold<double>(0, (total, width) => total + width) > room;
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -62,18 +79,16 @@ class HBottomNavBar extends StatelessWidget {
       child: Semantics(
         container: true,
         explicitChildNodes: true,
-        // Each tab takes the width of its name, as in DS-05, so when the
-        // names fit nobody is cut. When they do not (very large text) all
-        // shrink alike, but none below the touch target.
         child: _TabRow(
-          naturalWidths: [
-            for (final item in items) _naturalWidth(context, item),
-          ],
+          naturalWidths: iconsOnly
+              ? [for (final _ in items) _tabMinWidth]
+              : natural,
           children: [
             for (var i = 0; i < items.length; i++)
               _NavTab(
                 item: items[i],
                 active: i == currentIndex,
+                iconOnly: iconsOnly,
                 onPressed: () => onSelected(i),
               ),
           ],
@@ -274,6 +289,9 @@ class _RenderTabRow extends RenderBox
       defaultPaint(context, offset);
 }
 
+/// The narrowest a tab is drawn, beyond its touch target.
+const double _tabMinWidth = 52;
+
 /// The width of a tab when its name is shown in full.
 double _naturalWidth(BuildContext context, HNavItem item) {
   final painter = TextPainter(
@@ -288,7 +306,7 @@ double _naturalWidth(BuildContext context, HNavItem item) {
     textDirection: TextDirection.ltr,
     maxLines: 1,
   )..layout();
-  final width = math.max(52, painter.width + 4).toDouble();
+  final width = math.max(_tabMinWidth, painter.width + 4);
   painter.dispose();
   return width;
 }
@@ -297,23 +315,80 @@ class _NavTab extends StatelessWidget {
   const _NavTab({
     required this.item,
     required this.active,
+    required this.iconOnly,
     required this.onPressed,
   });
 
   final HNavItem item;
   final bool active;
+
+  /// Only the icon: the names of the bar do not fit.
+  final bool iconOnly;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
     final color = active ? colors.raspberry : colors.muted;
+    if (iconOnly) {
+      return Tooltip(
+        message: item.label,
+        triggerMode: TooltipTriggerMode.longPress,
+        excludeFromSemantics: true,
+        preferBelow: false,
+        decoration: BoxDecoration(
+          color: colors.plum,
+          borderRadius: HoreliaRadii.thumbRadius,
+        ),
+        textStyle: HoreliaTextStyles.caption.copyWith(
+          color: colors.surface,
+          fontWeight: FontWeight.w600,
+        ),
+        child: HPressable(
+          onPressed: onPressed,
+          selected: active,
+          semanticLabel: item.label,
+          builder: (context, states) => Container(
+            constraints: const BoxConstraints(
+              minWidth: _tabMinWidth,
+              minHeight: HoreliaSizes.bottomBar,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(
+                Radius.circular(HoreliaSpacing.s12),
+              ),
+              boxShadow: states.contains(WidgetState.focused)
+                  ? HoreliaShadows.focusRing
+                  : null,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: HoreliaSpacing.s4,
+              children: [
+                Icon(item.icon, size: HoreliaSizes.iconLg, color: color),
+                // In place of the bold name: the active tab is not told by
+                // its color alone.
+                Container(
+                  width: HoreliaSpacing.s16,
+                  height: HoreliaSizes.strokeProgress,
+                  decoration: BoxDecoration(
+                    color: active ? colors.raspberry : null,
+                    borderRadius: HoreliaRadii.pillRadius,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return HPressable(
       onPressed: onPressed,
       selected: active,
       builder: (context, states) => Container(
         constraints: const BoxConstraints(
-          minWidth: 52,
+          minWidth: _tabMinWidth,
           minHeight: HoreliaSizes.bottomBar,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 2),

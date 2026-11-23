@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -18,8 +19,10 @@ const _tabs = [
 /// A 390 wide frame with the system gesture area of 34 below, as in DS-05.
 Widget phoneBottom(Widget child) => Builder(
   builder: (context) => MediaQuery(
-    data: MediaQuery.of(context)
-        .copyWith(padding: const EdgeInsets.only(bottom: 34)),
+    data: MediaQuery.of(context).copyWith(
+      size: const Size(HoreliaSizes.screenWidth, HoreliaSizes.screenHeight),
+      padding: const EdgeInsets.only(bottom: 34),
+    ),
     child: SizedBox(width: HoreliaSizes.screenWidth, child: child),
   ),
 );
@@ -248,26 +251,143 @@ void main() {
         );
 
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        final widths = [
-          for (final tab in _tabs)
-            tester
-                .getSize(
-                  find
-                      .ancestor(
-                        of: find.text(tab.label),
-                        matching: find.byType(HPressable),
-                      )
-                      .first,
-                )
-                .width,
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        final tabs = find.byType(HPressable);
+        expect(tabs, findsNWidgets(_tabs.length));
+        final sizes = [
+          for (var i = 0; i < _tabs.length; i++) tester.getSize(tabs.at(i)),
         ];
         expect(
-          widths.fold<double>(0, (total, width) => total + width),
+          sizes.fold<double>(0, (total, size) => total + size.width),
           lessThanOrEqualTo(HoreliaSizes.screenWidth - 2 * HoreliaSpacing.s12),
         );
+        for (final size in sizes) {
+          expect(size.width, greaterThanOrEqualTo(HoreliaSizes.touchTarget));
+          expect(size.height, greaterThanOrEqualTo(HoreliaSizes.touchTarget));
+        }
+        // No name is ever cut: in full, or only the icons.
+        for (final tab in _tabs) {
+          final label = find.text(tab.label);
+          if (scale == 1) {
+            expect(
+              tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+              isFalse,
+            );
+          } else {
+            expect(label, findsNothing);
+          }
+        }
         handle.dispose();
       });
     }
+
+    Future<void> pumpLarge(WidgetTester tester, {int currentIndex = 1}) async {
+      tester.view
+        ..physicalSize = const Size(
+          HoreliaSizes.screenWidth,
+          HoreliaSizes.screenHeight,
+        )
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(HoreliaSizes.screenWidth, HoreliaSizes.screenHeight),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: MaterialApp(
+            home: Scaffold(
+              bottomNavigationBar: HBottomNavBar(
+                items: _tabs,
+                currentIndex: currentIndex,
+                onSelected: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('with only icons, each tab keeps its name for screen readers', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpLarge(tester);
+
+      final tabs = find.byType(HPressable);
+      expect(
+        tester.getSemantics(tabs.at(1)),
+        matchesSemantics(
+          label: 'Agendamentos',
+          isButton: true,
+          isSelected: true,
+          hasSelectedState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(tabs.at(0)),
+        matchesSemantics(
+          label: 'Início',
+          isButton: true,
+          hasSelectedState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('with only icons, a long press shows the name', (tester) async {
+      await pumpLarge(tester);
+      expect(find.text('Favoritos'), findsNothing);
+
+      await tester.longPress(find.byIcon(HoreliaIcons.favorite));
+      await tester.pump();
+
+      expect(find.text('Favoritos'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('with only icons, a tap still opens the tab', (tester) async {
+      int? tapped;
+      tester.view
+        ..physicalSize = const Size(
+          HoreliaSizes.screenWidth,
+          HoreliaSizes.screenHeight,
+        )
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(HoreliaSizes.screenWidth, HoreliaSizes.screenHeight),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: MaterialApp(
+            home: Scaffold(
+              bottomNavigationBar: HBottomNavBar(
+                items: _tabs,
+                currentIndex: 1,
+                onSelected: (index) => tapped = index,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(HoreliaIcons.profile));
+
+      expect(tapped, 4);
+    });
   });
 
   group('HActionBar', () {
