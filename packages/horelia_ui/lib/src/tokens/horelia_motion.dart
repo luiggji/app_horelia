@@ -28,6 +28,10 @@ abstract final class HoreliaMotion {
   /// 360 ms: the splash gives way to the first screen, which fades in.
   static const Duration screenFade = Duration(milliseconds: 360);
 
+  /// 300 ms: how long an answer may take before a screen that is already
+  /// open shows its skeleton (DS-01), so a quick answer never flashes it.
+  static const Duration loadingDelay = Duration(milliseconds: 300);
+
   /// [duration], or zero when the device asks for reduced motion.
   static Duration of(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;

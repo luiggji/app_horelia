@@ -155,4 +155,81 @@ void main() {
       expect(taps, 1);
     });
   });
+
+  group('delayed loading', () {
+    final skeleton = HDelayedLoading(
+      child: Semantics(
+        label: 'Carregando',
+        child: const HSkeleton(width: 100, height: 40),
+      ),
+    );
+
+    bool shown(WidgetTester tester) =>
+        tester.widget<Visibility>(find.byType(Visibility)).visible;
+
+    testWidgets('waits before it shows the skeleton, keeping its room', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: Center(child: skeleton)),
+        ),
+      );
+
+      expect(shown(tester), isFalse);
+      expect(find.bySemanticsLabel('Carregando'), findsNothing);
+      expect(tester.getSize(find.byType(HDelayedLoading)), const Size(100, 40));
+
+      await tester.pump(HoreliaMotion.loadingDelay);
+
+      expect(shown(tester), isTrue);
+      expect(find.bySemanticsLabel('Carregando'), findsOneWidget);
+    });
+
+    testWidgets('a quick answer never shows it', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: Center(child: skeleton)),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(shown(tester), isFalse);
+
+      // The content took its place: the pending wait goes with it.
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Text('Pronto'))),
+      );
+      await tester.pump(HoreliaMotion.loadingDelay);
+
+      expect(find.byType(HSkeleton), findsNothing);
+      expect(find.text('Pronto'), findsOneWidget);
+    });
+
+    testWidgets('a screen that is coming in shows it at once', (tester) async {
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(navigatorKey: navigator, home: const SizedBox()),
+      );
+
+      navigator.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(body: Center(child: skeleton)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(shown(tester), isTrue);
+    });
+
+    testWidgets('with no delay it shows at once', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: HDelayedLoading(delay: Duration.zero, child: HSkeleton()),
+        ),
+      );
+
+      expect(shown(tester), isTrue);
+    });
+  });
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -401,6 +402,72 @@ class _HSkeletonState extends State<HSkeleton>
       ),
     );
   }
+}
+
+/// Holds the skeleton of a screen ([child]) back while the answer is quick
+/// (DS-01): it shows only after [delay], so an answer that comes sooner never
+/// flashes it. Until then its room stays empty, with the same size, so the
+/// screen does not jump when it shows. A screen that is still coming in (a
+/// route pushed, a sheet rising) shows it at once: it never slides in blank.
+///
+/// Wrap the whole skeleton of a screen, with its label for screen readers,
+/// which is read only once the skeleton shows.
+class HDelayedLoading extends StatefulWidget {
+  /// Creates the delay around a skeleton.
+  const HDelayedLoading({
+    required this.child,
+    this.delay = HoreliaMotion.loadingDelay,
+    super.key,
+  });
+
+  /// The skeleton.
+  final Widget child;
+
+  /// How long a quick answer may take without the skeleton.
+  final Duration delay;
+
+  @override
+  State<HDelayedLoading> createState() => _HDelayedLoadingState();
+}
+
+class _HDelayedLoadingState extends State<HDelayedLoading> {
+  Timer? _timer;
+  bool _shown = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_shown || _timer != null) return;
+    // A pushed route is first built offstage (where its animation reads as
+    // done, for the heroes to measure) and then comes in.
+    final entering = switch (ModalRoute.of(context)) {
+      final ModalRoute<Object?> route =>
+        route.offstage || !(route.animation?.isCompleted ?? true),
+      null => false,
+    };
+    if (entering || widget.delay <= Duration.zero) {
+      _shown = true;
+    } else {
+      _timer = Timer(widget.delay, () {
+        if (mounted) setState(() => _shown = true);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Visibility(
+    visible: _shown,
+    maintainState: true,
+    maintainAnimation: true,
+    maintainSize: true,
+    child: widget.child,
+  );
 }
 
 /// The full-screen loading of DS-01: the brand loader and a short phrase that
