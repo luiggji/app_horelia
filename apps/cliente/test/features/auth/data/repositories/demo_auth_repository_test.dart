@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_account.dart';
@@ -92,11 +95,26 @@ void main() {
       await repository.verifyEmailCode(email, DemoData.signInCode),
       const Failure<bool>(NetworkFailure()),
     );
-    expect(
-      await repository.continueAsGuest(),
-      const Failure<void>(NetworkFailure()),
-    );
     expect(demo.session.value, DemoSession.none);
+  });
+
+  test('goes on as a guest at once, with no wait and in any scenario', () {
+    final slow = DemoController(latency: const Duration(minutes: 1))
+      ..scenario.value = DemoScenario.offline;
+    addTearDown(slow.dispose);
+    Result<void>? result;
+
+    // Nothing is asked of a server: the session changes on the spot and the
+    // answer is there before any timer could run.
+    fakeAsync((async) {
+      unawaited(
+        DemoAuthRepository(slow).continueAsGuest().then((r) => result = r),
+      );
+      expect(slow.session.value, DemoSession.guest);
+      async.flushMicrotasks();
+      expect(result, isA<Success<void>>());
+      expect(async.pendingTimers, isEmpty);
+    });
   });
 
   test('tells whoever watches about each change of session', () async {

@@ -79,7 +79,12 @@ class DemoAuthRepository implements AuthRepository {
     return false;
   }
 
+  /// Going on as a guest asks nothing of a server, so it is instant and
+  /// works in every scenario of the panel: no wait, no loading ring on the
+  /// welcome screen.
   @override
-  Future<Result<void>> continueAsGuest() =>
-      _demo.respond(() => _demo.session.value = DemoSession.guest);
+  Future<Result<void>> continueAsGuest() async {
+    _demo.session.value = DemoSession.guest;
+    return const Success(null);
+  }
 }
