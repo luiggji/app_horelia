@@ -8,11 +8,10 @@ import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
-import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
-import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
+import 'package:horelia_cliente/features/appointments/ui/widgets/schedule_pieces.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -105,16 +104,6 @@ class _Body extends StatelessWidget {
 
   final RescheduleSuccess state;
 
-  static HDayAvailability _dot(AvailabilityLevel level) => switch (level) {
-    AvailabilityLevel.available => HDayAvailability.available,
-    AvailabilityLevel.few => HDayAvailability.few,
-    AvailabilityLevel.full => HDayAvailability.full,
-    AvailabilityLevel.closed => HDayAvailability.closed,
-  };
-
-  static bool _sameDay(ZonedDateTime a, ZonedDateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -122,14 +111,6 @@ class _Body extends StatelessWidget {
     final viewModel = context.read<RescheduleViewModel>();
     final appointment = state.appointment;
     final month = state.month;
-    final zone = appointment.start.zone;
-    final chosen = state.day;
-    final chosenHere =
-        chosen != null &&
-            chosen.year == month.year &&
-            chosen.month == month.month
-        ? chosen.day
-        : null;
     final failure = state.failure;
 
     return ListView(
@@ -191,45 +172,14 @@ class _Body extends StatelessWidget {
           ],
         ),
         const SizedBox(height: HoreliaSpacing.s12),
-        HMonthCalendar(
-          year: month.year,
-          month: month.month,
-          title: formatMonthYear(l10n, month.year, month.month),
-          weekdayLabels: [
-            for (final weekday in const [7, 1, 2, 3, 4, 5, 6])
-              l10n.weekdayInitial('d$weekday'),
-          ],
-          days: [
-            for (final entry in month.days)
-              HCalendarDay(
-                day: entry.day.day,
-                availability: _dot(entry.level),
-                isToday: _sameDay(entry.day, month.today),
-                isMarked: _sameDay(entry.day, appointment.start),
-                semanticLabel: [
-                  '${entry.day.day}',
-                  if (_sameDay(entry.day, month.today)) l10n.dayToday,
-                  if (_sameDay(entry.day, appointment.start))
-                    l10n.calendarMarkedDay,
-                  l10n.availabilityName(entry.level.name),
-                  if (entry.day.day == chosenHere) l10n.calendarSelectedDay,
-                ].join(', '),
-              ),
-          ],
-          selectedDay: chosenHere,
-          onDaySelected: (day) => unawaited(
-            viewModel.selectDay(
-              ZonedDateTime.local(zone, month.year, month.month, day),
-            ),
-          ),
-          previousLabel: l10n.calendarPrevious,
-          nextLabel: l10n.calendarNext,
-          onPrevious: month.hasPrevious && !state.monthLoading
-              ? viewModel.showPreviousMonth
-              : null,
-          onNext: month.hasNext && !state.monthLoading
-              ? viewModel.showNextMonth
-              : null,
+        ScheduleCalendar(
+          month: month,
+          selected: state.day,
+          marked: appointment.start,
+          loading: state.monthLoading,
+          onDaySelected: (day) => unawaited(viewModel.selectDay(day)),
+          onPrevious: viewModel.showPreviousMonth,
+          onNext: viewModel.showNextMonth,
         ),
         if (failure != null) ...[
           const SizedBox(height: HoreliaSpacing.s12),
@@ -293,33 +243,7 @@ class _Body extends StatelessWidget {
       ];
     }
     return [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        spacing: HoreliaSpacing.s12,
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                capitalize(formatLongWeekdayDate(l10n, day)),
-                style: HoreliaTextStyles.bodyLg.copyWith(
-                  color: colors.plum,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-          if (slots != null)
-            Text(
-              l10n.slotsFree(slots.length),
-              style: HoreliaTextStyles.caption.copyWith(
-                color: colors.muted,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-        ],
-      ),
+      DaySlotsHeader(day: day, count: slots?.length),
       const SizedBox(height: HoreliaSpacing.s10),
       if (slotsFailure != null) ...[
         actionFailureNotice(
@@ -333,46 +257,13 @@ class _Body extends StatelessWidget {
           child: HLink(label: l10n.tryAgain, onPressed: viewModel.retrySlots),
         ),
       ] else if (slots == null)
-        Semantics(
-          label: l10n.loading,
-          liveRegion: true,
-          child: Row(
-            spacing: HoreliaSpacing.s8,
-            children: [
-              for (var i = 0; i < 4; i++)
-                const Expanded(
-                  child: HSkeleton(
-                    height: HoreliaSizes.chipTime,
-                    borderRadius: HoreliaRadii.pillRadius,
-                  ),
-                ),
-            ],
-          ),
-        )
+        const DaySlotsSkeleton()
       else
-        for (final (index, period) in [
-          for (final period in DayPart.values)
-            if (slots.any((slot) => DayPart.of(slot) == period)) period,
-        ].indexed) ...[
-          // Each chip brings 2 of touch margin above and below.
-          if (index > 0) const SizedBox(height: HoreliaSpacing.s8),
-          HTimeSlotGroup<ZonedDateTime>(
-            label: l10n.periodTitle(period.name),
-            icon: switch (period) {
-              DayPart.morning => HoreliaIcons.morning,
-              DayPart.afternoon => HoreliaIcons.afternoon,
-              DayPart.evening => HoreliaIcons.evening,
-            },
-            semanticLabel: l10n.periodSlotsLabel(period.name),
-            slots: [
-              for (final slot in slots)
-                if (DayPart.of(slot) == period)
-                  HTimeSlot(value: slot, label: formatClock(slot)),
-            ],
-            selected: state.slot,
-            onSelected: viewModel.selectSlot,
-          ),
-        ],
+        DaySlots(
+          slots: slots,
+          selected: state.slot,
+          onSelected: viewModel.selectSlot,
+        ),
     ];
   }
 }
