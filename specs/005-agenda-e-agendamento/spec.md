@@ -4,8 +4,7 @@
 
 **Created**: 23/11/2026
 
-**Status**: Rascunho, aguardando aprovação do dono (perguntas Q1 a Q8 abertas, cada uma com
-um padrão assumido)
+**Status**: Aprovada pelo dono em 23/11/2026, com a recomendação de cada pergunta (o dono pediu para revisar juntos o que for preciso).
 
 **Input**: User description: "Spec 005: agenda e agendamento de verdade. Horários livres
 calculados a partir do catálogo e da equipe da spec 004; agendar um ou mais serviços com

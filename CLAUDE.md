@@ -163,7 +163,7 @@ npx supabase migration new <nome>    # nova migration em supabase/migrations
 npx supabase db start                # Postgres local (precisa de Docker)
 npx supabase db reset                # recria o banco local com migrations + seed
 npx supabase test db                 # roda pgTAP (inclui as guardas de RLS, search_path e GRANT)
-npx supabase db lint --schema public --fail-on error
+npx supabase db lint --schema public,private --fail-on error
 ```
 
 Até o beta, o app usa o único projeto na nuvem (ADR-0021); a máquina do dono não precisa

@@ -114,7 +114,7 @@ auditoria e o teste de isolamento), início da Fase 2.
 
 Specs de banco que todo o resto usa:
 
-- [ ] Tenancy: `establishments`, `memberships`, `has_role`, papéis da plataforma, `audit_log`
+- [x] Tenancy: `establishments`, `memberships`, `has_role`, papéis da plataforma, `audit_log` (spec 001, 23/11/2026: 9 migrations, 387 testes pgTAP, revisão de segurança feita)
 - [ ] Catálogo: nichos, tipos, serviços, variações, adicionais, preço por profissional
 - [ ] Equipe: profissionais, jornadas, folgas
 - [ ] Agenda: `agenda_blocks` + exclusion, `get_available_slots`, `create_appointment`,

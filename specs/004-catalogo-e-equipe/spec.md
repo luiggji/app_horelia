@@ -4,8 +4,7 @@
 
 **Created**: 23/11/2026
 
-**Status**: Rascunho, aguardando aprovação do dono (perguntas Q1 a Q12 abertas, cada uma com
-um padrão assumido)
+**Status**: Aprovada pelo dono em 23/11/2026, com a recomendação de cada pergunta (o dono pediu para revisar juntos o que for preciso).
 
 **Input**: User description: "Spec 004 (catálogo e equipe de verdade): tornar real o que um
 salão oferece. Categorias e a taxonomia fixa de nichos; serviços com modos de preço,
