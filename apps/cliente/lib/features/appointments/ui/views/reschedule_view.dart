@@ -151,75 +151,76 @@ class _Body extends StatelessWidget {
     final month = state.month;
     final failure = state.failure;
 
+    // Only the calendar takes room from the margin on a narrow phone.
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        HoreliaSpacing.listMargin,
-        HoreliaSpacing.s4,
-        HoreliaSpacing.listMargin,
-        HoreliaSpacing.s24,
+      padding: const EdgeInsets.only(
+        top: HoreliaSpacing.s4,
+        bottom: HoreliaSpacing.s24,
       ),
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.rescheduleHeading,
-            style: HoreliaTextStyles.titleLg.copyWith(color: colors.plum),
+        ...[
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.rescheduleHeading,
+              style: HoreliaTextStyles.titleLg.copyWith(color: colors.plum),
+            ),
           ),
-        ),
-        const SizedBox(height: HoreliaSpacing.s8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: HoreliaSpacing.s8,
-          children: [
-            // The same mark the calendar puts on the day it is on today.
-            ExcludeSemantics(
-              child: Container(
-                width: 14,
-                height: 14,
-                margin: EdgeInsets.only(
-                  top: HoreliaSpacing.onFirstLine(14, HoreliaTextStyles.body),
-                ),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.babyPink,
-                  border: Border.all(
-                    color: colors.taupe,
-                    width: HoreliaSizes.strokeEmphasis,
+          const SizedBox(height: HoreliaSpacing.s8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: HoreliaSpacing.s8,
+            children: [
+              // The same mark the calendar puts on the day it is on today.
+              ExcludeSemantics(
+                child: Container(
+                  width: 14,
+                  height: 14,
+                  margin: EdgeInsets.only(
+                    top: HoreliaSpacing.onFirstLine(14, HoreliaTextStyles.body),
+                  ),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colors.babyPink,
+                    border: Border.all(
+                      color: colors.taupe,
+                      width: HoreliaSizes.strokeEmphasis,
+                    ),
                   ),
                 ),
               ),
-            ),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  text: '${l10n.rescheduleCurrent} ',
-                  children: [
-                    TextSpan(
-                      text: l10n.dayCommaTime(
-                        formatWeekdayDate(l10n, appointment.start),
-                        formatTime(appointment.start),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    text: '${l10n.rescheduleCurrent} ',
+                    children: [
+                      TextSpan(
+                        text: l10n.dayCommaTime(
+                          formatWeekdayDate(l10n, appointment.start),
+                          formatTime(appointment.start),
+                        ),
+                        style: TextStyle(
+                          color: colors.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      style: TextStyle(
-                        color: colors.ink,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
+                  style: HoreliaTextStyles.body.copyWith(color: colors.muted),
                 ),
-                style: HoreliaTextStyles.body.copyWith(color: colors.muted),
               ),
+            ],
+          ),
+          if (state.late) ...[
+            const SizedBox(height: HoreliaSpacing.s12),
+            HAlert(
+              tone: HAlertTone.warning,
+              lead: l10n.lateRescheduleLead(appointment.cancelNoticeHours),
+              message: l10n.lateRescheduleMessage,
             ),
           ],
-        ),
-        if (state.late) ...[
           const SizedBox(height: HoreliaSpacing.s12),
-          HAlert(
-            tone: HAlertTone.warning,
-            lead: l10n.lateRescheduleLead(appointment.cancelNoticeHours),
-            message: l10n.lateRescheduleMessage,
-          ),
-        ],
-        const SizedBox(height: HoreliaSpacing.s12),
+        ].map(_inMargin),
         ScheduleCalendar(
           month: month,
           selected: state.day,
@@ -229,28 +230,37 @@ class _Body extends StatelessWidget {
           onPrevious: viewModel.showPreviousMonth,
           onNext: viewModel.showNextMonth,
         ),
-        if (failure != null) ...[
-          const SizedBox(height: HoreliaSpacing.s12),
-          if (failure case ConflictFailure(code: ConflictCodes.slotUnavailable))
-            HAlert(
-              tone: HAlertTone.error,
-              lead: l10n.slotTakenLead,
-              message: l10n.slotTakenMessage,
-              announce: true,
-            )
-          else
-            actionFailureNotice(
-              l10n,
-              failure,
-              lead: l10n.rescheduleFailedLead,
-              message: l10n.rescheduleFailedMessage,
-            ),
-        ],
-        const SizedBox(height: HoreliaSpacing.s16),
-        ..._day(context, l10n, colors),
+        ...[
+          if (failure != null) ...[
+            const SizedBox(height: HoreliaSpacing.s12),
+            if (failure case ConflictFailure(
+              code: ConflictCodes.slotUnavailable,
+            ))
+              HAlert(
+                tone: HAlertTone.error,
+                lead: l10n.slotTakenLead,
+                message: l10n.slotTakenMessage,
+                announce: true,
+              )
+            else
+              actionFailureNotice(
+                l10n,
+                failure,
+                lead: l10n.rescheduleFailedLead,
+                message: l10n.rescheduleFailedMessage,
+              ),
+          ],
+          const SizedBox(height: HoreliaSpacing.s16),
+          ..._day(context, l10n, colors),
+        ].map(_inMargin),
       ],
     );
   }
+
+  static Widget _inMargin(Widget child) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: HoreliaSpacing.listMargin),
+    child: child,
+  );
 
   /// What comes under the calendar: the free times of the chosen day.
   List<Widget> _day(

@@ -16,7 +16,9 @@ HDayAvailability _dot(AvailabilityLevel level) => switch (level) {
   AvailabilityLevel.closed => HDayAvailability.closed,
 };
 
-/// A month of the agenda of a place, with how free each day is.
+/// A month of the agenda of a place, with how free each day is. It takes the
+/// whole width of the screen and keeps the list margin on each side, less on
+/// a phone too narrow for days of 48 to the touch (ADR-0018).
 class ScheduleCalendar extends StatelessWidget {
   const ScheduleCalendar({
     required this.month,
@@ -29,6 +31,22 @@ class ScheduleCalendar extends StatelessWidget {
     this.showLegend = false,
     super.key,
   });
+
+  /// The calendar while its month loads, as wide as the calendar.
+  static Widget skeleton() => LayoutBuilder(
+    builder: (context, constraints) => Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: HMonthCalendar.marginFor(
+          constraints.maxWidth,
+          HoreliaSpacing.listMargin,
+        ),
+      ),
+      child: const HSkeleton(
+        height: HoreliaSkeletonSizes.calendar,
+        borderRadius: HoreliaRadii.cardLgRadius,
+      ),
+    ),
+  );
 
   final MonthAvailability month;
 
@@ -60,6 +78,7 @@ class ScheduleCalendar extends StatelessWidget {
         ? chosen.day
         : null;
     return HMonthCalendar(
+      margin: HoreliaSpacing.listMargin,
       year: month.year,
       month: month.month,
       title: formatMonthYear(l10n, month.year, month.month),

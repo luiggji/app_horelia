@@ -286,6 +286,33 @@ void main() {
       verify(() => viewModel.next()).called(1);
     });
 
+    testWidgets('keeps every day 48 wide on a phone 360 wide', (tester) async {
+      tester.view
+        ..physicalSize = const Size(360, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      show(scheduleOnFriday);
+      await open(tester);
+
+      final day = tester.getRect(find.bySemanticsLabel(RegExp('^16, ')));
+      expect(day.width, greaterThanOrEqualTo(HoreliaSizes.touchTarget));
+      expect(day.height, HoreliaSizes.touchTarget);
+      // Only the calendar takes room from the margin: the times keep it.
+      expect(
+        tester.getTopLeft(find.byType(HMonthCalendar)).dx +
+            HMonthCalendar.marginFor(360, HoreliaSpacing.listMargin),
+        lessThan(
+          tester
+              .getTopLeft(find.byType(HTimeSlotGroup<ZonedDateTime>).first)
+              .dx,
+        ),
+      );
+      expect(
+        tester.getTopLeft(find.byType(HTimeSlotGroup<ZonedDateTime>).first).dx,
+        HoreliaSpacing.listMargin,
+      );
+    });
+
     testWidgets('asks for a day, then for a time, before going on', (
       tester,
     ) async {

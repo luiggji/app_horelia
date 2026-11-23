@@ -27,35 +27,38 @@ class ScheduleStep extends StatelessWidget {
     final month = state.month;
     final failure = state.failure;
 
+    // Only the calendar takes room from the margin on a narrow phone.
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        HoreliaSpacing.listMargin,
-        HoreliaSpacing.s20,
-        HoreliaSpacing.listMargin,
-        HoreliaSpacing.s24,
+      padding: const EdgeInsets.only(
+        top: HoreliaSpacing.s20,
+        bottom: HoreliaSpacing.s24,
       ),
       children: [
-        BookingTitle(l10n.bookingWhenTitle),
-        const SizedBox(height: HoreliaSpacing.s12),
-        if (month == null && failure != null) ...[
-          actionFailureNotice(
-            l10n,
-            failure,
-            lead: l10n.bookingCalendarFailedLead,
-            message: l10n.appointmentTryAgainSoon,
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: HLink(label: l10n.tryAgain, onPressed: viewModel.retryMonth),
-          ),
-        ] else if (month == null)
+        ...[
+          BookingTitle(l10n.bookingWhenTitle),
+          const SizedBox(height: HoreliaSpacing.s12),
+        ].map(_inMargin),
+        if (month == null && failure != null)
+          ...[
+            actionFailureNotice(
+              l10n,
+              failure,
+              lead: l10n.bookingCalendarFailedLead,
+              message: l10n.appointmentTryAgainSoon,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: HLink(
+                label: l10n.tryAgain,
+                onPressed: viewModel.retryMonth,
+              ),
+            ),
+          ].map(_inMargin)
+        else if (month == null)
           Semantics(
             label: l10n.loading,
             liveRegion: true,
-            child: const HSkeleton(
-              height: 320,
-              borderRadius: HoreliaRadii.cardLgRadius,
-            ),
+            child: ScheduleCalendar.skeleton(),
           )
         else ...[
           ScheduleCalendar(
@@ -67,21 +70,28 @@ class ScheduleStep extends StatelessWidget {
             onPrevious: viewModel.showPreviousMonth,
             onNext: viewModel.showNextMonth,
           ),
-          if (failure != null) ...[
-            const SizedBox(height: HoreliaSpacing.s12),
-            actionFailureNotice(
-              l10n,
-              failure,
-              lead: l10n.bookingCalendarFailedLead,
-              message: l10n.appointmentTryAgainSoon,
-            ),
-          ],
-          const SizedBox(height: HoreliaSpacing.s16),
-          ..._day(context, l10n),
+          ...[
+            if (failure != null) ...[
+              const SizedBox(height: HoreliaSpacing.s12),
+              actionFailureNotice(
+                l10n,
+                failure,
+                lead: l10n.bookingCalendarFailedLead,
+                message: l10n.appointmentTryAgainSoon,
+              ),
+            ],
+            const SizedBox(height: HoreliaSpacing.s16),
+            ..._day(context, l10n),
+          ].map(_inMargin),
         ],
       ],
     );
   }
+
+  static Widget _inMargin(Widget child) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: HoreliaSpacing.listMargin),
+    child: child,
+  );
 
   /// What comes under the calendar: the free times of the chosen day, or
   /// the closest ones when it is full.
