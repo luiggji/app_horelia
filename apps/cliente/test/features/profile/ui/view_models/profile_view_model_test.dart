@@ -95,6 +95,31 @@ void main() {
     ],
   );
 
+  blocTest<ProfileViewModel, ProfileState>(
+    'a quiet refresh that fails keeps the Perfil that was on screen',
+    setUp: () =>
+        when(() => accounts.getAccount())
+            .thenAnswer((_) async => const Failure(NetworkFailure())),
+    build: build,
+    seed: () => ProfileState.success(marina),
+    // Back from "Meus dados" with the connection gone.
+    act: (viewModel) => viewModel.refresh(),
+    expect: () => const <ProfileState>[],
+    verify: (viewModel) =>
+        expect(viewModel.state, ProfileState.success(marina)),
+  );
+
+  blocTest<ProfileViewModel, ProfileState>(
+    'a quiet refresh still turns to the invitation when the session ended',
+    setUp: () =>
+        when(() => accounts.getAccount())
+            .thenAnswer((_) async => const Failure(UnauthenticatedFailure())),
+    build: build,
+    seed: () => ProfileState.success(marina),
+    act: (viewModel) => viewModel.refresh(),
+    expect: () => const [ProfileState.guest()],
+  );
+
   group('signing out', () {
     blocTest<ProfileViewModel, ProfileState>(
       'ends on the entry screens',

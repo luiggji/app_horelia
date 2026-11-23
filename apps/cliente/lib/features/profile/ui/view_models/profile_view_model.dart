@@ -34,15 +34,19 @@ class ProfileViewModel extends Cubit<ProfileState> {
   }
 
   /// Reads the account again without the loading state, after "Meus dados"
-  /// may have changed it.
+  /// may have changed it. When it fails, a Perfil that was on screen stays
+  /// as it was: only a first load shows the failure.
   Future<void> refresh() async {
     final result = await _accounts.getAccount();
     if (isClosed || state is ProfileSignedOut) return;
-    emit(switch (result) {
-      Success(:final value) => ProfileState.success(value),
-      Failure(failure: UnauthenticatedFailure()) => const ProfileState.guest(),
-      Failure(:final failure) => ProfileState.failure(failure),
-    });
+    switch (result) {
+      case Success(:final value):
+        emit(ProfileState.success(value));
+      case Failure(failure: UnauthenticatedFailure()):
+        emit(const ProfileState.guest());
+      case Failure(:final failure):
+        if (state is! ProfileSuccess) emit(ProfileState.failure(failure));
+    }
   }
 
   /// "Sair da conta".
