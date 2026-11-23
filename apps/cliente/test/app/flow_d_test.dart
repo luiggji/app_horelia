@@ -280,4 +280,34 @@ void main() {
     await bookWithAnaOnFriday();
     expect(find.text('14:00'), findsOneWidget);
   });
+
+  testWidgets('books with the professional she opened, picking a service', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      DemoSession.signedIn,
+      '/places/studio-bela-flor/team/pro-ana-paula',
+    );
+
+    await tap(tester, find.text(l10n.teamBookWith('Ana Paula')));
+    expect(find.text(l10n.bookingPickServiceTitle), findsOneWidget);
+    await tap(
+      tester,
+      find.bySemanticsLabel(l10n.serviceAdd('Escova modelada')),
+    );
+
+    // Straight to her calendar, with her chosen.
+    expect(find.text(l10n.bookingWhenTitle), findsOneWidget);
+    await tap(tester, day(13));
+    await tap(tester, find.text('14:00'));
+    await tap(tester, find.text(l10n.bookingContinue));
+    expect(find.textContaining('Ana Paula ·'), findsOneWidget);
+    await tap(tester, find.text(l10n.bookingConfirm));
+
+    expect(find.text(l10n.bookingDoneTitle), findsOneWidget);
+    final booked = memory().appointments.last;
+    expect(booked.serviceNames, ['Escova modelada']);
+    expect(booked.services.single.professionalName, 'Ana Paula');
+  });
 }
