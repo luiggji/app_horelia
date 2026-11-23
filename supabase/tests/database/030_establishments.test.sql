@@ -1,9 +1,9 @@
 -- establishments (spec 001, FR-003 to FR-009, FR-017): direct edits by the
 -- owner, validation codes, status cycle, read-only when closed, and the
--- last owner. The functions of migration 7 are tested at the end.
+-- last owner; then the owner's functions of migration 7.
 begin;
 
-select plan(31);
+select plan(53);
 
 select tests.create_user('ana@exemplo.com', 'Ana Dona', 'c0000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@exemplo.com', 'Mia Gerente', 'c0000000-0000-4000-8000-000000000002');
@@ -184,6 +184,149 @@ select throws_ok(
 select throws_ok(
   $$ update public.memberships set role = 'manager' where profile_id = 'c0000000-0000-4000-8000-000000000003' $$,
   'P0001', 'establishment_closed', 'its memberships are read-only too'
+);
+
+-- ---------------------------------------------------------------------------
+-- Functions of migration 7 (US-001 scenarios 1 to 5).
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.create_user('lia@exemplo.com', 'Lia Nova Dona', 'c1000000-0000-4000-8000-000000000001');
+select tests.create_user('rui@exemplo.com', 'Rui Outro Dono', 'c1000000-0000-4000-8000-000000000002');
+select tests.create_user('adm@horelia.dev', 'Admin', 'c1000000-0000-4000-8000-000000000003');
+select tests.add_platform_role('c1000000-0000-4000-8000-000000000003', 'admin');
+
+-- Scenario 1: born a draft, with its own web address, the creator as owner.
+select tests.act_as('c1000000-0000-4000-8000-000000000001');
+select set_config('tests.lia_salon', public.create_establishment('Ateliê Lia Cílios', 'studio')::text, true);
+select results_eq(
+  $$ select slug, status::text, kind::text from public.establishments
+     where id = current_setting('tests.lia_salon')::uuid $$,
+  $$ values ('atelie-lia-cilios', 'draft', 'studio') $$,
+  'the establishment is born a draft with a web address from its name'
+);
+select results_eq(
+  $$ select role::text, status::text from public.memberships
+     where establishment_id = current_setting('tests.lia_salon')::uuid $$,
+  $$ values ('owner', 'active') $$,
+  'and its creator is the active owner'
+);
+select results_eq(
+  $$ select name from public.organizations $$,
+  $$ values ('Ateliê Lia Cílios') $$,
+  'an organization is created for her (FR-002)'
+);
+select set_config('tests.lia_second', public.create_establishment('Lia Unidade Dois', 'salon')::text, true);
+select is(
+  (select count(distinct organization_id)::int from public.establishments),
+  1,
+  'her second establishment joins the same organization'
+);
+
+-- The web address is unique and never a reserved word.
+select tests.act_as('c1000000-0000-4000-8000-000000000002');
+select set_config('tests.rui_same', public.create_establishment('Ateliê Lia Cílios', 'salon')::text, true);
+select set_config('tests.rui_admin', public.create_establishment('Admin', 'salon')::text, true);
+select is(
+  (select slug from public.establishments where id = current_setting('tests.rui_same')::uuid),
+  'atelie-lia-cilios-2',
+  'the same name gets the next free web address'
+);
+select is(
+  (select slug from public.establishments where id = current_setting('tests.rui_admin')::uuid),
+  'admin-2',
+  'a reserved word gets a suffix'
+);
+select throws_ok(
+  $$ select public.create_establishment('A', 'salon') $$,
+  'P0001', 'invalid_name', 'the name needs 2 to 80 characters'
+);
+
+-- Scenario 3: sending is refused, saying what is missing.
+select tests.act_as('c1000000-0000-4000-8000-000000000001');
+select is(
+  public.establishment_missing_requirements(current_setting('tests.lia_salon')::uuid),
+  array['document', 'address', 'location', 'whatsapp', 'contact_email'],
+  'a new draft lacks document, address, location, WhatsApp and contact e-mail'
+);
+select throws_ok(
+  format('select public.submit_establishment_for_review(%L)', current_setting('tests.lia_salon')),
+  'P0001', 'establishment_incomplete', 'an incomplete draft cannot be sent for review'
+);
+select is(
+  tests.error_detail(format('select public.submit_establishment_for_review(%L)', current_setting('tests.lia_salon'))),
+  'document,address,location,whatsapp,contact_email',
+  'and the refusal lists what is missing'
+);
+
+-- Scenarios 2 and 4: her CPF in place of a CNPJ, then sent for review.
+update public.establishments
+set postal_code = '86430-000', street = 'Rua Rui Barbosa', street_number = 's/n',
+  district = 'Centro', city = 'Santo Antônio da Platina', state = 'pr',
+  latitude = -23.29, longitude = -50.07, whatsapp_e164 = '+5543991234567'
+where id = current_setting('tests.lia_salon')::uuid;
+update public.establishments_private
+set document_type = 'cpf', document_number = '529.982.247-25', contact_email = 'lia@exemplo.com'
+where establishment_id = current_setting('tests.lia_salon')::uuid;
+select is(
+  public.establishment_missing_requirements(current_setting('tests.lia_salon')::uuid),
+  '{}'::text[],
+  'with her CPF and the rest filled, nothing is missing'
+);
+select lives_ok(
+  format('select public.submit_establishment_for_review(%L)', current_setting('tests.lia_salon')),
+  'the complete draft is sent for review'
+);
+select results_eq(
+  $$ select status::text from public.establishments where id = current_setting('tests.lia_salon')::uuid $$,
+  $$ values ('pending_review') $$,
+  'it is now in review'
+);
+select throws_ok(
+  format('select public.submit_establishment_for_review(%L)', current_setting('tests.lia_salon')),
+  'P0001', 'invalid_status_transition', 'and cannot be sent twice'
+);
+select tests.act_as_anon();
+select is_empty(
+  $$ select * from public.list_public_establishments() where id = current_setting('tests.lia_salon')::uuid $$,
+  'in review, it is still invisible to visitors'
+);
+
+-- Scenario 5: a visitor cannot create an establishment.
+select throws_ok(
+  $$ select public.create_establishment('Salão Visitante', 'salon') $$,
+  '42501', null, 'a visitor cannot create an establishment'
+);
+
+-- Only the owner sends and closes; the admin also sees what is missing.
+select tests.act_as('c1000000-0000-4000-8000-000000000002');
+select throws_ok(
+  format('select public.close_establishment(%L)', current_setting('tests.lia_second')),
+  '42501', null, 'another owner cannot close her establishment'
+);
+select throws_ok(
+  format('select public.establishment_missing_requirements(%L)', current_setting('tests.lia_second')),
+  '42501', null, 'nor see what it lacks'
+);
+select throws_ok(
+  $$ select public.close_establishment(gen_random_uuid()) $$,
+  'P0002', 'not_found', 'an unknown establishment is not found'
+);
+select tests.act_as('c1000000-0000-4000-8000-000000000003');
+select is(
+  cardinality(public.establishment_missing_requirements(current_setting('tests.lia_second')::uuid)),
+  5,
+  'the admin sees what is missing'
+);
+
+-- Closing.
+select tests.act_as('c1000000-0000-4000-8000-000000000001');
+select lives_ok(
+  format('select public.close_establishment(%L)', current_setting('tests.lia_second')),
+  'the owner closes her establishment, in any status'
+);
+select throws_ok(
+  format('select public.close_establishment(%L)', current_setting('tests.lia_second')),
+  'P0001', 'invalid_status_transition', 'a closed establishment cannot be closed again'
 );
 
 select * from finish();

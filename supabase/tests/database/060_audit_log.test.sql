@@ -4,7 +4,7 @@
 -- their cases below.
 begin;
 
-select plan(20);
+select plan(23);
 
 select tests.create_user('ana@exemplo.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@exemplo.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
@@ -132,6 +132,41 @@ select tests.act_as('20000000-0000-4000-8000-000000000002');
 select is_empty($$ select * from public.audit_log $$, 'the team does not read the log');
 select tests.act_as('20000000-0000-4000-8000-000000000005');
 select is_empty($$ select * from public.audit_log $$, 'support does not read the log, even with an open access');
+
+-- ---------------------------------------------------------------------------
+-- Functions of migration 7.
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.create_user('lia@exemplo.com', 'Lia Dona', '21000000-0000-4000-8000-000000000001');
+select tests.act_as('21000000-0000-4000-8000-000000000001');
+select set_config('tests.lia', public.create_establishment('Lia Studio', 'studio')::text, true);
+select is(
+  current_setting('horelia.actor_capacity', true),
+  '',
+  'the audit context ends with the function'
+);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select action, actor_id, actor_capacity from public.audit_log
+     where establishment_id = current_setting('tests.lia')::uuid order by action $$,
+  $$ values
+       ('establishment.created', '21000000-0000-4000-8000-000000000001'::uuid, 'owner'),
+       ('membership.created', '21000000-0000-4000-8000-000000000001'::uuid, 'owner') $$,
+  'creating an establishment writes exactly establishment.created and membership.created'
+);
+select tests.complete_establishment(current_setting('tests.lia')::uuid);
+select tests.act_as('21000000-0000-4000-8000-000000000001');
+select public.submit_establishment_for_review(current_setting('tests.lia')::uuid);
+select public.close_establishment(current_setting('tests.lia')::uuid);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select old_data ->> 'status', new_data ->> 'status', actor_capacity from public.audit_log
+     where establishment_id = current_setting('tests.lia')::uuid
+       and action = 'establishment.status_changed'
+     order by new_data ->> 'status' $$,
+  $$ values ('pending_review', 'closed', 'owner'), ('draft', 'pending_review', 'owner') $$,
+  'sending for review and closing write one status change each, as owner'
+);
 
 select * from finish();
 rollback;

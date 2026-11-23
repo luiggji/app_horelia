@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(37);
+select plan(41);
 
 -- People.
 select tests.create_user('ana@a.com', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -266,6 +266,32 @@ select tests.act_as('f0000000-0000-4000-8000-000000000003');
 select is_empty(
   $$ select * from public.audit_log $$,
   'audit_log: the professional of both reads neither log'
+);
+
+-- ---------------------------------------------------------------------------
+-- Functions of migration 7, called with an id of B
+-- ---------------------------------------------------------------------------
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select throws_ok(
+  $$ select public.establishment_missing_requirements('fa000000-0000-4000-8000-00000000000b') $$,
+  '42501', null,
+  'functions: the owner of A cannot see what B lacks'
+);
+select throws_ok(
+  $$ select public.submit_establishment_for_review('fa000000-0000-4000-8000-00000000000b') $$,
+  '42501', null,
+  'functions: the owner of A cannot send B for review'
+);
+select throws_ok(
+  $$ select public.close_establishment('fa000000-0000-4000-8000-00000000000b') $$,
+  '42501', null,
+  'functions: the owner of A cannot close B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select throws_ok(
+  $$ select public.close_establishment('fa000000-0000-4000-8000-00000000000a') $$,
+  '42501', null,
+  'functions: the professional of A and B cannot close either'
 );
 
 select * from finish();

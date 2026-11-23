@@ -296,6 +296,23 @@ begin
 end;
 $$;
 
+-- The DETAIL of the error a statement raises, or null if it raises none.
+create or replace function tests.error_detail(p_sql text)
+returns text
+language plpgsql
+as $$
+declare
+  v_detail text;
+begin
+  execute p_sql;
+  return null;
+exception
+  when others then
+    get stacked diagnostics v_detail = pg_exception_detail;
+    return v_detail;
+end;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);
