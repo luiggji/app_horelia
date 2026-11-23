@@ -39,6 +39,10 @@ void pageGolden(
             await tester.pump();
           }
         },
+        whilePerforming: (tester) async {
+          await _expectTouchTargets(tester);
+          return null;
+        },
         builder: () => SizedBox(
           width: HoreliaSizes.screenWidth,
           height: HoreliaSizes.screenHeight,
@@ -78,6 +82,22 @@ const EdgeInsets androidInsets = EdgeInsets.only(top: 24);
 /// An Android phone with gesture navigation, where the app goes on under the
 /// thin gesture bar.
 const EdgeInsets androidGestureInsets = EdgeInsets.only(top: 24, bottom: 24);
+
+/// Every target on the page, as it is in the picture, can be touched: at
+/// least 48 × 48 on Android (ADR-0018), 44 × 44 on the iPhone, and named for
+/// screen readers. The guidelines skip links and targets cut by the edge of
+/// the screen or of a list that scrolls.
+Future<void> _expectTouchTargets(WidgetTester tester) async {
+  final semantics = tester.ensureSemantics();
+  try {
+    await tester.pump();
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  } finally {
+    semantics.dispose();
+  }
+}
 
 Future<void> _precacheAndPump(WidgetTester tester) async {
   await tester.pump();
