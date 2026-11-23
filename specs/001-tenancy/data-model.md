@@ -42,7 +42,7 @@ erDiagram
 
 | Coluna | Tipo | Regra |
 |---|---|---|
-| `id` | `uuid` PK | o mesmo `id` de `auth.users`; apagar a conta apaga o perfil (e é barrado enquanto houver vínculo, ver `memberships`) |
+| `id` | `uuid` PK | o mesmo `id` de `auth.users`. Excluir a conta **anonimiza** o perfil e guarda as linhas que apontam para ele (vínculos, organização, convites, papéis da plataforma, histórico), sem apagá-las (`CLAUDE.md`, seção 13; spec 003, FR-030 a FR-032). As chaves estrangeiras para isso ainda são uma tarefa de acompanhamento (tasks.md, F10) |
 | `full_name` | `text` nulo | de 2 a 120 caracteres; nasce com o nome que o Google ou a Apple informarem, senão vazio |
 | `phone_e164` | `text` nulo | celular do Brasil em E.164 (`+55`, DDD, 9 e oito dígitos); não é conferido por código (ADR-0011) |
 
@@ -183,7 +183,7 @@ No tipo `home_service` o endereço é a casa da profissional:
 |---|---|---|
 | `id` | `uuid` PK | |
 | `establishment_id` | `uuid` | → `establishments` |
-| `profile_id` | `uuid` | → `profiles`; a conta não pode ser apagada enquanto houver vínculo |
+| `profile_id` | `uuid` | → `profiles`; quando a conta é excluída, o vínculo fica, desativado, apontando para o perfil anônimo (spec 003) |
 | `role` | `membership_role` | |
 | `status` | `membership_status` | padrão `active` |
 

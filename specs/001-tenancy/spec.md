@@ -238,9 +238,12 @@ consegue alterar ou apagar um registro.
 
 - **Última dona:** não pode sair, ser desativada nem rebaixada; para isso, outra pessoa
   precisa virar dona antes.
-- **Dona que exclui a conta:** fica para a spec de conta (EP-01). Até lá, a última dona
-  ativa não consegue excluir a conta sem antes passar o salão para outra dona ou
-  encerrá-lo.
+- **Dona que exclui a conta:** a regra é da spec de conta (spec 003, FR-030 a FR-032): a
+  conta é anonimizada, e não apagada, e as linhas que outras tabelas usam (vínculos,
+  organização, convites, papéis da plataforma, histórico) ficam, apontando para o perfil
+  anônimo. Os vínculos são desativados e os papéis da plataforma retirados, com registro
+  no histórico. A última dona ativa não exclui a conta sem antes passar o salão para
+  outra dona ou encerrá-lo.
 - **Endereço na web repetido:** dois salões com o mesmo nome recebem endereços diferentes
   (por exemplo, com a cidade ou um número no fim).
 - **Nomes reservados:** o endereço na web não pode usar palavras da plataforma, como
