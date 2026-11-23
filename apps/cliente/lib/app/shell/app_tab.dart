@@ -13,7 +13,7 @@ enum AppTab {
 
   AppTab(this.icon);
 
-  /// The icon in the bottom bar and on the coming soon state.
+  /// The icon in the bottom bar.
   final IconData icon;
 
   /// The name in the bottom bar and in the tab title.
@@ -23,14 +23,5 @@ enum AppTab {
     discover => l10n.tabDiscover,
     favorites => l10n.tabFavorites,
     profile => l10n.tabProfile,
-  };
-
-  /// What the tab will hold, while it is empty.
-  String comingSoon(AppLocalizations l10n) => switch (this) {
-    home => l10n.comingSoonHome,
-    appointments => l10n.comingSoonAppointments,
-    discover => l10n.comingSoonDiscover,
-    favorites => l10n.comingSoonFavorites,
-    profile => l10n.comingSoonProfile,
   };
 }

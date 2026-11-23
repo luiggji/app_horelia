@@ -40,26 +40,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get comingSoonTitle => 'Em breve';
 
   @override
-  String get comingSoonHome =>
-      'Aqui você vai ver os seus próximos horários e os lugares perto de você.';
-
-  @override
-  String get comingSoonAppointments =>
-      'Aqui vão ficar os horários que você marcar, com lembrete e histórico.';
-
-  @override
-  String get comingSoonDiscover =>
-      'Aqui você vai buscar serviços e lugares, na lista ou no mapa.';
-
-  @override
-  String get comingSoonFavorites =>
-      'Os lugares e as profissionais que você salvar vão aparecer aqui.';
-
-  @override
-  String get comingSoonProfile =>
-      'Aqui você vai cuidar da sua conta e das suas preferências.';
-
-  @override
   String get errorOfflineTitle => 'Você está sem conexão';
 
   @override
@@ -601,12 +581,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get optionalSuffix => '(opcional)';
 
   @override
-  String get save => 'Salvar';
-
-  @override
-  String get saving => 'Salvando…';
-
-  @override
   String get demoOutsideApp => 'Na demonstração, este atalho ainda não abre.';
 
   @override
@@ -816,17 +790,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'hours6': '6 h antes',
       'hours2': '2 h antes',
       'other': '30 min antes',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String reminderLead(String lead) {
-    String _temp0 = intl.Intl.selectLogic(lead, {
-      'minutes30': '30 minutos antes',
-      'hours2': '2 horas antes',
-      'hours6': '6 horas antes',
-      'other': '24 horas antes',
     });
     return '$_temp0';
   }
@@ -1381,6 +1344,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get undo => 'Desfazer';
 
   @override
+  String get save => 'Salvar';
+
+  @override
+  String get saving => 'Salvando…';
+
+  @override
   String get favoritesEmptyTitle => 'Seus lugares preferidos ficam aqui';
 
   @override
@@ -1469,6 +1438,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get preferencesReminderLeadTitle => 'Antecedência do lembrete';
+
+  @override
+  String reminderLead(String lead) {
+    String _temp0 = intl.Intl.selectLogic(lead, {
+      'minutes30': '30 minutos antes',
+      'hours2': '2 horas antes',
+      'hours6': '6 horas antes',
+      'other': '24 horas antes',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get preferencesSectionMore => 'O que mais você quer receber';

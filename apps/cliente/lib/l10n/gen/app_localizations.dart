@@ -148,41 +148,11 @@ abstract class AppLocalizations {
   /// **'Perfil'**
   String get tabProfile;
 
-  /// Título das abas que ainda não têm conteúdo.
+  /// Título de uma tela que ainda não entrou.
   ///
   /// In pt, this message translates to:
   /// **'Em breve'**
   String get comingSoonTitle;
-
-  /// No description provided for @comingSoonHome.
-  ///
-  /// In pt, this message translates to:
-  /// **'Aqui você vai ver os seus próximos horários e os lugares perto de você.'**
-  String get comingSoonHome;
-
-  /// No description provided for @comingSoonAppointments.
-  ///
-  /// In pt, this message translates to:
-  /// **'Aqui vão ficar os horários que você marcar, com lembrete e histórico.'**
-  String get comingSoonAppointments;
-
-  /// No description provided for @comingSoonDiscover.
-  ///
-  /// In pt, this message translates to:
-  /// **'Aqui você vai buscar serviços e lugares, na lista ou no mapa.'**
-  String get comingSoonDiscover;
-
-  /// No description provided for @comingSoonFavorites.
-  ///
-  /// In pt, this message translates to:
-  /// **'Os lugares e as profissionais que você salvar vão aparecer aqui.'**
-  String get comingSoonFavorites;
-
-  /// No description provided for @comingSoonProfile.
-  ///
-  /// In pt, this message translates to:
-  /// **'Aqui você vai cuidar da sua conta e das suas preferências.'**
-  String get comingSoonProfile;
 
   /// No description provided for @errorOfflineTitle.
   ///
@@ -1006,18 +976,6 @@ abstract class AppLocalizations {
   /// **'(opcional)'**
   String get optionalSuffix;
 
-  /// Botão que guarda um formulário.
-  ///
-  /// In pt, this message translates to:
-  /// **'Salvar'**
-  String get save;
-
-  /// Botão de salvar, enquanto guarda.
-  ///
-  /// In pt, this message translates to:
-  /// **'Salvando…'**
-  String get saving;
-
   /// Aviso rápido de um atalho que sai do app (mapa, calendário, WhatsApp), só no modo demonstração.
   ///
   /// In pt, this message translates to:
@@ -1323,12 +1281,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{lead, select, hours24{24 h antes} hours6{6 h antes} hours2{2 h antes} other{30 min antes}}'**
   String reminderLeadShort(String lead);
-
-  /// Quanto tempo antes do horário o lembrete chega.
-  ///
-  /// In pt, this message translates to:
-  /// **'{lead, select, minutes30{30 minutos antes} hours2{2 horas antes} hours6{6 horas antes} other{24 horas antes}}'**
-  String reminderLead(String lead);
 
   /// CLI-41, link do lembrete.
   ///
@@ -2116,6 +2068,18 @@ abstract class AppLocalizations {
   /// **'Desfazer'**
   String get undo;
 
+  /// Botão que guarda um formulário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get save;
+
+  /// Botão de salvar, enquanto guarda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando…'**
+  String get saving;
+
   /// CLI-50 vazio.
   ///
   /// In pt, this message translates to:
@@ -2271,6 +2235,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Antecedência do lembrete'**
   String get preferencesReminderLeadTitle;
+
+  /// Quanto tempo antes do horário o lembrete chega.
+  ///
+  /// In pt, this message translates to:
+  /// **'{lead, select, minutes30{30 minutos antes} hours2{2 horas antes} hours6{6 horas antes} other{24 horas antes}}'**
+  String reminderLead(String lead);
 
   /// CLI-62, segundo grupo.
   ///

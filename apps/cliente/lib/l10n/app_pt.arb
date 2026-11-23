@@ -23,13 +23,8 @@
   "tabProfile": "Perfil",
   "comingSoonTitle": "Em breve",
   "@comingSoonTitle": {
-    "description": "Título das abas que ainda não têm conteúdo."
+    "description": "Título de uma tela que ainda não entrou."
   },
-  "comingSoonHome": "Aqui você vai ver os seus próximos horários e os lugares perto de você.",
-  "comingSoonAppointments": "Aqui vão ficar os horários que você marcar, com lembrete e histórico.",
-  "comingSoonDiscover": "Aqui você vai buscar serviços e lugares, na lista ou no mapa.",
-  "comingSoonFavorites": "Os lugares e as profissionais que você salvar vão aparecer aqui.",
-  "comingSoonProfile": "Aqui você vai cuidar da sua conta e das suas preferências.",
   "errorOfflineTitle": "Você está sem conexão",
   "errorOfflineMessage": "Confira o Wi-Fi ou os dados móveis. Quando a internet voltar, é só tentar de novo.",
   "errorGenericTitle": "Algo deu errado do nosso lado",
@@ -478,14 +473,6 @@
   "@optionalSuffix": {
     "description": "Depois do rótulo de um campo que pode ficar vazio."
   },
-  "save": "Salvar",
-  "@save": {
-    "description": "Botão de uma folha de escolha."
-  },
-  "saving": "Salvando…",
-  "@saving": {
-    "description": "Botão de salvar, enquanto salva."
-  },
   "demoOutsideApp": "Na demonstração, este atalho ainda não abre.",
   "@demoOutsideApp": {
     "description": "Aviso rápido de um atalho que sai do app (mapa, calendário, WhatsApp), só no modo demonstração."
@@ -775,15 +762,6 @@
   "reminderLeadShort": "{lead, select, hours24{24 h antes} hours6{6 h antes} hours2{2 h antes} other{30 min antes}}",
   "@reminderLeadShort": {
     "description": "CLI-41, quando o lembrete chega, curto.",
-    "placeholders": {
-      "lead": {
-        "type": "String"
-      }
-    }
-  },
-  "reminderLead": "{lead, select, hours24{24 horas antes} hours6{6 horas antes} hours2{2 horas antes} other{30 minutos antes}}",
-  "@reminderLead": {
-    "description": "CLI-46, as opções de lembrete.",
     "placeholders": {
       "lead": {
         "type": "String"
