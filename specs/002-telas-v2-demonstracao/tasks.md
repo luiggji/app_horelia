@@ -143,7 +143,7 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 - [x] T039 [US4] `features/booking`: `AvailabilityRepository`, `BookingRepository` e as Views CLI-30 (e 2), CLI-31, CLI-32, CLI-33, CLI-35 (marcado e pedido enviado), CLI-36, CLI-37; convidada vai entrar e volta para a revisão
 - [x] T040 [US4] Testes, goldens de página e checkpoint com o dono
 
-**Como ficou o fluxo D:** uma tela só anda pelos três passos (com quem, quando, conferir). Com a profissional já escolhida (perfil dela ou foto do portfólio), abre direto no calendário. Com a agenda livre, o horário é marcado na hora; "Pedido enviado" ficou isolado no serviço "Limpeza de pele" do Espaço Dália, até o dono decidir se o modo sai do MVP (Q20). Depois de entrar no meio do caminho, a convidada volta para a tela que pediu o login: vale para a revisão do agendamento e para todos os outros pontos do app.
+**Como ficou o fluxo D:** uma tela só anda pelos três passos (com quem, quando, conferir). Com a profissional já escolhida (perfil dela ou foto do portfólio), abre direto no calendário. Com a agenda livre, o horário é marcado na hora; O modo com aprovação ("Pedido enviado") saiu do MVP por decisão do dono (T048). Depois de entrar no meio do caminho, a convidada volta para a tela que pediu o login: vale para a revisão do agendamento e para todos os outros pontos do app.
 
 **Ficou de fora do fluxo D, de propósito:**
 
@@ -189,7 +189,7 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 - [ ] T046 [P] Atualizar `docs/design/design-system.md` (componentes novos) e `apps/cliente/README.md` (painel e roteiro)
 - [ ] T047 Conferir as 60 telas e estados (SC-001), fonte 2× e 48 × 48 (SC-004) e nenhuma chamada de rede (SC-005); marcar a spec como entregue no `docs/ROADMAP.md`
-- [ ] T048 Decisões do dono de 23/11/2026: tirar da demonstração o modo com aprovação ("Pedido enviado" e "Aguardando o salão"), fazer o horário agendado sair dos horários livres (cancelar devolve, remarcar troca) e trocar o texto da lista de espera para "Você está na lista de espera."
+- [x] T048 Decisões do dono de 23/11/2026: tirar da demonstração o modo com aprovação ("Pedido enviado" e "Aguardando o salão"), fazer o horário agendado sair dos horários livres (cancelar devolve, remarcar troca) e trocar o texto da lista de espera para "Você está na lista de espera."
 
 ## Dependencies & Execution Order
 

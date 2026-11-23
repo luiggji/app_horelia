@@ -13,7 +13,7 @@ tempo em UTC com o fuso do salão (`EstablishmentTimeZone`).
 | `PlaceSummary` | `id`, `slug`, `name`, `kind`, `neighborhood`, `distanceMeters`, `rating`, `reviewCount`, `coverRef`, `nextFreeSlot?` | cartão de lugar no Início e no Descobrir |
 | `Place` | `id`, `slug`, `name`, `nicheNames`, `identity`, `photos` (a capa primeiro), `distanceMeters`, `rating?`, `reviewCount`, `about`, `address` (rua, bairro, coordenadas), `weekHours` (um `DayHours` por dia), `timeZone`, `whatsapp?`, `instagram?`, `amenities`, `paymentMethods`, `freeCancelHours?`, `lateToleranceMinutes?`, `isFavorite` | perfil do lugar; `openStatus(agora)` diz se está aberto e quando muda, no fuso do salão |
 | `PlaceIdentity` | `initials`, `accentColor` (`0xAARRGGBB`), `tagline`, `logoRef?` | a cor aparece só nos detalhes previstos na DS-02; a capa é a primeira foto do lugar |
-| `Service` | `id`, `placeId`, `category`, `name`, `description`, `priceMode` (fixo, a partir de, sob avaliação), `price` (`Money`), `durationMinutes`, `imageRef`, `coverRef?`, `optionsTitle?`, `options` (uma obrigatória: nome, duração e preço), `addOns` (opcionais: nome, duração e preço a mais), `preparation?`, `requiresApproval` | CLI-20, CLI-21 |
+| `Service` | `id`, `placeId`, `category`, `name`, `description`, `priceMode` (fixo, a partir de, sob avaliação), `price` (`Money`), `durationMinutes`, `imageRef`, `coverRef?`, `optionsTitle?`, `options` (uma obrigatória: nome, duração e preço), `addOns` (opcionais: nome, duração e preço a mais), `preparation?`| CLI-20, CLI-21 |
 | `ServiceChoice` | `service`, `optionId?`, `addOnIds` | o serviço como a cliente escolheu: preço e duração somados; `code` vai no endereço do agendamento |
 | `Professional` | `id`, `placeId`, `name`, `role`, `fullRole?`, `photoRef?` (sem foto, entram as iniciais), `bio`, `serviceIds`, `portfolio` (lista de `PortfolioItem`), `nextFreeSlot?` | CLI-22, CLI-23 |
 | `PortfolioItem` | `id`, `imageRef`, `largeImageRef?`, `title`, `tag?`, `description?`, `serviceId?` | "Agendar este serviço" |
@@ -58,9 +58,9 @@ tempo em UTC com o fuso do salão (`EstablishmentTimeZone`).
   `ValidationFailure(code, invalidCode)`.
 - **Cadastro:** nome e celular validados pelos validadores do `horelia_core` (nome
   completo, celular brasileiro).
-- **Confirmação:** com a agenda livre, o horário é marcado na hora. Só um serviço do
-  Espaço Dália ("Limpeza de pele", `requiresApproval`) pede aprovação do salão, e a
-  revisão dele termina em "pedido enviado".
+- **Confirmação:** com a agenda livre, o horário é marcado na hora, em todos os serviços (sem
+  aprovação no MVP, decisão do dono em 23/11/2026). O horário marcado sai da agenda da
+  profissional: os horários livres vêm dos agendamentos que ainda vão acontecer.
 - **Horários livres:** os mesmos de remarcar (`DemoAvailability`): fechado aos domingos,
   poucas vagas hoje, lotado daqui a três dias. O horário é conferido de novo ao
   confirmar; se não estiver mais livre, a resposta é `slot_unavailable` (CLI-37).
