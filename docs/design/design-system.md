@@ -303,6 +303,22 @@ detalhes.
 **Texto grande.** Uma linha com link ou botão ao lado quebra para baixo em vez de espremer o
 texto.
 
+## 5b3. Fluxo D da spec 002 (agendar)
+
+As telas CLI-30 a CLI-37 reaproveitam o calendário, os horários, o ingresso e as opções dos
+outros fluxos. No `horelia_ui` entraram só a situação no ingresso (`HAppointmentTicket.status`,
+sob o dia e a hora) e os ícones `team` e `sent`.
+
+| Peça (ainda no app) | Definição |
+|---|---|
+| `BookingHeader` | voltar, "Passo 1 de 3", o salão e os três traços de progresso |
+| `ScheduleCalendar`, `DaySlots`, `DaySlotsHeader` | o mês e os horários do dia, os mesmos em agendar e remarcar |
+| `SlotAlternatives` | horários mais próximos, cada um com "Escolher" |
+| `BookingFooter` | resumo à esquerda e o botão à direita |
+| `ResultBadge` | ícone num círculo com três pontos, no resultado |
+
+**Texto grande.** A etiqueta "Serviço 2 de 2" e o link "Trocar" descem para a linha de baixo.
+
 ## 5c. Ajustes depois do primeiro teste no Android
 
 O dono instalou o app no celular e pediu estes ajustes. Valem para todas as telas.

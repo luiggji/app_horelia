@@ -140,8 +140,20 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 ## Phase 6: User Story 4 · fluxo D, agendar (Priority: P2)
 
 - [x] T038 [P] [US4] Componentes: calendário do mês, opção e caixa de marcar, em `ui-pkg/` com goldens
-- [ ] T039 [US4] `features/booking`: `AvailabilityRepository`, `BookingRepository` e as Views CLI-30 (e 2), CLI-31, CLI-32, CLI-33, CLI-35 (marcado e pedido enviado), CLI-36, CLI-37; convidada vai entrar e volta para a revisão
-- [ ] T040 [US4] Testes, goldens de página e checkpoint com o dono
+- [x] T039 [US4] `features/booking`: `AvailabilityRepository`, `BookingRepository` e as Views CLI-30 (e 2), CLI-31, CLI-32, CLI-33, CLI-35 (marcado e pedido enviado), CLI-36, CLI-37; convidada vai entrar e volta para a revisão
+- [x] T040 [US4] Testes, goldens de página e checkpoint com o dono
+
+**Como ficou o fluxo D:** uma tela só anda pelos três passos (com quem, quando, conferir). Com a profissional já escolhida (perfil dela ou foto do portfólio), abre direto no calendário. Com a agenda livre, o horário é marcado na hora; "Pedido enviado" ficou isolado no serviço "Limpeza de pele" do Espaço Dália, até o dono decidir se o modo sai do MVP (Q20). Depois de entrar no meio do caminho, a convidada volta para a tela que pediu o login: vale para a revisão do agendamento e para todos os outros pontos do app.
+
+**Ficou de fora do fluxo D, de propósito:**
+
+- "Agendar de novo" abre o perfil do lugar, de onde o fluxo começa: o agendamento da demonstração não guarda os serviços.
+- "Agendar com" uma profissional, sem serviço escolhido, pede para escolher um serviço e leva aos serviços do salão.
+- "Pôr no calendário" só mostra o aviso da demonstração.
+- O horário agendado não sai da lista de horários livres da demonstração.
+- Na demonstração não há horários à noite.
+
+**Para a rodada de acabamento (Phase 9):** as peças do agendamento que vivem no app (`ScheduleCalendar`, `DaySlots`, `BookingHeader`, `SlotAlternatives`, `ResultBadge`, `BookingFooter`) são candidatas ao `horelia_ui`.
 
 ## Phase 7: User Story 5 · fluxo E, meus agendamentos (Priority: P3)
 
