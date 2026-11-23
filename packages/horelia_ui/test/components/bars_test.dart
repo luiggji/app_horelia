@@ -388,6 +388,25 @@ void main() {
 
       expect(tapped, 4);
     });
+
+    testWidgets('without a known screen size, shows the names', (tester) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: MaterialApp(
+            home: Scaffold(
+              bottomNavigationBar: HBottomNavBar(
+                items: _tabs,
+                currentIndex: 1,
+                onSelected: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Agendamentos'), findsOneWidget);
+    });
   });
 
   group('HActionBar', () {

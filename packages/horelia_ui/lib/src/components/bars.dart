@@ -61,11 +61,14 @@ class HBottomNavBar extends StatelessWidget {
     // not fit (very large text), only the icons are shown. On a screen too
     // narrow even for them, all shrink alike, but none below the touch
     // target. The bar spans the screen (no LayoutBuilder, so it also works
-    // where intrinsic sizes are asked, as in golden tables).
+    // where intrinsic sizes are asked, as in golden tables); without a known
+    // screen size the names are shown, as designed.
     final natural = [for (final item in items) _naturalWidth(context, item)];
-    final room = MediaQuery.sizeOf(context).width - 2 * HoreliaSpacing.s12;
+    final screen = MediaQuery.sizeOf(context).width;
     final iconsOnly =
-        natural.fold<double>(0, (total, width) => total + width) > room;
+        screen > 0 &&
+        natural.fold<double>(0, (total, width) => total + width) >
+            screen - 2 * HoreliaSpacing.s12;
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
