@@ -234,13 +234,15 @@ stateDiagram-v2
 | `id` | `uuid` PK | |
 | `establishment_id` | `uuid` | → `establishments` |
 | `support_profile_id` | `uuid` | → `profiles`; quem abriu |
-| `reason` | `text` | obrigatório |
+| `reason` | `text` | obrigatório, pelo menos 10 caracteres |
 | `starts_at` | `timestamptz` | padrão agora |
 | `expires_at` | `timestamptz` | no máximo `starts_at` + 60 minutos |
 | `ended_at` | `timestamptz` nulo | preenchido se o suporte encerrar antes do prazo |
 
 - O acesso vale enquanto: a pessoa ainda tem o papel `support`, `ended_at` é nulo e agora
   está entre `starts_at` e `expires_at`. Só leitura (FR-021).
+- Um acesso aberto por pessoa do suporte e salão; no máximo 5 abertos ao mesmo tempo
+  por pessoa do suporte.
 
 ### `audit_log` (histórico)
 

@@ -125,7 +125,7 @@ create table public.support_access_grants (
   ended_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint support_access_grants_reason_present check (char_length(btrim(reason)) > 0),
+  constraint support_access_grants_reason_length check (char_length(btrim(reason)) >= 10),
   constraint support_access_grants_duration
     check (expires_at > starts_at and expires_at <= starts_at + interval '60 minutes'),
   constraint support_access_grants_ended_after_start check (ended_at >= starts_at)

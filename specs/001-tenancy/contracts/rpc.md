@@ -54,6 +54,9 @@ Códigos de regra (`P0001`):
 | `last_owner` | a mudança deixaria o salão sem dona ativa |
 | `invalid_membership_state` | desativar quem já está desativada, reativar quem já está ativa |
 | `invalid_duration` | acesso do suporte fora de 1 a 60 minutos |
+| `reason_too_short` | motivo do acesso do suporte com menos de 10 caracteres |
+| `support_access_already_open` | o suporte já tem um acesso aberto àquele salão |
+| `too_many_support_accesses` | o suporte já tem 5 acessos abertos |
 | `role_already_granted`, `role_not_granted` | papel da plataforma repetido ou inexistente |
 | `account_not_eligible` | papel da plataforma para uma conta com e-mail não confirmado ou de SSO |
 | `account_ambiguous` | o e-mail bate com mais de uma conta |
@@ -232,9 +235,12 @@ sempre `platform_admin`, mesmo que a pessoa também seja dona daquele salão.
 ### `open_support_access(p_establishment_id uuid, p_reason text, p_minutes int default 60) returns uuid`
 
 - **Quem**: quem tem o papel `support` ativo.
-- **Faz**: abre um acesso de leitura àquele salão, de 1 a 60 minutos (FR-021).
+- **Faz**: abre um acesso de leitura àquele salão, de 1 a 60 minutos (FR-021). Motivo
+  de pelo menos 10 caracteres; um acesso aberto por salão; no máximo 5 abertos ao mesmo
+  tempo por pessoa do suporte.
 - **Histórico**: `support_access.opened`, com o motivo. A dona vê no histórico.
-- **Erros**: `reason_required`, `invalid_duration`.
+- **Erros**: `reason_required`, `reason_too_short`, `invalid_duration`,
+  `support_access_already_open`, `too_many_support_accesses`.
 
 ### `close_support_access(p_grant_id uuid)`
 

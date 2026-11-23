@@ -286,8 +286,9 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Support access (FR-021): read-only, with a reason, 1 to 60 minutes. The
--- owner sees it in her log.
+-- Support access (FR-021): read-only, with a reason of at least 10
+-- characters, 1 to 60 minutes, one open access per establishment and at most
+-- five open at a time per support person. The owner sees it in her log.
 -- ---------------------------------------------------------------------------
 
 create function public.open_support_access(
@@ -316,8 +317,29 @@ begin
   if nullif(btrim(p_reason), '') is null then
     raise exception 'reason_required';
   end if;
+  if char_length(btrim(p_reason)) < 10 then
+    raise exception 'reason_too_short';
+  end if;
   if p_minutes is null or p_minutes not between 1 and 60 then
     raise exception 'invalid_duration';
+  end if;
+
+  -- One support person at a time: two calls cannot both pass the limits.
+  perform 1 from public.profiles p where p.id = v_uid for update;
+  if exists (
+    select 1 from public.support_access_grants g
+    where g.support_profile_id = v_uid
+      and g.establishment_id = p_establishment_id
+      and g.ended_at is null
+      and g.expires_at > now()
+  ) then
+    raise exception 'support_access_already_open';
+  end if;
+  if (
+    select count(*) from public.support_access_grants g
+    where g.support_profile_id = v_uid and g.ended_at is null and g.expires_at > now()
+  ) >= 5 then
+    raise exception 'too_many_support_accesses';
   end if;
 
   perform private.set_audit_context('platform_support');

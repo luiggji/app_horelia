@@ -271,7 +271,7 @@ select public.suspend_establishment('2c000000-0000-4000-8000-000000000001', 'Den
 select public.reactivate_establishment('2c000000-0000-4000-8000-000000000001');
 select public.grant_platform_role('nova@horelia.dev', 'support');
 select tests.act_as('23000000-0000-4000-8000-000000000002');
-select set_config('tests.nova_grant', public.open_support_access('2c000000-0000-4000-8000-000000000001', 'Ajuda')::text, true);
+select set_config('tests.nova_grant', public.open_support_access('2c000000-0000-4000-8000-000000000001', 'Ajuda com a agenda')::text, true);
 select * from public.read_establishment_private('2c000000-0000-4000-8000-000000000001');
 select public.close_support_access(current_setting('tests.nova_grant')::uuid);
 select tests.act_as('20000000-0000-4000-8000-000000000004');
@@ -295,7 +295,7 @@ select bag_eq(
        ('platform_role.granted', 'platform_admin', '', 1),
        ('platform_role.revoked', 'platform_admin', '', 1),
        ('support_access.closed', 'platform_support', '', 1),
-       ('support_access.opened', 'platform_support', 'Ajuda', 1) $$,
+       ('support_access.opened', 'platform_support', 'Ajuda com a agenda', 1) $$,
   'each platform action writes exactly one record, with its capacity and reason'
 );
 select is(

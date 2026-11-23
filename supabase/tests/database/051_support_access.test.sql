@@ -2,7 +2,7 @@
 -- read-only, with a reason, up to 60 minutes, seen by the owner.
 begin;
 
-select plan(26);
+select plan(31);
 
 select tests.create_user('sup@horelia.dev', 'Suporte Um', '40000000-0000-4000-8000-000000000001');
 select tests.create_user('sup2@horelia.dev', 'Suporte Dois', '40000000-0000-4000-8000-000000000002');
@@ -32,11 +32,11 @@ select throws_ok(
   'P0001', 'reason_required', 'an access needs a reason'
 );
 select throws_ok(
-  $$ select public.open_support_access('4a000000-0000-4000-8000-000000000001', 'Ajuda', 61) $$,
+  $$ select public.open_support_access('4a000000-0000-4000-8000-000000000001', 'Ajuda com a agenda', 61) $$,
   'P0001', 'invalid_duration', 'at most 60 minutes'
 );
 select throws_ok(
-  $$ select public.open_support_access('4a000000-0000-4000-8000-000000000001', 'Ajuda', 0) $$,
+  $$ select public.open_support_access('4a000000-0000-4000-8000-000000000001', 'Ajuda com a agenda', 0) $$,
   'P0001', 'invalid_duration', 'at least 1 minute'
 );
 
@@ -115,7 +115,7 @@ select lives_ok(
 -- Scenario 5: an expired access reads nothing.
 select tests.act_as_postgres();
 insert into public.support_access_grants (establishment_id, support_profile_id, reason, starts_at, expires_at)
-values ('4a000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000001', 'Antigo',
+values ('4a000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000001', 'Pedido antigo da dona',
   now() - interval '2 hours', now() - interval '1 hour');
 select tests.act_as('40000000-0000-4000-8000-000000000001');
 select is_empty($$ select * from public.establishments $$, 'an expired access reads nothing');
@@ -154,6 +154,43 @@ select is(
 select lives_ok(
   format('select public.close_support_access(%L)', current_setting('tests.grant_bob')),
   'the admin ends a support access'
+);
+
+-- ---------------------------------------------------------------------------
+-- Limits: a real reason, one open access per establishment, at most five
+-- open at a time per support person.
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.create_establishment('40000000-0000-4000-8000-000000000004', 'Filial Um', 'salon', '4b000000-0000-4000-8000-000000000001');
+select tests.create_establishment('40000000-0000-4000-8000-000000000004', 'Filial Dois', 'salon', '4b000000-0000-4000-8000-000000000002');
+select tests.create_establishment('40000000-0000-4000-8000-000000000004', 'Filial Tres', 'salon', '4b000000-0000-4000-8000-000000000003');
+select tests.create_establishment('40000000-0000-4000-8000-000000000004', 'Filial Quatro', 'salon', '4b000000-0000-4000-8000-000000000004');
+select tests.create_establishment('40000000-0000-4000-8000-000000000004', 'Filial Cinco', 'salon', '4b000000-0000-4000-8000-000000000005');
+select tests.create_establishment('40000000-0000-4000-8000-000000000004', 'Filial Seis', 'salon', '4b000000-0000-4000-8000-000000000006');
+select tests.act_as('40000000-0000-4000-8000-000000000002');
+select throws_ok(
+  $$ select public.open_support_access('4b000000-0000-4000-8000-000000000001', 'Ajuda') $$,
+  'P0001', 'reason_too_short', 'the reason needs at least 10 characters'
+);
+select lives_ok(
+  $$ select public.open_support_access('4b000000-0000-4000-8000-000000000001', 'Dona pediu ajuda') $$,
+  'support opens an access with a real reason'
+);
+select throws_ok(
+  $$ select public.open_support_access('4b000000-0000-4000-8000-000000000001', 'Outro pedido da dona') $$,
+  'P0001', 'support_access_already_open', 'one open access per establishment is enough'
+);
+select lives_ok(
+  $$ select public.open_support_access(e.id, 'Revisão do cadastro')
+     from (values
+       ('4b000000-0000-4000-8000-000000000002'::uuid), ('4b000000-0000-4000-8000-000000000003'::uuid),
+       ('4b000000-0000-4000-8000-000000000004'::uuid), ('4b000000-0000-4000-8000-000000000005'::uuid)
+     ) as e(id) $$,
+  'up to five accesses open at the same time'
+);
+select throws_ok(
+  $$ select public.open_support_access('4b000000-0000-4000-8000-000000000006', 'Revisão do cadastro') $$,
+  'P0001', 'too_many_support_accesses', 'a sixth one is refused until another ends'
 );
 
 select * from finish();
