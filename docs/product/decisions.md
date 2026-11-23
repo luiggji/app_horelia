@@ -176,7 +176,8 @@ O dono revisou 39 das 41 telas (detalhes em `docs/design/curadoria.md`). Decisõ
 | Palavras das notas | "Não gostei", "Podia ser melhor", "Foi bom", "Gostei muito" e "Adorei" (dono, 23/11/2026). | ✅ |
 | Serviço com escolha obrigatória | Abre sem nada marcado, com o botão desligado até escolher: o preço muda com a escolha (dono, 23/11/2026). | ✅ |
 | Conta criada no meio do caminho | Não passa pelas telas de permissão: volta direto para onde estava. A permissão de notificações é pedida depois de marcar, na tela "Horário marcado" (dono, 23/11/2026). | ✅ |
-| Endereço de quem atende em casa | No perfil e na busca, só bairro e cidade; no mapa, um ponto aproximado; o endereço completo aparece para a cliente depois que ela agenda. Salão, studio e clínica mostram tudo (dono, 23/11/2026; plano da spec 001, Q2). | ✅ |
+| Endereço de quem atende em casa | No perfil e na busca, só bairro e cidade; no mapa, um ponto arredondado para cerca de 1 km (o mesmo usado na busca por distância); o endereço completo aparece para a cliente depois que ela agenda. O WhatsApp que ela escolhe mostrar continua visível, como o link discreto da aba Sobre. Salão, studio e clínica mostram tudo (dono, 23/11/2026; plano da spec 001, Q2). | ✅ |
+| Perfil do salão no banco | Frase do salão com até 80 caracteres (cerca de duas linhas no topo do perfil). O endereço web do salão não aceita palavras reservadas como "admin", "api" e "horelia"; a lista cresce quando a página pública existir (dono, 23/11/2026). | ✅ |
 | Idade mínima | Não há. Qualquer pessoa cria conta e agenda, e a caixa "Tenho 18 anos ou mais" saiu do cadastro (dono, 23/11/2026). Validar com advogado o tratamento de dados de menores. | ✅ |
 
 **Como a gestão funciona sem pagamento no app:** ao fim do atendimento, a profissional
