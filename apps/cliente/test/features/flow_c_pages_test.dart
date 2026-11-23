@@ -208,4 +208,31 @@ void main() {
       page: () => profile(tab: PlaceTab.about, scrolled: 582),
     );
   });
+
+  // What is fixed at the bottom, on phones whose system bar is not the 34
+  // of the V2 frames.
+  group('flow C pages on Android', () {
+    pageGolden(
+      'cli_20_place_services_selected_android',
+      insets: androidInsets,
+      page: () => profile(
+        selection: [
+          ServiceChoice(service: service('Escova modelada')),
+          ServiceChoice(service: service('Manicure em gel')),
+        ],
+      ),
+    );
+
+    pageGolden(
+      'cli_23_portfolio_photo_android_gesture',
+      insets: androidGestureInsets,
+      page: () => professional(
+        const PortfolioPhotoContent(
+          slug: 'studio-bela-flor',
+          itemId: 'ana-3',
+          loadOnOpen: false,
+        ),
+      ),
+    );
+  });
 }
