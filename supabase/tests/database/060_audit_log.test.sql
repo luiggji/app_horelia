@@ -76,7 +76,9 @@ select tests.set_establishment_status('2a000000-0000-4000-8000-000000000001', 'p
 select private.clear_audit_context();
 select results_eq(
   $$ select actor_capacity, reason, old_data ->> 'status', new_data ->> 'status'
-     from public.audit_log where action = 'establishment.status_changed' $$,
+     from public.audit_log
+     where action = 'establishment.status_changed'
+       and establishment_id = '2a000000-0000-4000-8000-000000000001' $$,
   $$ values ('platform_admin', 'Faltam fotos', 'draft', 'pending_review') $$,
   'a status change is logged once, with the capacity and reason of its context'
 );

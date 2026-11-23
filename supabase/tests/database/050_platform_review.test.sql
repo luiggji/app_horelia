@@ -17,8 +17,13 @@ select tests.create_establishment('30000000-0000-4000-8000-000000000001', 'Salao
 select tests.create_establishment('30000000-0000-4000-8000-000000000002', 'Ana Segunda', 'salon', '3a000000-0000-4000-8000-000000000003');
 select tests.complete_establishment(id) from public.establishments where id::text like '3a000000-%';
 update public.establishments set slug = 'studio-ana' where id = '3a000000-0000-4000-8000-000000000001';
+-- A CPF no seed uses, so the repeated-document count is only about these.
+update public.establishments_private set document_number = '10000002810'
+where establishment_id::text like '3a000000-%';
 select tests.set_establishment_status('3a000000-0000-4000-8000-000000000001', 'pending_review');
 select tests.set_establishment_status('3a000000-0000-4000-8000-000000000002', 'pending_review');
+
+select set_config('tests.establishment_total', (select count(*) from public.establishments)::text, true);
 
 -- Scenario 6: without a platform role, even an owner is refused.
 select tests.act_as('30000000-0000-4000-8000-000000000002');
@@ -87,7 +92,7 @@ select lives_ok(
 );
 select tests.act_as_anon();
 select results_eq(
-  $$ select slug from public.list_public_establishments() $$,
+  $$ select slug from public.list_public_establishments() where id::text like '3a000000-%' $$,
   $$ values ('studio-ana') $$,
   'it appears to visitors on the next query'
 );
@@ -103,7 +108,10 @@ select lives_ok(
   'the admin suspends it with a reason'
 );
 select tests.act_as_anon();
-select is_empty($$ select * from public.list_public_establishments() $$, 'a suspended establishment is gone for visitors');
+select is_empty(
+  $$ select * from public.list_public_establishments() where id::text like '3a000000-%' $$,
+  'a suspended establishment is gone for visitors'
+);
 select is_empty($$ select * from public.get_public_establishment('studio-ana') $$, 'even by its web address');
 select tests.act_as('30000000-0000-4000-8000-000000000002');
 select results_eq(
@@ -122,7 +130,7 @@ select throws_ok(
 );
 select is(
   (select count(*)::int from public.establishments),
-  3,
+  current_setting('tests.establishment_total')::int,
   'the admin reads every establishment (FR-020)'
 );
 
@@ -148,7 +156,7 @@ select results_eq(
 );
 select tests.act_as_postgres();
 update public.establishments_private
-set document_type = 'cnpj', document_number = '11222333000181'
+set document_type = 'cnpj', document_number = '10000008000101'
 where establishment_id = '3a000000-0000-4000-8000-000000000001';
 select tests.act_as('30000000-0000-4000-8000-000000000001');
 select is(

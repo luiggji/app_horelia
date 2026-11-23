@@ -33,13 +33,13 @@ select tests.set_establishment_status('ea000000-0000-4000-8000-000000000007', 'a
 -- The list (FR-010).
 select tests.act_as_anon();
 select results_eq(
-  $$ select slug from public.list_public_establishments() order by slug $$,
+  $$ select slug from public.list_public_establishments() where id::text like 'ea000000-%' order by slug $$,
   $$ values ('aprovado-listado'), ('casa-da-lu') $$,
   'a visitor lists only approved and listed establishments'
 );
 select tests.act_as('e0000000-0000-4000-8000-000000000002');
 select results_eq(
-  $$ select slug from public.list_public_establishments() order by slug $$,
+  $$ select slug from public.list_public_establishments() where id::text like 'ea000000-%' order by slug $$,
   $$ values ('aprovado-listado'), ('casa-da-lu') $$,
   'a client lists the same'
 );
