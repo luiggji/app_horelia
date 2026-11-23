@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -174,6 +175,15 @@ class _HomeContentState extends State<HomeContent> {
     final reminder = feed.reminder;
     const margin = EdgeInsets.symmetric(horizontal: HoreliaSpacing.listMargin);
     Widget inMargin(Widget child) => Padding(padding: margin, child: child);
+    // "Agendar de novo" grows with the font, so the name of the service
+    // keeps whole words, up to the width of the screen.
+    final bookAgainWidth = math.max(
+      _bookAgainWidth,
+      math.min(
+        MediaQuery.textScalerOf(context).scale(_bookAgainWidth),
+        MediaQuery.sizeOf(context).width - margin.horizontal,
+      ),
+    );
     void discover({String? query, bool map = false}) =>
         DiscoverRoute(q: query, map: map).go(context);
 
@@ -285,7 +295,7 @@ class _HomeContentState extends State<HomeContent> {
                 children: [
                   for (final again in feed.bookAgain)
                     SizedBox(
-                      width: _bookAgainWidth,
+                      width: bookAgainWidth,
                       child: HThumbCard(
                         small: true,
                         image: imageFromRef(again.imageRef),

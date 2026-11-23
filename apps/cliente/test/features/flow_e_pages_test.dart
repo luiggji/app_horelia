@@ -149,6 +149,8 @@ void main() {
   group('flow E pages', () {
     pageGolden(
       'cli_40_appointments',
+      // Also on small and large Android phones, with 1.3× text.
+      devices: true,
       page: () => list(
         AppointmentsState.success(
           tab: AppointmentsTab.upcoming,

@@ -126,6 +126,8 @@ void main() {
   group('flow F pages', () {
     pageGolden(
       'cli_50_favorites',
+      // Also on small and large Android phones, with 1.3× text.
+      devices: true,
       page: () => favorites(FavoritesState.success(savedPlaces)),
     );
     pageGolden(

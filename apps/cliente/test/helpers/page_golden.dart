@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
@@ -40,16 +41,27 @@ void pageGolden(
   bool devices = false,
   bool Function(String text)? allowCut,
 }) {
-  for (final (suffix, size, scale) in [
-    ('', _phone, 1.0),
-    ('_large', _phone, largeText),
+  for (final (suffix, size, scale, padding) in [
+    ('', _phone, 1.0, insets),
+    ('_large', _phone, largeText, insets),
     if (devices || _allDevices) ...[
-      ('_360x800', _smallAndroid, 1.0),
-      ('_360x800_13', _smallAndroid, deviceLargeText),
-      ('_412x915', _largeAndroid, 1.0),
-      ('_412x915_13', _largeAndroid, deviceLargeText),
+      ('_360x800', _smallAndroid, 1.0, insets),
+      ('_360x800_13', _smallAndroid, deviceLargeText, insets),
+      ('_412x915', _largeAndroid, 1.0, insets),
+      ('_412x915_13', _largeAndroid, deviceLargeText, insets),
     ],
+    // Edge to edge over each Android navigation: none, gestures and the
+    // three buttons. The page is taken scrolled to its end.
+    if (_allDevices)
+      for (final bottom in [0.0, 24.0, 48.0])
+        (
+          '_end_nav${bottom.toInt()}',
+          _smallAndroid,
+          1.0,
+          EdgeInsets.only(top: 24, bottom: bottom),
+        ),
   ]) {
+    final atEnd = suffix.startsWith('_end');
     unawaited(
       goldenTest(
         description == null ? '$fileName$suffix' : '$description$suffix',
@@ -62,6 +74,14 @@ void pageGolden(
           }
         },
         whilePerforming: (tester) async {
+          if (atEnd) {
+            await _expectEndClearOfSystemBar(
+              tester,
+              '$fileName$suffix',
+              size.height - padding.bottom,
+            );
+            return null;
+          }
           await _expectTouchTargets(tester);
           // Twice the text is a stress test: the bar is 1.3× (isLarge).
           if (scale <= deviceLargeText) {
@@ -75,8 +95,8 @@ void pageGolden(
           child: MediaQuery(
             data: MediaQueryData(
               size: size,
-              padding: insets,
-              viewPadding: insets,
+              padding: padding,
+              viewPadding: padding,
               disableAnimations: true,
               textScaler: TextScaler.linear(scale),
             ),
@@ -118,19 +138,13 @@ void _expectNoCutText(
   String name,
   bool Function(String text)? allowCut,
 ) {
-  // The bars are checked on their own (bars.dart, another front).
-  final inBars = {
-    for (final bar in [HBottomNavBar, HTopBar, HActionBar])
-      ...find
-          .descendant(of: find.byType(bar), matching: find.byType(RichText))
-          .evaluate()
-          .map((element) => element.renderObject),
-  };
+  final inBars = _inBars();
   final cut = <String>[
     for (final paragraph
         in tester.allRenderObjects.whereType<RenderParagraph>())
       if (paragraph.hasSize &&
           !inBars.contains(paragraph) &&
+          _isShown(paragraph) &&
           (paragraph.didExceedMaxLines ||
               !paragraph.softWrap &&
                   paragraph.getMaxIntrinsicWidth(double.infinity) >
@@ -147,6 +161,92 @@ void _expectNoCutText(
   }
   expect(cut, isEmpty, reason: 'Text cut on the page');
 }
+
+/// Whether [object] can be seen: a hint under typed text or a bar that
+/// fades in on scroll is laid out but hidden.
+bool _isShown(RenderObject object) {
+  for (RenderObject? node = object; node != null; node = node.parent) {
+    if (node is RenderOpacity && node.opacity == 0 ||
+        node is RenderAnimatedOpacity && node.opacity.value == 0 ||
+        node is RenderOffstage && node.offstage) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// Scrolls every list to its end: no text of the page may end below
+/// [limit], under the system navigation bar (the bars are checked on their
+/// own).
+Future<void> _expectEndClearOfSystemBar(
+  WidgetTester tester,
+  String name,
+  double limit,
+) async {
+  // A lazy list knows its full length only as it lays out its end.
+  for (var round = 0; round < 6; round++) {
+    var moved = false;
+    for (final state in tester.stateList<ScrollableState>(
+      find.byType(Scrollable),
+    )) {
+      final position = state.position;
+      if (state.axisDirection == AxisDirection.down &&
+          position.hasPixels &&
+          position.pixels < position.maxScrollExtent) {
+        position.jumpTo(position.maxScrollExtent);
+        moved = true;
+      }
+    }
+    await tester.pump();
+    if (!moved) break;
+  }
+  final inBars = _inBars();
+  final under = <String>[
+    for (final paragraph
+        in tester.allRenderObjects.whereType<RenderParagraph>())
+      if (paragraph.hasSize &&
+          paragraph.attached &&
+          paragraph.text.toPlainText().trim().isNotEmpty &&
+          !inBars.contains(paragraph) &&
+          _isShown(paragraph) &&
+          _visibleBottom(paragraph) > limit + 0.5)
+        paragraph.text.toPlainText(),
+  ];
+  if (_reportCutText) {
+    for (final text in under) {
+      // The report of an audit run.
+      // ignore: avoid_print
+      print('UNDER $name: $text');
+    }
+    return;
+  }
+  expect(under, isEmpty, reason: 'Text under the system bar');
+}
+
+/// Where [box] stops being seen: its bottom, or the bottom of the lists
+/// that clip it; nothing when a list hides it whole.
+double _visibleBottom(RenderBox box) {
+  var top = box.localToGlobal(Offset.zero).dy;
+  var bottom = box.localToGlobal(box.size.bottomLeft(Offset.zero)).dy;
+  for (var node = box.parent; node != null; node = node.parent) {
+    if (node is RenderViewportBase) {
+      final edge = node.localToGlobal(node.size.bottomLeft(Offset.zero)).dy;
+      bottom = math.min(bottom, edge);
+      top = math.min(top, edge);
+    }
+  }
+  return bottom > top ? bottom : double.negativeInfinity;
+}
+
+/// The names of the tabs, which give way to the icons alone when they do
+/// not fit (checked in `horelia_ui`).
+Set<RenderObject?> _inBars() => {
+  for (final bar in [HBottomNavBar])
+    ...find
+        .descendant(of: find.byType(bar), matching: find.byType(RichText))
+        .evaluate()
+        .map((element) => element.renderObject),
+};
 
 /// Lists the cut text instead of failing, to audit every page at once.
 const bool _reportCutText = bool.fromEnvironment('PAGE_GOLDEN_CUT_REPORT');

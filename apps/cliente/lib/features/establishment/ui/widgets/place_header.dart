@@ -156,13 +156,15 @@ class _PlaceHeader extends StatelessWidget {
                         Expanded(
                           child: Semantics(
                             header: true,
-                            child: Text(
-                              place.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: HoreliaTextStyles.bodyLg.copyWith(
-                                color: colors.plum,
-                                fontWeight: FontWeight.w600,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                place.name,
+                                style: HoreliaTextStyles.bodyLg.copyWith(
+                                  color: colors.plum,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),

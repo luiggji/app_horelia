@@ -355,8 +355,6 @@ class _TopBar extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 place.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: HoreliaTextStyles.body.copyWith(
                                   color: colors.plum,
                                   fontWeight: FontWeight.w600,

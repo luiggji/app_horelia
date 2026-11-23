@@ -110,6 +110,8 @@ void main() {
 
     pageGolden(
       'cli_12_discover',
+      // Also on small and large Android phones, with 1.3× text.
+      devices: true,
       page: () => discover(
         DiscoverState.success(
           query: 'manicure',
@@ -148,6 +150,8 @@ void main() {
 
     pageGolden(
       'cli_14_search',
+      // Also on small and large Android phones, with 1.3× text.
+      devices: true,
       page: () => _provide<SearchViewModel>(
         _showing(
           _Search(),

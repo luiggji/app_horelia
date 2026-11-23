@@ -279,8 +279,6 @@ class _DiscoverContentState extends State<DiscoverContent> {
             Expanded(
               child: Text(
                 city,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: HoreliaTextStyles.body.copyWith(
                   color: colors.ink,
                   fontWeight: FontWeight.w600,
