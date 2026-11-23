@@ -165,7 +165,7 @@ class ProfileContent extends StatelessWidget {
           ),
           child: Column(
             children: [
-              const HIconBadge(icon: HoreliaIcons.profile, size: 64),
+              const HBrandWordmark(height: 28),
               const SizedBox(height: HoreliaSpacing.s12),
               Semantics(
                 header: true,
