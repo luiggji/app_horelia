@@ -229,7 +229,7 @@ class _HoursCardState extends State<_HoursCard> {
     final status = place.openStatus(widget.nowUtc);
     // With large text the hours and the tag go one above the other, so the
     // name of the day keeps room to be read.
-    final stacked = MediaQuery.textScalerOf(context).scale(14) > 18;
+    final stacked = HoreliaTextScale.isLarge(context);
     Widget day(String name, DayHours? hours, {Widget? tag}) {
       final time = tag == null || !(hours?.isClosed ?? true)
           ? Text(

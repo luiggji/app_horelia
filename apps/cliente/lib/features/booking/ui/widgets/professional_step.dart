@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
-import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
@@ -36,7 +35,7 @@ class ProfessionalStep extends StatelessWidget {
     final count = state.draft.lines.length;
     final accent = Color(state.draft.place.identity.accentColor);
     final candidates = state.lineCandidates;
-    final single = usesLargeText(context);
+    final single = HoreliaTextScale.isLarge(context);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -275,7 +274,7 @@ class ProfessionalFooter extends StatelessWidget {
           : l10n.bookingWith(professional.name),
       button: HButton.primary(
         label: l10n.bookingContinue,
-        expand: usesLargeText(context),
+        expand: HoreliaTextScale.isLarge(context),
         onPressed: context.read<BookingViewModel>().next,
       ),
     );
@@ -304,7 +303,7 @@ class BookingFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
-    final large = usesLargeText(context);
+    final large = HoreliaTextScale.isLarge(context);
     final strong = Text(
       title,
       style: HoreliaTextStyles.bodyLg.copyWith(

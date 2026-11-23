@@ -407,7 +407,7 @@ class _PlaceContentState extends State<PlaceContent> {
       );
       // With large text the summary goes over the button, each with the
       // whole width.
-      if (MediaQuery.textScalerOf(context).scale(14) > 18) {
+      if (HoreliaTextScale.isLarge(context)) {
         return HActionBar(
           children: [
             Expanded(

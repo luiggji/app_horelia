@@ -10,12 +10,8 @@ import 'package:horelia_ui/src/tokens/horelia_radii.dart';
 import 'package:horelia_ui/src/tokens/horelia_shadows.dart';
 import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 import 'package:horelia_ui/src/tokens/horelia_spacing.dart';
+import 'package:horelia_ui/src/tokens/horelia_text_scale.dart';
 import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
-
-/// Whether the device font is enlarged enough for one-line texts to need a
-/// second line instead of being cut.
-bool _largeText(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3;
 
 /// An appointment that is still to come, on the list (DS-04, "Horário
 /// marcado · na lista"; CLI-40): the date block in baby pink, the time and
@@ -98,7 +94,7 @@ class HAppointmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
     final hasPrompt = promptLabel != null && promptActionLabel != null;
-    final lines = _largeText(context) ? 2 : 1;
+    final lines = HoreliaTextScale.isLarge(context) ? 2 : 1;
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -371,7 +367,7 @@ class HPastAppointmentCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   placeName,
-                  maxLines: _largeText(context) ? 2 : 1,
+                  maxLines: HoreliaTextScale.isLarge(context) ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: HoreliaTextStyles.body.copyWith(
                     color: colors.ink,
@@ -522,7 +518,7 @@ class HWaitlistCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
-    final lines = _largeText(context) ? 3 : 1;
+    final lines = HoreliaTextScale.isLarge(context) ? 3 : 1;
     return HDashedBox(
       color: colors.taupe,
       child: Padding(
@@ -794,7 +790,7 @@ class HAppointmentTicket extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         // Side by side, the time hugs the right edge; with
                         // large text it drops below the day, on the left.
-                        crossAxisAlignment: _largeText(context)
+                        crossAxisAlignment: HoreliaTextScale.isLarge(context)
                             ? CrossAxisAlignment.start
                             : CrossAxisAlignment.end,
                         children: [

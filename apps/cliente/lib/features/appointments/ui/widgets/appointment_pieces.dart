@@ -55,8 +55,3 @@ Widget actionFailureNotice(
   message: failure is NetworkFailure ? l10n.errorOfflineMessage : message,
   announce: true,
 );
-
-/// Whether the device font is enlarged enough for two actions side by side
-/// to break their words: the bars at the bottom then stack them.
-bool usesLargeText(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(16) > 16 * 1.3;

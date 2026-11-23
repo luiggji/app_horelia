@@ -323,7 +323,7 @@ class _WhenRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
-    final large = usesLargeText(context);
+    final large = HoreliaTextScale.isLarge(context);
     final when = Row(
       spacing: HoreliaSpacing.s12,
       children: [

@@ -229,4 +229,25 @@ void main() {
       expect(results, [HoreliaMotion.sheet, Duration.zero]);
     });
   });
+
+  group('HoreliaTextScale', () {
+    testWidgets('counts the font as large from 1.3x up', (tester) async {
+      final results = <bool>[];
+      Widget probe(double scale) => MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: Builder(
+          builder: (context) {
+            results.add(HoreliaTextScale.isLarge(context));
+            return const SizedBox();
+          },
+        ),
+      );
+
+      for (final scale in [1.0, 1.3, 1.31, 2.0]) {
+        await tester.pumpWidget(probe(scale));
+      }
+
+      expect(results, [false, false, true, true]);
+    });
+  });
 }

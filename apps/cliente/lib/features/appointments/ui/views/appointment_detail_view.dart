@@ -133,7 +133,7 @@ class AppointmentDetailContent extends StatelessWidget {
           unawaited(RescheduleRoute(id: appointment.id).push<void>(context)),
     );
     return HActionBar(
-      children: usesLargeText(context)
+      children: HoreliaTextScale.isLarge(context)
           ? [
               Expanded(
                 child: Column(

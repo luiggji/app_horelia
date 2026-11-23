@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
-import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
@@ -205,7 +204,7 @@ class SlotAlternatives extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
-    final large = usesLargeText(context);
+    final large = HoreliaTextScale.isLarge(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,

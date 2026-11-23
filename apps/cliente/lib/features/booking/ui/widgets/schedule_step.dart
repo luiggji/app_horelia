@@ -210,7 +210,7 @@ class ScheduleFooter extends StatelessWidget {
       captionFirst: false,
       button: HButton.primary(
         label: l10n.bookingContinue,
-        expand: usesLargeText(context),
+        expand: HoreliaTextScale.isLarge(context),
         onPressed: start == null ? null : context.read<BookingViewModel>().next,
       ),
     );

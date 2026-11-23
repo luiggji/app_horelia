@@ -5,6 +5,7 @@ import 'package:horelia_ui/src/tokens/horelia_colors.dart';
 import 'package:horelia_ui/src/tokens/horelia_motion.dart';
 import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 import 'package:horelia_ui/src/tokens/horelia_spacing.dart';
+import 'package:horelia_ui/src/tokens/horelia_text_scale.dart';
 import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
 
 /// How an [HOptionRow] is chosen (DS-03).
@@ -56,7 +57,7 @@ class HOptionRow extends StatelessWidget {
     final colors = HoreliaColors.of(context);
     // With large text the notes go one above the other, so the name keeps
     // room to be read.
-    final stacked = MediaQuery.textScalerOf(context).scale(14) > 18;
+    final stacked = HoreliaTextScale.isLarge(context);
     final detailText = detail == null
         ? null
         : Text(

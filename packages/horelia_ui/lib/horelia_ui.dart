@@ -62,4 +62,5 @@ export 'src/tokens/horelia_radii.dart';
 export 'src/tokens/horelia_shadows.dart';
 export 'src/tokens/horelia_sizes.dart';
 export 'src/tokens/horelia_spacing.dart';
+export 'src/tokens/horelia_text_scale.dart';
 export 'src/tokens/horelia_text_styles.dart';

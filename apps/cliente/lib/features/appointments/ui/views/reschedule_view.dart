@@ -291,7 +291,7 @@ class _Summary extends StatelessWidget {
       ),
       _ => (l10n.reschedulePick, l10n.rescheduleSame),
     };
-    final large = usesLargeText(context);
+    final large = HoreliaTextScale.isLarge(context);
     final summary = Semantics(
       liveRegion: true,
       child: Column(
