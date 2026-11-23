@@ -192,52 +192,76 @@ passos 3 e 4 com a spec de onboarding. O iPhone ainda roda sem esquema por ambie
 
 ## 5. Multi-tenancy e autorização
 
-**Modelo:** banco único, `establishment_id` em toda tabela de negócio, RLS (ADR-0005).
+**Modelo:** banco único, `establishment_id` em toda tabela de negócio, RLS (ADR-0005,
+aceito com a spec 001). Tabelas, políticas e funções de tenancy em
+`specs/001-tenancy/` (data-model e contracts).
+
+**Papéis de estabelecimento** (`membership_role`): `owner` (dona), `manager` (gerência
+e recepção, um papel só) e `professional`. Uma pessoa tem um papel por estabelecimento e
+pode estar em vários. Sempre há pelo menos uma dona ativa (trigger `last_owner`).
 
 ```sql
 -- quem pertence a qual estabelecimento e com qual papel
 create table public.memberships (
   id uuid primary key default gen_random_uuid(),
-  establishment_id uuid not null references public.establishments(id),
-  profile_id uuid not null references public.profiles(id),
-  role public.membership_role not null,  -- owner | manager | receptionist | professional
-  status public.membership_status not null default 'active',
+  establishment_id uuid not null references public.establishments (id),
+  profile_id uuid not null references public.profiles (id),
+  role public.membership_role not null,  -- owner | manager | professional
+  status public.membership_status not null default 'active',  -- active | inactive
   created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   unique (establishment_id, profile_id)
 );
 
--- helper usado pelas políticas
-create function public.has_role(p_establishment uuid, p_roles public.membership_role[])
-returns boolean
+-- helpers no schema private (fora da API), usados pelas políticas
+create function private.establishment_ids_for(p_roles public.membership_role[])
+returns setof uuid
 language sql stable security definer set search_path = ''
 as $$
-  select exists (
-    select 1 from public.memberships m
-    where m.establishment_id = p_establishment
-      and m.profile_id = (select auth.uid())
-      and m.status = 'active'
-      and m.role = any (p_roles)
-  );
+  select m.establishment_id from public.memberships m
+  where m.profile_id = (select auth.uid())
+    and m.status = 'active'
+    and m.role = any (p_roles);
 $$;
+
+-- forma em conjunto, resolvida uma vez por consulta
+create policy establishments_select_team on public.establishments
+  for select to authenticated
+  using (id in (select private.establishment_ids_for('{owner,manager,professional}')));
 ```
 
-Papéis da plataforma (`platform_admin`, `platform_support`) ficam numa tabela à parte,
-nunca em `memberships`. O acesso de suporte "entrar como estabelecimento" é registrado
-em `audit_log` e avisa a dona.
+Os outros helpers: `private.has_role(establishment_id, roles[])`,
+`private.is_platform_admin()`, `private.is_platform_support()` e
+`private.has_support_access(establishment_id)`. O papel é lido da tabela a cada
+consulta, nunca do token: desativar um vínculo vale na consulta seguinte.
 
-**Leitura pública** (cliente e visitante): só estabelecimentos `approved` e `listed`, e
-só as colunas públicas. Documento, dados bancários e contatos internos ficam em tabelas
-`*_private` sem política para `anon`.
+**Plataforma:** `admin` e `support` ficam em `platform_roles`, nunca em `memberships`. O
+suporte só lê um estabelecimento por um acesso aberto com motivo e prazo de até 60
+minutos (`support_access_grants`), que a dona vê no histórico. O primeiro admin é
+definido pelo dono da Horélia com `private.bootstrap_platform_admin(email)`, fora do
+app (`supabase/README.md`).
 
-**Escrita crítica** só por RPC `security definer` que valida o chamador:
-`create_appointment`, `reschedule_appointment`, `cancel_appointment`,
-`confirm_attendance`, `transition_appointment_status`.
+**Leitura pública** (cliente e visitante): nenhuma política pública nas tabelas. Os
+dois leem por `list_public_establishments()` (aprovados e listados) e
+`get_public_establishment(slug)` (aprovado, listado ou não), que devolvem só as colunas
+públicas. No atendimento em domicílio, só bairro, cidade e um ponto arredondado a duas
+casas; o endereço completo chega à cliente depois de agendar (spec de agenda).
+Documento e contatos internos ficam em `establishments_private`, que só a dona lê; admin
+e suporte leem por `read_establishment_private`, que registra a leitura (ADR-0025).
+
+**Escrita crítica** só por RPC `security definer` que valida o chamador e o papel
+naquele estabelecimento. Tenancy (spec 001): criar estabelecimento, toda mudança de
+situação, convites, vínculos, papéis da plataforma e acessos do suporte. Agenda (specs
+seguintes): `create_appointment`, `reschedule_appointment`, `cancel_appointment`,
+`confirm_attendance`, `transition_appointment_status`. Nenhum `insert` nem `delete`
+direto nas tabelas de tenancy; a dona edita os dados comuns do salão e o próprio
+documento direto, só nas colunas liberadas, com validação por trigger.
 
 **Matriz resumida (MVP)**
 
-| Recurso | Cliente | Profissional | Recepção | Dona | Admin |
+| Recurso | Cliente | Profissional | Gerência e recepção | Dona | Admin |
 |---|---|---|---|---|---|
-| Perfil público do estabelecimento | ler | ler | ler | editar | editar |
+| Perfil público do estabelecimento | ler | ler | ler | editar | ler; aprova, devolve e suspende |
 | Serviços e preços | ler | ler | ler | editar | ler |
 | Agenda própria | n/a | ler, encaixar, bloquear | ler, encaixar | tudo | ler (auditado) |
 | Agenda das colegas | n/a | não | ler, encaixar | tudo | ler (auditado) |
@@ -253,6 +277,11 @@ só as colunas públicas. Documento, dados bancários e contatos internos ficam 
 erDiagram
   profiles ||--o{ memberships : "pertence"
   establishments ||--o{ memberships : "tem"
+  organizations ||--|{ establishments : "agrupa"
+  establishments ||--|| establishments_private : "documento e contatos"
+  establishments ||--o{ invitations : "convida"
+  establishments ||--o{ support_access_grants : "acesso do suporte"
+  profiles ||--o{ platform_roles : "admin, suporte"
   establishments ||--|| establishment_settings : "regras"
   establishments ||--o{ establishment_niches : "atende"
   niches ||--o{ service_types : "agrupa"
@@ -285,9 +314,14 @@ erDiagram
 
 | Tabela | Colunas-chave | Observação |
 |---|---|---|
-| `profiles` | `id` (= `auth.users.id`), `full_name`, `phone_e164`, `cpf_hash`, `birth_date`, `avatar_path`, `attendance_score` | conta global |
+| `profiles` | `id` (= `auth.users.id`), `full_name`, `phone_e164` | conta global, criada por trigger com a conta (spec 001); `cpf_hash`, `birth_date`, `avatar_path` e `attendance_score` entram com as specs que os usam |
+| `platform_roles` | `profile_id`, `role` (admin, support), `granted_by`, `revoked_at` | papéis da Horélia, à parte dos vínculos |
 | `organizations` | `name`, `owner_profile_id` | agrupa unidades (multiunidade: schema no MVP, telas depois) |
-| `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, `location geography(Point)`, `accent_color` (validada por função: AA com texto branco), `tagline` (frase do salão), `logo_path`, `cover_path` | tenant |
+| `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, endereço, `latitude`, `longitude`, `location geography(Point)` (gerada do ponto público), `whatsapp_e164`, `accent_color` (AA, 4,5:1, contra o off-white `#F8F5F2`), `tagline` (frase do salão), `logo_path`, `cover_path` | tenant; visitante lê só pelas funções de leitura pública |
+| `establishments_private` | `document_type` (cpf, cnpj), `document_number`, `contact_email`, `contact_phone_e164` | 1 para 1; só a dona lê; admin e suporte por função que registra a leitura |
+| `memberships` | `profile_id`, `role` (owner, manager, professional), `status` (active, inactive) | um papel por pessoa por estabelecimento |
+| `invitations` | `role`, `email` ou `token_hash`, `status`, `expires_at` (7 dias), `accepted_by` | por e-mail (vale na hora) ou por link de uso único (a dona confirma) |
+| `support_access_grants` | `support_profile_id`, `reason`, `starts_at`, `expires_at` (até 60 min), `ended_at` | acesso de leitura do suporte |
 | `establishment_settings` | `min_advance_minutes`, `max_horizon_days`, `slot_step_minutes`, `default_buffer_minutes`, `free_cancel_hours`, `late_tolerance_minutes`, `max_future_bookings_per_client`, `accept_marketplace_clients`, `no_show_block_threshold` | EST-06 |
 | `business_hours`, `holidays` | dia da semana, faixas; feriados nacionais pré-carregados | |
 | `niches`, `service_types` | taxonomia da Horélia | gerida no admin |
@@ -311,7 +345,7 @@ erDiagram
 | `subscriptions` | `plan_id`, `status` (trialing, active, past_due, suspended, canceled), `trial_ends_at`, `current_period_end`, `activation` (manual, stripe), `stripe_subscription_id` | um por estabelecimento |
 | `feature_flags` | recurso × plano × estabelecimento (liga e desliga) | pronto desde o MVP, usado depois |
 | `app_config` | versão mínima por app e plataforma | força atualização |
-| `audit_log` | tabela, registro, ação, antes/depois, ator | trigger |
+| `audit_log` | estabelecimento, ator, condição (`actor_capacity`), ação, tabela, registro, antes/depois, motivo | só trigger; imutável; documento mascarado (ADR-0025) |
 
 **Status do agendamento**
 
