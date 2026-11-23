@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -19,6 +20,15 @@ const double largeText = 2;
 /// [androidGestureInsets] or [androidButtonsInsets], for what is fixed at
 /// the bottom of the screen.
 ///
+/// [devices] also takes it on a small and a large Android phone (360 × 800
+/// and 412 × 915), with normal text and with 1.3× text: `<fileName>_360x800`,
+/// `_360x800_13`, `_412x915` and `_412x915_13`. Run every page golden on
+/// them with `--dart-define=PAGE_GOLDEN_DEVICES=true`.
+///
+/// No text on the page may be cut ("…" or a line that does not fit), on any
+/// of the sizes, except those [allowCut] names: content of unbounded length,
+/// such as the text of a review, which opens whole elsewhere.
+///
 /// The platform golden (Linux) is compared side by side with
 /// `node tools/design/render_v2.cjs <screen>` (spec 002, research R5).
 void pageGolden(
@@ -27,8 +37,19 @@ void pageGolden(
   String? description,
   Future<void> Function(WidgetTester tester)? before,
   EdgeInsets insets = _insets,
+  bool devices = false,
+  bool Function(String text)? allowCut,
 }) {
-  for (final (suffix, scale) in [('', 1.0), ('_large', largeText)]) {
+  for (final (suffix, size, scale) in [
+    ('', _phone, 1.0),
+    ('_large', _phone, largeText),
+    if (devices || _allDevices) ...[
+      ('_360x800', _smallAndroid, 1.0),
+      ('_360x800_13', _smallAndroid, deviceLargeText),
+      ('_412x915', _largeAndroid, 1.0),
+      ('_412x915_13', _largeAndroid, deviceLargeText),
+    ],
+  ]) {
     unawaited(
       goldenTest(
         description == null ? '$fileName$suffix' : '$description$suffix',
@@ -42,17 +63,18 @@ void pageGolden(
         },
         whilePerforming: (tester) async {
           await _expectTouchTargets(tester);
+          // Twice the text is a stress test: the bar is 1.3× (isLarge).
+          if (scale <= deviceLargeText) {
+            _expectNoCutText(tester, '$fileName$suffix', allowCut);
+          }
           return null;
         },
         builder: () => SizedBox(
-          width: HoreliaSizes.screenWidth,
-          height: HoreliaSizes.screenHeight,
+          width: size.width,
+          height: size.height,
           child: MediaQuery(
             data: MediaQueryData(
-              size: const Size(
-                HoreliaSizes.screenWidth,
-                HoreliaSizes.screenHeight,
-              ),
+              size: size,
               padding: insets,
               viewPadding: insets,
               disableAnimations: true,
@@ -72,6 +94,62 @@ void pageGolden(
     );
   }
 }
+
+/// The phone of the V2 frames.
+const Size _phone = Size(HoreliaSizes.screenWidth, HoreliaSizes.screenHeight);
+
+/// A small Android phone.
+const Size _smallAndroid = Size(360, 800);
+
+/// A large Android phone.
+const Size _largeAndroid = Size(412, 915);
+
+/// Text scale of the Android sizes with a larger font: the limit of
+/// `HoreliaTextScale.isLarge`.
+const double deviceLargeText = 1.3;
+
+/// Every page golden also on the Android sizes.
+const bool _allDevices = bool.fromEnvironment('PAGE_GOLDEN_DEVICES');
+
+/// No text was cut: none ended in "…", lost lines past its maximum or ran
+/// past its box on a single line.
+void _expectNoCutText(
+  WidgetTester tester,
+  String name,
+  bool Function(String text)? allowCut,
+) {
+  // The bars are checked on their own (bars.dart, another front).
+  final inBars = {
+    for (final bar in [HBottomNavBar, HTopBar, HActionBar])
+      ...find
+          .descendant(of: find.byType(bar), matching: find.byType(RichText))
+          .evaluate()
+          .map((element) => element.renderObject),
+  };
+  final cut = <String>[
+    for (final paragraph
+        in tester.allRenderObjects.whereType<RenderParagraph>())
+      if (paragraph.hasSize &&
+          !inBars.contains(paragraph) &&
+          (paragraph.didExceedMaxLines ||
+              !paragraph.softWrap &&
+                  paragraph.getMaxIntrinsicWidth(double.infinity) >
+                      paragraph.size.width + 0.5))
+        paragraph.text.toPlainText(),
+  ].where((text) => !(allowCut?.call(text) ?? false)).toList();
+  if (_reportCutText) {
+    for (final text in cut) {
+      // The report of an audit run.
+      // ignore: avoid_print
+      print('CUT $name: $text');
+    }
+    return;
+  }
+  expect(cut, isEmpty, reason: 'Text cut on the page');
+}
+
+/// Lists the cut text instead of failing, to audit every page at once.
+const bool _reportCutText = bool.fromEnvironment('PAGE_GOLDEN_CUT_REPORT');
 
 /// The status bar and home indicator of the phone in the V2 frames.
 const EdgeInsets _insets = EdgeInsets.only(top: 47, bottom: 34);
