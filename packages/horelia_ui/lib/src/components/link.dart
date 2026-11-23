@@ -7,7 +7,8 @@ import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
 
 /// A text link in raspberry, 14 semibold, aligned with the text around it
 /// ("Trocar e-mail", "Enviar um código novo" in CLI-04). Takes only the width
-/// of its text and keeps the 48 touch height.
+/// of its text and keeps the 48 touch height; a text shorter than 48
+/// ("Entrar") sits in the middle of a 48 wide touch area (ADR-0018).
 class HLink extends StatelessWidget {
   /// Creates the link.
   const HLink({
@@ -40,10 +41,12 @@ class HLink extends StatelessWidget {
             : colors.raspberry;
         return ConstrainedBox(
           constraints: const BoxConstraints(
+            minWidth: HoreliaSizes.touchTarget,
             minHeight: HoreliaSizes.touchTarget,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             spacing: HoreliaSpacing.s8,
             children: [
               if (icon case final icon?)

@@ -213,6 +213,17 @@ void main() {
       expect(find.text('1'), findsOneWidget);
     });
 
+    testWidgets('a short link keeps a 48 × 48 touch area, text in the middle', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(HLink(label: 'Ir', onPressed: () {})));
+
+      final link = tester.getRect(find.byType(HLink));
+      expect(link.width, HoreliaSizes.touchTarget);
+      expect(link.height, HoreliaSizes.touchTarget);
+      expect(tester.getCenter(find.text('Ir')).dx, link.center.dx);
+    });
+
     testWidgets('the code field shows the caret in the next box when focused', (
       tester,
     ) async {
