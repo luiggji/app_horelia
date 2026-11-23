@@ -117,6 +117,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get demoRestart => 'Recomeçar do início';
 
   @override
+  String get demoRestartHint =>
+      'Apaga o que foi feito e abre como num celular novo: splash, boas-vindas e entrada.';
+
+  @override
   String get welcomeTitle1 => 'Agende. Cuide. Viva a sua melhor versão.';
 
   @override

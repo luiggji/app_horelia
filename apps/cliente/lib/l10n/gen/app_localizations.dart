@@ -298,6 +298,12 @@ abstract class AppLocalizations {
   /// **'Recomeçar do início'**
   String get demoRestart;
 
+  /// No description provided for @demoRestartHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apaga o que foi feito e abre como num celular novo: splash, boas-vindas e entrada.'**
+  String get demoRestartHint;
+
   /// No description provided for @welcomeTitle1.
   ///
   /// In pt, this message translates to:

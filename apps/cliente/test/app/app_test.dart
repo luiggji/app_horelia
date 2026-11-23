@@ -87,6 +87,27 @@ void main() {
     expect(find.byType(HBottomNavBar), findsNothing);
   });
 
+  testWidgets('"recomeçar do início" opens as on a new phone: the splash, '
+      'then the welcome screens', (tester) async {
+    await openApp(tester, session: DemoSession.signedIn);
+    expect(find.byType(HomeView), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel(l10n.demoPanelButton));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.demoRestartHint), findsOneWidget);
+    await tester.tap(find.text(l10n.demoRestart));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(HSplash), findsOneWidget);
+    expect(getIt<DemoController>().session.value, DemoSession.none);
+    await tester.pump(SplashContent.maxPreparation);
+    await tester.pump(SplashViewModel.defaultMinimumDisplay);
+    await settle(tester);
+    expect(find.byType(WelcomeView), findsOneWidget);
+    expect(find.byType(HBottomNavBar), findsNothing);
+  });
+
   testWidgets('the first screen fades in over the splash', (tester) async {
     getIt<DemoController>().session.value = DemoSession.none;
     await tester.pumpWidget(const HoreliaClienteApp(flavor: AppFlavor.dev));

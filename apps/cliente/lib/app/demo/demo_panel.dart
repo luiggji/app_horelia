@@ -212,6 +212,12 @@ class DemoPanelContent extends StatelessWidget {
         ),
         const SizedBox(height: HoreliaSpacing.s4),
         HButton.outline(label: l10n.demoRestart, onPressed: onRestart),
+        // What it does: the first opening of the app, all over again.
+        Text(
+          l10n.demoRestartHint,
+          textAlign: TextAlign.center,
+          style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
+        ),
       ],
     );
   }
