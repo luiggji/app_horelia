@@ -7,6 +7,9 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
+import 'package:horelia_cliente/demo/demo_appointments.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/portfolio_photo_view.dart';
@@ -179,6 +182,22 @@ void main() {
 
     expect(find.byType(ProfessionalView), findsOneWidget);
     expect(find.byType(PortfolioPhotoView), findsNothing);
+  });
+
+  testWidgets('a visit already rated opened by a link shows no form', (
+    tester,
+  ) async {
+    await openAt(
+      tester,
+      const ReviewRoute(id: DemoAppointments.pastStraighteningId).location,
+    );
+
+    expect(find.byType(ReviewView), findsOneWidget);
+    expect(find.text(l10n.reviewAlreadyTitle), findsOneWidget);
+    expect(find.text(l10n.reviewSend), findsNothing);
+
+    await tap(tester, find.text(l10n.reviewSeeAppointments));
+    expect(find.byType(AppointmentsView), findsOneWidget);
   });
 
   testWidgets('back on a screen that is not built yet goes to Início', (

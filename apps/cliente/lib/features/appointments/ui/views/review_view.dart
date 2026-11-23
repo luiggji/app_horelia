@@ -94,6 +94,10 @@ class _ReviewContentState extends State<ReviewContent> {
                       ReviewLoading() ||
                       ReviewDone() => HLoadingView(message: l10n.loading),
                       ReviewFailure(:final failure) => _failure(l10n, failure),
+                      ReviewUnavailable(:final appointment) => _unavailable(
+                        l10n,
+                        appointment,
+                      ),
                       ReviewSuccess() => _form(l10n, state),
                     },
                   ),
@@ -121,6 +125,24 @@ class _ReviewContentState extends State<ReviewContent> {
                 ],
               )
             : null,
+      ),
+    );
+  }
+
+  /// Nothing to rate here: says why and leads back to her appointments.
+  Widget _unavailable(AppLocalizations l10n, Appointment appointment) {
+    final rated = appointment.rating != null;
+    return Center(
+      child: SingleChildScrollView(
+        child: HStateView(
+          icon: HoreliaIcons.review,
+          title: rated ? l10n.reviewAlreadyTitle : l10n.reviewNotPossibleTitle,
+          message: rated
+              ? l10n.reviewAlreadyMessage
+              : l10n.reviewNotPossibleMessage,
+          actionLabel: l10n.reviewSeeAppointments,
+          onAction: () => const AppointmentsRoute(past: true).go(context),
+        ),
       ),
     );
   }

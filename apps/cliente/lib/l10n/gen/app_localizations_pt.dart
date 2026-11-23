@@ -1092,6 +1092,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reviewFailedLead => 'Não deu para enviar a avaliação.';
 
   @override
+  String get reviewAlreadyTitle => 'Você já avaliou esta visita';
+
+  @override
+  String get reviewAlreadyMessage =>
+      'Obrigada por contar como foi. Cada visita recebe uma avaliação só.';
+
+  @override
+  String get reviewNotPossibleTitle => 'Não dá para avaliar este horário';
+
+  @override
+  String get reviewNotPossibleMessage =>
+      'A avaliação é de um atendimento que já aconteceu.';
+
+  @override
+  String get reviewSeeAppointments => 'Ver meus agendamentos';
+
+  @override
   String get placeNextSlot => 'Próximo horário:';
 
   @override

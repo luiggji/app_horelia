@@ -1708,6 +1708,36 @@ abstract class AppLocalizations {
   /// **'Não deu para enviar a avaliação.'**
   String get reviewFailedLead;
 
+  /// Avaliar, aberto para um atendimento que já tem nota.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já avaliou esta visita'**
+  String get reviewAlreadyTitle;
+
+  /// Avaliar, aberto para um atendimento que já tem nota.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigada por contar como foi. Cada visita recebe uma avaliação só.'**
+  String get reviewAlreadyMessage;
+
+  /// Avaliar, aberto para um horário que ainda não aconteceu ou foi cancelado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não dá para avaliar este horário'**
+  String get reviewNotPossibleTitle;
+
+  /// Avaliar, aberto para um horário que ainda não aconteceu ou foi cancelado.
+  ///
+  /// In pt, this message translates to:
+  /// **'A avaliação é de um atendimento que já aconteceu.'**
+  String get reviewNotPossibleMessage;
+
+  /// Avaliar, botão quando não há o que avaliar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver meus agendamentos'**
+  String get reviewSeeAppointments;
+
   /// Cartão de lugar, antes do horário livre.
   ///
   /// In pt, this message translates to:

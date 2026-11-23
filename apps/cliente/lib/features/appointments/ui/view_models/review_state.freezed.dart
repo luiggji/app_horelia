@@ -56,14 +56,15 @@ extension ReviewStatePatterns on ReviewState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ReviewInitial value)?  initial,TResult Function( ReviewLoading value)?  loading,TResult Function( ReviewSuccess value)?  success,TResult Function( ReviewDone value)?  done,TResult Function( ReviewFailure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ReviewInitial value)?  initial,TResult Function( ReviewLoading value)?  loading,TResult Function( ReviewSuccess value)?  success,TResult Function( ReviewDone value)?  done,TResult Function( ReviewUnavailable value)?  unavailable,TResult Function( ReviewFailure value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ReviewInitial() when initial != null:
 return initial(_that);case ReviewLoading() when loading != null:
 return loading(_that);case ReviewSuccess() when success != null:
 return success(_that);case ReviewDone() when done != null:
-return done(_that);case ReviewFailure() when failure != null:
+return done(_that);case ReviewUnavailable() when unavailable != null:
+return unavailable(_that);case ReviewFailure() when failure != null:
 return failure(_that);case _:
   return orElse();
 
@@ -82,14 +83,15 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ReviewInitial value)  initial,required TResult Function( ReviewLoading value)  loading,required TResult Function( ReviewSuccess value)  success,required TResult Function( ReviewDone value)  done,required TResult Function( ReviewFailure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ReviewInitial value)  initial,required TResult Function( ReviewLoading value)  loading,required TResult Function( ReviewSuccess value)  success,required TResult Function( ReviewDone value)  done,required TResult Function( ReviewUnavailable value)  unavailable,required TResult Function( ReviewFailure value)  failure,}){
 final _that = this;
 switch (_that) {
 case ReviewInitial():
 return initial(_that);case ReviewLoading():
 return loading(_that);case ReviewSuccess():
 return success(_that);case ReviewDone():
-return done(_that);case ReviewFailure():
+return done(_that);case ReviewUnavailable():
+return unavailable(_that);case ReviewFailure():
 return failure(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -104,14 +106,15 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ReviewInitial value)?  initial,TResult? Function( ReviewLoading value)?  loading,TResult? Function( ReviewSuccess value)?  success,TResult? Function( ReviewDone value)?  done,TResult? Function( ReviewFailure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ReviewInitial value)?  initial,TResult? Function( ReviewLoading value)?  loading,TResult? Function( ReviewSuccess value)?  success,TResult? Function( ReviewDone value)?  done,TResult? Function( ReviewUnavailable value)?  unavailable,TResult? Function( ReviewFailure value)?  failure,}){
 final _that = this;
 switch (_that) {
 case ReviewInitial() when initial != null:
 return initial(_that);case ReviewLoading() when loading != null:
 return loading(_that);case ReviewSuccess() when success != null:
 return success(_that);case ReviewDone() when done != null:
-return done(_that);case ReviewFailure() when failure != null:
+return done(_that);case ReviewUnavailable() when unavailable != null:
+return unavailable(_that);case ReviewFailure() when failure != null:
 return failure(_that);case _:
   return null;
 
@@ -129,13 +132,14 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Appointment appointment,  int rating,  Set<ReviewPraise> praises,  bool submitting,  AppFailure? failure)?  success,TResult Function( Appointment appointment)?  done,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Appointment appointment,  int rating,  Set<ReviewPraise> praises,  bool submitting,  AppFailure? failure)?  success,TResult Function( Appointment appointment)?  done,TResult Function( Appointment appointment)?  unavailable,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ReviewInitial() when initial != null:
 return initial();case ReviewLoading() when loading != null:
 return loading();case ReviewSuccess() when success != null:
 return success(_that.appointment,_that.rating,_that.praises,_that.submitting,_that.failure);case ReviewDone() when done != null:
-return done(_that.appointment);case ReviewFailure() when failure != null:
+return done(_that.appointment);case ReviewUnavailable() when unavailable != null:
+return unavailable(_that.appointment);case ReviewFailure() when failure != null:
 return failure(_that.failure);case _:
   return orElse();
 
@@ -154,13 +158,14 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Appointment appointment,  int rating,  Set<ReviewPraise> praises,  bool submitting,  AppFailure? failure)  success,required TResult Function( Appointment appointment)  done,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Appointment appointment,  int rating,  Set<ReviewPraise> praises,  bool submitting,  AppFailure? failure)  success,required TResult Function( Appointment appointment)  done,required TResult Function( Appointment appointment)  unavailable,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case ReviewInitial():
 return initial();case ReviewLoading():
 return loading();case ReviewSuccess():
 return success(_that.appointment,_that.rating,_that.praises,_that.submitting,_that.failure);case ReviewDone():
-return done(_that.appointment);case ReviewFailure():
+return done(_that.appointment);case ReviewUnavailable():
+return unavailable(_that.appointment);case ReviewFailure():
 return failure(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -175,13 +180,14 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Appointment appointment,  int rating,  Set<ReviewPraise> praises,  bool submitting,  AppFailure? failure)?  success,TResult? Function( Appointment appointment)?  done,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Appointment appointment,  int rating,  Set<ReviewPraise> praises,  bool submitting,  AppFailure? failure)?  success,TResult? Function( Appointment appointment)?  done,TResult? Function( Appointment appointment)?  unavailable,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case ReviewInitial() when initial != null:
 return initial();case ReviewLoading() when loading != null:
 return loading();case ReviewSuccess() when success != null:
 return success(_that.appointment,_that.rating,_that.praises,_that.submitting,_that.failure);case ReviewDone() when done != null:
-return done(_that.appointment);case ReviewFailure() when failure != null:
+return done(_that.appointment);case ReviewUnavailable() when unavailable != null:
+return unavailable(_that.appointment);case ReviewFailure() when failure != null:
 return failure(_that.failure);case _:
   return null;
 
@@ -410,6 +416,83 @@ class _$ReviewDoneCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? appointment = null,}) {
   return _then(ReviewDone(
+appointment: null == appointment ? _self.appointment : appointment // ignore: cast_nullable_to_non_nullable
+as Appointment,
+  ));
+}
+
+/// Create a copy of ReviewState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AppointmentCopyWith<$Res> get appointment {
+  
+  return $AppointmentCopyWith<$Res>(_self.appointment, (value) {
+    return _then(_self.copyWith(appointment: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class ReviewUnavailable implements ReviewState {
+  const ReviewUnavailable({required this.appointment});
+  
+
+ final  Appointment appointment;
+
+/// Create a copy of ReviewState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ReviewUnavailableCopyWith<ReviewUnavailable> get copyWith => _$ReviewUnavailableCopyWithImpl<ReviewUnavailable>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReviewUnavailable&&(identical(other.appointment, appointment) || other.appointment == appointment));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,appointment);
+}
+
+@override
+String toString() {
+    return 'ReviewState.unavailable(appointment: $appointment)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ReviewUnavailableCopyWith<$Res> implements $ReviewStateCopyWith<$Res> {
+  factory $ReviewUnavailableCopyWith(ReviewUnavailable value, $Res Function(ReviewUnavailable) _then) = _$ReviewUnavailableCopyWithImpl;
+@useResult
+$Res call({
+ Appointment appointment
+});
+
+
+$AppointmentCopyWith<$Res> get appointment;
+
+}
+/// @nodoc
+class _$ReviewUnavailableCopyWithImpl<$Res>
+    implements $ReviewUnavailableCopyWith<$Res> {
+  _$ReviewUnavailableCopyWithImpl(this._self, this._then);
+
+  final ReviewUnavailable _self;
+  final $Res Function(ReviewUnavailable) _then;
+
+/// Create a copy of ReviewState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? appointment = null,}) {
+  return _then(ReviewUnavailable(
 appointment: null == appointment ? _self.appointment : appointment // ignore: cast_nullable_to_non_nullable
 as Appointment,
   ));

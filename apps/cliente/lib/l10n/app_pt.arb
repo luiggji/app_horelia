@@ -1161,6 +1161,26 @@
   "@reviewFailedLead": {
     "description": "Aviso de erro ao avaliar."
   },
+  "reviewAlreadyTitle": "Você já avaliou esta visita",
+  "@reviewAlreadyTitle": {
+    "description": "Avaliar, aberto para um atendimento que já tem nota."
+  },
+  "reviewAlreadyMessage": "Obrigada por contar como foi. Cada visita recebe uma avaliação só.",
+  "@reviewAlreadyMessage": {
+    "description": "Avaliar, aberto para um atendimento que já tem nota."
+  },
+  "reviewNotPossibleTitle": "Não dá para avaliar este horário",
+  "@reviewNotPossibleTitle": {
+    "description": "Avaliar, aberto para um horário que ainda não aconteceu ou foi cancelado."
+  },
+  "reviewNotPossibleMessage": "A avaliação é de um atendimento que já aconteceu.",
+  "@reviewNotPossibleMessage": {
+    "description": "Avaliar, aberto para um horário que ainda não aconteceu ou foi cancelado."
+  },
+  "reviewSeeAppointments": "Ver meus agendamentos",
+  "@reviewSeeAppointments": {
+    "description": "Avaliar, botão quando não há o que avaliar."
+  },
   "placeNextSlot": "Próximo horário:",
   "@placeNextSlot": {
     "description": "Cartão de lugar, antes do horário livre."

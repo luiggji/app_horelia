@@ -46,6 +46,61 @@ void main() {
     expect: () => [const ReviewState.loading(), rating],
   );
 
+  group('when there is nothing to rate', () {
+    blocTest<ReviewViewModel, ReviewState>(
+      'a visit she already rated does not open the form again',
+      setUp: () =>
+          when(() => appointments.get(done.id))
+              .thenAnswer((_) async => Success(rated)),
+      build: build,
+      // A link, or the "Como foi?" notification tapped a second time.
+      act: (viewModel) => viewModel.load(),
+      expect: () => [
+        const ReviewState.loading(),
+        ReviewState.unavailable(appointment: rated),
+      ],
+    );
+
+    blocTest<ReviewViewModel, ReviewState>(
+      'an appointment still to come or cancelled does not either',
+      build: () => build(known: friday),
+      act: (viewModel) async {
+        await viewModel.load();
+        viewModel.setRating(5);
+        await viewModel.submit();
+      },
+      expect: () => [ReviewState.unavailable(appointment: friday)],
+      verify: (_) => verifyNever(
+        () => appointments.review(any(), rating: any(named: 'rating')),
+      ),
+    );
+
+    blocTest<ReviewViewModel, ReviewState>(
+      'a review refused because it is not possible anymore stops asking',
+      setUp: () =>
+          when(
+            () => appointments.review(
+              done.id,
+              rating: any(named: 'rating'),
+              praises: any(named: 'praises'),
+              text: any(named: 'text'),
+            ),
+          ).thenAnswer(
+            (_) async => const Failure(
+              ConflictFailure(code: AppointmentConflicts.invalidStatus),
+            ),
+          ),
+      build: () => build(known: done),
+      act: (viewModel) async {
+        await viewModel.load();
+        viewModel.setRating(4);
+        await viewModel.submit();
+      },
+      skip: 3,
+      expect: () => [ReviewState.unavailable(appointment: done)],
+    );
+  });
+
   blocTest<ReviewViewModel, ReviewState>(
     'shows why the appointment could not load',
     setUp: () =>

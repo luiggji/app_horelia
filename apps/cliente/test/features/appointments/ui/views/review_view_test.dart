@@ -166,6 +166,34 @@ void main() {
     expect(find.textContaining(l10n.reviewFailedLead), findsOneWidget);
   });
 
+  testWidgets('a visit already rated says so instead of the form', (
+    tester,
+  ) async {
+    show(ReviewState.unavailable(appointment: rated));
+    final router = await open(tester);
+
+    expect(find.text(l10n.reviewAlreadyTitle), findsOneWidget);
+    expect(find.text(l10n.reviewAlreadyMessage), findsOneWidget);
+    expect(find.byType(HRatingInput), findsNothing);
+    expect(find.byType(HActionBar), findsNothing);
+
+    await tester.tap(find.text(l10n.reviewSeeAppointments));
+    await tester.pumpAndSettle();
+    expect(router.uri.path, '/appointments');
+    expect(router.uri.queryParameters['past'], 'true');
+  });
+
+  testWidgets('an appointment that did not happen cannot be rated', (
+    tester,
+  ) async {
+    show(ReviewState.unavailable(appointment: friday));
+    await open(tester);
+
+    expect(find.text(l10n.reviewNotPossibleTitle), findsOneWidget);
+    expect(find.text(l10n.reviewNotPossibleMessage), findsOneWidget);
+    expect(find.text(l10n.tryAgain), findsNothing);
+  });
+
   testWidgets('the X closes it: to the past ones when nothing is behind', (
     tester,
   ) async {

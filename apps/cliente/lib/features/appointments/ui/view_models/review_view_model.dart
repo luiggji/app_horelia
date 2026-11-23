@@ -16,20 +16,25 @@ class ReviewViewModel extends Cubit<ReviewState> {
   final Appointment? _known;
 
   /// Shows the appointment the screen before already had, or loads it.
+  /// The form only opens for a visit that can be rated.
   Future<void> load() async {
     final known = _known;
     if (known != null) {
-      emit(ReviewState.success(appointment: known));
+      emit(_opening(known));
       return;
     }
     emit(const ReviewState.loading());
     final result = await _appointments.get(_id);
     if (isClosed) return;
     emit(switch (result) {
-      Success(:final value) => ReviewState.success(appointment: value),
+      Success(:final value) => _opening(value),
       Failure(:final failure) => ReviewState.failure(failure),
     });
   }
+
+  ReviewState _opening(Appointment appointment) => appointment.canReview
+      ? ReviewState.success(appointment: appointment)
+      : ReviewState.unavailable(appointment: appointment);
 
   /// Picks the rating, from 1 to 5.
   void setRating(int rating) {
@@ -68,6 +73,12 @@ class ReviewViewModel extends Cubit<ReviewState> {
     if (isClosed) return;
     emit(switch (result) {
       Success(:final value) => ReviewState.done(appointment: value),
+      // It stopped being possible meanwhile (rated somewhere else): trying
+      // again would never work.
+      Failure(
+        failure: ConflictFailure(code: AppointmentConflicts.invalidStatus),
+      ) =>
+        ReviewState.unavailable(appointment: before.appointment),
       Failure(:final failure) => before.copyWith(failure: failure),
     });
   }

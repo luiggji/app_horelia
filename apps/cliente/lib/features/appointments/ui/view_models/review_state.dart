@@ -33,6 +33,12 @@ sealed class ReviewState with _$ReviewState {
   const factory ReviewState.done({required Appointment appointment}) =
       ReviewDone;
 
+  /// There is nothing to rate: the visit already has her rating, did not
+  /// happen yet or was cancelled. A link or an old notification can bring
+  /// her here.
+  const factory ReviewState.unavailable({required Appointment appointment}) =
+      ReviewUnavailable;
+
   /// The appointment could not load.
   const factory ReviewState.failure(AppFailure failure) = ReviewFailure;
 }
