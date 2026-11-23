@@ -1,13 +1,17 @@
+import 'dart:math' as math;
+
+import 'package:horelia_cliente/demo/demo_availability.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_core/horelia_core.dart';
 
-/// Who attends at a demonstration place. Her next free time is today at
-/// [slotHour]:[slotMinute] while there is time to get there; otherwise, and
-/// with [slotToday] false, tomorrow at that time.
+/// Who attends at a demonstration place. Her next free time comes from the
+/// agenda ([DemoAvailability.nextFree]), so a booked time is not offered as
+/// her next one.
 class DemoProfessional {
   const DemoProfessional({
     required this.id,
@@ -15,11 +19,8 @@ class DemoProfessional {
     required this.role,
     required this.bio,
     required this.serviceIds,
-    required this.slotHour,
-    required this.slotMinute,
     this.fullRole,
     this.photo,
-    this.slotToday = true,
     this.portfolio = const [],
   });
 
@@ -30,38 +31,22 @@ class DemoProfessional {
   final String bio;
   final String? photo;
   final List<String> serviceIds;
-  final int slotHour;
-  final int slotMinute;
-  final bool slotToday;
   final List<PortfolioItem> portfolio;
 
-  ZonedDateTime _nextFreeSlot(DateTime now) {
-    final today = ZonedDateTime.fromUtc(now, DemoPlaces.timeZone);
-    ZonedDateTime slot(int daysAhead) => ZonedDateTime.local(
-      DemoPlaces.timeZone,
-      today.year,
-      today.month,
-      today.day + daysAhead,
-      slotHour,
-      slotMinute,
-    );
-    final reachable = today.add(const Duration(minutes: 30)).isBefore(slot(0));
-    return slot(slotToday && reachable ? 0 : 1);
-  }
-
-  /// The professional of [placeId], seen from [now].
-  Professional professional(String placeId, DateTime now) => Professional(
-    id: id,
-    placeId: placeId,
-    name: name,
-    role: role,
-    fullRole: fullRole,
-    bio: bio,
-    photoRef: photo,
-    serviceIds: serviceIds,
-    portfolio: portfolio,
-    nextFreeSlot: _nextFreeSlot(now),
-  );
+  /// The professional of [placeId], free next at [nextFreeSlot].
+  Professional professional(String placeId, ZonedDateTime? nextFreeSlot) =>
+      Professional(
+        id: id,
+        placeId: placeId,
+        name: name,
+        role: role,
+        fullRole: fullRole,
+        bio: bio,
+        photoRef: photo,
+        serviceIds: serviceIds,
+        portfolio: portfolio,
+        nextFreeSlot: nextFreeSlot,
+      );
 }
 
 /// A review of a demonstration place, written [daysAgo] days before "now",
@@ -182,10 +167,38 @@ class DemoPlaceProfile {
     isFavorite: isFavorite,
   );
 
-  /// Who attends there, seen from [now].
-  List<Professional> professionals(DateTime now) => [
-    for (final member in team) member.professional(summary.id, now),
-  ];
+  /// Who attends there, seen from [now], each free next when the agenda
+  /// says, with what [booked] takes.
+  List<Professional> professionals(
+    DateTime now, [
+    Iterable<Appointment> booked = const [],
+  ]) => [for (final member in team) professionalOf(member, now, booked)];
+
+  /// [member], free next at the first time the agenda has for the shortest
+  /// of her services; with none of them here, never.
+  Professional professionalOf(
+    DemoProfessional member,
+    DateTime now, [
+    Iterable<Appointment> booked = const [],
+  ]) {
+    final minutes = [
+      for (final service in services)
+        if (member.serviceIds.contains(service.id)) service.durationMinutes,
+    ];
+    return member.professional(
+      summary.id,
+      minutes.isEmpty
+          ? null
+          : DemoAvailability.nextFree(
+              DemoPlaces.timeZone,
+              now,
+              placeId: summary.id,
+              professionalId: member.id,
+              minutes: minutes.reduce(math.min),
+              booked: booked,
+            ),
+    );
+  }
 
   /// The reviews with their summary, seen from [now].
   PlaceReviews placeReviews(DateTime now) => PlaceReviews(
@@ -403,8 +416,6 @@ abstract final class DemoPlaceProfiles {
           'bela-flor-corte',
           'bela-flor-penteado-festa',
         ],
-        slotHour: 15,
-        slotMinute: 0,
         portfolio: [
           PortfolioItem(
             id: 'ana-1',
@@ -469,8 +480,6 @@ abstract final class DemoPlaceProfiles {
           'bela-flor-esmaltacao-gel',
           'bela-flor-pedicure',
         ],
-        slotHour: 16,
-        slotMinute: 30,
         portfolio: [
           PortfolioItem(
             id: 'bianca-1',
@@ -521,9 +530,6 @@ abstract final class DemoPlaceProfiles {
             'exagero.',
         photo: '$_photos/pro-carol.jpg',
         serviceIds: ['bela-flor-design-sobrancelhas'],
-        slotHour: 9,
-        slotMinute: 0,
-        slotToday: false,
       ),
     ],
     starCounts: const [110, 13, 4, 1, 0],
@@ -700,8 +706,6 @@ abstract final class DemoPlaceProfiles {
           'dalia-limpeza-pele',
           'dalia-massagem-relaxante',
         ],
-        slotHour: 17,
-        slotMinute: 15,
       ),
       DemoProfessional(
         id: 'pro-carla',
@@ -714,9 +718,6 @@ abstract final class DemoPlaceProfiles {
           'dalia-pedicure',
           'dalia-escova-modelada',
         ],
-        slotHour: 10,
-        slotMinute: 0,
-        slotToday: false,
       ),
     ],
     starCounts: const [72, 10, 3, 1, 0],
@@ -863,9 +864,6 @@ abstract final class DemoPlaceProfiles {
           'iris-design-sobrancelhas',
           'iris-maquiagem-social',
         ],
-        slotHour: 9,
-        slotMinute: 0,
-        slotToday: false,
       ),
     ],
     starCounts: const [41, 10, 2, 1, 0],

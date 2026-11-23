@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/establishment/data/repositories/demo_place_repository.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
@@ -16,7 +17,10 @@ import 'package:horelia_cliente/features/establishment/ui/view_models/team_view_
 void registerEstablishmentFeature(GetIt getIt) {
   getIt
     ..registerLazySingleton<PlaceRepository>(
-      () => DemoPlaceRepository(getIt<DemoController>()),
+      () => DemoPlaceRepository(
+        getIt<DemoController>(),
+        booked: () => getIt<DemoAppointmentsRepository>().booked,
+      ),
     )
     // The place at `/places/<slug>`.
     ..registerFactoryParam<PlaceViewModel, String, void>(

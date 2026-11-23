@@ -97,6 +97,34 @@ abstract final class DemoAvailability {
     required Iterable<Appointment> booked,
   }) => _Agenda(booked).fit(start, seats, placeId);
 
+  /// The first time, from [nowUtc] to the horizon, when [professionalId] is
+  /// free for [minutes] at [placeId], with what [booked] already takes; null
+  /// when she has none. Booking that time makes the next one the first.
+  static ZonedDateTime? nextFree(
+    EstablishmentTimeZone zone,
+    DateTime nowUtc, {
+    required String placeId,
+    required String professionalId,
+    required int minutes,
+    required Iterable<Appointment> booked,
+  }) {
+    final agenda = _Agenda(booked);
+    final seats = <DemoSeat>[
+      (
+        offset: Duration.zero,
+        minutes: minutes,
+        professionalIds: [professionalId],
+      ),
+    ];
+    final today = ZonedDateTime.fromUtc(nowUtc, zone).startOfDay();
+    for (var ahead = 0; ahead <= horizonDays; ahead++) {
+      for (final slot in slots(today.plusDays(ahead), nowUtc)) {
+        if (agenda.fit(slot, seats, placeId) != null) return slot;
+      }
+    }
+    return null;
+  }
+
   /// How free [day] is, with [free] giving its free times; the times of the
   /// place when null.
   static AvailabilityLevel level(

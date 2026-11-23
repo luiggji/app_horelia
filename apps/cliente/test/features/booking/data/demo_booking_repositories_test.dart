@@ -10,6 +10,7 @@ import 'package:horelia_cliente/features/booking/data/repositories/demo_availabi
 import 'package:horelia_cliente/features/booking/data/repositories/demo_booking_repository.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
+import 'package:horelia_cliente/features/establishment/data/repositories/demo_place_repository.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
@@ -348,6 +349,34 @@ void main() {
       );
       expect(month.levelOf(november(13)), AvailabilityLevel.available);
     });
+  });
+
+  test('a booked time stops being the next free time of who does it', () async {
+    final places = DemoPlaceRepository(demo, booked: () => appointments.booked);
+    Future<ZonedDateTime?> nextOfAna() async =>
+        value(await places.getProfessional('pro-ana-paula')).nextFreeSlot;
+    final first = await nextOfAna();
+    expect(first, november(11, 11));
+
+    final place = value(await places.getPlace('studio-bela-flor'));
+    final escova = value(await places.getServices(place.id))
+        .firstWhere((service) => service.id == 'bela-flor-escova-modelada');
+    final anaPaula = value(await places.getProfessional('pro-ana-paula'));
+    await booking.book(
+      BookingDraft(
+        place: place,
+        lines: [
+          BookingLine(
+            choice: ServiceChoice(service: escova),
+            professional: anaPaula,
+          ),
+        ],
+        start: first,
+      ),
+    );
+
+    expect(await nextOfAna(), isNot(first));
+    expect(await nextOfAna(), november(11, 16, 30));
   });
 
   group('waitlist', () {

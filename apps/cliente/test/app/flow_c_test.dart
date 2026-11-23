@@ -169,14 +169,14 @@ void main() {
       ).location,
     );
     expect(find.text('Ana Paula'), findsOneWidget);
-    expect(find.text('Hoje às 15:00'), findsOneWidget);
-    expect(find.text('Amanhã às 09:00'), findsOneWidget);
+    // The next free time of each comes from the agenda: today at 11:00.
+    expect(find.text('Hoje às 11:00'), findsNWidgets(3));
 
     await tap(tester, find.text(l10n.teamProfileAndPortfolio).first);
     expect(find.byType(ProfessionalView), findsOneWidget);
     expect(find.text('Cabeleireira · cor, mechas e cachos'), findsOneWidget);
     expect(
-      find.text(l10n.professionalNextSlot('hoje às 15:00')),
+      find.text(l10n.professionalNextSlot('hoje às 11:00')),
       findsOneWidget,
     );
 

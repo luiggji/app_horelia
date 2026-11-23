@@ -1,5 +1,6 @@
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_place_details.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
@@ -12,9 +13,14 @@ import 'package:horelia_core/horelia_core.dart';
 /// screens, answered as the scenario of the demo panel says. In the "empty"
 /// scenario a place has no services, team or reviews yet.
 class DemoPlaceRepository implements PlaceRepository {
-  DemoPlaceRepository(this._demo);
+  DemoPlaceRepository(this._demo, {Iterable<Appointment> Function()? booked})
+    : _booked = booked ?? (() => const <Appointment>[]);
 
   final DemoController _demo;
+
+  /// The appointments in memory, which take the time of the team: the next
+  /// free time of each professional comes from the same agenda.
+  final Iterable<Appointment> Function() _booked;
 
   /// What was looked for, or `NotFoundFailure` when it is not there.
   Result<T> _found<T extends Object>(Result<T?> answer) {
@@ -73,7 +79,7 @@ class DemoPlaceRepository implements PlaceRepository {
       _demo.respondList(
         () =>
             DemoPlaceProfiles.byId(placeId)
-                ?.professionals(_demo.clock.nowUtc()) ??
+                ?.professionals(_demo.clock.nowUtc(), _booked()) ??
             const [],
       );
 
@@ -84,7 +90,7 @@ class DemoPlaceRepository implements PlaceRepository {
       for (final profile in DemoPlaceProfiles.all) {
         for (final member in profile.team) {
           if (member.id == id) {
-            return member.professional(profile.summary.id, now);
+            return profile.professionalOf(member, now, _booked());
           }
         }
       }

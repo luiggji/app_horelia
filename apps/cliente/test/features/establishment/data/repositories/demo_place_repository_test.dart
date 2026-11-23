@@ -8,6 +8,8 @@ import 'package:horelia_cliente/features/establishment/domain/entities/review.da
 import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 
+import '../../../../helpers/flow_e_fixtures.dart';
+
 T _value<T>(Result<T> result) => (result as Success<T>).value;
 
 AppFailure _failure<T>(Result<T> result) => (result as Failure<T>).failure;
@@ -150,16 +152,46 @@ void main() {
         'Bianca',
         'Carol',
       ]);
-      expect(team[0].nextFreeSlot, ZonedDateTime.local(zone, 2026, 11, 20, 15));
-      // Carol is only free tomorrow.
-      expect(team[2].nextFreeSlot, ZonedDateTime.local(zone, 2026, 11, 21, 9));
+      // The first free time of the agenda today (a day of few times).
+      for (final member in team) {
+        expect(
+          member.nextFreeSlot,
+          ZonedDateTime.local(zone, 2026, 11, 20, 11),
+          reason: member.name,
+        );
+      }
       expect(team[2].portfolio, isEmpty);
     });
 
-    test('a time that already passed today moves to tomorrow', () async {
+    test('a booked time is not her next free time any more', () async {
+      final zone = EstablishmentTimeZone.saoPaulo;
+      final eleven = ZonedDateTime.local(zone, 2026, 11, 20, 11);
+      final booked = appointmentAt(eleven);
+      final withAna = booked.copyWith(
+        services: [
+          booked.services.first.copyWith(
+            start: eleven,
+            durationMinutes: 60,
+            professionalId: 'pro-ana-paula',
+          ),
+        ],
+      );
+      final agenda = DemoPlaceRepository(demo, booked: () => [withAna]);
+
+      final team = _value(await agenda.getTeam('place-studio-bela-flor'));
+      final ana = _value(await agenda.getProfessional('pro-ana-paula'));
+
+      final next = ZonedDateTime.local(zone, 2026, 11, 20, 16, 30);
+      expect(team.first.nextFreeSlot, next);
+      expect(ana.nextFreeSlot, next);
+      // The others keep 11:00.
+      expect(team[1].nextFreeSlot, eleven);
+    });
+
+    test('a time that already passed today is not offered', () async {
       final late = DemoController(
         latency: Duration.zero,
-        // 15:00 in the city: too late for the 15:00 of Ana Paula.
+        // 15:00 in the city: 11:00 is gone, 16:30 is still ahead.
         clock: FixedClock(DateTime.utc(2026, 11, 20, 18)),
       );
       addTearDown(late.dispose);
@@ -170,7 +202,14 @@ void main() {
 
       expect(
         ana.nextFreeSlot,
-        ZonedDateTime.local(EstablishmentTimeZone.saoPaulo, 2026, 11, 21, 15),
+        ZonedDateTime.local(
+          EstablishmentTimeZone.saoPaulo,
+          2026,
+          11,
+          20,
+          16,
+          30,
+        ),
       );
     });
 
