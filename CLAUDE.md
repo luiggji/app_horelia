@@ -239,7 +239,7 @@ Identidade (fonte: questionário do PRD e mockup do dono):
 - Cores de estado (proposta, todas AA sobre fundo claro): sucesso `#2F6B4F` sobre `#E4F0E8`, alerta `#8A5A0B` sobre `#FBF0DC`, erro `#A3262E` sobre `#FBE9E7`.
 - Logo: `docs/references/logo/` (`horelia-logo.svg` para fundo claro, `horelia-logo-fundo-escuro.svg`, `horelia-simbolo.svg` para o ícone do app). O símbolo é a versão v3a, entregue pelo dono em 20/11/2026: contorno claro e ponteiros dentro do mostrador, sem atravessar as pétalas. Todas as imagens da marca (kit de design, `horelia_ui`, ícone, favicon e splash) saem dele com `node tools/design/build_brand.cjs`; trocar o símbolo é trocar o SVG e rodar o script. Acabamento de gráfica e versão de uma cor ficam para um designer. Nunca redesenhar nem distorcer o logo no código.
 - Marca dentro do app (decisão do dono): nos topos e na tela de entrar aparece só o nome "Horélia", sem o símbolo. O símbolo fica no ícone do app, na splash, no carregamento e no exemplo de notificação.
-- Ícone do app: símbolo sobre fundo ameixa, ocupando 82% da moldura. O fundo troca numa constante de `tools/design/build_brand.cjs`.
+- Ícone do app: símbolo sobre fundo rosé claro (escolha do dono; o ameixa foi recusado), ocupando 82% da moldura. O fundo troca numa constante de `tools/design/build_brand.cjs`.
 - Rodapé: ação fixa embaixo usa `HoreliaSpacing.bottomAction(context)` e nunca encosta na borda da tela (`docs/design/design-system.md`, seção 5c).
 - Identidade do salão (decidido, opção B; regras em `DS-02 Identidade do salão`): o salão escolhe **logo, capa, uma cor e uma frase**. No topo do perfil a capa aparece inteira, com o logo (círculo branco com anel na cor do salão), o nome em branco e a frase. **A cor nunca preenche banner, faixa nem área grande:** aparece só em detalhes, como o anel do logo e das fotos da equipe, o marcador das categorias, a borda da resposta do salão nas avaliações, a frase na aba Sobre e um filete no cartão do agendamento. **Botões, seleção, abas, chips e navegação são sempre da paleta Horélia.** As iniciais do salão são escritas na cor dele sobre branco; se a cor não der leitura, o sistema escurece o tom.
 - Fonte da verdade visual: telas da **v2** no Claude Design (canvas "Horélia · telas do app da cliente", páginas "V2"; código em `docs/design/fontes/claude-design-v2/`) + tokens em `horelia_ui`. A v1 (Stitch e Claude Design) fica só como referência (`docs/design/curadoria.md`).
@@ -344,7 +344,8 @@ Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supab
 - Exclusão de conta dentro do app (exigência Apple e Google); anonimiza e guarda o financeiro pelo prazo legal.
 - Horélia é **controladora** dos dados da conta da cliente e **operadora** do que o salão registra (ficha, anamnese). (provisório: validar com advogado)
 - Consentimento de marketing por canal, separado do cadastro. Foto de cliente só com autorização registrada.
-- Menores de 18 não têm conta própria. Dado de saúde (anamnese) é dado sensível.
+- Sem idade mínima para ter conta e agendar, e sem caixa de idade no cadastro (decisão do dono em 23/11/2026). (provisório: validar com advogado o tratamento de dados de menores)
+- Dado de saúde (anamnese) é dado sensível.
 - Antes de cada release: revisão de segurança (RLS, chaves, permissões, OWASP) com as skills da seção 14.
 
 ## 14. Skills: quando usar cada uma

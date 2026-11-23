@@ -272,10 +272,10 @@ O dono instalou o app no celular e pediu estes ajustes. Valem para todas as tela
 | Assunto | Definição |
 |---|---|
 | Marca dentro do app | nos topos (`HBrandBar`) e na tela de entrar aparece só o nome "Horélia". O símbolo fica no ícone do app, na splash, no carregamento e no exemplo de notificação |
-| Ícone do app | símbolo sobre fundo ameixa em degradê, ocupando 82% da moldura (antes 62%), com folga na máscara redonda. O fundo é uma constante em `tools/design/build_brand.cjs` (`ICON_BACKGROUND`) |
+| Ícone do app | símbolo sobre fundo rosé claro em degradê (o dono recusou o ameixa), ocupando 82% da moldura (antes 62%), com folga na máscara redonda. O fundo é uma constante em `tools/design/build_brand.cjs` (`ICON_BACKGROUND`) |
 | Splash (`HSplash`) | a splash do sistema mostra só o símbolo de 144 no centro; o app abre desse mesmo quadro: o símbolo sobe para o lugar enquanto o nome, a frase e a barrinha aparecem (700 ms, `HoreliaMotion.splashOpening`). Fica no mínimo 2 s e a primeira tela entra esmaecendo (360 ms, `HoreliaMotion.screenFade`). Com "reduzir movimento", tudo aparece parado |
 | Rodapé | ação fixa embaixo nunca encosta na borda: `HoreliaSpacing.bottomAction(context)` deixa 24 quando o aparelho não reserva nada, 34 quando reserva até 34 (`HoreliaSizes.gestureArea`, o celular das pranchas) e o valor do aparelho acima disso. Vale em telas, folhas e na barra de ação |
-| Cadastro | saiu a caixa "Quero receber novidades e ofertas" |
+| Cadastro | saíram as duas caixas de marcar: "Quero receber novidades e ofertas" e "Tenho 18 anos ou mais". Não há idade mínima; o aceite dos termos é a frase da tela de entrar |
 
 ## 6. Falta definir
 

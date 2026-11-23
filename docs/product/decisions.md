@@ -166,7 +166,9 @@ O dono revisou 39 das 41 telas (detalhes em `docs/design/curadoria.md`). Decisõ
 | Escolha da profissional | Um serviço por tela, com cartões grandes, como no AppBarber: primeiro o serviço, depois só as profissionais que fazem aquele serviço. | ✅ |
 | Escolha do dia | Calendário do mês inteiro, com bolinha de vagas em cada dia, no lugar da fila de sete dias. | ✅ |
 | Agendar pelo portfólio | Cada foto do portfólio da profissional é ligada a um serviço. Ao tocar, abre a foto com "Agendar este serviço", já com serviço e profissional escolhidos. | 🟡 confirmar na spec |
-| Salão que confirma à mão | A cliente vê "Pedido enviado" e o horário fica reservado enquanto o salão responde. | ❓ Q20 |
+| Agendamento direto | Com a agenda livre, o horário é marcado na hora, sem aprovação do salão: automatizar é o que a Horélia vende (dono, 23/11/2026). | ✅ |
+| Salão que confirma à mão | A V2 tem a variação "Pedido enviado", com o horário reservado enquanto o salão responde. O dono não quer aprovação a cada agendamento; falta decidir se esse modo sai do MVP ou fica como opção desligada. | ❓ Q20 |
+| Idade mínima | Não há. Qualquer pessoa cria conta e agenda, e a caixa "Tenho 18 anos ou mais" saiu do cadastro (dono, 23/11/2026). Validar com advogado o tratamento de dados de menores. | ✅ |
 
 **Como a gestão funciona sem pagamento no app:** ao fim do atendimento, a profissional
 ou a dona toca em "Concluir" e registra a forma de pagamento e o valor (ou marca
