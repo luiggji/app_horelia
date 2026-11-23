@@ -191,6 +191,19 @@ void main() {
     ],
   );
 
+  test('does nothing once the screen is gone', () async {
+    final viewModel = build();
+    await viewModel.close();
+
+    await viewModel.load();
+    viewModel
+      ..toggleDay(november(16))
+      ..togglePeriod(DayPart.evening);
+
+    expect(await viewModel.join(), WaitlistJoin.ignored);
+    verifyNever(() => places.getPlace(any()));
+  });
+
   blocTest<WaitlistViewModel, WaitlistState>(
     'does not join with no day or no part of the day marked',
     build: build,

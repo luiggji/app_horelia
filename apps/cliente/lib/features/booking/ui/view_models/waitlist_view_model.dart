@@ -43,6 +43,7 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
   /// Loads the place, the services of the link and the days to offer, also
   /// to try again.
   Future<void> load() async {
+    if (isClosed) return;
     emit(const WaitlistState.loading());
     final Place place;
     switch (await _places.getPlace(slug)) {
@@ -100,7 +101,7 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
   /// Marks or unmarks a day.
   void toggleDay(ZonedDateTime day) {
     final current = state;
-    if (current is! WaitlistReady || current.submitting) return;
+    if (isClosed || current is! WaitlistReady || current.submitting) return;
     final days = [...current.days];
     if (!days.remove(day)) days.add(day);
     emit(current.copyWith(days: days, failure: null));
@@ -109,7 +110,7 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
   /// Marks or unmarks a part of the day.
   void togglePeriod(DayPart period) {
     final current = state;
-    if (current is! WaitlistReady || current.submitting) return;
+    if (isClosed || current is! WaitlistReady || current.submitting) return;
     final periods = [...current.periods];
     if (!periods.remove(period)) periods.add(period);
     emit(current.copyWith(periods: periods, failure: null));
@@ -118,7 +119,10 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
   /// "Entrar na lista de espera".
   Future<WaitlistJoin> join() async {
     final before = state;
-    if (before is! WaitlistReady || before.submitting || !before.canJoin) {
+    if (isClosed ||
+        before is! WaitlistReady ||
+        before.submitting ||
+        !before.canJoin) {
       return WaitlistJoin.ignored;
     }
     emit(before.copyWith(submitting: true, failure: null));
