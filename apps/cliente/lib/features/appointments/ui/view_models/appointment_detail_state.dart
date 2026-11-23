@@ -16,6 +16,10 @@ sealed class AppointmentDetailState with _$AppointmentDetailState {
   const factory AppointmentDetailState.success({
     required Appointment appointment,
 
+    /// Whether she can still cancel or move it within the notice the place
+    /// asks for; after it, the screen says so and suggests rescheduling.
+    @Default(true) bool withinNotice,
+
     /// Telling the place she is coming.
     @Default(false) bool confirming,
 

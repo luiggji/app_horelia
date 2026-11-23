@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -8,7 +9,7 @@ import 'package:horelia_core/horelia_core.dart';
 /// One appointment (CLI-41). It loads again when the appointment changes on
 /// another screen: rescheduled, a new reminder, cancelled.
 class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
-  AppointmentDetailViewModel(this._appointments, this._id)
+  AppointmentDetailViewModel(this._appointments, this._clock, this._id)
     : super(const AppointmentDetailState.initial()) {
     _changes = _appointments.watchChanges().listen(
       (_) => unawaited(_refresh()),
@@ -16,8 +17,18 @@ class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
   }
 
   final AppointmentsRepository _appointments;
+  final Clock _clock;
   final String _id;
   late final StreamSubscription<void> _changes;
+
+  bool _withinNotice(Appointment appointment) =>
+      appointment.isWithinNotice(_clock.nowUtc());
+
+  AppointmentDetailState _showing(Appointment appointment) =>
+      AppointmentDetailState.success(
+        appointment: appointment,
+        withinNotice: _withinNotice(appointment),
+      );
 
   @override
   Future<void> close() async {
@@ -31,9 +42,7 @@ class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
     final result = await _appointments.get(_id);
     if (isClosed) return;
     emit(switch (result) {
-      Success(:final value) => AppointmentDetailState.success(
-        appointment: value,
-      ),
+      Success(:final value) => _showing(value),
       Failure(:final failure) => AppointmentDetailState.failure(failure),
     });
   }
@@ -46,9 +55,7 @@ class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
     final result = await _appointments.confirmAttendance(_id);
     if (isClosed) return;
     emit(switch (result) {
-      Success(:final value) => AppointmentDetailState.success(
-        appointment: value,
-      ),
+      Success(:final value) => _showing(value),
       Failure(:final failure) => before.copyWith(
         confirming: false,
         actionFailure: failure,
@@ -66,7 +73,12 @@ class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
     final current = state;
     if (current is! AppointmentDetailSuccess || current.confirming) return;
     if (result case Success(:final value)) {
-      emit(current.copyWith(appointment: value));
+      emit(
+        current.copyWith(
+          appointment: value,
+          withinNotice: _withinNotice(value),
+        ),
+      );
     }
   }
 }

@@ -31,15 +31,12 @@ class AppointmentDetailView extends StatelessWidget {
       unawaited(viewModel.load());
       return viewModel;
     },
-    child: AppointmentDetailContent(clock: getIt<Clock>()),
+    child: const AppointmentDetailContent(),
   );
 }
 
 class AppointmentDetailContent extends StatelessWidget {
-  const AppointmentDetailContent({required this.clock, super.key});
-
-  /// "Now", to say whether the notice to cancel is over.
-  final Clock clock;
+  const AppointmentDetailContent({super.key});
 
   void _back(BuildContext context) =>
       context.canPop() ? context.pop() : const AppointmentsRoute().go(context);
@@ -70,7 +67,7 @@ class AppointmentDetailContent extends StatelessWidget {
               l10n,
               failure,
             ),
-            AppointmentDetailSuccess() => _Body(state: state, clock: clock),
+            AppointmentDetailSuccess() => _Body(state: state),
           },
           bottomNavigationBar: appointment == null
               ? null
@@ -189,10 +186,9 @@ class AppointmentDetailContent extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.state, required this.clock});
+  const _Body({required this.state});
 
   final AppointmentDetailSuccess state;
-  final Clock clock;
 
   @override
   Widget build(BuildContext context) {
@@ -312,7 +308,7 @@ class _Body extends StatelessWidget {
               0,
             ),
             child: Text(
-              appointment.isWithinNotice(clock.nowUtc())
+              state.withinNotice
                   ? l10n.appointmentChangeUntil(
                       formatDeadlineDay(l10n, appointment.freeCancelUntil),
                       formatClock(appointment.freeCancelUntil),

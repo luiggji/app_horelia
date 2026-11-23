@@ -143,7 +143,7 @@ void main() {
           _Detail(),
           AppointmentDetailState.success(appointment: appointment),
         ),
-        AppointmentDetailContent(clock: _clock),
+        const AppointmentDetailContent(),
       );
 
   group('flow E pages', () {

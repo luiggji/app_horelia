@@ -235,7 +235,9 @@ void main() {
   testWidgets('after the notice, it says so and suggests rescheduling', (
     tester,
   ) async {
-    showAppointment(today);
+    show(
+      AppointmentDetailState.success(appointment: today, withinNotice: false),
+    );
     await open(tester);
 
     expect(find.text(l10n.appointmentNoticePassed(24)), findsOneWidget);

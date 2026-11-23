@@ -32,7 +32,7 @@ void registerAppointmentsFeature(GetIt getIt) {
       (tab, _) => AppointmentsViewModel(getIt(), getIt(), tab: tab),
     )
     ..registerFactoryParam<AppointmentDetailViewModel, String, void>(
-      (id, _) => AppointmentDetailViewModel(getIt(), id),
+      (id, _) => AppointmentDetailViewModel(getIt(), getIt(), id),
     )
     ..registerFactoryParam<CancelViewModel, String, Appointment?>(
       (id, appointment) =>

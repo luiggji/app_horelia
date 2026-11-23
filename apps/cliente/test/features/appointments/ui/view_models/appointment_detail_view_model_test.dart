@@ -29,7 +29,7 @@ void main() {
   tearDown(() => changes.close());
 
   AppointmentDetailViewModel build() =>
-      AppointmentDetailViewModel(appointments, friday.id);
+      AppointmentDetailViewModel(appointments, wednesday, friday.id);
 
   final confirmed = friday.copyWith(
     status: AppointmentStatus.attendanceConfirmed,
@@ -49,6 +49,42 @@ void main() {
     expect: () => [
       const AppointmentDetailState.loading(),
       AppointmentDetailState.success(appointment: friday),
+    ],
+  );
+
+  blocTest<AppointmentDetailViewModel, AppointmentDetailState>(
+    'says when the notice to cancel is over',
+    setUp: () =>
+        when(() => appointments.get(today.id))
+            .thenAnswer((_) async => Success(today)),
+    // Today at 16:00, seen at 10:00: less than the 24 hours the place asks.
+    build: () => AppointmentDetailViewModel(appointments, wednesday, today.id),
+    act: (viewModel) => viewModel.load(),
+    expect: () => [
+      const AppointmentDetailState.loading(),
+      AppointmentDetailState.success(appointment: today, withinNotice: false),
+    ],
+  );
+
+  blocTest<AppointmentDetailViewModel, AppointmentDetailState>(
+    'sees the notice end when the appointment is moved closer',
+    build: build,
+    act: (viewModel) async {
+      await viewModel.load();
+      // Rescheduled on another screen to this afternoon.
+      when(() => appointments.get(friday.id)).thenAnswer(
+        (_) async =>
+            Success(friday.copyWith(freeCancelUntil: today.freeCancelUntil)),
+      );
+      changes.add(null);
+      await pumpEventQueue();
+    },
+    skip: 2,
+    expect: () => [
+      AppointmentDetailState.success(
+        appointment: friday.copyWith(freeCancelUntil: today.freeCancelUntil),
+        withinNotice: false,
+      ),
     ],
   );
 
