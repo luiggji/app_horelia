@@ -11,6 +11,7 @@ import 'package:horelia_cliente/app/shell/not_found_view.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/appointment_detail_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
@@ -461,5 +462,17 @@ void main() {
       expect(find.text(l10n.bookingNoServicesTitle), findsOneWidget);
       expect(find.text(l10n.bookingPlaceMissingTitle), findsNothing);
     });
+  });
+
+  testWidgets('the result of a visit already done opens the visit itself', (
+    tester,
+  ) async {
+    await openAt(
+      tester,
+      const BookingDoneRoute(id: DemoAppointments.pastManicureId).location,
+    );
+
+    expect(find.text(l10n.bookingDoneTitle), findsNothing);
+    expect(find.byType(AppointmentDetailView), findsOneWidget);
   });
 }

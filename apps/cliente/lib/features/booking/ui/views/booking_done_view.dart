@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/external_link_notice.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
@@ -39,56 +40,58 @@ class BookingDoneView extends StatelessWidget {
 class BookingDoneContent extends StatelessWidget {
   const BookingDoneContent({super.key});
 
+  /// Only a booked time still to come says "Horário marcado!". Any other
+  /// appointment the address names (an old link, one already cancelled or
+  /// done, one whose presence she confirmed) opens on its own screen.
+  static bool _isBooked(AppointmentDetailState state) =>
+      state is AppointmentDetailSuccess &&
+      state.appointment.status == AppointmentStatus.confirmed;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<AppointmentDetailViewModel, AppointmentDetailState>(
+    return BlocConsumer<AppointmentDetailViewModel, AppointmentDetailState>(
+      listenWhen: (_, now) =>
+          now is AppointmentDetailSuccess && !_isBooked(now),
+      listener: (context, state) {
+        if (state is AppointmentDetailSuccess) {
+          AppointmentRoute(id: state.appointment.id).pushReplacement(context);
+        }
+      },
       builder: (context, state) => Scaffold(
         body: HGlowBackground(
           child: SafeArea(
             bottom: false,
             child: switch (state) {
-              AppointmentDetailInitial() || AppointmentDetailLoading() =>
-                Center(child: HBrandLoader(semanticLabel: l10n.loading)),
-              AppointmentDetailFailure(:final failure) => Center(
+              AppointmentDetailSuccess(:final appointment)
+                  when _isBooked(state) =>
+                _Done(appointment: appointment),
+              AppointmentDetailInitial() ||
+              AppointmentDetailLoading() ||
+              AppointmentDetailSuccess() => Center(
+                child: HBrandLoader(semanticLabel: l10n.loading),
+              ),
+              AppointmentDetailFailure(failure: NotFoundFailure()) => Center(
                 child: SingleChildScrollView(
-                  child: _failure(context, l10n, failure),
+                  child: HStateView(
+                    icon: HoreliaIcons.calendar,
+                    title: l10n.appointmentNotFoundTitle,
+                    message: l10n.appointmentNotFoundMessage,
+                    actionLabel: l10n.appointmentsSeeMine,
+                    onAction: () => const AppointmentsRoute().go(context),
+                  ),
                 ),
               ),
-              AppointmentDetailSuccess(:final appointment) => _Done(
-                appointment: appointment,
+              // A guest is invited to sign in, and it loads again after.
+              AppointmentDetailFailure(:final failure) => FailureView(
+                failure: failure,
+                onRetry: context.read<AppointmentDetailViewModel>().load,
               ),
             },
           ),
         ),
-        bottomNavigationBar: state is AppointmentDetailSuccess
-            ? const _Actions()
-            : null,
+        bottomNavigationBar: _isBooked(state) ? const _Actions() : null,
       ),
-    );
-  }
-
-  Widget _failure(
-    BuildContext context,
-    AppLocalizations l10n,
-    AppFailure failure,
-  ) {
-    if (failure is NotFoundFailure || failure is UnauthenticatedFailure) {
-      return HStateView(
-        icon: HoreliaIcons.calendar,
-        title: l10n.appointmentNotFoundTitle,
-        message: l10n.appointmentNotFoundMessage,
-        actionLabel: l10n.appointmentsSeeMine,
-        onAction: () => const AppointmentsRoute().go(context),
-      );
-    }
-    final message = failureMessage(l10n, failure);
-    return HStateView(
-      icon: message.icon,
-      title: message.title,
-      message: message.message,
-      actionLabel: l10n.tryAgain,
-      onAction: context.read<AppointmentDetailViewModel>().load,
     );
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
@@ -108,6 +110,50 @@ void main() {
 
       await tap(tester, find.text(l10n.appointmentDirections));
       expect(routeShown('place ${booked.place.slug}'), findsOneWidget);
+    });
+
+    for (final status in [
+      AppointmentStatus.attendanceConfirmed,
+      AppointmentStatus.completed,
+      AppointmentStatus.cancelledByClient,
+    ]) {
+      testWidgets('opens an appointment that is ${status.name} on its screen', (
+        tester,
+      ) async {
+        whenListen(
+          viewModel,
+          Stream.value(
+            AppointmentDetailState.success(
+              appointment: booked.copyWith(status: status),
+            ),
+          ),
+          initialState: const AppointmentDetailState.loading(),
+        );
+        final router = await open(tester);
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.bookingDoneTitle), findsNothing);
+        expect(routeShown('appointment novo'), findsOneWidget);
+        // In place of the result: back does not return to it.
+        expect(router.canPop(), isFalse);
+      });
+    }
+
+    testWidgets('invites a guest to sign in and loads again after', (
+      tester,
+    ) async {
+      show(const AppointmentDetailState.failure(UnauthenticatedFailure()));
+      final router = await open(tester);
+      clearInteractions(viewModel);
+
+      expect(find.byType(AccountOnlyView), findsOneWidget);
+      expect(find.text(l10n.appointmentNotFoundTitle), findsNothing);
+      await tap(tester, find.text(l10n.signInOrCreate));
+      expect(routeShown('sign-in'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+
+      verify(() => viewModel.load()).called(1);
     });
 
     testWidgets('leads to Agendamentos and to Início', (tester) async {
