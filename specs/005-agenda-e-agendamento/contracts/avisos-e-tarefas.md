@@ -1,0 +1,150 @@
+# Contrato: avisos, tarefas agendadas, fila e tempo real
+
+Como os avisos nascem, saem e ficam registrados, quais tarefas o `pg_cron` roda, o que vai
+para a fila `pgmq` e quais sinais o Realtime manda. Decisões em
+[research.md](../research.md) (R13 a R18); tabelas em
+[data-model.md](../data-model.md#avisos-tipo-quem-recebe-e-quando).
+
+## Ordem dos canais (Q2)
+
+| Ordem | Canal | Quando liga | O que precisa |
+|---|---|---|---|
+| 1 | lista do app (CLI-51) | sempre, desde a primeira migration | nada |
+| 2 | e-mail | quando o dono liga, depois do domínio confirmado no Resend | domínio, chave de envio nos segredos das functions, segredo no Vault |
+| 3 | WhatsApp | antes de abrir o beta para muitos salões | conta da Meta, modelos aprovados, franquia (Q14); spec de notificações |
+| 4 | push | spec de notificações (EP-07) | Firebase; no iPhone, a conta da Apple |
+
+Os canais 3 e 4 já existem no tipo `delivery_channel` e em `private.notification_channels`,
+desligados: entrar com eles não muda a agenda.
+
+## Ciclo de um aviso
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant RPC as Função (book, cancel...)
+  participant DB as Triggers e tabelas
+  participant Cron as pg_cron (a cada minuto)
+  participant EF as Edge Function dispatch-notifications
+  participant R as Resend
+  participant App as App da cliente
+  RPC->>DB: muda o agendamento
+  DB->>DB: notifications (scheduled, deliver_at) e cancela o que não vale mais
+  Cron->>DB: deliver_due_notifications()
+  DB->>DB: delivered, título e texto em pt-BR, sinal client:<id>
+  DB-->>App: sinal (Realtime) e o app busca a lista
+  DB->>DB: notification_deliveries (email, queued), se o canal está ligado
+  Cron->>EF: pg_net, só se há envio pendente (endereço e segredo no Vault)
+  EF->>DB: claim_notification_deliveries(limit)
+  EF->>R: POST /emails com Idempotency-Key = id do envio
+  EF->>DB: finish_notification_delivery(id, sent ou failed, código)
+```
+
+## Funções internas (`private`, sem acesso pela API)
+
+| Função | Faz |
+|---|---|
+| `notify(p_kind, p_establishment_id, p_recipient_profile_id, p_appointment_id, p_waitlist_entry_id, p_deliver_at, p_payload, p_dedupe_key)` | grava um aviso; `dedupe_key` repetida não grava de novo; com `deliver_at` já vencido (o "Horário confirmado", por exemplo), entrega na lista do app na mesma transação, e a tarefa do minuto cuida só dos canais de fora |
+| `schedule_reminder(p_appointment_id, p_now)` | cancela o lembrete agendado e grava o novo pela regra da Q8 (research R15) |
+| `quiet_hours_adjust(p_establishment_id, p_target, p_event_local_date, p_now)` | aplica o silêncio das 21h às 8h no fuso do salão, com a exceção do mesmo dia |
+| `notification_text(p_kind, p_payload, p_timezone)` | título e texto em pt-BR para a lista do app |
+| `deliver_due_notifications(p_now)` | a tarefa do minuto (abaixo) |
+| `kick_notification_dispatch()` | chama a Edge Function por `pg_net` com o endereço e o segredo do Vault; sem segredo, não faz nada |
+| `process_agenda_openings(p_now)` | a rodada da lista de espera (research R16) |
+| `offer_waitlist_entry(p_entry_id, p_now)` | confere uma entrada e grava o aviso se houver vaga nova |
+| `auto_close_appointments(p_now)` | fechamento automático (Q4) e o aviso das 21h ao salão |
+| `purge_notification_deliveries(p_now)` | apaga envios com mais de 90 dias |
+
+## Funções da `service_role` (para a Edge Function)
+
+### `public.claim_notification_deliveries(p_limit int default 20) returns jsonb`
+
+- `GRANT EXECUTE` só para `service_role`.
+- Pega até `p_limit` envios `queued` com `next_attempt_at` vencido, em ordem sorteada
+  (ninguém da mesma rodada é favorecida), com `for update skip locked`, e marca como
+  `sending`.
+- Confere o teto diário do canal: passou, marca `skipped` com `daily_cap` e não devolve.
+- Devolve, para cada um: `delivery_id`, `channel`, `kind`, o endereço (e-mail confirmado da
+  conta em `auth.users`, ou o `contact_email` do salão em `establishments_private`), o
+  `payload` e o fuso do salão. Sem endereço: `skipped` com `no_address`.
+
+### `public.finish_notification_delivery(p_delivery_id uuid, p_status text, p_provider_message_id text default null, p_error_code text default null) returns void`
+
+- `sent`: grava `sent_at` e o id do Resend.
+- `failed`: soma a tentativa; volta para `queued` com a espera seguinte (1, 2, 4, 8, 16
+  min); na sexta, fica `failed`.
+- O `p_error_code` é curto e sem dado pessoal (`resend_429`, `resend_5xx`, `timeout`).
+
+## Edge Function `dispatch-notifications`
+
+Segue as regras comuns do [contrato da spec 003](../../003-conta-e-acesso/contracts/edge-functions.md)
+(`zod`, `supabase-js` com a `service_role`, sem dado pessoal no log, segredos nos segredos
+das functions, `verify_jwt = false` com segredo próprio, `deno test` espionando o console).
+
+- **Quem chama**: só a tarefa do minuto, por `pg_net`.
+- **Autenticação**: cabeçalho `x-horelia-dispatch-secret` igual a
+  `NOTIFICATIONS_DISPATCH_SECRET`, comparado em tempo constante; sem ou errado: 401.
+- **Corpo**: `{ "limit"?: 1 a 50 }`, padrão 20.
+- **Faz**, para cada envio de `claim_notification_deliveries`:
+  - `email`: monta o modelo do `kind` (pt-BR, hora no fuso do salão) e chama
+    `POST https://api.resend.com/emails` com `Idempotency-Key` igual ao `delivery_id`; 2xx
+    vira `sent`; 429 e 5xx viram `failed` com o código; 4xx de endereço vira `failed`
+    final (`resend_4xx`);
+  - `whatsapp` e `push`: não são criados enquanto o canal estiver desligado; se chegarem,
+    `skipped` com `not_configured`.
+- **Devolve**: `{ "sent": n, "failed": m, "skipped": k }`. Uma falha não derruba as outras.
+- **Segredos**:
+
+  | Segredo | Para quê | Quando |
+  |---|---|---|
+  | `NOTIFICATIONS_DISPATCH_SECRET` | o mesmo valor guardado no Vault (`notifications_dispatch_secret`) | quando ligar o e-mail |
+  | `RESEND_API_KEY` | chave de envio do Resend, restrita ao domínio | quando ligar o e-mail |
+  | `NOTIFICATIONS_FROM` | remetente ("Horélia <avisos@...>") | quando ligar o e-mail |
+  | `NEGOCIOS_WEB_URL` | o endereço da agenda na web, para o e-mail ao salão | quando a web estiver publicada |
+
+- **Modelos**: `supabase/functions/dispatch-notifications/templates/<kind>.ts`, um por tipo
+  do [data-model.md](../data-model.md#avisos-tipo-quem-recebe-e-quando). Sem recado, sem
+  dado de outra cliente, sem motivo interno, sem link para o app (research R17).
+
+## Tarefas do `pg_cron`
+
+| Nome | Agenda (UTC) | Chama |
+|---|---|---|
+| `agenda-deliver-notifications` | `* * * * *` | `private.deliver_due_notifications()` e, se há envio, `private.kick_notification_dispatch()` |
+| `agenda-waitlist-openings` | `* * * * *` | `private.process_agenda_openings()` |
+| `agenda-auto-close` | `7 * * * *` | `private.auto_close_appointments()` |
+| `agenda-purge-deliveries` | `23 4 * * *` | `private.purge_notification_deliveries()` |
+
+- Cada uma pega um `pg_try_advisory_lock` próprio e sai se outra execução ainda está
+  rodando.
+- O `kick` usa os segredos do Vault `notifications_dispatch_url` e
+  `notifications_dispatch_secret`. Sem eles, só a lista do app funciona, e nada falha.
+- Nos testes, as funções são chamadas direto, com `p_now` fixo.
+
+## Fila `pgmq` `agenda_openings`
+
+| Quem escreve | Mensagem |
+|---|---|
+| trigger em `agenda_blocks` (bloco ativo que deixa de valer) | `{ establishment_id, local_date (de cada dia que o bloco tocava), reason: "block_released" }` |
+| triggers nas tabelas da 004 (jornada, horário do salão, fechamento, feriado, profissional ou serviço reativado, quem faz o quê) | `{ establishment_id, local_date ou null (todos os dias do horizonte), reason }` |
+
+- Lida por `process_agenda_openings`: até 100 mensagens por rodada, com 60 s de
+  invisibilidade (se a tarefa cair no meio, a mensagem volta); arquivada depois da rodada.
+- Mensagem de salão que não está `approved`: arquivada sem rodada.
+
+## Sinais do tempo real
+
+Mandados por `realtime.send(payload, event, topic, private => true)` nos triggers, depois
+de cada mudança. Payload só com tipos, ids e dias locais (research R13).
+
+| Tópico | Evento | Payload | Quando |
+|---|---|---|---|
+| `client:<profile_id>` | `appointments_changed` | `{ "appointment_id" }` | criar, remarcar, cancelar (por qualquer lado), presença, fechar |
+| `client:<profile_id>` | `waitlist_changed` | `{ "entry_id" }` | entrar, sair, atendida, tirada |
+| `client:<profile_id>` | `notifications_changed` | `{}` | aviso entregue, lido |
+| `agenda:<establishment_id>` | `agenda_changed` | `{ "dates": ["2026-11-27"], "staff_member_ids": [...] }` | qualquer mudança em agendamento ou bloco do salão, e bloco da mesma profissional em outro salão |
+| `agenda:<establishment_id>:<staff_member_id>` | `agenda_changed` | o mesmo | a mudança toca a agenda daquela profissional |
+
+O app, ao receber, busca de novo só o que está na tela (com espera de 300 ms para juntar
+sinais seguidos). Ao reconectar o canal ou voltar ao primeiro plano, busca de novo mesmo
+sem sinal (FR-033).
