@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:horelia_ui/src/components/checkbox.dart';
+import 'package:horelia_ui/src/components/option.dart';
 import 'package:horelia_ui/src/components/pressable.dart';
-import 'package:horelia_ui/src/icons/horelia_icons.dart';
 import 'package:horelia_ui/src/tokens/horelia_colors.dart';
-import 'package:horelia_ui/src/tokens/horelia_motion.dart';
+import 'package:horelia_ui/src/tokens/horelia_shadows.dart';
 import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 import 'package:horelia_ui/src/tokens/horelia_spacing.dart';
 import 'package:horelia_ui/src/tokens/horelia_text_scale.dart';
@@ -19,7 +20,10 @@ enum HOptionKind {
 
 /// A choice in a list (DS-03, CLI-21): the mark, the name and, on the right,
 /// what it changes, such as the time and the price of a hair length. Put the
-/// rows of one question inside an `HListGroup`.
+/// rows of one question inside an `HListGroup`, or use [HOptionGroup] for a
+/// plain list of names.
+///
+/// The whole row answers the tap; a chosen single choice is in plum 600.
 class HOptionRow extends StatelessWidget {
   /// Creates the row.
   const HOptionRow({
@@ -29,6 +33,8 @@ class HOptionRow extends StatelessWidget {
     this.kind = HOptionKind.radio,
     this.detail,
     this.value,
+    this.markAtEnd = false,
+    this.horizontalPadding = HoreliaSpacing.s16,
     super.key,
   });
 
@@ -49,6 +55,14 @@ class HOptionRow extends StatelessWidget {
 
   /// What it costs, in bold on the right: "R$ 220,00".
   final String? value;
+
+  /// The mark at the end of the row instead of before the name, as in the
+  /// list of CLI-46.
+  final bool markAtEnd;
+
+  /// The space on both sides: 16 inside a group, none where the screen
+  /// already gives the margin.
+  final double horizontalPadding;
 
   static const double _mark = 22;
 
@@ -75,6 +89,12 @@ class HOptionRow extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           );
+    final mark = ExcludeSemantics(
+      child: switch (kind) {
+        HOptionKind.radio => HRadioMark(selected: selected),
+        HOptionKind.check => HCheckMark(selected: selected, size: _mark),
+      },
+    );
     return HPressable(
       onPressed: onPressed,
       checked: selected,
@@ -83,17 +103,22 @@ class HOptionRow extends StatelessWidget {
         constraints: const BoxConstraints(
           minHeight: HoreliaSizes.listRowTwoLines,
         ),
-        color: states.contains(WidgetState.pressed)
-            ? colors.ink.withValues(alpha: 0.04)
-            : null,
-        padding: const EdgeInsets.symmetric(
-          horizontal: HoreliaSpacing.s16,
+        decoration: BoxDecoration(
+          color: states.contains(WidgetState.pressed)
+              ? colors.ink.withValues(alpha: 0.04)
+              : null,
+          boxShadow: states.contains(WidgetState.focused)
+              ? HoreliaShadows.focusRing
+              : null,
+        ),
+        padding: EdgeInsets.symmetric(
+          horizontal: horizontalPadding,
           vertical: HoreliaSpacing.s8,
         ),
         child: Row(
           spacing: HoreliaSpacing.s12,
           children: [
-            _Mark(kind: kind, selected: selected, size: _mark),
+            if (!markAtEnd) mark,
             Expanded(
               child: Text(
                 label,
@@ -107,7 +132,7 @@ class HOptionRow extends StatelessWidget {
                 ),
               ),
             ),
-            if (stacked)
+            if (stacked && (detailText != null || valueText != null))
               Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -125,52 +150,10 @@ class HOptionRow extends StatelessWidget {
                   child: valueText,
                 ),
             ],
+            if (markAtEnd) mark,
           ],
         ),
       ),
-    );
-  }
-}
-
-class _Mark extends StatelessWidget {
-  const _Mark({required this.kind, required this.selected, required this.size});
-
-  final HOptionKind kind;
-  final bool selected;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = HoreliaColors.of(context);
-    final radio = kind == HOptionKind.radio;
-    return AnimatedContainer(
-      duration: HoreliaMotion.of(context, HoreliaMotion.stateChange),
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: radio ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: radio ? null : const BorderRadius.all(Radius.circular(7)),
-        color: selected && !radio
-            ? colors.raspberry
-            : colors.raspberry.withValues(alpha: 0),
-        border: Border.all(
-          color: selected ? colors.raspberry : colors.taupe,
-          width: HoreliaSizes.strokeEmphasis,
-        ),
-      ),
-      child: !selected
-          ? null
-          : radio
-          ? Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: colors.raspberry,
-              ),
-            )
-          : Icon(HoreliaIcons.selected, size: 14, color: colors.white),
     );
   }
 }

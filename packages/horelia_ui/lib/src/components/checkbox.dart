@@ -32,7 +32,6 @@ class HCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = HoreliaColors.of(context);
     return HPressable(
       isButton: false,
       checked: value,
@@ -40,31 +39,55 @@ class HCheckbox extends StatelessWidget {
       onPressed: onChanged == null ? null : () => onChanged!(!value),
       builder: (context, states) => SizedBox.square(
         dimension: HoreliaSizes.touchTarget,
-        child: Center(
-          child: AnimatedContainer(
-            duration: HoreliaMotion.of(context, HoreliaMotion.tap),
-            width: boxSize,
-            height: boxSize,
-            decoration: BoxDecoration(
-              color: value ? colors.raspberry : colors.surface,
-              borderRadius: BorderRadius.circular(7),
-              border: value
-                  ? null
-                  : Border.all(
-                      color: colors.taupe,
-                      width: HoreliaSizes.strokeEmphasis,
-                    ),
-            ),
-            child: value
-                ? Icon(
-                    HoreliaIcons.selected,
-                    size: HoreliaSizes.iconSm,
-                    color: colors.white,
-                  )
-                : null,
-          ),
-        ),
+        child: Center(child: HCheckMark(selected: value)),
       ),
+    );
+  }
+}
+
+/// The drawing of a check box (DS-03): a square with corners of 7, raspberry
+/// with a white check when marked, light with a taupe border when not. It
+/// does not answer taps on its own: use [HCheckbox] or an `HOptionRow`.
+class HCheckMark extends StatelessWidget {
+  /// Creates the drawing: 24 beside a sentence, 22 in a list of choices.
+  const HCheckMark({
+    required this.selected,
+    this.size = HCheckbox.boxSize,
+    super.key,
+  });
+
+  /// Marked or not.
+  final bool selected;
+
+  /// Width and height.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return AnimatedContainer(
+      duration: HoreliaMotion.of(context, HoreliaMotion.tap),
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: selected ? colors.raspberry : colors.surface,
+        borderRadius: BorderRadius.circular(7),
+        border: selected
+            ? null
+            : Border.all(
+                color: colors.taupe,
+                width: HoreliaSizes.strokeEmphasis,
+              ),
+      ),
+      child: selected
+          ? Icon(
+              HoreliaIcons.selected,
+              // 16 in the box of 24, 14 in the one of 22.
+              size: size - 8,
+              color: colors.white,
+            )
+          : null,
     );
   }
 }
