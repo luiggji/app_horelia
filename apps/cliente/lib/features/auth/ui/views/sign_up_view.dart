@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/router/entry_flow.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_view_model.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/auth_layout.dart';
@@ -57,7 +58,10 @@ class _SignUpContentState extends State<SignUpContent> {
     return BlocConsumer<SignUpViewModel, SignUpState>(
       listener: (context, state) {
         if (state is SignUpSuccess) {
-          const PermissionRoute(kind: PermissionKind.location).go(context);
+          goToEntryStep(
+            context,
+            const PermissionRoute(kind: PermissionKind.location).location,
+          );
         }
       },
       builder: (context, state) {

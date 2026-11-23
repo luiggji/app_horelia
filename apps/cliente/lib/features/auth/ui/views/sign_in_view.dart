@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/router/entry_flow.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_view_model.dart';
@@ -64,7 +65,7 @@ class _SignInContentState extends State<SignInContent> {
       case SignInSuccess(needsProfile: true):
         const SignUpRoute().pushReplacement(context);
       case SignInSuccess(needsProfile: false):
-        const HomeRoute().go(context);
+        goAfterEntry(context);
       default:
     }
   }

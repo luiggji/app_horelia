@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/router/entry_flow.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_view_model.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/auth_layout.dart';
@@ -50,7 +51,7 @@ class _CodeContentState extends State<CodeContent> {
       case CodeSuccess(needsProfile: true):
         const SignUpRoute().pushReplacement(context);
       case CodeSuccess(needsProfile: false):
-        const HomeRoute().go(context);
+        goAfterEntry(context);
       default:
     }
   }

@@ -1,0 +1,59 @@
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:horelia_cliente/app/router/app_router.dart';
+
+/// How the entry flow (sign-in, code, sign-up and permissions) moves on and
+/// ends, for whoever opened it.
+///
+/// Opened from the first opening of the app, it ends on Início. Opened over
+/// another screen, because a guest tapped something that asks for an
+/// account (a heart, Agendamentos, the review of a booking), it ends back on
+/// that screen, kept as she left it under the flow.
+
+/// The paths of the routes of the entry flow, as go_router names their
+/// pages.
+const Set<String> _entryPaths = {
+  '/',
+  '/welcome',
+  '/sign-in',
+  'code',
+  '/sign-up',
+  '/permissions/:kind',
+};
+
+bool _isEntry(RouteMatchBase match) {
+  final route = match.route;
+  return route is GoRoute && _entryPaths.contains(route.path);
+}
+
+/// Whether the entry flow on screen was opened over another screen, which
+/// is still under it.
+bool entryHasCaller(BuildContext context) {
+  final matches = GoRouter.of(context)
+      .routerDelegate
+      .currentConfiguration
+      .matches;
+  if (matches.isEmpty || !_isEntry(matches.last)) return false;
+  return matches.any((match) => !_isEntry(match));
+}
+
+/// Goes to the next step of the entry flow, at [location] (the `location` of
+/// a typed route): in place of the current step, so the screen that opened
+/// the flow stays under it.
+void goToEntryStep(BuildContext context, String location) =>
+    entryHasCaller(context)
+    ? context.pushReplacement(location)
+    : context.go(location);
+
+/// Ends the entry flow: back to the screen that opened it, Início when the
+/// app itself did.
+void goAfterEntry(BuildContext context) {
+  if (entryHasCaller(context)) {
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).popUntil((route) => !_entryPaths.contains(route.settings.name));
+  } else {
+    const HomeRoute().go(context);
+  }
+}

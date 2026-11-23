@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/router/entry_flow.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_state.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
@@ -30,10 +31,11 @@ class PermissionContent extends StatelessWidget {
   final PermissionKind kind;
 
   void _next(BuildContext context) => switch (kind) {
-    PermissionKind.location => const PermissionRoute(
-      kind: PermissionKind.notifications,
-    ).go(context),
-    PermissionKind.notifications => const HomeRoute().go(context),
+    PermissionKind.location => goToEntryStep(
+      context,
+      const PermissionRoute(kind: PermissionKind.notifications).location,
+    ),
+    PermissionKind.notifications => goAfterEntry(context),
   };
 
   @override
