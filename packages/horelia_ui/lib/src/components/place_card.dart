@@ -14,7 +14,8 @@ import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
 /// and the next free time in green.
 ///
 /// [HPlaceCard.compact] is the card over the map (CLI-16), with the photo on
-/// the left. The heart goes in [favorite], over the photo.
+/// the left. [HPlaceCard.row] is the same shape resting in a list, as in
+/// Favoritos (CLI-50). The heart goes in [favorite], over the photo.
 class HPlaceCard extends StatelessWidget {
   /// The card of the lists.
   const HPlaceCard({
@@ -29,7 +30,9 @@ class HPlaceCard extends StatelessWidget {
     this.nextSlot,
     this.favorite,
     super.key,
-  }) : _compact = false;
+  }) : nextSlotToday = true,
+       _compact = false,
+       _row = false;
 
   /// The card over the map.
   const HPlaceCard.compact({
@@ -44,7 +47,26 @@ class HPlaceCard extends StatelessWidget {
     this.favorite,
     super.key,
   }) : nextSlotPrefix = null,
-       _compact = true;
+       nextSlotToday = true,
+       _compact = true,
+       _row = false;
+
+  /// The card of a list of saved places, with the photo on the left.
+  const HPlaceCard.row({
+    required this.image,
+    required this.name,
+    required this.details,
+    required this.onPressed,
+    this.rating,
+    this.reviewCount,
+    this.ratingLabel,
+    this.nextSlot,
+    this.nextSlotToday = true,
+    this.favorite,
+    super.key,
+  }) : nextSlotPrefix = null,
+       _compact = false,
+       _row = true;
 
   /// The cover photo.
   final ImageProvider image;
@@ -74,15 +96,21 @@ class HPlaceCard extends StatelessWidget {
   /// The next free time: "hoje às 16:30". Null hides the line.
   final String? nextSlot;
 
+  /// Whether [nextSlot] is today: green, as something to grab now. On other
+  /// days it is written in ink (DS-06).
+  final bool nextSlotToday;
+
   /// The heart, usually an `HFavoriteButton`.
   final Widget? favorite;
 
   final bool _compact;
+  final bool _row;
 
   /// Height of the cover photo in the list card.
   static const double coverHeight = 148;
 
   static const double _thumb = 100;
+  static const double _rowThumb = 96;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +120,17 @@ class HPlaceCard extends StatelessWidget {
       builder: (context, states) => AnimatedOpacity(
         duration: kThemeChangeDuration,
         opacity: states.contains(WidgetState.pressed) ? 0.92 : 1,
-        child: _compact ? _compactBody(colors) : _body(colors),
+        child: _compact || _row
+            ? _sideBody(
+                colors,
+                // In a list the types of service keep to one line, as on
+                // CLI-50; larger text gets the second line back.
+                detailsLines:
+                    _row && MediaQuery.textScalerOf(context).scale(1) <= 1
+                    ? 1
+                    : 2,
+              )
+            : _body(colors),
       ),
     );
     return Container(
@@ -167,7 +205,7 @@ class HPlaceCard extends StatelessWidget {
         child: Icon(
           HoreliaIcons.time,
           size: HoreliaSizes.iconSm,
-          color: colors.success,
+          color: nextSlotToday ? colors.success : colors.muted,
         ),
       ),
       Expanded(
@@ -178,8 +216,8 @@ class HPlaceCard extends StatelessWidget {
               TextSpan(
                 text: nextSlot,
                 style: TextStyle(
-                  color: colors.success,
-                  fontWeight: FontWeight.w600,
+                  color: nextSlotToday ? colors.success : colors.ink,
+                  fontWeight: nextSlotToday ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ],
@@ -197,9 +235,9 @@ class HPlaceCard extends StatelessWidget {
     style: HoreliaTextStyles.label.copyWith(color: colors.plum),
   );
 
-  Widget _details(HoreliaColors colors) => Text(
+  Widget _details(HoreliaColors colors, {int maxLines = 2}) => Text(
     details,
-    maxLines: 2,
+    maxLines: maxLines,
     overflow: TextOverflow.ellipsis,
     style: HoreliaTextStyles.body.copyWith(color: colors.muted),
   );
@@ -242,42 +280,43 @@ class HPlaceCard extends StatelessWidget {
     ],
   );
 
-  Widget _compactBody(HoreliaColors colors) => Padding(
-    padding: const EdgeInsets.all(HoreliaSpacing.s12),
-    child: Row(
-      spacing: HoreliaSpacing.s12,
-      children: [
-        ClipRRect(
-          borderRadius: HoreliaRadii.thumbRadius,
-          child: Image(
-            image: image,
-            width: _thumb,
-            height: _thumb,
-            fit: BoxFit.cover,
-            excludeFromSemantics: true,
-          ),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              Padding(
-                // Room for the heart in the corner.
-                padding: EdgeInsetsDirectional.only(
-                  end: favorite == null ? 0 : HoreliaSpacing.s32,
-                ),
-                child: _name(colors),
+  Widget _sideBody(HoreliaColors colors, {required int detailsLines}) =>
+      Padding(
+        padding: const EdgeInsets.all(HoreliaSpacing.s12),
+        child: Row(
+          spacing: _row ? HoreliaSpacing.s14 : HoreliaSpacing.s12,
+          children: [
+            ClipRRect(
+              borderRadius: HoreliaRadii.thumbRadius,
+              child: Image(
+                image: image,
+                width: _row ? _rowThumb : _thumb,
+                height: _row ? _rowThumb : _thumb,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
               ),
-              _details(colors),
-              if (rating != null) _rating(colors),
-              if (nextSlot != null) _slot(colors),
-            ],
-          ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Padding(
+                    // Room for the heart in the corner.
+                    padding: EdgeInsetsDirectional.only(
+                      end: favorite == null ? 0 : HoreliaSpacing.s32,
+                    ),
+                    child: _name(colors),
+                  ),
+                  _details(colors, maxLines: detailsLines),
+                  if (rating != null) _rating(colors),
+                  if (nextSlot != null) _slot(colors),
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 /// The place card while the list loads (CLI-15a): the same shape, in

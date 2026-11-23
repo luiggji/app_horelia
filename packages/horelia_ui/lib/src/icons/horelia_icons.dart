@@ -100,6 +100,70 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // chat
 
+  /// Ajuda (profile). The icons from here to [userRemoved] came with the
+  /// favorites, notifications and profile screens and are outside [all].
+  static const IconData help = IconData(
+    0xe3e8,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // question
+
+  /// Sobre, informação.
+  static const IconData info = IconData(
+    0xe2ce,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // info
+
+  /// Documento (terms, records).
+  static const IconData document = IconData(
+    0xe23a,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // file-text
+
+  /// Sair da conta.
+  static const IconData signOut = IconData(
+    0xe42a,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // sign-out
+
+  /// Lista de espera (a slot that opened).
+  static const IconData waitlist = IconData(
+    0xe2ba,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // hourglass-simple
+
+  /// Avaliar: the star in outline. The filled one is [rating].
+  static const IconData review = IconData(
+    0xe46a,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // star
+
+  /// Privacidade (what the app keeps).
+  static const IconData privacy = IconData(
+    0xe40c,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // shield-check
+
+  /// Horário de silêncio.
+  static const IconData quietHours = IconData(
+    0xe330,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // moon
+
+  /// Dados da pessoa apagados (delete account).
+  static const IconData userRemoved = IconData(
+    0xe4ce,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // user-minus
+
   /// Recarregar, enviar de novo (CLI-04). Fora do catálogo [all], que é o da
   /// folha DS-00.
   static const IconData refresh = IconData(

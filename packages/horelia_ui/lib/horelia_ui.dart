@@ -4,6 +4,7 @@
 /// DS-00 to DS-06 in the V2 canvas.
 library;
 
+export 'src/components/alert.dart';
 export 'src/components/bars.dart';
 export 'src/components/bottom_sheet.dart';
 export 'src/components/brand.dart';
@@ -20,12 +21,15 @@ export 'src/components/list_row.dart';
 export 'src/components/loaders.dart';
 export 'src/components/map.dart';
 export 'src/components/notice.dart';
+export 'src/components/notification_row.dart';
 export 'src/components/permission_illustration.dart';
 export 'src/components/place_card.dart';
 export 'src/components/pressable.dart';
+export 'src/components/profile_pieces.dart';
 export 'src/components/round_button.dart';
 export 'src/components/search_field.dart';
 export 'src/components/segmented.dart';
+export 'src/components/settings_row.dart';
 export 'src/components/social_button.dart';
 export 'src/components/splash.dart';
 export 'src/components/state_view.dart';
