@@ -7,6 +7,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
@@ -41,6 +42,12 @@ class RescheduleContent extends StatelessWidget {
   void _back(BuildContext context) =>
       context.canPop() ? context.pop() : AppointmentRoute(id: id).go(context);
 
+  /// The appointment is done or cancelled: there is nothing to move.
+  static bool _finished(RescheduleState state) =>
+      state is RescheduleFailure &&
+      state.failure ==
+          const ConflictFailure(code: AppointmentConflicts.invalidStatus);
+
   /// Moving the appointment: nothing closes the screen until it answers.
   static bool _busy(RescheduleState state) =>
       state is RescheduleSuccess && state.submitting;
@@ -52,6 +59,9 @@ class RescheduleContent extends StatelessWidget {
       listener: (context, state) {
         // Moved: back to the appointment, which shows the new time.
         if (state is RescheduleDone) _back(context);
+        // A link to an appointment that is done or cancelled: its own
+        // screen says what became of it.
+        if (_finished(state)) AppointmentRoute(id: id).pushReplacement(context);
       },
       builder: (context, state) => PopScope(
         canPop: !_busy(state),
@@ -66,6 +76,9 @@ class RescheduleContent extends StatelessWidget {
             RescheduleInitial() ||
             RescheduleLoading() ||
             RescheduleDone() => _Skeleton(label: l10n.loading),
+            RescheduleFailure() when _finished(state) => _Skeleton(
+              label: l10n.loading,
+            ),
             RescheduleFailure(:final failure) => _failure(
               context,
               l10n,

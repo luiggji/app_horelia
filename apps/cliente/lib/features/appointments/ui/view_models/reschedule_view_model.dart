@@ -28,6 +28,15 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
         emit(RescheduleState.failure(failure));
         return;
     }
+    // Done or cancelled (a link can name any appointment): nothing to move.
+    if (!appointment.isUpcoming) {
+      emit(
+        const RescheduleState.failure(
+          ConflictFailure(code: AppointmentConflicts.invalidStatus),
+        ),
+      );
+      return;
+    }
     final today = ZonedDateTime.fromUtc(
       _clock.nowUtc(),
       appointment.start.zone,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_state.dart';
@@ -296,6 +297,29 @@ void main() {
     ],
     verify: (_) =>
         verify(() => appointments.rescheduleSlots(friday.id, monday)).called(1),
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'has nothing to move for a visit that is done or cancelled',
+    setUp: () => when(() => appointments.get(friday.id)).thenAnswer(
+      (_) async =>
+          Success(friday.copyWith(status: AppointmentStatus.completed)),
+    ),
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => [
+      const RescheduleState.loading(),
+      const RescheduleState.failure(
+        ConflictFailure(code: AppointmentConflicts.invalidStatus),
+      ),
+    ],
+    verify: (_) => verifyNever(
+      () => appointments.rescheduleDays(
+        any(),
+        year: any(named: 'year'),
+        month: any(named: 'month'),
+      ),
+    ),
   );
 
   blocTest<RescheduleViewModel, RescheduleState>(

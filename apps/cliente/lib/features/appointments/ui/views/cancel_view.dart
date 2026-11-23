@@ -63,13 +63,23 @@ class CancelContent extends StatelessWidget {
         if (state is CancelDone) {
           const AppointmentsRoute(past: true).go(context);
         }
+        // A link to an appointment that is done or cancelled: its own
+        // screen says what became of it.
+        if (state is CancelSuccess && !state.appointment.isUpcoming) {
+          AppointmentRoute(id: id).pushReplacement(context);
+        }
       },
       // Cancelling: back and the scrim do not close the sheet until it
       // answers.
       builder: (context, state) => PopScope(
         canPop: !(state is CancelSuccess && state.submitting),
         child: switch (state) {
-          CancelInitial() || CancelLoading() || CancelDone() => HBottomSheet(
+          CancelInitial() ||
+          CancelLoading() ||
+          CancelDone() ||
+          CancelSuccess(
+            appointment: Appointment(isUpcoming: false),
+          ) => HBottomSheet(
             children: [
               SizedBox(height: 200, child: HLoadingView(message: l10n.loading)),
             ],

@@ -475,4 +475,26 @@ void main() {
     expect(find.text(l10n.bookingDoneTitle), findsNothing);
     expect(find.byType(AppointmentDetailView), findsOneWidget);
   });
+
+  for (final (name, location) in [
+    (
+      'Remarcar',
+      const RescheduleRoute(id: DemoAppointments.pastManicureId).location,
+    ),
+    (
+      'Cancelar',
+      const CancelRoute(id: DemoAppointments.pastManicureId).location,
+    ),
+  ]) {
+    testWidgets('$name of a visit already done opens the visit itself', (
+      tester,
+    ) async {
+      final router = await openAt(tester, location);
+
+      expect(find.byType(AppointmentDetailView), findsOneWidget);
+      expect(find.text(l10n.rescheduleConfirm), findsNothing);
+      expect(find.text(l10n.cancelConfirm), findsNothing);
+      expect(router.canPop(), isFalse);
+    });
+  }
 }
