@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/filters_state.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/filters_view_model.dart';
@@ -38,12 +39,25 @@ class FiltersView extends StatelessWidget {
       unawaited(viewModel.load());
       return viewModel;
     },
-    child: const FiltersContent(),
+    child: FiltersContent(query: args.query),
   );
 }
 
 class FiltersContent extends StatelessWidget {
-  const FiltersContent({super.key});
+  const FiltersContent({this.query = '', super.key});
+
+  /// The words of the search, for Descobrir when a link opened the sheet
+  /// and there is no screen below it.
+  final String query;
+
+  /// Closes with [filters]; a sheet a link opened goes to Descobrir.
+  void _close(BuildContext context, [SearchFilters? filters]) {
+    if (context.canPop()) {
+      context.pop(filters);
+    } else {
+      DiscoverRoute(q: query.isEmpty ? null : query).go(context);
+    }
+  }
 
   // The price slider moves in steps of R$ 10.
   static const Money _priceStep = Money.fromReais(10);
@@ -68,7 +82,7 @@ class FiltersContent extends StatelessWidget {
         return HPanelSheet(
           title: l10n.filtersLabel,
           closeLabel: l10n.filtersClose,
-          onClose: () => context.pop(),
+          onClose: () => _close(context),
           footer: Row(
             spacing: HoreliaSpacing.s8,
             children: [
@@ -88,7 +102,7 @@ class FiltersContent extends StatelessWidget {
                   loading: state is FiltersLoading,
                   onPressed: state is FiltersLoading || state is FiltersEmpty
                       ? null
-                      : () => context.pop(filters),
+                      : () => _close(context, filters),
                 ),
               ),
             ],

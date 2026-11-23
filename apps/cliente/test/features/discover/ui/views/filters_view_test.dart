@@ -12,6 +12,7 @@ import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/pump_routed.dart';
 
 class _MockFiltersViewModel extends MockCubit<FiltersState>
     implements FiltersViewModel;
@@ -279,5 +280,31 @@ void main() {
     await tester.tap(find.text(l10n.filtersApply));
     await tester.pumpAndSettle();
     expect(poppedWith, today);
+  });
+
+  group('opened by a link, with no screen below', () {
+    for (final (name, label) in [
+      ('closed', l10n.filtersClose),
+      ('applied', l10n.filtersApplyCount(8)),
+    ]) {
+      testWidgets('goes to Descobrir when $name', (tester) async {
+        final router = await tester.pumpRouted(
+          const Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: FiltersView(args: FiltersArgs(query: 'escova')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.bySemanticsLabel(label).last);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(routeShown('discover'), findsOneWidget);
+        expect(router.uri.queryParameters['q'], 'escova');
+      });
+    }
   });
 }

@@ -321,4 +321,16 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(NotificationPreferencesView), findsOneWidget);
   });
+
+  testWidgets('closing the filters opened by a link goes to Descobrir', (
+    tester,
+  ) async {
+    await openAt(tester, const FiltersRoute().location);
+    expect(find.text(l10n.filtersLabel), findsOneWidget);
+
+    await tap(tester, find.bySemanticsLabel(l10n.filtersClose).last);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DiscoverView), findsOneWidget);
+  });
 }
