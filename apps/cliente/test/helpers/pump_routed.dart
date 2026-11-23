@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -12,6 +13,9 @@ extension RouterLocation on GoRouter {
 
 /// The stand-in screen of the route [name], shown after `go` or `push`.
 Finder routeShown(String name) => find.text('route:$name');
+
+/// What the stand-in of the reminder sheet answers when tapped.
+const ReminderLead leadFromSheet = ReminderLead.hours2;
 
 /// What the stand-in of the filters sheet answers when tapped.
 const SearchFilters filtersFromSheet = SearchFilters(maxDistanceKm: 3);
@@ -66,6 +70,15 @@ extension PumpRouted on WidgetTester {
         GoRoute(
           path: '/profile/notifications',
           builder: (_, _) => stand('notification-preferences'),
+        ),
+        GoRoute(
+          path: '/profile/notifications/reminder',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.pop(leadFromSheet),
+              child: const Text('route:reminder-lead'),
+            ),
+          ),
         ),
         GoRoute(path: '/profile/privacy', builder: (_, _) => stand('privacy')),
         GoRoute(

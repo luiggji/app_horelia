@@ -206,16 +206,28 @@ class NotificationsContent extends StatelessWidget {
     );
   }
 
-  /// Where a notification leads. An appointment opens the Agendamentos tab
-  /// and a place its profile; the details of an appointment and the
-  /// booking of a time that opened come with flows D and E of spec 002.
+  /// Where a notification leads. One about an appointment opens that
+  /// appointment, and the invitation to rate a visit opens its review;
+  /// without the appointment, the list where it is. A place opens its
+  /// profile; the booking of a time that opened comes with flow D of spec
+  /// 002.
   void _open(BuildContext context, NotificationItem item) {
     final placeSlug = item.placeSlug;
+    final appointmentId = item.appointmentId;
     switch (item.kind) {
       case NotificationKind.appointmentConfirmed ||
-          NotificationKind.appointmentReminder ||
-          NotificationKind.reviewRequest:
-        const AppointmentsRoute().go(context);
+          NotificationKind.appointmentReminder:
+        if (appointmentId == null) {
+          const AppointmentsRoute().go(context);
+        } else {
+          unawaited(AppointmentRoute(id: appointmentId).push<void>(context));
+        }
+      case NotificationKind.reviewRequest:
+        if (appointmentId == null) {
+          const AppointmentsRoute(past: true).go(context);
+        } else {
+          unawaited(ReviewRoute(id: appointmentId).push<void>(context));
+        }
       case NotificationKind.waitlistOpening || NotificationKind.careReminder:
         if (placeSlug != null) {
           unawaited(PlaceRoute(slug: placeSlug).push<void>(context));

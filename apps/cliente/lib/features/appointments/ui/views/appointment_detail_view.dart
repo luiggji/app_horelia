@@ -86,14 +86,32 @@ class AppointmentDetailContent extends StatelessWidget {
     Appointment appointment,
   ) {
     if (!appointment.isUpcoming) {
+      final bookAgain = HButton.outline(
+        label: l10n.appointmentBookAgain,
+        onPressed: () => unawaited(
+          PlaceRoute(slug: appointment.place.slug).push<void>(context),
+        ),
+      );
+      // A visit that happened and was not rated yet: rating comes first.
+      final review = appointment.canReview
+          ? HButton.primary(
+              label: l10n.appointmentReview,
+              onPressed: () => unawaited(
+                ReviewRoute(
+                  id: appointment.id,
+                  $extra: appointment,
+                ).push<void>(context),
+              ),
+            )
+          : null;
       return HActionBar(
         children: [
           Expanded(
-            child: HButton.outline(
-              label: l10n.appointmentBookAgain,
-              onPressed: () => unawaited(
-                PlaceRoute(slug: appointment.place.slug).push<void>(context),
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: HoreliaSpacing.s8,
+              children: [?review, bookAgain],
             ),
           ),
         ],

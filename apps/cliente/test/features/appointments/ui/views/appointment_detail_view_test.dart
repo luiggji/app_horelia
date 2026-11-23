@@ -258,19 +258,34 @@ void main() {
       expect(routeShown('reschedule friday'), findsOneWidget);
     });
 
-    testWidgets('a visit that is over only offers to book again', (
+    testWidgets('a visit that is over offers to rate it and to book again', (
       tester,
     ) async {
       showAppointment(done);
-      await open(tester);
+      final router = await open(tester);
 
       expect(find.text(l10n.appointmentCancel), findsNothing);
       expect(find.text(l10n.appointmentReschedule), findsNothing);
       expect(find.text(l10n.appointmentReminder), findsNothing);
+      await tester.tap(find.text(l10n.appointmentReview));
+      await tester.pumpAndSettle();
+      expect(routeShown('review done'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.appointmentBookAgain));
       await tester.pumpAndSettle();
-
       expect(routeShown('place studio-bela-flor'), findsOneWidget);
+    });
+
+    testWidgets('a visit already rated only offers to book again', (
+      tester,
+    ) async {
+      showAppointment(rated);
+      await open(tester);
+
+      expect(find.text(l10n.appointmentReview), findsNothing);
+      expect(find.text(l10n.appointmentBookAgain), findsOneWidget);
     });
 
     testWidgets('a cancelled one says so on top', (tester) async {

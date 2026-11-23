@@ -955,6 +955,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get reminderForNext =>
+      'Vale para os próximos horários que você marcar.';
+
+  @override
   String get reminderChannels =>
       'O aviso chega pela notificação do app e pelo WhatsApp.';
 

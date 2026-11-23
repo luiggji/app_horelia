@@ -1516,6 +1516,12 @@ abstract class AppLocalizations {
   /// **'Vale para o horário de {day}, às {time}.'**
   String reminderFor(String day, String time);
 
+  /// CLI-46 aberta pelas preferências de notificação (CLI-62).
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale para os próximos horários que você marcar.'**
+  String get reminderForNext;
+
   /// CLI-46.
   ///
   /// In pt, this message translates to:

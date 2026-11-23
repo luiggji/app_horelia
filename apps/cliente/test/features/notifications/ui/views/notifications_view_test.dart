@@ -96,24 +96,48 @@ void main() {
     expect(find.text(l10n.notificationsMarkAllRead), findsNothing);
   });
 
-  testWidgets('an appointment opens Agendamentos and is marked as read', (
+  testWidgets('an appointment opens its details and is marked as read', (
     tester,
   ) async {
-    final router = await tester.pumpRouted(const NotificationsView());
+    await tester.pumpRouted(const NotificationsView());
 
     await tapText(tester, 'Horário confirmado');
 
     verify(() => viewModel.markRead('confirmed')).called(1);
-    expect(router.uri.path, '/appointments');
+    expect(routeShown('appointment a1'), findsOneWidget);
   });
 
-  testWidgets('a reminder and a review open Agendamentos too', (tester) async {
-    for (final title in ['Lembrete do seu horário', 'Como foi?']) {
+  testWidgets('a reminder opens its appointment and a review its rating', (
+    tester,
+  ) async {
+    await tester.pumpRouted(const NotificationsView());
+    await tapText(tester, 'Lembrete do seu horário');
+    expect(routeShown('appointment a0'), findsOneWidget);
+
+    await tester.pumpRouted(const NotificationsView());
+    await tapText(tester, 'Como foi?');
+    expect(routeShown('review a0'), findsOneWidget);
+  });
+
+  testWidgets('without the appointment, they open the list where it is', (
+    tester,
+  ) async {
+    when(() => viewModel.state).thenReturn(
+      NotificationsState.success([
+        for (final item in notifications) item.copyWith(appointmentId: null),
+      ]),
+    );
+    for (final (title, past) in [
+      ('Horário confirmado', null),
+      ('Lembrete do seu horário', null),
+      ('Como foi?', 'true'),
+    ]) {
       final router = await tester.pumpRouted(const NotificationsView());
 
       await tapText(tester, title);
 
       expect(router.uri.path, '/appointments', reason: title);
+      expect(router.uri.queryParameters['past'], past, reason: title);
     }
   });
 

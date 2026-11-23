@@ -135,10 +135,19 @@ class NotificationPreferencesContent extends StatelessWidget {
               locked: true,
             ),
             // The sheet that changes it is the one of the reminder of an
-            // appointment (CLI-46), which comes with flow E.
+            // appointment (CLI-46); it closes with the choice, saved here
+            // with the rest.
             HSettingsRow(
               title: l10n.preferencesReminderLeadTitle,
               subtitle: l10n.reminderLead(preferences.reminderLead.name),
+              onPressed: () async {
+                final lead = await ReminderLeadRoute(
+                  $extra: preferences.reminderLead,
+                ).push<ReminderLead>(context);
+                if (lead != null && lead != preferences.reminderLead) {
+                  change(preferences.copyWith(reminderLead: lead));
+                }
+              },
             ),
           ],
         ),

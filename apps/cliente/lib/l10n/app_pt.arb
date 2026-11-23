@@ -982,6 +982,10 @@
       }
     }
   },
+  "reminderForNext": "Vale para os próximos horários que você marcar.",
+  "@reminderForNext": {
+    "description": "CLI-46 aberta pelas preferências de notificação (CLI-62)."
+  },
   "reminderChannels": "O aviso chega pela notificação do app e pelo WhatsApp.",
   "@reminderChannels": {
     "description": "CLI-46."

@@ -23,6 +23,7 @@ List<RouteBase> get $appRoutes => [
   $reminderRoute,
   $accountRoute,
   $notificationPreferencesRoute,
+  $reminderLeadRoute,
   $privacyRoute,
   $deleteAccountRoute,
   $profileTopicRoute,
@@ -545,6 +546,38 @@ mixin $NotificationPreferencesRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $reminderLeadRoute => GoRouteData.$route(
+  path: '/profile/notifications/reminder',
+  hasOverriddenOnExit: false,
+  factory: $ReminderLeadRoute._fromState,
+);
+
+mixin $ReminderLeadRoute on GoRouteData {
+  static ReminderLeadRoute _fromState(GoRouterState state) =>
+      ReminderLeadRoute($extra: state.extra as ReminderLead?);
+
+  ReminderLeadRoute get _self => this as ReminderLeadRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/profile/notifications/reminder');
+
+  @override
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
+
+  @override
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location, extra: _self.$extra);
+
+  @override
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
 }
 
 RouteBase get $privacyRoute => GoRouteData.$route(

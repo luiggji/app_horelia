@@ -67,6 +67,37 @@ void main() {
     expect(find.text('24 horas antes'), findsOneWidget);
   });
 
+  testWidgets('the reminder time opens its sheet and saves the choice', (
+    tester,
+  ) async {
+    await tester.pumpRouted(const NotificationPreferencesView());
+
+    await tester.tap(find.text(l10n.preferencesReminderLeadTitle));
+    await tester.pumpAndSettle();
+    expect(routeShown('reminder-lead'), findsOneWidget);
+    await tester.tap(routeShown('reminder-lead'));
+    await tester.pumpAndSettle();
+
+    verify(() => viewModel.change(saved.copyWith(reminderLead: leadFromSheet)))
+        .called(1);
+  });
+
+  testWidgets('the same reminder time saves nothing', (tester) async {
+    when(() => viewModel.state).thenReturn(
+      const NotificationPreferencesState.success(
+        NotificationPreferences(reminderLead: leadFromSheet),
+      ),
+    );
+    await tester.pumpRouted(const NotificationPreferencesView());
+
+    await tester.tap(find.text(l10n.preferencesReminderLeadTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(routeShown('reminder-lead'));
+    await tester.pumpAndSettle();
+
+    verifyNever(() => viewModel.change(any()));
+  });
+
   testWidgets('says the reminder time she chose', (tester) async {
     for (final (lead, text) in [
       (ReminderLead.minutes30, '30 minutos antes'),

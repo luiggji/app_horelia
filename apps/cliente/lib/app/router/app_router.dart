@@ -19,8 +19,10 @@ import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/search_view.dart';
 import 'package:horelia_cliente/features/favorites/ui/views/favorites_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notification_preferences_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notifications_view.dart';
+import 'package:horelia_cliente/features/notifications/ui/views/reminder_lead_view.dart';
 import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
@@ -298,6 +300,24 @@ class NotificationPreferencesRoute extends GoRouteData
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       const NotificationPreferencesView();
+}
+
+/// "Antecedência do lembrete" (CLI-46 from CLI-62), a sheet over the
+/// preferences. Push it with the current choice in `$extra`; it pops with
+/// the new one.
+@TypedGoRoute<ReminderLeadRoute>(path: '/profile/notifications/reminder')
+class ReminderLeadRoute extends GoRouteData with $ReminderLeadRoute {
+  const ReminderLeadRoute({this.$extra});
+
+  final ReminderLead? $extra;
+
+  @override
+  Page<ReminderLead> buildPage(BuildContext context, GoRouterState state) =>
+      SheetPage<ReminderLead>(
+        key: state.pageKey,
+        builder: (_) =>
+            ReminderLeadView(initial: $extra ?? ReminderLead.hours24),
+      );
 }
 
 /// Privacidade (CLI-63): `/profile/privacy`.
