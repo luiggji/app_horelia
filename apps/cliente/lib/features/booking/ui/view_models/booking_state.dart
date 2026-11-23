@@ -2,7 +2,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 part 'booking_state.freezed.dart';
@@ -67,6 +69,16 @@ sealed class BookingState with _$BookingState {
   const factory BookingState.noServices({required String slug}) =
       BookingNoServices;
 
+  /// "Agendar com {name}" brought no service: she picks one of the services
+  /// of that professional, and the booking goes on with her.
+  const factory BookingState.pickService({
+    required Place place,
+    required Professional professional,
+
+    /// What she does at the place, in the order of the place.
+    required List<Service> services,
+  }) = BookingPickService;
+
   /// Booking, step by step.
   const factory BookingState.ready({
     required BookingDraft draft,
@@ -103,6 +115,10 @@ sealed class BookingState with _$BookingState {
     /// The time someone else took first (CLI-37).
     ZonedDateTime? taken,
 
+    /// The service was picked on this screen ([BookingPickService]): back
+    /// from the first "Com quem?" returns to that choice.
+    @Default(false) bool servicePickedHere,
+
     /// Booking.
     @Default(false) bool submitting,
 
@@ -127,6 +143,7 @@ extension BookingReadyDetails on BookingReady {
   bool get dayIsFull => day != null && (slots?.isEmpty ?? false);
 
   /// Back goes to a step of the booking instead of closing it: always, but
-  /// on the first "Com quem?".
-  bool get hasStepBefore => step != BookingStep.professional || lineIndex > 0;
+  /// on the first "Com quem?" of a booking whose service came with the link.
+  bool get hasStepBefore =>
+      step != BookingStep.professional || lineIndex > 0 || servicePickedHere;
 }

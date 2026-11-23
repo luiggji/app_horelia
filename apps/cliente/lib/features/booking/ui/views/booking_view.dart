@@ -12,6 +12,7 @@ import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart'
 import 'package:horelia_cliente/features/booking/ui/widgets/professional_step.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/review_step.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/schedule_step.dart';
+import 'package:horelia_cliente/features/booking/ui/widgets/service_step.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/unavailable_step.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -120,6 +121,12 @@ class BookingContent extends StatelessWidget {
                     actionLabel: l10n.bookingSeeServices,
                     onAction: () => PlaceRoute(slug: slug).go(context),
                   ),
+                ),
+                BookingPickService(:final place) => Column(
+                  children: [
+                    BookingHeader(place: place, onBack: () => _back(context)),
+                    Expanded(child: ServiceStep(state: state)),
+                  ],
                 ),
                 BookingReady() => _ready(context, l10n, state),
               },

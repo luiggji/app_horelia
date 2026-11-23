@@ -2351,4 +2351,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteAccountFailedMessage => 'Nada foi apagado. Tente de novo.';
+
+  @override
+  String get bookingPickServiceTitle => 'Qual serviço?';
+
+  @override
+  String bookingPickServiceLead(String name) {
+    return 'Escolha o que você quer fazer com $name.';
+  }
 }

@@ -10,6 +10,7 @@ import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/views/booking_view.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -34,6 +35,7 @@ void main() {
 
   setUp(() {
     registerFallbackValue(november(13));
+    registerFallbackValue(const ServiceChoice(service: escova));
     viewModel = _MockViewModel();
     args = null;
     show(bookingReady(step: BookingStep.professional));
@@ -128,6 +130,56 @@ void main() {
     await tap(tester, find.text(l10n.bookingSeeServices));
 
     expect(router.uri.path, '/places/${belaFlor.slug}');
+  });
+
+  group('"Agendar com" with no service', () {
+    final picker = BookingPickService(
+      place: belaFlor,
+      professional: ana,
+      services: const [escova, progressiva],
+    );
+
+    testWidgets('picks one of her services and goes on with her', (
+      tester,
+    ) async {
+      show(picker);
+      when(() => viewModel.chooseService(any())).thenAnswer((_) async {});
+      await open(tester);
+
+      expect(find.text(l10n.bookingPickServiceTitle), findsOneWidget);
+      expect(
+        find.text(l10n.bookingPickServiceLead('Ana Paula')),
+        findsOneWidget,
+      );
+      expect(find.text('Escova modelada'), findsOneWidget);
+      expect(find.text('Manicure em gel'), findsNothing);
+
+      await tap(
+        tester,
+        find.bySemanticsLabel(l10n.serviceAdd('Escova modelada')),
+      );
+      verify(
+        () => viewModel.chooseService(const ServiceChoice(service: escova)),
+      ).called(1);
+
+      // A service with options opens on its own screen first.
+      await tap(
+        tester,
+        find.bySemanticsLabel(l10n.serviceAdd(progressiva.name)),
+      );
+      expect(routeShown('service progressiva'), findsOneWidget);
+      await tap(tester, routeShown('service progressiva'));
+      verify(() => viewModel.chooseService(serviceFromScreen)).called(1);
+    });
+
+    testWidgets('closes on back', (tester) async {
+      show(picker);
+      final router = await open(tester);
+
+      await tap(tester, find.byTooltip(l10n.back));
+
+      expect(router.uri.path, '/places/${belaFlor.slug}');
+    });
   });
 
   group('"Com quem?"', () {

@@ -223,6 +223,95 @@ void main() {
     );
   });
 
+  group('"Agendar com" with no service', () {
+    final picker = BookingPickService(
+      place: belaFlor,
+      professional: ana,
+      services: const [escova, progressiva],
+    );
+    final onCalendar = BookingReady(
+      draft: BookingDraft(
+        place: belaFlor,
+        lines: [
+          BookingLine(
+            choice: const ServiceChoice(service: escova),
+            professional: ana,
+          ),
+        ],
+      ),
+      step: BookingStep.schedule,
+      candidates: [
+        [ana, juliana],
+      ],
+      nowUtc: bookingNow,
+      servicePickedHere: true,
+    );
+
+    for (final codes in const [
+      <String>[],
+      // A photo of a service that has options, with none chosen.
+      ['progressiva'],
+    ]) {
+      blocTest<BookingViewModel, BookingState>(
+        'offers what the professional does when the link brings $codes',
+        build: () => build(codes: codes, professionalId: 'ana'),
+        act: (viewModel) => viewModel.load(),
+        expect: () => [const BookingState.loading(), picker],
+      );
+    }
+
+    blocTest<BookingViewModel, BookingState>(
+      'asks for a service at the place when the professional is unknown',
+      build: () => build(codes: const [], professionalId: 'nobody'),
+      act: (viewModel) => viewModel.load(),
+      expect: () => [
+        const BookingState.loading(),
+        BookingState.noServices(slug: belaFlor.slug),
+      ],
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'goes on to her calendar with the service she picked',
+      build: () => build(codes: const [], professionalId: 'ana'),
+      act: (viewModel) async {
+        await viewModel.load();
+        // A service with options needs one first.
+        await viewModel.chooseService(
+          const ServiceChoice(service: progressiva),
+        );
+        await viewModel.chooseService(const ServiceChoice(service: escova));
+      },
+      skip: 2,
+      expect: () => [
+        onCalendar,
+        onCalendar.copyWith(monthLoading: true),
+        onCalendar.copyWith(month: novemberMonth),
+      ],
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'walks back to the services of the professional, then closes',
+      build: () => build(codes: const [], professionalId: 'ana'),
+      act: (viewModel) async {
+        await viewModel.load();
+        await viewModel.chooseService(const ServiceChoice(service: escova));
+        expect(viewModel.back(), BookingBack.stepped);
+        expect(viewModel.back(), BookingBack.stepped);
+        expect(viewModel.state, picker);
+        expect(viewModel.back(), BookingBack.close);
+      },
+      skip: 5,
+      expect: () => [
+        onCalendar.copyWith(
+          month: novemberMonth,
+          step: BookingStep.professional,
+          lineIndex: 0,
+        ),
+        picker,
+      ],
+    );
+  });
+
   group('"Com quem?"', () {
     blocTest<BookingViewModel, BookingState>(
       'picks a professional and goes back to no preference',

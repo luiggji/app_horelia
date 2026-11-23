@@ -2859,5 +2859,19 @@
   "deleteAccountFailedMessage": "Nada foi apagado. Tente de novo.",
   "@deleteAccountFailedMessage": {
     "description": "CLI-64, aviso de erro."
+  },
+  "bookingPickServiceTitle": "Qual serviço?",
+  "@bookingPickServiceTitle": {
+    "description": "Agendar com uma profissional sem serviço escolhido: título da escolha do serviço."
+  },
+  "bookingPickServiceLead": "Escolha o que você quer fazer com {name}.",
+  "@bookingPickServiceLead": {
+    "description": "Agendar com uma profissional sem serviço escolhido: os serviços que ela faz.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Paula"
+      }
+    }
   }
 }

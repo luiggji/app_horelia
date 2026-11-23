@@ -40,6 +40,13 @@ class BookingViewModel extends Cubit<BookingState> {
   /// portfolio: it goes to every service she does.
   final String? professionalId;
 
+  /// Who works at the place, once it loads.
+  List<Professional> _team = const [];
+
+  /// The services of the professional of the link, when it brought none:
+  /// where back from the first step returns to.
+  BookingPickService? _picker;
+
   /// Loads the place, the services of the link and who does them, also to
   /// try again.
   Future<void> load() async {
@@ -77,16 +84,55 @@ class BookingViewModel extends Cubit<BookingState> {
         return;
     }
 
+    _team = team;
     final choices = [
       for (final code in serviceCodes)
         if (ServiceChoice.fromCode(code, services) case final choice?
             when choice.isComplete)
           choice,
     ];
-    if (choices.isEmpty) {
+    if (choices.isNotEmpty) {
+      await _begin(place, choices);
+      return;
+    }
+    // "Agendar com {name}": she picks one of the services of that
+    // professional first.
+    final professional = _preselected(team);
+    final hers = [
+      if (professional != null)
+        for (final service in services)
+          if (professional.serviceIds.contains(service.id)) service,
+    ];
+    if (professional == null || hers.isEmpty) {
       emit(BookingState.noServices(slug: slug));
       return;
     }
+    final picker = BookingPickService(
+      place: place,
+      professional: professional,
+      services: hers,
+    );
+    _picker = picker;
+    emit(picker);
+  }
+
+  /// The service she picked of the professional of the link: the booking
+  /// goes on with her, on the calendar.
+  Future<void> chooseService(ServiceChoice choice) async {
+    final current = state;
+    if (isClosed || current is! BookingPickService || !choice.isComplete) {
+      return;
+    }
+    await _begin(current.place, [choice], servicePickedHere: true);
+  }
+
+  /// Starts the booking of [choices] at [place].
+  Future<void> _begin(
+    Place place,
+    List<ServiceChoice> choices, {
+    bool servicePickedHere = false,
+  }) async {
+    final team = _team;
     final candidates = [
       for (final choice in choices)
         [
@@ -111,6 +157,7 @@ class BookingViewModel extends Cubit<BookingState> {
         candidates: candidates,
         nowUtc: _clock.nowUtc(),
         lineIndex: chosen ? lines.length - 1 : 0,
+        servicePickedHere: servicePickedHere,
       ),
     );
     if (chosen) await _loadMonth();
@@ -181,7 +228,13 @@ class BookingViewModel extends Cubit<BookingState> {
           ),
         );
       case BookingStep.professional:
-        emit(current.copyWith(lineIndex: current.lineIndex - 1));
+        final picker = _picker;
+        if (current.lineIndex == 0 && picker != null) {
+          // Back to the services of the professional.
+          emit(picker);
+        } else {
+          emit(current.copyWith(lineIndex: current.lineIndex - 1));
+        }
     }
     return BookingBack.stepped;
   }

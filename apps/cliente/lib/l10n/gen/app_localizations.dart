@@ -3579,6 +3579,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nada foi apagado. Tente de novo.'**
   String get deleteAccountFailedMessage;
+
+  /// Agendar com uma profissional sem serviço escolhido: título da escolha do serviço.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual serviço?'**
+  String get bookingPickServiceTitle;
+
+  /// Agendar com uma profissional sem serviço escolhido: os serviços que ela faz.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o que você quer fazer com {name}.'**
+  String bookingPickServiceLead(String name);
 }
 
 class _AppLocalizationsDelegate
