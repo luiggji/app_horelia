@@ -17,6 +17,11 @@ import 'package:horelia_cliente/features/discover/domain/entities/search_filters
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/search_view.dart';
+import 'package:horelia_cliente/features/establishment/ui/place_tab.dart';
+import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
+import 'package:horelia_cliente/features/establishment/ui/views/portfolio_photo_view.dart';
+import 'package:horelia_cliente/features/establishment/ui/views/professional_view.dart';
+import 'package:horelia_cliente/features/establishment/ui/views/service_detail_view.dart';
 import 'package:horelia_cliente/features/favorites/ui/views/favorites_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
@@ -163,17 +168,110 @@ class FiltersRoute extends GoRouteData with $FiltersRoute {
       );
 }
 
-/// The profile of a place: `/places/<slug>`. A placeholder until flow C of
-/// spec 002 brings the screens (CLI-20 to CLI-25).
+/// The profile of a place (CLI-20 to CLI-25): `/places/<slug>?tab=team`.
 @TypedGoRoute<PlaceRoute>(path: '/places/:slug')
 class PlaceRoute extends GoRouteData with $PlaceRoute {
-  const PlaceRoute({required this.slug});
+  const PlaceRoute({required this.slug, this.tab = PlaceTab.services});
 
   final String slug;
 
+  /// The tab it opens on.
+  final PlaceTab tab;
+
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      ComingSoonScreen(title: AppLocalizations.of(context).placeSoonTitle);
+      PlaceView(key: ValueKey(slug), slug: slug, tab: tab);
+}
+
+/// One service of a place (CLI-21):
+/// `/places/<slug>/services/<serviceId>`. Push it from the profile with the
+/// name of the place and how the service is in the booking in `$extra`; it
+/// pops with the `ServiceChoice` the client added.
+///
+/// The screens of a place are top-level routes, not children of
+/// [PlaceRoute]: pushed, each one is a single screen over the profile that
+/// opened it, which keeps what was chosen there.
+@TypedGoRoute<ServiceRoute>(path: '/places/:slug/services/:serviceId')
+class ServiceRoute extends GoRouteData with $ServiceRoute {
+  const ServiceRoute({
+    required this.slug,
+    required this.serviceId,
+    this.$extra,
+  });
+
+  final String slug;
+  final String serviceId;
+  final ServiceDetailArgs? $extra;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => ServiceDetailView(
+    key: ValueKey(serviceId),
+    serviceId: serviceId,
+    args: $extra ?? const ServiceDetailArgs(),
+  );
+}
+
+/// A professional of a place (CLI-23):
+/// `/places/<slug>/team/<professionalId>`.
+@TypedGoRoute<ProfessionalRoute>(path: '/places/:slug/team/:professionalId')
+class ProfessionalRoute extends GoRouteData with $ProfessionalRoute {
+  const ProfessionalRoute({required this.slug, required this.professionalId});
+
+  final String slug;
+  final String professionalId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => ProfessionalView(
+    key: ValueKey(professionalId),
+    slug: slug,
+    professionalId: professionalId,
+  );
+}
+
+/// One photo of a professional's work (CLI-23):
+/// `/places/<slug>/team/<professionalId>/portfolio/<itemId>`.
+@TypedGoRoute<PortfolioRoute>(
+  path: '/places/:slug/team/:professionalId/portfolio/:itemId',
+)
+class PortfolioRoute extends GoRouteData with $PortfolioRoute {
+  const PortfolioRoute({
+    required this.slug,
+    required this.professionalId,
+    required this.itemId,
+  });
+
+  final String slug;
+  final String professionalId;
+  final String itemId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => PortfolioPhotoView(
+    key: ValueKey('$professionalId/$itemId'),
+    slug: slug,
+    professionalId: professionalId,
+    itemId: itemId,
+  );
+}
+
+/// Booking at a place: `/places/<slug>/book?services=<code>&professional=`.
+/// Each of [services] is a `ServiceChoice.code` (the service with its
+/// option and extras); [professional] is who the client chose, when she
+/// chose. A placeholder until flow D of spec 002 (CLI-30 to CLI-37).
+@TypedGoRoute<BookingRoute>(path: '/places/:slug/book')
+class BookingRoute extends GoRouteData with $BookingRoute {
+  const BookingRoute({
+    required this.slug,
+    this.services = const [],
+    this.professional,
+  });
+
+  final String slug;
+  final List<String> services;
+  final String? professional;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      ComingSoonScreen(title: AppLocalizations.of(context).bookingSoonTitle);
 }
 
 /// Notificações (CLI-51), over the tabs.

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
+
+import 'flow_c_fixtures.dart';
 
 /// Where a test screen went with `go`: the path of the open route.
 extension RouterLocation on GoRouter {
@@ -19,6 +22,12 @@ const ReminderLead leadFromSheet = ReminderLead.hours2;
 
 /// What the stand-in of the filters sheet answers when tapped.
 const SearchFilters filtersFromSheet = SearchFilters(maxDistanceKm: 3);
+
+/// What the stand-in of the screen of a service answers when tapped.
+const ServiceChoice serviceFromScreen = ServiceChoice(
+  service: progressiva,
+  optionId: 'medio',
+);
 
 extension PumpRouted on WidgetTester {
   /// Pumps [page] at `/start` among stand-ins for the app's routes, so a test
@@ -104,6 +113,32 @@ extension PumpRouted on WidgetTester {
         GoRoute(
           path: '/places/:slug',
           builder: (_, state) => stand('place ${state.pathParameters['slug']}'),
+        ),
+        // The screens of a place (flow C). The service answers with
+        // [serviceFromScreen] when tapped, as its real screen does with what
+        // the client chose.
+        GoRoute(
+          path: '/places/:slug/services/:serviceId',
+          builder: (context, state) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.pop(serviceFromScreen),
+              child: Text('route:service ${state.pathParameters['serviceId']}'),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/places/:slug/team/:professionalId',
+          builder: (_, state) =>
+              stand('professional ${state.pathParameters['professionalId']}'),
+        ),
+        GoRoute(
+          path: '/places/:slug/team/:professionalId/portfolio/:itemId',
+          builder: (_, state) =>
+              stand('photo ${state.pathParameters['itemId']}'),
+        ),
+        GoRoute(
+          path: '/places/:slug/book',
+          builder: (_, state) => stand('book ${state.uri.query}'),
         ),
       ],
     );

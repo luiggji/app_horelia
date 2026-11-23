@@ -1493,6 +1493,646 @@
       }
     }
   },
+  "placeTabServices": "Serviços",
+  "@placeTabServices": {
+    "description": "CLI-20, aba do perfil do lugar."
+  },
+  "placeTabTeam": "Equipe",
+  "@placeTabTeam": {
+    "description": "CLI-22, aba do perfil do lugar."
+  },
+  "placeTabReviews": "Avaliações",
+  "@placeTabReviews": {
+    "description": "CLI-24, aba do perfil do lugar."
+  },
+  "placeTabAbout": "Sobre",
+  "@placeTabAbout": {
+    "description": "CLI-25, aba do perfil do lugar."
+  },
+  "placeTabsLabel": "Seções do lugar",
+  "@placeTabsLabel": {
+    "description": "CLI-20, nome das abas para o leitor de tela."
+  },
+  "placeShare": "Compartilhar",
+  "@placeShare": {
+    "description": "CLI-20, botão do topo do perfil."
+  },
+  "placePhotoCounter": "{current}/{total}",
+  "@placePhotoCounter": {
+    "description": "CLI-20 e CLI-23, contador sobre a foto.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "placePhotoLabel": "Foto {current} de {total}",
+  "@placePhotoLabel": {
+    "description": "CLI-20 e CLI-23, contador para o leitor de tela.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "placeReviewCount": "{count, plural, =1{(1 avaliação)} other{({count} avaliações)}}",
+  "@placeReviewCount": {
+    "description": "CLI-20, ao lado da nota.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeDistanceAway": "a {distance} de você",
+  "@placeDistanceAway": {
+    "description": "CLI-20 e CLI-25, distância até o lugar.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "placeOpen": "Aberto",
+  "@placeOpen": {
+    "description": "CLI-20 e CLI-25, o lugar está aberto agora."
+  },
+  "placeClosed": "Fechado",
+  "@placeClosed": {
+    "description": "CLI-20 e CLI-25, o lugar está fechado agora ou no dia."
+  },
+  "placeClosesAt": "fecha às {time}",
+  "@placeClosesAt": {
+    "description": "CLI-20, depois de \"Aberto\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "placeOpensAt": "abre {when}",
+  "@placeOpensAt": {
+    "description": "CLI-20, depois de \"Fechado\": \"abre amanhã às 09:00\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "placeDirections": "Como chegar",
+  "@placeDirections": {
+    "description": "CLI-20 e CLI-25, abre o mapa do celular."
+  },
+  "placeBook": "Agendar",
+  "@placeBook": {
+    "description": "CLI-22, CLI-24 e CLI-25, botão principal do perfil."
+  },
+  "placeContinue": "Continuar",
+  "@placeContinue": {
+    "description": "CLI-20 seleção, segue para o agendamento."
+  },
+  "placeNotFoundTitle": "Não encontramos este lugar",
+  "@placeNotFoundTitle": {
+    "description": "Perfil de um lugar que não existe mais."
+  },
+  "placeNotFoundMessage": "Ele pode ter saído da Horélia. Volte e escolha outro lugar.",
+  "@placeNotFoundMessage": {
+    "description": "Perfil de um lugar que não existe mais."
+  },
+  "placeLoading": "Abrindo o lugar",
+  "@placeLoading": {
+    "description": "Perfil do lugar carregando, para o leitor de tela."
+  },
+  "placeExternalNotice": "Este link abre fora do app. Na demonstração, ele fica desligado.",
+  "@placeExternalNotice": {
+    "description": "Aviso rápido ao tocar em WhatsApp, Instagram, mapa ou compartilhar na demonstração."
+  },
+  "servicesAll": "Todos",
+  "@servicesAll": {
+    "description": "CLI-20, chip que mostra todas as categorias."
+  },
+  "servicesCategoriesLabel": "Categorias",
+  "@servicesCategoriesLabel": {
+    "description": "CLI-20, nome dos chips para o leitor de tela."
+  },
+  "serviceAdd": "Adicionar {name}",
+  "@serviceAdd": {
+    "description": "CLI-20, botão redondo do serviço.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceRemove": "Tirar {name}",
+  "@serviceRemove": {
+    "description": "CLI-20, botão redondo do serviço escolhido.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "servicePriceFrom": "a partir de",
+  "@servicePriceFrom": {
+    "description": "CLI-20, antes do preço que varia."
+  },
+  "servicePriceOnRequest": "Sob avaliação",
+  "@servicePriceOnRequest": {
+    "description": "CLI-20, serviço com preço definido pelo salão."
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "description": "Duração de um serviço com menos de uma hora.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours}h",
+  "@durationHours": {
+    "description": "Duração de um serviço em horas cheias.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours}h{minutes}",
+  "@durationHoursMinutes": {
+    "description": "Duração de um serviço: \"2h30\".",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "selectionSummary": "{count, plural, =1{1 serviço} other{{count} serviços}} · {duration}",
+  "@selectionSummary": {
+    "description": "CLI-20 seleção, resumo na barra de baixo.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesEmptyTitle": "Ainda sem serviços",
+  "@servicesEmptyTitle": {
+    "description": "CLI-20, lugar sem serviços publicados."
+  },
+  "servicesEmptyMessage": "Este lugar ainda não publicou os serviços dele. Volte em breve.",
+  "@servicesEmptyMessage": {
+    "description": "CLI-20, lugar sem serviços publicados."
+  },
+  "serviceSubtitle": "{category} · {place}",
+  "@serviceSubtitle": {
+    "description": "CLI-21, abaixo do nome do serviço.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceRequired": "Obrigatório",
+  "@serviceRequired": {
+    "description": "CLI-21, ao lado da pergunta que precisa de resposta."
+  },
+  "serviceOptional": "Opcional",
+  "@serviceOptional": {
+    "description": "CLI-21, ao lado dos adicionais."
+  },
+  "serviceAddOns": "Adicionais",
+  "@serviceAddOns": {
+    "description": "CLI-21, título dos adicionais."
+  },
+  "serviceAddOnPrice": "+ {price}",
+  "@serviceAddOnPrice": {
+    "description": "CLI-21, quanto o adicional soma.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "servicePreparationLead": "Antes de vir:",
+  "@servicePreparationLead": {
+    "description": "CLI-21, começo do aviso de preparo."
+  },
+  "serviceAddToBooking": "Adicionar · {price}",
+  "@serviceAddToBooking": {
+    "description": "CLI-21, botão principal.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceUpdateBooking": "Atualizar · {price}",
+  "@serviceUpdateBooking": {
+    "description": "CLI-21, botão principal de um serviço já escolhido.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceAddDisabled": "Adicionar",
+  "@serviceAddDisabled": {
+    "description": "CLI-21, botão desligado enquanto falta escolher uma opção."
+  },
+  "serviceNotFoundTitle": "Não encontramos este serviço",
+  "@serviceNotFoundTitle": {
+    "description": "CLI-21, serviço que não existe mais."
+  },
+  "serviceNotFoundMessage": "Ele pode ter saído da lista do lugar. Volte e escolha outro.",
+  "@serviceNotFoundMessage": {
+    "description": "CLI-21, serviço que não existe mais."
+  },
+  "teamProfileAndPortfolio": "Ver perfil e portfólio",
+  "@teamProfileAndPortfolio": {
+    "description": "CLI-22, link do cartão da profissional."
+  },
+  "teamProfile": "Ver perfil",
+  "@teamProfile": {
+    "description": "CLI-22, link do cartão da profissional sem fotos."
+  },
+  "teamPortfolioLabel": "{count, plural, =1{Ver o portfólio de {name}, 1 foto} other{Ver o portfólio de {name}, {count} fotos}}",
+  "@teamPortfolioLabel": {
+    "description": "CLI-22, fotos do cartão para o leitor de tela.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamBookWith": "Agendar com {name}",
+  "@teamBookWith": {
+    "description": "CLI-22 e CLI-23, agenda com a profissional.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamEmptyTitle": "Equipe ainda não publicada",
+  "@teamEmptyTitle": {
+    "description": "CLI-22, lugar sem profissionais publicadas."
+  },
+  "teamEmptyMessage": "Este lugar ainda não mostrou quem atende. Você pode agendar pelos serviços.",
+  "@teamEmptyMessage": {
+    "description": "CLI-22, lugar sem profissionais publicadas."
+  },
+  "professionalNextSlot": "Próximo horário: {slot}",
+  "@professionalNextSlot": {
+    "description": "CLI-23, etiqueta verde.",
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "professionalPortfolio": "Portfólio",
+  "@professionalPortfolio": {
+    "description": "CLI-23, título das fotos."
+  },
+  "professionalPortfolioHint": "Toque numa foto para agendar igual",
+  "@professionalPortfolioHint": {
+    "description": "CLI-23, ao lado do título das fotos."
+  },
+  "professionalPortfolioList": "Fotos de trabalhos de {name}",
+  "@professionalPortfolioList": {
+    "description": "CLI-23, nome da grade para o leitor de tela.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "professionalGoToPlace": "Ir para {place}",
+  "@professionalGoToPlace": {
+    "description": "CLI-23, atalho do topo para o lugar.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "professionalNotFoundTitle": "Não encontramos esta profissional",
+  "@professionalNotFoundTitle": {
+    "description": "CLI-23, profissional que não atende mais no lugar."
+  },
+  "professionalNotFoundMessage": "Ela pode não atender mais neste lugar. Volte e veja a equipe.",
+  "@professionalNotFoundMessage": {
+    "description": "CLI-23, profissional que não atende mais no lugar."
+  },
+  "portfolioItemLabel": "{title}. Toque para ver e agendar",
+  "@portfolioItemLabel": {
+    "description": "CLI-23, cada foto para o leitor de tela.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioClose": "Fechar",
+  "@portfolioClose": {
+    "description": "CLI-23 foto, botão sobre a foto."
+  },
+  "portfolioMadeBy": "Feito por",
+  "@portfolioMadeBy": {
+    "description": "CLI-23 foto, antes do nome da profissional."
+  },
+  "portfolioService": "Serviço desta foto",
+  "@portfolioService": {
+    "description": "CLI-23 foto, título do serviço."
+  },
+  "portfolioDisclaimer": "É a foto de um trabalho feito aqui. O resultado muda de pessoa para pessoa: {name} combina os detalhes com você.",
+  "@portfolioDisclaimer": {
+    "description": "CLI-23 foto, aviso abaixo do serviço.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "portfolioBookService": "Agendar este serviço",
+  "@portfolioBookService": {
+    "description": "CLI-23 foto, botão principal."
+  },
+  "reviewsAll": "Todas",
+  "@reviewsAll": {
+    "description": "CLI-24, chip que mostra todas as avaliações."
+  },
+  "reviewsWithPhotos": "Com fotos",
+  "@reviewsWithPhotos": {
+    "description": "CLI-24, chip das avaliações com foto."
+  },
+  "reviewsFilterLabel": "Filtrar avaliações",
+  "@reviewsFilterLabel": {
+    "description": "CLI-24, nome dos chips para o leitor de tela."
+  },
+  "reviewsCount": "{count, plural, =1{1 avaliação} other{{count} avaliações}}",
+  "@reviewsCount": {
+    "description": "CLI-24, abaixo da nota.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsSummaryLabel": "{count, plural, =1{Nota {rating} de 5, com 1 avaliação} other{Nota {rating} de 5, com {count} avaliações}}",
+  "@reviewsSummaryLabel": {
+    "description": "CLI-24, resumo para o leitor de tela.",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewStars": "{count} de 5 estrelas",
+  "@reviewStars": {
+    "description": "CLI-24, estrelas para o leitor de tela.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewMeta": "{date} · {service}",
+  "@reviewMeta": {
+    "description": "CLI-24, abaixo do nome de quem avaliou.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "shortDate": "{day} de {month}",
+  "@shortDate": {
+    "description": "Dia e mês abreviado: \"2 de nov.\"",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthShort": "{month, select, m1{jan.} m2{fev.} m3{mar.} m4{abr.} m5{maio} m6{jun.} m7{jul.} m8{ago.} m9{set.} m10{out.} m11{nov.} other{dez.}}",
+  "@monthShort": {
+    "description": "Mês abreviado, de m1 a m12.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewReplyTitle": "Resposta do salão",
+  "@reviewReplyTitle": {
+    "description": "CLI-24, título da resposta do lugar."
+  },
+  "reviewsEmptyTitle": "Ainda sem avaliações",
+  "@reviewsEmptyTitle": {
+    "description": "CLI-24 vazio."
+  },
+  "reviewsEmptyMessage": "Este lugar chegou há pouco na Horélia. Só avalia quem já foi atendida aqui.",
+  "@reviewsEmptyMessage": {
+    "description": "CLI-24 vazio."
+  },
+  "reviewsFilterEmpty": "Nenhuma avaliação com este filtro.",
+  "@reviewsFilterEmpty": {
+    "description": "CLI-24, filtro sem resultado."
+  },
+  "aboutPhotosLabel": "Fotos do espaço",
+  "@aboutPhotosLabel": {
+    "description": "CLI-25, nome da galeria para o leitor de tela."
+  },
+  "aboutHours": "Horário de funcionamento",
+  "@aboutHours": {
+    "description": "CLI-25, título."
+  },
+  "aboutToday": "Hoje, {weekday}",
+  "@aboutToday": {
+    "description": "CLI-25, linha do dia de hoje.",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutHoursRange": "{open} às {close}",
+  "@aboutHoursRange": {
+    "description": "CLI-25, horário de um dia.",
+    "placeholders": {
+      "open": {
+        "type": "String"
+      },
+      "close": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutAllDays": "Ver todos os dias",
+  "@aboutAllDays": {
+    "description": "CLI-25, abre a semana inteira."
+  },
+  "aboutFewerDays": "Mostrar só hoje",
+  "@aboutFewerDays": {
+    "description": "CLI-25, recolhe a semana."
+  },
+  "aboutAddress": "Endereço",
+  "@aboutAddress": {
+    "description": "CLI-25, título."
+  },
+  "aboutMapLabel": "Mapa com a localização de {place}",
+  "@aboutMapLabel": {
+    "description": "CLI-25, mapa para o leitor de tela.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutAddressLine": "{neighborhood} · {distance}",
+  "@aboutAddressLine": {
+    "description": "CLI-25, bairro e distância.",
+    "placeholders": {
+      "neighborhood": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutContact": "Contato",
+  "@aboutContact": {
+    "description": "CLI-25, título."
+  },
+  "aboutWhatsapp": "Tirar uma dúvida pelo WhatsApp",
+  "@aboutWhatsapp": {
+    "description": "CLI-25, link discreto de contato."
+  },
+  "aboutWhatsappHint": "Para agendar, use o app.",
+  "@aboutWhatsappHint": {
+    "description": "CLI-25, abaixo do link de WhatsApp."
+  },
+  "aboutInstagramHandle": "@{handle}",
+  "@aboutInstagramHandle": {
+    "description": "CLI-25, perfil do lugar no Instagram.",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutInstagramSuffix": "no Instagram",
+  "@aboutInstagramSuffix": {
+    "description": "CLI-25, depois do perfil."
+  },
+  "aboutAmenities": "Comodidades",
+  "@aboutAmenities": {
+    "description": "CLI-25, título."
+  },
+  "amenityName": "{amenity, select, wifi{Wi-Fi} coffee{Café} parking{Estacionamento} other{Acessível}}",
+  "@amenityName": {
+    "description": "CLI-25, comodidades: wifi, coffee, parking e accessible.",
+    "placeholders": {
+      "amenity": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutPayment": "Pagamento",
+  "@aboutPayment": {
+    "description": "CLI-25, título."
+  },
+  "aboutPaymentTitle": "Você paga no salão, depois do atendimento",
+  "@aboutPaymentTitle": {
+    "description": "CLI-25, como se paga."
+  },
+  "aboutPaymentMethods": "Aceita {methods}.",
+  "@aboutPaymentMethods": {
+    "description": "CLI-25, formas de pagamento.",
+    "placeholders": {
+      "methods": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMethodName": "{method, select, pix{Pix} card{cartão} other{dinheiro}}",
+  "@paymentMethodName": {
+    "description": "CLI-25, formas de pagamento: pix, card e cash.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "listAnd": "{first} e {last}",
+  "@listAnd": {
+    "description": "Junta os dois últimos itens de uma lista escrita.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutPolicies": "Combinados do salão",
+  "@aboutPolicies": {
+    "description": "CLI-25, título."
+  },
+  "policyCancel": "Cancele ou remarque até {hours} h antes",
+  "@policyCancel": {
+    "description": "CLI-25, prazo de cancelamento.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "policyLate": "Tolerância de atraso: {minutes} min",
+  "@policyLate": {
+    "description": "CLI-25, atraso tolerado.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingSoonTitle": "Agendar",
+  "@bookingSoonTitle": {
+    "description": "Título provisório do agendamento, até o fluxo D."
+  },
   "comingSoonScreen": "Esta parte do app chega em breve.",
   "@comingSoonScreen": {
     "description": "Tela provisória de um fluxo que ainda não entrou."

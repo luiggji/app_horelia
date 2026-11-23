@@ -4,12 +4,12 @@ import 'package:horelia_cliente/app/app.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
-import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/search_view.dart';
 import 'package:horelia_cliente/features/discover/ui/widgets/discover_map.dart';
+import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notifications_view.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
@@ -116,10 +116,10 @@ void main() {
       findsOneWidget,
     );
 
-    // The place itself comes with the next flow.
+    // The card opens the profile of the place (flow C).
     await tap(tester, find.widgetWithText(HPlaceCard, 'Studio Bela Flor'));
-    expect(find.byType(ComingSoonScreen), findsOneWidget);
-    expect(find.text(l10n.placeSoonTitle), findsOneWidget);
+    expect(find.byType(PlaceView), findsOneWidget);
+    expect(find.text(l10n.placeTabServices), findsOneWidget);
   });
 
   testWidgets('searches by typing and picks a suggestion', (tester) async {

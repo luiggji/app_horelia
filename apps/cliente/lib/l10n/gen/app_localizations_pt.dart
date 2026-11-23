@@ -483,18 +483,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String monthShort(String month) {
     String _temp0 = intl.Intl.selectLogic(month, {
-      'm1': 'jan',
-      'm2': 'fev',
-      'm3': 'mar',
-      'm4': 'abr',
-      'm5': 'mai',
-      'm6': 'jun',
-      'm7': 'jul',
-      'm8': 'ago',
-      'm9': 'set',
-      'm10': 'out',
-      'm11': 'nov',
-      'other': 'dez',
+      'm1': 'jan.',
+      'm2': 'fev.',
+      'm3': 'mar.',
+      'm4': 'abr.',
+      'm5': 'maio',
+      'm6': 'jun.',
+      'm7': 'jul.',
+      'm8': 'ago.',
+      'm9': 'set.',
+      'm10': 'out.',
+      'm11': 'nov.',
+      'other': 'dez.',
     });
     return '$_temp0';
   }
@@ -1330,6 +1330,412 @@ class AppLocalizationsPt extends AppLocalizations {
   String searchFor(String query) {
     return 'Buscar por “$query”';
   }
+
+  @override
+  String get placeTabServices => 'Serviços';
+
+  @override
+  String get placeTabTeam => 'Equipe';
+
+  @override
+  String get placeTabReviews => 'Avaliações';
+
+  @override
+  String get placeTabAbout => 'Sobre';
+
+  @override
+  String get placeTabsLabel => 'Seções do lugar';
+
+  @override
+  String get placeShare => 'Compartilhar';
+
+  @override
+  String placePhotoCounter(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String placePhotoLabel(int current, int total) {
+    return 'Foto $current de $total';
+  }
+
+  @override
+  String placeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count avaliações)',
+      one: '(1 avaliação)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String placeDistanceAway(String distance) {
+    return 'a $distance de você';
+  }
+
+  @override
+  String get placeOpen => 'Aberto';
+
+  @override
+  String get placeClosed => 'Fechado';
+
+  @override
+  String placeClosesAt(String time) {
+    return 'fecha às $time';
+  }
+
+  @override
+  String placeOpensAt(String when) {
+    return 'abre $when';
+  }
+
+  @override
+  String get placeDirections => 'Como chegar';
+
+  @override
+  String get placeBook => 'Agendar';
+
+  @override
+  String get placeContinue => 'Continuar';
+
+  @override
+  String get placeNotFoundTitle => 'Não encontramos este lugar';
+
+  @override
+  String get placeNotFoundMessage =>
+      'Ele pode ter saído da Horélia. Volte e escolha outro lugar.';
+
+  @override
+  String get placeLoading => 'Abrindo o lugar';
+
+  @override
+  String get placeExternalNotice =>
+      'Este link abre fora do app. Na demonstração, ele fica desligado.';
+
+  @override
+  String get servicesAll => 'Todos';
+
+  @override
+  String get servicesCategoriesLabel => 'Categorias';
+
+  @override
+  String serviceAdd(String name) {
+    return 'Adicionar $name';
+  }
+
+  @override
+  String serviceRemove(String name) {
+    return 'Tirar $name';
+  }
+
+  @override
+  String get servicePriceFrom => 'a partir de';
+
+  @override
+  String get servicePriceOnRequest => 'Sob avaliação';
+
+  @override
+  String selectionSummary(int count, String duration) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count serviços',
+      one: '1 serviço',
+    );
+    return '$_temp0 · $duration';
+  }
+
+  @override
+  String get servicesEmptyTitle => 'Ainda sem serviços';
+
+  @override
+  String get servicesEmptyMessage =>
+      'Este lugar ainda não publicou os serviços dele. Volte em breve.';
+
+  @override
+  String serviceSubtitle(String category, String place) {
+    return '$category · $place';
+  }
+
+  @override
+  String get serviceRequired => 'Obrigatório';
+
+  @override
+  String get serviceOptional => 'Opcional';
+
+  @override
+  String get serviceAddOns => 'Adicionais';
+
+  @override
+  String serviceAddOnPrice(String price) {
+    return '+ $price';
+  }
+
+  @override
+  String get servicePreparationLead => 'Antes de vir:';
+
+  @override
+  String serviceAddToBooking(String price) {
+    return 'Adicionar · $price';
+  }
+
+  @override
+  String serviceUpdateBooking(String price) {
+    return 'Atualizar · $price';
+  }
+
+  @override
+  String get serviceAddDisabled => 'Adicionar';
+
+  @override
+  String get serviceNotFoundTitle => 'Não encontramos este serviço';
+
+  @override
+  String get serviceNotFoundMessage =>
+      'Ele pode ter saído da lista do lugar. Volte e escolha outro.';
+
+  @override
+  String get teamProfileAndPortfolio => 'Ver perfil e portfólio';
+
+  @override
+  String get teamProfile => 'Ver perfil';
+
+  @override
+  String teamPortfolioLabel(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver o portfólio de $name, $count fotos',
+      one: 'Ver o portfólio de $name, 1 foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String teamBookWith(String name) {
+    return 'Agendar com $name';
+  }
+
+  @override
+  String get teamEmptyTitle => 'Equipe ainda não publicada';
+
+  @override
+  String get teamEmptyMessage =>
+      'Este lugar ainda não mostrou quem atende. Você pode agendar pelos serviços.';
+
+  @override
+  String professionalNextSlot(String slot) {
+    return 'Próximo horário: $slot';
+  }
+
+  @override
+  String get professionalPortfolio => 'Portfólio';
+
+  @override
+  String get professionalPortfolioHint => 'Toque numa foto para agendar igual';
+
+  @override
+  String professionalPortfolioList(String name) {
+    return 'Fotos de trabalhos de $name';
+  }
+
+  @override
+  String professionalGoToPlace(String place) {
+    return 'Ir para $place';
+  }
+
+  @override
+  String get professionalNotFoundTitle => 'Não encontramos esta profissional';
+
+  @override
+  String get professionalNotFoundMessage =>
+      'Ela pode não atender mais neste lugar. Volte e veja a equipe.';
+
+  @override
+  String portfolioItemLabel(String title) {
+    return '$title. Toque para ver e agendar';
+  }
+
+  @override
+  String get portfolioClose => 'Fechar';
+
+  @override
+  String get portfolioMadeBy => 'Feito por';
+
+  @override
+  String get portfolioService => 'Serviço desta foto';
+
+  @override
+  String portfolioDisclaimer(String name) {
+    return 'É a foto de um trabalho feito aqui. O resultado muda de pessoa para pessoa: $name combina os detalhes com você.';
+  }
+
+  @override
+  String get portfolioBookService => 'Agendar este serviço';
+
+  @override
+  String get reviewsAll => 'Todas';
+
+  @override
+  String get reviewsWithPhotos => 'Com fotos';
+
+  @override
+  String get reviewsFilterLabel => 'Filtrar avaliações';
+
+  @override
+  String reviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avaliações',
+      one: '1 avaliação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewsSummaryLabel(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nota $rating de 5, com $count avaliações',
+      one: 'Nota $rating de 5, com 1 avaliação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewStars(int count) {
+    return '$count de 5 estrelas';
+  }
+
+  @override
+  String reviewMeta(String date, String service) {
+    return '$date · $service';
+  }
+
+  @override
+  String shortDate(int day, String month) {
+    return '$day de $month';
+  }
+
+  @override
+  String get reviewReplyTitle => 'Resposta do salão';
+
+  @override
+  String get reviewsEmptyTitle => 'Ainda sem avaliações';
+
+  @override
+  String get reviewsEmptyMessage =>
+      'Este lugar chegou há pouco na Horélia. Só avalia quem já foi atendida aqui.';
+
+  @override
+  String get reviewsFilterEmpty => 'Nenhuma avaliação com este filtro.';
+
+  @override
+  String get aboutPhotosLabel => 'Fotos do espaço';
+
+  @override
+  String get aboutHours => 'Horário de funcionamento';
+
+  @override
+  String aboutToday(String weekday) {
+    return 'Hoje, $weekday';
+  }
+
+  @override
+  String aboutHoursRange(String open, String close) {
+    return '$open às $close';
+  }
+
+  @override
+  String get aboutAllDays => 'Ver todos os dias';
+
+  @override
+  String get aboutFewerDays => 'Mostrar só hoje';
+
+  @override
+  String get aboutAddress => 'Endereço';
+
+  @override
+  String aboutMapLabel(String place) {
+    return 'Mapa com a localização de $place';
+  }
+
+  @override
+  String aboutAddressLine(String neighborhood, String distance) {
+    return '$neighborhood · $distance';
+  }
+
+  @override
+  String get aboutContact => 'Contato';
+
+  @override
+  String get aboutWhatsapp => 'Tirar uma dúvida pelo WhatsApp';
+
+  @override
+  String get aboutWhatsappHint => 'Para agendar, use o app.';
+
+  @override
+  String aboutInstagramHandle(String handle) {
+    return '@$handle';
+  }
+
+  @override
+  String get aboutInstagramSuffix => 'no Instagram';
+
+  @override
+  String get aboutAmenities => 'Comodidades';
+
+  @override
+  String amenityName(String amenity) {
+    String _temp0 = intl.Intl.selectLogic(amenity, {
+      'wifi': 'Wi-Fi',
+      'coffee': 'Café',
+      'parking': 'Estacionamento',
+      'other': 'Acessível',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutPayment => 'Pagamento';
+
+  @override
+  String get aboutPaymentTitle => 'Você paga no salão, depois do atendimento';
+
+  @override
+  String aboutPaymentMethods(String methods) {
+    return 'Aceita $methods.';
+  }
+
+  @override
+  String paymentMethodName(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'pix': 'Pix',
+      'card': 'cartão',
+      'other': 'dinheiro',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutPolicies => 'Combinados do salão';
+
+  @override
+  String policyCancel(int hours) {
+    return 'Cancele ou remarque até $hours h antes';
+  }
+
+  @override
+  String policyLate(int minutes) {
+    return 'Tolerância de atraso: $minutes min';
+  }
+
+  @override
+  String get bookingSoonTitle => 'Agendar';
 
   @override
   String get comingSoonScreen => 'Esta parte do app chega em breve.';

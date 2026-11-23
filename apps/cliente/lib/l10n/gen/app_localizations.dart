@@ -892,10 +892,10 @@ abstract class AppLocalizations {
   /// **'{month, select, m1{janeiro} m2{fevereiro} m3{março} m4{abril} m5{maio} m6{junho} m7{julho} m8{agosto} m9{setembro} m10{outubro} m11{novembro} other{dezembro}}'**
   String monthName(String month);
 
-  /// Mês em três letras, em minúsculas.
+  /// Mês abreviado, de m1 a m12.
   ///
   /// In pt, this message translates to:
-  /// **'{month, select, m1{jan} m2{fev} m3{mar} m4{abr} m5{mai} m6{jun} m7{jul} m8{ago} m9{set} m10{out} m11{nov} other{dez}}'**
+  /// **'{month, select, m1{jan.} m2{fev.} m3{mar.} m4{abr.} m5{maio} m6{jun.} m7{jul.} m8{ago.} m9{set.} m10{out.} m11{nov.} other{dez.}}'**
   String monthShort(String month);
 
   /// Dia da semana em três letras, em minúsculas. d1 é segunda.
@@ -940,25 +940,25 @@ abstract class AppLocalizations {
   /// **'{month} de {year}'**
   String monthYear(String month, int year);
 
-  /// Duração de menos de uma hora: "40 min".
+  /// Duração de um serviço com menos de uma hora.
   ///
   /// In pt, this message translates to:
   /// **'{minutes} min'**
   String durationMinutes(int minutes);
 
-  /// Duração de horas inteiras: "2h".
+  /// Duração de um serviço em horas cheias.
   ///
   /// In pt, this message translates to:
   /// **'{hours}h'**
   String durationHours(int hours);
 
-  /// Duração com horas e minutos: "1h15".
+  /// Duração de um serviço: "2h30".
   ///
   /// In pt, this message translates to:
   /// **'{hours}h{minutes}'**
   String durationHoursMinutes(int hours, String minutes);
 
-  /// Junta dois nomes: "Ana Paula e Bianca".
+  /// Junta os dois últimos itens de uma lista escrita.
   ///
   /// In pt, this message translates to:
   /// **'{first} e {last}'**
@@ -2043,6 +2043,582 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Buscar por “{query}”'**
   String searchFor(String query);
+
+  /// CLI-20, aba do perfil do lugar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get placeTabServices;
+
+  /// CLI-22, aba do perfil do lugar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Equipe'**
+  String get placeTabTeam;
+
+  /// CLI-24, aba do perfil do lugar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliações'**
+  String get placeTabReviews;
+
+  /// CLI-25, aba do perfil do lugar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sobre'**
+  String get placeTabAbout;
+
+  /// CLI-20, nome das abas para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seções do lugar'**
+  String get placeTabsLabel;
+
+  /// CLI-20, botão do topo do perfil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get placeShare;
+
+  /// CLI-20 e CLI-23, contador sobre a foto.
+  ///
+  /// In pt, this message translates to:
+  /// **'{current}/{total}'**
+  String placePhotoCounter(int current, int total);
+
+  /// CLI-20 e CLI-23, contador para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {current} de {total}'**
+  String placePhotoLabel(int current, int total);
+
+  /// CLI-20, ao lado da nota.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{(1 avaliação)} other{({count} avaliações)}}'**
+  String placeReviewCount(int count);
+
+  /// CLI-20 e CLI-25, distância até o lugar.
+  ///
+  /// In pt, this message translates to:
+  /// **'a {distance} de você'**
+  String placeDistanceAway(String distance);
+
+  /// CLI-20 e CLI-25, o lugar está aberto agora.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberto'**
+  String get placeOpen;
+
+  /// CLI-20 e CLI-25, o lugar está fechado agora ou no dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechado'**
+  String get placeClosed;
+
+  /// CLI-20, depois de "Aberto".
+  ///
+  /// In pt, this message translates to:
+  /// **'fecha às {time}'**
+  String placeClosesAt(String time);
+
+  /// CLI-20, depois de "Fechado": "abre amanhã às 09:00".
+  ///
+  /// In pt, this message translates to:
+  /// **'abre {when}'**
+  String placeOpensAt(String when);
+
+  /// CLI-20 e CLI-25, abre o mapa do celular.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como chegar'**
+  String get placeDirections;
+
+  /// CLI-22, CLI-24 e CLI-25, botão principal do perfil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendar'**
+  String get placeBook;
+
+  /// CLI-20 seleção, segue para o agendamento.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get placeContinue;
+
+  /// Perfil de um lugar que não existe mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos este lugar'**
+  String get placeNotFoundTitle;
+
+  /// Perfil de um lugar que não existe mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele pode ter saído da Horélia. Volte e escolha outro lugar.'**
+  String get placeNotFoundMessage;
+
+  /// Perfil do lugar carregando, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrindo o lugar'**
+  String get placeLoading;
+
+  /// Aviso rápido ao tocar em WhatsApp, Instagram, mapa ou compartilhar na demonstração.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este link abre fora do app. Na demonstração, ele fica desligado.'**
+  String get placeExternalNotice;
+
+  /// CLI-20, chip que mostra todas as categorias.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos'**
+  String get servicesAll;
+
+  /// CLI-20, nome dos chips para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categorias'**
+  String get servicesCategoriesLabel;
+
+  /// CLI-20, botão redondo do serviço.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar {name}'**
+  String serviceAdd(String name);
+
+  /// CLI-20, botão redondo do serviço escolhido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar {name}'**
+  String serviceRemove(String name);
+
+  /// CLI-20, antes do preço que varia.
+  ///
+  /// In pt, this message translates to:
+  /// **'a partir de'**
+  String get servicePriceFrom;
+
+  /// CLI-20, serviço com preço definido pelo salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sob avaliação'**
+  String get servicePriceOnRequest;
+
+  /// CLI-20 seleção, resumo na barra de baixo.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 serviço} other{{count} serviços}} · {duration}'**
+  String selectionSummary(int count, String duration);
+
+  /// CLI-20, lugar sem serviços publicados.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda sem serviços'**
+  String get servicesEmptyTitle;
+
+  /// CLI-20, lugar sem serviços publicados.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este lugar ainda não publicou os serviços dele. Volte em breve.'**
+  String get servicesEmptyMessage;
+
+  /// CLI-21, abaixo do nome do serviço.
+  ///
+  /// In pt, this message translates to:
+  /// **'{category} · {place}'**
+  String serviceSubtitle(String category, String place);
+
+  /// CLI-21, ao lado da pergunta que precisa de resposta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigatório'**
+  String get serviceRequired;
+
+  /// CLI-21, ao lado dos adicionais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opcional'**
+  String get serviceOptional;
+
+  /// CLI-21, título dos adicionais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionais'**
+  String get serviceAddOns;
+
+  /// CLI-21, quanto o adicional soma.
+  ///
+  /// In pt, this message translates to:
+  /// **'+ {price}'**
+  String serviceAddOnPrice(String price);
+
+  /// CLI-21, começo do aviso de preparo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes de vir:'**
+  String get servicePreparationLead;
+
+  /// CLI-21, botão principal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar · {price}'**
+  String serviceAddToBooking(String price);
+
+  /// CLI-21, botão principal de um serviço já escolhido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar · {price}'**
+  String serviceUpdateBooking(String price);
+
+  /// CLI-21, botão desligado enquanto falta escolher uma opção.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar'**
+  String get serviceAddDisabled;
+
+  /// CLI-21, serviço que não existe mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos este serviço'**
+  String get serviceNotFoundTitle;
+
+  /// CLI-21, serviço que não existe mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele pode ter saído da lista do lugar. Volte e escolha outro.'**
+  String get serviceNotFoundMessage;
+
+  /// CLI-22, link do cartão da profissional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver perfil e portfólio'**
+  String get teamProfileAndPortfolio;
+
+  /// CLI-22, link do cartão da profissional sem fotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver perfil'**
+  String get teamProfile;
+
+  /// CLI-22, fotos do cartão para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Ver o portfólio de {name}, 1 foto} other{Ver o portfólio de {name}, {count} fotos}}'**
+  String teamPortfolioLabel(String name, int count);
+
+  /// CLI-22 e CLI-23, agenda com a profissional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendar com {name}'**
+  String teamBookWith(String name);
+
+  /// CLI-22, lugar sem profissionais publicadas.
+  ///
+  /// In pt, this message translates to:
+  /// **'Equipe ainda não publicada'**
+  String get teamEmptyTitle;
+
+  /// CLI-22, lugar sem profissionais publicadas.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este lugar ainda não mostrou quem atende. Você pode agendar pelos serviços.'**
+  String get teamEmptyMessage;
+
+  /// CLI-23, etiqueta verde.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo horário: {slot}'**
+  String professionalNextSlot(String slot);
+
+  /// CLI-23, título das fotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Portfólio'**
+  String get professionalPortfolio;
+
+  /// CLI-23, ao lado do título das fotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque numa foto para agendar igual'**
+  String get professionalPortfolioHint;
+
+  /// CLI-23, nome da grade para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos de trabalhos de {name}'**
+  String professionalPortfolioList(String name);
+
+  /// CLI-23, atalho do topo para o lugar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir para {place}'**
+  String professionalGoToPlace(String place);
+
+  /// CLI-23, profissional que não atende mais no lugar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos esta profissional'**
+  String get professionalNotFoundTitle;
+
+  /// CLI-23, profissional que não atende mais no lugar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela pode não atender mais neste lugar. Volte e veja a equipe.'**
+  String get professionalNotFoundMessage;
+
+  /// CLI-23, cada foto para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'{title}. Toque para ver e agendar'**
+  String portfolioItemLabel(String title);
+
+  /// CLI-23 foto, botão sobre a foto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get portfolioClose;
+
+  /// CLI-23 foto, antes do nome da profissional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feito por'**
+  String get portfolioMadeBy;
+
+  /// CLI-23 foto, título do serviço.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço desta foto'**
+  String get portfolioService;
+
+  /// CLI-23 foto, aviso abaixo do serviço.
+  ///
+  /// In pt, this message translates to:
+  /// **'É a foto de um trabalho feito aqui. O resultado muda de pessoa para pessoa: {name} combina os detalhes com você.'**
+  String portfolioDisclaimer(String name);
+
+  /// CLI-23 foto, botão principal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendar este serviço'**
+  String get portfolioBookService;
+
+  /// CLI-24, chip que mostra todas as avaliações.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas'**
+  String get reviewsAll;
+
+  /// CLI-24, chip das avaliações com foto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com fotos'**
+  String get reviewsWithPhotos;
+
+  /// CLI-24, nome dos chips para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar avaliações'**
+  String get reviewsFilterLabel;
+
+  /// CLI-24, abaixo da nota.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 avaliação} other{{count} avaliações}}'**
+  String reviewsCount(int count);
+
+  /// CLI-24, resumo para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Nota {rating} de 5, com 1 avaliação} other{Nota {rating} de 5, com {count} avaliações}}'**
+  String reviewsSummaryLabel(String rating, int count);
+
+  /// CLI-24, estrelas para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} de 5 estrelas'**
+  String reviewStars(int count);
+
+  /// CLI-24, abaixo do nome de quem avaliou.
+  ///
+  /// In pt, this message translates to:
+  /// **'{date} · {service}'**
+  String reviewMeta(String date, String service);
+
+  /// Dia e mês abreviado: "2 de nov."
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} de {month}'**
+  String shortDate(int day, String month);
+
+  /// CLI-24, título da resposta do lugar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta do salão'**
+  String get reviewReplyTitle;
+
+  /// CLI-24 vazio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda sem avaliações'**
+  String get reviewsEmptyTitle;
+
+  /// CLI-24 vazio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este lugar chegou há pouco na Horélia. Só avalia quem já foi atendida aqui.'**
+  String get reviewsEmptyMessage;
+
+  /// CLI-24, filtro sem resultado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma avaliação com este filtro.'**
+  String get reviewsFilterEmpty;
+
+  /// CLI-25, nome da galeria para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos do espaço'**
+  String get aboutPhotosLabel;
+
+  /// CLI-25, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário de funcionamento'**
+  String get aboutHours;
+
+  /// CLI-25, linha do dia de hoje.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje, {weekday}'**
+  String aboutToday(String weekday);
+
+  /// CLI-25, horário de um dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'{open} às {close}'**
+  String aboutHoursRange(String open, String close);
+
+  /// CLI-25, abre a semana inteira.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todos os dias'**
+  String get aboutAllDays;
+
+  /// CLI-25, recolhe a semana.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar só hoje'**
+  String get aboutFewerDays;
+
+  /// CLI-25, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço'**
+  String get aboutAddress;
+
+  /// CLI-25, mapa para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mapa com a localização de {place}'**
+  String aboutMapLabel(String place);
+
+  /// CLI-25, bairro e distância.
+  ///
+  /// In pt, this message translates to:
+  /// **'{neighborhood} · {distance}'**
+  String aboutAddressLine(String neighborhood, String distance);
+
+  /// CLI-25, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contato'**
+  String get aboutContact;
+
+  /// CLI-25, link discreto de contato.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar uma dúvida pelo WhatsApp'**
+  String get aboutWhatsapp;
+
+  /// CLI-25, abaixo do link de WhatsApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para agendar, use o app.'**
+  String get aboutWhatsappHint;
+
+  /// CLI-25, perfil do lugar no Instagram.
+  ///
+  /// In pt, this message translates to:
+  /// **'@{handle}'**
+  String aboutInstagramHandle(String handle);
+
+  /// CLI-25, depois do perfil.
+  ///
+  /// In pt, this message translates to:
+  /// **'no Instagram'**
+  String get aboutInstagramSuffix;
+
+  /// CLI-25, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comodidades'**
+  String get aboutAmenities;
+
+  /// CLI-25, comodidades: wifi, coffee, parking e accessible.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amenity, select, wifi{Wi-Fi} coffee{Café} parking{Estacionamento} other{Acessível}}'**
+  String amenityName(String amenity);
+
+  /// CLI-25, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamento'**
+  String get aboutPayment;
+
+  /// CLI-25, como se paga.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você paga no salão, depois do atendimento'**
+  String get aboutPaymentTitle;
+
+  /// CLI-25, formas de pagamento.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceita {methods}.'**
+  String aboutPaymentMethods(String methods);
+
+  /// CLI-25, formas de pagamento: pix, card e cash.
+  ///
+  /// In pt, this message translates to:
+  /// **'{method, select, pix{Pix} card{cartão} other{dinheiro}}'**
+  String paymentMethodName(String method);
+
+  /// CLI-25, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Combinados do salão'**
+  String get aboutPolicies;
+
+  /// CLI-25, prazo de cancelamento.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancele ou remarque até {hours} h antes'**
+  String policyCancel(int hours);
+
+  /// CLI-25, atraso tolerado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tolerância de atraso: {minutes} min'**
+  String policyLate(int minutes);
+
+  /// Título provisório do agendamento, até o fluxo D.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendar'**
+  String get bookingSoonTitle;
 
   /// Tela provisória de um fluxo que ainda não entrou.
   ///

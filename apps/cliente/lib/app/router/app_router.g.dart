@@ -15,6 +15,10 @@ List<RouteBase> get $appRoutes => [
   $searchRoute,
   $filtersRoute,
   $placeRoute,
+  $serviceRoute,
+  $professionalRoute,
+  $portfolioRoute,
+  $bookingRoute,
   $notificationsRoute,
   $appointmentRoute,
   $rescheduleRoute,
@@ -279,14 +283,26 @@ RouteBase get $placeRoute => GoRouteData.$route(
 );
 
 mixin $PlaceRoute on GoRouteData {
-  static PlaceRoute _fromState(GoRouterState state) =>
-      PlaceRoute(slug: state.pathParameters['slug']!);
+  static PlaceRoute _fromState(GoRouterState state) => PlaceRoute(
+    slug: state.pathParameters['slug']!,
+    tab:
+        _$convertMapValue(
+          'tab',
+          state.uri.queryParameters,
+          _$PlaceTabEnumMap._$fromName,
+        ) ??
+        PlaceTab.services,
+  );
 
   PlaceRoute get _self => this as PlaceRoute;
 
   @override
-  String get location =>
-      GoRouteData.$location('/places/${Uri.encodeComponent(_self.slug)}');
+  String get location => GoRouteData.$location(
+    '/places/${Uri.encodeComponent(_self.slug)}',
+    queryParams: {
+      if (_self.tab != PlaceTab.services) 'tab': _$PlaceTabEnumMap[_self.tab],
+    },
+  );
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -300,6 +316,180 @@ mixin $PlaceRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+const _$PlaceTabEnumMap = {
+  PlaceTab.services: 'services',
+  PlaceTab.team: 'team',
+  PlaceTab.reviews: 'reviews',
+  PlaceTab.about: 'about',
+};
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
+}
+
+RouteBase get $serviceRoute => GoRouteData.$route(
+  path: '/places/:slug/services/:serviceId',
+  hasOverriddenOnExit: false,
+  factory: $ServiceRoute._fromState,
+);
+
+mixin $ServiceRoute on GoRouteData {
+  static ServiceRoute _fromState(GoRouterState state) => ServiceRoute(
+    slug: state.pathParameters['slug']!,
+    serviceId: state.pathParameters['serviceId']!,
+    $extra: state.extra as ServiceDetailArgs?,
+  );
+
+  ServiceRoute get _self => this as ServiceRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/places/${Uri.encodeComponent(_self.slug)}/services/${Uri.encodeComponent(_self.serviceId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
+
+  @override
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location, extra: _self.$extra);
+
+  @override
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
+}
+
+RouteBase get $professionalRoute => GoRouteData.$route(
+  path: '/places/:slug/team/:professionalId',
+  hasOverriddenOnExit: false,
+  factory: $ProfessionalRoute._fromState,
+);
+
+mixin $ProfessionalRoute on GoRouteData {
+  static ProfessionalRoute _fromState(GoRouterState state) => ProfessionalRoute(
+    slug: state.pathParameters['slug']!,
+    professionalId: state.pathParameters['professionalId']!,
+  );
+
+  ProfessionalRoute get _self => this as ProfessionalRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/places/${Uri.encodeComponent(_self.slug)}/team/${Uri.encodeComponent(_self.professionalId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $portfolioRoute => GoRouteData.$route(
+  path: '/places/:slug/team/:professionalId/portfolio/:itemId',
+  hasOverriddenOnExit: false,
+  factory: $PortfolioRoute._fromState,
+);
+
+mixin $PortfolioRoute on GoRouteData {
+  static PortfolioRoute _fromState(GoRouterState state) => PortfolioRoute(
+    slug: state.pathParameters['slug']!,
+    professionalId: state.pathParameters['professionalId']!,
+    itemId: state.pathParameters['itemId']!,
+  );
+
+  PortfolioRoute get _self => this as PortfolioRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/places/${Uri.encodeComponent(_self.slug)}/team/${Uri.encodeComponent(_self.professionalId)}/portfolio/${Uri.encodeComponent(_self.itemId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $bookingRoute => GoRouteData.$route(
+  path: '/places/:slug/book',
+  hasOverriddenOnExit: false,
+  factory: $BookingRoute._fromState,
+);
+
+mixin $BookingRoute on GoRouteData {
+  static BookingRoute _fromState(GoRouterState state) => BookingRoute(
+    slug: state.pathParameters['slug']!,
+    services:
+        state.uri.queryParametersAll['services']?.map((e) => e).toList() ??
+        const [],
+    professional: state.uri.queryParameters['professional'],
+  );
+
+  BookingRoute get _self => this as BookingRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/places/${Uri.encodeComponent(_self.slug)}/book',
+    queryParams: {
+      if (!_$iterablesEqual(_self.services, const []))
+        'services': _self.services.map((e) => e).toList(),
+      if (_self.professional != null) 'professional': _self.professional,
+    },
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+bool _$iterablesEqual<T>(Iterable<T>? iterable1, Iterable<T>? iterable2) {
+  if (identical(iterable1, iterable2)) return true;
+  if (iterable1 == null || iterable2 == null) return false;
+  final iterator1 = iterable1.iterator;
+  final iterator2 = iterable2.iterator;
+  while (true) {
+    final hasNext1 = iterator1.moveNext();
+    final hasNext2 = iterator2.moveNext();
+    if (hasNext1 != hasNext2) return false;
+    if (!hasNext1) return true;
+    if (iterator1.current != iterator2.current) return false;
+  }
 }
 
 RouteBase get $notificationsRoute => GoRouteData.$route(
@@ -853,15 +1043,6 @@ mixin $ProfileRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
-}
-
-T? _$convertMapValue<T>(
-  String key,
-  Map<String, String> map,
-  T? Function(String) converter,
-) {
-  final value = map[key];
-  return value == null ? null : converter(value);
 }
 
 bool _$boolConverter(String value) {
