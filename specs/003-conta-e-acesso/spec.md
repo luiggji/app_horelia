@@ -341,8 +341,10 @@ de uso do aparelho não ficam ligadas à conta anterior.
 ### User Story 7 - Excluir a conta pelo app (Priority: P2) · US-019
 
 Em Perfil, Privacidade, "Excluir minha conta" (CLI-63 e CLI-64), a cliente vê o que
-acontece, marca que entende que não dá para desfazer e confirma. A conta é excluída na
-hora: os dados pessoais dela somem da Horélia, e o que a lei pede para guardar fica sem
+acontece, marca que entende que não dá para desfazer, toca em excluir e confirma numa folha
+final com o código de 6 dígitos que chega no e-mail dela (decisão do dono em 23/11/2026:
+uma confirmação de certeza, à prova de toque sem querer e de quem pega o celular
+destravado). A conta é excluída na hora: os dados pessoais dela somem da Horélia, e o que a lei pede para guardar fica sem
 os dados de contato. É exigência da Apple e do Google para publicar.
 
 **Why this priority**: obrigatória antes de qualquer revisão de loja (TestFlight externo e
@@ -361,27 +363,33 @@ conferir que a exclusão passa e o histórico do salão continua inteiro.
 2. **Dado** o resumo, **Quando** ela ainda não marcou "Entendo que não dá para desfazer",
    **Então** "Excluir minha conta" fica desligado; **Quando** toca em "Manter minha
    conta", **Então** volta sem mudar nada.
-3. **Dado** a caixa marcada, **Quando** ela confirma e a exclusão termina, **Então** os
+3. **Dado** a caixa marcada, **Quando** ela toca em "Excluir minha conta", **Então** abre
+   a folha final "Excluir a sua conta?", com o resumo em uma linha, o campo do código de 6
+   dígitos enviado ao e-mail da conta, "Sim, excluir" (em vermelho, desligado até o código
+   ter 6 dígitos) e "Manter minha conta" como ação principal; **Quando** fecha a folha ou
+   toca em "Manter minha conta", **Então** nada muda; **Quando** o código está errado ou
+   venceu, **Então** vê o erro e pode pedir outro, como no Entrar.
+4. **Dado** o código certo, **Quando** ela confirma e a exclusão termina, **Então** os
    dados pessoais da conta são apagados e o perfil fica anônimo (FR-030), a sessão acaba
    neste aparelho, o app
    volta às boas-vindas como numa primeira abertura, e os outros aparelhos perdem o
    acesso em até 1 hora.
-4. **Dado** a exclusão em andamento, **Quando** ela toca em voltar, faz o gesto de voltar
+5. **Dado** a exclusão em andamento, **Quando** ela toca em voltar, faz o gesto de voltar
    ou toca de novo no botão, **Então** nada acontece até a resposta.
-5. **Dado** que está sem internet ou a exclusão falha, **Quando** a resposta chega,
+6. **Dado** que está sem internet ou a exclusão falha, **Quando** a resposta chega,
    **Então** nada é apagado, ela vê o aviso ("Não deu para excluir a sua conta. Nada foi
    apagado.") e pode tentar de novo.
-6. **Dado** uma cliente que também é da equipe de um salão (ou já foi, ou criou um salão,
+7. **Dado** uma cliente que também é da equipe de um salão (ou já foi, ou criou um salão,
    ou convidou alguém), **Quando** confirma a exclusão, **Então** a exclusão funciona: os
    vínculos dela são desativados, com registro no histórico de cada salão, e nenhuma
    linha de equipe, convite, organização ou histórico é apagada, só deixa de ter os dados
    dela; **Dado** que ela é a única dona ativa de um salão, **Então** a exclusão é
    recusada, e a tela diz qual salão e que antes é preciso passar o salão para outra dona
    ou encerrá-lo (Q2).
-7. **Dado** uma conta excluída, **Quando** alguém entra de novo com o mesmo e-mail ou a
+8. **Dado** uma conta excluída, **Quando** alguém entra de novo com o mesmo e-mail ou a
    mesma conta Google ou Apple, **Então** nasce uma conta nova e vazia, sem nada da
    anterior.
-8. **Dado** uma conta que entrou com Apple, **Quando** é excluída, **Então** a ligação da
+9. **Dado** uma conta que entrou com Apple, **Quando** é excluída, **Então** a ligação da
    Horélia com o ID Apple dela também é revogada, como a Apple exige.
 
 ---
@@ -568,7 +576,10 @@ depois de reabrir o app.
 
 - **FR-028**: A exclusão DEVE ficar em Perfil, Privacidade, "Excluir minha conta", com o
   resumo da CLI-64, a caixa "Entendo que não dá para desfazer" e o botão de excluir
-  desligado até ela marcar. "Manter minha conta" volta sem mudar nada.
+  desligado até ela marcar. "Manter minha conta" volta sem mudar nada. Excluir abre uma
+  folha final de confirmação que pede o código de 6 dígitos enviado ao e-mail da conta
+  (reautenticação), também para quem entra com Google ou Apple; enquanto exclui, a folha
+  fica travada (regra 13 do `CLAUDE.md`).
 - **FR-029**: A exclusão DEVE ser imediata e definitiva, sem período de arrependimento.
   O que fica na Horélia é excluído de uma vez: ou tudo, ou nada. Se falhar ou estiver sem
   internet, nada DEVE ser apagado, e a tela DEVE dizer isso. As partes fora da Horélia
