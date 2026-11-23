@@ -12,16 +12,25 @@ exatos (cores, tamanhos, raios, sombras) e a lista de componentes estão em
 - Área segura: 47 px livres no topo e 34 px embaixo. Sem barra de status desenhada.
 - Margem lateral de 24 px em telas de leitura e de 20 px em listas.
 - **Um botão principal por tela**, em pílula de 52 px, no rodapé quando é passo de fluxo.
+- **Nada fixo no rodapé encosta na borda da tela nem na barra do sistema.** No celular do
+  desenho, a ação fica 34 px acima da borda. No app, a regra é uma só
+  (`HoreliaSpacing.bottomAction`): 24 quando o app termina acima da barra do sistema (boa
+  parte dos Android), os mesmos 34 quando há uma barra de gestos fina por baixo do app, e
+  a barra inteira quando ela é mais alta que isso. Dentro de uma barra com fundo próprio
+  (a de ações), o mínimo é 12.
 - Nunca desenhar teclado do sistema nem teclado numérico.
 
 ## 2. Topo das telas
 
 | Tipo de tela | Topo |
 |---|---|
-| Início | símbolo + "Horélia" bem juntos (3 px), sino e foto de perfil (como no mockup). Para convidada, "Entrar" no lugar do sino e da foto |
+| Início | só o nome "Horélia" (o desenho do nome, com 24 px de altura), sem o símbolo; sino e foto de perfil. Para convidada, "Entrar" no lugar do sino e da foto |
 | Abas (Agendamentos, Descobrir, Favoritos, Perfil) | só o título da aba, em Playfair. No Descobrir, a troca Lista / Mapa fica na mesma linha, à direita |
 | Telas internas | seta de voltar e, se precisar, o título em Montserrat 16 |
 | Passos de fluxo | seta de voltar, "Passo X de 3" e barra de progresso |
+
+Dentro do app, a marca aparece só pelo nome "Horélia", sem o símbolo (decisão do dono).
+O símbolo fica no ícone do app, na splash, no carregamento e no exemplo de notificação.
 
 Proibido: logo quebrado, ícone de perfil solto, código da tela ("CLI-30") ou nome do
 arquivo aparecendo na interface.
