@@ -3645,6 +3645,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ver agendamento'**
   String get rescheduleUsedAction;
+
+  /// CLI-40, dia, período e profissional da lista de espera: "Sáb, 14 nov · manhã ou tarde · com Lívia".
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} · {periods} · com {professional}'**
+  String waitlistItemWhenWith(String day, String periods, String professional);
 }
 
 class _AppLocalizationsDelegate

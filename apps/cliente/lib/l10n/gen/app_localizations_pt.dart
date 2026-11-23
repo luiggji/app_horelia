@@ -2394,4 +2394,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get rescheduleUsedAction => 'Ver agendamento';
+
+  @override
+  String waitlistItemWhenWith(String day, String periods, String professional) {
+    return '$day · $periods · com $professional';
+  }
 }

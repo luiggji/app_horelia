@@ -170,6 +170,25 @@ void main() {
       expect(find.text('Sáb, 14 nov · manhã ou tarde'), findsOneWidget);
     });
 
+    testWidgets('says who she waits for, when she chose someone', (
+      tester,
+    ) async {
+      show(
+        AppointmentsState.success(
+          tab: upcoming,
+          upcoming: upcomingList.copyWith(
+            waitlist: [saturday.copyWith(professionalName: 'Lívia')],
+          ),
+        ),
+      );
+      await tester.pumpRouted(const AppointmentsView());
+
+      expect(
+        find.text('Sáb, 14 nov · manhã ou tarde · com Lívia'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('leaving the waitlist asks first', (tester) async {
       await tester.pumpRouted(const AppointmentsView());
 

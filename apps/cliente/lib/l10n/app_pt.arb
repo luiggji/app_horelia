@@ -2919,5 +2919,20 @@
   "rescheduleUsedAction": "Ver agendamento",
   "@rescheduleUsedAction": {
     "description": "CLI-43 de um agendamento já remarcado: volta ao detalhe."
+  },
+  "waitlistItemWhenWith": "{day} · {periods} · com {professional}",
+  "@waitlistItemWhenWith": {
+    "description": "CLI-40, dia, período e profissional da lista de espera: \"Sáb, 14 nov · manhã ou tarde · com Lívia\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "periods": {
+        "type": "String"
+      },
+      "professional": {
+        "type": "String"
+      }
+    }
   }
 }

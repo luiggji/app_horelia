@@ -366,19 +366,23 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
     );
   }
 
-  Widget _waitlistCard(AppLocalizations l10n, WaitlistItem item) =>
-      HWaitlistCard(
-        title: l10n.waitlistItemTitle(item.placeName, item.serviceName),
-        subtitle: l10n.waitlistItemWhen(
-          capitalize(formatWeekdayDate(l10n, item.day)),
-          formatList([
-            for (final period in item.periods) l10n.periodName(period.name),
-          ], l10n.listOr),
-        ),
-        actionLabel: l10n.waitlistLeave,
-        actionSemanticLabel: l10n.waitlistLeaveLabel(item.placeName),
-        onAction: () => unawaited(_leaveWaitlist(item)),
-      );
+  Widget _waitlistCard(AppLocalizations l10n, WaitlistItem item) {
+    final day = capitalize(formatWeekdayDate(l10n, item.day));
+    final periods = formatList([
+      for (final period in item.periods) l10n.periodName(period.name),
+    ], l10n.listOr);
+    final professional = item.professionalName;
+    return HWaitlistCard(
+      title: l10n.waitlistItemTitle(item.placeName, item.serviceName),
+      // Who she waits for, when she chose someone.
+      subtitle: professional == null
+          ? l10n.waitlistItemWhen(day, periods)
+          : l10n.waitlistItemWhenWith(day, periods, professional),
+      actionLabel: l10n.waitlistLeave,
+      actionSemanticLabel: l10n.waitlistLeaveLabel(item.placeName),
+      onAction: () => unawaited(_leaveWaitlist(item)),
+    );
+  }
 }
 
 /// Agendamentos while it loads: the shape of two cards, in shimmering
