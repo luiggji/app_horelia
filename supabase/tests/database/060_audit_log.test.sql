@@ -4,7 +4,7 @@
 -- their cases below.
 begin;
 
-select plan(23);
+select plan(26);
 
 select tests.create_user('ana@exemplo.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@exemplo.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
@@ -166,6 +166,75 @@ select results_eq(
      order by new_data ->> 'status' $$,
   $$ values ('pending_review', 'closed', 'owner'), ('draft', 'pending_review', 'owner') $$,
   'sending for review and closing write one status change each, as owner'
+);
+
+-- ---------------------------------------------------------------------------
+-- Functions of migration 8: one record per action, with its capacity.
+-- ---------------------------------------------------------------------------
+select tests.create_user('tea@exemplo.com', 'Tea Dona', '22000000-0000-4000-8000-000000000001');
+select tests.create_user('eva@exemplo.com', 'Eva Convidada', '22000000-0000-4000-8000-000000000002');
+select tests.create_user('liz@exemplo.com', 'Liz do Link', '22000000-0000-4000-8000-000000000003');
+select tests.create_user('rex@exemplo.com', 'Rex Recusado', '22000000-0000-4000-8000-000000000004');
+select tests.create_establishment('22000000-0000-4000-8000-000000000001', 'Salao Tea', 'salon', '2b000000-0000-4000-8000-000000000001');
+-- Only what the functions write below counts.
+select set_config('tests.audit_before', (select count(*) from public.audit_log)::text, true);
+
+select tests.act_as('22000000-0000-4000-8000-000000000001');
+select set_config('tests.eva_invitation',
+  (select invitation_id::text from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'professional', 'eva@exemplo.com')), true);
+select set_config('tests.liz_token',
+  (select token from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'manager')), true);
+select set_config('tests.rex_token',
+  (select token from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'professional')), true);
+select public.cancel_invitation(
+  (select invitation_id from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'manager', 'nunca@exemplo.com')));
+select tests.act_as('22000000-0000-4000-8000-000000000002');
+select set_config('tests.eva_membership', public.accept_invitation(current_setting('tests.eva_invitation')::uuid)::text, true);
+select tests.act_as('22000000-0000-4000-8000-000000000003');
+select set_config('tests.liz_invitation', public.accept_invitation_link(current_setting('tests.liz_token'))::text, true);
+select tests.act_as('22000000-0000-4000-8000-000000000004');
+select set_config('tests.rex_invitation', public.accept_invitation_link(current_setting('tests.rex_token'))::text, true);
+select tests.act_as('22000000-0000-4000-8000-000000000001');
+select public.confirm_invitation(current_setting('tests.liz_invitation')::uuid);
+select public.decline_invitation(current_setting('tests.rex_invitation')::uuid);
+select public.change_membership_role(current_setting('tests.eva_membership')::uuid, 'manager');
+select public.deactivate_membership(current_setting('tests.eva_membership')::uuid, 'Pediu para sair');
+select public.reactivate_membership(current_setting('tests.eva_membership')::uuid);
+select tests.act_as('22000000-0000-4000-8000-000000000002');
+select public.leave_establishment('2b000000-0000-4000-8000-000000000001');
+
+select tests.act_as_postgres();
+select results_eq(
+  $$ select action, actor_capacity, count(*)::int from public.audit_log
+     where establishment_id = '2b000000-0000-4000-8000-000000000001'
+       and action not in ('establishment.created')
+       and not (action = 'membership.created' and actor_capacity = 'system')
+     group by action, actor_capacity order by action, actor_capacity $$,
+  $$ values
+       ('invitation.accepted', 'self', 3),
+       ('invitation.cancelled', 'owner', 1),
+       ('invitation.confirmed', 'owner', 1),
+       ('invitation.created', 'owner', 4),
+       ('invitation.declined', 'owner', 1),
+       ('membership.created', 'owner', 1),
+       ('membership.created', 'self', 1),
+       ('membership.deactivated', 'owner', 1),
+       ('membership.deactivated', 'self', 1),
+       ('membership.reactivated', 'owner', 1),
+       ('membership.role_changed', 'owner', 1) $$,
+  'each team action writes exactly one record of its kind, with the capacity of who acted'
+);
+select is(
+  (select count(*)::int from public.audit_log) - current_setting('tests.audit_before')::int,
+  16,
+  'and nothing else'
+);
+select is(
+  (select reason from public.audit_log
+   where action = 'membership.deactivated' and actor_capacity = 'owner'
+     and establishment_id = '2b000000-0000-4000-8000-000000000001'),
+  'Pediu para sair',
+  'deactivating keeps the reason given'
 );
 
 select * from finish();

@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(41);
+select plan(47);
 
 -- People.
 select tests.create_user('ana@a.com', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -292,6 +292,62 @@ select throws_ok(
   $$ select public.close_establishment('fa000000-0000-4000-8000-00000000000a') $$,
   '42501', null,
   'functions: the professional of A and B cannot close either'
+);
+
+-- ---------------------------------------------------------------------------
+-- Functions of migration 8, called with an id of B. The owner of A is also
+-- made a professional of B: her owner role must not reach B.
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.add_member('fa000000-0000-4000-8000-00000000000b', 'f0000000-0000-4000-8000-000000000001', 'professional');
+select set_config(
+  'tests.b_invitation',
+  tests.add_invitation(
+    'fa000000-0000-4000-8000-00000000000b', 'f0000000-0000-4000-8000-000000000005',
+    'professional', 'outra@b.com'
+  )::text,
+  true
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select throws_ok(
+  $$ select public.create_invitation('fa000000-0000-4000-8000-00000000000b', 'professional', 'x@b.com') $$,
+  '42501', null,
+  'functions: the owner of A, professional of B, cannot invite to B'
+);
+select throws_ok(
+  format('select public.cancel_invitation(%L)', current_setting('tests.b_invitation')),
+  '42501', null,
+  'functions: nor cancel an invitation of B'
+);
+select throws_ok(
+  format('select public.confirm_invitation(%L)', current_setting('tests.b_invitation')),
+  '42501', null,
+  'functions: nor confirm an invitation of B'
+);
+select throws_ok(
+  $$ select public.change_membership_role(
+       (select m.id from public.memberships m
+        where m.establishment_id = 'fa000000-0000-4000-8000-00000000000b'
+          and m.profile_id = 'f0000000-0000-4000-8000-000000000001'), 'owner') $$,
+  '42501', null,
+  'functions: nor promote herself in B'
+);
+select tests.act_as_postgres();
+select set_config(
+  'tests.bob_membership',
+  (select id::text from public.memberships where profile_id = 'f0000000-0000-4000-8000-000000000005'),
+  true
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select throws_ok(
+  format('select public.deactivate_membership(%L)', current_setting('tests.bob_membership')),
+  '42501', null,
+  'functions: nor deactivate the owner of B'
+);
+select throws_ok(
+  format('select public.reactivate_membership(%L)', current_setting('tests.bob_membership')),
+  '42501', null,
+  'functions: nor reactivate anyone in B'
 );
 
 select * from finish();
