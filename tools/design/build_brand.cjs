@@ -17,6 +17,9 @@
  * flutter_native_splash, then this script again with --favicon-only, because
  * the icon generator overwrites web/favicon.png.
  *
+ * The launcher icon is the symbol on ICON_BACKGROUND. To try another
+ * background, change that constant and run everything again.
+ *
  * Usage: node tools/design/build_brand.cjs [--favicon-only]
  *
  * Requires the `playwright` package and its Chromium browser (tools/design).
@@ -35,7 +38,37 @@ const LOGO = 'docs/references/logo/horelia-logo.svg';
 // (packages/horelia_ui) and of the V2 sheets is positioned in this frame.
 const FRAME = { x: -6, y: -6.5, size: 1000 };
 
-const OFF_WHITE = '#F8F5F2';
+// Launcher icon: the symbol on one of these backgrounds. Each layer is
+// written for the tile a person sees (percentages of its side), topmost first,
+// as in CSS: a radial gradient (radii, centre, stops) or a linear one (angle,
+// stops).
+const ICON_BACKGROUND = 'ameixa';
+const ICON_BACKGROUNDS = {
+  // Plum with a soft pink glow behind the flower: the symbol stands out most.
+  ameixa: [
+    { radial: [70, 70, 50, 46], stops: [['rgba(214,116,152,.55)', 0], ['rgba(214,116,152,0)', 100]] },
+    { linear: 150, stops: [['#7C3F60', 0], ['#5A2C47', 50], ['#3D1F33', 100]] },
+  ],
+  framboesa: [
+    { radial: [70, 70, 50, 45], stops: [['rgba(255,214,226,.45)', 0], ['rgba(255,214,226,0)', 100]] },
+    { linear: 150, stops: [['#CE5580', 0], ['#B63B64', 50], ['#8E2449', 100]] },
+  ],
+  rose: [{ radial: [120, 120, 30, 20], stops: [['#FFFDFB', 0], ['#FCE7EC', 55], ['#F6C9D6', 100]] }],
+  creme: [{ radial: [75, 75, 50, 46], stops: [['#FFFFFF', 0], ['#FBF3F0', 60], ['#F3E4E2', 100]] }],
+};
+
+// Side of the symbol's frame, as a share of the tile a person sees. The
+// drawing reaches 0.51 of the frame from its centre, so at 0.82 it stays 8%
+// of the tile away from a round mask.
+const ICON_SYMBOL_SHARE = 0.82;
+
+// A soft shadow lifts the symbol from the background (offset, blur and color;
+// the lengths are shares of the tile).
+const ICON_SHADOW = { dy: 0.012, blur: 0.03, color: 'rgba(40,10,30,.28)' };
+
+// Android adaptive icon: the launcher shows the middle 72 of a 108 dp canvas.
+const ADAPTIVE_VISIBLE = 72 / 108;
+const ADAPTIVE_ICON_XML = 'apps/cliente/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml';
 
 function read(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -51,6 +84,42 @@ function framed(svg) {
     'viewBox="0 0 1024 1024"',
     `viewBox="${viewBox}" width="100%" height="100%" style="display:block"`,
   );
+}
+
+/**
+ * CSS of the icon background on a square canvas where the visible tile is the
+ * middle `share` of the side. Outside the tile the colors go on.
+ */
+function iconBackground(share) {
+  const layers = ICON_BACKGROUNDS[ICON_BACKGROUND];
+  if (!layers) {
+    const names = Object.keys(ICON_BACKGROUNDS).join(', ');
+    throw new Error(`ICON_BACKGROUND "${ICON_BACKGROUND}" is not one of ${names}.`);
+  }
+  const at = (position) => ((1 - share) / 2) * 100 + position * share;
+  return layers
+    .map((layer) => {
+      if (layer.radial) {
+        const [rx, ry, cx, cy] = layer.radial;
+        const stops = layer.stops.map(([color, position]) => `${color} ${position}%`);
+        return `radial-gradient(${rx * share}% ${ry * share}% at ${at(cx)}% ${at(cy)}%, ${stops.join(', ')})`;
+      }
+      const stops = layer.stops.map(([color, position]) => `${color} ${at(position)}%`);
+      return `linear-gradient(${layer.linear}deg, ${stops.join(', ')})`;
+    })
+    .join(', ');
+}
+
+/**
+ * How much of the adaptive foreground image the generated icon shows: the
+ * icon generator insets the image (16% a side today), so the whole image
+ * lands on about the visible tile. Read from the generated file, so a
+ * generator that changes the inset changes the size here too.
+ */
+function adaptiveForegroundShare() {
+  const file = path.join(ROOT, ADAPTIVE_ICON_XML);
+  const inset = fs.existsSync(file) ? /android:inset="([\d.]+)%"/.exec(fs.readFileSync(file, 'utf8')) : null;
+  return 1 - 2 * (inset ? Number(inset[1]) / 100 : 0);
 }
 
 /** The symbol without the two hands and the hub: the loader draws them. */
@@ -83,17 +152,22 @@ async function main() {
   /**
    * Writes `file`: a `width` x `height` canvas (CSS px, times `scale`) with
    * `svg` in the square `box` ([left, top, side]; the whole canvas by default).
+   * `background` is any CSS background and `shadow` a CSS filter for the box.
+   * Without `svg` the image is only the background.
    */
-  async function shot(file, svg, { width, height = width, scale = 1, box, background }) {
+  async function shot(file, svg, { width, height = width, scale = 1, box, background, shadow }) {
     const [left, top, side] = box || [0, 0, width];
     const boxHeight = box ? side : height;
     const page = await pageAt(scale);
     await page.setViewportSize({ width: Math.ceil(width), height: Math.ceil(height) });
+    const filter = shadow ? `;filter:${shadow}` : '';
+    const art = svg
+      ? `<div style="position:absolute;left:${left}px;top:${top}px;width:${side}px;height:${boxHeight}px${filter}">${svg}</div>`
+      : '';
     await page.setContent(
-      `<html><body style="margin:0;background:${background || 'transparent'}">` +
-        `<div style="position:relative;width:${width}px;height:${height}px;overflow:hidden">` +
-        `<div style="position:absolute;left:${left}px;top:${top}px;width:${side}px;height:${boxHeight}px">${svg}</div>` +
-        '</div></body></html>',
+      '<html><body style="margin:0;background:transparent">' +
+        `<div style="position:relative;width:${width}px;height:${height}px;overflow:hidden;` +
+        `background:${background || 'transparent'}">${art}</div></body></html>`,
     );
     const target = path.join(ROOT, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -150,24 +224,35 @@ async function main() {
 
   // Sources of the launcher icon and of the system splash (apps/cliente/branding).
   const centred = (canvas, side) => [(canvas - side) / 2, (canvas - side) / 2, side];
+  const iconShadow = (tile) =>
+    `drop-shadow(0 ${tile * ICON_SHADOW.dy}px ${tile * ICON_SHADOW.blur}px ${ICON_SHADOW.color})`;
+  // iPhone, old Android and the web: the whole image is the tile.
   await shot('apps/cliente/branding/app_icon.png', full, {
     width: 1024,
-    box: centred(1024, 826),
-    background: OFF_WHITE,
+    box: centred(1024, 1024 * ICON_SYMBOL_SHARE),
+    background: iconBackground(1),
+    shadow: iconShadow(1024),
   });
-  // Android adaptive icon: the launcher crops to the middle two thirds.
+  // Android adaptive icon, in two layers. The generator insets the foreground,
+  // so its tile is the visible 72 dp over what is left of the 108 dp canvas.
+  const foregroundTile = (1024 * ADAPTIVE_VISIBLE) / adaptiveForegroundShare();
   await shot('apps/cliente/branding/app_icon_foreground.png', full, {
     width: 1024,
-    box: centred(1024, 625),
+    box: centred(1024, foregroundTile * ICON_SYMBOL_SHARE),
+    shadow: iconShadow(foregroundTile),
   });
-  // Android 12+: one icon in a circle, in the middle of the screen.
+  await shot('apps/cliente/branding/app_icon_background.png', null, {
+    width: 1024,
+    background: iconBackground(ADAPTIVE_VISIBLE),
+  });
+  // System splash: the symbol alone in the exact middle of the screen, at the
+  // 144 dp the Flutter splash starts from (4x). Android 12+ shows an icon in
+  // the middle two thirds of a 288 dp canvas; the others centre the image.
   await shot('apps/cliente/branding/splash_android12.png', full, {
     width: 1152,
-    box: centred(1152, 564),
+    box: centred(1152, 576),
   });
-  // 144 dp of symbol at the top of a 144 x 306 dp image (4x): centred on the
-  // screen, the symbol lands where the Flutter splash draws it.
-  await shot('apps/cliente/branding/splash.png', full, { width: 576, height: 1224, box: [0, 0, 576] });
+  await shot('apps/cliente/branding/splash.png', full, { width: 576 });
 
   await browser.close();
 }

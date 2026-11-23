@@ -56,6 +56,10 @@ node tools/design/build_brand.cjs --favicon-only
 
 4. Regere os testes de imagem (`flutter test --update-goldens` no `horelia_ui` e no app).
 
+O ícone do app é o símbolo sobre o fundo escolhido em `ICON_BACKGROUND` (`ameixa`,
+`rose`, `creme` ou `framboesa`), no tamanho de `ICON_SYMBOL_SHARE`. Para trocar o fundo,
+mude a constante e repita os passos 2 e 3.
+
 O script confere se o desenho continua centralizado no quadro de exportação. Se o símbolo
 novo mudar de lugar ou de tamanho dentro da caixa, ele para e pede para ajustar o quadro
 (`FRAME`) e, junto, a posição do relógio no `HBrandLoader` (`loaders.dart`) e nas

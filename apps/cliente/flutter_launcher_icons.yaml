@@ -1,4 +1,6 @@
-# Ícone do app, gerado a partir do símbolo da Horélia (docs/design/kit/horelia-simbolo.png).
+# Ícone do app: o símbolo da Horélia sobre o fundo escolhido em tools/design/build_brand.cjs
+# (ICON_BACKGROUND). No Android o ícone tem duas camadas (fundo e símbolo); no iPhone e na
+# web, uma imagem só.
 # A ferramenta roda fora do workspace, sem virar dependência (ADR-0020):
 #   dart pub global activate flutter_launcher_icons
 #   dart pub global run flutter_launcher_icons -f flutter_launcher_icons.yaml
@@ -6,11 +8,11 @@ flutter_launcher_icons:
   image_path: branding/app_icon.png
   android: true
   min_sdk_android: 24
-  adaptive_icon_background: "#F8F5F2"
+  adaptive_icon_background: branding/app_icon_background.png
   adaptive_icon_foreground: branding/app_icon_foreground.png
   ios: true
   remove_alpha_ios: true
-  background_color_ios: "#F8F5F2"
+  background_color_ios: "#5A2C47"
   web:
     generate: true
     image_path: branding/app_icon.png
