@@ -78,6 +78,25 @@ begin
 end;
 $$;
 
+-- Whether the person who sent the invitation is still an active owner of
+-- that establishment (the trigger on memberships also cancels the rest).
+create function private.invited_by_active_owner(p_invitation public.invitations)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.memberships m
+    where m.establishment_id = p_invitation.establishment_id
+      and m.profile_id = p_invitation.invited_by
+      and m.role = 'owner'
+      and m.status = 'active'
+  );
+$$;
+
 -- pending → cancelled, by the owner.
 create function public.cancel_invitation(p_invitation_id uuid)
 returns void
@@ -142,6 +161,9 @@ begin
   if v_invitation.expires_at <= now() then
     raise exception 'invitation_expired';
   end if;
+  if not private.invited_by_active_owner(v_invitation) then
+    raise exception 'invitation_revoked';
+  end if;
   if exists (
     select 1 from public.memberships m
     where m.establishment_id = v_invitation.establishment_id and m.profile_id = v_uid
@@ -192,6 +214,9 @@ begin
   if v_invitation.expires_at <= now() then
     raise exception 'invitation_expired';
   end if;
+  if not private.invited_by_active_owner(v_invitation) then
+    raise exception 'invitation_revoked';
+  end if;
   if exists (
     select 1 from public.memberships m
     where m.establishment_id = v_invitation.establishment_id and m.profile_id = v_uid
@@ -234,6 +259,9 @@ begin
   end if;
   if v_invitation.status <> 'awaiting_confirmation' then
     raise exception 'invitation_not_pending';
+  end if;
+  if not private.invited_by_active_owner(v_invitation) then
+    raise exception 'invitation_revoked';
   end if;
   if exists (
     select 1 from public.memberships m

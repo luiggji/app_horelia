@@ -3,7 +3,7 @@
 -- migration 8 are tested below it.
 begin;
 
-select plan(61);
+select plan(67);
 
 select tests.create_user('ana@exemplo.com', 'Ana Dona', '10000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@exemplo.com', 'Mia Gerente', '10000000-0000-4000-8000-000000000002');
@@ -397,6 +397,75 @@ select lives_ok(
 select throws_ok(
   $$ select public.leave_establishment('1b000000-0000-4000-8000-000000000001') $$,
   '42501', null, 'and cannot leave twice'
+);
+
+-- ---------------------------------------------------------------------------
+-- Invitations of someone who stops being an active owner stop working.
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.create_user('dona1@example.test', 'Dona Um', '12000000-0000-4000-8000-000000000001');
+select tests.create_user('dona2@example.test', 'Dona Dois', '12000000-0000-4000-8000-000000000002');
+select tests.create_user('acc1@example.test', 'Convidada Um', '12000000-0000-4000-8000-000000000003');
+select tests.create_user('acc2@example.test', 'Convidada Dois', '12000000-0000-4000-8000-000000000004');
+select tests.create_user('dona3@example.test', 'Dona Tres', '12000000-0000-4000-8000-000000000005');
+select tests.create_establishment('12000000-0000-4000-8000-000000000001', 'Salao das Socias', 'salon', '1c000000-0000-4000-8000-000000000001');
+select set_config('tests.dona2', tests.add_member('1c000000-0000-4000-8000-000000000001', '12000000-0000-4000-8000-000000000002', 'owner')::text, true);
+select set_config('tests.dona3', tests.add_member('1c000000-0000-4000-8000-000000000001', '12000000-0000-4000-8000-000000000005', 'owner')::text, true);
+
+select tests.act_as('12000000-0000-4000-8000-000000000002');
+select set_config('tests.f3_email',
+  (select invitation_id::text from public.create_invitation('1c000000-0000-4000-8000-000000000001', 'manager', 'acc1@example.test')), true);
+select set_config('tests.f3_token',
+  (select token from public.create_invitation('1c000000-0000-4000-8000-000000000001', 'manager')), true);
+select tests.act_as('12000000-0000-4000-8000-000000000004');
+select set_config('tests.f3_link', public.accept_invitation_link(current_setting('tests.f3_token'))::text, true);
+select tests.act_as('12000000-0000-4000-8000-000000000005');
+select set_config('tests.f3_demoted',
+  (select invitation_id::text from public.create_invitation('1c000000-0000-4000-8000-000000000001', 'professional', 'acc2@example.test')), true);
+
+-- The first owner deactivates the second one and demotes the third.
+select tests.act_as('12000000-0000-4000-8000-000000000001');
+select public.deactivate_membership(current_setting('tests.dona2')::uuid, 'Saiu da sociedade');
+select public.change_membership_role(current_setting('tests.dona3')::uuid, 'manager');
+select tests.act_as_postgres();
+select results_eq(
+  $$ select status::text from public.invitations
+     where id in (current_setting('tests.f3_email')::uuid, current_setting('tests.f3_link')::uuid,
+       current_setting('tests.f3_demoted')::uuid) $$,
+  $$ values ('cancelled'), ('cancelled'), ('cancelled') $$,
+  'the pending and waiting invitations of a former owner are cancelled'
+);
+select is(
+  (select count(*)::int from public.audit_log
+   where action = 'invitation.cancelled' and reason = 'inviter_no_longer_owner'
+     and establishment_id = '1c000000-0000-4000-8000-000000000001'),
+  3,
+  'and each cancellation is logged with its reason'
+);
+select tests.act_as('12000000-0000-4000-8000-000000000003');
+select throws_ok(
+  format('select public.accept_invitation(%L)', current_setting('tests.f3_email')),
+  'P0001', 'invitation_not_pending', 'the invitee of a former owner cannot get in'
+);
+select tests.act_as('12000000-0000-4000-8000-000000000001');
+select throws_ok(
+  format('select public.confirm_invitation(%L)', current_setting('tests.f3_link')),
+  'P0001', 'invitation_not_pending', 'nor be confirmed by the remaining owner'
+);
+
+-- Second barrier: accepting and confirming check the inviter again.
+select tests.act_as_postgres();
+update public.invitations set status = 'pending' where id = current_setting('tests.f3_email')::uuid;
+update public.invitations set status = 'awaiting_confirmation' where id = current_setting('tests.f3_link')::uuid;
+select tests.act_as('12000000-0000-4000-8000-000000000003');
+select throws_ok(
+  format('select public.accept_invitation(%L)', current_setting('tests.f3_email')),
+  'P0001', 'invitation_revoked', 'an invitation whose inviter is no longer an owner is refused at accept'
+);
+select tests.act_as('12000000-0000-4000-8000-000000000001');
+select throws_ok(
+  format('select public.confirm_invitation(%L)', current_setting('tests.f3_link')),
+  'P0001', 'invitation_revoked', 'and at confirm'
 );
 
 select * from finish();

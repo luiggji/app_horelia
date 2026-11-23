@@ -267,6 +267,7 @@ begin
       new.establishment_id,
       case old.status::text || '>' || new.status::text
         when 'pending>cancelled' then 'invitation.cancelled'
+        when 'awaiting_confirmation>cancelled' then 'invitation.cancelled'
         when 'pending>accepted' then 'invitation.accepted'
         when 'pending>awaiting_confirmation' then 'invitation.accepted'
         when 'awaiting_confirmation>accepted' then 'invitation.confirmed'

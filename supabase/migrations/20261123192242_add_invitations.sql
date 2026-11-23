@@ -37,6 +37,36 @@ create trigger invitations_set_updated_at
   before update on public.invitations
   for each row execute function private.set_updated_at();
 
+-- An invitation is only as good as its inviter: when an owner is deactivated
+-- or demoted, her pending and waiting invitations are cancelled, logged with
+-- the reason inviter_no_longer_owner. The team functions check it again.
+create function private.cancel_invitations_of_former_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_reason text := current_setting('horelia.audit_reason', true);
+begin
+  if old.role = 'owner' and old.status = 'active'
+    and (new.role <> 'owner' or new.status <> 'active') then
+    perform set_config('horelia.audit_reason', 'inviter_no_longer_owner', true);
+    update public.invitations
+    set status = 'cancelled'
+    where establishment_id = new.establishment_id
+      and invited_by = new.profile_id
+      and status in ('pending', 'awaiting_confirmation');
+    perform set_config('horelia.audit_reason', coalesce(v_reason, ''), true);
+  end if;
+  return null;
+end;
+$$;
+
+create trigger memberships_cancel_former_owner_invitations
+  after update on public.memberships
+  for each row execute function private.cancel_invitations_of_former_owner();
+
 -- Computed column for the Data API (`select=*,effective_status`): a pending
 -- invitation past its date reads as expired, with no scheduled job.
 create function public.effective_status(p_invitation public.invitations)

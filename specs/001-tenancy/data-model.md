@@ -207,6 +207,10 @@ No tipo `home_service` o endereço é a casa da profissional:
 | `accepted_at` | `timestamptz` nulo | |
 
 - Exatamente um entre `email` e `token_hash`.
+- Quando quem convidou deixa de ser dona ativa (desativada ou com outro papel), os
+  convites dela `pending` e `awaiting_confirmation` viram `cancelled`, com o motivo
+  `inviter_no_longer_owner` no histórico; aceitar e confirmar conferem de novo
+  (`invitation_revoked`).
 - `effective_status` (coluna calculada, só leitura): igual a `status`, menos quando está
   `pending` com a validade passada, que vira `expired`.
 

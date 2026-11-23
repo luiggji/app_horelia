@@ -49,6 +49,7 @@ Códigos de regra (`P0001`):
 | `invitation_expired` | convite com a validade passada |
 | `invitation_not_pending` | convite já usado, cancelado ou fora da situação esperada |
 | `invitation_email_mismatch` | a conta não entrou com o e-mail do convite, ou o e-mail não está confirmado |
+| `invitation_revoked` | quem enviou o convite não é mais dona ativa do salão (o convite também é cancelado quando ela deixa de ser dona) |
 | `already_member` | a pessoa já tem vínculo com o salão, ativo ou desativado |
 | `last_owner` | a mudança deixaria o salão sem dona ativa |
 | `invalid_membership_state` | desativar quem já está desativada, reativar quem já está ativa |
