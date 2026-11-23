@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/cancel_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/cancel_view_model.dart';
@@ -82,15 +83,19 @@ class CancelContent extends StatelessWidget {
     AppLocalizations l10n,
     AppFailure failure,
   ) {
+    // Without an account no retry would work: the way on is to sign in.
+    final guest = failure is UnauthenticatedFailure;
     final message = failureMessage(l10n, failure);
     return HBottomSheet(
-      title: message.title,
-      message: message.message,
+      title: guest ? l10n.accountOnlyTitle : message.title,
+      message: guest ? l10n.accountOnlyMessage : message.message,
       children: [
         const SizedBox(height: HoreliaSpacing.s24),
         HButton.primary(
-          label: l10n.tryAgain,
-          onPressed: context.read<CancelViewModel>().load,
+          label: guest ? l10n.signInOrCreate : l10n.tryAgain,
+          onPressed: guest
+              ? () => openSignIn(context)
+              : context.read<CancelViewModel>().load,
         ),
         Center(
           child: HLink(label: l10n.cancelKeep, onPressed: () => _keep(context)),

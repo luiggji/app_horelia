@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
@@ -99,20 +99,10 @@ class _AccountContentState extends State<AccountContent> {
               label: l10n.loading,
               groups: const [3, 2],
             ),
-            AccountFailure(:final failure) => () {
-              final message = failureMessage(l10n, failure);
-              return Center(
-                child: SingleChildScrollView(
-                  child: HStateView(
-                    icon: message.icon,
-                    title: message.title,
-                    message: message.message,
-                    actionLabel: l10n.tryAgain,
-                    onAction: viewModel.load,
-                  ),
-                ),
-              );
-            }(),
+            AccountFailure(:final failure) => FailureView(
+              failure: failure,
+              onRetry: viewModel.load,
+            ),
             AccountForm() || AccountSaved() => _form(context, l10n, form!),
           },
           bottomNavigationBar: form == null

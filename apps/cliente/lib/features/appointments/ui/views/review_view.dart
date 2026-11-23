@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/review_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/review_view_model.dart';
@@ -147,20 +147,10 @@ class _ReviewContentState extends State<ReviewContent> {
     );
   }
 
-  Widget _failure(AppLocalizations l10n, AppFailure failure) {
-    final message = failureMessage(l10n, failure);
-    return Center(
-      child: SingleChildScrollView(
-        child: HStateView(
-          icon: message.icon,
-          title: message.title,
-          message: message.message,
-          actionLabel: l10n.tryAgain,
-          onAction: context.read<ReviewViewModel>().load,
-        ),
-      ),
-    );
-  }
+  Widget _failure(AppLocalizations l10n, AppFailure failure) => FailureView(
+    failure: failure,
+    onRetry: context.read<ReviewViewModel>().load,
+  );
 
   Widget _form(AppLocalizations l10n, ReviewSuccess state) {
     final colors = HoreliaColors.of(context);

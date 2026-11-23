@@ -29,6 +29,26 @@
   "errorOfflineMessage": "Confira o Wi-Fi ou os dados móveis. Quando a internet voltar, é só tentar de novo.",
   "errorGenericTitle": "Algo deu errado do nosso lado",
   "errorGenericMessage": "Não foi nada que você fez. Tente de novo em instantes.",
+  "notFoundTitle": "Não encontramos esta página",
+  "@notFoundTitle": {
+    "description": "Tela de um endereço que não existe (link errado ou antigo)."
+  },
+  "notFoundMessage": "O endereço pode ter mudado ou não existe mais.",
+  "@notFoundMessage": {
+    "description": "Tela de um endereço que não existe."
+  },
+  "notFoundAction": "Ir para o Início",
+  "@notFoundAction": {
+    "description": "Tela de um endereço que não existe, botão."
+  },
+  "accountOnlyTitle": "Entre para continuar",
+  "@accountOnlyTitle": {
+    "description": "Tela que só existe com conta (meus dados, remarcar, avaliar), aberta por uma convidada."
+  },
+  "accountOnlyMessage": "Esta parte é da sua conta. Entre ou crie a sua em segundos.",
+  "@accountOnlyMessage": {
+    "description": "Tela que só existe com conta, aberta por uma convidada."
+  },
   "tryAgain": "Tentar de novo",
   "demoPanelButton": "Painel de demonstração",
   "@demoPanelButton": {

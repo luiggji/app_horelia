@@ -178,6 +178,36 @@ abstract class AppLocalizations {
   /// **'Não foi nada que você fez. Tente de novo em instantes.'**
   String get errorGenericMessage;
 
+  /// Tela de um endereço que não existe (link errado ou antigo).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos esta página'**
+  String get notFoundTitle;
+
+  /// Tela de um endereço que não existe.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço pode ter mudado ou não existe mais.'**
+  String get notFoundMessage;
+
+  /// Tela de um endereço que não existe, botão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir para o Início'**
+  String get notFoundAction;
+
+  /// Tela que só existe com conta (meus dados, remarcar, avaliar), aberta por uma convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre para continuar'**
+  String get accountOnlyTitle;
+
+  /// Tela que só existe com conta, aberta por uma convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta parte é da sua conta. Entre ou crie a sua em segundos.'**
+  String get accountOnlyMessage;
+
   /// No description provided for @tryAgain.
   ///
   /// In pt, this message translates to:

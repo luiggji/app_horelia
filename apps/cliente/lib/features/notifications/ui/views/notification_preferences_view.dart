@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notification_preferences_state.dart';
@@ -64,20 +64,10 @@ class NotificationPreferencesContent extends StatelessWidget {
                 viewModel,
                 failed: saveFailure != null,
               ),
-            NotificationPreferencesFailure(:final failure) => () {
-              final message = failureMessage(l10n, failure);
-              return Center(
-                child: SingleChildScrollView(
-                  child: HStateView(
-                    icon: message.icon,
-                    title: message.title,
-                    message: message.message,
-                    actionLabel: l10n.tryAgain,
-                    onAction: viewModel.load,
-                  ),
-                ),
-              );
-            }(),
+            NotificationPreferencesFailure(:final failure) => FailureView(
+              failure: failure,
+              onRetry: viewModel.load,
+            ),
           },
         );
       },

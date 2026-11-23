@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
@@ -75,25 +75,22 @@ class RescheduleContent extends StatelessWidget {
     AppFailure failure,
   ) {
     final found = failure is! NotFoundFailure && failure is! ConflictFailure;
-    final message = failureMessage(l10n, failure);
+    if (found) {
+      return FailureView(
+        failure: failure,
+        onRetry: context.read<RescheduleViewModel>().load,
+      );
+    }
+    // Gone, or not to come anymore: nothing to move.
     return Center(
       child: SingleChildScrollView(
-        child: found
-            ? HStateView(
-                icon: message.icon,
-                title: message.title,
-                message: message.message,
-                actionLabel: l10n.tryAgain,
-                onAction: context.read<RescheduleViewModel>().load,
-              )
-            // Gone, or not to come anymore: nothing to move.
-            : HStateView(
-                icon: HoreliaIcons.calendar,
-                title: l10n.appointmentNotFoundTitle,
-                message: l10n.appointmentNotFoundMessage,
-                actionLabel: l10n.appointmentsSeeMine,
-                onAction: () => const AppointmentsRoute().go(context),
-              ),
+        child: HStateView(
+          icon: HoreliaIcons.calendar,
+          title: l10n.appointmentNotFoundTitle,
+          message: l10n.appointmentNotFoundMessage,
+          actionLabel: l10n.appointmentsSeeMine,
+          onAction: () => const AppointmentsRoute().go(context),
+        ),
       ),
     );
   }

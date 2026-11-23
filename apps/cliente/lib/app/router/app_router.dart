@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/shell/app_shell.dart';
+import 'package:horelia_cliente/app/shell/not_found_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointment_detail_view.dart';
@@ -55,7 +56,24 @@ GoRouter createRouter({
   initialLocation: initialLocation,
   navigatorKey: navigatorKey,
   routes: $appRoutes,
+  redirect: (_, state) => _hasUnknownChoice(state.uri) ? _nowhere : null,
+  errorBuilder: (_, _) => const NotFoundView(),
 );
+
+/// An address no route answers to, on purpose: sending a link there shows
+/// the page of an address that does not exist.
+const String _nowhere = '/endereco-desconhecido';
+
+/// Whether [uri] is of a route whose last part is one of a fixed list (the
+/// kind of permission, the topic of the profile) with something else there.
+/// The generated routes would break on it instead of showing a page.
+bool _hasUnknownChoice(Uri uri) => switch (uri.pathSegments) {
+  ['permissions', final kind] => !_$PermissionKindEnumMap.containsValue(kind),
+  ['profile', 'topics', final topic] => !_$ProfileTopicEnumMap.containsValue(
+    topic,
+  ),
+  _ => false,
+};
 
 @TypedGoRoute<SplashRoute>(path: SplashRoute.path)
 class SplashRoute extends GoRouteData with $SplashRoute {

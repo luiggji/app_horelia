@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/text/marked_text.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_view_model.dart';
@@ -67,20 +67,10 @@ class _DeleteAccountContentState extends State<DeleteAccountContent> {
               label: l10n.loading,
               groups: const [4],
             ),
-            DeleteAccountFailure(:final failure) => () {
-              final message = failureMessage(l10n, failure);
-              return Center(
-                child: SingleChildScrollView(
-                  child: HStateView(
-                    icon: message.icon,
-                    title: message.title,
-                    message: message.message,
-                    actionLabel: l10n.tryAgain,
-                    onAction: viewModel.load,
-                  ),
-                ),
-              );
-            }(),
+            DeleteAccountFailure(:final failure) => FailureView(
+              failure: failure,
+              onRetry: viewModel.load,
+            ),
             DeleteAccountReady() => _content(context, l10n, state),
           },
           bottomNavigationBar: ready == null

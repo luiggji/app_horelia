@@ -7,9 +7,12 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
+import 'package:horelia_cliente/app/shell/not_found_view.dart';
+import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/portfolio_photo_view.dart';
@@ -18,6 +21,8 @@ import 'package:horelia_cliente/features/establishment/ui/views/service_detail_v
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notification_preferences_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/reminder_lead_view.dart';
+import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
+import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_topic_view.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -198,6 +203,97 @@ void main() {
 
     await tap(tester, find.text(l10n.reviewSeeAppointments));
     expect(find.byType(AppointmentsView), findsOneWidget);
+  });
+
+  group('an address that leads nowhere', () {
+    for (final location in [
+      '/uma-pagina-que-nao-existe',
+      '/places',
+      // The last part is one of a fixed list; anything else used to break.
+      '/profile/topics/assunto-que-nao-existe',
+      '/permissions/camera',
+    ]) {
+      testWidgets('$location shows a page that says so and leads to Início', (
+        tester,
+      ) async {
+        await openAt(tester, location);
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(NotFoundView), findsOneWidget);
+        expect(find.text(l10n.notFoundTitle), findsOneWidget);
+        expect(find.text(l10n.notFoundMessage), findsOneWidget);
+
+        await tap(tester, find.text(l10n.notFoundAction));
+        expect(find.byType(HomeView), findsOneWidget);
+      });
+    }
+
+    testWidgets('the known topics and permissions still open', (tester) async {
+      final router = await openAt(
+        tester,
+        const ProfileTopicRoute(topic: ProfileTopic.changePhoto).location,
+      );
+      expect(find.byType(NotFoundView), findsNothing);
+      expect(find.byType(ComingSoonScreen), findsOneWidget);
+
+      router.go(
+        const PermissionRoute(kind: PermissionKind.notifications).location,
+      );
+      await settle(tester);
+      expect(find.byType(NotFoundView), findsNothing);
+      expect(find.byType(PermissionView), findsOneWidget);
+    });
+  });
+
+  group('a screen of the account opened by a guest', () {
+    for (final (name, location) in [
+      ('Meus dados', const AccountRoute().location),
+      ('Excluir a conta', const DeleteAccountRoute().location),
+      (
+        'Preferências de notificação',
+        const NotificationPreferencesRoute().location,
+      ),
+      (
+        'Remarcar',
+        const RescheduleRoute(id: DemoAppointments.blowDryId).location,
+      ),
+      (
+        'Avaliar',
+        const ReviewRoute(id: DemoAppointments.pastManicureId).location,
+      ),
+    ]) {
+      testWidgets('$name invites her to sign in, with no useless retry', (
+        tester,
+      ) async {
+        await openAt(tester, location, session: DemoSession.guest);
+
+        expect(find.byType(AccountOnlyView), findsOneWidget);
+        expect(find.text(l10n.accountOnlyTitle), findsOneWidget);
+        expect(find.text(l10n.tryAgain), findsNothing);
+
+        await tap(tester, find.text(l10n.signInOrCreate));
+        expect(find.byType(SignInView), findsOneWidget);
+      });
+    }
+
+    for (final (name, location) in [
+      ('Cancelar', const CancelRoute(id: DemoAppointments.blowDryId).location),
+      (
+        'Lembrete',
+        const ReminderRoute(id: DemoAppointments.blowDryId).location,
+      ),
+    ]) {
+      testWidgets('the sheet of $name invites her to sign in', (tester) async {
+        await openAt(tester, location, session: DemoSession.guest);
+
+        expect(find.text(l10n.accountOnlyTitle), findsOneWidget);
+        expect(find.text(l10n.accountOnlyMessage), findsOneWidget);
+        expect(find.text(l10n.tryAgain), findsNothing);
+
+        await tap(tester, find.text(l10n.signInOrCreate));
+        expect(find.byType(SignInView), findsOneWidget);
+      });
+    }
   });
 
   testWidgets('back on a screen that is not built yet goes to Início', (

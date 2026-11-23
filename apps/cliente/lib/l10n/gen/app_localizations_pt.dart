@@ -54,6 +54,23 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi nada que você fez. Tente de novo em instantes.';
 
   @override
+  String get notFoundTitle => 'Não encontramos esta página';
+
+  @override
+  String get notFoundMessage =>
+      'O endereço pode ter mudado ou não existe mais.';
+
+  @override
+  String get notFoundAction => 'Ir para o Início';
+
+  @override
+  String get accountOnlyTitle => 'Entre para continuar';
+
+  @override
+  String get accountOnlyMessage =>
+      'Esta parte é da sua conta. Entre ou crie a sua em segundos.';
+
+  @override
   String get tryAgain => 'Tentar de novo';
 
   @override
