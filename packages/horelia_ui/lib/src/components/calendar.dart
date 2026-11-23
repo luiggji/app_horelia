@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:horelia_ui/src/components/icon_button.dart';
 import 'package:horelia_ui/src/components/pressable.dart';
 import 'package:horelia_ui/src/icons/horelia_icons.dart';
@@ -76,7 +79,9 @@ class HCalendarLegendItem {
 ///
 /// The calendar only draws: the caller says which month it is, what each day
 /// holds and which one is chosen. Each day is drawn 44 wide and answers taps
-/// in 48 (ADR-0018).
+/// in at least 48 × 48 (ADR-0018), on any phone: where the card is too narrow
+/// for seven columns of 48, the days take room from its inner padding and,
+/// given a [margin], from the margin of the screen.
 class HMonthCalendar extends StatelessWidget {
   /// Creates the calendar of [month] of [year].
   const HMonthCalendar({
@@ -92,8 +97,36 @@ class HMonthCalendar extends StatelessWidget {
     this.onPrevious,
     this.onNext,
     this.legend = const [],
+    this.margin = 0,
     super.key,
   }) : assert(weekdayLabels.length == 7, 'One label per day of the week.');
+
+  /// The narrowest card that keeps every day 48 wide to the touch, with 4
+  /// of padding on each side (6 between a circle and the edge).
+  static const double minWidth = _gridMinWidth + 2 * _minInnerPadding;
+
+  /// Seven days of 48.
+  static const double _gridMinWidth = 7 * HoreliaSizes.touchTarget;
+
+  static const double _minInnerPadding = HoreliaSpacing.s4;
+
+  /// The padding of the card of the boards on each side.
+  static const double _innerPadding = HoreliaSpacing.s6;
+
+  /// How much of [margin] a screen [width] wide keeps on each side of the
+  /// calendar: all of it, less on a phone too narrow for [minWidth] (8 on a
+  /// phone 360 wide with the margin of 20).
+  static double marginFor(double width, double margin) =>
+      _sideFor(width, margin: margin, keep: minWidth);
+
+  /// Up to [margin] on each side of [width], leaving at least [keep].
+  static double _sideFor(
+    double width, {
+    required double margin,
+    required double keep,
+  }) => width.isFinite
+      ? math.min(margin, math.max(0, (width - keep) / 2))
+      : margin;
 
   /// The year of the month shown.
   final int year;
@@ -131,6 +164,12 @@ class HMonthCalendar extends StatelessWidget {
   /// What each dot means, under the days. Empty hides the legend.
   final List<HCalendarLegendItem> legend;
 
+  /// The margin of the screen on each side of the card, when the calendar
+  /// is laid out the whole width of the screen: the card keeps it, giving
+  /// up what the days need on a narrow phone ([marginFor]). Zero when the
+  /// parent already leaves the margin.
+  final double margin;
+
   static const double _offOpacity = 0.4;
 
   @override
@@ -167,12 +206,10 @@ class HMonthCalendar extends StatelessWidget {
         ),
     ];
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        HoreliaSpacing.s6,
-        HoreliaSpacing.s4,
-        HoreliaSpacing.s6,
-        HoreliaSpacing.s8,
+    final card = Container(
+      padding: const EdgeInsets.only(
+        top: HoreliaSpacing.s4,
+        bottom: HoreliaSpacing.s8,
       ),
       decoration: BoxDecoration(
         color: colors.surface,
@@ -183,65 +220,85 @@ class HMonthCalendar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const SizedBox(width: HoreliaSpacing.s12),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: HoreliaTextStyles.bodyLg.copyWith(
-                      color: colors.plum,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              // An arrow that leads nowhere fades, as on the DS-05 sheet.
-              Opacity(
-                opacity: onPrevious == null ? _offOpacity : 1,
-                child: HIconButton(
-                  icon: HoreliaIcons.previous,
-                  label: previousLabel,
-                  small: true,
-                  onPressed: onPrevious,
-                ),
-              ),
-              Opacity(
-                opacity: onNext == null ? _offOpacity : 1,
-                child: HIconButton(
-                  icon: HoreliaIcons.open,
-                  label: nextLabel,
-                  small: true,
-                  onPressed: onNext,
-                ),
-              ),
-            ],
-          ),
-          ExcludeSemantics(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _innerPadding),
             child: Row(
               children: [
-                for (final label in weekdayLabels)
-                  Expanded(
+                const SizedBox(width: HoreliaSpacing.s12),
+                Expanded(
+                  child: Semantics(
+                    header: true,
                     child: Text(
-                      label,
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
-                      style: HoreliaTextStyles.caption.copyWith(
-                        color: colors.muted,
+                      title,
+                      style: HoreliaTextStyles.bodyLg.copyWith(
+                        color: colors.plum,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
+                ),
+                // An arrow that leads nowhere fades, as on the DS-05 sheet.
+                Opacity(
+                  opacity: onPrevious == null ? _offOpacity : 1,
+                  child: HIconButton(
+                    icon: HoreliaIcons.previous,
+                    label: previousLabel,
+                    small: true,
+                    onPressed: onPrevious,
+                  ),
+                ),
+                Opacity(
+                  opacity: onNext == null ? _offOpacity : 1,
+                  child: HIconButton(
+                    icon: HoreliaIcons.open,
+                    label: nextLabel,
+                    small: true,
+                    onPressed: onNext,
+                  ),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 2),
-          ...rows,
+          // The days take the inner padding when the card is too narrow
+          // for seven of 48; the card of the boards (350 on 390) keeps it.
+          _SidePadding(
+            margin: _innerPadding,
+            keep: _gridMinWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ExcludeSemantics(
+                  child: Row(
+                    children: [
+                      for (final label in weekdayLabels)
+                        Expanded(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            textAlign: TextAlign.center,
+                            style: HoreliaTextStyles.caption.copyWith(
+                              color: colors.muted,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                ...rows,
+              ],
+            ),
+          ),
           if (legend.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: HoreliaSpacing.s6),
+              padding: const EdgeInsets.fromLTRB(
+                _innerPadding,
+                HoreliaSpacing.s6,
+                _innerPadding,
+                0,
+              ),
               child: Wrap(
                 alignment: WrapAlignment.center,
                 spacing: HoreliaSpacing.s14,
@@ -270,6 +327,105 @@ class HMonthCalendar extends StatelessWidget {
             ),
         ],
       ),
+    );
+    return margin > 0
+        ? _SidePadding(margin: margin, keep: minWidth, child: card)
+        : card;
+  }
+}
+
+/// Keeps up to [margin] on each side of its width, giving it up so the child
+/// is at least [keep] wide. Unlike a `LayoutBuilder`, it answers the
+/// intrinsic sizes a table or a sheet asks for.
+class _SidePadding extends SingleChildRenderObjectWidget {
+  const _SidePadding({
+    required this.margin,
+    required this.keep,
+    required super.child,
+  });
+
+  final double margin;
+  final double keep;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSidePadding(margin: margin, keep: keep);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderSidePadding renderObject,
+  ) {
+    renderObject
+      ..margin = margin
+      ..keep = keep;
+  }
+}
+
+class _RenderSidePadding extends RenderShiftedBox {
+  _RenderSidePadding({required this._margin, required this._keep})
+    : super(null);
+
+  double get margin => _margin;
+  double _margin;
+  set margin(double value) {
+    if (value == _margin) return;
+    _margin = value;
+    markNeedsLayout();
+  }
+
+  double get keep => _keep;
+  double _keep;
+  set keep(double value) {
+    if (value == _keep) return;
+    _keep = value;
+    markNeedsLayout();
+  }
+
+  double _side(double width) =>
+      HMonthCalendar._sideFor(width, margin: _margin, keep: _keep);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      (child?.getMinIntrinsicWidth(height) ?? 0) + 2 * _margin;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      (child?.getMaxIntrinsicWidth(height) ?? 0) + 2 * _margin;
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      child?.getMinIntrinsicHeight(math.max(0, width - 2 * _side(width))) ?? 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      child?.getMaxIntrinsicHeight(math.max(0, width - 2 * _side(width))) ?? 0;
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) {
+    final side = _side(constraints.maxWidth);
+    final inner = constraints.deflate(EdgeInsets.symmetric(horizontal: side));
+    final childSize = child?.getDryLayout(inner) ?? Size.zero;
+    return constraints.constrain(
+      Size(childSize.width + 2 * side, childSize.height),
+    );
+  }
+
+  @override
+  void performLayout() {
+    final side = _side(constraints.maxWidth);
+    final child = this.child;
+    if (child == null) {
+      size = constraints.constrain(Size(2 * side, 0));
+      return;
+    }
+    child.layout(
+      constraints.deflate(EdgeInsets.symmetric(horizontal: side)),
+      parentUsesSize: true,
+    );
+    (child.parentData! as BoxParentData).offset = Offset(side, 0);
+    size = constraints.constrain(
+      Size(child.size.width + 2 * side, child.size.height),
     );
   }
 }

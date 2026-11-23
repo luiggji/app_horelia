@@ -65,10 +65,15 @@ class HChip extends StatelessWidget {
             minHeight: time ? HoreliaSizes.chipTime : HoreliaSizes.chipFilter,
             minWidth: time ? 78 : 0,
           ),
-          padding: EdgeInsetsDirectional.only(
-            start: icon == null ? HoreliaSpacing.s16 : HoreliaSpacing.s12,
-            end: HoreliaSpacing.s16,
-          ),
+          // A time sits centered in its column of the grid: its padding
+          // only keeps the text off the edge, so "09:00" fits four to a row
+          // on a phone 360 wide.
+          padding: time
+              ? const EdgeInsets.symmetric(horizontal: HoreliaSpacing.s8)
+              : EdgeInsetsDirectional.only(
+                  start: icon == null ? HoreliaSpacing.s16 : HoreliaSpacing.s12,
+                  end: HoreliaSpacing.s16,
+                ),
           decoration: BoxDecoration(
             color: background,
             borderRadius: HoreliaRadii.pillRadius,

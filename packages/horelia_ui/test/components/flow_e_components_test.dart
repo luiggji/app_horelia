@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -384,6 +385,99 @@ void main() {
       expect(
         tester.getSize(find.bySemanticsLabel('dia 18')).height,
         HoreliaSizes.touchTarget,
+      );
+    });
+
+    testWidgets('a day answers in 48 × 48 on a narrow phone, taking room from '
+        'the card and the margin', (tester) async {
+      // A phone 360 wide with the list margin of 20: the card of 320 is too
+      // narrow for seven days of 48, so the calendar keeps 8 of the margin.
+      await tester.pumpWidget(
+        app(
+          HMonthCalendar(
+            margin: 20,
+            year: 2026,
+            month: 11,
+            title: 'Novembro de 2026',
+            weekdayLabels: _weekdays,
+            days: _november(),
+            selectedDay: 16,
+            onDaySelected: (_) {},
+            previousLabel: 'Mês anterior',
+            nextLabel: 'Próximo mês',
+          ),
+          width: 360,
+        ),
+      );
+
+      final day = tester.getRect(find.bySemanticsLabel('dia 18'));
+      expect(day.width, greaterThanOrEqualTo(HoreliaSizes.touchTarget));
+      expect(day.height, HoreliaSizes.touchTarget);
+      expect(HMonthCalendar.marginFor(360, 20), 8);
+      expect(
+        tester.getSize(find.byType(DecoratedBox).first).width,
+        HMonthCalendar.minWidth,
+      );
+      // The circle keeps its 44 and 6 from the edge of the card.
+      final card = tester.getRect(find.byType(DecoratedBox).first);
+      final sunday = tester.getRect(find.bySemanticsLabel('1'));
+      expect(sunday.left, card.left + HoreliaSpacing.s4);
+      expect(sunday.width, HoreliaSizes.touchTarget);
+    });
+
+    testWidgets('four times fit a row on a phone 360 wide', (tester) async {
+      await tester.pumpWidget(
+        app(
+          HTimeSlotGroup<String>(
+            label: 'Manhã',
+            icon: HoreliaIcons.morning,
+            slots: const [
+              HTimeSlot(value: 'a', label: '09:00'),
+              HTimeSlot(value: 'b', label: '10:30'),
+              HTimeSlot(value: 'c', label: '11:00'),
+              HTimeSlot(value: 'd', label: '11:30'),
+            ],
+            selected: 'a',
+            onSelected: (_) {},
+            semanticLabel: 'Horários da manhã',
+          ),
+          width: 320,
+        ),
+      );
+
+      final times = tester
+          .renderObjectList<RenderParagraph>(find.textContaining(':'))
+          .toList();
+      expect(times, hasLength(4));
+      for (final time in times) {
+        expect(
+          time.didExceedMaxLines,
+          isFalse,
+          reason: time.text.toPlainText(),
+        );
+      }
+    });
+
+    testWidgets('the calendar of the boards keeps its margin and padding', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(_calendar()));
+
+      final day = tester.getRect(find.bySemanticsLabel('dia 18'));
+      expect(day.width, moreOrLessEquals((350 - 12) / 7));
+      expect(HMonthCalendar.marginFor(390, 20), 20);
+      expect(HMonthCalendar.marginFor(double.infinity, 20), 20);
+    });
+
+    testWidgets('the calendar answers its intrinsic height', (tester) async {
+      await tester.pumpWidget(
+        app(IntrinsicHeight(child: _calendar()), width: 340),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.bySemanticsLabel('dia 18')).width,
+        greaterThanOrEqualTo(HoreliaSizes.touchTarget),
       );
     });
 
