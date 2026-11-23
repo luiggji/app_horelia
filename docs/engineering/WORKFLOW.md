@@ -320,6 +320,14 @@ Todo bug corrigido ganha um teste que falhava antes da correção.
 ---
 
 
+### 4.4a Telas em vários celulares
+
+Todo golden de página confere também a área de toque e falha com texto cortado
+(reticências, linhas perdidas ou linha que vaza). Com `--dart-define=PAGE_GOLDEN_DEVICES=true`,
+cada página roda também em 360 × 800 e 412 × 915, com fonte 1× e 1,3×, e é rolada até o fim
+com a borda de baixo do aparelho em 0, 24 e 48, para garantir que nada termina embaixo da
+barra do sistema. Descobrir, busca, Agendamentos e Favoritos rodam assim sempre no CI.
+
 ### 4.5 Casos de borda de fluxo (obrigatórios)
 
 As duas revisões independentes de 23/11/2026 acharam os mesmos tipos de erro em fluxos
@@ -358,7 +366,10 @@ Até o beta, "staging" é o único projeto do Supabase na nuvem e não há deplo
 produção: o projeto de produção vem antes do beta aberto (ADR-0021).
 
 Cada área só roda quando os arquivos dela mudam (ADR-0022): o repositório é privado e
-a conta gratuita tem cerca de 2.000 minutos por mês. Um job pulado aparece como
+a conta gratuita tem cerca de 2.000 minutos por mês. No PR, a comparação é com a base do
+PR; na `main`, com o commit da última execução verde do `main.yml`, para que uma execução
+descartada na fila (o GitHub guarda só a pendente mais nova) ou que falhou seja conferida e
+aplicada no push seguinte. Sem execução verde, roda tudo. Um job pulado aparece como
 "skipped", e isso não é falha. As ações de terceiros são fixadas pelo hash do commit.
 
 ### 5.2 Job Flutter
@@ -371,9 +382,10 @@ imagens da diferença ficam como artefato (`golden-failures`).
 ### 5.3 Job Supabase
 
 Em `checks.yml`, com a CLI do `package.json`: `supabase db start` (aplica migrations e
-seed), `supabase test db` (pgTAP) e `supabase db lint --schema public --fail-on error`.
-No `main.yml`, quando muda alguma migration, `supabase db push` aplica no projeto da
-nuvem, com as credenciais do Environment `staging` (sem elas, só avisa).
+seed), `supabase test db` (pgTAP) e `supabase db lint --schema public,private --fail-on error`.
+No `main.yml`, quando há migration nova desde a última execução verde, `supabase db push`
+aplica no projeto da nuvem, sempre depois do `db start` e do pgTAP da mesma execução, com
+as credenciais do Environment `staging` (sem elas, só avisa).
 
 ### 5.4 Builds de loja
 
