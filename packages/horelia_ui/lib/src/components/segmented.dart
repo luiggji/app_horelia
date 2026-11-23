@@ -34,6 +34,7 @@ class HSegmentedControl<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     required this.semanticLabel,
+    this.expand = false,
     super.key,
   });
 
@@ -48,6 +49,11 @@ class HSegmentedControl<T> extends StatelessWidget {
 
   /// What is being chosen: "Ver em lista ou em mapa".
   final String semanticLabel;
+
+  /// Fills the width and gives every choice the same share of it, as the
+  /// "Próximos" and "Anteriores" of Agendamentos (CLI-40). Otherwise the
+  /// control is as wide as its texts.
+  final bool expand;
 
   // The pill is drawn 44 high; each choice answers taps in the 48 around it.
   static const double _segmentHeight = 38;
@@ -79,14 +85,13 @@ class HSegmentedControl<T> extends StatelessWidget {
               horizontal: _inset + HoreliaSizes.strokeHairline,
             ),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
               children: [
                 for (final segment in segments)
-                  _Segment<T>(
-                    segment: segment,
-                    selected: segment.value == value,
-                    onPressed: () => onChanged(segment.value),
-                  ),
+                  if (expand)
+                    Expanded(child: _segment(segment))
+                  else
+                    _segment(segment),
               ],
             ),
           ),
@@ -94,6 +99,12 @@ class HSegmentedControl<T> extends StatelessWidget {
       ),
     );
   }
+
+  Widget _segment(HSegment<T> segment) => _Segment<T>(
+    segment: segment,
+    selected: segment.value == value,
+    onPressed: () => onChanged(segment.value),
+  );
 }
 
 class _Segment<T> extends StatelessWidget {
@@ -139,6 +150,7 @@ class _Segment<T> extends StatelessWidget {
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               spacing: HoreliaSpacing.s6,
               children: [
                 if (segment.icon != null)
@@ -147,12 +159,15 @@ class _Segment<T> extends StatelessWidget {
                     size: HoreliaSizes.iconSm,
                     color: foreground,
                   ),
-                Text(
-                  segment.label,
-                  maxLines: 1,
-                  style: HoreliaTextStyles.body.copyWith(
-                    color: foreground,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Text(
+                    segment.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HoreliaTextStyles.body.copyWith(
+                      color: foreground,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

@@ -207,6 +207,48 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // calendar-x
 
+  /// Lista de espera (the waitlist card of CLI-40). Outside [all].
+  static const IconData hourglass = IconData(
+    0xe2b2,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // hourglass
+
+  /// Mês anterior (calendar). Outside [all].
+  static const IconData previous = IconData(
+    0xe138,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // caret-left
+
+  /// Manhã (time slots). Outside [all].
+  static const IconData morning = IconData(
+    0xe472,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // sun
+
+  /// Tarde (time slots). Outside [all].
+  static const IconData afternoon = IconData(
+    0xe5b6,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // sun-horizon
+
+  /// Noite (time slots). Outside [all].
+  static const IconData evening = IconData(
+    0xe330,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // moon
+
+  /// Pôr no calendário do celular (CLI-41). Outside [all].
+  static const IconData calendarAdd = IconData(
+    0xe714,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // calendar-plus
+
   /// Ordenar (filters). Outside [all].
   static const IconData sort = IconData(
     0xe098,

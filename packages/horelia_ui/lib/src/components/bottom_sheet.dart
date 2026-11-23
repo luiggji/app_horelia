@@ -31,13 +31,15 @@ class HBottomSheet extends StatelessWidget {
   final List<Widget> children;
 
   /// Opens a sheet over the current screen and returns the value it was
-  /// closed with.
+  /// closed with. Inside a tab, [useRootNavigator] makes it cover the bottom
+  /// bar too.
   static Future<T?> show<T>(
     BuildContext context, {
     String? title,
     String? message,
     List<Widget> children = const [],
     bool isDismissible = true,
+    bool useRootNavigator = false,
   }) {
     final colors = HoreliaColors.of(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -46,6 +48,7 @@ class HBottomSheet extends StatelessWidget {
       isScrollControlled: true,
       isDismissible: isDismissible,
       enableDrag: isDismissible,
+      useRootNavigator: useRootNavigator,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
