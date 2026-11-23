@@ -193,6 +193,7 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 - [x] T048 Decisões do dono de 23/11/2026: tirar da demonstração o modo com aprovação ("Pedido enviado" e "Aguardando o salão"), fazer o horário agendado sair dos horários livres (cancelar devolve, remarcar troca) e trocar o texto da lista de espera para "Você está na lista de espera."
 - [ ] T049 Fechar o que a conferência da T047 achou: golden de página da CLI-01 (splash); teste de área de toque (48 × 48) nas páginas, com `androidTapTargetGuideline`; erro e convidada das telas com variação própria (agendar, resultado, lista de espera, serviço, profissional, lugar, Descobrir) sobre `FailureView` e `AccountOnlyView`; medidas soltas que sobraram (espaço de 18 nas preferências, alturas dos esqueletos, o 200 do cancelar)
 - [ ] T050 Remarcar depois do prazo, uma vez por agendamento: regra no repositório de demonstração, aviso na tela de remarcar (CLI-43) e na folha de cancelar fora do prazo (CLI-42), "Remarcar" some do detalhe quando já foi usado; testes da regra e dos casos de borda (WORKFLOW 4.5)
+- [ ] T051 Sobras da correção do agendamento: filtros abertos por link mantêm os filtros ao aplicar; cartão da lista de espera mostra a profissional; a folha de cancelar não fecha arrastando enquanto cancela; o próximo horário dos cartões de lugar (Início, Descobrir, Favoritos) vem da agenda; a agenda de demonstração varia por profissional, para as telas lembrarem as pranchas; goldens do passo "Qual serviço?" e do cartão de notificações
 
 ## Dependencies & Execution Order
 

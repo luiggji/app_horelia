@@ -315,7 +315,9 @@ sob o dia e a hora) e o ícone `team` (o `sent` saiu com o modo com aprovação)
 | `ScheduleCalendar`, `DaySlots`, `DaySlotsHeader` | o mês e os horários do dia, os mesmos em agendar e remarcar |
 | `SlotAlternatives` | horários mais próximos, cada um com "Escolher" |
 | `BookingFooter` | resumo à esquerda e o botão à direita |
-| `ResultBadge` | ícone num círculo com três pontos, no resultado |
+| `HResultBadge` (já no `horelia_ui`) | ícone num círculo com três pontos, no resultado (CLI-35 e CLI-37); o traço do progresso usa `HoreliaSizes.strokeProgress` |
+| Passo "Qual serviço?" | quando "Agendar com {profissional}" chega sem serviço, a cliente escolhe entre os serviços que ela faz; não tem prancha |
+| Cartão de notificações | na tela "Horário marcado", para quem nunca respondeu, pede a permissão uma vez, com "Agora não"; usa a ilustração da CLI-06; não tem prancha |
 
 **Texto grande.** A etiqueta "Serviço 2 de 2" e o link "Trocar" descem para a linha de baixo.
 
