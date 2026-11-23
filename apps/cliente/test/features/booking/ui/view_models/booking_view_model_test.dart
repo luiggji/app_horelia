@@ -24,6 +24,9 @@ class _Availability extends Mock implements AvailabilityRepository;
 
 class _Booking extends Mock implements BookingRepository;
 
+ZonedDateTime december(int day, [int hour = 0]) =>
+    ZonedDateTime.local(zone, 2026, 12, day, hour);
+
 void main() {
   late _Places places;
   late _Availability availability;
@@ -229,6 +232,47 @@ void main() {
         ..selectProfessional(ana)
         ..selectProfessional(null),
       expect: () => [opened.copyWith(draft: bookingDraft(first: ana)), opened],
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'drops the day and the time of someone else and loads her calendar',
+      build: build,
+      // Back from the review of Friday at 15:00 to who does the manicure.
+      seed: () =>
+          reviewOfFriday.copyWith(step: BookingStep.professional, lineIndex: 1),
+      act: (viewModel) async {
+        viewModel.selectProfessional(carla);
+        await viewModel.next();
+      },
+      expect: () {
+        final chosen = opened.copyWith(
+          draft: bookingDraft(first: ana, second: carla),
+          lineIndex: 1,
+        );
+        final schedule = chosen.copyWith(step: BookingStep.schedule);
+        return [
+          chosen,
+          schedule,
+          schedule.copyWith(monthLoading: true),
+          schedule.copyWith(month: novemberMonth),
+        ];
+      },
+      verify: (_) => verify(
+        () => availability.daysWithSlots(
+          bookingDraft(first: ana, second: carla),
+          year: 2026,
+          month: 11,
+        ),
+      ).called(1),
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'keeps the day and the time when she picks the same professional',
+      build: build,
+      seed: () =>
+          reviewOfFriday.copyWith(step: BookingStep.professional, lineIndex: 1),
+      act: (viewModel) => viewModel.selectProfessional(bianca),
+      expect: () => const <BookingState>[],
     );
 
     blocTest<BookingViewModel, BookingState>(
@@ -457,6 +501,8 @@ void main() {
           step: BookingStep.unavailable,
           draft: bookingDraft(first: ana, second: bianca),
           taken: november(13, 15),
+          // The calendar loads again when she goes back to it.
+          month: null,
           slots: null,
           alternatives: [november(13, 16, 30), november(16, 15)],
         ),
@@ -545,6 +591,42 @@ void main() {
           taken: null,
         );
         return [review, review.copyWith(slots: mondaySlots)];
+      },
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'opens the calendar on the month of a close time in another month',
+      setUp: () {
+        answerSlots(december(1), Success([december(1, 10)]));
+      },
+      build: build,
+      seed: () => fridayTaken,
+      act: (viewModel) async {
+        await viewModel.chooseAlternative(december(1, 10));
+        await viewModel.changeTime();
+      },
+      expect: () {
+        final review = fridayTaken.copyWith(
+          draft: bookingDraft(
+            first: ana,
+            second: bianca,
+            start: december(1, 10),
+          ),
+          step: BookingStep.review,
+          month: null,
+          day: december(1),
+          alternatives: const [],
+          taken: null,
+        );
+        final loaded = review.copyWith(slots: [december(1, 10)]);
+        final schedule = loaded.copyWith(step: BookingStep.schedule);
+        return [
+          review,
+          loaded,
+          schedule,
+          schedule.copyWith(monthLoading: true),
+          schedule.copyWith(month: decemberMonth),
+        ];
       },
     );
 

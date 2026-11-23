@@ -117,14 +117,28 @@ class BookingViewModel extends Cubit<BookingState> {
   }
 
   /// Picks who does the service on screen; null for "sem preferência".
+  /// The free times depend on who does each service, so another choice
+  /// drops the day, the time and the calendar, which load again for her.
   void selectProfessional(Professional? professional) {
     final current = state;
     if (isClosed || current is! BookingReady || current.submitting) return;
+    if (current.line.professional == professional) return;
     final lines = [...current.draft.lines];
     lines[current.lineIndex] = lines[current.lineIndex].copyWith(
       professional: professional,
     );
-    emit(current.copyWith(draft: current.draft.copyWith(lines: lines)));
+    emit(
+      current.copyWith(
+        draft: current.draft.copyWith(lines: lines, start: null),
+        month: null,
+        day: null,
+        slots: null,
+        slotsFailure: null,
+        alternatives: const [],
+        taken: null,
+        failure: null,
+      ),
+    );
   }
 
   /// "Continuar": the next service of "Com quem?", then the calendar, then
@@ -231,10 +245,16 @@ class BookingViewModel extends Cubit<BookingState> {
     final current = state;
     if (isClosed || current is! BookingReady || current.submitting) return;
     final day = slot.startOfDay();
+    final month = current.month;
+    // A day of another month: the calendar loads that month when she goes
+    // back to it.
+    final sameMonth =
+        month != null && month.year == day.year && month.month == day.month;
     emit(
       current.copyWith(
         draft: current.draft.copyWith(start: slot),
         step: BookingStep.review,
+        month: sameMonth ? month : null,
         day: day,
         slots: null,
         slotsFailure: null,
@@ -303,6 +323,8 @@ class BookingViewModel extends Cubit<BookingState> {
           step: BookingStep.unavailable,
           taken: start,
           draft: current.draft.copyWith(start: null),
+          // The agenda changed: the calendar and the times load again.
+          month: null,
           slots: null,
           alternatives: nearest,
         ),
