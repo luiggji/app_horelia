@@ -150,6 +150,7 @@ class _ReviewContentState extends State<ReviewContent> {
       fontWeight: FontWeight.w600,
     );
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(
         HoreliaSpacing.listMargin,
         0,

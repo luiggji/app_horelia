@@ -214,6 +214,72 @@ void main() {
     });
   });
 
+  group('HActionBar', () {
+    testWidgets('keeps its button above the keyboard', (tester) async {
+      // A phone of the designs with the keyboard open: 300 of 844.
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: HoreliaTheme.light(),
+          home: Scaffold(
+            body: const SizedBox.expand(),
+            bottomNavigationBar: HActionBar(
+              children: [
+                Expanded(
+                  child: HButton.primary(label: 'Salvar', onPressed: noop),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      // As `bottomNavigationBar` the bar is laid out behind the keyboard;
+      // the button rides above it, with the smallest breathing room.
+      expect(
+        tester.getRect(find.byType(HButton)).bottom,
+        844 - 300 - HoreliaSpacing.s12,
+      );
+    });
+
+    testWidgets('adds nothing where the keyboard is already accounted for', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: HoreliaTheme.light(),
+          home: Scaffold(
+            // The body of a Scaffold already ends at the keyboard.
+            body: Column(
+              children: [
+                const Spacer(),
+                HActionBar(
+                  children: [
+                    Expanded(
+                      child: HButton.primary(label: 'Salvar', onPressed: noop),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        tester.getRect(find.byType(HButton)).bottom,
+        844 - 300 - HoreliaSpacing.s12,
+      );
+    });
+  });
+
   group('HTopBar', () {
     testWidgets('the back button calls onBack and has a name', (tester) async {
       var back = 0;

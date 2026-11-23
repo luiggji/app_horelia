@@ -60,6 +60,32 @@ void main() {
     verify(() => viewModel.load()).called(2);
   });
 
+  testWidgets('keeps "Enviar" within reach while the keyboard is open', (
+    tester,
+  ) async {
+    show(ReviewState.success(appointment: done, rating: 5));
+    // In the comment, the return key writes a new line: it closes nothing.
+    await tester.pumpRouted(
+      MediaQuery(
+        data: const MediaQueryData(
+          disableAnimations: true,
+          viewInsets: EdgeInsets.only(bottom: 300),
+        ),
+        child: ReviewView(id: done.id, appointment: done),
+      ),
+    );
+
+    final keyboardTop = tester.getSize(find.byType(Scaffold)).height - 300;
+    expect(
+      tester.getRect(find.widgetWithText(HButton, l10n.reviewSend)).bottom,
+      lessThanOrEqualTo(keyboardTop),
+    );
+    expect(
+      tester.widget<ListView>(find.byType(ListView)).keyboardDismissBehavior,
+      ScrollViewKeyboardDismissBehavior.onDrag,
+    );
+  });
+
   testWidgets('asks for the stars first', (tester) async {
     await open(tester);
 

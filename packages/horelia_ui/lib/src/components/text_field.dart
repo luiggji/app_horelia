@@ -210,6 +210,10 @@ class _HTextFieldState extends State<HTextField> {
                   inputFormatters: widget.inputFormatters,
                   onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
+                  // A touch outside closes the keyboard. Phones do not do it
+                  // on their own, and a phone pad or a field of several
+                  // lines has no key that does.
+                  onTapOutside: (_) => _focus.unfocus(),
                   maxLines: widget.maxLines,
                   minLines: multiline ? 2 : 1,
                   obscureText: widget.obscureText,

@@ -145,6 +145,7 @@ class _AccountContentState extends State<AccountContent> {
     final photo = account.photoRef;
     final editable = !form.saving;
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(
         HoreliaSpacing.listMargin,
         HoreliaSpacing.s4,

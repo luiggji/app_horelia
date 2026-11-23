@@ -187,6 +187,32 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('a touch outside the field closes the keyboard', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          const Column(
+            children: [
+              HTextField(label: 'Celular com WhatsApp'),
+              SizedBox(height: 200),
+              Text('fora do campo'),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      await tester.tap(find.text('fora do campo'));
+      await tester.pump();
+
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.focusNode!.hasFocus, isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
     testWidgets('follows focus from an outside focus node', (tester) async {
       final focus = FocusNode();
       addTearDown(focus.dispose);

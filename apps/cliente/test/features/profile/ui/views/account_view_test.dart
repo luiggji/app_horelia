@@ -70,6 +70,31 @@ void main() {
     expect(find.text(l10n.accountEmailHelp), findsOneWidget);
   });
 
+  testWidgets('keeps "Salvar" within reach while the keyboard is open', (
+    tester,
+  ) async {
+    // The phone pad of the iPhone has no key that closes it.
+    await tester.pumpRouted(
+      const MediaQuery(
+        data: MediaQueryData(
+          disableAnimations: true,
+          viewInsets: EdgeInsets.only(bottom: 300),
+        ),
+        child: AccountView(),
+      ),
+    );
+
+    final keyboardTop = tester.getSize(find.byType(Scaffold)).height - 300;
+    expect(
+      tester.getRect(find.widgetWithText(HButton, l10n.save)).bottom,
+      lessThanOrEqualTo(keyboardTop),
+    );
+    expect(
+      tester.widget<ListView>(find.byType(ListView)).keyboardDismissBehavior,
+      ScrollViewKeyboardDismissBehavior.onDrag,
+    );
+  });
+
   testWidgets('fills the form once the account arrives', (tester) async {
     whenListen(
       viewModel,

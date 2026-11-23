@@ -159,6 +159,10 @@ class _NavTab extends StatelessWidget {
 /// The action bar of DS-05: holds the main button of a flow step, alone or
 /// with a summary or a second action on the left. It replaces the navigation
 /// bar; the two never appear together.
+///
+/// It rides above the keyboard: as `Scaffold.bottomNavigationBar` it would
+/// stay behind it, and on a screen with a text field the button could not be
+/// reached (the iPhone has no key to close a phone pad).
 class HActionBar extends StatelessWidget {
   /// Creates the action bar. Wrap children in [Expanded] to share the width.
   const HActionBar({required this.children, super.key});
@@ -169,10 +173,12 @@ class HActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
-    final bottom = HoreliaSpacing.bottomAction(
-      context,
-      min: HoreliaSpacing.s12,
-    );
+    // Zero where something above already made room for the keyboard, as
+    // the body of a Scaffold does.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final bottom =
+        HoreliaSpacing.bottomAction(context, min: HoreliaSpacing.s12) +
+        keyboard;
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
