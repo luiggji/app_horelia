@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `specs/001-tenancy/spec.md`
 
-**Status**: aprovado pelo dono em 23/11/2026, com a recomendação de cada uma das nove perguntas (Q1 a Q9). A Q2 muda o plano: no tipo "atendimento em domicílio", a leitura pública mostra só bairro e cidade e um ponto aproximado no mapa (migration 4).
+**Status**: aprovado pelo dono em 23/11/2026, com a recomendação de cada uma das nove perguntas (Q1 a Q9). A Q2 muda o plano: no tipo "atendimento em domicílio", a leitura pública mostra só bairro e cidade e um ponto aproximado no mapa (migration 4, que passa a levar as duas funções de leitura pública; R5 revisto).
 
 ## Summary
 
@@ -101,7 +101,7 @@ specs/001-tenancy/
 │   └── data-api.md      # o que cada tipo de pessoa enxerga pela API
 ├── checklists/
 │   └── requirements.md
-└── tasks.md             # próximo passo (/speckit-tasks), depois da aprovação
+└── tasks.md             # tarefas (/speckit-tasks), na ordem das migrations
 ```
 
 ### Source Code (repository root)
@@ -173,10 +173,10 @@ porque as políticas de uma tabela usam funções que leem outra.
 | 1 | `add_private_schema_and_tenancy_types` | schema `private` (uso só para `authenticated`, nada exposto na API); os 6 tipos enumerados; `private.set_updated_at()` | `000` (guardas ampliadas), `001` | base |
 | 2 | `add_tenancy_validators` | funções puras: CPF, CNPJ (inclusive alfanumérico), sugestão e formato do endereço na web, palavras reservadas, contraste da cor | `010` | FR-006, FR-009, casos de borda |
 | 3 | `add_profiles_and_platform_roles` | `profiles` + trigger em `auth.users`; `platform_roles`; `private.is_platform_admin()` e `is_platform_support()`; RLS, políticas e GRANT das duas | `020`, `021` | FR-001, FR-019 |
-| 4 | `add_establishments_and_memberships` | `organizations`, `establishments`, `establishments_private`, `memberships`, `support_access_grants`; helpers `private.has_role()`, `establishment_ids_for()` e `has_support_access()`; triggers de validação, de transição de situação, de "somente leitura quando encerrado" e de "sempre uma dona ativa"; `location` gerada do ponto público (Q2); RLS, políticas e GRANT das cinco, sem política pública em `establishments` | `030`, `032`, `070` | FR-002 a FR-013, FR-017, FR-018, FR-021, FR-025 |
+| 4 | `add_establishments_and_memberships` | `organizations`, `establishments`, `establishments_private`, `memberships`, `support_access_grants`; helpers `private.has_role()`, `establishment_ids_for()` e `has_support_access()`; triggers de validação, de transição de situação, de "somente leitura quando encerrado" e de "sempre uma dona ativa"; `location` gerada do ponto público (Q2); RLS, políticas e GRANT das cinco, sem política pública em `establishments`; `list_public_establishments` e `get_public_establishment` (leitura pública reduzida no atendimento em domicílio, Q2) | `030`, `031`, `032`, `070` | FR-002 a FR-013, FR-017, FR-018, FR-021, FR-025 |
 | 5 | `add_invitations` | `invitations` com RLS, políticas e GRANT; coluna calculada `effective_status` | `040`, `070` | FR-016 |
 | 6 | `add_audit_log` | `audit_log` com RLS e GRANT só de leitura; triggers que recusam alterar, apagar e truncar; função que grava o registro (com máscara de CPF e CNPJ); triggers de histórico em todas as tabelas acima | `060`, `070` | FR-022 a FR-024 |
-| 7 | `add_establishment_rpcs` | `create_establishment`, `establishment_missing_requirements`, `submit_establishment_for_review`, `close_establishment`, `list_public_establishments` e `get_public_establishment` (leitura pública reduzida no atendimento em domicílio, Q2) | `030`, `031` | US-001, US-004 |
+| 7 | `add_establishment_rpcs` | `create_establishment`, `establishment_missing_requirements`, `submit_establishment_for_review`, `close_establishment` | `030`, `060`, `070` | US-001 |
 | 8 | `add_team_rpcs` | `create_invitation`, `cancel_invitation`, `accept_invitation`, `accept_invitation_link`, `confirm_invitation`, `decline_invitation`, `change_membership_role`, `deactivate_membership`, `reactivate_membership`, `leave_establishment` (Q4) | `040` | US-003 |
 | 9 | `add_platform_rpcs` | `approve_establishment`, `return_establishment_to_draft`, `suspend_establishment`, `reactivate_establishment`, `get_establishment_review`, `read_establishment_private` (Q1), `grant_platform_role`, `revoke_platform_role`, `open_support_access`, `close_support_access`; `private.bootstrap_platform_admin` (não exposta) | `050`, `051`, `021` | US-005 |
 
@@ -289,7 +289,7 @@ Não fazem parte deste plano, mas mudam com ele (princípio IV):
 | FR-001 | migration 3 (`profiles`, trigger em `auth.users`) |
 | FR-002 | migrations 4 e 7 (`organizations`, `create_establishment`) |
 | FR-003 a FR-009 | migrations 2, 4 e 7 (`establishments`, validações, ciclo, RPCs da dona) |
-| FR-010, FR-011 | migrations 4 e 7 (`list_public_establishments`, `get_public_establishment`) |
+| FR-010, FR-011 | migration 4 (`list_public_establishments`, `get_public_establishment`) |
 | FR-012 | migrations 4 e 9 (`establishments_private`, `read_establishment_private`) |
 | FR-013 a FR-018 | migrations 4, 5 e 8 (`memberships`, `invitations`, RPCs da equipe) |
 | FR-019 a FR-021 | migrations 3, 4 e 9 (`platform_roles`, `support_access_grants`, RPCs da plataforma) |

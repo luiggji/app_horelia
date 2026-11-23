@@ -44,6 +44,7 @@ Códigos de regra (`P0001`):
 | `invalid_accent_color` | cor fora do formato ou sem contraste |
 | `invalid_timezone` | fuso que não existe |
 | `invalid_phone`, `invalid_email`, `invalid_address` | WhatsApp, telefone, e-mail, CEP, UF ou localização fora do formato |
+| `invalid_tagline` | frase do salão com mais de 80 caracteres |
 | `invalid_role` | convite com papel de dona |
 | `invitation_expired` | convite com a validade passada |
 | `invitation_not_pending` | convite já usado, cancelado ou fora da situação esperada |
@@ -53,6 +54,8 @@ Códigos de regra (`P0001`):
 | `invalid_membership_state` | desativar quem já está desativada, reativar quem já está ativa |
 | `invalid_duration` | acesso do suporte fora de 1 a 60 minutos |
 | `role_already_granted`, `role_not_granted` | papel da plataforma repetido ou inexistente |
+| `audit_log_immutable` | qualquer tentativa de alterar, apagar ou truncar o histórico |
+| `platform_admin_exists` | o comando do primeiro admin, quando já há um admin ativo |
 
 ## Leitura pública
 
