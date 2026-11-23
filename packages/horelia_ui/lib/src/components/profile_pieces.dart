@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:horelia_ui/src/components/home_pieces.dart';
 import 'package:horelia_ui/src/components/pressable.dart';
+import 'package:horelia_ui/src/components/social_button.dart';
 import 'package:horelia_ui/src/icons/horelia_icons.dart';
 import 'package:horelia_ui/src/tokens/horelia_colors.dart';
 import 'package:horelia_ui/src/tokens/horelia_motion.dart';
@@ -207,4 +208,36 @@ class HPromoCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The mark of a sign-in provider on its own, as in the list of ways of
+/// signing in linked to an account (CLI-61). Decorative: name the provider
+/// in the text beside it.
+class HSocialMark extends StatelessWidget {
+  /// Creates the mark, [size] tall.
+  const HSocialMark({
+    required this.provider,
+    this.size = HoreliaSizes.iconMd,
+    super.key,
+  });
+
+  /// Whose mark it is.
+  final HSocialProvider provider;
+
+  /// The height; the width follows the drawing.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: Image.asset(
+      switch (provider) {
+        HSocialProvider.google => 'assets/brand/google_g.png',
+        HSocialProvider.apple => 'assets/brand/apple_mark.png',
+      },
+      package: 'horelia_ui',
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+    ),
+  );
 }
