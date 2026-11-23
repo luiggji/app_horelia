@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-03 Entrar · opção D · explorar primeiro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button{font:inherit}
+.hz-root{width:390px;height:844px;background:#F8F5F2;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-auth{position:relative;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;width:100%;padding:0 56px;background:#FFFDFB;color:#45243A;border:1px solid #EBDDDC;box-shadow:0 4px 14px rgba(107,59,82,.06);font-size:16px;line-height:24px;font-weight:600;white-space:nowrap;text-decoration:none;cursor:pointer;flex:none}
+.hz-auth:hover{color:#45243A}
+.hz-mark{position:absolute;left:20px;top:14px;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.hz-cta{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;white-space:nowrap;background:#B63B64;color:#FFFFFF;box-shadow:0 8px 20px rgba(182,59,100,.24);width:100%;text-decoration:none;flex:none}
+.hz-cta:hover{color:#FFFFFF}
+.hz-terms{margin:0;font-size:12px;line-height:16px;font-weight:400;color:#7A5A67;text-align:center;text-wrap:balance}
+.hz-terms a{color:#B63B64;font-weight:600;text-decoration:none;white-space:nowrap}
+.hz-niche{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;min-width:64px;color:#45243A;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap}
+.hz-niche img{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;border:2px solid #FFFDFB;box-shadow:0 0 0 1.5px #FAD8E2,0 6px 14px rgba(107,59,82,.10)}
+</style>
+</helmet>
+<div class="hz-root">
+<div aria-hidden="true" style="position:absolute;inset:0;display:flex;flex-direction:column;filter:blur(1.5px);">
+<div style="position:absolute;right:-150px;top:-170px;width:400px;height:400px;border-radius:50%;background:radial-gradient(closest-side,rgba(250,216,226,.7),rgba(250,216,226,0));"></div>
+<div style="height:47px;flex:none;"></div>
+<div style="display:flex;align-items:center;height:56px;padding:0 20px;flex:none;position:relative;">
+<img src="/_blob/b8d6e405474c2bf8ef4006b14e097157" alt="" style="height:24px;width:auto;display:block;">
+<div style="flex:1;"></div>
+<span style="font-size:14px;line-height:20px;font-weight:600;color:#B63B64;">Entrar</span>
+</div>
+<div style="padding:4px 20px 0;flex:none;position:relative;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52;">Bem-vinda!</div>
+<div style="margin:16px 20px 0;height:52px;border-radius:26px;background:#FFFDFB;border:1px solid #C9A7A3;box-shadow:0 8px 24px rgba(107,59,82,.08);display:flex;align-items:center;gap:12px;padding:0 18px;color:#7A5A67;font-size:16px;line-height:24px;flex:none;position:relative;">
+<svg class="hz-ico" viewBox="0 0 24 24" style="width:22px;height:22px;color:#6B3B52;"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>Buscar serviços ou lugares</div>
+<div style="display:flex;gap:14px;padding:24px 20px 0;flex:none;position:relative;">
+<div class="hz-niche"><img src="/_blob/bcfeb3a8a0247d8a58cc782e592ef9d9" alt="">Cabelo</div>
+<div class="hz-niche"><img src="/_blob/2457d6f87fac50b0af0918a39521e550" alt="">Unhas</div>
+<div class="hz-niche"><img src="/_blob/2d9caade0dcc4afcecf516b7d5ccea97" alt="">Maquiagem</div>
+<div class="hz-niche"><img src="/_blob/5253eb4c9c68d5c83701cf2e3a9ccb0d" alt="">Sobrancelhas</div>
+<div class="hz-niche"><img src="/_blob/2c274c3927c9271405dc3188f15d42ea" alt="">Estética</div>
+</div>
+<div style="display:flex;align-items:center;padding:28px 20px 0;flex:none;position:relative;font-size:18px;line-height:24px;font-weight:600;color:#6B3B52;">Perto de você</div>
+<div style="margin:14px 20px 0;border-radius:16px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.08);overflow:hidden;flex:none;position:relative;">
+<img src="/_blob/153aa280c7c046d17cca01469b287afc" alt="" style="width:350px;height:148px;object-fit:cover;display:block;">
+<div style="padding:14px 16px 16px;font-size:16px;line-height:22px;font-weight:600;color:#6B3B52;">Studio Bela Flor</div>
+</div>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(69,36,58,.46);"></div>
+<section role="dialog" aria-modal="true" aria-labelledby="entrar-titulo" style="position:absolute;left:0;right:0;bottom:0;background:#FFFDFB;border-radius:28px 28px 0 0;box-shadow:0 -12px 40px rgba(69,36,58,.2);display:flex;flex-direction:column;padding:0 24px 34px;">
+<div aria-hidden="true" style="width:40px;height:4px;border-radius:2px;background:#C9A7A3;margin:10px auto 0;flex:none;"></div>
+<h2 id="entrar-titulo" style="margin:20px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52;">Bem-vinda à Horélia</h2>
+<p style="margin:8px 0 0;font-size:16px;line-height:24px;font-weight:400;color:#45243A;">Veja salões, preços e horários livres sem criar conta. Você só entra para agendar, favoritar ou avaliar.</p>
+<div style="height:20px;flex:none;"></div>
+<a href="V2-CLI-11-Inicio-convidada.dc.html" class="hz-cta">Explorar como convidada<svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a>
+<div style="height:20px;flex:none;"></div>
+<div role="separator" style="display:flex;align-items:center;gap:12px;flex:none;">
+<span style="flex:1;height:1px;background:#EBDDDC;display:block;"></span>
+<span style="font-size:14px;line-height:20px;color:#7A5A67;">ou entre agora</span>
+<span style="flex:1;height:1px;background:#EBDDDC;display:block;"></span>
+</div>
+<div style="height:16px;flex:none;"></div>
+<a href="V2-CLI-05-Cadastro.dc.html" class="hz-auth"><span class="hz-mark"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:20px;height:20px;display:block;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Continuar com Google</a>
+<div style="height:12px;flex:none;"></div>
+<a href="V2-CLI-05-Cadastro.dc.html" class="hz-auth"><span class="hz-mark"><svg viewBox="0 0 384 512" aria-hidden="true" style="width:18px;height:22px;display:block;"><path fill="#000000" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg></span>Continuar com Apple</a>
+<div style="height:12px;flex:none;"></div>
+<a href="V2-CLI-04-Codigo.dc.html" class="hz-auth"><span class="hz-mark"><svg class="hz-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;color:#6B3B52;"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7.5 8 6 8-6"/></svg></span>Continuar com e-mail</a>
+<div style="height:16px;flex:none;"></div>
+<p class="hz-terms">Ao continuar, você aceita os <a href="#">Termos de Uso</a> e a <a href="#">Política de Privacidade</a>.</p>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

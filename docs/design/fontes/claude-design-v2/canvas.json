@@ -588,6 +588,42 @@
    "page": "v2A",
    "is_interactive": true
   },
+  "V2-CLI-03-Entrar-opcao-A.dc.html": {
+   "x": 3240,
+   "y": 1600,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · opção A · foto de impacto",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-opcao-B.dc.html": {
+   "x": 3710,
+   "y": 1600,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · opção B · editorial e limpa",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-opcao-C.dc.html": {
+   "x": 4180,
+   "y": 1600,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · opção C · boas-vindas e entrar juntas",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-opcao-D.dc.html": {
+   "x": 4650,
+   "y": 1600,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · opção D · explorar primeiro",
+   "page": "v2A",
+   "is_interactive": true
+  },
   "V2-CLI-04-Codigo.dc.html": {
    "x": 3710,
    "y": 0,
@@ -1002,6 +1038,10 @@
   "V2-CLI-02-Boas-vindas-2.dc.html",
   "V2-CLI-02-Boas-vindas-3.dc.html",
   "V2-CLI-03-Entrar.dc.html",
+  "V2-CLI-03-Entrar-opcao-A.dc.html",
+  "V2-CLI-03-Entrar-opcao-B.dc.html",
+  "V2-CLI-03-Entrar-opcao-C.dc.html",
+  "V2-CLI-03-Entrar-opcao-D.dc.html",
   "V2-CLI-04-Codigo.dc.html",
   "V2-CLI-04-Codigo-erro.dc.html",
   "V2-CLI-05-Cadastro.dc.html",
@@ -1168,6 +1208,22 @@
    "x": 4650,
    "y": 924,
    "text": "Cadastro: só nome e celular com WhatsApp. O celular não é conferido por SMS: serve para o salão e para os lembretes. Quem entra pelo Google ou pela Apple já chega com o nome preenchido. Permissões: uma por tela, pedida logo antes do aviso do sistema, com um exemplo do que ela ganha.",
+   "w": 380,
+   "page": "v2A",
+   "fill": "pink"
+  },
+  "t_v2A_entry": {
+   "x": 3240,
+   "y": 1300,
+   "text": "Tela de entrar · quatro opções",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "v2A"
+  },
+  "s_v2A_entry": {
+   "x": 5120,
+   "y": 1600,
+   "text": "Opções para a tela de entrar (em decisão, a CLI-03 acima continua valendo). A: foto de impacto. B: editorial e limpa. A e B trocam só a CLI-03; as boas-vindas continuam antes. C: boas-vindas e entrar juntas, numa tela só (a CLI-02 sai; aqui aparece a foto 2 de 3). D: explorar primeiro: o app abre no Início escurecido, com a folha por cima; puxar a folha para baixo também segue como convidada, e as boas-vindas saem. Em todas, o botão da Apple aparece só no iPhone: no Android ele some e os outros sobem. \"Continuar com e-mail\" abre o campo de e-mail com \"Receber código\" e leva ao código de 6 dígitos (CLI-04). O selo \"Último acesso\" continua no botão usado da última vez, para quem volta.",
    "w": 380,
    "page": "v2A",
    "fill": "pink"
