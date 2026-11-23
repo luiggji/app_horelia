@@ -536,6 +536,51 @@ void main() {
       expect(find.bySemanticsLabel('Seções do lugar'), findsOneWidget);
     });
 
+    testWidgets('each tab is at least 48 wide to the touch, names in place', (
+      tester,
+    ) async {
+      int? tapped;
+      await pump(
+        tester,
+        HTabs(
+          labels: const ['Serviços', 'Equipe', 'Avaliações', 'Sobre'],
+          currentIndex: 0,
+          onSelected: (index) => tapped = index,
+        ),
+      );
+
+      for (final label in ['Serviços', 'Equipe', 'Avaliações', 'Sobre']) {
+        final tab = find.ancestor(
+          of: find.text(label),
+          matching: find.byType(HPressable),
+        );
+        expect(
+          tester.getSize(tab).width,
+          greaterThanOrEqualTo(HoreliaSizes.touchTarget),
+          reason: label,
+        );
+      }
+      // The names stay where the design puts them: the first at the margin
+      // of the screen, the others 28 apart.
+      final tabs = tester.getTopLeft(find.byType(HTabs)).dx;
+      expect(
+        tester.getTopLeft(find.text('Serviços')).dx - tabs,
+        HoreliaSpacing.listMargin,
+      );
+      expect(
+        tester.getTopLeft(find.text('Equipe')).dx -
+            tester.getTopRight(find.text('Serviços')).dx,
+        28,
+      );
+
+      // The space between two names is not dead: it belongs to the nearest.
+      final afterEquipe = tester.getRect(find.text('Equipe')).centerRight;
+      await tester.tapAt(afterEquipe + const Offset(6, 0));
+      expect(tapped, 1);
+      await tester.tapAt(afterEquipe + const Offset(22, 0));
+      expect(tapped, 2);
+    });
+
     test('the tabs grow with the text', () {
       expect(HTabs.heightFor(TextScaler.noScaling), HoreliaSizes.touchTarget);
       expect(HTabs.heightFor(const TextScaler.linear(2)), 64);
