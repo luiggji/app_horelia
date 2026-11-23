@@ -319,6 +319,27 @@ Todo bug corrigido ganha um teste que falhava antes da correção.
 
 ---
 
+
+### 4.5 Casos de borda de fluxo (obrigatórios)
+
+As duas revisões independentes de 23/11/2026 acharam os mesmos tipos de erro em fluxos
+diferentes. Por decisão do dono, todo fluxo com ação, escolha em passos ou entrada por link
+só fica pronto com um teste para cada caso abaixo que se aplica a ele (regras 13 a 17 do
+`CLAUDE.md`, seção 6). Quem entrega a frente lista no relatório os casos que não se aplicam.
+
+| Caso | O que o teste prova |
+|---|---|
+| Voltar durante a ação | com a ação em andamento, o botão e o gesto de voltar não fecham a tela; a ação termina e mostra o resultado |
+| Toque duplo | o botão principal tocado duas vezes faz uma ação só |
+| Controles durante a ação | links, campos e escolhas que mudam o pedido ficam desligados até a resposta |
+| Falha da ação | o que foi digitado ou escolhido continua lá para tentar de novo |
+| Trocar uma escolha anterior | voltar um passo e trocar (profissional, serviço, dia) limpa o que dependia dela e recarrega |
+| Aberta por link, sozinha | sem tela embaixo, voltar e fechar levam a uma rota de origem, sem quebrar |
+| Link com parâmetro ruim | id que não existe, de outro estado (cancelado, já avaliado, passado) ou dia inválido mostram um estado claro |
+| Convidada e conta | convidada vê o convite para entrar; depois de entrar, volta à mesma tela, que recarrega logada, sem telas de login na pilha |
+| Disputa de horário | horário marcado sai da agenda; o mesmo horário não é marcado duas vezes; quem chega depois vê "acabou de ser reservado" |
+| Fuso | datas de regra vêm do `Clock` injetado e do fuso do salão; datas de link são UTC ou têm fuso |
+
 ## 5. CI/CD (GitHub Actions)
 
 ### 5.1 Pipelines

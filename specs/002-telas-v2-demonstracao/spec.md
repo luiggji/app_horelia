@@ -132,7 +132,20 @@ exceção pelo painel.
 4. **Dado** o painel de demonstração em "horário indisponível", **Quando** confirma,
    **Então** vê a CLI-37.
 5. **Dado** uma convidada, **Quando** tenta confirmar um agendamento, **Então** é levada a
-   entrar (fluxo A) e volta para a revisão depois.
+   entrar (fluxo A) e volta para a revisão depois, sem passar pelas telas de permissão; a
+   de notificações é pedida na tela "horário marcado" (decisão do dono em 23/11/2026).
+6. **Dado** um agendamento sendo confirmado, **Quando** a cliente toca em voltar ou faz o
+   gesto de voltar, **Então** nada acontece até a resposta, e "Trocar" e o recado ficam
+   desligados.
+7. **Dado** um horário já escolhido, **Quando** a cliente volta e troca a profissional ou o
+   serviço, **Então** o dia e o horário são limpos e a agenda recarrega para a escolha nova.
+8. **Dado** um horário marcado, **Quando** outra reserva procura a mesma profissional no
+   mesmo dia, **Então** esse horário não aparece mais como livre.
+9. **Dado** "Agendar com {profissional}" sem serviço escolhido, **Quando** a cliente
+   escolhe um serviço, **Então** segue com aquela profissional já escolhida.
+10. **Dado** um link para a lista de espera ou para o resultado de um agendamento, **Quando**
+    o dia, o serviço ou o agendamento não valem (passado, inexistente, cancelado), **Então**
+    a cliente vê um estado claro em vez de seguir com dados errados.
 
 ---
 

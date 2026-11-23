@@ -203,6 +203,15 @@ Regras:
 11. Navegação só por rotas tipadas do `go_router`. Deep links declarados no router.
 12. Configuração por ambiente via `--dart-define-from-file`. O app só conhece URL e chave pública (anon/publishable) do Supabase. **Nunca** a service role.
 
+Regras de fluxo (decisão do dono depois das revisões de 23/11/2026; a lista de testes de
+cada uma está em `docs/engineering/WORKFLOW.md`, seção 4.5):
+
+13. **Ação em andamento trava a tela.** Enquanto confirma, salva ou envia, voltar (botão e gesto) e os controles que mudam o pedido ficam desligados até a resposta. Toque duplo não repete a ação. Se a ação falhar, o que a cliente digitou continua lá.
+14. **Trocar uma escolha refaz o que depende dela.** Trocar serviço ou profissional limpa o dia e o horário e recarrega a agenda; mudar de mês recarrega os dias. Nada escolhido antes segue adiante sem valer para a escolha nova.
+15. **Toda tela abre por link e se vira sozinha.** Tem saída quando não há tela embaixo (`canPop` ou a rota de origem), confere cada parâmetro (dia, serviço, profissional, id) com os dados e trata o que não existe, não é da cliente ou não está no estado certo (cancelado, já avaliado, passado). Data em link só em UTC ou com fuso explícito, nunca no fuso do aparelho.
+16. **Conta só quando precisa, e a volta é limpa.** Tela que exige conta, aberta por convidada, convida a entrar e recarrega sozinha quando ela volta logada. O fluxo de entrada devolve para a tela de origem sem deixar telas de login na pilha.
+17. **A agenda decide, a tela mostra.** Horário livre, conflito, prazo e mudança de situação são decididos no repositório (no real, no banco). Horário marcado sai da agenda da profissional na hora, e o mesmo horário nunca é marcado duas vezes.
+
 Use `tools/create_feature.sh` para criar features e manter a estrutura idêntica.
 
 ## 7. Banco e backend: regras invioláveis
@@ -321,7 +330,7 @@ Pirâmide (detalhes em `docs/engineering/WORKFLOW.md`):
 
 - Cobertura mínima **80%** em `domain` e `ui` e nas regras do banco.
 - **Definition of Ready:** spec aprovada, critérios Dado/Quando/Então, dependências resolvidas, design ou componente definido, estimativa (Fibonacci).
-- **Definition of Done:** critérios atendidos; testes no nível certo passando; `analyze` e `format` limpos; estados de carregando/vazio/erro; acessibilidade verificada; textos no ARB; migration com RLS + GRANT + pgTAP; CI verde; spec/ADR atualizados se o comportamento mudou; revisão feita (seção 14).
+- **Definition of Done:** critérios atendidos; testes no nível certo passando; `analyze` e `format` limpos; estados de carregando/vazio/erro; casos de borda do fluxo testados (`WORKFLOW.md` 4.5); acessibilidade verificada; textos no ARB; migration com RLS + GRANT + pgTAP; CI verde; spec/ADR atualizados se o comportamento mudou; revisão feita (seção 14).
 
 ## 12. CI/CD
 
