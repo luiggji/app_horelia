@@ -63,6 +63,7 @@ void main() {
                   HSalonLogo(initials: 'BF', accent: _sage, size: 20),
                   HSalonLogo(initials: 'BF', accent: _sage, size: 24),
                   HSalonLogo(initials: 'BF', accent: _sage),
+                  HSalonLogo(initials: 'BF', accent: _sage, size: 32),
                   HSalonLogo(initials: 'BF', accent: _sage, size: 44),
                   HSalonLogo(
                     initials: 'BF',

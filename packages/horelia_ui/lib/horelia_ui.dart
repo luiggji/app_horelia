@@ -32,7 +32,6 @@ export 'src/components/option_row.dart';
 export 'src/components/permission_illustration.dart';
 export 'src/components/photo_overlay.dart';
 export 'src/components/place_card.dart';
-export 'src/components/place_monogram.dart';
 export 'src/components/pressable.dart';
 export 'src/components/professional_card.dart';
 export 'src/components/profile_pieces.dart';

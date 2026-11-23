@@ -10,9 +10,9 @@ import 'package:horelia_ui/horelia_ui.dart';
 /// the color it chose (DS-02).
 Widget appointmentPlaceLogo(AppointmentPlace place, {double size = 44}) {
   final logo = place.logoRef;
-  return HPlaceMonogram(
+  return HSalonLogo(
     initials: place.initials,
-    color: Color(place.accentColor),
+    accent: Color(place.accentColor),
     size: size,
     image: logo == null ? null : imageFromRef(logo),
   );

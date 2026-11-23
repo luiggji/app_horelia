@@ -8,10 +8,7 @@ void main() {
     home: Scaffold(
       body: HAppointmentTicket(
         accentColor: const Color(0xFF5E7A64),
-        placeLogo: const HPlaceMonogram(
-          initials: 'BF',
-          color: Color(0xFF5E7A64),
-        ),
+        placeLogo: const HSalonLogo(initials: 'BF', accent: Color(0xFF5E7A64)),
         placeName: 'Studio Bela Flor',
         placeAddress: 'Rua das Flores, 120 · Centro',
         dayLabel: 'SEXTA',

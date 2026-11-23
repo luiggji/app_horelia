@@ -32,7 +32,9 @@ abstract final class HSalonAccent {
 /// the salon's color. Without an image, its initials in the same color,
 /// darkened when it would not read. The circle is never filled with the color.
 class HSalonLogo extends StatelessWidget {
-  /// Creates the logo. Sizes of the sheets: 20, 24, 28, 44 and 64.
+  /// Creates the logo. Sizes of the screens: 20 on a list card, 24 on small
+  /// headers, 28 in the booking bar, 32 next to a title, 44 on the
+  /// appointment ticket and 64 over the cover.
   const HSalonLogo({
     required this.initials,
     required this.accent,
@@ -57,16 +59,15 @@ class HSalonLogo extends StatelessWidget {
   /// Over the cover photo: a light edge and a shadow lift it from the photo.
   final bool onCover;
 
-  double get _ring => size >= 64
-      ? 3
-      : size >= 44
-      ? 2
-      : size >= 24
+  // Ring and initials as the screens draw them: 1.5 and 8 in the logo of
+  // 20, 2 and 18 in the one of 44, 3 and 22 over the cover.
+  double get _ring => size <= 28
       ? 1.5
-      : 1;
+      : size < 64
+      ? 2
+      : 3;
 
-  double get _fontSize =>
-      size <= 28 ? size * 0.43 : 12 + (size - 28) * (10 / 36);
+  double get _fontSize => size >= 64 ? 22 : (size * 0.415).roundToDouble();
 
   static final List<BoxShadow> _coverShadow = [
     HoreliaShadows.css(0, 6, 16, const Color.fromRGBO(69, 36, 58, 0.3)),

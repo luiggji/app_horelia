@@ -60,7 +60,7 @@ class HAppointmentCard extends StatelessWidget {
   /// The name of the place.
   final String placeName;
 
-  /// The logo of the place, 20 wide (`HPlaceMonogram`).
+  /// The logo of the place, 20 wide (`HSalonLogo`).
   final Widget placeLogo;
 
   /// The services, in one line: "Escova modelada · Manicure em gel".
@@ -310,7 +310,7 @@ class HPastAppointmentCard extends StatelessWidget {
   /// The name of the place.
   final String placeName;
 
-  /// The logo of the place, 24 wide (`HPlaceMonogram`).
+  /// The logo of the place, 24 wide (`HSalonLogo`).
   final Widget placeLogo;
 
   /// When it was: "2 de nov.".
@@ -650,7 +650,7 @@ class HAppointmentTicket extends StatelessWidget {
   /// The color the place chose, for the strip on top.
   final Color accentColor;
 
-  /// The logo of the place, 44 wide (`HPlaceMonogram`).
+  /// The logo of the place, 44 wide (`HSalonLogo`).
   final Widget placeLogo;
 
   /// The name of the place.

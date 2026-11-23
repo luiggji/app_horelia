@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
@@ -78,7 +77,7 @@ HAppointmentCard _card({
   time: '15:00',
   duration: '2h',
   placeName: 'Studio Bela Flor',
-  placeLogo: const HPlaceMonogram(initials: 'BF', color: _sage, size: 20),
+  placeLogo: const HSalonLogo(initials: 'BF', accent: _sage, size: 20),
   services: 'Escova modelada · Manicure em gel',
   status: const HTag(
     label: 'Confirmado',
@@ -95,7 +94,7 @@ HAppointmentCard _card({
 HAppointmentTicket _ticket({VoidCallback? onPlacePressed}) =>
     HAppointmentTicket(
       accentColor: _sage,
-      placeLogo: const HPlaceMonogram(initials: 'BF', color: _sage),
+      placeLogo: const HSalonLogo(initials: 'BF', accent: _sage),
       placeName: 'Studio Bela Flor',
       placeAddress: 'Rua das Flores, 120 · Centro',
       dayLabel: 'SEXTA',
@@ -187,9 +186,9 @@ void main() {
                 time: '09:30',
                 duration: '40 min',
                 placeName: 'Ateliê Íris',
-                placeLogo: HPlaceMonogram(
+                placeLogo: HSalonLogo(
                   initials: 'AÍ',
-                  color: _petrol,
+                  accent: _petrol,
                   size: 20,
                 ),
                 services: 'Design de sobrancelhas',
@@ -215,11 +214,7 @@ void main() {
             children: [
               HPastAppointmentCard(
                 placeName: 'Studio Bela Flor',
-                placeLogo: HPlaceMonogram(
-                  initials: 'BF',
-                  color: _sage,
-                  size: 24,
-                ),
+                placeLogo: HSalonLogo(initials: 'BF', accent: _sage, size: 24),
                 date: '2 de nov.',
                 title: 'Manicure em gel',
                 caption: r'com Bianca · R$ 85,00',
@@ -230,9 +225,9 @@ void main() {
               ),
               HPastAppointmentCard(
                 placeName: 'Espaço Dália',
-                placeLogo: HPlaceMonogram(
+                placeLogo: HSalonLogo(
                   initials: 'ED',
-                  color: _terracotta,
+                  accent: _terracotta,
                   size: 24,
                 ),
                 date: '5 de out.',
@@ -305,25 +300,12 @@ void main() {
         ),
       ),
       (
-        'Logo do salão e alternador inteiro',
+        'Alternador inteiro',
         stage(
           width: screen,
           Column(
             spacing: 12,
             children: [
-              const Row(
-                spacing: 16,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  HPlaceMonogram(initials: 'BF', color: _sage, size: 20),
-                  HPlaceMonogram(initials: 'BF', color: _sage, size: 24),
-                  HPlaceMonogram(initials: 'BF', color: _sage, size: 32),
-                  HPlaceMonogram(initials: 'ED', color: _terracotta),
-                  HPlaceMonogram(initials: 'AÍ', color: _petrol, size: 64),
-                  // Too light to read: the app darkens the tone.
-                  HPlaceMonogram(initials: 'LZ', color: Color(0xFFF2D06B)),
-                ],
-              ),
               HSegmentedControl<int>(
                 segments: const [
                   HSegment(value: 0, label: 'Próximos'),
@@ -546,9 +528,9 @@ void main() {
         app(
           HPastAppointmentCard(
             placeName: 'Studio Bela Flor',
-            placeLogo: const HPlaceMonogram(
+            placeLogo: const HSalonLogo(
               initials: 'BF',
-              color: _sage,
+              accent: _sage,
               size: 24,
             ),
             date: '2 de nov.',
@@ -580,7 +562,7 @@ void main() {
         app(
           const HPastAppointmentCard(
             placeName: 'Studio Bela Flor',
-            placeLogo: HPlaceMonogram(initials: 'BF', color: _sage, size: 24),
+            placeLogo: HSalonLogo(initials: 'BF', accent: _sage, size: 24),
             date: '19 de out.',
             title: 'Progressiva',
             caption: r'com Ana Paula · R$ 220,00',
@@ -655,36 +637,6 @@ void main() {
       await tester.tap(find.text('Anteriores'));
       await tester.pump();
       expect(value, 1);
-    });
-
-    test('a color too light to read is darkened until it reads', () {
-      const surface = Color(0xFFFFFDFB);
-      const light = Color(0xFFF2D06B);
-
-      final tone = HPlaceMonogram.readable(light, surface);
-
-      expect(
-        HoreliaColors.contrastRatio(tone, surface),
-        greaterThanOrEqualTo(HPlaceMonogram.minContrast),
-      );
-      // A color that already reads stays as the place chose it.
-      expect(HPlaceMonogram.readable(_sage, surface), _sage);
-    });
-
-    testWidgets('the logo shows the image the place sent', (tester) async {
-      await tester.pumpWidget(
-        app(
-          HPlaceMonogram(
-            initials: 'BF',
-            color: _sage,
-            image: MemoryImage(
-              File('test/assets/nicho-unhas.jpg').readAsBytesSync(),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('BF'), findsNothing);
     });
   });
 }
