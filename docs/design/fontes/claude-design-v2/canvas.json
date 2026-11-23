@@ -624,6 +624,87 @@
    "page": "v2A",
    "is_interactive": true
   },
+  "V2-CLI-03-Entrar-AC-1.dc.html": {
+   "x": 3240,
+   "y": 3044,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · AC-1 · A refinado",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-AC-2.dc.html": {
+   "x": 3710,
+   "y": 3044,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · AC-2 · A com fotos que passam · foto 1 de 3",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-AC-2-fotos-2-e-3.dc.html": {
+   "x": 4180,
+   "y": 3044,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · AC-2 · nota: fotos 2 e 3",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-AC-3.dc.html": {
+   "x": 4650,
+   "y": 3044,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · AC-3 · creme",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-foto-1.dc.html": {
+   "x": 3240,
+   "y": 4488,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · AC-1 · foto 1 · foto-onboarding-3.jpg",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-foto-2.dc.html": {
+   "x": 3710,
+   "y": 4488,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · AC-1 · foto 2 · portfolio-ana-3-grande.jpg",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-foto-3.dc.html": {
+   "x": 4180,
+   "y": 4488,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · AC-1 · foto 3 · foto-onboarding-2.jpg",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-foto-4.dc.html": {
+   "x": 4650,
+   "y": 4488,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · AC-1 · foto 4 · foto-onboarding-1.jpg",
+   "page": "v2A",
+   "is_interactive": true
+  },
+  "V2-CLI-03-Entrar-foto-5.dc.html": {
+   "x": 5120,
+   "y": 4488,
+   "w": 390,
+   "h": 844,
+   "title": "CLI-03 Entrar · AC-1 · foto 5 · capa-servico-progressiva.jpg",
+   "page": "v2A",
+   "is_interactive": true
+  },
   "V2-CLI-04-Codigo.dc.html": {
    "x": 3710,
    "y": 0,
@@ -1042,6 +1123,15 @@
   "V2-CLI-03-Entrar-opcao-B.dc.html",
   "V2-CLI-03-Entrar-opcao-C.dc.html",
   "V2-CLI-03-Entrar-opcao-D.dc.html",
+  "V2-CLI-03-Entrar-AC-1.dc.html",
+  "V2-CLI-03-Entrar-AC-2.dc.html",
+  "V2-CLI-03-Entrar-AC-2-fotos-2-e-3.dc.html",
+  "V2-CLI-03-Entrar-AC-3.dc.html",
+  "V2-CLI-03-Entrar-foto-1.dc.html",
+  "V2-CLI-03-Entrar-foto-2.dc.html",
+  "V2-CLI-03-Entrar-foto-3.dc.html",
+  "V2-CLI-03-Entrar-foto-4.dc.html",
+  "V2-CLI-03-Entrar-foto-5.dc.html",
   "V2-CLI-04-Codigo.dc.html",
   "V2-CLI-04-Codigo-erro.dc.html",
   "V2-CLI-05-Cadastro.dc.html",
@@ -1224,6 +1314,38 @@
    "x": 5120,
    "y": 1600,
    "text": "Opções para a tela de entrar (em decisão, a CLI-03 acima continua valendo). A: foto de impacto. B: editorial e limpa. A e B trocam só a CLI-03; as boas-vindas continuam antes. C: boas-vindas e entrar juntas, numa tela só (a CLI-02 sai; aqui aparece a foto 2 de 3). D: explorar primeiro: o app abre no Início escurecido, com a folha por cima; puxar a folha para baixo também segue como convidada, e as boas-vindas saem. Em todas, o botão da Apple aparece só no iPhone: no Android ele some e os outros sobem. \"Continuar com e-mail\" abre o campo de e-mail com \"Receber código\" e leva ao código de 6 dígitos (CLI-04). O selo \"Último acesso\" continua no botão usado da última vez, para quem volta.",
+   "w": 380,
+   "page": "v2A",
+   "fill": "pink"
+  },
+  "t_v2A_entry_ac": {
+   "x": 3240,
+   "y": 2744,
+   "text": "Tela de entrar · A com C · três caminhos",
+   "kind": "title1",
+   "maxW": 2300,
+   "page": "v2A"
+  },
+  "s_v2A_entry_ac": {
+   "x": 5120,
+   "y": 3044,
+   "text": "A com C (em decisão; a CLI-03 acima continua valendo até a escolha). Nas três, o nome Horélia em branco fica no centro do alto, sobre o cabelo e nunca sobre o rosto, com um escurecido suave atrás. AC-1, A refinado: uma foto, a frase da C e a folha com Google, Apple e e-mail. AC-2, fotos que passam: a mesma base com as três frases das boas-vindas e a barrinha de stories embaixo do nome; a folha não muda e a CLI-02 sai (a prancha ao lado mostra as fotos 2 e 3). AC-3, creme: a foto se desfaz no fundo claro, o título fica em ameixa e não há folha. Em todas, o botão da Apple aparece só no iPhone; \"Continuar com e-mail\" leva ao código de 6 dígitos (CLI-04); o selo \"Último acesso\" volta para quem já entrou. Contraste medido pixel a pixel: título 4,5:1 ou mais, frase 6,2:1 ou mais, nome 3,5:1 ou mais.",
+   "w": 380,
+   "page": "v2A",
+   "fill": "pink"
+  },
+  "t_v2A_entry_photos": {
+   "x": 3240,
+   "y": 4188,
+   "text": "Tela de entrar · AC-1 com cinco fotos",
+   "kind": "title1",
+   "maxW": 2300,
+   "page": "v2A"
+  },
+  "s_v2A_entry_photos": {
+   "x": 5590,
+   "y": 4488,
+   "text": "A AC-1 com cinco fotos do kit (o nome do arquivo está no título de cada tela). 1, foto-onboarding-3 (recomendada): olhar direto, rosto no eixo do nome e do título, e a camisa escura dá leitura com pouco escurecido. 2, portfolio-ana-3-grande: penteado com flores, de costas; delicada, mas sem rosto. 3, foto-onboarding-2: autocuidado, rosto à esquerda olhando para o texto; recorte maior para o nome não tocar a testa. 4, foto-onboarding-1: a da opção A, para comparar. 5, capa-servico-progressiva: cena de salão, sem rosto; a foto do kit tem 780 px e fica macia. No app, cada foto precisa de pelo menos 1170 px de largura.",
    "w": 380,
    "page": "v2A",
    "fill": "pink"
