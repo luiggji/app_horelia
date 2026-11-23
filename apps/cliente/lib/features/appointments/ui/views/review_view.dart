@@ -65,66 +65,75 @@ class _ReviewContentState extends State<ReviewContent> {
         // Sent: back to the list, which now shows the rating she gave.
         if (state is ReviewDone) _close();
       },
-      builder: (context, state) => Scaffold(
-        body: Stack(
-          children: [
-            const Positioned(top: -90, left: 0, right: 0, child: HGlow()),
-            SafeArea(
-              bottom: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: HoreliaSpacing.s8,
-                      vertical: HoreliaSpacing.s4,
-                    ),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: HIconButton(
-                        icon: HoreliaIcons.close,
-                        label: l10n.portfolioClose,
-                        onPressed: _close,
+      // Sending: neither the close button nor back closes it until it answers.
+      builder: (context, state) => PopScope(
+        canPop: !(state is ReviewSuccess && state.submitting),
+        child: Scaffold(
+          body: Stack(
+            children: [
+              const Positioned(top: -90, left: 0, right: 0, child: HGlow()),
+              SafeArea(
+                bottom: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: HoreliaSpacing.s8,
+                        vertical: HoreliaSpacing.s4,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: HIconButton(
+                          icon: HoreliaIcons.close,
+                          label: l10n.portfolioClose,
+                          onPressed: state is ReviewSuccess && state.submitting
+                              ? null
+                              : _close,
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: switch (state) {
-                      ReviewInitial() ||
-                      ReviewLoading() ||
-                      ReviewDone() => HLoadingView(message: l10n.loading),
-                      ReviewFailure(:final failure) => _failure(l10n, failure),
-                      ReviewUnavailable(:final appointment) => _unavailable(
-                        l10n,
-                        appointment,
-                      ),
-                      ReviewSuccess() => _form(l10n, state),
-                    },
-                  ),
-                ],
+                    Expanded(
+                      child: switch (state) {
+                        ReviewInitial() ||
+                        ReviewLoading() ||
+                        ReviewDone() => HLoadingView(message: l10n.loading),
+                        ReviewFailure(:final failure) => _failure(
+                          l10n,
+                          failure,
+                        ),
+                        ReviewUnavailable(:final appointment) => _unavailable(
+                          l10n,
+                          appointment,
+                        ),
+                        ReviewSuccess() => _form(l10n, state),
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
-        bottomNavigationBar: state is ReviewSuccess
-            ? HActionBar(
-                children: [
-                  Expanded(
-                    child: HButton.primary(
-                      label: state.submitting
-                          ? l10n.reviewSending
-                          : l10n.reviewSend,
-                      loading: state.submitting,
-                      onPressed: state.rating == 0
-                          ? null
-                          : () => unawaited(
-                              viewModel.submit(text: _comment.text),
-                            ),
+            ],
+          ),
+          bottomNavigationBar: state is ReviewSuccess
+              ? HActionBar(
+                  children: [
+                    Expanded(
+                      child: HButton.primary(
+                        label: state.submitting
+                            ? l10n.reviewSending
+                            : l10n.reviewSend,
+                        loading: state.submitting,
+                        onPressed: state.rating == 0
+                            ? null
+                            : () => unawaited(
+                                viewModel.submit(text: _comment.text),
+                              ),
+                      ),
                     ),
-                  ),
-                ],
-              )
-            : null,
+                  ],
+                )
+              : null,
+        ),
       ),
     );
   }

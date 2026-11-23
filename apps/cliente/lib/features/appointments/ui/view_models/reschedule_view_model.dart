@@ -99,10 +99,21 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
       case Success(:final value):
         emit(RescheduleState.done(appointment: value));
       case Failure(:final failure):
-        emit(before.copyWith(slot: null, failure: failure));
+        // From what is on screen now. Only a time someone took first is
+        // dropped; otherwise she can try the same time again.
+        final current = state;
+        if (current is! RescheduleSuccess) return;
+        final taken = failure is ConflictFailure;
+        emit(
+          current.copyWith(
+            submitting: false,
+            slot: taken ? null : current.slot,
+            failure: failure,
+          ),
+        );
         // Someone took the time first: show what is still free.
-        final day = before.day;
-        if (failure is ConflictFailure && day != null) await _loadSlots(day);
+        final day = current.day;
+        if (taken && day != null) await _loadSlots(day);
     }
   }
 

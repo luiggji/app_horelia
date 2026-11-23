@@ -41,6 +41,10 @@ class RescheduleContent extends StatelessWidget {
   void _back(BuildContext context) =>
       context.canPop() ? context.pop() : AppointmentRoute(id: id).go(context);
 
+  /// Moving the appointment: nothing closes the screen until it answers.
+  static bool _busy(RescheduleState state) =>
+      state is RescheduleSuccess && state.submitting;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -49,21 +53,30 @@ class RescheduleContent extends StatelessWidget {
         // Moved: back to the appointment, which shows the new time.
         if (state is RescheduleDone) _back(context);
       },
-      builder: (context, state) => Scaffold(
-        appBar: HTopBar.inner(
-          title: l10n.appointmentReschedule,
-          onBack: () => _back(context),
+      builder: (context, state) => PopScope(
+        canPop: !_busy(state),
+        child: Scaffold(
+          appBar: HTopBar.inner(
+            title: l10n.appointmentReschedule,
+            onBack: () {
+              if (!_busy(state)) _back(context);
+            },
+          ),
+          body: switch (state) {
+            RescheduleInitial() ||
+            RescheduleLoading() ||
+            RescheduleDone() => _Skeleton(label: l10n.loading),
+            RescheduleFailure(:final failure) => _failure(
+              context,
+              l10n,
+              failure,
+            ),
+            RescheduleSuccess() => _Body(state: state),
+          },
+          bottomNavigationBar: state is RescheduleSuccess
+              ? _Summary(state: state)
+              : null,
         ),
-        body: switch (state) {
-          RescheduleInitial() ||
-          RescheduleLoading() ||
-          RescheduleDone() => _Skeleton(label: l10n.loading),
-          RescheduleFailure(:final failure) => _failure(context, l10n, failure),
-          RescheduleSuccess() => _Body(state: state),
-        },
-        bottomNavigationBar: state is RescheduleSuccess
-            ? _Summary(state: state)
-            : null,
       ),
     );
   }

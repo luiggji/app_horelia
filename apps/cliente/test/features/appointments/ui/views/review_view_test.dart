@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +40,16 @@ void main() {
 
   Future<GoRouter> open(WidgetTester tester) =>
       tester.pumpRouted(ReviewView(id: done.id, appointment: done));
+
+  /// The screen over another one, as the appointment opens it.
+  Future<GoRouter> openOverHome(WidgetTester tester) async {
+    final router = await open(tester);
+    router.go('/home');
+    await tester.pumpAndSettle();
+    unawaited(router.push<void>('/start'));
+    await tester.pumpAndSettle();
+    return router;
+  }
 
   HButton sendButton(WidgetTester tester) =>
       tester.widget<HButton>(find.widgetWithText(HButton, l10n.reviewSend));
@@ -164,6 +176,20 @@ void main() {
     expect(find.text(l10n.reviewSending), findsOneWidget);
     expect(find.text(l10n.reviewWord('r4')), findsOneWidget);
     expect(find.textContaining(l10n.reviewFailedLead), findsOneWidget);
+  });
+
+  testWidgets('holds the screen while it sends', (tester) async {
+    show(ReviewState.success(appointment: done, rating: 4, submitting: true));
+    final router = await openOverHome(tester);
+
+    await tester.tap(find.byTooltip(l10n.portfolioClose));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.reviewSending), findsOneWidget);
+    expect(routeShown('home'), findsNothing);
+    expect(router.canPop(), isTrue);
   });
 
   testWidgets('a visit already rated says so instead of the form', (

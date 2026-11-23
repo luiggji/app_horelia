@@ -64,16 +64,21 @@ class CancelContent extends StatelessWidget {
           const AppointmentsRoute(past: true).go(context);
         }
       },
-      builder: (context, state) => switch (state) {
-        CancelInitial() || CancelLoading() || CancelDone() => HBottomSheet(
-          children: [
-            SizedBox(height: 200, child: HLoadingView(message: l10n.loading)),
-          ],
-        ),
-        CancelFailure(:final failure) => _failure(context, l10n, failure),
-        CancelSuccess(late: false) => _within(context, l10n, state),
-        CancelSuccess() => _late(context, l10n, state),
-      },
+      // Cancelling: back and the scrim do not close the sheet until it
+      // answers.
+      builder: (context, state) => PopScope(
+        canPop: !(state is CancelSuccess && state.submitting),
+        child: switch (state) {
+          CancelInitial() || CancelLoading() || CancelDone() => HBottomSheet(
+            children: [
+              SizedBox(height: 200, child: HLoadingView(message: l10n.loading)),
+            ],
+          ),
+          CancelFailure(:final failure) => _failure(context, l10n, failure),
+          CancelSuccess(late: false) => _within(context, l10n, state),
+          CancelSuccess() => _late(context, l10n, state),
+        },
+      ),
     );
   }
 

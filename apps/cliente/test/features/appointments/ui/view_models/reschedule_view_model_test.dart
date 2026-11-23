@@ -290,7 +290,10 @@ void main() {
       await viewModel.confirm();
     },
     skip: 6,
-    expect: () => [onMonday.copyWith(failure: const NetworkFailure())],
+    // The time she chose stays, to try again (CLAUDE.md, rule 13).
+    expect: () => [
+      onMonday.copyWith(slot: tenThirty, failure: const NetworkFailure()),
+    ],
     verify: (_) =>
         verify(() => appointments.rescheduleSlots(friday.id, monday)).called(1),
   );

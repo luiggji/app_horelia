@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +49,16 @@ void main() {
       ),
     ),
   );
+
+  /// The screen over another one, as the appointment opens it.
+  Future<GoRouter> openOverHome(WidgetTester tester) async {
+    final router = await open(tester);
+    router.go('/home');
+    await tester.pumpAndSettle();
+    unawaited(router.push<void>('/start'));
+    await tester.pumpAndSettle();
+    return router;
+  }
 
   testWidgets('shows the loader while the appointment loads', (tester) async {
     show(const CancelState.loading());
@@ -158,6 +170,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(routeShown('reschedule friday'), findsNothing);
     });
+  });
+
+  testWidgets('holds the sheet while it cancels', (tester) async {
+    show(
+      CancelState.success(appointment: friday, late: false, submitting: true),
+    );
+    final router = await openOverHome(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.cancelConfirming), findsOneWidget);
+    expect(routeShown('home'), findsNothing);
+    expect(router.canPop(), isTrue);
   });
 
   group('after the notice', () {
