@@ -26,7 +26,6 @@ void main() {
         name: any(named: 'name'),
         phone: any(named: 'phone'),
         adult: any(named: 'adult'),
-        marketing: any(named: 'marketing'),
       ),
     ).thenAnswer((_) async {});
     getIt.registerFactory<SignUpViewModel>(() => viewModel);
@@ -47,8 +46,7 @@ void main() {
     await tester.enterText(field(l10n.phoneLabel), '43998765432');
     expect(find.text('(43) 99876-5432'), findsOneWidget);
 
-    await tester.tap(find.byType(HCheckbox).first);
-    await tester.tap(find.text(l10n.signUpMarketing));
+    await tester.tap(find.byType(HCheckbox));
     await tester.pump();
     await tester.tap(find.text(l10n.signUpSubmit));
 
@@ -57,9 +55,17 @@ void main() {
         name: 'Marina Souza',
         phone: '(43) 99876-5432',
         adult: true,
-        marketing: true,
       ),
     ).called(1);
+  });
+
+  testWidgets('asks only for the age and terms, not for marketing', (
+    tester,
+  ) async {
+    await tester.pumpRouted(const SignUpView());
+
+    expect(find.byType(HCheckbox), findsOneWidget);
+    expect(find.bySemanticsLabel(l10n.signUpAdultLabel), findsOneWidget);
   });
 
   for (final (reason, message) in [

@@ -4,8 +4,11 @@ import 'package:horelia_cliente/features/auth/domain/repositories/profile_reposi
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
-/// The sign-up (CLI-05): full name, mobile with WhatsApp, the age and terms
-/// confirmation and the optional marketing consent (ADR-0011).
+/// The sign-up (CLI-05): full name, mobile with WhatsApp and the age and
+/// terms confirmation (ADR-0011).
+///
+/// The sign-up does not ask about marketing: the profile is saved without
+/// that consent, which is given later, per channel, apart from the sign-up.
 class SignUpViewModel extends Cubit<SignUpState> {
   SignUpViewModel(this._profiles) : super(const SignUpState.initial());
 
@@ -28,7 +31,6 @@ class SignUpViewModel extends Cubit<SignUpState> {
     required String name,
     required String phone,
     required bool adult,
-    required bool marketing,
   }) async {
     final parsedName = PersonName.parse(name);
     final parsedPhone = BrazilianMobilePhone.parse(phone);
@@ -43,7 +45,7 @@ class SignUpViewModel extends Cubit<SignUpState> {
           ClientProfile(
             name: validName,
             phone: validPhone,
-            acceptsMarketing: marketing,
+            acceptsMarketing: false,
           ),
         );
         if (isClosed) return;

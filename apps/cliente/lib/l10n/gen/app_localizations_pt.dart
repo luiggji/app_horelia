@@ -292,9 +292,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Para criar a conta, confirme que tem 18 anos ou mais e aceite os termos.';
 
   @override
-  String get signUpMarketing => 'Quero receber novidades e ofertas.';
-
-  @override
   String get signUpPrivacy =>
       'Só pedimos o seu nome e o seu celular. Seus dados não são vendidos nem compartilhados.';
 

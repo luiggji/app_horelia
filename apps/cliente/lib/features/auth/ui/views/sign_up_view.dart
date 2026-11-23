@@ -16,8 +16,8 @@ import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
-/// Vamos nos conhecer (CLI-05): full name, mobile with WhatsApp, the age and
-/// terms confirmation and the optional marketing consent.
+/// Vamos nos conhecer (CLI-05): full name, mobile with WhatsApp and the age
+/// and terms confirmation.
 class SignUpView extends StatelessWidget {
   const SignUpView({super.key});
 
@@ -39,7 +39,6 @@ class _SignUpContentState extends State<SignUpContent> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _phone = TextEditingController();
   bool _adult = false;
-  bool _marketing = false;
 
   @override
   void dispose() {
@@ -49,12 +48,7 @@ class _SignUpContentState extends State<SignUpContent> {
   }
 
   void _submit(SignUpViewModel viewModel) => unawaited(
-    viewModel.submit(
-      name: _name.text,
-      phone: _phone.text,
-      adult: _adult,
-      marketing: _marketing,
-    ),
+    viewModel.submit(name: _name.text, phone: _phone.text, adult: _adult),
   );
 
   @override
@@ -124,15 +118,6 @@ class _SignUpContentState extends State<SignUpContent> {
                 padding: const EdgeInsets.only(top: HoreliaSpacing.s4),
                 child: FormMessage(message: l10n.signUpAdultRequired),
               ),
-            const SizedBox(height: HoreliaSpacing.s16),
-            _CheckRow(
-              value: _marketing,
-              semanticLabel: l10n.signUpMarketing,
-              label: TextSpan(text: l10n.signUpMarketing),
-              onChanged: loading
-                  ? null
-                  : (value) => setState(() => _marketing = value),
-            ),
             const SizedBox(height: HoreliaSpacing.s24),
             HNotice(icon: HoreliaIcons.locked, message: l10n.signUpPrivacy),
             if (state case SignUpFailure(:final failure)) ...[

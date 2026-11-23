@@ -610,12 +610,6 @@ abstract class AppLocalizations {
   /// **'Para criar a conta, confirme que tem 18 anos ou mais e aceite os termos.'**
   String get signUpAdultRequired;
 
-  /// No description provided for @signUpMarketing.
-  ///
-  /// In pt, this message translates to:
-  /// **'Quero receber novidades e ofertas.'**
-  String get signUpMarketing;
-
   /// No description provided for @signUpPrivacy.
   ///
   /// In pt, this message translates to:

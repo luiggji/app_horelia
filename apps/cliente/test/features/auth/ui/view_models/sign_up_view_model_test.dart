@@ -30,7 +30,6 @@ void main() {
     name: 'Marina Souza',
     phone: '(43) 99876-5432',
     adult: true,
-    marketing: true,
   );
 
   test('starts with the empty form', () {
@@ -68,8 +67,7 @@ void main() {
   blocTest<SignUpViewModel, SignUpState>(
     'points out every missing field at once',
     build: build,
-    act: (viewModel) =>
-        viewModel.submit(name: '', phone: '', adult: false, marketing: false),
+    act: (viewModel) => viewModel.submit(name: '', phone: '', adult: false),
     expect: () => const [
       SignUpState.initial(
         nameError: ValidationReason.required,
@@ -83,12 +81,8 @@ void main() {
   blocTest<SignUpViewModel, SignUpState>(
     'asks for the surname and a mobile number',
     build: build,
-    act: (viewModel) => viewModel.submit(
-      name: 'Marina',
-      phone: '(43) 3333-4444',
-      adult: true,
-      marketing: false,
-    ),
+    act: (viewModel) =>
+        viewModel.submit(name: 'Marina', phone: '(43) 3333-4444', adult: true),
     expect: () => [
       isA<SignUpInitial>()
           .having((s) => s.nameError, 'name', ValidationReason.fullNameRequired)
@@ -104,7 +98,6 @@ void main() {
       name: 'Marina Souza',
       phone: '(43) 99876-5432',
       adult: false,
-      marketing: false,
     ),
     expect: () => const [
       SignUpState.initial(nameValid: true, adultMissing: true),
@@ -112,7 +105,7 @@ void main() {
   );
 
   blocTest<SignUpViewModel, SignUpState>(
-    'saves the profile with the marketing choice',
+    'saves the profile, without marketing consent',
     build: build,
     act: submitValid,
     expect: () => const [SignUpState.loading(), SignUpState.success()],
@@ -122,7 +115,7 @@ void main() {
               as ClientProfile;
       expect(saved.name.value, 'Marina Souza');
       expect(saved.phone.e164, '+5543998765432');
-      expect(saved.acceptsMarketing, isTrue);
+      expect(saved.acceptsMarketing, isFalse);
     },
   );
 
