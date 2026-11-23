@@ -13,6 +13,9 @@ import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.d
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/views/booking_done_view.dart';
 import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
+import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
+import 'package:horelia_cliente/features/permissions/ui/view_models/permission_state.dart';
+import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -28,6 +31,9 @@ class _Detail extends MockCubit<AppointmentDetailState>
 
 class _Waitlist extends MockCubit<WaitlistState> implements WaitlistViewModel;
 
+class _Permission extends MockCubit<PermissionState>
+    implements PermissionViewModel;
+
 void main() {
   const offline = NetworkFailure();
 
@@ -42,6 +48,8 @@ void main() {
 
   group('the result of a booking (CLI-35)', () {
     late _Detail viewModel;
+    late _Permission permission;
+    late PermissionKind? askedKind;
     final booked = appointmentAt(november(13, 15), id: 'novo');
 
     void show(AppointmentDetailState state) =>
@@ -49,11 +57,25 @@ void main() {
 
     setUp(() {
       viewModel = _Detail();
+      permission = _Permission();
+      askedKind = null;
       show(AppointmentDetailState.success(appointment: booked));
       when(() => viewModel.load()).thenAnswer((_) async {});
-      getIt.registerFactoryParam<AppointmentDetailViewModel, String, void>(
-        (_, _) => viewModel,
-      );
+      // She answered the notifications before: nothing is asked.
+      when(() => permission.state).thenReturn(const PermissionState.success());
+      when(() => permission.offerOnce()).thenAnswer((_) async {});
+      when(() => permission.allow()).thenAnswer((_) async {});
+      getIt
+        ..registerFactoryParam<AppointmentDetailViewModel, String, void>(
+          (_, _) => viewModel,
+        )
+        ..registerFactoryParam<PermissionViewModel, PermissionKind, void>((
+          kind,
+          _,
+        ) {
+          askedKind = kind;
+          return permission;
+        });
     });
 
     Future<GoRouter> open(WidgetTester tester) =>
@@ -154,6 +176,33 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => viewModel.load()).called(1);
+    });
+
+    testWidgets('asks for notifications once when she never answered', (
+      tester,
+    ) async {
+      when(() => permission.state).thenReturn(const PermissionState.initial());
+      await open(tester);
+
+      verify(() => permission.offerOnce()).called(1);
+      expect(askedKind, PermissionKind.notifications);
+      expect(find.text(l10n.bookingDoneTitle), findsOneWidget);
+      expect(find.text(l10n.notificationsTitle), findsOneWidget);
+      expect(find.byType(HNotificationsIllustration), findsOneWidget);
+
+      await tap(tester, find.text(l10n.notNow));
+      await tap(tester, find.text(l10n.notificationsAllow));
+      verify(() => permission.skip()).called(1);
+      verify(() => permission.allow()).called(1);
+    });
+
+    testWidgets('asks nothing once notifications were answered', (
+      tester,
+    ) async {
+      await open(tester);
+
+      expect(find.text(l10n.bookingDoneTitle), findsOneWidget);
+      expect(find.text(l10n.notificationsTitle), findsNothing);
     });
 
     testWidgets('leads to Agendamentos and to Início', (tester) async {

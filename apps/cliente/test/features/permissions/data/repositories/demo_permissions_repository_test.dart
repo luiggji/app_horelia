@@ -25,4 +25,23 @@ void main() {
       const Failure<bool>(NetworkFailure()),
     );
   });
+
+  test('remembers each answer, "Agora não" included', () async {
+    final repository = DemoPermissionsRepository(demo);
+    for (final kind in PermissionKind.values) {
+      expect(await repository.isAnswered(kind), const Success(false));
+    }
+
+    await repository.request(PermissionKind.location);
+    await repository.decline(PermissionKind.notifications);
+
+    for (final kind in PermissionKind.values) {
+      expect(await repository.isAnswered(kind), const Success(true));
+    }
+    // Granted after "Agora não" stays granted.
+    expect(
+      await repository.request(PermissionKind.notifications),
+      const Success(true),
+    );
+  });
 }

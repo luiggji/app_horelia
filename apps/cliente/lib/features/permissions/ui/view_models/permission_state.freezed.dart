@@ -56,11 +56,12 @@ extension PermissionStatePatterns on PermissionState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PermissionInitial value)?  initial,TResult Function( PermissionLoading value)?  loading,TResult Function( PermissionSuccess value)?  success,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PermissionInitial value)?  initial,TResult Function( PermissionChecking value)?  checking,TResult Function( PermissionLoading value)?  loading,TResult Function( PermissionSuccess value)?  success,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case PermissionInitial() when initial != null:
-return initial(_that);case PermissionLoading() when loading != null:
+return initial(_that);case PermissionChecking() when checking != null:
+return checking(_that);case PermissionLoading() when loading != null:
 return loading(_that);case PermissionSuccess() when success != null:
 return success(_that);case _:
   return orElse();
@@ -80,11 +81,12 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PermissionInitial value)  initial,required TResult Function( PermissionLoading value)  loading,required TResult Function( PermissionSuccess value)  success,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PermissionInitial value)  initial,required TResult Function( PermissionChecking value)  checking,required TResult Function( PermissionLoading value)  loading,required TResult Function( PermissionSuccess value)  success,}){
 final _that = this;
 switch (_that) {
 case PermissionInitial():
-return initial(_that);case PermissionLoading():
+return initial(_that);case PermissionChecking():
+return checking(_that);case PermissionLoading():
 return loading(_that);case PermissionSuccess():
 return success(_that);}
 }
@@ -100,11 +102,12 @@ return success(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PermissionInitial value)?  initial,TResult? Function( PermissionLoading value)?  loading,TResult? Function( PermissionSuccess value)?  success,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PermissionInitial value)?  initial,TResult? Function( PermissionChecking value)?  checking,TResult? Function( PermissionLoading value)?  loading,TResult? Function( PermissionSuccess value)?  success,}){
 final _that = this;
 switch (_that) {
 case PermissionInitial() when initial != null:
-return initial(_that);case PermissionLoading() when loading != null:
+return initial(_that);case PermissionChecking() when checking != null:
+return checking(_that);case PermissionLoading() when loading != null:
 return loading(_that);case PermissionSuccess() when success != null:
 return success(_that);case _:
   return null;
@@ -123,10 +126,11 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function()?  success,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  checking,TResult Function()?  loading,TResult Function()?  success,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PermissionInitial() when initial != null:
-return initial();case PermissionLoading() when loading != null:
+return initial();case PermissionChecking() when checking != null:
+return checking();case PermissionLoading() when loading != null:
 return loading();case PermissionSuccess() when success != null:
 return success();case _:
   return orElse();
@@ -146,10 +150,11 @@ return success();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function()  success,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  checking,required TResult Function()  loading,required TResult Function()  success,}) {final _that = this;
 switch (_that) {
 case PermissionInitial():
-return initial();case PermissionLoading():
+return initial();case PermissionChecking():
+return checking();case PermissionLoading():
 return loading();case PermissionSuccess():
 return success();}
 }
@@ -165,10 +170,11 @@ return success();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function()?  success,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  checking,TResult? Function()?  loading,TResult? Function()?  success,}) {final _that = this;
 switch (_that) {
 case PermissionInitial() when initial != null:
-return initial();case PermissionLoading() when loading != null:
+return initial();case PermissionChecking() when checking != null:
+return checking();case PermissionLoading() when loading != null:
 return loading();case PermissionSuccess() when success != null:
 return success();case _:
   return null;
@@ -202,6 +208,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'PermissionState.initial()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class PermissionChecking implements PermissionState {
+  const PermissionChecking();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PermissionChecking);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'PermissionState.checking()';
 }
 
 

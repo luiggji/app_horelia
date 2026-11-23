@@ -154,7 +154,7 @@ void main() {
     await createAccount(tester);
 
     // Back on the review, as she left it, with nothing of the sign-in
-    // under it, and now it books.
+    // under it, and now it books. Notifications are asked once, after.
     expect(find.byType(PermissionView, skipOffstage: false), findsNothing);
     expect(find.byType(SignInView, skipOffstage: false), findsNothing);
     expect(find.byType(SignUpView, skipOffstage: false), findsNothing);
@@ -165,6 +165,14 @@ void main() {
 
     await tap(tester, find.text(l10n.bookingConfirm));
     expect(find.text(l10n.bookingDoneTitle), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(l10n.notNow),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(l10n.notificationsTitle), findsOneWidget);
+    await tap(tester, find.text(l10n.notNow));
+    expect(find.text(l10n.notificationsTitle), findsNothing);
   });
 
   testWidgets('shows the closest times when someone took the time first', (

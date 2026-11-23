@@ -11,10 +11,19 @@ class DemoPermissionsRepository implements PermissionsRepository {
 
   final DemoController _demo;
 
-  Set<PermissionKind> get _granted =>
-      _demo.memory<Set<PermissionKind>>(() => <PermissionKind>{});
+  /// Each answer so far: granted, or declined with "Agora não".
+  Map<PermissionKind, bool> get _answers =>
+      _demo.memory<Map<PermissionKind, bool>>(() => <PermissionKind, bool>{});
 
   @override
   Future<Result<bool>> request(PermissionKind kind) =>
-      _demo.respond(() => _granted.add(kind) || _granted.contains(kind));
+      _demo.respond(() => _answers[kind] = true);
+
+  @override
+  Future<Result<void>> decline(PermissionKind kind) =>
+      _demo.respond(() => _answers.putIfAbsent(kind, () => false));
+
+  @override
+  Future<Result<bool>> isAnswered(PermissionKind kind) =>
+      _demo.respond(() => _answers.containsKey(kind));
 }

@@ -13,6 +13,9 @@ import 'package:horelia_cliente/features/appointments/ui/view_models/appointment
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
+import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
+import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
+import 'package:horelia_cliente/features/permissions/ui/widgets/notifications_ask.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -27,18 +30,37 @@ class BookingDoneView extends StatelessWidget {
   final String id;
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) {
-      final viewModel = getIt<AppointmentDetailViewModel>(param1: id);
-      unawaited(viewModel.load());
-      return viewModel;
-    },
-    child: const BookingDoneContent(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) {
+          final viewModel = getIt<AppointmentDetailViewModel>(param1: id);
+          unawaited(viewModel.load());
+          return viewModel;
+        },
+      ),
+      // A new account skipped the permission screens: notifications are
+      // asked here, once.
+      BlocProvider(
+        create: (_) {
+          final viewModel = getIt<PermissionViewModel>(
+            param1: PermissionKind.notifications,
+          );
+          unawaited(viewModel.offerOnce());
+          return viewModel;
+        },
+      ),
+    ],
+    child: const BookingDoneContent(asksNotifications: true),
   );
 }
 
 class BookingDoneContent extends StatelessWidget {
-  const BookingDoneContent({super.key});
+  const BookingDoneContent({this.asksNotifications = false, super.key});
+
+  /// Offers notifications under the booking when she never answered them;
+  /// it needs a [PermissionViewModel] above.
+  final bool asksNotifications;
 
   /// Only a booked time still to come says "Horário marcado!". Any other
   /// appointment the address names (an old link, one already cancelled or
@@ -65,7 +87,10 @@ class BookingDoneContent extends StatelessWidget {
             child: switch (state) {
               AppointmentDetailSuccess(:final appointment)
                   when _isBooked(state) =>
-                _Done(appointment: appointment),
+                _Done(
+                  appointment: appointment,
+                  asksNotifications: asksNotifications,
+                ),
               AppointmentDetailInitial() ||
               AppointmentDetailLoading() ||
               AppointmentDetailSuccess() => Center(
@@ -97,9 +122,10 @@ class BookingDoneContent extends StatelessWidget {
 }
 
 class _Done extends StatelessWidget {
-  const _Done({required this.appointment});
+  const _Done({required this.appointment, required this.asksNotifications});
 
   final Appointment appointment;
+  final bool asksNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -233,6 +259,7 @@ class _Done extends StatelessWidget {
             ),
           ],
         ),
+        if (asksNotifications) const NotificationsAsk(),
       ],
     );
   }

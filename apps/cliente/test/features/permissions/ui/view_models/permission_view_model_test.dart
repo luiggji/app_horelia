@@ -13,7 +13,11 @@ void main() {
   late _MockPermissionsRepository permissions;
 
   setUpAll(() => registerFallbackValue(PermissionKind.location));
-  setUp(() => permissions = _MockPermissionsRepository());
+  setUp(() {
+    permissions = _MockPermissionsRepository();
+    when(() => permissions.decline(any()))
+        .thenAnswer((_) async => const Success(null));
+  });
 
   PermissionViewModel build() =>
       PermissionViewModel(permissions, kind: PermissionKind.location);
@@ -44,10 +48,36 @@ void main() {
   }
 
   blocTest<PermissionViewModel, PermissionState>(
-    '"agora não" goes on without asking',
+    '"agora não" goes on without asking, and is not offered again',
     build: build,
     act: (viewModel) => viewModel.skip(),
     expect: () => const [PermissionState.success()],
-    verify: (_) => verifyNever(() => permissions.request(any())),
+    verify: (_) {
+      verifyNever(() => permissions.request(any()));
+      verify(() => permissions.decline(PermissionKind.location)).called(1);
+    },
   );
+
+  for (final (answered, offered) in <(Result<bool>, bool)>[
+    (const Success(false), true),
+    (const Success(true), false),
+    (const Failure(NetworkFailure()), false),
+  ]) {
+    blocTest<PermissionViewModel, PermissionState>(
+      'offers it once: ${offered ? 'never' : 'already or unknown'} answered '
+      '($answered)',
+      setUp: () =>
+          when(() => permissions.isAnswered(PermissionKind.location))
+              .thenAnswer((_) async => answered),
+      build: build,
+      act: (viewModel) => viewModel.offerOnce(),
+      expect: () => [
+        const PermissionState.checking(),
+        if (offered)
+          const PermissionState.initial()
+        else
+          const PermissionState.success(),
+      ],
+    );
+  }
 }
