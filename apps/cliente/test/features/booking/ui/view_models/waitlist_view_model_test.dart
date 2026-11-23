@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
@@ -189,6 +191,28 @@ void main() {
       waitlistOfSaturday.copyWith(submitting: true),
       waitlistOfSaturday.copyWith(failure: offline),
     ],
+  );
+
+  blocTest<WaitlistViewModel, WaitlistState>(
+    'keeps the choices as they were while it joins and after a failure',
+    build: build,
+    seed: () => waitlistOfSaturday,
+    act: (viewModel) async {
+      final answer = Completer<Result<void>>();
+      when(() => booking.joinWaitlist(any())).thenAnswer((_) => answer.future);
+      final joined = viewModel.join();
+      viewModel
+        ..toggleDay(november(16))
+        ..togglePeriod(DayPart.evening);
+      expect(await viewModel.join(), WaitlistJoin.ignored);
+      answer.complete(const Failure(offline));
+      expect(await joined, WaitlistJoin.failed);
+    },
+    expect: () => [
+      waitlistOfSaturday.copyWith(submitting: true),
+      waitlistOfSaturday.copyWith(failure: offline),
+    ],
+    verify: (_) => verify(() => booking.joinWaitlist(any())).called(1),
   );
 
   test('does nothing once the screen is gone', () async {

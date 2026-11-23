@@ -52,8 +52,11 @@ class WaitlistContent extends StatelessWidget {
 
   final String slug;
 
-  void _back(BuildContext context) =>
-      context.canPop() ? context.pop() : PlaceRoute(slug: slug).go(context);
+  void _back(BuildContext context) {
+    // Nothing closes the screen while she is joining: the answer shows here.
+    if (context.read<WaitlistViewModel>().state.isBusy) return;
+    context.canPop() ? context.pop() : PlaceRoute(slug: slug).go(context);
+  }
 
   Future<void> _join(BuildContext context) async {
     final outcome = await context.read<WaitlistViewModel>().join();
@@ -72,51 +75,56 @@ class WaitlistContent extends StatelessWidget {
         HToast.show(context, message: l10n.waitlistJoined);
         const AppointmentsRoute().go(context);
       },
-      builder: (context, state) => Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: switch (state) {
-            WaitlistInitial() || WaitlistLoading() || WaitlistDone() => _plain(
-              context,
-              Center(child: HBrandLoader(semanticLabel: l10n.loading)),
-            ),
-            WaitlistFailure(:final failure) => _plain(
-              context,
-              Center(
-                child: SingleChildScrollView(
-                  child: _failure(context, l10n, failure),
+      builder: (context, state) => PopScope(
+        canPop: !state.isBusy,
+        child: Scaffold(
+          body: SafeArea(
+            bottom: false,
+            child: switch (state) {
+              WaitlistInitial() ||
+              WaitlistLoading() ||
+              WaitlistDone() => _plain(
+                context,
+                Center(child: HBrandLoader(semanticLabel: l10n.loading)),
+              ),
+              WaitlistFailure(:final failure) => _plain(
+                context,
+                Center(
+                  child: SingleChildScrollView(
+                    child: _failure(context, l10n, failure),
+                  ),
                 ),
               ),
-            ),
-            WaitlistReady() => Column(
-              children: [
-                BookingHeader(
-                  place: state.draft.place,
-                  onBack: () => _back(context),
-                ),
-                Expanded(child: _Form(state: state)),
-              ],
-            ),
-          },
-        ),
-        bottomNavigationBar: state is WaitlistReady
-            ? HActionBar(
+              WaitlistReady() => Column(
                 children: [
-                  Expanded(
-                    child: HButton.primary(
-                      label: state.submitting
-                          ? l10n.waitlistJoining
-                          : l10n.waitlistJoin,
-                      expand: true,
-                      loading: state.submitting,
-                      onPressed: state.canJoin
-                          ? () => unawaited(_join(context))
-                          : null,
-                    ),
+                  BookingHeader(
+                    place: state.draft.place,
+                    onBack: () => _back(context),
                   ),
+                  Expanded(child: _Form(state: state)),
                 ],
-              )
-            : null,
+              ),
+            },
+          ),
+          bottomNavigationBar: state is WaitlistReady
+              ? HActionBar(
+                  children: [
+                    Expanded(
+                      child: HButton.primary(
+                        label: state.submitting
+                            ? l10n.waitlistJoining
+                            : l10n.waitlistJoin,
+                        expand: true,
+                        loading: state.submitting,
+                        onPressed: state.canJoin
+                            ? () => unawaited(_join(context))
+                            : null,
+                      ),
+                    ),
+                  ],
+                )
+              : null,
+        ),
       ),
     );
   }
@@ -263,7 +271,9 @@ class _Form extends StatelessWidget {
                   day.day,
                 ),
                 selected: state.days.contains(day),
-                onPressed: () => viewModel.toggleDay(day),
+                onPressed: state.submitting
+                    ? null
+                    : () => viewModel.toggleDay(day),
               ),
           ],
         ),
@@ -281,7 +291,9 @@ class _Form extends StatelessWidget {
               HChip(
                 label: l10n.periodTitle(period.name),
                 selected: state.periods.contains(period),
-                onPressed: () => viewModel.togglePeriod(period),
+                onPressed: state.submitting
+                    ? null
+                    : () => viewModel.togglePeriod(period),
               ),
           ],
         ),

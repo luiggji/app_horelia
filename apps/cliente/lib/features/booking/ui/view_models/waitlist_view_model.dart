@@ -134,15 +134,18 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
       ),
     );
     if (isClosed) return WaitlistJoin.ignored;
+    // From what is on screen now, not from before the tap.
+    final current = state;
+    if (current is! WaitlistReady) return WaitlistJoin.ignored;
     switch (result) {
       case Success():
         emit(const WaitlistState.done());
         return WaitlistJoin.done;
       case Failure(failure: UnauthenticatedFailure()):
-        emit(before.copyWith(submitting: false));
+        emit(current.copyWith(submitting: false));
         return WaitlistJoin.needsSignIn;
       case Failure(:final failure):
-        emit(before.copyWith(submitting: false, failure: failure));
+        emit(current.copyWith(submitting: false, failure: failure));
         return WaitlistJoin.failed;
     }
   }

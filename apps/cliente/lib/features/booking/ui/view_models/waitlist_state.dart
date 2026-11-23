@@ -57,3 +57,12 @@ extension WaitlistReadyDetails on WaitlistReady {
   /// At least one day and one part of the day are marked.
   bool get canJoin => days.isNotEmpty && periods.isNotEmpty;
 }
+
+/// Whether joining is on its way: nothing on the screen moves until it
+/// answers.
+extension WaitlistBusy on WaitlistState {
+  bool get isBusy => switch (this) {
+    WaitlistReady(:final submitting) => submitting,
+    _ => false,
+  };
+}
