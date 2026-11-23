@@ -172,8 +172,31 @@ a Q2 faz dela parte do contrato da tabela.
 - [X] T048 [P] Incluir o schema `private` no lint do job Supabase de `.github/workflows/checks.yml` (`ci(ci): lint the private schema too`)
 - [X] T049 [P] Atualizar `docs/architecture/adr/0005-multi-tenant-rls.md` para "aceito" (três papéis, helpers no `private`, forma em conjunto) e `docs/architecture/ARCHITECTURE.md` seções 5 e 6 (papéis, matriz com "Gerência e recepção", admin não edita o perfil, colunas de `profiles`, `establishments_private`, leitura pública pela função)
 - [X] T050 [P] Atualizar `supabase/README.md`: schema `private`, helpers de teste e o comando do primeiro admin, que o dono roda
-- [ ] T051 Revisão de segurança com `/security-review` e a skill `supabase-security` antes de levar para a `main`
+- [X] T051 Revisão de segurança antes de levar para a `main` (feita pelo orquestrador em 23/11/2026; nenhum vazamento entre salões; achados na fase 10)
 - [ ] T052 Pedir ao orquestrador o ajuste do item Tenancy em `docs/ROADMAP.md` (arquivo do orquestrador)
+
+---
+
+## Phase 10: Achados da revisão de segurança (23/11/2026)
+
+Corrigidos nas migrations originais (ainda não aplicadas), cada um com um teste pgTAP que
+falhava antes:
+
+- [X] T053 F1: convite lido só pelo e-mail confirmado da conta (`private.current_user_confirmed_email()`), não pela claim do token; `enable_confirmations = true` em `supabase/config.toml`
+- [X] T054 F2: `grant_platform_role` e `private.bootstrap_platform_admin` só para uma conta com o e-mail confirmado e sem SSO (`account_not_eligible`, `account_ambiguous`)
+- [X] T055 F3: convites de quem deixa de ser dona ativa são cancelados (`inviter_no_longer_owner`); aceitar e confirmar conferem de novo (`invitation_revoked`)
+- [X] T056 F4: `list_awaiting_confirmations` mostra à dona o nome e o e-mail mascarado de quem aceitou um link (FR-016)
+- [X] T057 F5: edição dos dados públicos registrada (`establishment.updated`); `approve_establishment` confere os dados obrigatórios (`establishment_incomplete`); sem nova análise na edição (decisão do dono)
+- [X] T058 F6: acesso do suporte com motivo de pelo menos 10 caracteres, um aberto por salão e no máximo 5 abertos (`reason_too_short`, `support_access_already_open`, `too_many_support_accesses`)
+- [X] T059 F7: endereço na web tentado até `-50` (`slug_unavailable`); no máximo 3 rascunhos por conta (`too_many_drafts`)
+- [X] T060 F9: histórico descrito como imutável para os papéis da API, não para o dono do banco (ADR-0025, testes)
+- [X] T061 F11: guardas de catálogo (`anon` sem privilégio em tabela do `public`; `authenticated` sem `insert`, `delete` e `truncate`); helpers de teste recusam rodar fora da pilha local
+- [X] T062 F12: contatos falsos no seed e nos testes (`example.com`, `.test`, telefones de zeros)
+
+Para depois (não feitos):
+
+- [ ] T063 F8: erro uniforme para quem chama sem permissão. Hoje algumas funções respondem `not_found` antes de conferir o papel, o que revela se um id existe; decidir com o dono entre responder sempre `forbidden` (ou sempre `not_found`) para quem não tem papel no salão, e ajustar `contracts/rpc.md` e os testes
+- [ ] T064 F10: chaves estrangeiras para a exclusão da conta (spec 003, FR-030 a FR-032): hoje `profiles.id` apaga em cascata com `auth.users` e as outras tabelas barram o apagamento; a conta passa a ser anonimizada e as linhas ficam. Coordenar com a frente da spec 003
 
 ---
 
