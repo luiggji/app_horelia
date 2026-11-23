@@ -141,9 +141,18 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 ## Phase 8: User Story 6 · fluxo F, favoritos, notificações e perfil (Priority: P3)
 
-- [ ] T043 [P] [US6] Componentes: chave e linha de configuração, em `ui-pkg/` com goldens
-- [ ] T044 [US6] `features/favorites`, `features/notifications` e `features/profile`: repositórios de demonstração e as Views CLI-50 (e vazio), CLI-51 (e vazio), CLI-60 (e convidada), CLI-61, CLI-62, CLI-63 e CLI-64 (para na confirmação)
-- [ ] T045 [US6] Testes, goldens de página e checkpoint com o dono
+- [x] T043 [P] [US6] Componentes: chave e linha de configuração, em `ui-pkg/` com goldens
+- [x] T044 [US6] `features/favorites`, `features/notifications` e `features/profile`: repositórios de demonstração e as Views CLI-50 (e vazio), CLI-51 (e vazio), CLI-60 (e convidada), CLI-61, CLI-62, CLI-63 e CLI-64 (para na confirmação)
+- [x] T045 [US6] Testes, goldens de página e checkpoint com o dono
+
+**Ficou de fora do fluxo F, de propósito:**
+
+- Ajuda, Termos de Uso, Política de Privacidade, Horélia Negócios, exportar dados, permissões de localização e de fotos e "Trocar foto" abrem uma tela provisória. As de verdade pedem dependência nova (abrir link, ajustes do aparelho, escolher imagem), que entra com ADR.
+- A versão mostrada em "Sobre a Horélia" é fixa; ler a versão instalada pede dependência nova.
+- "Antecedência do lembrete" (CLI-62) mostra o valor, mas só abre quando a folha da CLI-46 chegar com o fluxo E.
+- Tocar numa notificação de agendamento abre a aba Agendamentos; o detalhe vem com o fluxo E.
+- Convidada que abre um endereço de dentro do Perfil (por link) vê o erro genérico, em vez de ir para o Entrar.
+- Favoritos e Notificações para convidada não tinham prancha: usam o estado padrão com "Entrar ou criar conta".
 
 ---
 

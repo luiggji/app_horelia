@@ -265,6 +265,23 @@ de dentro vira desenho. Antes, links e botões com texto eram lidos duas vezes. 
 caixa de marcar e coração dizem o estado (ligada, marcada, salvo) no mesmo item que
 responde ao toque.
 
+## 5d. Fluxo F da spec 002 (Favoritos, Notificações e Perfil)
+
+Componentes que entraram com as telas CLI-50, CLI-51 e CLI-60 a CLI-64, com testes de imagem
+em fonte normal e 2× e testes de comportamento.
+
+| Componente | Onde | Definição |
+|---|---|---|
+| `HSettingsRow` (e `.toggle`) | Perfil, preferências, privacidade | as "Linhas" da DS-04: ícone e seta, linha que sai do app, segunda linha de apoio, chave, cadeado (sempre ligado) e perigo |
+| `HNotificationRow` | Notificações | ícone num círculo rosa, título, texto, quando chegou, ponto de não lida e, quando cabe, um botão compacto |
+| `HProfileCard` | Perfil | foto, nome e e-mail com seta; para convidada, o nome "Horélia", o convite e o botão de entrar |
+| `HPromoCard` | Perfil | cartão ameixa com chamada e seta (Horélia Negócios) |
+| `HPlaceCard.row` | Favoritos | cartão deitado: foto quadrada, nome, tipos, nota e distância, próximo horário (verde só quando é hoje) e o coração |
+| `HBrandWordmark` | Perfil de convidada | o nome da marca como imagem, sozinho |
+| `HSocialMark` | Meus dados | a marca do Google ou da Apple sozinha, para dizer por onde a conta entra |
+| `HAlert` | excluir conta, avisos | os avisos da DS-06: informação, sucesso, alerta e erro |
+| `HToast`, `HToastBar` | salvar, sair | o aviso rápido da DS-06, que some sozinho |
+
 ## 5c. Ajustes depois do primeiro teste no Android
 
 O dono instalou o app no celular e pediu estes ajustes. Valem para todas as telas.
