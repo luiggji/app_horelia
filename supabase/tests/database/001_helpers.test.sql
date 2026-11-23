@@ -7,7 +7,24 @@
 -- run again on the same database: the schema is rebuilt from scratch, so a
 -- helper whose signature changed never leaves an old overload behind.
 
+-- Never run against the cloud (`supabase test db --linked`): the helpers are
+-- granted to anon and authenticated and one of them runs any SQL. The guard
+-- below stops the whole file outside the local stack of the Supabase CLI,
+-- the only database that has its well-known development JWT secret (checked
+-- by fingerprint). Everything runs in one transaction, so nothing is left.
+
 set client_min_messages = warning;
+begin;
+
+do $$
+begin
+  if md5(coalesce(current_setting('app.settings.jwt_secret', true), ''))
+    <> '2a60121f68a3f2b1fb7de7040cb89646' then
+    raise exception 'tests_helpers_local_only';
+  end if;
+end;
+$$;
+
 drop schema if exists tests cascade;
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -318,3 +335,4 @@ grant execute on all functions in schema tests to anon, authenticated;
 select plan(1);
 select has_function('tests', 'act_as', array['uuid'], 'the test helpers are in place');
 select * from finish();
+commit;

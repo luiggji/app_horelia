@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(16);
+select plan(20);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -74,6 +74,47 @@ select is_empty(
   'authenticated executes in private only the policy helpers'
 );
 
+-- Rule 2 in the catalog: visitors hold no privilege on any table or view of
+-- public (they read only through the public read functions), and signed-in
+-- people never insert, delete or truncate directly (spec 001, R2).
+create function pg_temp.anon_table_privileges()
+returns setof name
+language sql
+as $$
+  select c.relname
+  from pg_catalog.pg_class c
+  join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public'
+    and c.relkind in ('r', 'p', 'v', 'm', 'f')
+    and (
+      has_table_privilege('anon', c.oid, 'select, insert, update, delete, truncate, references, trigger')
+      or has_any_column_privilege('anon', c.oid, 'select, insert, update, references')
+    );
+$$;
+create function pg_temp.authenticated_write_privileges()
+returns setof name
+language sql
+as $$
+  select c.relname
+  from pg_catalog.pg_class c
+  join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public'
+    and c.relkind in ('r', 'p', 'v', 'm', 'f')
+    and (
+      has_table_privilege('authenticated', c.oid, 'insert, delete, truncate')
+      or has_any_column_privilege('authenticated', c.oid, 'insert')
+    );
+$$;
+
+select is_empty(
+  $$ select * from pg_temp.anon_table_privileges() $$,
+  'anon has no privilege on any table or view in public'
+);
+select is_empty(
+  $$ select * from pg_temp.authenticated_write_privileges() $$,
+  'authenticated cannot insert, delete or truncate any table in public'
+);
+
 -- Rule 2: a new table or function is not reachable until it is granted.
 create table public.zz_probe (id bigint generated always as identity primary key);
 create function public.zz_probe_fn() returns int language sql as 'select 1';
@@ -97,6 +138,18 @@ select ok(
 select ok(
   not has_function_privilege('authenticated', 'public.zz_probe_fn()', 'execute'),
   'authenticated cannot call a function that was not granted'
+);
+
+-- The catalog guards above do catch a grant.
+grant select on public.zz_probe to anon;
+grant insert on public.zz_probe to authenticated;
+select isnt_empty(
+  $$ select * from pg_temp.anon_table_privileges() as t(relname) where relname = 'zz_probe' $$,
+  'the anon guard catches a table granted to anon'
+);
+select isnt_empty(
+  $$ select * from pg_temp.authenticated_write_privileges() as t(relname) where relname = 'zz_probe' $$,
+  'the write guard catches an insert granted to authenticated'
 );
 
 select * from finish();

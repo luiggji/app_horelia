@@ -22,8 +22,10 @@ ambientes no ADR-0021.
 
 `authenticated` tem `USAGE` no `private` e `EXECUTE` só nos helpers que as políticas
 chamam (`has_role`, `establishment_ids_for`, `has_support_access`, `is_platform_admin`,
-`is_platform_support`). `anon` não tem nada no `private`. As guardas de `000_foundation`
-conferem isso a cada `supabase test db`.
+`is_platform_support`, `current_user_confirmed_email`). `anon` não tem nada no `private`
+nem privilégio em tabela do `public`, e `authenticated` não faz `insert`, `delete` nem
+`truncate` direto em tabela nenhuma. As guardas de `000_foundation` conferem isso a cada
+`supabase test db`.
 
 ## Comandos
 
@@ -61,7 +63,10 @@ Sem Docker na máquina, os testes rodam no CI.
 - Os arquivos rodam em ordem de nome. Cada um monta o próprio cenário entre `begin` e
   `rollback` e não depende do seed; os testes passam com e sem `seed.sql`.
 - `001_helpers.test.sql` é o único que não desfaz: recria o schema `tests` a cada
-  execução. Helpers principais:
+  execução. Ele só roda na pilha local da CLI (e no CI, que usa a mesma pilha): fora
+  dela, recusa com `tests_helpers_local_only` e não deixa nada. **Nunca rode
+  `supabase test db --linked`**: os helpers são liberados para `anon` e
+  `authenticated`, e um deles executa SQL qualquer. Helpers principais:
   - `tests.create_user(email, nome, id)`: conta confirmada (o perfil nasce pelo trigger);
   - `tests.act_as(id)`, `tests.act_as_anon()`, `tests.act_as_postgres()`: trocam o papel e
     as claims do token como a API faz;
