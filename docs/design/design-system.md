@@ -93,7 +93,7 @@ círculo (8 a 22) e ficam fora desta escala.
 
 ### Espaço e medidas
 
-- Escala: 4, 8, 12, 16, 20, 24, 32. Meios-passos 6, 10 e 14 só dentro de componente.
+- Escala: 4, 8, 12, 16, 20, 24, 32. Meios-passos 2, 6, 10 e 14 só dentro de componente.
 - Tela de referência 390 × 844. Em cima, 47 livres; embaixo, 34.
 - Margem lateral: 20 em listas, 24 em telas de leitura.
 - Área de toque: 48 × 48 no mínimo, mesmo quando o desenho é menor (padrão do Android, que
@@ -351,6 +351,26 @@ Componentes que entraram com as telas CLI-40 a CLI-46, com testes de imagem em f
 
 `HSegmentedControl` ganhou a opção de ocupar a largura toda, e `HBottomSheet.show` a de abrir
 por cima da barra de abas.
+
+## 5f. Acabamento da spec 002 (peças unificadas)
+
+As frentes paralelas criaram peças diferentes para o mesmo trabalho. O acabamento deixou uma
+por função; as telas não mudaram, salvo onde duas peças iguais apareciam diferentes.
+
+| Mudança | Antes | Agora |
+|---|---|---|
+| Logo do salão | `HSalonLogo` e `HPlaceMonogram`, com anel e iniciais de tamanhos diferentes | só `HSalonLogo`, com as medidas das pranchas (iniciais 18 no logo de 44) |
+| Aviso dentro da tela | `HInlineNote` e `HAlert` | só `HAlert` |
+| Escolha única | `HOptionRow` e `HOptionGroup`, cada um com a sua bolinha | `HOptionGroup` montado sobre `HOptionRow`, uma bolinha só; a marca pode ficar à direita (`markAtEnd`) |
+| Linha com ícone e seta | `HSettingsRow`, `HInfoRow` e uma linha própria no detalhe do agendamento | só `HSettingsRow`, com a versão `compact` (texto de 14, das telas Sobre e detalhe), detalhe no título, título em negrito e link à direita. `HSwitchRow` (filtros) e `HListRow` (busca) continuam, por serem desenhos diferentes |
+| Foto e folha | sombra sobre foto, borda da folha e brilho rosa feitos tela a tela | `HPhotoScrim` (em cima e embaixo), `HSheetEdge` e `HGlow` |
+| Texto grande | cinco limites diferentes | `HoreliaTextScale.isLarge`, com um limite só (1,3×) |
+| Erro e convidada | o mesmo bloco repetido em cada tela | `FailureView` e `AccountOnlyView` no app, nas telas sem variação própria |
+| Medidas soltas | véu de toque e pequenos ajustes digitados na tela | `HoreliaColors.pressed`, `HoreliaSpacing.s2` e `onFirstLine()` |
+
+Saíram também `HBrandSymbol` (sem uso desde a marca só com o nome) e `HoreliaIcons.sent`.
+Entrou `HCheckMark`, a marca de "feito" das caixas e opções. Hora ("09:00"), data curta ("2
+de mai.") e situação do agendamento são escritas do mesmo jeito em todas as telas.
 
 ## 6. Falta definir
 

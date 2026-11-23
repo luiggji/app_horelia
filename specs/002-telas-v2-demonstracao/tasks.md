@@ -187,9 +187,11 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 ## Phase 9: Polish
 
-- [ ] T046 [P] Atualizar `docs/design/design-system.md` (componentes novos) e `apps/cliente/README.md` (painel e roteiro)
+- [x] T046 [P] Atualizar `docs/design/design-system.md` (componentes novos) e `apps/cliente/README.md` (painel e roteiro)
 - [ ] T047 Conferir as 60 telas e estados (SC-001), fonte 2× e 48 × 48 (SC-004) e nenhuma chamada de rede (SC-005); marcar a spec como entregue no `docs/ROADMAP.md`
+  - Conferência de 23/11/2026: 59 das 60 pranchas têm golden de página (falta a CLI-01, que só tem o do componente); toda página tem a versão com fonte 2×; o 48 × 48 é testado só nos componentes do `horelia_ui`; nenhuma chamada de rede fora do Supabase, do Sentry e do PostHog. O que falta está na T049.
 - [x] T048 Decisões do dono de 23/11/2026: tirar da demonstração o modo com aprovação ("Pedido enviado" e "Aguardando o salão"), fazer o horário agendado sair dos horários livres (cancelar devolve, remarcar troca) e trocar o texto da lista de espera para "Você está na lista de espera."
+- [ ] T049 Fechar o que a conferência da T047 achou: golden de página da CLI-01 (splash); teste de área de toque (48 × 48) nas páginas, com `androidTapTargetGuideline`; erro e convidada das telas com variação própria (agendar, resultado, lista de espera, serviço, profissional, lugar, Descobrir) sobre `FailureView` e `AccountOnlyView`; medidas soltas que sobraram (espaço de 18 nas preferências, alturas dos esqueletos, o 200 do cancelar)
 
 ## Dependencies & Execution Order
 
