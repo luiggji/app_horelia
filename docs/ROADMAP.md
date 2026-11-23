@@ -39,6 +39,7 @@ Objetivo: repositório, processos e base técnica prontos para a primeira spec.
 - [x] Sprint 0, bloco 7 (16/11/2026): `apps/cliente` abre com a splash da CLI-01 e navega entre as 5 abas; flavors no Android, ícone e splash do sistema, `tools/create_feature.sh` (ADR-0020). Conferido na web; o emulador fica com o dono
 - [x] Sprint 0, bloco 8 (16/11/2026): `supabase/` com as extensões, GRANT explícito por padrão e testes pgTAP de guarda (RLS, `search_path`, GRANT), conferidos num Supabase local; um só projeto na nuvem até o beta (ADR-0021)
 - [x] Sprint 0, bloco 9 (16/11/2026): CI no GitHub Actions (`checks.yml`, `pr.yml`, `main.yml`), cada área só quando muda, ações fixadas por hash; primeira execução verde, com o primeiro build Android (APK `stg`). As migrations na nuvem esperam as credenciais do Environment `staging` (ADR-0022, `docs/engineering/chaves-e-segredos.md`)
+- [x] Spec 002 (23/11/2026): as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17 e os casos de borda testados. Falta só decidir as abas com fonte muito grande (T052).
 - [ ] Sprint 0, bloco 10 (17/11/2026): Sentry e PostHog no app, sem dado pessoal e desligados sem chave (ADR-0023). Falta o dono criar as contas e ver o evento de teste chegar ao Sentry
 
 ### Sprint 0: base técnica

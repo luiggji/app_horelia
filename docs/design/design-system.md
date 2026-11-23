@@ -371,6 +371,10 @@ por função; as telas não mudaram, salvo onde duas peças iguais apareciam dif
 | Medidas soltas | véu de toque e pequenos ajustes digitados na tela | `HoreliaColors.pressed`, `HoreliaSpacing.s2` e `onFirstLine()` |
 
 Saíram também `HBrandSymbol` (sem uso desde a marca só com o nome) e `HoreliaIcons.sent`.
+No fechamento entraram `HoreliaSkeletonSizes` (as alturas dos esqueletos e da folha que carrega)
+e, no app, as variações de `FailureView` para "não encontrado" e para uma segunda ação. Todas
+as telas de erro e de convidada usam `FailureView` e `AccountOnlyView`. Entre seções das
+preferências de notificação o espaço é 20 (`s20`).
 Entrou `HCheckMark`, a marca de "feito" das caixas e opções. Hora ("09:00"), data curta ("2
 de mai.") e situação do agendamento são escritas do mesmo jeito em todas as telas.
 
