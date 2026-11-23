@@ -1754,7 +1754,272 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get bookingSoonTitle => 'Agendar';
+  String bookingStep(int step, int count) {
+    return 'Passo $step de $count';
+  }
+
+  @override
+  String bookingProgressLabel(int step, int count, String title) {
+    return 'Passo $step de $count: $title';
+  }
+
+  @override
+  String get bookingWhoTitle => 'Com quem?';
+
+  @override
+  String bookingServiceCount(int index, int count) {
+    return 'Serviço $index de $count';
+  }
+
+  @override
+  String get bookingNoPreference => 'Sem preferência';
+
+  @override
+  String get bookingNoPreferenceHint => 'O primeiro horário livre';
+
+  @override
+  String get bookingChooseProfessional => 'Ou escolha quem atende';
+
+  @override
+  String get bookingWithNoPreference => 'sem preferência';
+
+  @override
+  String bookingWith(String name) {
+    return 'com $name';
+  }
+
+  @override
+  String get bookingContinue => 'Continuar';
+
+  @override
+  String get bookingWhenTitle => 'Quando fica bom?';
+
+  @override
+  String bookingEndsAt(String time) {
+    return 'Termina às $time';
+  }
+
+  @override
+  String get bookingDayFullMessage =>
+      'Todos os horários deste dia já foram reservados. Estes são os mais próximos:';
+
+  @override
+  String get bookingDayFullAlone =>
+      'Todos os horários deste dia já foram reservados. Escolha outro dia ou entre na lista de espera.';
+
+  @override
+  String get bookingChoose => 'Escolher';
+
+  @override
+  String bookingChooseLabel(String when) {
+    return 'Escolher $when';
+  }
+
+  @override
+  String bookingJoinWaitlistOf(String weekday) {
+    return 'Entrar na lista de espera de $weekday';
+  }
+
+  @override
+  String get bookingCalendarFailedLead =>
+      'Não foi possível carregar o calendário.';
+
+  @override
+  String get bookingReviewTitle => 'Confira e confirme';
+
+  @override
+  String bookingTimeRange(String start, String end) {
+    return 'Das $start às $end';
+  }
+
+  @override
+  String get bookingChangeTime => 'Trocar';
+
+  @override
+  String get bookingChangeTimeLabel => 'Trocar o dia e o horário';
+
+  @override
+  String bookingLineDetail(String who, String duration) {
+    return '$who · $duration';
+  }
+
+  @override
+  String get bookingTotal => 'Total';
+
+  @override
+  String get bookingPayAtPlace => 'Você paga no salão, depois do atendimento';
+
+  @override
+  String get bookingNoteLabel => 'Quer avisar algo ao salão?';
+
+  @override
+  String get bookingNoteOptional => '(opcional)';
+
+  @override
+  String get bookingNoteHint => 'Ex.: tenho alergia a acetona';
+
+  @override
+  String bookingCancelPolicy(int hours) {
+    return 'Você pode cancelar ou remarcar pelo app até $hours h antes.';
+  }
+
+  @override
+  String get bookingConfirm => 'Confirmar agendamento';
+
+  @override
+  String get bookingConfirming => 'Confirmando…';
+
+  @override
+  String get bookingFailedLead => 'Não foi possível agendar.';
+
+  @override
+  String get bookingDoneTitle => 'Horário marcado!';
+
+  @override
+  String bookingDoneMessage(String place) {
+    return '$place já sabe que você vem.';
+  }
+
+  @override
+  String get bookingPendingTitle => 'Pedido enviado';
+
+  @override
+  String get bookingPendingMessage =>
+      'Este salão confirma cada horário. Avisamos você assim que ele responder.';
+
+  @override
+  String get bookingPendingStatus => 'Aguardando o salão confirmar';
+
+  @override
+  String get bookingPendingHold =>
+      'O horário fica reservado para você enquanto o salão responde.';
+
+  @override
+  String get bookingAddToCalendar => 'Pôr no calendário';
+
+  @override
+  String get bookingTakenTitle => 'Esse horário acabou de ser reservado';
+
+  @override
+  String bookingTakenMessage(String time, String weekday) {
+    return 'Outra cliente confirmou as $time de $weekday um instante antes. Nada foi marcado no seu nome.';
+  }
+
+  @override
+  String get bookingNearest => 'Horários mais próximos';
+
+  @override
+  String get bookingSameDay => 'Mesmo dia, mesma equipe';
+
+  @override
+  String bookingSameTimeLater(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dias depois',
+      one: 'um dia depois',
+    );
+    return 'Mesma hora, $_temp0';
+  }
+
+  @override
+  String bookingDaysLater(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dias depois',
+      one: 'Um dia depois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookingDaysEarlier(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dias antes',
+      one: 'Um dia antes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookingNoAlternatives =>
+      'Não achamos outro horário perto deste. Veja o calendário.';
+
+  @override
+  String get bookingSeeAllTimes => 'Ver todos os horários';
+
+  @override
+  String get bookingNoServicesTitle => 'Escolha um serviço para começar';
+
+  @override
+  String get bookingNoServicesMessage =>
+      'Veja os serviços do salão e toque no + do que você quer agendar.';
+
+  @override
+  String get bookingSeeServices => 'Ver serviços';
+
+  @override
+  String get bookingPlaceMissingTitle => 'Não achamos este salão';
+
+  @override
+  String get bookingPlaceMissingMessage =>
+      'Ele pode ter saído da Horélia. Veja outros lugares perto de você.';
+
+  @override
+  String get bookingSeePlaces => 'Ver lugares';
+
+  @override
+  String get waitlistTitle => 'Lista de espera';
+
+  @override
+  String get waitlistLead => 'Se abrir uma vaga, você fica sabendo na hora.';
+
+  @override
+  String get waitlistStep1 =>
+      'Marque os dias e os períodos que servem para você.';
+
+  @override
+  String get waitlistStep2 =>
+      'Quando alguém cancelar, avisamos quem está na lista.';
+
+  @override
+  String get waitlistStep3 => 'Quem confirmar primeiro fica com a vaga.';
+
+  @override
+  String get waitlistDays => 'Dias que servem';
+
+  @override
+  String get waitlistPeriods => 'Períodos';
+
+  @override
+  String get waitlistRequest => 'Seu pedido';
+
+  @override
+  String get waitlistChannels =>
+      'Aviso pela notificação do app e pelo WhatsApp';
+
+  @override
+  String get waitlistJoin => 'Entrar na lista de espera';
+
+  @override
+  String get waitlistJoining => 'Entrando na lista…';
+
+  @override
+  String get waitlistJoined => 'Pronto: você está na lista de espera.';
+
+  @override
+  String get waitlistJoinFailedLead => 'Não foi possível entrar na lista.';
+
+  @override
+  String get waitlistNeedsChoice => 'Marque pelo menos um dia e um período.';
+
+  @override
+  String waitlistDayChip(String weekday, int day) {
+    return '$weekday, $day';
+  }
 
   @override
   String get comingSoonScreen => 'Esta parte do app chega em breve.';

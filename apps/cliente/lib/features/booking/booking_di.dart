@@ -1,0 +1,63 @@
+import 'package:get_it/get_it.dart';
+import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
+import 'package:horelia_cliente/features/booking/data/repositories/demo_availability_repository.dart';
+import 'package:horelia_cliente/features/booking/data/repositories/demo_booking_repository.dart';
+import 'package:horelia_cliente/features/booking/domain/repositories/availability_repository.dart';
+import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
+import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
+import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
+
+/// What a booking link carries: the place, the services and who she already
+/// chose.
+typedef BookingArgs = ({
+  String slug,
+  List<String> serviceCodes,
+  String? professionalId,
+});
+
+/// What a waitlist link carries.
+typedef WaitlistArgs = ({
+  String slug,
+  List<String> serviceCodes,
+  DateTime dayUtc,
+});
+
+/// Registers booking: the demonstration repositories until the spec of the
+/// agenda brings the real ones, and a new ViewModel for each screen. It
+/// reads the place, the appointments, the notifications and the clock,
+/// registered before it.
+void registerBookingFeature(GetIt getIt) {
+  getIt
+    ..registerLazySingleton<AvailabilityRepository>(
+      () => DemoAvailabilityRepository(getIt<DemoController>()),
+    )
+    ..registerLazySingleton<BookingRepository>(
+      () => DemoBookingRepository(
+        getIt<DemoController>(),
+        getIt<DemoAppointmentsRepository>(),
+        getIt(),
+      ),
+    )
+    ..registerFactoryParam<BookingViewModel, BookingArgs, void>(
+      (args, _) => BookingViewModel(
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+        slug: args.slug,
+        serviceCodes: args.serviceCodes,
+        professionalId: args.professionalId,
+      ),
+    )
+    ..registerFactoryParam<WaitlistViewModel, WaitlistArgs, void>(
+      (args, _) => WaitlistViewModel(
+        getIt(),
+        getIt(),
+        getIt(),
+        slug: args.slug,
+        serviceCodes: args.serviceCodes,
+        dayUtc: args.dayUtc,
+      ),
+    );
+}

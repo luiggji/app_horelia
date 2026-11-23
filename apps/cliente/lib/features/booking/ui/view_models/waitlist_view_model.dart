@@ -1,0 +1,169 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
+import 'package:horelia_cliente/features/booking/domain/repositories/availability_repository.dart';
+import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
+import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
+import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+/// Joining the waitlist of a day with no free time (CLI-36): the same
+/// services, on the days and parts of the day that work for the client.
+class WaitlistViewModel extends Cubit<WaitlistState> {
+  WaitlistViewModel(
+    this._places,
+    this._availability,
+    this._booking, {
+    required this.slug,
+    required this.serviceCodes,
+    required this.dayUtc,
+  }) : super(const WaitlistState.initial());
+
+  final PlaceRepository _places;
+  final AvailabilityRepository _availability;
+  final BookingRepository _booking;
+
+  /// The place, as in `/places/<slug>`.
+  final String slug;
+
+  /// One `ServiceChoice.code` for each service she wants.
+  final List<String> serviceCodes;
+
+  /// The day she wanted, at any instant of it.
+  final DateTime dayUtc;
+
+  /// How many open days before and after the one she wanted are offered.
+  static const int _before = 1;
+  static const int _after = 2;
+
+  /// Loads the place, the services of the link and the days to offer, also
+  /// to try again.
+  Future<void> load() async {
+    emit(const WaitlistState.loading());
+    final Place place;
+    switch (await _places.getPlace(slug)) {
+      case Success(:final value):
+        place = value;
+      case Failure(:final failure):
+        if (!isClosed) emit(WaitlistState.failure(failure));
+        return;
+    }
+    if (isClosed) return;
+    final List<Service> services;
+    switch (await _places.getServices(place.id)) {
+      case Success(:final value):
+        services = value;
+      case Failure(:final failure):
+        if (!isClosed) emit(WaitlistState.failure(failure));
+        return;
+    }
+    if (isClosed) return;
+    final choices = [
+      for (final code in serviceCodes) ?ServiceChoice.fromCode(code, services),
+    ];
+    if (choices.isEmpty) {
+      emit(const WaitlistState.failure(NotFoundFailure()));
+      return;
+    }
+    final draft = BookingDraft(
+      place: place,
+      lines: [for (final choice in choices) BookingLine(choice: choice)],
+    );
+    final day = ZonedDateTime.fromUtc(dayUtc, place.timeZone).startOfDay();
+    final MonthAvailability month;
+    switch (await _availability.daysWithSlots(
+      draft,
+      year: day.year,
+      month: day.month,
+    )) {
+      case Success(:final value):
+        month = value;
+      case Failure(:final failure):
+        if (!isClosed) emit(WaitlistState.failure(failure));
+        return;
+    }
+    if (isClosed) return;
+    emit(
+      WaitlistState.ready(
+        draft: draft,
+        dayOptions: _options(month, day),
+        days: [day],
+        periods: const [DayPart.morning, DayPart.afternoon],
+      ),
+    );
+  }
+
+  /// Marks or unmarks a day.
+  void toggleDay(ZonedDateTime day) {
+    final current = state;
+    if (current is! WaitlistReady || current.submitting) return;
+    final days = [...current.days];
+    if (!days.remove(day)) days.add(day);
+    emit(current.copyWith(days: days, failure: null));
+  }
+
+  /// Marks or unmarks a part of the day.
+  void togglePeriod(DayPart period) {
+    final current = state;
+    if (current is! WaitlistReady || current.submitting) return;
+    final periods = [...current.periods];
+    if (!periods.remove(period)) periods.add(period);
+    emit(current.copyWith(periods: periods, failure: null));
+  }
+
+  /// "Entrar na lista de espera".
+  Future<WaitlistJoin> join() async {
+    final before = state;
+    if (before is! WaitlistReady || before.submitting || !before.canJoin) {
+      return WaitlistJoin.ignored;
+    }
+    emit(before.copyWith(submitting: true, failure: null));
+    final result = await _booking.joinWaitlist(
+      WaitlistRequest(
+        draft: before.draft,
+        days: before.days,
+        periods: before.periods,
+      ),
+    );
+    if (isClosed) return WaitlistJoin.ignored;
+    switch (result) {
+      case Success():
+        emit(const WaitlistState.done());
+        return WaitlistJoin.done;
+      case Failure(failure: UnauthenticatedFailure()):
+        emit(before.copyWith(submitting: false));
+        return WaitlistJoin.needsSignIn;
+      case Failure(:final failure):
+        emit(before.copyWith(submitting: false, failure: failure));
+        return WaitlistJoin.failed;
+    }
+  }
+
+  /// [day] and the open days of [month] around it, in order.
+  static List<ZonedDateTime> _options(
+    MonthAvailability month,
+    ZonedDateTime day,
+  ) {
+    final open = [
+      for (final entry in month.days)
+        if (entry.level != AvailabilityLevel.closed) entry.day,
+    ];
+    final before = [
+      for (final other in open)
+        if (other.isBefore(day)) other,
+    ];
+    final after = [
+      for (final other in open)
+        if (other.isAfter(day)) other,
+    ];
+    return [
+      ...before.skip(before.length > _before ? before.length - _before : 0),
+      day,
+      ...after.take(_after),
+    ];
+  }
+}

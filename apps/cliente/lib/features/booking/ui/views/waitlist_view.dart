@@ -1,0 +1,377 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/app/l10n/failure_messages.dart';
+import 'package:horelia_cliente/app/l10n/formatters.dart';
+import 'package:horelia_cliente/app/l10n/schedule_formatters.dart';
+import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
+import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
+import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
+import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
+import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
+import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+
+/// Lista de espera (CLI-36): the days and parts of the day that work, for
+/// the same services, when the day she wanted is full.
+class WaitlistView extends StatelessWidget {
+  const WaitlistView({
+    required this.slug,
+    required this.services,
+    required this.dayUtc,
+    super.key,
+  });
+
+  final String slug;
+
+  /// One `ServiceChoice.code` for each service she wants.
+  final List<String> services;
+
+  /// Any instant of the day she wanted.
+  final DateTime dayUtc;
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) {
+      final viewModel = getIt<WaitlistViewModel>(
+        param1: (slug: slug, serviceCodes: services, dayUtc: dayUtc),
+      );
+      unawaited(viewModel.load());
+      return viewModel;
+    },
+    child: WaitlistContent(slug: slug),
+  );
+}
+
+class WaitlistContent extends StatelessWidget {
+  const WaitlistContent({required this.slug, super.key});
+
+  final String slug;
+
+  void _back(BuildContext context) =>
+      context.canPop() ? context.pop() : PlaceRoute(slug: slug).go(context);
+
+  Future<void> _join(BuildContext context) async {
+    final outcome = await context.read<WaitlistViewModel>().join();
+    if (!context.mounted || outcome != WaitlistJoin.needsSignIn) return;
+    // A guest signs in over this screen and comes back to it as she left it.
+    unawaited(const SignInRoute().push<void>(context));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BlocConsumer<WaitlistViewModel, WaitlistState>(
+      listenWhen: (before, now) => now is WaitlistDone,
+      listener: (context, state) {
+        // On the list: Agendamentos shows it under "Na lista de espera".
+        HToast.show(context, message: l10n.waitlistJoined);
+        const AppointmentsRoute().go(context);
+      },
+      builder: (context, state) => Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: switch (state) {
+            WaitlistInitial() || WaitlistLoading() || WaitlistDone() => _plain(
+              context,
+              Center(child: HBrandLoader(semanticLabel: l10n.loading)),
+            ),
+            WaitlistFailure(:final failure) => _plain(
+              context,
+              Center(
+                child: SingleChildScrollView(
+                  child: _failure(context, l10n, failure),
+                ),
+              ),
+            ),
+            WaitlistReady() => Column(
+              children: [
+                BookingHeader(
+                  place: state.draft.place,
+                  onBack: () => _back(context),
+                ),
+                Expanded(child: _Form(state: state)),
+              ],
+            ),
+          },
+        ),
+        bottomNavigationBar: state is WaitlistReady
+            ? HActionBar(
+                children: [
+                  Expanded(
+                    child: HButton.primary(
+                      label: state.submitting
+                          ? l10n.waitlistJoining
+                          : l10n.waitlistJoin,
+                      expand: true,
+                      loading: state.submitting,
+                      onPressed: state.canJoin
+                          ? () => unawaited(_join(context))
+                          : null,
+                    ),
+                  ),
+                ],
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget _plain(BuildContext context, Widget child) => Column(
+    children: [
+      SizedBox(
+        height: HoreliaSizes.topBar,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: HoreliaSpacing.s8),
+            child: HIconButton(
+              icon: HoreliaIcons.back,
+              label: AppLocalizations.of(context).back,
+              onPressed: () => _back(context),
+            ),
+          ),
+        ),
+      ),
+      Expanded(child: child),
+    ],
+  );
+
+  Widget _failure(
+    BuildContext context,
+    AppLocalizations l10n,
+    AppFailure failure,
+  ) {
+    if (failure is NotFoundFailure) {
+      return HStateView(
+        icon: HoreliaIcons.place,
+        title: l10n.bookingPlaceMissingTitle,
+        message: l10n.bookingPlaceMissingMessage,
+        actionLabel: l10n.bookingSeePlaces,
+        onAction: () => const DiscoverRoute().go(context),
+      );
+    }
+    final message = failureMessage(l10n, failure);
+    return HStateView(
+      icon: message.icon,
+      title: message.title,
+      message: message.message,
+      actionLabel: l10n.tryAgain,
+      onAction: context.read<WaitlistViewModel>().load,
+    );
+  }
+}
+
+class _Form extends StatelessWidget {
+  const _Form({required this.state});
+
+  final WaitlistReady state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = HoreliaColors.of(context);
+    final viewModel = context.read<WaitlistViewModel>();
+    final failure = state.failure;
+    final label = HoreliaTextStyles.body.copyWith(
+      color: colors.muted,
+      fontWeight: FontWeight.w600,
+    );
+    final card = BoxDecoration(
+      color: colors.surface,
+      borderRadius: HoreliaRadii.cardRadius,
+      boxShadow: HoreliaShadows.soft,
+    );
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        HoreliaSpacing.listMargin,
+        HoreliaSpacing.s12,
+        HoreliaSpacing.listMargin,
+        HoreliaSpacing.s24,
+      ),
+      children: [
+        BookingTitle(l10n.waitlistTitle),
+        const SizedBox(height: HoreliaSpacing.s8),
+        Text(
+          l10n.waitlistLead,
+          style: HoreliaTextStyles.bodyLg.copyWith(color: colors.ink),
+        ),
+        const SizedBox(height: HoreliaSpacing.s16),
+        DecoratedBox(
+          decoration: card,
+          child: Padding(
+            padding: const EdgeInsets.all(HoreliaSpacing.s16),
+            child: Column(
+              spacing: HoreliaSpacing.s12,
+              children: [
+                for (final (index, text) in [
+                  l10n.waitlistStep1,
+                  l10n.waitlistStep2,
+                  l10n.waitlistStep3,
+                ].indexed)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: HoreliaSpacing.s12,
+                    children: [
+                      Container(
+                        width: 24,
+                        height: 24,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: colors.babyPink,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${index + 1}',
+                          textScaler: TextScaler.noScaling,
+                          style: HoreliaTextStyles.caption.copyWith(
+                            color: colors.plum,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          text,
+                          style: HoreliaTextStyles.body.copyWith(
+                            color: colors.ink,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: HoreliaSpacing.s20),
+        Semantics(header: true, child: Text(l10n.waitlistDays, style: label)),
+        const SizedBox(height: HoreliaSpacing.s8),
+        Wrap(
+          spacing: HoreliaSpacing.s8,
+          runSpacing: HoreliaSpacing.s4,
+          children: [
+            for (final day in state.dayOptions)
+              HChip(
+                label: l10n.waitlistDayChip(
+                  capitalize(l10n.weekdayShort('d${day.weekday}')),
+                  day.day,
+                ),
+                selected: state.days.contains(day),
+                onPressed: () => viewModel.toggleDay(day),
+              ),
+          ],
+        ),
+        const SizedBox(height: HoreliaSpacing.s16),
+        Semantics(
+          header: true,
+          child: Text(l10n.waitlistPeriods, style: label),
+        ),
+        const SizedBox(height: HoreliaSpacing.s8),
+        Wrap(
+          spacing: HoreliaSpacing.s8,
+          runSpacing: HoreliaSpacing.s4,
+          children: [
+            for (final period in DayPart.values)
+              HChip(
+                label: l10n.periodTitle(period.name),
+                selected: state.periods.contains(period),
+                onPressed: () => viewModel.togglePeriod(period),
+              ),
+          ],
+        ),
+        if (!state.canJoin) ...[
+          const SizedBox(height: HoreliaSpacing.s8),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.waitlistNeedsChoice,
+              style: HoreliaTextStyles.body.copyWith(color: colors.muted),
+            ),
+          ),
+        ],
+        const SizedBox(height: HoreliaSpacing.s16),
+        Semantics(
+          header: true,
+          child: Text(l10n.waitlistRequest, style: label),
+        ),
+        const SizedBox(height: HoreliaSpacing.s8),
+        DecoratedBox(
+          decoration: card,
+          child: Column(
+            children: [
+              _RequestLine(
+                icon: HoreliaIcons.list,
+                text: formatList([
+                  for (final line in state.draft.lines)
+                    line.choice.service.name,
+                ], l10n.listAnd),
+                strong: true,
+              ),
+              Divider(height: 1, thickness: 1, color: colors.line),
+              _RequestLine(
+                icon: HoreliaIcons.notification,
+                text: l10n.waitlistChannels,
+              ),
+            ],
+          ),
+        ),
+        if (failure != null) ...[
+          const SizedBox(height: HoreliaSpacing.s12),
+          actionFailureNotice(
+            l10n,
+            failure,
+            lead: l10n.waitlistJoinFailedLead,
+            message: l10n.appointmentTryAgainSoon,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _RequestLine extends StatelessWidget {
+  const _RequestLine({
+    required this.icon,
+    required this.text,
+    this.strong = false,
+  });
+
+  final IconData icon;
+  final String text;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: HoreliaSpacing.s16,
+        vertical: HoreliaSpacing.s14,
+      ),
+      child: Row(
+        spacing: HoreliaSpacing.s14,
+        children: [
+          ExcludeSemantics(
+            child: Icon(icon, size: HoreliaSizes.iconMd, color: colors.plum),
+          ),
+          Expanded(
+            child: Text(
+              text,
+              style: HoreliaTextStyles.body.copyWith(
+                color: strong ? colors.plum : colors.ink,
+                fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

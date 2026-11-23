@@ -7,6 +7,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/upcoming_appointments.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -29,6 +30,28 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
 
   @override
   Stream<void> watchChanges() => _changes.stream;
+
+  DemoAppointments get _data =>
+      _demo.memory(() => DemoAppointments(_demo.clock.nowUtc()));
+
+  int _created = 0;
+
+  /// An id for what the demonstration creates, such as a booking.
+  String newId(String prefix) => '$prefix-${++_created}';
+
+  /// Keeps an appointment the demonstration booking created (flow D) and
+  /// tells the screens.
+  void addBooked(Appointment appointment) {
+    _data.appointments.add(appointment);
+    _changes.add(null);
+  }
+
+  /// Keeps the days the client joined the waitlist for (CLI-36) and tells
+  /// the screens.
+  void addWaitlist(Iterable<WaitlistItem> items) {
+    _data.waitlist.addAll(items);
+    _changes.add(null);
+  }
 
   @override
   Future<Result<UpcomingAppointments>> upcoming() => _answer((data) {

@@ -19,6 +19,8 @@ List<RouteBase> get $appRoutes => [
   $professionalRoute,
   $portfolioRoute,
   $bookingRoute,
+  $waitlistRoute,
+  $bookingDoneRoute,
   $notificationsRoute,
   $appointmentRoute,
   $rescheduleRoute,
@@ -490,6 +492,78 @@ bool _$iterablesEqual<T>(Iterable<T>? iterable1, Iterable<T>? iterable2) {
     if (!hasNext1) return true;
     if (iterator1.current != iterator2.current) return false;
   }
+}
+
+RouteBase get $waitlistRoute => GoRouteData.$route(
+  path: '/places/:slug/book/waitlist',
+  hasOverriddenOnExit: false,
+  factory: $WaitlistRoute._fromState,
+);
+
+mixin $WaitlistRoute on GoRouteData {
+  static WaitlistRoute _fromState(GoRouterState state) => WaitlistRoute(
+    slug: state.pathParameters['slug']!,
+    day: state.uri.queryParameters['day']!,
+    services:
+        state.uri.queryParametersAll['services']?.map((e) => e).toList() ??
+        const [],
+  );
+
+  WaitlistRoute get _self => this as WaitlistRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/places/${Uri.encodeComponent(_self.slug)}/book/waitlist',
+    queryParams: {
+      'day': _self.day,
+      if (!_$iterablesEqual(_self.services, const []))
+        'services': _self.services.map((e) => e).toList(),
+    },
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $bookingDoneRoute => GoRouteData.$route(
+  path: '/appointments/:id/booked',
+  hasOverriddenOnExit: false,
+  factory: $BookingDoneRoute._fromState,
+);
+
+mixin $BookingDoneRoute on GoRouteData {
+  static BookingDoneRoute _fromState(GoRouterState state) =>
+      BookingDoneRoute(id: state.pathParameters['id']!);
+
+  BookingDoneRoute get _self => this as BookingDoneRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/appointments/${Uri.encodeComponent(_self.id)}/booked',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
 }
 
 RouteBase get $notificationsRoute => GoRouteData.$route(

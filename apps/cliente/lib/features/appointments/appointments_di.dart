@@ -19,13 +19,14 @@ import 'package:horelia_cliente/features/appointments/ui/view_models/review_view
 /// already has as the second parameter, so they do not load it again.
 void registerAppointmentsFeature(GetIt getIt) {
   getIt
-    ..registerLazySingleton<AppointmentsRepository>(
+    // Under its own type too: the demonstration booking (flow D) adds what
+    // it books to the same memory.
+    ..registerLazySingleton<DemoAppointmentsRepository>(
       () => DemoAppointmentsRepository(getIt<DemoController>()),
-      dispose: (repository) async {
-        if (repository is DemoAppointmentsRepository) {
-          await repository.dispose();
-        }
-      },
+      dispose: (repository) => repository.dispose(),
+    )
+    ..registerLazySingleton<AppointmentsRepository>(
+      () => getIt<DemoAppointmentsRepository>(),
     )
     ..registerFactoryParam<AppointmentsViewModel, AppointmentsTab, void>(
       (tab, _) => AppointmentsViewModel(getIt(), getIt(), tab: tab),

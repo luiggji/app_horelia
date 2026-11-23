@@ -64,7 +64,14 @@ extension PumpRouted on WidgetTester {
           builder: (_, state) =>
               stand('appointment ${state.pathParameters['id']}'),
         ),
-        for (final step in const ['reschedule', 'review', 'cancel', 'reminder'])
+        for (final step in const [
+          'reschedule',
+          'review',
+          'cancel',
+          'reminder',
+          // Right after a booking (flow D).
+          'booked',
+        ])
           GoRoute(
             path: '/appointments/:id/$step',
             builder: (_, state) => stand('$step ${state.pathParameters['id']}'),
@@ -139,6 +146,10 @@ extension PumpRouted on WidgetTester {
         GoRoute(
           path: '/places/:slug/book',
           builder: (_, state) => stand('book ${state.uri.query}'),
+        ),
+        GoRoute(
+          path: '/places/:slug/book/waitlist',
+          builder: (_, state) => stand('waitlist ${state.uri.query}'),
         ),
       ],
     );

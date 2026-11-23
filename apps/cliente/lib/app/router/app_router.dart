@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/shell/app_shell.dart';
-import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointment_detail_view.dart';
@@ -13,6 +12,9 @@ import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart'
 import 'package:horelia_cliente/features/auth/ui/views/code_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
+import 'package:horelia_cliente/features/booking/ui/views/booking_done_view.dart';
+import 'package:horelia_cliente/features/booking/ui/views/booking_view.dart';
+import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
@@ -37,7 +39,6 @@ import 'package:horelia_cliente/features/profile/ui/views/privacy_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_topic_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_view.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
-import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -253,10 +254,10 @@ class PortfolioRoute extends GoRouteData with $PortfolioRoute {
   );
 }
 
-/// Booking at a place: `/places/<slug>/book?services=<code>&professional=`.
-/// Each of [services] is a `ServiceChoice.code` (the service with its
-/// option and extras); [professional] is who the client chose, when she
-/// chose. A placeholder until flow D of spec 002 (CLI-30 to CLI-37).
+/// Booking at a place (CLI-30 to CLI-33 and CLI-37):
+/// `/places/<slug>/book?services=<code>&professional=`. Each of [services]
+/// is a `ServiceChoice.code` (the service with its option and extras);
+/// [professional] is who the client chose, when she chose.
 @TypedGoRoute<BookingRoute>(path: '/places/:slug/book')
 class BookingRoute extends GoRouteData with $BookingRoute {
   const BookingRoute({
@@ -271,7 +272,47 @@ class BookingRoute extends GoRouteData with $BookingRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      ComingSoonScreen(title: AppLocalizations.of(context).bookingSoonTitle);
+      BookingView(slug: slug, services: services, professionalId: professional);
+}
+
+/// Lista de espera (CLI-36): `/places/<slug>/book/waitlist?services=&day=`.
+/// [day] is any instant of the day she wanted, in UTC (ISO 8601); a link
+/// without a valid day opens the booking instead.
+@TypedGoRoute<WaitlistRoute>(path: '/places/:slug/book/waitlist')
+class WaitlistRoute extends GoRouteData with $WaitlistRoute {
+  const WaitlistRoute({
+    required this.slug,
+    required this.day,
+    this.services = const [],
+  });
+
+  final String slug;
+  final String day;
+  final List<String> services;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      switch (DateTime.tryParse(day)) {
+        final parsed? => WaitlistView(
+          slug: slug,
+          services: services,
+          dayUtc: parsed.toUtc(),
+        ),
+        null => BookingView(slug: slug, services: services),
+      };
+}
+
+/// Horário marcado and Pedido enviado (CLI-35): `/appointments/<id>/booked`,
+/// right after a booking.
+@TypedGoRoute<BookingDoneRoute>(path: '/appointments/:id/booked')
+class BookingDoneRoute extends GoRouteData with $BookingDoneRoute {
+  const BookingDoneRoute({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      BookingDoneView(id: id);
 }
 
 /// Notificações (CLI-51), over the tabs.

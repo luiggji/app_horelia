@@ -2087,9 +2087,385 @@
       }
     }
   },
-  "bookingSoonTitle": "Agendar",
-  "@bookingSoonTitle": {
-    "description": "Título provisório do agendamento, até o fluxo D."
+  "bookingStep": "Passo {step} de {count}",
+  "@bookingStep": {
+    "description": "CLI-30 a CLI-33, topo: \"Passo 1 de 3\".",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingProgressLabel": "Passo {step} de {count}: {title}",
+  "@bookingProgressLabel": {
+    "description": "CLI-30 a CLI-33, o passo para leitor de tela.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingWhoTitle": "Com quem?",
+  "@bookingWhoTitle": {
+    "description": "CLI-30, título."
+  },
+  "bookingServiceCount": "Serviço {index} de {count}",
+  "@bookingServiceCount": {
+    "description": "CLI-30, etiqueta quando há mais de um serviço.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingNoPreference": "Sem preferência",
+  "@bookingNoPreference": {
+    "description": "CLI-30, opção sem escolher profissional."
+  },
+  "bookingNoPreferenceHint": "O primeiro horário livre",
+  "@bookingNoPreferenceHint": {
+    "description": "CLI-30, apoio de \"Sem preferência\"."
+  },
+  "bookingChooseProfessional": "Ou escolha quem atende",
+  "@bookingChooseProfessional": {
+    "description": "CLI-30, título da lista de profissionais."
+  },
+  "bookingWithNoPreference": "sem preferência",
+  "@bookingWithNoPreference": {
+    "description": "CLI-30, rodapé, sem profissional escolhida."
+  },
+  "bookingWith": "com {name}",
+  "@bookingWith": {
+    "description": "CLI-30, rodapé: \"com Ana Paula\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingContinue": "Continuar",
+  "@bookingContinue": {
+    "description": "CLI-30 e CLI-31, botão."
+  },
+  "bookingWhenTitle": "Quando fica bom?",
+  "@bookingWhenTitle": {
+    "description": "CLI-31, título."
+  },
+  "bookingEndsAt": "Termina às {time}",
+  "@bookingEndsAt": {
+    "description": "CLI-31, rodapé: \"Termina às 17:00\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingDayFullMessage": "Todos os horários deste dia já foram reservados. Estes são os mais próximos:",
+  "@bookingDayFullMessage": {
+    "description": "CLI-32, texto do dia lotado."
+  },
+  "bookingDayFullAlone": "Todos os horários deste dia já foram reservados. Escolha outro dia ou entre na lista de espera.",
+  "@bookingDayFullAlone": {
+    "description": "CLI-32, dia lotado sem horário próximo para sugerir."
+  },
+  "bookingChoose": "Escolher",
+  "@bookingChoose": {
+    "description": "CLI-32 e CLI-37, botão de um horário sugerido."
+  },
+  "bookingChooseLabel": "Escolher {when}",
+  "@bookingChooseLabel": {
+    "description": "CLI-32 e CLI-37, botão para leitor de tela: \"Escolher sexta, 13 nov · 15:00\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingJoinWaitlistOf": "Entrar na lista de espera de {weekday}",
+  "@bookingJoinWaitlistOf": {
+    "description": "CLI-32, botão: \"Entrar na lista de espera de sábado\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingCalendarFailedLead": "Não foi possível carregar o calendário.",
+  "@bookingCalendarFailedLead": {
+    "description": "CLI-31, aviso de erro."
+  },
+  "bookingReviewTitle": "Confira e confirme",
+  "@bookingReviewTitle": {
+    "description": "CLI-33, título."
+  },
+  "bookingTimeRange": "Das {start} às {end}",
+  "@bookingTimeRange": {
+    "description": "CLI-33: \"Das 15:00 às 17:00\".",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingChangeTime": "Trocar",
+  "@bookingChangeTime": {
+    "description": "CLI-33, link para trocar o dia e o horário."
+  },
+  "bookingChangeTimeLabel": "Trocar o dia e o horário",
+  "@bookingChangeTimeLabel": {
+    "description": "CLI-33, link para leitor de tela."
+  },
+  "bookingLineDetail": "{who} · {duration}",
+  "@bookingLineDetail": {
+    "description": "CLI-33, linha de um serviço: \"Ana Paula · 45 min\".",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingTotal": "Total",
+  "@bookingTotal": {
+    "description": "CLI-33."
+  },
+  "bookingPayAtPlace": "Você paga no salão, depois do atendimento",
+  "@bookingPayAtPlace": {
+    "description": "CLI-33, apoio do total."
+  },
+  "bookingNoteLabel": "Quer avisar algo ao salão?",
+  "@bookingNoteLabel": {
+    "description": "CLI-33, rótulo do recado."
+  },
+  "bookingNoteOptional": "(opcional)",
+  "@bookingNoteOptional": {
+    "description": "CLI-33, ao lado do rótulo do recado."
+  },
+  "bookingNoteHint": "Ex.: tenho alergia a acetona",
+  "@bookingNoteHint": {
+    "description": "CLI-33, exemplo dentro do campo do recado."
+  },
+  "bookingCancelPolicy": "Você pode cancelar ou remarcar pelo app até {hours} h antes.",
+  "@bookingCancelPolicy": {
+    "description": "CLI-33, prazo do salão.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingConfirm": "Confirmar agendamento",
+  "@bookingConfirm": {
+    "description": "CLI-33, botão."
+  },
+  "bookingConfirming": "Confirmando…",
+  "@bookingConfirming": {
+    "description": "CLI-33, botão enquanto agenda."
+  },
+  "bookingFailedLead": "Não foi possível agendar.",
+  "@bookingFailedLead": {
+    "description": "CLI-33, aviso de erro."
+  },
+  "bookingDoneTitle": "Horário marcado!",
+  "@bookingDoneTitle": {
+    "description": "CLI-35, título."
+  },
+  "bookingDoneMessage": "{place} já sabe que você vem.",
+  "@bookingDoneMessage": {
+    "description": "CLI-35: \"Studio Bela Flor já sabe que você vem.\"",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingPendingTitle": "Pedido enviado",
+  "@bookingPendingTitle": {
+    "description": "CLI-35, salão que confirma à mão."
+  },
+  "bookingPendingMessage": "Este salão confirma cada horário. Avisamos você assim que ele responder.",
+  "@bookingPendingMessage": {
+    "description": "CLI-35, salão que confirma à mão."
+  },
+  "bookingPendingStatus": "Aguardando o salão confirmar",
+  "@bookingPendingStatus": {
+    "description": "CLI-35, etiqueta do pedido."
+  },
+  "bookingPendingHold": "O horário fica reservado para você enquanto o salão responde.",
+  "@bookingPendingHold": {
+    "description": "CLI-35, aviso do pedido."
+  },
+  "bookingAddToCalendar": "Pôr no calendário",
+  "@bookingAddToCalendar": {
+    "description": "CLI-35, link."
+  },
+  "bookingTakenTitle": "Esse horário acabou de ser reservado",
+  "@bookingTakenTitle": {
+    "description": "CLI-37, título."
+  },
+  "bookingTakenMessage": "Outra cliente confirmou as {time} de {weekday} um instante antes. Nada foi marcado no seu nome.",
+  "@bookingTakenMessage": {
+    "description": "CLI-37: \"as 15:00 de sexta\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingNearest": "Horários mais próximos",
+  "@bookingNearest": {
+    "description": "CLI-37, título da lista."
+  },
+  "bookingSameDay": "Mesmo dia, mesma equipe",
+  "@bookingSameDay": {
+    "description": "CLI-37, apoio de um horário no mesmo dia."
+  },
+  "bookingSameTimeLater": "Mesma hora, {days, plural, =1{um dia depois} other{{days} dias depois}}",
+  "@bookingSameTimeLater": {
+    "description": "CLI-37, apoio de um horário na mesma hora de outro dia.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingDaysLater": "{days, plural, =1{Um dia depois} other{{days} dias depois}}",
+  "@bookingDaysLater": {
+    "description": "CLI-32 e CLI-37, apoio de um horário em outro dia.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingDaysEarlier": "{days, plural, =1{Um dia antes} other{{days} dias antes}}",
+  "@bookingDaysEarlier": {
+    "description": "CLI-32, apoio de um horário num dia anterior.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingNoAlternatives": "Não achamos outro horário perto deste. Veja o calendário.",
+  "@bookingNoAlternatives": {
+    "description": "CLI-37, sem horário para sugerir."
+  },
+  "bookingSeeAllTimes": "Ver todos os horários",
+  "@bookingSeeAllTimes": {
+    "description": "CLI-37, botão."
+  },
+  "bookingNoServicesTitle": "Escolha um serviço para começar",
+  "@bookingNoServicesTitle": {
+    "description": "Agendar sem serviço escolhido."
+  },
+  "bookingNoServicesMessage": "Veja os serviços do salão e toque no + do que você quer agendar.",
+  "@bookingNoServicesMessage": {
+    "description": "Agendar sem serviço escolhido."
+  },
+  "bookingSeeServices": "Ver serviços",
+  "@bookingSeeServices": {
+    "description": "Agendar sem serviço escolhido, botão."
+  },
+  "bookingPlaceMissingTitle": "Não achamos este salão",
+  "@bookingPlaceMissingTitle": {
+    "description": "Agendar num salão que não existe mais."
+  },
+  "bookingPlaceMissingMessage": "Ele pode ter saído da Horélia. Veja outros lugares perto de você.",
+  "@bookingPlaceMissingMessage": {
+    "description": "Agendar num salão que não existe mais."
+  },
+  "bookingSeePlaces": "Ver lugares",
+  "@bookingSeePlaces": {
+    "description": "Agendar num salão que não existe mais, botão."
+  },
+  "waitlistTitle": "Lista de espera",
+  "@waitlistTitle": {
+    "description": "CLI-36, título."
+  },
+  "waitlistLead": "Se abrir uma vaga, você fica sabendo na hora.",
+  "@waitlistLead": {
+    "description": "CLI-36, subtítulo."
+  },
+  "waitlistStep1": "Marque os dias e os períodos que servem para você.",
+  "@waitlistStep1": {
+    "description": "CLI-36, passo 1."
+  },
+  "waitlistStep2": "Quando alguém cancelar, avisamos quem está na lista.",
+  "@waitlistStep2": {
+    "description": "CLI-36, passo 2."
+  },
+  "waitlistStep3": "Quem confirmar primeiro fica com a vaga.",
+  "@waitlistStep3": {
+    "description": "CLI-36, passo 3."
+  },
+  "waitlistDays": "Dias que servem",
+  "@waitlistDays": {
+    "description": "CLI-36, título dos dias."
+  },
+  "waitlistPeriods": "Períodos",
+  "@waitlistPeriods": {
+    "description": "CLI-36, título dos períodos."
+  },
+  "waitlistRequest": "Seu pedido",
+  "@waitlistRequest": {
+    "description": "CLI-36, título do resumo."
+  },
+  "waitlistChannels": "Aviso pela notificação do app e pelo WhatsApp",
+  "@waitlistChannels": {
+    "description": "CLI-36, por onde chega o aviso."
+  },
+  "waitlistJoin": "Entrar na lista de espera",
+  "@waitlistJoin": {
+    "description": "CLI-36 e CLI-37, botão e link."
+  },
+  "waitlistJoining": "Entrando na lista…",
+  "@waitlistJoining": {
+    "description": "CLI-36, botão enquanto envia."
+  },
+  "waitlistJoined": "Pronto: você está na lista de espera.",
+  "@waitlistJoined": {
+    "description": "CLI-36, aviso rápido depois de entrar."
+  },
+  "waitlistJoinFailedLead": "Não foi possível entrar na lista.",
+  "@waitlistJoinFailedLead": {
+    "description": "CLI-36, aviso de erro."
+  },
+  "waitlistNeedsChoice": "Marque pelo menos um dia e um período.",
+  "@waitlistNeedsChoice": {
+    "description": "CLI-36, apoio com nada marcado."
+  },
+  "waitlistDayChip": "{weekday}, {day}",
+  "@waitlistDayChip": {
+    "description": "CLI-36, dia: \"Sáb, 14\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
   },
   "comingSoonScreen": "Esta parte do app chega em breve.",
   "@comingSoonScreen": {

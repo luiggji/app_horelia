@@ -1,0 +1,279 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
+import 'package:horelia_cliente/features/booking/booking_di.dart';
+import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
+import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
+import 'package:horelia_cliente/features/booking/ui/views/booking_done_view.dart';
+import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/flow_c_fixtures.dart';
+import '../../../../helpers/flow_d_fixtures.dart';
+import '../../../../helpers/flow_e_fixtures.dart';
+import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/pump_routed.dart';
+
+class _Detail extends MockCubit<AppointmentDetailState>
+    implements AppointmentDetailViewModel;
+
+class _Waitlist extends MockCubit<WaitlistState> implements WaitlistViewModel;
+
+void main() {
+  const offline = NetworkFailure();
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  tearDown(getIt.reset);
+
+  group('the result of a booking (CLI-35)', () {
+    late _Detail viewModel;
+    final booked = appointmentAt(november(13, 15), id: 'novo');
+
+    void show(AppointmentDetailState state) =>
+        when(() => viewModel.state).thenReturn(state);
+
+    setUp(() {
+      viewModel = _Detail();
+      show(AppointmentDetailState.success(appointment: booked));
+      when(() => viewModel.load()).thenAnswer((_) async {});
+      getIt.registerFactoryParam<AppointmentDetailViewModel, String, void>(
+        (_, _) => viewModel,
+      );
+    });
+
+    Future<GoRouter> open(WidgetTester tester) =>
+        tester.pumpRouted(const BookingDoneView(id: 'novo'));
+
+    testWidgets('loads the appointment and waits for it', (tester) async {
+      show(const AppointmentDetailState.loading());
+      await open(tester);
+
+      verify(() => viewModel.load()).called(1);
+      expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+    });
+
+    testWidgets('offers to try again, or the list when it is not hers', (
+      tester,
+    ) async {
+      show(const AppointmentDetailState.failure(offline));
+      await open(tester);
+      clearInteractions(viewModel);
+      await tap(tester, find.text(l10n.tryAgain));
+      verify(() => viewModel.load()).called(1);
+
+      show(const AppointmentDetailState.failure(NotFoundFailure()));
+      await tester.pumpWidget(const SizedBox());
+      final router = await open(tester);
+      expect(find.text(l10n.appointmentNotFoundTitle), findsOneWidget);
+      await tap(tester, find.text(l10n.appointmentsSeeMine));
+      expect(router.uri.path, '/appointments');
+    });
+
+    testWidgets('says the time is booked, with the ticket and the reminder', (
+      tester,
+    ) async {
+      final router = await open(tester);
+
+      expect(find.text(l10n.bookingDoneTitle), findsOneWidget);
+      expect(
+        find.text(l10n.bookingDoneMessage('Studio Bela Flor')),
+        findsOneWidget,
+      );
+      expect(find.text('13 de novembro'), findsOneWidget);
+      expect(find.text(l10n.bookingPendingStatus), findsNothing);
+      expect(
+        find.bySemanticsLabel(l10n.appointmentReminderLabel('24 h antes')),
+        findsOneWidget,
+      );
+
+      await tap(tester, find.text(l10n.bookingAddToCalendar));
+      expect(find.text(l10n.demoOutsideApp), findsOneWidget);
+
+      await tap(tester, find.text(l10n.appointmentReminderChange));
+      expect(routeShown('reminder novo'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+
+      await tap(tester, find.text(l10n.appointmentDirections));
+      expect(routeShown('place ${booked.place.slug}'), findsOneWidget);
+    });
+
+    testWidgets('leads to Agendamentos and to Início', (tester) async {
+      var router = await open(tester);
+      await tap(tester, find.text(l10n.appointmentsSeeMine));
+      expect(router.uri.path, '/appointments');
+
+      await tester.pumpWidget(const SizedBox());
+      router = await open(tester);
+      await tap(tester, find.text(l10n.backToHome));
+      expect(router.uri.path, '/home');
+    });
+
+    testWidgets('says the request was sent at a place that confirms by '
+        'hand', (tester) async {
+      show(
+        AppointmentDetailState.success(
+          appointment: appointmentAt(
+            november(13, 15),
+            status: AppointmentStatus.pending,
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.bookingPendingTitle), findsOneWidget);
+      expect(find.text(l10n.bookingPendingMessage), findsOneWidget);
+      expect(find.text(l10n.bookingPendingStatus), findsOneWidget);
+      expect(find.text(l10n.bookingPendingHold), findsOneWidget);
+      expect(find.text(l10n.appointmentReminderChange), findsNothing);
+    });
+  });
+
+  group('the waitlist (CLI-36)', () {
+    late _Waitlist viewModel;
+    late WaitlistArgs? args;
+
+    void show(WaitlistState state) =>
+        when(() => viewModel.state).thenReturn(state);
+
+    setUp(() {
+      registerFallbackValue(november(14));
+      viewModel = _Waitlist();
+      args = null;
+      show(waitlistOfSaturday);
+      when(() => viewModel.load()).thenAnswer((_) async {});
+      when(() => viewModel.join()).thenAnswer((_) async => WaitlistJoin.failed);
+      getIt.registerFactoryParam<WaitlistViewModel, WaitlistArgs, void>((
+        given,
+        _,
+      ) {
+        args = given;
+        return viewModel;
+      });
+    });
+
+    Future<GoRouter> open(WidgetTester tester) => tester.pumpRouted(
+      WaitlistView(
+        slug: belaFlor.slug,
+        services: const ['escova', 'manicure'],
+        dayUtc: november(14).utc,
+      ),
+    );
+
+    testWidgets('loads what the link brings and waits for it', (tester) async {
+      show(const WaitlistState.loading());
+      await open(tester);
+
+      verify(() => viewModel.load()).called(1);
+      expect(args?.slug, belaFlor.slug);
+      expect(args?.serviceCodes, ['escova', 'manicure']);
+      expect(args?.dayUtc, november(14).utc);
+      expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+    });
+
+    testWidgets('offers to try again, or Descobrir when the place is gone', (
+      tester,
+    ) async {
+      show(const WaitlistState.failure(offline));
+      await open(tester);
+      clearInteractions(viewModel);
+      await tap(tester, find.text(l10n.tryAgain));
+      verify(() => viewModel.load()).called(1);
+
+      show(const WaitlistState.failure(NotFoundFailure()));
+      await tester.pumpWidget(const SizedBox());
+      final router = await open(tester);
+      await tap(tester, find.text(l10n.bookingSeePlaces));
+      expect(router.uri.path, '/discover');
+    });
+
+    testWidgets('marks days and parts of the day and joins', (tester) async {
+      await open(tester);
+
+      expect(find.text(l10n.waitlistTitle), findsOneWidget);
+      expect(find.text('Escova modelada e Manicure em gel'), findsOneWidget);
+      expect(
+        tester.widget<HChip>(find.widgetWithText(HChip, 'Sáb, 14')).selected,
+        isTrue,
+      );
+
+      await tap(tester, find.widgetWithText(HChip, 'Seg, 16'));
+      await tap(
+        tester,
+        find.widgetWithText(HChip, l10n.periodTitle('evening')),
+      );
+      await tap(tester, find.widgetWithText(HButton, l10n.waitlistJoin));
+
+      verify(() => viewModel.toggleDay(november(16))).called(1);
+      verify(() => viewModel.togglePeriod(DayPart.evening)).called(1);
+      verify(() => viewModel.join()).called(1);
+    });
+
+    testWidgets('asks for a day and a part of the day before joining', (
+      tester,
+    ) async {
+      show(waitlistOfSaturday.copyWith(periods: const []));
+      await open(tester);
+
+      expect(find.text(l10n.waitlistNeedsChoice), findsOneWidget);
+      expect(tester.widget<HButton>(find.byType(HButton)).onPressed, isNull);
+    });
+
+    testWidgets('shows why joining did not work, and the button busy', (
+      tester,
+    ) async {
+      show(waitlistOfSaturday.copyWith(failure: offline, submitting: true));
+      await open(tester);
+
+      expect(
+        find.textContaining(l10n.errorOfflineTitle, findRichText: true),
+        findsOneWidget,
+      );
+      expect(tester.widget<HButton>(find.byType(HButton)).loading, isTrue);
+    });
+
+    testWidgets('sends a guest to sign in over the list', (tester) async {
+      when(() => viewModel.join())
+          .thenAnswer((_) async => WaitlistJoin.needsSignIn);
+      await open(tester);
+
+      await tap(tester, find.widgetWithText(HButton, l10n.waitlistJoin));
+
+      expect(routeShown('sign-in'), findsOneWidget);
+    });
+
+    testWidgets('goes to Agendamentos once on the list', (tester) async {
+      whenListen(
+        viewModel,
+        Stream<WaitlistState>.value(const WaitlistState.done()),
+        initialState: waitlistOfSaturday,
+      );
+      final router = await open(tester);
+      await tester.pumpAndSettle();
+
+      expect(router.uri.path, '/appointments');
+    });
+
+    testWidgets('goes back to the place when opened by a link', (tester) async {
+      final router = await open(tester);
+
+      await tap(tester, find.byTooltip(l10n.back));
+
+      expect(router.uri.path, '/places/${belaFlor.slug}');
+    });
+  });
+}

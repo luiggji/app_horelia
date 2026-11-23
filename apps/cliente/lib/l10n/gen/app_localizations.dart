@@ -2620,11 +2620,419 @@ abstract class AppLocalizations {
   /// **'Tolerância de atraso: {minutes} min'**
   String policyLate(int minutes);
 
-  /// Título provisório do agendamento, até o fluxo D.
+  /// CLI-30 a CLI-33, topo: "Passo 1 de 3".
   ///
   /// In pt, this message translates to:
-  /// **'Agendar'**
-  String get bookingSoonTitle;
+  /// **'Passo {step} de {count}'**
+  String bookingStep(int step, int count);
+
+  /// CLI-30 a CLI-33, o passo para leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passo {step} de {count}: {title}'**
+  String bookingProgressLabel(int step, int count, String title);
+
+  /// CLI-30, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com quem?'**
+  String get bookingWhoTitle;
+
+  /// CLI-30, etiqueta quando há mais de um serviço.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço {index} de {count}'**
+  String bookingServiceCount(int index, int count);
+
+  /// CLI-30, opção sem escolher profissional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem preferência'**
+  String get bookingNoPreference;
+
+  /// CLI-30, apoio de "Sem preferência".
+  ///
+  /// In pt, this message translates to:
+  /// **'O primeiro horário livre'**
+  String get bookingNoPreferenceHint;
+
+  /// CLI-30, título da lista de profissionais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ou escolha quem atende'**
+  String get bookingChooseProfessional;
+
+  /// CLI-30, rodapé, sem profissional escolhida.
+  ///
+  /// In pt, this message translates to:
+  /// **'sem preferência'**
+  String get bookingWithNoPreference;
+
+  /// CLI-30, rodapé: "com Ana Paula".
+  ///
+  /// In pt, this message translates to:
+  /// **'com {name}'**
+  String bookingWith(String name);
+
+  /// CLI-30 e CLI-31, botão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get bookingContinue;
+
+  /// CLI-31, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando fica bom?'**
+  String get bookingWhenTitle;
+
+  /// CLI-31, rodapé: "Termina às 17:00".
+  ///
+  /// In pt, this message translates to:
+  /// **'Termina às {time}'**
+  String bookingEndsAt(String time);
+
+  /// CLI-32, texto do dia lotado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os horários deste dia já foram reservados. Estes são os mais próximos:'**
+  String get bookingDayFullMessage;
+
+  /// CLI-32, dia lotado sem horário próximo para sugerir.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os horários deste dia já foram reservados. Escolha outro dia ou entre na lista de espera.'**
+  String get bookingDayFullAlone;
+
+  /// CLI-32 e CLI-37, botão de um horário sugerido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher'**
+  String get bookingChoose;
+
+  /// CLI-32 e CLI-37, botão para leitor de tela: "Escolher sexta, 13 nov · 15:00".
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher {when}'**
+  String bookingChooseLabel(String when);
+
+  /// CLI-32, botão: "Entrar na lista de espera de sábado".
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar na lista de espera de {weekday}'**
+  String bookingJoinWaitlistOf(String weekday);
+
+  /// CLI-31, aviso de erro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar o calendário.'**
+  String get bookingCalendarFailedLead;
+
+  /// CLI-33, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira e confirme'**
+  String get bookingReviewTitle;
+
+  /// CLI-33: "Das 15:00 às 17:00".
+  ///
+  /// In pt, this message translates to:
+  /// **'Das {start} às {end}'**
+  String bookingTimeRange(String start, String end);
+
+  /// CLI-33, link para trocar o dia e o horário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get bookingChangeTime;
+
+  /// CLI-33, link para leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar o dia e o horário'**
+  String get bookingChangeTimeLabel;
+
+  /// CLI-33, linha de um serviço: "Ana Paula · 45 min".
+  ///
+  /// In pt, this message translates to:
+  /// **'{who} · {duration}'**
+  String bookingLineDetail(String who, String duration);
+
+  /// CLI-33.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total'**
+  String get bookingTotal;
+
+  /// CLI-33, apoio do total.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você paga no salão, depois do atendimento'**
+  String get bookingPayAtPlace;
+
+  /// CLI-33, rótulo do recado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quer avisar algo ao salão?'**
+  String get bookingNoteLabel;
+
+  /// CLI-33, ao lado do rótulo do recado.
+  ///
+  /// In pt, this message translates to:
+  /// **'(opcional)'**
+  String get bookingNoteOptional;
+
+  /// CLI-33, exemplo dentro do campo do recado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: tenho alergia a acetona'**
+  String get bookingNoteHint;
+
+  /// CLI-33, prazo do salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você pode cancelar ou remarcar pelo app até {hours} h antes.'**
+  String bookingCancelPolicy(int hours);
+
+  /// CLI-33, botão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar agendamento'**
+  String get bookingConfirm;
+
+  /// CLI-33, botão enquanto agenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmando…'**
+  String get bookingConfirming;
+
+  /// CLI-33, aviso de erro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível agendar.'**
+  String get bookingFailedLead;
+
+  /// CLI-35, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário marcado!'**
+  String get bookingDoneTitle;
+
+  /// CLI-35: "Studio Bela Flor já sabe que você vem."
+  ///
+  /// In pt, this message translates to:
+  /// **'{place} já sabe que você vem.'**
+  String bookingDoneMessage(String place);
+
+  /// CLI-35, salão que confirma à mão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido enviado'**
+  String get bookingPendingTitle;
+
+  /// CLI-35, salão que confirma à mão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este salão confirma cada horário. Avisamos você assim que ele responder.'**
+  String get bookingPendingMessage;
+
+  /// CLI-35, etiqueta do pedido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando o salão confirmar'**
+  String get bookingPendingStatus;
+
+  /// CLI-35, aviso do pedido.
+  ///
+  /// In pt, this message translates to:
+  /// **'O horário fica reservado para você enquanto o salão responde.'**
+  String get bookingPendingHold;
+
+  /// CLI-35, link.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pôr no calendário'**
+  String get bookingAddToCalendar;
+
+  /// CLI-37, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse horário acabou de ser reservado'**
+  String get bookingTakenTitle;
+
+  /// CLI-37: "as 15:00 de sexta".
+  ///
+  /// In pt, this message translates to:
+  /// **'Outra cliente confirmou as {time} de {weekday} um instante antes. Nada foi marcado no seu nome.'**
+  String bookingTakenMessage(String time, String weekday);
+
+  /// CLI-37, título da lista.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários mais próximos'**
+  String get bookingNearest;
+
+  /// CLI-37, apoio de um horário no mesmo dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mesmo dia, mesma equipe'**
+  String get bookingSameDay;
+
+  /// CLI-37, apoio de um horário na mesma hora de outro dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mesma hora, {days, plural, =1{um dia depois} other{{days} dias depois}}'**
+  String bookingSameTimeLater(int days);
+
+  /// CLI-32 e CLI-37, apoio de um horário em outro dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =1{Um dia depois} other{{days} dias depois}}'**
+  String bookingDaysLater(int days);
+
+  /// CLI-32, apoio de um horário num dia anterior.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =1{Um dia antes} other{{days} dias antes}}'**
+  String bookingDaysEarlier(int days);
+
+  /// CLI-37, sem horário para sugerir.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não achamos outro horário perto deste. Veja o calendário.'**
+  String get bookingNoAlternatives;
+
+  /// CLI-37, botão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todos os horários'**
+  String get bookingSeeAllTimes;
+
+  /// Agendar sem serviço escolhido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um serviço para começar'**
+  String get bookingNoServicesTitle;
+
+  /// Agendar sem serviço escolhido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja os serviços do salão e toque no + do que você quer agendar.'**
+  String get bookingNoServicesMessage;
+
+  /// Agendar sem serviço escolhido, botão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver serviços'**
+  String get bookingSeeServices;
+
+  /// Agendar num salão que não existe mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não achamos este salão'**
+  String get bookingPlaceMissingTitle;
+
+  /// Agendar num salão que não existe mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele pode ter saído da Horélia. Veja outros lugares perto de você.'**
+  String get bookingPlaceMissingMessage;
+
+  /// Agendar num salão que não existe mais, botão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver lugares'**
+  String get bookingSeePlaces;
+
+  /// CLI-36, título.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista de espera'**
+  String get waitlistTitle;
+
+  /// CLI-36, subtítulo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se abrir uma vaga, você fica sabendo na hora.'**
+  String get waitlistLead;
+
+  /// CLI-36, passo 1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque os dias e os períodos que servem para você.'**
+  String get waitlistStep1;
+
+  /// CLI-36, passo 2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando alguém cancelar, avisamos quem está na lista.'**
+  String get waitlistStep2;
+
+  /// CLI-36, passo 3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem confirmar primeiro fica com a vaga.'**
+  String get waitlistStep3;
+
+  /// CLI-36, título dos dias.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dias que servem'**
+  String get waitlistDays;
+
+  /// CLI-36, título dos períodos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Períodos'**
+  String get waitlistPeriods;
+
+  /// CLI-36, título do resumo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu pedido'**
+  String get waitlistRequest;
+
+  /// CLI-36, por onde chega o aviso.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aviso pela notificação do app e pelo WhatsApp'**
+  String get waitlistChannels;
+
+  /// CLI-36 e CLI-37, botão e link.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar na lista de espera'**
+  String get waitlistJoin;
+
+  /// CLI-36, botão enquanto envia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrando na lista…'**
+  String get waitlistJoining;
+
+  /// CLI-36, aviso rápido depois de entrar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto: você está na lista de espera.'**
+  String get waitlistJoined;
+
+  /// CLI-36, aviso de erro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível entrar na lista.'**
+  String get waitlistJoinFailedLead;
+
+  /// CLI-36, apoio com nada marcado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque pelo menos um dia e um período.'**
+  String get waitlistNeedsChoice;
+
+  /// CLI-36, dia: "Sáb, 14".
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}, {day}'**
+  String waitlistDayChip(String weekday, int day);
 
   /// Tela provisória de um fluxo que ainda não entrou.
   ///

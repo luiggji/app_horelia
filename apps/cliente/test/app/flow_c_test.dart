@@ -6,8 +6,8 @@ import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
-import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
+import 'package:horelia_cliente/features/booking/ui/views/booking_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/place_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
@@ -152,10 +152,9 @@ void main() {
     await tap(tester, find.text(l10n.placeTabAbout));
     expect(find.text('Rua das Flores, 120'), findsOneWidget);
 
-    // "Continuar" goes on to the booking, which comes with the next flow.
+    // "Continuar" goes on to the booking (flow D).
     await tap(tester, find.text(l10n.placeContinue));
-    expect(find.byType(ComingSoonScreen), findsOneWidget);
-    expect(find.text(l10n.bookingSoonTitle), findsOneWidget);
+    expect(find.byType(BookingView), findsOneWidget);
   });
 
   testWidgets('the team leads to a professional, her photos and the booking', (
@@ -192,7 +191,12 @@ void main() {
 
     // "Agendar este serviço" goes on with the service and who did it.
     await tap(tester, find.text(l10n.portfolioBookService));
-    expect(find.byType(ComingSoonScreen), findsOneWidget);
+    expect(find.byType(BookingView), findsOneWidget);
+
+    // It opened on the calendar, since she is already chosen: back shows
+    // "Com quem?", and back again leaves the booking.
+    await tap(tester, find.bySemanticsLabel(l10n.back));
+    expect(find.text(l10n.bookingWhoTitle), findsOneWidget);
 
     // Back to her page, and from her name to the place.
     await tap(tester, find.bySemanticsLabel(l10n.back));
@@ -360,6 +364,6 @@ void main() {
       'bela-flor-manicure-gel',
     ]);
     await go(tester, router, booking.location);
-    expect(find.byType(ComingSoonScreen), findsOneWidget);
+    expect(find.byType(BookingView), findsOneWidget);
   });
 }

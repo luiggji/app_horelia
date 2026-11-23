@@ -4,6 +4,7 @@ import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/auth/auth_di.dart';
+import 'package:horelia_cliente/features/booking/booking_di.dart';
 import 'package:horelia_cliente/features/discover/discover_di.dart';
 import 'package:horelia_cliente/features/establishment/establishment_di.dart';
 import 'package:horelia_cliente/features/favorites/favorites_di.dart';
@@ -46,6 +47,7 @@ void configureDependencies({
   registerAppointmentsFeature(locator);
   registerDiscoverFeature(locator);
   registerEstablishmentFeature(locator);
+  registerBookingFeature(locator);
   registerPermissionsFeature(locator);
   registerSplashFeature(locator);
 }

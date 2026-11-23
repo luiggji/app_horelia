@@ -1,0 +1,409 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
+import 'package:horelia_cliente/features/booking/domain/repositories/availability_repository.dart';
+import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
+import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
+import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+/// Booking at a place (CLI-30 to CLI-37): who, when, review and confirm. It
+/// keeps the draft through the steps; the rules (a time still free, who
+/// confirms by hand) are the repositories'.
+class BookingViewModel extends Cubit<BookingState> {
+  BookingViewModel(
+    this._places,
+    this._availability,
+    this._booking,
+    this._clock, {
+    required this.slug,
+    this.serviceCodes = const [],
+    this.professionalId,
+  }) : super(const BookingState.initial());
+
+  final PlaceRepository _places;
+  final AvailabilityRepository _availability;
+  final BookingRepository _booking;
+  final Clock _clock;
+
+  /// The place, as in `/places/<slug>`.
+  final String slug;
+
+  /// One `ServiceChoice.code` for each service to book.
+  final List<String> serviceCodes;
+
+  /// Who she already chose, on a professional's page or on a photo of her
+  /// portfolio: it goes to every service she does.
+  final String? professionalId;
+
+  /// Loads the place, the services of the link and who does them, also to
+  /// try again.
+  Future<void> load() async {
+    if (isClosed) return;
+    emit(const BookingState.loading());
+    final Place place;
+    switch (await _places.getPlace(slug)) {
+      case Success(:final value):
+        place = value;
+      case Failure(:final failure):
+        if (!isClosed) emit(BookingState.failure(failure));
+        return;
+    }
+    if (isClosed) return;
+    // The services and who does them, at the same time.
+    final (servicesResult, teamResult) = await (
+      _places.getServices(place.id),
+      _places.getTeam(place.id),
+    ).wait;
+    if (isClosed) return;
+    final List<Service> services;
+    switch (servicesResult) {
+      case Success(:final value):
+        services = value;
+      case Failure(:final failure):
+        emit(BookingState.failure(failure));
+        return;
+    }
+    final List<Professional> team;
+    switch (teamResult) {
+      case Success(:final value):
+        team = value;
+      case Failure(:final failure):
+        emit(BookingState.failure(failure));
+        return;
+    }
+
+    final choices = [
+      for (final code in serviceCodes)
+        if (ServiceChoice.fromCode(code, services) case final choice?
+            when choice.isComplete)
+          choice,
+    ];
+    if (choices.isEmpty) {
+      emit(BookingState.noServices(slug: slug));
+      return;
+    }
+    final candidates = [
+      for (final choice in choices)
+        [
+          for (final professional in team)
+            if (professional.serviceIds.contains(choice.service.id))
+              professional,
+        ],
+    ];
+    final lines = [
+      for (final (index, choice) in choices.indexed)
+        BookingLine(
+          choice: choice,
+          professional: _preselected(candidates[index]),
+        ),
+    ];
+    // Few taps: with everyone already chosen it skips "Com quem?".
+    final chosen = lines.every((line) => line.professional != null);
+    emit(
+      BookingState.ready(
+        draft: BookingDraft(place: place, lines: lines),
+        step: chosen ? BookingStep.schedule : BookingStep.professional,
+        candidates: candidates,
+        nowUtc: _clock.nowUtc(),
+        lineIndex: chosen ? lines.length - 1 : 0,
+      ),
+    );
+    if (chosen) await _loadMonth();
+  }
+
+  /// Picks who does the service on screen; null for "sem preferência".
+  void selectProfessional(Professional? professional) {
+    final current = state;
+    if (isClosed || current is! BookingReady || current.submitting) return;
+    final lines = [...current.draft.lines];
+    lines[current.lineIndex] = lines[current.lineIndex].copyWith(
+      professional: professional,
+    );
+    emit(current.copyWith(draft: current.draft.copyWith(lines: lines)));
+  }
+
+  /// "Continuar": the next service of "Com quem?", then the calendar, then
+  /// the review once a time is chosen.
+  Future<void> next() async {
+    final current = state;
+    if (isClosed || current is! BookingReady || current.submitting) return;
+    switch (current.step) {
+      case BookingStep.professional:
+        if (current.lineIndex < current.draft.lines.length - 1) {
+          emit(current.copyWith(lineIndex: current.lineIndex + 1));
+        } else {
+          await _openSchedule();
+        }
+      case BookingStep.schedule:
+        if (current.draft.start != null) {
+          emit(current.copyWith(step: BookingStep.review, failure: null));
+        }
+      case BookingStep.review || BookingStep.unavailable:
+        break;
+    }
+  }
+
+  /// One step back. False when there is none: the screen closes.
+  bool back() {
+    final current = state;
+    if (isClosed || current is! BookingReady || current.submitting) {
+      return false;
+    }
+    switch (current.step) {
+      case BookingStep.review || BookingStep.unavailable:
+        unawaited(_openSchedule());
+        return true;
+      case BookingStep.schedule:
+        emit(
+          current.copyWith(
+            step: BookingStep.professional,
+            lineIndex: current.draft.lines.length - 1,
+            failure: null,
+          ),
+        );
+        return true;
+      case BookingStep.professional:
+        if (current.lineIndex == 0) return false;
+        emit(current.copyWith(lineIndex: current.lineIndex - 1));
+        return true;
+    }
+  }
+
+  /// "Trocar" on the review and "Ver todos os horários": back to the
+  /// calendar.
+  Future<void> changeTime() => _openSchedule();
+
+  /// Tries to load the calendar again.
+  Future<void> retryMonth() => _loadMonth();
+
+  /// Shows the month after the one on the calendar.
+  Future<void> showNextMonth() => _showMonth(1);
+
+  /// Shows the month before the one on the calendar.
+  Future<void> showPreviousMonth() => _showMonth(-1);
+
+  /// Picks a day and loads its free times; on a full day, also the times
+  /// closest to it.
+  Future<void> selectDay(ZonedDateTime day) async {
+    final before = state;
+    if (isClosed || before is! BookingReady || before.submitting) return;
+    emit(
+      before.copyWith(
+        day: day,
+        slots: null,
+        slotsFailure: null,
+        alternatives: const [],
+        draft: before.draft.copyWith(start: null),
+        failure: null,
+      ),
+    );
+    await _loadSlots(day);
+  }
+
+  /// Tries to load the free times of the chosen day again.
+  Future<void> retrySlots() async {
+    final current = state;
+    if (isClosed || current is! BookingReady) return;
+    final day = current.day;
+    if (day == null) return;
+    emit(current.copyWith(slotsFailure: null));
+    await _loadSlots(day);
+  }
+
+  /// Picks a time of the chosen day.
+  void selectSlot(ZonedDateTime slot) {
+    final current = state;
+    if (isClosed || current is! BookingReady || current.submitting) return;
+    emit(
+      current.copyWith(
+        draft: current.draft.copyWith(start: slot),
+        failure: null,
+      ),
+    );
+  }
+
+  /// "Escolher" on one of the closest times: takes it and goes straight to
+  /// the review.
+  Future<void> chooseAlternative(ZonedDateTime slot) async {
+    final current = state;
+    if (isClosed || current is! BookingReady || current.submitting) return;
+    final day = slot.startOfDay();
+    emit(
+      current.copyWith(
+        draft: current.draft.copyWith(start: slot),
+        step: BookingStep.review,
+        day: day,
+        slots: null,
+        slotsFailure: null,
+        alternatives: const [],
+        taken: null,
+        failure: null,
+      ),
+    );
+    // So the calendar is right if she goes back to it.
+    await _loadSlots(day);
+  }
+
+  /// What she wants the place to know.
+  void setNote(String note) {
+    final current = state;
+    if (isClosed || current is! BookingReady) return;
+    final text = note.trim();
+    emit(
+      current.copyWith(
+        draft: current.draft.copyWith(note: text.isEmpty ? null : text),
+      ),
+    );
+  }
+
+  /// "Confirmar agendamento".
+  Future<BookingConfirm> confirm() async {
+    final before = state;
+    if (isClosed || before is! BookingReady || before.submitting) {
+      return BookingConfirm.ignored;
+    }
+    final start = before.draft.start;
+    if (start == null) return BookingConfirm.ignored;
+    emit(before.copyWith(submitting: true, failure: null));
+    final result = await _booking.book(before.draft);
+    if (isClosed) return BookingConfirm.ignored;
+    switch (result) {
+      case Success(:final value):
+        emit(BookingState.done(outcome: value));
+        return BookingConfirm.done;
+      case Failure(failure: UnauthenticatedFailure()):
+        emit(before.copyWith(submitting: false));
+        return BookingConfirm.needsSignIn;
+      case Failure(
+        failure: ConflictFailure(code: ConflictCodes.slotUnavailable),
+      ):
+        final nearest = await _availability.nearestSlots(before.draft, start);
+        if (isClosed) return BookingConfirm.ignored;
+        emit(
+          before.copyWith(
+            submitting: false,
+            step: BookingStep.unavailable,
+            taken: start,
+            draft: before.draft.copyWith(start: null),
+            slots: null,
+            alternatives: switch (nearest) {
+              Success(:final value) => value,
+              Failure() => const [],
+            },
+          ),
+        );
+        return BookingConfirm.unavailable;
+      case Failure(:final failure):
+        emit(before.copyWith(submitting: false, failure: failure));
+        return BookingConfirm.failed;
+    }
+  }
+
+  /// The professional the link chose, when she is among [candidates].
+  Professional? _preselected(List<Professional> candidates) {
+    for (final professional in candidates) {
+      if (professional.id == professionalId) return professional;
+    }
+    return null;
+  }
+
+  Future<void> _openSchedule() async {
+    final current = state;
+    if (isClosed || current is! BookingReady) return;
+    emit(
+      current.copyWith(step: BookingStep.schedule, taken: null, failure: null),
+    );
+    if (current.month == null) await _loadMonth();
+    final now = state;
+    if (isClosed || now is! BookingReady) return;
+    final day = now.day;
+    if (day != null && now.slots == null && now.slotsFailure == null) {
+      await _loadSlots(day);
+    }
+  }
+
+  Future<void> _showMonth(int step) async {
+    final current = state;
+    if (isClosed ||
+        current is! BookingReady ||
+        current.monthLoading ||
+        current.submitting) {
+      return;
+    }
+    final month = current.month;
+    if (month == null) return;
+    if (!(step > 0 ? month.hasNext : month.hasPrevious)) return;
+    await _loadMonth(step: step);
+  }
+
+  /// Loads the month [step] months from the one on the calendar; the month
+  /// of the chosen day, or the current one of the place, when there is none.
+  Future<void> _loadMonth({int step = 0}) async {
+    final before = state;
+    if (isClosed || before is! BookingReady) return;
+    final shown = before.month;
+    final int year;
+    final int month;
+    if (shown == null) {
+      final anchor =
+          before.day ??
+          ZonedDateTime.fromUtc(_clock.nowUtc(), before.draft.place.timeZone);
+      year = anchor.year;
+      month = anchor.month;
+    } else {
+      // DateTime rolls the month over the year.
+      final target = DateTime.utc(shown.year, shown.month + step);
+      year = target.year;
+      month = target.month;
+    }
+    emit(before.copyWith(monthLoading: true, failure: null));
+    final result = await _availability.daysWithSlots(
+      before.draft,
+      year: year,
+      month: month,
+    );
+    if (isClosed) return;
+    final current = state;
+    if (current is! BookingReady) return;
+    emit(switch (result) {
+      Success(:final value) => current.copyWith(
+        month: value,
+        monthLoading: false,
+      ),
+      Failure(:final failure) => current.copyWith(
+        monthLoading: false,
+        failure: failure,
+      ),
+    });
+  }
+
+  Future<void> _loadSlots(ZonedDateTime day) async {
+    final before = state;
+    if (isClosed || before is! BookingReady) return;
+    final result = await _availability.slots(before.draft, day);
+    if (isClosed) return;
+    var alternatives = const <ZonedDateTime>[];
+    if (result case Success(:final value) when value.isEmpty) {
+      // A full day: what is closest to it.
+      final nearest = await _availability.nearestSlots(before.draft, day);
+      if (isClosed) return;
+      if (nearest case Success(:final value)) alternatives = value;
+    }
+    final current = state;
+    // She picked another day while this one loaded.
+    if (current is! BookingReady || current.day != day) return;
+    emit(switch (result) {
+      Success(:final value) => current.copyWith(
+        slots: value,
+        slotsFailure: null,
+        alternatives: alternatives,
+      ),
+      Failure(:final failure) => current.copyWith(slotsFailure: failure),
+    });
+  }
+}

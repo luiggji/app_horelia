@@ -1,0 +1,116 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+part 'booking_state.freezed.dart';
+
+/// Where the client is in the booking.
+enum BookingStep {
+  /// "Com quem?" (CLI-30), once for each service.
+  professional,
+
+  /// "Quando fica bom?" (CLI-31, and CLI-32 on a full day).
+  schedule,
+
+  /// "Confira e confirme" (CLI-33).
+  review,
+
+  /// "Esse horário acabou de ser reservado" (CLI-37).
+  unavailable,
+}
+
+/// How a tap on "Confirmar agendamento" ended, for the screen to act on.
+enum BookingConfirm {
+  /// Booked: the state is [BookingDone].
+  done,
+
+  /// She is a guest: sign in and come back to the review.
+  needsSignIn,
+
+  /// Someone took the time first: the state shows what is closest.
+  unavailable,
+
+  /// It did not work: the state carries why.
+  failed,
+
+  /// Nothing to confirm, or a confirmation is already on its way.
+  ignored,
+}
+
+@freezed
+sealed class BookingState with _$BookingState {
+  /// Before the first load.
+  const factory BookingState.initial() = BookingInitial;
+
+  /// Loading the place, its services and its team.
+  const factory BookingState.loading() = BookingLoading;
+
+  /// The place could not load.
+  const factory BookingState.failure(AppFailure failure) = BookingFailure;
+
+  /// The link brought no service to book: she picks one at the place first.
+  const factory BookingState.noServices({required String slug}) =
+      BookingNoServices;
+
+  /// Booking, step by step.
+  const factory BookingState.ready({
+    required BookingDraft draft,
+    required BookingStep step,
+
+    /// Who does each service of the draft, in the same order.
+    required List<List<Professional>> candidates,
+
+    /// When the booking opened: what "Hoje" and "Amanhã" are counted from.
+    required DateTime nowUtc,
+
+    /// The service "Com quem?" is asking about.
+    @Default(0) int lineIndex,
+
+    /// The month on the calendar; null until the schedule opens.
+    MonthAvailability? month,
+
+    /// Loading or changing the month.
+    @Default(false) bool monthLoading,
+
+    /// The chosen day.
+    ZonedDateTime? day,
+
+    /// The free times of the chosen day; null while they load. Empty on a
+    /// full day.
+    List<ZonedDateTime>? slots,
+
+    /// Why the free times of the chosen day did not load.
+    AppFailure? slotsFailure,
+
+    /// The free times closest to a full day or to a time that was taken.
+    @Default(<ZonedDateTime>[]) List<ZonedDateTime> alternatives,
+
+    /// The time someone else took first (CLI-37).
+    ZonedDateTime? taken,
+
+    /// Booking.
+    @Default(false) bool submitting,
+
+    /// Why the calendar or the booking did not work.
+    AppFailure? failure,
+  }) = BookingReady;
+
+  /// Booked: the result screen takes over (CLI-35).
+  const factory BookingState.done({required BookingOutcome outcome}) =
+      BookingDone;
+}
+
+/// What the screens ask of a booking in the making.
+extension BookingReadyDetails on BookingReady {
+  /// The service "Com quem?" is asking about.
+  BookingLine get line => draft.lines[lineIndex];
+
+  /// Who can do the service "Com quem?" is asking about.
+  List<Professional> get lineCandidates => candidates[lineIndex];
+
+  /// The chosen day has no free time left (CLI-32).
+  bool get dayIsFull => day != null && (slots?.isEmpty ?? false);
+}
