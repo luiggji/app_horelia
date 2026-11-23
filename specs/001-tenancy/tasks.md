@@ -223,3 +223,7 @@ Para depois (não feitos):
 4. Polish, revisão de segurança e entrega ao orquestrador. A cadeia inteira só vai para a
    `main` quando tudo passa no local, porque todo push na `main` aplica as migrations na
    nuvem.
+
+## Aplicação na nuvem
+
+- 23/11/2026: as 9 migrations foram aplicadas no projeto da nuvem pelo CI (execução manual do workflow `main`, depois que o envio original ficou descartado na fila). Falta o dono conferir no painel: "Confirm email" ligado, `private` fora de "Exposed schemas" e a consulta só de leitura dos privilégios do visitante.
