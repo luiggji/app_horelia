@@ -994,7 +994,7 @@ abstract class AppLocalizations {
   /// **'(opcional)'**
   String get optionalSuffix;
 
-  /// Aviso rápido de um atalho que sai do app (mapa, calendário, WhatsApp), só no modo demonstração.
+  /// Aviso rápido ao tocar num atalho que sai do app (WhatsApp, Instagram, mapa, calendário ou compartilhar), só no modo demonstração.
   ///
   /// In pt, this message translates to:
   /// **'Na demonstração, este atalho ainda não abre.'**
@@ -2205,12 +2205,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Abrindo o lugar'**
   String get placeLoading;
-
-  /// Aviso rápido ao tocar em WhatsApp, Instagram, mapa ou compartilhar na demonstração.
-  ///
-  /// In pt, this message translates to:
-  /// **'Este link abre fora do app. Na demonstração, ele fica desligado.'**
-  String get placeExternalNotice;
 
   /// CLI-20, chip que mostra todas as categorias.
   ///

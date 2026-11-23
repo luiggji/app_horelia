@@ -1434,10 +1434,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get placeLoading => 'Abrindo o lugar';
 
   @override
-  String get placeExternalNotice =>
-      'Este link abre fora do app. Na demonstração, ele fica desligado.';
-
-  @override
   String get servicesAll => 'Todos';
 
   @override

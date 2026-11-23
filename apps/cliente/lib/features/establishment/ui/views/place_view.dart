@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/external_link_notice.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
@@ -20,7 +21,6 @@ import 'package:horelia_cliente/features/establishment/ui/view_models/team_view_
 import 'package:horelia_cliente/features/establishment/ui/views/service_detail_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/about_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/place_header.dart';
-import 'package:horelia_cliente/features/establishment/ui/widgets/place_notice.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/reviews_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/services_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/team_tab.dart';

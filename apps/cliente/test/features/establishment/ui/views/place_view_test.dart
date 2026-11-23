@@ -298,11 +298,11 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel('Compartilhar'));
       await tester.pump();
-      expect(find.textContaining('abre fora do app'), findsOneWidget);
+      expect(find.textContaining('ainda não abre'), findsOneWidget);
 
       await tester.tap(find.text('Como chegar'));
       await tester.pump();
-      expect(find.textContaining('abre fora do app'), findsOneWidget);
+      expect(find.textContaining('ainda não abre'), findsOneWidget);
     });
 
     testWidgets('scrolled, the cover shrinks into a bar with the name', (
@@ -319,7 +319,7 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel('Compartilhar'));
       await tester.pump();
-      expect(find.textContaining('abre fora do app'), findsOneWidget);
+      expect(find.textContaining('ainda não abre'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Favoritar Studio Bela Flor'));
       await tester.pump();
       verify(() => viewModel.toggleFavorite()).called(1);
@@ -764,7 +764,7 @@ void main() {
         await tester.pump();
         await tester.tap(find.textContaining(link, findRichText: true));
         await tester.pump();
-        expect(find.textContaining('abre fora do app'), findsOneWidget);
+        expect(find.textContaining('ainda não abre'), findsOneWidget);
       }
       expect(find.text('Para agendar, use o app.'), findsOneWidget);
       // Contact never becomes a main button, and there is no "Ligar".
@@ -775,7 +775,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Como chegar').last);
       await tester.pump();
-      expect(find.textContaining('abre fora do app'), findsOneWidget);
+      expect(find.textContaining('ainda não abre'), findsOneWidget);
     });
 
     testWidgets('tells what it offers, how it is paid and what it asks', (

@@ -6,6 +6,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/external_link_notice.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
@@ -219,8 +220,7 @@ class _Done extends StatelessWidget {
             HLink(
               label: l10n.bookingAddToCalendar,
               icon: HoreliaIcons.calendarAdd,
-              onPressed: () =>
-                  HToast.show(context, message: l10n.demoOutsideApp),
+              onPressed: () => showExternalLinkNotice(context),
             ),
             HLink(
               label: l10n.appointmentDirections,

@@ -479,7 +479,7 @@
   },
   "demoOutsideApp": "Na demonstração, este atalho ainda não abre.",
   "@demoOutsideApp": {
-    "description": "Aviso rápido de um atalho que sai do app (mapa, calendário, WhatsApp), só no modo demonstração."
+    "description": "Aviso rápido ao tocar num atalho que sai do app (WhatsApp, Instagram, mapa, calendário ou compartilhar), só no modo demonstração."
   },
   "appointmentsTabsLabel": "Próximos ou anteriores",
   "@appointmentsTabsLabel": {
@@ -1628,10 +1628,6 @@
   "placeLoading": "Abrindo o lugar",
   "@placeLoading": {
     "description": "Perfil do lugar carregando, para o leitor de tela."
-  },
-  "placeExternalNotice": "Este link abre fora do app. Na demonstração, ele fica desligado.",
-  "@placeExternalNotice": {
-    "description": "Aviso rápido ao tocar em WhatsApp, Instagram, mapa ou compartilhar na demonstração."
   },
   "servicesAll": "Todos",
   "@servicesAll": {
