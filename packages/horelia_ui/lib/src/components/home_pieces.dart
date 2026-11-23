@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:horelia_ui/src/components/brand.dart';
 import 'package:horelia_ui/src/components/link.dart';
 import 'package:horelia_ui/src/components/pressable.dart';
 import 'package:horelia_ui/src/icons/horelia_icons.dart';
@@ -34,10 +35,6 @@ class HBrandBar extends StatelessWidget {
   /// The line under the bar.
   final bool divider;
 
-  // The capitals come out as tall as the Playfair 28 titles of the other
-  // tabs.
-  static const double _wordmarkHeight = 24;
-
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
@@ -61,13 +58,9 @@ class HBrandBar extends StatelessWidget {
             Semantics(
               header: true,
               label: brandLabel,
-              child: ExcludeSemantics(
-                child: Image.asset(
-                  'assets/brand/wordmark.png',
-                  package: 'horelia_ui',
-                  height: _wordmarkHeight,
-                ),
-              ),
+              // At 24 the capitals come out as tall as the Playfair 28
+              // titles of the other tabs.
+              child: const ExcludeSemantics(child: HBrandWordmark()),
             ),
             const Spacer(),
             ...actions,

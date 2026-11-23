@@ -60,7 +60,6 @@ void main() {
     demo.memory(DemoAccount.new).profile = ClientProfile(
       name: _valueOf(PersonName.parse(DemoData.fullName)),
       phone: _valueOf(BrazilianMobilePhone.parse(DemoData.phone)),
-      acceptsMarketing: false,
     );
 
     expect(await repository.signInWithGoogle(), const Success(false));

@@ -80,7 +80,7 @@ void main() {
   });
 
   test('the cover is the first photo and the gallery is the rest', () {
-    expect(belaFlor.cover.ref, 'assets/demo/capa-studio-bela-flor.jpg');
+    expect(belaFlor.photos.first.ref, 'assets/demo/capa-studio-bela-flor.jpg');
     expect(belaFlor.gallery.map((photo) => photo.ref), [
       'assets/demo/espaco-bela-flor-1.jpg',
     ]);

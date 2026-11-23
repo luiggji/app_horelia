@@ -424,7 +424,7 @@ class PlaceInfo extends StatelessWidget {
                 ],
               ),
               HButton.text(
-                label: l10n.placeDirections,
+                label: l10n.appointmentDirections,
                 trailingIcon: HoreliaIcons.external,
                 onPressed: onDirections,
               ),

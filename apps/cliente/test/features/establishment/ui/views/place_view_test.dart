@@ -204,7 +204,7 @@ void main() {
         when(() => viewModel.state).thenReturn(
           PlaceState.success(
             place: belaFlor.copyWith(
-              photos: [belaFlor.cover],
+              photos: [belaFlor.photos.first],
               identity: belaFlor.identity.copyWith(
                 logoRef: 'assets/demo/nicho-cabelo.jpg',
               ),
@@ -798,7 +798,7 @@ void main() {
       when(() => viewModel.state).thenReturn(
         PlaceState.success(
           place: belaFlor.copyWith(
-            photos: [belaFlor.cover],
+            photos: [belaFlor.photos.first],
             whatsapp: null,
             instagram: null,
             amenities: const [],

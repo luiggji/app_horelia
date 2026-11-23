@@ -2,27 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:horelia_ui/src/tokens/horelia_colors.dart';
 import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 
-/// The Horélia symbol (the flower with the clock hands), as a picture.
-///
-/// Up to 36 wide it uses the small export; above that, the 56 one, so the
-/// flower stays sharp on 3× screens. Decorative: screen readers skip it.
-class HBrandSymbol extends StatelessWidget {
-  /// Creates the symbol, [size] wide and tall.
-  const HBrandSymbol({this.size = 56, super.key});
-
-  /// Width and height.
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Image.asset(
-    size <= 36 ? 'assets/brand/symbol.png' : 'assets/brand/symbol_medium.png',
-    package: 'horelia_ui',
-    width: size,
-    height: size,
-    excludeFromSemantics: true,
-  );
-}
-
 /// The name "Horélia" as drawn in the logo, on its own: inside the app the
 /// brand shows only by its name, without the symbol. Decorative: screen
 /// readers skip it, so say the name in a label where it matters.

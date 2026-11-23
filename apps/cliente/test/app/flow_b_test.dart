@@ -164,7 +164,7 @@ void main() {
     await settle(tester);
     expect(find.byType(HomeView), findsOneWidget);
     // Início is now the one of an account (it was scrolled to the places).
-    expect(find.text(l10n.homeBookAgain), findsOneWidget);
+    expect(find.text(l10n.appointmentBookAgain), findsOneWidget);
     expect(find.text(l10n.homeGuestTitle), findsNothing);
 
     await tap(

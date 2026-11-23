@@ -145,8 +145,6 @@ void main() {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 16,
             children: [
-              HBrandSymbol(),
-              HBrandSymbol(size: 32),
               HIconBadge(icon: HoreliaIcons.email),
               HLink(label: 'Trocar e-mail', onPressed: _noop),
               HLink(

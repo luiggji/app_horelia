@@ -387,9 +387,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get seeAll => 'Ver todos';
 
   @override
-  String get homeBookAgain => 'Agendar de novo';
-
-  @override
   String get repeat => 'Repetir';
 
   @override
@@ -710,9 +707,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get waitlistLeaveConfirm => 'Sair da lista';
 
   @override
-  String get waitlistLeaving => 'Saindo…';
-
-  @override
   String get waitlistLeaveFailedLead => 'Não deu para sair da lista.';
 
   @override
@@ -744,11 +738,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appointmentReview => 'Avaliar';
-
-  @override
-  String appointmentReviewLabel(String service, String place) {
-    return 'Avaliar $service no $place';
-  }
 
   @override
   String get appointmentReviewed => 'Você avaliou';
@@ -1025,9 +1014,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get reviewTitle => 'Como foi?';
-
-  @override
-  String get reviewClose => 'Fechar';
 
   @override
   String get reviewStarsLabel => 'Nota de 1 a 5 para o lugar';
@@ -1415,9 +1401,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get placeDirections => 'Como chegar';
-
-  @override
   String get placeBook => 'Agendar';
 
   @override
@@ -1704,9 +1687,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aboutContact => 'Contato';
-
-  @override
-  String get aboutWhatsapp => 'Tirar uma dúvida pelo WhatsApp';
 
   @override
   String get aboutWhatsappHint => 'Para agendar, use o app.';
@@ -2026,9 +2006,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get homeReminderAction => 'Ver horários';
-
-  @override
-  String get placeSoonTitle => 'Perfil do lugar';
 
   @override
   String get undo => 'Desfazer';

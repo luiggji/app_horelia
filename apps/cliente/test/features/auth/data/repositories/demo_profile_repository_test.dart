@@ -13,7 +13,6 @@ void main() {
   final profile = ClientProfile(
     name: _valueOf(PersonName.parse(DemoData.fullName)),
     phone: _valueOf(BrazilianMobilePhone.parse(DemoData.phone)),
-    acceptsMarketing: true,
   );
 
   setUp(() {

@@ -272,7 +272,7 @@ class _HomeContentState extends State<HomeContent> {
         ],
         if (feed.bookAgain.isNotEmpty) ...[
           const SizedBox(height: HoreliaSpacing.s24),
-          inMargin(HSectionHeader(title: l10n.homeBookAgain)),
+          inMargin(HSectionHeader(title: l10n.appointmentBookAgain)),
           const SizedBox(height: HoreliaSpacing.s10),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,

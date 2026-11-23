@@ -790,12 +790,6 @@ abstract class AppLocalizations {
   /// **'Ver todos'**
   String get seeAll;
 
-  /// CLI-10, título da seção.
-  ///
-  /// In pt, this message translates to:
-  /// **'Agendar de novo'**
-  String get homeBookAgain;
-
   /// CLI-10, botão de agendar de novo.
   ///
   /// In pt, this message translates to:
@@ -1162,12 +1156,6 @@ abstract class AppLocalizations {
   /// **'Sair da lista'**
   String get waitlistLeaveConfirm;
 
-  /// Ação de sair da lista de espera, enquanto sai.
-  ///
-  /// In pt, this message translates to:
-  /// **'Saindo…'**
-  String get waitlistLeaving;
-
   /// Aviso de erro ao sair da lista de espera.
   ///
   /// In pt, this message translates to:
@@ -1227,12 +1215,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Avaliar'**
   String get appointmentReview;
-
-  /// CLI-40, o botão Avaliar, para o leitor de tela.
-  ///
-  /// In pt, this message translates to:
-  /// **'Avaliar {service} no {place}'**
-  String appointmentReviewLabel(String service, String place);
 
   /// CLI-40, Anteriores, antes da estrela e da nota.
   ///
@@ -1635,12 +1617,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Como foi?'**
   String get reviewTitle;
-
-  /// CLI-44, o X do topo.
-  ///
-  /// In pt, this message translates to:
-  /// **'Fechar'**
-  String get reviewClose;
 
   /// CLI-44, para o leitor de tela.
   ///
@@ -2170,12 +2146,6 @@ abstract class AppLocalizations {
   /// **'abre {when}'**
   String placeOpensAt(String when);
 
-  /// CLI-20 e CLI-25, abre o mapa do celular.
-  ///
-  /// In pt, this message translates to:
-  /// **'Como chegar'**
-  String get placeDirections;
-
   /// CLI-22, CLI-24 e CLI-25, botão principal do perfil.
   ///
   /// In pt, this message translates to:
@@ -2571,12 +2541,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Contato'**
   String get aboutContact;
-
-  /// CLI-25, link discreto de contato.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tirar uma dúvida pelo WhatsApp'**
-  String get aboutWhatsapp;
 
   /// CLI-25, abaixo do link de WhatsApp.
   ///
@@ -3051,12 +3015,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ver horários'**
   String get homeReminderAction;
-
-  /// Título provisório do perfil do lugar, até o fluxo C.
-  ///
-  /// In pt, this message translates to:
-  /// **'Perfil do lugar'**
-  String get placeSoonTitle;
 
   /// Aviso rápido, desfaz o que acabou de ser feito.
   ///

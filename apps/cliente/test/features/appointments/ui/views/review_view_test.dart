@@ -199,7 +199,7 @@ void main() {
   ) async {
     final router = await open(tester);
 
-    await tester.tap(find.bySemanticsLabel(l10n.reviewClose));
+    await tester.tap(find.bySemanticsLabel(l10n.portfolioClose));
     await tester.pumpAndSettle();
 
     expect(router.uri.path, '/appointments');

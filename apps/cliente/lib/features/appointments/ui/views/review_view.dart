@@ -83,7 +83,7 @@ class _ReviewContentState extends State<ReviewContent> {
                       alignment: AlignmentDirectional.centerStart,
                       child: HIconButton(
                         icon: HoreliaIcons.close,
-                        label: l10n.reviewClose,
+                        label: l10n.portfolioClose,
                         onPressed: _close,
                       ),
                     ),

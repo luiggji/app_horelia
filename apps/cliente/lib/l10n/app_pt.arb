@@ -210,10 +210,6 @@
   "@seeAll": {
     "description": "Link que abre a lista completa."
   },
-  "homeBookAgain": "Agendar de novo",
-  "@homeBookAgain": {
-    "description": "CLI-10, título da seção."
-  },
   "repeat": "Repetir",
   "@repeat": {
     "description": "CLI-10, botão de agendar de novo."
@@ -649,10 +645,6 @@
   "@waitlistLeaveConfirm": {
     "description": "Ação que tira a cliente da lista de espera."
   },
-  "waitlistLeaving": "Saindo…",
-  "@waitlistLeaving": {
-    "description": "Ação de sair da lista de espera, enquanto sai."
-  },
   "waitlistLeaveFailedLead": "Não deu para sair da lista.",
   "@waitlistLeaveFailedLead": {
     "description": "Aviso de erro ao sair da lista de espera."
@@ -692,18 +684,6 @@
   "appointmentReview": "Avaliar",
   "@appointmentReview": {
     "description": "CLI-40, Anteriores."
-  },
-  "appointmentReviewLabel": "Avaliar {service} no {place}",
-  "@appointmentReviewLabel": {
-    "description": "CLI-40, o botão Avaliar, para o leitor de tela.",
-    "placeholders": {
-      "service": {
-        "type": "String"
-      },
-      "place": {
-        "type": "String"
-      }
-    }
   },
   "appointmentReviewed": "Você avaliou",
   "@appointmentReviewed": {
@@ -1089,10 +1069,6 @@
   "reviewTitle": "Como foi?",
   "@reviewTitle": {
     "description": "CLI-44."
-  },
-  "reviewClose": "Fechar",
-  "@reviewClose": {
-    "description": "CLI-44, o X do topo."
   },
   "reviewStarsLabel": "Nota de 1 a 5 para o lugar",
   "@reviewStarsLabel": {
@@ -1605,10 +1581,6 @@
       }
     }
   },
-  "placeDirections": "Como chegar",
-  "@placeDirections": {
-    "description": "CLI-20 e CLI-25, abre o mapa do celular."
-  },
   "placeBook": "Agendar",
   "@placeBook": {
     "description": "CLI-22, CLI-24 e CLI-25, botão principal do perfil."
@@ -2008,10 +1980,6 @@
   "aboutContact": "Contato",
   "@aboutContact": {
     "description": "CLI-25, título."
-  },
-  "aboutWhatsapp": "Tirar uma dúvida pelo WhatsApp",
-  "@aboutWhatsapp": {
-    "description": "CLI-25, link discreto de contato."
   },
   "aboutWhatsappHint": "Para agendar, use o app.",
   "@aboutWhatsappHint": {
@@ -2462,10 +2430,6 @@
   "homeReminderAction": "Ver horários",
   "@homeReminderAction": {
     "description": "CLI-10, link do lembrete de manutenção."
-  },
-  "placeSoonTitle": "Perfil do lugar",
-  "@placeSoonTitle": {
-    "description": "Título provisório do perfil do lugar, até o fluxo C."
   },
   "undo": "Desfazer",
   "@undo": {

@@ -131,7 +131,7 @@ class AboutTab extends StatelessWidget {
                       compact: true,
                       strongTitle: true,
                       icon: HoreliaIcons.chat,
-                      title: l10n.aboutWhatsapp,
+                      title: l10n.appointmentWhatsapp,
                       subtitle: l10n.aboutWhatsappHint,
                       external: true,
                       onPressed: onWhatsapp,
@@ -433,7 +433,7 @@ class _AddressCard extends StatelessWidget {
                   ),
                 ),
                 HButton.text(
-                  label: l10n.placeDirections,
+                  label: l10n.appointmentDirections,
                   trailingIcon: HoreliaIcons.external,
                   onPressed: onDirections,
                 ),

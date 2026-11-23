@@ -112,7 +112,6 @@ void main() {
               as ClientProfile;
       expect(saved.name.value, 'Marina Souza');
       expect(saved.phone.e164, '+5543998765432');
-      expect(saved.acceptsMarketing, isFalse);
     },
   );
 

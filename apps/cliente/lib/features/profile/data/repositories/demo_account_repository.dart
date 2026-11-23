@@ -67,11 +67,7 @@ class DemoAccountRepository implements AccountRepository {
   }) async {
     final answer = _withAccount(await _demo.respond(() {}));
     if (answer case Failure(:final failure)) return Failure(failure);
-    _memory.profile = ClientProfile(
-      name: name,
-      phone: phone,
-      acceptsMarketing: _memory.profile?.acceptsMarketing ?? false,
-    );
+    _memory.profile = ClientProfile(name: name, phone: phone);
     return Success(_account);
   }
 

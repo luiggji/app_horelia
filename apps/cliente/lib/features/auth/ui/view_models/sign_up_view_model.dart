@@ -40,11 +40,7 @@ class SignUpViewModel extends Cubit<SignUpState> {
       if (parsedPhone case Success(value: final validPhone)) {
         emit(const SignUpState.loading());
         final result = await _profiles.saveProfile(
-          ClientProfile(
-            name: validName,
-            phone: validPhone,
-            acceptsMarketing: false,
-          ),
+          ClientProfile(name: validName, phone: validPhone),
         );
         if (isClosed) return;
         emit(switch (result) {

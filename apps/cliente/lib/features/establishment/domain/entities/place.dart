@@ -132,9 +132,6 @@ abstract class Place with _$Place {
 
   const Place._();
 
-  /// Its cover photo.
-  PlacePhoto get cover => photos.first;
-
   /// The other photos of the space, shown on the "Sobre" tab.
   List<PlacePhoto> get gallery => photos.skip(1).toList();
 
