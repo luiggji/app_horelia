@@ -55,8 +55,8 @@ Widget actionFailureNotice(
   AppFailure failure, {
   required String lead,
   required String message,
-}) => HStatusNotice(
-  tone: HNoticeTone.error,
+}) => HAlert(
+  tone: HAlertTone.error,
   lead: failure is NetworkFailure ? '${l10n.errorOfflineTitle}.' : lead,
   message: failure is NetworkFailure ? l10n.errorOfflineMessage : message,
   announce: true,
@@ -66,26 +66,3 @@ Widget actionFailureNotice(
 /// to break their words: the bars at the bottom then stack them.
 bool usesLargeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(16) > 16 * 1.3;
-
-/// The quick notice of DS-06: a strip in ink above the bottom bar that goes
-/// away by itself in 4 seconds. Only to confirm something small.
-void showQuickMessage(BuildContext context, String message) {
-  final colors = HoreliaColors.of(context);
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: HoreliaTextStyles.body.copyWith(color: colors.white),
-        ),
-        backgroundColor: colors.ink,
-        behavior: SnackBarBehavior.floating,
-        elevation: 0,
-        shape: const RoundedRectangleBorder(
-          borderRadius: HoreliaRadii.cardRadius,
-        ),
-        margin: const EdgeInsets.all(HoreliaSpacing.s16),
-      ),
-    );
-}

@@ -7,6 +7,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/home/data/repositories/demo_home_repository.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 import '../../../../helpers/flow_e_fixtures.dart';

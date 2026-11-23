@@ -305,38 +305,6 @@ void main() {
         ),
       ),
       (
-        'Avisos dentro da tela',
-        stage(
-          width: screen,
-          const Column(
-            spacing: 12,
-            children: [
-              HStatusNotice(
-                tone: HNoticeTone.success,
-                lead: 'Presença confirmada.',
-                message: 'O salão já sabe que você vem.',
-              ),
-              HStatusNotice(
-                tone: HNoticeTone.warning,
-                lead: 'O salão pede 24 h de antecedência.',
-                message:
-                    'Cancelando agora, é difícil outra cliente ocupar a '
-                    'vaga. Se der, prefira remarcar.',
-              ),
-              HStatusNotice(
-                tone: HNoticeTone.error,
-                lead: 'Não deu para confirmar o horário.',
-                message: 'Nada foi marcado no seu nome. Tente de novo.',
-              ),
-              HStatusNotice(
-                tone: HNoticeTone.info,
-                message: 'Só pedimos o seu nome e o seu celular.',
-              ),
-            ],
-          ),
-        ),
-      ),
-      (
         'Logo do salão e alternador inteiro',
         stage(
           width: screen,
@@ -656,24 +624,6 @@ void main() {
       await tester.pumpWidget(app(_ticket()));
       expect(find.byIcon(HoreliaIcons.open), findsNothing);
       expect(find.text('Total, pago no salão'), findsOneWidget);
-    });
-
-    testWidgets('a notice is read aloud when asked', (tester) async {
-      await tester.pumpWidget(
-        app(
-          const HStatusNotice(
-            tone: HNoticeTone.success,
-            lead: 'Presença confirmada.',
-            message: 'O salão já sabe que você vem.',
-            announce: true,
-          ),
-        ),
-      );
-
-      expect(
-        tester.getSemantics(find.byType(HStatusNotice)),
-        isSemantics(isLiveRegion: true),
-      );
     });
 
     testWidgets('the segmented control shares the width when it expands', (

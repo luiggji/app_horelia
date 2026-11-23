@@ -128,8 +128,8 @@ class CancelContent extends StatelessWidget {
       ),
       children: [
         const SizedBox(height: HoreliaSpacing.s16),
-        HStatusNotice(
-          tone: HNoticeTone.success,
+        HAlert(
+          tone: HAlertTone.success,
           lead: l10n.cancelWithinLead,
           message: l10n.cancelWithinMessage,
         ),
@@ -205,8 +205,8 @@ class CancelContent extends StatelessWidget {
       ),
       children: [
         const SizedBox(height: HoreliaSpacing.s16),
-        HStatusNotice(
-          tone: HNoticeTone.warning,
+        HAlert(
+          tone: HAlertTone.warning,
           lead: l10n.cancelLateLead(hours),
           message: l10n.cancelLateMessage,
         ),

@@ -600,7 +600,9 @@ mixin _$Appointment {
 /// asks for.
  ZonedDateTime get freeCancelUntil;/// The notice the place asks for, in hours.
  int get cancelNoticeHours;/// What she pays at the place.
- Money get total; ReminderLead get reminder;/// The place asked her to say whether she is coming.
+ Money get total;/// How long before the start she is reminded: the same choice as in the
+/// notification preferences (CLI-62).
+ ReminderLead get reminder;/// The place asked her to say whether she is coming.
  bool get attendanceRequested;/// The rating she gave to the place, from 1 to 5; null while she has not
 /// reviewed the visit.
  int? get rating;
@@ -845,6 +847,8 @@ class _Appointment extends Appointment {
 @override final  int cancelNoticeHours;
 /// What she pays at the place.
 @override final  Money total;
+/// How long before the start she is reminded: the same choice as in the
+/// notification preferences (CLI-62).
 @override@JsonKey() final  ReminderLead reminder;
 /// The place asked her to say whether she is coming.
 @override@JsonKey() final  bool attendanceRequested;

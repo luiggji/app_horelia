@@ -544,7 +544,7 @@ class HWaitlistCard extends StatelessWidget {
                   color: colors.surface,
                 ),
                 child: Icon(
-                  HoreliaIcons.hourglass,
+                  HoreliaIcons.waitlist,
                   size: 22,
                   color: colors.plum,
                 ),

@@ -28,6 +28,7 @@ import 'package:horelia_cliente/features/appointments/ui/views/cancel_view.dart'
 import 'package:horelia_cliente/features/appointments/ui/views/reminder_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/reschedule_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';

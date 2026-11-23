@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/upcoming_appointments.dart';
@@ -71,12 +70,6 @@ void main() {
       );
       expect(same.professionalNames, ['Ana Paula']);
     });
-  });
-
-  test('a reminder says how long before the start it comes', () {
-    expect(ReminderLead.hours24.before, const Duration(hours: 24));
-    expect(ReminderLead.minutes30.before, const Duration(minutes: 30));
-    expect(ReminderLead.values, hasLength(4));
   });
 
   test('the part of the day of a time', () {

@@ -117,9 +117,10 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
     if (leave != true || !mounted) return;
     final failure = await _viewModel.leaveWaitlist(item.id);
     if (failure != null && mounted) {
-      showQuickMessage(
+      HToast.show(
         context,
-        '${l10n.waitlistLeaveFailedLead} ${l10n.appointmentTryAgainSoon}',
+        message:
+            '${l10n.waitlistLeaveFailedLead} ${l10n.appointmentTryAgainSoon}',
       );
     }
   }

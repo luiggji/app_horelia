@@ -185,7 +185,7 @@ class _Body extends StatelessWidget {
     final start = appointment.start;
     final actionFailure = state.actionFailure;
 
-    void outsideApp() => showQuickMessage(context, l10n.demoOutsideApp);
+    void outsideApp() => HToast.show(context, message: l10n.demoOutsideApp);
     void openPlace() =>
         unawaited(PlaceRoute(slug: place.slug).push<void>(context));
 
@@ -225,8 +225,8 @@ class _Body extends StatelessWidget {
         ] else if (appointment.status ==
             AppointmentStatus.attendanceConfirmed) ...[
           const SizedBox(height: HoreliaSpacing.s12),
-          HStatusNotice(
-            tone: HNoticeTone.success,
+          HAlert(
+            tone: HAlertTone.success,
             lead: l10n.appointmentAttendanceDoneLead,
             message: l10n.appointmentAttendanceDoneMessage,
             announce: true,

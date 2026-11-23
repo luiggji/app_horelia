@@ -11,6 +11,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
+import 'package:horelia_cliente/features/notifications/ui/widgets/reminder_sheet.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -92,63 +93,26 @@ class ReminderContent extends StatelessWidget {
     AppLocalizations l10n,
     ReminderSuccess state,
   ) {
-    final colors = HoreliaColors.of(context);
     final viewModel = context.read<ReminderViewModel>();
     final start = state.appointment.start;
     final failure = state.failure;
-    return HBottomSheet(
-      title: l10n.reminderTitle,
+    return ReminderSheet(
       message: l10n.reminderFor(
         formatLongWeekdayDate(l10n, start),
         formatClock(start),
       ),
-      children: [
-        const SizedBox(height: HoreliaSpacing.s12),
-        HOptionGroup<ReminderLead>(
-          semanticLabel: l10n.reminderTitle,
-          value: state.lead,
-          onChanged: state.submitting ? null : viewModel.select,
-          options: [
-            for (final lead in ReminderLead.values)
-              HOption(value: lead, label: l10n.reminderLead(lead.name)),
-          ],
-        ),
-        const SizedBox(height: HoreliaSpacing.s12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: HoreliaSpacing.s8,
-          children: [
-            ExcludeSemantics(
-              child: Icon(
-                HoreliaIcons.notification,
-                size: 18,
-                color: colors.muted,
-              ),
+      lead: state.lead,
+      onChanged: state.submitting ? null : viewModel.select,
+      onSave: viewModel.save,
+      saving: state.submitting,
+      notice: failure == null
+          ? null
+          : actionFailureNotice(
+              l10n,
+              failure,
+              lead: l10n.reminderFailedLead,
+              message: l10n.appointmentTryAgainSoon,
             ),
-            Expanded(
-              child: Text(
-                l10n.reminderChannels,
-                style: HoreliaTextStyles.body.copyWith(color: colors.muted),
-              ),
-            ),
-          ],
-        ),
-        if (failure != null) ...[
-          const SizedBox(height: HoreliaSpacing.s16),
-          actionFailureNotice(
-            l10n,
-            failure,
-            lead: l10n.reminderFailedLead,
-            message: l10n.appointmentTryAgainSoon,
-          ),
-        ],
-        const SizedBox(height: HoreliaSpacing.s20),
-        HButton.primary(
-          label: state.submitting ? l10n.saving : l10n.save,
-          loading: state.submitting,
-          onPressed: viewModel.save,
-        ),
-      ],
     );
   }
 }

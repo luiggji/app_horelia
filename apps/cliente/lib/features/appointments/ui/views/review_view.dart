@@ -244,7 +244,8 @@ class _ReviewContentState extends State<ReviewContent> {
           children: [
             HPressable(
               semanticLabel: l10n.reviewAddPhoto,
-              onPressed: () => showQuickMessage(context, l10n.reviewPhotoDemo),
+              onPressed: () =>
+                  HToast.show(context, message: l10n.reviewPhotoDemo),
               builder: (context, states) => HDashedBox(
                 color: colors.taupe,
                 borderRadius: HoreliaRadii.thumbRadius,

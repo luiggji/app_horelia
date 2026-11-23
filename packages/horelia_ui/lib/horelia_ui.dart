@@ -39,7 +39,6 @@ export 'src/components/settings_row.dart';
 export 'src/components/social_button.dart';
 export 'src/components/splash.dart';
 export 'src/components/state_view.dart';
-export 'src/components/status_notice.dart';
 export 'src/components/step_dots.dart';
 export 'src/components/tag.dart';
 export 'src/components/text_field.dart';

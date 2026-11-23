@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+
+/// The sheet of CLI-46: how long before an appointment its reminder comes,
+/// one choice among four. The same sheet changes the reminder of one
+/// appointment (from its details) and the one of the next appointments (from
+/// the notification preferences); [message] says which.
+class ReminderSheet extends StatelessWidget {
+  const ReminderSheet({
+    required this.message,
+    required this.lead,
+    required this.onChanged,
+    required this.onSave,
+    this.saving = false,
+    this.notice,
+    super.key,
+  });
+
+  /// What the choice is for: "Vale para o horário de sexta, 13 de novembro,
+  /// às 15:00."
+  final String message;
+
+  /// The choice on the screen.
+  final ReminderLead lead;
+
+  /// Receives another choice; null turns the choices off.
+  final ValueChanged<ReminderLead>? onChanged;
+
+  /// Called by "Salvar".
+  final VoidCallback? onSave;
+
+  /// Shows the ring in the button.
+  final bool saving;
+
+  /// A notice above the button, such as why saving did not work.
+  final Widget? notice;
+
+  /// The choices in the order of the screen, the longest notice first.
+  static const List<ReminderLead> choices = [
+    ReminderLead.hours24,
+    ReminderLead.hours6,
+    ReminderLead.hours2,
+    ReminderLead.minutes30,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = HoreliaColors.of(context);
+    return HBottomSheet(
+      title: l10n.reminderTitle,
+      message: message,
+      children: [
+        const SizedBox(height: HoreliaSpacing.s12),
+        HOptionGroup<ReminderLead>(
+          semanticLabel: l10n.reminderTitle,
+          value: lead,
+          onChanged: onChanged,
+          options: [
+            for (final choice in choices)
+              HOption(value: choice, label: l10n.reminderLead(choice.name)),
+          ],
+        ),
+        const SizedBox(height: HoreliaSpacing.s12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: HoreliaSpacing.s8,
+          children: [
+            ExcludeSemantics(
+              child: Icon(
+                HoreliaIcons.notification,
+                size: 18,
+                color: colors.muted,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                l10n.reminderChannels,
+                style: HoreliaTextStyles.body.copyWith(color: colors.muted),
+              ),
+            ),
+          ],
+        ),
+        if (notice case final notice?) ...[
+          const SizedBox(height: HoreliaSpacing.s16),
+          notice,
+        ],
+        const SizedBox(height: HoreliaSpacing.s20),
+        HButton.primary(
+          label: saving ? l10n.saving : l10n.save,
+          loading: saving,
+          onPressed: onSave,
+        ),
+      ],
+    );
+  }
+}

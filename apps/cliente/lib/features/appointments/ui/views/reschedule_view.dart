@@ -234,8 +234,8 @@ class _Body extends StatelessWidget {
         if (failure != null) ...[
           const SizedBox(height: HoreliaSpacing.s12),
           if (failure case ConflictFailure(code: ConflictCodes.slotUnavailable))
-            HStatusNotice(
-              tone: HNoticeTone.error,
+            HAlert(
+              tone: HAlertTone.error,
               lead: l10n.slotTakenLead,
               message: l10n.slotTakenMessage,
               announce: true,

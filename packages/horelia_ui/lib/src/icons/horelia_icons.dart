@@ -207,13 +207,6 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // calendar-x
 
-  /// Lista de espera (the waitlist card of CLI-40). Outside [all].
-  static const IconData hourglass = IconData(
-    0xe2b2,
-    fontFamily: _regular,
-    fontPackage: _package,
-  ); // hourglass
-
   /// Mês anterior (calendar). Outside [all].
   static const IconData previous = IconData(
     0xe138,

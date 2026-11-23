@@ -1,28 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 part 'appointment.freezed.dart';
-
-/// How long before the appointment the client is reminded (CLI-46).
-enum ReminderLead {
-  /// The day before.
-  hours24(Duration(hours: 24)),
-
-  /// Six hours before.
-  hours6(Duration(hours: 6)),
-
-  /// Two hours before.
-  hours2(Duration(hours: 2)),
-
-  /// Half an hour before.
-  minutes30(Duration(minutes: 30));
-
-  ReminderLead(this.before);
-
-  /// How long before the start the reminder is sent.
-  final Duration before;
-}
 
 /// Why the client cancelled, when she wants to say (CLI-42).
 enum CancelReason {
@@ -126,6 +107,9 @@ abstract class Appointment with _$Appointment {
 
     /// What she pays at the place.
     required Money total,
+
+    /// How long before the start she is reminded: the same choice as in the
+    /// notification preferences (CLI-62).
     @Default(ReminderLead.hours24) ReminderLead reminder,
 
     /// The place asked her to say whether she is coming.
