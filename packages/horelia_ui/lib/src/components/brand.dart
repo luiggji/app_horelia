@@ -42,6 +42,42 @@ class HBrandWordmark extends StatelessWidget {
   );
 }
 
+/// The soft baby pink light behind the top of a screen (DS-00): it fades
+/// out in a circle as wide as the space it gets. Place it in a `Stack`,
+/// behind the content, as CLI-23 and CLI-44 do; it lets taps through.
+/// [HGlowBackground] puts it in a corner of the first-entry screens.
+class HGlow extends StatelessWidget {
+  /// Creates the light.
+  const HGlow({this.strength = 0.7, super.key});
+
+  /// The opacity of the pink in the middle: 0.7, or 0.75 in the corner of
+  /// the first-entry screens.
+  final double strength;
+
+  @override
+  Widget build(BuildContext context) {
+    final pink = HoreliaColors.of(context).babyPink;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  pink.withValues(alpha: strength),
+                  pink.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Where the blush glow of [HGlowBackground] sits.
 enum HGlowCorner {
   /// Behind the top bar, as in sign-in, code and sign-up (CLI-03 to CLI-05).
@@ -70,35 +106,24 @@ class HGlowBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
-    final glow = DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            colors.babyPink.withValues(alpha: 0.75),
-            colors.babyPink.withValues(alpha: 0),
-          ],
-        ),
-      ),
-    );
     return ColoredBox(
       color: colors.offWhite,
       child: Stack(
         children: [
           switch (corner) {
-            HGlowCorner.topEnd => PositionedDirectional(
+            HGlowCorner.topEnd => const PositionedDirectional(
               end: -130,
               top: -130,
               width: 360,
               height: 360,
-              child: glow,
+              child: HGlow(strength: 0.75),
             ),
-            HGlowCorner.bottomEnd => PositionedDirectional(
+            HGlowCorner.bottomEnd => const PositionedDirectional(
               end: -110,
               bottom: -130,
               width: 340,
               height: 340,
-              child: glow,
+              child: HGlow(strength: 0.75),
             ),
           },
           Positioned.fill(child: child),

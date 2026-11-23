@@ -962,5 +962,39 @@ void main() {
 
       expect(find.bySemanticsLabel('Foto 3 de 12'), findsOneWidget);
     });
+
+    testWidgets('the shades and the sheet edge sit on the photo, taps go by', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pump(
+        tester,
+        SizedBox(
+          width: 390,
+          height: 300,
+          child: Stack(
+            children: [
+              Positioned.fill(child: GestureDetector(onTap: () => taps++)),
+              const HPhotoScrim(height: 120),
+              const HPhotoScrim(height: 190, edge: HPhotoScrimEdge.bottom),
+              const HSheetEdge(overlap: 24),
+            ],
+          ),
+        ),
+      );
+
+      final scrims = find.byType(HPhotoScrim);
+      expect(tester.getSize(scrims.first).height, 120);
+      expect(tester.getSize(scrims.last).height, 190);
+      expect(
+        tester.getBottomLeft(scrims.last).dy,
+        tester.getBottomLeft(find.byType(HSheetEdge)).dy,
+      );
+      expect(tester.getSize(find.byType(HSheetEdge)).height, 24);
+
+      await tester.tapAt(tester.getCenter(find.byType(HSheetEdge)));
+      await tester.tapAt(tester.getTopLeft(scrims.first) + const Offset(8, 8));
+      expect(taps, 2);
+    });
   });
 }

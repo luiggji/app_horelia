@@ -68,7 +68,7 @@ class _ReviewContentState extends State<ReviewContent> {
       builder: (context, state) => Scaffold(
         body: Stack(
           children: [
-            const Positioned(top: -90, left: 0, right: 0, child: _Glow()),
+            const Positioned(top: -90, left: 0, right: 0, child: HGlow()),
             SafeArea(
               bottom: false,
               child: Column(
@@ -290,29 +290,6 @@ class _ReviewContentState extends State<ReviewContent> {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// The soft pink glow behind the top of the screen (CLI-44).
-class _Glow extends StatelessWidget {
-  const _Glow();
-
-  @override
-  Widget build(BuildContext context) {
-    final pink = HoreliaColors.of(context).babyPink;
-    return ExcludeSemantics(
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [pink.withValues(alpha: 0.7), pink.withValues(alpha: 0)],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

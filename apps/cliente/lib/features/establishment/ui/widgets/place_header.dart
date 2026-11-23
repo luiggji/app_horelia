@@ -269,48 +269,8 @@ class _CoverState extends State<_Cover> {
           ),
         ),
         // Darker at the top for the buttons and at the bottom for the name.
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: 120,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    colors.ink.withValues(alpha: 0.42),
-                    colors.ink.withValues(alpha: 0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 190,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0, 0.48, 1],
-                  colors: [
-                    colors.ink.withValues(alpha: 0),
-                    colors.ink.withValues(alpha: 0.5),
-                    colors.ink.withValues(alpha: 0.86),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+        const HPhotoScrim(height: 120),
+        const HPhotoScrim(height: 190, edge: HPhotoScrimEdge.bottom),
         if (photos.length > 1)
           PositionedDirectional(
             end: HoreliaSpacing.s20,
@@ -371,20 +331,7 @@ class _CoverState extends State<_Cover> {
             ),
           ),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: _sheetOverlap,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.offWhite,
-                borderRadius: HoreliaRadii.sheetRadius,
-              ),
-            ),
-          ),
-        ),
+        const HSheetEdge(overlap: _sheetOverlap),
       ],
     );
   }

@@ -146,23 +146,12 @@ class _ProfessionalContentState extends State<ProfessionalContent> {
       body: Stack(
         children: [
           // The soft pink light behind her photo.
-          Positioned(
+          const Positioned(
             left: 0,
             right: 0,
             top: -60,
             height: 400,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    colors: [
-                      colors.babyPink.withValues(alpha: 0.7),
-                      colors.babyPink.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            child: HGlow(),
           ),
           Column(
             children: [

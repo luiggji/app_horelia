@@ -373,26 +373,7 @@ class _Photos extends StatelessWidget {
             semanticLabel: items[page].description ?? items[page].title,
           ),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: 120,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    colors.ink.withValues(alpha: 0.42),
-                    colors.ink.withValues(alpha: 0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+        const HPhotoScrim(height: 120),
         Positioned(
           left: 0,
           right: 0,
@@ -401,20 +382,7 @@ class _Photos extends StatelessWidget {
             child: HPhotoDots(count: items.length, current: index),
           ),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: _sheetOverlap,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.offWhite,
-                borderRadius: HoreliaRadii.sheetRadius,
-              ),
-            ),
-          ),
-        ),
+        const HSheetEdge(overlap: _sheetOverlap),
         PositionedDirectional(
           start: HoreliaSpacing.s8,
           top: top + (HoreliaSizes.topBar - HoreliaSizes.touchTarget) / 2,

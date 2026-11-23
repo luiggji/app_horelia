@@ -277,7 +277,6 @@ class _Cover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = HoreliaColors.of(context);
     final top = MediaQuery.paddingOf(context).top;
     return SizedBox(
       height: _height,
@@ -291,36 +290,8 @@ class _Cover extends StatelessWidget {
             semanticLabel: service.coverDescription,
             excludeFromSemantics: service.coverDescription == null,
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: 110,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    colors.ink.withValues(alpha: 0.42),
-                    colors.ink.withValues(alpha: 0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: _sheetOverlap,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.offWhite,
-                borderRadius: HoreliaRadii.sheetRadius,
-              ),
-            ),
-          ),
+          const HPhotoScrim(height: 110),
+          const HSheetEdge(overlap: _sheetOverlap),
           PositionedDirectional(
             start: HoreliaSpacing.s8,
             top: top + (HoreliaSizes.topBar - HoreliaSizes.touchTarget) / 2,
