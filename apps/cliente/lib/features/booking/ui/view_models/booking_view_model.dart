@@ -148,16 +148,16 @@ class BookingViewModel extends Cubit<BookingState> {
     }
   }
 
-  /// One step back. False when there is none: the screen closes.
-  bool back() {
+  /// One step back; the screen closes when there is none. While the booking
+  /// is on its way nothing moves, so the answer is never lost.
+  BookingBack back() {
     final current = state;
-    if (isClosed || current is! BookingReady || current.submitting) {
-      return false;
-    }
+    if (isClosed || current is! BookingReady) return BookingBack.close;
+    if (current.submitting) return BookingBack.busy;
+    if (!current.hasStepBefore) return BookingBack.close;
     switch (current.step) {
       case BookingStep.review || BookingStep.unavailable:
         unawaited(_openSchedule());
-        return true;
       case BookingStep.schedule:
         emit(
           current.copyWith(
@@ -166,12 +166,10 @@ class BookingViewModel extends Cubit<BookingState> {
             failure: null,
           ),
         );
-        return true;
       case BookingStep.professional:
-        if (current.lineIndex == 0) return false;
         emit(current.copyWith(lineIndex: current.lineIndex - 1));
-        return true;
     }
+    return BookingBack.stepped;
   }
 
   /// "Trocar" on the review and "Ver todos os horários": back to the
@@ -249,10 +247,11 @@ class BookingViewModel extends Cubit<BookingState> {
     await _loadSlots(day);
   }
 
-  /// What she wants the place to know.
+  /// What she wants the place to know; it stays as it was while the booking
+  /// is on its way.
   void setNote(String note) {
     final current = state;
-    if (isClosed || current is! BookingReady) return;
+    if (isClosed || current is! BookingReady || current.submitting) return;
     final text = note.trim();
     emit(
       current.copyWith(
@@ -272,36 +271,46 @@ class BookingViewModel extends Cubit<BookingState> {
     emit(before.copyWith(submitting: true, failure: null));
     final result = await _booking.book(before.draft);
     if (isClosed) return BookingConfirm.ignored;
+    final AppFailure failure;
     switch (result) {
       case Success(:final value):
         emit(BookingState.done(outcome: value));
         return BookingConfirm.done;
-      case Failure(failure: UnauthenticatedFailure()):
-        emit(before.copyWith(submitting: false));
-        return BookingConfirm.needsSignIn;
-      case Failure(
-        failure: ConflictFailure(code: ConflictCodes.slotUnavailable),
-      ):
-        final nearest = await _availability.nearestSlots(before.draft, start);
-        if (isClosed) return BookingConfirm.ignored;
-        emit(
-          before.copyWith(
-            submitting: false,
-            step: BookingStep.unavailable,
-            taken: start,
-            draft: before.draft.copyWith(start: null),
-            slots: null,
-            alternatives: switch (nearest) {
-              Success(:final value) => value,
-              Failure() => const [],
-            },
-          ),
-        );
-        return BookingConfirm.unavailable;
-      case Failure(:final failure):
-        emit(before.copyWith(submitting: false, failure: failure));
-        return BookingConfirm.failed;
+      case Failure(failure: final reason):
+        failure = reason;
     }
+    final taken =
+        failure is ConflictFailure &&
+        failure.code == ConflictCodes.slotUnavailable;
+    var nearest = const <ZonedDateTime>[];
+    if (taken) {
+      final found = await _availability.nearestSlots(before.draft, start);
+      if (isClosed) return BookingConfirm.ignored;
+      if (found case Success(:final value)) nearest = value;
+    }
+    // From what is on screen now, not from before the tap: nothing she
+    // chose or wrote is lost.
+    final current = state;
+    if (current is! BookingReady) return BookingConfirm.ignored;
+    final idle = current.copyWith(submitting: false);
+    if (failure is UnauthenticatedFailure) {
+      emit(idle);
+      return BookingConfirm.needsSignIn;
+    }
+    if (taken) {
+      emit(
+        idle.copyWith(
+          step: BookingStep.unavailable,
+          taken: start,
+          draft: current.draft.copyWith(start: null),
+          slots: null,
+          alternatives: nearest,
+        ),
+      );
+      return BookingConfirm.unavailable;
+    }
+    emit(idle.copyWith(failure: failure));
+    return BookingConfirm.failed;
   }
 
   /// The professional the link chose, when she is among [candidates].
@@ -314,7 +323,7 @@ class BookingViewModel extends Cubit<BookingState> {
 
   Future<void> _openSchedule() async {
     final current = state;
-    if (isClosed || current is! BookingReady) return;
+    if (isClosed || current is! BookingReady || current.submitting) return;
     emit(
       current.copyWith(step: BookingStep.schedule, taken: null, failure: null),
     );

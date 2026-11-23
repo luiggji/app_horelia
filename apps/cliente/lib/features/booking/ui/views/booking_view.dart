@@ -58,8 +58,12 @@ class BookingContent extends StatelessWidget {
   final String slug;
 
   void _back(BuildContext context) {
-    if (context.read<BookingViewModel>().back()) return;
-    context.canPop() ? context.pop() : PlaceRoute(slug: slug).go(context);
+    switch (context.read<BookingViewModel>().back()) {
+      case BookingBack.stepped || BookingBack.busy:
+        return;
+      case BookingBack.close:
+        context.canPop() ? context.pop() : PlaceRoute(slug: slug).go(context);
+    }
   }
 
   Future<void> _confirm(BuildContext context) async {
@@ -88,12 +92,12 @@ class BookingContent extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final canStepBack =
-            state is BookingReady &&
-            !state.submitting &&
-            !(state.step == BookingStep.professional && state.lineIndex == 0);
+        // While it books, the gesture does not close it either; otherwise
+        // the gesture walks the steps back like the button.
+        final holds =
+            state is BookingReady && (state.submitting || state.hasStepBefore);
         return PopScope(
-          canPop: !canStepBack,
+          canPop: !holds,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) context.read<BookingViewModel>().back();
           },

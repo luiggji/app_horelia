@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +39,7 @@ void main() {
     show(bookingReady(step: BookingStep.professional));
     when(() => viewModel.load()).thenAnswer((_) async {});
     when(() => viewModel.next()).thenAnswer((_) async {});
-    when(() => viewModel.back()).thenReturn(false);
+    when(() => viewModel.back()).thenReturn(BookingBack.close);
     when(() => viewModel.changeTime()).thenAnswer((_) async {});
     when(() => viewModel.retryMonth()).thenAnswer((_) async {});
     when(() => viewModel.retrySlots()).thenAnswer((_) async {});
@@ -62,6 +64,16 @@ void main() {
       professionalId: 'ana',
     ),
   );
+
+  /// The booking over another screen, as the profile of a place opens it.
+  Future<GoRouter> openOverHome(WidgetTester tester) async {
+    final router = await open(tester);
+    router.go('/home');
+    await tester.pumpAndSettle();
+    unawaited(router.push<void>('/start'));
+    await tester.pumpAndSettle();
+    return router;
+  }
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
@@ -174,7 +186,7 @@ void main() {
       tester,
     ) async {
       show(bookingReady(step: BookingStep.professional, lineIndex: 1));
-      when(() => viewModel.back()).thenReturn(true);
+      when(() => viewModel.back()).thenReturn(BookingBack.stepped);
       final router = await open(tester);
 
       await tap(tester, find.byTooltip(l10n.back));
@@ -350,6 +362,51 @@ void main() {
       await open(tester);
 
       expect(tester.widget<HButton>(find.byType(HButton).last).loading, isTrue);
+    });
+
+    testWidgets('holds the screen and the choices while it books', (
+      tester,
+    ) async {
+      show(reviewOfFriday.copyWith(submitting: true));
+      when(() => viewModel.back()).thenReturn(BookingBack.busy);
+      final router = await openOverHome(tester);
+
+      // Neither the button nor the gesture closes it.
+      await tap(tester, find.byTooltip(l10n.back));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.bookingReviewTitle), findsOneWidget);
+      expect(routeShown('home'), findsNothing);
+      expect(router.canPop(), isTrue);
+      verify(() => viewModel.back()).called(2);
+      expect(
+        tester.widget<HLink>(find.byType(HLink)).onPressed,
+        isNull,
+        reason: '"Trocar" waits for the answer',
+      );
+      expect(tester.widget<HTextField>(find.byType(HTextField)).enabled, false);
+    });
+
+    testWidgets('lets the gesture close the first step', (tester) async {
+      await openOverHome(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(routeShown('home'), findsOneWidget);
+    });
+
+    testWidgets('walks a step back on the gesture', (tester) async {
+      show(reviewOfFriday);
+      when(() => viewModel.back()).thenReturn(BookingBack.stepped);
+      await openOverHome(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      verify(() => viewModel.back()).called(1);
+      expect(find.text(l10n.bookingReviewTitle), findsOneWidget);
     });
 
     testWidgets('sends a guest to sign in over the review', (tester) async {

@@ -54,7 +54,11 @@ class _ReviewStepState extends State<ReviewStep> {
       children: [
         BookingTitle(l10n.bookingReviewTitle),
         const SizedBox(height: HoreliaSpacing.s12),
-        _ReviewCard(draft: state.draft, onChangeTime: viewModel.changeTime),
+        _ReviewCard(
+          draft: state.draft,
+          // Nothing that changes the booking while it is on its way.
+          onChangeTime: state.submitting ? null : viewModel.changeTime,
+        ),
         if (failure != null) ...[
           const SizedBox(height: HoreliaSpacing.s12),
           actionFailureNotice(
@@ -70,6 +74,7 @@ class _ReviewStepState extends State<ReviewStep> {
           labelSuffix: l10n.bookingNoteOptional,
           hintText: l10n.bookingNoteHint,
           controller: _note,
+          enabled: !state.submitting,
           maxLines: 2,
           textCapitalization: TextCapitalization.sentences,
           onChanged: viewModel.setNote,
@@ -113,7 +118,9 @@ class _ReviewCard extends StatelessWidget {
   const _ReviewCard({required this.draft, required this.onChangeTime});
 
   final BookingDraft draft;
-  final VoidCallback onChangeTime;
+
+  /// Null while the booking is on its way.
+  final VoidCallback? onChangeTime;
 
   static const double _strip = 5;
   static const double _timeWidth = 52;
@@ -322,7 +329,7 @@ class _WhenRow extends StatelessWidget {
 
   final ZonedDateTime start;
   final ZonedDateTime end;
-  final VoidCallback onChangeTime;
+  final VoidCallback? onChangeTime;
 
   @override
   Widget build(BuildContext context) {
@@ -365,6 +372,7 @@ class _WhenRow extends StatelessWidget {
     final change = Semantics(
       label: l10n.bookingChangeTimeLabel,
       button: true,
+      enabled: onChangeTime != null,
       excludeSemantics: true,
       onTap: onChangeTime,
       child: HLink(label: l10n.bookingChangeTime, onPressed: onChangeTime),

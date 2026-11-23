@@ -40,6 +40,18 @@ enum BookingConfirm {
   ignored,
 }
 
+/// What a tap on back did, for the screen to act on.
+enum BookingBack {
+  /// One step back: the screen stays.
+  stepped,
+
+  /// There is no step before: the screen closes.
+  close,
+
+  /// The booking is on its way: nothing moves until it answers.
+  busy,
+}
+
 @freezed
 sealed class BookingState with _$BookingState {
   /// Before the first load.
@@ -113,4 +125,8 @@ extension BookingReadyDetails on BookingReady {
 
   /// The chosen day has no free time left (CLI-32).
   bool get dayIsFull => day != null && (slots?.isEmpty ?? false);
+
+  /// Back goes to a step of the booking instead of closing it: always, but
+  /// on the first "Com quem?".
+  bool get hasStepBefore => step != BookingStep.professional || lineIndex > 0;
 }

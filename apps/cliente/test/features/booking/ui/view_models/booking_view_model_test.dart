@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
@@ -359,10 +361,10 @@ void main() {
       build: build,
       seed: () => reviewOfFriday,
       act: (viewModel) {
-        expect(viewModel.back(), isTrue);
-        expect(viewModel.back(), isTrue);
-        expect(viewModel.back(), isTrue);
-        expect(viewModel.back(), isFalse);
+        expect(viewModel.back(), BookingBack.stepped);
+        expect(viewModel.back(), BookingBack.stepped);
+        expect(viewModel.back(), BookingBack.stepped);
+        expect(viewModel.back(), BookingBack.close);
       },
       expect: () {
         final schedule = reviewOfFriday.copyWith(step: BookingStep.schedule);
@@ -378,8 +380,20 @@ void main() {
       final viewModel = build();
       addTearDown(viewModel.close);
 
-      expect(viewModel.back(), isFalse);
+      expect(viewModel.back(), BookingBack.close);
     });
+
+    blocTest<BookingViewModel, BookingState>(
+      'holds back, "Trocar" and the note while the booking is on its way',
+      build: build,
+      seed: () => reviewOfFriday.copyWith(submitting: true),
+      act: (viewModel) async {
+        expect(viewModel.back(), BookingBack.busy);
+        await viewModel.changeTime();
+        viewModel.setNote('tenho alergia a acetona');
+      },
+      expect: () => const <BookingState>[],
+    );
   });
 
   group('review', () {
@@ -463,6 +477,45 @@ void main() {
     );
 
     blocTest<BookingViewModel, BookingState>(
+      'keeps what came while it booked when booking does not work',
+      build: build,
+      seed: () => fridayTaken,
+      act: (viewModel) async {
+        final monday = Completer<Result<List<ZonedDateTime>>>();
+        final booked = Completer<Result<BookingOutcome>>();
+        when(() => availability.slots(any(), november(16)))
+            .thenAnswer((_) => monday.future);
+        when(() => booking.book(any())).thenAnswer((_) => booked.future);
+        // The times of Monday are still on their way when she confirms.
+        final chosen = viewModel.chooseAlternative(november(16, 15));
+        final confirmed = viewModel.confirm();
+        monday.complete(Success(mondaySlots));
+        await chosen;
+        booked.complete(const Failure(offline));
+        expect(await confirmed, BookingConfirm.failed);
+      },
+      skip: 2,
+      expect: () {
+        final review = fridayTaken.copyWith(
+          draft: bookingDraft(
+            first: ana,
+            second: bianca,
+            start: november(16, 15),
+          ),
+          step: BookingStep.review,
+          day: november(16),
+          alternatives: const [],
+          taken: null,
+          slots: mondaySlots,
+        );
+        return [
+          review.copyWith(submitting: true),
+          review.copyWith(failure: offline),
+        ];
+      },
+    );
+
+    blocTest<BookingViewModel, BookingState>(
       'ignores a confirmation with no time chosen',
       build: build,
       seed: () => calendar,
@@ -527,7 +580,7 @@ void main() {
       ..setNote('oi');
 
     expect(await viewModel.confirm(), BookingConfirm.ignored);
-    expect(viewModel.back(), isFalse);
+    expect(viewModel.back(), BookingBack.close);
     verifyNever(() => places.getPlace(any()));
   });
 }
