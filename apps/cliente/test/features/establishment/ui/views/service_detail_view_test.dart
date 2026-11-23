@@ -12,7 +12,7 @@ import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/flow_c_fixtures.dart';
-import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/pump_routed.dart';
 
 class _MockServiceDetailViewModel extends MockCubit<ServiceDetailState>
     implements ServiceDetailViewModel;
@@ -39,11 +39,7 @@ void main() {
     String? placeName = 'Studio Bela Flor',
   }) async {
     Object? result = 'nothing';
-    await tester.binding.setSurfaceSize(
-      const Size(HoreliaSizes.screenWidth, HoreliaSizes.screenHeight),
-    );
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpApp(
+    await tester.pumpRouted(
       Builder(
         builder: (context) => Scaffold(
           body: TextButton(
@@ -87,7 +83,7 @@ void main() {
             },
           );
 
-      await tester.pumpApp(
+      await tester.pumpRouted(
         const ServiceDetailView(
           serviceId: 'progressiva',
           args: ServiceDetailArgs(
@@ -109,7 +105,9 @@ void main() {
             (serviceId, chosen) => viewModel,
           );
 
-      await tester.pumpApp(const ServiceDetailView(serviceId: 'progressiva'));
+      await tester.pumpRouted(
+        const ServiceDetailView(serviceId: 'progressiva'),
+      );
 
       // Without the name of the place, only the type of service.
       expect(find.text('Cabelo'), findsOneWidget);
@@ -205,6 +203,50 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(result(), isNull);
+  });
+
+  group('opened by a link, with no screen below', () {
+    Future<void> alone(WidgetTester tester, {String? slug}) =>
+        tester.pumpRouted(
+          BlocProvider<ServiceDetailViewModel>.value(
+            value: viewModel,
+            child: ServiceDetailContent(slug: slug, loadOnOpen: false),
+          ),
+        );
+
+    testWidgets('back goes to the profile of the place', (tester) async {
+      await alone(tester, slug: 'studio-bela-flor');
+
+      await tester.tap(find.bySemanticsLabel('Voltar'));
+      await tester.pumpAndSettle();
+
+      expect(routeShown('place studio-bela-flor'), findsOneWidget);
+    });
+
+    testWidgets('adding goes to the profile instead of closing the app', (
+      tester,
+    ) async {
+      when(() => viewModel.state)
+          .thenReturn(const ServiceDetailState.success(choice: medium));
+      await alone(tester, slug: 'studio-bela-flor');
+
+      await tester.tap(find.text('Adicionar · ${_reais(220)}'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(routeShown('place studio-bela-flor'), findsOneWidget);
+    });
+
+    testWidgets('without knowing the place, back goes to Descobrir', (
+      tester,
+    ) async {
+      await alone(tester);
+
+      await tester.tap(find.bySemanticsLabel('Voltar'));
+      await tester.pumpAndSettle();
+
+      expect(routeShown('discover'), findsOneWidget);
+    });
   });
 
   testWidgets('while it loads, shows the blocks and the way back', (

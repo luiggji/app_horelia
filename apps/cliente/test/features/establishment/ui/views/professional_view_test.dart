@@ -203,13 +203,16 @@ void main() {
       expect(find.text('Tentar de novo'), findsNothing);
     });
 
-    testWidgets('the back button leaves her page', (tester) async {
-      await pump(tester);
+    testWidgets('with no screen below, back goes to the team of her place', (
+      tester,
+    ) async {
+      final router = await pump(tester);
 
       await tester.tap(find.bySemanticsLabel('Voltar'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      expect(find.text('Ana Paula'), findsOneWidget);
+      expect(routeShown('place studio-bela-flor'), findsOneWidget);
+      expect(router.state.uri.queryParameters['tab'], 'team');
     });
   });
 
@@ -372,13 +375,36 @@ void main() {
       await tester.pump();
     });
 
-    testWidgets('the close button leaves the photo', (tester) async {
-      await pump(tester);
+    testWidgets('with no screen below, closing goes to the team', (
+      tester,
+    ) async {
+      final router = await pump(tester);
 
       await tester.tap(find.bySemanticsLabel('Fechar'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      expect(find.text('Penteado meio preso'), findsOneWidget);
+      expect(routeShown('place studio-bela-flor'), findsOneWidget);
+      expect(router.state.uri.queryParameters['tab'], 'team');
+    });
+
+    testWidgets('with no screen below, closing goes to who made the photo', (
+      tester,
+    ) async {
+      await tester.pumpRouted(
+        provided(
+          const PortfolioPhotoContent(
+            slug: 'studio-bela-flor',
+            professionalId: 'pro-ana-paula',
+            itemId: 'ana-1',
+            loadOnOpen: false,
+          ),
+        ),
+      );
+
+      await tester.tap(find.bySemanticsLabel('Fechar'));
+      await tester.pumpAndSettle();
+
+      expect(routeShown('professional pro-ana-paula'), findsOneWidget);
     });
 
     testWidgets('loading and failure each say what is going on', (

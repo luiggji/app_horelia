@@ -19,6 +19,7 @@ import 'package:horelia_cliente/features/discover/domain/entities/search_filters
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/search_view.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/ui/place_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/portfolio_photo_view.dart';
@@ -172,16 +173,28 @@ class FiltersRoute extends GoRouteData with $FiltersRoute {
 /// The profile of a place (CLI-20 to CLI-25): `/places/<slug>?tab=team`.
 @TypedGoRoute<PlaceRoute>(path: '/places/:slug')
 class PlaceRoute extends GoRouteData with $PlaceRoute {
-  const PlaceRoute({required this.slug, this.tab = PlaceTab.services});
+  const PlaceRoute({
+    required this.slug,
+    this.tab = PlaceTab.services,
+    this.$extra,
+  });
 
   final String slug;
 
   /// The tab it opens on.
   final PlaceTab tab;
 
+  /// A service chosen on its own screen when that screen had nothing below
+  /// it (a link opened it): it goes into the booking as the profile opens.
+  final ServiceChoice? $extra;
+
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      PlaceView(key: ValueKey(slug), slug: slug, tab: tab);
+  Widget build(BuildContext context, GoRouterState state) => PlaceView(
+    key: ValueKey(slug),
+    slug: slug,
+    tab: tab,
+    initialChoice: $extra,
+  );
 }
 
 /// One service of a place (CLI-21):
@@ -208,6 +221,7 @@ class ServiceRoute extends GoRouteData with $ServiceRoute {
   Widget build(BuildContext context, GoRouterState state) => ServiceDetailView(
     key: ValueKey(serviceId),
     serviceId: serviceId,
+    slug: slug,
     args: $extra ?? const ServiceDetailArgs(),
   );
 }

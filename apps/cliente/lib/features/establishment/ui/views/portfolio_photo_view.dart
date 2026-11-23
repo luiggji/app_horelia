@@ -3,12 +3,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/ui/place_formatters.dart';
+import 'package:horelia_cliente/features/establishment/ui/place_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/professional_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/professional_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/professional_view.dart';
@@ -39,7 +41,11 @@ class PortfolioPhotoView extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider(
     create: (_) =>
         getIt<ProfessionalViewModel>(param1: slug, param2: professionalId),
-    child: PortfolioPhotoContent(slug: slug, itemId: itemId),
+    child: PortfolioPhotoContent(
+      slug: slug,
+      professionalId: professionalId,
+      itemId: itemId,
+    ),
   );
 }
 
@@ -47,12 +53,16 @@ class PortfolioPhotoContent extends StatefulWidget {
   const PortfolioPhotoContent({
     required this.slug,
     required this.itemId,
+    this.professionalId,
     this.loadOnOpen = true,
     super.key,
   });
 
   final String slug;
   final String itemId;
+
+  /// Whose photo it is: where closing goes when there is no screen below.
+  final String? professionalId;
 
   /// Asks for her as the screen opens. The page goldens turn it off to show
   /// a given state.
@@ -82,7 +92,20 @@ class _PortfolioPhotoContentState extends State<PortfolioPhotoContent> {
     super.dispose();
   }
 
-  void _close() => Navigator.of(context).maybePop();
+  /// The screen below, or her profile (the team of the place, when she is
+  /// not known) when a link opened the photo and there is nothing below.
+  void _close() {
+    if (context.canPop()) return context.pop();
+    final professionalId = widget.professionalId;
+    if (professionalId == null) {
+      PlaceRoute(slug: widget.slug, tab: PlaceTab.team).go(context);
+    } else {
+      ProfessionalRoute(
+        slug: widget.slug,
+        professionalId: professionalId,
+      ).go(context);
+    }
+  }
 
   /// The pages start on the photo of the address; one that is not hers
   /// opens her first photo.

@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
+import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/ui/place_formatters.dart';
@@ -26,32 +28,40 @@ class ServiceDetailArgs {
 
 /// The screen of one service (CLI-21): photo, what it is, the option the
 /// client has to choose, the extras and what to do before coming. It pops
-/// with the `ServiceChoice` when she adds it to the booking.
+/// with the `ServiceChoice` when she adds it to the booking; opened by a
+/// link, with no screen below, it goes to the profile of the place with it.
 class ServiceDetailView extends StatelessWidget {
   const ServiceDetailView({
     required this.serviceId,
+    this.slug,
     this.args = const ServiceDetailArgs(),
     super.key,
   });
 
   final String serviceId;
+
+  /// The place of the service, of `/places/<slug>/services/<serviceId>`.
+  final String? slug;
   final ServiceDetailArgs args;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) =>
         getIt<ServiceDetailViewModel>(param1: serviceId, param2: args.chosen),
-    child: ServiceDetailContent(placeName: args.placeName),
+    child: ServiceDetailContent(slug: slug, placeName: args.placeName),
   );
 }
 
 class ServiceDetailContent extends StatefulWidget {
   const ServiceDetailContent({
+    this.slug,
     this.placeName,
     this.loadOnOpen = true,
     super.key,
   });
 
+  /// Where to go when there is no screen below this one.
+  final String? slug;
   final String? placeName;
 
   /// Asks for the service as the screen opens. The page goldens turn it off
@@ -72,7 +82,22 @@ class _ServiceDetailContentState extends State<ServiceDetailContent> {
     if (widget.loadOnOpen) unawaited(_viewModel.load());
   }
 
-  void _back() => Navigator.of(context).maybePop();
+  /// The profile of the place, for when a link opened this screen and there
+  /// is nothing below it. [choice] goes into the booking there.
+  void _goToPlace({ServiceChoice? choice}) {
+    final slug = widget.slug;
+    if (slug == null) {
+      const DiscoverRoute().go(context);
+    } else {
+      PlaceRoute(slug: slug, $extra: choice).go(context);
+    }
+  }
+
+  void _back() => context.canPop() ? context.pop() : _goToPlace();
+
+  void _add(ServiceChoice choice) => context.canPop()
+      ? Navigator.of(context).pop(choice)
+      : _goToPlace(choice: choice);
 
   @override
   Widget build(BuildContext context) {
@@ -225,9 +250,7 @@ class _ServiceDetailContentState extends State<ServiceDetailContent> {
                   : state.alreadyChosen
                   ? l10n.serviceUpdateBooking(price)
                   : l10n.serviceAddToBooking(price),
-              onPressed: choice.isComplete
-                  ? () => Navigator.of(context).pop(choice)
-                  : null,
+              onPressed: choice.isComplete ? () => _add(choice) : null,
             ),
           ),
         ],

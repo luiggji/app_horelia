@@ -354,14 +354,39 @@ void main() {
       expect(find.byType(HPhotoButton), findsNothing);
     });
 
-    testWidgets('the back button leaves the profile', (tester) async {
+    testWidgets('a service chosen before the profile opened goes in', (
+      tester,
+    ) async {
+      const choice = ServiceChoice(service: progressiva, optionId: 'medio');
+      when(() => viewModel.choose(choice)).thenReturn(null);
+      await tester.pumpRouted(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<PlaceViewModel>.value(value: viewModel),
+            BlocProvider<ServicesViewModel>.value(value: services),
+            BlocProvider<TeamViewModel>.value(value: team),
+            BlocProvider<ReviewsViewModel>.value(value: reviews),
+          ],
+          child: PlaceContent(
+            clock: placeClock,
+            initialChoice: choice,
+            ownsTabViewModels: false,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      verifyInOrder([() => viewModel.load(), () => viewModel.choose(choice)]);
+    });
+
+    testWidgets('with no screen below, back goes to Descobrir', (tester) async {
       await pump(tester);
 
       await tester.tap(find.bySemanticsLabel('Voltar'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      // Nothing below to go back to in the test: the screen stays.
-      expect(find.text('Studio Bela Flor'), findsOneWidget);
+      // A link opened the place: staying would leave her with no way out.
+      expect(routeShown('discover'), findsOneWidget);
     });
   });
 

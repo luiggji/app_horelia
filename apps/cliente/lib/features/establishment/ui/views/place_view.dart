@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
@@ -28,6 +29,11 @@ import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
+/// Leaves the profile of a place: to the screen below, or to Descobrir when
+/// a link opened the place and there is nothing below it.
+void _leavePlace(BuildContext context) =>
+    context.canPop() ? context.pop() : const DiscoverRoute().go(context);
+
 /// The profile of a place (CLI-20, CLI-22, CLI-24, CLI-25): the cover with
 /// the identity of the salon, and the tabs Serviços, Equipe, Avaliações and
 /// Sobre.
@@ -35,6 +41,7 @@ class PlaceView extends StatelessWidget {
   const PlaceView({
     required this.slug,
     this.tab = PlaceTab.services,
+    this.initialChoice,
     super.key,
   });
 
@@ -44,10 +51,18 @@ class PlaceView extends StatelessWidget {
   /// The tab it opens on (`?tab=`).
   final PlaceTab tab;
 
+  /// A service already chosen on its own screen, when that screen was the
+  /// first one (opened by a link) and brought the client here.
+  final ServiceChoice? initialChoice;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<PlaceViewModel>(param1: slug),
-    child: PlaceContent(clock: getIt<Clock>(), initialTab: tab),
+    child: PlaceContent(
+      clock: getIt<Clock>(),
+      initialTab: tab,
+      initialChoice: initialChoice,
+    ),
   );
 }
 
@@ -55,6 +70,7 @@ class PlaceContent extends StatefulWidget {
   const PlaceContent({
     required this.clock,
     this.initialTab = PlaceTab.services,
+    this.initialChoice,
     this.loadOnOpen = true,
     this.ownsTabViewModels = true,
     this.startCollapsed = false,
@@ -64,6 +80,9 @@ class PlaceContent extends StatefulWidget {
 
   final Clock clock;
   final PlaceTab initialTab;
+
+  /// A service that goes into the booking as soon as the place opens.
+  final ServiceChoice? initialChoice;
 
   /// Asks for the place as the screen opens. The page goldens turn it off
   /// to show a given state.
@@ -95,7 +114,13 @@ class _PlaceContentState extends State<PlaceContent> {
   @override
   void initState() {
     super.initState();
-    if (widget.loadOnOpen) unawaited(_viewModel.load());
+    if (widget.loadOnOpen) unawaited(_open());
+  }
+
+  Future<void> _open() async {
+    await _viewModel.load();
+    final choice = widget.initialChoice;
+    if (choice != null && mounted) _viewModel.choose(choice);
   }
 
   @override
@@ -274,7 +299,7 @@ class _PlaceContentState extends State<PlaceContent> {
               place: place,
               expandedHeight: _expandedHeight,
               collapsedHeight: collapsedHeight,
-              onBack: () => Navigator.of(context).maybePop(),
+              onBack: () => _leavePlace(context),
               onShare: () => showExternalLinkNotice(context),
               onToggleFavorite: () => unawaited(_toggleFavorite()),
             ),
@@ -448,10 +473,7 @@ class _PlaceLoadingView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: HoreliaColors.of(context).offWhite,
-      appBar: HTopBar.inner(
-        title: '',
-        onBack: () => Navigator.of(context).maybePop(),
-      ),
+      appBar: HTopBar.inner(title: '', onBack: () => _leavePlace(context)),
       body: Semantics(
         label: l10n.placeLoading,
         child: const SingleChildScrollView(
@@ -496,10 +518,7 @@ class _PlaceFailureView extends StatelessWidget {
     final text = failureMessage(l10n, failure);
     return Scaffold(
       backgroundColor: HoreliaColors.of(context).offWhite,
-      appBar: HTopBar.inner(
-        title: '',
-        onBack: () => Navigator.of(context).maybePop(),
-      ),
+      appBar: HTopBar.inner(title: '', onBack: () => _leavePlace(context)),
       body: Center(
         child: SingleChildScrollView(
           child: HStateView(

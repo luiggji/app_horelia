@@ -10,6 +10,7 @@ import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/features/establishment/ui/place_formatters.dart';
+import 'package:horelia_cliente/features/establishment/ui/place_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/professional_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/professional_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/tab_states.dart';
@@ -67,7 +68,11 @@ class _ProfessionalContentState extends State<ProfessionalContent> {
     if (widget.loadOnOpen) unawaited(_viewModel.load());
   }
 
-  void _back() => Navigator.of(context).maybePop();
+  /// The screen below, or the team of her place when a link brought the
+  /// client here and there is nothing below.
+  void _back() => context.canPop()
+      ? context.pop()
+      : PlaceRoute(slug: widget.slug, tab: PlaceTab.team).go(context);
 
   /// Back to the place she attends at: the screen below when she was opened
   /// from there, or its profile when a link brought the client here.
