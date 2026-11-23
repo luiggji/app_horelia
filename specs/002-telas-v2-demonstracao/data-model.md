@@ -11,12 +11,14 @@ tempo em UTC com o fuso do salão (`EstablishmentTimeZone`).
 |---|---|---|
 | `Niche` | `id`, `name`, `imageRef` | os nichos da Horélia (cabelo, unhas, sobrancelhas, maquiagem, estética, massagem…) |
 | `PlaceSummary` | `id`, `slug`, `name`, `kind`, `neighborhood`, `distanceMeters`, `rating`, `reviewCount`, `coverRef`, `nextFreeSlot?` | cartão de lugar no Início e no Descobrir |
-| `Place` | resumo + `identity` (logo, capa, cor, frase), `address`, `whatsapp`, `about`, `amenities`, `paymentMethods`, `policies`, `timeZone` | perfil do lugar |
-| `PlaceIdentity` | `logoRef`, `coverRef`, `accentColor` (hex validado como na DS-02), `tagline` | a cor aparece só nos detalhes previstos |
-| `Service` | `id`, `placeId`, `nicheId`, `name`, `description`, `priceMode` (fixo, a partir de, sob avaliação), `price` (`Money`), `durationMinutes`, `imageRefs`, `requiresApproval` | CLI-20, CLI-21 |
-| `Professional` | `id`, `placeId`, `name`, `photoRef`, `bio`, `serviceIds`, `portfolio` (lista de `PortfolioItem`) | CLI-22, CLI-23 |
-| `PortfolioItem` | `id`, `imageRef`, `serviceId?`, `caption?` | "Agendar este serviço" |
-| `Review` | `id`, `authorFirstName`, `rating` (1 a 5), `text`, `photoRefs`, `createdAt`, `reply?` | só a nota do salão (sem estrela por profissional, `CLAUDE.md` seção 8) |
+| `Place` | `id`, `slug`, `name`, `nicheNames`, `identity`, `photos` (a capa primeiro), `distanceMeters`, `rating?`, `reviewCount`, `about`, `address` (rua, bairro, coordenadas), `weekHours` (um `DayHours` por dia), `timeZone`, `whatsapp?`, `instagram?`, `amenities`, `paymentMethods`, `freeCancelHours?`, `lateToleranceMinutes?`, `isFavorite` | perfil do lugar; `openStatus(agora)` diz se está aberto e quando muda, no fuso do salão |
+| `PlaceIdentity` | `initials`, `accentColor` (`0xAARRGGBB`), `tagline`, `logoRef?` | a cor aparece só nos detalhes previstos na DS-02; a capa é a primeira foto do lugar |
+| `Service` | `id`, `placeId`, `category`, `name`, `description`, `priceMode` (fixo, a partir de, sob avaliação), `price` (`Money`), `durationMinutes`, `imageRef`, `coverRef?`, `optionsTitle?`, `options` (uma obrigatória: nome, duração e preço), `addOns` (opcionais: nome, duração e preço a mais), `preparation?`, `requiresApproval` | CLI-20, CLI-21 |
+| `ServiceChoice` | `service`, `optionId?`, `addOnIds` | o serviço como a cliente escolheu: preço e duração somados; `code` vai no endereço do agendamento |
+| `Professional` | `id`, `placeId`, `name`, `role`, `fullRole?`, `photoRef?` (sem foto, entram as iniciais), `bio`, `serviceIds`, `portfolio` (lista de `PortfolioItem`), `nextFreeSlot?` | CLI-22, CLI-23 |
+| `PortfolioItem` | `id`, `imageRef`, `largeImageRef?`, `title`, `tag?`, `description?`, `serviceId?` | "Agendar este serviço" |
+| `Review` | `id`, `authorName` (nome e inicial), `rating` (1 a 5), `text`, `serviceName`, `category`, `photos`, `createdAt`, `reply?` | só a nota do salão (sem estrela por profissional, `CLAUDE.md` seção 8) |
+| `PlaceReviews` | `average?`, `total`, `starCounts` (5 a 1 estrela), `reviews` | CLI-24: resumo e lista |
 | `SearchFilters` | `nicheIds`, `maxDistanceKm?`, `minRating?`, `openNow`, `availableToday`, `sort` (mais perto, melhor avaliados…) | CLI-13 |
 | `SearchSuggestion` | `text`, `kind` (serviço, lugar, recente) | CLI-14 |
 
