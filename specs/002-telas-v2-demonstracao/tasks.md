@@ -124,9 +124,18 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 ## Phase 5: User Story 3 · fluxo C, perfil do lugar (Priority: P2)
 
-- [ ] T035 [P] [US3] Componentes: abas, cartão de serviço, cartão de profissional, estrelas e linha de lista, em `ui-pkg/` com goldens
-- [ ] T036 [US3] `features/establishment`: `PlaceRepository` e as Views CLI-20 (e seleção), CLI-21, CLI-22, CLI-23 (e foto do portfólio), CLI-24 (e vazio), CLI-25 (e rolando), com a identidade do salão da DS-02
-- [ ] T037 [US3] Testes, goldens de página e checkpoint com o dono
+- [x] T035 [P] [US3] Componentes: abas, cartão de serviço, cartão de profissional, estrelas e linha de lista, em `ui-pkg/` com goldens
+- [x] T036 [US3] `features/establishment`: `PlaceRepository` e as Views CLI-20 (e seleção), CLI-21, CLI-22, CLI-23 (e foto do portfólio), CLI-24 (e vazio), CLI-25 (e rolando), com a identidade do salão da DS-02
+- [x] T037 [US3] Testes, goldens de página e checkpoint com o dono
+
+**Ficou de fora do fluxo C, de propósito:**
+
+- "Agendar" leva a uma tela provisória até o fluxo D; a linha "Sem preferência" da CLI-30 também vem com ele.
+- "Como chegar", WhatsApp, Instagram e Compartilhar mostram um aviso: abrir link pede dependência nova, que entra com ADR.
+- O filtro "Aberto agora" do Descobrir continua com o valor fixo do fluxo B; o perfil calcula pelo horário de funcionamento.
+- Nas abas do perfil, o estado vazio e o de erro ficam no topo da aba, não no meio da tela, para aparecerem sem rolar com a capa aberta.
+
+**Para a rodada de acabamento (Phase 9):** as frentes criaram peças com o mesmo papel, que viram uma só: `HSalonLogo` e `HPlaceMonogram`; `HOptionRow` e `HOptionGroup`; `HInfoRow` e `HSettingsRow`; `HInlineNote` e `HAlert`. O perfil escreve as horas como "09:00" e o resto do app como "9:00". O verde "só quando é hoje" do próximo horário vale em Favoritos, mas ainda não em Início e Descobrir. A chave `placeSoonTitle` ficou sem uso.
 
 ## Phase 6: User Story 4 · fluxo D, agendar (Priority: P2)
 

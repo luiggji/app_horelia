@@ -45,7 +45,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 
 ## 2. Estado atual
 
-- **Fase:** 0, Fundação (Sprint 0 feito até o bloco 9) e a spec 002 (telas V2 navegáveis com dados de demonstração). Já rodam o fluxo A (splash, boas-vindas, entrar, código de demonstração `123456`, cadastro e permissões), o fluxo B (Início com conta e de convidada, Descobrir em lista e mapa, busca com sugestões e filtros), o fluxo E (Agendamentos, detalhe, cancelar, remarcar e avaliar) e o fluxo F (Favoritos, Notificações, Perfil, meus dados, preferências, privacidade e excluir conta). O perfil do lugar ainda mostra "Em breve" até o fluxo C, e agendar (fluxo D) vem em seguida.
+- **Fase:** 0, Fundação (Sprint 0 feito até o bloco 9) e a spec 002 (telas V2 navegáveis com dados de demonstração). Já rodam o fluxo A (splash, boas-vindas, entrar, código de demonstração `123456`, cadastro e permissões), o fluxo B (Início com conta e de convidada, Descobrir em lista e mapa, busca com sugestões e filtros), o fluxo C (perfil do lugar: serviços, equipe, avaliações e sobre), o fluxo E (Agendamentos, detalhe, cancelar, remarcar e avaliar) e o fluxo F (Favoritos, Notificações, Perfil, meus dados, preferências, privacidade e excluir conta). Só o botão "Agendar" ainda mostra "Em breve", até o fluxo D.
 - **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. Próximo passo: o **Sprint 0**, com blocos e critério de pronto em `docs/ROADMAP.md`.
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.

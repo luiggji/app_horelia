@@ -282,6 +282,27 @@ em fonte normal e 2× e testes de comportamento.
 | `HAlert` | excluir conta, avisos | os avisos da DS-06: informação, sucesso, alerta e erro |
 | `HToast`, `HToastBar` | salvar, sair | o aviso rápido da DS-06, que some sozinho |
 
+## 5b2. Fluxo C da spec 002 (perfil do lugar)
+
+Componentes que entraram com as telas CLI-20 a CLI-25, com testes de imagem em fonte normal e
+2× e testes de comportamento. A identidade do salão segue a DS-02: a cor do salão só em
+detalhes.
+
+| Componente | Onde | Definição |
+|---|---|---|
+| `HTabs` | perfil do lugar | abas de texto com o traço framboesa na escolhida; 48 de altura para o toque (a prancha tem 44) |
+| `HServiceCard`, `HAddButton` | aba Serviços | foto, nome, duração e preço ("a partir de" quando há opções), com o botão redondo de adicionar, que vira marcado |
+| `HOptionRow`, `HInlineNote` | detalhe do serviço | opção com duração e preço à direita (escolha única ou adicional) e o aviso "Antes de vir" |
+| `HProfessionalCard`, `HProfessionalOption`, `HPortfolioThumb` | aba Equipe, perfil da profissional | foto com anel na cor do salão, especialidades, próximo horário e miniaturas do portfólio; a versão de escolha serve ao fluxo D |
+| `HStars`, `HRatingLine`, `HRatingSummary`, `HReviewCard` | aba Avaliações | estrelas só para ler, a nota em linha, o resumo com as barras de 5 a 1 e a avaliação com fotos e a resposta do salão (borda na cor do salão) |
+| `HInfoRow`, `HInfoPill` | aba Sobre | linha de informação (horário, endereço, contato) e etiqueta de comodidade |
+| `HPhotoButton`, `HPhotoCounter`, `HPhotoDots` | capa e foto do portfólio | botões redondos sobre foto, contador "1/4" e os pontos |
+| `HSalonLogo`, `HPersonPhoto`, `HInitials` | topo e listas | logo do salão em círculo claro com anel na cor dele, foto de pessoa com anel e as iniciais |
+| `HCategoryTitle`, `HSalonPhrase`, `HSalonAccent.readable` | perfil | título de categoria com o marcador na cor do salão, a frase do salão e o ajuste que escurece a cor quando ela não dá leitura |
+
+**Texto grande.** Uma linha com link ou botão ao lado quebra para baixo em vez de espremer o
+texto.
+
 ## 5c. Ajustes depois do primeiro teste no Android
 
 O dono instalou o app no celular e pediu estes ajustes. Valem para todas as telas.
