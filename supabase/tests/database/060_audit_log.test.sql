@@ -1,0 +1,137 @@
+-- audit_log (spec 001, US-006, FR-022 to FR-024, SC-003; ADR-0025): one
+-- record per action, the document masked, read by the owner and the admin
+-- only, and never changed by anyone. The functions of migrations 7 to 9 add
+-- their cases below.
+begin;
+
+select plan(20);
+
+select tests.create_user('ana@exemplo.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
+select tests.create_user('mia@exemplo.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
+select tests.create_user('bob@exemplo.com', 'Bob Dono', '20000000-0000-4000-8000-000000000003');
+select tests.create_user('adm@horelia.dev', 'Admin', '20000000-0000-4000-8000-000000000004');
+select tests.create_user('sup@horelia.dev', 'Suporte', '20000000-0000-4000-8000-000000000005');
+select tests.add_platform_role('20000000-0000-4000-8000-000000000004', 'admin');
+select tests.add_platform_role('20000000-0000-4000-8000-000000000005', 'support');
+
+select tests.create_establishment('20000000-0000-4000-8000-000000000001', 'Studio Ana', 'studio', '2a000000-0000-4000-8000-000000000001');
+select tests.create_establishment('20000000-0000-4000-8000-000000000003', 'Salao Bob', 'salon', '2a000000-0000-4000-8000-000000000002');
+select tests.add_member('2a000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 'manager');
+select tests.add_support_access('2a000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000005');
+
+-- What the setup above wrote, as the system.
+select results_eq(
+  $$ select action, actor_capacity from public.audit_log
+     where establishment_id = '2a000000-0000-4000-8000-000000000001' order by created_at, action $$,
+  $$ values
+       ('establishment.created', 'system'),
+       ('membership.created', 'system'),
+       ('membership.created', 'system'),
+       ('support_access.opened', 'system') $$,
+  'creating the establishment, the memberships and the support access are logged'
+);
+select is(
+  (select reason from public.audit_log where action = 'support_access.opened'),
+  'Ajuda pedida pela dona',
+  'the support access keeps its reason'
+);
+select is(
+  (select count(*)::int from public.audit_log where action = 'platform_role.granted' and establishment_id is null),
+  2,
+  'platform roles are logged without an establishment'
+);
+
+-- A direct edit by the owner: one record, with her as actor and the
+-- document masked.
+select tests.act_as('20000000-0000-4000-8000-000000000001');
+update public.establishments_private
+set document_type = 'cpf', document_number = '52998224725', contact_email = 'ana@exemplo.com'
+where establishment_id = '2a000000-0000-4000-8000-000000000001';
+select tests.act_as_postgres();
+select results_eq(
+  $$ select actor_id, actor_capacity, new_data ->> 'document_number', new_data ->> 'document_type'
+     from public.audit_log where action = 'establishment_private.updated' $$,
+  $$ values ('20000000-0000-4000-8000-000000000001'::uuid, 'owner', '***25', 'cpf') $$,
+  'a change in the private data is logged once, by the owner, with the document masked'
+);
+select is(
+  (select count(*)::int from public.audit_log where old_data::text like '%52998224725%' or new_data::text like '%52998224725%'),
+  0,
+  'the full document appears nowhere in the log'
+);
+
+-- Editing the phone of the salon is not a logged action.
+select tests.act_as('20000000-0000-4000-8000-000000000001');
+update public.establishments set whatsapp_e164 = '+5543991234567' where id = '2a000000-0000-4000-8000-000000000001';
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from public.audit_log where establishment_id = '2a000000-0000-4000-8000-000000000001'),
+  5,
+  'a common edit adds no record'
+);
+
+-- Status changes carry the capacity and the reason of the context.
+select private.set_audit_context('platform_admin', 'Faltam fotos');
+select tests.set_establishment_status('2a000000-0000-4000-8000-000000000001', 'pending_review');
+select private.clear_audit_context();
+select results_eq(
+  $$ select actor_capacity, reason, old_data ->> 'status', new_data ->> 'status'
+     from public.audit_log where action = 'establishment.status_changed' $$,
+  $$ values ('platform_admin', 'Faltam fotos', 'draft', 'pending_review') $$,
+  'a status change is logged once, with the capacity and reason of its context'
+);
+
+-- Memberships: role and status changes.
+update public.memberships set role = 'professional' where profile_id = '20000000-0000-4000-8000-000000000002';
+update public.memberships set status = 'inactive' where profile_id = '20000000-0000-4000-8000-000000000002';
+update public.memberships set status = 'active' where profile_id = '20000000-0000-4000-8000-000000000002';
+select results_eq(
+  $$ select action from public.audit_log
+     where table_name = 'memberships' and record_id =
+       (select id from public.memberships where profile_id = '20000000-0000-4000-8000-000000000002')
+     order by created_at, action $$,
+  $$ values ('membership.created'), ('membership.deactivated'), ('membership.reactivated'), ('membership.role_changed') $$,
+  'each membership change is one record of its kind'
+);
+
+-- Nobody changes the log, not even postgres or service_role.
+select throws_ok($$ update public.audit_log set reason = 'x' $$, 'P0001', 'audit_log_immutable', 'postgres cannot update the log');
+select throws_ok($$ delete from public.audit_log $$, 'P0001', 'audit_log_immutable', 'postgres cannot delete from the log');
+select throws_ok($$ truncate public.audit_log $$, 'P0001', 'audit_log_immutable', 'postgres cannot truncate the log');
+set local role service_role;
+select throws_ok($$ delete from public.audit_log $$, '42501', null, 'service_role cannot delete from the log');
+reset role;
+select set_config('tests.audit_total', (select count(*) from public.audit_log)::text, true);
+select tests.act_as('20000000-0000-4000-8000-000000000004');
+select throws_ok($$ update public.audit_log set reason = 'x' $$, '42501', null, 'the admin cannot change the log');
+select throws_ok(
+  $$ insert into public.audit_log (actor_capacity, action, table_name, record_id) values ('system', 'x', 'x', gen_random_uuid()) $$,
+  '42501', null, 'nobody writes the log directly'
+);
+
+-- Who reads (FR-024).
+select is(
+  (select count(*)::int from public.audit_log),
+  current_setting('tests.audit_total')::int,
+  'the admin reads the whole log'
+);
+select ok(
+  exists (select 1 from public.audit_log where establishment_id is null),
+  'including the platform records'
+);
+select tests.act_as('20000000-0000-4000-8000-000000000001');
+select is_empty(
+  $$ select * from public.audit_log where establishment_id is distinct from '2a000000-0000-4000-8000-000000000001' $$,
+  'the owner reads only the log of her establishment'
+);
+select ok(
+  exists (select 1 from public.audit_log where action = 'support_access.opened'),
+  'and sees that support opened an access (FR-021)'
+);
+select tests.act_as('20000000-0000-4000-8000-000000000002');
+select is_empty($$ select * from public.audit_log $$, 'the team does not read the log');
+select tests.act_as('20000000-0000-4000-8000-000000000005');
+select is_empty($$ select * from public.audit_log $$, 'support does not read the log, even with an open access');
+
+select * from finish();
+rollback;

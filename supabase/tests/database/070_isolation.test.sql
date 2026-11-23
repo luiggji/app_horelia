@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(34);
+select plan(37);
 
 -- People.
 select tests.create_user('ana@a.com', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -243,6 +243,29 @@ select results_eq(
   $$ select establishment_id from public.invitations $$,
   $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
   'invitations: support with access to A reads A and not B'
+);
+
+-- ---------------------------------------------------------------------------
+-- audit_log
+-- ---------------------------------------------------------------------------
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select ok(
+  exists (select 1 from public.audit_log)
+    and not exists (
+      select 1 from public.audit_log
+      where establishment_id is distinct from 'fa000000-0000-4000-8000-00000000000a'
+    ),
+  'audit_log: the owner of A reads the log of A and nothing else'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000005');
+select is_empty(
+  $$ select * from public.audit_log where establishment_id = 'fa000000-0000-4000-8000-00000000000a' $$,
+  'audit_log: the owner of B reads nothing of A'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select is_empty(
+  $$ select * from public.audit_log $$,
+  'audit_log: the professional of both reads neither log'
 );
 
 select * from finish();
