@@ -10,6 +10,15 @@ enum AppointmentStatus {
 
   /// Confirmed by the place.
   confirmed,
+
+  /// Confirmed, and the client told the place she is coming.
+  attendanceConfirmed,
+
+  /// The visit happened.
+  completed,
+
+  /// Cancelled by the client.
+  cancelledByClient,
 }
 
 /// The short version of an appointment, as on the card of Início (CLI-10).

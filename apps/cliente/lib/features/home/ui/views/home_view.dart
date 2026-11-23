@@ -382,7 +382,8 @@ class _HomeContentState extends State<HomeContent> {
           ? next.placeName
           : l10n.appointmentWith(next.placeName, professional),
       footer: switch (next.status) {
-        AppointmentStatus.confirmed => HTag(
+        AppointmentStatus.confirmed ||
+        AppointmentStatus.attendanceConfirmed => HTag(
           label: l10n.statusConfirmed,
           tone: HTagTone.success,
           icon: HoreliaIcons.selected,
@@ -391,6 +392,9 @@ class _HomeContentState extends State<HomeContent> {
           label: l10n.statusPending,
           tone: HTagTone.warning,
         ),
+        // Início only shows what is still to come.
+        AppointmentStatus.completed ||
+        AppointmentStatus.cancelledByClient => null,
       },
       onPressed: () => const AppointmentsRoute().go(context),
     );
