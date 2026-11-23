@@ -168,7 +168,7 @@ void main() {
       expect(router.uri.toString(), '/discover');
     });
 
-    testWidgets('the next time and "ver todos" open Agendamentos', (
+    testWidgets('"ver todos" opens Agendamentos; the next time, its details', (
       tester,
     ) async {
       final router = await tester.pumpRouted(const HomeView());
@@ -179,7 +179,8 @@ void main() {
       router.go('/start');
       await tester.pumpAndSettle();
       await tapText(tester, 'Manicure em gel');
-      expect(router.uri.path, '/appointments');
+      // The card is of one appointment: it opens that one, over Início.
+      expect(routeShown('appointment a1'), findsOneWidget);
     });
 
     testWidgets('"repetir" and the reminder open the place', (tester) async {

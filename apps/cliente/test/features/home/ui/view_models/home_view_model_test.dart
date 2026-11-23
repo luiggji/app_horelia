@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
@@ -25,11 +26,16 @@ class _MockAuthRepository extends Mock implements AuthRepository;
 class _MockNotificationsRepository extends Mock
     implements NotificationsRepository;
 
+class _MockAppointmentsRepository extends Mock
+    implements AppointmentsRepository;
+
 void main() {
   late _MockHomeRepository home;
   late _MockFavoritesRepository favorites;
   late _MockAuthRepository auth;
   late _MockNotificationsRepository notifications;
+  late _MockAppointmentsRepository appointments;
+  late StreamController<void> appointmentChanges;
   late StreamController<AuthSession> sessions;
   late StreamController<FavoriteChange> hearts;
   late StreamController<int> unread;
@@ -39,6 +45,10 @@ void main() {
     favorites = _MockFavoritesRepository();
     auth = _MockAuthRepository();
     notifications = _MockNotificationsRepository();
+    appointments = _MockAppointmentsRepository();
+    appointmentChanges = StreamController<void>.broadcast();
+    when(() => appointments.watchChanges())
+        .thenAnswer((_) => appointmentChanges.stream);
     sessions = StreamController<AuthSession>.broadcast();
     hearts = StreamController<FavoriteChange>.broadcast();
     unread = StreamController<int>.broadcast();
@@ -53,9 +63,11 @@ void main() {
     await sessions.close();
     await hearts.close();
     await unread.close();
+    await appointmentChanges.close();
   });
 
-  HomeViewModel build() => HomeViewModel(home, favorites, auth, notifications);
+  HomeViewModel build() =>
+      HomeViewModel(home, favorites, auth, notifications, appointments);
 
   HomeState marked({required bool studioFavorite}) => HomeState.success(
     guestFeed.copyWith(
@@ -65,6 +77,63 @@ void main() {
       ],
     ),
   );
+
+  group('when an appointment changes in Agendamentos', () {
+    final withNext = accountFeed;
+    final withoutNext = accountFeed.copyWith(nextAppointment: null);
+
+    blocTest<HomeViewModel, HomeState>(
+      'asks for Início again and shows the new next one, with no skeleton',
+      setUp: () {
+        var calls = 0;
+        when(() => home.getHome()).thenAnswer(
+          (_) async => Success(calls++ == 0 ? withNext : withoutNext),
+        );
+      },
+      build: build,
+      act: (viewModel) async {
+        await viewModel.load();
+        // She cancelled the appointment on the other tab.
+        appointmentChanges.add(null);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        const HomeState.loading(),
+        HomeState.success(withNext),
+        HomeState.success(withoutNext),
+      ],
+    );
+
+    blocTest<HomeViewModel, HomeState>(
+      'keeps what is shown when asking again fails',
+      setUp: () {
+        var calls = 0;
+        when(() => home.getHome()).thenAnswer(
+          (_) async => calls++ == 0
+              ? Success(withNext)
+              : const Failure(NetworkFailure()),
+        );
+      },
+      build: build,
+      act: (viewModel) async {
+        await viewModel.load();
+        appointmentChanges.add(null);
+        await pumpEventQueue();
+      },
+      expect: () => [const HomeState.loading(), HomeState.success(withNext)],
+    );
+
+    blocTest<HomeViewModel, HomeState>(
+      'does nothing before Início loaded',
+      build: build,
+      act: (viewModel) async {
+        appointmentChanges.add(null);
+        await pumpEventQueue();
+      },
+      expect: () => const <HomeState>[],
+      verify: (_) => verifyNever(() => home.getHome()),
+    );
+  });
 
   test('starts before the first load', () {
     final viewModel = build();

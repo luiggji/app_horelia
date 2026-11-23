@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
@@ -19,6 +20,7 @@ class HomeViewModel extends Cubit<HomeState> {
     this._favorites,
     AuthRepository auth,
     NotificationsRepository notifications,
+    AppointmentsRepository appointments,
   ) : super(const HomeState.initial()) {
     // Início differs for a guest and for an account: reload when it changes.
     _session = auth.watchSession().listen((_) => unawaited(load()));
@@ -36,6 +38,11 @@ class HomeViewModel extends Cubit<HomeState> {
       if (feed == null || feed.isGuest) return;
       emit(_showing(feed.copyWith(unreadNotifications: count)));
     });
+    // The tab stays alive under the others: an appointment cancelled, moved
+    // or confirmed in Agendamentos changes the next one shown here.
+    _appointmentChanges = appointments.watchChanges().listen(
+      (_) => unawaited(_refresh()),
+    );
   }
 
   final HomeRepository _home;
@@ -43,12 +50,14 @@ class HomeViewModel extends Cubit<HomeState> {
   late final StreamSubscription<AuthSession> _session;
   late final StreamSubscription<FavoriteChange> _favoriteChanges;
   late final StreamSubscription<int> _unread;
+  late final StreamSubscription<void> _appointmentChanges;
 
   @override
   Future<void> close() async {
     await _session.cancel();
     await _favoriteChanges.cancel();
     await _unread.cancel();
+    await _appointmentChanges.cancel();
     await super.close();
   }
 
@@ -61,6 +70,16 @@ class HomeViewModel extends Cubit<HomeState> {
       Success(:final value) => _showing(value),
       Failure(:final failure) => HomeState.failure(failure),
     });
+  }
+
+  /// Asks for Início again without the loading screen, keeping what is
+  /// shown when it fails. Nothing to do while Início itself is loading or
+  /// failed: [load] brings the new data.
+  Future<void> _refresh() async {
+    if (_feed == null) return;
+    final result = await _home.getHome();
+    if (isClosed || _feed == null) return;
+    if (result case Success(:final value)) emit(_showing(value));
   }
 
   /// Saves or removes a place. The heart changes at once and goes back if

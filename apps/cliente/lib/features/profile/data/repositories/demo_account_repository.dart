@@ -1,5 +1,6 @@
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_account.dart';
+import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
@@ -16,8 +17,14 @@ class DemoAccountRepository implements AccountRepository {
 
   final DemoController _demo;
 
-  /// The appointments ahead of the demonstration client, as on CLI-64.
-  static const int upcomingAppointments = 2;
+  /// How many appointments she still has ahead: the ones Agendamentos
+  /// shows, read from the same memory.
+  int get _upcomingAppointments => _demo.scenario.value == DemoScenario.empty
+      ? 0
+      : _demo
+            .memory(() => DemoAppointments(_demo.clock.nowUtc()))
+            .upcoming
+            .length;
 
   DemoAccount get _memory => _demo.memory(DemoAccount.new);
 
@@ -74,7 +81,7 @@ class DemoAccountRepository implements AccountRepository {
         await _demo.respond(
           () => AccountDeletionSummary(
             firstName: _account.name.firstName,
-            upcomingAppointments: upcomingAppointments,
+            upcomingAppointments: _upcomingAppointments,
           ),
         ),
       );

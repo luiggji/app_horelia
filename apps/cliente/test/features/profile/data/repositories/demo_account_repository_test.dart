@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_account.dart';
+import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
+import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/profile/data/repositories/demo_account_repository.dart';
@@ -71,10 +73,8 @@ void main() {
   test('says what the deletion undoes and deletes nothing', () async {
     final summary = _valueOf(await repository.deletionSummary());
     expect(summary.firstName, 'Marina');
-    expect(
-      summary.upcomingAppointments,
-      DemoAccountRepository.upcomingAppointments,
-    );
+    // The three Agendamentos shows as still to come.
+    expect(summary.upcomingAppointments, 3);
 
     expect(
       await repository.deleteAccount(),
@@ -82,6 +82,23 @@ void main() {
     );
     expect(demo.session.value, DemoSession.signedIn);
     expect(await repository.getAccount(), isA<Success<Account>>());
+  });
+
+  test('counts the appointments Agendamentos still has', () async {
+    final appointments = DemoAppointmentsRepository(demo);
+    addTearDown(appointments.dispose);
+
+    await appointments.cancel(DemoAppointments.nextId, acceptLate: true);
+    expect(
+      _valueOf(await repository.deletionSummary()).upcomingAppointments,
+      2,
+    );
+
+    demo.scenario.value = DemoScenario.empty;
+    expect(
+      _valueOf(await repository.deletionSummary()).upcomingAppointments,
+      0,
+    );
   });
 
   test('is only for an account', () async {

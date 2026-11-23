@@ -40,6 +40,19 @@ class DemoAppointments {
   /// The notice every demonstration place asks for to cancel.
   static const int cancelNoticeHours = 24;
 
+  /// The photo that stands for a service on the card of Início.
+  static String photoOf(String serviceName) => switch (serviceName) {
+    'Escova modelada' => DemoPlaces.blowDryPhoto,
+    'Design de sobrancelhas' => DemoPlaces.browsPhoto,
+    _ => DemoPlaces.manicurePhoto,
+  };
+
+  /// The appointments still to come, soonest first.
+  List<Appointment> get upcoming => [
+    for (final appointment in appointments)
+      if (appointment.isUpcoming) appointment,
+  ]..sort((a, b) => a.start.compareTo(b.start));
+
   final List<Appointment> appointments;
   final List<WaitlistItem> waitlist;
 

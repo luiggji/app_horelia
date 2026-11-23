@@ -396,7 +396,8 @@ class _HomeContentState extends State<HomeContent> {
         AppointmentStatus.completed ||
         AppointmentStatus.cancelledByClient => null,
       },
-      onPressed: () => const AppointmentsRoute().go(context),
+      onPressed: () =>
+          unawaited(AppointmentRoute(id: next.id).push<void>(context)),
     );
   }
 

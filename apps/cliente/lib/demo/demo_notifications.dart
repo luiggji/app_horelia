@@ -1,3 +1,4 @@
+import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
@@ -52,7 +53,7 @@ abstract final class DemoNotifications {
             'O ${studio.name} confirmou a sua manicure em gel de '
             '${appointmentToday ? 'hoje' : 'amanhã'}, às 16:00.',
         sentAt: today.add(const Duration(minutes: -10)),
-        appointmentId: 'appointment-manicure',
+        appointmentId: DemoAppointments.nextId,
         placeSlug: studio.slug,
       ),
       NotificationItem(

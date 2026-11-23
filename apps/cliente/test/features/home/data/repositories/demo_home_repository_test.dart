@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
+import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/home/data/repositories/demo_home_repository.dart';
 import 'package:horelia_cliente/features/home/domain/entities/home_feed.dart';
@@ -48,8 +50,12 @@ void main() {
     expect(feed.avatarRef, DemoPlaces.avatar);
     expect(feed.unreadNotifications, 2);
     final next = feed.nextAppointment!;
+    expect(next.id, DemoAppointments.nextId);
     expect(next.serviceName, 'Manicure em gel');
+    expect(next.placeName, 'Studio Bela Flor');
+    expect(next.professionalName, 'Bianca');
     expect(next.status, AppointmentStatus.confirmed);
+    expect(next.imageRef, DemoPlaces.manicurePhoto);
     expect((next.start.day, next.start.hour), (20, 16));
     expect(feed.bookAgain, hasLength(2));
     expect(feed.reminder!.placeSlug, DemoPlaces.atelieIris.slug);
@@ -57,6 +63,36 @@ void main() {
       feed.nearby.singleWhere((place) => place.isFavorite).name,
       'Espaço Dália',
     );
+  });
+
+  test('the next appointment is the one Agendamentos has next', () async {
+    final demo = demoAt(morning, DemoSession.signedIn);
+    final home = DemoHomeRepository(demo);
+    final appointments = DemoAppointmentsRepository(demo);
+    addTearDown(appointments.dispose);
+
+    // Cancelled there, it leaves Início: the next one comes up.
+    await appointments.cancel(DemoAppointments.nextId, acceptLate: true);
+    var next = _feedOf(await home.getHome()).nextAppointment!;
+    expect(next.id, DemoAppointments.blowDryId);
+    expect(next.serviceName, 'Escova modelada');
+    expect(next.professionalName, 'Ana Paula');
+    expect(next.imageRef, DemoPlaces.blowDryPhoto);
+    expect((next.start.day, next.start.hour), (23, 15));
+
+    // Her presence confirmed there shows here too.
+    await appointments.confirmAttendance(DemoAppointments.blowDryId);
+    next = _feedOf(await home.getHome()).nextAppointment!;
+    expect(next.status, AppointmentStatus.attendanceConfirmed);
+
+    // With none left, Início has no card for it.
+    await appointments.cancel(DemoAppointments.blowDryId, acceptLate: true);
+    next = _feedOf(await home.getHome()).nextAppointment!;
+    expect(next.id, DemoAppointments.browsId);
+    expect(next.status, AppointmentStatus.pending);
+    expect(next.imageRef, DemoPlaces.browsPhoto);
+    await appointments.cancel(DemoAppointments.browsId, acceptLate: true);
+    expect(_feedOf(await home.getHome()).nextAppointment, isNull);
   });
 
   test('dates never fall in the past', () async {
@@ -92,6 +128,14 @@ void main() {
 
     expect(feed.nearby, isEmpty);
     expect(feed.niches, isNotEmpty);
+  });
+
+  test('the "empty" scenario has no appointment, as Agendamentos', () async {
+    final demo = demoAt(morning, DemoSession.signedIn)
+      ..scenario.value = DemoScenario.empty;
+    final feed = _feedOf(await DemoHomeRepository(demo).getHome());
+
+    expect(feed.nextAppointment, isNull);
   });
 
   test('fails as the scenario says', () async {
