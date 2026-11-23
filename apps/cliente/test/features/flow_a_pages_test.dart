@@ -19,11 +19,17 @@ import 'package:horelia_cliente/features/permissions/domain/entities/permission_
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_state.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
 import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
+import 'package:horelia_cliente/features/splash/ui/view_models/splash_state.dart';
+import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
+import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/page_golden.dart';
+
+class _Splash extends MockCubit<SplashState> implements SplashViewModel;
 
 class _Welcome extends MockCubit<WelcomeState> implements WelcomeViewModel;
 
@@ -49,10 +55,42 @@ Widget _provide<C extends Cubit<Object?>>(Object cubit, Widget child) =>
 
 Finder get _editable => find.byType(EditableText);
 
-/// The pages of flow A (CLI-02 to CLI-06), compared side by side with
-/// `node tools/design/render_v2.cjs V2-CLI-0` (spec 002, T028).
+/// The splash images are already loaded: the page golden precaches them.
+Future<void> _ready(BuildContext context) async {}
+
+/// The pages of flow A (CLI-01 to CLI-06), compared side by side with
+/// `node tools/design/render_v2.cjs V2-CLI-0` (spec 002, T028 and T049).
 void main() {
   group('flow A pages', () {
+    // Open and still, as with reduced motion: the picture the flower opens
+    // into, the brand in the middle and the loading bar below.
+    pageGolden(
+      'cli_01_splash',
+      page: () {
+        final splash = _showing(_Splash(), const SplashState.loading());
+        when(splash.start).thenAnswer((_) async {});
+        return _provide<SplashViewModel>(
+          splash,
+          const SplashContent(prepare: _ready),
+        );
+      },
+    );
+
+    pageGolden(
+      'cli_01_splash_offline',
+      page: () {
+        final splash = _showing(
+          _Splash(),
+          const SplashState.failure(NetworkFailure()),
+        );
+        when(splash.start).thenAnswer((_) async {});
+        return _provide<SplashViewModel>(
+          splash,
+          const SplashContent(prepare: _ready),
+        );
+      },
+    );
+
     for (final page in [0, 1, 2]) {
       pageGolden(
         'cli_02_welcome_${page + 1}',
