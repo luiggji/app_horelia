@@ -281,6 +281,57 @@ begin
 end;
 $$;
 
+-- An e-mail shown only by its first letter and its domain: a***@example.com.
+create function private.mask_email(p_email text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when p_email is null or position('@' in p_email) = 0 then null
+    else left(split_part(p_email, '@', 1), 1) || '***@' || split_part(p_email, '@', 2)
+  end;
+$$;
+
+-- Who accepted each link invitation still waiting for the owner, so that
+-- confirming is an informed choice (FR-016): name and masked e-mail.
+create function public.list_awaiting_confirmations(p_establishment_id uuid)
+returns table (
+  invitation_id uuid,
+  role public.membership_role,
+  accepted_at timestamptz,
+  acceptor_name text,
+  acceptor_email_masked text
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  if (select auth.uid()) is null then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.establishments e where e.id = p_establishment_id) then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+  if not private.has_role(p_establishment_id, '{owner}') then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+
+  return query
+  select i.id, i.role, i.accepted_at, p.full_name, private.mask_email(u.email)
+  from public.invitations i
+  join public.profiles p on p.id = i.accepted_by
+  left join auth.users u on u.id = i.accepted_by
+  where i.establishment_id = p_establishment_id
+    and i.status = 'awaiting_confirmation'
+  order by i.accepted_at, i.id;
+end;
+$$;
+
 -- awaiting_confirmation → declined, by the owner: no access.
 create function public.decline_invitation(p_invitation_id uuid)
 returns void
@@ -438,6 +489,7 @@ grant execute on function public.accept_invitation(uuid) to authenticated;
 grant execute on function public.accept_invitation_link(text) to authenticated;
 grant execute on function public.confirm_invitation(uuid) to authenticated;
 grant execute on function public.decline_invitation(uuid) to authenticated;
+grant execute on function public.list_awaiting_confirmations(uuid) to authenticated;
 grant execute on function public.change_membership_role(uuid, public.membership_role) to authenticated;
 grant execute on function public.deactivate_membership(uuid, text) to authenticated;
 grant execute on function public.reactivate_membership(uuid) to authenticated;

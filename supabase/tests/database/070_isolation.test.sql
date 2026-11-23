@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(51);
+select plan(52);
 
 -- People.
 select tests.create_user('ana@a.com', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -348,6 +348,11 @@ select throws_ok(
   format('select public.reactivate_membership(%L)', current_setting('tests.bob_membership')),
   '42501', null,
   'functions: nor reactivate anyone in B'
+);
+select throws_ok(
+  $$ select * from public.list_awaiting_confirmations('fa000000-0000-4000-8000-00000000000b') $$,
+  '42501', null,
+  'functions: nor see who is waiting for confirmation in B'
 );
 
 -- ---------------------------------------------------------------------------

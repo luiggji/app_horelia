@@ -1,6 +1,6 @@
 # Contrato: funções do banco (RPC)
 
-As 26 funções que o app chama, todas no schema `public`. São a única forma de criar um
+As 27 funções que o app chama, todas no schema `public`. São a única forma de criar um
 estabelecimento, mudar a situação dele e mexer em convites, vínculos, papéis da
 plataforma e acessos do suporte, e a única forma de visitante e cliente lerem um
 estabelecimento (Q2).
@@ -144,6 +144,15 @@ validações de [policies.md](policies.md).
   com o papel do convite. Devolve o `id` do vínculo.
 - **Histórico**: `invitation.confirmed` e `membership.created`.
 - **Erros**: `invitation_not_pending`, `already_member`.
+
+### `list_awaiting_confirmations(p_establishment_id uuid)`
+
+- **Quem**: a dona.
+- **Faz**: lista os convites por link aceitos e esperando a confirmação dela, com o nome
+  e o e-mail mascarado (`a***@exemplo.com`) de quem aceitou, para que confirmar seja uma
+  escolha informada (FR-016).
+- **Retorno**: `invitation_id`, `role`, `accepted_at`, `acceptor_name`,
+  `acceptor_email_masked`.
 
 ### `decline_invitation(p_invitation_id uuid)`
 

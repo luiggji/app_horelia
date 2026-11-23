@@ -3,7 +3,7 @@
 -- migration 8 are tested below it.
 begin;
 
-select plan(67);
+select plan(70);
 
 select tests.create_user('ana@exemplo.com', 'Ana Dona', '10000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@exemplo.com', 'Mia Gerente', '10000000-0000-4000-8000-000000000002');
@@ -466,6 +466,38 @@ select tests.act_as('12000000-0000-4000-8000-000000000001');
 select throws_ok(
   format('select public.confirm_invitation(%L)', current_setting('tests.f3_link')),
   'P0001', 'invitation_revoked', 'and at confirm'
+);
+
+-- ---------------------------------------------------------------------------
+-- Before confirming a link, the owner sees who accepted it (FR-016).
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.create_user('quem.aceitou@example.test', 'Quem Aceitou', '12000000-0000-4000-8000-000000000006');
+select tests.act_as('12000000-0000-4000-8000-000000000001');
+select set_config('tests.f4_token',
+  (select token from public.create_invitation('1c000000-0000-4000-8000-000000000001', 'professional')), true);
+select tests.act_as('12000000-0000-4000-8000-000000000006');
+select set_config('tests.f4_invitation', public.accept_invitation_link(current_setting('tests.f4_token'))::text, true);
+select tests.act_as('12000000-0000-4000-8000-000000000001');
+select results_eq(
+  $$ select invitation_id, role::text, acceptor_name, acceptor_email_masked
+     from public.list_awaiting_confirmations('1c000000-0000-4000-8000-000000000001')
+     where invitation_id = current_setting('tests.f4_invitation')::uuid $$,
+  format(
+    $$ values (%L::uuid, 'professional', 'Quem Aceitou', 'q***@example.test') $$,
+    current_setting('tests.f4_invitation')
+  ),
+  'the owner sees the name and the masked e-mail of who accepted a link'
+);
+select tests.act_as('12000000-0000-4000-8000-000000000005');
+select throws_ok(
+  $$ select * from public.list_awaiting_confirmations('1c000000-0000-4000-8000-000000000001') $$,
+  '42501', null, 'a manager does not see who is waiting'
+);
+select tests.act_as('12000000-0000-4000-8000-000000000006');
+select throws_ok(
+  $$ select * from public.list_awaiting_confirmations('1c000000-0000-4000-8000-000000000001') $$,
+  '42501', null, 'nor the person who accepted'
 );
 
 select * from finish();

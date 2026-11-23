@@ -64,7 +64,7 @@ centenas de vínculos; nenhuma meta de tempo específica além das NFRs da arqui
 - regra recusada devolve um código em `snake_case` que o app já sabe traduzir (ADR-0019);
 - banco só muda por migration; o Claude nunca aplica migration na nuvem.
 
-**Scale/Scope**: 9 tabelas, 6 tipos enumerados, 26 funções para o app, cerca de 15
+**Scale/Scope**: 9 tabelas, 6 tipos enumerados, 27 funções para o app, cerca de 15
 funções internas, 9 migrations, 13 arquivos pgTAP.
 
 ## Constitution Check
@@ -177,7 +177,7 @@ porque as políticas de uma tabela usam funções que leem outra.
 | 5 | `add_invitations` | `invitations` com RLS, políticas e GRANT; coluna calculada `effective_status` | `040`, `070` | FR-016 |
 | 6 | `add_audit_log` | `audit_log` com RLS e GRANT só de leitura; triggers que recusam alterar, apagar e truncar; função que grava o registro (com máscara de CPF e CNPJ); triggers de histórico em todas as tabelas acima | `060`, `070` | FR-022 a FR-024 |
 | 7 | `add_establishment_rpcs` | `create_establishment`, `establishment_missing_requirements`, `submit_establishment_for_review`, `close_establishment` | `030`, `060`, `070` | US-001 |
-| 8 | `add_team_rpcs` | `create_invitation`, `cancel_invitation`, `accept_invitation`, `accept_invitation_link`, `confirm_invitation`, `decline_invitation`, `change_membership_role`, `deactivate_membership`, `reactivate_membership`, `leave_establishment` (Q4) | `040` | US-003 |
+| 8 | `add_team_rpcs` | `create_invitation`, `cancel_invitation`, `accept_invitation`, `accept_invitation_link`, `confirm_invitation`, `decline_invitation`, `list_awaiting_confirmations`, `change_membership_role`, `deactivate_membership`, `reactivate_membership`, `leave_establishment` (Q4) | `040` | US-003 |
 | 9 | `add_platform_rpcs` | `approve_establishment`, `return_establishment_to_draft`, `suspend_establishment`, `reactivate_establishment`, `get_establishment_review`, `read_establishment_private` (Q1), `grant_platform_role`, `revoke_platform_role`, `open_support_access`, `close_support_access`; `private.bootstrap_platform_admin` (não exposta) | `050`, `051`, `021` | US-005 |
 
 Depois das migrations: `seed.sql` (commit `chore(db)`), ajuste do lint no CI
