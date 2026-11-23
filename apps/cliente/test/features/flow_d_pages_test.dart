@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
@@ -10,11 +11,15 @@ import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_mo
 import 'package:horelia_cliente/features/booking/ui/views/booking_done_view.dart';
 import 'package:horelia_cliente/features/booking/ui/views/booking_view.dart';
 import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
+import 'package:horelia_cliente/features/permissions/ui/view_models/permission_state.dart';
+import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/flow_c_fixtures.dart';
 import '../helpers/flow_d_fixtures.dart';
 import '../helpers/flow_e_fixtures.dart';
 import '../helpers/page_golden.dart';
+import '../helpers/pump_app.dart';
 
 class _Booking extends MockCubit<BookingState> implements BookingViewModel;
 
@@ -22,6 +27,9 @@ class _Waitlist extends MockCubit<WaitlistState> implements WaitlistViewModel;
 
 class _Detail extends MockCubit<AppointmentDetailState>
     implements AppointmentDetailViewModel;
+
+class _Permission extends MockCubit<PermissionState>
+    implements PermissionViewModel;
 
 C _showing<C extends MockCubit<Object?>>(C cubit, Object? state) {
   when(() => cubit.state).thenReturn(state);
@@ -104,6 +112,48 @@ void main() {
     'cli_35_booked',
     description: 'CLI-35 Horário marcado',
     page: () => _done(booked),
+  );
+  // "Agendar com" a professional, with no service yet: no board, compared
+  // with CLI-30 and CLI-31 (T051).
+  pageGolden(
+    'booking_pick_service',
+    description: '"Qual serviço?" after "Agendar com" Ana Paula',
+    page: () => _booking(
+      BookingPickService(
+        place: belaFlor,
+        professional: ana,
+        services: const [escova, progressiva],
+      ),
+    ),
+  );
+  // A new account that skipped the permission screens is offered
+  // notifications under the booking: no board, compared with CLI-35 (T051).
+  pageGolden(
+    'cli_35_booked_notifications',
+    description: 'CLI-35 with the notifications card',
+    // Scrolled to the card, under the booking.
+    before: (tester) async {
+      await tester.scrollUntilVisible(
+        find.text(l10n.notificationsTitle),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+    },
+    page: () => MultiBlocProvider(
+      providers: [
+        BlocProvider<AppointmentDetailViewModel>.value(
+          value: _showing<_Detail>(_Detail(), booked),
+        ),
+        BlocProvider<PermissionViewModel>.value(
+          value: _showing<_Permission>(
+            _Permission(),
+            const PermissionState.initial(),
+          ),
+        ),
+      ],
+      child: const BookingDoneContent(asksNotifications: true),
+    ),
   );
   pageGolden(
     'cli_35_booked_android',
