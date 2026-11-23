@@ -118,7 +118,7 @@ Specs de banco que todo o resto usa:
 - [ ] Equipe: profissionais, jornadas, folgas
 - [ ] Agenda: `agenda_blocks` + exclusion, `get_available_slots`, `create_appointment`,
       transições de status, políticas congeladas
-- [ ] Seed com estabelecimentos fictícios das duas cidades para desenvolver o app Cliente
+- [ ] Seed com estabelecimentos fictícios de Santo Antônio da Platina para desenvolver o app Cliente
 
 ## Fase 3: App Cliente (MVP)
 
@@ -152,7 +152,7 @@ No beta, o Negócios roda só na web (ADR-0013); Android e iOS vão para as loja
 
 ## Fase 5: Beta fechado
 
-- [ ] Parceiros confirmados nas duas cidades
+- [ ] Parceiros confirmados em Santo Antônio da Platina (Jacarezinho depois)
 - [ ] Termos de uso, política de privacidade, encarregado de dados (LGPD)
 - [ ] Revisão de segurança (`/security-review`, `supabase-security`)
 - [ ] TestFlight e Play teste fechado do app Cliente (o Negócios fica na web)

@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `specs/001-tenancy/spec.md`
 
-**Status**: rascunho para aprovação do dono. Nenhuma migration é escrita antes da aprovação.
+**Status**: aprovado pelo dono em 23/11/2026, com a recomendação de cada uma das nove perguntas (Q1 a Q9). A Q2 muda o plano: no tipo "atendimento em domicílio", a leitura pública mostra só bairro e cidade e um ponto aproximado no mapa (migration 4).
 
 ## Summary
 

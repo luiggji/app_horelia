@@ -82,7 +82,7 @@ o plano Pro antes de receber dados reais de salões (detalhes na arquitetura, se
 
 | ID | Decisão | Status |
 |---|---|---|
-| MER-01 | Santo Antônio da Platina e Jacarezinho (PR). | ✅ |
+| MER-01 | Beta fechado só em Santo Antônio da Platina (PR). Jacarezinho entra quando a primeira cidade tiver salões suficientes para a busca não parecer vazia; depois, a região. O app não trava por cidade: a aprovação do cadastro do salão controla onde a Horélia opera (dono, 23/11/2026). | ✅ |
 | MER-02 | Há contatos de estabelecimentos, nada confirmado. | ✅ |
 | MER-03 | Beta fechado por convite, depois abertura nas lojas. | ✅ |
 | MER-04 | Onboarding por autoatendimento com opção de ajuda da equipe. | ✅ |
@@ -169,6 +169,14 @@ O dono revisou 39 das 41 telas (detalhes em `docs/design/curadoria.md`). Decisõ
 | Agendamento direto | Com a agenda livre, o horário é marcado na hora, sem aprovação do salão: automatizar é o que a Horélia vende (dono, 23/11/2026). | ✅ |
 | Confirmação do agendamento | **Sem aprovação no MVP:** todo serviço com vaga é confirmado na hora, e a agenda da profissional no salão já fica ocupada. A variação "Pedido enviado" da V2 fica só como referência (dono, 23/11/2026; encerra a Q20). | ✅ |
 | Agendar com a profissional já escolhida | Quem chega pelo perfil da profissional ou por uma foto do portfólio abre direto no calendário (dono, 23/11/2026). | ✅ |
+| Remarcar depois do prazo | Pode: a cliente remarca em vez de faltar (dono, 23/11/2026). | ✅ |
+| Cancelamento tardio e falta | Sem punição no MVP: a cliente só cancela ou falta, e o salão marca "faltou" no atendimento para ter o controle. Bloqueio depois de X faltas fica para depois (dono, 23/11/2026). | ✅ |
+| Sair da conta | Sem pedir confirmação: é fácil desfazer, basta entrar de novo (dono, 23/11/2026). | ✅ |
+| Ajuda, Termos, Política e Horélia Negócios | Páginas no site da Horélia, abertas dentro do app. Entram quando o site e o domínio existirem, com a dependência para abrir links registrada em ADR (dono, 23/11/2026). | ✅ |
+| Palavras das notas | "Não gostei", "Podia ser melhor", "Foi bom", "Gostei muito" e "Adorei" (dono, 23/11/2026). | ✅ |
+| Serviço com escolha obrigatória | Abre sem nada marcado, com o botão desligado até escolher: o preço muda com a escolha (dono, 23/11/2026). | ✅ |
+| Conta criada no meio do caminho | Não passa pelas telas de permissão: volta direto para onde estava. A permissão de notificações é pedida depois de marcar, na tela "Horário marcado" (dono, 23/11/2026). | ✅ |
+| Endereço de quem atende em casa | No perfil e na busca, só bairro e cidade; no mapa, um ponto aproximado; o endereço completo aparece para a cliente depois que ela agenda. Salão, studio e clínica mostram tudo (dono, 23/11/2026; plano da spec 001, Q2). | ✅ |
 | Idade mínima | Não há. Qualquer pessoa cria conta e agenda, e a caixa "Tenho 18 anos ou mais" saiu do cadastro (dono, 23/11/2026). Validar com advogado o tratamento de dados de menores. | ✅ |
 
 **Como a gestão funciona sem pagamento no app:** ao fim do atendimento, a profissional
@@ -186,7 +194,7 @@ ficou sem fechar. Desse registro saem faturamento, caixa, comissão e taxa de fa
 | Q14 | Franquia de WhatsApp de cada plano (valor inicial). | spec de notificações |
 | Q15 | Figma: subir para um plano pago com assento Dev durante a implementação, ou seguir pelo caminho sem Figma pago (ver `docs/design/README.md`). | implementação das telas |
 | Q19 | Login com Facebook ou outra rede (Instagram, TikTok, Pinterest): só se as clientes pedirem no beta. Não são provedores prontos do Supabase, exceto o Facebook. | depois do beta |
-| Q21 | Cancelamento fora do prazo e falta, sem pagamento no app: o que acontece com a cliente? A tela só avisa e sugere remarcar; não há multa. Decidir se conta como falta, se bloqueia depois de X vezes e se o salão pode impedir o cancelamento pelo app. Junto: quando o pedido de "Confirmar presença" aparece para a cliente e o que acontece se ela não responder. | spec de agendamento |
+| Q21 | Quando o pedido de "Confirmar presença" aparece para a cliente e o que acontece se ela não responder. (A outra metade foi decidida: cancelamento tardio e falta não têm punição no MVP; ver 6.1.) | spec de agendamento |
 | Q23 | Projeto de produção do Supabase: antes de abrir para salões reais, criar um projeto novo para a produção (no Pro, com backup) e deixar o atual como staging, ou o contrário? Hoje há um só projeto, em São Paulo, no plano gratuito (ADR-0021). Recomendação: o atual vira staging, porque já terá dados de teste. | beta com salões reais |
 | Q22 | Conta da cliente: as avaliações continuam no ar sem o nome depois da exclusão da conta? A troca de e-mail é feita pela ajuda ou dentro do app? Como ela recebe a cópia dos dados (LGPD)? As telas mostram uma proposta para cada item. | spec de conta e validação com advogado |
 

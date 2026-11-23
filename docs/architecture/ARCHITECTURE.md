@@ -25,7 +25,7 @@ listado em `../product/decisions.md`.
 - LGPD (dados de saúde na anamnese, fotos de rosto, menores de idade).
 - Regras das lojas: exclusão de conta no app, "Entrar com Apple" junto com login social,
   assinatura do estabelecimento contratada **fora** do app (sem compra in-app).
-- Cidades de lançamento pequenas (Santo Antônio da Platina e Jacarezinho, PR): a
+- Cidades de lançamento pequenas (beta só em Santo Antônio da Platina, PR; Jacarezinho depois): a
   descoberta tem pouca oferta no início, então o SaaS precisa gerar valor sozinho.
 - Custo: começar nos planos gratuitos (Supabase Free, Resend Free) e subir de plano antes
   de ter dados reais de salões (seção 13).

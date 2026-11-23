@@ -28,8 +28,8 @@ bronzeamento, visagismo). Harmonização e injetáveis estão **fora** do escopo
 - **Meta de 6 meses:** 25 estabelecimentos e 1.500 agendamentos por mês.
 - **Comunicação feminina, acesso aberto:** qualquer pessoa pode agendar; o foco feminino
   está na marca, no catálogo e no tom de voz ("bem-vinda", "convidada").
-- **Lançamento:** beta fechado por convite em Santo Antônio da Platina e Jacarezinho (PR),
-  depois abertura nas lojas.
+- **Lançamento:** beta fechado por convite só em Santo Antônio da Platina (PR); Jacarezinho
+  e a região entram depois, e então a abertura nas lojas.
 - **Referência de mercado:** AppBarber (app "AppBarber: Cliente" + "AppBarber PRO"),
   adaptado de barbearia para beleza. Ver seção 15.
 
