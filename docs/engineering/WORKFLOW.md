@@ -203,6 +203,34 @@ Sem o gitleaks, o commit é barrado com a instrução de instalação.
   `supabase` como pacote simples (`version.txt`). O título do PR de release é
   `chore(release): ...`, para passar no commitlint.
 
+### 2.7 Frentes paralelas (worktrees)
+
+Para acelerar com uma pessoa só, o Claude Code trabalha em frentes paralelas: uma sessão
+orquestradora, a única que fala com o dono, e uma worktree por frente, cada uma com a sua
+branch curta.
+
+| Papel | O que faz |
+|---|---|
+| Orquestrador | divide o trabalho, define o que cada frente pode mexer, junta as branches na `main`, roda a verificação completa, faz o push e relata ao dono |
+| Frente | implementa uma parte fechada (um fluxo de uma spec, a marca, o plano do banco) na sua worktree e entrega um relatório |
+
+Regras:
+
+- Uma frente é uma parte que não depende das outras. O que depende (agendar depende do
+  perfil do lugar, por exemplo) espera a onda seguinte.
+- A frente faz commits só na sua branch, no padrão da seção 2.3, e nunca dá push nem mexe
+  na `main`.
+- Arquivos do orquestrador: `CLAUDE.md`, `specs/**/tasks.md`, `docs/ROADMAP.md`,
+  `docs/design/design-system.md` e este arquivo. A frente pede a mudança no relatório.
+- Arquivos divididos (rotas, ARB, exportações do `horelia_ui`, ícones, DI raiz): a frente
+  só acrescenta, num bloco só, sem reordenar o que já existe.
+- Integração, uma frente por vez: rebase na `main`, `melos run gen`, `melos analyze`,
+  testes com cobertura, conferência dos goldens, push e CI verde. A `main` continua
+  linear, sem commit de merge.
+- "Sem spec e plano aprovados não há código" vale para cada frente.
+- As worktrees ficam em `.claude/worktrees/` (fora do git) e são apagadas depois da
+  integração.
+
 ---
 
 ## 3. SDD na prática
