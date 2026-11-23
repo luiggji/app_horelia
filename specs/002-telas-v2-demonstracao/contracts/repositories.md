@@ -9,7 +9,7 @@ exceção, e a falha é um `AppFailure`.
 |---|---|---|---|
 | `onboarding` | nenhuma: a sessão do `AuthRepository` decide (sem sessão → boas-vindas; convidada ou com conta → Início) | | |
 | `auth` | `AuthRepository` | `signInWithGoogle()`, `signInWithApple()`, `requestEmailCode(email)`, `verifyEmailCode(email, code)`, `continueAsGuest()`, `signOut()`, `currentSession()`, `watchSession()` (avisa cada mudança, para o Início e o Descobrir recarregarem) | `ValidationFailure` (e-mail, código), `NetworkFailure`, `ConflictFailure(rate_limited)` |
-| `auth` | `ProfileRepository` | `saveProfile(fullName, phone)`, `getProfile()`, `updateProfile(...)`, `deleteAccount()` | `ValidationFailure`, `NetworkFailure`, `ServerFailure` |
+| `auth` | `ProfileRepository` | `saveProfile(profile)`, `getProfile()` (o cadastro do fluxo A) | `ValidationFailure`, `NetworkFailure`, `ServerFailure` |
 | `permissions` | `PermissionsRepository` | `requestLocation()`, `requestNotifications()` | permissão negada como resultado, não como falha |
 | `home` | `HomeRepository` | `getHome()` (saudação, nichos, próximos horários, agendar de novo, destaques) | `NetworkFailure`, `ServerFailure` |
 | `discover` | `SearchRepository` | `suggestions(query)`, `search(query, filters)` (sem texto, devolve os lugares por perto), `clearRecent()` | lista vazia, `NetworkFailure`, `ServerFailure` |
@@ -17,8 +17,9 @@ exceção, e a falha é um `AppFailure`.
 | `booking` | `AvailabilityRepository` | `daysWithSlots(draft, month)`, `slots(draft, day)` | dia sem horários, `NetworkFailure` |
 | `booking` | `BookingRepository` | `book(draft)` → `BookingOutcome`, `joinWaitlist(entry)` | `ConflictFailure(slot_unavailable)`, `UnauthenticatedFailure` (convidada), `NetworkFailure` |
 | `appointments` | `AppointmentsRepository` | `upcoming()`, `past()`, `get(id)`, `confirmAttendance(id)`, `cancel(id)`, `reschedule(id, start)`, `review(id, rating, text, photos)` | lista vazia, `ConflictFailure` (fora do prazo), `NetworkFailure` |
-| `favorites` | `FavoritesRepository` | `toggle(placeId)` (fluxo B), `list()` (fluxo F) | lista vazia, `UnauthenticatedFailure` (convidada) |
-| `notifications` | `NotificationsRepository` | `list()`, `markRead(id)`, `preferences()`, `savePreferences(p)` | lista vazia |
+| `favorites` | `FavoritesRepository` | `toggle(placeId)` (fluxo B), `list()` (fluxo F), `changes()` (avisa cada lugar guardado ou tirado, para os corações do Início e do Descobrir e a lista dos Favoritos nunca discordarem) | lista vazia, `UnauthenticatedFailure` (convidada) |
+| `notifications` | `NotificationsRepository` | `list()`, `markRead(id)`, `markAllRead()`, `watchUnreadCount()` (o ponto no sino do Início), `preferences()`, `savePreferences(p)` | lista vazia, `UnauthenticatedFailure` (convidada), `NetworkFailure` |
+| `profile` | `AccountRepository` | `getAccount()`, `updateAccount(name, phone)`, `deletionSummary()` (o que a exclusão desfaz), `deleteAccount()` (na demonstração responde `simulated` e nada é excluído) | `UnauthenticatedFailure` (convidada), `ValidationFailure`, `NetworkFailure`, `ServerFailure` |
 
 **Notas**
 

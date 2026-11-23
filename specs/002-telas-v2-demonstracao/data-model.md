@@ -34,10 +34,12 @@ tempo em UTC com o fuso do salão (`EstablishmentTimeZone`).
 
 | Entidade | Campos | Observação |
 |---|---|---|
-| `ClientProfile` | `fullName`, `phone` (`BrazilianMobilePhone`), `email` | cadastro de nome e celular, sem CPF (ADR-0011) |
-| `NotificationItem` | `id`, `kind`, `title`, `body`, `createdAt`, `read` | CLI-51 |
-| `NotificationPreferences` | lembretes, novidades por canal, horário de silêncio | CLI-62 |
-| `Favorite` | `placeId` ou `professionalId` | CLI-50 |
+| `ClientProfile` | `name`, `phone` (`BrazilianMobilePhone`) | cadastro de nome e celular, sem CPF (ADR-0011) |
+| `Account` | `name`, `phone`, `email`, `photoRef?`, `signInMethods` | a conta nas telas do perfil (CLI-60, CLI-61); o e-mail não muda no app |
+| `AccountDeletionSummary` | `firstName`, `upcomingAppointments` | o que a CLI-64 diz antes da confirmação |
+| `NotificationItem` | `id`, `kind` (confirmado, vaga da lista de espera, lembrete, avaliar, hora de voltar), `title`, `body`, `sentAt`, `read`, `placeSlug?`, `appointmentId?` | CLI-51; os textos vêm prontos do servidor |
+| `NotificationPreferences` | `reminderLead`, `waitlist`, `careReminders`, `marketing`, `push`, `whatsapp`, `email` | CLI-62; confirmações e lembretes não desligam; novidades começam desligadas |
+| `FavoriteChange` | `placeId`, `isFavorite` | cada lugar guardado ou tirado; a lista da CLI-50 usa o `PlaceSummary` |
 
 ## Demonstração (só `lib/demo/` e `app/`)
 
