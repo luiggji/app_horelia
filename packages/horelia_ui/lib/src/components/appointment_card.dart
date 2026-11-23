@@ -647,6 +647,7 @@ class HAppointmentTicket extends StatelessWidget {
     required this.total,
     this.onPlacePressed,
     this.placeSemanticLabel,
+    this.status,
     super.key,
   });
 
@@ -688,6 +689,10 @@ class HAppointmentTicket extends StatelessWidget {
 
   /// What the header opens, for screen readers.
   final String? placeSemanticLabel;
+
+  /// Its situation under the day and the time, when it is worth telling:
+  /// the tag "Aguardando o salão confirmar" of a request (CLI-35).
+  final Widget? status;
 
   static const double _strip = 5;
   static const double _notch = 16;
@@ -801,6 +806,19 @@ class HAppointmentTicket extends StatelessWidget {
                   ),
                 ),
               ),
+              if (status case final status?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    HoreliaSpacing.s16,
+                    0,
+                    HoreliaSpacing.s16,
+                    HoreliaSpacing.s12,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: status,
+                  ),
+                ),
               // The cut of the ticket: a dashed line between two bites the
               // color of the screen.
               ExcludeSemantics(

@@ -200,6 +200,20 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // arrow-right
 
+  /// Sem preferência: whoever of the team is free (CLI-30). Outside [all].
+  static const IconData team = IconData(
+    0xe4d6,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // users
+
+  /// Pedido enviado (CLI-35). Outside [all].
+  static const IconData sent = IconData(
+    0xe398,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // paper-plane-tilt
+
   /// Sem horários (the empty state of a search for today). Outside [all].
   static const IconData noSlots = IconData(
     0xe10c,
