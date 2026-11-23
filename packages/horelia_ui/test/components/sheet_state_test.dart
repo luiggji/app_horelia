@@ -169,6 +169,23 @@ void main() {
       expect(result, 'salvo');
     });
 
+    testWidgets('builds a content of its own', (tester) async {
+      await tester.pumpWidget(
+        app(
+          (context) => HBottomSheet.show<void>(
+            context,
+            builder: (context) =>
+                const HBottomSheet(title: 'Excluir a sua conta?'),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('abrir'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Excluir a sua conta?'), findsOneWidget);
+    });
+
     testWidgets('closes when tapping outside', (tester) async {
       await tester.pumpWidget(
         app((context) => HBottomSheet.show<void>(context, title: 'Filtros')),

@@ -33,11 +33,16 @@ class HBottomSheet extends StatelessWidget {
   /// Opens a sheet over the current screen and returns the value it was
   /// closed with. Inside a tab, [useRootNavigator] makes it cover the bottom
   /// bar too.
+  ///
+  /// [builder] builds a content of its own instead of [title], [message]
+  /// and [children], for a sheet that changes while it is open: an
+  /// [HBottomSheet] that follows a view model.
   static Future<T?> show<T>(
     BuildContext context, {
     String? title,
     String? message,
     List<Widget> children = const [],
+    WidgetBuilder? builder,
     bool isDismissible = true,
     bool useRootNavigator = false,
   }) {
@@ -59,8 +64,10 @@ class HBottomSheet extends StatelessWidget {
               duration: HoreliaMotion.sheet,
               reverseDuration: HoreliaMotion.sheet,
             ),
-      builder: (context) =>
-          HBottomSheet(title: title, message: message, children: children),
+      builder:
+          builder ??
+          (context) =>
+              HBottomSheet(title: title, message: message, children: children),
     );
   }
 
