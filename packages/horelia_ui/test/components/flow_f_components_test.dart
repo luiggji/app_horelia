@@ -663,5 +663,37 @@ void main() {
       expect(find.text('Dados salvos'), findsOneWidget);
       expect(find.byType(HPressable), findsNothing);
     });
+
+    testWidgets('the name of the brand and the sign-in marks are pictures', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              HBrandWordmark(height: 28),
+              HSocialMark(provider: HSocialProvider.google),
+              HSocialMark(provider: HSocialProvider.apple, size: 24),
+            ],
+          ),
+        ),
+      );
+
+      expect(tester.getSize(find.byType(HBrandWordmark)).height, 28);
+      expect(
+        tester.getSize(find.byType(HSocialMark).first),
+        const Size.square(HoreliaSizes.iconMd),
+      );
+      expect(
+        tester.getSize(find.byType(HSocialMark).last),
+        const Size.square(24),
+      );
+      // Decorative: the text beside them says what they are.
+      expect(
+        tester.getSemantics(find.byType(Row)).getSemanticsData().label,
+        isEmpty,
+      );
+    });
   });
 }

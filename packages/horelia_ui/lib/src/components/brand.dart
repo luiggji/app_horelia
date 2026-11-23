@@ -23,6 +23,25 @@ class HBrandSymbol extends StatelessWidget {
   );
 }
 
+/// The name "Horélia" as drawn in the logo, on its own: inside the app the
+/// brand shows only by its name, without the symbol. Decorative: screen
+/// readers skip it, so say the name in a label where it matters.
+class HBrandWordmark extends StatelessWidget {
+  /// Creates the name, [height] tall.
+  const HBrandWordmark({this.height = 24, super.key});
+
+  /// The height; the width follows the drawing.
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/brand/wordmark.png',
+    package: 'horelia_ui',
+    height: height,
+    excludeFromSemantics: true,
+  );
+}
+
 /// Where the blush glow of [HGlowBackground] sits.
 enum HGlowCorner {
   /// Behind the top bar, as in sign-in, code and sign-up (CLI-03 to CLI-05).
