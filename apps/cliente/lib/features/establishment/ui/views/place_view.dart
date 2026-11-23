@@ -314,7 +314,14 @@ class _PlaceContentState extends State<PlaceContent> {
                   constraints: BoxConstraints(minHeight: minHeight),
                   child: Align(
                     alignment: Alignment.topCenter,
-                    child: _tabBody(context, state, now),
+                    child: Padding(
+                      // Without a bar below, the end of the tab stays clear
+                      // of the gesture area of the phone.
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.paddingOf(context).bottom,
+                      ),
+                      child: _tabBody(context, state, now),
+                    ),
                   ),
                 ),
               );
