@@ -283,11 +283,13 @@ void main() {
   });
 
   group('opened by a link, with no screen below', () {
-    for (final (name, label) in [
-      ('closed', l10n.filtersClose),
-      ('applied', l10n.filtersApplyCount(8)),
+    for (final (name, label, carried) in [
+      ('closed', l10n.filtersClose, null),
+      ('applied', l10n.filtersApplyCount(8), today),
     ]) {
       testWidgets('goes to Descobrir when $name', (tester) async {
+        when(() => viewModel.state)
+            .thenReturn(const FiltersState.success(filters: today, total: 8));
         final router = await tester.pumpRouted(
           const Scaffold(
             body: Align(
@@ -304,6 +306,8 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(routeShown('discover'), findsOneWidget);
         expect(router.uri.queryParameters['q'], 'escova');
+        // Applied, Descobrir searches with the filters she chose.
+        expect(router.routerDelegate.currentConfiguration.extra, carried);
       });
     }
   });

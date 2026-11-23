@@ -21,7 +21,7 @@ import 'package:horelia_ui/horelia_ui.dart';
 /// Descobrir (CLI-12, CLI-15a to CLI-15d, CLI-16): the search with its quick
 /// filters and the places found, as a list or on the map.
 class DiscoverView extends StatelessWidget {
-  const DiscoverView({this.query, this.map = false, super.key});
+  const DiscoverView({this.query, this.map = false, this.filters, super.key});
 
   /// What to search for when the screen opens (`/discover?q=`).
   final String? query;
@@ -29,10 +29,18 @@ class DiscoverView extends StatelessWidget {
   /// Opens on the map (`/discover?map=true`).
   final bool map;
 
+  /// The filters to search with, as a sheet a link opened chose them.
+  final SearchFilters? filters;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<DiscoverViewModel>(),
-    child: DiscoverContent(query: query, map: map, clock: getIt<Clock>()),
+    child: DiscoverContent(
+      query: query,
+      map: map,
+      filters: filters,
+      clock: getIt<Clock>(),
+    ),
   );
 }
 
@@ -41,6 +49,7 @@ class DiscoverContent extends StatefulWidget {
     required this.clock,
     this.query,
     this.map = false,
+    this.filters,
     this.searchOnOpen = true,
     super.key,
   });
@@ -48,6 +57,9 @@ class DiscoverContent extends StatefulWidget {
   final Clock clock;
   final String? query;
   final bool map;
+
+  /// The filters to search with; null keeps the ones on the screen.
+  final SearchFilters? filters;
 
   /// Searches as the screen opens. The page goldens turn it off to show a
   /// given state.
@@ -69,22 +81,24 @@ class _DiscoverContentState extends State<DiscoverContent> {
   @override
   void initState() {
     super.initState();
-    if (widget.searchOnOpen) {
-      unawaited(
-        _viewModel.search(query: widget.query ?? '', layout: _askedLayout),
-      );
-    }
+    if (widget.searchOnOpen) unawaited(_searchAsked());
   }
+
+  Future<void> _searchAsked() => _viewModel.search(
+    query: widget.query ?? '',
+    filters: widget.filters,
+    layout: _askedLayout,
+  );
 
   @override
   void didUpdateWidget(DiscoverContent oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Another screen sent a new search here (a type of service on Início, a
     // suggestion of the search screen, "ver no mapa").
-    if (oldWidget.query != widget.query || oldWidget.map != widget.map) {
-      unawaited(
-        _viewModel.search(query: widget.query ?? '', layout: _askedLayout),
-      );
+    if (oldWidget.query != widget.query ||
+        oldWidget.map != widget.map ||
+        oldWidget.filters != widget.filters) {
+      unawaited(_searchAsked());
     }
   }
 

@@ -605,9 +605,10 @@ class AppointmentsRoute extends GoRouteData with $AppointmentsRoute {
   );
 }
 
-/// Descobrir: `/discover?q=<search>&map=true`.
+/// Descobrir: `/discover?q=<search>&map=true`, with the filters chosen on
+/// a sheet a link opened in `$extra`.
 class DiscoverRoute extends GoRouteData with $DiscoverRoute {
-  const DiscoverRoute({this.q, this.map = false});
+  const DiscoverRoute({this.q, this.map = false, this.$extra});
 
   /// What to search for.
   final String? q;
@@ -615,9 +616,12 @@ class DiscoverRoute extends GoRouteData with $DiscoverRoute {
   /// Opens on the map instead of the list.
   final bool map;
 
+  /// The filters to search with; null keeps the ones on the screen.
+  final SearchFilters? $extra;
+
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      DiscoverView(query: q, map: map);
+      DiscoverView(query: q, map: map, filters: $extra);
 }
 
 class FavoritesRoute extends GoRouteData with $FavoritesRoute {

@@ -50,12 +50,16 @@ class FiltersContent extends StatelessWidget {
   /// and there is no screen below it.
   final String query;
 
-  /// Closes with [filters]; a sheet a link opened goes to Descobrir.
+  /// Closes with [filters]; a sheet a link opened goes to Descobrir, which
+  /// searches with them.
   void _close(BuildContext context, [SearchFilters? filters]) {
     if (context.canPop()) {
       context.pop(filters);
     } else {
-      DiscoverRoute(q: query.isEmpty ? null : query).go(context);
+      DiscoverRoute(
+        q: query.isEmpty ? null : query,
+        $extra: filters,
+      ).go(context);
     }
   }
 

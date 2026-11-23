@@ -76,6 +76,23 @@ void main() {
         .called(1);
   });
 
+  testWidgets('searches with the filters a sheet opened by a link chose', (
+    tester,
+  ) async {
+    const chosen = SearchFilters(maxDistanceKm: 3, homeService: true);
+    await tester.pumpRouted(
+      const DiscoverView(query: 'escova', filters: chosen),
+    );
+
+    verify(
+      () => viewModel.search(
+        query: 'escova',
+        filters: chosen,
+        layout: DiscoverLayout.list,
+      ),
+    ).called(1);
+  });
+
   testWidgets('searches again when another screen sends a new search', (
     tester,
   ) async {
