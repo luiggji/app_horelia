@@ -368,6 +368,65 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // warning-circle
 
+  // The icons of the place profile (CLI-20 to CLI-25), outside [all]. The
+  // note of a service uses [info] and the empty reviews use [review].
+
+  /// Fotos (the counter over a cover).
+  static const IconData image = IconData(
+    0xe2ca,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // image
+
+  /// Recolher (the opening hours of CLI-25).
+  static const IconData collapse = IconData(
+    0xe13c,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // caret-up
+
+  /// Instagram do salão.
+  static const IconData instagram = IconData(
+    0xe2d0,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // instagram-logo
+
+  /// Wi-Fi (comodidade).
+  static const IconData wifi = IconData(
+    0xe4ea,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // wifi-high
+
+  /// Café (comodidade).
+  static const IconData coffee = IconData(
+    0xe1c2,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // coffee
+
+  /// Estacionamento (comodidade).
+  static const IconData parking = IconData(
+    0xec08,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // letter-circle-p
+
+  /// Acessível (comodidade).
+  static const IconData accessible = IconData(
+    0xe4e8,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // wheelchair
+
+  /// Pagamento (how the salon is paid).
+  static const IconData card = IconData(
+    0xe1d2,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // credit-card
+
   /// Every icon with its name on the DS-00 sheet, in the order of the sheet.
   static const Map<String, IconData> all = {
     'Início': home,
