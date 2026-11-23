@@ -131,7 +131,7 @@ Todas seguem a recomendação do questionário (🟡). As que mudam a arquitetur
 | Faltas (CAN) | Sinal, prazo de cancelamento, retenção, confirmação de presença, bloqueio após X faltas, índice de comparecimento geral. Padrões em CAN-02. |
 | Pagamentos (PAG) | Assinatura do salão na Stripe (confirmado). Sinal da cliente: o salão recebe direto, com Pix e cartão; gateway em aberto (Stripe Connect ou Mercado Pago). NFS-e via relatório para o contador. |
 | Notificações (NOT) | Push, WhatsApp oficial, e-mail (Resend, confirmado) e central no app; franquia de WhatsApp por plano; lembretes configuráveis; horário de silêncio. |
-| Login (AUT) | **Decidido (ADR-0011):** Google, Apple (só no iPhone) e código por e-mail; sem SMS e sem senha na primeira versão. Sem CPF no cadastro da cliente; 18+; 2FA no painel web. Biometria depois. |
+| Login (AUT) | **Decidido (ADR-0011):** Google, Apple (só no iPhone) e código por e-mail; sem SMS e sem senha na primeira versão. Sem CPF no cadastro da cliente; sem idade mínima (23/11/2026); 2FA no painel web. Biometria depois. |
 | App Cliente (CLI) | 5 abas do mockup; busca com filtros; avaliações só de quem foi atendida; link discreto de WhatsApp do salão (ver 6.1); tema escuro depois. |
 | Clientes (CRM) | A conta é da cliente; cada salão vê só o próprio histórico; anamnese com assinatura; importação por planilha no MVP. |
 | Gestão (GES) | MRR nos dois painéis (salão e Horélia); indicadores principais; caixa e financeiro. |

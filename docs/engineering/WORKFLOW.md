@@ -285,7 +285,7 @@ Convenções da spec:
 | `horelia_ui` | golden de cada componente em tamanhos de fonte 1.0 e 2.0 | todos os componentes |
 | banco | isolamento por tabela, RPCs com tabela de casos, transições de status, constraints | todas as tabelas e RPCs |
 | functions | handlers, verificação de assinatura, idempotência | 80% |
-| E2E | login por telefone, buscar e abrir perfil, agendar sem sinal, agendar com sinal Pix (sandbox), cancelar, remarcar | fluxos críticos |
+| E2E | login (Google e código por e-mail), buscar e abrir perfil, agendar, cancelar, remarcar | fluxos críticos |
 
 ### 4.2 Testes de banco que nunca podem faltar
 
