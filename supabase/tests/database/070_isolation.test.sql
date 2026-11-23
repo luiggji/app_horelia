@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(29);
+select plan(34);
 
 -- People.
 select tests.create_user('ana@a.com', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -202,6 +202,47 @@ select throws_ok(
   $$ update public.support_access_grants set expires_at = now() + interval '1 day' $$,
   '42501', null,
   'support_access_grants: support cannot extend its own access'
+);
+
+-- ---------------------------------------------------------------------------
+-- invitations
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.add_invitation(
+  'fa000000-0000-4000-8000-00000000000a', 'f0000000-0000-4000-8000-000000000001',
+  'professional', 'nova@a.com'
+);
+select tests.add_invitation(
+  'fa000000-0000-4000-8000-00000000000b', 'f0000000-0000-4000-8000-000000000005',
+  'manager', null, 'link-do-b'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select results_eq(
+  $$ select establishment_id from public.invitations $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'invitations: the owner of A reads only the invitations of A'
+);
+select throws_ok(
+  $$ update public.invitations set role = 'manager' where establishment_id = 'fa000000-0000-4000-8000-00000000000b' $$,
+  '42501', null,
+  'invitations: nobody changes an invitation of B directly'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000005');
+select results_eq(
+  $$ select establishment_id from public.invitations $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000b'::uuid) $$,
+  'invitations: the owner of B reads only the invitations of B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select is_empty(
+  $$ select * from public.invitations $$,
+  'invitations: the professional of both reads none'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select results_eq(
+  $$ select establishment_id from public.invitations $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'invitations: support with access to A reads A and not B'
 );
 
 select * from finish();

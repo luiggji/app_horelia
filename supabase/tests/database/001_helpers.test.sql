@@ -260,6 +260,42 @@ begin
 end;
 $$;
 
+-- The hash the database keeps for a link token (research R7).
+create or replace function tests.token_hash(p_token text)
+returns text
+language sql
+immutable
+as $$
+  select encode(sha256(convert_to(p_token, 'UTF8')), 'hex');
+$$;
+
+-- A pending invitation written straight into the table: by e-mail when
+-- p_email is given, else by link with p_token.
+create or replace function tests.add_invitation(
+  p_establishment uuid,
+  p_invited_by uuid,
+  p_role public.membership_role,
+  p_email text default null,
+  p_token text default null,
+  p_expires_at timestamptz default now() + interval '7 days'
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.invitations (establishment_id, role, email, token_hash, invited_by, expires_at)
+  values (
+    p_establishment, p_role, lower(p_email),
+    case when p_email is null then tests.token_hash(p_token) end,
+    p_invited_by, p_expires_at
+  )
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);
