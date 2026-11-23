@@ -39,7 +39,7 @@ class UnavailableStep extends StatelessWidget {
         HoreliaSpacing.s24,
       ),
       children: [
-        const Center(child: ResultBadge(icon: HoreliaIcons.noSlots)),
+        const Center(child: HResultBadge(icon: HoreliaIcons.noSlots)),
         const SizedBox(height: HoreliaSpacing.s20),
         Semantics(
           liveRegion: true,

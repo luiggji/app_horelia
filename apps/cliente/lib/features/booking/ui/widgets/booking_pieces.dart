@@ -130,7 +130,7 @@ class BookingHeader extends StatelessWidget {
                   for (var index = 0; index < steps; index++)
                     Expanded(
                       child: Container(
-                        height: 3,
+                        height: HoreliaSizes.strokeProgress,
                         decoration: BoxDecoration(
                           color: index < step ? colors.raspberry : colors.line,
                           borderRadius: HoreliaRadii.pillRadius,
@@ -271,55 +271,6 @@ class SlotAlternatives extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// The mark on top of a result: an icon in a circle with three dots around
-/// it, as on CLI-35 and CLI-37.
-class ResultBadge extends StatelessWidget {
-  const ResultBadge({required this.icon, this.filled = false, super.key});
-
-  final IconData icon;
-
-  /// Framboesa with a white icon, for what went well at once.
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = HoreliaColors.of(context);
-    Widget dot(double size, Color color) => Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    );
-    return ExcludeSemantics(
-      child: SizedBox(
-        width: 112,
-        height: 88,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: filled ? colors.raspberry : colors.surface,
-                shape: BoxShape.circle,
-                boxShadow: filled ? HoreliaShadows.action : HoreliaShadows.card,
-              ),
-              child: Icon(
-                icon,
-                size: 28,
-                color: filled ? colors.white : colors.plum,
-              ),
-            ),
-            Positioned(left: 8, top: 14, child: dot(10, colors.lilac)),
-            Positioned(right: 14, top: 2, child: dot(6, colors.raspberry)),
-            Positioned(right: 8, bottom: 14, child: dot(8, colors.taupe)),
-          ],
-        ),
       ),
     );
   }

@@ -151,7 +151,7 @@ class _Done extends StatelessWidget {
       ),
       children: [
         const Center(
-          child: ResultBadge(icon: HoreliaIcons.selected, filled: true),
+          child: HResultBadge(icon: HoreliaIcons.selected, filled: true),
         ),
         const SizedBox(height: HoreliaSpacing.s12),
         Semantics(

@@ -36,6 +36,7 @@ export 'src/components/pressable.dart';
 export 'src/components/professional_card.dart';
 export 'src/components/profile_pieces.dart';
 export 'src/components/rating_input.dart';
+export 'src/components/result_badge.dart';
 export 'src/components/round_button.dart';
 export 'src/components/search_field.dart';
 export 'src/components/segmented.dart';

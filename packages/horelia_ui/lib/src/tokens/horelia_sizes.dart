@@ -44,6 +44,9 @@ abstract final class HoreliaSizes {
   /// Ring around photos and logos, and the active tab.
   static const double strokeRing = 2;
 
+  /// The strokes of the progress of a booking ("Passo 1 de 3").
+  static const double strokeProgress = 3;
+
   /// Icons in the top bar and the bottom bar.
   static const double iconLg = 24;
 
