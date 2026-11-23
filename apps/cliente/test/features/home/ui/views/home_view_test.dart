@@ -208,8 +208,25 @@ void main() {
       );
       await tester.pumpRouted(const HomeView());
 
-      expect(find.text(l10n.statusPending), findsOneWidget);
+      expect(find.text(l10n.appointmentStatusWaiting), findsOneWidget);
       expect(find.text('Studio Bela Flor'), findsWidgets);
+    });
+
+    testWidgets('a confirmed presence reads as it does in Agendamentos', (
+      tester,
+    ) async {
+      when(() => viewModel.state).thenReturn(
+        HomeState.success(
+          accountFeed.copyWith(
+            nextAppointment: accountFeed.nextAppointment!.copyWith(
+              status: AppointmentStatus.attendanceConfirmed,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpRouted(const HomeView());
+
+      expect(find.text(l10n.appointmentStatusAttendance), findsOneWidget);
     });
   });
 

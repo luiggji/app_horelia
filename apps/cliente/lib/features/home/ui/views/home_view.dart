@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/place_summary_card.dart';
 import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/home/domain/entities/home_feed.dart';
@@ -383,15 +384,8 @@ class _HomeContentState extends State<HomeContent> {
           : l10n.appointmentWith(next.placeName, professional),
       footer: switch (next.status) {
         AppointmentStatus.confirmed ||
-        AppointmentStatus.attendanceConfirmed => HTag(
-          label: l10n.statusConfirmed,
-          tone: HTagTone.success,
-          icon: HoreliaIcons.selected,
-        ),
-        AppointmentStatus.pending => HTag(
-          label: l10n.statusPending,
-          tone: HTagTone.warning,
-        ),
+        AppointmentStatus.attendanceConfirmed ||
+        AppointmentStatus.pending => appointmentStatusTag(l10n, next.status),
         // Início only shows what is still to come.
         AppointmentStatus.completed ||
         AppointmentStatus.cancelledByClient => null,

@@ -446,9 +446,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get statusConfirmed => 'Confirmado';
 
   @override
-  String get statusPending => 'Aguardando confirmação';
-
-  @override
   String get dayToday => 'hoje';
 
   @override

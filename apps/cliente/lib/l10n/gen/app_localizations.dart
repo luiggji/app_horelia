@@ -880,12 +880,6 @@ abstract class AppLocalizations {
   /// **'Confirmado'**
   String get statusConfirmed;
 
-  /// Etiqueta do pedido que o salão ainda não confirmou.
-  ///
-  /// In pt, this message translates to:
-  /// **'Aguardando confirmação'**
-  String get statusPending;
-
   /// Dia relativo, em minúsculas.
   ///
   /// In pt, this message translates to:

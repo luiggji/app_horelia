@@ -291,10 +291,6 @@
   "@statusConfirmed": {
     "description": "Etiqueta do agendamento confirmado."
   },
-  "statusPending": "Aguardando confirmação",
-  "@statusPending": {
-    "description": "Etiqueta do pedido que o salão ainda não confirmou."
-  },
   "dayToday": "hoje",
   "@dayToday": {
     "description": "Dia relativo, em minúsculas."
