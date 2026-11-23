@@ -175,4 +175,29 @@ void main() {
       ),
     );
   });
+
+  // The same screens on Android phones, for what sits at the bottom: the
+  // save button and the two actions of excluir a conta.
+  group('flow F pages on Android', () {
+    pageGolden(
+      'cli_61_account_android',
+      insets: androidInsets,
+      page: () => _provide<AccountViewModel>(
+        _showing(_Account(), AccountState.form(marina)),
+        const AccountContent(),
+      ),
+    );
+
+    pageGolden(
+      'cli_64_delete_account_android_gesture',
+      insets: androidGestureInsets,
+      page: () => _provide<DeleteAccountViewModel>(
+        _showing(
+          _DeleteAccount(),
+          const DeleteAccountState.ready(marinaDeletion),
+        ),
+        const DeleteAccountContent(understood: true),
+      ),
+    );
+  });
 }
