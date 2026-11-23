@@ -471,6 +471,10 @@ class HActionBar extends StatelessWidget {
 /// [HTopBar.inner] has the back button and a Montserrat 16 title, with room
 /// for a tag or up to two actions on the right. [HTopBar.tab] has only the
 /// Playfair 28 title of the tab, with an optional control on the same line.
+///
+/// A title that does not fit wraps to the next line and the bar grows, never
+/// shrinking the text ([HWrapText]). A tab title that leaves no room for its
+/// control puts the control on a line of its own, under the title.
 class HTopBar extends StatelessWidget implements PreferredSizeWidget {
   /// The bar of an inner screen or flow step.
   const HTopBar.inner({
@@ -501,8 +505,13 @@ class HTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   final bool _tab;
 
+  /// The most a bar may grow to with a title that wraps. A `Scaffold`
+  /// takes [preferredSize] as that limit; the bar itself is 56 high
+  /// ([HoreliaSizes.topBar]) while its title fits one line.
+  static const double maxHeight = 4 * HoreliaSizes.topBar;
+
   @override
-  Size get preferredSize => const Size.fromHeight(HoreliaSizes.topBar);
+  Size get preferredSize => const Size.fromHeight(maxHeight);
 
   @override
   Widget build(BuildContext context) {
@@ -522,21 +531,18 @@ class HTopBar extends StatelessWidget implements PreferredSizeWidget {
       horizontal: HoreliaSpacing.s20,
       vertical: HoreliaSpacing.s10,
     ),
-    child: Row(
+    // The control goes to the line below when the title leaves no room.
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       spacing: HoreliaSpacing.s12,
+      runSpacing: HoreliaSpacing.s4,
       children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            // A long title or a large font shrinks it to fit, never cut.
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                title,
-                style: HoreliaTextStyles.titleLg.copyWith(color: colors.plum),
-              ),
-            ),
+        Semantics(
+          header: true,
+          child: HWrapText(
+            title,
+            style: HoreliaTextStyles.titleLg.copyWith(color: colors.plum),
           ),
         ),
         ?trailing,
@@ -565,15 +571,11 @@ class HTopBar extends StatelessWidget implements PreferredSizeWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  title,
-                  style: HoreliaTextStyles.bodyLg.copyWith(
-                    color: colors.plum,
-                    fontWeight: FontWeight.w600,
-                  ),
+              child: HWrapText(
+                title,
+                style: HoreliaTextStyles.bodyLg.copyWith(
+                  color: colors.plum,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -582,5 +584,156 @@ class HTopBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
     );
+  }
+}
+
+/// A title that wraps to the next line when it does not fit, the rule for
+/// every title of the app (no text cut with "…").
+///
+/// It shrinks only when a single word is wider than the whole line, as a
+/// long name in a very large font would be, just enough for that word to
+/// fit: a word is never broken in two.
+class HWrapText extends StatelessWidget {
+  /// Creates the title.
+  const HWrapText(this.text, {required this.style, super.key});
+
+  /// The text.
+  final String text;
+
+  /// Its style.
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) =>
+      _FitLongestWord(child: Text(text, style: style));
+}
+
+/// Lays its text out at the width it is given, scaled down only as much as
+/// its longest word needs to fit the line.
+class _FitLongestWord extends SingleChildRenderObjectWidget {
+  const _FitLongestWord({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFitLongestWord(textDirection: Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderFitLongestWord renderObject,
+  ) {
+    renderObject.textDirection = Directionality.of(context);
+  }
+}
+
+class _RenderFitLongestWord extends RenderProxyBox {
+  _RenderFitLongestWord({required this._textDirection});
+
+  TextDirection get textDirection => _textDirection;
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  double _scale = 1;
+
+  /// How much the text shrinks so its longest word fits [width].
+  double _scaleFor(double width) {
+    final child = this.child;
+    if (child == null || !width.isFinite) return 1;
+    final word = child.getMinIntrinsicWidth(double.infinity);
+    return word > width && word > 0 ? width / word : 1;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMinIntrinsicHeight(double width) {
+    final scale = _scaleFor(width);
+    return (child?.getMinIntrinsicHeight(width / scale) ?? 0) * scale;
+  }
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    final scale = _scaleFor(width);
+    return (child?.getMaxIntrinsicHeight(width / scale) ?? 0) * scale;
+  }
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    final scale = _scaleFor(constraints.maxWidth);
+    final size = child.getDryLayout(
+      BoxConstraints(maxWidth: constraints.maxWidth / scale),
+    );
+    return constraints.constrain(size * scale);
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    _scale = _scaleFor(constraints.maxWidth);
+    child.layout(
+      BoxConstraints(maxWidth: constraints.maxWidth / _scale),
+      parentUsesSize: true,
+    );
+    size = constraints.constrain(child.size * _scale);
+  }
+
+  /// Where the scaled text starts: at the start of the line.
+  Offset get _offset => textDirection == TextDirection.rtl
+      ? Offset(size.width - child!.size.width * _scale, 0)
+      : Offset.zero;
+
+  Matrix4 get _transform => Matrix4.identity()
+    ..translateByDouble(_offset.dx, _offset.dy, 0, 1)
+    ..scaleByDouble(_scale, _scale, 1, 1);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) return;
+    if (_scale == 1 && _offset == Offset.zero) {
+      layer = null;
+      context.paintChild(child, offset);
+      return;
+    }
+    layer = context.pushTransform(
+      needsCompositing,
+      offset,
+      _transform,
+      (context, offset) => context.paintChild(child, offset),
+      oldLayer: layer is TransformLayer ? layer! as TransformLayer : null,
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final child = this.child;
+    if (child == null) return false;
+    return result.addWithPaintTransform(
+      transform: _transform,
+      position: position,
+      hitTest: (result, position) => child.hitTest(result, position: position),
+    );
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    transform.multiply(_transform);
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final distance = child?.getDistanceToActualBaseline(baseline);
+    return distance == null ? null : distance * _scale;
   }
 }

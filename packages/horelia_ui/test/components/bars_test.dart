@@ -35,6 +35,9 @@ Widget phoneTop(Widget child) => Builder(
   ),
 );
 
+const String _longTitle =
+    'Preferências de notificação do Studio Bela Flor no centro da cidade';
+
 void main() {
   void noop() {}
 
@@ -491,6 +494,150 @@ void main() {
       expect(back, 1);
       expect(find.bySemanticsLabel('Back'), findsOneWidget);
       expect(tester.getSize(find.byType(HTopBar)).height, HoreliaSizes.topBar);
+    });
+
+    testWidgets('a long title wraps and the bar grows, keeping the text size', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(360, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            appBar: HTopBar.inner(
+              title: _longTitle,
+              onBack: () {},
+              actions: [
+                HIconButton(
+                  icon: HoreliaIcons.share,
+                  label: 'Enviar',
+                  onPressed: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final title = tester.renderObject<RenderParagraph>(
+        find.text(
+          'Preferências de notificação do Studio Bela Flor no centro da cidade',
+        ),
+      );
+      expect(title.didExceedMaxLines, isFalse);
+      expect(title.size.height, greaterThan(24));
+      // Not scaled: it takes the whole room of the title.
+      expect(tester.getSize(find.byType(HWrapText)).width, title.size.width);
+      expect(
+        tester.getSize(find.byType(HTopBar)).height,
+        greaterThan(HoreliaSizes.topBar),
+      );
+    });
+
+    testWidgets('the control of a tab goes under a title it does not fit '
+        'beside', (tester) async {
+      Future<(Offset, Offset)> layout(double width) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+              child: Scaffold(
+                body: Align(
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: width,
+                    child: HTopBar.tab(
+                      title: 'Descobrir',
+                      trailing: HChip(
+                        label: 'Lista e mapa',
+                        selected: true,
+                        onPressed: () {},
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final bar = tester.getTopLeft(find.byType(HTopBar));
+        return (
+          tester.getTopLeft(find.text('Descobrir')) - bar,
+          tester.getTopLeft(find.byType(HChip)) - bar,
+        );
+      }
+
+      final (wideTitle, wideControl) = await layout(600);
+      expect(wideControl.dx, greaterThan(wideTitle.dx));
+      expect(
+        tester.getCenter(find.byType(HChip)).dy,
+        moreOrLessEquals(tester.getCenter(find.text('Descobrir')).dy),
+      );
+
+      final (narrowTitle, narrowControl) = await layout(300);
+      expect(narrowControl.dy, greaterThan(narrowTitle.dy));
+      expect(narrowControl.dx, HoreliaSpacing.s20);
+    });
+
+    testWidgets('a word longer than the line shrinks just enough to fit', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 120,
+              child: HWrapText(
+                'Extraordinariamente',
+                style: HoreliaTextStyles.titleLg,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final word = tester.renderObject<RenderParagraph>(
+        find.text('Extraordinariamente'),
+      );
+      // Laid out on one line, wider than the room, then drawn smaller.
+      expect(word.size.width, greaterThan(120));
+      expect(
+        tester.getSize(find.byType(HWrapText)).width,
+        lessThanOrEqualTo(120),
+      );
+      expect(
+        tester.getSize(find.byType(HWrapText)).height,
+        lessThan(word.size.height),
+      );
+      expect(
+        tester.getRect(find.text('Extraordinariamente')).width,
+        moreOrLessEquals(120, epsilon: 0.5),
+      );
+    });
+
+    testWidgets('the title answers the intrinsic sizes of a sheet', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 200,
+              child: IntrinsicHeight(
+                child: HWrapText(
+                  'Um título que quebra em duas linhas',
+                  style: HoreliaTextStyles.bodyLg,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(HWrapText)).height, greaterThan(24));
     });
 
     testWidgets('the title is a header', (tester) async {

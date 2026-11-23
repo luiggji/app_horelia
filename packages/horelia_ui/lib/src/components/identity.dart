@@ -39,10 +39,13 @@ class HSalonLogo extends StatelessWidget {
     required this.initials,
     required this.accent,
     this.image,
-    this.size = 28,
+    this.size = defaultSize,
     this.onCover = false,
     super.key,
   });
+
+  /// The size when none is given: the booking bar and the bar of a place.
+  static const double defaultSize = 28;
 
   /// One or two letters shown while the salon has no logo image.
   final String initials;
