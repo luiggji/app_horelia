@@ -189,6 +189,7 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 - [ ] T046 [P] Atualizar `docs/design/design-system.md` (componentes novos) e `apps/cliente/README.md` (painel e roteiro)
 - [ ] T047 Conferir as 60 telas e estados (SC-001), fonte 2× e 48 × 48 (SC-004) e nenhuma chamada de rede (SC-005); marcar a spec como entregue no `docs/ROADMAP.md`
+- [ ] T048 Decisões do dono de 23/11/2026: tirar da demonstração o modo com aprovação ("Pedido enviado" e "Aguardando o salão"), fazer o horário agendado sair dos horários livres (cancelar devolve, remarcar troca) e trocar o texto da lista de espera para "Você está na lista de espera."
 
 ## Dependencies & Execution Order
 

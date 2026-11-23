@@ -110,22 +110,23 @@ por todas as abas e detalhes.
 ### User Story 4 - Agendar (Priority: P2) · US-010 · fluxo D
 
 A cliente escolhe a profissional (ou sem preferência), o dia e o horário, revisa e
-confirma, vendo "horário marcado" ou "pedido enviado" conforme o salão. Também vê o dia
+confirma, vendo "horário marcado": com vaga, o horário é confirmado na hora, sem aprovação do salão (decisão do dono em 23/11/2026). Também vê o dia
 sem horários, a lista de espera e o horário que ficou indisponível.
 
 **Why this priority**: é o coração do produto, mas a versão de demonstração não grava
 nada; o comportamento real vem na spec de agenda.
 
-**Independent Test**: agendar de ponta a ponta nos dois salões de demonstração (um com
-confirmação automática e outro com aprovação) e ver cada tela de exceção pelo painel.
+**Independent Test**: agendar de ponta a ponta num salão de demonstração e ver cada tela de
+exceção pelo painel.
 
 **Acceptance Scenarios**:
 
 1. **Dado** um serviço escolhido, **Quando** a cliente segue, **Então** passa por
    profissional, data e horário e revisão (CLI-30 a CLI-33).
-2. **Dado** um salão de confirmação automática, **Quando** confirma, **Então** vê
-   "horário marcado" (CLI-35); **Dado** um salão com aprovação, **Então** vê "pedido
-   enviado".
+2. **Dado** um horário com vaga, **Quando** a cliente confirma, **Então** vê "horário
+   marcado" (CLI-35), o agendamento aparece em Agendamentos e o horário deixa de aparecer
+   como livre. A variação "pedido enviado" da V2 saiu do MVP (decisão do dono em
+   23/11/2026).
 3. **Dado** um dia sem horários, **Quando** a cliente o escolhe, **Então** vê a CLI-32 e
    pode entrar na lista de espera (CLI-36).
 4. **Dado** o painel de demonstração em "horário indisponível", **Quando** confirma,

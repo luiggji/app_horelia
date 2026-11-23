@@ -28,7 +28,7 @@ tempo em UTC com o fuso do salão (`EstablishmentTimeZone`).
 |---|---|---|
 | `DaySlots` | `date`, `slots` (lista de horários em UTC), `isFull` | CLI-31, CLI-32 |
 | `BookingDraft` | `place`, `lines` (um `BookingLine` por serviço: o `ServiceChoice` e a `professional?`, nula = sem preferência), `start?`, `note?` (recado para o salão) | montado ao longo do fluxo D; o total, a duração e o início de cada serviço saem dele |
-| `BookingOutcome` | `kind` (`confirmed` = horário marcado, `pendingApproval` = pedido enviado) e o `appointment` criado | CLI-35 |
+| `BookingOutcome` | o `appointment` criado, já confirmado (sem aprovação no MVP) | CLI-35 |
 | `WaitlistRequest` | `draft`, `days` (os dias que servem), `periods` (manhã, tarde, noite) | CLI-36 |
 | `Appointment` | `id`, `place` (resumo + cor), `services`, `professional`, `start`, `end`, `status` (próximo, presença confirmada, concluído, cancelado), `freeCancelUntil`, `total` (`Money`) | CLI-40 a CLI-44 |
 | `WaitlistEntry` | `placeId`, `serviceId`, `professionalId?`, `date`, `window` | CLI-36 |

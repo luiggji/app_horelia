@@ -115,7 +115,7 @@ o plano Pro antes de receber dados reais de salões (detalhes na arquitetura, se
 | EST-03 | Página web pública para o link da bio, com agendamento pela web. | ❓ sem resposta (assumido: página pública P0 com link para o app; agendamento web P1) |
 | EST-04 | Link `horelia.com.br/nome-do-salao`. | ✅ |
 | EST-05 | Opção B: o salão escolhe logo, capa, uma cor e uma frase. A cor tinge o topo do perfil dele e aparece em poucos detalhes; botões, abas, chips e navegação seguem a marca Horélia. A cor precisa passar contraste AA. Regras na folha DS-02 (ver 6.1). | ✅ |
-| EST-06 | Todas as regras configuráveis: antecedência mínima, horizonte, confirmação automática ou com aprovação, prazo de cancelamento, tolerância de atraso, sinal, intervalo entre atendimentos, "sem preferência", aceitar clientes do marketplace, limite de agendamentos futuros. | ✅ |
+| EST-06 | Todas as regras configuráveis: antecedência mínima, horizonte, prazo de cancelamento, tolerância de atraso, sinal, intervalo entre atendimentos, "sem preferência", aceitar clientes do marketplace, limite de agendamentos futuros. | ✅ |
 | EST-07 a EST-10 | Feriados nacionais automáticos; fuso por estabelecimento; pausar agenda; escolher aparecer na busca. | 🟡 |
 
 ## 6. Seções sem resposta: o que adotamos por enquanto
@@ -167,7 +167,8 @@ O dono revisou 39 das 41 telas (detalhes em `docs/design/curadoria.md`). Decisõ
 | Escolha do dia | Calendário do mês inteiro, com bolinha de vagas em cada dia, no lugar da fila de sete dias. | ✅ |
 | Agendar pelo portfólio | Cada foto do portfólio da profissional é ligada a um serviço. Ao tocar, abre a foto com "Agendar este serviço", já com serviço e profissional escolhidos. | 🟡 confirmar na spec |
 | Agendamento direto | Com a agenda livre, o horário é marcado na hora, sem aprovação do salão: automatizar é o que a Horélia vende (dono, 23/11/2026). | ✅ |
-| Salão que confirma à mão | A V2 tem a variação "Pedido enviado", com o horário reservado enquanto o salão responde. O dono não quer aprovação a cada agendamento; falta decidir se esse modo sai do MVP ou fica como opção desligada. | ❓ Q20 |
+| Confirmação do agendamento | **Sem aprovação no MVP:** todo serviço com vaga é confirmado na hora, e a agenda da profissional no salão já fica ocupada. A variação "Pedido enviado" da V2 fica só como referência (dono, 23/11/2026; encerra a Q20). | ✅ |
+| Agendar com a profissional já escolhida | Quem chega pelo perfil da profissional ou por uma foto do portfólio abre direto no calendário (dono, 23/11/2026). | ✅ |
 | Idade mínima | Não há. Qualquer pessoa cria conta e agenda, e a caixa "Tenho 18 anos ou mais" saiu do cadastro (dono, 23/11/2026). Validar com advogado o tratamento de dados de menores. | ✅ |
 
 **Como a gestão funciona sem pagamento no app:** ao fim do atendimento, a profissional
@@ -184,7 +185,6 @@ ficou sem fechar. Desse registro saem faturamento, caixa, comissão e taxa de fa
 | Q12 | Gateway do sinal da cliente: fora do caminho crítico (ADR-0010); decidir depois do MVP. | depois do MVP |
 | Q14 | Franquia de WhatsApp de cada plano (valor inicial). | spec de notificações |
 | Q15 | Figma: subir para um plano pago com assento Dev durante a implementação, ou seguir pelo caminho sem Figma pago (ver `docs/design/README.md`). | implementação das telas |
-| Q20 | Salão que confirma cada horário à mão: o horário fica reservado por quanto tempo enquanto ele não responde, e o que acontece se não responder? | spec de agendamento |
 | Q19 | Login com Facebook ou outra rede (Instagram, TikTok, Pinterest): só se as clientes pedirem no beta. Não são provedores prontos do Supabase, exceto o Facebook. | depois do beta |
 | Q21 | Cancelamento fora do prazo e falta, sem pagamento no app: o que acontece com a cliente? A tela só avisa e sugere remarcar; não há multa. Decidir se conta como falta, se bloqueia depois de X vezes e se o salão pode impedir o cancelamento pelo app. Junto: quando o pedido de "Confirmar presença" aparece para a cliente e o que acontece se ela não responder. | spec de agendamento |
 | Q23 | Projeto de produção do Supabase: antes de abrir para salões reais, criar um projeto novo para a produção (no Pro, com backup) e deixar o atual como staging, ou o contrário? Hoje há um só projeto, em São Paulo, no plano gratuito (ADR-0021). Recomendação: o atual vira staging, porque já terá dados de teste. | beta com salões reais |

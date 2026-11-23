@@ -288,7 +288,7 @@ erDiagram
 | `profiles` | `id` (= `auth.users.id`), `full_name`, `phone_e164`, `cpf_hash`, `birth_date`, `avatar_path`, `attendance_score` | conta global |
 | `organizations` | `name`, `owner_profile_id` | agrupa unidades (multiunidade: schema no MVP, telas depois) |
 | `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, `location geography(Point)`, `accent_color` (validada por função: AA com texto branco), `tagline` (frase do salão), `logo_path`, `cover_path` | tenant |
-| `establishment_settings` | `min_advance_minutes`, `max_horizon_days`, `slot_step_minutes`, `default_buffer_minutes`, `auto_confirm`, `free_cancel_hours`, `late_tolerance_minutes`, `max_future_bookings_per_client`, `accept_marketplace_clients`, `no_show_block_threshold` | EST-06 |
+| `establishment_settings` | `min_advance_minutes`, `max_horizon_days`, `slot_step_minutes`, `default_buffer_minutes`, `free_cancel_hours`, `late_tolerance_minutes`, `max_future_bookings_per_client`, `accept_marketplace_clients`, `no_show_block_threshold` | EST-06 |
 | `business_hours`, `holidays` | dia da semana, faixas; feriados nacionais pré-carregados | |
 | `niches`, `service_types` | taxonomia da Horélia | gerida no admin |
 | `services` | `service_type_id`, `name`, `description`, `price_mode` (fixed, from, on_evaluation), `price_cents`, `duration_minutes`, `buffer_after_minutes`, `processing_gap` (P1), `requires_approval`, `deposit_rule`, `pre_care`, `after_care`, `maintenance_cycle_days` | CAT-02 |
@@ -317,12 +317,8 @@ erDiagram
 
 ```mermaid
 stateDiagram-v2
-  [*] --> pending_approval: serviço exige aprovação
   [*] --> awaiting_deposit: exige sinal
-  [*] --> confirmed: confirmação automática
-  pending_approval --> awaiting_deposit: aprovado + sinal
-  pending_approval --> confirmed: aprovado
-  pending_approval --> expired: sem resposta no prazo
+  [*] --> confirmed: com vaga, confirma na hora (sem aprovação no MVP)
   awaiting_deposit --> confirmed: sinal pago (webhook)
   awaiting_deposit --> expired: 15 min sem pagamento
   confirmed --> attendance_confirmed: cliente confirma presença
