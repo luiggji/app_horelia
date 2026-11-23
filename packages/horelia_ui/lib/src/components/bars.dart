@@ -528,11 +528,14 @@ class HTopBar extends StatelessWidget implements PreferredSizeWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: HoreliaTextStyles.titleLg.copyWith(color: colors.plum),
+            // A long title or a large font shrinks it to fit, never cut.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                title,
+                style: HoreliaTextStyles.titleLg.copyWith(color: colors.plum),
+              ),
             ),
           ),
         ),
@@ -562,13 +565,15 @@ class HTopBar extends StatelessWidget implements PreferredSizeWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: HoreliaTextStyles.bodyLg.copyWith(
-                  color: colors.plum,
-                  fontWeight: FontWeight.w600,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  title,
+                  style: HoreliaTextStyles.bodyLg.copyWith(
+                    color: colors.plum,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),

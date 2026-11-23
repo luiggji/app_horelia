@@ -94,7 +94,6 @@ class HAppointmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
     final hasPrompt = promptLabel != null && promptActionLabel != null;
-    final lines = HoreliaTextScale.isLarge(context) ? 2 : 1;
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -153,8 +152,6 @@ class HAppointmentCard extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 placeName,
-                                maxLines: lines,
-                                overflow: TextOverflow.ellipsis,
                                 style: HoreliaTextStyles.body.copyWith(
                                   color: colors.ink,
                                   fontWeight: FontWeight.w600,
@@ -166,8 +163,6 @@ class HAppointmentCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           services,
-                          maxLines: lines,
-                          overflow: TextOverflow.ellipsis,
                           style: HoreliaTextStyles.body.copyWith(
                             color: colors.muted,
                           ),
@@ -367,8 +362,6 @@ class HPastAppointmentCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   placeName,
-                  maxLines: HoreliaTextScale.isLarge(context) ? 2 : 1,
-                  overflow: TextOverflow.ellipsis,
                   style: HoreliaTextStyles.body.copyWith(
                     color: colors.ink,
                     fontWeight: FontWeight.w600,
@@ -518,7 +511,6 @@ class HWaitlistCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
-    final lines = HoreliaTextScale.isLarge(context) ? 3 : 1;
     return HDashedBox(
       color: colors.taupe,
       child: Padding(
@@ -553,8 +545,6 @@ class HWaitlistCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    maxLines: lines,
-                    overflow: TextOverflow.ellipsis,
                     style: HoreliaTextStyles.body.copyWith(
                       color: colors.plum,
                       fontWeight: FontWeight.w600,
@@ -562,8 +552,6 @@ class HWaitlistCard extends StatelessWidget {
                   ),
                   Text(
                     subtitle,
-                    maxLines: lines,
-                    overflow: TextOverflow.ellipsis,
                     style: HoreliaTextStyles.body.copyWith(color: colors.muted),
                   ),
                 ],

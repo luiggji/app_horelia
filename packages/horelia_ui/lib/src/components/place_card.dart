@@ -120,17 +120,7 @@ class HPlaceCard extends StatelessWidget {
       builder: (context, states) => AnimatedOpacity(
         duration: kThemeChangeDuration,
         opacity: states.contains(WidgetState.pressed) ? 0.92 : 1,
-        child: _compact || _row
-            ? _sideBody(
-                colors,
-                // In a list the types of service keep to one line, as on
-                // CLI-50; larger text gets the second line back.
-                detailsLines:
-                    _row && MediaQuery.textScalerOf(context).scale(1) <= 1
-                    ? 1
-                    : 2,
-              )
-            : _body(colors),
+        child: _compact || _row ? _sideBody(colors) : _body(colors),
       ),
     );
     return Container(
@@ -183,8 +173,6 @@ class HPlaceCard extends StatelessWidget {
                   ),
               ],
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: HoreliaTextStyles.body.copyWith(
               color: colors.ink,
               fontWeight: FontWeight.w600,
@@ -228,17 +216,11 @@ class HPlaceCard extends StatelessWidget {
     ],
   );
 
-  Widget _name(HoreliaColors colors) => Text(
-    name,
-    maxLines: 2,
-    overflow: TextOverflow.ellipsis,
-    style: HoreliaTextStyles.label.copyWith(color: colors.plum),
-  );
+  Widget _name(HoreliaColors colors) =>
+      Text(name, style: HoreliaTextStyles.label.copyWith(color: colors.plum));
 
-  Widget _details(HoreliaColors colors, {int maxLines = 2}) => Text(
+  Widget _details(HoreliaColors colors) => Text(
     details,
-    maxLines: maxLines,
-    overflow: TextOverflow.ellipsis,
     style: HoreliaTextStyles.body.copyWith(color: colors.muted),
   );
 
@@ -280,43 +262,42 @@ class HPlaceCard extends StatelessWidget {
     ],
   );
 
-  Widget _sideBody(HoreliaColors colors, {required int detailsLines}) =>
-      Padding(
-        padding: const EdgeInsets.all(HoreliaSpacing.s12),
-        child: Row(
-          spacing: _row ? HoreliaSpacing.s14 : HoreliaSpacing.s12,
-          children: [
-            ClipRRect(
-              borderRadius: HoreliaRadii.thumbRadius,
-              child: Image(
-                image: image,
-                width: _row ? _rowThumb : _thumb,
-                height: _row ? _rowThumb : _thumb,
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-              ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  Padding(
-                    // Room for the heart in the corner.
-                    padding: EdgeInsetsDirectional.only(
-                      end: favorite == null ? 0 : HoreliaSpacing.s32,
-                    ),
-                    child: _name(colors),
-                  ),
-                  _details(colors, maxLines: detailsLines),
-                  if (rating != null) _rating(colors),
-                  if (nextSlot != null) _slot(colors),
-                ],
-              ),
-            ),
-          ],
+  Widget _sideBody(HoreliaColors colors) => Padding(
+    padding: const EdgeInsets.all(HoreliaSpacing.s12),
+    child: Row(
+      spacing: _row ? HoreliaSpacing.s14 : HoreliaSpacing.s12,
+      children: [
+        ClipRRect(
+          borderRadius: HoreliaRadii.thumbRadius,
+          child: Image(
+            image: image,
+            width: _row ? _rowThumb : _thumb,
+            height: _row ? _rowThumb : _thumb,
+            fit: BoxFit.cover,
+            excludeFromSemantics: true,
+          ),
         ),
-      );
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Padding(
+                // Room for the heart in the corner.
+                padding: EdgeInsetsDirectional.only(
+                  end: favorite == null ? 0 : HoreliaSpacing.s32,
+                ),
+                child: _name(colors),
+              ),
+              _details(colors),
+              if (rating != null) _rating(colors),
+              if (nextSlot != null) _slot(colors),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The place card while the list loads (CLI-15a): the same shape, in

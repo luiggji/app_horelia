@@ -95,17 +95,20 @@ class HProfileCard extends StatelessWidget {
                 children: [
                   Text(
                     name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: HoreliaTextStyles.titleMd.copyWith(
                       color: colors.plum,
                     ),
                   ),
-                  Text(
-                    detail,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: HoreliaTextStyles.body.copyWith(color: colors.muted),
+                  // An e-mail has nowhere to break: it shrinks to fit.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      detail,
+                      style: HoreliaTextStyles.body.copyWith(
+                        color: colors.muted,
+                      ),
+                    ),
                   ),
                 ],
               ),

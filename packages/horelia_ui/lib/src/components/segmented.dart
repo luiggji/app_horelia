@@ -160,13 +160,14 @@ class _Segment<T> extends StatelessWidget {
                     color: foreground,
                   ),
                 Flexible(
-                  child: Text(
-                    segment.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: HoreliaTextStyles.body.copyWith(
-                      color: foreground,
-                      fontWeight: FontWeight.w600,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      segment.label,
+                      style: HoreliaTextStyles.body.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

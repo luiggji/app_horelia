@@ -194,8 +194,16 @@ class _HSearchFieldState extends State<HSearchField> {
         decoration: InputDecoration(
           isCollapsed: true,
           border: InputBorder.none,
-          hintText: widget.hintText,
-          hintStyle: style.copyWith(color: colors.muted),
+          // On a narrow phone with a large font the hint shrinks to fit
+          // instead of losing its end.
+          hint: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              widget.hintText,
+              style: style.copyWith(color: colors.muted),
+            ),
+          ),
           contentPadding: const EdgeInsets.symmetric(
             vertical: HoreliaSpacing.s12,
           ),
@@ -208,14 +216,23 @@ class _HSearchFieldState extends State<HSearchField> {
     final colors = HoreliaColors.of(context);
     final value = widget.value;
     final hasValue = value != null && value.isNotEmpty;
-    final text = Text(
-      hasValue ? value : widget.hintText,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: HoreliaTextStyles.bodyLg.copyWith(
-        color: hasValue ? colors.ink : colors.muted,
-      ),
-    );
+    // What she typed can be of any length and ends in "…"; the hint
+    // shrinks to fit instead.
+    final text = hasValue
+        ? Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: HoreliaTextStyles.bodyLg.copyWith(color: colors.ink),
+          )
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              widget.hintText,
+              style: HoreliaTextStyles.bodyLg.copyWith(color: colors.muted),
+            ),
+          );
     final clearable = hasValue && widget.onClear != null;
     // The clear button sits over the pill, outside the tap of the search.
     return Stack(

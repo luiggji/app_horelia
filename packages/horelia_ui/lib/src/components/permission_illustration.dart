@@ -153,20 +153,26 @@ class _PlaceCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 2,
             children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: HoreliaTextStyles.body.copyWith(
-                  color: colors.plum,
-                  fontWeight: FontWeight.w600,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  name,
+                  style: HoreliaTextStyles.body.copyWith(
+                    color: colors.plum,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-              Text(
-                detail,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  detail,
+                  style: HoreliaTextStyles.caption.copyWith(
+                    color: colors.muted,
+                  ),
+                ),
               ),
             ],
           ),

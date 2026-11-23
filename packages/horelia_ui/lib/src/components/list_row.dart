@@ -146,15 +146,11 @@ class HListRow extends StatelessWidget {
                         TextSpan(text: title.substring(marked)),
                       ],
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: HoreliaTextStyles.bodyLg.copyWith(color: colors.ink),
                   ),
                   if (subtitle != null)
                     Text(
                       subtitle!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: HoreliaTextStyles.caption.copyWith(
                         color: colors.muted,
                       ),
@@ -162,10 +158,24 @@ class HListRow extends StatelessWidget {
                 ],
               ),
             ),
+            // When room is short the detail wraps at a share of the
+            // screen, so the name never breaks inside a word.
             if (trailingText != null)
-              Text(
-                trailingText!,
-                style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  // An unknown screen size (zero) sets no limit.
+                  maxWidth: switch (MediaQuery.sizeOf(context).width) {
+                    > 0 && final width => width * _trailingShare,
+                    _ => double.infinity,
+                  },
+                ),
+                child: Text(
+                  trailingText!,
+                  textAlign: TextAlign.end,
+                  style: HoreliaTextStyles.caption.copyWith(
+                    color: colors.muted,
+                  ),
+                ),
               ),
             if (chevron)
               ExcludeSemantics(
@@ -180,4 +190,7 @@ class HListRow extends StatelessWidget {
       ),
     );
   }
+
+  /// The most of the screen width the detail on the right takes.
+  static const double _trailingShare = 0.35;
 }

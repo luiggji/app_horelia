@@ -92,8 +92,6 @@ class HThumbCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style:
                       (small ? HoreliaTextStyles.body : HoreliaTextStyles.label)
                           .copyWith(
@@ -115,8 +113,6 @@ class HThumbCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     caption!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style:
                         (small
                                 ? HoreliaTextStyles.caption

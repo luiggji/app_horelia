@@ -461,13 +461,15 @@ class HPortfolioThumb extends StatelessWidget {
                           color: colors.ink.withValues(alpha: 0.74),
                           borderRadius: HoreliaRadii.pillRadius,
                         ),
-                        child: Text(
-                          tag!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: HoreliaTextStyles.caption.copyWith(
-                            color: colors.white,
-                            fontWeight: FontWeight.w600,
+                        // The tag shrinks to fit the photo, never cut.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            tag!,
+                            style: HoreliaTextStyles.caption.copyWith(
+                              color: colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
