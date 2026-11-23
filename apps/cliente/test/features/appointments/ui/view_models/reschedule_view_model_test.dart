@@ -1,0 +1,308 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_view_model.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/flow_e_fixtures.dart';
+
+class _MockAppointments extends Mock implements AppointmentsRepository;
+
+void main() {
+  late _MockAppointments appointments;
+
+  final monday = november(16);
+  final tenThirty = november(16, 10, 30);
+  const slotTaken = ConflictFailure(code: ConflictCodes.slotUnavailable);
+
+  void answerMonth(int month, Result<MonthAvailability> result) => when(
+    () => appointments.rescheduleDays(friday.id, year: 2026, month: month),
+  ).thenAnswer((_) async => result);
+
+  setUp(() {
+    registerFallbackValue(monday);
+    appointments = _MockAppointments();
+    when(() => appointments.get(friday.id))
+        .thenAnswer((_) async => Success(friday));
+    answerMonth(11, Success(novemberMonth));
+    answerMonth(12, Success(decemberMonth));
+    when(() => appointments.rescheduleSlots(friday.id, monday))
+        .thenAnswer((_) async => Success(mondaySlots));
+  });
+
+  RescheduleViewModel build() =>
+      RescheduleViewModel(appointments, wednesday, friday.id);
+
+  final choosing = RescheduleSuccess(appointment: friday, month: novemberMonth);
+  final onMonday = RescheduleSuccess(
+    appointment: friday,
+    month: novemberMonth,
+    day: monday,
+    slots: mondaySlots,
+  );
+
+  test('starts before the first load', () {
+    final viewModel = build();
+    addTearDown(viewModel.close);
+
+    expect(viewModel.state, const RescheduleState.initial());
+  });
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'opens the calendar on the current month of the place',
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => [const RescheduleState.loading(), choosing],
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'shows why the appointment could not load',
+    setUp: () =>
+        when(() => appointments.get(friday.id))
+            .thenAnswer((_) async => const Failure(NotFoundFailure())),
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => const [
+      RescheduleState.loading(),
+      RescheduleState.failure(NotFoundFailure()),
+    ],
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'shows why the calendar could not load',
+    setUp: () => answerMonth(11, const Failure(NetworkFailure())),
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => const [
+      RescheduleState.loading(),
+      RescheduleState.failure(NetworkFailure()),
+    ],
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'picks a day, loads its free times and picks one',
+    build: build,
+    act: (viewModel) async {
+      await viewModel.load();
+      await viewModel.selectDay(monday);
+      viewModel.selectSlot(tenThirty);
+    },
+    skip: 2,
+    expect: () => [
+      RescheduleState.success(
+        appointment: friday,
+        month: novemberMonth,
+        day: monday,
+      ),
+      onMonday,
+      onMonday.copyWith(slot: tenThirty),
+    ],
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'another day forgets the time of the first',
+    setUp: () =>
+        when(() => appointments.rescheduleSlots(friday.id, november(14)))
+            .thenAnswer((_) async => const Success([])),
+    build: build,
+    act: (viewModel) async {
+      await viewModel.load();
+      await viewModel.selectDay(monday);
+      viewModel.selectSlot(tenThirty);
+      await viewModel.selectDay(november(14));
+    },
+    skip: 5,
+    expect: () => [
+      RescheduleState.success(
+        appointment: friday,
+        month: novemberMonth,
+        day: november(14),
+      ),
+      // A full day: no free time.
+      RescheduleState.success(
+        appointment: friday,
+        month: novemberMonth,
+        day: november(14),
+        slots: const [],
+      ),
+    ],
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'drops the times of a day she already left',
+    setUp: () {
+      final slow = Completer<Result<List<ZonedDateTime>>>();
+      when(() => appointments.rescheduleSlots(friday.id, november(12)))
+          .thenAnswer((_) => slow.future);
+      addTearDown(() => slow.complete(const Success([])));
+    },
+    build: build,
+    act: (viewModel) async {
+      await viewModel.load();
+      unawaited(viewModel.selectDay(november(12)));
+      await viewModel.selectDay(monday);
+    },
+    skip: 3,
+    expect: () => [
+      RescheduleState.success(
+        appointment: friday,
+        month: novemberMonth,
+        day: monday,
+      ),
+      onMonday,
+    ],
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'says the times did not load and tries again',
+    setUp: () {
+      var calls = 0;
+      when(() => appointments.rescheduleSlots(friday.id, monday)).thenAnswer(
+        (_) async => calls++ == 0
+            ? const Failure(NetworkFailure())
+            : Success(mondaySlots),
+      );
+    },
+    build: build,
+    act: (viewModel) async {
+      await viewModel.retrySlots();
+      await viewModel.load();
+      await viewModel.retrySlots();
+      await viewModel.selectDay(monday);
+      await viewModel.retrySlots();
+    },
+    skip: 3,
+    expect: () => [
+      RescheduleState.success(
+        appointment: friday,
+        month: novemberMonth,
+        day: monday,
+        slotsFailure: const NetworkFailure(),
+      ),
+      RescheduleState.success(
+        appointment: friday,
+        month: novemberMonth,
+        day: monday,
+      ),
+      onMonday,
+    ],
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'goes to the next month and back, within the horizon',
+    build: build,
+    act: (viewModel) async {
+      await viewModel.showNextMonth();
+      await viewModel.load();
+      // November is the current month: nothing before it.
+      await viewModel.showPreviousMonth();
+      await viewModel.showNextMonth();
+      // December is the last month that can be booked.
+      await viewModel.showNextMonth();
+      await viewModel.showPreviousMonth();
+    },
+    skip: 2,
+    expect: () => [
+      choosing.copyWith(monthLoading: true),
+      RescheduleState.success(appointment: friday, month: decemberMonth),
+      RescheduleState.success(
+        appointment: friday,
+        month: decemberMonth,
+        monthLoading: true,
+      ),
+      choosing,
+    ],
+    verify: (_) => verifyNever(
+      () => appointments.rescheduleDays(any(), year: 2027, month: 1),
+    ),
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'stays on the month when the next one does not load',
+    setUp: () => answerMonth(12, const Failure(ServerFailure())),
+    build: build,
+    act: (viewModel) async {
+      await viewModel.load();
+      await viewModel.showNextMonth();
+    },
+    skip: 3,
+    expect: () => [choosing.copyWith(failure: const ServerFailure())],
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'moves the appointment to the chosen time',
+    setUp: () =>
+        when(() => appointments.reschedule(friday.id, tenThirty))
+            .thenAnswer((_) async => Success(appointmentAt(tenThirty))),
+    build: build,
+    act: (viewModel) async {
+      await viewModel.load();
+      // Nothing chosen yet: nothing to confirm.
+      await viewModel.confirm();
+      await viewModel.selectDay(monday);
+      viewModel.selectSlot(tenThirty);
+      await viewModel.confirm();
+    },
+    skip: 5,
+    expect: () => [
+      onMonday.copyWith(slot: tenThirty, submitting: true),
+      RescheduleState.done(appointment: appointmentAt(tenThirty)),
+    ],
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'shows what is still free when someone takes the time first',
+    setUp: () {
+      when(() => appointments.reschedule(friday.id, tenThirty))
+          .thenAnswer((_) async => const Failure(slotTaken));
+    },
+    build: build,
+    act: (viewModel) async {
+      await viewModel.load();
+      await viewModel.selectDay(monday);
+      viewModel.selectSlot(tenThirty);
+      when(() => appointments.rescheduleSlots(friday.id, monday))
+          .thenAnswer((_) async => Success([mondaySlots.first]));
+      await viewModel.confirm();
+    },
+    skip: 6,
+    expect: () => [
+      onMonday.copyWith(failure: slotTaken),
+      onMonday.copyWith(failure: slotTaken, slots: [mondaySlots.first]),
+    ],
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'keeps the choices and says why it failed',
+    setUp: () =>
+        when(() => appointments.reschedule(friday.id, tenThirty))
+            .thenAnswer((_) async => const Failure(NetworkFailure())),
+    build: build,
+    act: (viewModel) async {
+      await viewModel.load();
+      await viewModel.selectDay(monday);
+      viewModel.selectSlot(tenThirty);
+      await viewModel.confirm();
+    },
+    skip: 6,
+    expect: () => [onMonday.copyWith(failure: const NetworkFailure())],
+    verify: (_) =>
+        verify(() => appointments.rescheduleSlots(friday.id, monday)).called(1),
+  );
+
+  blocTest<RescheduleViewModel, RescheduleState>(
+    'ignores a day and a time before the calendar is there',
+    build: build,
+    act: (viewModel) async {
+      await viewModel.selectDay(monday);
+      viewModel.selectSlot(tenThirty);
+      await viewModel.confirm();
+    },
+    expect: () => const <RescheduleState>[],
+  );
+}

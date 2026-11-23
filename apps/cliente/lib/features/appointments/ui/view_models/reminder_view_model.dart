@@ -1,0 +1,55 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_state.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+/// When the client is reminded of an appointment (CLI-46).
+class ReminderViewModel extends Cubit<ReminderState> {
+  ReminderViewModel(this._appointments, this._id, {Appointment? appointment})
+    : _known = appointment,
+      super(const ReminderState.initial());
+
+  final AppointmentsRepository _appointments;
+  final String _id;
+  final Appointment? _known;
+
+  /// Shows the appointment the screen before already had, or loads it.
+  Future<void> load() async {
+    final known = _known;
+    if (known != null) {
+      emit(ReminderState.success(appointment: known, lead: known.reminder));
+      return;
+    }
+    emit(const ReminderState.loading());
+    final result = await _appointments.get(_id);
+    if (isClosed) return;
+    emit(switch (result) {
+      Success(:final value) => ReminderState.success(
+        appointment: value,
+        lead: value.reminder,
+      ),
+      Failure(:final failure) => ReminderState.failure(failure),
+    });
+  }
+
+  /// Picks when to be reminded.
+  void select(ReminderLead lead) {
+    final current = state;
+    if (current is! ReminderSuccess || current.submitting) return;
+    emit(current.copyWith(lead: lead));
+  }
+
+  /// Saves the choice.
+  Future<void> save() async {
+    final before = state;
+    if (before is! ReminderSuccess || before.submitting) return;
+    emit(before.copyWith(submitting: true, failure: null));
+    final result = await _appointments.setReminder(_id, before.lead);
+    if (isClosed) return;
+    emit(switch (result) {
+      Success(:final value) => ReminderState.done(appointment: value),
+      Failure(:final failure) => before.copyWith(failure: failure),
+    });
+  }
+}

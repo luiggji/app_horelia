@@ -45,6 +45,17 @@ extension PumpRouted on WidgetTester {
           path: '/appointments',
           builder: (_, _) => stand('appointments'),
         ),
+        // One appointment and the screens that open from it (flow E).
+        GoRoute(
+          path: '/appointments/:id',
+          builder: (_, state) =>
+              stand('appointment ${state.pathParameters['id']}'),
+        ),
+        for (final step in const ['reschedule', 'review', 'cancel', 'reminder'])
+          GoRoute(
+            path: '/appointments/:id/$step',
+            builder: (_, state) => stand('$step ${state.pathParameters['id']}'),
+          ),
         GoRoute(path: '/profile', builder: (_, _) => stand('profile')),
         GoRoute(
           path: '/notifications',

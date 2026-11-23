@@ -1,0 +1,259 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/app/shell/app_tab.dart';
+import 'package:horelia_cliente/demo/demo_appointments.dart';
+import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/upcoming_appointments.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_view_model.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/cancel_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/cancel_view_model.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_view_model.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_view_model.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/review_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/review_view_model.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/appointment_detail_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/cancel_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/reminder_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/reschedule_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../helpers/page_golden.dart';
+import '../helpers/pump_app.dart';
+
+class _Appointments extends MockCubit<AppointmentsState>
+    implements AppointmentsViewModel;
+
+class _Detail extends MockCubit<AppointmentDetailState>
+    implements AppointmentDetailViewModel;
+
+class _Cancel extends MockCubit<CancelState> implements CancelViewModel;
+
+class _Reminder extends MockCubit<ReminderState> implements ReminderViewModel;
+
+class _Reschedule extends MockCubit<RescheduleState>
+    implements RescheduleViewModel;
+
+class _Review extends MockCubit<ReviewState> implements ReviewViewModel;
+
+/// 10:00 of Wednesday, 11/11/2026, in Santo Antônio da Platina: the "today"
+/// of the V2 screens, so the dates of the demonstration match them.
+final Clock _clock = FixedClock(DateTime.utc(2026, 11, 11, 13));
+
+C _showing<C extends MockCubit<Object?>>(C cubit, Object? state) {
+  when(() => cubit.state).thenReturn(state);
+  when(() => cubit.isClosed).thenReturn(false);
+  return cubit;
+}
+
+Widget _provide<C extends Cubit<Object?>>(Object cubit, Widget child) =>
+    BlocProvider<C>.value(value: cubit as C, child: child);
+
+/// [child] above the bottom bar, as the Agendamentos tab.
+Widget _tab(Widget child) => Scaffold(
+  body: child,
+  bottomNavigationBar: HBottomNavBar(
+    items: [
+      for (final item in AppTab.values)
+        HNavItem(icon: item.icon, label: item.label(l10n)),
+    ],
+    currentIndex: AppTab.appointments.index,
+    onSelected: (_) {},
+  ),
+);
+
+/// [sheet] at the bottom of a darkened screen, as a sheet route shows it.
+Widget _sheet(Widget sheet) => Scaffold(
+  backgroundColor: HoreliaColors.light.scrim,
+  body: Align(alignment: Alignment.bottomCenter, child: sheet),
+);
+
+T _value<T>(Result<T> result) => (result as Success<T>).value;
+
+/// The pages of flow E (CLI-40 to CLI-46), compared side by side with
+/// `node tools/design/render_v2.cjs V2-CLI-4` (spec 002, T042).
+void main() {
+  late UpcomingAppointments upcoming;
+  late List<Appointment> past;
+  late Appointment blowDry;
+  late Appointment next;
+  late Appointment pastManicure;
+  late MonthAvailability november;
+  late List<ZonedDateTime> slots;
+
+  setUpAll(() async {
+    final demo = DemoController(latency: Duration.zero, clock: _clock)
+      ..session.value = DemoSession.signedIn;
+    final repository = DemoAppointmentsRepository(demo);
+    final all = _value(await repository.upcoming());
+    // The V2 list has the two appointments of the screens; the one Início
+    // shows as the next is used for the late cancelling.
+    upcoming = all.copyWith(
+      appointments: [
+        for (final appointment in all.appointments)
+          if (appointment.id != DemoAppointments.nextId) appointment,
+      ],
+    );
+    past = _value(await repository.past());
+    blowDry = _value(await repository.get(DemoAppointments.blowDryId));
+    next = _value(await repository.get(DemoAppointments.nextId));
+    pastManicure = _value(
+      await repository.get(DemoAppointments.pastManicureId),
+    );
+    november = _value(
+      await repository.rescheduleDays(blowDry.id, year: 2026, month: 11),
+    );
+    slots = _value(
+      await repository.rescheduleSlots(
+        blowDry.id,
+        ZonedDateTime.local(blowDry.start.zone, 2026, 11, 16),
+      ),
+    );
+  });
+
+  Widget list(AppointmentsState state) => _tab(
+    _provide<AppointmentsViewModel>(
+      _showing(_Appointments(), state),
+      AppointmentsContent(
+        tab: state.tab,
+        onTabSelected: (_) {},
+        loadOnOpen: false,
+      ),
+    ),
+  );
+
+  Widget detail(Appointment appointment) =>
+      _provide<AppointmentDetailViewModel>(
+        _showing(
+          _Detail(),
+          AppointmentDetailState.success(appointment: appointment),
+        ),
+        AppointmentDetailContent(clock: _clock),
+      );
+
+  group('flow E pages', () {
+    pageGolden(
+      'cli_40_appointments',
+      page: () => list(
+        AppointmentsState.success(
+          tab: AppointmentsTab.upcoming,
+          upcoming: upcoming,
+        ),
+      ),
+    );
+
+    pageGolden(
+      'cli_40_appointments_past',
+      page: () => list(
+        AppointmentsState.success(tab: AppointmentsTab.past, past: past),
+      ),
+    );
+
+    pageGolden('cli_41_appointment', page: () => detail(blowDry));
+
+    pageGolden(
+      'cli_41_appointment_attendance_confirmed',
+      page: () => detail(
+        blowDry.copyWith(status: AppointmentStatus.attendanceConfirmed),
+      ),
+    );
+
+    pageGolden(
+      'cli_42_cancel',
+      page: () => _sheet(
+        _provide<CancelViewModel>(
+          _showing(
+            _Cancel(),
+            CancelState.success(
+              appointment: blowDry,
+              late: false,
+              reason: CancelReason.unforeseen,
+            ),
+          ),
+          CancelContent(id: blowDry.id, clock: _clock),
+        ),
+      ),
+    );
+
+    pageGolden(
+      'cli_42_cancel_late',
+      page: () => _sheet(
+        _provide<CancelViewModel>(
+          _showing(
+            _Cancel(),
+            CancelState.success(appointment: next, late: true),
+          ),
+          CancelContent(id: next.id, clock: _clock),
+        ),
+      ),
+    );
+
+    pageGolden(
+      'cli_43_reschedule',
+      page: () => _provide<RescheduleViewModel>(
+        _showing(
+          _Reschedule(),
+          RescheduleState.success(
+            appointment: blowDry,
+            month: november,
+            day: ZonedDateTime.local(blowDry.start.zone, 2026, 11, 16),
+            slots: slots,
+            slot: slots[1],
+          ),
+        ),
+        RescheduleContent(id: blowDry.id),
+      ),
+    );
+
+    pageGolden(
+      'cli_44_review',
+      page: () => _provide<ReviewViewModel>(
+        _showing(
+          _Review(),
+          ReviewState.success(
+            appointment: pastManicure,
+            rating: 5,
+            praises: const {ReviewPraise.service, ReviewPraise.result},
+          ),
+        ),
+        const ReviewContent(),
+      ),
+    );
+
+    pageGolden(
+      'cli_45_appointments_empty',
+      page: () =>
+          list(const AppointmentsState.empty(tab: AppointmentsTab.upcoming)),
+    );
+
+    pageGolden(
+      'cli_46_reminder',
+      page: () => _sheet(
+        _provide<ReminderViewModel>(
+          _showing(
+            _Reminder(),
+            ReminderState.success(
+              appointment: blowDry,
+              lead: ReminderLead.hours24,
+            ),
+          ),
+          ReminderContent(id: blowDry.id),
+        ),
+      ),
+    );
+  });
+}

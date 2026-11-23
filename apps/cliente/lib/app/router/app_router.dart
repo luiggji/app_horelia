@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/shell/app_shell.dart';
-import 'package:horelia_cliente/app/shell/app_tab.dart';
 import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/appointment_detail_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/cancel_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/reminder_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/reschedule_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/code_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
@@ -177,6 +184,76 @@ class NotificationsRoute extends GoRouteData with $NotificationsRoute {
       const NotificationsView();
 }
 
+/// One appointment (CLI-41): `/appointments/<id>`, over the tabs.
+@TypedGoRoute<AppointmentRoute>(path: '/appointments/:id')
+class AppointmentRoute extends GoRouteData with $AppointmentRoute {
+  const AppointmentRoute({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      AppointmentDetailView(id: id);
+}
+
+/// Remarcar (CLI-43): `/appointments/<id>/reschedule`.
+@TypedGoRoute<RescheduleRoute>(path: '/appointments/:id/reschedule')
+class RescheduleRoute extends GoRouteData with $RescheduleRoute {
+  const RescheduleRoute({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      RescheduleView(id: id);
+}
+
+/// Avaliar (CLI-44): `/appointments/<id>/review`. `$extra` brings the
+/// appointment when the screen before already has it.
+@TypedGoRoute<ReviewRoute>(path: '/appointments/:id/review')
+class ReviewRoute extends GoRouteData with $ReviewRoute {
+  const ReviewRoute({required this.id, this.$extra});
+
+  final String id;
+  final Appointment? $extra;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      ReviewView(id: id, appointment: $extra);
+}
+
+/// Cancelar (CLI-42), a sheet over the appointment.
+@TypedGoRoute<CancelRoute>(path: '/appointments/:id/cancel')
+class CancelRoute extends GoRouteData with $CancelRoute {
+  const CancelRoute({required this.id, this.$extra});
+
+  final String id;
+  final Appointment? $extra;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      SheetPage<void>(
+        key: state.pageKey,
+        builder: (_) => CancelView(id: id, appointment: $extra),
+      );
+}
+
+/// Lembrete (CLI-46), a sheet over the appointment.
+@TypedGoRoute<ReminderRoute>(path: '/appointments/:id/reminder')
+class ReminderRoute extends GoRouteData with $ReminderRoute {
+  const ReminderRoute({required this.id, this.$extra});
+
+  final String id;
+  final Appointment? $extra;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      SheetPage<void>(
+        key: state.pageKey,
+        builder: (_) => ReminderView(id: id, appointment: $extra),
+      );
+}
+
 /// A route shown as a bottom sheet over the screen below it, which pops
 /// with a value.
 class SheetPage<T> extends Page<T> {
@@ -313,12 +390,17 @@ class HomeRoute extends GoRouteData with $HomeRoute {
   Widget build(BuildContext context, GoRouterState state) => const HomeView();
 }
 
+/// Agendamentos: `/appointments?past=true`.
 class AppointmentsRoute extends GoRouteData with $AppointmentsRoute {
-  const AppointmentsRoute();
+  const AppointmentsRoute({this.past = false});
+
+  /// Opens on "Anteriores" instead of "Próximos".
+  final bool past;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      const ComingSoonView(tab: AppTab.appointments);
+  Widget build(BuildContext context, GoRouterState state) => AppointmentsView(
+    tab: past ? AppointmentsTab.past : AppointmentsTab.upcoming,
+  );
 }
 
 /// Descobrir: `/discover?q=<search>&map=true`.

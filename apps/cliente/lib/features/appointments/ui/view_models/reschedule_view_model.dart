@@ -1,0 +1,155 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_state.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+/// Moving an appointment to another day and time, with the same services
+/// and professionals (CLI-43). The calendar opens on the current month of
+/// the place.
+class RescheduleViewModel extends Cubit<RescheduleState> {
+  RescheduleViewModel(this._appointments, this._clock, this._id)
+    : super(const RescheduleState.initial());
+
+  final AppointmentsRepository _appointments;
+  final Clock _clock;
+  final String _id;
+
+  /// Loads the appointment and the calendar, also to try again.
+  Future<void> load() async {
+    emit(const RescheduleState.loading());
+    final found = await _appointments.get(_id);
+    if (isClosed) return;
+    final Appointment appointment;
+    switch (found) {
+      case Success(:final value):
+        appointment = value;
+      case Failure(:final failure):
+        emit(RescheduleState.failure(failure));
+        return;
+    }
+    final today = ZonedDateTime.fromUtc(
+      _clock.nowUtc(),
+      appointment.start.zone,
+    );
+    final month = await _appointments.rescheduleDays(
+      _id,
+      year: today.year,
+      month: today.month,
+    );
+    if (isClosed) return;
+    emit(switch (month) {
+      Success(:final value) => RescheduleState.success(
+        appointment: appointment,
+        month: value,
+      ),
+      Failure(:final failure) => RescheduleState.failure(failure),
+    });
+  }
+
+  /// Shows the month after the one on the calendar.
+  Future<void> showNextMonth() => _showMonth(1);
+
+  /// Shows the month before the one on the calendar.
+  Future<void> showPreviousMonth() => _showMonth(-1);
+
+  /// Picks a day and loads its free times.
+  Future<void> selectDay(ZonedDateTime day) async {
+    final before = state;
+    if (before is! RescheduleSuccess || before.submitting) return;
+    emit(
+      before.copyWith(
+        day: day,
+        slots: null,
+        slotsFailure: null,
+        slot: null,
+        failure: null,
+      ),
+    );
+    await _loadSlots(day);
+  }
+
+  /// Tries to load the free times of the chosen day again.
+  Future<void> retrySlots() async {
+    final current = state;
+    if (current is! RescheduleSuccess) return;
+    final day = current.day;
+    if (day == null) return;
+    emit(current.copyWith(slotsFailure: null));
+    await _loadSlots(day);
+  }
+
+  /// Picks a time of the chosen day.
+  void selectSlot(ZonedDateTime slot) {
+    final current = state;
+    if (current is! RescheduleSuccess || current.submitting) return;
+    emit(current.copyWith(slot: slot, failure: null));
+  }
+
+  /// Moves the appointment to the chosen time.
+  Future<void> confirm() async {
+    final before = state;
+    if (before is! RescheduleSuccess || before.submitting) return;
+    final slot = before.slot;
+    if (slot == null) return;
+    emit(before.copyWith(submitting: true, failure: null));
+    final result = await _appointments.reschedule(_id, slot);
+    if (isClosed) return;
+    switch (result) {
+      case Success(:final value):
+        emit(RescheduleState.done(appointment: value));
+      case Failure(:final failure):
+        emit(before.copyWith(slot: null, failure: failure));
+        // Someone took the time first: show what is still free.
+        final day = before.day;
+        if (failure is ConflictFailure && day != null) await _loadSlots(day);
+    }
+  }
+
+  Future<void> _showMonth(int step) async {
+    final before = state;
+    if (before is! RescheduleSuccess ||
+        before.monthLoading ||
+        before.submitting) {
+      return;
+    }
+    final allowed = step > 0 ? before.month.hasNext : before.month.hasPrevious;
+    if (!allowed) return;
+    emit(before.copyWith(monthLoading: true));
+    // DateTime rolls the month over the year.
+    final target = DateTime.utc(before.month.year, before.month.month + step);
+    final result = await _appointments.rescheduleDays(
+      _id,
+      year: target.year,
+      month: target.month,
+    );
+    if (isClosed) return;
+    final current = state;
+    if (current is! RescheduleSuccess) return;
+    emit(switch (result) {
+      Success(:final value) => current.copyWith(
+        month: value,
+        monthLoading: false,
+      ),
+      Failure(:final failure) => current.copyWith(
+        monthLoading: false,
+        failure: failure,
+      ),
+    });
+  }
+
+  Future<void> _loadSlots(ZonedDateTime day) async {
+    final result = await _appointments.rescheduleSlots(_id, day);
+    if (isClosed) return;
+    final current = state;
+    // She picked another day while this one loaded.
+    if (current is! RescheduleSuccess || current.day != day) return;
+    emit(switch (result) {
+      Success(:final value) => current.copyWith(
+        slots: value,
+        slotsFailure: null,
+      ),
+      Failure(:final failure) => current.copyWith(slotsFailure: failure),
+    });
+  }
+}

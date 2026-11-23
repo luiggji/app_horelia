@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
+import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/auth/auth_di.dart';
 import 'package:horelia_cliente/features/discover/discover_di.dart';
 import 'package:horelia_cliente/features/favorites/favorites_di.dart';
@@ -41,6 +42,7 @@ void configureDependencies({
   registerNotificationsFeature(locator);
   registerProfileFeature(locator);
   registerHomeFeature(locator);
+  registerAppointmentsFeature(locator);
   registerDiscoverFeature(locator);
   registerPermissionsFeature(locator);
   registerSplashFeature(locator);

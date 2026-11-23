@@ -321,6 +321,864 @@
       }
     }
   },
+  "monthName": "{month, select, m1{janeiro} m2{fevereiro} m3{março} m4{abril} m5{maio} m6{junho} m7{julho} m8{agosto} m9{setembro} m10{outubro} m11{novembro} other{dezembro}}",
+  "@monthName": {
+    "description": "Mês por extenso, em minúsculas. m1 é janeiro.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthShort": "{month, select, m1{jan} m2{fev} m3{mar} m4{abr} m5{mai} m6{jun} m7{jul} m8{ago} m9{set} m10{out} m11{nov} other{dez}}",
+  "@monthShort": {
+    "description": "Mês em três letras, em minúsculas.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayShort": "{day, select, d1{seg} d2{ter} d3{qua} d4{qui} d5{sex} d6{sáb} other{dom}}",
+  "@weekdayShort": {
+    "description": "Dia da semana em três letras, em minúsculas. d1 é segunda.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayInitial": "{day, select, d1{S} d2{T} d3{Q} d4{Q} d5{S} d6{S} other{D}}",
+  "@weekdayInitial": {
+    "description": "Inicial do dia da semana, no topo do calendário.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dateLong": "{day} de {month}",
+  "@dateLong": {
+    "description": "Data por extenso: \"13 de novembro\".",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dateShortMonth": "{day} de {month}.",
+  "@dateShortMonth": {
+    "description": "Data curta de um horário que já passou: \"2 de nov.\".",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dateWeekdayShort": "{weekday}, {day} {month}",
+  "@dateWeekdayShort": {
+    "description": "Data curta com o dia da semana: \"sex, 13 nov\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dateWeekdayLong": "{weekday}, {date}",
+  "@dateWeekdayLong": {
+    "description": "Data por extenso com o dia da semana: \"sexta, 13 de novembro\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "monthYear": "{month} de {year}",
+  "@monthYear": {
+    "description": "Título do calendário: \"novembro de 2026\" (a tela põe a maiúscula).",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "description": "Duração de menos de uma hora: \"40 min\".",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours}h",
+  "@durationHours": {
+    "description": "Duração de horas inteiras: \"2h\".",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours}h{minutes}",
+  "@durationHoursMinutes": {
+    "description": "Duração com horas e minutos: \"1h15\".",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "listAnd": "{first} e {last}",
+  "@listAnd": {
+    "description": "Junta dois nomes: \"Ana Paula e Bianca\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "listOr": "{first} ou {last}",
+  "@listOr": {
+    "description": "Junta duas opções: \"manhã ou tarde\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "optionalSuffix": "(opcional)",
+  "@optionalSuffix": {
+    "description": "Depois do rótulo de um campo que pode ficar vazio."
+  },
+  "save": "Salvar",
+  "@save": {
+    "description": "Botão de uma folha de escolha."
+  },
+  "saving": "Salvando…",
+  "@saving": {
+    "description": "Botão de salvar, enquanto salva."
+  },
+  "demoOutsideApp": "Na demonstração, este atalho ainda não abre.",
+  "@demoOutsideApp": {
+    "description": "Aviso rápido de um atalho que sai do app (mapa, calendário, WhatsApp), só no modo demonstração."
+  },
+  "appointmentsTabsLabel": "Próximos ou anteriores",
+  "@appointmentsTabsLabel": {
+    "description": "CLI-40, o que o alternador escolhe, para o leitor de tela."
+  },
+  "appointmentsUpcoming": "Próximos",
+  "@appointmentsUpcoming": {
+    "description": "CLI-40."
+  },
+  "appointmentsPast": "Anteriores",
+  "@appointmentsPast": {
+    "description": "CLI-40."
+  },
+  "appointmentStatusWaiting": "Aguardando o salão",
+  "@appointmentStatusWaiting": {
+    "description": "Selo do horário que o salão ainda não confirmou (DS-06)."
+  },
+  "appointmentStatusAttendance": "Presença confirmada",
+  "@appointmentStatusAttendance": {
+    "description": "Selo do horário depois que a cliente confirma que vai (DS-06)."
+  },
+  "appointmentStatusCancelledByYou": "Cancelado por você",
+  "@appointmentStatusCancelledByYou": {
+    "description": "Selo neutro de um horário cancelado pela cliente (DS-06)."
+  },
+  "appointmentAttendanceQuestion": "Você vem?",
+  "@appointmentAttendanceQuestion": {
+    "description": "CLI-40 e CLI-41, quando o salão pede a confirmação de presença."
+  },
+  "appointmentAttendanceHint": "Avise o salão.",
+  "@appointmentAttendanceHint": {
+    "description": "CLI-41, abaixo de \"Você vem?\"."
+  },
+  "appointmentConfirmAttendance": "Confirmar presença",
+  "@appointmentConfirmAttendance": {
+    "description": "CLI-40 e CLI-41."
+  },
+  "appointmentConfirmingAttendance": "Confirmando…",
+  "@appointmentConfirmingAttendance": {
+    "description": "Botão de confirmar presença, enquanto confirma."
+  },
+  "appointmentAttendanceDoneLead": "Presença confirmada.",
+  "@appointmentAttendanceDoneLead": {
+    "description": "CLI-41, aviso verde depois de confirmar."
+  },
+  "appointmentAttendanceDoneMessage": "O salão já sabe que você vem.",
+  "@appointmentAttendanceDoneMessage": {
+    "description": "CLI-41, aviso verde depois de confirmar."
+  },
+  "appointmentAttendanceFailedLead": "Não deu para confirmar a sua presença.",
+  "@appointmentAttendanceFailedLead": {
+    "description": "Aviso de erro ao confirmar presença."
+  },
+  "appointmentTryAgainSoon": "Tente de novo em instantes.",
+  "@appointmentTryAgainSoon": {
+    "description": "Segunda frase dos avisos de erro de uma ação."
+  },
+  "appointmentCardLabel": "{day}, às {time}, no {place}. {services}. {status}",
+  "@appointmentCardLabel": {
+    "description": "CLI-40, o cartão inteiro para o leitor de tela.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      },
+      "services": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsWaitlistTitle": "Na lista de espera",
+  "@appointmentsWaitlistTitle": {
+    "description": "CLI-40."
+  },
+  "waitlistItemTitle": "{place} · {service}",
+  "@waitlistItemTitle": {
+    "description": "CLI-40, cartão da lista de espera.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "waitlistItemWhen": "{day} · {periods}",
+  "@waitlistItemWhen": {
+    "description": "CLI-40, dia e período da lista de espera: \"Sáb, 14 nov · manhã ou tarde\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "periods": {
+        "type": "String"
+      }
+    }
+  },
+  "periodName": "{period, select, morning{manhã} afternoon{tarde} other{noite}}",
+  "@periodName": {
+    "description": "Período do dia, em minúsculas.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "periodTitle": "{period, select, morning{Manhã} afternoon{Tarde} other{Noite}}",
+  "@periodTitle": {
+    "description": "Título de um grupo de horários (CLI-31, CLI-43).",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "periodSlotsLabel": "{period, select, morning{Horários da manhã} afternoon{Horários da tarde} other{Horários da noite}}",
+  "@periodSlotsLabel": {
+    "description": "Nome do grupo de horários, para o leitor de tela.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "waitlistLeave": "Sair",
+  "@waitlistLeave": {
+    "description": "CLI-40, link do cartão da lista de espera."
+  },
+  "waitlistLeaveLabel": "Sair da lista de espera do {place}",
+  "@waitlistLeaveLabel": {
+    "description": "O que o link \"Sair\" faz, para o leitor de tela.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "waitlistLeaveTitle": "Sair da lista de espera?",
+  "@waitlistLeaveTitle": {
+    "description": "Folha de confirmação (DS-06, decisão com risco)."
+  },
+  "waitlistLeaveMessage": "Você deixa de ser avisada se abrir um horário de {service} no {place} em {day}.",
+  "@waitlistLeaveMessage": {
+    "description": "Folha de confirmação de sair da lista de espera.",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "waitlistStay": "Continuar na lista",
+  "@waitlistStay": {
+    "description": "Ação principal da folha de sair da lista de espera."
+  },
+  "waitlistLeaveConfirm": "Sair da lista",
+  "@waitlistLeaveConfirm": {
+    "description": "Ação que tira a cliente da lista de espera."
+  },
+  "waitlistLeaving": "Saindo…",
+  "@waitlistLeaving": {
+    "description": "Ação de sair da lista de espera, enquanto sai."
+  },
+  "waitlistLeaveFailedLead": "Não deu para sair da lista.",
+  "@waitlistLeaveFailedLead": {
+    "description": "Aviso de erro ao sair da lista de espera."
+  },
+  "appointmentsEmptyTitle": "Nenhum horário marcado",
+  "@appointmentsEmptyTitle": {
+    "description": "CLI-45."
+  },
+  "appointmentsEmptyMessage": "Quando você agendar, seu horário aparece aqui, com lembrete e o caminho até o salão.",
+  "@appointmentsEmptyMessage": {
+    "description": "CLI-45."
+  },
+  "appointmentsEmptyAction": "Encontrar um horário",
+  "@appointmentsEmptyAction": {
+    "description": "CLI-45."
+  },
+  "appointmentsPastEmptyTitle": "Nenhum atendimento ainda",
+  "@appointmentsPastEmptyTitle": {
+    "description": "Aba Anteriores sem nada."
+  },
+  "appointmentsPastEmptyMessage": "Depois do seu primeiro horário, o histórico fica aqui, para avaliar e agendar de novo.",
+  "@appointmentsPastEmptyMessage": {
+    "description": "Aba Anteriores sem nada."
+  },
+  "appointmentsGuestTitle": "Entre para ver seus horários",
+  "@appointmentsGuestTitle": {
+    "description": "Aba Agendamentos para convidada."
+  },
+  "appointmentsGuestMessage": "Com a sua conta, os horários que você marcar ficam aqui, com lembrete e o caminho até o salão.",
+  "@appointmentsGuestMessage": {
+    "description": "Aba Agendamentos para convidada."
+  },
+  "appointmentBookAgain": "Agendar de novo",
+  "@appointmentBookAgain": {
+    "description": "CLI-40, Anteriores."
+  },
+  "appointmentReview": "Avaliar",
+  "@appointmentReview": {
+    "description": "CLI-40, Anteriores."
+  },
+  "appointmentReviewLabel": "Avaliar {service} no {place}",
+  "@appointmentReviewLabel": {
+    "description": "CLI-40, o botão Avaliar, para o leitor de tela.",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentReviewed": "Você avaliou",
+  "@appointmentReviewed": {
+    "description": "CLI-40, Anteriores, antes da estrela e da nota."
+  },
+  "appointmentReviewedLabel": "{rating, plural, =1{Você avaliou com 1 estrela} other{Você avaliou com {rating} estrelas}}",
+  "@appointmentReviewedLabel": {
+    "description": "CLI-40, a nota dada, para o leitor de tela.",
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "appointmentWithPrice": "com {professional} · {price}",
+  "@appointmentWithPrice": {
+    "description": "CLI-40, Anteriores: \"com Bianca · R$ 85,00\".",
+    "placeholders": {
+      "professional": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentDetailTitle": "Seu horário",
+  "@appointmentDetailTitle": {
+    "description": "CLI-41."
+  },
+  "appointmentTimeLabel": "Horário",
+  "@appointmentTimeLabel": {
+    "description": "CLI-41, acima da hora no cartão. Aparece em maiúsculas."
+  },
+  "appointmentTotalLabel": "Total, pago no salão",
+  "@appointmentTotalLabel": {
+    "description": "CLI-41."
+  },
+  "appointmentOpenPlace": "Abrir o perfil do {place}",
+  "@appointmentOpenPlace": {
+    "description": "CLI-41, o topo do cartão, para o leitor de tela.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentDirections": "Como chegar",
+  "@appointmentDirections": {
+    "description": "CLI-41."
+  },
+  "appointmentReminder": "Lembrete",
+  "@appointmentReminder": {
+    "description": "CLI-41, antes de quando o lembrete chega."
+  },
+  "reminderLeadShort": "{lead, select, hours24{24 h antes} hours6{6 h antes} hours2{2 h antes} other{30 min antes}}",
+  "@reminderLeadShort": {
+    "description": "CLI-41, quando o lembrete chega, curto.",
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderLead": "{lead, select, hours24{24 horas antes} hours6{6 horas antes} hours2{2 horas antes} other{30 minutos antes}}",
+  "@reminderLead": {
+    "description": "CLI-46, as opções de lembrete.",
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentReminderChange": "Alterar",
+  "@appointmentReminderChange": {
+    "description": "CLI-41, link do lembrete."
+  },
+  "appointmentReminderLabel": "Lembrete {lead}. Alterar",
+  "@appointmentReminderLabel": {
+    "description": "CLI-41, a linha do lembrete, para o leitor de tela.",
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentAddToCalendar": "Pôr no calendário do celular",
+  "@appointmentAddToCalendar": {
+    "description": "CLI-41."
+  },
+  "appointmentWhatsapp": "Tirar uma dúvida pelo WhatsApp",
+  "@appointmentWhatsapp": {
+    "description": "CLI-41, link discreto de contato com o salão."
+  },
+  "opensOutside": "{label}, abre fora do app",
+  "@opensOutside": {
+    "description": "Leitor de tela, linha que sai do app.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentChangeUntil": "Você pode cancelar ou remarcar até {day}, às {time}.",
+  "@appointmentChangeUntil": {
+    "description": "CLI-41, o prazo.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentNoticePassed": "Falta menos de {hours} horas para o seu horário. Se precisar mudar, prefira remarcar.",
+  "@appointmentNoticePassed": {
+    "description": "CLI-41, quando o prazo já passou.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "appointmentCancel": "Cancelar",
+  "@appointmentCancel": {
+    "description": "CLI-41, ação em vermelho."
+  },
+  "appointmentReschedule": "Remarcar",
+  "@appointmentReschedule": {
+    "description": "CLI-41 e CLI-42."
+  },
+  "appointmentNotFoundTitle": "Não achamos esse horário",
+  "@appointmentNotFoundTitle": {
+    "description": "Detalhe de um horário que não existe mais."
+  },
+  "appointmentNotFoundMessage": "Ele pode ter sido cancelado ou remarcado. Confira os seus agendamentos.",
+  "@appointmentNotFoundMessage": {
+    "description": "Detalhe de um horário que não existe mais."
+  },
+  "appointmentsSeeMine": "Ver meus agendamentos",
+  "@appointmentsSeeMine": {
+    "description": "Volta para a aba Agendamentos."
+  },
+  "cancelTitle": "Cancelar este horário?",
+  "@cancelTitle": {
+    "description": "CLI-42."
+  },
+  "cancelWhen": "{day}, às {time}, no {place}.",
+  "@cancelWhen": {
+    "description": "CLI-42: \"Sexta, 13 de novembro, às 15:00, no Studio Bela Flor.\"",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelWithinLead": "Está dentro do prazo.",
+  "@cancelWithinLead": {
+    "description": "CLI-42."
+  },
+  "cancelWithinMessage": "A vaga volta para a agenda e vai para quem está na lista de espera.",
+  "@cancelWithinMessage": {
+    "description": "CLI-42."
+  },
+  "cancelReasonQuestion": "Quer contar o motivo?",
+  "@cancelReasonQuestion": {
+    "description": "CLI-42."
+  },
+  "cancelReason": "{reason, select, unforeseen{Tive um imprevisto} changedMind{Mudei de ideia} foundOtherTime{Achei outro horário} other{Outro}}",
+  "@cancelReason": {
+    "description": "CLI-42, os motivos.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelKeep": "Manter meu horário",
+  "@cancelKeep": {
+    "description": "CLI-42, a ação que preserva o horário."
+  },
+  "cancelConfirm": "Cancelar agendamento",
+  "@cancelConfirm": {
+    "description": "CLI-42."
+  },
+  "cancelConfirming": "Cancelando…",
+  "@cancelConfirming": {
+    "description": "CLI-42, enquanto cancela."
+  },
+  "cancelPreferReschedule": "Prefiro remarcar",
+  "@cancelPreferReschedule": {
+    "description": "CLI-42."
+  },
+  "cancelLateTitle": "Falta menos de {hours} horas",
+  "@cancelLateTitle": {
+    "description": "CLI-42 fora do prazo.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelLateWhen": "Seu horário é {day}, às {time}, no {place}.",
+  "@cancelLateWhen": {
+    "description": "CLI-42 fora do prazo: \"Seu horário é hoje, às 15:00, no Studio Bela Flor.\"",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelLateLead": "O salão pede {hours} h de antecedência.",
+  "@cancelLateLead": {
+    "description": "CLI-42 fora do prazo.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelLateMessage": "Cancelando agora, é difícil outra cliente ocupar a vaga. Se der, prefira remarcar.",
+  "@cancelLateMessage": {
+    "description": "CLI-42 fora do prazo."
+  },
+  "cancelAnyway": "Cancelar mesmo assim",
+  "@cancelAnyway": {
+    "description": "CLI-42 fora do prazo."
+  },
+  "cancelFailedLead": "Não deu para cancelar.",
+  "@cancelFailedLead": {
+    "description": "Aviso de erro ao cancelar."
+  },
+  "cancelFailedMessage": "Seu horário continua marcado. Tente de novo.",
+  "@cancelFailedMessage": {
+    "description": "Aviso de erro ao cancelar."
+  },
+  "reminderTitle": "Quando avisar você?",
+  "@reminderTitle": {
+    "description": "CLI-46."
+  },
+  "reminderFor": "Vale para o horário de {day}, às {time}.",
+  "@reminderFor": {
+    "description": "CLI-46: \"Vale para o horário de sexta, 13 de novembro, às 15:00.\"",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannels": "O aviso chega pela notificação do app e pelo WhatsApp.",
+  "@reminderChannels": {
+    "description": "CLI-46."
+  },
+  "reminderFailedLead": "Não deu para salvar o lembrete.",
+  "@reminderFailedLead": {
+    "description": "Aviso de erro ao salvar o lembrete."
+  },
+  "rescheduleHeading": "Novo dia e horário",
+  "@rescheduleHeading": {
+    "description": "CLI-43."
+  },
+  "rescheduleCurrent": "Hoje está marcado para",
+  "@rescheduleCurrent": {
+    "description": "CLI-43, antes do dia e da hora atuais."
+  },
+  "calendarPrevious": "Mês anterior",
+  "@calendarPrevious": {
+    "description": "Calendário."
+  },
+  "calendarNext": "Próximo mês",
+  "@calendarNext": {
+    "description": "Calendário."
+  },
+  "availabilityName": "{level, select, available{com vagas} few{poucas vagas} full{lotado} other{fechado}}",
+  "@availabilityName": {
+    "description": "Situação de um dia do calendário, para o leitor de tela (DS-06).",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarMarkedDay": "dia marcado hoje",
+  "@calendarMarkedDay": {
+    "description": "CLI-43, o dia em que o horário está hoje, para o leitor de tela."
+  },
+  "calendarSelectedDay": "selecionado",
+  "@calendarSelectedDay": {
+    "description": "Dia escolhido no calendário, para o leitor de tela."
+  },
+  "slotsFree": "{count, plural, =1{1 horário livre} other{{count} horários livres}}",
+  "@slotsFree": {
+    "description": "CLI-31 e CLI-43.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rescheduleSame": "Mesmos serviços e equipe",
+  "@rescheduleSame": {
+    "description": "CLI-43, rodapé."
+  },
+  "rescheduleConfirm": "Confirmar",
+  "@rescheduleConfirm": {
+    "description": "CLI-43."
+  },
+  "rescheduleConfirming": "Remarcando…",
+  "@rescheduleConfirming": {
+    "description": "CLI-43, enquanto remarca."
+  },
+  "reschedulePick": "Escolha o dia e o horário",
+  "@reschedulePick": {
+    "description": "CLI-43, rodapé antes de escolher."
+  },
+  "reschedulePickDay": "Toque num dia para ver os horários livres.",
+  "@reschedulePickDay": {
+    "description": "CLI-43, antes de escolher o dia."
+  },
+  "reschedulePickSlot": "Escolha um horário",
+  "@reschedulePickSlot": {
+    "description": "CLI-43, rodapé com o dia escolhido e sem horário."
+  },
+  "summaryDayTime": "{day} · {time}",
+  "@summaryDayTime": {
+    "description": "CLI-31 e CLI-43, resumo do rodapé: \"Seg, 16 nov · 10:30\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayFullTitle": "{weekday}, {day}, está lotado",
+  "@dayFullTitle": {
+    "description": "CLI-32: \"Sábado, 14, está lotado\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dayFullMessage": "Todos os horários deste dia já foram reservados. Escolha outro dia.",
+  "@dayFullMessage": {
+    "description": "CLI-43, dia lotado."
+  },
+  "slotTakenLead": "Esse horário acabou de ser reservado.",
+  "@slotTakenLead": {
+    "description": "Aviso quando outra cliente pega o horário antes (DS-06)."
+  },
+  "slotTakenMessage": "Outra cliente confirmou um instante antes. Escolha outro horário.",
+  "@slotTakenMessage": {
+    "description": "Aviso quando outra cliente pega o horário antes."
+  },
+  "rescheduleFailedLead": "Não deu para remarcar.",
+  "@rescheduleFailedLead": {
+    "description": "Aviso de erro ao remarcar."
+  },
+  "rescheduleFailedMessage": "Seu horário continua como estava. Tente de novo.",
+  "@rescheduleFailedMessage": {
+    "description": "Aviso de erro ao remarcar."
+  },
+  "slotsFailedLead": "Não deu para ver os horários deste dia.",
+  "@slotsFailedLead": {
+    "description": "Aviso de erro ao buscar os horários de um dia."
+  },
+  "reviewTitle": "Como foi?",
+  "@reviewTitle": {
+    "description": "CLI-44."
+  },
+  "reviewClose": "Fechar",
+  "@reviewClose": {
+    "description": "CLI-44, o X do topo."
+  },
+  "reviewStarsLabel": "Nota de 1 a 5 para o lugar",
+  "@reviewStarsLabel": {
+    "description": "CLI-44, para o leitor de tela."
+  },
+  "reviewStar": "{count, plural, =1{1 estrela} other{{count} estrelas}}",
+  "@reviewStar": {
+    "description": "CLI-44, cada estrela, para o leitor de tela.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWord": "{rating, select, r1{Não gostei} r2{Podia ser melhor} r3{Foi bom} r4{Gostei muito} other{Adorei}}",
+  "@reviewWord": {
+    "description": "CLI-44, a palavra de cada nota. Só \"Adorei\" está na tela; as outras são proposta.",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPraiseQuestion": "O que você mais gostou?",
+  "@reviewPraiseQuestion": {
+    "description": "CLI-44."
+  },
+  "reviewPraise": "{praise, select, service{Atendimento} punctuality{Pontualidade} result{Resultado} ambience{Ambiente} other{Preço justo}}",
+  "@reviewPraise": {
+    "description": "CLI-44, os elogios.",
+    "placeholders": {
+      "praise": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewCommentLabel": "Quer contar como foi?",
+  "@reviewCommentLabel": {
+    "description": "CLI-44."
+  },
+  "reviewCommentHint": "Ex.: a Bianca foi caprichosa e o esmalte durou.",
+  "@reviewCommentHint": {
+    "description": "CLI-44."
+  },
+  "reviewAddPhoto": "Adicionar foto",
+  "@reviewAddPhoto": {
+    "description": "CLI-44."
+  },
+  "reviewPhotoHint": "Fotos ajudam outras clientes. A avaliação aparece com o seu primeiro nome.",
+  "@reviewPhotoHint": {
+    "description": "CLI-44."
+  },
+  "reviewPhotoDemo": "Na demonstração, ainda não dá para enviar foto.",
+  "@reviewPhotoDemo": {
+    "description": "CLI-44, aviso rápido no modo demonstração."
+  },
+  "reviewSend": "Enviar avaliação",
+  "@reviewSend": {
+    "description": "CLI-44."
+  },
+  "reviewSending": "Enviando…",
+  "@reviewSending": {
+    "description": "CLI-44, enquanto envia."
+  },
+  "reviewFailedLead": "Não deu para enviar a avaliação.",
+  "@reviewFailedLead": {
+    "description": "Aviso de erro ao avaliar."
+  },
   "placeNextSlot": "Próximo horário:",
   "@placeNextSlot": {
     "description": "Cartão de lugar, antes do horário livre."

@@ -482,6 +482,649 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String monthName(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'janeiro',
+      'm2': 'fevereiro',
+      'm3': 'março',
+      'm4': 'abril',
+      'm5': 'maio',
+      'm6': 'junho',
+      'm7': 'julho',
+      'm8': 'agosto',
+      'm9': 'setembro',
+      'm10': 'outubro',
+      'm11': 'novembro',
+      'other': 'dezembro',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String monthShort(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'jan',
+      'm2': 'fev',
+      'm3': 'mar',
+      'm4': 'abr',
+      'm5': 'mai',
+      'm6': 'jun',
+      'm7': 'jul',
+      'm8': 'ago',
+      'm9': 'set',
+      'm10': 'out',
+      'm11': 'nov',
+      'other': 'dez',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'seg',
+      'd2': 'ter',
+      'd3': 'qua',
+      'd4': 'qui',
+      'd5': 'sex',
+      'd6': 'sáb',
+      'other': 'dom',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayInitial(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'S',
+      'd2': 'T',
+      'd3': 'Q',
+      'd4': 'Q',
+      'd5': 'S',
+      'd6': 'S',
+      'other': 'D',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dateLong(int day, String month) {
+    return '$day de $month';
+  }
+
+  @override
+  String dateShortMonth(int day, String month) {
+    return '$day de $month.';
+  }
+
+  @override
+  String dateWeekdayShort(String weekday, int day, String month) {
+    return '$weekday, $day $month';
+  }
+
+  @override
+  String dateWeekdayLong(String weekday, String date) {
+    return '$weekday, $date';
+  }
+
+  @override
+  String monthYear(String month, int year) {
+    return '$month de $year';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHours(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, String minutes) {
+    return '${hours}h$minutes';
+  }
+
+  @override
+  String listAnd(String first, String last) {
+    return '$first e $last';
+  }
+
+  @override
+  String listOr(String first, String last) {
+    return '$first ou $last';
+  }
+
+  @override
+  String get optionalSuffix => '(opcional)';
+
+  @override
+  String get save => 'Salvar';
+
+  @override
+  String get saving => 'Salvando…';
+
+  @override
+  String get demoOutsideApp => 'Na demonstração, este atalho ainda não abre.';
+
+  @override
+  String get appointmentsTabsLabel => 'Próximos ou anteriores';
+
+  @override
+  String get appointmentsUpcoming => 'Próximos';
+
+  @override
+  String get appointmentsPast => 'Anteriores';
+
+  @override
+  String get appointmentStatusWaiting => 'Aguardando o salão';
+
+  @override
+  String get appointmentStatusAttendance => 'Presença confirmada';
+
+  @override
+  String get appointmentStatusCancelledByYou => 'Cancelado por você';
+
+  @override
+  String get appointmentAttendanceQuestion => 'Você vem?';
+
+  @override
+  String get appointmentAttendanceHint => 'Avise o salão.';
+
+  @override
+  String get appointmentConfirmAttendance => 'Confirmar presença';
+
+  @override
+  String get appointmentConfirmingAttendance => 'Confirmando…';
+
+  @override
+  String get appointmentAttendanceDoneLead => 'Presença confirmada.';
+
+  @override
+  String get appointmentAttendanceDoneMessage =>
+      'O salão já sabe que você vem.';
+
+  @override
+  String get appointmentAttendanceFailedLead =>
+      'Não deu para confirmar a sua presença.';
+
+  @override
+  String get appointmentTryAgainSoon => 'Tente de novo em instantes.';
+
+  @override
+  String appointmentCardLabel(
+    String day,
+    String time,
+    String place,
+    String services,
+    String status,
+  ) {
+    return '$day, às $time, no $place. $services. $status';
+  }
+
+  @override
+  String get appointmentsWaitlistTitle => 'Na lista de espera';
+
+  @override
+  String waitlistItemTitle(String place, String service) {
+    return '$place · $service';
+  }
+
+  @override
+  String waitlistItemWhen(String day, String periods) {
+    return '$day · $periods';
+  }
+
+  @override
+  String periodName(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'morning': 'manhã',
+      'afternoon': 'tarde',
+      'other': 'noite',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String periodTitle(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'morning': 'Manhã',
+      'afternoon': 'Tarde',
+      'other': 'Noite',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String periodSlotsLabel(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'morning': 'Horários da manhã',
+      'afternoon': 'Horários da tarde',
+      'other': 'Horários da noite',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get waitlistLeave => 'Sair';
+
+  @override
+  String waitlistLeaveLabel(String place) {
+    return 'Sair da lista de espera do $place';
+  }
+
+  @override
+  String get waitlistLeaveTitle => 'Sair da lista de espera?';
+
+  @override
+  String waitlistLeaveMessage(String service, String place, String day) {
+    return 'Você deixa de ser avisada se abrir um horário de $service no $place em $day.';
+  }
+
+  @override
+  String get waitlistStay => 'Continuar na lista';
+
+  @override
+  String get waitlistLeaveConfirm => 'Sair da lista';
+
+  @override
+  String get waitlistLeaving => 'Saindo…';
+
+  @override
+  String get waitlistLeaveFailedLead => 'Não deu para sair da lista.';
+
+  @override
+  String get appointmentsEmptyTitle => 'Nenhum horário marcado';
+
+  @override
+  String get appointmentsEmptyMessage =>
+      'Quando você agendar, seu horário aparece aqui, com lembrete e o caminho até o salão.';
+
+  @override
+  String get appointmentsEmptyAction => 'Encontrar um horário';
+
+  @override
+  String get appointmentsPastEmptyTitle => 'Nenhum atendimento ainda';
+
+  @override
+  String get appointmentsPastEmptyMessage =>
+      'Depois do seu primeiro horário, o histórico fica aqui, para avaliar e agendar de novo.';
+
+  @override
+  String get appointmentsGuestTitle => 'Entre para ver seus horários';
+
+  @override
+  String get appointmentsGuestMessage =>
+      'Com a sua conta, os horários que você marcar ficam aqui, com lembrete e o caminho até o salão.';
+
+  @override
+  String get appointmentBookAgain => 'Agendar de novo';
+
+  @override
+  String get appointmentReview => 'Avaliar';
+
+  @override
+  String appointmentReviewLabel(String service, String place) {
+    return 'Avaliar $service no $place';
+  }
+
+  @override
+  String get appointmentReviewed => 'Você avaliou';
+
+  @override
+  String appointmentReviewedLabel(int rating) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rating,
+      locale: localeName,
+      other: 'Você avaliou com $rating estrelas',
+      one: 'Você avaliou com 1 estrela',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appointmentWithPrice(String professional, String price) {
+    return 'com $professional · $price';
+  }
+
+  @override
+  String get appointmentDetailTitle => 'Seu horário';
+
+  @override
+  String get appointmentTimeLabel => 'Horário';
+
+  @override
+  String get appointmentTotalLabel => 'Total, pago no salão';
+
+  @override
+  String appointmentOpenPlace(String place) {
+    return 'Abrir o perfil do $place';
+  }
+
+  @override
+  String get appointmentDirections => 'Como chegar';
+
+  @override
+  String get appointmentReminder => 'Lembrete';
+
+  @override
+  String reminderLeadShort(String lead) {
+    String _temp0 = intl.Intl.selectLogic(lead, {
+      'hours24': '24 h antes',
+      'hours6': '6 h antes',
+      'hours2': '2 h antes',
+      'other': '30 min antes',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String reminderLead(String lead) {
+    String _temp0 = intl.Intl.selectLogic(lead, {
+      'minutes30': '30 minutos antes',
+      'hours2': '2 horas antes',
+      'hours6': '6 horas antes',
+      'other': '24 horas antes',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get appointmentReminderChange => 'Alterar';
+
+  @override
+  String appointmentReminderLabel(String lead) {
+    return 'Lembrete $lead. Alterar';
+  }
+
+  @override
+  String get appointmentAddToCalendar => 'Pôr no calendário do celular';
+
+  @override
+  String get appointmentWhatsapp => 'Tirar uma dúvida pelo WhatsApp';
+
+  @override
+  String opensOutside(String label) {
+    return '$label, abre fora do app';
+  }
+
+  @override
+  String appointmentChangeUntil(String day, String time) {
+    return 'Você pode cancelar ou remarcar até $day, às $time.';
+  }
+
+  @override
+  String appointmentNoticePassed(int hours) {
+    return 'Falta menos de $hours horas para o seu horário. Se precisar mudar, prefira remarcar.';
+  }
+
+  @override
+  String get appointmentCancel => 'Cancelar';
+
+  @override
+  String get appointmentReschedule => 'Remarcar';
+
+  @override
+  String get appointmentNotFoundTitle => 'Não achamos esse horário';
+
+  @override
+  String get appointmentNotFoundMessage =>
+      'Ele pode ter sido cancelado ou remarcado. Confira os seus agendamentos.';
+
+  @override
+  String get appointmentsSeeMine => 'Ver meus agendamentos';
+
+  @override
+  String get cancelTitle => 'Cancelar este horário?';
+
+  @override
+  String cancelWhen(String day, String time, String place) {
+    return '$day, às $time, no $place.';
+  }
+
+  @override
+  String get cancelWithinLead => 'Está dentro do prazo.';
+
+  @override
+  String get cancelWithinMessage =>
+      'A vaga volta para a agenda e vai para quem está na lista de espera.';
+
+  @override
+  String get cancelReasonQuestion => 'Quer contar o motivo?';
+
+  @override
+  String cancelReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'unforeseen': 'Tive um imprevisto',
+      'changedMind': 'Mudei de ideia',
+      'foundOtherTime': 'Achei outro horário',
+      'other': 'Outro',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get cancelKeep => 'Manter meu horário';
+
+  @override
+  String get cancelConfirm => 'Cancelar agendamento';
+
+  @override
+  String get cancelConfirming => 'Cancelando…';
+
+  @override
+  String get cancelPreferReschedule => 'Prefiro remarcar';
+
+  @override
+  String cancelLateTitle(int hours) {
+    return 'Falta menos de $hours horas';
+  }
+
+  @override
+  String cancelLateWhen(String day, String time, String place) {
+    return 'Seu horário é $day, às $time, no $place.';
+  }
+
+  @override
+  String cancelLateLead(int hours) {
+    return 'O salão pede $hours h de antecedência.';
+  }
+
+  @override
+  String get cancelLateMessage =>
+      'Cancelando agora, é difícil outra cliente ocupar a vaga. Se der, prefira remarcar.';
+
+  @override
+  String get cancelAnyway => 'Cancelar mesmo assim';
+
+  @override
+  String get cancelFailedLead => 'Não deu para cancelar.';
+
+  @override
+  String get cancelFailedMessage =>
+      'Seu horário continua marcado. Tente de novo.';
+
+  @override
+  String get reminderTitle => 'Quando avisar você?';
+
+  @override
+  String reminderFor(String day, String time) {
+    return 'Vale para o horário de $day, às $time.';
+  }
+
+  @override
+  String get reminderChannels =>
+      'O aviso chega pela notificação do app e pelo WhatsApp.';
+
+  @override
+  String get reminderFailedLead => 'Não deu para salvar o lembrete.';
+
+  @override
+  String get rescheduleHeading => 'Novo dia e horário';
+
+  @override
+  String get rescheduleCurrent => 'Hoje está marcado para';
+
+  @override
+  String get calendarPrevious => 'Mês anterior';
+
+  @override
+  String get calendarNext => 'Próximo mês';
+
+  @override
+  String availabilityName(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'available': 'com vagas',
+      'few': 'poucas vagas',
+      'full': 'lotado',
+      'other': 'fechado',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarMarkedDay => 'dia marcado hoje';
+
+  @override
+  String get calendarSelectedDay => 'selecionado';
+
+  @override
+  String slotsFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários livres',
+      one: '1 horário livre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rescheduleSame => 'Mesmos serviços e equipe';
+
+  @override
+  String get rescheduleConfirm => 'Confirmar';
+
+  @override
+  String get rescheduleConfirming => 'Remarcando…';
+
+  @override
+  String get reschedulePick => 'Escolha o dia e o horário';
+
+  @override
+  String get reschedulePickDay => 'Toque num dia para ver os horários livres.';
+
+  @override
+  String get reschedulePickSlot => 'Escolha um horário';
+
+  @override
+  String summaryDayTime(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String dayFullTitle(String weekday, int day) {
+    return '$weekday, $day, está lotado';
+  }
+
+  @override
+  String get dayFullMessage =>
+      'Todos os horários deste dia já foram reservados. Escolha outro dia.';
+
+  @override
+  String get slotTakenLead => 'Esse horário acabou de ser reservado.';
+
+  @override
+  String get slotTakenMessage =>
+      'Outra cliente confirmou um instante antes. Escolha outro horário.';
+
+  @override
+  String get rescheduleFailedLead => 'Não deu para remarcar.';
+
+  @override
+  String get rescheduleFailedMessage =>
+      'Seu horário continua como estava. Tente de novo.';
+
+  @override
+  String get slotsFailedLead => 'Não deu para ver os horários deste dia.';
+
+  @override
+  String get reviewTitle => 'Como foi?';
+
+  @override
+  String get reviewClose => 'Fechar';
+
+  @override
+  String get reviewStarsLabel => 'Nota de 1 a 5 para o lugar';
+
+  @override
+  String reviewStar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrelas',
+      one: '1 estrela',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewWord(String rating) {
+    String _temp0 = intl.Intl.selectLogic(rating, {
+      'r1': 'Não gostei',
+      'r2': 'Podia ser melhor',
+      'r3': 'Foi bom',
+      'r4': 'Gostei muito',
+      'other': 'Adorei',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewPraiseQuestion => 'O que você mais gostou?';
+
+  @override
+  String reviewPraise(String praise) {
+    String _temp0 = intl.Intl.selectLogic(praise, {
+      'service': 'Atendimento',
+      'punctuality': 'Pontualidade',
+      'result': 'Resultado',
+      'ambience': 'Ambiente',
+      'other': 'Preço justo',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewCommentLabel => 'Quer contar como foi?';
+
+  @override
+  String get reviewCommentHint =>
+      'Ex.: a Bianca foi caprichosa e o esmalte durou.';
+
+  @override
+  String get reviewAddPhoto => 'Adicionar foto';
+
+  @override
+  String get reviewPhotoHint =>
+      'Fotos ajudam outras clientes. A avaliação aparece com o seu primeiro nome.';
+
+  @override
+  String get reviewPhotoDemo =>
+      'Na demonstração, ainda não dá para enviar foto.';
+
+  @override
+  String get reviewSend => 'Enviar avaliação';
+
+  @override
+  String get reviewSending => 'Enviando…';
+
+  @override
+  String get reviewFailedLead => 'Não deu para enviar a avaliação.';
+
+  @override
   String get placeNextSlot => 'Próximo horário:';
 
   @override
@@ -734,12 +1377,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get undo => 'Desfazer';
 
   @override
-  String get save => 'Salvar';
-
-  @override
-  String get saving => 'Salvando…';
-
-  @override
   String get favoritesEmptyTitle => 'Seus lugares preferidos ficam aqui';
 
   @override
@@ -828,17 +1465,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get preferencesReminderLeadTitle => 'Antecedência do lembrete';
-
-  @override
-  String reminderLead(String lead) {
-    String _temp0 = intl.Intl.selectLogic(lead, {
-      'minutes30': '30 minutos antes',
-      'hours2': '2 horas antes',
-      'hours6': '6 horas antes',
-      'other': '24 horas antes',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get preferencesSectionMore => 'O que mais você quer receber';

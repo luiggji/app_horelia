@@ -1,0 +1,300 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/appointment_detail_view.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/flow_e_fixtures.dart';
+import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/pump_routed.dart';
+
+class _MockViewModel extends MockCubit<AppointmentDetailState>
+    implements AppointmentDetailViewModel;
+
+void main() {
+  late _MockViewModel viewModel;
+
+  void show(AppointmentDetailState state) =>
+      when(() => viewModel.state).thenReturn(state);
+
+  void showAppointment(Appointment appointment) =>
+      show(AppointmentDetailState.success(appointment: appointment));
+
+  setUp(() {
+    viewModel = _MockViewModel();
+    showAppointment(friday);
+    when(() => viewModel.load()).thenAnswer((_) async {});
+    when(() => viewModel.confirmAttendance()).thenAnswer((_) async {});
+    getIt
+      ..registerFactoryParam<AppointmentDetailViewModel, String, void>(
+        (_, _) => viewModel,
+      )
+      ..registerSingleton<Clock>(wednesday);
+  });
+
+  tearDown(getIt.reset);
+
+  Future<GoRouter> open(WidgetTester tester) =>
+      tester.pumpRouted(AppointmentDetailView(id: friday.id));
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('loads on opening and shows the skeleton meanwhile', (
+    tester,
+  ) async {
+    show(const AppointmentDetailState.loading());
+    await open(tester);
+
+    verify(() => viewModel.load()).called(1);
+    expect(find.byType(HSkeleton), findsNWidgets(2));
+    expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+    expect(find.byType(HActionBar), findsNothing);
+  });
+
+  group('when it does not load', () {
+    testWidgets('an appointment that is gone leads back to the list', (
+      tester,
+    ) async {
+      show(const AppointmentDetailState.failure(NotFoundFailure()));
+      final router = await open(tester);
+
+      expect(find.text(l10n.appointmentNotFoundTitle), findsOneWidget);
+      await tester.tap(find.text(l10n.appointmentsSeeMine));
+      await tester.pumpAndSettle();
+
+      expect(router.uri.path, '/appointments');
+    });
+
+    testWidgets('a guest is invited to sign in', (tester) async {
+      show(const AppointmentDetailState.failure(UnauthenticatedFailure()));
+      await open(tester);
+
+      await tester.tap(find.text(l10n.signInOrCreate));
+      await tester.pumpAndSettle();
+
+      expect(routeShown('sign-in'), findsOneWidget);
+    });
+
+    testWidgets('anything else offers a retry', (tester) async {
+      show(const AppointmentDetailState.failure(ServerFailure()));
+      await open(tester);
+
+      expect(find.text(l10n.errorGenericTitle), findsOneWidget);
+      await tester.tap(find.text(l10n.tryAgain));
+
+      verify(() => viewModel.load()).called(2);
+    });
+  });
+
+  testWidgets('shows the ticket: place, day, time, route and total', (
+    tester,
+  ) async {
+    await open(tester);
+
+    expect(find.text(l10n.appointmentDetailTitle), findsOneWidget);
+    expect(find.text(l10n.statusConfirmed), findsOneWidget);
+    expect(find.byType(HAppointmentTicket), findsOneWidget);
+    expect(find.text('Studio Bela Flor'), findsOneWidget);
+    expect(find.text('Rua das Flores, 120 · Centro'), findsOneWidget);
+    expect(find.text('SEXTA'), findsOneWidget);
+    expect(find.text('13 de novembro'), findsOneWidget);
+    expect(find.text('HORÁRIO'), findsOneWidget);
+    expect(find.text('15:45'), findsOneWidget);
+    expect(find.text(l10n.appointmentTotalLabel), findsOneWidget);
+    expect(find.text(const Money.fromReais(145).format()), findsOneWidget);
+    expect(
+      find.text(l10n.appointmentChangeUntil('quinta, 12 nov', '15:00')),
+      findsOneWidget,
+    );
+  });
+
+  group('her presence', () {
+    testWidgets('is asked when the place wants to know', (tester) async {
+      await open(tester);
+
+      expect(find.text(l10n.appointmentAttendanceQuestion), findsOneWidget);
+      await tester.tap(find.text(l10n.appointmentConfirmAttendance));
+
+      verify(() => viewModel.confirmAttendance()).called(1);
+    });
+
+    testWidgets('shows the ring while it confirms and why it failed', (
+      tester,
+    ) async {
+      show(
+        AppointmentDetailState.success(
+          appointment: friday,
+          confirming: true,
+          actionFailure: const NetworkFailure(),
+        ),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.appointmentConfirmingAttendance), findsOneWidget);
+      // Without a connection the notice says so.
+      expect(find.textContaining(l10n.errorOfflineMessage), findsOneWidget);
+    });
+
+    testWidgets('once confirmed, the notice takes the place of the question', (
+      tester,
+    ) async {
+      showAppointment(
+        friday.copyWith(status: AppointmentStatus.attendanceConfirmed),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.appointmentAttendanceQuestion), findsNothing);
+      expect(find.text(l10n.appointmentStatusAttendance), findsOneWidget);
+      expect(
+        find.textContaining(l10n.appointmentAttendanceDoneMessage),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('is not asked while the place has not confirmed', (
+      tester,
+    ) async {
+      showAppointment(waiting);
+      await open(tester);
+
+      expect(find.text(l10n.appointmentAttendanceQuestion), findsNothing);
+      expect(find.text(l10n.appointmentStatusWaiting), findsOneWidget);
+    });
+  });
+
+  group('the rows', () {
+    testWidgets('how to get there and the ticket open the place', (
+      tester,
+    ) async {
+      final router = await open(tester);
+
+      await tapText(tester, l10n.appointmentDirections);
+      expect(routeShown('place studio-bela-flor'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.bySemanticsLabel(l10n.appointmentOpenPlace('Studio Bela Flor')),
+      );
+      await tester.pumpAndSettle();
+      expect(routeShown('place studio-bela-flor'), findsOneWidget);
+    });
+
+    testWidgets('the reminder opens its sheet', (tester) async {
+      await open(tester);
+
+      expect(
+        find.bySemanticsLabel(l10n.appointmentReminderLabel('24 h antes')),
+        findsOneWidget,
+      );
+      await tapText(tester, l10n.appointmentReminderChange);
+
+      expect(routeShown('reminder friday'), findsOneWidget);
+    });
+
+    testWidgets('what leaves the app only says so in the demonstration', (
+      tester,
+    ) async {
+      await open(tester);
+
+      await tapText(tester, l10n.appointmentAddToCalendar);
+      expect(find.text(l10n.demoOutsideApp), findsOneWidget);
+
+      await tapText(tester, l10n.appointmentWhatsapp);
+      expect(find.text(l10n.demoOutsideApp), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(l10n.opensOutside(l10n.appointmentWhatsapp)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the WhatsApp link only shows when the place has one', (
+      tester,
+    ) async {
+      showAppointment(waiting);
+      await open(tester);
+
+      expect(find.text(l10n.appointmentWhatsapp), findsNothing);
+      expect(find.text(l10n.appointmentAddToCalendar), findsOneWidget);
+    });
+  });
+
+  testWidgets('after the notice, it says so and suggests rescheduling', (
+    tester,
+  ) async {
+    showAppointment(today);
+    await open(tester);
+
+    expect(find.text(l10n.appointmentNoticePassed(24)), findsOneWidget);
+  });
+
+  group('the actions', () {
+    testWidgets('cancel opens the sheet and reschedule the calendar', (
+      tester,
+    ) async {
+      final router = await open(tester);
+
+      await tester.tap(find.text(l10n.appointmentCancel));
+      await tester.pumpAndSettle();
+      expect(routeShown('cancel friday'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.appointmentReschedule));
+      await tester.pumpAndSettle();
+      expect(routeShown('reschedule friday'), findsOneWidget);
+    });
+
+    testWidgets('a visit that is over only offers to book again', (
+      tester,
+    ) async {
+      showAppointment(done);
+      await open(tester);
+
+      expect(find.text(l10n.appointmentCancel), findsNothing);
+      expect(find.text(l10n.appointmentReschedule), findsNothing);
+      expect(find.text(l10n.appointmentReminder), findsNothing);
+      await tester.tap(find.text(l10n.appointmentBookAgain));
+      await tester.pumpAndSettle();
+
+      expect(routeShown('place studio-bela-flor'), findsOneWidget);
+    });
+
+    testWidgets('a cancelled one says so on top', (tester) async {
+      showAppointment(cancelled);
+      await open(tester);
+
+      expect(find.text(l10n.appointmentStatusCancelledByYou), findsOneWidget);
+    });
+  });
+
+  testWidgets('back goes to the list when there is nothing behind', (
+    tester,
+  ) async {
+    final router = await open(tester);
+
+    await tester.tap(
+      find.bySemanticsLabel(
+        MaterialLocalizations.of(
+          tester.element(find.byType(AppointmentDetailContent)),
+        ).backButtonTooltip,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(router.uri.path, '/appointments');
+  });
+}

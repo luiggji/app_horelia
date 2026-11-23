@@ -5,7 +5,7 @@ import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/shell/app_tab.dart';
-import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/favorites/ui/views/favorites_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
@@ -49,17 +49,13 @@ void main() {
     await settle(tester);
   }
 
-  /// The screen of each tab: all are built but Agendamentos, which still
-  /// says what it will hold.
+  /// The screen of each tab.
   Finder tabScreen(AppTab tab) => switch (tab) {
     AppTab.home => find.byType(HomeView),
     AppTab.discover => find.byType(DiscoverView),
     AppTab.favorites => find.byType(FavoritesView),
     AppTab.profile => find.byType(ProfileView),
-    AppTab.appointments => find.widgetWithText(
-      ComingSoonView,
-      tab.comingSoon(l10n),
-    ),
+    AppTab.appointments => find.byType(AppointmentsView),
   };
 
   Finder bottomBarTab(AppTab tab) => find.descendant(

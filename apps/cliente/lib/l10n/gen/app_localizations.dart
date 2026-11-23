@@ -916,6 +916,840 @@ abstract class AppLocalizations {
   /// **'{day}, às {time}'**
   String dayCommaTime(String day, String time);
 
+  /// Mês por extenso, em minúsculas. m1 é janeiro.
+  ///
+  /// In pt, this message translates to:
+  /// **'{month, select, m1{janeiro} m2{fevereiro} m3{março} m4{abril} m5{maio} m6{junho} m7{julho} m8{agosto} m9{setembro} m10{outubro} m11{novembro} other{dezembro}}'**
+  String monthName(String month);
+
+  /// Mês em três letras, em minúsculas.
+  ///
+  /// In pt, this message translates to:
+  /// **'{month, select, m1{jan} m2{fev} m3{mar} m4{abr} m5{mai} m6{jun} m7{jul} m8{ago} m9{set} m10{out} m11{nov} other{dez}}'**
+  String monthShort(String month);
+
+  /// Dia da semana em três letras, em minúsculas. d1 é segunda.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day, select, d1{seg} d2{ter} d3{qua} d4{qui} d5{sex} d6{sáb} other{dom}}'**
+  String weekdayShort(String day);
+
+  /// Inicial do dia da semana, no topo do calendário.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day, select, d1{S} d2{T} d3{Q} d4{Q} d5{S} d6{S} other{D}}'**
+  String weekdayInitial(String day);
+
+  /// Data por extenso: "13 de novembro".
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} de {month}'**
+  String dateLong(int day, String month);
+
+  /// Data curta de um horário que já passou: "2 de nov.".
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} de {month}.'**
+  String dateShortMonth(int day, String month);
+
+  /// Data curta com o dia da semana: "sex, 13 nov".
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}, {day} {month}'**
+  String dateWeekdayShort(String weekday, int day, String month);
+
+  /// Data por extenso com o dia da semana: "sexta, 13 de novembro".
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}, {date}'**
+  String dateWeekdayLong(String weekday, String date);
+
+  /// Título do calendário: "novembro de 2026" (a tela põe a maiúscula).
+  ///
+  /// In pt, this message translates to:
+  /// **'{month} de {year}'**
+  String monthYear(String month, int year);
+
+  /// Duração de menos de uma hora: "40 min".
+  ///
+  /// In pt, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutes(int minutes);
+
+  /// Duração de horas inteiras: "2h".
+  ///
+  /// In pt, this message translates to:
+  /// **'{hours}h'**
+  String durationHours(int hours);
+
+  /// Duração com horas e minutos: "1h15".
+  ///
+  /// In pt, this message translates to:
+  /// **'{hours}h{minutes}'**
+  String durationHoursMinutes(int hours, String minutes);
+
+  /// Junta dois nomes: "Ana Paula e Bianca".
+  ///
+  /// In pt, this message translates to:
+  /// **'{first} e {last}'**
+  String listAnd(String first, String last);
+
+  /// Junta duas opções: "manhã ou tarde".
+  ///
+  /// In pt, this message translates to:
+  /// **'{first} ou {last}'**
+  String listOr(String first, String last);
+
+  /// Depois do rótulo de um campo que pode ficar vazio.
+  ///
+  /// In pt, this message translates to:
+  /// **'(opcional)'**
+  String get optionalSuffix;
+
+  /// Botão que guarda um formulário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get save;
+
+  /// Botão de salvar, enquanto guarda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando…'**
+  String get saving;
+
+  /// Aviso rápido de um atalho que sai do app (mapa, calendário, WhatsApp), só no modo demonstração.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na demonstração, este atalho ainda não abre.'**
+  String get demoOutsideApp;
+
+  /// CLI-40, o que o alternador escolhe, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximos ou anteriores'**
+  String get appointmentsTabsLabel;
+
+  /// CLI-40.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximos'**
+  String get appointmentsUpcoming;
+
+  /// CLI-40.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anteriores'**
+  String get appointmentsPast;
+
+  /// Selo do horário que o salão ainda não confirmou (DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando o salão'**
+  String get appointmentStatusWaiting;
+
+  /// Selo do horário depois que a cliente confirma que vai (DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Presença confirmada'**
+  String get appointmentStatusAttendance;
+
+  /// Selo neutro de um horário cancelado pela cliente (DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado por você'**
+  String get appointmentStatusCancelledByYou;
+
+  /// CLI-40 e CLI-41, quando o salão pede a confirmação de presença.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você vem?'**
+  String get appointmentAttendanceQuestion;
+
+  /// CLI-41, abaixo de "Você vem?".
+  ///
+  /// In pt, this message translates to:
+  /// **'Avise o salão.'**
+  String get appointmentAttendanceHint;
+
+  /// CLI-40 e CLI-41.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar presença'**
+  String get appointmentConfirmAttendance;
+
+  /// Botão de confirmar presença, enquanto confirma.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmando…'**
+  String get appointmentConfirmingAttendance;
+
+  /// CLI-41, aviso verde depois de confirmar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Presença confirmada.'**
+  String get appointmentAttendanceDoneLead;
+
+  /// CLI-41, aviso verde depois de confirmar.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão já sabe que você vem.'**
+  String get appointmentAttendanceDoneMessage;
+
+  /// Aviso de erro ao confirmar presença.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para confirmar a sua presença.'**
+  String get appointmentAttendanceFailedLead;
+
+  /// Segunda frase dos avisos de erro de uma ação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tente de novo em instantes.'**
+  String get appointmentTryAgainSoon;
+
+  /// CLI-40, o cartão inteiro para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, às {time}, no {place}. {services}. {status}'**
+  String appointmentCardLabel(
+    String day,
+    String time,
+    String place,
+    String services,
+    String status,
+  );
+
+  /// CLI-40.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na lista de espera'**
+  String get appointmentsWaitlistTitle;
+
+  /// CLI-40, cartão da lista de espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'{place} · {service}'**
+  String waitlistItemTitle(String place, String service);
+
+  /// CLI-40, dia e período da lista de espera: "Sáb, 14 nov · manhã ou tarde".
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} · {periods}'**
+  String waitlistItemWhen(String day, String periods);
+
+  /// Período do dia, em minúsculas.
+  ///
+  /// In pt, this message translates to:
+  /// **'{period, select, morning{manhã} afternoon{tarde} other{noite}}'**
+  String periodName(String period);
+
+  /// Título de um grupo de horários (CLI-31, CLI-43).
+  ///
+  /// In pt, this message translates to:
+  /// **'{period, select, morning{Manhã} afternoon{Tarde} other{Noite}}'**
+  String periodTitle(String period);
+
+  /// Nome do grupo de horários, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'{period, select, morning{Horários da manhã} afternoon{Horários da tarde} other{Horários da noite}}'**
+  String periodSlotsLabel(String period);
+
+  /// CLI-40, link do cartão da lista de espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair'**
+  String get waitlistLeave;
+
+  /// O que o link "Sair" faz, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da lista de espera do {place}'**
+  String waitlistLeaveLabel(String place);
+
+  /// Folha de confirmação (DS-06, decisão com risco).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da lista de espera?'**
+  String get waitlistLeaveTitle;
+
+  /// Folha de confirmação de sair da lista de espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você deixa de ser avisada se abrir um horário de {service} no {place} em {day}.'**
+  String waitlistLeaveMessage(String service, String place, String day);
+
+  /// Ação principal da folha de sair da lista de espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar na lista'**
+  String get waitlistStay;
+
+  /// Ação que tira a cliente da lista de espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da lista'**
+  String get waitlistLeaveConfirm;
+
+  /// Ação de sair da lista de espera, enquanto sai.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saindo…'**
+  String get waitlistLeaving;
+
+  /// Aviso de erro ao sair da lista de espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para sair da lista.'**
+  String get waitlistLeaveFailedLead;
+
+  /// CLI-45.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum horário marcado'**
+  String get appointmentsEmptyTitle;
+
+  /// CLI-45.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando você agendar, seu horário aparece aqui, com lembrete e o caminho até o salão.'**
+  String get appointmentsEmptyMessage;
+
+  /// CLI-45.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encontrar um horário'**
+  String get appointmentsEmptyAction;
+
+  /// Aba Anteriores sem nada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum atendimento ainda'**
+  String get appointmentsPastEmptyTitle;
+
+  /// Aba Anteriores sem nada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Depois do seu primeiro horário, o histórico fica aqui, para avaliar e agendar de novo.'**
+  String get appointmentsPastEmptyMessage;
+
+  /// Aba Agendamentos para convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre para ver seus horários'**
+  String get appointmentsGuestTitle;
+
+  /// Aba Agendamentos para convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com a sua conta, os horários que você marcar ficam aqui, com lembrete e o caminho até o salão.'**
+  String get appointmentsGuestMessage;
+
+  /// CLI-40, Anteriores.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendar de novo'**
+  String get appointmentBookAgain;
+
+  /// CLI-40, Anteriores.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliar'**
+  String get appointmentReview;
+
+  /// CLI-40, o botão Avaliar, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliar {service} no {place}'**
+  String appointmentReviewLabel(String service, String place);
+
+  /// CLI-40, Anteriores, antes da estrela e da nota.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você avaliou'**
+  String get appointmentReviewed;
+
+  /// CLI-40, a nota dada, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'{rating, plural, =1{Você avaliou com 1 estrela} other{Você avaliou com {rating} estrelas}}'**
+  String appointmentReviewedLabel(int rating);
+
+  /// CLI-40, Anteriores: "com Bianca · R$ 85,00".
+  ///
+  /// In pt, this message translates to:
+  /// **'com {professional} · {price}'**
+  String appointmentWithPrice(String professional, String price);
+
+  /// CLI-41.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu horário'**
+  String get appointmentDetailTitle;
+
+  /// CLI-41, acima da hora no cartão. Aparece em maiúsculas.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário'**
+  String get appointmentTimeLabel;
+
+  /// CLI-41.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total, pago no salão'**
+  String get appointmentTotalLabel;
+
+  /// CLI-41, o topo do cartão, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir o perfil do {place}'**
+  String appointmentOpenPlace(String place);
+
+  /// CLI-41.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como chegar'**
+  String get appointmentDirections;
+
+  /// CLI-41, antes de quando o lembrete chega.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete'**
+  String get appointmentReminder;
+
+  /// CLI-41, quando o lembrete chega, curto.
+  ///
+  /// In pt, this message translates to:
+  /// **'{lead, select, hours24{24 h antes} hours6{6 h antes} hours2{2 h antes} other{30 min antes}}'**
+  String reminderLeadShort(String lead);
+
+  /// Quanto tempo antes do horário o lembrete chega.
+  ///
+  /// In pt, this message translates to:
+  /// **'{lead, select, minutes30{30 minutos antes} hours2{2 horas antes} hours6{6 horas antes} other{24 horas antes}}'**
+  String reminderLead(String lead);
+
+  /// CLI-41, link do lembrete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar'**
+  String get appointmentReminderChange;
+
+  /// CLI-41, a linha do lembrete, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete {lead}. Alterar'**
+  String appointmentReminderLabel(String lead);
+
+  /// CLI-41.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pôr no calendário do celular'**
+  String get appointmentAddToCalendar;
+
+  /// CLI-41, link discreto de contato com o salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar uma dúvida pelo WhatsApp'**
+  String get appointmentWhatsapp;
+
+  /// Leitor de tela, linha que sai do app.
+  ///
+  /// In pt, this message translates to:
+  /// **'{label}, abre fora do app'**
+  String opensOutside(String label);
+
+  /// CLI-41, o prazo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você pode cancelar ou remarcar até {day}, às {time}.'**
+  String appointmentChangeUntil(String day, String time);
+
+  /// CLI-41, quando o prazo já passou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta menos de {hours} horas para o seu horário. Se precisar mudar, prefira remarcar.'**
+  String appointmentNoticePassed(int hours);
+
+  /// CLI-41, ação em vermelho.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get appointmentCancel;
+
+  /// CLI-41 e CLI-42.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remarcar'**
+  String get appointmentReschedule;
+
+  /// Detalhe de um horário que não existe mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não achamos esse horário'**
+  String get appointmentNotFoundTitle;
+
+  /// Detalhe de um horário que não existe mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele pode ter sido cancelado ou remarcado. Confira os seus agendamentos.'**
+  String get appointmentNotFoundMessage;
+
+  /// Volta para a aba Agendamentos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver meus agendamentos'**
+  String get appointmentsSeeMine;
+
+  /// CLI-42.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar este horário?'**
+  String get cancelTitle;
+
+  /// CLI-42: "Sexta, 13 de novembro, às 15:00, no Studio Bela Flor."
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, às {time}, no {place}.'**
+  String cancelWhen(String day, String time, String place);
+
+  /// CLI-42.
+  ///
+  /// In pt, this message translates to:
+  /// **'Está dentro do prazo.'**
+  String get cancelWithinLead;
+
+  /// CLI-42.
+  ///
+  /// In pt, this message translates to:
+  /// **'A vaga volta para a agenda e vai para quem está na lista de espera.'**
+  String get cancelWithinMessage;
+
+  /// CLI-42.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quer contar o motivo?'**
+  String get cancelReasonQuestion;
+
+  /// CLI-42, os motivos.
+  ///
+  /// In pt, this message translates to:
+  /// **'{reason, select, unforeseen{Tive um imprevisto} changedMind{Mudei de ideia} foundOtherTime{Achei outro horário} other{Outro}}'**
+  String cancelReason(String reason);
+
+  /// CLI-42, a ação que preserva o horário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter meu horário'**
+  String get cancelKeep;
+
+  /// CLI-42.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar agendamento'**
+  String get cancelConfirm;
+
+  /// CLI-42, enquanto cancela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando…'**
+  String get cancelConfirming;
+
+  /// CLI-42.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prefiro remarcar'**
+  String get cancelPreferReschedule;
+
+  /// CLI-42 fora do prazo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta menos de {hours} horas'**
+  String cancelLateTitle(int hours);
+
+  /// CLI-42 fora do prazo: "Seu horário é hoje, às 15:00, no Studio Bela Flor."
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu horário é {day}, às {time}, no {place}.'**
+  String cancelLateWhen(String day, String time, String place);
+
+  /// CLI-42 fora do prazo.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão pede {hours} h de antecedência.'**
+  String cancelLateLead(int hours);
+
+  /// CLI-42 fora do prazo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando agora, é difícil outra cliente ocupar a vaga. Se der, prefira remarcar.'**
+  String get cancelLateMessage;
+
+  /// CLI-42 fora do prazo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar mesmo assim'**
+  String get cancelAnyway;
+
+  /// Aviso de erro ao cancelar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para cancelar.'**
+  String get cancelFailedLead;
+
+  /// Aviso de erro ao cancelar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu horário continua marcado. Tente de novo.'**
+  String get cancelFailedMessage;
+
+  /// CLI-46.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando avisar você?'**
+  String get reminderTitle;
+
+  /// CLI-46: "Vale para o horário de sexta, 13 de novembro, às 15:00."
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale para o horário de {day}, às {time}.'**
+  String reminderFor(String day, String time);
+
+  /// CLI-46.
+  ///
+  /// In pt, this message translates to:
+  /// **'O aviso chega pela notificação do app e pelo WhatsApp.'**
+  String get reminderChannels;
+
+  /// Aviso de erro ao salvar o lembrete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para salvar o lembrete.'**
+  String get reminderFailedLead;
+
+  /// CLI-43.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo dia e horário'**
+  String get rescheduleHeading;
+
+  /// CLI-43, antes do dia e da hora atuais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje está marcado para'**
+  String get rescheduleCurrent;
+
+  /// Calendário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês anterior'**
+  String get calendarPrevious;
+
+  /// Calendário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo mês'**
+  String get calendarNext;
+
+  /// Situação de um dia do calendário, para o leitor de tela (DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'{level, select, available{com vagas} few{poucas vagas} full{lotado} other{fechado}}'**
+  String availabilityName(String level);
+
+  /// CLI-43, o dia em que o horário está hoje, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'dia marcado hoje'**
+  String get calendarMarkedDay;
+
+  /// Dia escolhido no calendário, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'selecionado'**
+  String get calendarSelectedDay;
+
+  /// CLI-31 e CLI-43.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 horário livre} other{{count} horários livres}}'**
+  String slotsFree(int count);
+
+  /// CLI-43, rodapé.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mesmos serviços e equipe'**
+  String get rescheduleSame;
+
+  /// CLI-43.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar'**
+  String get rescheduleConfirm;
+
+  /// CLI-43, enquanto remarca.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remarcando…'**
+  String get rescheduleConfirming;
+
+  /// CLI-43, rodapé antes de escolher.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o dia e o horário'**
+  String get reschedulePick;
+
+  /// CLI-43, antes de escolher o dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque num dia para ver os horários livres.'**
+  String get reschedulePickDay;
+
+  /// CLI-43, rodapé com o dia escolhido e sem horário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um horário'**
+  String get reschedulePickSlot;
+
+  /// CLI-31 e CLI-43, resumo do rodapé: "Seg, 16 nov · 10:30".
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} · {time}'**
+  String summaryDayTime(String day, String time);
+
+  /// CLI-32: "Sábado, 14, está lotado".
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}, {day}, está lotado'**
+  String dayFullTitle(String weekday, int day);
+
+  /// CLI-43, dia lotado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os horários deste dia já foram reservados. Escolha outro dia.'**
+  String get dayFullMessage;
+
+  /// Aviso quando outra cliente pega o horário antes (DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse horário acabou de ser reservado.'**
+  String get slotTakenLead;
+
+  /// Aviso quando outra cliente pega o horário antes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outra cliente confirmou um instante antes. Escolha outro horário.'**
+  String get slotTakenMessage;
+
+  /// Aviso de erro ao remarcar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para remarcar.'**
+  String get rescheduleFailedLead;
+
+  /// Aviso de erro ao remarcar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu horário continua como estava. Tente de novo.'**
+  String get rescheduleFailedMessage;
+
+  /// Aviso de erro ao buscar os horários de um dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para ver os horários deste dia.'**
+  String get slotsFailedLead;
+
+  /// CLI-44.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como foi?'**
+  String get reviewTitle;
+
+  /// CLI-44, o X do topo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get reviewClose;
+
+  /// CLI-44, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nota de 1 a 5 para o lugar'**
+  String get reviewStarsLabel;
+
+  /// CLI-44, cada estrela, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 estrela} other{{count} estrelas}}'**
+  String reviewStar(int count);
+
+  /// CLI-44, a palavra de cada nota. Só "Adorei" está na tela; as outras são proposta.
+  ///
+  /// In pt, this message translates to:
+  /// **'{rating, select, r1{Não gostei} r2{Podia ser melhor} r3{Foi bom} r4{Gostei muito} other{Adorei}}'**
+  String reviewWord(String rating);
+
+  /// CLI-44.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você mais gostou?'**
+  String get reviewPraiseQuestion;
+
+  /// CLI-44, os elogios.
+  ///
+  /// In pt, this message translates to:
+  /// **'{praise, select, service{Atendimento} punctuality{Pontualidade} result{Resultado} ambience{Ambiente} other{Preço justo}}'**
+  String reviewPraise(String praise);
+
+  /// CLI-44.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quer contar como foi?'**
+  String get reviewCommentLabel;
+
+  /// CLI-44.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: a Bianca foi caprichosa e o esmalte durou.'**
+  String get reviewCommentHint;
+
+  /// CLI-44.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar foto'**
+  String get reviewAddPhoto;
+
+  /// CLI-44.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos ajudam outras clientes. A avaliação aparece com o seu primeiro nome.'**
+  String get reviewPhotoHint;
+
+  /// CLI-44, aviso rápido no modo demonstração.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na demonstração, ainda não dá para enviar foto.'**
+  String get reviewPhotoDemo;
+
+  /// CLI-44.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar avaliação'**
+  String get reviewSend;
+
+  /// CLI-44, enquanto envia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviando…'**
+  String get reviewSending;
+
+  /// Aviso de erro ao avaliar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para enviar a avaliação.'**
+  String get reviewFailedLead;
+
   /// Cartão de lugar, antes do horário livre.
   ///
   /// In pt, this message translates to:
@@ -1276,18 +2110,6 @@ abstract class AppLocalizations {
   /// **'Desfazer'**
   String get undo;
 
-  /// Botão que guarda um formulário.
-  ///
-  /// In pt, this message translates to:
-  /// **'Salvar'**
-  String get save;
-
-  /// Botão de salvar, enquanto guarda.
-  ///
-  /// In pt, this message translates to:
-  /// **'Salvando…'**
-  String get saving;
-
   /// CLI-50 vazio.
   ///
   /// In pt, this message translates to:
@@ -1443,12 +2265,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Antecedência do lembrete'**
   String get preferencesReminderLeadTitle;
-
-  /// Quanto tempo antes do horário o lembrete chega.
-  ///
-  /// In pt, this message translates to:
-  /// **'{lead, select, minutes30{30 minutos antes} hours2{2 horas antes} hours6{6 horas antes} other{24 horas antes}}'**
-  String reminderLead(String lead);
 
   /// CLI-62, segundo grupo.
   ///

@@ -1,0 +1,35 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+part 'reminder_state.freezed.dart';
+
+@freezed
+sealed class ReminderState with _$ReminderState {
+  /// Before the appointment is known.
+  const factory ReminderState.initial() = ReminderInitial;
+
+  /// Loading the appointment.
+  const factory ReminderState.loading() = ReminderLoading;
+
+  /// Choosing when to be reminded (CLI-46).
+  const factory ReminderState.success({
+    required Appointment appointment,
+
+    /// The choice on the screen, not saved yet.
+    required ReminderLead lead,
+
+    /// Saving.
+    @Default(false) bool submitting,
+
+    /// Why saving did not work.
+    AppFailure? failure,
+  }) = ReminderSuccess;
+
+  /// Saved.
+  const factory ReminderState.done({required Appointment appointment}) =
+      ReminderDone;
+
+  /// The appointment could not load.
+  const factory ReminderState.failure(AppFailure failure) = ReminderFailure;
+}
