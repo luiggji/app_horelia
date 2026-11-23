@@ -35,6 +35,10 @@ abstract class AccountDeletionSummary with _$AccountDeletionSummary {
 
     /// The appointments still ahead, which are cancelled with the account.
     required int upcomingAppointments,
+
+    /// The e-mail of the account, where the code that confirms the deletion
+    /// goes (FR-028).
+    required String email,
   }) = _AccountDeletionSummary;
 }
 

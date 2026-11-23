@@ -75,13 +75,38 @@ void main() {
     expect(summary.firstName, 'Marina');
     // The three Agendamentos shows as still to come.
     expect(summary.upcomingAppointments, 3);
+    // Where the code that confirms it goes.
+    expect(summary.email, DemoData.email);
 
+    expect(await repository.requestDeletionCode(), const Success<void>(null));
     expect(
-      await repository.deleteAccount(),
+      await repository.deleteAccount(code: DemoData.signInCode),
       const Success(AccountDeletion.simulated),
     );
     expect(demo.session.value, DemoSession.signedIn);
     expect(await repository.getAccount(), isA<Success<Account>>());
+  });
+
+  test('deletes only with the code of the e-mail', () async {
+    for (final code in ['654321', '12345', '']) {
+      expect(
+        await repository.deleteAccount(code: code),
+        const Failure<AccountDeletion>(
+          ValidationFailure(
+            field: 'code',
+            reason: ValidationReason.invalidCode,
+          ),
+        ),
+        reason: code,
+      );
+    }
+    expect(demo.session.value, DemoSession.signedIn);
+  });
+
+  test('sends the code to the e-mail she signed in with', () async {
+    demo.memory(DemoAccount.new).email = 'ana@email.com';
+
+    expect(_valueOf(await repository.deletionSummary()).email, 'ana@email.com');
   });
 
   test('counts the appointments Agendamentos still has', () async {
@@ -116,8 +141,9 @@ void main() {
       await repository.deletionSummary(),
       const Failure<AccountDeletionSummary>(guest),
     );
+    expect(await repository.requestDeletionCode(), const Failure<void>(guest));
     expect(
-      await repository.deleteAccount(),
+      await repository.deleteAccount(code: DemoData.signInCode),
       const Failure<AccountDeletion>(guest),
     );
     expect(demo.memory(DemoAccount.new).profile, isNull);
@@ -135,5 +161,13 @@ void main() {
       const Failure<Account>(offline),
     );
     expect(demo.memory(DemoAccount.new).profile, isNull);
+    expect(
+      await repository.requestDeletionCode(),
+      const Failure<void>(offline),
+    );
+    expect(
+      await repository.deleteAccount(code: DemoData.signInCode),
+      const Failure<AccountDeletion>(offline),
+    );
   });
 }

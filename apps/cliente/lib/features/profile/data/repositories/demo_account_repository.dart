@@ -11,7 +11,8 @@ import 'package:horelia_core/horelia_core.dart';
 
 /// [AccountRepository] of the demonstration: the account in memory that the
 /// sign-in and the sign-up filled, or the person of the V2 screens when the
-/// session came from the demonstration panel. Nothing is deleted.
+/// session came from the demonstration panel. The code that confirms the
+/// deletion is `123456`, as at the sign-in; even then nothing is deleted.
 class DemoAccountRepository implements AccountRepository {
   DemoAccountRepository(this._demo);
 
@@ -78,11 +79,26 @@ class DemoAccountRepository implements AccountRepository {
           () => AccountDeletionSummary(
             firstName: _account.name.firstName,
             upcomingAppointments: _upcomingAppointments,
+            email: _account.email,
           ),
         ),
       );
 
   @override
-  Future<Result<AccountDeletion>> deleteAccount() async =>
-      _withAccount(await _demo.respond(() => AccountDeletion.simulated));
+  Future<Result<void>> requestDeletionCode() async =>
+      _withAccount(await _demo.respond(() {}));
+
+  @override
+  Future<Result<AccountDeletion>> deleteAccount({required String code}) async {
+    final checked = _withAccount(
+      await _demo.respond(() => code == DemoData.signInCode),
+    );
+    return switch (checked) {
+      Success(value: true) => const Success(AccountDeletion.simulated),
+      Success() => const Failure(
+        ValidationFailure(field: 'code', reason: ValidationReason.invalidCode),
+      ),
+      Failure(:final failure) => Failure(failure),
+    };
+  }
 }

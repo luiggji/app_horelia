@@ -4,8 +4,8 @@ import 'package:horelia_cliente/features/profile/domain/repositories/account_rep
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
-/// Excluir a sua conta (CLI-64): says what happens, then asks for the
-/// confirmation.
+/// Excluir a sua conta (CLI-64): says what happens before the final sheet
+/// asks for the code that confirms it.
 class DeleteAccountViewModel extends Cubit<DeleteAccountState> {
   DeleteAccountViewModel(this._accounts)
     : super(const DeleteAccountState.initial());
@@ -23,23 +23,16 @@ class DeleteAccountViewModel extends Cubit<DeleteAccountState> {
     });
   }
 
-  /// "Excluir minha conta", after she confirmed she understands.
-  Future<void> confirm() async {
+  /// How the final sheet ended (FR-028): the account is gone, or this
+  /// build only demonstrates the screens and nothing was deleted.
+  void finish(AccountDeletion deletion) {
     final current = state;
-    if (current is! DeleteAccountReady || current.deleting) return;
-    emit(DeleteAccountState.ready(current.summary, deleting: true));
-    final result = await _accounts.deleteAccount();
-    if (isClosed) return;
-    emit(switch (result) {
-      Success(value: AccountDeletion.deleted) =>
-        const DeleteAccountState.deleted(),
-      Success(value: AccountDeletion.simulated) => DeleteAccountState.ready(
+    if (isClosed || current is! DeleteAccountReady) return;
+    emit(switch (deletion) {
+      AccountDeletion.deleted => const DeleteAccountState.deleted(),
+      AccountDeletion.simulated => DeleteAccountState.ready(
         current.summary,
         simulated: true,
-      ),
-      Failure(:final failure) => DeleteAccountState.ready(
-        current.summary,
-        deleteFailure: failure,
       ),
     });
   }

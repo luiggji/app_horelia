@@ -129,12 +129,12 @@ return deleted(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( AccountDeletionSummary summary,  bool deleting,  bool simulated,  AppFailure? deleteFailure)?  ready,TResult Function( AppFailure failure)?  failure,TResult Function()?  deleted,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( AccountDeletionSummary summary,  bool simulated)?  ready,TResult Function( AppFailure failure)?  failure,TResult Function()?  deleted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case DeleteAccountInitial() when initial != null:
 return initial();case DeleteAccountLoading() when loading != null:
 return loading();case DeleteAccountReady() when ready != null:
-return ready(_that.summary,_that.deleting,_that.simulated,_that.deleteFailure);case DeleteAccountFailure() when failure != null:
+return ready(_that.summary,_that.simulated);case DeleteAccountFailure() when failure != null:
 return failure(_that.failure);case DeleteAccountDeleted() when deleted != null:
 return deleted();case _:
   return orElse();
@@ -154,12 +154,12 @@ return deleted();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( AccountDeletionSummary summary,  bool deleting,  bool simulated,  AppFailure? deleteFailure)  ready,required TResult Function( AppFailure failure)  failure,required TResult Function()  deleted,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( AccountDeletionSummary summary,  bool simulated)  ready,required TResult Function( AppFailure failure)  failure,required TResult Function()  deleted,}) {final _that = this;
 switch (_that) {
 case DeleteAccountInitial():
 return initial();case DeleteAccountLoading():
 return loading();case DeleteAccountReady():
-return ready(_that.summary,_that.deleting,_that.simulated,_that.deleteFailure);case DeleteAccountFailure():
+return ready(_that.summary,_that.simulated);case DeleteAccountFailure():
 return failure(_that.failure);case DeleteAccountDeleted():
 return deleted();}
 }
@@ -175,12 +175,12 @@ return deleted();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( AccountDeletionSummary summary,  bool deleting,  bool simulated,  AppFailure? deleteFailure)?  ready,TResult? Function( AppFailure failure)?  failure,TResult? Function()?  deleted,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( AccountDeletionSummary summary,  bool simulated)?  ready,TResult? Function( AppFailure failure)?  failure,TResult? Function()?  deleted,}) {final _that = this;
 switch (_that) {
 case DeleteAccountInitial() when initial != null:
 return initial();case DeleteAccountLoading() when loading != null:
 return loading();case DeleteAccountReady() when ready != null:
-return ready(_that.summary,_that.deleting,_that.simulated,_that.deleteFailure);case DeleteAccountFailure() when failure != null:
+return ready(_that.summary,_that.simulated);case DeleteAccountFailure() when failure != null:
 return failure(_that.failure);case DeleteAccountDeleted() when deleted != null:
 return deleted();case _:
   return null;
@@ -258,13 +258,11 @@ String toString() {
 
 
 class DeleteAccountReady implements DeleteAccountState {
-  const DeleteAccountReady(this.summary, {this.deleting = false, this.simulated = false, this.deleteFailure});
+  const DeleteAccountReady(this.summary, {this.simulated = false});
   
 
  final  AccountDeletionSummary summary;
-@JsonKey() final  bool deleting;
 @JsonKey() final  bool simulated;
- final  AppFailure? deleteFailure;
 
 /// Create a copy of DeleteAccountState
 /// with the given fields replaced by the non-null parameter values.
@@ -276,18 +274,18 @@ $DeleteAccountReadyCopyWith<DeleteAccountReady> get copyWith => _$DeleteAccountR
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteAccountReady&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.deleting, deleting) || other.deleting == deleting)&&(identical(other.simulated, simulated) || other.simulated == simulated)&&(identical(other.deleteFailure, deleteFailure) || other.deleteFailure == deleteFailure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteAccountReady&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.simulated, simulated) || other.simulated == simulated));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,summary,deleting,simulated,deleteFailure);
+    return Object.hash(runtimeType,summary,simulated);
 }
 
 @override
 String toString() {
-    return 'DeleteAccountState.ready(summary: $summary, deleting: $deleting, simulated: $simulated, deleteFailure: $deleteFailure)';
+    return 'DeleteAccountState.ready(summary: $summary, simulated: $simulated)';
 }
 
 
@@ -298,7 +296,7 @@ abstract mixin class $DeleteAccountReadyCopyWith<$Res> implements $DeleteAccount
   factory $DeleteAccountReadyCopyWith(DeleteAccountReady value, $Res Function(DeleteAccountReady) _then) = _$DeleteAccountReadyCopyWithImpl;
 @useResult
 $Res call({
- AccountDeletionSummary summary, bool deleting, bool simulated, AppFailure? deleteFailure
+ AccountDeletionSummary summary, bool simulated
 });
 
 
@@ -315,13 +313,11 @@ class _$DeleteAccountReadyCopyWithImpl<$Res>
 
 /// Create a copy of DeleteAccountState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? summary = null,Object? deleting = null,Object? simulated = null,Object? deleteFailure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? summary = null,Object? simulated = null,}) {
   return _then(DeleteAccountReady(
 null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
-as AccountDeletionSummary,deleting: null == deleting ? _self.deleting : deleting // ignore: cast_nullable_to_non_nullable
-as bool,simulated: null == simulated ? _self.simulated : simulated // ignore: cast_nullable_to_non_nullable
-as bool,deleteFailure: freezed == deleteFailure ? _self.deleteFailure : deleteFailure // ignore: cast_nullable_to_non_nullable
-as AppFailure?,
+as AccountDeletionSummary,simulated: null == simulated ? _self.simulated : simulated // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

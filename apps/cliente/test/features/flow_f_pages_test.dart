@@ -17,6 +17,8 @@ import 'package:horelia_cliente/features/profile/ui/view_models/account_state.da
 import 'package:horelia_cliente/features/profile/ui/view_models/account_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_view_model.dart';
+import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmation_state.dart';
+import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmation_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/privacy_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/privacy_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/profile_state.dart';
@@ -25,6 +27,7 @@ import 'package:horelia_cliente/features/profile/ui/views/account_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/delete_account_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/privacy_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_view.dart';
+import 'package:horelia_cliente/features/profile/ui/widgets/delete_confirmation_sheet.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -51,6 +54,9 @@ class _Privacy extends MockCubit<PrivacyState> implements PrivacyViewModel;
 class _DeleteAccount extends MockCubit<DeleteAccountState>
     implements DeleteAccountViewModel;
 
+class _DeleteConfirmation extends MockCubit<DeleteConfirmationState>
+    implements DeleteConfirmationViewModel;
+
 /// 10:00 of a Friday in Santo Antônio da Platina.
 final Clock _clock = FixedClock(nowUtc);
 
@@ -62,6 +68,14 @@ C _showing<C extends MockCubit<Object?>>(C cubit, Object? state) {
 
 Widget _provide<C extends Cubit<Object?>>(Object cubit, Widget child) =>
     BlocProvider<C>.value(value: cubit as C, child: child);
+
+/// [sheet] at the bottom of a darkened screen, as the sheet shows it.
+Widget _sheet(Widget sheet) => Scaffold(
+  backgroundColor: HoreliaColors.light.scrim,
+  body: Align(alignment: Alignment.bottomCenter, child: sheet),
+);
+
+Finder get _editable => find.byType(EditableText);
 
 /// [child] above the bottom bar, as a tab of the app.
 Widget _tab(AppTab tab, Widget child) => Scaffold(
@@ -93,6 +107,13 @@ void main() {
         _showing(_Notifications(), state),
         NotificationsContent(clock: _clock),
       );
+
+  Widget confirmation(DeleteConfirmationState state) => _sheet(
+    _provide<DeleteConfirmationViewModel>(
+      _showing(_DeleteConfirmation(), state),
+      const DeleteConfirmationSheet(summary: marinaDeletion),
+    ),
+  );
 
   Widget profile(ProfileState state) => _tab(
     AppTab.profile,
@@ -173,6 +194,35 @@ void main() {
         ),
         const DeleteAccountContent(understood: true),
       ),
+    );
+
+    // The final sheet of the deletion (FR-028, no board): compared with
+    // CLI-64 and with the code screen (CLI-04), whose pieces it reuses.
+    pageGolden(
+      'cli_64_delete_confirmation',
+      page: () => confirmation(
+        const DeleteConfirmationState.typing(secondsToResend: 45),
+      ),
+    );
+    pageGolden(
+      'cli_64_delete_confirmation_filled',
+      page: () => confirmation(
+        const DeleteConfirmationState.typing(secondsToResend: 32),
+      ),
+      before: (tester) async {
+        await tester.enterText(_editable, '123456');
+        FocusManager.instance.primaryFocus?.unfocus();
+      },
+    );
+    pageGolden(
+      'cli_64_delete_confirmation_error',
+      page: () => confirmation(
+        const DeleteConfirmationState.wrongCode(secondsToResend: 0),
+      ),
+      before: (tester) async {
+        await tester.enterText(_editable, '654321');
+        FocusManager.instance.primaryFocus?.unfocus();
+      },
     );
   });
 

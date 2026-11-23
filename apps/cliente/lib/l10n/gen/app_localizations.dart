@@ -3580,6 +3580,36 @@ abstract class AppLocalizations {
   /// **'Nada foi apagado. Tente de novo.'**
   String get deleteAccountFailedMessage;
 
+  /// Folha final da exclusão da conta (FR-028), sobre a CLI-64.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir a sua conta?'**
+  String get deleteConfirmTitle;
+
+  /// Folha final da exclusão da conta (FR-028): o que acontece, em uma linha.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Os seus dados são apagados e não podem ser recuperados.} =1{O seu horário marcado é cancelado, e os seus dados não podem ser recuperados.} other{Os seus {count} horários marcados são cancelados, e os seus dados não podem ser recuperados.}}'**
+  String deleteConfirmMessage(int count);
+
+  /// Folha final da exclusão da conta (FR-028). Seguido do e-mail da conta, em destaque, e de um ponto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para confirmar, digite o código de 6 dígitos que enviamos para'**
+  String get deleteConfirmCodeSentTo;
+
+  /// Folha final da exclusão da conta (FR-028), enquanto o código vai para o e-mail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviando o código…'**
+  String get deleteConfirmSending;
+
+  /// Folha final da exclusão da conta (FR-028): o botão vermelho, que só funciona com os 6 dígitos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sim, excluir'**
+  String get deleteConfirmAction;
+
   /// Agendar com uma profissional sem serviço escolhido: título da escolha do serviço.
   ///
   /// In pt, this message translates to:

@@ -310,7 +310,9 @@ mixin _$AccountDeletionSummary {
 
 /// Her first name, for the goodbye.
  String get firstName;/// The appointments still ahead, which are cancelled with the account.
- int get upcomingAppointments;
+ int get upcomingAppointments;/// The e-mail of the account, where the code that confirms the deletion
+/// goes (FR-028).
+ String get email;
 /// Create a copy of AccountDeletionSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -322,20 +324,20 @@ $AccountDeletionSummaryCopyWith<AccountDeletionSummary> get copyWith => _$Accoun
 @override
 bool operator ==(Object other) {
   final _this = this as AccountDeletionSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountDeletionSummary&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.upcomingAppointments, _this.upcomingAppointments) || other.upcomingAppointments == _this.upcomingAppointments));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountDeletionSummary&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.upcomingAppointments, _this.upcomingAppointments) || other.upcomingAppointments == _this.upcomingAppointments)&&(identical(other.email, _this.email) || other.email == _this.email));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AccountDeletionSummary;
-  return Object.hash(runtimeType,_this.firstName,_this.upcomingAppointments);
+  return Object.hash(runtimeType,_this.firstName,_this.upcomingAppointments,_this.email);
 }
 
 @override
 String toString() {
   final _this = this as AccountDeletionSummary;
-  return 'AccountDeletionSummary(firstName: ${_this.firstName}, upcomingAppointments: ${_this.upcomingAppointments})';
+  return 'AccountDeletionSummary(firstName: ${_this.firstName}, upcomingAppointments: ${_this.upcomingAppointments}, email: ${_this.email})';
 }
 
 
@@ -346,7 +348,7 @@ abstract mixin class $AccountDeletionSummaryCopyWith<$Res>  {
   factory $AccountDeletionSummaryCopyWith(AccountDeletionSummary value, $Res Function(AccountDeletionSummary) _then) = _$AccountDeletionSummaryCopyWithImpl;
 @useResult
 $Res call({
- String firstName, int upcomingAppointments
+ String firstName, int upcomingAppointments, String email
 });
 
 
@@ -363,11 +365,12 @@ class _$AccountDeletionSummaryCopyWithImpl<$Res>
 
 /// Create a copy of AccountDeletionSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? firstName = null,Object? upcomingAppointments = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? firstName = null,Object? upcomingAppointments = null,Object? email = null,}) {
   return _then(AccountDeletionSummary(
 firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String,upcomingAppointments: null == upcomingAppointments ? _self.upcomingAppointments : upcomingAppointments // ignore: cast_nullable_to_non_nullable
-as int,
+as int,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -452,10 +455,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String firstName,  int upcomingAppointments)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String firstName,  int upcomingAppointments,  String email)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AccountDeletionSummary() when $default != null:
-return $default(_that.firstName,_that.upcomingAppointments);case _:
+return $default(_that.firstName,_that.upcomingAppointments,_that.email);case _:
   return orElse();
 
 }
@@ -473,10 +476,10 @@ return $default(_that.firstName,_that.upcomingAppointments);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String firstName,  int upcomingAppointments)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String firstName,  int upcomingAppointments,  String email)  $default,) {final _that = this;
 switch (_that) {
 case _AccountDeletionSummary():
-return $default(_that.firstName,_that.upcomingAppointments);case _:
+return $default(_that.firstName,_that.upcomingAppointments,_that.email);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -493,10 +496,10 @@ return $default(_that.firstName,_that.upcomingAppointments);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String firstName,  int upcomingAppointments)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String firstName,  int upcomingAppointments,  String email)?  $default,) {final _that = this;
 switch (_that) {
 case _AccountDeletionSummary() when $default != null:
-return $default(_that.firstName,_that.upcomingAppointments);case _:
+return $default(_that.firstName,_that.upcomingAppointments,_that.email);case _:
   return null;
 
 }
@@ -508,13 +511,16 @@ return $default(_that.firstName,_that.upcomingAppointments);case _:
 
 
 class _AccountDeletionSummary implements AccountDeletionSummary {
-  const _AccountDeletionSummary({required this.firstName, required this.upcomingAppointments});
+  const _AccountDeletionSummary({required this.firstName, required this.upcomingAppointments, required this.email});
   
 
 /// Her first name, for the goodbye.
 @override final  String firstName;
 /// The appointments still ahead, which are cancelled with the account.
 @override final  int upcomingAppointments;
+/// The e-mail of the account, where the code that confirms the deletion
+/// goes (FR-028).
+@override final  String email;
 
 /// Create a copy of AccountDeletionSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -526,18 +532,18 @@ _$AccountDeletionSummaryCopyWith<_AccountDeletionSummary> get copyWith => __$Acc
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountDeletionSummary&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.upcomingAppointments, upcomingAppointments) || other.upcomingAppointments == upcomingAppointments));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountDeletionSummary&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.upcomingAppointments, upcomingAppointments) || other.upcomingAppointments == upcomingAppointments)&&(identical(other.email, email) || other.email == email));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,firstName,upcomingAppointments);
+    return Object.hash(runtimeType,firstName,upcomingAppointments,email);
 }
 
 @override
 String toString() {
-    return 'AccountDeletionSummary(firstName: $firstName, upcomingAppointments: $upcomingAppointments)';
+    return 'AccountDeletionSummary(firstName: $firstName, upcomingAppointments: $upcomingAppointments, email: $email)';
 }
 
 
@@ -548,7 +554,7 @@ abstract mixin class _$AccountDeletionSummaryCopyWith<$Res> implements $AccountD
   factory _$AccountDeletionSummaryCopyWith(_AccountDeletionSummary value, $Res Function(_AccountDeletionSummary) _then) = __$AccountDeletionSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- String firstName, int upcomingAppointments
+ String firstName, int upcomingAppointments, String email
 });
 
 
@@ -565,11 +571,12 @@ class __$AccountDeletionSummaryCopyWithImpl<$Res>
 
 /// Create a copy of AccountDeletionSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? firstName = null,Object? upcomingAppointments = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? firstName = null,Object? upcomingAppointments = null,Object? email = null,}) {
   return _then(_AccountDeletionSummary(
 firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String,upcomingAppointments: null == upcomingAppointments ? _self.upcomingAppointments : upcomingAppointments // ignore: cast_nullable_to_non_nullable
-as int,
+as int,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

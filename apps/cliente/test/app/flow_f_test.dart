@@ -5,6 +5,7 @@ import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/shell/coming_soon_view.dart';
+import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
@@ -313,6 +314,23 @@ void main() {
 
     await tap(tester, find.byType(HCheckbox));
     await tap(tester, find.widgetWithText(HButton, l10n.deleteAccountAction));
+    // The final sheet asks for the code sent to her e-mail: a wrong one
+    // deletes nothing; the one of the demonstration goes on.
+    expect(find.text(l10n.deleteConfirmTitle), findsOneWidget);
+    expect(
+      find.text(
+        '${l10n.deleteConfirmCodeSentTo} ${DemoData.email}.',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(EditableText), '654321');
+    await tap(tester, find.text(l10n.deleteConfirmAction));
+    expect(find.text(l10n.codeError), findsOneWidget);
+    await tester.enterText(find.byType(EditableText), DemoData.signInCode);
+    await tap(tester, find.text(l10n.deleteConfirmAction));
+
+    expect(find.text(l10n.deleteConfirmTitle), findsNothing);
     expect(find.byType(HAlert), findsOneWidget);
     expect(
       find.text(l10n.deleteAccountDemoMessage, findRichText: true),

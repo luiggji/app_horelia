@@ -17,7 +17,15 @@ abstract interface class AccountRepository {
   /// What deleting the account undoes, to say it before the confirmation.
   Future<Result<AccountDeletionSummary>> deletionSummary();
 
-  /// Deletes the account: the personal data is erased and the records the
-  /// law asks for are kept without it (`CLAUDE.md`, section 13).
-  Future<Result<AccountDeletion>> deleteAccount();
+  /// Sends a six-digit code to the e-mail of the account, which confirms the
+  /// deletion also for who signs in with Google or Apple (FR-028). A new code
+  /// replaces the one before.
+  Future<Result<void>> requestDeletionCode();
+
+  /// Checks [code] and deletes the account: the personal data is erased and
+  /// the records the law asks for are kept without it (`CLAUDE.md`, section
+  /// 13). A wrong or expired code fails with
+  /// `ValidationFailure(field: 'code', reason: invalidCode)`, and then, as on
+  /// any failure, nothing is deleted.
+  Future<Result<AccountDeletion>> deleteAccount({required String code});
 }

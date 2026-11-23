@@ -2860,6 +2860,31 @@
   "@deleteAccountFailedMessage": {
     "description": "CLI-64, aviso de erro."
   },
+  "deleteConfirmTitle": "Excluir a sua conta?",
+  "@deleteConfirmTitle": {
+    "description": "Folha final da exclusão da conta (FR-028), sobre a CLI-64."
+  },
+  "deleteConfirmMessage": "{count, plural, =0{Os seus dados são apagados e não podem ser recuperados.} =1{O seu horário marcado é cancelado, e os seus dados não podem ser recuperados.} other{Os seus {count} horários marcados são cancelados, e os seus dados não podem ser recuperados.}}",
+  "@deleteConfirmMessage": {
+    "description": "Folha final da exclusão da conta (FR-028): o que acontece, em uma linha.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteConfirmCodeSentTo": "Para confirmar, digite o código de 6 dígitos que enviamos para",
+  "@deleteConfirmCodeSentTo": {
+    "description": "Folha final da exclusão da conta (FR-028). Seguido do e-mail da conta, em destaque, e de um ponto."
+  },
+  "deleteConfirmSending": "Enviando o código…",
+  "@deleteConfirmSending": {
+    "description": "Folha final da exclusão da conta (FR-028), enquanto o código vai para o e-mail."
+  },
+  "deleteConfirmAction": "Sim, excluir",
+  "@deleteConfirmAction": {
+    "description": "Folha final da exclusão da conta (FR-028): o botão vermelho, que só funciona com os 6 dígitos."
+  },
   "bookingPickServiceTitle": "Qual serviço?",
   "@bookingPickServiceTitle": {
     "description": "Agendar com uma profissional sem serviço escolhido: título da escolha do serviço."

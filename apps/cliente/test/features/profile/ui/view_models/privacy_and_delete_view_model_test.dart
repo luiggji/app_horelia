@@ -119,63 +119,36 @@ void main() {
     );
 
     blocTest<DeleteAccountViewModel, DeleteAccountState>(
-      'deletes the account',
-      setUp: () =>
-          when(() => accounts.deleteAccount())
-              .thenAnswer((_) async => const Success(AccountDeletion.deleted)),
+      'the account deleted in the final sheet leaves the screen',
       build: build,
       seed: () => const DeleteAccountState.ready(marinaDeletion),
-      act: (viewModel) => viewModel.confirm(),
-      expect: () => const [
-        DeleteAccountState.ready(marinaDeletion, deleting: true),
-        DeleteAccountState.deleted(),
-      ],
+      act: (viewModel) => viewModel.finish(AccountDeletion.deleted),
+      expect: () => const [DeleteAccountState.deleted()],
     );
 
     blocTest<DeleteAccountViewModel, DeleteAccountState>(
       'says that nothing was deleted in the demonstration',
-      setUp: () => when(() => accounts.deleteAccount())
-          .thenAnswer((_) async => const Success(AccountDeletion.simulated)),
       build: build,
       seed: () => const DeleteAccountState.ready(marinaDeletion),
-      act: (viewModel) => viewModel.confirm(),
+      act: (viewModel) => viewModel.finish(AccountDeletion.simulated),
       expect: () => const [
-        DeleteAccountState.ready(marinaDeletion, deleting: true),
         DeleteAccountState.ready(marinaDeletion, simulated: true),
       ],
     );
 
     blocTest<DeleteAccountViewModel, DeleteAccountState>(
-      'says when it could not be deleted',
-      setUp: () =>
-          when(() => accounts.deleteAccount())
-              .thenAnswer((_) async => const Failure(NetworkFailure())),
+      'ignores an answer before what happens is on screen',
       build: build,
-      seed: () => const DeleteAccountState.ready(marinaDeletion),
-      act: (viewModel) => viewModel.confirm(),
-      expect: () => const [
-        DeleteAccountState.ready(marinaDeletion, deleting: true),
-        DeleteAccountState.ready(
-          marinaDeletion,
-          deleteFailure: NetworkFailure(),
-        ),
-      ],
+      act: (viewModel) => viewModel.finish(AccountDeletion.deleted),
+      expect: () => const <DeleteAccountState>[],
     );
 
-    blocTest<DeleteAccountViewModel, DeleteAccountState>(
-      'waits for what happens to be on screen, and deletes once',
-      build: build,
-      act: (viewModel) async {
-        await viewModel.confirm();
-        viewModel.emit(
-          const DeleteAccountState.ready(marinaDeletion, deleting: true),
-        );
-        await viewModel.confirm();
-      },
-      expect: () => const [
-        DeleteAccountState.ready(marinaDeletion, deleting: true),
-      ],
-      verify: (_) => verifyNever(() => accounts.deleteAccount()),
-    );
+    test('ignores an answer after the screen closed', () async {
+      final viewModel = build()
+        ..emit(const DeleteAccountState.ready(marinaDeletion));
+      await viewModel.close();
+
+      expect(() => viewModel.finish(AccountDeletion.deleted), returnsNormally);
+    });
   });
 }

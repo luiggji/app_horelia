@@ -6,6 +6,8 @@ import 'package:horelia_cliente/app/text/marked_text.dart';
 import 'package:horelia_cliente/features/profile/domain/entities/account.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_view_model.dart';
+import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmation_state.dart';
+import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmation_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/privacy_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/privacy_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/views/delete_account_view.dart';
@@ -24,7 +26,12 @@ class _MockPrivacyViewModel extends MockCubit<PrivacyState>
 class _MockDeleteAccountViewModel extends MockCubit<DeleteAccountState>
     implements DeleteAccountViewModel;
 
+class _MockDeleteConfirmationViewModel
+    extends MockCubit<DeleteConfirmationState>
+    implements DeleteConfirmationViewModel;
+
 void main() {
+  setUpAll(() => registerFallbackValue(AccountDeletion.deleted));
   tearDown(getIt.reset);
 
   Future<void> tapText(WidgetTester tester, String text) async {
@@ -144,15 +151,30 @@ void main() {
 
   group('Excluir a sua conta', () {
     late _MockDeleteAccountViewModel viewModel;
+    late _MockDeleteConfirmationViewModel confirmation;
 
     setUp(() {
       viewModel = _MockDeleteAccountViewModel();
       when(() => viewModel.state)
           .thenReturn(const DeleteAccountState.ready(marinaDeletion));
       when(() => viewModel.load()).thenAnswer((_) async {});
-      when(() => viewModel.confirm()).thenAnswer((_) async {});
       getIt.registerFactory<DeleteAccountViewModel>(() => viewModel);
+      confirmation = _MockDeleteConfirmationViewModel();
+      when(
+        () => confirmation.state,
+      ).thenReturn(const DeleteConfirmationState.typing(secondsToResend: 45));
+      when(() => confirmation.start()).thenAnswer((_) async {});
+      getIt.registerFactory<DeleteConfirmationViewModel>(() => confirmation);
     });
+
+    Finder sheetTitle() => find.text(l10n.deleteConfirmTitle);
+
+    Future<void> markAndDelete(WidgetTester tester) async {
+      await tester.tap(find.byType(HCheckbox));
+      await tester.pump();
+      await tester.tap(find.text(l10n.deleteAccountAction));
+      await tester.pumpAndSettle();
+    }
 
     testWidgets('loads on opening and shows the skeleton meanwhile', (
       tester,
@@ -203,6 +225,7 @@ void main() {
             AccountDeletionSummary(
               firstName: 'Marina',
               upcomingAppointments: count,
+              email: 'marina@email.com',
             ),
           ),
         );
@@ -212,13 +235,14 @@ void main() {
       }
     });
 
-    testWidgets('the red button only works after she marks the box', (
+    testWidgets('the red button only opens the final sheet once marked', (
       tester,
     ) async {
       await tester.pumpRouted(const DeleteAccountView());
 
       await tester.tap(find.text(l10n.deleteAccountAction));
-      verifyNever(() => viewModel.confirm());
+      await tester.pumpAndSettle();
+      expect(sheetTitle(), findsNothing);
 
       // Tapping the sentence marks the box too.
       await tester.tap(find.text(l10n.deleteAccountUnderstand));
@@ -230,27 +254,69 @@ void main() {
       await tester.tap(find.byType(HCheckbox));
       await tester.pump();
       await tester.tap(find.text(l10n.deleteAccountAction));
-      verifyNever(() => viewModel.confirm());
+      await tester.pumpAndSettle();
+      expect(sheetTitle(), findsNothing);
 
-      await tester.tap(find.byType(HCheckbox));
-      await tester.pump();
-      await tester.tap(find.text(l10n.deleteAccountAction));
-      verify(() => viewModel.confirm()).called(1);
+      await markAndDelete(tester);
+      expect(sheetTitle(), findsOneWidget);
+      verify(() => confirmation.start()).called(1);
     });
 
-    testWidgets('while deleting, nothing else answers', (tester) async {
-      when(() => viewModel.state).thenReturn(
-        const DeleteAccountState.ready(marinaDeletion, deleting: true),
-      );
-      final router = await tester.pumpRouted(const DeleteAccountView());
+    testWidgets('a double tap opens a single sheet', (tester) async {
+      await tester.pumpRouted(const DeleteAccountView());
+      await tester.tap(find.byType(HCheckbox));
+      await tester.pump();
 
-      expect(find.text(l10n.deleteAccountDeleting), findsOneWidget);
-      await tester.tap(find.text(l10n.deleteAccountKeep));
-      await tester.tap(find.text(l10n.deleteAccountUnderstand));
+      final button = find.widgetWithText(HButton, l10n.deleteAccountAction);
+      tester.widget<HButton>(button).onPressed!();
+      tester.widget<HButton>(button).onPressed!();
       await tester.pumpAndSettle();
 
+      expect(sheetTitle(), findsOneWidget);
+      verify(() => confirmation.start()).called(1);
+    });
+
+    testWidgets('keeping the account in the sheet changes nothing', (
+      tester,
+    ) async {
+      final router = await tester.pumpRouted(const DeleteAccountView());
+      await markAndDelete(tester);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(l10n.deleteAccountKeep),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(sheetTitle(), findsNothing);
+      // Still on the screen, as it was.
       expect(router.uri.path, '/start');
-      verifyNever(() => viewModel.confirm());
+      expect(find.text(l10n.deleteAccountTitle), findsOneWidget);
+      verifyNever(() => viewModel.finish(any()));
+
+      // It can be opened again.
+      await tester.tap(find.text(l10n.deleteAccountAction));
+      await tester.pumpAndSettle();
+      expect(sheetTitle(), findsOneWidget);
+    });
+
+    testWidgets('hands how the sheet ended to the screen', (tester) async {
+      whenListen(
+        confirmation,
+        Stream.fromIterable([
+          const DeleteConfirmationState.done(AccountDeletion.simulated),
+        ]),
+        initialState: const DeleteConfirmationState.deleting(
+          secondsToResend: 0,
+        ),
+      );
+      await tester.pumpRouted(const DeleteAccountView());
+      await markAndDelete(tester);
+
+      expect(sheetTitle(), findsNothing);
+      verify(() => viewModel.finish(AccountDeletion.simulated)).called(1);
     });
 
     testWidgets('in the demonstration, says that nothing was deleted', (
@@ -271,36 +337,13 @@ void main() {
       );
     });
 
-    testWidgets('says when the account could not be deleted', (tester) async {
-      when(() => viewModel.state).thenReturn(
-        const DeleteAccountState.ready(
-          marinaDeletion,
-          deleteFailure: NetworkFailure(),
-        ),
-      );
-      await tester.pumpRouted(const DeleteAccountView());
-
-      expect(
-        tester.getSemantics(find.byType(HAlert)),
-        isSemantics(
-          label:
-              '${l10n.deleteAccountFailedLead} '
-              '${l10n.deleteAccountFailedMessage}',
-          isLiveRegion: true,
-        ),
-      );
-    });
-
     testWidgets('deleted, goes back to the first screen of the app', (
       tester,
     ) async {
       whenListen(
         viewModel,
         Stream.fromIterable([const DeleteAccountState.deleted()]),
-        initialState: const DeleteAccountState.ready(
-          marinaDeletion,
-          deleting: true,
-        ),
+        initialState: const DeleteAccountState.ready(marinaDeletion),
       );
       await tester.pumpRouted(const DeleteAccountView());
       await tester.pumpAndSettle();

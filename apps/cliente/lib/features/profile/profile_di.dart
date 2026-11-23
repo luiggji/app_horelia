@@ -4,6 +4,7 @@ import 'package:horelia_cliente/features/profile/data/repositories/demo_account_
 import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/account_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_view_model.dart';
+import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmation_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/privacy_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/profile_view_model.dart';
 
@@ -23,5 +24,8 @@ void registerProfileFeature(GetIt getIt) {
     ..registerFactory<PrivacyViewModel>(() => PrivacyViewModel(getIt()))
     ..registerFactory<DeleteAccountViewModel>(
       () => DeleteAccountViewModel(getIt()),
+    )
+    ..registerFactory<DeleteConfirmationViewModel>(
+      () => DeleteConfirmationViewModel(getIt()),
     );
 }

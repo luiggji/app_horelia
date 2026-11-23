@@ -131,4 +131,5 @@ final Account marina = Account(
 const AccountDeletionSummary marinaDeletion = AccountDeletionSummary(
   firstName: 'Marina',
   upcomingAppointments: 2,
+  email: 'marina@email.com',
 );

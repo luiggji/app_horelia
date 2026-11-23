@@ -2353,6 +2353,32 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteAccountFailedMessage => 'Nada foi apagado. Tente de novo.';
 
   @override
+  String get deleteConfirmTitle => 'Excluir a sua conta?';
+
+  @override
+  String deleteConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Os seus $count horários marcados são cancelados, e os seus dados não podem ser recuperados.',
+      one: 'O seu horário marcado é cancelado, e os seus dados não podem ser recuperados.',
+      zero: 'Os seus dados são apagados e não podem ser recuperados.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteConfirmCodeSentTo =>
+      'Para confirmar, digite o código de 6 dígitos que enviamos para';
+
+  @override
+  String get deleteConfirmSending => 'Enviando o código…';
+
+  @override
+  String get deleteConfirmAction => 'Sim, excluir';
+
+  @override
   String get bookingPickServiceTitle => 'Qual serviço?';
 
   @override

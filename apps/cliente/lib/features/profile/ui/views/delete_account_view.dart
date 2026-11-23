@@ -10,12 +10,14 @@ import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_view_model.dart';
+import 'package:horelia_cliente/features/profile/ui/widgets/delete_confirmation_sheet.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
 /// Excluir a sua conta (CLI-64): what happens, said before the
 /// confirmation. The red button only works after she marks that she
-/// understands; "Manter minha conta" is the way out.
+/// understands, and opens the final sheet that asks for the code sent to
+/// her e-mail (FR-028); "Manter minha conta" is the way out.
 class DeleteAccountView extends StatelessWidget {
   const DeleteAccountView({super.key});
 
@@ -44,8 +46,20 @@ class DeleteAccountContent extends StatefulWidget {
 class _DeleteAccountContentState extends State<DeleteAccountContent> {
   late bool _understood = widget.understood;
 
+  /// The final sheet is open: a second tap does not open another one.
+  bool _confirming = false;
+
   void _close() =>
       context.canPop() ? context.pop() : const ProfileRoute().go(context);
+
+  Future<void> _confirm(DeleteAccountReady state) async {
+    if (_confirming) return;
+    _confirming = true;
+    final viewModel = context.read<DeleteAccountViewModel>();
+    final deletion = await showDeleteConfirmation(context, state.summary);
+    _confirming = false;
+    if (deletion != null) viewModel.finish(deletion);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +71,6 @@ class _DeleteAccountContentState extends State<DeleteAccountContent> {
       builder: (context, state) {
         final viewModel = context.read<DeleteAccountViewModel>();
         final ready = state is DeleteAccountReady ? state : null;
-        final deleting = ready?.deleting ?? false;
         return Scaffold(
           appBar: _BackBar(label: l10n.back, onBack: _close),
           body: switch (state) {
@@ -82,18 +95,15 @@ class _DeleteAccountContentState extends State<DeleteAccountContent> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           HButton.primary(
-                            label: deleting
-                                ? l10n.deleteAccountDeleting
-                                : l10n.deleteAccountAction,
+                            label: l10n.deleteAccountAction,
                             danger: true,
-                            loading: deleting,
                             onPressed: _understood
-                                ? () => unawaited(viewModel.confirm())
+                                ? () => unawaited(_confirm(ready))
                                 : null,
                           ),
                           HButton.text(
                             label: l10n.deleteAccountKeep,
-                            onPressed: deleting ? null : _close,
+                            onPressed: _close,
                           ),
                         ],
                       ),
@@ -176,24 +186,13 @@ class _DeleteAccountContentState extends State<DeleteAccountContent> {
         _Understand(
           value: _understood,
           label: l10n.deleteAccountUnderstand,
-          onChanged: state.deleting
-              ? null
-              : (value) => setState(() => _understood = value),
+          onChanged: (value) => setState(() => _understood = value),
         ),
         if (state.simulated) ...[
           const SizedBox(height: HoreliaSpacing.s8),
           HAlert(
             lead: l10n.deleteAccountDemoLead,
             message: l10n.deleteAccountDemoMessage,
-            announce: true,
-          ),
-        ],
-        if (state.deleteFailure != null) ...[
-          const SizedBox(height: HoreliaSpacing.s8),
-          HAlert(
-            tone: HAlertTone.error,
-            lead: l10n.deleteAccountFailedLead,
-            message: l10n.deleteAccountFailedMessage,
             announce: true,
           ),
         ],
@@ -244,7 +243,7 @@ class _Understand extends StatelessWidget {
 
   final bool value;
   final String label;
-  final ValueChanged<bool>? onChanged;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -261,7 +260,7 @@ class _Understand extends StatelessWidget {
             child: ExcludeSemantics(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: onChanged == null ? null : () => onChanged!(!value),
+                onTap: () => onChanged(!value),
                 child: Text(
                   label,
                   style: HoreliaTextStyles.bodyLg.copyWith(color: colors.ink),
