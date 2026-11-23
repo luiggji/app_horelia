@@ -3025,7 +3025,7 @@ abstract class AppLocalizations {
   /// CLI-36, aviso rápido depois de entrar.
   ///
   /// In pt, this message translates to:
-  /// **'Pronto: você está na lista de espera.'**
+  /// **'Você está na lista de espera.'**
   String get waitlistJoined;
 
   /// CLI-36, aviso de erro.

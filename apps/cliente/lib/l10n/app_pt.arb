@@ -2435,7 +2435,7 @@
   "@waitlistJoining": {
     "description": "CLI-36, botão enquanto envia."
   },
-  "waitlistJoined": "Pronto: você está na lista de espera.",
+  "waitlistJoined": "Você está na lista de espera.",
   "@waitlistJoined": {
     "description": "CLI-36, aviso rápido depois de entrar."
   },

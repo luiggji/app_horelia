@@ -211,6 +211,7 @@ void main() {
 
     await tap(tester, find.widgetWithText(HButton, l10n.waitlistJoin));
     expect(find.byType(AppointmentsView), findsOneWidget);
+    expect(find.text('Você está na lista de espera.'), findsOneWidget);
     expect(memory().waitlist, hasLength(before + 1));
     expect(memory().waitlist.last.serviceName, 'Escova modelada');
     expect(memory().waitlist.last.day.day, 14);

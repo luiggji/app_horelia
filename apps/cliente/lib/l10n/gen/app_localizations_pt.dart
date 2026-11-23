@@ -2012,7 +2012,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get waitlistJoining => 'Entrando na lista…';
 
   @override
-  String get waitlistJoined => 'Pronto: você está na lista de espera.';
+  String get waitlistJoined => 'Você está na lista de espera.';
 
   @override
   String get waitlistJoinFailedLead => 'Não foi possível entrar na lista.';
