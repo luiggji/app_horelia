@@ -1,4 +1,4 @@
-# ADR-0025: Histórico por trigger, imutável, e leitura registrada dos dados privados
+# ADR-0025: Histórico por trigger, imutável para a API, e leitura registrada dos dados privados
 
 - Status: aceito
 - Data: 23/11/2026
@@ -37,9 +37,12 @@ exatamente um registro (SC-003).
 só até o fim da transação. Na edição direta, o trigger descobre a condição pelo vínculo
 de quem edita.
 
-**Imutável.** Nenhum `GRANT` de escrita para nenhum papel. Triggers `before update`,
-`before delete` e `before truncate` recusam sempre, inclusive para `service_role` e
-`postgres`.
+**Imutável para os papéis da API.** `anon`, `authenticated` e `service_role` não têm
+nenhum `GRANT` de escrita. Triggers `before update`, `before delete` e `before truncate`
+recusam também a escrita comum do `postgres`. O dono do banco (`postgres` e
+`supabase_admin`) ainda pode desligar os triggers ou apagar a tabela: contra ele, a
+proteção não é o banco, e sim a migration revisada, o acesso restrito ao painel e o
+backup.
 
 **Máscara.** `document_number` entra no histórico só com o tipo e os dois últimos
 caracteres.
@@ -72,5 +75,6 @@ dados direto na tabela, sem registro.
   revisão de LGPD.
 - Leitura de dado sensível (anamnese, documentos) nas specs seguintes segue o mesmo
   padrão: função que confere o papel, devolve e registra.
-- O pgTAP prova que cada ação gera um registro do tipo dela e que `update`, `delete` e
-  `truncate` falham para todos os papéis.
+- O pgTAP prova que cada ação gera um registro do tipo dela, que `update`, `delete` e
+  `truncate` falham para os papéis da API e que os triggers recusam a escrita comum do
+  `postgres`.

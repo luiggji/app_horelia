@@ -1,6 +1,6 @@
 -- audit_log (spec 001, US-006, FR-022 to FR-024, SC-003; ADR-0025): one
 -- record per action, the document masked, read by the owner and the admin
--- only, and never changed by anyone. The functions of migrations 7 to 9 add
+-- only, and never changed by the API roles. The functions of migrations 7 to 9 add
 -- their cases below.
 begin;
 
@@ -106,10 +106,11 @@ select results_eq(
   'each membership change is one record of its kind'
 );
 
--- Nobody changes the log, not even postgres or service_role.
-select throws_ok($$ update public.audit_log set reason = 'x' $$, 'P0001', 'audit_log_immutable', 'postgres cannot update the log');
-select throws_ok($$ delete from public.audit_log $$, 'P0001', 'audit_log_immutable', 'postgres cannot delete from the log');
-select throws_ok($$ truncate public.audit_log $$, 'P0001', 'audit_log_immutable', 'postgres cannot truncate the log');
+-- The API roles never change the log; the triggers also refuse plain writes
+-- by postgres (the database owner could still disable them: ADR-0025).
+select throws_ok($$ update public.audit_log set reason = 'x' $$, 'P0001', 'audit_log_immutable', 'the trigger refuses a plain update, even by postgres');
+select throws_ok($$ delete from public.audit_log $$, 'P0001', 'audit_log_immutable', 'the trigger refuses a plain delete, even by postgres');
+select throws_ok($$ truncate public.audit_log $$, 'P0001', 'audit_log_immutable', 'the trigger refuses a plain truncate, even by postgres');
 set local role service_role;
 select throws_ok($$ delete from public.audit_log $$, '42501', null, 'service_role cannot delete from the log');
 reset role;

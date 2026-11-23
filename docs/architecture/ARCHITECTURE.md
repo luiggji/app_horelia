@@ -345,7 +345,7 @@ erDiagram
 | `subscriptions` | `plan_id`, `status` (trialing, active, past_due, suspended, canceled), `trial_ends_at`, `current_period_end`, `activation` (manual, stripe), `stripe_subscription_id` | um por estabelecimento |
 | `feature_flags` | recurso × plano × estabelecimento (liga e desliga) | pronto desde o MVP, usado depois |
 | `app_config` | versão mínima por app e plataforma | força atualização |
-| `audit_log` | estabelecimento, ator, condição (`actor_capacity`), ação, tabela, registro, antes/depois, motivo | só trigger; imutável; documento mascarado (ADR-0025) |
+| `audit_log` | estabelecimento, ator, condição (`actor_capacity`), ação, tabela, registro, antes/depois, motivo | só trigger; imutável para os papéis da API; documento mascarado (ADR-0025) |
 
 **Status do agendamento**
 

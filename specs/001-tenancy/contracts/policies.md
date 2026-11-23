@@ -160,8 +160,9 @@ situação.
 
 `GRANT`: `select` para `authenticated`. Nenhum `GRANT` de escrita para ninguém.
 
-Triggers `before update`, `before delete` e `before truncate` recusam sempre, para
-qualquer papel. Registros sem estabelecimento (papéis da plataforma) só o admin lê. O
+Triggers `before update`, `before delete` e `before truncate` recusam a escrita de
+qualquer papel da API e a escrita comum do `postgres` (o dono do banco pode desligá-los,
+ADR-0025). Registros sem estabelecimento (papéis da plataforma) só o admin lê. O
 suporte não lê o histórico (FR-024).
 
 ## O que os testes de isolamento provam (por tabela com `establishment_id`)

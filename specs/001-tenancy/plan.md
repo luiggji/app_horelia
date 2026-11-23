@@ -220,8 +220,8 @@ recebe `GRANT` para `service_role`: nenhuma Edge Function usa estas tabelas aind
   aproximado (Q2), e as colunas da tabela e da leitura pública batem com as listas do
   contrato (o teste falha se aparecer uma nova sem classificação).
 - **Histórico** (`060_audit_log`): cada ação do FR-022 gera exatamente um registro do
-  tipo dela; `update`, `delete` e `truncate` falham para todos os papéis, inclusive
-  `service_role` e `postgres`; CPF e CNPJ aparecem mascarados.
+  tipo dela; `update`, `delete` e `truncate` falham para os papéis da API, e os
+  triggers recusam a escrita comum do `postgres`; CPF e CNPJ aparecem mascarados.
 - **Tabelas de casos** para as validações (CPF, CNPJ, endereço na web, cor) com os mesmos
   exemplos dos testes do `horelia_core`.
 - **Guardas** (`000_foundation`): toda função `SECURITY DEFINER` de `public` e `private`

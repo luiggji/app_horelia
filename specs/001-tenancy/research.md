@@ -210,9 +210,10 @@ provados no banco local antes do resto.
     define (`set_config('horelia.audit_reason', ..., true)` e
     `horelia.actor_capacity`). Na edição direta, o trigger descobre a condição pelo
     vínculo;
-  - imutável: nenhum `grant` de escrita para ninguém, e triggers `before update`,
-    `before delete` e `before truncate` que recusam sempre, inclusive para
-    `service_role` e `postgres`;
+  - imutável para os papéis da API: nenhum `grant` de escrita para `anon`,
+    `authenticated` nem `service_role`, e triggers `before update`, `before delete` e
+    `before truncate` que recusam também a escrita comum do `postgres` (o dono do banco
+    pode desligá-los; ADR-0025);
   - máscara: `document_number` entra no histórico só com o tipo e os dois últimos
     caracteres;
   - leitura: a dona lê os registros do salão dela; o admin lê todos; ninguém mais

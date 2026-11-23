@@ -1,5 +1,5 @@
 -- Spec 001 (tenancy), migration 6: the audit log, written only by triggers
--- and never changed (FR-022 to FR-024; research R8; ADR-0025).
+-- and immutable for the API roles (FR-022 to FR-024; research R8; ADR-0025).
 
 create table public.audit_log (
   id uuid primary key default gen_random_uuid(),
@@ -23,13 +23,14 @@ create table public.audit_log (
 );
 
 comment on table public.audit_log is
-  'Audit trail of spec 001 (ADR-0025). Written by triggers; never updated, deleted or truncated.';
+  'Audit trail of spec 001 (ADR-0025). Written by triggers; immutable for the API roles.';
 
 create index audit_log_establishment_created_idx on public.audit_log (establishment_id, created_at desc);
 create index audit_log_record_idx on public.audit_log (table_name, record_id);
 
--- Nobody changes the log: no write grant for any role, and these triggers
--- also stop `postgres` and `service_role`.
+-- No API role changes the log: none has a write grant. These triggers also
+-- refuse plain writes by `postgres`; the database owner can still disable
+-- them, so against the owner the protection is review and access (ADR-0025).
 create function private.audit_log_refuse_change()
 returns trigger
 language plpgsql

@@ -261,7 +261,8 @@ stateDiagram-v2
 | `old_data`, `new_data` | `jsonb` nulos | só as colunas que contam para aquela ação |
 | `reason` | `text` nulo | obrigatório onde a spec pede motivo |
 
-- Nunca alterado, apagado nem truncado, por ninguém (FR-023).
+- Nenhum papel da API altera, apaga ou trunca (FR-023). Os triggers recusam também a
+  escrita comum do `postgres`, mas o dono do banco pode desligá-los (ADR-0025).
 - Sem prazo de exclusão no MVP (premissa da spec).
 
 Ações gravadas (FR-022):
