@@ -4,8 +4,8 @@
 
 **Created**: 23/11/2026
 
-**Status**: Rascunho, aguardando aprovação do dono (perguntas Q1 a Q4 abertas, cada uma com
-um padrão assumido)
+**Status**: Aprovada pelo dono em 23/11/2026, com a recomendação de cada pergunta (Q1 a Q4).
+Inclui a confirmação final da exclusão com o código de 6 dígitos (pedido do dono).
 
 **Input**: User description: "Spec 003 (EP-01, conta e acesso de verdade): tornar real o
 fluxo A do app Cliente. Entrar com Google (Android e iPhone), Apple (só no iPhone) e
@@ -44,7 +44,7 @@ notificações) continuam com os dados de demonstração até as specs delas.
 
 ## Clarifications
 
-### Perguntas abertas para o dono (23/11/2026)
+### Perguntas ao dono (respondidas em 23/11/2026: a recomendação de cada uma)
 
 A spec está escrita com a recomendação de cada pergunta (marcada com Qn no texto). Trocar
 a resposta depois do plano custa refazer a parte afetada.
