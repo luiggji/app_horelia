@@ -156,7 +156,10 @@ class _PortfolioPhotoContentState extends State<PortfolioPhotoContent> {
           appBar: HTopBar.inner(title: '', onBack: _close),
           body: const SingleChildScrollView(
             physics: NeverScrollableScrollPhysics(),
-            child: TabSkeleton(cardHeight: 240, cards: 1),
+            child: TabSkeleton(
+              cardHeight: HoreliaSkeletonSizes.photo,
+              cards: 1,
+            ),
           ),
         ),
         ProfessionalFailure(:final failure) => Scaffold(

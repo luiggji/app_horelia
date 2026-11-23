@@ -82,7 +82,10 @@ class CancelContent extends StatelessWidget {
             appointment: Appointment(isUpcoming: false),
           ) => HBottomSheet(
             children: [
-              SizedBox(height: 200, child: HLoadingView(message: l10n.loading)),
+              SizedBox(
+                height: HoreliaSkeletonSizes.sheet,
+                child: HLoadingView(message: l10n.loading),
+              ),
             ],
           ),
           CancelFailure(:final failure) => _failure(context, l10n, failure),

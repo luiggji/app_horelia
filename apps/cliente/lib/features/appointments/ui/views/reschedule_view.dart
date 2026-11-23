@@ -420,10 +420,13 @@ class _Skeleton extends StatelessWidget {
           FractionallySizedBox(
             alignment: AlignmentDirectional.centerStart,
             widthFactor: 0.7,
-            child: HSkeleton(height: 28),
+            child: HSkeleton(height: HoreliaSkeletonSizes.title),
           ),
           SizedBox(height: HoreliaSpacing.s20),
-          HSkeleton(height: 320, borderRadius: HoreliaRadii.cardLgRadius),
+          HSkeleton(
+            height: HoreliaSkeletonSizes.calendar,
+            borderRadius: HoreliaRadii.cardLgRadius,
+          ),
         ],
       ),
     ),

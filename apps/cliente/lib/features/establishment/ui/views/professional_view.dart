@@ -110,7 +110,7 @@ class _ProfessionalContentState extends State<ProfessionalContent> {
           appBar: HTopBar.inner(title: '', onBack: _back),
           body: const SingleChildScrollView(
             physics: NeverScrollableScrollPhysics(),
-            child: TabSkeleton(cardHeight: 120),
+            child: TabSkeleton(cardHeight: HoreliaSkeletonSizes.profileCard),
           ),
         ),
         ProfessionalFailure(:final failure) => Scaffold(

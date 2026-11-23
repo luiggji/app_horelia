@@ -61,7 +61,10 @@ class ReminderContent extends StatelessWidget {
         ReminderLoading() ||
         ReminderDone() => HBottomSheet(
           children: [
-            SizedBox(height: 200, child: HLoadingView(message: l10n.loading)),
+            SizedBox(
+              height: HoreliaSkeletonSizes.sheet,
+              child: HLoadingView(message: l10n.loading),
+            ),
           ],
         ),
         ReminderFailure(:final failure) => _failure(context, l10n, failure),

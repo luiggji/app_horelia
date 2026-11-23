@@ -57,7 +57,11 @@ class TabMessage extends StatelessWidget {
 /// A tab of the profile while its content loads: gray blocks in the shape
 /// of the cards to come (DS-01).
 class TabSkeleton extends StatelessWidget {
-  const TabSkeleton({this.cardHeight = 88, this.cards = 3, super.key});
+  const TabSkeleton({
+    this.cardHeight = HoreliaSkeletonSizes.serviceCard,
+    this.cards = 3,
+    super.key,
+  });
 
   final double cardHeight;
   final int cards;
@@ -78,7 +82,7 @@ class TabSkeleton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: HoreliaSpacing.s12,
           children: [
-            const HSkeleton(width: 120, height: 20),
+            const HSkeleton(width: 120, height: HoreliaSkeletonSizes.label),
             for (var i = 0; i < cards; i++)
               HSkeleton(
                 height: cardHeight,

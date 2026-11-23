@@ -40,8 +40,10 @@ class TeamTab extends StatelessWidget {
     final accent = Color(place.identity.accentColor);
     return BlocBuilder<TeamViewModel, TeamState>(
       builder: (context, state) => switch (state) {
-        TeamInitial() ||
-        TeamLoading() => const TabSkeleton(cardHeight: 200, cards: 2),
+        TeamInitial() || TeamLoading() => const TabSkeleton(
+          cardHeight: HoreliaSkeletonSizes.teamCard,
+          cards: 2,
+        ),
         TeamEmpty() => TabMessage(
           icon: HoreliaIcons.profile,
           title: l10n.teamEmptyTitle,

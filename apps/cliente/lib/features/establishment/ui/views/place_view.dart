@@ -488,13 +488,25 @@ class _PlaceLoadingView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: HoreliaSpacing.s12,
             children: [
-              HSkeleton(height: 180, borderRadius: HoreliaRadii.cardRadius),
+              HSkeleton(
+                height: HoreliaSkeletonSizes.cover,
+                borderRadius: HoreliaRadii.cardRadius,
+              ),
               HSkeleton(width: 200, height: 20),
               HSkeleton(width: 240),
               SizedBox(height: HoreliaSpacing.s8),
-              HSkeleton(height: 88, borderRadius: HoreliaRadii.cardRadius),
-              HSkeleton(height: 88, borderRadius: HoreliaRadii.cardRadius),
-              HSkeleton(height: 88, borderRadius: HoreliaRadii.cardRadius),
+              HSkeleton(
+                height: HoreliaSkeletonSizes.serviceCard,
+                borderRadius: HoreliaRadii.cardRadius,
+              ),
+              HSkeleton(
+                height: HoreliaSkeletonSizes.serviceCard,
+                borderRadius: HoreliaRadii.cardRadius,
+              ),
+              HSkeleton(
+                height: HoreliaSkeletonSizes.serviceCard,
+                borderRadius: HoreliaRadii.cardRadius,
+              ),
             ],
           ),
         ),

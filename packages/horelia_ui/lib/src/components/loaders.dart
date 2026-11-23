@@ -264,6 +264,65 @@ class _RingPainter extends CustomPainter {
       oldDelegate.color != color || oldDelegate.track != track;
 }
 
+/// Heights of the skeleton blocks of DS-01 on the screens of the app, each
+/// the height of what it stands for, so a screen that loads keeps the shape
+/// of the one that is coming.
+abstract final class HoreliaSkeletonSizes {
+  /// A line of small text, under a name.
+  static const double line = 12;
+
+  /// The label of a group, over the cards.
+  static const double label = 20;
+
+  /// The big title of a screen.
+  static const double title = 28;
+
+  /// A sheet while what it shows loads.
+  static const double sheet = 200;
+
+  /// The strip with the place on top of the booking steps.
+  static const double bookingHeader = 80;
+
+  /// The calendar of a booking step, before its days are known.
+  static const double bookingCalendar = 200;
+
+  /// The month calendar of Remarcar (CLI-43).
+  static const double calendar = 320;
+
+  /// The cover of a place (CLI-20).
+  static const double cover = 180;
+
+  /// A service of a place (CLI-20).
+  static const double serviceCard = 88;
+
+  /// The detail of a service (CLI-21).
+  static const double serviceDetail = 168;
+
+  /// A professional of the team (CLI-22).
+  static const double teamCard = 200;
+
+  /// The head of the page of a professional (CLI-23).
+  static const double profileCard = 120;
+
+  /// A photo of a portfolio (CLI-23).
+  static const double photo = 240;
+
+  /// A review (CLI-24).
+  static const double reviewCard = 120;
+
+  /// An appointment to come (CLI-40).
+  static const double appointmentCard = 156;
+
+  /// A past appointment (CLI-40, Anteriores).
+  static const double pastAppointmentCard = 126;
+
+  /// The ticket of an appointment (CLI-41).
+  static const double ticket = 264;
+
+  /// The group of rows under the ticket (CLI-41).
+  static const double rowsGroup = 208;
+}
+
 /// The skeleton of DS-01: the shape of the content that is coming, with a
 /// light sweeping across it every 1.6 s. With reduced motion it stays still.
 class HSkeleton extends StatefulWidget {

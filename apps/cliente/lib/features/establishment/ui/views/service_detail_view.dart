@@ -110,7 +110,10 @@ class _ServiceDetailContentState extends State<ServiceDetailContent> {
           appBar: HTopBar.inner(title: '', onBack: _back),
           body: const SingleChildScrollView(
             physics: NeverScrollableScrollPhysics(),
-            child: TabSkeleton(cardHeight: 168, cards: 2),
+            child: TabSkeleton(
+              cardHeight: HoreliaSkeletonSizes.serviceDetail,
+              cards: 2,
+            ),
           ),
         ),
         ServiceDetailFailure(:final failure) => Scaffold(

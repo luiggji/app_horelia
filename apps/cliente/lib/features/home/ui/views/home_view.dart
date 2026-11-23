@@ -416,7 +416,7 @@ class _HomeSkeleton extends StatelessWidget {
           const FractionallySizedBox(
             alignment: AlignmentDirectional.centerStart,
             widthFactor: 0.5,
-            child: HSkeleton(height: 28),
+            child: HSkeleton(height: HoreliaSkeletonSizes.title),
           ),
           const SizedBox(height: HoreliaSpacing.s20),
           const HSkeleton(

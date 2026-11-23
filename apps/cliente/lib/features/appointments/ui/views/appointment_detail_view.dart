@@ -414,9 +414,15 @@ class _Skeleton extends StatelessWidget {
           HoreliaSpacing.s24,
         ),
         children: const [
-          HSkeleton(height: 264, borderRadius: HoreliaRadii.cardLgRadius),
+          HSkeleton(
+            height: HoreliaSkeletonSizes.ticket,
+            borderRadius: HoreliaRadii.cardLgRadius,
+          ),
           SizedBox(height: HoreliaSpacing.s12),
-          HSkeleton(height: 208, borderRadius: HoreliaRadii.cardRadius),
+          HSkeleton(
+            height: HoreliaSkeletonSizes.rowsGroup,
+            borderRadius: HoreliaRadii.cardRadius,
+          ),
         ],
       ),
     ),

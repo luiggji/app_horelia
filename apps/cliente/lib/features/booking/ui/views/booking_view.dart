@@ -265,12 +265,18 @@ class _Skeleton extends StatelessWidget {
             children: [
               FractionallySizedBox(
                 widthFactor: 0.6,
-                child: HSkeleton(height: 28),
+                child: HSkeleton(height: HoreliaSkeletonSizes.title),
               ),
               SizedBox(height: HoreliaSpacing.s20),
-              HSkeleton(height: 80, borderRadius: HoreliaRadii.cardRadius),
+              HSkeleton(
+                height: HoreliaSkeletonSizes.bookingHeader,
+                borderRadius: HoreliaRadii.cardRadius,
+              ),
               SizedBox(height: HoreliaSpacing.s16),
-              HSkeleton(height: 200, borderRadius: HoreliaRadii.cardLgRadius),
+              HSkeleton(
+                height: HoreliaSkeletonSizes.bookingCalendar,
+                borderRadius: HoreliaRadii.cardLgRadius,
+              ),
             ],
           ),
         ),

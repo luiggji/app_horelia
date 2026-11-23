@@ -76,7 +76,9 @@ class RowsSkeleton extends StatelessWidget {
                               ),
                               FractionallySizedBox(
                                 widthFactor: row.isEven ? 0.85 : 0.6,
-                                child: const HSkeleton(height: 12),
+                                child: const HSkeleton(
+                                  height: HoreliaSkeletonSizes.line,
+                                ),
                               ),
                             ],
                           ),

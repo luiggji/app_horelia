@@ -87,7 +87,8 @@ class NotificationPreferencesContent extends StatelessWidget {
     Widget section(String label, {bool first = false}) => Padding(
       padding: EdgeInsets.fromLTRB(
         HoreliaSpacing.s4,
-        first ? HoreliaSpacing.s4 : 18,
+        // Between sections, a step of the scale.
+        first ? HoreliaSpacing.s4 : HoreliaSpacing.s20,
         HoreliaSpacing.s4,
         HoreliaSpacing.s8,
       ),

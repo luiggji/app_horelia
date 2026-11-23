@@ -182,11 +182,11 @@ class _FavoritesSkeleton extends StatelessWidget {
                       ),
                       FractionallySizedBox(
                         widthFactor: 0.9,
-                        child: HSkeleton(height: 12),
+                        child: HSkeleton(height: HoreliaSkeletonSizes.line),
                       ),
                       FractionallySizedBox(
                         widthFactor: 0.5,
-                        child: HSkeleton(height: 12),
+                        child: HSkeleton(height: HoreliaSkeletonSizes.line),
                       ),
                     ],
                   ),

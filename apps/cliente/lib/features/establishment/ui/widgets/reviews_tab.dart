@@ -30,8 +30,9 @@ class ReviewsTab extends StatelessWidget {
     final viewModel = context.read<ReviewsViewModel>();
     return BlocBuilder<ReviewsViewModel, ReviewsState>(
       builder: (context, state) => switch (state) {
-        ReviewsInitial() ||
-        ReviewsLoading() => const TabSkeleton(cardHeight: 120),
+        ReviewsInitial() || ReviewsLoading() => const TabSkeleton(
+          cardHeight: HoreliaSkeletonSizes.reviewCard,
+        ),
         ReviewsEmpty() => TabMessage(
           icon: HoreliaIcons.review,
           title: l10n.reviewsEmptyTitle,
