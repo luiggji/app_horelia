@@ -130,14 +130,22 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 
 ## Phase 6: User Story 4 · fluxo D, agendar (Priority: P2)
 
-- [ ] T038 [P] [US4] Componentes: calendário do mês, opção e caixa de marcar, em `ui-pkg/` com goldens
+- [x] T038 [P] [US4] Componentes: calendário do mês, opção e caixa de marcar, em `ui-pkg/` com goldens
 - [ ] T039 [US4] `features/booking`: `AvailabilityRepository`, `BookingRepository` e as Views CLI-30 (e 2), CLI-31, CLI-32, CLI-33, CLI-35 (marcado e pedido enviado), CLI-36, CLI-37; convidada vai entrar e volta para a revisão
 - [ ] T040 [US4] Testes, goldens de página e checkpoint com o dono
 
 ## Phase 7: User Story 5 · fluxo E, meus agendamentos (Priority: P3)
 
-- [ ] T041 [US5] `features/appointments`: `AppointmentsRepository` e as Views CLI-40 (e anteriores), CLI-41 (e presença confirmada), CLI-42 (e fora do prazo), CLI-43, CLI-44, CLI-45 e CLI-46
-- [ ] T042 [US5] Testes, goldens de página e checkpoint com o dono
+- [x] T041 [US5] `features/appointments`: `AppointmentsRepository` e as Views CLI-40 (e anteriores), CLI-41 (e presença confirmada), CLI-42 (e fora do prazo), CLI-43, CLI-44, CLI-45 e CLI-46
+- [x] T042 [US5] Testes, goldens de página e checkpoint com o dono
+
+**Ficou de fora do fluxo E, de propósito:**
+
+- "Como chegar" abre o perfil do lugar. Pôr no calendário do celular, o link de WhatsApp e a foto na avaliação só mostram um aviso rápido: as ações de verdade pedem dependência nova, que entra com ADR.
+- As alternativas e a lista de espera de um dia lotado (CLI-32 e CLI-36) vêm com o fluxo D.
+- O Início não acompanha cancelar nem remarcar: continua mostrando o próximo horário da demonstração.
+- Agendamentos para convidada, "Anteriores" vazio e a folha "Sair da lista de espera?" não tinham prancha: usam os estados padrão com texto novo.
+- A T038 entrou aqui (calendário do mês, horários e opção de escolha única); a caixa de marcar já existia.
 
 ## Phase 8: User Story 6 · fluxo F, favoritos, notificações e perfil (Priority: P3)
 

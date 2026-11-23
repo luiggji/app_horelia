@@ -294,6 +294,27 @@ O dono instalou o app no celular e pediu estes ajustes. Valem para todas as tela
 | Rodapé | ação fixa embaixo nunca encosta na borda: `HoreliaSpacing.bottomAction(context)` deixa 24 quando o aparelho não reserva nada, 34 quando reserva até 34 (`HoreliaSizes.gestureArea`, o celular das pranchas) e o valor do aparelho acima disso. Vale em telas, folhas e na barra de ação |
 | Cadastro | saíram as duas caixas de marcar: "Quero receber novidades e ofertas" e "Tenho 18 anos ou mais". Não há idade mínima; o aceite dos termos é a frase da tela de entrar |
 
+## 5e. Fluxo E da spec 002 (meus agendamentos) e o calendário
+
+Componentes que entraram com as telas CLI-40 a CLI-46, com testes de imagem em fonte normal e
+2× e testes de comportamento. O calendário e os horários servem também ao fluxo D.
+
+| Componente | Onde | Definição |
+|---|---|---|
+| `HMonthCalendar` | remarcar (e agendar) | o mês inteiro, com bolinha de vagas em cada dia, hoje, o dia já marcado e o dia escolhido; setas para trocar de mês. As linhas têm 48 de altura para o toque, 8 a mais que na prancha |
+| `HTimeSlotGroup` | remarcar (e agendar) | horários por período (manhã, tarde, noite), de 4 a 2 colunas conforme o tamanho da fonte |
+| `HAppointmentCard` | Agendamentos | próximo horário: data em destaque, hora e duração, salão, serviços e situação, com o rodapé "Você vem?" |
+| `HPastAppointmentCard` | Agendamentos, anteriores | horário que já passou, com link e botão compacto |
+| `HWaitlistCard` | Agendamentos | item da lista de espera, com contorno tracejado |
+| `HAppointmentTicket` | detalhe (e horário marcado) | "ingresso" com o filete na cor do salão |
+| `HRatingInput` | avaliar | cinco estrelas tocáveis, com a palavra da nota embaixo |
+| `HOptionGroup`, `HRadioMark` | cancelar, lembrete | lista de escolha única |
+| `HPlaceMonogram` | cartões e detalhe | logo ou iniciais do salão num círculo, de 20 a 64; escurece a cor do salão quando ela não dá leitura |
+| `HDashedBox`, `HDashedLine` | lista de espera, ingresso | contorno e linha tracejados |
+
+`HSegmentedControl` ganhou a opção de ocupar a largura toda, e `HBottomSheet.show` a de abrir
+por cima da barra de abas.
+
 ## 6. Falta definir
 
 - Tema escuro (os tokens têm nome para isso, mas não há tela desenhada).
