@@ -12,7 +12,7 @@ flutter_launcher_icons:
   adaptive_icon_foreground: branding/app_icon_foreground.png
   ios: true
   remove_alpha_ios: true
-  background_color_ios: "#F6CDD8"
+  background_color_ios: "#F3C3D0"
   web:
     generate: true
     image_path: branding/app_icon.png

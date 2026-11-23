@@ -42,16 +42,15 @@ const FRAME = { x: -6, y: -6.5, size: 1000 };
 // written for the tile a person sees (percentages of its side), topmost first,
 // as in CSS: a radial gradient (radii, centre, stops) or a linear one (angle,
 // stops).
-const ICON_BACKGROUND = 'roseMedio';
+const ICON_BACKGROUND = 'roseForte';
 const ICON_BACKGROUNDS = {
-  // Medium rosé, the owner's choice (23/11/2026): each stop halfway between
-  // `rose` and `roseForte`, still light enough for the pale petals and the
-  // white outline to show.
+  // Medium rosé: each stop halfway between `rose` and `roseForte`.
   roseMedio: [{ radial: [120, 120, 30, 20], stops: [['#FCECEF', 0], ['#F6CDD8', 55], ['#EBACC0', 100]] }],
-  // The previous choice, a tone lighter.
+  // A tone lighter than the medium rosé.
   rose: [{ radial: [120, 120, 30, 20], stops: [['#FDF1F3', 0], ['#F8D6DF', 55], ['#EFB7C8', 100]] }],
-  // The first proposal, lighter still, and one tone deeper than the choice.
+  // The first proposal, lighter still.
   roseClaro: [{ radial: [120, 120, 30, 20], stops: [['#FFFDFB', 0], ['#FCE7EC', 55], ['#F6C9D6', 100]] }],
+  // Deep rosé, the owner's choice (23/11/2026).
   roseForte: [{ radial: [120, 120, 30, 20], stops: [['#FBE6EA', 0], ['#F3C3D0', 55], ['#E6A1B7', 100]] }],
   creme: [{ radial: [75, 75, 50, 46], stops: [['#FFFFFF', 0], ['#FBF3F0', 60], ['#F3E4E2', 100]] }],
   // Dark options, set aside by the owner.

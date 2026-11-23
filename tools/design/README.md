@@ -56,9 +56,9 @@ node tools/design/build_brand.cjs --favicon-only
 
 4. Regere os testes de imagem (`flutter test --update-goldens` no `horelia_ui` e no app).
 
-O ícone do app é o símbolo sobre o fundo escolhido em `ICON_BACKGROUND`: `roseMedio`, o
-rosé médio que o dono escolheu (cada cor a meio caminho entre `rose` e `roseForte`), ou
-`rose`, `roseClaro`, `roseForte`, `creme`, `ameixa` e `framboesa` para comparar. O tamanho do símbolo é `ICON_SYMBOL_SHARE`. Para trocar o fundo,
+O ícone do app é o símbolo sobre o fundo escolhido em `ICON_BACKGROUND`: `roseForte`, o
+rosé forte que o dono escolheu, ou `roseMedio`, `rose`, `roseClaro`, `creme`, `ameixa` e
+`framboesa` para comparar. O tamanho do símbolo é `ICON_SYMBOL_SHARE`. Para trocar o fundo,
 mude a constante e repita os passos 2 e 3.
 
 O script confere se o desenho continua centralizado no quadro de exportação. Se o símbolo
