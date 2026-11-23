@@ -320,7 +320,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notificationsBody =>
-      'Avisamos quando o salão confirmar, antes do atendimento e quando abrir uma vaga para você.';
+      'Avisamos antes do seu horário e quando abrir uma vaga para você.';
 
   @override
   String get notificationsAllow => 'Ativar notificações';
