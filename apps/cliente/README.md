@@ -83,8 +83,10 @@ raiz):
 node tools/design/build_brand.cjs --favicon-only
 ```
 
-**Ícone.** O símbolo sobre um fundo rosé claro, ocupando 82% da moldura que a pessoa vê.
-Para testar outro fundo (`roseClaro`, `roseForte`, `creme`, `ameixa` ou `framboesa`), troque
+**Ícone.** O símbolo sobre um fundo rosé médio (`roseMedio`: `#FCECEF`, `#F6CDD8` e
+`#EBACC0`, a meio caminho entre `rose` e `roseForte`), ocupando 82% da moldura que a
+pessoa vê. Para testar outro fundo (`rose`, `roseClaro`, `roseForte`, `creme`, `ameixa` ou
+`framboesa`), troque
 `ICON_BACKGROUND` no `build_brand.cjs` e rode os comandos acima de novo. No Android o
 ícone tem duas camadas (`app_icon_background.png` e `app_icon_foreground.png`); o
 gerador encolhe a camada do símbolo em 16% de cada lado, e o script já desconta isso.
