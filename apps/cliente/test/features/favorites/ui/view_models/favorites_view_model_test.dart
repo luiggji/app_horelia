@@ -131,6 +131,46 @@ void main() {
     );
 
     blocTest<FavoritesViewModel, FavoritesState>(
+      'a removal that fails brings back only its own place',
+      setUp: () {
+        // Dália answers late and fails; Íris, removed meanwhile, works.
+        final daliaAnswer = Completer<Result<bool>>();
+        when(() => favorites.toggle('dalia'))
+            .thenAnswer((_) => daliaAnswer.future);
+        when(() => favorites.toggle('iris')).thenAnswer((_) async {
+          daliaAnswer.complete(const Failure(NetworkFailure()));
+          return const Success(false);
+        });
+      },
+      build: build,
+      seed: () => showing(savedPlaces),
+      act: (viewModel) async {
+        final first = viewModel.remove('dalia');
+        final second = viewModel.remove('iris');
+        expect(await first, isFalse);
+        expect(await second, isTrue);
+      },
+      expect: () => [
+        showing([studio, iris]),
+        showing([studio]),
+        // Íris stays out: it was removed.
+        showing([studio, dalia]),
+      ],
+    );
+
+    test('"Desfazer" after the screen closed does nothing', () async {
+      when(() => favorites.toggle('dalia'))
+          .thenAnswer((_) async => const Success(false));
+      final viewModel = build()..emit(showing(savedPlaces));
+      await viewModel.remove('dalia');
+      await viewModel.close();
+
+      // The notice with the action is still on screen for a few seconds.
+      await expectLater(viewModel.undoRemove(), completes);
+      verify(() => favorites.toggle('dalia')).called(1);
+    });
+
+    blocTest<FavoritesViewModel, FavoritesState>(
       'puts it back when it could not be removed',
       setUp: () =>
           when(() => favorites.toggle('dalia'))

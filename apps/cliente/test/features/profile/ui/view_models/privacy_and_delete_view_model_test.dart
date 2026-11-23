@@ -55,6 +55,15 @@ void main() {
       expect: () => const [PrivacyState.success(marketingEnabled: true)],
     );
 
+    test('a load asked for after the screen closed does nothing', () async {
+      final viewModel = build();
+      await viewModel.close();
+
+      // She came back from another screen after this one was gone.
+      await expectLater(viewModel.load(), completes);
+      verifyNever(() => notifications.preferences());
+    });
+
     blocTest<PrivacyViewModel, PrivacyState>(
       'shows the failure',
       setUp: () =>

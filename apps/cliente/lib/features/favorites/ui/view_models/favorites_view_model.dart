@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
@@ -47,16 +48,25 @@ class FavoritesViewModel extends Cubit<FavoritesState> {
     if (before == null || index < 0) return false;
     _lastRemoved = (place: before[index], index: index);
     emit(_showing(_without(before, placeId)));
+    final removed = before[index];
     final result = await _favorites.toggle(placeId);
     if (isClosed) return false;
     if (result case Success(value: false)) return true;
-    _lastRemoved = null;
-    emit(_showing(before));
+    if (_lastRemoved?.place.id == placeId) _lastRemoved = null;
+    // Only this place comes back, into the list as it is now: another one
+    // may have left it meanwhile.
+    final current = _places;
+    if (current != null && !current.any((place) => place.id == placeId)) {
+      final at = math.min(index, current.length);
+      emit(_showing([...current.take(at), removed, ...current.skip(at)]));
+    }
     return false;
   }
 
   /// Saves again the place taken out last, where it was ("Desfazer").
   Future<void> undoRemove() async {
+    // The notice with "Desfazer" outlives the screen for a few seconds.
+    if (isClosed) return;
     final removed = _lastRemoved;
     final current = _places ?? const <PlaceSummary>[];
     if (removed == null || current.any((p) => p.id == removed.place.id)) {
