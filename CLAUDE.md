@@ -291,7 +291,7 @@ Spec Kit 1.4.0 (ADR-0014): os comandos são skills em `.claude/skills/speckit-*`
 gerar build. Detalhes e exemplos em `docs/engineering/WORKFLOW.md`.
 
 - **Até o beta aberto: commits direto na `main`** (decisão do dono, para acelerar o MVP com uma pessoa só). Rede de segurança: hooks locais (format, analyze, commitlint, gitleaks), CI rodando a cada push na `main`, e quebrou, conserta antes de qualquer outra coisa. Branch curta (`<type>/<ID>-<slug>`) só para experimento arriscado.
-- **Frentes paralelas:** o Claude pode dividir o trabalho em worktrees, uma branch curta por frente. Só a sessão orquestradora integra na `main` (rebase, sem commit de merge), faz o push e fala com o dono. Regras em `docs/engineering/WORKFLOW.md`, seção 2.7.
+- **Frentes paralelas:** o Claude pode dividir o trabalho em worktrees, uma branch curta por frente. Só a sessão orquestradora integra na `main` (rebase, sem commit de merge), faz o push e fala com o dono. O orquestrador roda no Fable e as frentes no Opus (decisão do dono). Regras em `docs/engineering/WORKFLOW.md`, seção 2.7.
 - **PR com CI obrigatório e squash merge** passa a valer quando entrar a segunda pessoa no código ou quando o beta abrir para salões reais, o que vier primeiro.
 - **Autoria:** todo commit sai no nome do dono, como se fosse manual. Configure no clone: `git config user.name "Luiz Felipe Borges"` e `git config user.email` com o e-mail dos commits existentes (`git log -1 --format=%ae`). **Nunca** adicionar `Co-Authored-By`, `Claude-Session` nem menção a IA em commit, PR ou código.
 - **Conventional Commits** em inglês, imperativo, minúsculas, até 72 caracteres:

@@ -214,6 +214,9 @@ branch curta.
 | Orquestrador | divide o trabalho, define o que cada frente pode mexer, junta as branches na `main`, roda a verificação completa, faz o push e relata ao dono |
 | Frente | implementa uma parte fechada (um fluxo de uma spec, a marca, o plano do banco) na sua worktree e entrega um relatório |
 
+Modelo (decisão do dono em 23/11/2026): o orquestrador roda no Fable; toda frente, inclusive
+as de revisão só de leitura, roda no Opus.
+
 Regras:
 
 - Uma frente é uma parte que não depende das outras. O que depende (agendar depende do
