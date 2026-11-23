@@ -59,35 +59,29 @@ class DemoAppointments {
 
   static final EstablishmentTimeZone _zone = DemoPlaces.timeZone;
 
-  static final AppointmentPlace studioBelaFlor = AppointmentPlace(
-    id: DemoPlaces.studioBelaFlor.id,
-    slug: DemoPlaces.studioBelaFlor.slug,
-    name: DemoPlaces.studioBelaFlor.name,
-    initials: 'BF',
-    accentColor: 0xFF5E7A64,
-    addressLine: 'Rua das Flores, 120 · Centro',
-    whatsapp: '5543999990101',
+  static final AppointmentPlace studioBelaFlor = _placeOf(
+    DemoPlaces.studioBelaFlor,
   );
 
-  static final AppointmentPlace espacoDalia = AppointmentPlace(
-    id: DemoPlaces.espacoDalia.id,
-    slug: DemoPlaces.espacoDalia.slug,
-    name: DemoPlaces.espacoDalia.name,
-    initials: 'ED',
-    accentColor: 0xFFA4573F,
-    addressLine: 'Rua das Acácias, 48 · Vila Rica',
-    whatsapp: '5543999990102',
-  );
+  static final AppointmentPlace espacoDalia = _placeOf(DemoPlaces.espacoDalia);
 
-  static final AppointmentPlace atelieIris = AppointmentPlace(
-    id: DemoPlaces.atelieIris.id,
-    slug: DemoPlaces.atelieIris.slug,
-    name: DemoPlaces.atelieIris.name,
-    initials: 'AÍ',
-    accentColor: 0xFF2F5D73,
-    addressLine: 'Avenida das Palmeiras, 310 · Centro',
-    whatsapp: '5543999990103',
-  );
+  static final AppointmentPlace atelieIris = _placeOf(DemoPlaces.atelieIris);
+
+  /// The place as its profile shows it, so an appointment has the address,
+  /// the letters, the color and the WhatsApp of the tab Sobre.
+  static AppointmentPlace _placeOf(DemoPlace place) {
+    final profile = DemoPlaceProfiles.byId(place.id)!;
+    return AppointmentPlace(
+      id: place.id,
+      slug: place.slug,
+      name: place.name,
+      initials: profile.identity.initials,
+      accentColor: profile.identity.accentColor,
+      addressLine: '${profile.street} · ${profile.neighborhood}',
+      logoRef: profile.identity.logoRef,
+      whatsapp: profile.whatsapp,
+    );
+  }
 
   /// [hour]:[minute] of the day [days] from today.
   static ZonedDateTime _at(
@@ -230,7 +224,7 @@ class DemoAppointments {
         start: _at(nowUtc, -37, 15),
         status: AppointmentStatus.cancelledByClient,
         services: const [
-          ('Limpeza de pele', 'Lívia', 60, Money.fromReais(120)),
+          ('Limpeza de pele', 'Juliana', 90, Money.fromReais(150)),
         ],
       ),
     ];

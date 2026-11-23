@@ -186,17 +186,18 @@ abstract final class DemoPlaces {
     ),
   ];
 
-  /// The services the search suggests: name, type and how many places.
-  static const List<(String, String, int)> serviceCatalog = [
-    ('Escova modelada', 'Cabelo', 8),
-    ('Esmaltação em gel', 'Unhas', 9),
-    ('Estética facial', 'Estética', 4),
-    ('Manicure em gel', 'Unhas', 12),
-    ('Pedicure', 'Unhas', 11),
-    ('Design de sobrancelhas', 'Sobrancelhas', 7),
-    ('Extensão de cílios', 'Cílios', 3),
-    ('Massagem relaxante', 'Massagem', 5),
-    ('Maquiagem social', 'Maquiagem', 6),
+  /// The services the search suggests: name and type. How many places do
+  /// each comes from the places themselves, as Descobrir counts them.
+  static const List<(String, String)> serviceCatalog = [
+    ('Escova modelada', 'Cabelo'),
+    ('Esmaltação em gel', 'Unhas'),
+    ('Estética facial', 'Estética'),
+    ('Manicure em gel', 'Unhas'),
+    ('Pedicure', 'Unhas'),
+    ('Design de sobrancelhas', 'Sobrancelhas'),
+    ('Extensão de cílios', 'Cílios'),
+    ('Massagem relaxante', 'Massagem'),
+    ('Maquiagem social', 'Maquiagem'),
   ];
 
   /// The searches the demonstration client did before.

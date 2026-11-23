@@ -158,10 +158,26 @@ void main() {
         'Estética facial',
       ]);
       expect(suggestions.services.first.nicheName, 'Cabelo');
-      expect(suggestions.services.first.placeCount, 8);
+      expect(suggestions.services.first.placeCount, 2);
       expect(suggestions.places.single.name, 'Espaço Dália');
       expect(suggestions.recent, DemoPlaces.recentSearches);
     });
+
+    test(
+      'counts the places Descobrir shows when a service is picked',
+      () async {
+        for (final (name, _) in DemoPlaces.serviceCatalog) {
+          final suggestion = _valueOf(
+            await repository.suggestions(name.split(' ').first),
+          ).services.firstWhere((service) => service.name == name);
+          expect(
+            suggestion.placeCount,
+            (await names(name)).length,
+            reason: name,
+          );
+        }
+      },
+    );
 
     test('matches a word in the middle of the name', () async {
       final suggestions = _valueOf(await repository.suggestions('sobran'));

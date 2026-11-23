@@ -33,28 +33,38 @@ class DemoSearchRepository implements SearchRepository {
   bool get _empty => _demo.scenario.value == DemoScenario.empty;
 
   @override
-  Future<Result<SearchSuggestions>> suggestions(
-    String query,
-  ) => _demo.respond(() {
-    final typed = foldForSearch(query);
-    final recent = [..._recent];
-    if (typed.isEmpty) return SearchSuggestions(recent: recent);
-    if (_empty) return const SearchSuggestions();
-    final now = _demo.clock.nowUtc();
-    return SearchSuggestions(
-      services: [
-        for (final (name, niche, count) in DemoPlaces.serviceCatalog)
-          if (_startsAWord(name, typed))
-            ServiceSuggestion(name: name, nicheName: niche, placeCount: count),
-      ],
-      places: [
-        for (final place in DemoPlaces.all)
-          if (_startsAWord(place.name, typed))
-            place.summary(now, isFavorite: _isFavorite(place), booked: _booked),
-      ],
-      recent: recent,
-    );
-  });
+  Future<Result<SearchSuggestions>> suggestions(String query) =>
+      _demo.respond(() {
+        final typed = foldForSearch(query);
+        final recent = [..._recent];
+        if (typed.isEmpty) return SearchSuggestions(recent: recent);
+        if (_empty) return const SearchSuggestions();
+        final now = _demo.clock.nowUtc();
+        return SearchSuggestions(
+          services: [
+            for (final (name, niche) in DemoPlaces.serviceCatalog)
+              if (_startsAWord(name, typed))
+                ServiceSuggestion(
+                  name: name,
+                  nicheName: niche,
+                  // The same count Descobrir shows when the service is picked.
+                  placeCount: DemoPlaces.all
+                      .where((place) => _mentions(place, foldForSearch(name)))
+                      .length,
+                ),
+          ],
+          places: [
+            for (final place in DemoPlaces.all)
+              if (_startsAWord(place.name, typed))
+                place.summary(
+                  now,
+                  isFavorite: _isFavorite(place),
+                  booked: _booked,
+                ),
+          ],
+          recent: recent,
+        );
+      });
 
   /// Whether a word of [text] starts with [typed] ("es" finds "Estética
   /// facial" and "Espaço Dália", not "Design").
