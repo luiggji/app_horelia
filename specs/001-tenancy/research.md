@@ -2,7 +2,8 @@
 
 Decisões técnicas do plano da spec 001. Nenhum ponto técnico ficou em aberto. As
 decisões de produto que a spec não fecha estão numeradas (Q1 a Q9) no
-[plan.md](plan.md), cada uma com um padrão assumido.
+[plan.md](plan.md); o dono aprovou a recomendação de cada uma em 23/11/2026. A Q2 mudou
+o R5; a Q1 virou o ADR-0025.
 
 O que não pôde ser conferido nesta etapa: nada foi executado. O plano foi escrito sem
 Docker, só com leitura. Os pontos marcados "conferir na primeira tarefa" precisam ser
@@ -97,27 +98,44 @@ provados no banco local antes do resto.
 
 ## R5. Dado público e dado privado
 
-- **Decision**:
-  - `establishments` só guarda o que pode aparecer para qualquer pessoa quando o salão
-    está aprovado. Um teste lista as colunas permitidas e falha se surgir outra;
-  - CPF ou CNPJ, e-mail e telefone de contato com a Horélia ficam em
-    `establishments_private` (1 para 1), sem nenhuma política para visitante nem para
-    cliente;
+- **Decision** (revista com a resposta da Q2, 23/11/2026):
+  - `establishments` guarda o que a equipe do salão vê. CPF ou CNPJ, e-mail e telefone
+    de contato com a Horélia ficam em `establishments_private` (1 para 1), que gerência
+    e recepção e profissional não leem (Q5);
   - motivo de devolução e de suspensão não ficam em `establishments`: ficam no
     histórico, que só a dona e o admin leem;
-  - visitante e cliente leem `establishments` direto, com a política "aprovado **e**
-    listado" (FR-010);
-  - o salão aprovado e não listado é aberto por `get_public_establishment(p_slug)`,
-    função que devolve só as colunas públicas de um salão aprovado (FR-011). Assim ele
-    não aparece em nenhuma listagem, só para quem tem o endereço.
-- **Rationale**: a política de linha não sabe se a consulta veio de uma listagem ou de
-  um link. Se a política fosse só "aprovado", qualquer pessoa listaria os não listados.
-  Separar as colunas privadas em outra tabela dispensa grant de leitura por coluna, que
-  quebra o `select=*` da API.
-- **Alternatives considered**: view pública com as colunas liberadas (view que ignora a
-  RLS é apontada como erro pelo Security Advisor do Supabase; view com
-  `security_invoker` não resolve o caso do não listado); grant de `select` por coluna
-  (vale por papel, não por linha, então a dona também perderia as colunas).
+  - visitante e cliente **não leem a tabela**. Leem por duas funções
+    `security definer`, `stable`, com `EXECUTE` para `anon` e `authenticated`:
+    `list_public_establishments()` (aprovados e listados, FR-010) e
+    `get_public_establishment(p_slug)` (aprovado, listado ou não, FR-011);
+  - as duas devolvem a mesma forma, só com as colunas públicas. No `home_service` (Q2),
+    CEP, rua, número e complemento vêm nulos e `latitude` e `longitude` vêm arredondados
+    a duas casas (cerca de 1 km). O arredondamento é fixo: repetir a consulta não
+    aproxima do ponto exato;
+  - `location` (para as consultas de distância) é gerada a partir desse ponto público,
+    então nenhuma busca futura mede a distância até a casa da profissional;
+  - dois testes listam as colunas da tabela e as da leitura pública e falham se surgir
+    uma coluna sem classificação.
+- **Rationale**: a política de linha não esconde colunas. Com uma política pública na
+  tabela, a rua e o ponto exato do atendimento em domicílio sairiam para qualquer
+  visitante. A política também não sabe se a consulta veio de uma listagem ou de um
+  link: se fosse só "aprovado", qualquer pessoa listaria os não listados. A função
+  resolve os dois casos num lugar só, e a API continua aceitando filtro e ordenação no
+  resultado. A busca do Descobrir também será uma função (distância e texto), então
+  nenhuma tela futura precisa da leitura direta.
+- **Alternatives considered**:
+  - política pública direta na tabela, como no plano antes da Q2 (expõe a casa da
+    profissional);
+  - levar rua, número, CEP e ponto exato do `home_service` para `establishments_private`
+    (o endereço mudaria de tabela conforme o tipo, com cópia ao trocar o tipo e duas
+    regras de "endereço completo");
+  - view pública com as colunas liberadas (view que ignora a RLS é apontada como erro
+    pelo Security Advisor do Supabase; view com `security_invoker` não resolve o caso do
+    não listado nem esconde colunas por linha);
+  - grant de `select` por coluna (vale por papel, não por linha, então a dona também
+    perderia as colunas);
+  - deslocamento aleatório do ponto (consultas repetidas permitem tirar a média e chegar
+    perto do ponto exato).
 
 ## R6. O que é função e o que é edição direta
 
@@ -200,7 +218,7 @@ provados no banco local antes do resto.
   - leitura: a dona lê os registros do salão dela; o admin lê todos; ninguém mais
     (FR-024). O suporte não lê o histórico;
   - leitura dos dados privados pela equipe Horélia gera o registro
-    `establishment_private.read` (Q1).
+    `establishment_private.read` (Q1). Decisão registrada no ADR-0025.
 - **Rationale**: o `CLAUDE.md` (seção 7, regra 9) pede auditoria por trigger: nenhum
   caminho de escrita escapa, nem um futuro. Guardar só as colunas que contam é o que
   permite o SC-003 ("exatamente um registro por ação"): editar o telefone do salão não
@@ -247,7 +265,8 @@ provados no banco local antes do resto.
     só aceita o que passa;
   - **fuso**: precisa existir em `pg_timezone_names`; padrão `America/Sao_Paulo`;
   - **localização**: o app lê e grava `latitude` e `longitude` como números; a coluna
-    `location` (`geography`) é gerada a partir delas, para as consultas de distância;
+    `location` (`geography`) é gerada a partir do ponto público (exato, ou arredondado
+    no `home_service`, R5), para as consultas de distância;
   - **telefones**: E.164 do Brasil (`+55` e 10 ou 11 dígitos); o celular do perfil exige
     o 9. A conferência do DDD continua no app.
 - **Rationale**: FR-025 pede a regra no banco: nenhum canal grava documento inválido.

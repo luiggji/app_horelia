@@ -64,7 +64,7 @@ centenas de vínculos; nenhuma meta de tempo específica além das NFRs da arqui
 - regra recusada devolve um código em `snake_case` que o app já sabe traduzir (ADR-0019);
 - banco só muda por migration; o Claude nunca aplica migration na nuvem.
 
-**Scale/Scope**: 9 tabelas, 6 tipos enumerados, 25 funções para o app, cerca de 15
+**Scale/Scope**: 9 tabelas, 6 tipos enumerados, 26 funções para o app, cerca de 15
 funções internas, 9 migrations, 13 arquivos pgTAP.
 
 ## Constitution Check
@@ -141,7 +141,7 @@ nomes dos arquivos de teste seguem o `000_foundation.test.sql` que já existe.
 | `profiles` | conta global (nome, celular) | a própria pessoa | nasce por trigger quando a conta é criada; a pessoa edita nome e celular |
 | `platform_roles` | admin e suporte Horélia | a própria pessoa e o admin | RPC do admin; o primeiro admin, por comando do dono fora do app |
 | `organizations` | agrupa os salões de uma dona | a dona da organização e o admin | criada junto com o primeiro salão |
-| `establishments` | o salão: só dados que podem ser públicos | todos, se aprovado e listado; a equipe; admin; suporte com acesso aberto | criação e situação por RPC; dados comuns por edição direta da dona |
+| `establishments` | o salão: o que a equipe vê | a equipe; admin; suporte com acesso aberto. Visitante e cliente só pelas funções de leitura pública, com o endereço reduzido no atendimento em domicílio (Q2) | criação e situação por RPC; dados comuns por edição direta da dona |
 | `establishments_private` | CPF ou CNPJ e contatos com a Horélia | a dona; admin e suporte por função que registra a leitura | edição direta da dona, validada |
 | `memberships` | pessoa × salão × papel | a própria pessoa, a dona, admin, suporte com acesso | só RPC |
 | `invitations` | convite por e-mail ou por link | a dona, a convidada, admin, suporte com acesso | só RPC |
@@ -173,10 +173,10 @@ porque as políticas de uma tabela usam funções que leem outra.
 | 1 | `add_private_schema_and_tenancy_types` | schema `private` (uso só para `authenticated`, nada exposto na API); os 6 tipos enumerados; `private.set_updated_at()` | `000` (guardas ampliadas), `001` | base |
 | 2 | `add_tenancy_validators` | funções puras: CPF, CNPJ (inclusive alfanumérico), sugestão e formato do endereço na web, palavras reservadas, contraste da cor | `010` | FR-006, FR-009, casos de borda |
 | 3 | `add_profiles_and_platform_roles` | `profiles` + trigger em `auth.users`; `platform_roles`; `private.is_platform_admin()` e `is_platform_support()`; RLS, políticas e GRANT das duas | `020`, `021` | FR-001, FR-019 |
-| 4 | `add_establishments_and_memberships` | `organizations`, `establishments`, `establishments_private`, `memberships`, `support_access_grants`; helpers `private.has_role()`, `establishment_ids_for()` e `has_support_access()`; triggers de validação, de transição de situação, de "somente leitura quando encerrado" e de "sempre uma dona ativa"; RLS, políticas e GRANT das cinco | `030`, `032`, `070` | FR-002 a FR-013, FR-017, FR-018, FR-021, FR-025 |
+| 4 | `add_establishments_and_memberships` | `organizations`, `establishments`, `establishments_private`, `memberships`, `support_access_grants`; helpers `private.has_role()`, `establishment_ids_for()` e `has_support_access()`; triggers de validação, de transição de situação, de "somente leitura quando encerrado" e de "sempre uma dona ativa"; `location` gerada do ponto público (Q2); RLS, políticas e GRANT das cinco, sem política pública em `establishments` | `030`, `032`, `070` | FR-002 a FR-013, FR-017, FR-018, FR-021, FR-025 |
 | 5 | `add_invitations` | `invitations` com RLS, políticas e GRANT; coluna calculada `effective_status` | `040`, `070` | FR-016 |
 | 6 | `add_audit_log` | `audit_log` com RLS e GRANT só de leitura; triggers que recusam alterar, apagar e truncar; função que grava o registro (com máscara de CPF e CNPJ); triggers de histórico em todas as tabelas acima | `060`, `070` | FR-022 a FR-024 |
-| 7 | `add_establishment_rpcs` | `create_establishment`, `establishment_missing_requirements`, `submit_establishment_for_review`, `close_establishment`, `get_public_establishment` | `030`, `031` | US-001, US-004 |
+| 7 | `add_establishment_rpcs` | `create_establishment`, `establishment_missing_requirements`, `submit_establishment_for_review`, `close_establishment`, `list_public_establishments` e `get_public_establishment` (leitura pública reduzida no atendimento em domicílio, Q2) | `030`, `031` | US-001, US-004 |
 | 8 | `add_team_rpcs` | `create_invitation`, `cancel_invitation`, `accept_invitation`, `accept_invitation_link`, `confirm_invitation`, `decline_invitation`, `change_membership_role`, `deactivate_membership`, `reactivate_membership`, `leave_establishment` (Q4) | `040` | US-003 |
 | 9 | `add_platform_rpcs` | `approve_establishment`, `return_establishment_to_draft`, `suspend_establishment`, `reactivate_establishment`, `get_establishment_review`, `read_establishment_private` (Q1), `grant_platform_role`, `revoke_platform_role`, `open_support_access`, `close_support_access`; `private.bootstrap_platform_admin` (não exposta) | `050`, `051`, `021` | US-005 |
 
@@ -215,9 +215,10 @@ recebe `GRANT` para `service_role`: nenhuma Edge Function usa estas tabelas aind
   B é recusada. Inclui a pessoa com vínculo nos dois (cada papel vale só no salão dele) e
   a pessoa com vínculo desativado.
 - **Visitante** (`031_public_read`): com um salão em cada situação, o visitante só vê o
-  aprovado e listado, o aprovado não listado abre pelo endereço na web, e nenhuma coluna
-  privada existe em `establishments` (o teste lista as colunas permitidas e falha se
-  aparecer uma nova sem classificação).
+  aprovado e listado, o aprovado não listado abre pelo endereço na web, o visitante não
+  lê a tabela direto, o atendimento em domicílio sai só com bairro, cidade e ponto
+  aproximado (Q2), e as colunas da tabela e da leitura pública batem com as listas do
+  contrato (o teste falha se aparecer uma nova sem classificação).
 - **Histórico** (`060_audit_log`): cada ação do FR-022 gera exatamente um registro do
   tipo dela; `update`, `delete` e `truncate` falham para todos os papéis, inclusive
   `service_role` e `postgres`; CPF e CNPJ aparecem mascarados.
@@ -225,7 +226,7 @@ recebe `GRANT` para `service_role`: nenhuma Edge Function usa estas tabelas aind
   exemplos dos testes do `horelia_core`.
 - **Guardas** (`000_foundation`): toda função `SECURITY DEFINER` de `public` e `private`
   fixa `search_path` vazio; nenhuma função é executável por `anon` fora de uma lista
-  curta (`get_public_establishment`).
+  curta (`list_public_establishments` e `get_public_establishment`).
 - **Revisão de segurança** antes de fechar: `/security-review` e a skill
   `supabase-security` (`CLAUDE.md`, seção 14).
 
@@ -241,7 +242,7 @@ depois da implementação custa uma migration nova.
 | # | Pergunta | Recomendação | Custo de cada opção |
 |---|---|---|---|
 | Q1 | Quando alguém da Horélia (admin ou suporte) lê o CPF, o CNPJ ou os contatos internos de um salão, isso fica no histórico? A constitution pede "registro de acesso" para documentos; a spec só lista o que é alterado. | **Sim.** Admin e suporte leem por uma função que grava a leitura; a dona vê quem olhou. A dona lê os próprios dados sem registro. | Sim: uma função e os testes dela (meio dia). Não: mais simples, mas a dona não sabe quando alguém viu o CPF dela. |
-| Q2 | No tipo "atendimento em domicílio", o endereço completo aparece para as clientes? A spec trata o endereço como público para todos os tipos, e nesse tipo ele é a casa da profissional. | **Mostrar só bairro e cidade** nesse tipo. | Recomendado: uma coluna e uma regra na leitura pública (meio dia). Tudo público: zero, e expõe o endereço de casa. **O plano está escrito com "tudo público", como a spec; se você escolher o recomendado, entra na migration 4.** |
+| Q2 | No tipo "atendimento em domicílio", o endereço completo aparece para as clientes? A spec trata o endereço como público para todos os tipos, e nesse tipo ele é a casa da profissional. | **Mostrar só bairro e cidade** nesse tipo. | Recomendado: uma coluna e uma regra na leitura pública (meio dia). Tudo público: zero, e expõe o endereço de casa. **Escolhido o recomendado:** a leitura pública passa por duas funções e `location` nasce do ponto público (migrations 4 e 7; R5 revisto). |
 | Q3 | A dona pode editar os dados depois de enviar para análise e depois de aprovada? Trocar nome, CPF ou CNPJ depois de aprovada pede nova análise? Trocar o endereço na web quebra os links antigos? | **Pode editar sempre** (menos com o salão encerrado). Mudança de CPF ou CNPJ fica no histórico, sem tirar o salão do ar. Link antigo deixa de funcionar (sem redirecionamento no MVP). | Recomendado: zero. Nova análise a cada mudança: uma situação a mais e regras novas (1 a 2 dias), e o salão sai do ar por uma correção. Redirecionamento: uma tabela a mais (meio dia), sem uso até a página pública existir. |
 | Q4 | Uma pessoa pode sair do salão por conta própria? O caso de borda fala em "a última dona não pode sair", mas o FR-015 diz que só a dona desativa vínculos. | **Sim**, qualquer pessoa sai sozinha, menos a última dona. | Sim: uma função pequena. Não: quem quiser sair depende de a dona tirar. |
 | Q5 | O que gerência e recepção e a profissional enxergam nesta spec? | **Só o próprio salão (dados e situação) e o próprio vínculo.** Lista de vínculos, convites, dados privados e histórico ficam com a dona. A lista da equipe que a recepção usa na agenda vem da spec de Equipe. | Recomendado: zero. Recepção ver vínculos: uma regra de leitura e um teste. |
@@ -277,7 +278,7 @@ Não fazem parte deste plano, mas mudam com ele (princípio IV):
 - `docs/architecture/ARCHITECTURE.md`, seções 5 e 6: papéis, matriz (coluna "Recepção"
   vira "Gerência e recepção"; admin não edita o perfil), colunas de `profiles`,
   `establishments_private`.
-- ADR novo para o histórico por trigger e a leitura registrada (R8), se o dono confirmar Q1.
+- ADR-0025 para o histórico por trigger e a leitura registrada (R8, Q1): escrito junto com as tarefas.
 - `supabase/README.md`: schema `private`, helpers de teste e o comando do primeiro admin.
 - `docs/ROADMAP.md`: item Tenancy da Fase 2.
 
@@ -288,7 +289,7 @@ Não fazem parte deste plano, mas mudam com ele (princípio IV):
 | FR-001 | migration 3 (`profiles`, trigger em `auth.users`) |
 | FR-002 | migrations 4 e 7 (`organizations`, `create_establishment`) |
 | FR-003 a FR-009 | migrations 2, 4 e 7 (`establishments`, validações, ciclo, RPCs da dona) |
-| FR-010, FR-011 | migrations 4 e 7 (política pública, `get_public_establishment`) |
+| FR-010, FR-011 | migrations 4 e 7 (`list_public_establishments`, `get_public_establishment`) |
 | FR-012 | migrations 4 e 9 (`establishments_private`, `read_establishment_private`) |
 | FR-013 a FR-018 | migrations 4, 5 e 8 (`memberships`, `invitations`, RPCs da equipe) |
 | FR-019 a FR-021 | migrations 3, 4 e 9 (`platform_roles`, `support_access_grants`, RPCs da plataforma) |

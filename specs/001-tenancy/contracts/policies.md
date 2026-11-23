@@ -63,15 +63,19 @@ sem `EXECUTE` para nenhum papel da API.
 
 | Política | Papel | Operação | Regra |
 |---|---|---|---|
-| `establishments_select_public` | `anon`, `authenticated` | `select` | `status = 'approved' and listed` |
 | `establishments_select_team` | `authenticated` | `select` | equipe do salão, em qualquer situação |
 | `establishments_select_admin` | `authenticated` | `select` | admin |
 | `establishments_select_support` | `authenticated` | `select` | suporte com acesso |
 | `establishments_update_owner` | `authenticated` | `update` | dona do salão, antes e depois |
 
+Não há política para visitante nem para cliente (Q2): uma política de linha não esconde
+colunas, e no atendimento em domicílio a rua e o ponto exato não podem sair. Visitante e
+cliente leem por `list_public_establishments` e `get_public_establishment`
+([rpc.md](rpc.md)), que devolvem só as colunas públicas.
+
 `GRANT`:
 
-- `select` para `anon` e `authenticated`;
+- `select` para `authenticated`; nada para `anon`;
 - `update` só nestas colunas, para `authenticated`: `slug`, `name`, `kind`, `listed`,
   `timezone`, `postal_code`, `street`, `street_number`, `address_complement`,
   `district`, `city`, `state`, `latitude`, `longitude`, `whatsapp_e164`, `accent_color`,
@@ -165,10 +169,10 @@ Com Salão A e Salão B:
 
 | Quem | Tenta | Esperado |
 |---|---|---|
-| dona, gerência e recepção, profissional do A | ler linhas do B | zero linhas (em `establishments`, só o que é público do B) |
+| dona, gerência e recepção, profissional do A | ler linhas do B | zero linhas (o B só aparece pelas funções de leitura pública, se aprovado) |
 | dona do A | `update` direto numa linha do B | zero linhas alteradas, nada muda no B |
 | dona do A | chamar qualquer função com um `id` do B | `42501` |
 | dona do A e profissional do B (mesma pessoa) | gerir a equipe do B | `42501` |
 | pessoa com vínculo desativado no A | ler ou alterar o A | como quem não tem vínculo |
-| visitante | ler qualquer tabela que não seja `establishments` | erro de permissão |
+| visitante | ler qualquer tabela desta spec | erro de permissão (lê só pelas funções de leitura pública) |
 | qualquer papel | `insert` ou `delete` direto | erro de permissão |

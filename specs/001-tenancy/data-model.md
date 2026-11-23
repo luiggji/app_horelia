@@ -80,7 +80,10 @@ erDiagram
 
 ### `establishments` (o tenant)
 
-Só guarda o que pode ser público quando o salão está aprovado (R5).
+Guarda o que a equipe do salão vê. Documento e contatos internos ficam em
+`establishments_private` (R5). Visitante e cliente não leem a tabela: leem pelas funções
+de leitura pública, que devolvem só as colunas públicas e, no atendimento em domicílio,
+o endereço reduzido (Q2, ver "Leitura pública" abaixo).
 
 | Coluna | Tipo | Regra |
 |---|---|---|
@@ -96,7 +99,7 @@ Só guarda o que pode ser público quando o salão está aprovado (R5).
 | `street`, `street_number`, `address_complement`, `district`, `city` | `text` nulos | `street_number` aceita "s/n" |
 | `state` | `text` nulo | UF, 2 letras maiúsculas |
 | `latitude`, `longitude` | `double precision` nulos | os dois juntos ou nenhum; dentro dos limites do globo |
-| `location` | `geography(Point, 4326)` | gerada a partir de `latitude` e `longitude`; o app não escreve nela |
+| `location` | `geography(Point, 4326)` | gerada a partir do **ponto público**: `latitude` e `longitude` exatos, ou arredondados a duas casas no `home_service` (Q2); o app não escreve nela |
 | `whatsapp_e164` | `text` nulo | WhatsApp de atendimento, E.164 do Brasil |
 | `accent_color` | `text` nulo | `#RRGGBB` em maiúsculas, com contraste de pelo menos 4,5:1 contra `#F8F5F2` (R10) |
 | `tagline` | `text` nulo | frase do salão, até 80 caracteres (conferir o limite com a folha DS-02 na implementação) |
@@ -114,6 +117,33 @@ Regras:
   (`establishment_closed`).
 - **Suspenso**: some para clientes; a equipe continua lendo.
 - Motivo de devolução e de suspensão ficam no histórico, não aqui.
+
+#### Leitura pública (Q2)
+
+Visitante e cliente leem por `list_public_establishments()` (aprovados e listados) e
+`get_public_establishment(p_slug)` (aprovado, listado ou não). As duas devolvem as mesmas
+colunas, e nenhuma outra:
+
+`id`, `slug`, `name`, `kind`, `timezone`, `postal_code`, `street`, `street_number`,
+`address_complement`, `district`, `city`, `state`, `latitude`, `longitude`,
+`whatsapp_e164`, `accent_color`, `tagline`, `logo_path`, `cover_path`.
+
+No tipo `home_service` o endereço é a casa da profissional:
+
+| Coluna | Salão, studio, clínica, autônoma | Atendimento em domicílio |
+|---|---|---|
+| `district`, `city`, `state` | como gravado | como gravado |
+| `postal_code`, `street`, `street_number`, `address_complement` | como gravado | nulo |
+| `latitude`, `longitude` | exatos | arredondados a duas casas (cerca de 1 km): o ponto aproximado do mapa |
+
+- O arredondamento é fixo, não sorteado: consultar muitas vezes não aproxima do ponto
+  exato.
+- `location`, usada nas consultas de distância, já nasce do ponto público. A busca do
+  Descobrir mede a distância até o ponto aproximado, e a distância não revela a casa.
+- O endereço completo chega à cliente depois que ela agenda, por uma função da spec de
+  agenda. A equipe do salão lê tudo direto na tabela.
+- Trocar o tipo do salão muda a leitura pública na consulta seguinte; nada é copiado
+  entre tabelas.
 
 #### Endereço na web (`slug`)
 
@@ -260,7 +290,8 @@ O índice espacial de `location` e o de busca por texto entram com a spec do Des
 
 ## Seed (só banco local)
 
-Três salões fictícios, com os nomes já usados nas telas de demonstração, nas duas
-cidades do lançamento: um aprovado e listado, um aprovado e não listado e um em análise.
-Cada um com uma dona fictícia. As contas do seed não servem para entrar no app; os
+Quatro estabelecimentos fictícios, com os nomes já usados nas telas de demonstração, em
+Santo Antônio da Platina (a cidade do beta): um aprovado e listado, um aprovado e não
+listado, um em análise e um atendimento em domicílio aprovado e listado (para ver a
+leitura pública reduzida). Cada um com uma dona fictícia. As contas do seed não servem para entrar no app; os
 testes não dependem do seed.

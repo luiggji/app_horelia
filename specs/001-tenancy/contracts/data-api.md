@@ -9,7 +9,7 @@ O app usa só a chave pública. Tudo aqui é garantido pelo banco
 
 | Pessoa | Lê | Escreve |
 |---|---|---|
-| **Visitante** (sem conta) | `establishments` aprovados e listados; um salão aprovado pelo endereço na web (`get_public_establishment`) | nada |
+| **Visitante** (sem conta) | os aprovados e listados (`list_public_establishments`); um salão aprovado pelo endereço na web (`get_public_establishment`); nos dois, só as colunas públicas, e no atendimento em domicílio só bairro, cidade e um ponto aproximado (Q2) | nada |
 | **Cliente** (com conta, sem vínculo) | o mesmo do visitante; o próprio perfil; convites endereçados ao e-mail dela | nome e celular do próprio perfil; criar um estabelecimento; aceitar convite |
 | **Profissional** | o mesmo da cliente; o salão dela em qualquer situação; o próprio vínculo | o mesmo da cliente; sair do salão (Q4) |
 | **Gerência e recepção** | igual à profissional, nesta spec (Q5) | igual à profissional |
@@ -28,7 +28,7 @@ direto em tabela desta spec.
 | `profiles` | nada | lê e edita a própria linha (`full_name`, `phone_e164`) |
 | `platform_roles` | nada | lê os próprios papéis; o admin lê todos |
 | `organizations` | nada | lê a própria |
-| `establishments` | lê os aprovados e listados | lê os mesmos e os dela; a dona edita as colunas liberadas |
+| `establishments` | nada (lê pelas funções de leitura pública) | lê os salões em que tem vínculo ativo, inteiros; a dona edita as colunas liberadas; os outros, pelas funções de leitura pública |
 | `establishments_private` | nada | a dona lê e edita |
 | `memberships` | nada | lê os próprios; a dona lê os do salão |
 | `invitations` | nada | a dona lê os do salão; a pessoa lê os dela |
@@ -38,18 +38,27 @@ direto em tabela desta spec.
 As funções internas ficam no schema `private`, que não é exposto: não aparecem como
 endpoint nem nos tipos gerados.
 
-## Colunas de `establishments` (todas públicas por definição)
+## Colunas de `establishments`
 
-`id`, `organization_id`, `slug`, `name`, `kind`, `status`, `listed`, `timezone`,
-`postal_code`, `street`, `street_number`, `address_complement`, `district`, `city`,
-`state`, `latitude`, `longitude`, `location`, `whatsapp_e164`, `accent_color`,
-`tagline`, `logo_path`, `cover_path`, `created_at`, `updated_at`.
+Na tabela (o que a equipe lê): `id`, `organization_id`, `slug`, `name`, `kind`,
+`status`, `listed`, `timezone`, `postal_code`, `street`, `street_number`,
+`address_complement`, `district`, `city`, `state`, `latitude`, `longitude`, `location`,
+`whatsapp_e164`, `accent_color`, `tagline`, `logo_path`, `cover_path`, `created_at`,
+`updated_at`.
 
-Um teste falha se a tabela ganhar uma coluna fora desta lista. Dado que não pode ser
-público vai para `establishments_private` ou para outra tabela.
+Na leitura pública (`list_public_establishments` e `get_public_establishment`): `id`,
+`slug`, `name`, `kind`, `timezone`, `postal_code`, `street`, `street_number`,
+`address_complement`, `district`, `city`, `state`, `latitude`, `longitude`,
+`whatsapp_e164`, `accent_color`, `tagline`, `logo_path`, `cover_path`. No
+`home_service`, CEP, rua, número e complemento vêm nulos e a localização vem arredondada
+a duas casas (Q2).
+
+Dois testes falham se a tabela ou a leitura pública ganharem uma coluna fora destas
+listas. Dado que nem a equipe pode ver vai para `establishments_private` ou para outra
+tabela.
 
 O app lê e grava `latitude` e `longitude`. `location` existe para as consultas de
-distância do banco e o app não precisa ler.
+distância do banco, nasce do ponto público e o app não precisa ler.
 
 ## Como o app recebe as recusas
 

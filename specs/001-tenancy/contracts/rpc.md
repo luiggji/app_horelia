@@ -1,14 +1,16 @@
 # Contrato: funções do banco (RPC)
 
-As 25 funções que o app chama, todas no schema `public`. São a única forma de criar um
+As 26 funções que o app chama, todas no schema `public`. São a única forma de criar um
 estabelecimento, mudar a situação dele e mexer em convites, vínculos, papéis da
-plataforma e acessos do suporte.
+plataforma e acessos do suporte, e a única forma de visitante e cliente lerem um
+estabelecimento (Q2).
 
 ## Regras comuns
 
 - `SECURITY DEFINER`, `SET search_path = ''`, nomes sempre qualificados.
-- `GRANT EXECUTE` só para `authenticated`, com uma exceção: `get_public_establishment`,
-  que também vale para `anon`.
+- `GRANT EXECUTE` só para `authenticated`, com duas exceções:
+  `list_public_establishments` e `get_public_establishment`, que também valem para
+  `anon`.
 - Toda função segue a mesma ordem:
   1. quem chama precisa estar logada (senão `42501`);
   2. o registro pedido precisa existir (senão `P0002`);
@@ -53,6 +55,19 @@ Códigos de regra (`P0001`):
 | `role_already_granted`, `role_not_granted` | papel da plataforma repetido ou inexistente |
 
 ## Leitura pública
+
+As duas funções devolvem as mesmas colunas, só as públicas, com o endereço reduzido no
+atendimento em domicílio (lista e regra em
+[data-model.md](../data-model.md#leitura-pública-q2)). São `stable` e aceitam os filtros
+e a ordenação da API (`?city=eq...`, `?order=name`).
+
+### `list_public_establishments()`
+
+- **Quem**: qualquer pessoa, com ou sem conta.
+- **Faz**: devolve os estabelecimentos `approved` e listados (FR-010). É a base da
+  lista; a busca por distância e por texto entra com a spec do Descobrir, usando a mesma
+  forma de leitura.
+- **Retorno**: zero ou mais linhas.
 
 ### `get_public_establishment(p_slug text)`
 
@@ -166,7 +181,7 @@ validações de [policies.md](policies.md).
 - **Erros**: `not_found` (token desconhecido), `invitation_expired`,
   `invitation_not_pending`, `already_member`.
 
-### `leave_establishment(p_establishment_id uuid)` (depende da Q4)
+### `leave_establishment(p_establishment_id uuid)` (Q4)
 
 - **Quem**: qualquer pessoa com vínculo ativo naquele salão.
 - **Faz**: desativa o próprio vínculo.
@@ -190,14 +205,12 @@ sempre `platform_admin`, mesmo que a pessoa também seja dona daquele salão.
 
 ## Admin e suporte
 
-### `read_establishment_private(p_establishment_id uuid)` (depende da Q1)
+### `read_establishment_private(p_establishment_id uuid)` (Q1, ADR-0025)
 
 - **Quem**: o admin, ou o suporte com acesso aberto àquele salão.
 - **Faz**: devolve tipo e número do documento, e-mail e telefone de contato, e grava a
   leitura.
 - **Histórico**: `establishment_private.read`, com a condição de quem leu.
-- Se a resposta da Q1 for "não registrar", esta função sai e entram duas políticas de
-  leitura em `establishments_private`.
 
 ## Suporte Horélia
 
