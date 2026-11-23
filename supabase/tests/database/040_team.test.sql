@@ -3,7 +3,7 @@
 -- migration 8 are tested below it.
 begin;
 
-select plan(59);
+select plan(61);
 
 select tests.create_user('ana@exemplo.com', 'Ana Dona', '10000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@exemplo.com', 'Mia Gerente', '10000000-0000-4000-8000-000000000002');
@@ -53,6 +53,24 @@ select is_empty(
 );
 select tests.act_as('10000000-0000-4000-8000-000000000004');
 select is_empty($$ select * from public.invitations $$, 'another person reads none');
+
+-- The e-mail must be the confirmed one of the account, not a token claim.
+select tests.act_as_postgres();
+select tests.create_user('unc@example.com', 'Unc Nao Confirmada', '10000000-0000-4000-8000-000000000005');
+update auth.users set email_confirmed_at = null where id = '10000000-0000-4000-8000-000000000005';
+select tests.add_invitation(
+  '1a000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
+  'manager', 'unc@example.com'
+);
+select tests.act_as('10000000-0000-4000-8000-000000000005');
+select is_empty($$ select * from public.invitations $$, 'an unconfirmed e-mail reads no invitation');
+select tests.act_as('10000000-0000-4000-8000-000000000004');
+select set_config(
+  'request.jwt.claims',
+  '{"sub": "10000000-0000-4000-8000-000000000004", "role": "authenticated", "email": "ive@exemplo.com"}',
+  true
+);
+select is_empty($$ select * from public.invitations $$, 'an e-mail claim in the token alone reads nothing');
 select tests.act_as_anon();
 select throws_ok($$ select * from public.invitations $$, '42501', null, 'a visitor cannot read invitations');
 

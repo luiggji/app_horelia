@@ -26,6 +26,7 @@ Todos `stable`, `security definer`, `set search_path = ''`. `EXECUTE` só para
 | `private.is_platform_admin()` | se quem chama tem o papel `admin` ativo |
 | `private.is_platform_support()` | se quem chama tem o papel `support` ativo |
 | `private.has_support_access(p_establishment_id uuid)` | se quem chama é suporte ativo com acesso aberto e dentro do prazo àquele salão |
+| `private.current_user_confirmed_email()` | o e-mail da conta de quem chama, lido de `auth.users`, só se estiver confirmado |
 
 Funções de trigger, validadores e a gravação do histórico também ficam no `private`,
 sem `EXECUTE` para nenhum papel da API.
@@ -127,7 +128,7 @@ histórico de criação, papel e situação.
 | Política | Papel | Operação | Regra |
 |---|---|---|---|
 | `invitations_select_owner` | `authenticated` | `select` | dona do salão |
-| `invitations_select_invitee` | `authenticated` | `select` | `accepted_by` é a própria pessoa, ou `email` é o e-mail com que ela entrou |
+| `invitations_select_invitee` | `authenticated` | `select` | `accepted_by` é a própria pessoa, ou `email` é o e-mail confirmado da conta dela (`private.current_user_confirmed_email()`, nunca só a claim do token) |
 | `invitations_select_admin` | `authenticated` | `select` | admin |
 | `invitations_select_support` | `authenticated` | `select` | suporte com acesso |
 

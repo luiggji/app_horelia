@@ -60,12 +60,30 @@ create policy invitations_select_owner on public.invitations
   for select to authenticated
   using (establishment_id in (select private.establishment_ids_for('{owner}')));
 
--- The invitee: who accepted it, or who signed in with the invited e-mail.
+-- The confirmed e-mail of the caller's account, read from auth.users. A
+-- claim in the token is not enough: an unconfirmed e-mail proves nothing.
+create function private.current_user_confirmed_email()
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select lower(u.email)
+  from auth.users u
+  where u.id = (select auth.uid())
+    and u.email_confirmed_at is not null;
+$$;
+
+grant execute on function private.current_user_confirmed_email() to authenticated;
+
+-- The invitee: who accepted it, or whose account has the invited e-mail,
+-- confirmed.
 create policy invitations_select_invitee on public.invitations
   for select to authenticated
   using (
     accepted_by = (select auth.uid())
-    or email = lower((select auth.jwt() ->> 'email'))
+    or email = (select private.current_user_confirmed_email())
   );
 
 create policy invitations_select_admin on public.invitations
