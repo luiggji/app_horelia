@@ -120,5 +120,6 @@ jobs:
         run: npx --no -- supabase db start
       - name: pgTAP
         run: npx --no -- supabase test db
-      - name: Lint our schema
-        run: npx --no -- supabase db lint --schema public --fail-on error
+      # public and the private schema of the policy helpers (spec 001, R1).
+      - name: Lint our schemas
+        run: npx --no -- supabase db lint --schema public,private --fail-on error
