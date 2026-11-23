@@ -83,6 +83,7 @@ o plano Pro antes de receber dados reais de salões (detalhes na arquitetura, se
 | ID | Decisão | Status |
 |---|---|---|
 | MER-01 | Beta fechado só em Santo Antônio da Platina (PR). Jacarezinho entra quando a primeira cidade tiver salões suficientes para a busca não parecer vazia; depois, a região. O app não trava por cidade: a aprovação do cadastro do salão controla onde a Horélia opera (dono, 23/11/2026). | ✅ |
+| Lojas | Contas de desenvolvedor da Apple e do Google e a publicação nas lojas só quando o app estiver pronto para escalar (dono, 23/11/2026). Até lá, o app roda pelo build de desenvolvimento no celular; o jeito de distribuir o beta sem loja fica para decidir. | ✅ |
 | MER-02 | Há contatos de estabelecimentos, nada confirmado. | ✅ |
 | MER-03 | Beta fechado por convite, depois abertura nas lojas. | ✅ |
 | MER-04 | Onboarding por autoatendimento com opção de ajuda da equipe. | ✅ |
