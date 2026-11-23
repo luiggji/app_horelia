@@ -20,6 +20,10 @@ sealed class RescheduleState with _$RescheduleState {
     /// The month on the calendar.
     required MonthAvailability month,
 
+    /// The notice is over: this is the one time she can move it after it,
+    /// and the place is told at once (decision of 23/11/2026).
+    @Default(false) bool late,
+
     /// Changing month.
     @Default(false) bool monthLoading,
 

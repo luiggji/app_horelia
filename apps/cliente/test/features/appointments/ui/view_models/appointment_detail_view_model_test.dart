@@ -67,6 +67,23 @@ void main() {
   );
 
   blocTest<AppointmentDetailViewModel, AppointmentDetailState>(
+    'offers only cancelling once moved after the notice already',
+    setUp: () => when(() => appointments.get(today.id)).thenAnswer(
+      (_) async => Success(today.copyWith(lateRescheduleAvailable: false)),
+    ),
+    build: () => AppointmentDetailViewModel(appointments, wednesday, today.id),
+    act: (viewModel) => viewModel.load(),
+    expect: () => [
+      const AppointmentDetailState.loading(),
+      AppointmentDetailState.success(
+        appointment: today.copyWith(lateRescheduleAvailable: false),
+        withinNotice: false,
+        canReschedule: false,
+      ),
+    ],
+  );
+
+  blocTest<AppointmentDetailViewModel, AppointmentDetailState>(
     'sees the notice end when the appointment is moved closer',
     build: build,
     act: (viewModel) async {

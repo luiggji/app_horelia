@@ -9,7 +9,6 @@ import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/external_link_notice.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
-import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
@@ -48,10 +47,8 @@ class AppointmentDetailContent extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<AppointmentDetailViewModel, AppointmentDetailState>(
       builder: (context, state) {
-        final appointment = switch (state) {
-          AppointmentDetailSuccess(:final appointment) => appointment,
-          _ => null,
-        };
+        final success = state is AppointmentDetailSuccess ? state : null;
+        final appointment = success?.appointment;
         final tag = appointment == null
             ? null
             : appointmentStatusTag(l10n, appointment.status);
@@ -71,9 +68,9 @@ class AppointmentDetailContent extends StatelessWidget {
             ),
             AppointmentDetailSuccess() => _Body(state: state),
           },
-          bottomNavigationBar: appointment == null
+          bottomNavigationBar: success == null
               ? null
-              : _actions(context, l10n, appointment),
+              : _actions(context, l10n, success),
         );
       },
     );
@@ -82,8 +79,9 @@ class AppointmentDetailContent extends StatelessWidget {
   Widget _actions(
     BuildContext context,
     AppLocalizations l10n,
-    Appointment appointment,
+    AppointmentDetailSuccess state,
   ) {
+    final appointment = state.appointment;
     if (!appointment.isUpcoming) {
       final bookAgain = HButton.outline(
         label: l10n.appointmentBookAgain,
@@ -129,6 +127,10 @@ class AppointmentDetailContent extends StatelessWidget {
         ).push<void>(context),
       ),
     );
+    // Moved once after the notice already: only cancelling is left.
+    if (!state.canReschedule) {
+      return HActionBar(children: [Expanded(child: cancel)]);
+    }
     final reschedule = HButton.outline(
       label: l10n.appointmentReschedule,
       onPressed: () =>
@@ -318,7 +320,11 @@ class _Body extends StatelessWidget {
                       formatDeadlineDay(l10n, appointment.freeCancelUntil),
                       formatTime(appointment.freeCancelUntil),
                     )
-                  : l10n.appointmentNoticePassed(appointment.cancelNoticeHours),
+                  : state.canReschedule
+                  ? l10n.appointmentNoticePassed(appointment.cancelNoticeHours)
+                  : l10n.appointmentNoticePassedRescheduled(
+                      appointment.cancelNoticeHours,
+                    ),
               style: HoreliaTextStyles.body.copyWith(color: colors.muted),
             ),
           ),

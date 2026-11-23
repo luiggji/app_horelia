@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/reschedule_view.dart';
@@ -94,6 +95,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(router.uri.path, '/appointments');
+  });
+
+  group('after the notice', () {
+    testWidgets('warns it is the one time and the place is told', (
+      tester,
+    ) async {
+      show(choosing.copyWith(appointment: today, late: true));
+      await open(tester);
+
+      expect(find.textContaining(l10n.lateRescheduleLead(24)), findsOneWidget);
+      expect(find.textContaining(l10n.lateRescheduleMessage), findsOneWidget);
+    });
+
+    testWidgets('within the notice, it does not warn', (tester) async {
+      await open(tester);
+
+      expect(find.textContaining(l10n.lateRescheduleMessage), findsNothing);
+    });
+
+    testWidgets('moved once already, it says so and goes back to the '
+        'appointment', (tester) async {
+      show(
+        const RescheduleState.failure(
+          ConflictFailure(code: AppointmentConflicts.lateRescheduleUsed),
+        ),
+      );
+      final router = await open(tester);
+
+      expect(find.text(l10n.rescheduleUsedTitle), findsOneWidget);
+      expect(find.byType(HMonthCalendar), findsNothing);
+      await tester.tap(find.text(l10n.rescheduleUsedAction));
+      await tester.pumpAndSettle();
+
+      expect(router.uri.path, '/appointments/friday');
+    });
   });
 
   testWidgets('remembers the current time and waits for a day', (tester) async {

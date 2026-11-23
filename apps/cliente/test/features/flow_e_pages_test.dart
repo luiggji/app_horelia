@@ -203,6 +203,41 @@ void main() {
       ),
     );
 
+    // After a reschedule after the notice, inside the notice again: only
+    // cancelling is left (decision of 23/11/2026; no board).
+    pageGolden(
+      'cli_42_cancel_late_rescheduled',
+      page: () => _sheet(
+        _provide<CancelViewModel>(
+          _showing(
+            _Cancel(),
+            CancelState.success(
+              appointment: next.copyWith(lateRescheduleAvailable: false),
+              late: true,
+              canReschedule: false,
+            ),
+          ),
+          CancelContent(id: next.id, clock: _clock),
+        ),
+      ),
+    );
+
+    // The one reschedule after the notice warns first (no board).
+    pageGolden(
+      'cli_43_reschedule_late',
+      page: () => _provide<RescheduleViewModel>(
+        _showing(
+          _Reschedule(),
+          RescheduleState.success(
+            appointment: next,
+            month: november,
+            late: true,
+          ),
+        ),
+        RescheduleContent(id: next.id),
+      ),
+    );
+
     pageGolden(
       'cli_43_reschedule',
       page: () => _provide<RescheduleViewModel>(

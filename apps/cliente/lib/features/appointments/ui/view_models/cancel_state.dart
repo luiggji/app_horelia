@@ -19,6 +19,10 @@ sealed class CancelState with _$CancelState {
     /// The notice the place asks for is over (CLI-42, "fora do prazo").
     required bool late,
 
+    /// Whether "Remarcar" is still offered: after the notice, only while she
+    /// has not moved it once already (decision of 23/11/2026).
+    @Default(true) bool canReschedule,
+
     /// Why she cancels, when she says.
     CancelReason? reason,
 

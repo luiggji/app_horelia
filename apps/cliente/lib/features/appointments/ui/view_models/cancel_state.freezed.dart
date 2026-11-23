@@ -129,12 +129,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Appointment appointment,  bool late,  CancelReason? reason,  bool submitting,  AppFailure? failure)?  success,TResult Function( Appointment appointment)?  done,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Appointment appointment,  bool late,  bool canReschedule,  CancelReason? reason,  bool submitting,  AppFailure? failure)?  success,TResult Function( Appointment appointment)?  done,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CancelInitial() when initial != null:
 return initial();case CancelLoading() when loading != null:
 return loading();case CancelSuccess() when success != null:
-return success(_that.appointment,_that.late,_that.reason,_that.submitting,_that.failure);case CancelDone() when done != null:
+return success(_that.appointment,_that.late,_that.canReschedule,_that.reason,_that.submitting,_that.failure);case CancelDone() when done != null:
 return done(_that.appointment);case CancelFailure() when failure != null:
 return failure(_that.failure);case _:
   return orElse();
@@ -154,12 +154,12 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Appointment appointment,  bool late,  CancelReason? reason,  bool submitting,  AppFailure? failure)  success,required TResult Function( Appointment appointment)  done,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Appointment appointment,  bool late,  bool canReschedule,  CancelReason? reason,  bool submitting,  AppFailure? failure)  success,required TResult Function( Appointment appointment)  done,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case CancelInitial():
 return initial();case CancelLoading():
 return loading();case CancelSuccess():
-return success(_that.appointment,_that.late,_that.reason,_that.submitting,_that.failure);case CancelDone():
+return success(_that.appointment,_that.late,_that.canReschedule,_that.reason,_that.submitting,_that.failure);case CancelDone():
 return done(_that.appointment);case CancelFailure():
 return failure(_that.failure);}
 }
@@ -175,12 +175,12 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Appointment appointment,  bool late,  CancelReason? reason,  bool submitting,  AppFailure? failure)?  success,TResult? Function( Appointment appointment)?  done,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Appointment appointment,  bool late,  bool canReschedule,  CancelReason? reason,  bool submitting,  AppFailure? failure)?  success,TResult? Function( Appointment appointment)?  done,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case CancelInitial() when initial != null:
 return initial();case CancelLoading() when loading != null:
 return loading();case CancelSuccess() when success != null:
-return success(_that.appointment,_that.late,_that.reason,_that.submitting,_that.failure);case CancelDone() when done != null:
+return success(_that.appointment,_that.late,_that.canReschedule,_that.reason,_that.submitting,_that.failure);case CancelDone() when done != null:
 return done(_that.appointment);case CancelFailure() when failure != null:
 return failure(_that.failure);case _:
   return null;
@@ -258,12 +258,15 @@ String toString() {
 
 
 class CancelSuccess implements CancelState {
-  const CancelSuccess({required this.appointment, required this.late, this.reason, this.submitting = false, this.failure});
+  const CancelSuccess({required this.appointment, required this.late, this.canReschedule = true, this.reason, this.submitting = false, this.failure});
   
 
  final  Appointment appointment;
 /// The notice the place asks for is over (CLI-42, "fora do prazo").
  final  bool late;
+/// Whether "Remarcar" is still offered: after the notice, only while she
+/// has not moved it once already (decision of 23/11/2026).
+@JsonKey() final  bool canReschedule;
 /// Why she cancels, when she says.
  final  CancelReason? reason;
 /// Cancelling.
@@ -281,18 +284,18 @@ $CancelSuccessCopyWith<CancelSuccess> get copyWith => _$CancelSuccessCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is CancelSuccess&&(identical(other.appointment, appointment) || other.appointment == appointment)&&(identical(other.late, late) || other.late == late)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.submitting, submitting) || other.submitting == submitting)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CancelSuccess&&(identical(other.appointment, appointment) || other.appointment == appointment)&&(identical(other.late, late) || other.late == late)&&(identical(other.canReschedule, canReschedule) || other.canReschedule == canReschedule)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.submitting, submitting) || other.submitting == submitting)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,appointment,late,reason,submitting,failure);
+    return Object.hash(runtimeType,appointment,late,canReschedule,reason,submitting,failure);
 }
 
 @override
 String toString() {
-    return 'CancelState.success(appointment: $appointment, late: $late, reason: $reason, submitting: $submitting, failure: $failure)';
+    return 'CancelState.success(appointment: $appointment, late: $late, canReschedule: $canReschedule, reason: $reason, submitting: $submitting, failure: $failure)';
 }
 
 
@@ -303,7 +306,7 @@ abstract mixin class $CancelSuccessCopyWith<$Res> implements $CancelStateCopyWit
   factory $CancelSuccessCopyWith(CancelSuccess value, $Res Function(CancelSuccess) _then) = _$CancelSuccessCopyWithImpl;
 @useResult
 $Res call({
- Appointment appointment, bool late, CancelReason? reason, bool submitting, AppFailure? failure
+ Appointment appointment, bool late, bool canReschedule, CancelReason? reason, bool submitting, AppFailure? failure
 });
 
 
@@ -320,10 +323,11 @@ class _$CancelSuccessCopyWithImpl<$Res>
 
 /// Create a copy of CancelState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? appointment = null,Object? late = null,Object? reason = freezed,Object? submitting = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? appointment = null,Object? late = null,Object? canReschedule = null,Object? reason = freezed,Object? submitting = null,Object? failure = freezed,}) {
   return _then(CancelSuccess(
 appointment: null == appointment ? _self.appointment : appointment // ignore: cast_nullable_to_non_nullable
 as Appointment,late: null == late ? _self.late : late // ignore: cast_nullable_to_non_nullable
+as bool,canReschedule: null == canReschedule ? _self.canReschedule : canReschedule // ignore: cast_nullable_to_non_nullable
 as bool,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as CancelReason?,submitting: null == submitting ? _self.submitting : submitting // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable

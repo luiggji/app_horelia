@@ -127,7 +127,7 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
     String id, {
     required int year,
     required int month,
-  }) => _withUpcoming(
+  }) => _withMovable(
     id,
     (appointment) => Success(
       DemoAvailability.month(
@@ -144,17 +144,18 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
   Future<Result<List<ZonedDateTime>>> rescheduleSlots(
     String id,
     ZonedDateTime day,
-  ) =>
-      _withUpcoming(id, (appointment) => Success(_freeSlots(appointment, day)));
+  ) => _withMovable(id, (appointment) => Success(_freeSlots(appointment, day)));
 
   @override
   Future<Result<Appointment>> reschedule(String id, ZonedDateTime start) =>
-      _withUpcoming(id, booking: true, (appointment) {
+      _withMovable(id, booking: true, (appointment) {
         if (!_freeSlots(appointment, start).contains(start)) {
           return const Failure(
             ConflictFailure(code: ConflictCodes.slotUnavailable),
           );
         }
+        // After the notice she moves it once; the place is told at once.
+        final late = !appointment.isWithinNotice(_now);
         final shift = start.utc.difference(appointment.start.utc);
         return _save(
           appointment.copyWith(
@@ -170,6 +171,8 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
             // A new time: she confirms her presence again when the place asks.
             status: AppointmentStatus.confirmed,
             attendanceRequested: false,
+            lateRescheduleAvailable:
+                appointment.lateRescheduleAvailable && !late,
           ),
         );
       });
@@ -280,6 +283,22 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
         ? body(appointment)
         : const Failure(
             ConflictFailure(code: AppointmentConflicts.invalidStatus),
+          ),
+  );
+
+  /// Like [_withUpcoming], for moving it: after the notice, only while she
+  /// has not moved it once already (decision of 23/11/2026).
+  Future<Result<T>> _withMovable<T>(
+    String id,
+    Result<T> Function(Appointment appointment) body, {
+    bool booking = false,
+  }) => _withUpcoming(
+    id,
+    booking: booking,
+    (appointment) => appointment.canReschedule(_now)
+        ? body(appointment)
+        : const Failure(
+            ConflictFailure(code: AppointmentConflicts.lateRescheduleUsed),
           ),
   );
 

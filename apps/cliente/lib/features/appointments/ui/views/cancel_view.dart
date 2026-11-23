@@ -216,8 +216,12 @@ class CancelContent extends StatelessWidget {
     CancelSuccess state,
   ) {
     final viewModel = context.read<CancelViewModel>();
+    final colors = HoreliaColors.of(context);
     final appointment = state.appointment;
     final hours = appointment.cancelNoticeHours;
+    // Moved once after the notice already: keeping it is the main action,
+    // and there is no "Remarcar" (decision of 23/11/2026).
+    final canReschedule = state.canReschedule;
     return HBottomSheet(
       title: l10n.cancelLateTitle(hours),
       message: l10n.cancelLateWhen(
@@ -230,14 +234,29 @@ class CancelContent extends StatelessWidget {
         HAlert(
           tone: HAlertTone.warning,
           lead: l10n.cancelLateLead(hours),
-          message: l10n.cancelLateMessage,
+          message: canReschedule
+              ? l10n.cancelLateMessage
+              : l10n.cancelLateRescheduledMessage,
         ),
         ..._failed(l10n, state.failure),
+        if (canReschedule) ...[
+          const SizedBox(height: HoreliaSpacing.s16),
+          Text(
+            '${l10n.lateRescheduleLead(hours)} ${l10n.lateRescheduleMessage}',
+            style: HoreliaTextStyles.body.copyWith(color: colors.muted),
+          ),
+        ],
         const SizedBox(height: HoreliaSpacing.s24),
-        HButton.primary(
-          label: l10n.appointmentReschedule,
-          onPressed: state.submitting ? null : () => _reschedule(context),
-        ),
+        if (canReschedule)
+          HButton.primary(
+            label: l10n.appointmentReschedule,
+            onPressed: state.submitting ? null : () => _reschedule(context),
+          )
+        else
+          HButton.primary(
+            label: l10n.cancelKeep,
+            onPressed: state.submitting ? null : () => _keep(context),
+          ),
         const SizedBox(height: HoreliaSpacing.s10),
         HButton.outline(
           label: state.submitting ? l10n.cancelConfirming : l10n.cancelAnyway,
@@ -245,12 +264,13 @@ class CancelContent extends StatelessWidget {
           loading: state.submitting,
           onPressed: viewModel.cancel,
         ),
-        Center(
-          child: HLink(
-            label: l10n.cancelKeep,
-            onPressed: state.submitting ? null : () => _keep(context),
+        if (canReschedule)
+          Center(
+            child: HLink(
+              label: l10n.cancelKeep,
+              onPressed: state.submitting ? null : () => _keep(context),
+            ),
           ),
-        ),
       ],
     );
   }

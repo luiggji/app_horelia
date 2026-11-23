@@ -61,6 +61,63 @@ void main() {
     expect: () => [const RescheduleState.loading(), choosing],
   );
 
+  group('after the notice', () {
+    const used = ConflictFailure(code: AppointmentConflicts.lateRescheduleUsed);
+    final late = today.copyWith(id: friday.id);
+
+    blocTest<RescheduleViewModel, RescheduleState>(
+      'says it is the one time she can move it',
+      setUp: () =>
+          when(() => appointments.get(friday.id))
+              .thenAnswer((_) async => Success(late)),
+      build: build,
+      act: (viewModel) => viewModel.load(),
+      expect: () => [
+        const RescheduleState.loading(),
+        RescheduleSuccess(appointment: late, month: novemberMonth, late: true),
+      ],
+    );
+
+    blocTest<RescheduleViewModel, RescheduleState>(
+      'moved once already, there is nothing left to move',
+      setUp: () => when(() => appointments.get(friday.id)).thenAnswer(
+        (_) async => Success(late.copyWith(lateRescheduleAvailable: false)),
+      ),
+      build: build,
+      act: (viewModel) => viewModel.load(),
+      expect: () => const [
+        RescheduleState.loading(),
+        RescheduleState.failure(used),
+      ],
+      verify: (_) => verifyNever(
+        () => appointments.rescheduleDays(
+          any(),
+          year: any(named: 'year'),
+          month: any(named: 'month'),
+        ),
+      ),
+    );
+
+    blocTest<RescheduleViewModel, RescheduleState>(
+      'the back end saying it was used up leaves nothing to move',
+      setUp: () =>
+          when(() => appointments.reschedule(friday.id, tenThirty))
+              .thenAnswer((_) async => const Failure(used)),
+      build: build,
+      act: (viewModel) async {
+        await viewModel.load();
+        await viewModel.selectDay(monday);
+        viewModel.selectSlot(tenThirty);
+        await viewModel.confirm();
+      },
+      skip: 5,
+      expect: () => [
+        onMonday.copyWith(slot: tenThirty, submitting: true),
+        const RescheduleState.failure(used),
+      ],
+    );
+  });
+
   blocTest<RescheduleViewModel, RescheduleState>(
     'shows why the appointment could not load',
     setUp: () =>

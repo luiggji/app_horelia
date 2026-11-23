@@ -3603,6 +3603,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ele já passou, está fora do prazo de agendamento ou o salão não abre. Escolha um dia no calendário.'**
   String get waitlistDayUnavailableMessage;
+
+  /// CLI-41, depois do prazo, quando ela já remarcou uma vez fora do prazo (só sobra cancelar).
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta menos de {hours} horas para o seu horário, e você já remarcou uma vez. Se precisar, cancele ou fale com o salão.'**
+  String appointmentNoticePassedRescheduled(int hours);
+
+  /// CLI-42 e CLI-43 depois do prazo: aviso de que dá para remarcar uma vez.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltam menos de {hours} h.'**
+  String lateRescheduleLead(int hours);
+
+  /// CLI-42 e CLI-43 depois do prazo: aviso de que dá para remarcar uma vez.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você pode remarcar uma vez, e o salão é avisado na hora.'**
+  String get lateRescheduleMessage;
+
+  /// CLI-42 fora do prazo, quando ela já remarcou uma vez fora do prazo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já remarcou este horário uma vez. Cancelando agora, é difícil outra cliente ocupar a vaga.'**
+  String get cancelLateRescheduledMessage;
+
+  /// CLI-43 de um agendamento já remarcado uma vez fora do prazo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não dá para remarcar de novo'**
+  String get rescheduleUsedTitle;
+
+  /// CLI-43 de um agendamento já remarcado uma vez fora do prazo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já remarcou este horário uma vez depois do prazo. Se precisar, cancele ou fale com o salão.'**
+  String get rescheduleUsedMessage;
+
+  /// CLI-43 de um agendamento já remarcado: volta ao detalhe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver agendamento'**
+  String get rescheduleUsedAction;
 }
 
 class _AppLocalizationsDelegate

@@ -20,6 +20,10 @@ sealed class AppointmentDetailState with _$AppointmentDetailState {
     /// asks for; after it, the screen says so and suggests rescheduling.
     @Default(true) bool withinNotice,
 
+    /// Whether "Remarcar" is still offered: always within the notice, and
+    /// once after it (decision of 23/11/2026).
+    @Default(true) bool canReschedule,
+
     /// Telling the place she is coming.
     @Default(false) bool confirming,
 

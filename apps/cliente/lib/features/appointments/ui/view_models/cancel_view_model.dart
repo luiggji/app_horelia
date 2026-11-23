@@ -61,7 +61,10 @@ class CancelViewModel extends Cubit<CancelState> {
       Failure(
         failure: ConflictFailure(code: AppointmentConflicts.cancelNoticePassed),
       ) =>
-        before.copyWith(late: true),
+        before.copyWith(
+          late: true,
+          canReschedule: before.appointment.lateRescheduleAvailable,
+        ),
       Failure(:final failure) => before.copyWith(failure: failure),
     });
   }
@@ -69,5 +72,6 @@ class CancelViewModel extends Cubit<CancelState> {
   CancelState _asking(Appointment appointment) => CancelState.success(
     appointment: appointment,
     late: !appointment.isWithinNotice(_clock.nowUtc()),
+    canReschedule: appointment.canReschedule(_clock.nowUtc()),
   );
 }

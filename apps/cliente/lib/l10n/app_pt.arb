@@ -2881,5 +2881,43 @@
   "waitlistDayUnavailableMessage": "Ele já passou, está fora do prazo de agendamento ou o salão não abre. Escolha um dia no calendário.",
   "@waitlistDayUnavailableMessage": {
     "description": "CLI-36 aberta por link com um dia que não vale."
+  },
+  "appointmentNoticePassedRescheduled": "Falta menos de {hours} horas para o seu horário, e você já remarcou uma vez. Se precisar, cancele ou fale com o salão.",
+  "@appointmentNoticePassedRescheduled": {
+    "description": "CLI-41, depois do prazo, quando ela já remarcou uma vez fora do prazo (só sobra cancelar).",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "lateRescheduleLead": "Faltam menos de {hours} h.",
+  "@lateRescheduleLead": {
+    "description": "CLI-42 e CLI-43 depois do prazo: aviso de que dá para remarcar uma vez.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "lateRescheduleMessage": "Você pode remarcar uma vez, e o salão é avisado na hora.",
+  "@lateRescheduleMessage": {
+    "description": "CLI-42 e CLI-43 depois do prazo: aviso de que dá para remarcar uma vez."
+  },
+  "cancelLateRescheduledMessage": "Você já remarcou este horário uma vez. Cancelando agora, é difícil outra cliente ocupar a vaga.",
+  "@cancelLateRescheduledMessage": {
+    "description": "CLI-42 fora do prazo, quando ela já remarcou uma vez fora do prazo."
+  },
+  "rescheduleUsedTitle": "Não dá para remarcar de novo",
+  "@rescheduleUsedTitle": {
+    "description": "CLI-43 de um agendamento já remarcado uma vez fora do prazo."
+  },
+  "rescheduleUsedMessage": "Você já remarcou este horário uma vez depois do prazo. Se precisar, cancele ou fale com o salão.",
+  "@rescheduleUsedMessage": {
+    "description": "CLI-43 de um agendamento já remarcado uma vez fora do prazo."
+  },
+  "rescheduleUsedAction": "Ver agendamento",
+  "@rescheduleUsedAction": {
+    "description": "CLI-43 de um agendamento já remarcado: volta ao detalhe."
   }
 }

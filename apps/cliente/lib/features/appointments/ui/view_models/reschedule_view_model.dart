@@ -15,6 +15,10 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
   final Clock _clock;
   final String _id;
 
+  static const ConflictFailure _lateRescheduleUsed = ConflictFailure(
+    code: AppointmentConflicts.lateRescheduleUsed,
+  );
+
   /// Loads the appointment and the calendar, also to try again.
   Future<void> load() async {
     emit(const RescheduleState.loading());
@@ -37,10 +41,13 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
       );
       return;
     }
-    final today = ZonedDateTime.fromUtc(
-      _clock.nowUtc(),
-      appointment.start.zone,
-    );
+    final now = _clock.nowUtc();
+    // Moved once after the notice already: only cancelling is left.
+    if (!appointment.canReschedule(now)) {
+      emit(const RescheduleState.failure(_lateRescheduleUsed));
+      return;
+    }
+    final today = ZonedDateTime.fromUtc(now, appointment.start.zone);
     final month = await _appointments.rescheduleDays(
       _id,
       year: today.year,
@@ -51,6 +58,7 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
       Success(:final value) => RescheduleState.success(
         appointment: appointment,
         month: value,
+        late: !appointment.isWithinNotice(now),
       ),
       Failure(:final failure) => RescheduleState.failure(failure),
     });
@@ -107,6 +115,10 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
     switch (result) {
       case Success(:final value):
         emit(RescheduleState.done(appointment: value));
+      case Failure(failure: _lateRescheduleUsed):
+        // The notice passed while she chose, and she had moved it once
+        // after it already: there is nothing left to move.
+        emit(const RescheduleState.failure(_lateRescheduleUsed));
       case Failure(:final failure):
         // From what is on screen now. Only a time someone took first is
         // dropped; otherwise she can try the same time again.

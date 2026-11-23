@@ -122,6 +122,11 @@ abstract class Appointment with _$Appointment {
     /// The rating she gave to the place, from 1 to 5; null while she has not
     /// reviewed the visit.
     int? rating,
+
+    /// Whether she can still move it once after the notice is over. The
+    /// back end turns it off when she does (decision of 23/11/2026: once
+    /// per appointment).
+    @Default(true) bool lateRescheduleAvailable,
   }) = _Appointment;
 
   const Appointment._();
@@ -143,6 +148,11 @@ abstract class Appointment with _$Appointment {
   /// Whether, at [nowUtc], there is still the notice the place asks for to
   /// cancel or reschedule.
   bool isWithinNotice(DateTime nowUtc) => nowUtc.isBefore(freeCancelUntil.utc);
+
+  /// Whether, at [nowUtc], she can still move it: freely while there is the
+  /// notice, and once after it. Without it, only cancelling is left.
+  bool canReschedule(DateTime nowUtc) =>
+      isUpcoming && (isWithinNotice(nowUtc) || lateRescheduleAvailable);
 
   /// From the start of the first service to the end of the last, in minutes.
   int get durationMinutes => end.utc.difference(start.utc).inMinutes;

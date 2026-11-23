@@ -2366,4 +2366,32 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get waitlistDayUnavailableMessage =>
       'Ele já passou, está fora do prazo de agendamento ou o salão não abre. Escolha um dia no calendário.';
+
+  @override
+  String appointmentNoticePassedRescheduled(int hours) {
+    return 'Falta menos de $hours horas para o seu horário, e você já remarcou uma vez. Se precisar, cancele ou fale com o salão.';
+  }
+
+  @override
+  String lateRescheduleLead(int hours) {
+    return 'Faltam menos de $hours h.';
+  }
+
+  @override
+  String get lateRescheduleMessage =>
+      'Você pode remarcar uma vez, e o salão é avisado na hora.';
+
+  @override
+  String get cancelLateRescheduledMessage =>
+      'Você já remarcou este horário uma vez. Cancelando agora, é difícil outra cliente ocupar a vaga.';
+
+  @override
+  String get rescheduleUsedTitle => 'Não dá para remarcar de novo';
+
+  @override
+  String get rescheduleUsedMessage =>
+      'Você já remarcou este horário uma vez depois do prazo. Se precisar, cancele ou fale com o salão.';
+
+  @override
+  String get rescheduleUsedAction => 'Ver agendamento';
 }

@@ -129,12 +129,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Appointment appointment,  MonthAvailability month,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  ZonedDateTime? slot,  bool submitting,  AppFailure? failure)?  success,TResult Function( Appointment appointment)?  done,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Appointment appointment,  MonthAvailability month,  bool late,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  ZonedDateTime? slot,  bool submitting,  AppFailure? failure)?  success,TResult Function( Appointment appointment)?  done,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RescheduleInitial() when initial != null:
 return initial();case RescheduleLoading() when loading != null:
 return loading();case RescheduleSuccess() when success != null:
-return success(_that.appointment,_that.month,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.slot,_that.submitting,_that.failure);case RescheduleDone() when done != null:
+return success(_that.appointment,_that.month,_that.late,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.slot,_that.submitting,_that.failure);case RescheduleDone() when done != null:
 return done(_that.appointment);case RescheduleFailure() when failure != null:
 return failure(_that.failure);case _:
   return orElse();
@@ -154,12 +154,12 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Appointment appointment,  MonthAvailability month,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  ZonedDateTime? slot,  bool submitting,  AppFailure? failure)  success,required TResult Function( Appointment appointment)  done,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Appointment appointment,  MonthAvailability month,  bool late,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  ZonedDateTime? slot,  bool submitting,  AppFailure? failure)  success,required TResult Function( Appointment appointment)  done,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case RescheduleInitial():
 return initial();case RescheduleLoading():
 return loading();case RescheduleSuccess():
-return success(_that.appointment,_that.month,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.slot,_that.submitting,_that.failure);case RescheduleDone():
+return success(_that.appointment,_that.month,_that.late,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.slot,_that.submitting,_that.failure);case RescheduleDone():
 return done(_that.appointment);case RescheduleFailure():
 return failure(_that.failure);}
 }
@@ -175,12 +175,12 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Appointment appointment,  MonthAvailability month,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  ZonedDateTime? slot,  bool submitting,  AppFailure? failure)?  success,TResult? Function( Appointment appointment)?  done,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Appointment appointment,  MonthAvailability month,  bool late,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  ZonedDateTime? slot,  bool submitting,  AppFailure? failure)?  success,TResult? Function( Appointment appointment)?  done,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case RescheduleInitial() when initial != null:
 return initial();case RescheduleLoading() when loading != null:
 return loading();case RescheduleSuccess() when success != null:
-return success(_that.appointment,_that.month,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.slot,_that.submitting,_that.failure);case RescheduleDone() when done != null:
+return success(_that.appointment,_that.month,_that.late,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.slot,_that.submitting,_that.failure);case RescheduleDone() when done != null:
 return done(_that.appointment);case RescheduleFailure() when failure != null:
 return failure(_that.failure);case _:
   return null;
@@ -258,12 +258,15 @@ String toString() {
 
 
 class RescheduleSuccess implements RescheduleState {
-  const RescheduleSuccess({required this.appointment, required this.month, this.monthLoading = false, this.day,  List<ZonedDateTime>? slots, this.slotsFailure, this.slot, this.submitting = false, this.failure}): _slots = slots;
+  const RescheduleSuccess({required this.appointment, required this.month, this.late = false, this.monthLoading = false, this.day,  List<ZonedDateTime>? slots, this.slotsFailure, this.slot, this.submitting = false, this.failure}): _slots = slots;
   
 
  final  Appointment appointment;
 /// The month on the calendar.
  final  MonthAvailability month;
+/// The notice is over: this is the one time she can move it after it,
+/// and the place is told at once (decision of 23/11/2026).
+@JsonKey() final  bool late;
 /// Changing month.
 @JsonKey() final  bool monthLoading;
 /// The chosen day.
@@ -300,18 +303,18 @@ $RescheduleSuccessCopyWith<RescheduleSuccess> get copyWith => _$RescheduleSucces
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RescheduleSuccess&&(identical(other.appointment, appointment) || other.appointment == appointment)&&(identical(other.month, month) || other.month == month)&&(identical(other.monthLoading, monthLoading) || other.monthLoading == monthLoading)&&(identical(other.day, day) || other.day == day)&&const DeepCollectionEquality().equals(other.slots, _slots)&&(identical(other.slotsFailure, slotsFailure) || other.slotsFailure == slotsFailure)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.submitting, submitting) || other.submitting == submitting)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RescheduleSuccess&&(identical(other.appointment, appointment) || other.appointment == appointment)&&(identical(other.month, month) || other.month == month)&&(identical(other.late, late) || other.late == late)&&(identical(other.monthLoading, monthLoading) || other.monthLoading == monthLoading)&&(identical(other.day, day) || other.day == day)&&const DeepCollectionEquality().equals(other.slots, _slots)&&(identical(other.slotsFailure, slotsFailure) || other.slotsFailure == slotsFailure)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.submitting, submitting) || other.submitting == submitting)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,appointment,month,monthLoading,day,const DeepCollectionEquality().hash(_slots),slotsFailure,slot,submitting,failure);
+    return Object.hash(runtimeType,appointment,month,late,monthLoading,day,const DeepCollectionEquality().hash(_slots),slotsFailure,slot,submitting,failure);
 }
 
 @override
 String toString() {
-    return 'RescheduleState.success(appointment: $appointment, month: $month, monthLoading: $monthLoading, day: $day, slots: $slots, slotsFailure: $slotsFailure, slot: $slot, submitting: $submitting, failure: $failure)';
+    return 'RescheduleState.success(appointment: $appointment, month: $month, late: $late, monthLoading: $monthLoading, day: $day, slots: $slots, slotsFailure: $slotsFailure, slot: $slot, submitting: $submitting, failure: $failure)';
 }
 
 
@@ -322,7 +325,7 @@ abstract mixin class $RescheduleSuccessCopyWith<$Res> implements $RescheduleStat
   factory $RescheduleSuccessCopyWith(RescheduleSuccess value, $Res Function(RescheduleSuccess) _then) = _$RescheduleSuccessCopyWithImpl;
 @useResult
 $Res call({
- Appointment appointment, MonthAvailability month, bool monthLoading, ZonedDateTime? day, List<ZonedDateTime>? slots, AppFailure? slotsFailure, ZonedDateTime? slot, bool submitting, AppFailure? failure
+ Appointment appointment, MonthAvailability month, bool late, bool monthLoading, ZonedDateTime? day, List<ZonedDateTime>? slots, AppFailure? slotsFailure, ZonedDateTime? slot, bool submitting, AppFailure? failure
 });
 
 
@@ -339,11 +342,12 @@ class _$RescheduleSuccessCopyWithImpl<$Res>
 
 /// Create a copy of RescheduleState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? appointment = null,Object? month = null,Object? monthLoading = null,Object? day = freezed,Object? slots = freezed,Object? slotsFailure = freezed,Object? slot = freezed,Object? submitting = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? appointment = null,Object? month = null,Object? late = null,Object? monthLoading = null,Object? day = freezed,Object? slots = freezed,Object? slotsFailure = freezed,Object? slot = freezed,Object? submitting = null,Object? failure = freezed,}) {
   return _then(RescheduleSuccess(
 appointment: null == appointment ? _self.appointment : appointment // ignore: cast_nullable_to_non_nullable
 as Appointment,month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
-as MonthAvailability,monthLoading: null == monthLoading ? _self.monthLoading : monthLoading // ignore: cast_nullable_to_non_nullable
+as MonthAvailability,late: null == late ? _self.late : late // ignore: cast_nullable_to_non_nullable
+as bool,monthLoading: null == monthLoading ? _self.monthLoading : monthLoading // ignore: cast_nullable_to_non_nullable
 as bool,day: freezed == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as ZonedDateTime?,slots: freezed == slots ? _self._slots : slots // ignore: cast_nullable_to_non_nullable
 as List<ZonedDateTime>?,slotsFailure: freezed == slotsFailure ? _self.slotsFailure : slotsFailure // ignore: cast_nullable_to_non_nullable

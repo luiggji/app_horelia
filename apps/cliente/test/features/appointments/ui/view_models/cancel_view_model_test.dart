@@ -64,6 +64,42 @@ void main() {
   );
 
   blocTest<CancelViewModel, CancelState>(
+    'offers no reschedule once she moved it after the notice already',
+    build: () => build(today.copyWith(lateRescheduleAvailable: false)),
+    act: (viewModel) => viewModel.load(),
+    expect: () => [
+      CancelState.success(
+        appointment: today.copyWith(lateRescheduleAvailable: false),
+        late: true,
+        canReschedule: false,
+      ),
+    ],
+  );
+
+  blocTest<CancelViewModel, CancelState>(
+    'turning late on the way, it offers what is left of rescheduling',
+    setUp: () => answerCancel(
+      friday.copyWith(lateRescheduleAvailable: false),
+      const Failure(
+        ConflictFailure(code: AppointmentConflicts.cancelNoticePassed),
+      ),
+    ),
+    build: () => build(friday.copyWith(lateRescheduleAvailable: false)),
+    act: (viewModel) async {
+      await viewModel.load();
+      await viewModel.cancel();
+    },
+    skip: 2,
+    expect: () => [
+      CancelState.success(
+        appointment: friday.copyWith(lateRescheduleAvailable: false),
+        late: true,
+        canReschedule: false,
+      ),
+    ],
+  );
+
+  blocTest<CancelViewModel, CancelState>(
     'loads the appointment when it opens by itself',
     setUp: () =>
         when(() => appointments.get(friday.id))

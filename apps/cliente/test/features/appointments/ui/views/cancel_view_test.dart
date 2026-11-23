@@ -212,6 +212,45 @@ void main() {
       expect(routeShown('reschedule friday'), findsOneWidget);
     });
 
+    testWidgets('says she can reschedule once and the place is told', (
+      tester,
+    ) async {
+      await open(tester);
+
+      expect(
+        find.text(
+          '${l10n.lateRescheduleLead(24)} ${l10n.lateRescheduleMessage}',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('moved once already, keeping it is the main action and '
+        'there is no reschedule', (tester) async {
+      show(
+        CancelState.success(
+          appointment: today.copyWith(lateRescheduleAvailable: false),
+          late: true,
+          canReschedule: false,
+        ),
+      );
+      final router = await open(tester);
+
+      expect(find.text(l10n.appointmentReschedule), findsNothing);
+      expect(find.textContaining(l10n.lateRescheduleMessage), findsNothing);
+      expect(
+        find.textContaining(l10n.cancelLateRescheduledMessage),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(HButton, l10n.cancelKeep), findsOneWidget);
+
+      await tester.tap(find.text(l10n.cancelAnyway));
+      verify(() => viewModel.cancel()).called(1);
+      await tester.tap(find.text(l10n.cancelKeep));
+      await tester.pumpAndSettle();
+      expect(router.uri.path, '/appointments/friday');
+    });
+
     testWidgets('cancels anyway, or keeps the appointment', (tester) async {
       final router = await open(tester);
 

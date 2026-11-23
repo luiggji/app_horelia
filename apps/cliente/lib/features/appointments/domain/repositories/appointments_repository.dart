@@ -14,6 +14,10 @@ abstract final class AppointmentConflicts {
   /// The appointment is not in a status that allows the action, such as
   /// rating a visit that did not happen.
   static const String invalidStatus = 'invalid_appointment_status';
+
+  /// The notice is over and she already moved the appointment once after
+  /// it: only cancelling is left (decision of 23/11/2026).
+  static const String lateRescheduleUsed = 'late_reschedule_used';
 }
 
 /// The appointments of the client (spec 002, contracts/repositories.md).
@@ -65,7 +69,10 @@ abstract interface class AppointmentsRepository {
 
   /// Moves the appointment to [start], with the same services and
   /// professionals. `ConflictFailure(slot_unavailable)` when someone took
-  /// the time first.
+  /// the time first. Within the notice it is free; after it, once per
+  /// appointment, and the place is told at once. A second time after the
+  /// notice, this and the two above fail with
+  /// `ConflictFailure(late_reschedule_used)`.
   Future<Result<Appointment>> reschedule(String id, ZonedDateTime start);
 
   /// Rates a visit that happened, once. The rating is of the place.

@@ -239,6 +239,28 @@ void main() {
     await open(tester);
 
     expect(find.text(l10n.appointmentNoticePassed(24)), findsOneWidget);
+    expect(find.text(l10n.appointmentReschedule), findsOneWidget);
+  });
+
+  testWidgets('moved once after the notice already, only cancelling is '
+      'left', (tester) async {
+    show(
+      AppointmentDetailState.success(
+        appointment: today.copyWith(lateRescheduleAvailable: false),
+        withinNotice: false,
+        canReschedule: false,
+      ),
+    );
+    await open(tester);
+
+    expect(find.text(l10n.appointmentReschedule), findsNothing);
+    expect(
+      find.text(l10n.appointmentNoticePassedRescheduled(24)),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(l10n.appointmentCancel));
+    await tester.pumpAndSettle();
+    expect(routeShown('cancel today'), findsOneWidget);
   });
 
   group('the actions', () {

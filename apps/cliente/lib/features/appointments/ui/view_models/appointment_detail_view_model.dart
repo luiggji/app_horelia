@@ -28,6 +28,7 @@ class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
       AppointmentDetailState.success(
         appointment: appointment,
         withinNotice: _withinNotice(appointment),
+        canReschedule: appointment.canReschedule(_clock.nowUtc()),
       );
 
   @override
@@ -77,6 +78,7 @@ class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
         current.copyWith(
           appointment: value,
           withinNotice: _withinNotice(value),
+          canReschedule: value.canReschedule(_clock.nowUtc()),
         ),
       );
     }

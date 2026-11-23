@@ -52,6 +52,25 @@ void main() {
       expect(today.isWithinNotice(wednesday.nowUtc()), isFalse);
     });
 
+    test('moves freely within the notice and once after it', () {
+      final now = wednesday.nowUtc();
+      final used = today.copyWith(lateRescheduleAvailable: false);
+
+      expect(friday.canReschedule(now), isTrue);
+      expect(
+        friday.copyWith(lateRescheduleAvailable: false).canReschedule(now),
+        isTrue,
+      );
+      expect(today.canReschedule(now), isTrue);
+      expect(used.canReschedule(now), isFalse);
+      expect(
+        today
+            .copyWith(status: AppointmentStatus.cancelledByClient)
+            .canReschedule(now),
+        isFalse,
+      );
+    });
+
     test('knows how long it takes, its services and who attends', () {
       expect(friday.durationMinutes, 120);
       expect(friday.serviceNames, ['Escova modelada', 'Manicure em gel']);

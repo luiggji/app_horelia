@@ -70,8 +70,9 @@ de todas as telas; dá para arrastá-lo para fora do caminho. Ele abre uma folha
    (calendário do mês e horários do dia) e conferir. Um dia lotado oferece outros dias e
    a lista de espera. A convidada entra no meio do caminho e volta para a conferência.
 6. **Agendamentos.** Próximos e anteriores. O detalhe confirma presença, muda o
-   lembrete, remarca e cancela (com o aviso de prazo quando já passou). Um atendimento
-   anterior sem nota pode ser avaliado.
+   lembrete, remarca e cancela (com o aviso de prazo quando já passou). Depois do prazo
+   dá para remarcar uma vez: a manicure de hoje às 16:00, remarcada para amanhã cedo,
+   fica só com "Cancelar". Um atendimento anterior sem nota pode ser avaliado.
 7. **Favoritos.** O coração no perfil do lugar guarda o lugar; aqui ele sai com
    "Desfazer".
 8. **Perfil.** Meus dados, preferências de notificação, privacidade, excluir conta e

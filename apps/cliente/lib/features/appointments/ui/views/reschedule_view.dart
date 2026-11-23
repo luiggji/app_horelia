@@ -99,6 +99,22 @@ class RescheduleContent extends StatelessWidget {
     AppLocalizations l10n,
     AppFailure failure,
   ) {
+    // Moved once after the notice already: only cancelling is left, on the
+    // appointment itself.
+    if (failure ==
+        const ConflictFailure(code: AppointmentConflicts.lateRescheduleUsed)) {
+      return Center(
+        child: SingleChildScrollView(
+          child: HStateView(
+            icon: HoreliaIcons.calendar,
+            title: l10n.rescheduleUsedTitle,
+            message: l10n.rescheduleUsedMessage,
+            actionLabel: l10n.rescheduleUsedAction,
+            onAction: () => _back(context),
+          ),
+        ),
+      );
+    }
     final found = failure is! NotFoundFailure && failure is! ConflictFailure;
     if (found) {
       return FailureView(
@@ -195,6 +211,14 @@ class _Body extends StatelessWidget {
             ),
           ],
         ),
+        if (state.late) ...[
+          const SizedBox(height: HoreliaSpacing.s12),
+          HAlert(
+            tone: HAlertTone.warning,
+            lead: l10n.lateRescheduleLead(appointment.cancelNoticeHours),
+            message: l10n.lateRescheduleMessage,
+          ),
+        ],
         const SizedBox(height: HoreliaSpacing.s12),
         ScheduleCalendar(
           month: month,

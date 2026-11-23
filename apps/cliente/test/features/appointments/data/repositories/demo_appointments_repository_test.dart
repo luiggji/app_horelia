@@ -397,6 +397,106 @@ void main() {
     });
   });
 
+  group('rescheduling after the notice', () {
+    const used = ConflictFailure(code: AppointmentConflicts.lateRescheduleUsed);
+
+    test('within the notice is free and keeps the late one', () async {
+      final moved = _value(
+        await repository.reschedule(
+          DemoAppointments.blowDryId,
+          november(16, 10, 30),
+        ),
+      );
+      final again = _value(
+        await repository.reschedule(
+          DemoAppointments.blowDryId,
+          november(17, 9),
+        ),
+      );
+
+      expect(moved.lateRescheduleAvailable, isTrue);
+      expect(again.lateRescheduleAvailable, isTrue);
+      expect(again.canReschedule(wednesday.nowUtc()), isTrue);
+    });
+
+    test('happens once; inside the notice again, only cancelling is '
+        'left', () async {
+      // The manicure is today at 16:00: the 24 hours are over.
+      final before = _value(await repository.get(DemoAppointments.nextId));
+      expect(before.isWithinNotice(wednesday.nowUtc()), isFalse);
+      expect(before.canReschedule(wednesday.nowUtc()), isTrue);
+
+      // Tomorrow at 9:00 is also within 24 hours.
+      final moved = _value(
+        await repository.reschedule(DemoAppointments.nextId, november(12, 9)),
+      );
+
+      expect(moved.start, november(12, 9));
+      expect(moved.lateRescheduleAvailable, isFalse);
+      expect(moved.canReschedule(wednesday.nowUtc()), isFalse);
+      expect(
+        _failure(
+          await repository.reschedule(
+            DemoAppointments.nextId,
+            november(12, 10, 30),
+          ),
+        ),
+        used,
+      );
+      expect(
+        _failure(
+          await repository.rescheduleDays(
+            DemoAppointments.nextId,
+            year: 2026,
+            month: 11,
+          ),
+        ),
+        used,
+      );
+      expect(
+        _failure(
+          await repository.rescheduleSlots(
+            DemoAppointments.nextId,
+            november(12),
+          ),
+        ),
+        used,
+      );
+      final cancelled = _value(
+        await repository.cancel(DemoAppointments.nextId, acceptLate: true),
+      );
+      expect(cancelled.status, AppointmentStatus.cancelledByClient);
+    });
+
+    test('moved far away, it is free again until the new notice is '
+        'over', () async {
+      final moved = _value(
+        await repository.reschedule(DemoAppointments.nextId, november(16, 9)),
+      );
+
+      expect(moved.lateRescheduleAvailable, isFalse);
+      expect(moved.canReschedule(wednesday.nowUtc()), isTrue);
+      // On Sunday at 10:00 the 24 hours before Monday 9:00 are over.
+      expect(moved.canReschedule(november(15, 10).utc), isFalse);
+      expect(
+        _value(
+          await repository.reschedule(DemoAppointments.nextId, november(17, 9)),
+        ).start,
+        november(17, 9),
+      );
+    });
+
+    test('a time someone took first does not use it up', () async {
+      demo.scenario.value = DemoScenario.slotUnavailable;
+      await repository.reschedule(DemoAppointments.nextId, november(12, 9));
+      demo.scenario.value = DemoScenario.normal;
+
+      final after = _value(await repository.get(DemoAppointments.nextId));
+      expect(after.lateRescheduleAvailable, isTrue);
+      expect(after.start, november(11, 16));
+    });
+  });
+
   group('rating', () {
     test('keeps the rating of a visit that happened, once', () async {
       final reviewed = _value(
