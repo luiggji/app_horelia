@@ -651,6 +651,19 @@ void main() {
     );
 
     blocTest<BookingViewModel, BookingState>(
+      'books once when Confirmar is tapped twice',
+      setUp: () => answerBooking(Success(outcome)),
+      build: build,
+      seed: () => reviewOfFriday,
+      act: (viewModel) async {
+        final first = viewModel.confirm();
+        expect(await viewModel.confirm(), BookingConfirm.ignored);
+        expect(await first, BookingConfirm.done);
+      },
+      verify: (_) => verify(() => booking.book(any())).called(1),
+    );
+
+    blocTest<BookingViewModel, BookingState>(
       'ignores a confirmation with no time chosen',
       build: build,
       seed: () => calendar,
