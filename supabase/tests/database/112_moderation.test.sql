@@ -1,0 +1,109 @@
+-- Moderation (spec 004, FR-036, US-028): the admin takes a photo or a
+-- service down and restores it, with a reason; the owner reads the reason
+-- and cannot undo; each action is logged once.
+begin;
+
+select plan(17);
+
+select tests.create_user('ana@a.test', 'Ana Dona', '1c100000-0000-4000-8000-0000000000a1');
+select tests.create_user('adm@horelia.test', 'Admin', '1c100000-0000-4000-8000-0000000000a2');
+select tests.add_platform_role('1c100000-0000-4000-8000-0000000000a2', 'admin');
+select tests.create_establishment('1c100000-0000-4000-8000-0000000000a1', 'Salao A', 'salon', '1c100000-0000-4000-8000-0000000000e1');
+select tests.add_service('1c100000-0000-4000-8000-0000000000e1', 'estetica-facial-outro', 'Botox facial', 30000, 60, '1c100000-0000-4000-8000-0000000005a1');
+insert into public.catalog_photos (id, establishment_id, kind, path, width, height, byte_size, created_by)
+values ('1c100000-0000-4000-8000-0000000c0001', '1c100000-0000-4000-8000-0000000000e1', 'logo',
+  '1c100000-0000-4000-8000-0000000000e1/brand/1c100000-0000-4000-8000-0000000c0001.jpg', 800, 800, 1000,
+  '1c100000-0000-4000-8000-0000000000a1');
+
+-- Only the admin.
+select tests.act_as('1c100000-0000-4000-8000-0000000000a1');
+select throws_ok(
+  $$ select public.admin_take_down_photo('1c100000-0000-4000-8000-0000000c0001', 'Imagem fora das regras') $$,
+  '42501', null, 'the owner cannot take a photo down'
+);
+
+select tests.act_as('1c100000-0000-4000-8000-0000000000a2');
+select throws_ok(
+  $$ select public.admin_take_down_photo('1c100000-0000-4000-8000-0000000c0001', '  ') $$,
+  'P0001', 'reason_required', 'the reason is required'
+);
+select throws_ok(
+  $$ select public.admin_take_down_photo('1c100000-0000-4000-8000-0000000c0001', 'Feia') $$,
+  'P0001', 'reason_too_short', 'the reason has at least 10 characters'
+);
+select lives_ok(
+  $$ select public.admin_take_down_photo('1c100000-0000-4000-8000-0000000c0001', 'Logo com marca de terceiros') $$,
+  'the admin takes the logo down'
+);
+select is(
+  (select logo_path from public.establishments where id = '1c100000-0000-4000-8000-0000000000e1'),
+  null,
+  'the salon stops showing it at once'
+);
+select throws_ok(
+  $$ select public.admin_take_down_photo('1c100000-0000-4000-8000-0000000c0001', 'Logo com marca de terceiros') $$,
+  'P0001', 'already_taken_down', 'taking it down twice is refused'
+);
+select lives_ok(
+  $$ select public.admin_take_down_service('1c100000-0000-4000-8000-0000000005a1', 'Injetável fora do escopo da Horélia') $$,
+  'the admin takes a service down (US-021, scenario 10)'
+);
+
+-- The owner reads the reason and cannot undo.
+select tests.act_as('1c100000-0000-4000-8000-0000000000a1');
+select results_eq(
+  $$ select taken_down_reason from public.services where id = '1c100000-0000-4000-8000-0000000005a1'
+     union all select taken_down_reason from public.catalog_photos where id = '1c100000-0000-4000-8000-0000000c0001' $$,
+  $$ values ('Injetável fora do escopo da Horélia'), ('Logo com marca de terceiros') $$,
+  'the owner reads the reasons'
+);
+select throws_ok(
+  $$ select public.admin_restore_service('1c100000-0000-4000-8000-0000000005a1') $$,
+  '42501', null, 'the owner cannot restore'
+);
+select lives_ok(
+  format('select public.save_service(%L, %L)', '1c100000-0000-4000-8000-0000000000e1', jsonb_build_object(
+    'id', '1c100000-0000-4000-8000-0000000005a1', 'service_type_id', tests.type_id('estetica-facial-outro'),
+    'name', 'Botox facial', 'price_mode', 'fixed', 'price_cents', 29000, 'duration_minutes', 60)),
+  'saving the service again'
+);
+select isnt(
+  (select taken_down_at from public.services where id = '1c100000-0000-4000-8000-0000000005a1'),
+  null,
+  'does not bring it back'
+);
+select throws_ok(
+  $$ update public.services set taken_down_at = null $$,
+  '42501', null, 'nor does a direct edit'
+);
+
+-- Restoring.
+select tests.act_as('1c100000-0000-4000-8000-0000000000a2');
+select lives_ok($$ select public.admin_restore_photo('1c100000-0000-4000-8000-0000000c0001') $$, 'the admin restores the logo');
+select is(
+  (select logo_path from public.establishments where id = '1c100000-0000-4000-8000-0000000000e1'),
+  '1c100000-0000-4000-8000-0000000000e1/brand/1c100000-0000-4000-8000-0000000c0001.jpg',
+  'the salon shows it again'
+);
+select throws_ok(
+  $$ select public.admin_restore_photo('1c100000-0000-4000-8000-0000000c0001') $$,
+  'P0001', 'not_taken_down', 'restoring what is not down is refused'
+);
+select lives_ok($$ select public.admin_restore_service('1c100000-0000-4000-8000-0000000005a1') $$, 'the admin restores the service');
+
+-- History: once each, by the admin, with the reason.
+select tests.act_as_postgres();
+select results_eq(
+  $$ select table_name, action, actor_capacity, reason from public.audit_log
+     where establishment_id = '1c100000-0000-4000-8000-0000000000e1' and action like 'moderation.%'
+     order by table_name, action desc $$,
+  $$ values
+       ('catalog_photos', 'moderation.taken_down', 'platform_admin', 'Logo com marca de terceiros'),
+       ('catalog_photos', 'moderation.restored', 'platform_admin', null),
+       ('services', 'moderation.taken_down', 'platform_admin', 'Injetável fora do escopo da Horélia'),
+       ('services', 'moderation.restored', 'platform_admin', null) $$,
+  'each moderation action is logged once, by the admin, with the reason'
+);
+
+select * from finish();
+rollback;
