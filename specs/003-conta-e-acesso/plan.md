@@ -4,9 +4,7 @@
 
 **Input**: Feature specification from `specs/003-conta-e-acesso/spec.md`
 
-**Status**: aguardando a aprovação do dono. As perguntas novas estão em
-[Perguntas para o dono](#perguntas-para-o-dono) (P1 a P9), cada uma com a recomendação;
-o plano segue com a recomendação de cada uma.
+**Status**: aprovado pelo dono em 24/11/2026, com a recomendação de cada pergunta (P1 a P9).
 
 ## Summary
 

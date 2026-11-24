@@ -4,12 +4,7 @@
 
 **Input**: Feature specification from `specs/004-catalogo-e-equipe/spec.md`
 
-**Status**: rascunho para o dono aprovar. A spec foi aprovada em 23/11/2026 com a
-recomendação de cada pergunta (Q1 a Q12); este plano segue essas respostas e abre oito
-perguntas novas (P1 a P8), cada uma com uma recomendação que vale até a resposta. O que o
-plano da spec 005 assumiu desta spec foi conferido item por item
-([contracts/spec-005.md](contracts/spec-005.md)): os nomes batem, e a única diferença de
-fundo (a equipe com login no beta) virou a P8.
+**Status**: aprovado pelo dono em 24/11/2026, com a recomendação de cada pergunta (P1 a P8).
 
 ## Summary
 

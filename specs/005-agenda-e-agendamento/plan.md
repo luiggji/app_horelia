@@ -4,9 +4,7 @@
 
 **Input**: Feature specification from `specs/005-agenda-e-agendamento/spec.md`
 
-**Status**: aguardando a aprovação do dono. A spec foi aprovada em 23/11/2026 com a
-recomendação de cada pergunta (Q1 a Q8). O plano segue com a recomendação de cada pergunta
-nova (P1 a P11, [abaixo](#perguntas-para-o-dono)).
+**Status**: aprovado pelo dono em 24/11/2026, com a recomendação de cada pergunta (P1 a P11).
 
 ## Resumo para o dono
 

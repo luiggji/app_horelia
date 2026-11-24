@@ -1,6 +1,6 @@
 # Constitution da Horélia
 
-Versão 0.1.3 · ratificação pendente · última alteração 18/11/2026
+Versão 0.1.4 · ratificação pendente · última alteração 24/11/2026
 
 Estes princípios valem para toda spec, plano, tarefa e linha de código. Uma spec ou um
 plano que contradiga um princípio é rejeitado no `/speckit-analyze`. Mudar um princípio
@@ -46,7 +46,9 @@ system da Horélia: nenhuma cor, fonte ou espaçamento solto.
 
 Nenhum segredo no código ou no app. O app conhece só a chave pública do Supabase.
 Dado pessoal mínimo, consentimento por finalidade, dado sensível (saúde, documentos,
-fotos de rosto) em tabelas restritas com registro de acesso. Agendamentos, pagamentos,
+fotos de rosto) em tabelas restritas com registro de acesso. Foto publicada com autorização
+declarada (portfólio, foto da profissional) é pública por finalidade; foto de rosto sem essa
+autorização segue a regra restrita (ADR-0028, plano da spec 004). Agendamentos, pagamentos,
 políticas e permissões são auditados.
 
 ## VIII. Mudança controlada
