@@ -4,7 +4,7 @@
 -- their cases below.
 begin;
 
-select plan(34);
+select plan(35);
 
 select tests.create_user('ana@example.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@example.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
@@ -320,16 +320,40 @@ select is(
 );
 
 -- Records written before spec 003 with the full e-mail are masked once by
--- migration 12 (security review, item 13); the log stays immutable after.
+-- migration 12 (security review, item 13), whose function is dropped right
+-- after it runs. The masking below is the same statement, run on an old
+-- style record, and the log stays immutable after.
+select hasnt_function(
+  'private', 'mask_invitation_emails_in_audit_log', array[]::text[],
+  'the one-time masking function is gone after migration 12'
+);
+create function pg_temp.mask_invitation_emails_in_audit_log()
+returns integer
+language plpgsql
+as $$
+declare
+  v_count integer;
+begin
+  alter table public.audit_log disable trigger audit_log_refuse_update_delete;
+  update public.audit_log a
+  set new_data = jsonb_set(a.new_data, '{email}', to_jsonb(private.mask_email(a.new_data ->> 'email')))
+  where a.action = 'invitation.created'
+    and a.new_data ->> 'email' like '%@%'
+    and a.new_data ->> 'email' not like '%***@%';
+  get diagnostics v_count = row_count;
+  alter table public.audit_log enable trigger audit_log_refuse_update_delete;
+  return v_count;
+end;
+$$;
 insert into public.audit_log (establishment_id, actor_capacity, action, table_name, record_id, new_data)
 values (
   '2b000000-0000-4000-8000-000000000001', 'owner', 'invitation.created', 'invitations',
   gen_random_uuid(), '{"channel": "email", "email": "antiga@example.com", "role": "manager"}'
 );
 select is(
-  private.mask_invitation_emails_in_audit_log(),
+  pg_temp.mask_invitation_emails_in_audit_log(),
   1,
-  'the one-time masking finds the old record with a full e-mail'
+  'the masking of migration 12 finds the old record with a full e-mail'
 );
 select is(
   (select count(*)::int from public.audit_log where new_data::text like '%antiga@example.com%'),

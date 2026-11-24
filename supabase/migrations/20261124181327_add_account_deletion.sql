@@ -171,7 +171,7 @@ $$;
 -- can (the trigger above masks it), so they are masked once, now, and no
 -- deletion needs to touch the log later. The log stays immutable for every
 -- other change: the guard is off only inside this function, which no API
--- role can run.
+-- role can run and which is dropped right after it runs.
 create function private.mask_invitation_emails_in_audit_log()
 returns integer
 language plpgsql
@@ -194,6 +194,8 @@ end;
 $$;
 
 select private.mask_invitation_emails_in_audit_log();
+-- It ran once; nothing may turn the guard off again.
+drop function private.mask_invitation_emails_in_audit_log();
 
 -- ---------------------------------------------------------------------------
 -- The deletion
