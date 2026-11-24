@@ -533,6 +533,33 @@ as $$
   select s.establishment_id, s.id, p_service from public.staff_members s where s.id = p_staff;
 $$;
 
+-- What an establishment needs in the catalog to be public and to go for
+-- review (spec 004, FR-041, FR-060): Monday hours, a service done by an
+-- active professional, a cover and a color.
+create or replace function tests.complete_catalog(p_establishment uuid)
+returns void
+language plpgsql
+as $$
+declare
+  v_service uuid;
+  v_staff uuid;
+begin
+  insert into public.business_hours (establishment_id, weekday, starts_at, ends_at)
+  select p_establishment, 1, '09:00', '18:00'
+  where not exists (select 1 from public.business_hours b where b.establishment_id = p_establishment);
+  v_service := tests.add_service(p_establishment, 'cabelo-corte', 'Corte completo', 9000, 60);
+  v_staff := tests.add_staff(p_establishment, 'Equipe completa');
+  perform tests.add_staff_service(v_staff, v_service);
+  insert into public.catalog_photos (establishment_id, kind, path, width, height, byte_size, created_by)
+  values (
+    p_establishment, 'cover', p_establishment || '/brand/' || gen_random_uuid() || '.jpg', 2048, 1365, 400000,
+    (select m.profile_id from public.memberships m
+     where m.establishment_id = p_establishment and m.role = 'owner' order by m.created_at limit 1)
+  );
+  update public.establishments set accent_color = coalesce(accent_color, '#B63B64') where id = p_establishment;
+end;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);

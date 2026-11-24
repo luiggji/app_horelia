@@ -73,7 +73,14 @@ select is_empty(
     join pg_catalog.pg_namespace n on n.oid = p.pronamespace
     where n.nspname in ('public', 'private')
       and has_function_privilege('anon', p.oid, 'execute')
-      and p.proname not in ('list_public_establishments', 'get_public_establishment', 'guard_request')
+      and p.proname not in (
+        'list_public_establishments', 'get_public_establishment',
+        -- Spec 003: the PostgREST pre-request runs as the caller's role.
+        'guard_request',
+        -- Spec 004 (contracts/public-read.md).
+        'list_public_taxonomy', 'search_public_places', 'suggest_public_search', 'get_public_place',
+        'list_public_services', 'get_public_service', 'list_public_team', 'get_public_staff_member'
+      )
   $$,
   'anon executes no function in public or private but the public reads and the request guard'
 );

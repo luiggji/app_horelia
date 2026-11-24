@@ -16,6 +16,8 @@ select tests.create_establishment('30000000-0000-4000-8000-000000000002', 'Studi
 select tests.create_establishment('30000000-0000-4000-8000-000000000001', 'Salao da Admin', 'salon', '3a000000-0000-4000-8000-000000000002');
 select tests.create_establishment('30000000-0000-4000-8000-000000000002', 'Ana Segunda', 'salon', '3a000000-0000-4000-8000-000000000003');
 select tests.complete_establishment(id) from public.establishments where id::text like '3a000000-%';
+-- Spec 004: the catalog the review and the lists need.
+select tests.complete_catalog(id) from public.establishments where id::text like '3a000000-%';
 update public.establishments set slug = 'studio-ana' where id = '3a000000-0000-4000-8000-000000000001';
 -- A CPF no seed uses, so the repeated-document count is only about these.
 update public.establishments_private set document_number = '10000002810'

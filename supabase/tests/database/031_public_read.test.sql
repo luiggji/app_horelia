@@ -4,7 +4,7 @@
 -- only district, city and an approximate point.
 begin;
 
-select plan(20);
+select plan(21);
 
 select tests.create_user('dona@example.com', 'Dona', 'e0000000-0000-4000-8000-000000000001');
 select tests.create_user('cli@example.com', 'Cliente', 'e0000000-0000-4000-8000-000000000002');
@@ -19,6 +19,11 @@ select tests.create_establishment('e0000000-0000-4000-8000-000000000001', 'Encer
 select tests.create_establishment('e0000000-0000-4000-8000-000000000001', 'Casa da Lu', 'home_service', 'ea000000-0000-4000-8000-000000000007');
 
 select tests.complete_establishment(id) from public.establishments where name <> 'Encerrado';
+-- Spec 004: the lists require a visible service (FR-040, Q9d).
+select tests.complete_catalog(id) from public.establishments where id::text like 'ea000000-%' and name <> 'Encerrado';
+select tests.create_establishment('e0000000-0000-4000-8000-000000000001', 'Sem Servico', 'salon', 'eb000000-0000-4000-8000-000000000008');
+select tests.complete_establishment('eb000000-0000-4000-8000-000000000008');
+select tests.set_establishment_status('eb000000-0000-4000-8000-000000000008', 'approved');
 update public.establishments
 set slug = lower(replace(name, ' ', '-')), address_complement = 'Sala 2'
 where id::text like 'ea000000-%';
@@ -36,6 +41,10 @@ select results_eq(
   $$ select slug from public.list_public_establishments() where id::text like 'ea000000-%' order by slug $$,
   $$ values ('aprovado-listado'), ('casa-da-lu') $$,
   'a visitor lists only approved and listed establishments'
+);
+select ok(
+  not exists (select 1 from public.list_public_establishments() where id = 'eb000000-0000-4000-8000-000000000008'),
+  'an approved and listed establishment without a visible service is out of the list (spec 004)'
 );
 select tests.act_as('e0000000-0000-4000-8000-000000000002');
 select results_eq(
