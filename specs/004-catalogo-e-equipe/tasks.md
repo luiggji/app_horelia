@@ -258,7 +258,7 @@ buscas do SC-007 no teste Dart do repositório.
 
 - [X] T083 `supabase/seed.sql`: catálogo dos salões fictícios (serviços com opções e adicionais, equipe, quem faz o quê, horários, um feriado aberto, um fechamento, ausências, sem fotos) e a conta de admin de teste (`.test`); `chore(db): seed the demo catalog`
 - [X] T084 [P] `supabase/perf/catalog_volume.sql` (50 salões, 80 serviços e 20 profissionais por salão, 30 fotos de portfólio) e as medidas com `explain analyze` contra as metas de public-read.md
-- [ ] T089 Otimizar `search_public_places`, `suggest_public_search` e `list_public_team` até as metas de [public-read.md](contracts/public-read.md#metas-de-desempenho-sc-005), medindo com `supabase/perf/catalog_volume.sql`: na medida de 24/11/2026 (50 salões, 80 serviços e 20 profissionais por salão, 30 fotos de portfólio cada), p95 de 1,2 a 1,6 s na busca (meta 150 ms), 504 ms nas sugestões (meta 80 ms) e 420 ms na equipe (meta 120 ms); perfil (33 ms) e serviços (15 ms) dentro da meta. Primeiro passo: calcular os serviços visíveis uma vez por consulta (hoje `private.visible_service_ids` e `private.service_is_vetoed` rodam por linha), depois índice, e só então a visão materializada da R18
+- [X] T089 Otimizar `search_public_places`, `suggest_public_search` e `list_public_team` até as metas de [public-read.md](contracts/public-read.md#metas-de-desempenho-sc-005), medindo com `supabase/perf/catalog_volume.sql`: na medida de 24/11/2026 (50 salões, 80 serviços e 20 profissionais por salão, 30 fotos de portfólio cada), p95 de 1,2 a 1,6 s na busca (meta 150 ms), 504 ms nas sugestões (meta 80 ms) e 420 ms na equipe (meta 120 ms); perfil (33 ms) e serviços (15 ms) dentro da meta. Primeiro passo: calcular os serviços visíveis uma vez por consulta (hoje `private.visible_service_ids` e `private.service_is_vetoed` rodam por linha), depois índice, e só então a visão materializada da R18
 - [X] T085 [P] `docs/architecture/ARCHITECTURE.md` seções 6 (tabelas e colunas), 10 (`search_public_places`) e 11 (buckets e limites iguais); `supabase/README.md` (buckets, testes 100 a 116, importação, `reconcile`)
 - [ ] T086 [P] Pedidos ao orquestrador: `CLAUDE.md` (ferramenta e comandos), `docs/ROADMAP.md`, `docs/product/decisions.md` (P1 a P8), spec 001 (`data-model.md`, `contracts/`), spec 002 (nota do FR-005), a tabela "O que muda nas interfaces" desta spec (as quatro entidades acrescentadas), `docs/engineering/chaves-e-segredos.md` (três chaves do Maps)
 - [ ] T087 `/security-review` e `anthropic-skills:supabase-security` com foco nas leituras públicas, nas políticas do Storage e na importação; achados viram tarefas nesta lista
@@ -327,3 +327,27 @@ arquivos, `db lint` sem erro). O que mudou em relação ao plano e aos contratos
   `PublicCatalogService` (parte de T072) com os nomes dos parâmetros das oito leituras e a
   posição arredondada; ainda sem registro no DI, que entra com os repositórios reais e as
   mudanças de entidade (T071).
+- **T089, desempenho das leituras públicas** (`supabase/perf/catalog_volume.sql`, 50 salões,
+  80 serviços e 20 profissionais por salão, 30 fotos de portfólio cada, p95 de 30 execuções
+  no banco local):
+
+  | Leitura | Antes | Depois | Meta |
+  |---|---|---|---|
+  | `search_public_places` (texto, localização, "Mais perto") | 1.590 ms | 142 a 146 ms | 150 ms |
+  | `search_public_places` (erro de digitação, preço, relevância) | 1.571 ms | 93 a 127 ms | 150 ms |
+  | `search_public_places` (sem texto) | 1.201 ms | 70 a 82 ms | 150 ms |
+  | `suggest_public_search` | 504 ms | 25 a 27 ms | 80 ms |
+  | `get_public_place` | 33 ms | 20 a 22 ms | 80 ms |
+  | `list_public_services` | 15 ms | 8 ms | 120 ms |
+  | `list_public_team` | 420 ms | 41 a 42 ms | 120 ms |
+
+  O que mudou: a visibilidade virou uma view em `private` (`visible_services`,
+  `visible_staff`) lida uma vez por consulta, no lugar de uma função por linha; o termo
+  vetado, o nome dobrado e o `tsvector` do nome ficam guardados em colunas geradas de
+  `services` (`is_vetoed`, `search_name`, `search_tsv`) e o vetado também em
+  `service_variants` e `service_addons`; a busca compara cada palavra uma vez por tipo,
+  nicho e nome de serviço, agrupa preços e notas por salão e entrega ao resumo do lugar o
+  preço e os nichos que já tem. Os limites de entrada, os termos vetados, só salões
+  aprovados e listados e as chaves das respostas continuam (`113`, `114`, `115`). A busca
+  com texto e localização fica perto da meta: a próxima medida, se ela passar no aparelho,
+  é o índice de trigramas no `search_name`.

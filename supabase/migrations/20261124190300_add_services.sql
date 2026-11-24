@@ -29,6 +29,20 @@ create table public.services (
   taken_down_reason text,
   import_key text,
   deleted_at timestamptz,
+  -- A harmonization or injectable term in any text (FR-001, security
+  -- review, finding 6), kept with the row so the public reads check a flag
+  -- instead of a regular expression per row (T089).
+  -- The folded name the search compares, kept with the row (T089).
+  search_name text generated always as (private.search_doc(name)) stored,
+  search_tsv tsvector generated always as (
+    to_tsvector('pg_catalog.portuguese'::regconfig, coalesce(private.search_doc(name), ''))
+  ) stored,
+  is_vetoed boolean generated always as (
+    private.is_vetoed_query(private.search_doc(name))
+    or private.is_vetoed_query(private.search_doc(description))
+    or private.is_vetoed_query(private.search_doc(preparation_note))
+    or private.is_vetoed_query(private.search_doc(options_title))
+  ) stored,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint services_establishment_id_key unique (establishment_id, id),
@@ -73,6 +87,7 @@ create table public.service_variants (
   import_key text,
   -- A variant that leaves the service is soft deleted: spec 005 points at it.
   deleted_at timestamptz,
+  is_vetoed boolean generated always as (private.is_vetoed_query(private.search_doc(name))) stored,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint service_variants_service_fkey foreign key (establishment_id, service_id)
@@ -100,6 +115,7 @@ create table public.service_addons (
   position int not null,
   import_key text,
   deleted_at timestamptz,
+  is_vetoed boolean generated always as (private.is_vetoed_query(private.search_doc(name))) stored,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint service_addons_service_fkey foreign key (establishment_id, service_id)
@@ -480,17 +496,15 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (
-    select 1 from public.services s
-    where s.id = p_service_id
-      and private.is_vetoed_query(private.search_doc(concat_ws(' | ', s.name, s.description, s.preparation_note, s.options_title)))
-  ) or exists (
-    select 1 from public.service_variants v
-    where v.service_id = p_service_id and v.deleted_at is null and private.is_vetoed_query(private.search_doc(v.name))
-  ) or exists (
-    select 1 from public.service_addons a
-    where a.service_id = p_service_id and a.deleted_at is null and private.is_vetoed_query(private.search_doc(a.name))
-  );
+  select exists (select 1 from public.services s where s.id = p_service_id and s.is_vetoed)
+    or exists (
+      select 1 from public.service_variants v
+      where v.service_id = p_service_id and v.deleted_at is null and v.is_vetoed
+    )
+    or exists (
+      select 1 from public.service_addons a
+      where a.service_id = p_service_id and a.deleted_at is null and a.is_vetoed
+    );
 $$;
 
 -- The service a function acts on, locked, after the checks every owner

@@ -22,8 +22,50 @@ create index establishments_location_gist_idx on public.establishments using gis
 -- EXECUTE for the API roles; the public reads run as their owner.
 -- ---------------------------------------------------------------------------
 
+-- The visible services of every approved salon, as a set (T089): the
+-- public reads join it once per query instead of calling a function per
+-- row. A plain view in `private` (no grant to any API role), read only by
+-- the security definer functions below, which run as its owner.
+create view private.visible_services as
+select s.id as service_id, s.establishment_id, s.niche_id, s.service_type_id
+from public.services s
+join public.establishments e on e.id = s.establishment_id
+where e.status = 'approved'
+  and s.status = 'active'
+  and s.deleted_at is null
+  and s.taken_down_at is null
+  -- Second barrier behind apply_service (security review, finding 6).
+  and not s.is_vetoed
+  and not exists (
+    select 1 from public.service_variants v
+    where v.service_id = s.id and v.deleted_at is null and v.is_vetoed
+  )
+  and not exists (
+    select 1 from public.service_addons a
+    where a.service_id = s.id and a.deleted_at is null and a.is_vetoed
+  )
+  and exists (
+    select 1 from public.staff_services ss
+    join public.staff_members m on m.id = ss.staff_member_id
+    where ss.service_id = s.id and m.active
+  );
+
+-- The visible professionals: active, doing at least one visible service.
+create view private.visible_staff as
+select m.id as staff_member_id, m.establishment_id
+from public.staff_members m
+where m.active
+  and exists (
+    select 1 from public.staff_services ss
+    join private.visible_services v on v.service_id = ss.service_id
+    where ss.staff_member_id = m.id
+  );
+
+revoke all on private.visible_services, private.visible_staff from public;
+
 -- A service shows when its salon is approved, it is active, not deleted, not
--- taken down, and at least one active professional does it (FR-041).
+-- taken down, has no vetoed term, and at least one active professional does
+-- it (FR-041). Spec 005 calls it.
 create function private.visible_service_ids(p_establishment_id uuid)
 returns setof uuid
 language sql
@@ -31,25 +73,10 @@ stable
 security definer
 set search_path = ''
 as $$
-  select s.id
-  from public.services s
-  join public.establishments e on e.id = s.establishment_id
-  where s.establishment_id = p_establishment_id
-    and e.status = 'approved'
-    and s.status = 'active'
-    and s.deleted_at is null
-    and s.taken_down_at is null
-    -- Second barrier behind apply_service (security review, finding 6).
-    and not private.service_is_vetoed(s.id)
-    and exists (
-      select 1 from public.staff_services ss
-      join public.staff_members m on m.id = ss.staff_member_id
-      where ss.service_id = s.id and m.active
-    );
+  select v.service_id from private.visible_services v where v.establishment_id = p_establishment_id;
 $$;
 
--- A professional shows when her salon is approved, she is active and does at
--- least one active service not taken down.
+-- A professional shows when she is active and does a visible service.
 create function private.visible_staff_ids(p_establishment_id uuid)
 returns setof uuid
 language sql
@@ -57,18 +84,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select m.id
-  from public.staff_members m
-  join public.establishments e on e.id = m.establishment_id
-  where m.establishment_id = p_establishment_id
-    and e.status = 'approved'
-    and m.active
-    and exists (
-      select 1 from public.staff_services ss
-      join public.services s on s.id = ss.service_id
-      where ss.staff_member_id = m.id
-        and s.status = 'active' and s.deleted_at is null and s.taken_down_at is null
-    );
+  select v.staff_member_id from private.visible_staff v where v.establishment_id = p_establishment_id;
 $$;
 
 -- What spec 005 can book: the same rule as visible.
@@ -81,7 +97,7 @@ set search_path = ''
 as $$
   select exists (
     select 1 from public.services s
-    where s.id = p_service_id and s.id in (select private.visible_service_ids(s.establishment_id))
+    where s.id = p_service_id and s.id in (select vs.service_id from private.visible_services vs where vs.establishment_id = s.establishment_id)
   );
 $$;
 
@@ -97,7 +113,7 @@ as $$
   select exists (
     select 1 from public.establishments e
     where e.id = p_establishment_id and e.status = 'approved' and e.listed
-      and exists (select 1 from private.visible_service_ids(e.id))
+      and exists (select 1 from private.visible_services vs where vs.establishment_id = e.id)
   );
 $$;
 
@@ -136,6 +152,23 @@ as $$
     (' ' || p_doc) like ('% ' || p_word || '%')
     or (char_length(p_word) >= 5 and extensions.word_similarity(p_word, p_doc) >= 0.5)
     or to_tsvector('pg_catalog.portuguese'::regconfig, p_doc) @@ to_tsquery('pg_catalog.portuguese'::regconfig, p_word),
+    false
+  );
+$$;
+
+-- The same rule with the dictionary form already computed (the stored
+-- search_tsv of a service), so the search does not build it per query.
+create function private.word_matches(p_word text, p_doc text, p_tsv tsvector)
+returns boolean
+language sql
+immutable
+parallel safe
+set search_path = ''
+as $$
+  select coalesce(
+    (' ' || p_doc) like ('% ' || p_word || '%')
+    or (char_length(p_word) >= 5 and extensions.word_similarity(p_word, p_doc) >= 0.5)
+    or p_tsv @@ to_tsquery('pg_catalog.portuguese'::regconfig, p_word),
     false
   );
 $$;
@@ -220,7 +253,9 @@ create function private.place_summary(
   p_establishment_id uuid,
   p_ref extensions.geography,
   p_known boolean,
-  p_counting uuid[] default null
+  p_counting uuid[] default null,
+  p_min_price bigint default null,
+  p_niches jsonb default null
 )
 returns jsonb
 language sql
@@ -243,13 +278,18 @@ as $$
     'cover', private.photo_json(private.live_photo(e.id, 'cover')),
     'accent_color', e.accent_color,
     'initials', coalesce(e.initials, private.suggest_initials(e.name)),
-    'niche_codes', coalesce(n.codes, '[]'::jsonb),
-    'niche_names', coalesce(n.names, '[]'::jsonb),
-    'min_price_cents', (
-      select min(private.service_price_from(v.id))
-      from private.visible_service_ids(e.id) as v (id)
-      where p_counting is null or v.id = any (p_counting)
-    ),
+    'niche_codes', coalesce(p_niches -> 'codes', n.codes, '[]'::jsonb),
+    'niche_names', coalesce(p_niches -> 'names', n.names, '[]'::jsonb),
+    -- With p_counting, the search already has the price (p_min_price).
+    'min_price_cents', case when p_counting is not null then p_min_price else (
+      select min(case when sv.price_mode = 'on_evaluation' then null else coalesce(
+        sv.price_cents,
+        (select min(x.price_cents) from public.service_variants x where x.service_id = sv.id and x.deleted_at is null)
+      ) end)
+      from private.visible_services v
+      join public.services sv on sv.id = v.service_id
+      where v.establishment_id = e.id
+    ) end,
     'goes_to_client', e.goes_to_client,
     'rating', null,
     'review_count', 0,
@@ -264,7 +304,8 @@ as $$
       from public.services s
       join public.niches nc on nc.id = s.niche_id
       left join public.establishment_niches en on en.establishment_id = e.id and en.niche_id = nc.id
-      where s.id in (select private.visible_service_ids(e.id))
+      where s.id in (select vs.service_id from private.visible_services vs where vs.establishment_id = e.id)
+        and p_niches is null
     ) x
   ) n on true
   where e.id = p_establishment_id;
@@ -332,6 +373,10 @@ stable
 security definer
 set search_path = ''
 as $$
+  with vis as materialized (
+    select v.service_id from private.visible_services v
+    where v.establishment_id = (select x.establishment_id from public.staff_members x where x.id = p_staff_member_id)
+  )
   select jsonb_build_object(
     'id', m.id,
     'establishment_id', m.establishment_id,
@@ -347,7 +392,7 @@ as $$
       select jsonb_agg(ss.service_id order by s.niche_id, s.position)
       from public.staff_services ss
       join public.services s on s.id = ss.service_id
-      where ss.staff_member_id = m.id and s.id in (select private.visible_service_ids(m.establishment_id))
+      where ss.staff_member_id = m.id and s.id in (select vis.service_id from vis)
     ), '[]'::jsonb),
     'portfolio', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -358,7 +403,7 @@ as $$
         'tag', p.tag,
         'description', p.description,
         'service_id', case
-          when p.service_id in (select private.visible_service_ids(m.establishment_id))
+          when p.service_id in (select vis.service_id from vis)
             and private.staff_does_service(m.id, p.service_id) then p.service_id
         end
       ) order by p.position, p.created_at)
@@ -383,7 +428,7 @@ as $$
   from public.services s
   join public.niches nc on nc.id = s.niche_id
   left join public.establishment_niches en on en.establishment_id = s.establishment_id and en.niche_id = s.niche_id
-  where s.id in (select private.visible_service_ids(p_establishment_id));
+  where s.id in (select vs.service_id from private.visible_services vs where vs.establishment_id = p_establishment_id);
 $$;
 
 -- ---------------------------------------------------------------------------
@@ -402,10 +447,10 @@ as $$
     'name', n.name,
     'image_path', n.image_path,
     'listed_place_count', (
-      select count(distinct s.establishment_id)::int
-      from public.services s
-      join public.establishments e on e.id = s.establishment_id and e.status = 'approved' and e.listed
-      where s.niche_id = n.id and s.id in (select private.visible_service_ids(e.id))
+      select count(distinct vs.establishment_id)::int
+      from private.visible_services vs
+      join public.establishments e on e.id = vs.establishment_id and e.listed
+      where vs.niche_id = n.id
     ),
     'types', coalesce((
       select jsonb_agg(jsonb_build_object('id', t.id, 'code', t.code, 'name', t.name, 'is_other', t.is_other)
@@ -485,7 +530,7 @@ begin
       select jsonb_agg(to_char(c, 'YYYY-MM-DD') order by c)
       from private.closed_days(v_establishment.id, v_today, v_today + 13) as c
     ), '[]'::jsonb),
-    'has_visible_services', exists (select 1 from private.visible_service_ids(v_establishment.id)),
+    'has_visible_services', exists (select 1 from private.visible_services vs where vs.establishment_id = v_establishment.id),
     'free_cancel_hours', null,
     'late_tolerance_minutes', null
   );
@@ -527,7 +572,7 @@ set search_path = ''
 as $$
   select coalesce(jsonb_agg(private.public_staff_json(m.id) order by m.position, m.id), '[]'::jsonb)
   from public.staff_members m
-  where m.id in (select private.visible_staff_ids(p_establishment_id));
+  where m.id in (select vt.staff_member_id from private.visible_staff vt where vt.establishment_id = p_establishment_id);
 $$;
 
 create function public.get_public_staff_member(p_staff_member_id uuid)
@@ -540,7 +585,7 @@ as $$
   select private.public_staff_json(m.id) || jsonb_build_object('establishment_slug', e.slug)
   from public.staff_members m
   join public.establishments e on e.id = m.establishment_id
-  where m.id = p_staff_member_id and m.id in (select private.visible_staff_ids(m.establishment_id));
+  where m.id = p_staff_member_id and m.id in (select vt.staff_member_id from private.visible_staff vt where vt.establishment_id = m.establishment_id);
 $$;
 
 -- The reference city (FR-045): the active city nearest to the client, or
@@ -612,6 +657,7 @@ declare
   v_ref extensions.geography;
   v_query text;
   v_words text[];
+  v_word_count int := 0;
   v_total int;
   v_places jsonb;
   v_alternatives jsonb := '[]'::jsonb;
@@ -656,9 +702,10 @@ begin
     from regexp_split_to_table(v_query, ' ') as w
     where char_length(w) >= 3 and length(to_tsvector('pg_catalog.portuguese'::regconfig, w)) > 0;
   end if;
+  v_word_count := (select count(distinct w)::int from unnest(coalesce(v_words, '{}'::text[])) as w);
 
   with listed as (
-    select e.*
+    select e.id, e.name, e.location
     from public.establishments e
     where e.status = 'approved' and e.listed
       and (p_place_ids is null or e.id = any (p_place_ids))
@@ -668,85 +715,153 @@ begin
       and (v_area is null or extensions.st_dwithin(e.location, v_area, p_area_radius_m))
       and (not coalesce(p_open_now, false) or private.is_open_at(e.id, now()))
   ),
-  visible as (
-    select l.id as establishment_id, s.id as service_id,
-      private.search_doc(s.name || ' ' || coalesce(t.search_text, '') || ' ' || n.name) as doc,
-      private.search_doc(t.name) as type_doc,
-      t.synonyms,
-      private.service_price_from(s.id) as price
+  visible as materialized (
+    select vs.establishment_id, vs.service_id, vs.service_type_id, vs.niche_id,
+      s.search_name as name_doc,
+      s.search_tsv as name_tsv,
+      case when s.price_mode = 'on_evaluation' then null else coalesce(s.price_cents, vm.min_price) end as price
     from listed l
-    join public.services s on s.establishment_id = l.id
-    join public.service_types t on t.id = s.service_type_id
-    join public.niches n on n.id = s.niche_id
-    where s.id in (select private.visible_service_ids(l.id))
+    join private.visible_services vs on vs.establishment_id = l.id
+    join public.services s on s.id = vs.service_id
+    left join (
+      select sv.service_id, min(sv.price_cents) as min_price
+      from public.service_variants sv
+      where sv.deleted_at is null
+      group by sv.service_id
+    ) vm on vm.service_id = s.id
   ),
-  matched as (
+  words as (
+    select distinct w from unnest(coalesce(v_words, '{}'::text[])) as w
+  ),
+  type_docs as materialized (
+    select t.id, t.search_text as doc, private.search_doc(t.name) as name_doc, t.synonyms
+    from public.service_types t
+    where t.id in (select v.service_type_id from visible v)
+  ),
+  niche_docs as materialized (
+    select n.id, private.search_doc(n.name) as doc from public.niches n
+  ),
+  -- Each query word against each part, once.
+  type_hits as materialized (
+    select t.id, w.w from type_docs t cross join words w where private.word_matches(w.w, t.doc)
+  ),
+  niche_hits as materialized (
+    select n.id, w.w from niche_docs n cross join words w where private.word_matches(w.w, n.doc)
+  ),
+  name_hits as materialized (
+    select v.service_id, w.w from visible v cross join words w where private.word_matches(w.w, v.name_doc, v.name_tsv)
+  ),
+  service_hits as (
+    select v.service_id, h.w from visible v join type_hits h on h.id = v.service_type_id
+    union
+    select v.service_id, h.w from visible v join niche_hits h on h.id = v.niche_id
+    union
+    select h.service_id, h.w from name_hits h
+  ),
+  matched as materialized (
     select v.*,
       case
         when v_query is null then 1.0
-        when v.type_doc = v_query
-          or v_query in (select private.search_doc(x) from unnest(v.synonyms) as x) then 1.0
-        else extensions.similarity(v_query, v.doc)::numeric
+        when t.name_doc = v_query
+          or v_query in (select private.search_doc(x) from unnest(t.synonyms) as x) then 1.0
+        else extensions.similarity(v_query, concat_ws(' ', v.name_doc, t.doc, n.doc))::numeric
       end as text_score
     from visible v
-    where cardinality(coalesce(v_words, '{}'::text[])) = 0 or private.words_match(v_words, v.doc)
-  ),
-  candidates as (
-    select l.id, l.name, l.location,
-      exists (select 1 from matched m where m.establishment_id = l.id) as by_service,
-      v_query is not null and cardinality(coalesce(v_words, '{}'::text[])) > 0
-        and private.words_match(v_words, private.search_doc(l.name)) as by_name
-    from listed l
-    where exists (select 1 from visible v where v.establishment_id = l.id)
-  ),
-  found as (
-    select c.*,
-      -- The services that count for the price: the ones the text found;
-      -- with no text, or a match by name only, every visible one.
-      case when c.by_service and v_query is not null
-        then (select array_agg(m.service_id) from matched m where m.establishment_id = c.id)
-        else (select array_agg(v.service_id) from visible v where v.establishment_id = c.id)
-      end as counting,
-      greatest(
-        coalesce((select max(m.text_score) from matched m where m.establishment_id = c.id), 0),
-        case when c.by_name then
-          case when private.search_doc(c.name) = v_query then 1.0
-            else extensions.similarity(v_query, private.search_doc(c.name))::numeric end
-          else 0 end
-      ) as text_score,
-      extensions.st_distance(c.location, v_ref) as meters
-    from candidates c
-    where v_query is null or cardinality(coalesce(v_words, '{}'::text[])) = 0 or c.by_service or c.by_name
-  ),
-  priced as (
-    select f.*,
-      (select min(v.price) from visible v where v.service_id = any (f.counting)) as min_price,
-      0.6 * least(f.text_score, 1.0) + 0.4 * (1.0 / (1.0 + coalesce(f.meters, 0) / 3000.0)) as score
-    from found f
-    where (p_min_price_cents is null and p_max_price_cents is null)
-      or exists (
-        select 1 from visible v
-        where v.service_id = any (f.counting) and v.price is not null
-          and v.price >= coalesce(p_min_price_cents, 0)
-          and (p_max_price_cents is null or v.price <= p_max_price_cents)
+    join type_docs t on t.id = v.service_type_id
+    join niche_docs n on n.id = v.niche_id
+    where v_word_count = 0
+      or v.service_id in (
+        select h.service_id from service_hits h group by h.service_id having count(*) = v_word_count
       )
   ),
+  matched_salons as (
+    select m.establishment_id, max(m.text_score) as best from matched m group by m.establishment_id
+  ),
+  candidates as (
+    select l.id, l.name, l.location, ms.establishment_id is not null as by_service, ms.best,
+      v_word_count > 0 and private.words_match(v_words, private.search_doc(l.name)) as by_name
+    from listed l
+    join (select distinct v.establishment_id from visible v) vl on vl.establishment_id = l.id
+    left join matched_salons ms on ms.establishment_id = l.id
+  ),
+  found as (
+    select c.*
+    from candidates c
+    where v_word_count = 0 or c.by_service or c.by_name
+  ),
+  -- The services that count for the price: the ones the text found; with no
+  -- text, or a match by name only, every visible one.
+  counting as (
+    select m.establishment_id, m.service_id, m.price
+    from matched m join found f on f.id = m.establishment_id
+    where f.by_service and v_query is not null
+    union all
+    select v.establishment_id, v.service_id, v.price
+    from visible v join found f on f.id = v.establishment_id
+    where not (f.by_service and v_query is not null)
+  ),
+  prices as (
+    select c.establishment_id,
+      array_agg(c.service_id) as counting,
+      min(c.price) as min_price,
+      bool_or(
+        c.price is not null
+        and c.price >= coalesce(p_min_price_cents, 0)
+        and (p_max_price_cents is null or c.price <= p_max_price_cents)
+      ) as in_range
+    from counting c
+    group by c.establishment_id
+  ),
+  scored as (
+    select f.id, f.name, p.counting, p.min_price,
+      extensions.st_distance(f.location, v_ref) as meters,
+      greatest(
+        coalesce(f.best, 0),
+        case when f.by_name then
+          case when private.search_doc(f.name) = v_query then 1.0
+            else extensions.similarity(v_query, private.search_doc(f.name))::numeric end
+          else 0 end
+      ) as text_score
+    from found f
+    join prices p on p.establishment_id = f.id
+    where (p_min_price_cents is null and p_max_price_cents is null) or p.in_range
+  ),
   ordered as (
-    select p.*, row_number() over (
+    select x.*,
+      0.6 * least(x.text_score, 1.0) + 0.4 * (1.0 / (1.0 + coalesce(x.meters, 0) / 3000.0)) as score
+    from scored x
+  ),
+  page_niches as (
+    select x.establishment_id,
+      jsonb_build_object(
+        'codes', jsonb_agg(x.code order by x.salon_position nulls last, x.position),
+        'names', jsonb_agg(x.name order by x.salon_position nulls last, x.position)
+      ) as niches
+    from (
+      select distinct v.establishment_id, nc.code, nc.name, nc.position, en.position as salon_position
+      from visible v
+      join public.niches nc on nc.id = v.niche_id
+      left join public.establishment_niches en on en.establishment_id = v.establishment_id and en.niche_id = v.niche_id
+    ) x
+    group by x.establishment_id
+  ),
+  numbered as (
+    select o.*, row_number() over (
       order by
-        case when p_sort = 'relevance' then p.score end desc nulls last,
-        case when p_sort = 'lowest_price' then p.min_price end asc nulls last,
-        p.meters asc nulls last,
-        p.name, p.id
+        case when p_sort = 'relevance' then o.score end desc nulls last,
+        case when p_sort = 'lowest_price' then o.min_price end asc nulls last,
+        o.meters asc nulls last,
+        o.name, o.id
     ) as n,
     count(*) over () as total
-    from priced p
+    from ordered o
   )
   select coalesce(max(o.total), 0)::int,
-    coalesce(jsonb_agg(private.place_summary(o.id, v_ref, v_known, o.counting) order by o.n)
+    coalesce(jsonb_agg(private.place_summary(o.id, v_ref, v_known, o.counting, o.min_price, pn.niches) order by o.n)
       filter (where o.n > p_offset and o.n <= p_offset + p_limit), '[]'::jsonb)
   into v_total, v_places
-  from ordered o;
+  from numbered o
+  left join page_niches pn on pn.establishment_id = o.id;
 
   -- No result for a text: up to three service types that do have places
   -- near the reference (CLI-15b).
@@ -756,11 +871,10 @@ begin
     from (
       select t.name, extensions.word_similarity(v_query, t.search_text) as similarity,
         count(distinct e.id) as places
-      from public.service_types t
-      join public.services s on s.service_type_id = t.id
-      join public.establishments e on e.id = s.establishment_id and e.status = 'approved' and e.listed
+      from private.visible_services vs
+      join public.service_types t on t.id = vs.service_type_id
+      join public.establishments e on e.id = vs.establishment_id and e.listed
       where t.active and not t.is_other
-        and s.id in (select private.visible_service_ids(e.id))
         and extensions.st_dwithin(e.location, v_ref, 50000)
       group by t.id, t.name, t.search_text
       order by 2 desc, 3 desc, 1
@@ -817,11 +931,10 @@ begin
         select t.name, n.code as niche_code, n.name as niche_name, count(distinct e.id)::int as place_count
         from public.service_types t
         join public.niches n on n.id = t.niche_id
-        join public.services s on s.service_type_id = t.id
-        join public.establishments e on e.id = s.establishment_id and e.status = 'approved' and e.listed
+        join private.visible_services vs on vs.service_type_id = t.id
+        join public.establishments e on e.id = vs.establishment_id and e.listed
         where t.active
           and (' ' || private.search_doc(t.search_text)) like ('% ' || v_query || '%')
-          and s.id in (select private.visible_service_ids(e.id))
         group by t.id, t.name, n.code, n.name
         order by 4 desc, 1
         limit 6
@@ -834,7 +947,7 @@ begin
         from public.establishments e
         where e.status = 'approved' and e.listed
           and (' ' || private.search_doc(e.name)) like ('% ' || v_query || '%')
-          and exists (select 1 from private.visible_service_ids(e.id))
+          and exists (select 1 from private.visible_services vs where vs.establishment_id = e.id)
         order by 3 nulls last, 2
         limit 3
       ) x
@@ -884,7 +997,7 @@ as $$
     e.whatsapp_e164, e.accent_color, e.tagline, e.logo_path, e.cover_path
   from public.establishments e
   where e.status = 'approved' and e.listed
-    and exists (select 1 from private.visible_service_ids(e.id))
+    and exists (select 1 from private.visible_services vs where vs.establishment_id = e.id)
   order by e.name, e.id;
 $$;
 
