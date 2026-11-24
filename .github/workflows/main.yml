@@ -147,3 +147,41 @@ jobs:
       - name: Push the migrations
         if: steps.credentials.outputs.ready == 'true'
         run: npx --no -- supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
+
+  # The Edge Functions (spec 003, ADR-0027), after the migrations they call.
+  # Runs only when checks passed (including the deno tests) and the migrations
+  # job did not fail; without the staging credentials it only warns. The
+  # function secrets live in the project (Edge Functions, Secrets), never here.
+  functions-deploy:
+    needs: [checks, migrations]
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.functions == 'true' && needs.migrations.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Check the credentials of the staging Environment
+        id: credentials
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_REF" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::SUPABASE_ACCESS_TOKEN or SUPABASE_PROJECT_REF missing in the staging Environment; functions not deployed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.credentials.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.credentials.outputs.ready == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.credentials.outputs.ready == 'true'
+        run: npm ci --ignore-scripts
+      # Bundled server-side, so no Docker is needed; verify_jwt and the import
+      # map come from supabase/config.toml.
+      - name: Deploy the functions
+        if: steps.credentials.outputs.ready == 'true'
+        run: npx --no -- supabase functions deploy --remote="$SUPABASE_PROJECT_REF" --use-api

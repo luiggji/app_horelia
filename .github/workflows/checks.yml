@@ -13,6 +13,9 @@ on:
       migrations:
         description: Whether the migrations should be pushed to the cloud project.
         value: ${{ jobs.changes.outputs.migrations }}
+      functions:
+        description: Whether the Edge Functions should be deployed to the cloud project.
+        value: ${{ jobs.changes.outputs.functions }}
 
 permissions:
   contents: read
@@ -35,6 +38,7 @@ jobs:
       supabase: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.supabase == 'true' || steps.filter.outputs.migrations == 'true' }}
       android: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.android == 'true' }}
       migrations: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.migrations == 'true' }}
+      functions: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.functions == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # A push to main is compared with the head of the last green run of main.yml.
@@ -117,6 +121,10 @@ jobs:
             migrations:
               - 'supabase/migrations/**'
               - '.github/workflows/main.yml'
+            functions:
+              - 'supabase/functions/**'
+              - '.github/workflows/checks.yml'
+              - '.github/workflows/main.yml'
 
   gitleaks:
     runs-on: ubuntu-latest
@@ -185,3 +193,28 @@ jobs:
       # public and the private schema of the policy helpers (spec 001, R1).
       - name: Lint our schemas
         run: npx --no -- supabase db lint --schema public,private --fail-on error
+
+  # The Edge Functions (spec 003, ADR-0027): format, lint, type check and the
+  # deno tests, with fake fetch and database. Deno in the major version of the
+  # edge runtime in supabase/config.toml.
+  functions:
+    needs: changes
+    if: needs.changes.outputs.functions == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: supabase/functions
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: denoland/setup-deno@667a34cdef165d8d2b2e98dde39547c9daac7282 # v2.0.4
+        with:
+          deno-version: 2.5.6
+      - name: Format
+        run: deno fmt --check
+      - name: Lint
+        run: deno lint
+      - name: Type check every function
+        run: deno check */index.ts
+      - name: Tests
+        run: deno test --allow-env
