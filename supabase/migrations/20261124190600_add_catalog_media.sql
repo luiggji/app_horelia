@@ -127,6 +127,15 @@ begin
   if private.is_platform_admin() then
     return true;
   end if;
+  -- A name any photo row used, live or deleted, large or small version, is
+  -- never uploaded again: nobody swaps an approved photo under the same
+  -- address (security review, finding 4).
+  if exists (
+    select 1 from public.catalog_photos p
+    where p.path = regexp_replace(p_object_name, '\.sm\.jpg$', '.jpg')
+  ) then
+    return false;
+  end if;
   return (
     select count(*) from storage.objects o
     where o.bucket_id = 'catalog-media' and o.name like v_establishment::text || '/%'
@@ -134,8 +143,29 @@ begin
 end;
 $$;
 
-grant execute on function private.can_write_catalog_media(text) to authenticated;
+-- Delete: who may write that path, and no live photo uses the file; the
+-- row goes first (delete_photo), the file after. The admin is exempt, to
+-- move what she took down.
+create function private.can_delete_catalog_media(p_object_name text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.can_write_catalog_media(p_object_name) then
+    return false;
+  end if;
+  return private.is_platform_admin() or not exists (
+    select 1 from public.catalog_photos p
+    where p.deleted_at is null and p.path = regexp_replace(p_object_name, '\.sm\.jpg$', '.jpg')
+  );
+end;
+$$;
+
 grant execute on function private.can_upload_catalog_media(text) to authenticated;
+grant execute on function private.can_delete_catalog_media(text) to authenticated;
 grant execute on function private.can_read_catalog_media(text) to authenticated;
 
 -- No update policy: no file is ever overwritten (each version has a new
@@ -147,7 +177,7 @@ create policy catalog_media_insert on storage.objects
 
 create policy catalog_media_delete on storage.objects
   for delete to authenticated
-  using (bucket_id = 'catalog-media' and private.can_write_catalog_media(name));
+  using (bucket_id = 'catalog-media' and private.can_delete_catalog_media(name));
 
 create policy catalog_media_select on storage.objects
   for select to authenticated
@@ -194,6 +224,8 @@ create table public.catalog_photos (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint catalog_photos_establishment_id_key unique (establishment_id, id),
+  -- A file belongs to one photo, forever (finding 4).
+  constraint catalog_photos_path_key unique (path),
   constraint catalog_photos_service_fkey foreign key (establishment_id, service_id)
     references public.services (establishment_id, id),
   constraint catalog_photos_staff_fkey foreign key (establishment_id, staff_member_id)
@@ -541,6 +573,10 @@ begin
     or (v_kind = 'service' and v_existing.service_id is distinct from v_service)
   ) then
     raise exception 'forbidden' using errcode = '42501';
+  end if;
+
+  if exists (select 1 from public.catalog_photos p where p.path = v_path and p.id <> v_id) then
+    raise exception 'invalid_media_path' using detail = 'path_used';
   end if;
 
   -- The photo it replaces leaves; its files come back to be deleted.

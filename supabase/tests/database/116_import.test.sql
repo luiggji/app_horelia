@@ -290,13 +290,20 @@ select is(
 select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
 select ok(
   tests.error_detail(format('select public.admin_import_catalog(%L, true)', tests.doc116(jsonb_build_object('establishment',
-    (tests.doc116() -> 'establishment') - 'cover')))) ::jsonb
+    (tests.doc116() -> 'establishment') - 'cover',
+    -- The gallery photo that left comes back as a new file (finding 4).
+    'photos', jsonb_build_array(
+      tests.doc116() -> 'photos' -> 0 || '{"path": "2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0009.jpg"}',
+      tests.doc116() -> 'photos' -> 1))))) ::jsonb
     @> '[{"code": "establishment_incomplete", "field": "cover"}]'::jsonb,
   'sending for review without a cover lists what is missing'
 );
 select lives_ok(
   format('select public.admin_import_catalog(%L, true)', tests.doc116(jsonb_build_object(
-    'staff', jsonb_build_array(tests.doc116() -> 'staff' -> 0, tests.doc116() -> 'staff' -> 1 || '{"email": "iris.nova@import.test"}')))),
+    'staff', jsonb_build_array(tests.doc116() -> 'staff' -> 0, tests.doc116() -> 'staff' -> 1 || '{"email": "iris.nova@import.test"}'),
+    'photos', jsonb_build_array(
+      tests.doc116() -> 'photos' -> 0 || '{"path": "2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0009.jpg"}',
+      tests.doc116() -> 'photos' -> 1)))),
   'a complete sheet goes for review'
 );
 select is(

@@ -3,7 +3,7 @@
 -- establishments, and deleting returns the paths.
 begin;
 
-select plan(35);
+select plan(36);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1a100000-0000-4000-8000-0000000000a1');
 select tests.create_user('pri@a.test', 'Pri Profissional', '1a100000-0000-4000-8000-0000000000a2');
@@ -86,6 +86,12 @@ select throws_ok(
   format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
     tests.photo110('gallery', '{"width": 4000}')),
   'P0001', 'invalid_media_path', 'a large version above 2048 px is refused'
+);
+
+select throws_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
+    tests.photo110('cover') || jsonb_build_object('path', current_setting('tests.old_cover'))),
+  'P0001', 'invalid_media_path', 'a file another photo used is never a new photo'
 );
 
 -- Gallery: at most 12 live photos (Q8d).

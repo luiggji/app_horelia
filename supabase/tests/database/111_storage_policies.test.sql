@@ -6,7 +6,7 @@
 -- deleting files through SQL.
 begin;
 
-select plan(23);
+select plan(27);
 
 select tests.create_user('ana@a.test', 'Ana Dona A', '1b100000-0000-4000-8000-0000000000a1');
 select tests.create_user('pri@a.test', 'Pri Profissional', '1b100000-0000-4000-8000-0000000000a2');
@@ -138,6 +138,39 @@ select tests.act_as('1b100000-0000-4000-8000-0000000000a1');
 select is(
   tests.affected($$ delete from storage.objects where name like '1b100000-0000-4000-8000-0000000000e1/gallery/%' and bucket_id = 'catalog-media' $$),
   2, 'the owner deletes the files of her salon'
+);
+
+-- No silent swap of a photo (security review, finding 4): a name a photo
+-- row used is never uploaded again, and a file a live photo uses is not
+-- deleted; the admin is exempt.
+select tests.act_as_postgres();
+insert into public.catalog_photos (establishment_id, kind, staff_member_id, path, width, height, byte_size, created_by, deleted_at)
+values
+  ('1b100000-0000-4000-8000-0000000000e1', 'staff', '1b100000-0000-4000-8000-00000000f001',
+    '1b100000-0000-4000-8000-0000000000e1/staff/1b100000-0000-4000-8000-00000000f001/1b100000-0000-4000-8000-000000000004.jpg',
+    800, 800, 1000, '1b100000-0000-4000-8000-0000000000a1', null),
+  ('1b100000-0000-4000-8000-0000000000e1', 'gallery', null,
+    '1b100000-0000-4000-8000-0000000000e1/gallery/1b100000-0000-4000-8000-000000000001.jpg',
+    800, 800, 1000, '1b100000-0000-4000-8000-0000000000a1', now());
+select tests.act_as('1b100000-0000-4000-8000-0000000000a1');
+select is(
+  tests.affected($$ delete from storage.objects where bucket_id = 'catalog-media'
+    and name = '1b100000-0000-4000-8000-0000000000e1/staff/1b100000-0000-4000-8000-00000000f001/1b100000-0000-4000-8000-000000000004.jpg' $$),
+  0, 'the owner cannot delete a file a live photo uses'
+);
+select throws_ok(
+  $$ select tests.upload111('catalog-media', '1b100000-0000-4000-8000-0000000000e1/gallery/1b100000-0000-4000-8000-000000000001.jpg') $$,
+  '42501', null, 'nor upload again a name a deleted photo used'
+);
+select throws_ok(
+  $$ select tests.upload111('catalog-media', '1b100000-0000-4000-8000-0000000000e1/gallery/1b100000-0000-4000-8000-000000000001.sm.jpg') $$,
+  '42501', null, 'nor its small version'
+);
+select tests.act_as('1b100000-0000-4000-8000-0000000000a4');
+select is(
+  tests.affected($$ delete from storage.objects where bucket_id = 'catalog-media'
+    and name = '1b100000-0000-4000-8000-0000000000e1/staff/1b100000-0000-4000-8000-00000000f001/1b100000-0000-4000-8000-000000000004.jpg' $$),
+  1, 'the admin may, to move what she took down'
 );
 
 -- A closed salon takes no file.

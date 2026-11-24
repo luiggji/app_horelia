@@ -27,7 +27,7 @@ Convenções (as da spec 001, mais três):
 | Função | Devolve |
 |---|---|
 | `private.my_staff_member_ids()` | os registros ligados à conta de quem chama em salões onde ela tem vínculo ativo (a "profissional com login") |
-| `private.can_write_catalog_media(p_object_name text)` | se quem chama pode enviar ou apagar aquele arquivo: a dona do salão do primeiro trecho do caminho; a própria profissional em `staff/<id dela>/`; o admin em qualquer caminho |
+| `private.can_upload_catalog_media(p_object_name text)`, `private.can_delete_catalog_media(p_object_name text)` | se quem chama pode enviar ou apagar aquele arquivo: a dona do salão do primeiro trecho do caminho; a própria profissional em `staff/<id dela>/`; o admin em qualquer caminho (a regra comum fica em `private.can_write_catalog_media`, sem `execute` para a API); mais o nome, a cota e a foto viva (Storage, abaixo) |
 | `private.can_read_catalog_media(p_object_name text)` | se quem chama pode listar aquele arquivo: a equipe do salão e o admin (o público abre pelo endereço, sem listar) |
 
 Funções internas sem `EXECUTE` para ninguém da API: as de trigger, as `private.apply_*`
@@ -119,13 +119,15 @@ Buckets criados por migration (`insert into storage.buckets`), com as políticas
 
 | Política | Papel | Operação | Regra |
 |---|---|---|---|
-| `catalog_media_insert` | `authenticated` | `insert` | `bucket_id = 'catalog-media' and (select private.can_write_catalog_media(name))` |
-| `catalog_media_delete` | `authenticated` | `delete` | idem |
-| `catalog_media_select` | `authenticated` | `select` | `bucket_id = 'catalog-media' and (select private.can_read_catalog_media(name))` (listar e mover; abrir pelo endereço público não passa por aqui) |
-| `catalog_held_admin` | `authenticated` | `select`, `insert`, `delete` | `bucket_id = 'catalog-held' and (select private.is_platform_admin())` |
+| `catalog_media_insert` | `authenticated` | `insert` | `bucket_id = 'catalog-media' and private.can_upload_catalog_media(name)`: quem pode escrever o caminho (`can_write_catalog_media`, interno), um nome que nenhuma linha de `catalog_photos` usou, viva ou excluída, versão grande ou pequena, e a cota do salão; o admin não tem nem nome nem cota |
+| `catalog_media_delete` | `authenticated` | `delete` | `bucket_id = 'catalog-media' and private.can_delete_catalog_media(name)`: quem pode escrever o caminho, e nenhuma foto viva usa o arquivo (a linha sai primeiro, por `delete_photo`); o admin pode sempre |
+| `catalog_media_select` | `authenticated` | `select` | `bucket_id = 'catalog-media' and private.can_read_catalog_media(name)` (listar e copiar; abrir pelo endereço público não passa por aqui) |
+| `catalog_held_select`, `catalog_held_insert`, `catalog_held_delete` | `authenticated` | `select`, `insert`, `delete` | `bucket_id = 'catalog-held' and (select private.is_platform_admin())` |
 
-- Sem `update`: nenhum arquivo é sobrescrito (cada versão nova tem nome novo), então
-  ninguém troca uma foto já aprovada por outra no mesmo endereço.
+- Sem `update`: nenhum arquivo é sobrescrito (cada versão nova tem nome novo). Com o nome
+  que nunca volta e o apagamento só do que nenhuma foto viva usa (revisão de segurança,
+  achado 4), ninguém troca uma foto já aprovada por outra no mesmo endereço, nem apagando
+  e enviando de novo. `catalog_photos.path` é único: um arquivo é de uma foto só.
 - Sem política para `anon`: o visitante abre o arquivo pelo endereço público, mas não
   lista o bucket (FR-038).
 - O primeiro trecho do caminho é o `establishment_id`; o helper confere que é um salão em
@@ -148,8 +150,9 @@ Buckets criados por migration (`insert into storage.buckets`), com as políticas
 ### Mover para fora do ar (research R11)
 
 Tirar do ar: a função do banco marca a linha (some das leituras na hora) e a ferramenta do
-admin move as duas versões para `catalog-held` (o `move` do Storage entre buckets, que o
-admin pode fazer pelas políticas acima). Devolver: o caminho inverso. O endereço antigo
+admin copia as duas versões para `catalog-held` e apaga as de `catalog-media` (sem
+política de `update`, o `move` do Storage não passa; cópia e apagamento passam pelas
+políticas acima). Devolver: o caminho inverso. O endereço antigo
 para de abrir assim que o arquivo sai e, no máximo, quando vence o cache de 1 hora; bem
 dentro das 24 horas do FR-037. A conferência (`reconcile`) acha e corrige o que tiver
 ficado no bucket errado.
