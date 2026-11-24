@@ -1,0 +1,60 @@
+# ADR-0031: Horélia Negócios publicado na web pelo Cloudflare Pages
+
+- Status: aceito
+- Data: 24/11/2026
+- Origem: plano da spec 005 (agenda e agendamento), decisão R22 do `research.md` e pergunta
+  P6, aprovados pelo dono em 24/11/2026 com a recomendação
+- Completa: ADR-0013 (o Negócios só na web no beta; a hospedagem ficava para a Fase 4)
+
+## Contexto
+
+O ADR-0013 põe o Horélia Negócios só na web durante o beta e deixa a escolha da hospedagem
+para a Fase 4. A spec 005 (Q1) antecipa a agenda do salão, que precisa de HTTPS,
+cabeçalhos de segurança (CSP), um endereço antes do domínio próprio e publicação sem passo
+manual.
+
+## Decisão
+
+**Cloudflare Pages, plano gratuito.** HTTPS e um endereço `*.pages.dev` antes do domínio,
+cabeçalhos pelo arquivo `apps/negocios/web/_headers`, domínio próprio depois.
+
+**Publicação pelo CI.** O `main.yml` ganha o job `negocios-web`:
+
+- `flutter build web --no-web-resources-cdn`, para os recursos do Flutter (CanvasKit e
+  fontes) virem do próprio site, com o `config/stg.json` montado a partir do Environment
+  `staging` (só a URL e a chave publicável do Supabase, ADR-0019);
+- publicação pelo `wrangler`, fixado numa versão exata no `package.json` da raiz
+  (ADR-0014), com o token do Cloudflare como segredo do Environment `staging`;
+- o job só roda quando `apps/negocios` ou os pacotes que ele usa mudam (ADR-0022).
+
+**CSP** no `_headers`:
+
+```
+Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval';
+  connect-src 'self' https://<projeto>.supabase.co wss://<projeto>.supabase.co;
+  img-src 'self' https://<projeto>.supabase.co; frame-ancestors 'none'
+```
+
+`img-src` aceita o Storage do Supabase (fotos da equipe e logo do salão). **Conferir na
+implementação**: o build do Flutter web pode pedir mais alguma fonte (por exemplo, `blob:`
+em imagens ou estilo embutido); o que for preciso entra no `_headers` com o motivo
+registrado neste ADR, e nada além disso.
+
+**Instalável na tela inicial** com o `manifest.json` e os ícones gerados pelo
+`tools/design/build_brand.cjs`.
+
+## Alternativas
+
+- **Firebase Hosting:** o mesmo trabalho, e adiantaria a conta do Firebase que o ADR-0023
+  deixou para o push.
+- **Netlify:** parecido, com menos minutos de build grátis.
+- **GitHub Pages:** sem cabeçalhos próprios, então sem CSP.
+
+## Consequências
+
+- Uma conta e um token a mais para o dono (lista do dono no plano da spec 005;
+  `docs/engineering/chaves-e-segredos.md` ganha o segredo).
+- Uma correção no Negócios chega aos salões em minutos (ADR-0013).
+- A publicação de produção espera o projeto de produção do Supabase (ADR-0021); até lá, o
+  endereço `*.pages.dev` aponta para o projeto da nuvem que faz o papel de staging.
+- Trocar de hospedagem depois custa só o job de publicação e o arquivo de cabeçalhos.
