@@ -303,7 +303,7 @@ conta do Apple Developer Program e um jeito de compilar para o iPhone.
 ## Phase 12: Polish & Cross-Cutting Concerns
 
 - [X] T085 [P] Atualizar `supabase/README.md`: Vault (`account_cleanup_url` e `account_cleanup_secret` com `vault.create_secret`), segredos das functions, `npx supabase functions serve account-cleanup --env-file supabase/functions/.env.local`, a consulta salva dos pedidos de cópia abertos (P5) e o `private.account_data_export`
-- [ ] T086 [P] Atualizar `docs/architecture/ARCHITECTURE.md` (4.4 sessão restaurada e aviso; 5 e 6 `profiles` sem FK para o Auth e com `deleted_at` e as tabelas do `private`; 8 `pg_net`; 12 filtro do Sentry)
+- [x] T086 [P] Atualizar `docs/architecture/ARCHITECTURE.md` (4.4 sessão restaurada e aviso; 5 e 6 `profiles` sem FK para o Auth e com `deleted_at` e as tabelas do `private`; 8 `pg_net`; 12 filtro do Sentry)
 - [ ] T087 Revisão de segurança antes da `main` (`/security-review` e `anthropic-skills:supabase-security`): RLS e GRANT das tabelas novas, `security definer`, pré-requisição, segredos, nenhum dado pessoal em log
 - [ ] T088 Rodar o quickstart inteiro (seções 1 a 5) e listar no relatório o que passou, o que não rodou e por quê, e os casos da 4.5 que não se aplicam (disputa de horário; fuso de agenda)
 - [ ] T089 Pedidos ao orquestrador no relatório da frente: `CLAUDE.md` (comandos do Deno e do Patrol; regra "toda spec que cria dado do perfil acrescenta em `erase_account`, no resumo e no `account_data_export`"); `docs/ROADMAP.md` (EP-01); nota na spec 002 (Q1); `docs/product/decisions.md` (respostas de P1 a P9); confirmar com o dono o adiamento do Sentry nas functions (R24)

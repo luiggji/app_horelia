@@ -168,8 +168,25 @@ Mesmo esquema para `negocios`, que no beta também gera a versão web (ADR-0013)
    voltam ao ponto de origem depois.
 
 Hoje (blocos 7 e 10, ADR-0020 e ADR-0023): Sentry (se houver chave), Supabase, PostHog (se houver chave), get_it e o app; a splash (CLI-01) fica pelo menos
-1,5 s e vai para o Início. O Firebase (push) entra com a spec de notificações, e os
-passos 3 e 4 com a spec de onboarding. O iPhone ainda roda sem esquema por ambiente.
+1,5 s e vai para o Início. O Firebase (push) entra com a spec de notificações e o passo
+3 com a spec de onboarding. O iPhone ainda roda sem esquema por ambiente.
+
+Sessão (spec 003, research R15 e R16):
+
+- Antes do Supabase, o app lê as marcas do aparelho (`shared_preferences`). Na primeira
+  abertura depois de instalar, ele apaga o armazenamento seguro, porque o Keychain do
+  iPhone sobrevive à desinstalação.
+- O Supabase restaura a sessão do armazenamento seguro, sem ler sessão de link
+  (`detectSessionInUri` desligado). Com a marca "cadastro completo" daquela conta, o
+  app abre no Início com conta, também sem internet; sem a marca, lê o perfil e abre o
+  cadastro se ele estiver incompleto. Erro de rede nunca encerra a sessão.
+- Sessão encerrada pelo servidor (renovação recusada, conta excluída ou
+  `account_deleted` em qualquer chamada): o app sai neste aparelho, limpa a conta,
+  segue como convidada e a casca mostra uma vez "A sua sessão terminou. Entre de novo
+  para continuar." (`SessionNoticeViewModel`).
+- Conta, perfil e exclusão usam os repositórios reais em todos os builds. Os dados de
+  demonstração dos salões seguem a sessão real por uma ponte
+  (`app/demo/demo_session_bridge.dart`) até as specs 004 e 005.
 
 ### 4.5 Features do app Cliente (MVP)
 
@@ -314,7 +331,7 @@ erDiagram
 
 | Tabela | Colunas-chave | Observação |
 |---|---|---|
-| `profiles` | `id` (= `auth.users.id`), `full_name`, `phone_e164` | conta global, criada por trigger com a conta (spec 001); `cpf_hash`, `birth_date`, `avatar_path` e `attendance_score` entram com as specs que os usam |
+| `profiles` | `id` (= `auth.users.id` enquanto a conta existe, sem FK desde a spec 003), `full_name`, `phone_e164`, `terms_version`, `terms_accepted_at`, `privacy_version`, `privacy_accepted_at`, `deleted_at` | conta global, criada por trigger com a conta (spec 001); na exclusão, um trigger em `auth.users` anonimiza o perfil e preenche `deleted_at` (spec 003, ADR-0027). Tabelas da conta no `private`, sem acesso pela API: `legal_document_versions`, `data_copy_requests`, `account_deletions`, `deleted_account_access_logs` e, na fase Apple, `apple_credentials`; `cpf_hash`, `birth_date`, `avatar_path` e `attendance_score` entram com as specs que os usam |
 | `platform_roles` | `profile_id`, `role` (admin, support), `granted_by`, `revoked_at` | papéis da Horélia, à parte dos vínculos |
 | `organizations` | `name`, `owner_profile_id` | agrupa unidades (multiunidade: schema no MVP, telas depois) |
 | `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, endereço, `latitude`, `longitude`, `location geography(Point)` (gerada do ponto público), `whatsapp_e164`, `accent_color` (AA, 4,5:1, contra o off-white `#F8F5F2`), `tagline` (frase do salão), `logo_path`, `cover_path` | tenant; visitante lê só pelas funções de leitura pública |
@@ -452,7 +469,11 @@ sequenceDiagram
 - WhatsApp usa modelos aprovados pela Meta com variáveis (`{nome}`, `{serviço}`, `{hora}`).
 - Botões de resposta (Confirmar, Remarcar, Cancelar) chegam por webhook e viram RPC.
 - Login não usa SMS nem WhatsApp na primeira versão (ADR-0011). O código de login vai por
-  e-mail, com o Resend como SMTP do Supabase Auth. Conferir o celular por WhatsApp fica
+  e-mail, com o Resend como SMTP do Supabase Auth.
+- A limpeza fora do banco depois de excluir uma conta (PostHog e, na fase Apple, a
+  revogação do ID Apple) roda na Edge Function `account-cleanup`, chamada pelo
+  `pg_cron` com a extensão `pg_net` e o endereço e o segredo guardados no Vault (spec
+  003, ADR-0027). Conferir o celular por WhatsApp fica
   para depois (seria pelo Send SMS Hook do Supabase Auth apontando para uma Edge Function).
 
 ## 9. Pagamentos
@@ -495,7 +516,13 @@ Compressão e miniatura no app antes do upload. Limites por plano (CAT-11).
 ## 12. Observabilidade
 
 - Sentry no app (com `flavor` e `release`) e nas Edge Functions.
-- PostHog: funil de agendamento, retenção, flags de recurso.
+- O Sentry do app não recebe usuário. Um filtro (`beforeSend` e `beforeBreadcrumb`)
+  apaga e-mail, telefone, sequência de 6 dígitos, JWT e chave `sb_…` de mensagens,
+  exceções, endereços, tags e breadcrumbs, e erro do Supabase Auth vai só com o código
+  (spec 003, FR-040).
+- PostHog: funil de agendamento, retenção, flags de recurso. A pessoa é identificada só
+  pelo id da conta depois de entrar e esquecida ao sair, excluir ou quando a sessão
+  termina; o funil de entrada leva só o método (spec 003, FR-041).
 - Logs estruturados nas functions, sem dado pessoal.
 - Alertas: taxa de erro, falha de webhook, fila de notificações parada, backup.
 
