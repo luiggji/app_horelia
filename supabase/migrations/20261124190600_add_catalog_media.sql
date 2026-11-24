@@ -87,7 +87,55 @@ as $$
   );
 $$;
 
+-- How many files a salon may keep in catalog-media, both versions counted
+-- (security review, finding 3): 400 before approval, enough for the import
+-- of a typical salon (about 120 photos, research R11), and 1,500 once
+-- approved (750 photos: logo, cover, 12 in the gallery, one per service and
+-- per professional, and the portfolios). With at most 3 drafts per account
+-- (spec 001, too_many_drafts) and 15 MB per file, a new account cannot turn
+-- the public bucket into free hosting; files with no photo row are listed by
+-- admin_list_unregistered_media and deleted by the admin tool's reconcile.
+create function private.catalog_media_quota(p_establishment_id uuid)
+returns int
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when exists (
+    select 1 from public.establishments e
+    where e.id = p_establishment_id and e.status in ('approved', 'suspended')
+  ) then 1500 else 400 end;
+$$;
+
+-- Upload: who may write that path, and the salon has room left. The
+-- content type is the bucket's (allowed_mime_types): the Storage API checks
+-- the insert before it knows the file's metadata, so a policy cannot.
+create function private.can_upload_catalog_media(p_object_name text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_establishment uuid := private.media_establishment_id(p_object_name);
+begin
+  if not private.can_write_catalog_media(p_object_name) then
+    return false;
+  end if;
+  if private.is_platform_admin() then
+    return true;
+  end if;
+  return (
+    select count(*) from storage.objects o
+    where o.bucket_id = 'catalog-media' and o.name like v_establishment::text || '/%'
+  ) < private.catalog_media_quota(v_establishment);
+end;
+$$;
+
 grant execute on function private.can_write_catalog_media(text) to authenticated;
+grant execute on function private.can_upload_catalog_media(text) to authenticated;
 grant execute on function private.can_read_catalog_media(text) to authenticated;
 
 -- No update policy: no file is ever overwritten (each version has a new
@@ -95,7 +143,7 @@ grant execute on function private.can_read_catalog_media(text) to authenticated;
 -- for anon: visitors open files by address and never list (FR-038).
 create policy catalog_media_insert on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'catalog-media' and private.can_write_catalog_media(name));
+  with check (bucket_id = 'catalog-media' and private.can_upload_catalog_media(name));
 
 create policy catalog_media_delete on storage.objects
   for delete to authenticated
@@ -783,3 +831,35 @@ grant execute on function public.update_photo(uuid, jsonb) to authenticated;
 grant execute on function public.reorder_photos(uuid, public.photo_kind, uuid[], uuid) to authenticated;
 grant execute on function public.delete_photo(uuid) to authenticated;
 grant execute on function public.list_replaced_media(uuid) to authenticated;
+
+-- Files in catalog-media that no photo row references, older than
+-- p_older_than: a failed import, or an upload that never became a photo.
+-- The admin tool's reconcile deletes them (SQL cannot delete Storage files
+-- on the hosted project), run at least once a day so nothing stays more than
+-- 24 hours (FR-037); an Edge Function with a schedule can take this over when
+-- the Negócios app uploads (ADR-0028). Niche images are not listed.
+create function public.admin_list_unregistered_media(p_older_than interval default interval '1 hour')
+returns table (bucket text, name text, created_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  perform private.require_platform_admin();
+  return query
+  select o.bucket_id, o.name, o.created_at
+  from storage.objects o
+  where o.bucket_id = 'catalog-media'
+    and o.name not like 'niches/%'
+    and o.created_at < now() - coalesce(p_older_than, interval '1 hour')
+    and not exists (
+      select 1 from public.catalog_photos p
+      where p.deleted_at is null and p.path = regexp_replace(o.name, '\.sm\.jpg$', '.jpg')
+    )
+  order by o.created_at, o.name;
+end;
+$$;
+
+grant execute on function public.admin_list_unregistered_media(interval) to authenticated;

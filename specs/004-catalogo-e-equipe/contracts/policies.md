@@ -131,6 +131,19 @@ Buckets criados por migration (`insert into storage.buckets`), com as políticas
 - O primeiro trecho do caminho é o `establishment_id`; o helper confere que é um salão em
   que quem chama tem o papel, e que o salão não está encerrado.
 - Imagens dos nichos (`niches/`): só o admin.
+- **Cota por salão** (revisão de segurança, achado 3): `catalog_media_insert` chama
+  `private.can_upload_catalog_media`, que soma `can_write_catalog_media` e um limite de
+  arquivos em `catalog-media/<salão>/` (as duas versões contam): 400 antes da aprovação
+  (a importação de um salão típico, cerca de 120 fotos) e 1.500 depois (750 fotos). Junto
+  com o limite de 3 rascunhos por conta da spec 001 (`too_many_drafts`) e os 15 MB por
+  arquivo, uma conta nova não usa o bucket público como hospedagem.
+- **Tipo do arquivo**: só o `allowed_mime_types` do bucket (JPEG, PNG e WebP) e o nome
+  terminado em `.jpg`; uma política não confere o tipo declarado, porque a API do Storage
+  testa o `insert` antes de conhecer os metadados do arquivo.
+- **Arquivo sem foto**: `admin_list_unregistered_media` lista o que está em
+  `catalog-media` há mais de uma hora sem linha viva em `catalog_photos`; o `reconcile` da
+  ferramenta do admin apaga, rodando ao menos uma vez por dia (prazo de 24 horas). Uma
+  Edge Function agendada assume isso quando o app Negócios enviar fotos (ADR-0028).
 
 ### Mover para fora do ar (research R11)
 

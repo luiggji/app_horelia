@@ -6,7 +6,7 @@
 -- deleting files through SQL.
 begin;
 
-select plan(17);
+select plan(23);
 
 select tests.create_user('ana@a.test', 'Ana Dona A', '1b100000-0000-4000-8000-0000000000a1');
 select tests.create_user('pri@a.test', 'Pri Profissional', '1b100000-0000-4000-8000-0000000000a2');
@@ -91,6 +91,41 @@ select is(
     + tests.upload111('catalog-media', 'niches/cabelo.jpg'),
   2, 'the admin moves a file to catalog-held and uploads a niche image'
 );
+
+-- A quota of files per salon (security review, finding 3): 400 before
+-- approval, 1,500 after. The salon has 3 files; postgres adds 396.
+select tests.act_as_postgres();
+insert into storage.objects (bucket_id, name)
+select 'catalog-media', '1b100000-0000-4000-8000-0000000000e1/services/' || gen_random_uuid() || '.jpg'
+from generate_series(1, 396);
+select tests.act_as('1b100000-0000-4000-8000-0000000000a1');
+select is(
+  tests.upload111('catalog-media', '1b100000-0000-4000-8000-0000000000e1/services/1b100000-0000-4000-8000-000000000008.jpg'),
+  1, 'a salon in draft takes files up to 400'
+);
+select throws_ok(
+  $$ select tests.upload111('catalog-media', '1b100000-0000-4000-8000-0000000000e1/services/1b100000-0000-4000-8000-000000000009.jpg') $$,
+  '42501', null, 'and not one more'
+);
+select tests.act_as_postgres();
+select is(
+  private.catalog_media_quota('1b100000-0000-4000-8000-0000000000e2'),
+  400, 'the quota of a salon before approval'
+);
+select tests.complete_establishment('1b100000-0000-4000-8000-0000000000e1');
+select tests.set_establishment_status('1b100000-0000-4000-8000-0000000000e1', 'approved');
+select is(private.catalog_media_quota('1b100000-0000-4000-8000-0000000000e1'), 1500, 'and once approved');
+
+-- Files no photo references are listed for the clean-up, after an hour.
+update storage.objects set created_at = now() - interval '2 hours'
+where bucket_id = 'catalog-media' and name like '1b100000-0000-4000-8000-0000000000e1/gallery/%';
+select tests.act_as('1b100000-0000-4000-8000-0000000000a4');
+select is(
+  (select count(*)::int from public.admin_list_unregistered_media() where name like '1b100000-0000-4000-8000-0000000000e1/gallery/%'),
+  2, 'the admin lists the files older than an hour that no photo references'
+);
+select tests.act_as('1b100000-0000-4000-8000-0000000000a1');
+select throws_ok($$ select * from public.admin_list_unregistered_media() $$, '42501', null, 'only the admin');
 
 -- Deleting.
 select set_config('storage.allow_delete_query', 'true', true);
