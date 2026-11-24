@@ -1,0 +1,339 @@
+-- The catalog import (spec 004, US-025, FR-057 to FR-059, SC-008;
+-- contracts/import.md, "Testes"): a complete sheet creates everything; a
+-- sheet with errors writes nothing and returns every error; importing again
+-- updates without duplicating and pauses what left; only the admin; the
+-- team's invitations (P8); the history as platform_admin.
+begin;
+
+select plan(39);
+
+select tests.create_user('adm@horelia.test', 'Admin', '2e100000-0000-4000-8000-0000000000a1');
+select tests.create_user('dona@import.test', 'Dona Importada', '2e100000-0000-4000-8000-0000000000a2');
+select tests.create_user('iris@import.test', 'Iris', '2e100000-0000-4000-8000-0000000000a3');
+select tests.create_user('app@import.test', 'Dona do App', '2e100000-0000-4000-8000-0000000000a4');
+select tests.add_platform_role('2e100000-0000-4000-8000-0000000000a1', 'admin');
+select tests.create_establishment('2e100000-0000-4000-8000-0000000000a4', 'Salao do App', 'salon', '2e100000-0000-4000-8000-0000000000e9');
+update public.establishments set slug = 'salao-do-app' where id = '2e100000-0000-4000-8000-0000000000e9';
+
+-- The document of the sheet of a test salon, with overrides by top key.
+create function tests.doc116(p_overrides jsonb default '{}')
+returns jsonb
+language sql
+as $$
+  select jsonb_build_object(
+    'format_version', 1,
+    'file_name', 'catalogo-horelia.xlsx',
+    'document_hash', repeat('a', 64),
+    'statement_version', '2026-11',
+    'establishment', jsonb_build_object(
+      'id', '2e100000-0000-4000-8000-0000000000e1', 'slug', 'teste-bela', 'owner_email', 'Dona@Import.test',
+      'plan_code', 'flor', 'name', 'Teste · Bela', 'kind', 'salon',
+      'document_type', 'cpf', 'document_number', '52998224725', 'contact_email', 'contato@import.test',
+      'whatsapp_e164', '+5543900000099', 'postal_code', '86430000', 'street', 'Rua A', 'street_number', '10',
+      'district', 'Centro', 'city', 'Santo Antônio da Platina', 'state', 'PR', 'latitude', -23.29, 'longitude', -50.07,
+      'accent_color', '#B63B64', 'tagline', 'Beleza no seu tempo', 'description', 'Um salão de teste.',
+      'instagram_handle', 'teste.bela', 'amenities', jsonb_build_array('wifi'), 'payment_methods', jsonb_build_array('pix'),
+      'niche_order', jsonb_build_array('unhas', 'Cabelo'),
+      'cover', jsonb_build_object(
+        'path', '2e100000-0000-4000-8000-0000000000e1/brand/2e100000-0000-4000-8000-0000000c0001.jpg',
+        'width', 2048, 'height', 1365, 'byte_size', 400000, 'source_hash', repeat('b', 64), 'description', 'Fachada'),
+      'source', jsonb_build_object('sheet', 'Salão', 'row', 2)
+    ),
+    'business_hours', jsonb_build_array(
+      jsonb_build_object('weekday', 1, 'starts_at', '09:00', 'ends_at', '19:00', 'source', jsonb_build_object('sheet', 'Horários', 'row', 2)),
+      jsonb_build_object('weekday', 2, 'starts_at', '09:00', 'ends_at', '19:00', 'source', jsonb_build_object('sheet', 'Horários', 'row', 3))
+    ),
+    'closures', jsonb_build_array(jsonb_build_object('starts_on', '2026-12-24', 'ends_on', '2026-12-26', 'note', 'Natal',
+      'source', jsonb_build_object('sheet', 'Fechamentos e feriados', 'row', 2))),
+    'holiday_openings', jsonb_build_array(jsonb_build_object('holiday_date', '2026-11-20',
+      'source', jsonb_build_object('sheet', 'Fechamentos e feriados', 'row', 3))),
+    'services', jsonb_build_array(
+      jsonb_build_object('key', 'S01', 'niche', 'Cabelo', 'service_type', 'Corte', 'name', 'Corte feminino',
+        'price_mode', 'fixed', 'price_cents', 9000, 'duration_minutes', 60, 'source', jsonb_build_object('sheet', 'Serviços', 'row', 2)),
+      jsonb_build_object('key', 'S02', 'niche', 'cabelo', 'service_type', 'Coloração', 'name', 'Coloração',
+        'price_mode', 'from', 'options_title', 'Comprimento',
+        'variants', jsonb_build_array(
+          jsonb_build_object('key', 'S02-O1', 'name', 'Curto', 'duration_minutes', 90, 'price_cents', 15000),
+          jsonb_build_object('key', 'S02-O2', 'name', 'Médio', 'duration_minutes', 150, 'price_cents', 22000)),
+        'addons', jsonb_build_array(jsonb_build_object('key', 'S02-A1', 'name', 'Hidratação', 'duration_minutes', 20, 'price_cents', 4000)),
+        'source', jsonb_build_object('sheet', 'Serviços', 'row', 3)),
+      jsonb_build_object('key', 'S03', 'niche', 'unhas', 'service_type', 'Manicure', 'name', 'Manicure',
+        'price_mode', 'fixed', 'price_cents', 4000, 'duration_minutes', 40, 'source', jsonb_build_object('sheet', 'Serviços', 'row', 4))
+    ),
+    'staff', jsonb_build_array(
+      jsonb_build_object('key', 'P01', 'id', '2e100000-0000-4000-8000-00000000f001', 'display_name', 'Dona', 'is_owner', true,
+        'service_keys', jsonb_build_array('S01', 'S02'), 'source', jsonb_build_object('sheet', 'Equipe', 'row', 2)),
+      jsonb_build_object('key', 'P02', 'id', '2e100000-0000-4000-8000-00000000f002', 'display_name', 'Iris',
+        'email', 'iris@import.test', 'role', 'professional', 'service_keys', jsonb_build_array('S01', 'S03'),
+        'work_schedule', jsonb_build_array(jsonb_build_object('weekday', 1, 'starts_at', '10:00', 'ends_at', '16:00')),
+        'source', jsonb_build_object('sheet', 'Equipe', 'row', 3))
+    ),
+    'photos', jsonb_build_array(
+      jsonb_build_object('key', 'F01', 'kind', 'gallery',
+        'path', '2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0002.jpg',
+        'width', 2048, 'height', 1365, 'byte_size', 300000, 'source_hash', repeat('c', 64),
+        'source', jsonb_build_object('sheet', 'Fotos', 'row', 2)),
+      jsonb_build_object('key', 'F02', 'kind', 'portfolio', 'staff_key', 'P02', 'service_key', 'S01', 'title', 'Corte bob',
+        'authorization', true,
+        'path', '2e100000-0000-4000-8000-0000000000e1/staff/2e100000-0000-4000-8000-00000000f002/2e100000-0000-4000-8000-0000000c0003.jpg',
+        'width', 2048, 'height', 2048, 'byte_size', 500000, 'source_hash', repeat('d', 64),
+        'source', jsonb_build_object('sheet', 'Fotos', 'row', 3))
+    )
+  ) || p_overrides;
+$$;
+grant execute on function tests.doc116(jsonb) to authenticated;
+
+-- Only the admin (scenario 4).
+select tests.act_as('2e100000-0000-4000-8000-0000000000a2');
+select throws_ok(
+  format('select public.admin_import_catalog(%L)', tests.doc116()),
+  '42501', null, 'the owner herself cannot import'
+);
+
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select throws_ok(
+  format('select public.admin_import_catalog(%L)', tests.doc116(jsonb_build_object('establishment',
+    tests.doc116() -> 'establishment' || '{"owner_email": "sem.conta@import.test"}'))),
+  'P0001', 'owner_account_not_found', 'an owner with no account is refused, asking her to sign in first (scenario 6)'
+);
+select throws_ok(
+  format('select public.admin_import_catalog(%L)', tests.doc116(jsonb_build_object('establishment',
+    tests.doc116() -> 'establishment' || '{"slug": "salao-do-app"}'))),
+  'P0001', 'establishment_not_imported', 'the address of a salon created in the app is refused'
+);
+
+-- A complete sheet creates everything (scenario 1).
+select set_config('tests.result', public.admin_import_catalog(tests.doc116())::text, true);
+select is((current_setting('tests.result')::jsonb ->> 'created')::boolean, true, 'a complete sheet creates the salon');
+select tests.act_as_postgres();
+select results_eq(
+  $$ select status::text, listed, name, instagram_handle, cover_path is not null from public.establishments
+     where id = '2e100000-0000-4000-8000-0000000000e1' $$,
+  $$ values ('draft', false, 'Teste · Bela', 'teste.bela', true) $$,
+  'in draft, out of the search, with its data and its cover'
+);
+select results_eq(
+  $$ select profile_id, role::text, status::text from public.memberships where establishment_id = '2e100000-0000-4000-8000-0000000000e1' $$,
+  $$ values ('2e100000-0000-4000-8000-0000000000a2'::uuid, 'owner', 'active') $$,
+  'the owner is its active owner'
+);
+select results_eq(
+  $$ select
+       (select count(*)::int from public.services where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+       (select count(*)::int from public.service_variants where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+       (select count(*)::int from public.service_addons where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+       (select count(*)::int from public.staff_members where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+       (select count(*)::int from public.staff_services where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+       (select count(*)::int from public.business_hours where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+       (select count(*)::int from public.establishment_closures where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+       (select count(*)::int from public.establishment_holiday_openings where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+       (select count(*)::int from public.catalog_photos where establishment_id = '2e100000-0000-4000-8000-0000000000e1') $$,
+  $$ values (3, 2, 1, 2, 4, 2, 1, 1, 3) $$,
+  'services, variants, add-ons, team, who does what, hours, closure, holiday and photos'
+);
+select results_eq(
+  $$ select n.code from public.establishment_niches en join public.niches n on n.id = en.niche_id
+     where en.establishment_id = '2e100000-0000-4000-8000-0000000000e1' order by en.position $$,
+  $$ values ('unhas'), ('cabelo') $$,
+  'the order of the categories, by code or name'
+);
+select is(
+  (select p.code from public.subscriptions s join public.plans p on p.id = s.plan_id
+   where s.establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+  'flor', 'the plan of the sheet'
+);
+select is(
+  (select profile_id from public.staff_members where id = '2e100000-0000-4000-8000-00000000f001'),
+  '2e100000-0000-4000-8000-0000000000a2'::uuid,
+  'the owner''s own record is linked to her (P8)'
+);
+select results_eq(
+  $$ select email, role::text, status::text, invited_by from public.invitations
+     where staff_member_id = '2e100000-0000-4000-8000-00000000f002' $$,
+  $$ values ('iris@import.test', 'professional', 'pending', '2e100000-0000-4000-8000-0000000000a2'::uuid) $$,
+  'a professional with an e-mail gets the invitation of spec 001, in the owner''s name'
+);
+select results_eq(
+  $$ select staff_member_id, weekday::int, starts_at::text, ends_at::text from public.work_schedules
+     where establishment_id = '2e100000-0000-4000-8000-0000000000e1' order by staff_member_id, weekday $$,
+  $$ values ('2e100000-0000-4000-8000-00000000f001'::uuid, 1, '09:00:00', '19:00:00'),
+            ('2e100000-0000-4000-8000-00000000f001'::uuid, 2, '09:00:00', '19:00:00'),
+            ('2e100000-0000-4000-8000-00000000f002'::uuid, 1, '10:00:00', '16:00:00') $$,
+  'a professional without rows gets the hours of the salon; one with rows, hers'
+);
+select results_eq(
+  $$ select declared_by, recorded_by, source, statement_version from public.photo_authorizations
+     where establishment_id = '2e100000-0000-4000-8000-0000000000e1' $$,
+  $$ values ('2e100000-0000-4000-8000-0000000000a2'::uuid, '2e100000-0000-4000-8000-0000000000a1'::uuid, 'import', '2026-11') $$,
+  'the statement keeps the owner as who declared and the admin as who recorded'
+);
+select results_eq(
+  $$ select action, actor_capacity from public.audit_log
+     where establishment_id = '2e100000-0000-4000-8000-0000000000e1'
+       and action in ('establishment.created', 'membership.created', 'invitation.created', 'catalog_import.applied', 'staff_member.linked')
+     order by action $$,
+  $$ values ('catalog_import.applied', 'platform_admin'), ('establishment.created', 'platform_admin'),
+            ('invitation.created', 'platform_admin'), ('membership.created', 'platform_admin'),
+            ('staff_member.linked', 'platform_admin') $$,
+  'everything the admin did in the owner''s name is in the history, as platform_admin (FR-059)'
+);
+select is(
+  (select summary ->> 'services_created' from public.catalog_imports where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+  '3', 'the import keeps its summary'
+);
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select is(
+  public.admin_get_import_state('teste-bela') -> 'photos' -> 'F01' ->> 'source_hash',
+  repeat('c', 64),
+  'the state of the import gives the hash of each photo, so the tool skips unchanged files'
+);
+select is(public.admin_get_import_state('nao-existe'), null, 'a new address has no state');
+select throws_ok(
+  $$ select public.admin_get_import_state('salao-do-app') $$,
+  'P0001', 'establishment_not_imported', 'nor does a salon created in the app'
+);
+
+-- Importing again with corrections (scenario 3): updates, no duplicate,
+-- what left is paused, the photo that left is deleted (P7).
+select set_config('tests.result2', public.admin_import_catalog(tests.doc116(jsonb_build_object(
+  'services', jsonb_build_array(
+    tests.doc116() -> 'services' -> 0 || '{"price_cents": 9500}',
+    tests.doc116() -> 'services' -> 1),
+  'staff', jsonb_build_array(
+    tests.doc116() -> 'staff' -> 0,
+    tests.doc116() -> 'staff' -> 1 || '{"email": "iris.nova@import.test", "service_keys": ["S01"]}'),
+  'photos', jsonb_build_array(tests.doc116() -> 'photos' -> 1)
+)))::text, true);
+select is((current_setting('tests.result2')::jsonb ->> 'created')::boolean, false, 'importing again updates the same salon');
+select tests.act_as_postgres();
+select results_eq(
+  $$ select import_key, status::text, price_cents from public.services
+     where establishment_id = '2e100000-0000-4000-8000-0000000000e1' order by import_key $$,
+  $$ values ('S01', 'active', 9500::bigint), ('S02', 'active', null::bigint), ('S03', 'paused', 4000::bigint) $$,
+  'no service is duplicated, the corrected one is updated and the one that left is paused'
+);
+select is(
+  (select count(*)::int from public.catalog_photos where import_key = 'F01' and deleted_at is not null),
+  1, 'the gallery photo that left the sheet is deleted'
+);
+select ok(
+  current_setting('tests.result2')::jsonb -> 'replaced_paths'
+    ? '2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0002.jpg',
+  'and its files come back for the tool to delete from the Storage'
+);
+select results_eq(
+  $$ select email, status::text from public.invitations
+     where staff_member_id = '2e100000-0000-4000-8000-00000000f002' order by status::text $$,
+  $$ values ('iris@import.test', 'cancelled'), ('iris.nova@import.test', 'pending') $$,
+  'a pending invitation for an e-mail that changed is cancelled and replaced'
+);
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select is(
+  (public.admin_import_catalog(tests.doc116(jsonb_build_object(
+    'services', jsonb_build_array(tests.doc116() -> 'services' -> 0 || '{"price_cents": 9500}', tests.doc116() -> 'services' -> 1),
+    'staff', jsonb_build_array(tests.doc116() -> 'staff' -> 0,
+      tests.doc116() -> 'staff' -> 1 || '{"email": "iris.nova@import.test", "service_keys": ["S01"]}'),
+    'photos', jsonb_build_array(tests.doc116() -> 'photos' -> 1)
+  ))) -> 'summary' ->> 'invitations_created'),
+  '0', 'the same sheet again does not repeat the invitation'
+);
+
+-- Accepting the invitation links the record.
+select tests.act_as_postgres();
+select tests.create_user('iris.nova@import.test', 'Iris Nova', '2e100000-0000-4000-8000-0000000000a5');
+select tests.act_as('2e100000-0000-4000-8000-0000000000a5');
+select public.accept_invitation((select id from public.invitations where email = 'iris.nova@import.test' and status = 'pending'));
+select tests.act_as_postgres();
+select is(
+  (select profile_id from public.staff_members where id = '2e100000-0000-4000-8000-00000000f002'),
+  '2e100000-0000-4000-8000-0000000000a5'::uuid,
+  'whoever accepts with that e-mail gets her record linked'
+);
+
+-- A sheet with errors writes nothing and returns every error (scenario 2).
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select set_config('tests.errors', tests.error_detail(format('select public.admin_import_catalog(%L)', tests.doc116(jsonb_build_object(
+  'establishment', tests.doc116() -> 'establishment' || jsonb_build_object(
+    'id', '2e100000-0000-4000-8000-0000000000e2', 'slug', 'teste-erro', 'plan_code', 'botao',
+    'cover', (tests.doc116() -> 'establishment' -> 'cover') || jsonb_build_object(
+      'path', '2e100000-0000-4000-8000-0000000000e2/brand/2e100000-0000-4000-8000-0000000c0011.jpg')),
+  'business_hours', jsonb_build_array(
+    jsonb_build_object('weekday', 1, 'starts_at', '19:00', 'ends_at', '09:00', 'source', jsonb_build_object('sheet', 'Horários', 'row', 2))),
+  'services', jsonb_build_array(
+    tests.doc116() -> 'services' -> 0 || '{"price_cents": null}',
+    tests.doc116() -> 'services' -> 2),
+  'staff', jsonb_build_array(
+    jsonb_build_object('key', 'P01', 'display_name', 'Uma', 'service_keys', '["S03"]'::jsonb, 'source', jsonb_build_object('sheet', 'Equipe', 'row', 2)),
+    jsonb_build_object('key', 'P02', 'display_name', 'Duas', 'service_keys', '["S03"]'::jsonb, 'source', jsonb_build_object('sheet', 'Equipe', 'row', 3))),
+  'photos', '[]'::jsonb
+)))), true);
+select ok(current_setting('tests.errors', true) is not null, 'a sheet with errors is refused');
+select ok(
+  current_setting('tests.errors')::jsonb @> '[{"sheet": "Serviços", "row": 2, "code": "price_required"}]'::jsonb,
+  'the empty price is reported with its sheet and row'
+);
+select ok(
+  current_setting('tests.errors')::jsonb @> '[{"sheet": "Horários", "row": 2, "code": "invalid_time_range"}]'::jsonb,
+  'so is the inverted range'
+);
+select ok(
+  current_setting('tests.errors')::jsonb @> '[{"sheet": "Equipe", "row": 3, "code": "staff_limit_reached"}]'::jsonb,
+  'and the professional above the limit of the plan, on her own row'
+);
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from public.establishments where slug = 'teste-erro'),
+  0, 'nothing was written, not even the new salon (SC-008)'
+);
+
+-- Sending for review in the same transaction (FR-060).
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select ok(
+  tests.error_detail(format('select public.admin_import_catalog(%L, true)', tests.doc116(jsonb_build_object('establishment',
+    (tests.doc116() -> 'establishment') - 'cover')))) ::jsonb
+    @> '[{"code": "establishment_incomplete", "field": "cover"}]'::jsonb,
+  'sending for review without a cover lists what is missing'
+);
+select lives_ok(
+  format('select public.admin_import_catalog(%L, true)', tests.doc116(jsonb_build_object(
+    'staff', jsonb_build_array(tests.doc116() -> 'staff' -> 0, tests.doc116() -> 'staff' -> 1 || '{"email": "iris.nova@import.test"}')))),
+  'a complete sheet goes for review'
+);
+select is(
+  (select status::text from public.establishments where id = '2e100000-0000-4000-8000-0000000000e1'),
+  'pending_review', 'it is now in review'
+);
+
+-- "Appear in the search" when the owner confirms (scenario 5).
+select throws_ok(
+  $$ select public.admin_set_listed('2e100000-0000-4000-8000-0000000000e1', true, ' ') $$,
+  'P0001', 'reason_required', 'the reason is required'
+);
+select throws_ok(
+  $$ select public.admin_set_listed('2e100000-0000-4000-8000-0000000000e9', true, 'Confirmado pela dona') $$,
+  'P0001', 'establishment_not_imported', 'only a salon born by import'
+);
+select lives_ok(
+  $$ select public.admin_set_listed('2e100000-0000-4000-8000-0000000000e1', true, 'Confirmado pela dona por WhatsApp em 24/11') $$,
+  'the admin lists it in the owner''s name'
+);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select actor_capacity, reason, new_data ->> 'listed' from public.audit_log
+     where establishment_id = '2e100000-0000-4000-8000-0000000000e1' and action = 'establishment.updated'
+       and new_data ? 'listed' $$,
+  $$ values ('platform_admin', 'Confirmado pela dona por WhatsApp em 24/11', 'true') $$,
+  'with the reason in the history'
+);
+select tests.act_as('2e100000-0000-4000-8000-0000000000a2');
+select throws_ok(
+  $$ select public.admin_set_listed('2e100000-0000-4000-8000-0000000000e1', false, 'Quero sair da busca') $$,
+  '42501', null, 'the owner does not call the admin function'
+);
+select is(
+  (select count(*)::int from public.catalog_imports where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+  4, 'the owner reads the imports of her salon'
+);
+
+select * from finish();
+rollback;

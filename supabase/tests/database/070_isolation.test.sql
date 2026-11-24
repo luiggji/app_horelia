@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(90);
+select plan(93);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -682,6 +682,27 @@ select is_empty(
   $$ select id from public.catalog_photos union all select id from public.photo_authorizations $$,
   'catalog_photos, photo_authorizations: a deactivated membership reads nothing'
 );
+
+-- ---------------------------------------------------------------------------
+-- Spec 004: catalog_imports
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+insert into public.catalog_imports (establishment_id, imported_by, file_name, document_hash)
+values ('fa000000-0000-4000-8000-00000000000a', 'f0000000-0000-4000-8000-000000000001', 'a.xlsx', repeat('a', 64)),
+       ('fa000000-0000-4000-8000-00000000000b', 'f0000000-0000-4000-8000-000000000005', 'b.xlsx', repeat('b', 64));
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select results_eq(
+  $$ select establishment_id from public.catalog_imports $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'catalog_imports: the owner of A reads only the imports of A'
+);
+select throws_ok(
+  $$ select public.admin_import_catalog('{}'::jsonb) $$,
+  '42501', null,
+  'catalog_imports: only the admin imports'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select is_empty($$ select * from public.catalog_imports $$, 'catalog_imports: the manager reads none');
 
 select * from finish();
 rollback;

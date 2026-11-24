@@ -180,7 +180,8 @@ create index catalog_photos_kind_position_idx
   on public.catalog_photos (establishment_id, kind, position) where deleted_at is null;
 create index catalog_photos_staff_idx on public.catalog_photos (staff_member_id) where deleted_at is null;
 create index catalog_photos_service_idx on public.catalog_photos (service_id);
-create unique index catalog_photos_import_key on public.catalog_photos (establishment_id, import_key);
+create unique index catalog_photos_import_key
+  on public.catalog_photos (establishment_id, import_key) where deleted_at is null;
 -- One logo, one cover, one photo per service and one per professional.
 create unique index catalog_photos_one_logo on public.catalog_photos (establishment_id)
   where kind = 'logo' and deleted_at is null;
