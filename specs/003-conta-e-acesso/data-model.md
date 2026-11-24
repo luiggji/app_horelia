@@ -49,6 +49,12 @@ Regras novas:
 - **Aceite só pela função**: as colunas `terms_*` e `privacy_*` não recebem `GRANT` de
   `update`. Continuam editáveis pela pessoa só `full_name` e `phone_e164`, como na spec
   001.
+- **Perfil excluído não recebe nada** (revisão de segurança, 24/11/2026): triggers em
+  `memberships`, `organizations`, `establishments` e `invitations` recusam com
+  `account_deleted` vínculo criado, reativado ou promovido, organização, salão e convite
+  aceito por um perfil excluído, fora da transação da própria exclusão. A recusa da dona
+  única e a regra "sempre uma dona ativa" só contam donas cuja conta existe. Uma conta
+  nova nunca pega o `id` de um perfil excluído (`handle_new_user` recusa).
 - **Cadastro completo** = `full_name` e `phone_e164` preenchidos e `deleted_at` nulo. É o
   que o app usa para mandar ao cadastro (FR-019). Não há coluna própria.
 
@@ -160,9 +166,12 @@ Regras novas:
 
 ## O que a exclusão faz com cada dado
 
-Ordem dentro de `private.erase_account(profile_id, origin)`, numa transação só (FR-029).
-O trigger `before delete on auth.users` chama a função; a função do app só confere a
-reautenticação e apaga a linha de `auth.users` (research R1).
+Ordem dentro de `private.erase_account(profile_id, origin, email)`, numa transação só
+(FR-029). O trigger `before delete on auth.users` chama a função; a função do app só
+confere a reautenticação e apaga a linha de `auth.users` (research R1). A exclusão
+"suave" da API de administração do Auth (`should_soft_delete`, que preenche
+`auth.users.deleted_at` e embaralha o e-mail) chama a mesma função por um trigger
+`after update of deleted_at`, com o e-mail de antes da troca.
 
 | # | Dado | O que acontece | Fica até |
 |---|---|---|---|

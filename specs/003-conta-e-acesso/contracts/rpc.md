@@ -120,9 +120,12 @@ Nenhuma destas tem `EXECUTE` para `anon` nem `authenticated`. O pgTAP prova.
 
 | Função | Para quê |
 |---|---|
-| `private.erase_account(p_profile_id uuid, p_origin text)` | a exclusão inteira, na ordem do data-model; chamada pelo trigger; origem fora de `app` e `admin`: `invalid_origin` |
+| `private.erase_account(p_profile_id uuid, p_origin text, p_email text default null)` | a exclusão inteira, na ordem do data-model; chamada pelos triggers; `p_email` é o e-mail de antes da troca (exclusão suave do Auth); origem fora de `app` e `admin`: `invalid_origin` |
+| `private.handle_soft_deleted_user()` | trigger `after update of deleted_at on auth.users` (exclusão suave da API de administração): a mesma exclusão, com a mesma recusa `sole_owner` |
+| `private.assert_profile_active(p_profile_id uuid)` | recusa `account_deleted` para perfil excluído, com a linha do perfil travada em modo compartilhado; usada pelos triggers de `memberships`, `organizations`, `establishments` e `invitations` |
+| `private.mask_invitation_emails_in_audit_log()` | roda uma vez na migration 12: mascara o e-mail dos `invitation.created` gravados antes dela pela spec 001 |
 | `private.sole_owner_establishments(p_profile_id uuid)` | os salões não encerrados em que ela é a única dona ativa, com a situação; a mesma lista para o resumo e para a recusa |
-| `private.has_recent_email_code()` | se o `amr` do token tem `otp`, `magiclink` ou `email/signup` de até 10 minutos |
+| `private.has_recent_email_code()` | se o `amr` do token (uma lista) tem `otp`, `magiclink` ou `email/signup` com horário numérico de até 10 minutos, e no máximo 1 minuto no futuro; `recovery` e `email_change` não contam |
 | `private.count_upcoming_appointments(p_profile_id uuid)` | **stub para a spec 005**: devolve 0; a spec 005 recria (research R20 dela) |
 | `private.export_agenda_data(p_profile_id uuid)` | **stub para a spec 005**: devolve `{}`; a spec 005 recria |
 | `private.invitations_guard_open()` e `private.guard_establishment_open()` | salão encerrado é somente leitura; a escrita da própria exclusão (marca `horelia.erasure`) passa: nos convites só em `email` e `status`, nas outras tabelas em `update` (a spec 005 apaga o recado dos agendamentos ali) |

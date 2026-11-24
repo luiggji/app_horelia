@@ -127,6 +127,22 @@ são da frente do banco; a 2D é da frente do app e só depende da Phase 1.
 - [X] T031 [P] Ampliar `supabase/tests/database/000_foundation.test.sql`: `pg_net` instalado; `claim_account_cleanups` e `finish_account_cleanup` executáveis por `service_role` e não por `anon` nem `authenticated`
 - [X] T032 Validar e fazer o commit de M14 (`feat(db): add the account cleanup and access log jobs`)
 
+#### Achados da revisão de segurança (24/11/2026), corrigidos nas migrations ainda não aplicadas
+
+- [X] T093 Perfil excluído não recebe vínculo (criado, reativado, promovido, confirmado por convite): trigger em `memberships` com `private.assert_profile_active` (trava o perfil em modo compartilhado); `sole_owner_establishments` e `memberships_keep_owner` só contam donas com conta; pgTAP em `091` (item 1)
+- [X] T094 Exclusão suave do Auth (`should_soft_delete`): trigger `after update of deleted_at on auth.users` chama `erase_account` com o e-mail de antes; recusa `sole_owner`; pgTAP em `091` (item 2)
+- [X] T095 Passo 11 (registros de acesso) sai da transação da exclusão e vai para o trabalho diário, com `access_logs_moved_at`; research R6 e plan registram o atraso de até 24 horas; pgTAP em `091` e `093` (item 3)
+- [X] T096 `account-cleanup`: 404 na busca do PostHog é `failed` (`posthog_404`); `not_configured` fica pendente e é tentado de novo; `deno test` e `093` (item 4)
+- [X] T097 Funções da spec 001 recusam conta excluída sozinhas: triggers em `organizations`, `establishments` e `invitations` (aceite); pgTAP em `091` (item 5)
+- [X] T098 `handle_new_user` recusa conta nova com o `id` de um perfil excluído; pgTAP em `091` (item 6)
+- [ ] T099 `pg_net`: tirar de `anon` e `authenticated` o acesso ao schema `net` (item 7). **Não dá por migration**: os `GRANT` são do `supabase_admin`, que o `postgres` não revoga; registrado na migration 14 e no README (manter `net` fora dos schemas expostos)
+- [X] T100 CI: segredos do Supabase só nos passos que os usam; `deno check` e `deno test` com `--frozen` (item 9)
+- [X] T101 `account-cleanup` recusa segredo com menos de 32 caracteres (`server_misconfigured`); README com `openssl rand -base64 32` (item 10)
+- [X] T102 contracts/auth-config.md: telefone (SMS) desligado e "Secure email change" ligado, porque a exclusão aceita o método `otp` (item 11)
+- [X] T103 pgTAP da conferência do código: `recovery`, `email_change`, horário em texto, `amr` fora de lista e horário no futuro não contam (item 12)
+- [X] T104 Histórico: `invitation.created` gravado antes da migration 12 com o e-mail completo é mascarado uma vez; pgTAP em `060` (item 13)
+- [ ] T105 CAPTCHA (Turnstile ou hCaptcha) na entrada, antes do beta (item 8): fica com o dono, pelo orquestrador
+
 **Checkpoint 2A**: a cadeia M10 a M14 passa no banco local; nenhuma tabela nova alcançável
 pela API; a exclusão é tudo ou nada.
 
