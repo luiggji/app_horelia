@@ -402,6 +402,13 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# Spec 003: the account clean-up, called only by the pg_cron job with a shared
+# secret header; it checks the caller itself (contracts/edge-functions.md).
+[functions.account-cleanup]
+enabled = true
+verify_jwt = false
+import_map = "./functions/deno.json"
+
 [analytics]
 enabled = true
 port = 54327
