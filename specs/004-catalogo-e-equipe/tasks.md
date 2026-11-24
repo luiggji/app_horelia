@@ -1,0 +1,290 @@
+# Tasks: Catálogo, equipe e identidade do salão de verdade
+
+**Input**: documentos de `specs/004-catalogo-e-equipe/` ([plan.md](plan.md), [spec.md](spec.md),
+[data-model.md](data-model.md), [contracts/](contracts/), [research.md](research.md),
+[quickstart.md](quickstart.md)), aprovados pelo dono em 24/11/2026 (P1 a P8 com a
+recomendação de cada uma).
+
+**Tests**: obrigatórios (constitution, princípio III; `CLAUDE.md`, seções 7 e 11). Cada
+migration entra no mesmo commit que os testes pgTAP dela; cada tabela com
+`establishment_id` ganha a sua seção em `070_isolation`; cada ViewModel tem `bloc_test`;
+cada tela tem widget nos estados de carregando, vazio, sem internet e erro e nos casos da
+4.5 ([contracts/app.md](contracts/app.md#casos-do-workflowmd-45)).
+
+**Organização**: a ordem das migrations é fixa (C1 a C12, plano, "Ordem das migrations"),
+porque as regras de uma tabela usam as de outra. As fases do banco seguem as migrations,
+e cada uma fecha a história que ela prova; o app e a ferramenta vêm depois das leituras
+públicas (C9). As histórias da spec são US1 a US10 = US-021 a US-030.
+
+## Formato: `[ID] [P?] [Story] Descrição`
+
+- **[P]**: pode rodar em paralelo (arquivo diferente, sem dependência pendente)
+- **[Story]**: história da spec (US1 = US-021 ... US10 = US-030)
+- Caminhos a partir da raiz do repositório. "C1" a "C12" são as migrations do plano.
+
+## Regras de toda migration (conferir antes de cada commit)
+
+- Arquivo criado com `npx supabase migration new <nome>` (timestamp depois da última
+  migration da `main`); nunca editar migration que já está na `main`.
+- Toda tabela nasce na mesma migration com `enable row level security`, as políticas
+  (`to authenticated`, sempre com `(select auth.uid())` ou helper) e `grant select` para
+  `authenticated`; nada para `anon`; nada para `service_role`; nenhum `insert`, `update`
+  nem `delete` direto (a exceção são as colunas do perfil público em `establishments`).
+- Toda tabela com `establishment_id`: chave composta para o pai (`unique (establishment_id,
+  id)` no pai), trigger `private.guard_establishment_open()`, trigger
+  `private.set_updated_at()`, `created_at` e `updated_at`.
+- Funções `security definer` com `set search_path = ''` e nomes qualificados; ordem:
+  logada (`42501`), registro existe (`P0002`), papel naquele salão (`42501`), salão não
+  encerrado (`establishment_closed`), regra (`P0001` com o código de
+  [contracts/rpc.md](contracts/rpc.md#códigos-novos-p0001)), mudança. Violação de exclusão
+  (`23P01`) nunca sai crua (R17).
+- Helpers novos do `private` com `execute` para `authenticated` entram na lista curta de
+  `000_foundation`; leituras públicas novas, na lista do `anon`.
+- Validação: `npx supabase db reset`, `npx supabase test db` e
+  `npx supabase db lint --schema public,private --fail-on error`, tudo verde.
+- Commit `feat(db): ...` com `Refs:` dos FR e US no corpo.
+
+---
+
+## Phase 1: Setup (ADR e base dos testes)
+
+**Purpose**: decisões registradas e helpers de cenário para os arquivos 100 a 116.
+
+- [ ] T001 Escrever `docs/architecture/adr/0028-catalogo-real-mapa-localizacao-importacao-fotos.md` a partir do rascunho de [research.md](research.md#rascunho-do-adr-0028-catálogo-real-mapa-localização-importação-e-fotos), com status "aceito", as quatro partes (mapa, localização, importação, fotos) e a frase do princípio VII da constitution 0.1.4 (P5) na parte 4 (`docs(adr): ...`)
+- [ ] T002 [P] Ampliar `supabase/tests/database/001_helpers.test.sql` com os construtores do catálogo, escritos como `postgres` direto nas tabelas: `tests.add_service(establishment, niche_code, name, ...)`, `tests.add_staff(establishment, display_name, profile default null, active default true)`, `tests.add_staff_service(staff, service)`, `tests.set_hours(establishment, weekday, starts, ends)`, `tests.add_photo(establishment, kind, ...)`, `tests.set_plan(establishment, plan_code)` e `tests.error_code(sql)` (a mensagem do erro, ou nulo); cada um criado na migration em que a tabela nasce, com o arquivo de helpers ampliado no mesmo commit
+
+---
+
+## Phase 2: Foundational (C1 a C3: taxonomia, planos e perfil do salão)
+
+**Purpose**: o que todas as histórias usam. Bloqueia as fases seguintes.
+
+### C1: tipos e taxonomia (US9, FR-001 a FR-003)
+
+- [ ] T003 Criar `supabase/migrations/<ts>_add_catalog_types_and_taxonomy.sql`: os 6 tipos (`price_mode`: `fixed`, `from`, `on_evaluation`; `service_status`: `active`, `paused`, `deleted`; `time_off_kind`: `day_off`, `vacation`, `block`, `other`; `photo_kind`: `logo`, `cover`, `gallery`, `service`, `staff`, `portfolio`; `amenity`: `wifi`, `coffee`, `parking`, `accessible`; `payment_method`: `pix`, `card`, `cash`); `private.search_fold(text)` `immutable` (minúsculas e `extensions.unaccent` com o dicionário fixo); `private.text_limit(value, max, field)` (`text_too_long` com o campo no `detail`)
+- [ ] T004 No mesmo arquivo: `niches` (`code` único `[a-z0-9-]`; `name` "de 2 a 60 caracteres"; `image_path` nulo; `position`; `active` padrão `true`) e `service_types` (`unique (id, niche_id)`; `code` único `<nicho>-<tipo>`; `name` "de 2 a 60 caracteres; único no nicho"; `synonyms text[]`; `is_other` "exatamente um por nicho"; `position`; `active`; `search_text` gerado com o nome e os sinônimos dobrados); índices (`niche_id`, `position`) e GIN de trigramas em `search_text`; RLS com leitura para `authenticated`, `grant select` só para `authenticated`
+- [ ] T005 No mesmo arquivo: carga inicial dos 15 nichos na ordem da VIS-04 e dos tipos com sinônimos da [lista aprovada](data-model.md#lista-inicial-q2b-para-o-dono-aprovar), cada nicho com "Outro" no fim; nenhum termo vetado em lugar nenhum
+- [ ] T006 No mesmo arquivo: `admin_save_niche(jsonb)`, `admin_save_service_type(jsonb)` (`service_type_in_use` ao mudar o nicho de um tipo em uso, conferido em C4), `admin_set_service_type_active(uuid, boolean)` (`service_type_required` no "Outro"), com `invalid_name` e `already_exists`; só o admin (`42501`)
+- [ ] T007 [P] [US9] Criar `supabase/tests/database/100_taxonomy.test.sql`: 15 nichos na ordem, cada um com exatamente um "Outro" no fim; nenhum termo vetado em nichos, tipos e sinônimos; `search_fold`; só o admin cria, muda e desativa (dona, profissional, suporte recusados); o "Outro" não desativa; visitante não lê as tabelas
+- [ ] T008 [P] Ampliar `supabase/tests/database/000_foundation.test.sql` se a lista curta mudar (C1 não acrescenta helper com `execute` para a API)
+- [ ] T009 Validar e fazer o commit de C1 (`feat(db): add catalog types and the horelia taxonomy`)
+
+### C2: planos e o plano do salão (US2, FR-019, Q4)
+
+- [ ] T010 Criar `supabase/migrations/<ts>_add_plans_and_subscriptions.sql`: `plans` (`code` único `botao`, `flor`, `buque`, `jardim`; `name`; `max_active_staff` 1, 3, 5 e nulo; `position`; `active`) com a carga dos 4 planos; `subscriptions` (`establishment_id` único, `plan_id`, `assigned_by`), RLS (dona do salão, admin, suporte com acesso), `grant select` para `authenticated`; trigger de histórico `subscription.plan_set`; `private.plan_limit_of(establishment_id)` (sem linha, o Botão); `admin_update_plan` (`plan_not_found`, `invalid_name`, `invalid_limit`) e `admin_set_establishment_plan` (`plan_not_found`), com a condição `platform_admin`
+- [ ] T011 [P] [US2] Criar `supabase/tests/database/101_plans.test.sql`: os quatro planos e limites; admin muda limite sem desativar ninguém; plano do salão só pelo admin; a dona lê o do salão dela, gerência e profissional não; sem linha vale o Botão; histórico `subscription.plan_set` exatamente uma vez por mudança
+- [ ] T012 [P] Ampliar `supabase/tests/database/070_isolation.test.sql` com a seção `subscriptions` e `supabase/tests/database/060_audit_log.test.sql` com `subscription.plan_set`
+- [ ] T013 Validar e fazer o commit de C2 (`feat(db): add plans and the establishment plan`)
+
+### C3: perfil público do salão, ordem das categorias e cidades (US8, FR-011, FR-030, FR-031, FR-045)
+
+- [ ] T014 Criar `supabase/migrations/<ts>_add_establishment_public_profile.sql`: colunas `description` ("até 300 caracteres"), `instagram_handle` ("sem `@`, minúsculas, de 1 a 30 caracteres `[a-z0-9._]`, sem ponto no começo, no fim ou repetido"), `amenities amenity[]`, `payment_methods payment_method[]` (padrão vazio, sem repetidos), `goes_to_client` (padrão `false`), `initials` ("de 1 a 3 letras maiúsculas", sugeridas pelo nome); trigger `private.establishments_validate_profile()` (`invalid_description`, `invalid_instagram`, `invalid_initials`; dobra e ordena as listas); `grant update` por coluna na dona
+- [ ] T015 No mesmo arquivo: `establishment_niches` (PK `establishment_id`, `niche_id`; `position`) com RLS da equipe, admin e suporte; `reorder_niches(p_establishment_id, p_niche_ids)` só da dona (`invalid_order` para nicho repetido ou inexistente); `cities` (`name`, `state`, `center geography`, `is_default` "exatamente uma", `active`) com Santo Antônio da Platina (padrão, -23,2958 / -50,0778) e Jacarezinho (-23,1608 / -49,9697); `admin_save_city` não entra (o admin acrescenta pelo SQL de plataforma até haver tela; fica registrado como acompanhamento)
+- [ ] T016 [P] [US8] Criar `supabase/tests/database/102_establishment_profile.test.sql`: validação de descrição, Instagram (com `@` e maiúsculas normalizados; ponto no começo, no fim e repetido recusados), iniciais, listas sem repetidos; só a dona edita (gerência e profissional mudam zero linhas); ordem das categorias; cidades com uma padrão
+- [ ] T017 [P] Ampliar `supabase/tests/database/031_public_read.test.sql`: a guarda de colunas de `establishments` com as seis colunas novas na lista da tabela; a leitura pública da spec 001 não muda de colunas; e `070_isolation` com a seção `establishment_niches`
+- [ ] T018 Validar e fazer o commit de C3 (`feat(db): add the public profile of the establishment`)
+
+**Checkpoint**: taxonomia, planos e perfil do salão no banco; as histórias podem começar.
+
+---
+
+## Phase 3: User Story 1 - A dona monta o catálogo de serviços (P1) · US-021
+
+**Goal**: serviços com modos de preço, opções, adicionais, ordem, pausa e exclusão, só
+pela dona e só pelas funções.
+
+**Independent Test**: `103_services` passando como dona, gerência, profissional, admin,
+suporte e visitante.
+
+- [ ] T019 [US1] Criar `supabase/migrations/<ts>_add_services.sql`: `services` com as colunas e regras de [data-model.md](data-model.md#services) (`name` "de 2 a 60 caracteres; único por salão e nicho entre os não excluídos, sem diferença de acento e maiúscula"; `description` "até 300"; `preparation_note` "até 200"; `price_cents` por modo; `duration_minutes` "de 5 a 720"; `options_title` "até 60"; `buffer_after_minutes` "de 0 a 120, padrão 0"; `maintenance_cycle_days` "de 1 a 365"; `status`; `position`; `taken_down_at` e `taken_down_reason`; `import_key`; `deleted_at`), chave composta (`service_type_id`, `niche_id`) para `service_types`; `service_variants` (`name` "de 1 a 40; único no serviço", `duration_minutes` "de 5 a 720", `price_cents` "maior que zero") e `service_addons` (`duration_minutes` "de 0 a 240", `price_cents` "zero ou mais"), ambos por (`establishment_id`, `service_id`); índices da tabela de data-model.md
+- [ ] T020 [US1] No mesmo arquivo: RLS de leitura (equipe, admin, suporte), `grant select`; trigger de validação por linha; `private.apply_service(establishment, jsonb, capacity)` com as regras do documento (`service_type_inactive`, `invalid_service_name`, `service_name_taken`, `price_required`, `price_not_allowed`, `invalid_price`, `invalid_duration`, `variants_too_few`, `variant_incomplete`, `variants_not_allowed`, `addons_not_allowed`, `too_many_items` acima de 20, `invalid_buffer`, `invalid_maintenance_cycle`, `text_too_long`, `service_deleted`), regravando a mesma linha pelo `id`; opção e adicional que não vieram excluídos logicamente
+- [ ] T021 [US1] No mesmo arquivo: `save_service`, `set_service_status` (`service_deleted`, `invalid_status_transition`; excluir tira das ligações de C5 quando ela existir: o trigger de C5 cuida) e `reorder_services` (`invalid_order`), só da dona; `admin_save_service_type` passa a conferir `service_type_in_use`
+- [ ] T022 [P] [US1] Criar `supabase/tests/database/103_services.test.sql`: cada modo de preço; opções (menos de duas, incompleta, sob avaliação com opções); adicionais (sob avaliação com adicional recusado); nome repetido no nicho (com acento e maiúscula diferentes) e aceito em nichos diferentes; tipo de outro nicho recusado pela chave composta; tipo desativado barra serviço novo e mantém o antigo; pausar, reativar no mesmo lugar, excluir sem volta; gerência e profissional recusadas (`42501`); gravar de novo com o mesmo `id` não duplica; salão encerrado (`establishment_closed`); duração e preço de uma escolha (US-021, cenário 6: 2h50 e R$ 260,00)
+- [ ] T023 [P] [US1] Ampliar `supabase/tests/database/070_isolation.test.sql` com `services`, `service_variants` e `service_addons`: dona do A não lê nem muda o B; documento forjado com opção de um serviço do B recusado pela chave composta
+- [ ] T024 [US1] Validar e fazer o commit de C4 (`feat(db): add services with variants and add-ons`)
+
+---
+
+## Phase 4: User Story 2 - Equipe, quem faz o quê e o limite do plano (P1) · US-022
+
+**Goal**: profissionais com e sem login, quem faz o quê, limite do plano e convite que
+aponta para o registro.
+
+**Independent Test**: `104_staff`, `105_staff_limit` e `106_staff_link` passando.
+
+- [ ] T025 [US2] Criar `supabase/migrations/<ts>_add_staff_members.sql`: `staff_members` (`unique (establishment_id, id)`; `profile_id` nulo `on delete set null`, único por salão; `display_name` "de 2 a 40"; `role_short` "até 40"; `role_long` "até 80"; `bio` "até 300"; `active`; `position`; `import_key`) e `staff_services` (PK `staff_member_id`, `service_id`; chaves compostas); índices; RLS (equipe, admin, suporte), `grant select`; `private.my_staff_member_ids()` (`execute` para `authenticated`, na lista curta de `000_foundation`)
+- [ ] T026 [US2] No mesmo arquivo: trigger `enforce_staff_limit` (`before insert or update of active`, trava a linha do salão, `staff_limit_reached` com o código do plano seguinte no `detail`); trigger de histórico (`staff_member.linked`, `.unlinked`, `.activated`, `.deactivated`); trigger em `services` que tira o serviço excluído de `staff_services`; `private.staff_does_service(staff, service)`
+- [ ] T027 [US2] No mesmo arquivo: `invitations.staff_member_id` (chave composta), `create_invitation` com `p_staff_member_id` (sai a versão de três parâmetros; `staff_member_required` no papel `professional`; `staff_member_already_linked`) e o trigger `link_staff_member_on_accept` (`after update of status`, liga ao virar `accepted`; `staff_member_already_linked`, `account_already_linked`)
+- [ ] T028 [US2] No mesmo arquivo: `private.apply_staff_member`, `save_staff_member` (`invalid_display_name`, `text_too_long`, `staff_limit_reached`), `update_staff_profile` (dona ou a própria com login: só `role_short`, `role_long`, `bio`), `set_staff_member_active`, `set_staff_services` (`staff_service_mismatch`), `link_staff_member` (`membership_not_active`, `staff_member_already_linked`, `account_already_linked`) e `unlink_staff_member`
+- [ ] T029 [P] [US2] Criar `supabase/tests/database/104_staff.test.sql`: cadastro sem login; quem faz o quê; profissional edita só o próprio perfil e não serviços nem outra profissional; vínculo desativado tira a edição; registro em dois salões sem ver um ao outro; serviço excluído sai das ligações
+- [ ] T030 [P] [US2] Criar `supabase/tests/database/105_staff_limit.test.sql`: limite do Flor (a quarta recusada com `buque` no `detail`); a dona que atende ocupa a vaga do Botão; plano menor não desativa ninguém e só deixa ativar abaixo do limite; reativar no limite recusado; sem plano vale o Botão; Jardim sem limite e sem `detail`
+- [ ] T031 [P] [US2] Criar `supabase/tests/database/106_staff_link.test.sql`: convite de profissional exige registro; aceite por e-mail e confirmação por link ligam; registro ou conta já ligados recusam o aceite inteiro (nada muda); dona liga a si e à gerência; vínculo inativo recusado; desligar; convite antigo sem registro continua valendo (a exclusão da conta fica para C12, T096)
+- [ ] T032 [P] [US2] Ampliar `supabase/tests/database/040_team.test.sql` (convite com registro, versão de três parâmetros removida), `060_audit_log.test.sql` (as quatro ações da equipe) e `070_isolation.test.sql` (`staff_members`, `staff_services`; mesma pessoa dona do A e profissional do B)
+- [ ] T033 [US2] Validar e fazer o commit de C5 (`feat(db): add staff members, services they do and the plan limit`)
+
+---
+
+## Phase 5: User Story 3 - Horários, jornadas, fechamentos, feriados e ausências (P1) · US-023
+
+**Goal**: horário do salão, jornadas dentro dele, fechamentos, feriados, ausências e
+"aberto agora" no fuso do salão.
+
+**Independent Test**: `107_hours`, `108_time_off` e `109_open_now` passando.
+
+- [ ] T034 [US3] Criar `supabase/migrations/<ts>_add_hours_and_time_off.sql`: `business_hours` e `work_schedules` (`weekday` 1 a 7; `starts_at` e `ends_at` `time`, "`ends_at > starts_at`, `ends_at` até 24:00"; `exclude using gist` sem sobreposição no dia); trigger de constraint adiado `check_schedule_inside_hours` nas duas (`work_schedule_outside_business_hours` com o `detail`, P1); trigger `copy_business_hours` (`after insert` em `staff_members`)
+- [ ] T035 [US3] No mesmo arquivo: `establishment_closures` (`starts_on`, `ends_on` inclusivos, "no máximo 366 dias", `note` "até 120"), `holidays` (carga de 2026 a 2030: os nove da lei e a Sexta-feira Santa, sem Carnaval nem Corpus Christi, P4), `establishment_holiday_openings`, `staff_time_off` (`kind`, `starts_at`, `ends_at`, "no máximo 366 dias", `all_day`, `reason` "até 200", `created_by`, `deleted_at`; `exclude using gist` entre as vivas da mesma profissional); RLS da [matriz](contracts/policies.md#tabela-por-tabela) (jornada e ausência: a profissional só as dela); `grant select`
+- [ ] T036 [US3] No mesmo arquivo: `private.is_open_at(establishment, instante)`, `private.closed_days(establishment, de, ate)`, `private.apply_week_hours`; `set_business_hours`, `set_work_schedule` (`invalid_weekday`, `invalid_time_range`, `hours_overlap`, `work_schedule_outside_business_hours`), `add_establishment_closure` (`invalid_closure_range`, `text_too_long`), `remove_establishment_closure`, `set_holiday_opening`, `create_time_off` (dona, gerência e a própria; `invalid_time_off_range`, `time_off_overlaps`; dia inteiro de meia-noite a meia-noite local), `cancel_time_off`; `admin_save_holiday` (`invalid_name`)
+- [ ] T037 [P] [US3] Criar `supabase/tests/database/107_hours.test.sql`: faixas sobrepostas, invertidas e além da meia-noite recusadas com código (nunca `slot_unavailable`); jornada nasce igual ao horário; jornada fora recusada; reduzir o salão com jornada fora recusado (P1); fechamentos; feriados com e sem abertura; só a dona
+- [ ] T038 [P] [US3] Criar `supabase/tests/database/108_time_off.test.sql`: dona, gerência e a própria lançam; profissional para outra recusada; dia inteiro em `America/Sao_Paulo` e num fuso com horário de verão; cruzadas recusadas (`time_off_overlaps`); retirada aceita lançar de novo; a colega e o visitante não leem
+- [ ] T039 [P] [US3] Criar `supabase/tests/database/109_open_now.test.sql`: a tabela de casos de "aberto agora", "fecha às" e "abre às" (faixas, almoço, fechamento, feriado, virada do dia, salão em outro fuso, um fuso com horário de verão); a mesma tabela é usada pelo teste Dart de `Place.openStatus` (T071)
+- [ ] T040 [P] [US3] Ampliar `070_isolation.test.sql` com `business_hours`, `work_schedules`, `establishment_closures`, `establishment_holiday_openings` e `staff_time_off` (a profissional do A não lê a jornada nem a ausência da colega)
+- [ ] T041 [US3] Validar e fazer o commit de C6 (`feat(db): add business hours, work schedules and time off`)
+
+---
+
+## Phase 6: User Story 8 (banco) - Fotos, autorização e moderação (P2) · US-028
+
+**Goal**: fotos no Storage e no banco, com limites iguais, declaração e moderação.
+
+**Independent Test**: `110_photos`, `111_storage_policies` e `112_moderation` passando.
+
+- [ ] T042 [US8] Criar `supabase/migrations/<ts>_add_catalog_media.sql`: buckets `catalog-media` (público) e `catalog-held` (privado), 15 MB, `image/jpeg`, `image/png`, `image/webp`; `private.can_write_catalog_media(name)` e `private.can_read_catalog_media(name)` (na lista curta); políticas `catalog_media_insert`, `catalog_media_delete`, `catalog_media_select` e `catalog_held_admin` em `storage.objects`, sem `update`
+- [ ] T043 [US8] No mesmo arquivo: `catalog_photos` (colunas de [data-model.md](data-model.md#catalog_photos); `path` com formato e prefixo conferidos; `description` "até 150"; `title` "obrigatório, até 40" no portfólio; `tag` "até 16"; únicos parciais do logo, da capa, da foto do serviço e da profissional) e `photo_authorizations` (uma por foto); RLS (declarações: dona e quem declarou); triggers `enforce_photo_limits` (`photo_limit_reached`: 12 na galeria, 30 por portfólio) e `sync_brand_paths` (`establishments.logo_path` e `cover_path`); `revoke update (logo_path, cover_path)`
+- [ ] T044 [US8] No mesmo arquivo: `private.apply_photo`, `add_photo` (`invalid_media_path`, `photo_limit_reached`, `photo_authorization_required`, `portfolio_service_required`, `portfolio_service_not_done`, `text_too_long`; substitui logo, capa, foto do serviço e da profissional e devolve os caminhos), `update_photo`, `reorder_photos`, `delete_photo` (devolve as duas versões), `list_replaced_media`; `private.service_image_path` e `private.staff_photo_path`
+- [ ] T045 [P] [US8] Criar `supabase/tests/database/110_photos.test.sql`: limites por tipo; declaração obrigatória em `staff` e `portfolio`; portfólio com serviço que ela faz; logo e capa atualizam `establishments`; apagar devolve os caminhos; a dona não edita mais `logo_path` direto; a profissional só as dela
+- [ ] T046 [P] [US8] Criar `supabase/tests/database/111_storage_policies.test.sql`: dona envia no próprio prefixo e não no de outro; profissional só em `staff/<dela>/`; visitante não lista; ninguém sobrescreve; `catalog-held` só admin; `delete` provado com `storage.allow_delete_query` ligado na transação (a proteção do Supabase contra apagar por SQL fica de fora do que se prova)
+- [ ] T047 [P] [US8] Ampliar `030_establishments.test.sql` (logo e capa só por foto) e `070_isolation.test.sql` (`catalog_photos`, `photo_authorizations` e a seção dos arquivos)
+- [ ] T048 [US8] Validar e fazer o commit de C7 (`feat(db): add catalog photos, authorizations and storage buckets`)
+- [ ] T049 [US8] Criar `supabase/migrations/<ts>_add_catalog_moderation.sql`: `admin_take_down_photo`, `admin_restore_photo`, `admin_take_down_service`, `admin_restore_service` (`reason_required`, `reason_too_short` abaixo de 10, `already_taken_down`, `not_taken_down`); histórico `moderation.taken_down` e `moderation.restored` com o motivo
+- [ ] T050 [P] [US8] Criar `supabase/tests/database/112_moderation.test.sql` e ampliar `060_audit_log.test.sql`: tirar do ar e devolver foto e serviço, com motivo; a dona vê o motivo e não desfaz; histórico exatamente uma vez
+- [ ] T051 [US8] Validar e fazer o commit de C8 (`feat(db): add catalog moderation`)
+
+---
+
+## Phase 7: User Story 4 - Isolamento e leitura pública (P1) · US-024
+
+**Goal**: o público lê só o que a spec diz, pelas oito funções; o envio para análise
+confere as chaves novas.
+
+**Independent Test**: `113_public_read`, `114_search`, `115_public_shape` e as seções de
+`070_isolation` passando.
+
+- [ ] T052 [US4] Criar `supabase/migrations/<ts>_add_public_catalog_reads.sql`: helpers de visibilidade (`private.establishment_is_listed`, `private.visible_service_ids`, `private.visible_staff_ids`, `private.is_bookable_service`, `private.place_summary`); `list_public_taxonomy`, `search_public_places` (filtros, ordens, relevância `0,6 × texto + 0,4 × proximidade`, cidade do título, `location_required`, `invalid_filter`), `suggest_public_search`, `get_public_place`, `list_public_services`, `get_public_service`, `list_public_team`, `get_public_staff_member`, com as chaves de [contracts/public-read.md](contracts/public-read.md); `list_public_establishments` exige serviço visível; índices GIST em `location` e de trigramas
+- [ ] T053 [P] [US4] Criar `supabase/tests/database/113_public_read.test.sql`: cada leitura com salões em cada situação; serviço sem profissional, profissional sem serviço, salão sem serviço visível (fora das listas, abre pelo endereço com `has_visible_services` falso); portfólio com serviço fora do ar sai sem serviço; `home_service` sem rua e com o ponto arredondado também na distância; nada do FR-052 em resposta nenhuma
+- [ ] T054 [P] [US4] Criar `supabase/tests/database/114_search.test.sql`: as 30 buscas do SC-007 ([quickstart.md](quickstart.md#4-busca-sc-007)); filtros; ordens; relevância pela fórmula; sem localização; alternativas da busca vazia; sugestões com contagem por tipo; códigos de filtro inválido
+- [ ] T055 [P] [US4] Criar `supabase/tests/database/115_public_shape.test.sql`: as chaves de cada resposta iguais às listas do contrato
+- [ ] T056 [P] [US4] Ampliar `000_foundation.test.sql` (as oito leituras na lista do `anon`) e `031_public_read.test.sql` (lista exige serviço visível)
+- [ ] T057 [US4] Validar e fazer o commit de C9 (`feat(db): add the public catalog reads and search`)
+- [ ] T058 [US4] Criar `supabase/migrations/<ts>_extend_review_requirements.sql`: `private.missing_requirements` com as chaves `service`, `business_hours`, `cover`, `accent_color` (onze no total), mesma assinatura
+- [ ] T059 [P] [US4] Ampliar `030_establishments.test.sql` e `050_platform_review.test.sql`: envio e aprovação conferem as onze chaves
+- [ ] T060 [US4] Validar e fazer o commit de C10 (`feat(db): require catalog items before review`)
+
+---
+
+## Phase 8: User Story 5 - Importação do catálogo (P1) · US-025
+
+**Goal**: o admin importa a planilha da dona, tudo ou nada, com todos os erros.
+
+**Independent Test**: `116_import` passando e a importação local de ponta a ponta
+([quickstart.md](quickstart.md#3-importação-de-ponta-a-ponta-banco-local)).
+
+- [ ] T061 [US5] Criar `supabase/migrations/<ts>_add_catalog_import.sql`: `catalog_imports` (RLS: dona e admin; histórico `catalog_import.applied`); `admin_get_import_state` (`establishment_not_imported`), `admin_import_catalog(p_document, p_submit)` com os passos de [contracts/import.md](contracts/import.md#admin_import_catalogp_document-jsonb-p_submit-boolean-default-false-returns-jsonb) (dona por e-mail: `owner_account_not_found`, `owner_account_not_eligible`; salão novo em `draft` e `listed = false`; cada item pelas `private.apply_*` com o erro em `{sheet, row, field, code}`; regras de conjunto; convites da equipe e `e_a_dona`, P8; o que saiu fica pausado ou inativo, foto apagada, P7; `import_invalid` com a lista), `admin_set_listed` (motivo obrigatório)
+- [ ] T062 [P] [US5] Criar `supabase/tests/database/116_import.test.sql` com os casos de [contracts/import.md](contracts/import.md#testes) e ampliar `060_audit_log.test.sql` e `070_isolation.test.sql` (`catalog_imports`)
+- [ ] T063 [US5] Validar e fazer o commit de C11 (`feat(db): add the catalog import`)
+- [ ] T064 [US5] Criar o pacote `tools/catalog_import/` no workspace (`pubspec.yaml` da raiz e do pacote, `analysis_options.yaml`), com `supabase`, `image`, `excel` e `args` em versões fixadas (ADR-0028); `bin/catalog.dart` com os comandos `template`, `check`, `import`, `list`, `plan`, `approve`, `publish`, `takedown`, `restore`, `reconcile`, `niche-images`
+- [ ] T065 [P] [US5] `tools/catalog_import/lib/sheet/`: leitura da planilha pelo nome da coluna (colunas fora de ordem, célula vazia, número com vírgula, hora `9:00` e `09:00`, duração `1h30`), erros com aba, linha e coluna; o modelo `catalogo-horelia.xlsx` com as listas de escolha e a aba "Como preencher" (inclusive `email`, `papel` e `e_a_dona` da aba Equipe, P8, e o texto da declaração, versão `2026-11`)
+- [ ] T066 [P] [US5] `tools/catalog_import/lib/photos/`: JPEG, PNG e WebP até 15 MB (HEIC recusado com a orientação, P6), versões de 2.048 e 800 px em JPEG (qualidade 82 e 80), SHA-256 da origem, envio com nome aleatório e apagamento do que foi enviado quando o banco recusa
+- [ ] T067 [P] [US5] `tools/catalog_import/lib/remote/`: entrada do admin pelo código por e-mail com a chave publicável lida de `apps/cliente/config/<env>.json` (sem chave secreta nem token por parâmetro), montagem do documento, chamadas às funções e o `reconcile`
+- [ ] T068 [P] [US5] Testes em `tools/catalog_import/test/` (leitura, erros, fotos, documento, `check` sem banco) e a planilha de exemplo com os três salões da demonstração
+- [ ] T069 [US5] Importação local de ponta a ponta com a planilha de exemplo (`import --env local`), conferida pelo `list`; commit `feat(catalog_import): ...` (escopo novo pedido ao orquestrador, se o commitlint recusar)
+
+---
+
+## Phase 9: User Story 7 - Perfil do lugar e da profissional de verdade (P2) · US-027
+
+**Goal**: o perfil, os serviços, a equipe e as fotos de um salão real abrem pelo
+endereço, atrás de `HORELIA_REAL_DATA`.
+
+**Independent Test**: os testes de [contracts/app.md](contracts/app.md#testes-do-app) do
+perfil e o roteiro do quickstart (seção 6).
+
+- [ ] T070 [US7] `apps/cliente/lib/app/features.dart` (`AppFeatures`, padrão por flavor) e o campo `HORELIA_REAL_DATA` nos `config/*.example.json`; `SupabaseClient` e as fontes no `app/di/injector.dart`
+- [ ] T071 [P] [US7] Mudanças de entidade da [tabela](contracts/app.md#o-que-muda-nas-entidades) do perfil (`distanceMeters` `int?`, `PlaceAddress.street` `String?` e `city`, `tagline` `String?`, `closedDays`, `DayHours.ranges`, `goesToClient`, `hasServices`, `Professional.role` e `bio` vazios, `PortfolioItem.serviceId` vazio) com as telas que as usam; `Place.openStatus(nowUtc)` com a mesma tabela de `109_open_now`
+- [ ] T072 [P] [US7] `features/establishment/data/`: `PublicCatalogService` (funções de public-read.md, `POST`, endereços das fotos por `getPublicUrl`), DTOs freezed e `json_serializable`, mappers (endereço do `home_service`, imagem do nicho, texto automático das fotos do ARB, opções com preços iguais e diferentes), `SupabasePlaceRepository` e `CatalogPlaceRepository` (os três salões de demonstração continuam na demonstração), tudo por `guardSupabase`
+- [ ] T073 [US7] Estado `comingSoon` no `BookingViewModel` e no `WaitlistViewModel` para salão real (aviso do DS-06, por botão ou por link, FR-050) e o aviso "Em breve" no `horelia_ui` com golden
+- [ ] T074 [P] [US7] Testes: unitários dos mappers e repositórios; `bloc_test` do perfil ("sem serviços no momento", `comingSoon`); widget de cada tela em carregando, vazio, sem internet, erro, sem distância, sem rua, sem frase, textos no limite com fonte 2×, e os casos da 4.5 (aberta por link, parâmetro ruim, fuso); golden de página sem reticências
+
+---
+
+## Phase 10: User Story 6 - Início e Descobrir de verdade (P2) · US-026
+
+**Goal**: nichos, "Perto de você", busca, sugestões, filtros e ordens reais, com
+localização arredondada.
+
+**Independent Test**: os testes do Descobrir e do Início de contracts/app.md e as 30
+buscas do SC-007 no teste Dart do repositório.
+
+- [ ] T075 [US6] `features/permissions/data/`: `DeviceLocationService` (`geolocator`, ADR-0028, 5 s, arredonda a três casas, nada em log, Sentry ou PostHog) e textos de permissão em `android/` e `ios/`
+- [ ] T076 [P] [US6] `features/discover/data/`: `SupabaseSearchRepository` (`SearchResults.locationKnown`, `SearchFilters.area`, códigos `location_required` e `invalid_filter` em `ConflictCodes` do `horelia_core`), `RecentSearchesStore` (`shared_preferences`, até seis); chip "Horário hoje" e seção "Quando" escondidos com o catálogo real (P2)
+- [ ] T077 [P] [US6] `features/home/data/repositories/catalog_home_repository.dart` (nichos com `listed_place_count > 0` e "Perto de você" reais; o resto da demonstração); favoritos de salões reais em memória e na aba pela busca com `p_place_ids` (P3)
+- [ ] T078 [P] [US6] Testes: `bloc_test` do Descobrir com e sem localização, filtro recusado, busca vazia com alternativas; widget nos estados e na 4.5 (trocar filtro refaz a busca, falha mantém texto e filtros); teste Dart com as 30 buscas do SC-007; Patrol contra a pilha local com a planilha de exemplo (com e sem localização)
+
+---
+
+## Phase 11: User Story 10 - Mapa de verdade (P3) · US-030
+
+**Goal**: o mapa do Google com os mesmos resultados, quando houver a chave.
+
+**Independent Test**: roteiro do quickstart (seção 6, "Mapa"), com a chave do dono.
+
+- [ ] T079 [US10] `features/discover/ui/widgets/google_discover_map.dart` com `google_maps_flutter` (ADR-0028), chaves por plataforma dos `dart-defines` (Gradle, `xcconfig` gerado, script injetado na web), estilo e pinos no `horelia_ui` com golden; "Buscar nesta área" com `area`; sem chave, a troca Lista e Mapa some (Q11). Depende do Google Cloud do dono (plano, item 11)
+
+---
+
+## Phase 12: User Story 9 - Taxonomia no app (P3) · US-029
+
+- [ ] T080 [US9] `Niche.id` como código da Horélia e `ServiceSuggestion.name` como nome do tipo, lidos de `list_public_taxonomy` e `suggest_public_search`; imagem do nicho pelo `image_path` ou o fundo neutro (o banco já está em C1, T003 a T009)
+
+---
+
+## Phase 13: C12 (depois da migration 10 da spec 003)
+
+- [ ] T081 Criar `supabase/migrations/<ts>_add_staff_unlink_on_account_deletion.sql`: trigger `private.detach_staff_records()` em `profiles` (`after update of deleted_at`) que desliga os registros (Q5d), com `staff_member.unlinked`
+- [ ] T082 [P] Ampliar `supabase/tests/database/106_staff_link.test.sql` com a exclusão da conta e validar; commit `feat(db): unlink staff records when an account is deleted`
+
+---
+
+## Phase 14: Polish & Cross-Cutting Concerns
+
+- [ ] T083 `supabase/seed.sql`: catálogo dos salões fictícios (serviços com opções e adicionais, equipe, quem faz o quê, horários, um feriado aberto, um fechamento, ausências, sem fotos) e a conta de admin de teste (`.test`); `chore(db): seed the demo catalog`
+- [ ] T084 [P] `supabase/tests/perf/catalog_volume.sql` (50 salões, 80 serviços e 20 profissionais por salão, 30 fotos de portfólio) e as medidas com `explain analyze` contra as metas de public-read.md
+- [ ] T085 [P] `docs/architecture/ARCHITECTURE.md` seções 6 (tabelas e colunas), 10 (`search_public_places`) e 11 (buckets e limites iguais); `supabase/README.md` (buckets, testes 100 a 116, importação, `reconcile`)
+- [ ] T086 [P] Pedidos ao orquestrador: `CLAUDE.md` (ferramenta e comandos), `docs/ROADMAP.md`, `docs/product/decisions.md` (P1 a P8), spec 001 (`data-model.md`, `contracts/`), spec 002 (nota do FR-005), a tabela "O que muda nas interfaces" desta spec (as quatro entidades acrescentadas), `docs/engineering/chaves-e-segredos.md` (três chaves do Maps)
+- [ ] T087 `/security-review` e `anthropic-skills:supabase-security` com foco nas leituras públicas, nas políticas do Storage e na importação; achados viram tarefas nesta lista
+- [ ] T088 `/speckit-converge` contra o código e o roteiro do quickstart
+
+---
+
+## Dependencies & Execution Order
+
+- C1 → C2 → C3 → C4 → C5 → C6 → C7 → C8 → C9 → C10 → C11, nessa ordem; cada migration
+  só é commitada com os testes dela verdes. C12 espera a migration 10 da spec 003 na `main`.
+- O seed (T083) vem depois de C11. A ferramenta (T064 a T069) depende de C11; o app
+  (T070 em diante) depende de C9 e C10.
+- US9 (banco) está na fundação; US4 fecha depois das fotos (C7) porque as leituras
+  públicas devolvem as fotos.
+
+## Parallel Opportunities
+
+- Dentro de cada migration, os arquivos de teste [P] são escritos ao lado da migration,
+  mas o commit espera todos.
+- A ferramenta (Phase 8, depois de T063) e o app (Phases 9 e 10) são frentes paralelas,
+  em worktrees próprias.
+
+## Implementation Strategy
+
+1. Banco (C1 a C11) numa frente só, validado no local, levado para a `main` de uma vez
+   pelo orquestrador: todo push com migration aplica na nuvem.
+2. A ferramenta de importação, para o dono importar os salões de teste na nuvem.
+3. O perfil do lugar real (US7), depois o Início e o Descobrir (US6), depois o mapa (US10).
+4. C12 numa integração própria.
