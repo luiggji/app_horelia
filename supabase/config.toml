@@ -202,7 +202,8 @@ password_requirements = ""
 
 [auth.rate_limit]
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-email_sent = 2
+# Spec 003: 20 per hour, inside the free Resend plan (contracts/auth-config.md).
+email_sent = 20
 # Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
 sms_sent = 30
 # Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -238,11 +239,13 @@ secure_password_change = false
 # they signed in with a one-time password, magic link, or recovery link.
 # require_current_password = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-max_frequency = "1s"
+# Spec 003: one code every 60 s, the same constant as the app's countdown (FR-010).
+max_frequency = "60s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# Spec 003: the code is valid for 10 minutes (FR-008).
+otp_expiry = 600
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -253,6 +256,17 @@ otp_expiry = 3600
 # pass = "env(SENDGRID_API_KEY)"
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
+
+# Spec 003: one template with the six-digit code and no link, for a new
+# account and for an existing one (research R12). The owner pastes the same
+# HTML in the cloud panel (Authentication, Email Templates).
+[auth.email.template.confirmation]
+subject = "Seu código de acesso à Horélia"
+content_path = "./supabase/templates/access-code.html"
+
+[auth.email.template.magic_link]
+subject = "Seu código de acesso à Horélia"
+content_path = "./supabase/templates/access-code.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
