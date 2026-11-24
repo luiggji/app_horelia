@@ -21,9 +21,9 @@ abstract final class HoreliaMotion {
   /// 1.3 s: one way of the bar under the splash (CLI-01), back and forth.
   static const Duration splashBar = Duration(milliseconds: 1300);
 
-  /// 700 ms: the splash opens from the system splash (the flower goes to its
-  /// place while the name and the bar appear).
-  static const Duration splashOpening = Duration(milliseconds: 700);
+  /// 900 ms: the entrance of the splash after the plain system splash (the
+  /// flower opens while the name and the bar appear).
+  static const Duration splashOpening = Duration(milliseconds: 900);
 
   /// 360 ms: the splash gives way to the first screen, which fades in.
   static const Duration screenFade = Duration(milliseconds: 360);

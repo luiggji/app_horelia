@@ -201,7 +201,7 @@ void main() {
 
   group('HoreliaMotion', () {
     test('has the proposed durations', () {
-      expect(HoreliaMotion.splashOpening.inMilliseconds, 700);
+      expect(HoreliaMotion.splashOpening.inMilliseconds, 900);
       expect(HoreliaMotion.screenFade.inMilliseconds, 360);
       expect(HoreliaMotion.tap.inMilliseconds, 120);
       expect(HoreliaMotion.stateChange.inMilliseconds, 200);
