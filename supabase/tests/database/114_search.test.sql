@@ -9,7 +9,7 @@
 -- only a service on evaluation.
 begin;
 
-select plan(59);
+select plan(67);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1e100000-0000-4000-8000-0000000000a1');
 
@@ -236,6 +236,25 @@ select throws_ok($$ select public.search_public_places(p_min_price_cents => 500,
   'P0001', 'invalid_filter', 'a minimum above the maximum');
 select throws_ok($$ select public.search_public_places(p_when => 'later') $$, 'P0001', 'invalid_filter', 'an unknown "when"');
 select throws_ok($$ select public.search_public_places(p_limit => 51) $$, 'P0001', 'invalid_filter', 'a page above 50');
+
+-- Crafted input is refused before any work (security review, findings 2
+-- and 10): no truncation, invalid_filter.
+select throws_ok($$ select public.search_public_places(repeat('cabelos ', 50)) $$,
+  'P0001', 'invalid_filter', 'a text over 200 characters');
+select throws_ok($$ select public.search_public_places(repeat('a', 200000)) $$,
+  'P0001', 'invalid_filter', 'one huge word');
+select throws_ok($$ select public.search_public_places('um dois tres quatro cinco seis sete oito nove') $$,
+  'P0001', 'invalid_filter', 'more than eight words');
+select lives_ok($$ select public.search_public_places('escova progressiva com hidratacao para cabelo cacheado longo') $$,
+  'eight words are accepted');
+select throws_ok($$ select public.suggest_public_search(repeat('es', 101)) $$,
+  'P0001', 'invalid_filter', 'the suggestions have the same cap');
+select throws_ok($$ select public.search_public_places(p_latitude => 95, p_longitude => -50) $$,
+  'P0001', 'invalid_filter', 'a latitude outside the globe');
+select throws_ok($$ select public.search_public_places(p_area_latitude => -23.3, p_area_longitude => 500, p_area_radius_m => 100) $$,
+  'P0001', 'invalid_filter', 'an area outside the globe');
+select throws_ok($$ select public.get_public_place('studio-bela-flor', -23.3, -190) $$,
+  'P0001', 'invalid_filter', 'the profile checks the position too');
 
 -- The empty search and the suggestions.
 select results_eq(

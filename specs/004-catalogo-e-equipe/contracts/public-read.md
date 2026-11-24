@@ -105,6 +105,11 @@ Regras:
 - **Erros**: `location_required` (`nearest`, ou distância, sem localização) e
   `invalid_filter` (distância fora da lista, preço negativo ou mínimo maior que o máximo,
   ordem ou `p_when` desconhecidos, página acima de 50, raio da área acima de 50 km).
+- **Entrada limitada** (revisão de segurança, achados 2 e 10): antes de qualquer trabalho,
+  `search_public_places`, `suggest_public_search` e `get_public_place` recusam com
+  `invalid_filter` um texto de mais de 200 caracteres, ou de mais de 100 caracteres e 8
+  palavras depois de dobrado, e coordenadas fora do globo. O texto nunca é cortado: o app
+  limita o campo de busca a 100 caracteres.
 
 ### `suggest_public_search(p_query text, p_latitude double precision default null, p_longitude double precision default null) returns jsonb`
 

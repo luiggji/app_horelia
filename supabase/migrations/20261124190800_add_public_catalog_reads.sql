@@ -173,6 +173,37 @@ as $$
   );
 $$;
 
+-- What anyone may send to the public reads, checked before any work, so a
+-- crafted call cannot burn the database (security review, finding 2): a
+-- text of at most 200 characters raw, 100 folded and 8 words; coordinates
+-- inside the globe. Anything else is refused with invalid_filter, never
+-- truncated (contracts/public-read.md).
+create function private.check_public_input(
+  p_query text,
+  p_latitude double precision,
+  p_longitude double precision
+)
+returns void
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  v_doc text;
+begin
+  if char_length(p_query) > 200 then
+    raise exception 'invalid_filter' using detail = 'query';
+  end if;
+  v_doc := private.search_doc(p_query);
+  if char_length(v_doc) > 100 or cardinality(string_to_array(v_doc, ' ')) > 8 then
+    raise exception 'invalid_filter' using detail = 'query';
+  end if;
+  if p_latitude not between -90 and 90 or p_longitude not between -180 and 180 then
+    raise exception 'invalid_filter' using detail = 'location';
+  end if;
+end;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- Shapes that repeat (public-read.md, "Formas que se repetem")
 -- ---------------------------------------------------------------------------
@@ -428,6 +459,7 @@ declare
   v_ref extensions.geography;
   v_today date;
 begin
+  perform private.check_public_input(null, p_latitude, p_longitude);
   select * into v_establishment from public.establishments e
   where e.slug = lower(btrim(p_slug)) and e.status = 'approved';
   if not found then
@@ -601,12 +633,15 @@ declare
   v_area extensions.geography;
   v_city public.cities;
   v_ref extensions.geography;
-  v_query text := private.search_doc(p_query);
+  v_query text;
   v_words text[];
   v_total int;
   v_places jsonb;
   v_alternatives jsonb := '[]'::jsonb;
 begin
+  perform private.check_public_input(p_query, p_latitude, p_longitude);
+  perform private.check_public_input(null, p_area_latitude, p_area_longitude);
+  v_query := private.search_doc(p_query);
   if p_max_distance_km is not null and p_max_distance_km not in (1, 3, 5, 10)
     or p_min_price_cents < 0 or p_max_price_cents < 0
     or p_min_price_cents > p_max_price_cents
@@ -779,11 +814,13 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_query text := private.search_doc(p_query);
+  v_query text;
   v_known boolean := p_latitude is not null and p_longitude is not null;
   v_client extensions.geography;
   v_ref extensions.geography;
 begin
+  perform private.check_public_input(p_query, p_latitude, p_longitude);
+  v_query := private.search_doc(p_query);
   if v_query is null or char_length(v_query) < 2 or private.is_vetoed_query(v_query) then
     return jsonb_build_object('service_types', '[]'::jsonb, 'places', '[]'::jsonb);
   end if;
