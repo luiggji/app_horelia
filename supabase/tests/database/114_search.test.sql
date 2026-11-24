@@ -11,6 +11,10 @@ begin;
 
 select plan(68);
 
+-- Only the salons of this scenario in the search: the ones of seed.sql (if
+-- loaded) leave it for this transaction.
+update public.establishments set listed = false where listed and id::text not like '1e100000-%';
+
 select tests.create_user('ana@a.test', 'Ana Dona', '1e100000-0000-4000-8000-0000000000a1');
 
 create function tests.place114(p_n int, p_name text, p_type_code text, p_service_name text default null)

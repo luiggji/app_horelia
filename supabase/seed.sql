@@ -82,3 +82,174 @@ where id in (
   '5eed0000-0000-4000-8000-0000000000e2',
   '5eed0000-0000-4000-8000-0000000000e3'
 );
+
+-- ---------------------------------------------------------------------------
+-- Spec 004 (catalog and team): the catalog of the four fictional salons,
+-- in the shape of the demonstration (data-model.md, "Seed"): services with
+-- variants and add-ons, the team, who does what, hours with a lunch break, a
+-- holiday the salon opens on, a closure and time off. No photos: the app
+-- shows the niche image and the initials. Written as postgres, straight into
+-- the tables; nothing of it reaches the cloud.
+-- ---------------------------------------------------------------------------
+
+-- An account for the import tool on the local stack: it signs in with the
+-- e-mail code that lands in Mailpit. It gets the admin role only when the
+-- developer runs, after the reset, the one-off command of spec 001:
+--   select private.bootstrap_platform_admin('admin.local@horelia.test');
+-- (seeding the role would change the counts the spec 001 tests make).
+insert into auth.users (
+  id, instance_id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+)
+values
+  ('5eed0000-0000-4000-8000-000000000005', '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'admin.local@horelia.test', now(),
+    '{"provider": "email", "providers": ["email"]}', '{"full_name": "Admin Local"}', now(), now());
+
+-- Plans (Q4), set by the admin.
+insert into public.subscriptions (establishment_id, plan_id, assigned_by)
+select x.e::uuid, p.id, '5eed0000-0000-4000-8000-000000000005'
+from (values
+  ('5eed0000-0000-4000-8000-0000000000e1', 'flor'),
+  ('5eed0000-0000-4000-8000-0000000000e2', 'botao'),
+  ('5eed0000-0000-4000-8000-0000000000e3', 'buque'),
+  ('5eed0000-0000-4000-8000-0000000000e4', 'flor')
+) as x (e, code)
+join public.plans p on p.code = x.code;
+
+-- The public profile (FR-030, FR-031).
+update public.establishments
+set description = 'Studio de cabelo e unhas no Centro, com hora marcada e café passado na hora.',
+  instagram_handle = 'studiobelaflor', amenities = '{wifi,coffee,accessible}', payment_methods = '{pix,card,cash}'
+where id = '5eed0000-0000-4000-8000-0000000000e1';
+update public.establishments
+set description = 'Design de sobrancelhas e cílios na sua casa, com todo o material.',
+  instagram_handle = 'espacodalia', payment_methods = '{pix,cash}', goes_to_client = true
+where id = '5eed0000-0000-4000-8000-0000000000e2';
+update public.establishments
+set description = 'Estética facial e corporal e massagem, num ateliê tranquilo.',
+  amenities = '{wifi,parking}', payment_methods = '{pix,card}'
+where id = '5eed0000-0000-4000-8000-0000000000e3';
+update public.establishments
+set payment_methods = '{pix,cash}'
+where id = '5eed0000-0000-4000-8000-0000000000e4';
+
+-- Hours of each salon (local time). Bela Flor stops for lunch.
+insert into public.business_hours (establishment_id, weekday, starts_at, ends_at)
+select '5eed0000-0000-4000-8000-0000000000e1'::uuid, d, r.s::time, r.e::time
+from generate_series(1, 5) as d, (values ('09:00', '12:00'), ('13:00', '19:00')) as r (s, e)
+union all select '5eed0000-0000-4000-8000-0000000000e1', 6, '09:00', '14:00'
+union all select '5eed0000-0000-4000-8000-0000000000e2', d, '08:00', '18:00' from generate_series(2, 6) as d
+union all select '5eed0000-0000-4000-8000-0000000000e3', d, '10:00', '19:00' from generate_series(1, 6) as d
+union all select '5eed0000-0000-4000-8000-0000000000e4', d, '09:00', '18:00' from generate_series(1, 6) as d;
+
+-- Bela Flor closes for Christmas and opens on the Consciência Negra day.
+insert into public.establishment_closures (establishment_id, starts_on, ends_on, note)
+values ('5eed0000-0000-4000-8000-0000000000e1', '2026-12-24', '2026-12-26', 'Recesso de Natal');
+insert into public.establishment_holiday_openings (establishment_id, holiday_id)
+select '5eed0000-0000-4000-8000-0000000000e1', h.id from public.holidays h where h.holiday_date = '2026-11-20';
+
+-- Services, in the order of each niche.
+insert into public.services (
+  id, establishment_id, niche_id, service_type_id, name, description, preparation_note,
+  price_mode, price_cents, duration_minutes, options_title, buffer_after_minutes,
+  maintenance_cycle_days, position
+)
+select x.id::uuid, x.e::uuid, t.niche_id, t.id, x.name, x.description, x.note,
+  x.mode::public.price_mode, x.price, x.minutes, x.options, x.buffer, x.cycle, x.position
+from (values
+  ('5eed0004-0000-4000-8000-000000000101', '5eed0000-0000-4000-8000-0000000000e1', 'cabelo-corte', 'Corte feminino',
+    'Corte com lavagem e finalização.', null, 'fixed', 9000::bigint, 60, null, 10, 60, 1),
+  ('5eed0004-0000-4000-8000-000000000102', '5eed0000-0000-4000-8000-0000000000e1', 'cabelo-escova', 'Escova modelada',
+    null, 'Venha com o cabelo lavado ou chegue 15 minutos antes.', 'from', 6000, 45, null, 0, null, 2),
+  ('5eed0004-0000-4000-8000-000000000103', '5eed0000-0000-4000-8000-0000000000e1', 'cabelo-coloracao', 'Coloração',
+    'Cor global com produtos sem amônia.', 'Não lave o cabelo no dia.', 'fixed', null, null, 'Escolha o comprimento', 15, 45, 3),
+  ('5eed0004-0000-4000-8000-000000000104', '5eed0000-0000-4000-8000-0000000000e1', 'cabelo-mechas-e-luzes', 'Mechas e luzes',
+    'O valor depende do comprimento e da técnica; a avaliação é no salão.', null, 'on_evaluation', null, 180, null, 15, 90, 4),
+  ('5eed0004-0000-4000-8000-000000000105', '5eed0000-0000-4000-8000-0000000000e1', 'unhas-manicure', 'Manicure',
+    null, null, 'fixed', 4000, 40, null, 0, 15, 1),
+  ('5eed0004-0000-4000-8000-000000000106', '5eed0000-0000-4000-8000-0000000000e1', 'unhas-esmaltacao-em-gel', 'Esmaltação em gel',
+    'Dura até três semanas.', null, 'fixed', 7000, 60, null, 0, 21, 2),
+  ('5eed0004-0000-4000-8000-000000000201', '5eed0000-0000-4000-8000-0000000000e2', 'sobrancelhas-design', 'Design de sobrancelha',
+    null, null, 'fixed', 5000, 40, null, 0, 20, 1),
+  ('5eed0004-0000-4000-8000-000000000202', '5eed0000-0000-4000-8000-0000000000e2', 'sobrancelhas-design-com-henna', 'Design com henna',
+    null, null, 'fixed', 6500, 50, null, 0, 20, 2),
+  ('5eed0004-0000-4000-8000-000000000203', '5eed0000-0000-4000-8000-0000000000e2', 'cilios-lash-lifting', 'Lash lifting',
+    'Curvatura natural por até oito semanas.', 'Venha sem rímel.', 'fixed', 12000, 60, null, 0, 45, 1),
+  ('5eed0004-0000-4000-8000-000000000301', '5eed0000-0000-4000-8000-0000000000e3', 'estetica-facial-limpeza-de-pele', 'Limpeza de pele',
+    null, 'Evite ácidos nos três dias anteriores.', 'fixed', 15000, 90, null, 15, 30, 1),
+  ('5eed0004-0000-4000-8000-000000000302', '5eed0000-0000-4000-8000-0000000000e3', 'estetica-corporal-drenagem-linfatica', 'Drenagem linfática',
+    null, null, 'fixed', 12000, 60, null, 10, null, 1),
+  ('5eed0004-0000-4000-8000-000000000303', '5eed0000-0000-4000-8000-0000000000e3', 'massagem-massagem-relaxante', 'Massagem relaxante',
+    null, null, 'fixed', 13000, 60, null, 10, null, 1),
+  ('5eed0004-0000-4000-8000-000000000401', '5eed0000-0000-4000-8000-0000000000e4', 'cabelo-corte', 'Corte',
+    null, null, 'fixed', 7000, 45, null, 0, 45, 1),
+  ('5eed0004-0000-4000-8000-000000000402', '5eed0000-0000-4000-8000-0000000000e4', 'unhas-pe-e-mao', 'Pé e mão',
+    null, null, 'fixed', 7000, 80, null, 0, 15, 1)
+) as x (id, e, code, name, description, note, mode, price, minutes, options, buffer, cycle, position)
+join public.service_types t on t.code = x.code;
+
+insert into public.service_variants (id, establishment_id, service_id, name, duration_minutes, price_cents, position)
+values
+  ('5eed0004-0000-4000-8000-000000001031', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-000000000103', 'Curto', 90, 15000, 1),
+  ('5eed0004-0000-4000-8000-000000001032', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-000000000103', 'Médio', 150, 22000, 2),
+  ('5eed0004-0000-4000-8000-000000001033', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-000000000103', 'Longo', 180, 26000, 3);
+insert into public.service_addons (id, establishment_id, service_id, name, duration_minutes, price_cents, position)
+values
+  ('5eed0004-0000-4000-8000-000000002031', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-000000000103', 'Hidratação', 20, 4000, 1),
+  ('5eed0004-0000-4000-8000-000000002051', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-000000000105', 'Spa das mãos', 15, 2000, 1);
+
+-- The team. The owners who attend have their record linked to their account
+-- (PER-04); the others have no login. Schedules are born from the hours.
+insert into public.staff_members (id, establishment_id, profile_id, display_name, role_short, role_long, bio, position)
+values
+  ('5eed0004-0000-4000-8000-00000000f101', '5eed0000-0000-4000-8000-0000000000e1', '5eed0000-0000-4000-8000-000000000001',
+    'Marina', 'Cabeleireira · cor e cachos', 'Cabeleireira, especialista em cor e cachos', 'Há doze anos no salão.', 1),
+  ('5eed0004-0000-4000-8000-00000000f102', '5eed0000-0000-4000-8000-0000000000e1', null,
+    'Carla', 'Manicure', 'Manicure e nail designer', null, 2),
+  ('5eed0004-0000-4000-8000-00000000f103', '5eed0000-0000-4000-8000-0000000000e1', null,
+    'Bia', 'Cabeleireira', null, null, 3),
+  ('5eed0004-0000-4000-8000-00000000f201', '5eed0000-0000-4000-8000-0000000000e2', '5eed0000-0000-4000-8000-000000000002',
+    'Dália', 'Sobrancelhas e cílios', 'Designer de sobrancelhas e lash designer', 'Atendo em casa, com hora marcada.', 1),
+  ('5eed0004-0000-4000-8000-00000000f301', '5eed0000-0000-4000-8000-0000000000e3', '5eed0000-0000-4000-8000-000000000003',
+    'Íris', 'Esteticista', 'Esteticista facial e corporal', null, 1),
+  ('5eed0004-0000-4000-8000-00000000f302', '5eed0000-0000-4000-8000-0000000000e3', null,
+    'Lu', 'Massoterapeuta', null, null, 2),
+  ('5eed0004-0000-4000-8000-00000000f401', '5eed0000-0000-4000-8000-0000000000e4', '5eed0000-0000-4000-8000-000000000004',
+    'Joana', 'Cabeleireira', null, null, 1),
+  ('5eed0004-0000-4000-8000-00000000f402', '5eed0000-0000-4000-8000-0000000000e4', null,
+    'Pri', 'Manicure', null, null, 2);
+
+insert into public.staff_services (establishment_id, staff_member_id, service_id)
+select s.establishment_id, x.staff::uuid, x.service::uuid
+from (values
+  ('5eed0004-0000-4000-8000-00000000f101', '5eed0004-0000-4000-8000-000000000101'),
+  ('5eed0004-0000-4000-8000-00000000f101', '5eed0004-0000-4000-8000-000000000103'),
+  ('5eed0004-0000-4000-8000-00000000f101', '5eed0004-0000-4000-8000-000000000104'),
+  ('5eed0004-0000-4000-8000-00000000f103', '5eed0004-0000-4000-8000-000000000101'),
+  ('5eed0004-0000-4000-8000-00000000f103', '5eed0004-0000-4000-8000-000000000102'),
+  ('5eed0004-0000-4000-8000-00000000f102', '5eed0004-0000-4000-8000-000000000105'),
+  ('5eed0004-0000-4000-8000-00000000f102', '5eed0004-0000-4000-8000-000000000106'),
+  ('5eed0004-0000-4000-8000-00000000f201', '5eed0004-0000-4000-8000-000000000201'),
+  ('5eed0004-0000-4000-8000-00000000f201', '5eed0004-0000-4000-8000-000000000202'),
+  ('5eed0004-0000-4000-8000-00000000f201', '5eed0004-0000-4000-8000-000000000203'),
+  ('5eed0004-0000-4000-8000-00000000f301', '5eed0004-0000-4000-8000-000000000301'),
+  ('5eed0004-0000-4000-8000-00000000f301', '5eed0004-0000-4000-8000-000000000302'),
+  ('5eed0004-0000-4000-8000-00000000f302', '5eed0004-0000-4000-8000-000000000303'),
+  ('5eed0004-0000-4000-8000-00000000f401', '5eed0004-0000-4000-8000-000000000401'),
+  ('5eed0004-0000-4000-8000-00000000f402', '5eed0004-0000-4000-8000-000000000402')
+) as x (staff, service)
+join public.staff_members s on s.id = x.staff::uuid;
+
+-- Bia works mornings only; Carla is on vacation at the turn of the year and
+-- Bia blocks an afternoon.
+delete from public.work_schedules where staff_member_id = '5eed0004-0000-4000-8000-00000000f103';
+insert into public.work_schedules (establishment_id, staff_member_id, weekday, starts_at, ends_at)
+select '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f103', d, '09:00', '12:00'
+from generate_series(1, 6) as d;
+insert into public.staff_time_off (establishment_id, staff_member_id, kind, starts_at, ends_at, all_day, reason, created_by)
+values
+  ('5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f102', 'vacation',
+    '2026-12-28 00:00-03', '2027-01-03 00:00-03', true, 'Férias', '5eed0000-0000-4000-8000-000000000001'),
+  ('5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f103', 'block',
+    '2026-12-04 13:00-03', '2026-12-04 19:00-03', false, 'Curso', '5eed0000-0000-4000-8000-000000000001');
