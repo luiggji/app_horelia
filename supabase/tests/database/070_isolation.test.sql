@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(52);
+select plan(56);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -379,6 +379,35 @@ select throws_ok(
   $$ select * from public.read_establishment_private('fa000000-0000-4000-8000-00000000000b') $$,
   '42501', null,
   'functions: support with access to A cannot read the private data of B'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 004: subscriptions (the plan of each salon)
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.set_plan('fa000000-0000-4000-8000-00000000000a', 'flor');
+select tests.set_plan('fa000000-0000-4000-8000-00000000000b', 'buque');
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select results_eq(
+  $$ select establishment_id from public.subscriptions $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'subscriptions: the owner of A reads only the plan of A'
+);
+select throws_ok(
+  $$ update public.subscriptions set plan_id = plan_id $$,
+  '42501', null,
+  'subscriptions: no direct write'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select results_eq(
+  $$ select establishment_id from public.subscriptions $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'subscriptions: support with access to A reads A and not B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select is_empty(
+  $$ select * from public.subscriptions $$,
+  'subscriptions: a deactivated membership reads nothing'
 );
 
 select * from finish();

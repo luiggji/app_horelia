@@ -438,6 +438,28 @@ exception
 end;
 $$;
 
+-- ---------------------------------------------------------------------------
+-- Spec 004 (catalog): scenario builders, written as `postgres` straight into
+-- the tables, like the ones above.
+-- ---------------------------------------------------------------------------
+
+-- The plan of an establishment, assigned by its owner (in the tests only).
+create or replace function tests.set_plan(p_establishment uuid, p_plan_code text)
+returns void
+language plpgsql
+as $$
+begin
+  insert into public.subscriptions (establishment_id, plan_id, assigned_by)
+  values (
+    p_establishment,
+    (select p.id from public.plans p where p.code = p_plan_code),
+    (select m.profile_id from public.memberships m
+     where m.establishment_id = p_establishment and m.role = 'owner' order by m.created_at limit 1)
+  )
+  on conflict (establishment_id) do update set plan_id = excluded.plan_id;
+end;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);
