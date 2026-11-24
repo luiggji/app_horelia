@@ -133,7 +133,7 @@ carregando (DS-01), vazio, sem internet, erro e sem permissão (DS-06).
 
 ### Sinais do Realtime (fase 6 do plano; não espera nada)
 
-- [ ] T014 [P] Criar `packages/horelia_data/lib/src/realtime/horelia_realtime.dart`: `HoreliaRealtime.watch(String topic)` devolve `Stream<void>` de um canal privado do Broadcast, renova o token do canal quando a sessão renova, emite um sinal ao reconectar e junta sinais seguidos em 300 ms; exportar em `packages/horelia_data/lib/horelia_data.dart` (bloco só); testes com canal falso em `packages/horelia_data/test/src/realtime/horelia_realtime_test.dart` (sinal, junção de 300 ms, reconexão, token renovado, cancelar a assinatura) (`feat(data): add the realtime signals helper`)
+- [x] T014 [P] Criar `packages/horelia_data/lib/src/realtime/horelia_realtime.dart`: `HoreliaRealtime.watch(String topic)` devolve `Stream<void>` de um canal privado do Broadcast, renova o token do canal quando a sessão renova, emite um sinal ao reconectar e junta sinais seguidos em 300 ms; exportar em `packages/horelia_data/lib/horelia_data.dart` (bloco só); testes com canal falso em `packages/horelia_data/test/src/realtime/horelia_realtime_test.dart` (sinal, junção de 300 ms, reconexão, token renovado, cancelar a assinatura) (`feat(data): add the realtime signals helper`)
 
 **Checkpoint**: decisões aceitas, códigos no `horelia_core`, pranchas aprovadas (ou na fila
 do dono) e o ajudante de sinais pronto.
