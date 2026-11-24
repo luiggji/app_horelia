@@ -15,13 +15,29 @@ só o nome de cada uma e onde ela fica.
 | Tamanho do código | Email → Email OTP Length | `otp_length` | 6 |
 | Validade do código | Email → Email OTP Expiration | `otp_expiry` | 600 |
 | Intervalo mínimo por e-mail | Email → Minimum interval between emails | `max_frequency` | `60s` (a contagem do app usa a mesma constante) |
-| Troca de e-mail com confirmação dupla | Email → Secure email change | `double_confirm_changes` | ligado (sem uso no app) |
+| Troca de e-mail com confirmação dupla | Email → Secure email change | `double_confirm_changes` | ligado (sem uso no app; a exclusão pressupõe, veja abaixo) |
 | Novas contas | Sign In → Allow new users to sign up | `[auth] enable_signup` | ligado |
 | Conta anônima | Sign In → Allow anonymous sign-ins | `enable_anonymous_sign_ins` | desligado |
 | Ligação manual de contas | Sign In → Allow manual linking | `enable_manual_linking` | desligado |
-| Telefone (SMS) | Providers → Phone | `[auth.sms] enabled` | desligado |
+| Telefone (SMS) | Providers → Phone | `[auth.sms] enabled` | desligado (a exclusão pressupõe, veja abaixo) |
 | Validade do token de acesso | Sessions (JWT expiry) | `jwt_expiry` | 3600 |
 | Rotação do token de renovação | Sessions | `enable_refresh_token_rotation` e `refresh_token_reuse_interval` | ligada, 10 s |
+
+### Dois ajustes que a exclusão pressupõe (revisão de segurança, 24/11/2026)
+
+A função do banco que libera a exclusão (`private.has_recent_email_code`, chamada por
+`delete_my_account`) aceita um token cujo `amr` tenha os métodos `otp`, `magiclink` ou
+`email/signup` de até 10 minutos. Por isso:
+
+- **Telefone (SMS) fica desligado.** O código por SMS também grava `otp` no token: com o
+  telefone ligado, um código recebido por SMS (num número que não é conferido, ADR-0011)
+  passaria a liberar a exclusão. Ligar o telefone um dia exige mudar antes essa função para
+  conferir o canal.
+- **"Secure email change" fica ligado.** Com ele, trocar o e-mail da conta exige confirmar
+  nos dois endereços; sem ele, quem tem a sessão aberta poderia trocar o e-mail para um
+  endereço dele e receber ali o código da exclusão.
+
+Os dois valores estão na tabela acima; o dono confere os dois no painel antes do beta.
 
 ## Auth: limites
 
