@@ -258,7 +258,7 @@ buscas do SC-007 no teste Dart do repositório.
 
 - [ ] T083 `supabase/seed.sql`: catálogo dos salões fictícios (serviços com opções e adicionais, equipe, quem faz o quê, horários, um feriado aberto, um fechamento, ausências, sem fotos) e a conta de admin de teste (`.test`); `chore(db): seed the demo catalog`
 - [ ] T084 [P] `supabase/tests/perf/catalog_volume.sql` (50 salões, 80 serviços e 20 profissionais por salão, 30 fotos de portfólio) e as medidas com `explain analyze` contra as metas de public-read.md
-- [ ] T085 [P] `docs/architecture/ARCHITECTURE.md` seções 6 (tabelas e colunas), 10 (`search_public_places`) e 11 (buckets e limites iguais); `supabase/README.md` (buckets, testes 100 a 116, importação, `reconcile`)
+- [X] T085 [P] `docs/architecture/ARCHITECTURE.md` seções 6 (tabelas e colunas), 10 (`search_public_places`) e 11 (buckets e limites iguais); `supabase/README.md` (buckets, testes 100 a 116, importação, `reconcile`)
 - [ ] T086 [P] Pedidos ao orquestrador: `CLAUDE.md` (ferramenta e comandos), `docs/ROADMAP.md`, `docs/product/decisions.md` (P1 a P8), spec 001 (`data-model.md`, `contracts/`), spec 002 (nota do FR-005), a tabela "O que muda nas interfaces" desta spec (as quatro entidades acrescentadas), `docs/engineering/chaves-e-segredos.md` (três chaves do Maps)
 - [ ] T087 `/security-review` e `anthropic-skills:supabase-security` com foco nas leituras públicas, nas políticas do Storage e na importação; achados viram tarefas nesta lista
 - [ ] T088 `/speckit-converge` contra o código e o roteiro do quickstart

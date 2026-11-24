@@ -300,7 +300,7 @@ erDiagram
   establishments ||--o{ support_access_grants : "acesso do suporte"
   profiles ||--o{ platform_roles : "admin, suporte"
   establishments ||--|| establishment_settings : "regras"
-  establishments ||--o{ establishment_niches : "atende"
+  establishments ||--o{ establishment_niches : "ordem das categorias"
   niches ||--o{ service_types : "agrupa"
   establishments ||--o{ services : "oferece"
   service_types ||--o{ services : "classifica"
@@ -311,6 +311,13 @@ erDiagram
   staff_members ||--o{ staff_services : "realiza"
   services ||--o{ staff_services : "por profissional"
   staff_members ||--o{ work_schedules : "jornada"
+  staff_members ||--o{ staff_time_off : "ausências"
+  establishments ||--o{ business_hours : "horário"
+  establishments ||--o{ establishment_closures : "fechamentos"
+  holidays ||--o{ establishment_holiday_openings : "abre no feriado"
+  establishments ||--o{ catalog_photos : "fotos"
+  catalog_photos ||--o| photo_authorizations : "declaração"
+  establishments ||--o{ catalog_imports : "importações"
   establishments ||--o{ clients : "fichas"
   profiles |o--o{ clients : "conta opcional"
   establishments ||--o{ appointments : "recebe"
@@ -334,19 +341,27 @@ erDiagram
 | `profiles` | `id` (= `auth.users.id` enquanto a conta existe, sem FK desde a spec 003), `full_name`, `phone_e164`, `terms_version`, `terms_accepted_at`, `privacy_version`, `privacy_accepted_at`, `deleted_at` | conta global, criada por trigger com a conta (spec 001); na exclusão, um trigger em `auth.users` anonimiza o perfil e preenche `deleted_at` (spec 003, ADR-0027). Tabelas da conta no `private`, sem acesso pela API: `legal_document_versions`, `data_copy_requests`, `account_deletions`, `deleted_account_access_logs` e, na fase Apple, `apple_credentials`; `cpf_hash`, `birth_date`, `avatar_path` e `attendance_score` entram com as specs que os usam |
 | `platform_roles` | `profile_id`, `role` (admin, support), `granted_by`, `revoked_at` | papéis da Horélia, à parte dos vínculos |
 | `organizations` | `name`, `owner_profile_id` | agrupa unidades (multiunidade: schema no MVP, telas depois) |
-| `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, endereço, `latitude`, `longitude`, `location geography(Point)` (gerada do ponto público), `whatsapp_e164`, `accent_color` (AA, 4,5:1, contra o off-white `#F8F5F2`), `tagline` (frase do salão), `logo_path`, `cover_path` | tenant; visitante lê só pelas funções de leitura pública |
+| `establishments` | `slug`, `name`, `kind` (salon, solo, studio, clinic, home_service), `status` (draft, pending_review, approved, suspended, closed), `listed`, `timezone`, endereço, `latitude`, `longitude`, `location geography(Point)` (gerada do ponto público; índice GIST), `whatsapp_e164`, `accent_color` (AA, 4,5:1, contra o off-white `#F8F5F2`), `tagline` (frase do salão), `logo_path` e `cover_path` (mantidos por trigger a partir de `catalog_photos`, spec 004), `description`, `instagram_handle`, `amenities`, `payment_methods`, `goes_to_client` ("vai até a cliente"), `initials` | tenant; visitante lê só pelas funções de leitura pública |
 | `establishments_private` | `document_type` (cpf, cnpj), `document_number`, `contact_email`, `contact_phone_e164` | 1 para 1; só a dona lê; admin e suporte por função que registra a leitura |
 | `memberships` | `profile_id`, `role` (owner, manager, professional), `status` (active, inactive) | um papel por pessoa por estabelecimento |
 | `invitations` | `role`, `email` ou `token_hash`, `status`, `expires_at` (7 dias), `accepted_by` | por e-mail (vale na hora) ou por link de uso único (a dona confirma) |
 | `support_access_grants` | `support_profile_id`, `reason`, `starts_at`, `expires_at` (até 60 min), `ended_at` | acesso de leitura do suporte |
 | `establishment_settings` | `min_advance_minutes`, `max_horizon_days`, `slot_step_minutes`, `default_buffer_minutes`, `free_cancel_hours`, `late_tolerance_minutes`, `max_future_bookings_per_client`, `accept_marketplace_clients`, `no_show_block_threshold` | EST-06 |
-| `business_hours`, `holidays` | dia da semana, faixas; feriados nacionais pré-carregados | |
-| `niches`, `service_types` | taxonomia da Horélia | gerida no admin |
-| `services` | `service_type_id`, `name`, `description`, `price_mode` (fixed, from, on_evaluation), `price_cents`, `duration_minutes`, `buffer_after_minutes`, `processing_gap` (P1), `requires_approval`, `deposit_rule`, `pre_care`, `after_care`, `maintenance_cycle_days` | CAT-02 |
-| `service_variants`, `service_addons` | preço e duração próprios | |
-| `staff_members` | `display_name`, `profile_id` (nulo se sem login), `agenda_owner_id`, `bio`, `active` | |
-| `staff_services` | `price_cents` e `duration_minutes` opcionais por profissional | CA02 |
-| `work_schedules` | turnos por dia, escala (semana A/B) | EQ02 |
+| `business_hours` | `weekday` (1 a 7, ISO), `starts_at`, `ends_at` (`time` local, até 24:00), sem sobreposição (exclusão) | dia sem faixa = fechado (spec 004) |
+| `holidays`, `establishment_holiday_openings` | `holiday_date`, `name`, `active`; o salão que abre no feriado | feriados da lei e a Sexta-feira Santa, 2026 a 2030 (spec 004, P4) |
+| `establishment_closures` | `starts_on`, `ends_on` (dias locais), `note` interna, `deleted_at` | recesso, feriado municipal |
+| `niches`, `service_types` | `code`, `name`, `position`, `active`; nos tipos, `synonyms`, `is_other`, `search_text` | taxonomia da Horélia, 15 nichos; só o admin muda |
+| `establishment_niches` | `niche_id`, `position` | só a ordem das categorias do salão (Q2a); os nichos saem dos serviços visíveis |
+| `cities` | `name`, `state`, `center geography(Point)`, `is_default` | cidade de referência da busca (Q10a) |
+| `services` | `niche_id` e `service_type_id` (chave composta com o tipo), `name`, `description`, `preparation_note`, `price_mode` (fixed, from, on_evaluation), `price_cents` e `duration_minutes` (nulos com opções), `options_title`, `buffer_after_minutes`, `maintenance_cycle_days`, `status` (active, paused, deleted), `position`, `taken_down_at`, `import_key` | CAT-02; `processing_gap`, `requires_approval`, `deposit_rule` e os cuidados ficam para as specs que os usam |
+| `service_variants`, `service_addons` | `name`, `duration_minutes`, `price_cents`, `position`, `deleted_at` (exclusão lógica: a agenda aponta para elas) | opções obrigatórias e adicionais |
+| `staff_members` | `display_name`, `profile_id` (nulo se sem login; uma conta por registro e por salão), `role_short`, `role_long`, `bio`, `active` (conta para o limite do plano), `position` | o dono da agenda unificada é `coalesce(profile_id, id)`, decidido pela spec 005 (ADR-0006) |
+| `staff_services` | profissional × serviço | sem preço nem duração por profissional no MVP (spec 004, Q3) |
+| `work_schedules` | `weekday`, `starts_at`, `ends_at`, sempre dentro do horário do salão (checagem adiada) | sem escala A e B no MVP (Q6a); nasce igual ao horário do salão |
+| `staff_time_off` | `kind` (day_off, vacation, block, other), `starts_at`, `ends_at` (UTC), `all_day`, `reason` interno, `deleted_at` | duas vivas nunca se cruzam; a spec 005 as espelha na agenda |
+| `catalog_photos` | `kind` (logo, cover, gallery, service, staff, portfolio), `path`, `width`, `height`, `byte_size`, `source_hash`, `description`, `title`, `tag`, `position`, `taken_down_at`, `deleted_at` | ADR-0028; limites iguais em todos os planos |
+| `photo_authorizations` | `photo_id`, `declared_by`, `recorded_by`, `source` (app, import), `statement_version` | declaração de autorização, nunca pública |
+| `catalog_imports` | `imported_by`, `file_name`, `document_hash`, `summary` | importações do beta (spec 004, US-025) |
 | `clients` | `profile_id` opcional, `name`, `phone_e164`, `tags`, `notes`, `no_show_count`, `blocked` | ficha no salão |
 | `appointments` | `client_id`, `status`, `source` (app, web, marketplace, walk_in), `policy_snapshot jsonb`, `hold_expires_at`, `total_cents`, `deposit_cents` | |
 | `appointment_items` | `service_id`, `variant_id`, `staff_member_id`, `starts_at`, `ends_at`, `price_cents` | sequência de serviços |
@@ -358,8 +373,8 @@ erDiagram
 | `favorites` | `target_type`, `target_id` | |
 | `waitlist_entries` | serviço, profissional opcional, janela desejada, `status` | AG11 |
 | `notification_jobs` | canal, modelo, agenda de envio, status | fila via `pgmq` |
-| `plans` | `code` (botao, flor, buque, jardim), `name`, `price_cents`, `max_active_staff` (nulo = ilimitado), `whatsapp_monthly_quota`, `features jsonb`, `stripe_price_id`, `active` | preços e limites editáveis no admin |
-| `subscriptions` | `plan_id`, `status` (trialing, active, past_due, suspended, canceled), `trial_ends_at`, `current_period_end`, `activation` (manual, stripe), `stripe_subscription_id` | um por estabelecimento |
+| `plans` | `code` (botao, flor, buque, jardim), `name`, `max_active_staff` (nulo = ilimitado), `position`, `active` (spec 004); `price_cents`, `whatsapp_monthly_quota`, `features jsonb` e `stripe_price_id` entram com a spec de assinatura | preços e limites editáveis no admin |
+| `subscriptions` | `plan_id`, `assigned_by` (spec 004); `status` (trialing, active, past_due, suspended, canceled), `trial_ends_at`, `current_period_end`, `activation` (manual, stripe) e `stripe_subscription_id` entram com a spec de assinatura | um por estabelecimento; sem linha vale o Botão |
 | `feature_flags` | recurso × plano × estabelecimento (liga e desliga) | pronto desde o MVP, usado depois |
 | `app_config` | versão mínima por app e plataforma | força atualização |
 | `audit_log` | estabelecimento, ator, condição (`actor_capacity`), ação, tabela, registro, antes/depois, motivo | só trigger; imutável para os papéis da API; documento mascarado (ADR-0025) |
@@ -497,21 +512,39 @@ sequenceDiagram
 
 ## 10. Busca e descoberta
 
-- RPC `search_establishments(query, lat, lng, radius_km, filters, sort)`.
-- Texto com `to_tsvector('portuguese', unaccent(...))` + `pg_trgm` para erros de digitação.
-- Distância com PostGIS (`ST_DWithin`). Ordem: relevância (distância, disponibilidade,
-  nota, confiabilidade); plano pago não muda a ordem orgânica.
-- Filtro "tem horário hoje" calculado só para a primeira página de resultados.
-- Motor dedicado (Typesense) só se o Postgres não der conta.
+Spec 004 (`specs/004-catalogo-e-equipe/contracts/public-read.md`):
+
+- RPC `search_public_places(p_query, p_latitude, p_longitude, p_max_distance_km,
+  p_min_price_cents, p_max_price_cents, p_goes_to_client, p_wheelchair_accessible,
+  p_open_now, p_when, p_sort, p_area_*, p_place_ids, p_limit, p_offset)`, mais
+  `suggest_public_search` (a partir de duas letras), `list_public_taxonomy` e as leituras do
+  perfil (`get_public_place`, `list_public_services`, `list_public_team`...). Todas
+  `security definer`, para `anon` e `authenticated`, com chaves fixas em `jsonb`.
+- Texto dobrado (minúsculas, `unaccent`); cada palavra bate por começo de palavra, por
+  trigramas (`pg_trgm`, cinco letras ou mais, um erro de digitação) ou pelo dicionário
+  `portuguese` (plural). Campos: nome e sinônimos dos tipos, nomes dos serviços visíveis,
+  nichos e nome do salão. Termos de harmonização e injetáveis não acham nada.
+- Distância com PostGIS até o ponto público (arredondado no `home_service`). A posição da
+  cliente chega arredondada a três casas, por `POST`, e nunca é guardada.
+- Relevância `0,6 × texto + 0,4 × proximidade`, com `proximidade = 1 / (1 + km / 3)`;
+  disponibilidade (spec 005) e nota (avaliações) entram como novos termos da soma. Plano
+  pago nunca muda a ordem orgânica.
+- Sem localização, a referência é a cidade padrão de `cities`.
+- Filtro "tem horário hoje" (`p_when`): aceito e ignorado até a spec 005.
+- Motor dedicado (Typesense) só se o Postgres não der conta (metas de p95 no contrato).
 
 ## 11. Mídia
 
 | Bucket | Conteúdo | Acesso |
 |---|---|---|
-| `public-media` | logo, capa, galeria, fotos de serviço, portfólio autorizado | leitura pública; escrita por membros via RLS em `storage.objects` |
-| `private-media` | antes e depois sem autorização pública, anexos de anamnese | URL assinada de curta duração |
+| `catalog-media` | logo, capa, galeria, foto do serviço, foto da profissional, portfólio autorizado, imagens dos nichos; caminho `<salão>/<área>/<uuid>.jpg` e a versão `.sm.jpg` | leitura pública pelo endereço (sem listagem); escrita pela dona, pela própria profissional em `staff/<id>/` e pelo admin, por políticas em `storage.objects`; sem `update` |
+| `catalog-held` | fotos que o admin tirou do ar, guardadas para devolver | só o admin |
+| `private-media` | antes e depois sem autorização pública, anexos de anamnese | URL assinada de curta duração (specs de ficha) |
 
-Compressão e miniatura no app antes do upload. Limites por plano (CAT-11).
+Duas versões de cada foto (até 2.048 px e até 800 px, JPEG), preparadas por quem envia;
+JPEG, PNG e WebP até 15 MB. Limites iguais em todos os planos (12 na galeria, 30 por
+portfólio, uma por serviço, uma por profissional, um logo e uma capa), e declaração de
+autorização na foto da profissional e do portfólio (ADR-0028).
 
 ## 12. Observabilidade
 

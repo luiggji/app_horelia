@@ -75,8 +75,38 @@ Sem Docker na máquina, os testes rodam no CI.
   - `tests.create_establishment`, `tests.complete_establishment`,
     `tests.set_establishment_status`, `tests.add_member`, `tests.add_platform_role`,
     `tests.add_support_access`, `tests.add_invitation`: montam o cenário direto nas
-    tabelas, como `postgres`.
+    tabelas, como `postgres`;
+  - do catálogo (spec 004): `tests.set_plan`, `tests.type_id`, `tests.add_service`,
+    `tests.add_staff`, `tests.add_staff_service` e `tests.complete_catalog` (o mínimo de
+    catálogo para o salão ser público e ir para análise: horário, um serviço feito por
+    uma profissional ativa, capa e cor).
 - Toda tabela com `establishment_id` tem a sua seção em `070_isolation.test.sql`.
+- Faixas: `000` a `070` da spec 001, `090` a `094` da spec 003, `100` a `116` da spec 004
+  (`100_taxonomy` a `116_import`), `120` a `132` da spec 005.
+- As políticas do Storage são provadas em `111_storage_policies` inserindo e apagando em
+  `storage.objects` com o papel da pessoa; o apagamento liga `storage.allow_delete_query`
+  na transação, a chave da proteção do Supabase contra apagar arquivo por SQL.
+
+## Catálogo (spec 004)
+
+- **Buckets**, criados pela migration `add_catalog_media`: `catalog-media` (público pelo
+  endereço, sem listagem para o visitante, sem sobrescrever) e `catalog-held` (privado,
+  só o admin), ambos com JPEG, PNG e WebP até 15 MB (ADR-0028).
+- **Escrita só por funções**: nenhuma tabela do catálogo aceita `insert`, `update` ou
+  `delete` direto; as regras ficam nas `private.apply_*`, chamadas pelas funções da dona e
+  pela importação. Visitante e cliente leem só pelas oito leituras públicas
+  (`list_public_taxonomy`, `search_public_places`, `suggest_public_search`,
+  `get_public_place`, `list_public_services`, `get_public_service`, `list_public_team`,
+  `get_public_staff_member`).
+- **Importação**: `admin_import_catalog` grava o documento da planilha tudo ou nada e
+  devolve todos os erros com aba e linha (`import_invalid`, com a lista no `detail`);
+  `admin_get_import_state` dá os ids e os SHA-256 do que já foi importado;
+  `admin_set_listed` liga "aparecer na busca" depois que a dona confirma. A ferramenta que
+  chama essas funções fica em `tools/catalog_import` (contracts/import.md da spec 004).
+- **Conferência** (`reconcile`, da ferramenta): o banco não move nem apaga arquivo do
+  Storage. Ao apagar, tirar do ar ou substituir uma foto, a função devolve os caminhos, e
+  a ferramenta apaga ou move os arquivos (cópia e apagamento: sem política de `update`, o
+  `move` do Storage não passa); `list_replaced_media` lista o que sobrou para limpar.
 
 ## Nuvem
 
