@@ -52,9 +52,13 @@ Página "V2 · Negócios beta" do canvas; fontes em `docs/design/fontes/claude-d
   como "11:00 a 12:30, ocupado em outro lugar"; a célula da semana como "Bianca, sáb, 28, 2
   horários, 3 de 9 h ocupadas. Abrir o dia". "Ao vivo" é uma região de estado; a linha do
   agora é lida como "Agora, 14:20".
-- **Fonte ampliada**: a peça do horário corta o nome com reticências e nunca cresce para
-  fora do seu tempo; com fonte 2,0, a segunda linha some e a etiqueta fica (o horário e o
-  serviço continuam no texto lido e no detalhe).
+- **Nenhum texto cortado com reticências** (regra do dono, `design-system.md` 5f): nome,
+  serviço e marca quebram para a linha de baixo e aparecem inteiros. A peça nunca cresce
+  para fora do seu tempo; quando o texto quebrado não cabe na altura, a peça mostra só as
+  linhas que cabem inteiras, nesta ordem: nome, serviço (com a hora), marca. O que ficou de
+  fora está no texto lido e no detalhe. Nunca aparece uma linha cortada pela metade.
+- **Fonte ampliada**: com fonte 2,0, a mesma regra: o nome quebra e fica inteiro, e as
+  linhas de baixo que não cabem saem inteiras.
 
 ### Textos (`design:ux-copy`)
 
@@ -116,8 +120,11 @@ lista do celular, altura mínima de 56.
   algo) para "Sem fechar", "Fora da jornada", "Profissional desativada" e "Serviço fora do
   ar"; neutra (o que aconteceu) para "Cancelou fora do prazo", "Remarcou fora do prazo",
   "Faltou", "Fechado sozinho" e "Conta excluída".
-- **Peça curta**: abaixo de 72 de altura, com marca, a etiqueta toma o lugar da segunda
-  linha; sem marca, nome e segunda linha.
+- **Texto inteiro, nunca reticências**: nome e serviço quebram em quantas linhas precisarem
+  ("09:30 · Design de / sobrancelhas"). Peça curta: abaixo de 72 de altura, com marca, a
+  etiqueta toma o lugar da segunda linha; sem marca, nome e segunda linha. Se ainda assim o
+  texto quebrado não couber, saem linhas inteiras de baixo para cima (marca, depois
+  serviço); o nome fica sempre. O widget mede o texto para decidir, em vez de recortar.
 - **Estados**: repouso; escolhido (painel aberto: borda 1,5 `raspberry` e `shadowAction`,
   em todas as peças do mesmo agendamento); foco (`focusRing`); desligado sem internet (as
   ações do detalhe, não a peça).
@@ -126,11 +133,19 @@ lista do celular, altura mínima de 56.
 
 Uma profissional num dia da semana.
 
-- **Conteúdo**: até 3 linhas "09:00 Fernanda L." (ponto de 6 na cor do salão; `taupe` no
-  passado e em "Ocupado"), "+2 horários" em `raspberry`, e embaixo a ocupação: barra de 4
-  (trilho `line`, preenchimento `plum`, `taupe` no passado) com "6 de 9 h ocupadas".
+- **Conteúdo**: até 3 linhas "09:00 Fernanda L." (marca de 14 à esquerda: ponto de 6 na cor
+  do salão, `taupe` no passado e em "Ocupado"), "+2 horários" em `raspberry`, e embaixo a
+  ocupação: barra de 4 (trilho `line`, preenchimento `plum`, `taupe` no passado) com "6 de
+  9 h ocupadas".
+- **Nome sempre na forma curta e inteiro**: primeiro nome e a inicial do sobrenome
+  ("Fernanda L.", "Tatiane S."), os dois sempre juntos na mesma linha, nunca com
+  reticências. A coluna do nome quebra para a linha de baixo se precisar; quando as linhas
+  quebradas não cabem na célula, a célula mostra menos horários e o "+N horários" conta os
+  que ficaram de fora. Na grade de 1280, a coluna das profissionais tem 168 e cada dia
+  cerca de 150, o que deixa "Fernanda L." numa linha só.
 - **Variantes**: dia de trabalho; passado (texto em `muted`); salão fechado e folga (hachura
-  com a etiqueta neutra "Fechado" ou "Folga"); com sem fechar (ícone de atenção na linha).
+  com a etiqueta neutra "Fechado" ou "Folga"); com sem fechar (o ícone de atenção ocupa o
+  lugar do ponto, sem empurrar o nome).
 - **Cabeçalho do dia** (parte da grade): "SEX" em sobrelinha e o número; hoje com o anel de
   1,5 em `plum`, como no calendário da CLI-31.
 - **Interação**: a célula inteira é um botão que abre o dia daquela profissional; foco com
