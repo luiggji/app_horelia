@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(23);
+select plan(25);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -11,6 +11,8 @@ select has_extension('pg_trgm', 'pg_trgm is installed');
 select has_extension('unaccent', 'unaccent is installed');
 select has_extension('pg_cron', 'pg_cron is installed');
 select has_extension('pgmq', 'pgmq is installed');
+-- Spec 003: pg_cron calls the account-cleanup function through pg_net.
+select has_extension('pg_net', 'pg_net is installed');
 
 -- Rule 2: every table in public and private has row level security.
 select is_empty(
@@ -99,6 +101,17 @@ select ok(
     and has_function_privilege('authenticated', 'public.get_account_deletion_summary()', 'execute')
     and has_function_privilege('authenticated', 'public.delete_my_account()', 'execute'),
   'the account functions of the app are granted to authenticated'
+);
+
+-- Spec 003: the queue of the account clean-up is for the Edge Function only.
+select ok(
+  has_function_privilege('service_role', 'public.claim_account_cleanups(int)', 'execute')
+    and has_function_privilege('service_role', 'public.finish_account_cleanup(uuid, text, text, text)', 'execute')
+    and not has_function_privilege('authenticated', 'public.claim_account_cleanups(int)', 'execute')
+    and not has_function_privilege('authenticated', 'public.finish_account_cleanup(uuid, text, text, text)', 'execute')
+    and not has_function_privilege('anon', 'public.claim_account_cleanups(int)', 'execute')
+    and not has_function_privilege('anon', 'public.finish_account_cleanup(uuid, text, text, text)', 'execute'),
+  'only the service role claims and finishes account clean-ups'
 );
 
 -- Development data (seed.sql) uses only fake contacts: reserved e-mail
