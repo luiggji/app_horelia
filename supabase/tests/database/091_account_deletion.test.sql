@@ -4,7 +4,7 @@
 -- scenario that produces them.
 begin;
 
-select plan(72);
+select plan(73);
 
 -- ---------------------------------------------------------------------------
 -- People and establishments
@@ -573,6 +573,11 @@ select throws_ok(
   $$ select private.erase_account('91000000-0000-4000-8000-000000000007', 'other') $$,
   'P0001', 'invalid_origin',
   'the origin is app or admin'
+);
+select throws_ok(
+  $$ select tests.create_user('outra@example.com', 'Outra Pessoa', '91000000-0000-4000-8000-000000000001') $$,
+  'P0001', 'account_deleted',
+  'a new login cannot take the id of a deleted profile (security review, item 6)'
 );
 select is_empty(
   $$ select conname from pg_constraint where conrelid = 'public.profiles'::regclass and contype = 'f' $$,

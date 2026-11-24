@@ -630,6 +630,38 @@ create trigger on_auth_user_soft_deleted
   when (old.deleted_at is null and new.deleted_at is not null)
   execute function private.handle_soft_deleted_user();
 
+-- A new login never takes over a deleted profile: the Auth server gives a
+-- new account a new id, but the admin API accepts an id, and the spec 001
+-- trigger would silently keep the anonymous profile (on conflict do nothing).
+-- Otherwise as in spec 001: copies the name Google or Apple sent when it
+-- fits the rule.
+create or replace function private.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_name text := nullif(
+    btrim(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', '')),
+    ''
+  );
+begin
+  if exists (
+    select 1 from public.profiles p where p.id = new.id and p.deleted_at is not null
+  ) then
+    raise exception 'account_deleted';
+  end if;
+  if v_name is not null and char_length(v_name) not between 2 and 120 then
+    v_name := null;
+  end if;
+  insert into public.profiles (id, full_name)
+  values (new.id, v_name)
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
 comment on table public.profiles is
   'Global account of a person (spec 001). Created by a trigger on auth.users; '
   'anonymised, never deleted, when the account is deleted (spec 003).';
