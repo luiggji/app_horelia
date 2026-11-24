@@ -144,7 +144,7 @@ revoke all on table private.data_copy_requests from anon, authenticated, service
 
 -- Records the request, or returns the one already open. Only for an account
 -- with the sign-up complete (name and phone), the only one that sees the
--- Privacy screen.
+-- Privacy screen: profile_incomplete otherwise, the code spec 005 also uses.
 create function public.request_data_copy()
 returns jsonb
 language plpgsql
@@ -169,7 +169,7 @@ begin
     raise exception 'account_deleted';
   end if;
   if v_profile.full_name is null or v_profile.phone_e164 is null then
-    raise exception 'forbidden' using errcode = '42501';
+    raise exception 'profile_incomplete';
   end if;
 
   select r.requested_at into v_requested_at
@@ -187,6 +187,19 @@ end;
 $$;
 
 grant execute on function public.request_data_copy() to authenticated;
+
+-- What the agenda keeps about the person (appointments, waiting list,
+-- notices) for the copy of the data. An empty object until spec 005, whose
+-- migration replaces this function (spec 005, research R20).
+create function private.export_agenda_data(p_profile_id uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select '{}'::jsonb;
+$$;
 
 -- What Horélia keeps about an account, as one JSON, for the owner to answer
 -- a request in the SQL Editor (research R21). No API role executes it. Each
@@ -273,7 +286,8 @@ begin
       )
       from private.data_copy_requests d
       where d.profile_id = p_profile_id
-    )
+    ),
+    'agenda', private.export_agenda_data(p_profile_id)
   )
   into v_result;
   return v_result;

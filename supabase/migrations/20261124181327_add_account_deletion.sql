@@ -166,6 +166,44 @@ $$;
 -- The deletion
 -- ---------------------------------------------------------------------------
 
+-- A closed establishment is read-only in every table that belongs to it
+-- (spec 001). The deletion of an account may still erase personal data
+-- there, in its own transaction, with the horelia.erasure mark: spec 005
+-- erases the note of her appointments, also in a closed establishment
+-- (spec 005, research R20). Inserts are always refused.
+create or replace function private.guard_establishment_open()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'UPDATE' and coalesce(current_setting('horelia.erasure', true), '') = 'on' then
+    return new;
+  end if;
+  if exists (
+    select 1 from public.establishments e
+    where e.id = new.establishment_id and e.status = 'closed'
+  ) then
+    raise exception 'establishment_closed';
+  end if;
+  return new;
+end;
+$$;
+
+-- How many upcoming appointments the deletion cancels, for the summary
+-- (FR-034). Zero until spec 005, whose migration replaces this function
+-- (spec 005, research R20).
+create function private.count_upcoming_appointments(p_profile_id uuid)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select 0;
+$$;
+
 -- An IP as the Auth server logs it (text, sometimes empty), or null.
 create function private.try_inet(p_value text)
 returns inet
@@ -287,6 +325,10 @@ begin
     raise exception 'sole_owner' using detail = array_to_string(v_blocking, ',');
   end if;
 
+  -- From here to the end, the writes are the deletion's own: the guards of
+  -- closed establishments and of deleted profiles let them through.
+  perform set_config('horelia.erasure', 'on', true);
+
   -- 2. Drafts where she is the only owner are closed (P1).
   select array_agg(s.establishment_id)
   into v_drafts
@@ -315,7 +357,6 @@ begin
   -- no membership is born for the anonymous profile; every invitation with
   -- her e-mail, or accepted by her, loses the e-mail; pending ones are
   -- cancelled.
-  perform set_config('horelia.erasure', 'on', true);
   update public.invitations i
   set status = 'cancelled'
   where i.accepted_by = p_profile_id and i.status = 'awaiting_confirmation';
@@ -449,8 +490,7 @@ begin
 
   return jsonb_build_object(
     'first_name', nullif(split_part(coalesce(v_profile.full_name, ''), ' ', 1), ''),
-    -- The booking spec adds the count of upcoming appointments.
-    'upcoming_appointments', 0,
+    'upcoming_appointments', private.count_upcoming_appointments(v_uid),
     'blocking_establishments', (
       select coalesce(jsonb_agg(s.name order by s.name, s.establishment_id), '[]'::jsonb)
       from private.sole_owner_establishments(v_uid) s

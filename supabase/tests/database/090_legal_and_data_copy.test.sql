@@ -3,7 +3,7 @@
 -- research R21).
 begin;
 
-select plan(20);
+select plan(22);
 
 select tests.create_user('ana@example.com', 'Ana Souza', '90000000-0000-4000-8000-000000000001');
 select tests.create_user('bia@example.com', null, '90000000-0000-4000-8000-000000000002');
@@ -93,8 +93,8 @@ select throws_ok(
 select tests.act_as('90000000-0000-4000-8000-000000000002');
 select throws_ok(
   $$ select public.request_data_copy() $$,
-  '42501',
-  null,
+  'P0001',
+  'profile_incomplete',
   'an account without name and phone cannot ask for a copy'
 );
 
@@ -146,6 +146,17 @@ select is(
   jsonb_array_length(private.account_data_export('90000000-0000-4000-8000-000000000001') -> 'data_copy_requests'),
   1,
   'and the requests'
+);
+select is(
+  private.account_data_export('90000000-0000-4000-8000-000000000001') -> 'agenda',
+  '{}'::jsonb,
+  'the agenda part of the copy is empty until spec 005'
+);
+select ok(
+  private.export_agenda_data('90000000-0000-4000-8000-000000000001') = '{}'::jsonb
+    and not has_function_privilege('authenticated', 'private.export_agenda_data(uuid)', 'execute')
+    and not has_function_privilege('anon', 'private.export_agenda_data(uuid)', 'execute'),
+  'the agenda stub answers an empty object and no API role runs it'
 );
 select ok(
   not has_function_privilege('authenticated', 'private.account_data_export(uuid)', 'execute')

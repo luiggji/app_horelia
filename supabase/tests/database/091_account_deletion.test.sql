@@ -4,7 +4,7 @@
 -- scenario that produces them.
 begin;
 
-select plan(54);
+select plan(57);
 
 -- ---------------------------------------------------------------------------
 -- People and establishments
@@ -455,6 +455,26 @@ select throws_ok(
   'P0001', 'establishment_closed',
   'outside a deletion, a closed establishment stays read-only'
 );
+
+select ok(
+  private.count_upcoming_appointments('91000000-0000-4000-8000-000000000007') = 0
+    and not has_function_privilege('authenticated', 'private.count_upcoming_appointments(uuid)', 'execute')
+    and not has_function_privilege('anon', 'private.count_upcoming_appointments(uuid)', 'execute'),
+  'the upcoming appointments stub answers 0 and no API role runs it'
+);
+select throws_ok(
+  $$ update public.establishments_private set contact_email = null
+     where establishment_id = '91a00000-0000-4000-8000-000000000010' $$,
+  'P0001', 'establishment_closed',
+  'the data of a closed establishment are read-only'
+);
+select set_config('horelia.erasure', 'on', true);
+select lives_ok(
+  $$ update public.establishments_private set contact_email = null
+     where establishment_id = '91a00000-0000-4000-8000-000000000010' $$,
+  'but the deletion''s own transaction may erase personal data there (spec 005)'
+);
+select set_config('horelia.erasure', '', true);
 
 select tests.act_as_anon();
 select throws_ok(
