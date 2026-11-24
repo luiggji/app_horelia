@@ -25,7 +25,7 @@ enum DemoScenario {
 
 /// Who is using the demonstration.
 enum DemoSession {
-  /// Nobody yet: the app opens on the welcome screens.
+  /// Nobody yet: the app opens on the entry screen.
   none,
 
   /// "Continuar como convidada".

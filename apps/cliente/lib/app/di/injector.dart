@@ -10,7 +10,6 @@ import 'package:horelia_cliente/features/establishment/establishment_di.dart';
 import 'package:horelia_cliente/features/favorites/favorites_di.dart';
 import 'package:horelia_cliente/features/home/home_di.dart';
 import 'package:horelia_cliente/features/notifications/notifications_di.dart';
-import 'package:horelia_cliente/features/onboarding/onboarding_di.dart';
 import 'package:horelia_cliente/features/permissions/permissions_di.dart';
 import 'package:horelia_cliente/features/profile/profile_di.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
@@ -39,7 +38,6 @@ void configureDependencies({
       dispose: (controller) => controller.dispose(),
     );
   registerAuthFeature(locator);
-  registerOnboardingFeature(locator);
   registerFavoritesFeature(locator);
   registerNotificationsFeature(locator);
   registerProfileFeature(locator);

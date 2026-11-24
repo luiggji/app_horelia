@@ -66,7 +66,7 @@ class _DeleteAccountContentState extends State<DeleteAccountContent> {
     final l10n = AppLocalizations.of(context);
     return BlocConsumer<DeleteAccountViewModel, DeleteAccountState>(
       listener: (context, state) {
-        if (state is DeleteAccountDeleted) const WelcomeRoute().go(context);
+        if (state is DeleteAccountDeleted) const SignInRoute().go(context);
       },
       builder: (context, state) {
         final viewModel = context.read<DeleteAccountViewModel>();

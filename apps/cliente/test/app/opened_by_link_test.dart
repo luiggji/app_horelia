@@ -14,6 +14,7 @@ import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointment_detail_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/email_sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
 import 'package:horelia_cliente/features/booking/ui/views/booking_view.dart';
@@ -258,6 +259,7 @@ void main() {
 
     /// Signs in with the code, and fills the sign-up of a new account.
     Future<void> signIn(WidgetTester tester) async {
+      await tap(tester, find.text(l10n.signInEmail));
       await tester.enterText(field(l10n.emailLabel), DemoData.email);
       await tap(tester, find.text(l10n.signInSendCode));
       await tester.enterText(
@@ -280,6 +282,7 @@ void main() {
     void expectLoadedSignedIn() {
       expect(demo().session.value, DemoSession.signedIn);
       expect(find.byType(SignInView, skipOffstage: false), findsNothing);
+      expect(find.byType(EmailSignInView, skipOffstage: false), findsNothing);
       expect(find.byType(AccountOnlyView), findsNothing);
       expect(find.text(l10n.accountOnlyTitle), findsNothing);
     }

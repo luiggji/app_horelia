@@ -130,16 +130,18 @@ void main() {
     });
   }
 
-  testWidgets('"trocar e-mail" and back return to the sign-in', (tester) async {
+  testWidgets('"trocar e-mail" and back return to the e-mail step', (
+    tester,
+  ) async {
     final router = await tester.pumpRouted(CodeView(email: email));
     await tester.tap(find.text(l10n.codeChangeEmail));
     await tester.pumpAndSettle();
-    expect(router.uri.path, '/sign-in');
+    expect(router.uri.path, '/sign-in/email');
 
     router.go('/start');
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(l10n.back));
     await tester.pumpAndSettle();
-    expect(router.uri.path, '/sign-in');
+    expect(router.uri.path, '/sign-in/email');
   });
 }

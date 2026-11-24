@@ -111,6 +111,7 @@ void main() {
   /// straight back, with no permission screens.
   Future<void> createAccount(WidgetTester tester) async {
     expect(find.byType(SignInView), findsOneWidget);
+    await tap(tester, find.text(l10n.signInEmail));
     await tester.enterText(field(l10n.emailLabel), DemoData.email);
     await tap(tester, find.text(l10n.signInSendCode));
     await tester.enterText(codeField(), DemoData.signInCode);

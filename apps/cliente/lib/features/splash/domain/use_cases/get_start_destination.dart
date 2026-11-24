@@ -3,7 +3,7 @@ import 'package:horelia_cliente/features/auth/domain/repositories/auth_repositor
 import 'package:horelia_cliente/features/splash/domain/entities/start_destination.dart';
 import 'package:horelia_core/horelia_core.dart';
 
-/// Decides where the app goes after the splash: the welcome screens when
+/// Decides where the app goes after the splash: the entry screen when
 /// nobody is using it yet, Início for a guest or a signed-in client.
 class GetStartDestination {
   const GetStartDestination(this._auth);
@@ -13,7 +13,7 @@ class GetStartDestination {
   Future<Result<StartDestination>> call() async =>
       (await _auth.currentSession()).map(
         (session) => switch (session) {
-          AuthSession.none => StartDestination.welcome,
+          AuthSession.none => StartDestination.entry,
           AuthSession.guest || AuthSession.signedIn => StartDestination.home,
         },
       );

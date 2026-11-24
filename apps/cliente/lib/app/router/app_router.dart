@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horelia_cliente/app/router/entry_flow.dart';
 import 'package:horelia_cliente/app/shell/app_shell.dart';
 import 'package:horelia_cliente/app/shell/not_found_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
@@ -11,6 +12,7 @@ import 'package:horelia_cliente/features/appointments/ui/views/reminder_view.dar
 import 'package:horelia_cliente/features/appointments/ui/views/reschedule_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/code_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/email_sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
 import 'package:horelia_cliente/features/booking/ui/views/booking_done_view.dart';
@@ -32,7 +34,6 @@ import 'package:horelia_cliente/features/notifications/domain/entities/notificat
 import 'package:horelia_cliente/features/notifications/ui/views/notification_preferences_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notifications_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/reminder_lead_view.dart';
-import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/account_view.dart';
@@ -85,22 +86,16 @@ class SplashRoute extends GoRouteData with $SplashRoute {
   Widget build(BuildContext context, GoRouterState state) => const SplashView();
 }
 
-@TypedGoRoute<WelcomeRoute>(path: '/welcome')
-class WelcomeRoute extends GoRouteData with $WelcomeRoute {
-  const WelcomeRoute();
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      fadePage(context, state, const WelcomeView());
-}
-
 /// A screen that fades in over the one before it. It is how the splash gives
-/// way to the first screen (boas-vindas or the tabs), instead of the screen
-/// sliding in. Instant with reduced motion.
+/// way to the first screen (the entry screen or the tabs), instead of the
+/// screen sliding in. Instant with reduced motion.
 Page<void> fadePage(BuildContext context, GoRouterState state, Widget child) {
   final duration = HoreliaMotion.of(context, HoreliaMotion.screenFade);
   return CustomTransitionPage<void>(
     key: state.pageKey,
+    // Named by its path, as go_router names its own pages, so the entry
+    // flow knows its steps (`entry_flow.dart`).
+    name: state.path,
     transitionDuration: duration,
     reverseTransitionDuration: duration,
     transitionsBuilder: (context, animation, secondaryAnimation, child) =>
@@ -112,19 +107,42 @@ Page<void> fadePage(BuildContext context, GoRouterState state, Widget child) {
   );
 }
 
+/// The entry screen (CLI-03). On a first opening, after the splash, or after
+/// signing out it is the only screen and fades in; opened over another screen
+/// (something asked a guest for an account), it comes in as any other screen.
 @TypedGoRoute<SignInRoute>(
   path: '/sign-in',
-  routes: [TypedGoRoute<CodeRoute>(path: 'code')],
+  routes: [
+    TypedGoRoute<EmailRoute>(path: 'email'),
+    TypedGoRoute<CodeRoute>(path: 'code'),
+  ],
 )
 class SignInRoute extends GoRouteData with $SignInRoute {
   const SignInRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const SignInView();
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      entryHasCaller(context)
+      ? MaterialPage<void>(
+          key: state.pageKey,
+          name: state.path,
+          child: const SignInView(),
+        )
+      : fadePage(context, state, const SignInView());
+}
+
+/// The e-mail step of the entry (`/sign-in/email`): the field and "Receber
+/// código".
+class EmailRoute extends GoRouteData with $EmailRoute {
+  const EmailRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const EmailSignInView();
 }
 
 /// The code sent to [email] (`/sign-in/code?email=`). A link with an invalid
-/// e-mail opens the sign-in instead.
+/// e-mail opens the e-mail step instead.
 class CodeRoute extends GoRouteData with $CodeRoute {
   const CodeRoute({required this.email});
 
@@ -134,7 +152,7 @@ class CodeRoute extends GoRouteData with $CodeRoute {
   Widget build(BuildContext context, GoRouterState state) =>
       switch (EmailAddress.parse(email)) {
         Success(:final value) => CodeView(email: value),
-        Failure() => const SignInView(),
+        Failure() => const EmailSignInView(),
       };
 }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
@@ -168,4 +170,50 @@ void main() {
       SignInState.initial(lastMethod: SignInMethod.emailCode),
     ],
   );
+
+  group('continuar como convidada', () {
+    blocTest<SignInViewModel, SignInState>(
+      'starts the guest session, keeping the last method',
+      setUp: () =>
+          when(() => auth.continueAsGuest())
+              .thenAnswer((_) async => const Success(null)),
+      build: build,
+      seed: () => const SignInState.initial(lastMethod: SignInMethod.apple),
+      act: (viewModel) => viewModel.continueAsGuest(),
+      expect: () => const [
+        SignInState.loading(
+          busy: SignInBusy.guest,
+          lastMethod: SignInMethod.apple,
+        ),
+        SignInState.guest(lastMethod: SignInMethod.apple),
+      ],
+    );
+
+    blocTest<SignInViewModel, SignInState>(
+      'shows why the guest session did not start',
+      setUp: () =>
+          when(() => auth.continueAsGuest())
+              .thenAnswer((_) async => const Failure(NetworkFailure())),
+      build: build,
+      act: (viewModel) => viewModel.continueAsGuest(),
+      expect: () => const [
+        SignInState.loading(busy: SignInBusy.guest),
+        SignInState.failure(failure: NetworkFailure()),
+      ],
+    );
+
+    blocTest<SignInViewModel, SignInState>(
+      'does nothing once the screen is gone',
+      setUp: () =>
+          when(() => auth.continueAsGuest())
+              .thenAnswer((_) async => const Success(null)),
+      build: build,
+      act: (viewModel) {
+        final pending = viewModel.continueAsGuest();
+        unawaited(viewModel.close());
+        return pending;
+      },
+      expect: () => const [SignInState.loading(busy: SignInBusy.guest)],
+    );
+  });
 }

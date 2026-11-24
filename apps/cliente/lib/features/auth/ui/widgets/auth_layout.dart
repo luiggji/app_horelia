@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
-/// The frame of the sign-in, code and sign-up screens (CLI-03 to CLI-05):
+/// The frame of the e-mail, code and sign-up steps (CLI-03 to CLI-05):
 /// the glow in the top corner, the back button, and the content with 24 on
 /// the sides. [children] may hold a `Spacer` to push something to the bottom;
 /// with large text the whole column scrolls. [bottom] stays fixed below it,
@@ -15,7 +15,8 @@ class AuthLayout extends StatelessWidget {
     super.key,
   });
 
-  final VoidCallback onBack;
+  /// Null turns the back button off, while an action is on its way.
+  final VoidCallback? onBack;
   final List<Widget> children;
   final Widget? bottom;
 

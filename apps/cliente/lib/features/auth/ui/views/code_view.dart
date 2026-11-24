@@ -72,9 +72,8 @@ class _CodeContentState extends State<CodeContent> {
         final viewModel = context.read<CodeViewModel>();
         final wrong = state is CodeWrong;
         return AuthLayout(
-          onBack: () => context.canPop()
-              ? context.pop()
-              : const SignInRoute().go(context),
+          onBack: () =>
+              context.canPop() ? context.pop() : const EmailRoute().go(context),
           children: [
             const Align(
               alignment: AlignmentDirectional.centerStart,
@@ -102,7 +101,7 @@ class _CodeContentState extends State<CodeContent> {
                 label: l10n.codeChangeEmail,
                 onPressed: () => context.canPop()
                     ? context.pop()
-                    : const SignInRoute().go(context),
+                    : const EmailRoute().go(context),
               ),
             ),
             const SizedBox(height: HoreliaSpacing.s12),

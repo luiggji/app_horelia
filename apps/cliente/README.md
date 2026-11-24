@@ -55,9 +55,10 @@ de todas as telas; dá para arrastá-lo para fora do caminho. Ele abre uma folha
 
 ### Roteiro
 
-1. **Entrada.** Splash, três telas de boas-vindas, "Entrar ou criar conta". Google e
-   Apple entram direto; por e-mail, o código é sempre `123456` (qualquer outro mostra o
-   erro). Na primeira vez vem o cadastro (nome e celular com WhatsApp) e os pedidos de
+1. **Entrada.** Splash e a tela de entrar (prancha F3: a foto com "Seu tempo também é
+   beleza." e a folha com as formas de entrar). Google e Apple (só no iPhone) entram
+   direto; "Continuar com e-mail" abre o campo do e-mail, e o código é sempre `123456`
+   (qualquer outro mostra o erro). Na primeira vez vem o cadastro (nome e celular com WhatsApp) e os pedidos de
    localização e notificações. "Continuar como convidada" pula tudo isso.
 2. **Início.** Saudação, o próximo horário, os nichos e os lugares perto. A convidada
    vê o Início sem os dados da conta (CLI-11).

@@ -8,7 +8,6 @@ part of 'app_router.dart';
 
 List<RouteBase> get $appRoutes => [
   $splashRoute,
-  $welcomeRoute,
   $signInRoute,
   $signUpRoute,
   $permissionRoute,
@@ -62,17 +61,29 @@ mixin $SplashRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $welcomeRoute => GoRouteData.$route(
-  path: '/welcome',
+RouteBase get $signInRoute => GoRouteData.$route(
+  path: '/sign-in',
   hasOverriddenOnExit: false,
-  factory: $WelcomeRoute._fromState,
+  factory: $SignInRoute._fromState,
+  routes: [
+    GoRouteData.$route(
+      path: 'email',
+      hasOverriddenOnExit: false,
+      factory: $EmailRoute._fromState,
+    ),
+    GoRouteData.$route(
+      path: 'code',
+      hasOverriddenOnExit: false,
+      factory: $CodeRoute._fromState,
+    ),
+  ],
 );
 
-mixin $WelcomeRoute on GoRouteData {
-  static WelcomeRoute _fromState(GoRouterState state) => const WelcomeRoute();
+mixin $SignInRoute on GoRouteData {
+  static SignInRoute _fromState(GoRouterState state) => const SignInRoute();
 
   @override
-  String get location => GoRouteData.$location('/welcome');
+  String get location => GoRouteData.$location('/sign-in');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -88,24 +99,11 @@ mixin $WelcomeRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $signInRoute => GoRouteData.$route(
-  path: '/sign-in',
-  hasOverriddenOnExit: false,
-  factory: $SignInRoute._fromState,
-  routes: [
-    GoRouteData.$route(
-      path: 'code',
-      hasOverriddenOnExit: false,
-      factory: $CodeRoute._fromState,
-    ),
-  ],
-);
-
-mixin $SignInRoute on GoRouteData {
-  static SignInRoute _fromState(GoRouterState state) => const SignInRoute();
+mixin $EmailRoute on GoRouteData {
+  static EmailRoute _fromState(GoRouterState state) => const EmailRoute();
 
   @override
-  String get location => GoRouteData.$location('/sign-in');
+  String get location => GoRouteData.$location('/sign-in/email');
 
   @override
   void go(BuildContext context) => context.go(location);

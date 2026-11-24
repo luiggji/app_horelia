@@ -16,11 +16,11 @@ void main() {
   void session(Result<AuthSession> result) =>
       when(() => auth.currentSession()).thenAnswer((_) async => result);
 
-  test('opens the welcome screens when nobody is in yet', () async {
+  test('opens the entry screen when nobody is in yet', () async {
     session(const Success(AuthSession.none));
     expect(
       await GetStartDestination(auth)(),
-      const Success(StartDestination.welcome),
+      const Success(StartDestination.entry),
     );
   });
 

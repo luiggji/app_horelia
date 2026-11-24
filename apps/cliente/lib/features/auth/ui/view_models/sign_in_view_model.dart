@@ -3,8 +3,8 @@ import 'package:horelia_cliente/features/auth/domain/repositories/auth_repositor
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
-/// The sign-in screen (CLI-03): Google, Apple (iPhone only) or the code by
-/// e-mail (ADR-0011).
+/// The entry screen (CLI-03) and its e-mail step: Google, Apple (iPhone
+/// only), the code by e-mail (ADR-0011) or going on as a guest.
 class SignInViewModel extends Cubit<SignInState> {
   SignInViewModel(this._auth) : super(const SignInState.initial());
 
@@ -39,6 +39,22 @@ class SignInViewModel extends Cubit<SignInState> {
         needsProfile: value,
         lastMethod: last,
       ),
+      Failure(:final failure) => SignInState.failure(
+        failure: failure,
+        lastMethod: last,
+      ),
+    });
+  }
+
+  /// "Continuar como convidada": browses without an account, which is asked
+  /// only to book, save and review.
+  Future<void> continueAsGuest() async {
+    final last = state.lastMethod;
+    emit(SignInState.loading(busy: SignInBusy.guest, lastMethod: last));
+    final result = await _auth.continueAsGuest();
+    if (isClosed) return;
+    emit(switch (result) {
+      Success() => SignInState.guest(lastMethod: last),
       Failure(:final failure) => SignInState.failure(
         failure: failure,
         lastMethod: last,

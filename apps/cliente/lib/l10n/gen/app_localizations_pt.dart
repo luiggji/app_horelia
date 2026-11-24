@@ -118,45 +118,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get demoRestartHint =>
-      'Apaga o que foi feito e abre como num celular novo: splash, boas-vindas e entrada.';
+      'Apaga o que foi feito e abre como num celular novo: splash e tela de entrada.';
 
   @override
-  String get welcomeTitle1 => 'Agende. Cuide. Viva a sua melhor versão.';
+  String get entryTitle => 'Seu tempo\ntambém é beleza.';
 
   @override
-  String get welcomeBody1 =>
-      'Encontre profissionais de confiança perto de você e agende em poucos toques.';
+  String get entrySubtitle => 'Veja os horários livres e marque na hora.';
 
   @override
-  String get welcomePhoto1 =>
-      'Mulher de cabelos cacheados sorrindo num salão claro';
+  String get entryPhoto =>
+      'Mulher jovem de cabelo castanho liso e comprido, sorrindo de perto num salão de parede rosada';
 
   @override
-  String get welcomeTitle2 => 'Seu tempo também é beleza.';
-
-  @override
-  String get welcomeBody2 =>
-      'Veja os horários livres e marque na hora, sem ligar e sem esperar resposta.';
-
-  @override
-  String get welcomePhoto2 =>
-      'Mulher de roupão, sorrindo e cuidando da pele num ambiente claro';
-
-  @override
-  String get welcomeTitle3 => 'Mãos de confiança, pertinho de você.';
-
-  @override
-  String get welcomeBody3 =>
-      'Conheça o trabalho, os preços e as avaliações de quem já foi antes de escolher.';
-
-  @override
-  String get welcomePhoto3 =>
-      'Profissional de cabelos cacheados sorrindo no salão';
-
-  @override
-  String welcomeStep(int current, int total) {
-    return 'Foto $current de $total';
-  }
+  String get entryHeading => 'Entre ou crie sua conta em segundos';
 
   @override
   String get signInOrCreate => 'Entrar ou criar conta';
@@ -165,23 +140,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get continueAsGuest => 'Continuar como convidada';
 
   @override
-  String get signInTitle => 'Bem-vinda à Horélia';
-
-  @override
-  String get signInSubtitle =>
-      'Entre em segundos. Se for a sua primeira vez, a conta é criada na hora.';
-
-  @override
   String get signInGoogle => 'Continuar com Google';
 
   @override
   String get signInApple => 'Continuar com Apple';
 
   @override
+  String get signInEmail => 'Continuar com e-mail';
+
+  @override
   String get signInLastUsed => 'Último acesso';
 
   @override
-  String get signInOrEmail => 'ou com o seu e-mail';
+  String get emailTitle => 'Entrar com e-mail';
+
+  @override
+  String get emailSubtitle =>
+      'Sem senha: enviamos um código de 6 dígitos. Se for a sua primeira vez, a conta é criada na hora.';
 
   @override
   String get emailLabel => 'E-mail';
@@ -198,9 +173,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get signInSendCode => 'Receber código';
-
-  @override
-  String get signInNoPassword => 'Sem senha: enviamos um código de 6 dígitos.';
 
   @override
   String get legalContinue => 'Ao continuar, você aceita os';

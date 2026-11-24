@@ -10,11 +10,9 @@ import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_view_model.
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_view_model.dart';
 import 'package:horelia_cliente/features/auth/ui/views/code_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/email_sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
-import 'package:horelia_cliente/features/onboarding/ui/view_models/welcome_state.dart';
-import 'package:horelia_cliente/features/onboarding/ui/view_models/welcome_view_model.dart';
-import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_state.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
@@ -30,8 +28,6 @@ import 'package:mocktail/mocktail.dart';
 import '../helpers/page_golden.dart';
 
 class _Splash extends MockCubit<SplashState> implements SplashViewModel;
-
-class _Welcome extends MockCubit<WelcomeState> implements WelcomeViewModel;
 
 class _SignIn extends MockCubit<SignInState> implements SignInViewModel;
 
@@ -91,25 +87,35 @@ void main() {
       },
     );
 
-    for (final page in [0, 1, 2]) {
-      pageGolden(
-        'cli_02_welcome_${page + 1}',
-        page: () => _provide<WelcomeViewModel>(
-          _showing(_Welcome(), const WelcomeState.initial()),
-          WelcomeContent(initialPage: page),
-        ),
-      );
-    }
-
+    // The entry screen of board F3, on the iPhone (with Apple), compared
+    // with `node tools/design/render_v2.cjs V2-CLI-03-Entrar-final-F3`.
     pageGolden(
       'cli_03_sign_in',
+      page: () => _provide<SignInViewModel>(
+        _showing(_SignIn(), const SignInState.initial()),
+        const SignInContent(showApple: true),
+      ),
+    );
+
+    // Back after signing out: the last way in is marked.
+    pageGolden(
+      'cli_03_sign_in_last_used',
       page: () => _provide<SignInViewModel>(
         _showing(
           _SignIn(),
           const SignInState.initial(lastMethod: SignInMethod.google),
         ),
-        const SignInContent(showApple: true),
+        const SignInContent(showApple: false),
       ),
+    );
+
+    pageGolden(
+      'cli_03_sign_in_email',
+      page: () => _provide<SignInViewModel>(
+        _showing(_SignIn(), const SignInState.initial()),
+        const EmailSignInContent(),
+      ),
+      before: (tester) => tester.enterText(_editable, 'marina@email.com'),
     );
 
     pageGolden(
@@ -177,11 +183,11 @@ void main() {
     );
 
     pageGolden(
-      'cli_02_welcome_1_android_gesture',
+      'cli_03_sign_in_android_gesture',
       insets: androidGestureInsets,
-      page: () => _provide<WelcomeViewModel>(
-        _showing(_Welcome(), const WelcomeState.initial()),
-        const WelcomeContent(),
+      page: () => _provide<SignInViewModel>(
+        _showing(_SignIn(), const SignInState.initial()),
+        const SignInContent(showApple: false),
       ),
     );
 
@@ -256,18 +262,21 @@ void main() {
         );
       });
 
-      testWidgets('welcome, bottom inset $inset', (tester) async {
+      testWidgets('entry, bottom inset $inset', (tester) async {
         await pumpPage(
           tester,
-          _provide<WelcomeViewModel>(
-            _showing(_Welcome(), const WelcomeState.initial()),
-            const WelcomeContent(),
+          _provide<SignInViewModel>(
+            _showing(_SignIn(), const SignInState.initial()),
+            const SignInContent(showApple: false),
           ),
           inset,
         );
 
         expect(
-          roomUnder(tester, find.widgetWithText(HButton, l10n.continueAsGuest)),
+          roomUnder(
+            tester,
+            find.textContaining(l10n.legalContinue, findRichText: true),
+          ),
           room,
         );
       });

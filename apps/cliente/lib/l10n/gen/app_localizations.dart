@@ -301,68 +301,32 @@ abstract class AppLocalizations {
   /// No description provided for @demoRestartHint.
   ///
   /// In pt, this message translates to:
-  /// **'Apaga o que foi feito e abre como num celular novo: splash, boas-vindas e entrada.'**
+  /// **'Apaga o que foi feito e abre como num celular novo: splash e tela de entrada.'**
   String get demoRestartHint;
 
-  /// No description provided for @welcomeTitle1.
+  /// No description provided for @entryTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Agende. Cuide. Viva a sua melhor versão.'**
-  String get welcomeTitle1;
+  /// **'Seu tempo\ntambém é beleza.'**
+  String get entryTitle;
 
-  /// No description provided for @welcomeBody1.
+  /// No description provided for @entrySubtitle.
   ///
   /// In pt, this message translates to:
-  /// **'Encontre profissionais de confiança perto de você e agende em poucos toques.'**
-  String get welcomeBody1;
+  /// **'Veja os horários livres e marque na hora.'**
+  String get entrySubtitle;
 
-  /// No description provided for @welcomePhoto1.
+  /// No description provided for @entryPhoto.
   ///
   /// In pt, this message translates to:
-  /// **'Mulher de cabelos cacheados sorrindo num salão claro'**
-  String get welcomePhoto1;
+  /// **'Mulher jovem de cabelo castanho liso e comprido, sorrindo de perto num salão de parede rosada'**
+  String get entryPhoto;
 
-  /// No description provided for @welcomeTitle2.
+  /// No description provided for @entryHeading.
   ///
   /// In pt, this message translates to:
-  /// **'Seu tempo também é beleza.'**
-  String get welcomeTitle2;
-
-  /// No description provided for @welcomeBody2.
-  ///
-  /// In pt, this message translates to:
-  /// **'Veja os horários livres e marque na hora, sem ligar e sem esperar resposta.'**
-  String get welcomeBody2;
-
-  /// No description provided for @welcomePhoto2.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mulher de roupão, sorrindo e cuidando da pele num ambiente claro'**
-  String get welcomePhoto2;
-
-  /// No description provided for @welcomeTitle3.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mãos de confiança, pertinho de você.'**
-  String get welcomeTitle3;
-
-  /// No description provided for @welcomeBody3.
-  ///
-  /// In pt, this message translates to:
-  /// **'Conheça o trabalho, os preços e as avaliações de quem já foi antes de escolher.'**
-  String get welcomeBody3;
-
-  /// No description provided for @welcomePhoto3.
-  ///
-  /// In pt, this message translates to:
-  /// **'Profissional de cabelos cacheados sorrindo no salão'**
-  String get welcomePhoto3;
-
-  /// No description provided for @welcomeStep.
-  ///
-  /// In pt, this message translates to:
-  /// **'Foto {current} de {total}'**
-  String welcomeStep(int current, int total);
+  /// **'Entre ou crie sua conta em segundos'**
+  String get entryHeading;
 
   /// No description provided for @signInOrCreate.
   ///
@@ -376,18 +340,6 @@ abstract class AppLocalizations {
   /// **'Continuar como convidada'**
   String get continueAsGuest;
 
-  /// No description provided for @signInTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Bem-vinda à Horélia'**
-  String get signInTitle;
-
-  /// No description provided for @signInSubtitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Entre em segundos. Se for a sua primeira vez, a conta é criada na hora.'**
-  String get signInSubtitle;
-
   /// No description provided for @signInGoogle.
   ///
   /// In pt, this message translates to:
@@ -400,17 +352,29 @@ abstract class AppLocalizations {
   /// **'Continuar com Apple'**
   String get signInApple;
 
+  /// No description provided for @signInEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar com e-mail'**
+  String get signInEmail;
+
   /// No description provided for @signInLastUsed.
   ///
   /// In pt, this message translates to:
   /// **'Último acesso'**
   String get signInLastUsed;
 
-  /// No description provided for @signInOrEmail.
+  /// No description provided for @emailTitle.
   ///
   /// In pt, this message translates to:
-  /// **'ou com o seu e-mail'**
-  String get signInOrEmail;
+  /// **'Entrar com e-mail'**
+  String get emailTitle;
+
+  /// No description provided for @emailSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem senha: enviamos um código de 6 dígitos. Se for a sua primeira vez, a conta é criada na hora.'**
+  String get emailSubtitle;
 
   /// No description provided for @emailLabel.
   ///
@@ -441,12 +405,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Receber código'**
   String get signInSendCode;
-
-  /// No description provided for @signInNoPassword.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sem senha: enviamos um código de 6 dígitos.'**
-  String get signInNoPassword;
 
   /// No description provided for @legalContinue.
   ///

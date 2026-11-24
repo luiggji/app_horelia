@@ -6,10 +6,10 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/features/auth/ui/views/code_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/email_sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
-import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
 import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
@@ -72,15 +72,12 @@ void main() {
     tester,
   ) async {
     await openApp(tester);
-    expect(find.byType(WelcomeView), findsOneWidget);
-
-    // The three welcome photos.
-    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.welcomeTitle2), findsOneWidget);
-
-    await tapText(tester, l10n.signInOrCreate);
+    // Straight from the splash to the entry screen, with no welcome screens.
     expect(find.byType(SignInView), findsOneWidget);
+    expect(find.text(l10n.entryTitle), findsOneWidget);
+
+    await tapText(tester, l10n.signInEmail);
+    expect(find.byType(EmailSignInView), findsOneWidget);
 
     await tester.enterText(field(l10n.emailLabel), 'marina');
     await tapText(tester, l10n.signInSendCode);
@@ -128,7 +125,7 @@ void main() {
     expect(getIt<DemoController>().session.value, DemoSession.signedIn);
   });
 
-  testWidgets('goes on as a guest from the welcome screens', (tester) async {
+  testWidgets('goes on as a guest from the entry screen', (tester) async {
     await openApp(tester);
 
     await tapText(tester, l10n.continueAsGuest);
@@ -140,15 +137,18 @@ void main() {
     expect(getIt<DemoController>().session.value, DemoSession.guest);
   });
 
-  testWidgets('goes back from the sign-in to the welcome screens', (
+  testWidgets('goes back from the e-mail step to the entry screen', (
     tester,
   ) async {
     await openApp(tester);
+    // Opened by the app itself: nothing under it, so no back button.
+    expect(find.bySemanticsLabel(l10n.back), findsNothing);
 
-    await tapText(tester, l10n.signInOrCreate);
+    await tapText(tester, l10n.signInEmail);
     await tester.tap(find.bySemanticsLabel(l10n.back));
     await settle(tester);
 
-    expect(find.byType(WelcomeView), findsOneWidget);
+    expect(find.byType(EmailSignInView), findsNothing);
+    expect(find.byType(SignInView), findsOneWidget);
   });
 }

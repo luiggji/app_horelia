@@ -348,7 +348,7 @@ void main() {
       await tester.pumpRouted(const DeleteAccountView());
       await tester.pumpAndSettle();
 
-      expect(routeShown('welcome'), findsOneWidget);
+      expect(routeShown('sign-in'), findsOneWidget);
     });
 
     testWidgets('"manter minha conta" and back leave the screen', (

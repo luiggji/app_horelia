@@ -6,10 +6,10 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/shell/app_tab.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/favorites/ui/views/favorites_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
-import 'package:horelia_cliente/features/onboarding/ui/views/welcome_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_view.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
@@ -77,18 +77,19 @@ void main() {
 
     await tester.pump(SplashContent.maxPreparation);
     await tester.pump(SplashViewModel.defaultMinimumDisplay);
-    await tester.pumpAndSettle();
+    // The entry screen reads the last way in, as the demo answers do.
+    await settle(tester);
   });
 
-  testWidgets('the first time, goes on to the welcome screens', (tester) async {
+  testWidgets('the first time, goes on to the entry screen', (tester) async {
     await openApp(tester, session: DemoSession.none);
 
-    expect(find.byType(WelcomeView), findsOneWidget);
+    expect(find.byType(SignInView), findsOneWidget);
     expect(find.byType(HBottomNavBar), findsNothing);
   });
 
   testWidgets('"recomeçar do início" opens as on a new phone: the splash, '
-      'then the welcome screens', (tester) async {
+      'then the entry screen', (tester) async {
     await openApp(tester, session: DemoSession.signedIn);
     expect(find.byType(HomeView), findsOneWidget);
 
@@ -104,7 +105,7 @@ void main() {
     await tester.pump(SplashContent.maxPreparation);
     await tester.pump(SplashViewModel.defaultMinimumDisplay);
     await settle(tester);
-    expect(find.byType(WelcomeView), findsOneWidget);
+    expect(find.byType(SignInView), findsOneWidget);
     expect(find.byType(HBottomNavBar), findsNothing);
   });
 
@@ -116,12 +117,12 @@ void main() {
     await tester.pump();
     await tester.pump(HoreliaMotion.screenFade ~/ 2);
 
-    // Halfway: the welcome screen is coming in over the splash.
+    // Halfway: the entry screen is coming in over the splash.
     expect(find.byType(HSplash), findsOneWidget);
     final fade = tester.widget<FadeTransition>(
       find
           .ancestor(
-            of: find.byType(WelcomeView),
+            of: find.byType(SignInView),
             matching: find.byType(FadeTransition),
           )
           .last,
@@ -131,7 +132,7 @@ void main() {
     await tester.pump(HoreliaMotion.screenFade);
     await tester.pump();
     expect(find.byType(HSplash), findsNothing);
-    expect(find.byType(WelcomeView), findsOneWidget);
+    expect(find.byType(SignInView), findsOneWidget);
   });
 
   testWidgets('then shows the Início tab with the five tabs below', (

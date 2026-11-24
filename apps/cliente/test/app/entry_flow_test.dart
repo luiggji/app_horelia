@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/features/auth/ui/views/code_view.dart';
+import 'package:horelia_cliente/features/auth/ui/views/email_sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
@@ -73,6 +74,7 @@ void main() {
   /// Signs in with the code and fills the sign-up.
   Future<void> createAccount(WidgetTester tester) async {
     expect(find.byType(SignInView), findsOneWidget);
+    await tap(tester, find.text(l10n.signInEmail));
     await tester.enterText(field(l10n.emailLabel), DemoData.email);
     await tap(tester, find.text(l10n.signInSendCode));
     await tester.enterText(
@@ -96,6 +98,7 @@ void main() {
     expect(find.byType(SignInView, skipOffstage: false), findsNothing);
     expect(find.byType(CodeView, skipOffstage: false), findsNothing);
     expect(find.byType(SignUpView, skipOffstage: false), findsNothing);
+    expect(find.byType(EmailSignInView, skipOffstage: false), findsNothing);
   }
 
   testWidgets('a guest who taps the heart of a place comes back to the place', (
@@ -142,9 +145,43 @@ void main() {
       find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
     );
     expect(find.byType(SignInView), findsOneWidget);
-    await tap(tester, find.byTooltip(l10n.back));
+    await tap(tester, find.bySemanticsLabel(l10n.back));
 
     expect(find.byType(PlaceView), findsOneWidget);
     expect(demo().session.value, DemoSession.guest);
+  });
+
+  testWidgets('"continuar como convidada" over a screen goes back to it', (
+    tester,
+  ) async {
+    final router = await openApp(tester, '/places/studio-bela-flor');
+
+    await tap(
+      tester,
+      find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
+    );
+    await tap(tester, find.text(l10n.continueAsGuest));
+
+    expectNoEntryLeft();
+    expect(find.byType(PlaceView), findsOneWidget);
+    expect(demo().session.value, DemoSession.guest);
+    expect(router.canPop(), isFalse);
+  });
+
+  testWidgets('a guest who changes her mind on the e-mail step is back on '
+      'the entry screen, with the place under it', (tester) async {
+    await openApp(tester, '/places/studio-bela-flor');
+
+    await tap(
+      tester,
+      find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
+    );
+    await tap(tester, find.text(l10n.signInEmail));
+    expect(find.byType(EmailSignInView), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel(l10n.back));
+    expect(find.byType(SignInView), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel(l10n.back));
+
+    expect(find.byType(PlaceView), findsOneWidget);
   });
 }

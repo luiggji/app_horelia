@@ -42,11 +42,13 @@ extension PumpRouted on WidgetTester {
       initialLocation: '/start',
       routes: [
         GoRoute(path: '/start', builder: (_, _) => page),
-        GoRoute(path: '/welcome', builder: (_, _) => stand('welcome')),
         GoRoute(
           path: '/sign-in',
           builder: (_, _) => stand('sign-in'),
-          routes: [GoRoute(path: 'code', builder: (_, _) => stand('code'))],
+          routes: [
+            GoRoute(path: 'email', builder: (_, _) => stand('email')),
+            GoRoute(path: 'code', builder: (_, _) => stand('code')),
+          ],
         ),
         GoRoute(path: '/sign-up', builder: (_, _) => stand('sign-up')),
         GoRoute(

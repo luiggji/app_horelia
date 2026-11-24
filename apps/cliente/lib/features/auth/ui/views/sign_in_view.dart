@@ -10,15 +10,21 @@ import 'package:horelia_cliente/app/router/entry_flow.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_view_model.dart';
-import 'package:horelia_cliente/features/auth/ui/widgets/auth_layout.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/form_message.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/legal_text.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
-import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
-/// Entrar (CLI-03): Google, Apple (only on the iPhone, ADR-0011) or the code
-/// by e-mail.
+/// The photo of the entry screen, official brand content (board F3).
+const AssetImage entryPhoto = AssetImage('assets/entry/entrada.jpg');
+
+/// Entrar (CLI-03, board `V2-CLI-03-Entrar-final-F3`): the photo with "Seu
+/// tempo também é beleza." and the sheet with Google, Apple (only on the
+/// iPhone, ADR-0011), the code by e-mail and "Continuar como convidada".
+///
+/// It is the first screen after the splash on a first opening, and the one a
+/// guest sees when something asks for an account; then it has a back button
+/// over the photo and ends back on that screen (`entry_flow.dart`).
 class SignInView extends StatelessWidget {
   const SignInView({this.showApple, super.key});
 
@@ -38,33 +44,16 @@ class SignInView extends StatelessWidget {
   );
 }
 
-class SignInContent extends StatefulWidget {
+class SignInContent extends StatelessWidget {
   const SignInContent({required this.showApple, super.key});
 
   final bool showApple;
 
-  @override
-  State<SignInContent> createState() => _SignInContentState();
-}
-
-class _SignInContentState extends State<SignInContent> {
-  final TextEditingController _email = TextEditingController();
-
-  @override
-  void dispose() {
-    _email.dispose();
-    super.dispose();
-  }
-
   void _listen(BuildContext context, SignInState state) {
-    final viewModel = context.read<SignInViewModel>();
     switch (state) {
-      case SignInCodeSent(:final email):
-        viewModel.reset();
-        unawaited(CodeRoute(email: email).push<void>(context));
       case SignInSuccess(needsProfile: true):
         const SignUpRoute().pushReplacement(context);
-      case SignInSuccess(needsProfile: false):
+      case SignInSuccess(needsProfile: false) || SignInGuest():
         goAfterEntry(context);
       default:
     }
@@ -74,6 +63,7 @@ class _SignInContentState extends State<SignInContent> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
+    final hasCaller = entryHasCaller(context);
     return BlocConsumer<SignInViewModel, SignInState>(
       listener: _listen,
       builder: (context, state) {
@@ -82,85 +72,163 @@ class _SignInContentState extends State<SignInContent> {
         final idle = busy == null;
         String? badge(SignInMethod method) =>
             state.lastMethod == method ? l10n.signInLastUsed : null;
-        return AuthLayout(
-          onBack: () => context.canPop()
-              ? context.pop()
-              : const WelcomeRoute().go(context),
-          children: [
-            AuthHeading(
-              title: l10n.signInTitle,
-              subtitle: Text(l10n.signInSubtitle),
+        // While signing in, neither the back button nor the gesture leaves
+        // (rule 13).
+        return PopScope(
+          canPop: idle,
+          child: Scaffold(
+            body: HPhotoEntry(
+              photo: entryPhoto,
+              photoLabel: l10n.entryPhoto,
+              title: l10n.entryTitle,
+              subtitle: l10n.entrySubtitle,
+              leading: hasCaller
+                  ? HPhotoButton(
+                      icon: HoreliaIcons.back,
+                      label: l10n.back,
+                      onPressed: idle ? () => context.pop() : null,
+                    )
+                  : null,
+              sheet: [
+                Center(
+                  child: Semantics(
+                    label: l10n.appTitle,
+                    image: true,
+                    child: const HBrandWordmark(height: _wordmark),
+                  ),
+                ),
+                const SizedBox(height: HoreliaSpacing.s8),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.entryHeading,
+                    textAlign: TextAlign.center,
+                    style: HoreliaTextStyles.body.copyWith(
+                      color: colors.plum,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: HoreliaSpacing.s16),
+                HSocialButton(
+                  provider: HSocialProvider.google,
+                  label: l10n.signInGoogle,
+                  badge: badge(SignInMethod.google),
+                  loading: busy == SignInBusy.google,
+                  onPressed: idle ? viewModel.signInWithGoogle : null,
+                ),
+                if (showApple) ...[
+                  const SizedBox(height: HoreliaSpacing.s12),
+                  HSocialButton(
+                    provider: HSocialProvider.apple,
+                    label: l10n.signInApple,
+                    badge: badge(SignInMethod.apple),
+                    loading: busy == SignInBusy.apple,
+                    onPressed: idle ? viewModel.signInWithApple : null,
+                  ),
+                ],
+                const SizedBox(height: HoreliaSpacing.s12),
+                HSocialButton(
+                  provider: HSocialProvider.email,
+                  label: l10n.signInEmail,
+                  badge: badge(SignInMethod.emailCode),
+                  onPressed: idle
+                      ? () => unawaited(const EmailRoute().push<void>(context))
+                      : null,
+                ),
+                if (state case SignInFailure(:final failure)) ...[
+                  const SizedBox(height: HoreliaSpacing.s12),
+                  FormMessage.failure(l10n, failure),
+                ],
+                const SizedBox(height: HoreliaSpacing.s8),
+                Center(
+                  child: _GuestAction(
+                    label: l10n.continueAsGuest,
+                    loading: busy == SignInBusy.guest,
+                    onPressed: idle ? viewModel.continueAsGuest : null,
+                  ),
+                ),
+                const SizedBox(height: HoreliaSpacing.s8),
+                Text.rich(
+                  legalSpan(
+                    context,
+                    lead: l10n.legalContinue,
+                    breakAfterLead: true,
+                  ),
+                  textAlign: TextAlign.center,
+                  style: HoreliaTextStyles.caption.copyWith(
+                    color: colors.muted,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: HoreliaSpacing.s24 + HoreliaSpacing.s4),
-            HSocialButton(
-              provider: HSocialProvider.google,
-              label: l10n.signInGoogle,
-              badge: badge(SignInMethod.google),
-              loading: busy == SignInBusy.google,
-              onPressed: idle ? viewModel.signInWithGoogle : null,
+          ),
+        );
+      },
+    );
+  }
+
+  /// The height of the name at the top of the sheet.
+  static const double _wordmark = 28;
+}
+
+/// "Continuar como convidada": a calm plum text action with a small arrow,
+/// 48 tall, as wide as its text.
+class _GuestAction extends StatelessWidget {
+  const _GuestAction({
+    required this.label,
+    required this.loading,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool loading;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return HPressable(
+      onPressed: onPressed,
+      semanticLabel: label,
+      builder: (context, states) {
+        final color = onPressed == null && !loading
+            ? colors.muted
+            : states.contains(WidgetState.pressed)
+            ? colors.ink
+            : colors.plum;
+        return ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: HoreliaSizes.touchTarget,
+            minHeight: HoreliaSizes.touchTarget,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: HoreliaSpacing.s16),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: HoreliaSpacing.s8,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: HoreliaTextStyles.body.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (loading)
+                  const HRing(size: HoreliaSizes.iconSm)
+                else
+                  Icon(
+                    HoreliaIcons.forward,
+                    size: HoreliaSizes.iconSm,
+                    color: color,
+                  ),
+              ],
             ),
-            if (widget.showApple) ...[
-              const SizedBox(height: HoreliaSpacing.s12),
-              HSocialButton(
-                provider: HSocialProvider.apple,
-                label: l10n.signInApple,
-                badge: badge(SignInMethod.apple),
-                loading: busy == SignInBusy.apple,
-                onPressed: idle ? viewModel.signInWithApple : null,
-              ),
-            ],
-            const SizedBox(height: HoreliaSpacing.s24),
-            HTextDivider(text: l10n.signInOrEmail),
-            const SizedBox(height: HoreliaSpacing.s20),
-            HTextField(
-              label: l10n.emailLabel,
-              controller: _email,
-              hintText: l10n.emailHint,
-              leadingIcon: HoreliaIcons.email,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.send,
-              autofillHints: const [AutofillHints.email],
-              enabled: idle,
-              errorText: switch (state) {
-                SignInInvalidEmail(reason: ValidationReason.required) =>
-                  l10n.emailErrorRequired,
-                SignInInvalidEmail() => l10n.emailErrorInvalid,
-                _ => null,
-              },
-              onChanged: (_) {
-                if (state is SignInInvalidEmail || state is SignInFailure) {
-                  viewModel.reset();
-                }
-              },
-              onSubmitted: idle ? viewModel.requestCode : null,
-            ),
-            const SizedBox(height: HoreliaSpacing.s16),
-            HButton.primary(
-              label: l10n.signInSendCode,
-              loading: busy == SignInBusy.email,
-              onPressed: idle ? () => viewModel.requestCode(_email.text) : null,
-            ),
-            const SizedBox(height: HoreliaSpacing.s10),
-            if (state case SignInFailure(:final failure))
-              FormMessage.failure(l10n, failure)
-            else
-              Text(
-                l10n.signInNoPassword,
-                textAlign: TextAlign.center,
-                style: HoreliaTextStyles.body.copyWith(color: colors.muted),
-              ),
-            const SizedBox(height: HoreliaSpacing.s12),
-            const Spacer(),
-            Text.rich(
-              legalSpan(context, lead: l10n.legalContinue),
-              textAlign: TextAlign.center,
-              style: HoreliaTextStyles.caption.copyWith(
-                color: colors.muted,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: HoreliaSpacing.s12),
-          ],
+          ),
         );
       },
     );

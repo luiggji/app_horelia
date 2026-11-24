@@ -1,6 +1,6 @@
 /// Who is using the app.
 enum AuthSession {
-  /// Nobody yet: the app opens on the welcome screens.
+  /// Nobody yet: the app opens on the entry screen.
   none,
 
   /// "Continuar como convidada": browses, but signs in to book, save and

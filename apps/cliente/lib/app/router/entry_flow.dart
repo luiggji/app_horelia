@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 
-/// How the entry flow (sign-in, code, sign-up and permissions) moves on and
-/// ends, for whoever opened it.
+/// How the entry flow (the entry screen, its e-mail step, the code, the
+/// sign-up and the permissions) moves on and ends, for whoever opened it.
 ///
 /// Opened from the first opening of the app, it ends on Início, after the
 /// permission screens for a new account. Opened over another screen,
@@ -16,8 +16,8 @@ import 'package:horelia_cliente/app/router/app_router.dart';
 /// pages.
 const Set<String> _entryPaths = {
   '/',
-  '/welcome',
   '/sign-in',
+  'email',
   'code',
   '/sign-up',
   '/permissions/:kind',
@@ -29,12 +29,11 @@ bool _isEntry(RouteMatchBase match) {
 }
 
 /// Whether the entry flow on screen was opened over another screen, which
-/// is still under it.
+/// is still under it. Never outside a router (a screen shown on its own).
 bool entryHasCaller(BuildContext context) {
-  final matches = GoRouter.of(context)
-      .routerDelegate
-      .currentConfiguration
-      .matches;
+  final router = GoRouter.maybeOf(context);
+  if (router == null) return false;
+  final matches = router.routerDelegate.currentConfiguration.matches;
   if (matches.isEmpty || !_isEntry(matches.last)) return false;
   return matches.any((match) => !_isEntry(match));
 }

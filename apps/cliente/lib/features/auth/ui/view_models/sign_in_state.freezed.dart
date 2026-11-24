@@ -92,7 +92,7 @@ extension SignInStatePatterns on SignInState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SignInInitial value)?  initial,TResult Function( SignInLoading value)?  loading,TResult Function( SignInInvalidEmail value)?  invalidEmail,TResult Function( SignInFailure value)?  failure,TResult Function( SignInCodeSent value)?  codeSent,TResult Function( SignInSuccess value)?  success,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SignInInitial value)?  initial,TResult Function( SignInLoading value)?  loading,TResult Function( SignInInvalidEmail value)?  invalidEmail,TResult Function( SignInFailure value)?  failure,TResult Function( SignInCodeSent value)?  codeSent,TResult Function( SignInSuccess value)?  success,TResult Function( SignInGuest value)?  guest,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SignInInitial() when initial != null:
@@ -101,7 +101,8 @@ return loading(_that);case SignInInvalidEmail() when invalidEmail != null:
 return invalidEmail(_that);case SignInFailure() when failure != null:
 return failure(_that);case SignInCodeSent() when codeSent != null:
 return codeSent(_that);case SignInSuccess() when success != null:
-return success(_that);case _:
+return success(_that);case SignInGuest() when guest != null:
+return guest(_that);case _:
   return orElse();
 
 }
@@ -119,7 +120,7 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SignInInitial value)  initial,required TResult Function( SignInLoading value)  loading,required TResult Function( SignInInvalidEmail value)  invalidEmail,required TResult Function( SignInFailure value)  failure,required TResult Function( SignInCodeSent value)  codeSent,required TResult Function( SignInSuccess value)  success,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SignInInitial value)  initial,required TResult Function( SignInLoading value)  loading,required TResult Function( SignInInvalidEmail value)  invalidEmail,required TResult Function( SignInFailure value)  failure,required TResult Function( SignInCodeSent value)  codeSent,required TResult Function( SignInSuccess value)  success,required TResult Function( SignInGuest value)  guest,}){
 final _that = this;
 switch (_that) {
 case SignInInitial():
@@ -128,7 +129,8 @@ return loading(_that);case SignInInvalidEmail():
 return invalidEmail(_that);case SignInFailure():
 return failure(_that);case SignInCodeSent():
 return codeSent(_that);case SignInSuccess():
-return success(_that);}
+return success(_that);case SignInGuest():
+return guest(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -142,7 +144,7 @@ return success(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SignInInitial value)?  initial,TResult? Function( SignInLoading value)?  loading,TResult? Function( SignInInvalidEmail value)?  invalidEmail,TResult? Function( SignInFailure value)?  failure,TResult? Function( SignInCodeSent value)?  codeSent,TResult? Function( SignInSuccess value)?  success,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SignInInitial value)?  initial,TResult? Function( SignInLoading value)?  loading,TResult? Function( SignInInvalidEmail value)?  invalidEmail,TResult? Function( SignInFailure value)?  failure,TResult? Function( SignInCodeSent value)?  codeSent,TResult? Function( SignInSuccess value)?  success,TResult? Function( SignInGuest value)?  guest,}){
 final _that = this;
 switch (_that) {
 case SignInInitial() when initial != null:
@@ -151,7 +153,8 @@ return loading(_that);case SignInInvalidEmail() when invalidEmail != null:
 return invalidEmail(_that);case SignInFailure() when failure != null:
 return failure(_that);case SignInCodeSent() when codeSent != null:
 return codeSent(_that);case SignInSuccess() when success != null:
-return success(_that);case _:
+return success(_that);case SignInGuest() when guest != null:
+return guest(_that);case _:
   return null;
 
 }
@@ -168,7 +171,7 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SignInMethod? lastMethod)?  initial,TResult Function( SignInBusy busy,  SignInMethod? lastMethod)?  loading,TResult Function( ValidationReason reason,  SignInMethod? lastMethod)?  invalidEmail,TResult Function( AppFailure failure,  SignInMethod? lastMethod)?  failure,TResult Function( String email,  SignInMethod? lastMethod)?  codeSent,TResult Function( bool needsProfile,  SignInMethod? lastMethod)?  success,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SignInMethod? lastMethod)?  initial,TResult Function( SignInBusy busy,  SignInMethod? lastMethod)?  loading,TResult Function( ValidationReason reason,  SignInMethod? lastMethod)?  invalidEmail,TResult Function( AppFailure failure,  SignInMethod? lastMethod)?  failure,TResult Function( String email,  SignInMethod? lastMethod)?  codeSent,TResult Function( bool needsProfile,  SignInMethod? lastMethod)?  success,TResult Function( SignInMethod? lastMethod)?  guest,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SignInInitial() when initial != null:
 return initial(_that.lastMethod);case SignInLoading() when loading != null:
@@ -176,7 +179,8 @@ return loading(_that.busy,_that.lastMethod);case SignInInvalidEmail() when inval
 return invalidEmail(_that.reason,_that.lastMethod);case SignInFailure() when failure != null:
 return failure(_that.failure,_that.lastMethod);case SignInCodeSent() when codeSent != null:
 return codeSent(_that.email,_that.lastMethod);case SignInSuccess() when success != null:
-return success(_that.needsProfile,_that.lastMethod);case _:
+return success(_that.needsProfile,_that.lastMethod);case SignInGuest() when guest != null:
+return guest(_that.lastMethod);case _:
   return orElse();
 
 }
@@ -194,7 +198,7 @@ return success(_that.needsProfile,_that.lastMethod);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SignInMethod? lastMethod)  initial,required TResult Function( SignInBusy busy,  SignInMethod? lastMethod)  loading,required TResult Function( ValidationReason reason,  SignInMethod? lastMethod)  invalidEmail,required TResult Function( AppFailure failure,  SignInMethod? lastMethod)  failure,required TResult Function( String email,  SignInMethod? lastMethod)  codeSent,required TResult Function( bool needsProfile,  SignInMethod? lastMethod)  success,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SignInMethod? lastMethod)  initial,required TResult Function( SignInBusy busy,  SignInMethod? lastMethod)  loading,required TResult Function( ValidationReason reason,  SignInMethod? lastMethod)  invalidEmail,required TResult Function( AppFailure failure,  SignInMethod? lastMethod)  failure,required TResult Function( String email,  SignInMethod? lastMethod)  codeSent,required TResult Function( bool needsProfile,  SignInMethod? lastMethod)  success,required TResult Function( SignInMethod? lastMethod)  guest,}) {final _that = this;
 switch (_that) {
 case SignInInitial():
 return initial(_that.lastMethod);case SignInLoading():
@@ -202,7 +206,8 @@ return loading(_that.busy,_that.lastMethod);case SignInInvalidEmail():
 return invalidEmail(_that.reason,_that.lastMethod);case SignInFailure():
 return failure(_that.failure,_that.lastMethod);case SignInCodeSent():
 return codeSent(_that.email,_that.lastMethod);case SignInSuccess():
-return success(_that.needsProfile,_that.lastMethod);}
+return success(_that.needsProfile,_that.lastMethod);case SignInGuest():
+return guest(_that.lastMethod);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -216,7 +221,7 @@ return success(_that.needsProfile,_that.lastMethod);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SignInMethod? lastMethod)?  initial,TResult? Function( SignInBusy busy,  SignInMethod? lastMethod)?  loading,TResult? Function( ValidationReason reason,  SignInMethod? lastMethod)?  invalidEmail,TResult? Function( AppFailure failure,  SignInMethod? lastMethod)?  failure,TResult? Function( String email,  SignInMethod? lastMethod)?  codeSent,TResult? Function( bool needsProfile,  SignInMethod? lastMethod)?  success,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SignInMethod? lastMethod)?  initial,TResult? Function( SignInBusy busy,  SignInMethod? lastMethod)?  loading,TResult? Function( ValidationReason reason,  SignInMethod? lastMethod)?  invalidEmail,TResult? Function( AppFailure failure,  SignInMethod? lastMethod)?  failure,TResult? Function( String email,  SignInMethod? lastMethod)?  codeSent,TResult? Function( bool needsProfile,  SignInMethod? lastMethod)?  success,TResult? Function( SignInMethod? lastMethod)?  guest,}) {final _that = this;
 switch (_that) {
 case SignInInitial() when initial != null:
 return initial(_that.lastMethod);case SignInLoading() when loading != null:
@@ -224,7 +229,8 @@ return loading(_that.busy,_that.lastMethod);case SignInInvalidEmail() when inval
 return invalidEmail(_that.reason,_that.lastMethod);case SignInFailure() when failure != null:
 return failure(_that.failure,_that.lastMethod);case SignInCodeSent() when codeSent != null:
 return codeSent(_that.email,_that.lastMethod);case SignInSuccess() when success != null:
-return success(_that.needsProfile,_that.lastMethod);case _:
+return success(_that.needsProfile,_that.lastMethod);case SignInGuest() when guest != null:
+return guest(_that.lastMethod);case _:
   return null;
 
 }
@@ -643,6 +649,74 @@ class _$SignInSuccessCopyWithImpl<$Res>
   return _then(SignInSuccess(
 needsProfile: null == needsProfile ? _self.needsProfile : needsProfile // ignore: cast_nullable_to_non_nullable
 as bool,lastMethod: freezed == lastMethod ? _self.lastMethod : lastMethod // ignore: cast_nullable_to_non_nullable
+as SignInMethod?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SignInGuest implements SignInState {
+  const SignInGuest({this.lastMethod});
+  
+
+@override final  SignInMethod? lastMethod;
+
+/// Create a copy of SignInState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SignInGuestCopyWith<SignInGuest> get copyWith => _$SignInGuestCopyWithImpl<SignInGuest>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignInGuest&&(identical(other.lastMethod, lastMethod) || other.lastMethod == lastMethod));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,lastMethod);
+}
+
+@override
+String toString() {
+    return 'SignInState.guest(lastMethod: $lastMethod)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SignInGuestCopyWith<$Res> implements $SignInStateCopyWith<$Res> {
+  factory $SignInGuestCopyWith(SignInGuest value, $Res Function(SignInGuest) _then) = _$SignInGuestCopyWithImpl;
+@override @useResult
+$Res call({
+ SignInMethod? lastMethod
+});
+
+
+
+
+}
+/// @nodoc
+class _$SignInGuestCopyWithImpl<$Res>
+    implements $SignInGuestCopyWith<$Res> {
+  _$SignInGuestCopyWithImpl(this._self, this._then);
+
+  final SignInGuest _self;
+  final $Res Function(SignInGuest) _then;
+
+/// Create a copy of SignInState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? lastMethod = freezed,}) {
+  return _then(SignInGuest(
+lastMethod: freezed == lastMethod ? _self.lastMethod : lastMethod // ignore: cast_nullable_to_non_nullable
 as SignInMethod?,
   ));
 }

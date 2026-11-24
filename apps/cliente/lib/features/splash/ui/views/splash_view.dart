@@ -107,8 +107,8 @@ class _SplashContentState extends State<SplashContent> {
         if (state is SplashFailure) _failed = true;
         if (state case SplashSuccess(:final destination)) {
           switch (destination) {
-            case StartDestination.welcome:
-              const WelcomeRoute().go(context);
+            case StartDestination.entry:
+              const SignInRoute().go(context);
             case StartDestination.home:
               const HomeRoute().go(context);
           }

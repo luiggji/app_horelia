@@ -4,8 +4,8 @@ import 'package:horelia_core/horelia_core.dart';
 
 part 'sign_in_state.freezed.dart';
 
-/// What the sign-in screen is doing right now.
-enum SignInBusy { google, apple, email }
+/// What the entry screen or its e-mail step is doing right now.
+enum SignInBusy { google, apple, email, guest }
 
 @freezed
 sealed class SignInState with _$SignInState {
@@ -42,4 +42,8 @@ sealed class SignInState with _$SignInState {
     required bool needsProfile,
     SignInMethod? lastMethod,
   }) = SignInSuccess;
+
+  /// Going on as a guest ("Continuar como convidada"): Início, or the screen
+  /// that opened the entry, comes next.
+  const factory SignInState.guest({SignInMethod? lastMethod}) = SignInGuest;
 }

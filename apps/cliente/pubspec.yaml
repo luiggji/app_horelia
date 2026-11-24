@@ -40,6 +40,9 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    # Foto oficial da tela de entrada (CLI-03, prancha F3): conteúdo da marca,
+    # vai para as lojas.
+    - assets/entry/
     # Fotos de demonstração (spec 002). Ficam fora das lojas pela checagem do release
     # (tools/quality/check_no_demo.sh, research R4).
     - assets/demo/
