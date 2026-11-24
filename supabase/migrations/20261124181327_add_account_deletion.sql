@@ -24,6 +24,8 @@ create table private.account_deletions (
   next_attempt_at timestamptz not null default now(),
   last_error_code text,
   needs_attention boolean not null default false,
+  -- Null until the daily job moves her access records (step 11).
+  access_logs_moved_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint account_deletions_profile_id_key unique (profile_id),
@@ -539,20 +541,12 @@ begin
   set status = 'cancelled'
   where d.profile_id = p_profile_id and d.status = 'pending';
 
-  -- 11. Access records: date, time, IP and action stay 6 months (Q4); the
-  -- Auth server's own records, which carry the e-mail, go.
-  insert into private.deleted_account_access_logs (profile_id, occurred_at, ip_address, action, purge_after)
-  select
-    p_profile_id,
-    coalesce(a.created_at, v_now),
-    private.try_inet(a.ip_address),
-    coalesce(nullif(a.payload ->> 'action', ''), 'unknown'),
-    v_now + interval '6 months'
-  from auth.audit_log_entries a
-  where a.payload ->> 'actor_id' = p_profile_id::text;
-  delete from auth.audit_log_entries a
-  where a.payload ->> 'actor_id' = p_profile_id::text
-    or a.payload -> 'traits' ->> 'user_id' = p_profile_id::text;
+  -- 11. Access records: date, time, IP and action stay 6 months (Q4) and the
+  -- Auth server's own records, which carry the e-mail, go. Finding them
+  -- means scanning the Auth log, which has no index for it, so the daily job
+  -- does it (private.purge_expired_access_logs, migration 14), for every
+  -- deletion with access_logs_moved_at still null, within 24 hours. The
+  -- deletion itself stays fast for the app.
 
   -- 12. The profile keeps only its id and dates.
   update public.profiles p

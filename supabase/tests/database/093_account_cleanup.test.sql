@@ -2,7 +2,7 @@
 -- daily purge (FR-029, FR-030, Q4, P6; research R6, R7).
 begin;
 
-select plan(24);
+select plan(25);
 
 select tests.create_user('ana@example.com', 'Ana Souza', '93000000-0000-4000-8000-000000000001');
 select tests.create_user('bia@example.com', 'Bia Lima', '93000000-0000-4000-8000-000000000002');
@@ -183,6 +183,11 @@ values
    json_build_object('action', 'login', 'actor_username', 'recent@example.com'),
    now() - interval '5 months', '203.0.113.4');
 select private.purge_expired_access_logs();
+select is(
+  (select count(*)::int from private.account_deletions where access_logs_moved_at is null),
+  0,
+  'the daily job moves the access records of every deletion still pending'
+);
 select results_eq(
   $$ select ip_address from private.deleted_account_access_logs
      where profile_id = '93000000-0000-4000-8000-000000000001' and ip_address << '203.0.113.0/29' $$,

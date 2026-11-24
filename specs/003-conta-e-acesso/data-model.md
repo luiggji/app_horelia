@@ -125,6 +125,7 @@ Regras novas:
 | `next_attempt_at` | `timestamptz` | padrão agora; espera crescente até 1 dia |
 | `last_error_code` | `text` nulo | código curto da última falha, sem dado pessoal |
 | `needs_attention` | `boolean` | `true` depois de 20 tentativas |
+| `access_logs_moved_at` | `timestamptz` nulo | nulo até o trabalho diário mover os registros de acesso dela (passo 11) |
 
 - É o registro "uma conta foi excluída e quando" do FR-031 e a fila dos passos externos
   (research R7). Sem prazo no beta.
@@ -177,7 +178,7 @@ reautenticação e apaga a linha de `auth.users` (research R1).
 | 8 | acessos do suporte abertos por ela | encerrados, com histórico | sem prazo |
 | 9 | papéis da plataforma ativos | retirados, com histórico | sem prazo |
 | 10 | pedido de cópia pendente | cancelado | sem prazo |
-| 11 | registros do Auth com o e-mail dela | data, hora, IP e ação copiados; originais apagados | 6 meses (Q4) |
+| 11 | registros do Auth com o e-mail dela | marcados como pendentes; o trabalho diário copia data, hora, IP e ação e apaga os originais, em até 24 horas (research R6) | 6 meses (Q4) |
 | 12 | perfil | nome, celular e aceites apagados; `deleted_at` preenchido | sem prazo, anônimo |
 | 13 | registro da exclusão | criado, com os passos externos pendentes | sem prazo no beta |
 | 14 | conta de login, formas de entrar, sessões, tokens, códigos pendentes | apagados pela cascata do Auth | |
@@ -232,7 +233,7 @@ stateDiagram-v2
 | Nome | Quando | O que faz |
 |---|---|---|
 | `account-cleanup` | a cada 10 minutos | se há exclusão com passo pendente e `next_attempt_at` vencido, e o Vault tem o endereço e o segredo, chama a Edge Function `account-cleanup` por `pg_net`; sem pendência ou sem segredo, não faz nada |
-| `purge-access-logs` | todo dia, 03:17 UTC | apaga `deleted_account_access_logs` vencidos; limpa o registro `user_deleted` do Auth (fica data, hora e ação); com a P6, apaga linhas do histórico do Auth com mais de 6 meses |
+| `purge-access-logs` | todo dia, 03:17 UTC | move os registros de acesso das exclusões pendentes (passo 11); apaga `deleted_account_access_logs` vencidos; limpa o registro `user_deleted` do Auth (fica data, hora e ação); com a P6, apaga linhas do histórico do Auth com mais de 6 meses |
 
 ## O que o aparelho guarda
 

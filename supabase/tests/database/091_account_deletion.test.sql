@@ -4,7 +4,7 @@
 -- scenario that produces them.
 begin;
 
-select plan(73);
+select plan(75);
 
 -- ---------------------------------------------------------------------------
 -- People and establishments
@@ -172,6 +172,19 @@ select is(
   (select status from private.data_copy_requests where profile_id = '91000000-0000-4000-8000-000000000001'),
   'cancelled',
   'the open request for a copy is cancelled'
+);
+select is(
+  (select count(*)::int from auth.audit_log_entries
+   where payload ->> 'actor_id' = '91000000-0000-4000-8000-000000000001'),
+  2,
+  'her access records wait for the daily job, so the deletion stays fast'
+);
+select private.purge_expired_access_logs();
+select isnt(
+  (select access_logs_moved_at from private.account_deletions
+   where profile_id = '91000000-0000-4000-8000-000000000001'),
+  null,
+  'the daily job moves them and marks the deletion'
 );
 select results_eq(
   $$ select ip_address, action from private.deleted_account_access_logs

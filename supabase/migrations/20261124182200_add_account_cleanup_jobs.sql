@@ -168,6 +168,10 @@ end;
 $$;
 
 -- The daily job (data-model.md, "Trabalhos agendados"):
+-- - the access records of each account deleted since the last run move from
+--   the Auth log to private.deleted_account_access_logs (date, time, IP and
+--   action, for 6 months after the deletion), and the Auth records about her
+--   go (step 11 of the deletion, done here because it scans the Auth log);
 -- - access records of deleted accounts past their 6 months go (Q4);
 -- - the `user_deleted` record the Auth server writes when an account is
 --   deleted on the panel keeps only its date, time and action (it carries
@@ -180,7 +184,39 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_pending uuid[];
+  v_pending_text text[];
 begin
+  -- Locked, so a deletion committed meanwhile waits for the next run.
+  select array_agg(l.profile_id order by l.profile_id)
+  into v_pending
+  from (
+    select d.profile_id
+    from private.account_deletions d
+    where d.access_logs_moved_at is null
+    for update
+  ) as l;
+  if v_pending is not null then
+    v_pending_text := v_pending::text[];
+    insert into private.deleted_account_access_logs (profile_id, occurred_at, ip_address, action, purge_after)
+    select
+      d.profile_id,
+      coalesce(a.created_at, d.deleted_at),
+      private.try_inet(a.ip_address),
+      coalesce(nullif(a.payload ->> 'action', ''), 'unknown'),
+      d.deleted_at + interval '6 months'
+    from auth.audit_log_entries a
+    join private.account_deletions d on d.profile_id::text = a.payload ->> 'actor_id'
+    where a.payload ->> 'actor_id' = any (v_pending_text);
+    delete from auth.audit_log_entries a
+    where a.payload ->> 'actor_id' = any (v_pending_text)
+      or a.payload -> 'traits' ->> 'user_id' = any (v_pending_text);
+    update private.account_deletions d
+    set access_logs_moved_at = now()
+    where d.profile_id = any (v_pending);
+  end if;
+
   delete from private.deleted_account_access_logs l where l.purge_after <= now();
 
   update auth.audit_log_entries a

@@ -541,6 +541,7 @@ spec 001:
 | spec 003 × app | a contagem do código é de 45 s; o FR-010 pede 60 s, igual ao servidor | constante única de 60 s |
 | spec 003 × `decisions.md` (lojas) | US-016 e SC-001 incluem a Apple, mas a conta da Apple só vem quando o app estiver pronto | P3 |
 | spec 002 | FR-005 e SC-005 ("nada sai do aparelho") deixam de valer para conta e entrada (Q1) | pedido ao orquestrador: nota na spec 002 |
+| spec 003 (FR-029, SC-005) × desempenho | copiar e apagar os registros de acesso do Auth na transação da exclusão faz uma busca sem índice no histórico do Auth (cerca de 6 s com 2 milhões de linhas, perto do limite de 8 s do app) | revisão de segurança de 24/11/2026: o passo vai para o trabalho diário, e o e-mail dela fica no histórico interno do Auth por até 24 horas (research R6); o orquestrador leva ao dono a frase do FR-029 e do SC-005 |
 | CI | o APK `stg` é assinado com a chave de debug do runner, que muda a cada execução, e o Google nunca funcionaria nele | chave fixa do `stg` (item 5 do dono) |
 | `CLAUDE.md`, seção 3 | Sentry previsto nas Edge Functions | adiado para a spec de notificações, com a falha gravada na própria exclusão (R24): o orquestrador confirma com o dono |
 | `WORKFLOW.md`, 5.1 | E2E noturno | P8 |

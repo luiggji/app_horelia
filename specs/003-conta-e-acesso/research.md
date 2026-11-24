@@ -146,9 +146,19 @@ histórico imutável (ADR-0025).
   - A fonte é o histórico do próprio Auth (`auth.audit_log_entries`): cada entrada, saída
     e renovação de sessão tem data, hora, IP e ação. O conteúdo (`payload`) também tem o
     e-mail.
-  - Na exclusão, as linhas dela são copiadas para `private.deleted_account_access_logs`
-    (só `profile_id`, `occurred_at`, `ip_address`, `action` e `purge_after`, que é a data
-    da exclusão mais 6 meses) e apagadas do histórico do Auth.
+  - Depois da exclusão, as linhas dela são copiadas para
+    `private.deleted_account_access_logs` (só `profile_id`, `occurred_at`, `ip_address`,
+    `action` e `purge_after`, que é a data da exclusão mais 6 meses) e apagadas do
+    histórico do Auth, junto com as que a citam (`traits.user_id`).
+  - **Ajuste da revisão de segurança (24/11/2026)**: a cópia e o apagamento saem da
+    transação da exclusão e vão para o trabalho diário (`purge-access-logs`, 03:17 UTC). O
+    histórico do Auth não tem índice para o `payload`, e com 2 milhões de linhas a busca
+    levou cerca de 6 s na máquina local, perto do limite de 8 s das chamadas do app. A
+    exclusão marca `private.account_deletions.access_logs_moved_at` como pendente, e o
+    trabalho move os registros de todas as pendentes numa passada só. **Consequência**:
+    por até 24 horas depois da exclusão, o histórico interno do Auth ainda tem o e-mail
+    dela nos registros de acesso (nada fora dele: perfil, convites, sessões e formas de
+    entrar somem na hora).
   - Um trabalho diário do `pg_cron` apaga o que passou de `purge_after`.
   - O mesmo trabalho limpa o registro `user_deleted` que o Auth grava quando a conta é
     apagada pelo painel, porque ele leva o e-mail: guarda só data, hora e ação.
