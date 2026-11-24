@@ -245,8 +245,9 @@ select throws_ok(
 select tests.act_as('c1000000-0000-4000-8000-000000000001');
 select is(
   public.establishment_missing_requirements(current_setting('tests.lia_salon')::uuid),
-  array['document', 'address', 'location', 'whatsapp', 'contact_email'],
-  'a new draft lacks document, address, location, WhatsApp and contact e-mail'
+  array['document', 'address', 'location', 'whatsapp', 'contact_email',
+    'service', 'business_hours', 'cover', 'accent_color'],
+  'a new draft lacks document, address, location, WhatsApp, contact e-mail and, since spec 004, the catalog'
 );
 select throws_ok(
   format('select public.submit_establishment_for_review(%L)', current_setting('tests.lia_salon')),
@@ -254,7 +255,7 @@ select throws_ok(
 );
 select is(
   tests.error_detail(format('select public.submit_establishment_for_review(%L)', current_setting('tests.lia_salon'))),
-  'document,address,location,whatsapp,contact_email',
+  'document,address,location,whatsapp,contact_email,service,business_hours,cover,accent_color',
   'and the refusal lists what is missing'
 );
 
@@ -267,6 +268,10 @@ where id = current_setting('tests.lia_salon')::uuid;
 update public.establishments_private
 set document_type = 'cpf', document_number = '529.982.247-25', contact_email = 'lia@example.com'
 where establishment_id = current_setting('tests.lia_salon')::uuid;
+-- Spec 004: a service done by a professional, the hours, a cover and a color.
+select tests.act_as_postgres();
+select tests.complete_catalog(current_setting('tests.lia_salon')::uuid);
+select tests.act_as('c1000000-0000-4000-8000-000000000001');
 select is(
   public.establishment_missing_requirements(current_setting('tests.lia_salon')::uuid),
   '{}'::text[],
@@ -314,7 +319,7 @@ select throws_ok(
 select tests.act_as('c1000000-0000-4000-8000-000000000003');
 select is(
   cardinality(public.establishment_missing_requirements(current_setting('tests.lia_second')::uuid)),
-  5,
+  9,
   'the admin sees what is missing'
 );
 

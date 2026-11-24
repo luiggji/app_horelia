@@ -3,7 +3,7 @@
 -- CNPJ em dois salões").
 begin;
 
-select plan(28);
+select plan(29);
 
 select tests.create_user('adm@horelia.test', 'Admin Horelia', '30000000-0000-4000-8000-000000000001');
 select tests.create_user('ana@example.com', 'Ana Dona', '30000000-0000-4000-8000-000000000002');
@@ -180,6 +180,7 @@ select is(
 select tests.act_as_postgres();
 select tests.create_establishment('30000000-0000-4000-8000-000000000002', 'Ana Terceira', 'salon', '3a000000-0000-4000-8000-000000000004');
 select tests.complete_establishment('3a000000-0000-4000-8000-000000000004');
+select tests.complete_catalog('3a000000-0000-4000-8000-000000000004');
 select tests.set_establishment_status('3a000000-0000-4000-8000-000000000004', 'pending_review');
 select tests.act_as('30000000-0000-4000-8000-000000000002');
 select lives_ok(
@@ -195,6 +196,16 @@ select is(
   tests.error_detail($$ select public.approve_establishment('3a000000-0000-4000-8000-000000000004') $$),
   'whatsapp',
   'and the refusal says what is missing'
+);
+-- Spec 004 (FR-060): the catalog counts too, checked again on approval.
+select tests.act_as_postgres();
+update public.catalog_photos set deleted_at = now()
+where establishment_id = '3a000000-0000-4000-8000-000000000004' and kind = 'cover';
+select tests.act_as('30000000-0000-4000-8000-000000000001');
+select is(
+  tests.error_detail($$ select public.approve_establishment('3a000000-0000-4000-8000-000000000004') $$),
+  'whatsapp,cover',
+  'a cover removed while in review is also missing on approval'
 );
 
 select * from finish();

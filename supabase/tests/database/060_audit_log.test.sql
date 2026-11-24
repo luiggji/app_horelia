@@ -168,6 +168,7 @@ select results_eq(
   'creating an establishment writes exactly establishment.created and membership.created'
 );
 select tests.complete_establishment(current_setting('tests.lia')::uuid);
+select tests.complete_catalog(current_setting('tests.lia')::uuid);
 select tests.act_as('21000000-0000-4000-8000-000000000001');
 select public.submit_establishment_for_review(current_setting('tests.lia')::uuid);
 select public.close_establishment(current_setting('tests.lia')::uuid);
@@ -264,6 +265,7 @@ select tests.create_user('ola@example.com', 'Ola Dona', '23000000-0000-4000-8000
 select tests.create_user('nova@horelia.test', 'Nova Suporte', '23000000-0000-4000-8000-000000000002');
 select tests.create_establishment('23000000-0000-4000-8000-000000000001', 'Salao Ola', 'salon', '2c000000-0000-4000-8000-000000000001');
 select tests.complete_establishment('2c000000-0000-4000-8000-000000000001');
+select tests.complete_catalog('2c000000-0000-4000-8000-000000000001');
 select tests.set_establishment_status('2c000000-0000-4000-8000-000000000001', 'pending_review');
 select set_config('tests.audit_before', (select count(*) from public.audit_log)::text, true);
 
