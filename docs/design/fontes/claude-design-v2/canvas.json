@@ -705,6 +705,105 @@
    "page": "v2A",
    "is_interactive": true
   },
+  "V2-CLI-03-Entrar-R.dc.html": {
+  "x": 3240,
+  "y": 5932,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · AC-1 refinada",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-marca-1.dc.html": {
+  "x": 3710,
+  "y": 5932,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · nome 1 · no alto, à esquerda",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-marca-2.dc.html": {
+  "x": 4180,
+  "y": 5932,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · nome 2 · acima do título",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-marca-3.dc.html": {
+  "x": 4650,
+  "y": 5932,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · nome 3 · na folha, acima dos botões",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-titulo-1.dc.html": {
+  "x": 3240,
+  "y": 7376,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · título 1 · Beleza no seu tempo",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-titulo-2.dc.html": {
+  "x": 3710,
+  "y": 7376,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · título 2 · Agende. Cuide. Viva a sua melhor versão",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-titulo-3.dc.html": {
+  "x": 4180,
+  "y": 7376,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · título 3 · Bem-vinda ao seu tempo",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-foto-R1.dc.html": {
+  "x": 3240,
+  "y": 8820,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · foto 1 · foto-onboarding-1.jpg",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-foto-R2.dc.html": {
+  "x": 3710,
+  "y": 8820,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · foto 2 · foto-onboarding-2.jpg",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-foto-R3.dc.html": {
+  "x": 4180,
+  "y": 8820,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · foto 3 · portfolio-ana-3-grande.jpg",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-foto-R4.dc.html": {
+  "x": 4650,
+  "y": 8820,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · R · foto 4 · capa-studio-bela-flor.jpg",
+  "page": "v2A",
+  "is_interactive": true
+ },
   "V2-CLI-04-Codigo.dc.html": {
    "x": 3710,
    "y": 0,
@@ -1132,6 +1231,17 @@
   "V2-CLI-03-Entrar-foto-3.dc.html",
   "V2-CLI-03-Entrar-foto-4.dc.html",
   "V2-CLI-03-Entrar-foto-5.dc.html",
+  "V2-CLI-03-Entrar-R.dc.html",
+  "V2-CLI-03-Entrar-marca-1.dc.html",
+  "V2-CLI-03-Entrar-marca-2.dc.html",
+  "V2-CLI-03-Entrar-marca-3.dc.html",
+  "V2-CLI-03-Entrar-titulo-1.dc.html",
+  "V2-CLI-03-Entrar-titulo-2.dc.html",
+  "V2-CLI-03-Entrar-titulo-3.dc.html",
+  "V2-CLI-03-Entrar-foto-R1.dc.html",
+  "V2-CLI-03-Entrar-foto-R2.dc.html",
+  "V2-CLI-03-Entrar-foto-R3.dc.html",
+  "V2-CLI-03-Entrar-foto-R4.dc.html",
   "V2-CLI-04-Codigo.dc.html",
   "V2-CLI-04-Codigo-erro.dc.html",
   "V2-CLI-05-Cadastro.dc.html",
@@ -1350,6 +1460,54 @@
    "page": "v2A",
    "fill": "pink"
   },
+  "t_v2A_entry_r": {
+  "x": 3240,
+  "y": 5632,
+  "text": "Tela de entrar · AC-1 refinada (R) e três lugares para o nome",
+  "kind": "title1",
+  "maxW": 2300,
+  "page": "v2A"
+ },
+  "s_v2A_entry_r": {
+  "x": 5120,
+  "y": 5932,
+  "text": "R, a AC-1 com os três ajustes do dono: o nome sobe para junto da área segura (alto em 55), a foto desce para a cabeça começar cerca de 30 abaixo do nome, o bloco de texto desce 24 e a frase de apoio cabe numa linha. A faixa acima da cabeça prolonga a parede da própria foto; a foto do app precisa vir enquadrada com esse espaço (cabeça a uns 110 do alto, em 390 de largura). Nome 1: no alto, à esquerda, menor (22), como o topo de um app. Nome 2: abre o bloco do título, no pé da foto; o alto fica livre e a cabeça sobe. Nome 3: em ameixa na folha, acima dos botões; a folha cresce 36. Contraste no pior pixel: título 4,8:1 ou mais, frase 9,3:1 ou mais, nome branco 3,5:1 ou mais. Esta tela usa ícones claros na barra de status.",
+  "w": 380,
+  "page": "v2A",
+  "fill": "pink"
+ },
+  "t_v2A_entry_r_titles": {
+  "x": 3240,
+  "y": 7076,
+  "text": "Tela de entrar · R com três títulos",
+  "kind": "title1",
+  "maxW": 2300,
+  "page": "v2A"
+ },
+  "s_v2A_entry_r_titles": {
+  "x": 4650,
+  "y": 7376,
+  "text": "A R com três títulos, cada um com a frase de apoio numa linha só em 390. 1: Beleza no seu tempo, com \"Marque na hora, sem ligar nem esperar.\" 2: Agende. Cuide. Viva a sua melhor versão, em 28 (titleLg), porque em 30 a segunda linha passa da largura; frase \"Cabelo, unhas, cílios e muito mais.\" 3: Bem-vinda ao seu tempo, o bem-vinda da marca sem repetir o nome que já está no alto; frase \"Os salões da sua cidade, num só lugar.\" Em celulares de 360, a frase de apoio quebra em duas linhas (nunca reticências).",
+  "w": 380,
+  "page": "v2A",
+  "fill": "pink"
+ },
+  "t_v2A_entry_r_photos": {
+  "x": 3240,
+  "y": 8520,
+  "text": "Tela de entrar · R com quatro fotos",
+  "kind": "title1",
+  "maxW": 2300,
+  "page": "v2A"
+ },
+  "s_v2A_entry_r_photos": {
+  "x": 5120,
+  "y": 8820,
+  "text": "A R com quatro fotos do kit (o nome do arquivo está no título de cada tela); a R usa a foto-onboarding-3. 1, foto-onboarding-1: rindo, calorosa, rosto à esquerda e grande. 2, foto-onboarding-2: autocuidado, de perfil; o roupão claro pede escurecido mais forte. 3, portfolio-ana-3-grande: de costas, com flores; delicada, mas sem rosto. 4, capa-studio-bela-flor: cena de salão, sem retrato; a placa CLI-50 aparece, e a foto real não pode ter texto nem marca. As fotos do kit têm 780 a 800 px; no app, cada foto precisa de pelo menos 1170 px de largura e espaço acima da cabeça.",
+  "w": 380,
+  "page": "v2A",
+  "fill": "pink"
+ },
   "t_v2B": {
    "x": 0,
    "y": -300,
