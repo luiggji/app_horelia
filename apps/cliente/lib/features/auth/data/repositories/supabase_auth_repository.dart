@@ -5,6 +5,7 @@ import 'package:horelia_cliente/features/auth/data/services/device_entry_store.d
 import 'package:horelia_cliente/features/auth/data/services/profile_service.dart';
 import 'package:horelia_cliente/features/auth/data/services/supabase_auth_service.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -44,8 +45,11 @@ class SupabaseAuthRepository implements AuthRepository {
   final StreamController<AuthSession> _sessions =
       StreamController<AuthSession>.broadcast();
   final StreamController<void> _ended = StreamController<void>.broadcast();
+  final StreamController<ClientProfile?> _profileChanges =
+      StreamController<ClientProfile?>.broadcast();
 
   AuthSession _session = AuthSession.none;
+  ClientProfile? _profile;
 
   /// True while this repository itself signs out, so its own sign-out is
   /// not taken for one the server decided.
@@ -53,6 +57,20 @@ class SupabaseAuthRepository implements AuthRepository {
 
   /// The session as last known, without asking anything.
   AuthSession get session => _session;
+
+  /// The name and mobile of the account as last read or saved, kept in
+  /// memory only, for Início and Perfil (research R16). Null without a
+  /// complete sign-up.
+  ClientProfile? get profile => _profile;
+
+  /// Every change of [profile].
+  Stream<ClientProfile?> watchProfile() => _profileChanges.stream;
+
+  /// The account read or saved [profile] again.
+  void profileChanged(ClientProfile? profile) {
+    _profile = profile;
+    _profileChanges.add(profile);
+  }
 
   AuthSession _set(AuthSession session) {
     if (session != _session) {
@@ -144,8 +162,9 @@ class SupabaseAuthRepository implements AuthRepository {
 
   /// The sign-up was saved for the account of the session: the mark goes to
   /// secure storage and the session is complete.
-  Future<void> completeProfile(String accountId) async {
-    await _device.markCompletedProfile(accountId);
+  Future<void> completeProfile(String accountId, ClientProfile profile) async {
+    await guardSupabase(() => _device.markCompletedProfile(accountId));
+    profileChanged(profile);
     _set(AuthSession.signedIn);
   }
 
@@ -202,10 +221,10 @@ class SupabaseAuthRepository implements AuthRepository {
     String accountId,
     Map<String, dynamic>? row,
   ) async {
-    if (!ProfileRowMapper.isComplete(row)) {
-      return _set(AuthSession.needsProfile);
-    }
+    final profile = ProfileRowMapper.toProfile(row);
+    if (profile == null) return _set(AuthSession.needsProfile);
     await guardSupabase(() => _device.markCompletedProfile(accountId));
+    profileChanged(profile);
     return _set(AuthSession.signedIn);
   }
 
@@ -229,6 +248,7 @@ class SupabaseAuthRepository implements AuthRepository {
       await _device.clearCompletedProfile();
       await _device.clearEntryChoice();
     });
+    if (_profile != null) profileChanged(null);
     _set(next);
     return const Success(null);
   }
@@ -247,6 +267,7 @@ class SupabaseAuthRepository implements AuthRepository {
         _session == AuthSession.needsProfile ||
         _auth.currentSession != null;
     if (!hadAccount) return;
+    if (_profile != null) profileChanged(null);
     _set(AuthSession.guest);
     if (_auth.currentSession != null) {
       _signingOut = true;
@@ -268,5 +289,6 @@ class SupabaseAuthRepository implements AuthRepository {
     await _changes.cancel();
     await _sessions.close();
     await _ended.close();
+    await _profileChanges.close();
   }
 }

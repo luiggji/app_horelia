@@ -4,11 +4,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/auth/data/mappers/profile_row_mapper.dart';
 import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_repository.dart';
 import 'package:horelia_cliente/features/auth/data/services/device_entry_store.dart';
 import 'package:horelia_cliente/features/auth/data/services/profile_service.dart';
 import 'package:horelia_cliente/features/auth/data/services/supabase_auth_service.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
@@ -228,6 +230,7 @@ void main() {
         const Success(SignInOutcome.signedIn),
       );
       expect(await device.hasCompletedProfile(fakeAccountId), isTrue);
+      expect(repository.profile?.name.value, 'Ana Souza');
     });
 
     test('a failure to accept the terms does not hold the sign-in', () async {
@@ -376,6 +379,7 @@ void main() {
 
       expect(ended, hasLength(1));
       expect(sessions, [AuthSession.guest]);
+      expect(repository.profile, isNull);
       expect(device.isGuest, isTrue);
       expect(await device.hasCompletedProfile(fakeAccountId), isFalse);
     });
@@ -434,9 +438,16 @@ void main() {
 
   test('completing the profile marks it and signs in', () async {
     final sessions = <AuthSession>[];
+    final profiles = <ClientProfile?>[];
     repository.watchSession().listen(sessions.add);
+    repository.watchProfile().listen(profiles.add);
+    final profile = ProfileRowMapper.toProfile(_complete)!;
 
-    await repository.completeProfile(fakeAccountId);
+    await repository.completeProfile(fakeAccountId, profile);
+
+    expect(repository.profile, same(profile));
+    await pumpEventQueue();
+    expect(profiles, [profile]);
 
     expect(await device.hasCompletedProfile(fakeAccountId), isTrue);
     await pumpEventQueue();

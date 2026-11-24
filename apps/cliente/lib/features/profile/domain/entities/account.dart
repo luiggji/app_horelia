@@ -39,6 +39,15 @@ abstract class AccountDeletionSummary with _$AccountDeletionSummary {
     /// The e-mail of the account, where the code that confirms the deletion
     /// goes (FR-028).
     required String email,
+
+    /// The establishments where she is the only active owner and that are
+    /// in review, approved or suspended: while there is one, the account
+    /// cannot be deleted, and no code is sent (spec 003, research R3).
+    @Default(<String>[]) List<String> blockingEstablishments,
+
+    /// The drafts of establishments where she is the only owner, closed with
+    /// the account (P1).
+    @Default(<String>[]) List<String> draftsToClose,
   }) = _AccountDeletionSummary;
 }
 

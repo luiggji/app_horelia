@@ -312,7 +312,12 @@ mixin _$AccountDeletionSummary {
  String get firstName;/// The appointments still ahead, which are cancelled with the account.
  int get upcomingAppointments;/// The e-mail of the account, where the code that confirms the deletion
 /// goes (FR-028).
- String get email;
+ String get email;/// The establishments where she is the only active owner and that are
+/// in review, approved or suspended: while there is one, the account
+/// cannot be deleted, and no code is sent (spec 003, research R3).
+ List<String> get blockingEstablishments;/// The drafts of establishments where she is the only owner, closed with
+/// the account (P1).
+ List<String> get draftsToClose;
 /// Create a copy of AccountDeletionSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -324,20 +329,20 @@ $AccountDeletionSummaryCopyWith<AccountDeletionSummary> get copyWith => _$Accoun
 @override
 bool operator ==(Object other) {
   final _this = this as AccountDeletionSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountDeletionSummary&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.upcomingAppointments, _this.upcomingAppointments) || other.upcomingAppointments == _this.upcomingAppointments)&&(identical(other.email, _this.email) || other.email == _this.email));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountDeletionSummary&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.upcomingAppointments, _this.upcomingAppointments) || other.upcomingAppointments == _this.upcomingAppointments)&&(identical(other.email, _this.email) || other.email == _this.email)&&const DeepCollectionEquality().equals(other.blockingEstablishments, _this.blockingEstablishments)&&const DeepCollectionEquality().equals(other.draftsToClose, _this.draftsToClose));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AccountDeletionSummary;
-  return Object.hash(runtimeType,_this.firstName,_this.upcomingAppointments,_this.email);
+  return Object.hash(runtimeType,_this.firstName,_this.upcomingAppointments,_this.email,const DeepCollectionEquality().hash(_this.blockingEstablishments),const DeepCollectionEquality().hash(_this.draftsToClose));
 }
 
 @override
 String toString() {
   final _this = this as AccountDeletionSummary;
-  return 'AccountDeletionSummary(firstName: ${_this.firstName}, upcomingAppointments: ${_this.upcomingAppointments}, email: ${_this.email})';
+  return 'AccountDeletionSummary(firstName: ${_this.firstName}, upcomingAppointments: ${_this.upcomingAppointments}, email: ${_this.email}, blockingEstablishments: ${_this.blockingEstablishments}, draftsToClose: ${_this.draftsToClose})';
 }
 
 
@@ -348,7 +353,7 @@ abstract mixin class $AccountDeletionSummaryCopyWith<$Res>  {
   factory $AccountDeletionSummaryCopyWith(AccountDeletionSummary value, $Res Function(AccountDeletionSummary) _then) = _$AccountDeletionSummaryCopyWithImpl;
 @useResult
 $Res call({
- String firstName, int upcomingAppointments, String email
+ String firstName, int upcomingAppointments, String email, List<String> blockingEstablishments, List<String> draftsToClose
 });
 
 
@@ -365,12 +370,14 @@ class _$AccountDeletionSummaryCopyWithImpl<$Res>
 
 /// Create a copy of AccountDeletionSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? firstName = null,Object? upcomingAppointments = null,Object? email = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? firstName = null,Object? upcomingAppointments = null,Object? email = null,Object? blockingEstablishments = null,Object? draftsToClose = null,}) {
   return _then(AccountDeletionSummary(
 firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String,upcomingAppointments: null == upcomingAppointments ? _self.upcomingAppointments : upcomingAppointments // ignore: cast_nullable_to_non_nullable
 as int,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String,
+as String,blockingEstablishments: null == blockingEstablishments ? _self.blockingEstablishments : blockingEstablishments // ignore: cast_nullable_to_non_nullable
+as List<String>,draftsToClose: null == draftsToClose ? _self.draftsToClose : draftsToClose // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
@@ -455,10 +462,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String firstName,  int upcomingAppointments,  String email)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String firstName,  int upcomingAppointments,  String email,  List<String> blockingEstablishments,  List<String> draftsToClose)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AccountDeletionSummary() when $default != null:
-return $default(_that.firstName,_that.upcomingAppointments,_that.email);case _:
+return $default(_that.firstName,_that.upcomingAppointments,_that.email,_that.blockingEstablishments,_that.draftsToClose);case _:
   return orElse();
 
 }
@@ -476,10 +483,10 @@ return $default(_that.firstName,_that.upcomingAppointments,_that.email);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String firstName,  int upcomingAppointments,  String email)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String firstName,  int upcomingAppointments,  String email,  List<String> blockingEstablishments,  List<String> draftsToClose)  $default,) {final _that = this;
 switch (_that) {
 case _AccountDeletionSummary():
-return $default(_that.firstName,_that.upcomingAppointments,_that.email);case _:
+return $default(_that.firstName,_that.upcomingAppointments,_that.email,_that.blockingEstablishments,_that.draftsToClose);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -496,10 +503,10 @@ return $default(_that.firstName,_that.upcomingAppointments,_that.email);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String firstName,  int upcomingAppointments,  String email)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String firstName,  int upcomingAppointments,  String email,  List<String> blockingEstablishments,  List<String> draftsToClose)?  $default,) {final _that = this;
 switch (_that) {
 case _AccountDeletionSummary() when $default != null:
-return $default(_that.firstName,_that.upcomingAppointments,_that.email);case _:
+return $default(_that.firstName,_that.upcomingAppointments,_that.email,_that.blockingEstablishments,_that.draftsToClose);case _:
   return null;
 
 }
@@ -511,7 +518,7 @@ return $default(_that.firstName,_that.upcomingAppointments,_that.email);case _:
 
 
 class _AccountDeletionSummary implements AccountDeletionSummary {
-  const _AccountDeletionSummary({required this.firstName, required this.upcomingAppointments, required this.email});
+  const _AccountDeletionSummary({required this.firstName, required this.upcomingAppointments, required this.email,  List<String> blockingEstablishments = const <String>[],  List<String> draftsToClose = const <String>[]}): _blockingEstablishments = blockingEstablishments,_draftsToClose = draftsToClose;
   
 
 /// Her first name, for the goodbye.
@@ -521,6 +528,30 @@ class _AccountDeletionSummary implements AccountDeletionSummary {
 /// The e-mail of the account, where the code that confirms the deletion
 /// goes (FR-028).
 @override final  String email;
+/// The establishments where she is the only active owner and that are
+/// in review, approved or suspended: while there is one, the account
+/// cannot be deleted, and no code is sent (spec 003, research R3).
+ final  List<String> _blockingEstablishments;
+/// The establishments where she is the only active owner and that are
+/// in review, approved or suspended: while there is one, the account
+/// cannot be deleted, and no code is sent (spec 003, research R3).
+@override@JsonKey() List<String> get blockingEstablishments {
+  if (_blockingEstablishments is EqualUnmodifiableListView) return _blockingEstablishments;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_blockingEstablishments);
+}
+
+/// The drafts of establishments where she is the only owner, closed with
+/// the account (P1).
+ final  List<String> _draftsToClose;
+/// The drafts of establishments where she is the only owner, closed with
+/// the account (P1).
+@override@JsonKey() List<String> get draftsToClose {
+  if (_draftsToClose is EqualUnmodifiableListView) return _draftsToClose;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_draftsToClose);
+}
+
 
 /// Create a copy of AccountDeletionSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -532,18 +563,18 @@ _$AccountDeletionSummaryCopyWith<_AccountDeletionSummary> get copyWith => __$Acc
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountDeletionSummary&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.upcomingAppointments, upcomingAppointments) || other.upcomingAppointments == upcomingAppointments)&&(identical(other.email, email) || other.email == email));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountDeletionSummary&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.upcomingAppointments, upcomingAppointments) || other.upcomingAppointments == upcomingAppointments)&&(identical(other.email, email) || other.email == email)&&const DeepCollectionEquality().equals(other.blockingEstablishments, _blockingEstablishments)&&const DeepCollectionEquality().equals(other.draftsToClose, _draftsToClose));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,firstName,upcomingAppointments,email);
+    return Object.hash(runtimeType,firstName,upcomingAppointments,email,const DeepCollectionEquality().hash(_blockingEstablishments),const DeepCollectionEquality().hash(_draftsToClose));
 }
 
 @override
 String toString() {
-    return 'AccountDeletionSummary(firstName: $firstName, upcomingAppointments: $upcomingAppointments, email: $email)';
+    return 'AccountDeletionSummary(firstName: $firstName, upcomingAppointments: $upcomingAppointments, email: $email, blockingEstablishments: $blockingEstablishments, draftsToClose: $draftsToClose)';
 }
 
 
@@ -554,7 +585,7 @@ abstract mixin class _$AccountDeletionSummaryCopyWith<$Res> implements $AccountD
   factory _$AccountDeletionSummaryCopyWith(_AccountDeletionSummary value, $Res Function(_AccountDeletionSummary) _then) = __$AccountDeletionSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- String firstName, int upcomingAppointments, String email
+ String firstName, int upcomingAppointments, String email, List<String> blockingEstablishments, List<String> draftsToClose
 });
 
 
@@ -571,12 +602,14 @@ class __$AccountDeletionSummaryCopyWithImpl<$Res>
 
 /// Create a copy of AccountDeletionSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? firstName = null,Object? upcomingAppointments = null,Object? email = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? firstName = null,Object? upcomingAppointments = null,Object? email = null,Object? blockingEstablishments = null,Object? draftsToClose = null,}) {
   return _then(_AccountDeletionSummary(
 firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String,upcomingAppointments: null == upcomingAppointments ? _self.upcomingAppointments : upcomingAppointments // ignore: cast_nullable_to_non_nullable
 as int,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String,
+as String,blockingEstablishments: null == blockingEstablishments ? _self._blockingEstablishments : blockingEstablishments // ignore: cast_nullable_to_non_nullable
+as List<String>,draftsToClose: null == draftsToClose ? _self._draftsToClose : draftsToClose // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
