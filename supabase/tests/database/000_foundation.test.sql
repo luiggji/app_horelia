@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(21);
+select plan(22);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -12,17 +12,35 @@ select has_extension('unaccent', 'unaccent is installed');
 select has_extension('pg_cron', 'pg_cron is installed');
 select has_extension('pgmq', 'pgmq is installed');
 
--- Rule 2: every table in public has row level security.
+-- Rule 2: every table in public and private has row level security.
 select is_empty(
   $$
-    select c.relname
+    select n.nspname || '.' || c.relname
     from pg_catalog.pg_class c
     join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-    where n.nspname = 'public'
+    where n.nspname in ('public', 'private')
       and c.relkind in ('r', 'p')
       and not c.relrowsecurity
   $$,
-  'every table in public has row level security enabled'
+  'every table in public and private has row level security enabled'
+);
+
+-- Spec 003: the tables of private are out of the API. No API role holds any
+-- privilege on them; only functions read and write them.
+select is_empty(
+  $$
+    select c.relname || ' ' || r.rolname
+    from pg_catalog.pg_class c
+    join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+    cross join (values ('anon'), ('authenticated'), ('service_role')) as r(rolname)
+    where n.nspname = 'private'
+      and c.relkind in ('r', 'p', 'v', 'm', 'f')
+      and (
+        has_table_privilege(r.rolname, c.oid, 'select, insert, update, delete, truncate, references, trigger')
+        or has_any_column_privilege(r.rolname, c.oid, 'select, insert, update, references')
+      )
+  $$,
+  'no API role has a privilege on a table of private'
 );
 
 -- Rule 5: every SECURITY DEFINER function in public and private pins an empty
