@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/email_code_policy.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_view_model.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/recording_analytics.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository;
 
@@ -28,7 +31,7 @@ void main() {
 
   test('starts waiting for the code, with the whole countdown', () {
     final viewModel = CodeViewModel(auth, email: email);
-    expect(viewModel.state, const CodeState.initial(secondsToResend: 45));
+    expect(viewModel.state, const CodeState.initial(secondsToResend: 60));
     expect(viewModel.email, email);
     addTearDown(viewModel.close);
   });
@@ -147,6 +150,128 @@ void main() {
       ),
     ],
   );
+
+  test('the default wait is the 60 s of the server, counted to zero', () {
+    expect(EmailCodePolicy.resendInterval, const Duration(seconds: 60));
+    fakeAsync((async) {
+      final viewModel = CodeViewModel(auth, email: email)..start();
+      async.elapse(const Duration(seconds: 59));
+      expect(viewModel.state.secondsToResend, 1);
+      async.elapse(const Duration(seconds: 5));
+      expect(viewModel.state.secondsToResend, 0);
+      unawaited(viewModel.close());
+      async.flushMicrotasks();
+    });
+  });
+
+  group('events without personal data', () {
+    late RecordingAnalytics analytics;
+
+    setUp(() => analytics = RecordingAnalytics());
+
+    CodeViewModel tracked() =>
+        CodeViewModel(auth, email: email, analytics: analytics);
+
+    test('a new account completes the sign-in as new', () async {
+      when(() => auth.verifyEmailCode(email, '123456'))
+          .thenAnswer((_) async => const Success(SignInOutcome.needsProfile));
+      final viewModel = tracked();
+      addTearDown(viewModel.close);
+
+      await viewModel.verify('123456');
+
+      expect(analytics.described, [
+        'sign_in_completed {method: email_code, account: new}',
+      ]);
+    });
+
+    test('an existing account, and a wrong code as invalid_code', () async {
+      when(() => auth.verifyEmailCode(email, '123456'))
+          .thenAnswer((_) async => const Success(SignInOutcome.signedIn));
+      when(() => auth.verifyEmailCode(email, '000000'))
+          .thenAnswer((_) async => const Failure(_wrongCode));
+      final viewModel = tracked();
+      addTearDown(viewModel.close);
+
+      await viewModel.verify('000000');
+      await viewModel.verify('123456');
+
+      expect(analytics.described, [
+        'sign_in_failed {method: email_code, failure: invalid_code}',
+        'sign_in_completed {method: email_code, account: existing}',
+      ]);
+      expect(analytics.events.toString(), isNot(contains('marina')));
+    });
+
+    test('a new code sent is recorded', () async {
+      final viewModel = tracked();
+      addTearDown(viewModel.close);
+
+      await viewModel.resend();
+
+      expect(analytics.names, ['sign_in_code_requested']);
+    });
+  });
+
+  blocTest<CodeViewModel, CodeState>(
+    'too many attempts while checking is a failure of its own (FR-013)',
+    setUp: () => when(() => auth.verifyEmailCode(email, '123456')).thenAnswer(
+      (_) async =>
+          const Failure(ConflictFailure(code: ConflictCodes.rateLimited)),
+    ),
+    build: build,
+    act: (viewModel) => viewModel.verify('123456'),
+    expect: () => const [
+      CodeState.loading(secondsToResend: 3),
+      CodeState.failure(
+        failure: ConflictFailure(code: ConflictCodes.rateLimited),
+        secondsToResend: 3,
+      ),
+    ],
+  );
+
+  blocTest<CodeViewModel, CodeState>(
+    'only six numbers are checked',
+    build: build,
+    act: (viewModel) async {
+      await viewModel.verify('12345');
+      await viewModel.verify('12345a');
+      await viewModel.verify('1234567');
+    },
+    expect: () => const <CodeState>[],
+    verify: (_) => verifyNever(() => auth.verifyEmailCode(email, any())),
+  );
+
+  test('a second tap while checking checks once', () async {
+    final answer = Completer<Result<SignInOutcome>>();
+    when(() => auth.verifyEmailCode(email, '123456'))
+        .thenAnswer((_) => answer.future);
+    final viewModel = build();
+    addTearDown(viewModel.close);
+
+    final first = viewModel.verify('123456');
+    await viewModel.verify('123456');
+    answer.complete(const Success(SignInOutcome.signedIn));
+    await first;
+
+    verify(() => auth.verifyEmailCode(email, '123456')).called(1);
+    await viewModel.verify('123456');
+    verifyNever(() => auth.verifyEmailCode(email, '123456'));
+  });
+
+  test('a second tap on "enviar um código novo" sends once', () async {
+    final answer = Completer<Result<void>>();
+    when(() => auth.requestEmailCode(email)).thenAnswer((_) => answer.future);
+    final viewModel = build();
+    addTearDown(viewModel.close);
+
+    final first = viewModel.resend();
+    await viewModel.resend();
+    answer.complete(const Success(null));
+    await first;
+
+    verify(() => auth.requestEmailCode(email)).called(1);
+  });
 }
 
 const _wrongCode = ValidationFailure(

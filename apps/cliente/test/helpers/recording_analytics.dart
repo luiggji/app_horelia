@@ -9,6 +9,11 @@ class RecordingAnalytics implements Analytics {
   /// Each `identify` and `reset`, in order: `identify:<id>` or `reset`.
   final List<String> identities = [];
 
+  /// Each event as `name {properties}`, easy to compare.
+  List<String> get described => [
+    for (final (name, properties) in events) '$name ${properties ?? {}}',
+  ];
+
   /// The names of the events, in order.
   List<String> get names => [for (final (name, _) in events) name];
 

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/app/observability/observability_config.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 
@@ -43,6 +44,19 @@ void main() {
         ),
       ).called(1);
       expect(await analytics.isFeatureEnabled('new_home'), isTrue);
+    });
+
+    test('identifies by the account id and resets', () async {
+      when(() => posthog.identify(userId: 'account-id'))
+          .thenAnswer((_) async {});
+      when(() => posthog.reset()).thenAnswer((_) async {});
+      final analytics = PostHogAnalytics(posthog);
+
+      await analytics.identify('account-id');
+      await analytics.reset();
+
+      verify(() => posthog.identify(userId: 'account-id')).called(1);
+      verify(() => posthog.reset()).called(1);
     });
   });
 
@@ -100,5 +114,43 @@ void main() {
       expect(analytics, isA<PostHogAnalytics>());
       verify(() => posthog.setup(any())).called(1);
     });
+  });
+
+  test('names a failure by its kind, never by its message', () {
+    expect(failureEventName(const NetworkFailure()), 'network');
+    expect(
+      failureEventName(
+        const ValidationFailure(
+          field: 'code',
+          reason: ValidationReason.invalidCode,
+        ),
+      ),
+      'invalid_code',
+    );
+    expect(
+      failureEventName(
+        const ValidationFailure(
+          field: 'email',
+          reason: ValidationReason.invalidFormat,
+        ),
+      ),
+      'validation',
+    );
+    expect(
+      failureEventName(const ConflictFailure(code: ConflictCodes.rateLimited)),
+      'rate_limited',
+    );
+    expect(failureEventName(const ConflictFailure()), 'conflict');
+    expect(failureEventName(const UnauthenticatedFailure()), 'unauthenticated');
+    expect(failureEventName(const PermissionFailure()), 'permission');
+    expect(failureEventName(const NotFoundFailure()), 'not_found');
+    expect(failureEventName(const ServerFailure(code: '500')), 'server');
+    expect(failureEventName(const UnexpectedFailure()), 'unexpected');
+  });
+
+  test('the disabled analytics identifies and resets nobody', () async {
+    const analytics = DisabledAnalytics();
+    await analytics.identify('account');
+    await analytics.reset();
   });
 }

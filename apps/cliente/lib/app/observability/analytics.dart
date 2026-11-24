@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:horelia_cliente/app/observability/observability_config.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 
 /// Product events and feature flags (PostHog). Events carry no personal data:
@@ -19,6 +20,21 @@ abstract interface class Analytics {
   /// or a session the server ended.
   Future<void> reset();
 }
+
+/// The kind of [failure] as an event property (`sign_in_failed`; spec 003,
+/// contracts/app.md): a short name, never the message, which may carry the
+/// e-mail.
+String failureEventName(AppFailure failure) => switch (failure) {
+  NetworkFailure() => 'network',
+  ValidationFailure(reason: ValidationReason.invalidCode) => 'invalid_code',
+  ValidationFailure() => 'validation',
+  ConflictFailure(:final code) => code ?? 'conflict',
+  UnauthenticatedFailure() => 'unauthenticated',
+  PermissionFailure() => 'permission',
+  NotFoundFailure() => 'not_found',
+  ServerFailure() => 'server',
+  _ => 'unexpected',
+};
 
 /// Used when PostHog has no key, on the web preview and in tests: records
 /// nothing and keeps every flag off.

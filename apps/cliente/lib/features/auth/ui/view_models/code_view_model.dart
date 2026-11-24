@@ -1,21 +1,30 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/app/observability/analytics.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/email_code_policy.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// The code screen (CLI-04): checks the six digits as soon as the last one
-/// is typed, and allows a new code after [resendAfter].
+/// is typed, and allows a new code after [resendAfter], the same wait as the
+/// server (FR-010).
 class CodeViewModel extends Cubit<CodeState> {
   CodeViewModel(
     this._auth, {
     required this.email,
-    this.resendAfter = const Duration(seconds: 45),
+    this._analytics = const DisabledAnalytics(),
+    this.resendAfter = EmailCodePolicy.resendInterval,
   }) : super(CodeState.initial(secondsToResend: resendAfter.inSeconds));
 
   final AuthRepository _auth;
+  final Analytics _analytics;
+
+  static final RegExp _sixDigits = RegExp(r'^\d{6}$');
+
+  bool _resending = false;
 
   /// Where the code went.
   final EmailAddress email;
@@ -56,13 +65,17 @@ class CodeViewModel extends Cubit<CodeState> {
     }
   }
 
-  /// Checks the six digits.
+  /// Checks the six digits. Anything but six digits is ignored, and so is a
+  /// second call while one is on its way or after it went through (rule 13).
   Future<void> verify(String code) async {
+    if (state is CodeLoading || state is CodeSuccess) return;
+    if (!_sixDigits.hasMatch(code)) return;
     final seconds = state.secondsToResend;
     emit(CodeState.loading(secondsToResend: seconds));
     final result = await _auth.verifyEmailCode(email, code);
     if (isClosed) return;
     final left = state.secondsToResend;
+    _track(result);
     emit(switch (result) {
       Success(:final value) => CodeState.success(
         needsProfile: value == SignInOutcome.needsProfile,
@@ -78,12 +91,48 @@ class CodeViewModel extends Cubit<CodeState> {
     });
   }
 
-  /// Sends a new code and restarts the countdown.
+  void _track(Result<SignInOutcome> result) {
+    const method = 'email_code';
+    switch (result) {
+      case Success(:final value):
+        final account = value == SignInOutcome.needsProfile
+            ? 'new'
+            : 'existing';
+        unawaited(
+          _analytics.track(
+            'sign_in_completed',
+            properties: {'method': method, 'account': account},
+          ),
+        );
+      case Failure(:final failure):
+        unawaited(
+          _analytics.track(
+            'sign_in_failed',
+            properties: {
+              'method': method,
+              'failure': failureEventName(failure),
+            },
+          ),
+        );
+    }
+  }
+
+  /// Sends a new code and restarts the countdown. A second tap while it is
+  /// on its way does nothing; a failure keeps the countdown where it was.
   Future<void> resend() async {
+    if (_resending || state is CodeLoading) return;
+    _resending = true;
     final result = await _auth.requestEmailCode(email);
+    _resending = false;
     if (isClosed) return;
     switch (result) {
       case Success():
+        unawaited(
+          _analytics.track(
+            'sign_in_code_requested',
+            properties: {'method': 'email_code'},
+          ),
+        );
         emit(CodeState.initial(secondsToResend: resendAfter.inSeconds));
         start();
       case Failure(:final failure):

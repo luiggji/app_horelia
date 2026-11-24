@@ -12,7 +12,7 @@ void registerAuthFeature(GetIt getIt) {
   getIt
     ..registerFactory<SignInViewModel>(() => SignInViewModel(getIt()))
     ..registerFactoryParam<CodeViewModel, EmailAddress, void>(
-      (email, _) => CodeViewModel(getIt(), email: email),
+      (email, _) => CodeViewModel(getIt(), email: email, analytics: getIt()),
     )
     ..registerFactory<SignUpViewModel>(() => SignUpViewModel(getIt()));
 }
