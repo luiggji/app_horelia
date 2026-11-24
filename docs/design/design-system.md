@@ -225,7 +225,8 @@ e 2×.
 | Componente | Onde | Definição |
 |---|---|---|
 | `HStepDots` | boas-vindas e permissões | traço de 22 no passo atual, pontos de 6 em `taupe`; o leitor de tela lê "Foto 1 de 3" |
-| `HSocialButton` | entrar | pílula clara de 52 com a marca do Google ou da Apple e a etiqueta "Último acesso" no canto |
+| `HSocialButton` | entrar | pílula clara de 52 com a marca do Google, da Apple ou o envelope do e-mail, o texto centralizado e a etiqueta "Último acesso" no canto |
+| `HPhotoEntry` | entrar (CLI-03) | a tela de entrar escolhida pelo dono (`V2-CLI-03-Entrar-final-F3`): foto no alto com o título e uma linha sobre um degradê ameixa só onde há texto, e a folha branca com o nome "Horélia" em ameixa, os botões de entrar e "Continuar como convidada" em ameixa com seta. Substitui as três telas de boas-vindas (24/11/2026) |
 | `HCodeField` | código | 6 caixas de 50 × 60; a ativa ganha borda framboesa e halo; com erro, fundo `errorBg` e texto `error`; aceita colar |
 | `HCheckbox` | cadastro | caixa de 24 (raio 7) dentro da área de 48 |
 | `HNotice` e `HTextDivider` | cadastro e entrar | caixa calma com ícone em `muted`; linha com texto no meio (o texto quebra depois de 240) |
@@ -329,11 +330,11 @@ O dono instalou o app no celular e pediu estes ajustes. Valem para todas as tela
 |---|---|
 | Marca dentro do app | nos topos (`HBrandBar`) e na tela de entrar aparece só o nome "Horélia". O símbolo fica no ícone do app, na splash, no carregamento e no exemplo de notificação |
 | Ícone do app | símbolo sobre fundo rosé forte em degradê (`roseForte`: #FBE6EA, #F3C3D0, #E6A1B7; o dono recusou o ameixa e, comparando os tons, escolheu o forte), ocupando 82% da moldura (antes 62%), com folga na máscara redonda. O fundo é uma constante em `tools/design/build_brand.cjs` (`ICON_BACKGROUND`) |
-| Splash (`HSplash`) | a splash do sistema mostra só o símbolo de 144 no centro; o app abre desse mesmo quadro: o símbolo sobe para o lugar enquanto o nome, a frase e a barrinha aparecem (700 ms, `HoreliaMotion.splashOpening`). Fica no mínimo 2 s e a primeira tela entra esmaecendo (360 ms, `HoreliaMotion.screenFade`). Com "reduzir movimento", tudo aparece parado |
+| Splash (`HSplash`) | a splash do sistema mostra só o fundo off-white (sem o símbolo, em todos os Android e no iPhone); o app toca a entrada inteira desde o primeiro quadro: a flor abre, o ponteiro gira, o nome, a frase e a barrinha aparecem (900 ms). Fica no mínimo 2 s e a primeira tela entra esmaecendo (360 ms, `HoreliaMotion.screenFade`). Com "reduzir movimento", aparece inteira e parada |
 | Até a borda | o app desenha atrás das barras do sistema (`HoreliaSystemUi.light`: barras transparentes, ícones escuros, sem véu de contraste). O fundo da barra de abas vai até a borda de baixo, e o espaço abaixo dos itens é o do aparelho: barra de 3 botões, de gestos ou iPhone |
 | Abas com fonte muito grande | quando os nomes não cabem, só os ícones; o nome fica no leitor de tela e aparece ao segurar o dedo; a aba escolhida ganha um traço framboesa de 16 × 3 sob o ícone |
 | Confirmar exclusão | folha "Excluir a sua conta?" com o código de 6 dígitos enviado ao e-mail e "Sim, excluir" em vermelho; trava enquanto exclui |
-| Rodapé | ação fixa embaixo nunca encosta na borda: `HoreliaSpacing.bottomAction(context)` deixa 24 quando o aparelho não reserva nada, 34 quando reserva até 34 (`HoreliaSizes.gestureArea`, o celular das pranchas) e o valor do aparelho acima disso. Vale em telas, folhas e na barra de ação |
+| Rodapé | o último elemento embaixo (borda do botão fixo, da folha ou os nomes das abas) fica na altura da borda que o celular reserva, nunca a menos de 16 da borda: borda 0 → 16; 16 → 16; 24 → 24; 34 → 34; 48 → 48 (`HoreliaSpacing.bottomAction(context)`). Antes eram 24 a 58. Cada aba mantém pelo menos 48 de toque |
 | Cadastro | saíram as duas caixas de marcar: "Quero receber novidades e ofertas" e "Tenho 18 anos ou mais". Não há idade mínima; o aceite dos termos é a frase da tela de entrar |
 
 ## 5e. Fluxo E da spec 002 (meus agendamentos) e o calendário
