@@ -467,6 +467,17 @@ begin
     v_title := null;
   end if;
 
+  -- Saving a photo again never moves it: the kind, the professional and the
+  -- service of a row stay. Whoever may act on the request (add_photo) may
+  -- then act on the row, and a colleague's photo cannot be taken over.
+  if v_existing.id is not null and v_existing.deleted_at is null and (
+    v_existing.kind <> v_kind
+    or v_existing.staff_member_id is distinct from v_staff
+    or (v_kind = 'service' and v_existing.service_id is distinct from v_service)
+  ) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+
   -- The photo it replaces leaves; its files come back to be deleted.
   if v_kind in ('logo', 'cover', 'service', 'staff') then
     for v_old in
@@ -513,9 +524,6 @@ begin
     );
   else
     -- The same photo again: a new file replaces the old one's.
-    if v_existing.kind <> v_kind then
-      raise exception 'invalid_media_path' using detail = 'kind';
-    end if;
     if v_existing.path <> v_path then
       v_replaced := v_replaced || v_existing.path || private.small_path(v_existing.path);
     end if;

@@ -3,7 +3,7 @@
 -- establishments, and deleting returns the paths.
 begin;
 
-select plan(26);
+select plan(30);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1a100000-0000-4000-8000-0000000000a1');
 select tests.create_user('pri@a.test', 'Pri Profissional', '1a100000-0000-4000-8000-0000000000a2');
@@ -167,6 +167,37 @@ select throws_ok(
 select throws_ok(
   format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1', tests.photo110('gallery')),
   '42501', null, 'nor a gallery photo'
+);
+-- Saving again never moves a photo (security review, finding 1): Pri
+-- cannot take over the photos of Lu, who has a login too.
+select tests.act_as_postgres();
+select tests.create_user('lu@a.test', 'Lu Profissional', '1a100000-0000-4000-8000-0000000000a4');
+select tests.add_member('1a100000-0000-4000-8000-0000000000e1', '1a100000-0000-4000-8000-0000000000a4', 'professional');
+update public.staff_members set profile_id = '1a100000-0000-4000-8000-0000000000a4' where id = '1a100000-0000-4000-8000-00000000f002';
+select tests.add_staff_service('1a100000-0000-4000-8000-00000000f002', '1a100000-0000-4000-8000-0000000005a1');
+select tests.act_as('1a100000-0000-4000-8000-0000000000a4');
+select lives_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
+    tests.photo110('portfolio', '{"id": "1a100000-0000-4000-8000-0000000c0020", "staff_member_id": "1a100000-0000-4000-8000-00000000f002", "title": "Corte da Lu", "service_id": "1a100000-0000-4000-8000-0000000005a1", "authorization": {"statement_version": "2026-11"}}')),
+  'Lu publishes a portfolio photo'
+);
+select tests.act_as('1a100000-0000-4000-8000-0000000000a2');
+select throws_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
+    tests.photo110('portfolio', '{"id": "1a100000-0000-4000-8000-0000000c0020", "staff_member_id": "1a100000-0000-4000-8000-00000000f001", "title": "Agora é da Pri", "service_id": "1a100000-0000-4000-8000-0000000005a1", "authorization": {"statement_version": "2026-11"}}')),
+  '42501', null, 'Pri cannot rewrite the portfolio photo of Lu with her own id'
+);
+select tests.act_as('1a100000-0000-4000-8000-0000000000a1');
+select throws_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
+    tests.photo110('gallery', '{"id": "1a100000-0000-4000-8000-0000000c0020"}')),
+  '42501', null, 'nor does a photo change its kind'
+);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select staff_member_id, title from public.catalog_photos where id = '1a100000-0000-4000-8000-0000000c0020' $$,
+  $$ values ('1a100000-0000-4000-8000-00000000f002'::uuid, 'Corte da Lu') $$,
+  'the photo of Lu is unchanged'
 );
 select tests.act_as('1a100000-0000-4000-8000-0000000000a3');
 select is_empty($$ select * from public.photo_authorizations $$, 'the manager does not read the statements');
