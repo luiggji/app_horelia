@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(77);
+select plan(84);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -566,6 +566,74 @@ select tests.act_as('f0000000-0000-4000-8000-000000000004');
 select is_empty(
   $$ select * from public.staff_members $$,
   'staff_members: a deactivated membership reads nothing'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 004: business_hours, work_schedules, establishment_closures,
+-- establishment_holiday_openings, staff_time_off
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+insert into public.business_hours (establishment_id, weekday, starts_at, ends_at)
+values ('fa000000-0000-4000-8000-00000000000a', 1, '09:00', '18:00'), ('fa000000-0000-4000-8000-00000000000b', 1, '09:00', '18:00');
+insert into public.work_schedules (establishment_id, staff_member_id, weekday, starts_at, ends_at)
+values ('fa000000-0000-4000-8000-00000000000a', 'fa000000-0000-4000-8000-00000000f0a1', 1, '09:00', '18:00'),
+       ('fa000000-0000-4000-8000-00000000000b', 'fa000000-0000-4000-8000-00000000f0b1', 1, '09:00', '18:00');
+insert into public.establishment_closures (establishment_id, starts_on, ends_on)
+values ('fa000000-0000-4000-8000-00000000000a', '2026-12-24', '2026-12-26'), ('fa000000-0000-4000-8000-00000000000b', '2026-12-24', '2026-12-26');
+insert into public.establishment_holiday_openings (establishment_id, holiday_id)
+select x.e::uuid, h.id from public.holidays h, (values ('fa000000-0000-4000-8000-00000000000a'), ('fa000000-0000-4000-8000-00000000000b')) as x (e) where h.holiday_date = '2026-11-20';
+insert into public.staff_time_off (establishment_id, staff_member_id, kind, starts_at, ends_at, reason, created_by)
+values ('fa000000-0000-4000-8000-00000000000a', 'fa000000-0000-4000-8000-00000000f0a1', 'day_off', '2026-12-01 12:00Z', '2026-12-01 20:00Z', 'Motivo A', 'f0000000-0000-4000-8000-000000000001'),
+       ('fa000000-0000-4000-8000-00000000000b', 'fa000000-0000-4000-8000-00000000f0b1', 'day_off', '2026-12-01 12:00Z', '2026-12-01 20:00Z', 'Motivo B', 'f0000000-0000-4000-8000-000000000005');
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select results_eq(
+  $$ select distinct establishment_id from (select establishment_id from public.business_hours
+     union all select establishment_id from public.work_schedules
+     union all select establishment_id from public.establishment_closures
+     union all select establishment_id from public.establishment_holiday_openings
+     union all select establishment_id from public.staff_time_off) x $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'hours and time off: the manager of A reads only A, in all five tables'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select throws_ok(
+  format('select public.set_business_hours(%L, %L)', 'fa000000-0000-4000-8000-00000000000b', '[]'),
+  '42501', null,
+  'business_hours: the owner of A (professional of B) cannot set the hours of B'
+);
+select throws_ok(
+  $$ select public.create_time_off('fa000000-0000-4000-8000-00000000f0b1', 'day_off', '2026-12-02', '2026-12-02', true) $$,
+  '42501', null,
+  'staff_time_off: nor launch a time off for a professional of B'
+);
+select throws_ok(
+  format('select public.add_establishment_closure(%L, %L, %L)', 'fa000000-0000-4000-8000-00000000000b', '2026-12-01', '2026-12-01'),
+  '42501', null,
+  'establishment_closures: nor close B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select is_empty(
+  $$ select id from public.work_schedules union all select id from public.staff_time_off $$,
+  'work_schedules, staff_time_off: a professional reads no schedule nor time off of a colleague'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select results_eq(
+  $$ select distinct establishment_id from (select establishment_id from public.business_hours
+     union all select establishment_id from public.work_schedules
+     union all select establishment_id from public.establishment_closures
+     union all select establishment_id from public.establishment_holiday_openings
+     union all select establishment_id from public.staff_time_off) x $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'hours and time off: support with access to A reads A and not B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select is_empty(
+  $$ select establishment_id from public.business_hours
+     union all select establishment_id from public.work_schedules
+     union all select establishment_id from public.establishment_closures
+     union all select establishment_id from public.establishment_holiday_openings
+     union all select establishment_id from public.staff_time_off $$,
+  'hours and time off: a deactivated membership reads nothing'
 );
 
 select * from finish();
