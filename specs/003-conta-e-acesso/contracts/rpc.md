@@ -90,7 +90,8 @@ Nenhuma destas tem `EXECUTE` para `anon` nem `authenticated`. O pgTAP prova.
   - Com `done` no passo `apple`, apaga a linha de `private.apple_credentials`.
   - Com `failed`, guarda `p_error_code` (até 64 caracteres, só `[a-z0-9_]`) e liga
     `needs_attention` a partir da 20.ª tentativa.
-  - Saídas por passo: `analytics` aceita `done`, `not_configured` e `failed`; `apple`
+  - Saídas por passo: `analytics` aceita `done`, `not_configured` (fica pendente, com
+    `posthog_not_configured`, e é tentado de novo) e `failed`; `apple`
     aceita `done`, `no_token` e `failed`. Fora disso, ou código fora do formato:
     `invalid_request`. Exclusão que não existe: `not_found`.
 - **Idempotência**: um passo que já está `done` não volta para `failed`; repetir a mesma

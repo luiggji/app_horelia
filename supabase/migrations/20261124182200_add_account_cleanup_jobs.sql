@@ -68,10 +68,12 @@ as $$
 $$;
 
 -- For the Edge Function only (service_role). Records the outcome of one
--- step. A step already final (done, not_configured, no_token, not_needed)
--- never changes, so repeating a call changes nothing. A failure keeps the
--- step pending with a short code and, from the 20th attempt on, flags the
--- row for the owner to look at.
+-- step. A step already final (done, no_token, not_needed) never changes, so
+-- repeating a call changes nothing. A failure keeps the step pending with a
+-- short code and, from the 20th attempt on, flags the row for the owner to
+-- look at. `not_configured` (PostHog secrets missing) is a failure too, with
+-- the code posthog_not_configured: deletions made before the secrets exist
+-- are cleaned once they do.
 create function public.finish_account_cleanup(
   p_deletion_id uuid,
   p_step text,
@@ -104,9 +106,9 @@ begin
     return;
   end if;
 
-  if p_outcome = 'failed' then
+  if p_outcome in ('failed', 'not_configured') then
     update private.account_deletions d
-    set last_error_code = p_error_code,
+    set last_error_code = case when p_outcome = 'failed' then p_error_code else 'posthog_not_configured' end,
       needs_attention = d.needs_attention or d.attempts >= 20
     where d.id = p_deletion_id;
   elsif p_step = 'analytics' then

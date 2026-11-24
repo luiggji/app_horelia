@@ -164,17 +164,31 @@ Deno.test("PostHog: the person is found by distinct id and deleted with her even
   deepStrictEqual(fake.finished.map((f) => f.outcome), ["done"]);
 });
 
-Deno.test("PostHog 404 and an empty search count as done", async () => {
+Deno.test("an empty search and a 404 on the delete count as done", async () => {
   for (
     const route of [
-      () => new Response("not found", { status: 404 }),
       () => Response.json({ results: [] }),
+      (url: URL, init?: RequestInit) =>
+        (init?.method ?? "GET") === "DELETE"
+          ? new Response("gone", { status: 404 })
+          : personFound(url, init),
     ]
   ) {
     const fake = fakeDeps([row("d1", PROFILE_A)], { route });
     await handleCleanup(request(), fake.deps);
     deepStrictEqual(fake.finished.map((f) => f.outcome), ["done"]);
   }
+});
+
+Deno.test("a 404 on the search means a wrong address and fails", async () => {
+  const fake = fakeDeps([row("d1", PROFILE_A)], {
+    route: () => new Response("not found", { status: 404 }),
+  });
+  const response = await handleCleanup(request(), fake.deps);
+  deepStrictEqual(await response.json(), { processed: 1, failed: 1 });
+  deepStrictEqual(fake.finished, [
+    { deletionId: "d1", step: "analytics", outcome: "failed", errorCode: "posthog_404" },
+  ]);
 });
 
 Deno.test("PostHog 500 fails the step with a short code", async () => {

@@ -36,13 +36,17 @@ Os passos da exclusão que ficam fora da Horélia (FR-029 e FR-030).
 - **Corpo**: `{ "limit"?: inteiro de 1 a 50 }`, padrão 10.
 - **Faz**, para cada linha de `public.claim_account_cleanups(limit)`:
   1. **PostHog**, se pendente:
-     - sem `POSTHOG_PERSONAL_API_KEY`: `not_configured`;
+     - sem `POSTHOG_PERSONAL_API_KEY`: `not_configured`, que o banco guarda como falha
+       `posthog_not_configured` e tenta de novo, para as exclusões feitas antes dos
+       segredos serem limpas depois;
      - com a chave: busca a pessoa pelo `distinct_id` = `profile_id`
        (`GET /api/projects/<projeto>/persons/?distinct_id=…`) e apaga cada uma achada com
        os eventos (`DELETE /api/projects/<projeto>/persons/<id>/?delete_events=true`),
        com a chave no `Authorization: Bearer`. Conferir no painel do PostHog, antes de
        ligar os segredos, que a chave pessoal tem a permissão de apagar pessoas;
-     - 2xx ou "não existe": `done`; outra resposta: `failed` com `posthog_<status>`.
+     - busca vazia, ou 404 no apagamento: `done`; 404 na busca é endereço, projeto ou
+       caminho errado: `failed` com `posthog_404`; outra resposta: `failed` com
+       `posthog_<status>`.
   2. **Apple**, se pendente (fase Apple):
      - sem token guardado: `no_token` (antes da fase Apple, todo caso cai aqui);
      - com token antes da fase Apple: `failed` com `apple_revoke_unavailable`;
@@ -71,7 +75,8 @@ Os passos da exclusão que ficam fora da Horélia (FR-029 e FR-030).
   - segredo ausente ou errado: 401 e nada processado;
   - corpo inválido: 400;
   - PostHog sem chave: `not_configured`;
-  - PostHog 200, 404 e 500: `done`, `done` e `failed`;
+  - PostHog 200, busca vazia, 404 no apagamento, 404 na busca e 500: `done`, `done`,
+    `done`, `failed` e `failed`;
   - Apple 200 e 400: `done` e `failed`;
   - Apple sem token: `no_token`;
   - uma falha não impede a linha seguinte;

@@ -121,10 +121,11 @@ select results_eq(
   $$ values (true, 'posthog_503') $$,
   'from the 20th attempt on, the row asks for the owner''s attention'
 );
-select is(
-  (select analytics_status from private.account_deletions where profile_id = '93000000-0000-4000-8000-000000000003'),
-  'not_configured',
-  'without PostHog, the step is closed as not configured'
+select results_eq(
+  $$ select analytics_status, last_error_code from private.account_deletions
+     where profile_id = '93000000-0000-4000-8000-000000000003' $$,
+  $$ values ('pending', 'posthog_not_configured') $$,
+  'without PostHog, the step stays pending and is tried again once the secrets exist'
 );
 
 -- Only the Edge Function calls them.

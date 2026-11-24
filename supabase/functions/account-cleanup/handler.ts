@@ -143,7 +143,9 @@ async function record(
 /**
  * Deletes the PostHog person whose distinct id is the account id, with its
  * events. The person is found by its distinct id, then deleted by its own
- * id. "Not found" counts as done: there is nothing left to delete.
+ * id. An empty search, or a 404 on the delete, counts as done: there is
+ * nothing left to delete. Without the PostHog secrets the step is
+ * not_configured, which the database keeps pending for a later try.
  */
 async function deletePosthogPerson(distinctId: string, deps: CleanupDeps): Promise<StepResult> {
   const posthog = deps.config.posthog;
@@ -158,10 +160,8 @@ async function deletePosthogPerson(distinctId: string, deps: CleanupDeps): Promi
     const found = await deps.fetch(`${base}?distinct_id=${encodeURIComponent(distinctId)}`, {
       headers,
     });
-    if (found.status === 404) {
-      await found.body?.cancel();
-      return { outcome: "done" };
-    }
+    // A 404 on the search means a wrong host, project or path, never "no
+    // such person" (that is an empty list): it fails, to be fixed and retried.
     if (!found.ok) {
       await found.body?.cancel();
       return { outcome: "failed", errorCode: `posthog_${found.status}` };

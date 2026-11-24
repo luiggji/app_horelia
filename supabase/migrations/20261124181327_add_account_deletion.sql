@@ -30,7 +30,9 @@ create table private.account_deletions (
   updated_at timestamptz not null default now(),
   constraint account_deletions_profile_id_key unique (profile_id),
   constraint account_deletions_origin check (origin in ('app', 'admin')),
-  constraint account_deletions_analytics_status check (analytics_status in ('pending', 'done', 'not_configured')),
+  -- Stays pending until PostHog answers: without its secrets, the step is
+  -- tried again later (not_configured is not final).
+  constraint account_deletions_analytics_status check (analytics_status in ('pending', 'done')),
   constraint account_deletions_apple_status check (apple_status in ('not_needed', 'pending', 'done', 'no_token')),
   constraint account_deletions_attempts check (attempts >= 0),
   constraint account_deletions_error_code check (last_error_code ~ '^[a-z0-9_]{1,64}$')

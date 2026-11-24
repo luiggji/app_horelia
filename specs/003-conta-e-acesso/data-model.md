@@ -119,7 +119,7 @@ Regras novas:
 | `profile_id` | `uuid` único | → `profiles` |
 | `origin` | `text` | `app` (pela função do app) ou `admin` (painel ou API de administração) |
 | `deleted_at` | `timestamptz` | |
-| `analytics_status` | `text` | `pending`, `done` ou `not_configured` |
+| `analytics_status` | `text` | `pending` ou `done`; sem os segredos do PostHog fica `pending` e é tentado de novo |
 | `apple_status` | `text` | `not_needed`, `pending`, `done` ou `no_token` |
 | `attempts` | `int` | padrão 0 |
 | `next_attempt_at` | `timestamptz` | padrão agora; espera crescente até 1 dia |
@@ -223,7 +223,7 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> pending: exclusão feita (analytics pending; apple pending ou not_needed)
   pending --> pending: tentativa falhou (attempts + 1, espera crescente)
-  pending --> done: todos os passos done, not_configured, not_needed ou no_token
+  pending --> done: todos os passos done, not_needed ou no_token
   pending --> attention: 20 tentativas (needs_attention, continua tentando)
   attention --> done: deu certo
 ```
