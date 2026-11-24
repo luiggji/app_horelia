@@ -129,7 +129,7 @@ são da frente do banco; a 2D é da frente do app e só depende da Phase 1.
 
 #### Achados da revisão de segurança (24/11/2026), corrigidos nas migrations ainda não aplicadas
 
-- [X] T093 Perfil excluído não recebe vínculo (criado, reativado, promovido, confirmado por convite): trigger em `memberships` com `private.assert_profile_active` (trava o perfil em modo compartilhado); `sole_owner_establishments` e `memberships_keep_owner` só contam donas com conta; pgTAP em `091` (item 1)
+- [X] T093 Perfil excluído não recebe vínculo (criado, reativado, promovido, confirmado por convite): trigger `memberships_guard_deleted_profile` com `private.assert_profile_active` (trava o perfil em modo compartilhado, antes de `memberships_keep_owner` travar o salão; desativar e outras escritas passam); `sole_owner_establishments` e `memberships_keep_owner` só contam donas com conta; pgTAP em `091` (item 1)
 - [X] T094 Exclusão suave do Auth (`should_soft_delete`): trigger `after update of deleted_at on auth.users` chama `erase_account` com o e-mail de antes; recusa `sole_owner`; pgTAP em `091` (item 2)
 - [X] T095 Passo 11 (registros de acesso) sai da transação da exclusão e vai para o trabalho diário, com `access_logs_moved_at`; research R6 e plan registram o atraso de até 24 horas; pgTAP em `091` e `093` (item 3)
 - [X] T096 `account-cleanup`: 404 na busca do PostHog é `failed` (`posthog_404`); `not_configured` fica pendente e é tentado de novo; `deno test` e `093` (item 4)
@@ -140,7 +140,7 @@ são da frente do banco; a 2D é da frente do app e só depende da Phase 1.
 - [X] T101 `account-cleanup` recusa segredo com menos de 32 caracteres (`server_misconfigured`); README com `openssl rand -base64 32` (item 10)
 - [X] T102 contracts/auth-config.md: telefone (SMS) desligado e "Secure email change" ligado, porque a exclusão aceita o método `otp` (item 11)
 - [X] T103 pgTAP da conferência do código: `recovery`, `email_change`, horário em texto, `amr` fora de lista e horário no futuro não contam (item 12)
-- [X] T104 Histórico: `invitation.created` gravado antes da migration 12 com o e-mail completo é mascarado uma vez; pgTAP em `060` (item 13)
+- [X] T104 Histórico: `invitation.created` gravado antes da migration 12 com o e-mail completo é mascarado uma vez, e a função é apagada logo depois; pgTAP em `060` (item 13)
 - [ ] T105 CAPTCHA (Turnstile ou hCaptcha) na entrada, antes do beta (item 8): fica com o dono, pelo orquestrador
 
 **Checkpoint 2A**: a cadeia M10 a M14 passa no banco local; nenhuma tabela nova alcançável
