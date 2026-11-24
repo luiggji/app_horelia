@@ -64,6 +64,10 @@
   {
    "id": "v2F",
    "name": "V2 · F · Favoritos e perfil"
+  },
+  {
+   "id": "v2N",
+   "name": "V2 · Negócios beta"
   }
  ],
  "boards": {
@@ -1191,7 +1195,18 @@
   "V2-CLI-61-Meus-dados.dc.html": {"x": 2820, "y": 0, "w": 390, "h": 844, "title": "CLI-61 Meus dados", "page": "v2F", "is_interactive": true},
   "V2-CLI-62-Preferencias-notificacao.dc.html": {"x": 3290, "y": 0, "w": 390, "h": 844, "title": "CLI-62 Preferências de notificação", "page": "v2F", "is_interactive": true},
   "V2-CLI-63-Privacidade.dc.html": {"x": 3760, "y": 0, "w": 390, "h": 844, "title": "CLI-63 Privacidade", "page": "v2F", "is_interactive": true},
-  "V2-CLI-64-Excluir-conta.dc.html": {"x": 4230, "y": 0, "w": 390, "h": 844, "title": "CLI-64 Excluir conta", "page": "v2F", "is_interactive": true}
+  "V2-CLI-64-Excluir-conta.dc.html": {"x": 4230, "y": 0, "w": 390, "h": 844, "title": "CLI-64 Excluir conta", "page": "v2F", "is_interactive": true},
+  "V2-NGW-01-Entrar.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 800, "title": "NGW-01 Entrar · tela larga", "page": "v2N"},
+  "V2-NGW-01-Codigo-celular.dc.html": {"x": 1360, "y": 0, "w": 390, "h": 844, "title": "NGW-01 Código · celular", "page": "v2N"},
+  "V2-NGW-02-Escolher-o-salao.dc.html": {"x": 1830, "y": 0, "w": 1280, "h": 800, "title": "NGW-02 Escolher o salão · tela larga", "page": "v2N"},
+  "V2-NGW-02-Sem-salao-celular.dc.html": {"x": 3190, "y": 0, "w": 390, "h": 844, "title": "NGW-02 Sem salão · celular", "page": "v2N"},
+  "V2-NGW-03-Agenda-dia.dc.html": {"x": 0, "y": 1100, "w": 1280, "h": 800, "title": "NGW-03 Agenda · dia, tela larga", "page": "v2N"},
+  "V2-NGW-03-Agenda-semana.dc.html": {"x": 1360, "y": 1100, "w": 1280, "h": 800, "title": "NGW-03 Agenda · semana, tela larga", "page": "v2N"},
+  "V2-NGW-03-Agenda-celular.dc.html": {"x": 2720, "y": 1100, "w": 390, "h": 844, "title": "NGW-03 Agenda · dia, celular", "page": "v2N"},
+  "V2-NGW-03-Agenda-estados.dc.html": {"x": 3190, "y": 1100, "w": 1280, "h": 800, "title": "NGW-03 Agenda · estados", "page": "v2N"},
+  "V2-NGW-04-Detalhe.dc.html": {"x": 0, "y": 2200, "w": 1280, "h": 800, "title": "NGW-04 Detalhe do horário · painel ao lado", "page": "v2N"},
+  "V2-NGW-04-Detalhe-celular.dc.html": {"x": 1360, "y": 2200, "w": 390, "h": 844, "title": "NGW-04 Detalhe do horário · folha no celular", "page": "v2N"},
+  "V2-NGW-04-Folhas.dc.html": {"x": 1830, "y": 2200, "w": 1280, "h": 800, "title": "NGW-04 Folhas das ações", "page": "v2N"}
  },
  "order": [
   "Main.dc.html",
@@ -1347,7 +1362,18 @@
   "V2-CLI-61-Meus-dados.dc.html",
   "V2-CLI-62-Preferencias-notificacao.dc.html",
   "V2-CLI-63-Privacidade.dc.html",
-  "V2-CLI-64-Excluir-conta.dc.html"
+  "V2-CLI-64-Excluir-conta.dc.html",
+  "V2-NGW-01-Entrar.dc.html",
+  "V2-NGW-01-Codigo-celular.dc.html",
+  "V2-NGW-02-Escolher-o-salao.dc.html",
+  "V2-NGW-02-Sem-salao-celular.dc.html",
+  "V2-NGW-03-Agenda-dia.dc.html",
+  "V2-NGW-03-Agenda-semana.dc.html",
+  "V2-NGW-03-Agenda-celular.dc.html",
+  "V2-NGW-03-Agenda-estados.dc.html",
+  "V2-NGW-04-Detalhe.dc.html",
+  "V2-NGW-04-Detalhe-celular.dc.html",
+  "V2-NGW-04-Folhas.dc.html"
  ],
  "notes": {
   "t_ds": {
@@ -1738,7 +1764,11 @@
   "t_v2F": {"x": 0, "y": -300, "text": "V2 · Favoritos, notificações e perfil", "kind": "title1", "maxW": 4620, "page": "v2F"},
   "s_v2F_fav": {"x": 0, "y": 924, "text": "Favoritos: cartão compacto com foto, nota, distância e próximo horário. Notificações: confirmação, vaga da lista de espera (com botão para ficar com ela), lembrete, convite para avaliar e lembrete de manutenção. As não lidas têm um ponto em framboesa.", "w": 380, "page": "v2F", "fill": "pink"},
   "s_v2F_perfil": {"x": 1880, "y": 924, "text": "Perfil: dados, notificações e privacidade em cima; ajuda e termos embaixo. A faixa ameixa convida quem tem salão a conhecer a Horélia Negócios. A convidada vê o convite para entrar no lugar dos dados.", "w": 380, "page": "v2F", "fill": "pink"},
-  "s_v2F_dados": {"x": 2820, "y": 924, "text": "Meus dados: nome e celular são editáveis; o e-mail é o login. Notificações: confirmações e lembretes ficam sempre ligados, e o resto ela escolhe por assunto e por canal. Novidades e ofertas começam desligadas. Excluir conta: a tela diz o que acontece antes de confirmar.", "w": 380, "page": "v2F", "fill": "pink"}
+  "s_v2F_dados": {"x": 2820, "y": 924, "text": "Meus dados: nome e celular são editáveis; o e-mail é o login. Notificações: confirmações e lembretes ficam sempre ligados, e o resto ela escolhe por assunto e por canal. Novidades e ofertas começam desligadas. Excluir conta: a tela diz o que acontece antes de confirmar.", "w": 380, "page": "v2F", "fill": "pink"},
+  "t_v2N": {"x": 0, "y": -300, "text": "V2 · Negócios beta (agenda do salão na web)", "kind": "title1", "maxW": 4470, "page": "v2N"},
+  "s_v2N_entrar": {"x": 3660, "y": 0, "text": "Entrar: só o código por e-mail no beta (P5), com a mesma conta da cliente. Com um salão só, a escolha é pulada e a agenda abre direto. Salão encerrado aparece como somente leitura; convite pendente para o e-mail dela tem \"Aceitar\" (P7).", "w": 380, "page": "v2N", "fill": "pink"},
+  "s_v2N_agenda": {"x": 4550, "y": 1100, "text": "Agenda: colunas por profissional a partir de 1024 px; abaixo disso, lista por profissional. A cor do salão aparece só no filete do horário marcado e no anel das fotos; botões, seleção e abas são da Horélia. A profissional vê só a coluna dela, sem a escolha de profissional. \"Ocupado\" é o horário dela em outro salão, sem detalhe.", "w": 380, "page": "v2N", "fill": "pink"},
+  "s_v2N_detalhe": {"x": 3190, "y": 2200, "text": "Detalhe: painel ao lado na tela larga, folha de baixo no celular. Só aparecem as ações que o servidor libera agora: antes do início, Cancelar; depois do início, Concluir e Faltou. Na tela larga, Bloquear, Cancelar e Faltou abrem no mesmo painel; no celular, sobem como folha.", "w": 380, "page": "v2N", "fill": "pink"}
  },
  "designSystems": []
 }
