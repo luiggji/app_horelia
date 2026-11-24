@@ -1,14 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/app/demo/demo_session_bridge.dart';
+import 'package:horelia_cliente/app/di/account_backend.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
+import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_repository.dart';
+import 'package:horelia_cliente/features/auth/data/repositories/supabase_profile_repository.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
+import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
+import 'package:horelia_cliente/features/auth/domain/repositories/profile_repository.dart';
+import 'package:horelia_cliente/features/profile/data/repositories/supabase_account_repository.dart';
+import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
+
+import '../../helpers/fake_account.dart';
+import '../../helpers/fake_account_services.dart';
+import '../../helpers/fake_supabase.dart';
 
 void main() {
   test('registers the flavor and a new splash cubit each time', () async {
     final container = GetIt.asNewInstance();
-    configureDependencies(flavor: AppFlavor.stg, container: container);
+    configureDependencies(
+      registerAccount: registerFakeAccount,
+      flavor: AppFlavor.stg,
+      container: container,
+    );
 
     expect(container<AppFlavor>(), AppFlavor.stg);
     expect(container<Analytics>(), isA<DisabledAnalytics>());
@@ -22,8 +40,43 @@ void main() {
 
   test('uses the app locator by default', () async {
     addTearDown(getIt.reset);
-    configureDependencies(flavor: AppFlavor.dev);
+    configureDependencies(
+      registerAccount: registerFakeAccount,
+      flavor: AppFlavor.dev,
+    );
 
     expect(getIt<AppFlavor>(), AppFlavor.dev);
+  });
+
+  test('the app registers the real account and copies its session', () async {
+    final services = await FakeAccountServices.create();
+    addTearDown(services.dispose);
+    final container = GetIt.asNewInstance();
+    addTearDown(container.reset);
+    configureDependencies(
+      registerAccount: supabaseAccount(
+        supabase: FakeSupabase().client,
+        device: services.device,
+      ),
+      flavor: AppFlavor.dev,
+      container: container,
+    );
+
+    expect(container<AuthRepository>(), isA<SupabaseAuthRepository>());
+    expect(
+      container<AuthRepository>(),
+      same(container<SupabaseAuthRepository>()),
+    );
+    expect(container<ProfileRepository>(), isA<SupabaseProfileRepository>());
+    expect(container<AccountRepository>(), isA<SupabaseAccountRepository>());
+    expect(container.isRegistered<DemoSessionBridge>(), isTrue);
+
+    await container<AuthRepository>().continueAsGuest();
+    await pumpEventQueue();
+    expect(container<DemoController>().session.value, DemoSession.guest);
+    expect(
+      DemoSessionBridge.demoSessionOf(AuthSession.needsProfile),
+      DemoSession.guest,
+    );
   });
 }

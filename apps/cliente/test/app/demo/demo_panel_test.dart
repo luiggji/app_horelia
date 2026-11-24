@@ -9,13 +9,11 @@ import '../../helpers/pump_app.dart';
 
 void main() {
   late DemoController demo;
-  late int sessionChanges;
   late int restarts;
   final navigatorKey = GlobalKey<NavigatorState>();
 
   setUp(() {
     demo = DemoController(latency: Duration.zero);
-    sessionChanges = 0;
     restarts = 0;
   });
   tearDown(() => demo.dispose());
@@ -32,7 +30,6 @@ void main() {
         builder: (context, child) => DemoPanelHost(
           controller: demo,
           navigatorKey: navigatorKey,
-          onSessionChanged: () => sessionChanges++,
           onRestart: () => restarts++,
           child: child!,
         ),
@@ -46,13 +43,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('opens with the scenarios and the session', (tester) async {
+  testWidgets('opens with the scenarios and no session switch', (tester) async {
     await pumpPanel(tester);
     await openPanel(tester);
 
     expect(find.text(l10n.demoPanelTitle), findsOneWidget);
     expect(find.text(l10n.demoScenarioOffline), findsOneWidget);
-    expect(find.text(l10n.demoSessionGuest), findsOneWidget);
+    // The session is real since spec 003 (research R17).
+    expect(find.text('Com conta'), findsNothing);
+    expect(find.text('Convidada'), findsNothing);
   });
 
   testWidgets('changes the scenario', (tester) async {
@@ -65,27 +64,17 @@ void main() {
     expect(demo.scenario.value, DemoScenario.offline);
   });
 
-  testWidgets('changes the session and closes', (tester) async {
-    await pumpPanel(tester);
-    await openPanel(tester);
-
-    await tester.tap(find.text(l10n.demoSessionSignedIn));
-    await tester.pumpAndSettle();
-
-    expect(demo.session.value, DemoSession.signedIn);
-    expect(sessionChanges, 1);
-    expect(find.text(l10n.demoPanelTitle), findsNothing);
-  });
-
   testWidgets('restarts from the beginning', (tester) async {
     await pumpPanel(tester);
     demo.scenario.value = DemoScenario.error;
     await openPanel(tester);
 
+    demo.session.value = DemoSession.signedIn;
     await tester.tap(find.text(l10n.demoRestart));
     await tester.pumpAndSettle();
 
     expect(demo.scenario.value, DemoScenario.normal);
+    expect(demo.session.value, DemoSession.signedIn);
     expect(restarts, 1);
   });
 

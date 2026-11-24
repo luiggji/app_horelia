@@ -10,6 +10,14 @@ abstract interface class Analytics {
 
   /// Whether the feature [flag] is on for this person.
   Future<bool> isFeatureEnabled(String flag);
+
+  /// Links the next events to [accountId], the id of the account and
+  /// nothing else (spec 003, research R19).
+  Future<void> identify(String accountId);
+
+  /// Forgets who is using the app: after signing out, deleting the account
+  /// or a session the server ended.
+  Future<void> reset();
 }
 
 /// Used when PostHog has no key, on the web preview and in tests: records
@@ -22,6 +30,12 @@ class DisabledAnalytics implements Analytics {
 
   @override
   Future<bool> isFeatureEnabled(String flag) async => false;
+
+  @override
+  Future<void> identify(String accountId) async {}
+
+  @override
+  Future<void> reset() async {}
 }
 
 /// [Analytics] backed by PostHog.
@@ -36,6 +50,13 @@ class PostHogAnalytics implements Analytics {
 
   @override
   Future<bool> isFeatureEnabled(String flag) => _posthog.isFeatureEnabled(flag);
+
+  @override
+  Future<void> identify(String accountId) =>
+      _posthog.identify(userId: accountId);
+
+  @override
+  Future<void> reset() => _posthog.reset();
 }
 
 /// PostHog without personal data: a person profile only after sign-in

@@ -53,7 +53,6 @@ class _HoreliaClienteAppState extends State<HoreliaClienteApp> {
             ? DemoPanelHost(
                 controller: getIt<DemoController>(),
                 navigatorKey: _navigatorKey,
-                onSessionChanged: () => _router.go(const HomeRoute().location),
                 onRestart: () => _router.go(const SplashRoute().location),
                 child: child!,
               )

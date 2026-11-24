@@ -8,12 +8,12 @@ import 'package:horelia_ui/horelia_ui.dart';
 
 /// Puts the demo panel button over the app (dev and stg builds only; spec 002,
 /// FR-006). The button can be dragged out of the way and opens a sheet with
-/// the scenarios, the session and "recomeçar".
+/// the scenarios and "recomeçar". The session is real since spec 003, so the
+/// panel no longer switches it (research R17).
 class DemoPanelHost extends StatefulWidget {
   const DemoPanelHost({
     required this.controller,
     required this.navigatorKey,
-    required this.onSessionChanged,
     required this.onRestart,
     required this.child,
     super.key,
@@ -23,9 +23,6 @@ class DemoPanelHost extends StatefulWidget {
 
   /// The root navigator, to open the sheet above every screen.
   final GlobalKey<NavigatorState> navigatorKey;
-
-  /// Called after the session changes in the panel.
-  final VoidCallback onSessionChanged;
 
   /// Called after "recomeçar", with the demonstration already reset.
   final VoidCallback onRestart;
@@ -71,10 +68,6 @@ class _DemoPanelHostState extends State<DemoPanelHost> {
       children: [
         DemoPanelContent(
           controller: widget.controller,
-          onSessionChanged: () {
-            Navigator.of(context).pop();
-            widget.onSessionChanged();
-          },
           onRestart: () {
             Navigator.of(context).pop();
             widget.controller.reset();
@@ -139,17 +132,15 @@ class _DemoButton extends StatelessWidget {
   }
 }
 
-/// The content of the demo sheet: scenario, session and "recomeçar".
+/// The content of the demo sheet: scenario and "recomeçar".
 class DemoPanelContent extends StatelessWidget {
   const DemoPanelContent({
     required this.controller,
-    required this.onSessionChanged,
     required this.onRestart,
     super.key,
   });
 
   final DemoController controller;
-  final VoidCallback onSessionChanged;
   final VoidCallback onRestart;
 
   @override
@@ -188,31 +179,10 @@ class DemoPanelContent extends StatelessWidget {
             ],
           ),
         ),
-        Text(l10n.demoSessionTitle, style: heading),
-        ValueListenableBuilder(
-          valueListenable: controller.session,
-          builder: (context, current, _) => Wrap(
-            spacing: HoreliaSpacing.s8,
-            runSpacing: HoreliaSpacing.s8,
-            children: [
-              for (final (session, label) in [
-                (DemoSession.guest, l10n.demoSessionGuest),
-                (DemoSession.signedIn, l10n.demoSessionSignedIn),
-              ])
-                HChip(
-                  label: label,
-                  selected: session == current,
-                  onPressed: () {
-                    controller.session.value = session;
-                    onSessionChanged();
-                  },
-                ),
-            ],
-          ),
-        ),
         const SizedBox(height: HoreliaSpacing.s4),
         HButton.outline(label: l10n.demoRestart, onPressed: onRestart),
-        // What it does: the first opening of the app, all over again.
+        // What it does: the data of the places from the start; the account
+        // stays.
         Text(
           l10n.demoRestartHint,
           textAlign: TextAlign.center,

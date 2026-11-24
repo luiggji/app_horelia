@@ -61,7 +61,7 @@ void main() {
     expect(watch.elapsedMilliseconds, greaterThanOrEqualTo(50));
   });
 
-  test('keeps memory per type until reset', () {
+  test('keeps memory per type until reset, and the real session', () {
     final first = demo.memory<List<String>>(() => ['a']);
     expect(demo.memory<List<String>>(() => ['b']), same(first));
 
@@ -71,7 +71,8 @@ void main() {
       ..reset();
 
     expect(demo.scenario.value, DemoScenario.normal);
-    expect(demo.session.value, DemoSession.none);
+    // "Recomeçar" never touches the real session (spec 003, R17).
+    expect(demo.session.value, DemoSession.guest);
     expect(demo.memory<List<String>>(() => ['b']), ['b']);
   });
 }

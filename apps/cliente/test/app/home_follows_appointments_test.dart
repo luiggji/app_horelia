@@ -12,6 +12,7 @@ import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
+import '../helpers/fake_account.dart';
 import '../helpers/pump_app.dart';
 
 /// Início and Agendamentos show the same appointments: the tab of Início
@@ -20,6 +21,7 @@ import '../helpers/pump_app.dart';
 void main() {
   setUp(
     () => configureDependencies(
+      registerAccount: registerFakeAccount,
       flavor: AppFlavor.dev,
       clock: FixedClock(DateTime.utc(2026, 11, 11, 13)),
     ),

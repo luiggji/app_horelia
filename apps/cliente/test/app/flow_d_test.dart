@@ -20,6 +20,7 @@ import 'package:horelia_cliente/features/permissions/ui/views/permission_view.da
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
+import '../helpers/fake_account.dart';
 import '../helpers/pump_app.dart';
 
 /// Booking of spec 002 (US-010), with the demonstration data (quickstart,
@@ -29,7 +30,11 @@ void main() {
   final now = DateTime.utc(2026, 11, 11, 13);
 
   setUp(
-    () => configureDependencies(flavor: AppFlavor.dev, clock: FixedClock(now)),
+    () => configureDependencies(
+      registerAccount: registerFakeAccount,
+      flavor: AppFlavor.dev,
+      clock: FixedClock(now),
+    ),
   );
   tearDown(getIt.reset);
 

@@ -33,6 +33,7 @@ import 'package:horelia_cliente/features/profile/ui/views/profile_topic_view.dar
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
+import '../helpers/fake_account.dart';
 import '../helpers/pump_app.dart';
 
 /// A screen opened by a link is the only one in the app: there is nothing
@@ -42,6 +43,7 @@ import '../helpers/pump_app.dart';
 void main() {
   setUp(
     () => configureDependencies(
+      registerAccount: registerFakeAccount,
       flavor: AppFlavor.dev,
       clock: FixedClock(DateTime.utc(2026, 11, 20, 13)),
     ),

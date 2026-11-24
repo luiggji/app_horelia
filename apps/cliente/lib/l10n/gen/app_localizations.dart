@@ -229,7 +229,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoPanelMessage.
   ///
   /// In pt, this message translates to:
-  /// **'Só aparece nos builds de teste. Os dados são fictícios e nada é gravado.'**
+  /// **'Só aparece nos builds de teste. Salões, horários e agendamentos são fictícios; a sua conta é de verdade.'**
   String get demoPanelMessage;
 
   /// No description provided for @demoScenarioTitle.
@@ -274,24 +274,6 @@ abstract class AppLocalizations {
   /// **'Horário indisponível'**
   String get demoScenarioSlotUnavailable;
 
-  /// No description provided for @demoSessionTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Quem está usando'**
-  String get demoSessionTitle;
-
-  /// No description provided for @demoSessionGuest.
-  ///
-  /// In pt, this message translates to:
-  /// **'Convidada'**
-  String get demoSessionGuest;
-
-  /// No description provided for @demoSessionSignedIn.
-  ///
-  /// In pt, this message translates to:
-  /// **'Com conta'**
-  String get demoSessionSignedIn;
-
   /// No description provided for @demoRestart.
   ///
   /// In pt, this message translates to:
@@ -301,7 +283,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoRestartHint.
   ///
   /// In pt, this message translates to:
-  /// **'Apaga o que foi feito e abre como num celular novo: splash e tela de entrada.'**
+  /// **'Volta os dados dos salões ao começo e abre a splash. A sua conta continua como está.'**
   String get demoRestartHint;
 
   /// No description provided for @entryTitle.

@@ -15,12 +15,18 @@ import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
+import '../helpers/fake_account.dart';
 import '../helpers/pump_app.dart';
 
 /// The first entry of spec 002 (US-007), from the splash to Início, with the
 /// demonstration data (quickstart, flow A).
 void main() {
-  setUp(() => configureDependencies(flavor: AppFlavor.dev));
+  setUp(
+    () => configureDependencies(
+      registerAccount: registerFakeAccount,
+      flavor: AppFlavor.dev,
+    ),
+  );
   tearDown(getIt.reset);
 
   /// The phone of the V2 screens.

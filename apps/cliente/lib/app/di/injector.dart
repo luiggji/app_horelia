@@ -1,9 +1,15 @@
 import 'package:get_it/get_it.dart';
+import 'package:horelia_cliente/app/config/account_config.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/app/demo/demo_session_bridge.dart';
+import 'package:horelia_cliente/app/di/account_backend.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
+import 'package:horelia_cliente/app/observability/analytics_identity_binder.dart';
 import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/auth/auth_di.dart';
+import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_repository.dart';
+import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/booking/booking_di.dart';
 import 'package:horelia_cliente/features/discover/discover_di.dart';
 import 'package:horelia_cliente/features/establishment/establishment_di.dart';
@@ -21,15 +27,21 @@ final GetIt getIt = GetIt.instance;
 
 /// Registers what the app needs, feature by feature. Each feature has its own
 /// `<feature>_di.dart`, added here when the feature is created.
+///
+/// [registerAccount] registers the repositories of the account: the real
+/// ones on Supabase in the app (`supabaseAccount`), fakes in tests.
 void configureDependencies({
   required AppFlavor flavor,
+  required AccountRegistrar registerAccount,
   Analytics analytics = const DisabledAnalytics(),
   Clock clock = const SystemClock(),
+  AccountConfig accountConfig = const AccountConfig(),
   GetIt? container,
 }) {
   final locator = (container ?? getIt)
     ..registerSingleton<AppFlavor>(flavor)
     ..registerSingleton<Analytics>(analytics)
+    ..registerSingleton<AccountConfig>(accountConfig)
     // "Now" for relative days (hoje, amanhã); tests fix it.
     ..registerSingleton<Clock>(clock)
     // Demonstration data of spec 002 until each epic brings the real data.
@@ -37,6 +49,30 @@ void configureDependencies({
       DemoController(clock: clock),
       dispose: (controller) => controller.dispose(),
     );
+  registerAccount(locator);
+  // The demonstration data follows the real session (spec 003, R17), before
+  // any screen listens to it. The fakes of the tests drive the
+  // DemoController themselves, so there is nothing to copy.
+  if (locator.isRegistered<SupabaseAuthRepository>()) {
+    final account = locator<SupabaseAuthRepository>();
+    locator.registerSingleton<DemoSessionBridge>(
+      DemoSessionBridge(
+        auth: account,
+        demo: locator<DemoController>(),
+        profiles: account.watchProfile(),
+      )..start(),
+      dispose: (bridge) => bridge.dispose(),
+    );
+  }
+  // PostHog knows the account by its id only, and forgets it when the
+  // session ends (spec 003, R19).
+  locator.registerSingleton<AnalyticsIdentityBinder>(
+    AnalyticsIdentityBinder(
+      auth: locator<AuthRepository>(),
+      analytics: locator<Analytics>(),
+    )..start(),
+    dispose: (binder) => binder.dispose(),
+  );
   registerAuthFeature(locator);
   registerFavoritesFeature(locator);
   registerNotificationsFeature(locator);

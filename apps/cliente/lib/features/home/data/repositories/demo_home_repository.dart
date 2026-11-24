@@ -1,5 +1,4 @@
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
-import 'package:horelia_cliente/demo/demo_account.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/demo/demo_notifications.dart';
@@ -40,8 +39,7 @@ class DemoHomeRepository implements HomeRepository {
     if (!signedIn) {
       return HomeFeed(niches: DemoPlaces.niches, nearby: places);
     }
-    final fullName =
-        _demo.memory(DemoAccount.new).profile?.name.value ?? DemoData.fullName;
+    final fullName = _demo.accountProfile?.name.value ?? DemoData.fullName;
     return HomeFeed(
       niches: DemoPlaces.niches,
       nearby: places,

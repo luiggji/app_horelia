@@ -15,10 +15,16 @@ import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
+import '../helpers/fake_account.dart';
 import '../helpers/pump_app.dart';
 
 void main() {
-  setUp(() => configureDependencies(flavor: AppFlavor.dev));
+  setUp(
+    () => configureDependencies(
+      registerAccount: registerFakeAccount,
+      flavor: AppFlavor.dev,
+    ),
+  );
   tearDown(getIt.reset);
 
   /// Waits for a demonstration answer and the screen that follows.
@@ -88,8 +94,8 @@ void main() {
     expect(find.byType(HBottomNavBar), findsNothing);
   });
 
-  testWidgets('"recomeçar do início" opens as on a new phone: the splash, '
-      'then the entry screen', (tester) async {
+  testWidgets('"recomeçar do início" restarts the data from the splash and '
+      'keeps the real session', (tester) async {
     await openApp(tester, session: DemoSession.signedIn);
     expect(find.byType(HomeView), findsOneWidget);
 
@@ -101,12 +107,13 @@ void main() {
     await tester.pump();
 
     expect(find.byType(HSplash), findsOneWidget);
-    expect(getIt<DemoController>().session.value, DemoSession.none);
+    // The session is real since spec 003: "recomeçar" does not touch it.
+    expect(getIt<DemoController>().session.value, DemoSession.signedIn);
     await tester.pump(SplashContent.maxPreparation);
     await tester.pump(SplashViewModel.defaultMinimumDisplay);
     await settle(tester);
-    expect(find.byType(SignInView), findsOneWidget);
-    expect(find.byType(HBottomNavBar), findsNothing);
+    expect(find.byType(HomeView), findsOneWidget);
+    expect(find.byType(SignInView), findsNothing);
   });
 
   testWidgets('the first screen fades in over the splash', (tester) async {
@@ -181,7 +188,10 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     await getIt.reset();
-    configureDependencies(flavor: AppFlavor.prod);
+    configureDependencies(
+      registerAccount: registerFakeAccount,
+      flavor: AppFlavor.prod,
+    );
     await openApp(tester, flavor: AppFlavor.prod);
     expect(find.byType(Banner), findsNothing);
   });

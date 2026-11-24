@@ -81,7 +81,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get demoPanelMessage =>
-      'Só aparece nos builds de teste. Os dados são fictícios e nada é gravado.';
+      'Só aparece nos builds de teste. Salões, horários e agendamentos são fictícios; a sua conta é de verdade.';
 
   @override
   String get demoScenarioTitle => 'O que as telas recebem';
@@ -105,20 +105,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get demoScenarioSlotUnavailable => 'Horário indisponível';
 
   @override
-  String get demoSessionTitle => 'Quem está usando';
-
-  @override
-  String get demoSessionGuest => 'Convidada';
-
-  @override
-  String get demoSessionSignedIn => 'Com conta';
-
-  @override
   String get demoRestart => 'Recomeçar do início';
 
   @override
   String get demoRestartHint =>
-      'Apaga o que foi feito e abre como num celular novo: splash e tela de entrada.';
+      'Volta os dados dos salões ao começo e abre a splash. A sua conta continua como está.';
 
   @override
   String get entryTitle => 'Seu tempo\ntambém é beleza.';

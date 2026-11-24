@@ -1,18 +1,24 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:horelia_cliente/app/app.dart';
+import 'package:horelia_cliente/app/config/account_config.dart';
+import 'package:horelia_cliente/app/di/account_backend.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/app/observability/observability_config.dart';
 import 'package:horelia_cliente/app/observability/sentry_setup.dart';
+import 'package:horelia_cliente/features/auth/data/services/device_entry_store.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Starts the app for a [flavor]: error reporting first, so a failure while
-/// starting is caught, then the system bars (edge to edge), Supabase,
-/// analytics, the dependencies and the first screen.
+/// starting is caught, then the system bars (edge to edge), the device marks
+/// (a first opening after installing erases secure storage before Supabase
+/// restores a session from it), Supabase, analytics, the dependencies and the
+/// first screen.
 ///
 /// A missing or unsafe Supabase config stops the app here, with the reason in
 /// the error (ADR-0019). Sentry and PostHog stay off without their keys
@@ -33,9 +39,21 @@ Future<void> bootstrap(AppFlavor flavor) async {
     WidgetsFlutterBinding.ensureInitialized();
     // Behind the system bars, with no band of another color under the app.
     await HoreliaSystemUi.drawEdgeToEdge();
-    await HoreliaSupabase.initialize(SupabaseConfig.fromEnvironment());
+    final device = DeviceEntryStore(
+      preferences: await SharedPreferences.getInstance(),
+      secure: SecureValueStore(),
+    );
+    await device.prepareFirstOpening();
+    final supabase = await HoreliaSupabase.initialize(
+      SupabaseConfig.fromEnvironment(),
+    );
     final analytics = await startAnalytics(observability);
-    configureDependencies(flavor: flavor, analytics: analytics);
+    configureDependencies(
+      flavor: flavor,
+      registerAccount: supabaseAccount(supabase: supabase, device: device),
+      analytics: analytics,
+      accountConfig: AccountConfig.fromEnvironment(),
+    );
     runApp(HoreliaClienteApp(flavor: flavor));
     if (observability.sentryEnabled && observability.sendSentryTestEvent) {
       await Sentry.captureMessage(sentryTestMessage(flavor));

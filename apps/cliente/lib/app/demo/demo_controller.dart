@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// What the demonstration repositories answer, chosen in the demo panel
@@ -23,21 +24,24 @@ enum DemoScenario {
   slotUnavailable,
 }
 
-/// Who is using the demonstration.
+/// Who is using the app, as the demonstration data sees it: a copy of the
+/// real session (`demo_session_bridge.dart`; spec 003, research R17).
 enum DemoSession {
   /// Nobody yet: the app opens on the entry screen.
   none,
 
-  /// "Continuar como convidada".
+  /// "Continuar como convidada", or an account with the sign-up still open.
   guest,
 
-  /// Signed in with the demonstration code.
+  /// Signed in, with the sign-up complete.
   signedIn,
 }
 
 /// The state of the demonstration: scenario, session and the in-memory data
 /// the screens change (spec 002, FR-005). Nothing leaves the device and
-/// everything is lost when the app closes.
+/// everything is lost when the app closes. Since spec 003 the session and
+/// the account are real: [session] and [accountProfile] are copies of them,
+/// for the demonstration data of the places until specs 004 and 005.
 class DemoController {
   DemoController({
     this.latency = const Duration(milliseconds: 400),
@@ -60,8 +64,11 @@ class DemoController {
     DemoScenario.normal,
   );
 
-  /// The current session.
+  /// The current session, copied from the real one.
   final ValueNotifier<DemoSession> session = ValueNotifier(DemoSession.none);
+
+  /// The name and mobile of the real account, for the greeting of Início.
+  ClientProfile? accountProfile;
 
   final Map<Type, Object> _memory = {};
 
@@ -70,10 +77,10 @@ class DemoController {
   T memory<T extends Object>(T Function() create) =>
       _memory.putIfAbsent(T, create) as T;
 
-  /// Back to the first opening: normal scenario, no session, no data.
+  /// Back to the first data: normal scenario and the data of the places as
+  /// they were. The session and the account are real, so they stay.
   void reset() {
     scenario.value = DemoScenario.normal;
-    session.value = DemoSession.none;
     _memory.clear();
   }
 
