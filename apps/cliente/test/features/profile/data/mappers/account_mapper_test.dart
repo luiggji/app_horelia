@@ -101,5 +101,20 @@ void main() {
         throwsFormatException,
       );
     });
+
+    test('reads the copy request in UTC, as an object or a row', () {
+      const json = {'requested_at': '2026-11-24T09:00:00-03:00'};
+      final expected = DataCopyRequest(
+        requestedAt: DateTime.utc(2026, 11, 24, 12),
+      );
+
+      expect(AccountMapper.dataCopyRequestOf(json), expected);
+      expect(AccountMapper.dataCopyRequestOf([json]), expected);
+      expect(AccountMapper.dataCopyRequestOf(json).requestedAt.isUtc, isTrue);
+      expect(
+        () => AccountMapper.dataCopyRequestOf(null),
+        throwsFormatException,
+      );
+    });
   });
 }

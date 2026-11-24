@@ -269,6 +269,13 @@ class FakeAccountRepository implements AccountRepository {
       _withAccount(await _demo.respond(() {}));
 
   @override
+  Future<Result<DataCopyRequest>> requestDataCopy() async => _withAccount(
+    await _demo.respond(
+      () => DataCopyRequest(requestedAt: _demo.clock.nowUtc()),
+    ),
+  );
+
+  @override
   Future<Result<AccountDeletion>> deleteAccount({required String code}) async {
     final checked = _withAccount(
       await _demo.respond(() => code == DemoData.signInCode),

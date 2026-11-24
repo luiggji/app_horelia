@@ -305,4 +305,46 @@ void main() {
       );
     });
   });
+
+  group('requestDataCopy', () {
+    test('asks for the copy and reads the answer', () async {
+      services.signIn();
+      when(() => services.profiles.requestDataCopy()).thenAnswer(
+        (_) async => {
+          'requested_at': '2026-11-24T12:00:00-03:00',
+          'already_requested': true,
+        },
+      );
+
+      expect(
+        _valueOf(await repository.requestDataCopy()),
+        DataCopyRequest(
+          requestedAt: DateTime.utc(2026, 11, 24, 15),
+          alreadyRequested: true,
+        ),
+      );
+    });
+
+    test('a guest cannot ask', () async {
+      expect(
+        await repository.requestDataCopy(),
+        const Failure<DataCopyRequest>(UnauthenticatedFailure()),
+      );
+    });
+
+    test('a deleted account ends the session', () async {
+      services.signIn();
+      when(() => services.profiles.requestDataCopy()).thenThrow(
+        const PostgrestException(message: 'account_deleted', code: 'P0001'),
+      );
+
+      final result = await repository.requestDataCopy();
+
+      expect(
+        (result as Failure).failure,
+        const ConflictFailure(code: ConflictCodes.accountDeleted),
+      );
+      expect(services.current, isNull);
+    });
+  });
 }

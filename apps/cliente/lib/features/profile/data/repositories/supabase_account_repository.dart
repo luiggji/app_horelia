@@ -105,6 +105,21 @@ class SupabaseAccountRepository implements AccountRepository {
   }
 
   @override
+  Future<Result<DataCopyRequest>> requestDataCopy() async {
+    if (_auth.currentUser == null) {
+      return const Failure(UnauthenticatedFailure());
+    }
+    final request = await guardSupabase(
+      () async =>
+          AccountMapper.dataCopyRequestOf(await _profiles.requestDataCopy()),
+    );
+    return switch (request) {
+      Success() => request,
+      Failure(:final failure) => await _failed(failure),
+    };
+  }
+
+  @override
   Future<Result<AccountDeletion>> deleteAccount({required String code}) async {
     final email = _auth.currentUser?.email;
     if (email == null) return const Failure(UnauthenticatedFailure());

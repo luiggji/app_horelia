@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
@@ -21,15 +23,84 @@ class _MockAccountRepository extends Mock implements AccountRepository;
 void main() {
   group('PrivacyViewModel', () {
     late _MockNotificationsRepository notifications;
+    late _MockAccountRepository accounts;
 
     setUp(() {
       notifications = _MockNotificationsRepository();
+      accounts = _MockAccountRepository();
+      when(() => accounts.requestDataCopy()).thenAnswer(
+        (_) async =>
+            Success(DataCopyRequest(requestedAt: DateTime.utc(2026, 11, 24))),
+      );
       when(() => notifications.preferences()).thenAnswer(
         (_) async => const Success(NotificationPreferences(marketing: true)),
       );
     });
 
-    PrivacyViewModel build() => PrivacyViewModel(notifications);
+    PrivacyViewModel build() => PrivacyViewModel(notifications, accounts);
+
+    group('copy of the data (FR-037)', () {
+      blocTest<PrivacyViewModel, PrivacyState>(
+        'asks once and says it was received, until shown',
+        build: build,
+        seed: () => const PrivacyState.success(marketingEnabled: true),
+        act: (viewModel) async {
+          await viewModel.requestDataCopy();
+          viewModel
+            ..copyAnswerShown()
+            ..copyAnswerShown();
+        },
+        expect: () => const [
+          PrivacyState.success(
+            marketingEnabled: true,
+            copy: DataCopyStatus.requesting,
+          ),
+          PrivacyState.success(
+            marketingEnabled: true,
+            copy: DataCopyStatus.requested,
+          ),
+          PrivacyState.success(marketingEnabled: true),
+        ],
+        verify: (_) => verify(() => accounts.requestDataCopy()).called(1),
+      );
+
+      blocTest<PrivacyViewModel, PrivacyState>(
+        'a failure says so, and the row asks again',
+        setUp: () =>
+            when(() => accounts.requestDataCopy())
+                .thenAnswer((_) async => const Failure(NetworkFailure())),
+        build: build,
+        seed: () => const PrivacyState.success(marketingEnabled: false),
+        act: (viewModel) => viewModel.requestDataCopy(),
+        expect: () => const [
+          PrivacyState.success(
+            marketingEnabled: false,
+            copy: DataCopyStatus.requesting,
+          ),
+          PrivacyState.success(
+            marketingEnabled: false,
+            copy: DataCopyStatus.failed,
+          ),
+        ],
+      );
+
+      test('a second tap while asking asks once', () async {
+        final answer = Completer<Result<DataCopyRequest>>();
+        when(() => accounts.requestDataCopy()).thenAnswer((_) => answer.future);
+        final viewModel = build();
+        addTearDown(viewModel.close);
+
+        final first = viewModel.requestDataCopy();
+        await viewModel.requestDataCopy();
+        answer.complete(
+          Success(DataCopyRequest(requestedAt: DateTime.utc(2026, 11, 24))),
+        );
+        await first;
+
+        verify(() => accounts.requestDataCopy()).called(1);
+        expect(viewModel.state.copy, DataCopyStatus.requested);
+      });
+    });
 
     test('starts before the first load', () {
       final viewModel = build();

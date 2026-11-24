@@ -139,4 +139,35 @@ void main() {
       ),
     ),
   );
+
+  for (final (field, expected) in [
+    (PersonName.field, (ValidationReason.invalidCharacters, null)),
+    (BrazilianMobilePhone.field, (null, ValidationReason.invalidCharacters)),
+  ]) {
+    test('a refusal of the database for $field goes to the field', () async {
+      when(
+        () => accounts.updateAccount(
+          name: any(named: 'name'),
+          phone: any(named: 'phone'),
+        ),
+      ).thenAnswer(
+        (_) async => Failure(
+          ValidationFailure(
+            field: field,
+            reason: ValidationReason.invalidCharacters,
+          ),
+        ),
+      );
+      final viewModel = AccountViewModel(accounts);
+      addTearDown(viewModel.close);
+      await viewModel.load();
+
+      await viewModel.submit(name: 'Ana Souza', phone: '(43) 99999-8888');
+
+      final state = viewModel.state as AccountForm;
+      expect((state.nameError, state.phoneError), expected);
+      expect(state.saveFailure, isNull);
+      expect(state.saving, isFalse);
+    });
+  }
 }

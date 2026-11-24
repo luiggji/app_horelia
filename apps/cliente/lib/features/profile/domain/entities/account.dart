@@ -51,6 +51,19 @@ abstract class AccountDeletionSummary with _$AccountDeletionSummary {
   }) = _AccountDeletionSummary;
 }
 
+/// A request for a copy of her data (spec 003, FR-037): the copy reaches
+/// the e-mail of the account in up to 15 days.
+@freezed
+abstract class DataCopyRequest with _$DataCopyRequest {
+  const factory DataCopyRequest({
+    /// When it was asked, in UTC.
+    required DateTime requestedAt,
+
+    /// A request was already open: this is the same one.
+    @Default(false) bool alreadyRequested,
+  }) = _DataCopyRequest;
+}
+
 /// How a request to delete the account ended (spec 003): the account is
 /// gone and the app goes back to Entrar. Any other end is a failure.
 enum AccountDeletion {

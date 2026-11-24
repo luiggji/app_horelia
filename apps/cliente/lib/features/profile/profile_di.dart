@@ -14,7 +14,9 @@ void registerProfileFeature(GetIt getIt) {
       () => ProfileViewModel(getIt(), getIt(), analytics: getIt()),
     )
     ..registerFactory<AccountViewModel>(() => AccountViewModel(getIt()))
-    ..registerFactory<PrivacyViewModel>(() => PrivacyViewModel(getIt()))
+    ..registerFactory<PrivacyViewModel>(
+      () => PrivacyViewModel(getIt(), getIt()),
+    )
     ..registerFactory<DeleteAccountViewModel>(
       () => DeleteAccountViewModel(getIt()),
     )

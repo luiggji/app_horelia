@@ -108,7 +108,6 @@ void main() {
       for (final (row, route) in [
         (l10n.privacyLocationTitle, 'topic location-permission'),
         (l10n.privacyPhotosTitle, 'topic photos-permission'),
-        (l10n.privacyExportTitle, 'topic data-export'),
         (l10n.legalPrivacy, 'topic privacy-policy'),
         (l10n.legalTerms, 'topic terms'),
         (l10n.deleteAccountAction, 'delete-account'),
@@ -119,6 +118,80 @@ void main() {
 
         expect(routeShown(route), findsOneWidget, reason: row);
       }
+    });
+
+    testWidgets('"baixar uma cópia" asks for it, and says it was received', (
+      tester,
+    ) async {
+      when(() => viewModel.requestDataCopy()).thenAnswer((_) async {});
+      whenListen(
+        viewModel,
+        Stream.fromIterable(const [
+          PrivacyState.success(
+            marketingEnabled: false,
+            copy: DataCopyStatus.requested,
+          ),
+        ]),
+        initialState: const PrivacyState.success(marketingEnabled: false),
+      );
+      await tester.pumpRouted(const PrivacyView());
+      await tester.pump();
+
+      expect(find.text(l10n.dataCopyRequested), findsOneWidget);
+      verify(() => viewModel.copyAnswerShown()).called(1);
+
+      await tapText(tester, l10n.privacyExportTitle);
+      verify(() => viewModel.requestDataCopy()).called(1);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a failed request shows the general error', (tester) async {
+      whenListen(
+        viewModel,
+        Stream.fromIterable(const [
+          PrivacyState.success(
+            marketingEnabled: false,
+            copy: DataCopyStatus.failed,
+          ),
+        ]),
+        initialState: const PrivacyState.success(marketingEnabled: false),
+      );
+      await tester.pumpRouted(const PrivacyView());
+      await tester.pump();
+
+      expect(find.text(l10n.errorGenericTitle), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('while asking, the row waits', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        const PrivacyState.success(
+          marketingEnabled: false,
+          copy: DataCopyStatus.requesting,
+        ),
+      );
+      await tester.pumpRouted(const PrivacyView());
+
+      final row = tester.widget<HSettingsRow>(
+        find.widgetWithText(HSettingsRow, l10n.privacyExportTitle),
+      );
+      expect(row.onPressed, isNull);
+    });
+
+    testWidgets('a guest opening it by a link is invited to sign in (FR-002)', (
+      tester,
+    ) async {
+      when(() => viewModel.state)
+          .thenReturn(const PrivacyState.failure(UnauthenticatedFailure()));
+      await tester.pumpRouted(const PrivacyView());
+
+      expect(find.text(l10n.accountOnlyTitle), findsOneWidget);
+      expect(find.text(l10n.privacyExportTitle), findsNothing);
+      await tester.tap(find.text(l10n.signInOrCreate));
+      await tester.pumpAndSettle();
+      expect(routeShown('sign-in'), findsOneWidget);
     });
 
     testWidgets('deleting the account is the only thing in red', (

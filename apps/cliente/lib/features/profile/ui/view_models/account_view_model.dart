@@ -41,6 +41,19 @@ class AccountViewModel extends Cubit<AccountState> {
         if (isClosed) return;
         emit(switch (result) {
           Success(:final value) => AccountState.saved(value),
+          // The database refused the name or the mobile: the error goes to
+          // its field and what she typed stays (FR-036).
+          Failure(
+            failure: ValidationFailure(field: PersonName.field, :final reason),
+          ) =>
+            AccountState.form(current.account, nameError: reason),
+          Failure(
+            failure: ValidationFailure(
+              field: BrazilianMobilePhone.field,
+              :final reason,
+            ),
+          ) =>
+            AccountState.form(current.account, phoneError: reason),
           Failure(:final failure) => AccountState.form(
             current.account,
             saveFailure: failure,

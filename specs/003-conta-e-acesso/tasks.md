@@ -185,7 +185,7 @@ pela API; a exclusão é tudo ou nada.
 cada ponto que exige conta; nenhuma linha nova em `auth.users` (E1).
 
 - [x] T051 [US1] `continueAsGuest()` no `SupabaseAuthRepository` grava `horelia.entry_choice = guest` sem servidor, e reabrir abre no Início de convidada (FR-001), com teste de repositório
-- [ ] T052 [P] [US1] Testes de widget de "Convidada e conta" nas telas que exigem conta (coração, confirmar agendamento, avaliar, Agendamentos, Favoritos, sino, "Entrar" no Perfil) e nas abertas por link (Meus dados, Privacidade, Excluir conta, detalhe de agendamento) mostrando o convite (FR-002), em `apps/cliente/test/app/router/` ou junto de cada tela
+- [x] T052 [P] [US1] Testes de widget de "Convidada e conta" nas telas que exigem conta (coração, confirmar agendamento, avaliar, Agendamentos, Favoritos, sino, "Entrar" no Perfil) e nas abertas por link (Meus dados, Privacidade, Excluir conta, detalhe de agendamento) mostrando o convite (FR-002), em `apps/cliente/test/app/router/` ou junto de cada tela
 - [ ] T053 [US1] E2E E1 em `apps/cliente/integration_test/e1_guest_test.dart` (Patrol): Entrar → convidada → Início; reabrir; convites; nenhuma conta criada
 
 ---
@@ -270,8 +270,8 @@ isolamento).
 
 **Independent Test**: trocar o celular, salvar e ver depois de reabrir; E11.
 
-- [ ] T076 [US8] `getAccount()` e `updateAccount()` reais (nome e celular do perfil; e-mail e formas de entrar de `identities`), atualizando a memória que o Início e o Perfil leem; `AccountViewModel` com "Dados salvos" e "Não deu para salvar os seus dados. Nada mudou."; `bloc_test` e teste de widget com o que digitou mantido na falha (FR-036)
-- [ ] T077 [US8] `requestDataCopy()` → `DataCopyRequest` e `PrivacyViewModel` com "Pedido recebido. A cópia chega no e-mail da sua conta em até 15 dias."; toque duplo faz um pedido só; `bloc_test` e teste de widget (FR-037)
+- [x] T076 [US8] `getAccount()` e `updateAccount()` reais (nome e celular do perfil; e-mail e formas de entrar de `identities`), atualizando a memória que o Início e o Perfil leem; `AccountViewModel` com "Dados salvos" e "Não deu para salvar os seus dados. Nada mudou."; `bloc_test` e teste de widget com o que digitou mantido na falha (FR-036)
+- [x] T077 [US8] `requestDataCopy()` → `DataCopyRequest` e `PrivacyViewModel` com "Pedido recebido. A cópia chega no e-mail da sua conta em até 15 dias."; toque duplo faz um pedido só; `bloc_test` e teste de widget (FR-037)
 - [ ] T078 [US8] E2E E11 em `apps/cliente/integration_test/e11_data_copy_test.dart`
 
 ---

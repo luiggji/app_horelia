@@ -28,4 +28,9 @@ abstract interface class AccountRepository {
   /// `ValidationFailure(field: 'code', reason: invalidCode)`, and then, as on
   /// any failure, nothing is deleted.
   Future<Result<AccountDeletion>> deleteAccount({required String code});
+
+  /// Asks for a copy of her data, sent to the e-mail of the account in up
+  /// to 15 days. Asking again while one is open answers the same request
+  /// (FR-037).
+  Future<Result<DataCopyRequest>> requestDataCopy();
 }

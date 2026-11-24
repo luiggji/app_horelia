@@ -616,4 +616,275 @@ as List<String>,
 
 }
 
+/// @nodoc
+mixin _$DataCopyRequest {
+
+/// When it was asked, in UTC.
+ DateTime get requestedAt;/// A request was already open: this is the same one.
+ bool get alreadyRequested;
+/// Create a copy of DataCopyRequest
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DataCopyRequestCopyWith<DataCopyRequest> get copyWith => _$DataCopyRequestCopyWithImpl<DataCopyRequest>(this as DataCopyRequest, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DataCopyRequest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DataCopyRequest&&(identical(other.requestedAt, _this.requestedAt) || other.requestedAt == _this.requestedAt)&&(identical(other.alreadyRequested, _this.alreadyRequested) || other.alreadyRequested == _this.alreadyRequested));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as DataCopyRequest;
+  return Object.hash(runtimeType,_this.requestedAt,_this.alreadyRequested);
+}
+
+@override
+String toString() {
+  final _this = this as DataCopyRequest;
+  return 'DataCopyRequest(requestedAt: ${_this.requestedAt}, alreadyRequested: ${_this.alreadyRequested})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DataCopyRequestCopyWith<$Res>  {
+  factory $DataCopyRequestCopyWith(DataCopyRequest value, $Res Function(DataCopyRequest) _then) = _$DataCopyRequestCopyWithImpl;
+@useResult
+$Res call({
+ DateTime requestedAt, bool alreadyRequested
+});
+
+
+
+
+}
+/// @nodoc
+class _$DataCopyRequestCopyWithImpl<$Res>
+    implements $DataCopyRequestCopyWith<$Res> {
+  _$DataCopyRequestCopyWithImpl(this._self, this._then);
+
+  final DataCopyRequest _self;
+  final $Res Function(DataCopyRequest) _then;
+
+/// Create a copy of DataCopyRequest
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? requestedAt = null,Object? alreadyRequested = null,}) {
+  return _then(DataCopyRequest(
+requestedAt: null == requestedAt ? _self.requestedAt : requestedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,alreadyRequested: null == alreadyRequested ? _self.alreadyRequested : alreadyRequested // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DataCopyRequest].
+extension DataCopyRequestPatterns on DataCopyRequest {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DataCopyRequest value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DataCopyRequest() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DataCopyRequest value)  $default,){
+final _that = this;
+switch (_that) {
+case _DataCopyRequest():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DataCopyRequest value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DataCopyRequest() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime requestedAt,  bool alreadyRequested)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DataCopyRequest() when $default != null:
+return $default(_that.requestedAt,_that.alreadyRequested);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime requestedAt,  bool alreadyRequested)  $default,) {final _that = this;
+switch (_that) {
+case _DataCopyRequest():
+return $default(_that.requestedAt,_that.alreadyRequested);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime requestedAt,  bool alreadyRequested)?  $default,) {final _that = this;
+switch (_that) {
+case _DataCopyRequest() when $default != null:
+return $default(_that.requestedAt,_that.alreadyRequested);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _DataCopyRequest implements DataCopyRequest {
+  const _DataCopyRequest({required this.requestedAt, this.alreadyRequested = false});
+  
+
+/// When it was asked, in UTC.
+@override final  DateTime requestedAt;
+/// A request was already open: this is the same one.
+@override@JsonKey() final  bool alreadyRequested;
+
+/// Create a copy of DataCopyRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DataCopyRequestCopyWith<_DataCopyRequest> get copyWith => __$DataCopyRequestCopyWithImpl<_DataCopyRequest>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DataCopyRequest&&(identical(other.requestedAt, requestedAt) || other.requestedAt == requestedAt)&&(identical(other.alreadyRequested, alreadyRequested) || other.alreadyRequested == alreadyRequested));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,requestedAt,alreadyRequested);
+}
+
+@override
+String toString() {
+    return 'DataCopyRequest(requestedAt: $requestedAt, alreadyRequested: $alreadyRequested)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DataCopyRequestCopyWith<$Res> implements $DataCopyRequestCopyWith<$Res> {
+  factory _$DataCopyRequestCopyWith(_DataCopyRequest value, $Res Function(_DataCopyRequest) _then) = __$DataCopyRequestCopyWithImpl;
+@override @useResult
+$Res call({
+ DateTime requestedAt, bool alreadyRequested
+});
+
+
+
+
+}
+/// @nodoc
+class __$DataCopyRequestCopyWithImpl<$Res>
+    implements _$DataCopyRequestCopyWith<$Res> {
+  __$DataCopyRequestCopyWithImpl(this._self, this._then);
+
+  final _DataCopyRequest _self;
+  final $Res Function(_DataCopyRequest) _then;
+
+/// Create a copy of DataCopyRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? requestedAt = null,Object? alreadyRequested = null,}) {
+  return _then(_DataCopyRequest(
+requestedAt: null == requestedAt ? _self.requestedAt : requestedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,alreadyRequested: null == alreadyRequested ? _self.alreadyRequested : alreadyRequested // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
 // dart format on

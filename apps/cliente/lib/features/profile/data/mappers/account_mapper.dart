@@ -41,6 +41,21 @@ abstract final class AccountMapper {
     );
   }
 
+  /// The answer of `request_data_copy`. Throws [FormatException] for an
+  /// answer of another shape.
+  static DataCopyRequest dataCopyRequestOf(Object? json) {
+    final row = switch (json) {
+      final Map<String, dynamic> map => map,
+      [final Map<String, dynamic> map] => map,
+      _ => throw const FormatException('data copy request'),
+    };
+    final requestedAt = DateTime.parse(row['requested_at'] as String).toUtc();
+    return DataCopyRequest(
+      requestedAt: requestedAt,
+      alreadyRequested: row['already_requested'] == true,
+    );
+  }
+
   /// What deleting the account undoes. Throws [FormatException] for an
   /// answer of another shape, which the repository turns into a failure.
   static AccountDeletionSummary deletionSummaryOf(
