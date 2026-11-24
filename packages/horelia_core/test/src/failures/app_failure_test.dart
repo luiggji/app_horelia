@@ -80,6 +80,13 @@ void main() {
       expect(ConflictCodes.alreadyExists, 'already_exists');
       expect(ConflictCodes.missingReference, 'missing_reference');
       expect(ConflictCodes.rateLimited, 'rate_limited');
+      expect(ConflictCodes.accountDeleted, 'account_deleted');
+      expect(
+        ConflictCodes.reauthenticationRequired,
+        'reauthentication_required',
+      );
+      expect(ConflictCodes.soleOwner, 'sole_owner');
+      expect(ConflictCodes.providerUnavailable, 'provider_unavailable');
       expect(ValidationReason.invalidCode.name, 'invalidCode');
     });
 

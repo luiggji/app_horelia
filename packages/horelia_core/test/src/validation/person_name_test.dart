@@ -52,6 +52,16 @@ void main() {
       expect(PersonName.parse(long), rejected(ValidationReason.tooLong));
     });
 
+    test('accepts 120 characters and rejects 121 (FR-018)', () {
+      expect(PersonName.maxLength, 120);
+      final at120 = 'Ana ${'a' * 116}';
+      final at121 = 'Ana ${'a' * 117}';
+
+      expect(at120.length, 120);
+      expect(PersonName.parse(at120).valueOrNull?.value, at120);
+      expect(PersonName.parse(at121), rejected(ValidationReason.tooLong));
+    });
+
     test('equality, hash code and a toString without the name', () {
       final name = PersonName.parse('Ana Souza').valueOrNull!;
 

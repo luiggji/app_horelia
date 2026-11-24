@@ -93,6 +93,23 @@ abstract final class ConflictCodes {
 
   /// The account has no complete sign-up (name and phone).
   static const String profileIncomplete = 'profile_incomplete';
+
+  // Account and access (spec 003).
+
+  /// The account was deleted, here or on another device (spec 003, FR-024).
+  static const String accountDeleted = 'account_deleted';
+
+  /// Deleting the account needs an e-mail code checked in the last minutes
+  /// (spec 003, FR-028).
+  static const String reauthenticationRequired = 'reauthentication_required';
+
+  /// She is the only active owner of an establishment that is still open, so
+  /// the account cannot be deleted yet (spec 003, Q2).
+  static const String soleOwner = 'sole_owner';
+
+  /// The sign-in provider is not available on this device, such as Google
+  /// without the Google services (spec 003, FR-015).
+  static const String providerUnavailable = 'provider_unavailable';
 }
 
 /// A typed failure returned inside a `Result` instead of throwing.

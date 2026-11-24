@@ -13,8 +13,8 @@ final class PersonName {
   /// The field name used in [ValidationFailure].
   static const String field = 'name';
 
-  /// The longest name accepted.
-  static const int maxLength = 100;
+  /// The longest name accepted, the same limit as the database (FR-018).
+  static const int maxLength = 120;
 
   static final RegExp _allowed = RegExp(
     r"^[\p{L}\p{M}'’.\- ]+$",
