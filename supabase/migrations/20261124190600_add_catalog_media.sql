@@ -805,8 +805,10 @@ as $$
 declare
   v_path text;
 begin
+  -- A photo the admin took down is never deleted from under her (the
+  -- import skips it too).
   update public.catalog_photos set deleted_at = now()
-  where id = p_photo_id and deleted_at is null
+  where id = p_photo_id and deleted_at is null and taken_down_at is null
   returning path into v_path;
   return case when v_path is null then '{}'::text[] else array[v_path, private.small_path(v_path)] end;
 end;
@@ -829,6 +831,9 @@ begin
     raise exception 'not_found' using errcode = 'P0002';
   end if;
   perform private.require_photo_actor(v_photo.establishment_id, v_photo.kind, v_photo.staff_member_id);
+  if v_photo.taken_down_at is not null then
+    raise exception 'taken_down';
+  end if;
   return private.delete_photo_row(p_photo_id);
 end;
 $$;

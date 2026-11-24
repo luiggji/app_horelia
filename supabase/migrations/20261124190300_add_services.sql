@@ -518,6 +518,11 @@ begin
   if p_status = v_service.status then
     return;
   end if;
+  -- A service the admin took down stays until she restores it: deleting it
+  -- would take it out of the moderation (security review, finding 5).
+  if p_status = 'deleted' and v_service.taken_down_at is not null then
+    raise exception 'taken_down';
+  end if;
   update public.services
   set status = p_status,
     deleted_at = case when p_status = 'deleted' then now() end

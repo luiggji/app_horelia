@@ -3,7 +3,7 @@
 -- and cannot undo; each action is logged once.
 begin;
 
-select plan(17);
+select plan(19);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1c100000-0000-4000-8000-0000000000a1');
 select tests.create_user('adm@horelia.test', 'Admin', '1c100000-0000-4000-8000-0000000000a2');
@@ -75,6 +75,14 @@ select isnt(
 select throws_ok(
   $$ update public.services set taken_down_at = null $$,
   '42501', null, 'nor does a direct edit'
+);
+select throws_ok(
+  $$ select public.set_service_status('1c100000-0000-4000-8000-0000000005a1', 'deleted') $$,
+  'P0001', 'taken_down', 'the owner cannot delete a service taken down, to create it again (finding 5)'
+);
+select throws_ok(
+  $$ select public.delete_photo('1c100000-0000-4000-8000-0000000c0001') $$,
+  'P0001', 'taken_down', 'nor delete a photo taken down'
 );
 
 -- Restoring.
