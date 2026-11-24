@@ -21,6 +21,8 @@ abstract interface class Analytics {
   Future<void> reset();
 }
 
+final RegExp _eventCode = RegExp(r'^[a-z0-9_]{1,64}$');
+
 /// The kind of [failure] as an event property (`sign_in_failed`; spec 003,
 /// contracts/app.md): a short name, never the message, which may carry the
 /// e-mail.
@@ -28,7 +30,10 @@ String failureEventName(AppFailure failure) => switch (failure) {
   NetworkFailure() => 'network',
   ValidationFailure(reason: ValidationReason.invalidCode) => 'invalid_code',
   ValidationFailure() => 'validation',
-  ConflictFailure(:final code) => code ?? 'conflict',
+  // Only a short snake_case code of our own functions; anything else could
+  // be a message with personal data.
+  ConflictFailure(:final code?) when _eventCode.hasMatch(code) => code,
+  ConflictFailure() => 'conflict',
   UnauthenticatedFailure() => 'unauthenticated',
   PermissionFailure() => 'permission',
   NotFoundFailure() => 'not_found',

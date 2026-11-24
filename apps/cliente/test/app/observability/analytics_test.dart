@@ -141,6 +141,12 @@ void main() {
       'rate_limited',
     );
     expect(failureEventName(const ConflictFailure()), 'conflict');
+    expect(
+      failureEventName(
+        const ConflictFailure(code: 'Email ana@example.com is invalid'),
+      ),
+      'conflict',
+    );
     expect(failureEventName(const UnauthenticatedFailure()), 'unauthenticated');
     expect(failureEventName(const PermissionFailure()), 'permission');
     expect(failureEventName(const NotFoundFailure()), 'not_found');
