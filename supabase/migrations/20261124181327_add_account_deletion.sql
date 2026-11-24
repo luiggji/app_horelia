@@ -238,12 +238,97 @@ as $$
     and not exists (
       select 1
       from public.memberships o
+      join public.profiles op on op.id = o.profile_id
       where o.establishment_id = m.establishment_id
         and o.id <> m.id
         and o.role = 'owner'
         and o.status = 'active'
+        and op.deleted_at is null
     )
   order by e.name, e.id;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- A deleted profile never gets an access back
+-- ---------------------------------------------------------------------------
+
+-- Refuses a write that would give a deleted profile something (account_deleted):
+-- a membership created, reactivated or promoted, an organization, an
+-- establishment, an invitation accepted. Only the deletion's own transaction
+-- (horelia.erasure) writes about a deleted profile. The profile row is
+-- locked in share mode: a deletion running at the same time holds it for
+-- update, so the write waits for it and then sees deleted_at.
+create function private.assert_profile_active(p_profile_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_deleted_at timestamptz;
+begin
+  if p_profile_id is null or coalesce(current_setting('horelia.erasure', true), '') = 'on' then
+    return;
+  end if;
+  select p.deleted_at into v_deleted_at
+  from public.profiles p
+  where p.id = p_profile_id
+  for share;
+  if v_deleted_at is not null then
+    raise exception 'account_deleted';
+  end if;
+end;
+$$;
+
+create function private.memberships_refuse_deleted_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.assert_profile_active(new.profile_id);
+  return new;
+end;
+$$;
+
+create trigger memberships_refuse_deleted_profile
+  before insert or update on public.memberships
+  for each row execute function private.memberships_refuse_deleted_profile();
+
+-- Always one active owner (spec 001, FR-017), and an owner whose account was
+-- deleted does not count: otherwise a membership revived for a deleted
+-- profile could keep an establishment "owned".
+create or replace function private.memberships_keep_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.establishment_id is distinct from old.establishment_id
+    or new.profile_id is distinct from old.profile_id then
+    raise exception 'invalid_membership_state';
+  end if;
+
+  if old.role = 'owner' and old.status = 'active'
+    and (new.role <> 'owner' or new.status <> 'active') then
+    perform 1 from public.establishments e where e.id = old.establishment_id for update;
+    if not exists (
+      select 1
+      from public.memberships m
+      join public.profiles p on p.id = m.profile_id
+      where m.establishment_id = old.establishment_id
+        and m.id <> old.id
+        and m.role = 'owner'
+        and m.status = 'active'
+        and p.deleted_at is null
+    ) then
+      raise exception 'last_owner';
+    end if;
+  end if;
+  return new;
+end;
 $$;
 
 -- Whether the caller's token comes from a code by e-mail checked at most

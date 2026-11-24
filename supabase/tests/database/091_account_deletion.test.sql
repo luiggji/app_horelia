@@ -4,7 +4,7 @@
 -- scenario that produces them.
 begin;
 
-select plan(57);
+select plan(64);
 
 -- ---------------------------------------------------------------------------
 -- People and establishments
@@ -431,6 +431,71 @@ select is(
   'pending',
   'an account that signed in with Apple leaves the Apple revocation pending'
 );
+
+-- ---------------------------------------------------------------------------
+-- A deleted profile never gets an access back (security review, item 1)
+-- ---------------------------------------------------------------------------
+select set_config('tests.paula_s3', (
+  select id::text from public.memberships
+  where establishment_id = '91a00000-0000-4000-8000-000000000003'
+    and profile_id = '91000000-0000-4000-8000-000000000005'
+), true);
+select tests.act_as('91000000-0000-4000-8000-000000000007');
+select throws_ok(
+  $$ select public.reactivate_membership(current_setting('tests.paula_s3')::uuid) $$,
+  'P0001', 'account_deleted',
+  'an owner cannot reactivate the membership of a deleted profile'
+);
+select throws_ok(
+  $$ select public.change_membership_role(current_setting('tests.paula_s3')::uuid, 'owner') $$,
+  'P0001', 'account_deleted',
+  'nor promote it to owner'
+);
+
+select tests.act_as_postgres();
+select throws_ok(
+  $$ select tests.add_member('91a00000-0000-4000-8000-000000000003', '91000000-0000-4000-8000-000000000008', 'professional') $$,
+  'P0001', 'account_deleted',
+  'no membership is created for a deleted profile, whoever writes'
+);
+
+-- A link invitation left waiting for a deleted profile (written here with the
+-- deletion mark) cannot be confirmed into a membership.
+select set_config('horelia.erasure', 'on', true);
+select set_config('tests.ghost_link', tests.add_invitation(
+  '91a00000-0000-4000-8000-000000000004', '91000000-0000-4000-8000-000000000007', 'professional', null, 'tok-ghost'
+)::text, true);
+update public.invitations
+set status = 'awaiting_confirmation', accepted_by = '91000000-0000-4000-8000-000000000005', accepted_at = now()
+where id = current_setting('tests.ghost_link')::uuid;
+-- And an active owner membership of a deleted profile, as if it had slipped in.
+select tests.add_member('91a00000-0000-4000-8000-000000000001', '91000000-0000-4000-8000-000000000005', 'owner');
+select set_config('horelia.erasure', '', true);
+
+select tests.act_as('91000000-0000-4000-8000-000000000007');
+select throws_ok(
+  $$ select public.confirm_invitation(current_setting('tests.ghost_link')::uuid) $$,
+  'P0001', 'account_deleted',
+  'an invitation accepted by a deleted profile cannot be confirmed'
+);
+
+select tests.act_as('91000000-0000-4000-8000-000000000002', tests.email_code_amr(0));
+select is(
+  public.get_account_deletion_summary() -> 'blocking_establishments',
+  '["Salao Olga"]'::jsonb,
+  'an owner whose account was deleted does not count as another owner'
+);
+select throws_ok(
+  $$ select public.delete_my_account() $$,
+  'P0001', 'sole_owner',
+  'so the only living owner is still refused'
+);
+select throws_ok(
+  $$ select public.leave_establishment('91a00000-0000-4000-8000-000000000001') $$,
+  'P0001', 'last_owner',
+  'and cannot leave the establishment to the deleted profile'
+);
+select tests.act_as_postgres();
 
 -- ---------------------------------------------------------------------------
 -- Guards
