@@ -99,6 +99,32 @@ void main() {
         );
       });
 
+      test('an e-mail the service refused to send is our failure', () {
+        for (final code in [
+          'email_address_not_authorized',
+          'email_provider_disabled',
+        ]) {
+          expect(
+            map(AuthApiException('x', code: code, statusCode: '403')),
+            ServerFailure(code: code),
+            reason: code,
+          );
+        }
+      });
+
+      test('a code for an e-mail with no account asks to sign in', () {
+        expect(
+          map(
+            const AuthApiException(
+              'x',
+              code: 'otp_disabled',
+              statusCode: '422',
+            ),
+          ),
+          isA<UnauthenticatedFailure>(),
+        );
+      });
+
       test('other auth errors keep their code', () {
         expect(
           map(const AuthApiException('x', code: 'validation_failed')),
@@ -136,6 +162,20 @@ void main() {
           const ConflictFailure(code: 'outside_booking_window'),
         );
         expect(map(postgrest('P0001', ' ')), const ConflictFailure());
+      });
+
+      test('the account refusals of spec 003 arrive as conflicts', () {
+        for (final code in [
+          ConflictCodes.accountDeleted,
+          ConflictCodes.reauthenticationRequired,
+          ConflictCodes.soleOwner,
+        ]) {
+          expect(
+            map(postgrest('P0001', code)),
+            ConflictFailure(code: code),
+            reason: code,
+          );
+        }
       });
 
       test('RLS and GRANT denials are permission failures', () {

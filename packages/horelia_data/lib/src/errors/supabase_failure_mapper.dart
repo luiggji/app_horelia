@@ -43,6 +43,13 @@ const Set<String> _sessionCodes = {
   'no_authorization',
 };
 
+// The e-mail service refused to send (the address is not allowed before the
+// domain, or the e-mail sign-in is off): our failure, not hers (research R18).
+const Set<String> _emailNotSentCodes = {
+  'email_address_not_authorized',
+  'email_provider_disabled',
+};
+
 const Set<String> _rateLimitCodes = {
   'over_request_rate_limit',
   'over_email_send_rate_limit',
@@ -53,6 +60,14 @@ AppFailure _auth(AuthException error, StackTrace stackTrace) {
   final code = error.code;
   if (error is AuthRetryableFetchException) {
     return NetworkFailure(cause: error, stackTrace: stackTrace);
+  }
+  if (_emailNotSentCodes.contains(code)) {
+    return ServerFailure(code: code, cause: error, stackTrace: stackTrace);
+  }
+  // A code asked for an e-mail with no account, when the sign-up is off for
+  // that call (deleting the account, spec 003).
+  if (code == 'otp_disabled') {
+    return UnauthenticatedFailure(cause: error, stackTrace: stackTrace);
   }
   if (error is AuthSessionMissingException ||
       _sessionCodes.contains(code) ||
