@@ -60,6 +60,11 @@ Regras novas:
   (research R5, P2).
 - O trigger `invitations_guard_open` (salão encerrado é somente leitura) deixa passar só a
   escrita feita pela exclusão (`horelia.erasure`), e só nas colunas `email` e `status`.
+- Nas outras tabelas do salão, a guarda de "somente leitura" (`guard_establishment_open`)
+  também deixa passar o `update` feito pela exclusão, para a spec 005 apagar o recado dos
+  agendamentos dela num salão encerrado. A marca vale da recusa da dona única até o fim
+  de `private.erase_account`, inclusive no passo 12 (o perfil), onde a spec 005 liga o
+  trigger dela.
 
 ### Histórico (`public.audit_log`)
 
@@ -168,6 +173,7 @@ reautenticação e apaga a linha de `auth.users` (research R1).
 | 5 | convites que ela enviou como dona | cancelados pela regra da spec 001, com histórico | sem prazo |
 | 6 | convites que ela aceitou | e-mail apagado (P2) | linha sem prazo |
 | 7 | convites pendentes para o e-mail dela | cancelados e com o e-mail apagado (P2) | linha sem prazo |
+| 7a | convites por link que ela aceitou e ainda esperam a dona | cancelados, para nenhum vínculo nascer para o perfil anônimo | linha sem prazo |
 | 8 | acessos do suporte abertos por ela | encerrados, com histórico | sem prazo |
 | 9 | papéis da plataforma ativos | retirados, com histórico | sem prazo |
 | 10 | pedido de cópia pendente | cancelado | sem prazo |

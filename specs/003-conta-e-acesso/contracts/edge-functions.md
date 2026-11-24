@@ -37,11 +37,15 @@ Os passos da exclusão que ficam fora da Horélia (FR-029 e FR-030).
 - **Faz**, para cada linha de `public.claim_account_cleanups(limit)`:
   1. **PostHog**, se pendente:
      - sem `POSTHOG_PERSONAL_API_KEY`: `not_configured`;
-     - com a chave: apaga a pessoa de `distinct_id` = `profile_id`, com os eventos, pela
-       API de pessoas do PostHog. O endereço exato é conferido na implementação;
+     - com a chave: busca a pessoa pelo `distinct_id` = `profile_id`
+       (`GET /api/projects/<projeto>/persons/?distinct_id=…`) e apaga cada uma achada com
+       os eventos (`DELETE /api/projects/<projeto>/persons/<id>/?delete_events=true`),
+       com a chave no `Authorization: Bearer`. Conferir no painel do PostHog, antes de
+       ligar os segredos, que a chave pessoal tem a permissão de apagar pessoas;
      - 2xx ou "não existe": `done`; outra resposta: `failed` com `posthog_<status>`.
   2. **Apple**, se pendente (fase Apple):
-     - sem token guardado: `no_token`;
+     - sem token guardado: `no_token` (antes da fase Apple, todo caso cai aqui);
+     - com token antes da fase Apple: `failed` com `apple_revoke_unavailable`;
      - com token: decifra com `APPLE_TOKEN_KEY`, gera o segredo do cliente (JWT ES256 com
        `APPLE_TEAM_ID`, `APPLE_KEY_ID` e `APPLE_PRIVATE_KEY`, validade de 5 minutos) e chama
        a revogação da Apple com `token_type_hint=refresh_token`;

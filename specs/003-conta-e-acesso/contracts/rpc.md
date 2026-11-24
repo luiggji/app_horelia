@@ -8,6 +8,8 @@ As funções novas desta spec. Seguem as regras comuns da spec 001
 - recusa de regra com `RAISE EXCEPTION '<codigo>'` (`P0001`), falta de permissão com
   `42501` (`forbidden`) e registro inexistente com `P0002` (`not_found`);
 - `GRANT EXECUTE` explícito por papel (ADR-0021).
+- as quatro funções para o app devolvem um objeto JSON (`jsonb`), que o `supabase.rpc`
+  entrega como `Map`.
 
 ## Para o app (`authenticated`)
 
@@ -29,7 +31,10 @@ As funções novas desta spec. Seguem as regras comuns da spec 001
 - **Faz**: cria o pedido de cópia dos dados ou devolve o que já está aberto (FR-037,
   research R21).
 - **Devolve**: `{ requested_at, already_requested }`.
-- **Erros**: `account_deleted`.
+- **Erros**: `account_deleted`; `profile_incomplete` sem nome ou celular (o mesmo código
+  da spec 005).
+- **Inclui**: `private.export_agenda_data(profile_id)` entra na cópia (`agenda`), `{}`
+  até a spec 005 recriar a função.
 
 ### `public.get_account_deletion_summary()`
 
@@ -37,7 +42,8 @@ As funções novas desta spec. Seguem as regras comuns da spec 001
 - **Faz**: diz o que a exclusão desfaz, para a CLI-64 (FR-034).
 - **Devolve**:
   - `first_name`: a primeira palavra de `full_name`;
-  - `upcoming_appointments`: 0 até a spec de agendamento acrescentar a contagem;
+  - `upcoming_appointments`: `private.count_upcoming_appointments(profile_id)`, que
+    devolve 0 até a spec 005 recriar a função;
   - `blocking_establishments`: os nomes dos salões em análise, aprovados ou suspensos em
     que ela é a única dona ativa. Vazio quando nada impede;
   - `drafts_to_close`: os nomes dos rascunhos que serão encerrados (P1).
@@ -56,7 +62,8 @@ As funções novas desta spec. Seguem as regras comuns da spec 001
 
   Tudo ou nada (FR-029).
 - **Devolve**: `{ deleted_at }`.
-- **Erros**: `reauthentication_required`, `sole_owner`, `account_deleted`.
+- **Erros**: `reauthentication_required`, `sole_owner` (o `detail` traz os ids dos salões,
+  separados por vírgula), `account_deleted`.
 
 ## Para as Edge Functions (`service_role` só)
 
@@ -83,6 +90,9 @@ Nenhuma destas tem `EXECUTE` para `anon` nem `authenticated`. O pgTAP prova.
   - Com `done` no passo `apple`, apaga a linha de `private.apple_credentials`.
   - Com `failed`, guarda `p_error_code` (até 64 caracteres, só `[a-z0-9_]`) e liga
     `needs_attention` a partir da 20.ª tentativa.
+  - Saídas por passo: `analytics` aceita `done`, `not_configured` e `failed`; `apple`
+    aceita `done`, `no_token` e `failed`. Fora disso, ou código fora do formato:
+    `invalid_request`. Exclusão que não existe: `not_found`.
 - **Idempotência**: um passo que já está `done` não volta para `failed`; repetir a mesma
   chamada não muda nada.
 
@@ -109,7 +119,13 @@ Nenhuma destas tem `EXECUTE` para `anon` nem `authenticated`. O pgTAP prova.
 
 | Função | Para quê |
 |---|---|
-| `private.erase_account(p_profile_id uuid, p_origin text)` | a exclusão inteira, na ordem do data-model; chamada pelo trigger |
+| `private.erase_account(p_profile_id uuid, p_origin text)` | a exclusão inteira, na ordem do data-model; chamada pelo trigger; origem fora de `app` e `admin`: `invalid_origin` |
+| `private.sole_owner_establishments(p_profile_id uuid)` | os salões não encerrados em que ela é a única dona ativa, com a situação; a mesma lista para o resumo e para a recusa |
+| `private.has_recent_email_code()` | se o `amr` do token tem `otp`, `magiclink` ou `email/signup` de até 10 minutos |
+| `private.count_upcoming_appointments(p_profile_id uuid)` | **stub para a spec 005**: devolve 0; a spec 005 recria (research R20 dela) |
+| `private.export_agenda_data(p_profile_id uuid)` | **stub para a spec 005**: devolve `{}`; a spec 005 recria |
+| `private.invitations_guard_open()` e `private.guard_establishment_open()` | salão encerrado é somente leitura; a escrita da própria exclusão (marca `horelia.erasure`) passa: nos convites só em `email` e `status`, nas outras tabelas em `update` (a spec 005 apaga o recado dos agendamentos ali) |
+| `private.cleanup_backoff(p_attempts int)` | a espera de cada tentativa: 10 min, 30 min, 2 h, 6 h, depois 24 h |
 | `private.handle_deleted_user()` | trigger `before delete on auth.users`: lê a origem da transação (`app` ou, sem marca, `admin`) e chama `erase_account` |
 | `private.current_legal_versions()` | as versões vigentes de cada documento |
 | `private.account_data_export(p_profile_id uuid)` | JSON com o que a Horélia guarda da conta, para o dono responder ao pedido de cópia no SQL Editor (research R21) |
