@@ -397,7 +397,7 @@ A revisão de `b508e43` deixou cinco achados no banco, corrigidos nas próprias 
   de um uuid aleatório (versão 4, minúsculas), na política do Storage, na `check` de
   `catalog_photos.path` e em `apply_photo`; 36 hífens não passam mais. Testes em `110` e
   `111`.
-- **E (C12)** continua aberta: espera a migration 10 da spec 003 na `main` (T081, T082).
+- **E (C12)** feita na integração com a spec 003 (24/11/2026): trigger em `profiles.deleted_at` desliga os registros, também em salão encerrado (T081, T082).
 - **Desempenho da busca com texto e localização** (a revisão mediu p95 de 183 ms, meta
   150 ms, numa máquina ocupada). O índice de trigramas em `services.search_name` não
   ajuda: com 4.000 serviços o planejador lê a tabela em sequência (o filtro custa cerca de

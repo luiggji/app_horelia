@@ -114,7 +114,7 @@ horelia/
 │   ├── engineering/           # WORKFLOW.md (git, CI/CD, QA)
 │   ├── research/              # engenharia reversa e benchmarks
 │   └── references/            # logo, mockups, paleta (arquivos do dono)
-├── tools/                     # create_feature.sh, hooks/, quality/ (limite de cobertura) e design/
+├── tools/                     # create_feature.sh, hooks/, quality/ (limite de cobertura), design/ e catalog_import/ (importação do catálogo pelo admin)
 ├── pubspec.yaml               # raiz do workspace: lista de pacotes e scripts do Melos
 ├── analysis_options.yaml      # very_good_analysis para todo o workspace (ADR-0015)
 ├── .fvmrc                     # versão do Flutter (3.47.9)
@@ -173,6 +173,17 @@ deno fmt --check && deno lint        # formato e lint
 deno check --frozen */index.ts       # tipos, com as versões do deno.lock
 deno test --frozen --allow-env       # testes com fetch e banco falsos
 ```
+
+Importação do catálogo (admin, spec 004; dentro de `tools/catalog_import`, passo a passo no README):
+
+```bash
+fvm dart run bin/catalog.dart template              # planilha modelo
+fvm dart run bin/catalog.dart check --sheet <xlsx> --photos <pasta>
+fvm dart run bin/catalog.dart import --env <local|stg> --sheet <xlsx> --photos <pasta> --submit
+fvm dart run bin/catalog.dart reconcile --env <env>  # limpeza diária de fotos soltas (FR-037)
+```
+
+A ferramenta entra com código por e-mail e a chave publicável; nunca usa chave secreta.
 
 Até o beta, o app usa o único projeto na nuvem (ADR-0021); a máquina do dono não precisa
 de Docker. Na sessão do Claude na nuvem, ligue o Docker com `dockerd` e use as imagens do
