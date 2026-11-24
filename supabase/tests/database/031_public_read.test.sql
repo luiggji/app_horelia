@@ -118,7 +118,10 @@ select columns_are(
     'id', 'organization_id', 'slug', 'name', 'kind', 'status', 'listed', 'timezone',
     'postal_code', 'street', 'street_number', 'address_complement', 'district', 'city',
     'state', 'latitude', 'longitude', 'location', 'whatsapp_e164', 'accent_color',
-    'tagline', 'logo_path', 'cover_path', 'created_at', 'updated_at'
+    'tagline', 'logo_path', 'cover_path', 'created_at', 'updated_at',
+    -- Spec 004 (C3): the public profile, read only through the public reads.
+    'description', 'instagram_handle', 'amenities', 'payment_methods', 'goes_to_client',
+    'initials'
   ],
   'establishments has only the columns of the contract'
 );

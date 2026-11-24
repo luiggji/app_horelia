@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(56);
+select plan(60);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -408,6 +408,37 @@ select tests.act_as('f0000000-0000-4000-8000-000000000004');
 select is_empty(
   $$ select * from public.subscriptions $$,
   'subscriptions: a deactivated membership reads nothing'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 004: establishment_niches (order of the categories)
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+insert into public.establishment_niches (establishment_id, niche_id, position)
+select x.e::uuid, n.id, 1 from public.niches n, (values ('fa000000-0000-4000-8000-00000000000a'), ('fa000000-0000-4000-8000-00000000000b')) as x (e) where n.code = 'cabelo';
+-- From here on, Ana (owner of A) is also a professional of B (above).
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select results_eq(
+  $$ select establishment_id from public.establishment_niches $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'establishment_niches: the manager of A reads only A'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select throws_ok(
+  format('select public.reorder_niches(%L, array[]::uuid[])', 'fa000000-0000-4000-8000-00000000000b'),
+  '42501', null,
+  'establishment_niches: the owner of A cannot order the categories of B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select results_eq(
+  $$ select establishment_id from public.establishment_niches $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid), ('fa000000-0000-4000-8000-00000000000b'::uuid) $$,
+  'establishment_niches: the professional of both reads the order of each'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select is_empty(
+  $$ select * from public.establishment_niches $$,
+  'establishment_niches: a deactivated membership reads nothing'
 );
 
 select * from finish();
