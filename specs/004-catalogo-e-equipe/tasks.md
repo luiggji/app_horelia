@@ -191,12 +191,12 @@ confere as chaves novas.
 - [X] T061 [US5] Criar `supabase/migrations/<ts>_add_catalog_import.sql`: `catalog_imports` (RLS: dona e admin; histórico `catalog_import.applied`); `admin_get_import_state` (`establishment_not_imported`), `admin_import_catalog(p_document, p_submit)` com os passos de [contracts/import.md](contracts/import.md#admin_import_catalogp_document-jsonb-p_submit-boolean-default-false-returns-jsonb) (dona por e-mail: `owner_account_not_found`, `owner_account_not_eligible`; salão novo em `draft` e `listed = false`; cada item pelas `private.apply_*` com o erro em `{sheet, row, field, code}`; regras de conjunto; convites da equipe e `e_a_dona`, P8; o que saiu fica pausado ou inativo, foto apagada, P7; `import_invalid` com a lista), `admin_set_listed` (motivo obrigatório)
 - [X] T062 [P] [US5] Criar `supabase/tests/database/116_import.test.sql` com os casos de [contracts/import.md](contracts/import.md#testes) e ampliar `060_audit_log.test.sql` e `070_isolation.test.sql` (`catalog_imports`)
 - [X] T063 [US5] Validar e fazer o commit de C11 (`feat(db): add the catalog import`)
-- [ ] T064 [US5] Criar o pacote `tools/catalog_import/` no workspace (`pubspec.yaml` da raiz e do pacote, `analysis_options.yaml`), com `supabase`, `image`, `excel` e `args` em versões fixadas (ADR-0028); `bin/catalog.dart` com os comandos `template`, `check`, `import`, `list`, `plan`, `approve`, `publish`, `takedown`, `restore`, `reconcile`, `niche-images`
-- [ ] T065 [P] [US5] `tools/catalog_import/lib/sheet/`: leitura da planilha pelo nome da coluna (colunas fora de ordem, célula vazia, número com vírgula, hora `9:00` e `09:00`, duração `1h30`), erros com aba, linha e coluna; o modelo `catalogo-horelia.xlsx` com as listas de escolha e a aba "Como preencher" (inclusive `email`, `papel` e `e_a_dona` da aba Equipe, P8, e o texto da declaração, versão `2026-11`)
-- [ ] T066 [P] [US5] `tools/catalog_import/lib/photos/`: JPEG, PNG e WebP até 15 MB (HEIC recusado com a orientação, P6), versões de 2.048 e 800 px em JPEG (qualidade 82 e 80), SHA-256 da origem, envio com nome aleatório e apagamento do que foi enviado quando o banco recusa
-- [ ] T067 [P] [US5] `tools/catalog_import/lib/remote/`: entrada do admin pelo código por e-mail com a chave publicável lida de `apps/cliente/config/<env>.json` (sem chave secreta nem token por parâmetro), montagem do documento, chamadas às funções e o `reconcile`
-- [ ] T068 [P] [US5] Testes em `tools/catalog_import/test/` (leitura, erros, fotos, documento, `check` sem banco) e a planilha de exemplo com os três salões da demonstração
-- [ ] T069 [US5] Importação local de ponta a ponta com a planilha de exemplo (`import --env local`), conferida pelo `list`; commit `feat(catalog_import): ...` (escopo novo pedido ao orquestrador, se o commitlint recusar)
+- [X] T064 [US5] Criar o pacote `tools/catalog_import/` no workspace (`pubspec.yaml` da raiz e do pacote, `analysis_options.yaml`), com `supabase`, `image`, `excel` e `args` em versões fixadas (ADR-0028); `bin/catalog.dart` com os comandos `template`, `check`, `import`, `list`, `plan`, `approve`, `publish`, `takedown`, `restore`, `reconcile`, `niche-images`
+- [X] T065 [P] [US5] `tools/catalog_import/lib/sheet/`: leitura da planilha pelo nome da coluna (colunas fora de ordem, célula vazia, número com vírgula, hora `9:00` e `09:00`, duração `1h30`), erros com aba, linha e coluna; o modelo `catalogo-horelia.xlsx` com as listas de escolha e a aba "Como preencher" (inclusive `email`, `papel` e `e_a_dona` da aba Equipe, P8, e o texto da declaração, versão `2026-11`)
+- [X] T066 [P] [US5] `tools/catalog_import/lib/photos/`: JPEG, PNG e WebP até 15 MB (HEIC recusado com a orientação, P6), versões de 2.048 e 800 px em JPEG (qualidade 82 e 80), SHA-256 da origem, envio com nome aleatório e apagamento do que foi enviado quando o banco recusa
+- [X] T067 [P] [US5] `tools/catalog_import/lib/remote/`: entrada do admin pelo código por e-mail com a chave publicável lida de `apps/cliente/config/<env>.json` (sem chave secreta nem token por parâmetro), montagem do documento, chamadas às funções e o `reconcile`
+- [X] T068 [P] [US5] Testes em `tools/catalog_import/test/` (leitura, erros, fotos, documento, `check` sem banco) e a planilha de exemplo com os três salões da demonstração
+- [X] T069 [US5] Importação local de ponta a ponta com a planilha de exemplo (`import --env local`), conferida pelo `list`; commit `feat(catalog_import): ...` (escopo novo pedido ao orquestrador, se o commitlint recusar)
 
 ---
 
@@ -420,3 +420,35 @@ A revisão de `b508e43` deixou cinco achados no banco, corrigidos nas próprias 
   encerrado, foto excluída), o que guardar em `catalog-held` (foto tirada do ar ainda
   pública), o que devolver (foto publicada em `catalog-held`) e o que falta (só avisa).
   Teste novo `117_media_reconcile`.
+
+## Notas da ferramenta de importação (frente 36, 24/11/2026)
+
+T064 a T069 feitos em `tools/catalog_import` ([README](../../tools/catalog_import/README.md)).
+O que mudou em relação ao plano e aos contratos:
+
+- **`excel_community` no lugar de `excel`** (ADR-0028 atualizado): o `excel` 4.0.6 prende o
+  `archive` 3, que não resolve com o `image` 4 do workspace; o fork mantido resolve e
+  escreve as listas de escolha. Os pacotes ficam em `lib/src/` (`sheet`, `photos`,
+  `document`, `remote`, `importing`, `reconcile`, `cli`), não em `lib/sheet/`.
+- **Vários salões num arquivo**: a coluna `salao` (o endereço web) diz de qual salão é cada
+  linha quando a aba "Salão" tem mais de uma linha (a planilha de exemplo traz os três);
+  cada salão vai na sua transação ([import.md](contracts/import.md#a-planilha)).
+- **Endereços do exemplo**: `exemplo-bela-flor`, `exemplo-dalia` e `exemplo-iris`, porque
+  os da demonstração já são salões do seed criados fora da importação
+  ([quickstart.md](quickstart.md#3-importação-de-ponta-a-ponta-banco-local)).
+- **O `reconcile`** usa `admin_plan_media_reconcile`, que cobre o que
+  `admin_list_unregistered_media` e `admin_list_closed_media` listam (achado A).
+- **Fotos**: as versões saem em JPEG 4:2:0 e sem metadados (nenhuma localização do celular
+  vai a público); a qualidade baixa se uma versão passar de 5 MB. A cor do salão sem
+  leitura sobre o fundo é apontada no `check` com o tom que passa (US-028, cenário 1).
+- **Seed**: as contas do seed ganharam as colunas de token do Auth vazias (não nulas); sem
+  isso o Auth recusa o código por e-mail com "Database error finding user".
+- **Ponta a ponta local** (T069, na pilha local com o modelo de e-mail da spec 003 só na
+  máquina): os três salões criados e enviados para análise; a mesma planilha de novo sem
+  nenhum envio ao Storage; a corrigida pausou um serviço, mudou um preço e desativou uma
+  profissional; a com erros parou no `check` com aba, linha e coluna; uma planilha com uma
+  profissional acima do Botão e um termo vetado voltou do banco com aba e linha, sem gravar;
+  `approve`, `list`, `publish`, `takedown` e `restore` (os dois arquivos foram para
+  `catalog-held` e voltaram), `reconcile` (uma sobra apagada) e `niche-images` passaram.
+- **Pedido ao orquestrador** (T086): `CLAUDE.md`, seções 4 e 5 (a ferramenta e os
+  comandos).

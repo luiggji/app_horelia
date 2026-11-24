@@ -51,39 +51,43 @@ Cada arquivo monta o próprio cenário e desfaz no fim; nenhum depende do seed.
 ## 3. Importação de ponta a ponta (banco local)
 
 Com o banco local no ar e o seed aplicado (o seed desta spec cria uma conta de admin de
-teste, com e-mail `.test`, e as donas fictícias da spec 001; entram pelo código, que cai no
-Mailpit):
+teste, `admin.local@horelia.test`, e as donas fictícias da spec 001; entram pelo código,
+que cai no Mailpit com o modelo de e-mail da spec 003). Os comandos rodam em
+`tools/catalog_import` ([README](../../tools/catalog_import/README.md)):
 
-1. Copiar `apps/cliente/config/dev.example.json` para um `config/local.json` com o
-   endereço `http://127.0.0.1:54321` e a chave publicável que o `npx supabase status`
-   mostra (chave local, não é segredo).
-2. Gerar o modelo e conferir a planilha de exemplo dos três salões da demonstração, sem
-   tocar no banco:
-
-   ```bash
-   cd tools/catalog_import && fvm dart run bin/catalog.dart check --sheet test/fixtures/demonstracao.xlsx --photos ../../apps/cliente/assets/demo
-   ```
-
-   Esperado: "nenhum erro".
-3. Importar no banco local. A ferramenta pede o e-mail do admin de teste e o código, que
-   aparece no Mailpit da CLI (`http://127.0.0.1:54324`):
+1. Dar o papel de admin à conta de teste (`select
+   private.bootstrap_platform_admin('admin.local@horelia.test');`) e criar
+   `apps/cliente/config/local.json` com o endereço e a chave publicável que o
+   `npx supabase status` mostra (chave local, não é segredo).
+2. Conferir a planilha de exemplo dos três salões da demonstração, sem tocar no banco:
 
    ```bash
-   fvm dart run bin/catalog.dart import --env local --sheet test/fixtures/demonstracao.xlsx --photos ../../apps/cliente/assets/demo --submit
+   fvm dart run bin/catalog.dart check --sheet test/fixtures/demonstracao.xlsx --photos ../../apps/cliente/assets/demo
    ```
 
-   Esperado: o resumo com os serviços, profissionais e fotos criados de cada salão, e os
-   salões em análise. Aprovar com `approve --env local --slug <endereço>` (a mesma
-   função da spec 001 que o admin usa na nuvem, sem painel).
-4. Importar de novo a mesma planilha: nada criado, nada enviado ao Storage (o SHA-256 das
-   fotos não mudou). Importar a variação `demonstracao-corrigida.xlsx` (um serviço a menos,
-   um preço trocado, uma profissional a menos): atualizados, um serviço pausado, uma
-   profissional desativada.
-5. Importar `demonstracao-com-erros.xlsx` (preço vazio num serviço fixo, uma profissional
-   acima do plano Flor, uma faixa de horário invertida, uma foto que falta): nada gravado
-   e a lista dos erros com aba, linha e coluna.
-6. `reconcile --env local`: nenhuma sobra.
-7. `publish --env local --slug studio-bela-flor`: o salão aparece na busca.
+   Esperado: "Nenhum erro: 3 salão(ões), 15 serviço(s), 6 profissional(is), 20 foto(s)".
+3. Importar no banco local. A ferramenta pede o código, que aparece no Mailpit da CLI:
+
+   ```bash
+   fvm dart run bin/catalog.dart import --env local --email admin.local@horelia.test --sheet test/fixtures/demonstracao.xlsx --photos ../../apps/cliente/assets/demo --submit
+   ```
+
+   Esperado: `exemplo-bela-flor`, `exemplo-dalia` e `exemplo-iris` criados, com o resumo
+   dos serviços, profissionais e fotos de cada um, em análise. Os endereços não são os da
+   demonstração (`studio-bela-flor`...) porque esses já são salões do seed, criados fora
+   da importação (`establishment_not_imported`). Aprovar com `approve --env local --slug
+   <endereço>` (a mesma função da spec 001 que o admin usa na nuvem, sem painel).
+4. Importar de novo a mesma planilha: tudo atualizado, nenhuma foto enviada ao Storage (o
+   SHA-256 das fotos não mudou). Importar `demonstracao-corrigida.xlsx` (um serviço a
+   menos, um preço trocado, uma profissional a menos): um serviço pausado, o preço novo e
+   uma profissional desativada.
+5. Importar `demonstracao-com-erros.xlsx` (preço vazio num serviço fixo, uma faixa de
+   horário invertida, uma foto que falta): nada enviado nem gravado e a lista dos erros com
+   aba, linha e coluna. Os erros que só o banco vê (uma profissional acima do plano, um
+   termo vetado) voltam do mesmo jeito, depois do envio, e as fotos enviadas são apagadas.
+6. `reconcile --env local`: "Nenhuma sobra".
+7. `publish --env local --slug exemplo-bela-flor --reason "Confirmado pela dona"`: o salão
+   aparece na busca.
 
 Mede o SC-008 na nuvem: a planilha de um salão com 30 serviços, 5 profissionais e 40 fotos
 entra em até 2 horas do admin, a partir da planilha preenchida (sem contar a espera pelas

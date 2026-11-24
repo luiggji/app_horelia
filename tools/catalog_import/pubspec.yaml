@@ -1,0 +1,29 @@
+name: horelia_catalog_import
+description: >-
+  Ferramenta do admin que importa a planilha do catálogo de um salão no beta
+  (spec 004, US-025; ADR-0028). Roda só na máquina do admin e nunca vai para
+  uma loja.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+executables:
+  catalog:
+
+# Versões fixadas (ADR-0028). excel_community no lugar de excel: o excel
+# 4.0.6 prende o archive 3, e o image 4 do workspace pede o archive 4.
+dependencies:
+  args: 2.7.0
+  crypto: 3.0.8
+  excel_community: 2.6.2
+  image: 4.13.1
+  meta: 1.19.0
+  path: 1.9.1
+  supabase: 2.16.5
+
+dev_dependencies:
+  archive: 4.7.1
+  coverage: ^1.16.0
+  test: ^1.31.1

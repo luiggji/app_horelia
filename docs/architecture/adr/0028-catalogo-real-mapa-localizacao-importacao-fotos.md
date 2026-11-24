@@ -53,7 +53,12 @@ citar.
 ### Parte 3: ferramenta de importação
 
 - Um pacote Dart do workspace, `tools/catalog_import`, que nunca vai para uma loja, com
-  `supabase` (Dart), `image`, `excel` e `args`, em versões fixadas.
+  `supabase` (Dart), `image`, `excel` e `args`, em versões fixadas. Atualização de
+  24/11/2026 (frente 36, na construção da ferramenta): no lugar do `excel` entra o
+  `excel_community` 2.6.2, o fork mantido do mesmo pacote (licença MIT, editor verificado
+  no pub.dev). O `excel` 4.0.6, a última versão, prende o `archive` 3, e o `image` 4 do
+  workspace pede o `archive` 4: os dois não resolvem juntos. O fork também escreve as
+  listas de escolha da planilha (validação de dados), que o `excel` não escreve.
 - Entra com a conta de admin do dono pelo código de 6 dígitos por e-mail (ADR-0011) e a
   chave publicável; não aceita chave secreta nem token por parâmetro. Como o código chega
   só ao e-mail do dono, nenhuma sessão do Claude importa na nuvem.

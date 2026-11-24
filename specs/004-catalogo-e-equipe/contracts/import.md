@@ -45,6 +45,12 @@ a ordem das colunas não importa. Toda linha de serviço, opção, adicional, pr
 foto tem um **código** (`S01`, `P01`, `F01`...) que a dona inventa e não muda depois: é
 ele que faz a importação de novo atualizar em vez de duplicar.
 
+Um arquivo pode trazer mais de um salão (a planilha de exemplo traz os três da
+demonstração): uma linha por salão na aba "Salão", e a coluna `salao` (o endereço web)
+diz em cada linha das outras abas de qual salão ela é. Com um salão só, a coluna fica
+vazia. Cada salão é importado na sua transação; um recusado não impede os outros. As abas
+"Equipe" e "Fotos" têm a declaração na linha 1 e o cabeçalho na linha 2.
+
 ### Aba "Salão" (uma linha)
 
 | Coluna | Obrigatória | Vai para |
