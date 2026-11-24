@@ -249,8 +249,8 @@ buscas do SC-007 no teste Dart do repositório.
 
 ## Phase 13: C12 (depois da migration 10 da spec 003)
 
-- [ ] T081 Criar `supabase/migrations/<ts>_add_staff_unlink_on_account_deletion.sql`: trigger `private.detach_staff_records()` em `profiles` (`after update of deleted_at`) que desliga os registros (Q5d), com `staff_member.unlinked`
-- [ ] T082 [P] Ampliar `supabase/tests/database/106_staff_link.test.sql` com a exclusão da conta e validar; commit `feat(db): unlink staff records when an account is deleted`
+- [X] T081 Criar `supabase/migrations/<ts>_add_staff_unlink_on_account_deletion.sql`: trigger `private.detach_staff_records()` em `profiles` (`after update of deleted_at`) que desliga os registros (Q5d), com `staff_member.unlinked`
+- [X] T082 [P] Ampliar `supabase/tests/database/106_staff_link.test.sql` com a exclusão da conta e validar; commit `feat(db): unlink staff records when an account is deleted`
 
 ---
 

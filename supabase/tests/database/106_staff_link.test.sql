@@ -5,7 +5,7 @@
 -- waits for migration 10 of spec 003.
 begin;
 
-select plan(24);
+select plan(29);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '16000000-0000-4000-8000-0000000000a1');
 select tests.create_user('iris@a.test', 'Iris', '16000000-0000-4000-8000-0000000000a2');
@@ -166,6 +166,41 @@ select results_eq(
      from public.staff_members s where s.id = '16000000-0000-4000-8000-00000000f001' $$,
   $$ values (true, 1) $$,
   'the record stays without an account, and the unlink is logged once'
+);
+
+-- Deleting the account unlinks her records and keeps them in the salon (C12,
+-- Q5d), also in a closed salon.
+select tests.act_as_postgres();
+update public.staff_members set profile_id = '16000000-0000-4000-8000-0000000000a3'
+where id = '16000000-0000-4000-8000-00000000f002';
+update public.staff_members set profile_id = '16000000-0000-4000-8000-0000000000a6'
+where id = '16000000-0000-4000-8000-00000000f0b1';
+update public.establishments set status = 'closed' where id = '16000000-0000-4000-8000-0000000000e2';
+select lives_ok(
+  $$ select private.erase_account('16000000-0000-4000-8000-0000000000a3', 'admin') $$,
+  'a professional with a linked record deletes her account'
+);
+select results_eq(
+  $$ select s.profile_id is null, s.active, (select count(*)::int from public.audit_log a
+       where a.action = 'staff_member.unlinked' and a.record_id = s.id)
+     from public.staff_members s where s.id = '16000000-0000-4000-8000-00000000f002' $$,
+  $$ values (true, true, 1) $$,
+  'her record stays in the salon, active, without the account, and the unlink is logged'
+);
+select lives_ok(
+  $$ select private.erase_account('16000000-0000-4000-8000-0000000000a6', 'admin') $$,
+  'the deletion goes through with a record in a closed salon'
+);
+select is(
+  (select profile_id from public.staff_members where id = '16000000-0000-4000-8000-00000000f0b1'),
+  null::uuid,
+  'the record in the closed salon is unlinked too'
+);
+select is(
+  (select count(*)::int from public.staff_members
+   where profile_id in ('16000000-0000-4000-8000-0000000000a3', '16000000-0000-4000-8000-0000000000a6')),
+  0,
+  'no record points to a deleted account'
 );
 
 select * from finish();
