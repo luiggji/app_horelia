@@ -602,6 +602,10 @@ depois de reabrir o app.
     o pedido foi atendido;
   - os registros de acesso (data, hora e IP) por 6 meses, ligados só ao identificador
     (Q4);
+  - por até 24 horas, o e-mail no registro interno do sistema de login, que ninguém do
+    app nem dos salões vê: a rotina diária o tira de lá e guarda só o registro de acesso
+    ligado ao identificador. Assim a exclusão no app termina na hora, mesmo com o
+    histórico de logins grande (revisão de segurança de 24/11/2026, research R6);
   - o que cada spec seguinte definir como guarda legal (atendimentos feitos, comanda),
     sempre sem os dados de contato dela, e as avaliações sem o nome e sem as fotos (Q3a).
 - **FR-032**: Se a cliente tiver vínculo com algum salão, a exclusão DEVE desativar os
@@ -682,8 +686,9 @@ depois de reabrir o app.
   cliente volta à mesma tela, já com conta, sem nenhuma tela de entrada na pilha. (US-013,
   US-017)
 - **SC-005**: Em 100% dos testes de exclusão, buscar pelo nome, e-mail ou celular da conta
-  excluída não encontra nada além do que o FR-031 lista, e nenhum aparelho segue com
-  acesso à conta mais de 1 hora depois. (US-019)
+  excluída não encontra nada além do que o FR-031 lista (depois de 24 horas, nem no
+  registro interno do sistema de login), e nenhum aparelho segue com acesso à conta mais
+  de 1 hora depois. (US-019)
 - **SC-006**: Num roteiro completo desta spec (entrar pelos três métodos, cadastro, sair e
   excluir), nenhum evento enviado aos serviços de erro e de análise de uso e nenhum log
   contém nome, e-mail, celular, código ou chave de sessão. (todas)
