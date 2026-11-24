@@ -156,23 +156,6 @@ as $$
   );
 $$;
 
--- The same rule with the dictionary form already computed (the stored
--- search_tsv of a service), so the search does not build it per query.
-create function private.word_matches(p_word text, p_doc text, p_tsv tsvector)
-returns boolean
-language sql
-immutable
-parallel safe
-set search_path = ''
-as $$
-  select coalesce(
-    (' ' || p_doc) like ('% ' || p_word || '%')
-    or (char_length(p_word) >= 5 and extensions.word_similarity(p_word, p_doc) >= 0.5)
-    or p_tsv @@ to_tsquery('pg_catalog.portuguese'::regconfig, p_word),
-    false
-  );
-$$;
-
 create function private.words_match(p_words text[], p_doc text)
 returns boolean
 language sql
@@ -733,8 +716,10 @@ begin
   words as (
     select distinct w from unnest(coalesce(v_words, '{}'::text[])) as w
   ),
+  -- The folded synonyms once per type, not once per matched service.
   type_docs as materialized (
-    select t.id, t.search_text as doc, private.search_doc(t.name) as name_doc, t.synonyms
+    select t.id, t.search_text as doc, private.search_doc(t.name) as name_doc,
+      array(select private.search_doc(x) from unnest(t.synonyms) as x) as synonym_docs
     from public.service_types t
     where t.id in (select v.service_type_id from visible v)
   ),
@@ -748,8 +733,16 @@ begin
   niche_hits as materialized (
     select n.id, w.w from niche_docs n cross join words w where private.word_matches(w.w, n.doc)
   ),
+  -- The rule of private.word_matches written out, with the stored
+  -- dictionary form of the name (search_tsv): a function with its own
+  -- search_path is never inlined, and calling it once per visible service
+  -- and word cost about a third of the search (T089, re-check).
   name_hits as materialized (
-    select v.service_id, w.w from visible v cross join words w where private.word_matches(w.w, v.name_doc, v.name_tsv)
+    select v.service_id, w.w
+    from visible v cross join words w
+    where (' ' || v.name_doc) like ('% ' || w.w || '%')
+      or (char_length(w.w) >= 5 and extensions.word_similarity(w.w, v.name_doc) >= 0.5)
+      or v.name_tsv @@ to_tsquery('pg_catalog.portuguese'::regconfig, w.w)
   ),
   service_hits as (
     select v.service_id, h.w from visible v join type_hits h on h.id = v.service_type_id
@@ -762,8 +755,7 @@ begin
     select v.*,
       case
         when v_query is null then 1.0
-        when t.name_doc = v_query
-          or v_query in (select private.search_doc(x) from unnest(t.synonyms) as x) then 1.0
+        when t.name_doc = v_query or v_query = any (t.synonym_docs) then 1.0
         else extensions.similarity(v_query, concat_ws(' ', v.name_doc, t.doc, n.doc))::numeric
       end as text_score
     from visible v

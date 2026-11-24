@@ -398,3 +398,20 @@ A revisão de `b508e43` deixou cinco achados no banco, corrigidos nas próprias 
   `catalog_photos.path` e em `apply_photo`; 36 hífens não passam mais. Testes em `110` e
   `111`.
 - **E (C12)** continua aberta: espera a migration 10 da spec 003 na `main` (T081, T082).
+- **Desempenho da busca com texto e localização** (a revisão mediu p95 de 183 ms, meta
+  150 ms, numa máquina ocupada). O índice de trigramas em `services.search_name` não
+  ajuda: com 4.000 serviços o planejador lê a tabela em sequência (o filtro custa cerca de
+  9 ms) e não usa o índice, então ele não entrou. O que pesava era chamar funções com
+  `search_path` próprio (nunca embutidas) uma vez por linha: `private.word_matches` por
+  serviço visível e palavra, e `private.search_doc` por sinônimo de cada serviço achado.
+  A busca agora escreve a regra do nome por extenso e dobra os sinônimos uma vez por tipo
+  (`search_public_places`, C9); a versão de três parâmetros de `word_matches`, que ficou
+  sem uso, saiu. Mesmas respostas (conferido lado a lado). Medidas no banco local, com
+  outra frente rodando testes Flutter na mesma máquina:
+
+  | Leitura | Antes | Depois | Meta |
+  |---|---|---|---|
+  | `search_public_places` (texto, localização, "Mais perto"), `catalog_volume.sql`, p95 de 30 | 131 a 200 ms (5 rodadas; 4 acima da meta) | 87 a 129 ms (3 rodadas) | 150 ms |
+  | a mesma, lado a lado na mesma transação, 40 execuções alternadas | p50 119 ms, p95 158 ms | p50 81 ms, p95 120 ms | 150 ms |
+  | `search_public_places` (erro de digitação, preço), lado a lado | p50 86 ms, p95 110 ms | p50 68 ms, p95 78 ms | 150 ms |
+  | `suggest_public_search`, `get_public_place`, `list_public_services`, `list_public_team` | sem mudança (25 a 33, 13 a 20, 8 a 13 e 42 a 69 ms) | | 80, 80, 120 e 120 ms |
