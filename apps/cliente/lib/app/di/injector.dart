@@ -6,6 +6,7 @@ import 'package:horelia_cliente/app/di/account_backend.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/app/observability/analytics_identity_binder.dart';
+import 'package:horelia_cliente/app/shell/session_notice_view_model.dart';
 import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/auth/auth_di.dart';
 import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_repository.dart';
@@ -72,6 +73,9 @@ void configureDependencies({
       analytics: locator<Analytics>(),
     )..start(),
     dispose: (binder) => binder.dispose(),
+  );
+  locator.registerFactory<SessionNoticeViewModel>(
+    () => SessionNoticeViewModel(locator<AuthRepository>()),
   );
   registerAuthFeature(locator);
   registerFavoritesFeature(locator);

@@ -6,6 +6,7 @@ import 'package:horelia_cliente/app/demo/demo_panel.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/shell/session_notice_host.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -49,14 +50,17 @@ class _HoreliaClienteAppState extends State<HoreliaClienteApp> {
       value: HoreliaSystemUi.light,
       child: _EnvironmentBanner(
         flavor: widget.flavor,
-        child: widget.flavor.showsEnvironment && widget.router == null
-            ? DemoPanelHost(
-                controller: getIt<DemoController>(),
-                navigatorKey: _navigatorKey,
-                onRestart: () => _router.go(const SplashRoute().location),
-                child: child!,
-              )
-            : child!,
+        // The notice of a session the server ended shows over any screen.
+        child: SessionNoticeHost(
+          child: widget.flavor.showsEnvironment && widget.router == null
+              ? DemoPanelHost(
+                  controller: getIt<DemoController>(),
+                  navigatorKey: _navigatorKey,
+                  onRestart: () => _router.go(const SplashRoute().location),
+                  child: child!,
+                )
+              : child!,
+        ),
       ),
     ),
   );

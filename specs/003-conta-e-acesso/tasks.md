@@ -231,8 +231,8 @@ vira convidada com um aviso.
 
 **Independent Test**: E4, E5 e E10.
 
-- [ ] T066 [US5] Restauração da sessão na abertura (`apps/cliente/lib/app/bootstrap.dart` e `SupabaseAuthRepository.currentSession()`): com a marca "cadastro completo" daquela conta, Início com conta sem internet; erro de rede nunca encerra a sessão (FR-022, FR-023); testes
-- [ ] T067 [US5] `SessionNoticeViewModel` (novo) em `apps/cliente/lib/app/shell/` ouve `sessionEnded()` e mostra uma vez "A sua sessão terminou. Entre de novo para continuar." com o aviso do DS-06 (FR-024); `bloc_test` e teste de widget da casca
+- [x] T066 [US5] Restauração da sessão na abertura (`apps/cliente/lib/app/bootstrap.dart` e `SupabaseAuthRepository.currentSession()`): com a marca "cadastro completo" daquela conta, Início com conta sem internet; erro de rede nunca encerra a sessão (FR-022, FR-023); testes
+- [x] T067 [US5] `SessionNoticeViewModel` (novo) em `apps/cliente/lib/app/shell/` ouve `sessionEnded()` e mostra uma vez "A sua sessão terminou. Entre de novo para continuar." com o aviso do DS-06 (FR-024); `bloc_test` e teste de widget da casca
 - [ ] T068 [P] [US5] Testes de widget da volta ao ponto de origem (revisão do agendamento, coração, aba Agendamentos): depois de entrar, a mesma tela recarrega com conta e voltar não mostra tela de entrada (FR-025, SC-004)
 - [ ] T069 [US5] E2E E4, E5 e E10 em `apps/cliente/integration_test/` (E10: a conta é excluída por SQL na pilha local e a próxima ação mostra o aviso uma vez)
 
