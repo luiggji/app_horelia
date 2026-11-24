@@ -232,8 +232,9 @@ dono decidir naquela spec). Fica registrado como tarefa de acompanhamento.
 ## Conferência
 
 O `reconcile` roda depois de cada importação e de cada moderação, e pode rodar quando o
-admin quiser. Ele lista e corrige, com confirmação, o que um passo fora da transação pode
-ter deixado: arquivo público de foto excluída ou tirada do ar (move ou apaga), arquivo
+admin quiser, ao menos uma vez por dia (prazo de 24 horas do FR-037). Ele pede o plano a
+`admin_plan_media_reconcile` ([rpc.md](rpc.md#fotos-us-028)), mostra o que vai fazer e
+faz, com confirmação (ou `--yes`), o que um passo fora da transação pode ter deixado: arquivo público de foto excluída ou tirada do ar (move ou apaga), arquivo
 órfão com mais de uma hora (`admin_list_unregistered_media`, apaga), arquivo de salão
 encerrado (`admin_list_closed_media`, apaga), linha cujo arquivo sumiu (avisa; salão
 encerrado fora).

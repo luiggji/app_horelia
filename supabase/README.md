@@ -82,7 +82,7 @@ Sem Docker na máquina, os testes rodam no CI.
     uma profissional ativa, capa e cor).
 - Toda tabela com `establishment_id` tem a sua seção em `070_isolation.test.sql`.
 - Faixas: `000` a `070` da spec 001, `090` a `094` da spec 003, `100` a `116` da spec 004
-  (`100_taxonomy` a `116_import`), `120` a `132` da spec 005.
+  (`100_taxonomy` a `117_media_reconcile`), `120` a `132` da spec 005.
 - As políticas do Storage são provadas em `111_storage_policies` inserindo e apagando em
   `storage.objects` com o papel da pessoa; o apagamento liga `storage.allow_delete_query`
   na transação, a chave da proteção do Supabase contra apagar arquivo por SQL.

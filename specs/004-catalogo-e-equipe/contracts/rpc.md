@@ -240,7 +240,21 @@ os caminhos para quem chamou tirar os arquivos do Storage.
 - **Quem**: só o admin (`42501`). **Faz**: a primeira lista os arquivos de
   `catalog-media` sem linha viva em `catalog_photos` há mais de `p_older_than`; a segunda,
   todos os arquivos de `catalog-media` de salões encerrados (revisão de segurança, achado
-  A). O `reconcile` da ferramenta apaga os dois ([import.md](import.md#conferência)).
+  A), fora as fotos tiradas do ar (vão para `catalog-held`). O `reconcile` da ferramenta
+  apaga os dois ([import.md](import.md#conferência)).
+
+### `admin_plan_media_reconcile(p_older_than interval default '1 hour') returns table (action text, bucket text, name text, reason text)`
+
+- **Quem**: só o admin (`42501`). **Faz**: diz o que o `reconcile` faz com cada arquivo dos
+  dois buckets, lido contra a linha da foto (um caminho é de uma linha só). `delete`:
+  arquivo sem linha com mais de `p_older_than` (`unregistered`), arquivo de salão encerrado
+  (`closed_establishment`) e foto excluída (`deleted_photo`); `hold`: foto tirada do ar
+  com arquivo ainda público (`taken_down`: copiar para `catalog-held` e apagar de
+  `catalog-media`); `release`: foto publicada com arquivo em `catalog-held` (`restored`:
+  o caminho inverso); `missing`: versão de foto publicada de salão aberto que não está em
+  bucket nenhum (`no_file`, só avisa). Foto tirada do ar nunca é apagada aqui, e as imagens
+  dos nichos ficam fora. Os `delete` cobrem tudo o que `admin_list_unregistered_media` e
+  `admin_list_closed_media` listam (teste `117`).
 
 ## Perfil público do salão (edição direta)
 

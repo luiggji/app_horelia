@@ -1048,8 +1048,8 @@ grant execute on function public.admin_list_unregistered_media(interval) to auth
 -- Files in catalog-media of salons that are closed (a closed salon never
 -- opens again, spec 001): the reconcile deletes them too, so closing a draft
 -- never keeps public files around (security re-check, finding A). Their rows
--- stay, as the salon's history. catalog-held is not listed: it is private,
--- and what the admin took down stays with her.
+-- stay, as the salon's history. Not listed: catalog-held, which is private,
+-- and the files of photos the admin took down, which go there.
 create function public.admin_list_closed_media()
 returns table (bucket text, name text, created_at timestamptz)
 language plpgsql
@@ -1068,8 +1068,79 @@ begin
     and o.name collate "C" >= (e.id::text || '/') collate "C"
     and o.name collate "C" < (e.id::text || '0') collate "C"
   where e.status = 'closed'
+    and not exists (
+      select 1 from public.catalog_photos p
+      where p.taken_down_at is not null and p.path = regexp_replace(o.name, '\.sm\.jpg$', '.jpg')
+    )
   order by o.created_at, o.name;
 end;
 $$;
 
 grant execute on function public.admin_list_closed_media() to authenticated;
+
+-- What the admin tool's reconcile does with each catalog file, in both
+-- buckets (contracts/import.md, "Conferência"; FR-037). One action per
+-- file, read against its photo row (a path belongs to one row):
+-- - delete: no row and older than p_older_than (admin_list_unregistered_media)
+--   or of a closed salon (admin_list_closed_media); a deleted photo; a photo
+--   of a closed salon;
+-- - hold: a photo taken down whose file is still public (copy it to
+--   catalog-held, then delete it from catalog-media);
+-- - release: a published photo whose file is in catalog-held (copy it back,
+--   then delete it from catalog-held);
+-- - missing: a version of a published photo of an open salon that is in no
+--   bucket (reported, never fixed).
+-- A photo taken down is never deleted here: its file stays in catalog-held.
+-- Niche images are left alone.
+create function public.admin_plan_media_reconcile(p_older_than interval default interval '1 hour')
+returns table (action text, bucket text, name text, reason text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  perform private.require_platform_admin();
+  return query
+  select x.action, x.bucket_id, x.name, x.reason
+  from (
+    select o.bucket_id, o.name,
+      case
+        when p.id is null then
+          case when e.status = 'closed' or o.created_at < now() - coalesce(p_older_than, interval '1 hour')
+            then 'delete' end
+        when p.taken_down_at is not null then
+          case when o.bucket_id = 'catalog-media' then 'hold' end
+        when p.deleted_at is not null or e.status = 'closed' then 'delete'
+        when o.bucket_id = 'catalog-held' then 'release'
+      end as action,
+      case
+        when p.id is null and e.status = 'closed' then 'closed_establishment'
+        when p.id is null then 'unregistered'
+        when p.taken_down_at is not null then 'taken_down'
+        when p.deleted_at is not null then 'deleted_photo'
+        when e.status = 'closed' then 'closed_establishment'
+        else 'restored'
+      end as reason
+    from storage.objects o
+    left join public.establishments e on e.id = private.media_establishment_id(o.name)
+    left join public.catalog_photos p on p.path = regexp_replace(o.name, '\.sm\.jpg$', '.jpg')
+    where o.bucket_id in ('catalog-media', 'catalog-held') and o.name not like 'niches/%'
+  ) x
+  where x.action is not null
+  union all
+  select 'missing', 'catalog-media', v.name, 'no_file'
+  from public.catalog_photos p
+  join public.establishments e on e.id = p.establishment_id and e.status <> 'closed'
+  cross join lateral (values (p.path), (private.small_path(p.path))) as v (name)
+  where p.deleted_at is null and p.taken_down_at is null
+    and not exists (
+      select 1 from storage.objects o
+      where o.bucket_id in ('catalog-media', 'catalog-held') and o.name = v.name
+    )
+  order by 1, 2, 3;
+end;
+$$;
+
+grant execute on function public.admin_plan_media_reconcile(interval) to authenticated;

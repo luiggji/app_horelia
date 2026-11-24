@@ -269,6 +269,7 @@ Banco (pgTAP), cada arquivo com o próprio cenário entre `begin` e `rollback`:
 | `114_search` | as 30 buscas do SC-007 ([quickstart.md](quickstart.md#4-busca-sc-007)); filtros; ordens; relevância pela fórmula; sem localização; alternativas da busca vazia; sugestões com contagem por tipo; códigos de filtro inválido |
 | `115_public_shape` | as chaves de cada resposta iguais às listas de [contracts/public-read.md](contracts/public-read.md) |
 | `116_import` | os casos de [contracts/import.md](contracts/import.md#testes), inclusive os convites da equipe (P8) |
+| `117_media_reconcile` | o plano do `reconcile`: apagar, guardar em `catalog-held`, devolver e avisar, arquivo por arquivo (FR-037; nova revisão de segurança, achado A) |
 
 Ampliados: `000_foundation` (listas curtas e a guarda de grants continuam sem exceção),
 `030_establishments`, `031_public_read`, `040_team`, `050_platform_review` (aprovação

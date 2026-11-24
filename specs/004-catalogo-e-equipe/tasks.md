@@ -415,3 +415,8 @@ A revisão de `b508e43` deixou cinco achados no banco, corrigidos nas próprias 
   | a mesma, lado a lado na mesma transação, 40 execuções alternadas | p50 119 ms, p95 158 ms | p50 81 ms, p95 120 ms | 150 ms |
   | `search_public_places` (erro de digitação, preço), lado a lado | p50 86 ms, p95 110 ms | p50 68 ms, p95 78 ms | 150 ms |
   | `suggest_public_search`, `get_public_place`, `list_public_services`, `list_public_team` | sem mudança (25 a 33, 13 a 20, 8 a 13 e 42 a 69 ms) | | 80, 80, 120 e 120 ms |
+- **Plano do `reconcile`** (para a ferramenta, T067): `admin_plan_media_reconcile` diz,
+  arquivo por arquivo dos dois buckets, o que apagar (sem linha há mais de uma hora, salão
+  encerrado, foto excluída), o que guardar em `catalog-held` (foto tirada do ar ainda
+  pública), o que devolver (foto publicada em `catalog-held`) e o que falta (só avisa).
+  Teste novo `117_media_reconcile`.
