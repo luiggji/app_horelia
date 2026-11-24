@@ -244,7 +244,7 @@ vira convidada com um aviso.
 
 **Independent Test**: E6.
 
-- [ ] T070 [US6] "Sair da conta" real no `ProfileViewModel` (`apps/cliente/lib/features/profile/ui/view_models/profile_view_model.dart`): `signOut()` local, limpa o aparelho pela tabela do R16 (o selo "Último acesso" fica), `Analytics.reset()`, evento `signed_out`, `SignInRoute().go`; toque duplo faz uma saída só; `bloc_test` e teste de widget, também sem internet (FR-027)
+- [x] T070 [US6] "Sair da conta" real no `ProfileViewModel` (`apps/cliente/lib/features/profile/ui/view_models/profile_view_model.dart`): `signOut()` local, limpa o aparelho pela tabela do R16 (o selo "Último acesso" fica), `Analytics.reset()`, evento `signed_out`, `SignInRoute().go`; toque duplo faz uma saída só; `bloc_test` e teste de widget, também sem internet (FR-027)
 - [ ] T071 [US6] E2E E6 em `apps/cliente/integration_test/e6_sign_out_test.dart`
 
 ---

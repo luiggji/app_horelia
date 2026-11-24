@@ -11,7 +11,7 @@ import 'package:horelia_cliente/features/profile/ui/view_models/profile_view_mod
 void registerProfileFeature(GetIt getIt) {
   getIt
     ..registerFactory<ProfileViewModel>(
-      () => ProfileViewModel(getIt(), getIt()),
+      () => ProfileViewModel(getIt(), getIt(), analytics: getIt()),
     )
     ..registerFactory<AccountViewModel>(() => AccountViewModel(getIt()))
     ..registerFactory<PrivacyViewModel>(() => PrivacyViewModel(getIt()))

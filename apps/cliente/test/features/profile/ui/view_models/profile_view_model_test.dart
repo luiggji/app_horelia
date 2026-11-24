@@ -11,6 +11,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/flow_f_fixtures.dart';
+import '../../../../helpers/recording_analytics.dart';
 
 class _MockAccountRepository extends Mock implements AccountRepository;
 
@@ -191,5 +192,20 @@ void main() {
       expect: () => [ProfileState.success(marina, signingOut: true)],
       verify: (_) => verifyNever(() => auth.signOut()),
     );
+  });
+
+  test('signing out records signed_out, with nothing else', () async {
+    when(() => auth.signOut()).thenAnswer((_) async => const Success(null));
+    final analytics = RecordingAnalytics();
+    final viewModel = ProfileViewModel(accounts, auth, analytics: analytics);
+    addTearDown(viewModel.close);
+    await viewModel.load();
+
+    await viewModel.signOut();
+    await viewModel.signOut();
+
+    expect(viewModel.state, const ProfileState.signedOut());
+    expect(analytics.described, ['signed_out {}']);
+    verify(() => auth.signOut()).called(1);
   });
 }

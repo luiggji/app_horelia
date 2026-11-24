@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';
@@ -9,8 +10,11 @@ import 'package:horelia_core/horelia_core.dart';
 
 /// Perfil (CLI-60 with an account and for a guest).
 class ProfileViewModel extends Cubit<ProfileState> {
-  ProfileViewModel(this._accounts, this._auth)
-    : super(const ProfileState.initial()) {
+  ProfileViewModel(
+    this._accounts,
+    this._auth, {
+    this._analytics = const DisabledAnalytics(),
+  }) : super(const ProfileState.initial()) {
     // A guest sees the invitation; an account, its data.
     _session = _auth.watchSession().listen((_) {
       if (state is! ProfileSignedOut) unawaited(load());
@@ -19,6 +23,7 @@ class ProfileViewModel extends Cubit<ProfileState> {
 
   final AccountRepository _accounts;
   final AuthRepository _auth;
+  final Analytics _analytics;
   late final StreamSubscription<AuthSession> _session;
 
   @override
@@ -49,13 +54,15 @@ class ProfileViewModel extends Cubit<ProfileState> {
     }
   }
 
-  /// "Sair da conta".
+  /// "Sair da conta": on this device, right away, also without a connection
+  /// (FR-027). A second tap does nothing.
   Future<void> signOut() async {
     final before = state;
     if (before is! ProfileSuccess || before.signingOut) return;
     emit(ProfileState.success(before.account, signingOut: true));
     final result = await _auth.signOut();
     if (isClosed) return;
+    if (result is Success) unawaited(_analytics.track('signed_out'));
     emit(switch (result) {
       Success() => const ProfileState.signedOut(),
       Failure(:final failure) => ProfileState.success(
