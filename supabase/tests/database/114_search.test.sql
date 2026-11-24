@@ -9,7 +9,7 @@
 -- only a service on evaluation.
 begin;
 
-select plan(67);
+select plan(68);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1e100000-0000-4000-8000-0000000000a1');
 
@@ -130,6 +130,8 @@ select is(tests.total114('harmonização'), 0, 'harmonização finds nothing');
 select is(tests.total114('botox'), 0, 'botox finds nothing');
 select is(tests.total114('preenchimento labial'), 0, 'preenchimento labial finds nothing');
 select is(tests.total114('toxina'), 0, 'toxina finds nothing');
+select is(tests.total114('harmonisacao') + tests.total114('botoks') + tests.total114('prenchimento'), 0,
+  'nor do their misspellings (security review, finding 6)');
 
 -- The text narrows: a word that matches nothing leaves the salon out.
 select ok(not tests.found114('manicure', array[5]), 'manicure does not bring the pedicure salon');

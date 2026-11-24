@@ -348,6 +348,18 @@ begin
     raise exception 'variant_incomplete' using detail = 'addons.name';
   end if;
 
+  -- No harmonization nor injectables under any name (FR-001, finding 6).
+  if exists (
+    select 1
+    from unnest(array[v_name, v_description, v_preparation, v_options_title]) as t (v)
+    where private.is_vetoed_query(private.search_doc(t.v))
+  ) or exists (
+    select 1 from jsonb_array_elements(v_variants || v_addons) as e
+    where private.is_vetoed_query(private.search_doc(e ->> 'name'))
+  ) then
+    raise exception 'vetoed_term';
+  end if;
+
   if v_buffer not between 0 and 120 then
     raise exception 'invalid_buffer';
   end if;
@@ -457,6 +469,28 @@ begin
 
   return v_id;
 end;
+$$;
+
+-- Whether a stored service carries a vetoed term in its texts or in the
+-- names of its live variants and add-ons; the public reads hide it.
+create function private.service_is_vetoed(p_service_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.services s
+    where s.id = p_service_id
+      and private.is_vetoed_query(private.search_doc(concat_ws(' | ', s.name, s.description, s.preparation_note, s.options_title)))
+  ) or exists (
+    select 1 from public.service_variants v
+    where v.service_id = p_service_id and v.deleted_at is null and private.is_vetoed_query(private.search_doc(v.name))
+  ) or exists (
+    select 1 from public.service_addons a
+    where a.service_id = p_service_id and a.deleted_at is null and private.is_vetoed_query(private.search_doc(a.name))
+  );
 $$;
 
 -- The service a function acts on, locked, after the checks every owner

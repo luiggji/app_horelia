@@ -69,6 +69,36 @@ begin
 end;
 $$;
 
+-- Search text: folded words only (letters and digits), so a word boundary is
+-- a space.
+create function private.search_doc(p_value text)
+returns text
+language sql
+immutable
+parallel safe
+set search_path = ''
+as $$
+  select nullif(btrim(regexp_replace(coalesce(private.search_fold(p_value), ''), '[^a-z0-9]+', ' ', 'g')), '');
+$$;
+
+-- Harmonization and injectables are out of Horélia (FR-001), whatever the
+-- spelling: the search finds nothing for them and a service cannot be saved
+-- with them (security review, finding 6). "botox capilar" is a hair
+-- treatment of the approved list.
+create function private.is_vetoed_query(p_doc text)
+returns boolean
+language sql
+immutable
+parallel safe
+set search_path = ''
+as $$
+  select coalesce(
+    replace(p_doc, 'botox capilar', '') ~
+      '(harmoni[sz]a|botox|boto[ck]s|pre{1,2}nchiment|toxina|bioestimulador|\mpdo\M|lipo ?enzimatica|intradermoterapia|\menzimas?\M|pmma|skin ?booster)',
+    false
+  );
+$$;
+
 -- ---------------------------------------------------------------------------
 -- niches and service_types: platform data, no establishment_id. Any
 -- signed-in person reads them; only the admin writes, through functions.

@@ -3,7 +3,7 @@
 -- the owner writes, through the functions.
 begin;
 
-select plan(44);
+select plan(49);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '13000000-0000-4000-8000-0000000000a1');
 select tests.create_user('mia@a.test', 'Mia Gerente', '13000000-0000-4000-8000-0000000000a2');
@@ -143,6 +143,34 @@ select throws_ok(
   'P0001', 'invalid_maintenance_cycle', 'the maintenance cycle is 1 to 365 days'
 );
 
+-- Harmonization and injectables under any name are refused (FR-001,
+-- security review, finding 6); "botox capilar" is a hair treatment.
+select throws_ok(
+  format('select public.save_service(%L, %L)', '13000000-0000-4000-8000-0000000000e1',
+    tests.doc103('{"name": "Harmonização facial", "service_type_id": "' || tests.type_id('estetica-facial-outro') || '"}')),
+  'P0001', 'vetoed_term', 'a vetoed name under "Outro"'
+);
+select throws_ok(
+  format('select public.save_service(%L, %L)', '13000000-0000-4000-8000-0000000000e1',
+    tests.doc103('{"name": "Harmonisacao", "service_type_id": "' || tests.type_id('estetica-facial-outro') || '"}')),
+  'P0001', 'vetoed_term', 'misspelled'
+);
+select throws_ok(
+  format('select public.save_service(%L, %L)', '13000000-0000-4000-8000-0000000000e1',
+    tests.doc103('{"name": "Rejuvenescimento", "description": "Botox e prenchimento labial", "service_type_id": "' || tests.type_id('estetica-facial-outro') || '"}')),
+  'P0001', 'vetoed_term', 'in the description'
+);
+select throws_ok(
+  format('select public.save_service(%L, %L)', '13000000-0000-4000-8000-0000000000e1',
+    tests.doc103('{"name": "Pacote rosto", "service_type_id": "' || tests.type_id('estetica-facial-outro') || '", "addons": [{"name": "Toxina", "duration_minutes": 10, "price_cents": 100}]}')),
+  'P0001', 'vetoed_term', 'in the name of an add-on'
+);
+select lives_ok(
+  format('select public.save_service(%L, %L)', '13000000-0000-4000-8000-0000000000e1',
+    tests.doc103('{"name": "Botox capilar", "service_type_id": "' || tests.type_id('visagismo-outro') || '"}')),
+  '"Botox capilar" is a hair treatment and is accepted'
+);
+
 -- Variants and add-ons (scenarios 4 to 6).
 select throws_ok(
   format('select public.save_service(%L, %L)', '13000000-0000-4000-8000-0000000000e1',
@@ -260,7 +288,7 @@ select throws_ok(
 );
 select is(
   (select count(*)::int from public.services where establishment_id = '13000000-0000-4000-8000-0000000000e1'),
-  5,
+  6,
   'the professional reads the services of her salon, deleted included'
 );
 

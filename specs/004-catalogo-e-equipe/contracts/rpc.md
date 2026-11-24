@@ -312,3 +312,7 @@ Negócios.
 | `plan_not_found`, `invalid_limit` | planos |
 | `import_invalid`, `owner_account_not_found`, `owner_account_not_eligible`, `establishment_not_imported` | importação ([import.md](import.md)) |
 | `location_required`, `invalid_filter` | busca ([public-read.md](public-read.md)) |
+| `vetoed_term` | nome, descrição, aviso, pergunta das opções, opção ou adicional com termo de harmonização ou injetável, com erro de grafia ou não; "botox capilar" passa (revisão de segurança, achado 6) |
+| `taken_down` | excluir um serviço ou apagar uma foto que o admin tirou do ar (achado 5) |
+| `photo_authorization_immutable` | mudar ou apagar uma declaração de autorização (achado 7) |
+| `title_required`, `service_type_not_found`, `holiday_not_found`, `invalid_document` | foto do portfólio sem título; importação (notas de [tasks.md](../tasks.md)) |

@@ -3,7 +3,7 @@
 -- what never leaves.
 begin;
 
-select plan(28);
+select plan(29);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1d100000-0000-4000-8000-0000000000a1');
 select tests.create_user('joana@a.test', 'Joana', '1d100000-0000-4000-8000-0000000000a2');
@@ -43,6 +43,8 @@ values ('1d100000-0000-4000-8000-0000000000e1', '1d100000-0000-4000-8000-0000000
 select tests.add_service('1d100000-0000-4000-8000-0000000000e1', 'cabelo-escova', 'Escova sem ninguem', 7000, 45, '1d100000-0000-4000-8000-0000000005a3');
 select tests.add_service('1d100000-0000-4000-8000-0000000000e1', 'unhas-manicure', 'Manicure pausada', 4000, 40, '1d100000-0000-4000-8000-0000000005a4', 'paused');
 select tests.add_service('1d100000-0000-4000-8000-0000000000e1', 'unhas-pedicure', 'Pedicure fora do ar', 4000, 40, '1d100000-0000-4000-8000-0000000005a5');
+-- Written past apply_service, as postgres: the reads hide it (finding 6).
+select tests.add_service('1d100000-0000-4000-8000-0000000000e1', 'estetica-facial-outro', 'Harmonisação facial', 40000, 60, '1d100000-0000-4000-8000-0000000005a6');
 update public.services set taken_down_at = now(), taken_down_reason = 'Motivo interno da moderação'
 where id = '1d100000-0000-4000-8000-0000000005a5';
 select tests.add_staff('1d100000-0000-4000-8000-0000000000e1', 'Joana', '1d100000-0000-4000-8000-0000000000a2', true, '1d100000-0000-4000-8000-00000000f001');
@@ -50,7 +52,8 @@ select tests.add_staff('1d100000-0000-4000-8000-0000000000e1', 'Lia sem servico'
 select tests.add_staff('1d100000-0000-4000-8000-0000000000e1', 'Bia desativada', null, false, '1d100000-0000-4000-8000-00000000f003');
 select tests.add_staff_service('1d100000-0000-4000-8000-00000000f001', id) from public.services
 where id in ('1d100000-0000-4000-8000-0000000005a1', '1d100000-0000-4000-8000-0000000005a2',
-             '1d100000-0000-4000-8000-0000000005a4', '1d100000-0000-4000-8000-0000000005a5');
+             '1d100000-0000-4000-8000-0000000005a4', '1d100000-0000-4000-8000-0000000005a5',
+             '1d100000-0000-4000-8000-0000000005a6');
 select tests.add_staff_service('1d100000-0000-4000-8000-00000000f003', '1d100000-0000-4000-8000-0000000005a3');
 insert into public.catalog_photos (id, establishment_id, kind, staff_member_id, service_id, title, path, width, height, byte_size, position, created_by)
 values
@@ -133,6 +136,7 @@ select results_eq(
 select is(public.get_public_service('1d100000-0000-4000-8000-0000000005a3'), null, 'a service nobody active does is not public');
 select is(public.get_public_service('1d100000-0000-4000-8000-0000000005a4'), null, 'nor a paused one');
 select is(public.get_public_service('1d100000-0000-4000-8000-0000000005a5'), null, 'nor one taken down');
+select is(public.get_public_service('1d100000-0000-4000-8000-0000000005a6'), null, 'nor one with a vetoed term, written past the rules');
 select is(public.list_public_services('1d100000-0000-4000-8000-0000000000e5'), '[]'::jsonb, 'a draft has no public service');
 
 -- Team (FR-020, FR-034).

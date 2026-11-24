@@ -39,6 +39,8 @@ as $$
     and s.status = 'active'
     and s.deleted_at is null
     and s.taken_down_at is null
+    -- Second barrier behind apply_service (security review, finding 6).
+    and not private.service_is_vetoed(s.id)
     and exists (
       select 1 from public.staff_services ss
       join public.staff_members m on m.id = ss.staff_member_id
@@ -123,16 +125,6 @@ $$;
 -- dictionary (plural and variations).
 -- ---------------------------------------------------------------------------
 
-create function private.search_doc(p_value text)
-returns text
-language sql
-immutable
-parallel safe
-set search_path = ''
-as $$
-  select nullif(btrim(regexp_replace(coalesce(private.search_fold(p_value), ''), '[^a-z0-9]+', ' ', 'g')), '');
-$$;
-
 create function private.word_matches(p_word text, p_doc text)
 returns boolean
 language sql
@@ -156,21 +148,6 @@ parallel safe
 set search_path = ''
 as $$
   select coalesce(bool_and(private.word_matches(w, p_doc)), true) from unnest(p_words) as w;
-$$;
-
--- Harmonization and injectables find nothing, whatever the spelling
--- (FR-001); "botox capilar" is a hair treatment.
-create function private.is_vetoed_query(p_doc text)
-returns boolean
-language sql
-immutable
-set search_path = ''
-as $$
-  select coalesce(
-    replace(p_doc, 'botox capilar', '') ~
-      '(harmoniza|botox|preenchimento|toxina|bioestimulador|fios de pdo|lipo enzimatica|intradermoterapia|enzimas|pmma|skinbooster)',
-    false
-  );
 $$;
 
 -- What anyone may send to the public reads, checked before any work, so a

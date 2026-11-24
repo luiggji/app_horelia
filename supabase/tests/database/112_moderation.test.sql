@@ -64,7 +64,7 @@ select throws_ok(
 select lives_ok(
   format('select public.save_service(%L, %L)', '1c100000-0000-4000-8000-0000000000e1', jsonb_build_object(
     'id', '1c100000-0000-4000-8000-0000000005a1', 'service_type_id', tests.type_id('estetica-facial-outro'),
-    'name', 'Botox facial', 'price_mode', 'fixed', 'price_cents', 29000, 'duration_minutes', 60)),
+    'name', 'Rejuvenescimento facial', 'price_mode', 'fixed', 'price_cents', 29000, 'duration_minutes', 60)),
   'saving the service again'
 );
 select isnt(
