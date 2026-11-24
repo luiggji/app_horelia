@@ -296,6 +296,68 @@ create trigger memberships_refuse_deleted_profile
   before insert or update on public.memberships
   for each row execute function private.memberships_refuse_deleted_profile();
 
+-- The same for what spec 001 lets an account create by itself, so its
+-- functions refuse a deleted account even without the API pre-request
+-- (migration 13): an organization, an establishment (through the owner of
+-- its organization) and the acceptance of an invitation.
+create function private.organizations_refuse_deleted_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' or new.owner_profile_id is distinct from old.owner_profile_id then
+    perform private.assert_profile_active(new.owner_profile_id);
+  end if;
+  return new;
+end;
+$$;
+
+create trigger organizations_refuse_deleted_profile
+  before insert or update on public.organizations
+  for each row execute function private.organizations_refuse_deleted_profile();
+
+create function private.establishments_refuse_deleted_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.assert_profile_active(
+    (select o.owner_profile_id from public.organizations o where o.id = new.organization_id)
+  );
+  return new;
+end;
+$$;
+
+create trigger establishments_refuse_deleted_owner
+  before insert on public.establishments
+  for each row execute function private.establishments_refuse_deleted_owner();
+
+create function private.invitations_refuse_deleted_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    perform private.assert_profile_active(new.invited_by);
+  end if;
+  if new.accepted_by is not null
+    and (tg_op = 'INSERT' or new.accepted_by is distinct from old.accepted_by) then
+    perform private.assert_profile_active(new.accepted_by);
+  end if;
+  return new;
+end;
+$$;
+
+create trigger invitations_refuse_deleted_profile
+  before insert or update on public.invitations
+  for each row execute function private.invitations_refuse_deleted_profile();
+
 -- Always one active owner (spec 001, FR-017), and an owner whose account was
 -- deleted does not count: otherwise a membership revived for a deleted
 -- profile could keep an establishment "owned".

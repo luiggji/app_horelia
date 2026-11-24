@@ -4,7 +4,7 @@
 -- scenario that produces them.
 begin;
 
-select plan(64);
+select plan(67);
 
 -- ---------------------------------------------------------------------------
 -- People and establishments
@@ -494,6 +494,31 @@ select throws_ok(
   $$ select public.leave_establishment('91a00000-0000-4000-8000-000000000001') $$,
   'P0001', 'last_owner',
   'and cannot leave the establishment to the deleted profile'
+);
+
+-- Spec 001 functions refuse a deleted account by themselves, without the
+-- API pre-request (security review, item 5).
+select tests.act_as('91000000-0000-4000-8000-000000000001', tests.email_code_amr(0));
+select throws_ok(
+  $$ select public.create_establishment('Salao Fantasma', 'salon') $$,
+  'P0001', 'account_deleted',
+  'a deleted account without an organization cannot create one'
+);
+select tests.act_as('91000000-0000-4000-8000-000000000005', tests.email_code_amr(0));
+select throws_ok(
+  $$ select public.create_establishment('Salao Fantasma', 'salon') $$,
+  'P0001', 'account_deleted',
+  'nor create an establishment in the organization she left behind'
+);
+select tests.act_as_postgres();
+select set_config('tests.open_link', tests.add_invitation(
+  '91a00000-0000-4000-8000-000000000009', '91000000-0000-4000-8000-000000000010', 'professional', null, 'tok-open'
+)::text, true);
+select tests.act_as('91000000-0000-4000-8000-000000000005', tests.email_code_amr(0));
+select throws_ok(
+  $$ select public.accept_invitation_link('tok-open') $$,
+  'P0001', 'account_deleted',
+  'nor burn an invitation link'
 );
 select tests.act_as_postgres();
 
