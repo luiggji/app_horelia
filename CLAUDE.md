@@ -45,7 +45,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 
 ## 2. Estado atual
 
-- **Fase:** 0, Fundação (Sprint 0 feito até o bloco 9) e a spec 002 (telas V2 navegáveis com dados de demonstração). Já rodam o fluxo A (splash, boas-vindas, entrar, código de demonstração `123456`, cadastro e permissões), o fluxo B (Início com conta e de convidada, Descobrir em lista e mapa, busca com sugestões e filtros), o fluxo C (perfil do lugar: serviços, equipe, avaliações e sobre), o fluxo D (agendar: com quem, quando e conferir, lista de espera e horário indisponível), o fluxo E (Agendamentos, detalhe, cancelar, remarcar e avaliar) e o fluxo F (Favoritos, Notificações, Perfil, meus dados, preferências, privacidade e excluir conta). Falta a rodada de acabamento da spec 002 (correções da revisão e peças duplicadas entre as frentes).
+- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; specs 003 (conta e acesso), 004 (catálogo e equipe) e 005 (agenda e agendamento) aprovadas, com os planos escritos e aguardando a aprovação do dono. A tela de entrar está sendo redesenhada (direção AC-1, sem as três telas de boas-vindas).
 - **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. Próximo passo: o **Sprint 0**, com blocos e critério de pronto em `docs/ROADMAP.md`.
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.
