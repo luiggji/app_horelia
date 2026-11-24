@@ -93,6 +93,114 @@ begin
 end;
 $$;
 
+-- Spec 003: acts as a signed-in person whose token carries the sign-in
+-- methods in p_amr, as the Auth server writes them
+-- (`[{"method": "otp", "timestamp": 1700000000}]`), plus a session id.
+create or replace function tests.act_as(p_user_id uuid, p_amr jsonb)
+returns void
+language plpgsql
+as $$
+declare
+  v_email text;
+begin
+  perform set_config('role', 'none', true);
+  select u.email into v_email from auth.users u where u.id = p_user_id;
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object(
+      'sub', p_user_id,
+      'role', 'authenticated',
+      'aud', 'authenticated',
+      'email', v_email,
+      'session_id', gen_random_uuid(),
+      'amr', p_amr
+    )::text,
+    true
+  );
+  perform set_config('request.jwt.claim.sub', p_user_id::text, true);
+  perform set_config('role', 'authenticated', true);
+end;
+$$;
+
+-- The amr of a session born from a code by e-mail checked p_minutes_ago
+-- minutes ago (spec 003, research R2).
+create or replace function tests.email_code_amr(p_minutes_ago int default 0, p_method text default 'otp')
+returns jsonb
+language sql
+as $$
+  select jsonb_build_array(
+    jsonb_build_object(
+      'method', p_method,
+      'timestamp', floor(extract(epoch from now() - make_interval(mins => p_minutes_ago)))::bigint
+    )
+  );
+$$;
+
+-- A way to sign in linked to the account (auth.identities), such as google
+-- or apple.
+create or replace function tests.add_identity(p_user_id uuid, p_provider text)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := gen_random_uuid();
+begin
+  insert into auth.identities (id, provider_id, user_id, identity_data, provider, created_at, updated_at)
+  values (
+    v_id,
+    p_provider || '-' || p_user_id,
+    p_user_id,
+    jsonb_build_object('sub', p_provider || '-' || p_user_id),
+    p_provider,
+    now(),
+    now()
+  );
+  return v_id;
+end;
+$$;
+
+-- What the Auth server leaves behind for an account that signed in: a
+-- session with a refresh token, a pending code and two entries of its own
+-- log (a sign-in and a refresh), with the e-mail in the payload and an IP.
+create or replace function tests.add_auth_traces(p_user_id uuid)
+returns void
+language plpgsql
+as $$
+declare
+  v_session uuid := gen_random_uuid();
+  v_email text;
+begin
+  select u.email into v_email from auth.users u where u.id = p_user_id;
+  insert into auth.sessions (id, user_id, created_at, updated_at)
+  values (v_session, p_user_id, now(), now());
+  insert into auth.refresh_tokens (instance_id, token, user_id, revoked, created_at, updated_at, session_id)
+  values (
+    '00000000-0000-0000-0000-000000000000', md5(random()::text), p_user_id::text, false,
+    now(), now(), v_session
+  );
+  insert into auth.one_time_tokens (id, user_id, token_type, token_hash, relates_to)
+  values (gen_random_uuid(), p_user_id, 'confirmation_token', md5(random()::text), v_email);
+  insert into auth.audit_log_entries (instance_id, id, payload, created_at, ip_address)
+  values
+    (
+      '00000000-0000-0000-0000-000000000000', gen_random_uuid(),
+      json_build_object(
+        'actor_id', p_user_id, 'actor_username', v_email, 'action', 'login',
+        'log_type', 'account', 'traits', json_build_object('provider', 'email')
+      ),
+      now() - interval '1 day', '203.0.113.10'
+    ),
+    (
+      '00000000-0000-0000-0000-000000000000', gen_random_uuid(),
+      json_build_object(
+        'actor_id', p_user_id, 'actor_username', v_email, 'action', 'token_refreshed',
+        'log_type', 'token'
+      ),
+      now() - interval '1 hour', '203.0.113.11'
+    );
+end;
+$$;
+
 -- Acts as a visitor without an account.
 create or replace function tests.act_as_anon()
 returns void
