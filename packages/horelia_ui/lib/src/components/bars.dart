@@ -74,10 +74,17 @@ class HBottomNavBar extends StatelessWidget {
         color: colors.surface,
         border: Border(top: BorderSide(color: colors.line)),
       ),
+      // The names of the tabs sit where an action would end: right above
+      // the system bar, 16 from the edge where there is none
+      // (HoreliaSpacing.bottomAction). The room the tabs keep under their
+      // names counts toward it.
       padding: EdgeInsets.only(
         left: HoreliaSpacing.s12,
         right: HoreliaSpacing.s12,
-        bottom: MediaQuery.paddingOf(context).bottom,
+        bottom: HoreliaSpacing.bottomGap(
+          context,
+          air: _airUnderNames(context, iconsOnly: iconsOnly),
+        ),
       ),
       child: Semantics(
         container: true,
@@ -99,6 +106,18 @@ class HBottomNavBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The room a tab keeps under what is seen of it: the tab is
+/// [HoreliaSizes.bottomBar] tall, with the icon and the name (or the mark of
+/// the active tab, [iconsOnly]) in its middle.
+double _airUnderNames(BuildContext context, {required bool iconsOnly}) {
+  final style = HoreliaTextStyles.caption;
+  final below = iconsOnly
+      ? HoreliaSizes.strokeProgress
+      : MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+  final content = HoreliaSizes.iconLg + HoreliaSpacing.s4 + below;
+  return math.max(0, (HoreliaSizes.bottomBar - content) / 2);
 }
 
 /// The room of each tab in [available]. When the names fit, each tab may
@@ -446,9 +465,7 @@ class HActionBar extends StatelessWidget {
     // Zero where something above already made room for the keyboard, as
     // the body of a Scaffold does.
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final bottom =
-        HoreliaSpacing.bottomAction(context, min: HoreliaSpacing.s12) +
-        keyboard;
+    final bottom = HoreliaSpacing.bottomAction(context) + keyboard;
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,

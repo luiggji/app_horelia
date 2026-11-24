@@ -146,20 +146,17 @@ void main() {
   });
 
   group('HoreliaSpacing.bottomAction', () {
-    Future<double> under(
-      WidgetTester tester,
-      double inset, {
-      double? min,
-    }) async {
-      late double result;
+    Future<(double, double)> under(WidgetTester tester, double inset) async {
+      late (double, double) result;
       await tester.pumpWidget(
         MediaQuery(
           data: MediaQueryData(padding: EdgeInsets.only(bottom: inset)),
           child: Builder(
             builder: (context) {
-              result = min == null
-                  ? HoreliaSpacing.bottomAction(context)
-                  : HoreliaSpacing.bottomAction(context, min: min);
+              result = (
+                HoreliaSpacing.bottomAction(context),
+                HoreliaSpacing.bottomGap(context, air: 10),
+              );
               return const SizedBox();
             },
           ),
@@ -168,34 +165,33 @@ void main() {
       return result;
     }
 
-    testWidgets('keeps 24 where the app ends above the system bar', (
-      tester,
-    ) async {
-      expect(await under(tester, 0), 24);
-    });
+    // Bottom inset of the phone -> room under an action, and under tabs
+    // that keep 10 of their own under their names.
+    for (final (inset, action, tabs) in [
+      (0.0, 16.0, 6.0),
+      (16.0, 16.0, 6.0),
+      (24.0, 24.0, 14.0),
+      (34.0, 34.0, 24.0),
+      (48.0, 48.0, 38.0),
+    ]) {
+      testWidgets('follows a bottom inset of $inset, 16 at least', (
+        tester,
+      ) async {
+        expect(await under(tester, inset), (action, tabs));
+      });
+    }
 
-    testWidgets('clears a thin gesture bar with the 34 of the designs', (
-      tester,
-    ) async {
-      expect(await under(tester, 16), 34);
-      expect(await under(tester, 24), 34);
-    });
-
-    testWidgets('is the gesture area on the phone of the designs', (
-      tester,
-    ) async {
-      expect(await under(tester, 34), HoreliaSizes.gestureArea);
-    });
-
-    testWidgets('keeps a taller system bar whole', (tester) async {
-      expect(await under(tester, 48), 48);
-    });
-
-    testWidgets('a bar with its own background starts from 12', (tester) async {
-      expect(await under(tester, 0, min: HoreliaSpacing.s12), 12);
-      expect(await under(tester, 16, min: HoreliaSpacing.s12), 28);
-      expect(await under(tester, 24, min: HoreliaSpacing.s12), 34);
-      expect(await under(tester, 34, min: HoreliaSpacing.s12), 34);
+    testWidgets('a bar never gets less than nothing', (tester) async {
+      late double gap;
+      await tester.pumpWidget(
+        Builder(
+          builder: (context) {
+            gap = HoreliaSpacing.bottomGap(context, air: 40);
+            return const SizedBox();
+          },
+        ),
+      );
+      expect(gap, 0);
     });
   });
 

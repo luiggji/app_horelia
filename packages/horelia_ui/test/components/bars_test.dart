@@ -182,6 +182,47 @@ void main() {
   });
 
   group('HBottomNavBar', () {
+    // Bottom inset of the phone -> room under the names of the tabs: the
+    // line an action fixed at the bottom ends on (HoreliaSpacing).
+    for (final (inset, room) in [
+      (0.0, 16.0),
+      (16.0, 16.0),
+      (24.0, 24.0),
+      (34.0, 34.0),
+      (48.0, 48.0),
+    ]) {
+      testWidgets('keeps $room under the names over a bottom inset of '
+          '$inset', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(
+              size: const Size(390, 844),
+              padding: EdgeInsets.only(bottom: inset),
+            ),
+            child: MaterialApp(
+              theme: HoreliaTheme.light(),
+              home: Scaffold(
+                bottomNavigationBar: HBottomNavBar(
+                  items: _tabs,
+                  currentIndex: 0,
+                  onSelected: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(844 - tester.getRect(find.text('Início')).bottom, room);
+        // Each tab keeps its touch area above the room it lends.
+        expect(
+          tester.getSize(find.byType(HPressable).first).height,
+          greaterThanOrEqualTo(HoreliaSizes.touchTarget),
+        );
+      });
+    }
+
     testWidgets('reports the tapped tab and marks the active one', (
       tester,
     ) async {
@@ -439,7 +480,7 @@ void main() {
       // the button rides above it, with the smallest breathing room.
       expect(
         tester.getRect(find.byType(HButton)).bottom,
-        844 - 300 - HoreliaSpacing.s12,
+        844 - 300 - HoreliaSpacing.bottomFloor,
       );
     });
 
@@ -473,7 +514,7 @@ void main() {
 
       expect(
         tester.getRect(find.byType(HButton)).bottom,
-        844 - 300 - HoreliaSpacing.s12,
+        844 - 300 - HoreliaSpacing.bottomFloor,
       );
     });
   });

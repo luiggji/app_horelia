@@ -320,6 +320,15 @@ void main() {
     ) async {
       show(waitlistOfSaturday.copyWith(failure: offline, submitting: true));
       await open(tester);
+      // At the end of the list, right above the action bar.
+      await tester.ensureVisible(
+        find.textContaining(
+          l10n.errorOfflineTitle,
+          findRichText: true,
+          skipOffstage: false,
+        ),
+      );
+      await tester.pumpAndSettle();
 
       expect(
         find.textContaining(l10n.errorOfflineTitle, findRichText: true),

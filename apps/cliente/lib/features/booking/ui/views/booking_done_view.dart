@@ -272,7 +272,7 @@ class _Actions extends StatelessWidget {
         HoreliaSpacing.listMargin,
         HoreliaSpacing.s8,
         HoreliaSpacing.listMargin,
-        HoreliaSpacing.bottomAction(context, min: HoreliaSpacing.s12),
+        HoreliaSpacing.bottomAction(context),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

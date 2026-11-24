@@ -202,11 +202,12 @@ void main() {
   });
 
   group('the actions at the bottom keep clear of the edge', () {
-    // Bottom inset of the phone -> room under the last action.
+    // Bottom inset of the phone -> room under the last action: the inset
+    // itself, 16 at least (HoreliaSpacing.bottomAction).
     const rooms = [
-      (0.0, 24.0),
-      (16.0, 34.0),
-      (24.0, 34.0),
+      (0.0, 16.0),
+      (16.0, 16.0),
+      (24.0, 24.0),
       (34.0, 34.0),
       (48.0, 48.0),
     ];
