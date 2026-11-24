@@ -804,6 +804,42 @@
   "page": "v2A",
   "is_interactive": true
  },
+  "V2-CLI-03-Entrar-final-R1.dc.html": {
+  "x": 3240,
+  "y": 10264,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · final · nome em cima · foto 1 · entrada-1.jpg",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-final-R2.dc.html": {
+  "x": 3710,
+  "y": 10264,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · final · nome em cima · foto 2 · entrada-2.jpg",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-final-F1.dc.html": {
+  "x": 4180,
+  "y": 10264,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · final · nome na folha · foto 1 · entrada-1.jpg",
+  "page": "v2A",
+  "is_interactive": true
+ },
+  "V2-CLI-03-Entrar-final-F2.dc.html": {
+  "x": 4650,
+  "y": 10264,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · final · nome na folha · foto 2 · entrada-2.jpg",
+  "page": "v2A",
+  "is_interactive": true
+ },
   "V2-CLI-04-Codigo.dc.html": {
    "x": 3710,
    "y": 0,
@@ -1242,6 +1278,10 @@
   "V2-CLI-03-Entrar-foto-R2.dc.html",
   "V2-CLI-03-Entrar-foto-R3.dc.html",
   "V2-CLI-03-Entrar-foto-R4.dc.html",
+  "V2-CLI-03-Entrar-final-R1.dc.html",
+  "V2-CLI-03-Entrar-final-R2.dc.html",
+  "V2-CLI-03-Entrar-final-F1.dc.html",
+  "V2-CLI-03-Entrar-final-F2.dc.html",
   "V2-CLI-04-Codigo.dc.html",
   "V2-CLI-04-Codigo-erro.dc.html",
   "V2-CLI-05-Cadastro.dc.html",
@@ -1504,6 +1544,22 @@
   "x": 5120,
   "y": 8820,
   "text": "A R com quatro fotos do kit (o nome do arquivo está no título de cada tela); a R usa a foto-onboarding-3. 1, foto-onboarding-1: rindo, calorosa, rosto à esquerda e grande. 2, foto-onboarding-2: autocuidado, de perfil; o roupão claro pede escurecido mais forte. 3, portfolio-ana-3-grande: de costas, com flores; delicada, mas sem rosto. 4, capa-studio-bela-flor: cena de salão, sem retrato; a placa CLI-50 aparece, e a foto real não pode ter texto nem marca. As fotos do kit têm 780 a 800 px; no app, cada foto precisa de pelo menos 1170 px de largura e espaço acima da cabeça.",
+  "w": 380,
+  "page": "v2A",
+  "fill": "pink"
+ },
+  "t_v2A_entry_final": {
+  "x": 3240,
+  "y": 9964,
+  "text": "Tela de entrar · as duas finalistas com as fotos do dono",
+  "kind": "title1",
+  "maxW": 2300,
+  "page": "v2A"
+ },
+  "s_v2A_entry_final": {
+  "x": 5120,
+  "y": 10264,
+  "text": "As duas finalistas, R (nome em cima) e nome 3 (nome na folha), com as fotos novas do dono: entrada-1.jpg e entrada-2.jpg. O bloco do título desce 8 nas quatro telas (a frase fica a 20 da folha), para dar ar entre o queixo e o título. Foto 1 em 390 de largura: na R, cerca de 36 entre o nome e o alto do cabelo e 39 entre o queixo e o título. Foto 2: a cabeça ocupa quase metade da foto, então ela entra com 370 de largura e os 20 da direita continuam a foto refletida (o espelho do salão); na R ficam cerca de 24 acima do cabelo e 25 abaixo do queixo. A faixa acima da cabeça prolonga a parede da própria foto. O escurecido ameixa fica só onde há texto: leve no alto (16 a 22%, para o nome e a barra de status) e, a partir do queixo, até 68% junto da folha; a parede rosada e a blusa vinho seguem quentes. \"Continuar como convidada\" deixa o framboesa: ameixa, 14 médio, com seta de 16 e 48 de altura (8,7:1). A pílula de contorno foi descartada: parecia uma quarta forma de entrar ao lado das três pílulas brancas. Contraste no pior pixel sob as letras: nome 5,4 e 4,7:1, título 5,3 a 6,3:1, frase 8,1 a 9,9:1. No app, cada foto precisa de 1170 px de largura ou mais (estas têm 1122) e de mais parede acima da cabeça (uns 45 na foto 1 e 60 na foto 2, em 390); a foto 2 também precisa vir mais aberta.",
   "w": 380,
   "page": "v2A",
   "fill": "pink"
