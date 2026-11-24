@@ -5,7 +5,7 @@
 -- team's invitations (P8); the history as platform_admin.
 begin;
 
-select plan(39);
+select plan(41);
 
 select tests.create_user('adm@horelia.test', 'Admin', '2e100000-0000-4000-8000-0000000000a1');
 select tests.create_user('dona@import.test', 'Dona Importada', '2e100000-0000-4000-8000-0000000000a2');
@@ -250,6 +250,35 @@ select is(
   'whoever accepts with that e-mail gets her record linked'
 );
 
+-- A new import touches only what an import wrote (security review, 11b):
+-- the owner's own professional, schedule, closure and logo stay.
+select tests.act_as('2e100000-0000-4000-8000-0000000000a2');
+select public.save_staff_member('2e100000-0000-4000-8000-0000000000e1',
+  '{"id": "2e100000-0000-4000-8000-00000000f009", "display_name": "Da Dona"}');
+select public.set_work_schedule('2e100000-0000-4000-8000-00000000f009',
+  '[{"weekday": 1, "starts_at": "11:00", "ends_at": "12:00"}]');
+select public.add_establishment_closure('2e100000-0000-4000-8000-0000000000e1', '2027-02-01', '2027-02-02', 'Da dona');
+select public.add_photo('2e100000-0000-4000-8000-0000000000e1', jsonb_build_object('kind', 'logo',
+  'path', '2e100000-0000-4000-8000-0000000000e1/brand/2e100000-0000-4000-8000-0000000c0031.jpg',
+  'width', 800, 'height', 800, 'byte_size', 1000));
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select lives_ok(
+  format('select public.admin_import_catalog(%L)', tests.doc116(jsonb_build_object('photos', jsonb_build_array(
+      tests.doc116() -> 'photos' -> 0 || '{"path": "2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0009.jpg"}',
+      tests.doc116() -> 'photos' -> 1)))),
+  'the sheet is imported again, without a logo'
+);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select
+       (select count(*)::int from public.catalog_photos where establishment_id = '2e100000-0000-4000-8000-0000000000e1' and kind = 'logo' and deleted_at is null),
+       (select string_agg(weekday || ' ' || starts_at || '-' || ends_at, ',') from public.work_schedules where staff_member_id = '2e100000-0000-4000-8000-00000000f009'),
+       (select count(*)::int from public.establishment_closures where establishment_id = '2e100000-0000-4000-8000-0000000000e1' and deleted_at is null and note = 'Da dona'),
+       (select active from public.staff_members where id = '2e100000-0000-4000-8000-00000000f009') $$,
+  $$ values (1, '1 11:00:00-12:00:00', 1, true) $$,
+  'the logo, the professional, the schedule and the closure the owner made are untouched'
+);
+
 -- A sheet with errors writes nothing and returns every error (scenario 2).
 select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
 select set_config('tests.errors', tests.error_detail(format('select public.admin_import_catalog(%L)', tests.doc116(jsonb_build_object(
@@ -339,7 +368,7 @@ select throws_ok(
 );
 select is(
   (select count(*)::int from public.catalog_imports where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
-  4, 'the owner reads the imports of her salon'
+  5, 'the owner reads the imports of her salon'
 );
 
 select * from finish();

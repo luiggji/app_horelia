@@ -155,6 +155,8 @@ create table public.establishment_closures (
   ends_on date not null,
   -- Internal (recess, municipal holiday); never public.
   note text,
+  -- 'import' when the import wrote it: a new import replaces only these.
+  import_key text,
   deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -182,6 +184,8 @@ comment on table public.holidays is
 create table public.establishment_holiday_openings (
   establishment_id uuid not null references public.establishments (id),
   holiday_id uuid not null references public.holidays (id),
+  -- 'import' when the import wrote it.
+  import_key text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (establishment_id, holiday_id)
@@ -520,7 +524,13 @@ begin
 end;
 $$;
 
-create function private.apply_closure(p_establishment_id uuid, p_starts_on date, p_ends_on date, p_note text)
+create function private.apply_closure(
+  p_establishment_id uuid,
+  p_starts_on date,
+  p_ends_on date,
+  p_note text,
+  p_import_key text default null
+)
 returns uuid
 language plpgsql
 security definer
@@ -532,8 +542,8 @@ begin
   if p_starts_on is null or p_ends_on is null or p_ends_on < p_starts_on or p_ends_on - p_starts_on > 365 then
     raise exception 'invalid_closure_range';
   end if;
-  insert into public.establishment_closures (establishment_id, starts_on, ends_on, note)
-  values (p_establishment_id, p_starts_on, p_ends_on, private.clean_text(p_note, 120, 'note'))
+  insert into public.establishment_closures (establishment_id, starts_on, ends_on, note, import_key)
+  values (p_establishment_id, p_starts_on, p_ends_on, private.clean_text(p_note, 120, 'note'), p_import_key)
   returning id into v_id;
   return v_id;
 end;

@@ -348,23 +348,25 @@ begin
       v_errors := v_errors || jsonb_build_object('sheet', 'Horários', 'row', null, 'field', null, 'code', v_code);
     end if;
   end;
-  update public.establishment_closures set deleted_at = now() where establishment_id = v_id and deleted_at is null;
+  -- Only what an import wrote is replaced; the owner's own stay.
+  update public.establishment_closures set deleted_at = now()
+  where establishment_id = v_id and deleted_at is null and import_key is not null;
   for v_item in select e from jsonb_array_elements(coalesce(v_doc -> 'closures', '[]'::jsonb)) as e loop
     begin
-      perform private.apply_closure(v_id, (v_item ->> 'starts_on')::date, (v_item ->> 'ends_on')::date, v_item ->> 'note');
+      perform private.apply_closure(v_id, (v_item ->> 'starts_on')::date, (v_item ->> 'ends_on')::date, v_item ->> 'note', 'import');
     exception when others then
       get stacked diagnostics v_code = message_text;
       v_errors := v_errors || private.import_error(v_item, v_code);
     end;
   end loop;
-  delete from public.establishment_holiday_openings where establishment_id = v_id;
+  delete from public.establishment_holiday_openings where establishment_id = v_id and import_key is not null;
   for v_item in select e from jsonb_array_elements(coalesce(v_doc -> 'holiday_openings', '[]'::jsonb)) as e loop
     select h.id into v_uuid from public.holidays h where h.holiday_date = (v_item ->> 'holiday_date')::date;
     if v_uuid is null then
       v_errors := v_errors || private.import_error(v_item, 'holiday_not_found', 'holiday_date');
     else
-      insert into public.establishment_holiday_openings (establishment_id, holiday_id)
-      values (v_id, v_uuid) on conflict do nothing;
+      insert into public.establishment_holiday_openings (establishment_id, holiday_id, import_key)
+      values (v_id, v_uuid, 'import') on conflict do nothing;
     end if;
   end loop;
 
@@ -408,7 +410,7 @@ begin
       else
         select array_agg(x) into v_paths from (
           select unnest(private.delete_photo_row(p.id)) as x from public.catalog_photos p
-          where p.service_id = v_uuid and p.kind = 'service' and p.deleted_at is null
+          where p.service_id = v_uuid and p.kind = 'service' and p.deleted_at is null and p.import_key is not null
         ) d;
         v_replaced := v_replaced || coalesce(v_paths, '{}'::text[]);
       end if;
@@ -489,7 +491,7 @@ begin
       else
         select array_agg(x) into v_paths from (
           select unnest(private.delete_photo_row(p.id)) as x from public.catalog_photos p
-          where p.staff_member_id = v_uuid and p.kind = 'staff' and p.deleted_at is null
+          where p.staff_member_id = v_uuid and p.kind = 'staff' and p.deleted_at is null and p.import_key is not null
         ) d;
         v_replaced := v_replaced || coalesce(v_paths, '{}'::text[]);
       end if;
@@ -548,7 +550,8 @@ begin
   -- week does not leave them outside.
   for v_uuid in
     select m.id from public.staff_members m
-    where m.establishment_id = v_id and not (m.id::text in (select x from jsonb_each_text(v_staff_keys) as j (k, x)))
+    where m.establishment_id = v_id and m.import_key is not null
+      and not (m.id::text in (select x from jsonb_each_text(v_staff_keys) as j (k, x)))
   loop
     perform private.apply_week_hours(v_id, v_uuid, private.business_week_json(v_id));
   end loop;
@@ -562,8 +565,8 @@ begin
           and not exists (
             select 1 from jsonb_array_elements(coalesce(v_doc -> 'photos', '[]'::jsonb)) as e where e ->> 'key' = p.import_key
           ))
-        or (p.kind = 'logo' and jsonb_typeof(v_est -> 'logo') is distinct from 'object')
-        or (p.kind = 'cover' and jsonb_typeof(v_est -> 'cover') is distinct from 'object')
+        or (p.kind = 'logo' and p.import_key = 'logo' and jsonb_typeof(v_est -> 'logo') is distinct from 'object')
+        or (p.kind = 'cover' and p.import_key = 'cover' and jsonb_typeof(v_est -> 'cover') is distinct from 'object')
       )
   ) d;
   v_replaced := v_replaced || coalesce(v_paths, '{}'::text[]);
