@@ -125,6 +125,9 @@ update auth.users set email_confirmed_at = null where id = '11000000-0000-4000-8
 select tests.create_establishment('11000000-0000-4000-8000-000000000001', 'Salao da Dani', 'salon', '1b000000-0000-4000-8000-000000000001');
 select set_config('tests.gil', tests.add_member('1b000000-0000-4000-8000-000000000001', '11000000-0000-4000-8000-000000000002', 'manager')::text, true);
 select set_config('tests.pam', tests.add_member('1b000000-0000-4000-8000-000000000001', '11000000-0000-4000-8000-000000000003', 'professional')::text, true);
+-- Spec 004: a professional is invited for her record (inactive: no plan limit).
+select tests.add_staff('1b000000-0000-4000-8000-000000000001', 'Iris', null, false, '1b000000-0000-4000-8000-00000000f001');
+select tests.add_staff('1b000000-0000-4000-8000-000000000001', 'Link Dois', null, false, '1b000000-0000-4000-8000-00000000f002');
 select set_config('tests.dani', (select id::text from public.memberships where profile_id = '11000000-0000-4000-8000-000000000001'), true);
 select tests.add_invitation(
   '1b000000-0000-4000-8000-000000000001', '11000000-0000-4000-8000-000000000001',
@@ -139,7 +142,7 @@ select tests.add_invitation(
 select tests.act_as('11000000-0000-4000-8000-000000000001');
 select set_config(
   'tests.inv_iris',
-  (select invitation_id::text from public.create_invitation('1b000000-0000-4000-8000-000000000001', 'professional', ' Iris@Example.com ')),
+  (select invitation_id::text from public.create_invitation('1b000000-0000-4000-8000-000000000001', 'professional', ' Iris@Example.com ', '1b000000-0000-4000-8000-00000000f001')),
   true
 );
 select results_eq(
@@ -275,7 +278,7 @@ select ok(
 select tests.act_as('11000000-0000-4000-8000-000000000001');
 select set_config(
   'tests.link_two',
-  (select token from public.create_invitation('1b000000-0000-4000-8000-000000000001', 'professional')),
+  (select token from public.create_invitation('1b000000-0000-4000-8000-000000000001', 'professional', null, '1b000000-0000-4000-8000-00000000f002')),
   true
 );
 select tests.act_as('11000000-0000-4000-8000-000000000006');
@@ -411,6 +414,8 @@ select tests.create_user('dona3@example.test', 'Dona Tres', '12000000-0000-4000-
 select tests.create_establishment('12000000-0000-4000-8000-000000000001', 'Salao das Socias', 'salon', '1c000000-0000-4000-8000-000000000001');
 select set_config('tests.dona2', tests.add_member('1c000000-0000-4000-8000-000000000001', '12000000-0000-4000-8000-000000000002', 'owner')::text, true);
 select set_config('tests.dona3', tests.add_member('1c000000-0000-4000-8000-000000000001', '12000000-0000-4000-8000-000000000005', 'owner')::text, true);
+select tests.add_staff('1c000000-0000-4000-8000-000000000001', 'Convidada Dois', null, false, '1c000000-0000-4000-8000-00000000f001');
+select tests.add_staff('1c000000-0000-4000-8000-000000000001', 'Quem Aceitou', null, false, '1c000000-0000-4000-8000-00000000f002');
 
 select tests.act_as('12000000-0000-4000-8000-000000000002');
 select set_config('tests.f3_email',
@@ -421,7 +426,7 @@ select tests.act_as('12000000-0000-4000-8000-000000000004');
 select set_config('tests.f3_link', public.accept_invitation_link(current_setting('tests.f3_token'))::text, true);
 select tests.act_as('12000000-0000-4000-8000-000000000005');
 select set_config('tests.f3_demoted',
-  (select invitation_id::text from public.create_invitation('1c000000-0000-4000-8000-000000000001', 'professional', 'acc2@example.test')), true);
+  (select invitation_id::text from public.create_invitation('1c000000-0000-4000-8000-000000000001', 'professional', 'acc2@example.test', '1c000000-0000-4000-8000-00000000f001')), true);
 
 -- The first owner deactivates the second one and demotes the third.
 select tests.act_as('12000000-0000-4000-8000-000000000001');
@@ -475,7 +480,7 @@ select tests.act_as_postgres();
 select tests.create_user('quem.aceitou@example.test', 'Quem Aceitou', '12000000-0000-4000-8000-000000000006');
 select tests.act_as('12000000-0000-4000-8000-000000000001');
 select set_config('tests.f4_token',
-  (select token from public.create_invitation('1c000000-0000-4000-8000-000000000001', 'professional')), true);
+  (select token from public.create_invitation('1c000000-0000-4000-8000-000000000001', 'professional', null, '1c000000-0000-4000-8000-00000000f002')), true);
 select tests.act_as('12000000-0000-4000-8000-000000000006');
 select set_config('tests.f4_invitation', public.accept_invitation_link(current_setting('tests.f4_token'))::text, true);
 select tests.act_as('12000000-0000-4000-8000-000000000001');

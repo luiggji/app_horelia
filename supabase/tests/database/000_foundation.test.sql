@@ -88,7 +88,9 @@ select is_empty(
       and has_function_privilege('authenticated', p.oid, 'execute')
       and p.proname not in (
         'has_role', 'establishment_ids_for', 'has_support_access',
-        'is_platform_admin', 'is_platform_support', 'current_user_confirmed_email'
+        'is_platform_admin', 'is_platform_support', 'current_user_confirmed_email',
+        -- Spec 004.
+        'my_staff_member_ids'
       )
   $$,
   'authenticated executes in private only the policy helpers'

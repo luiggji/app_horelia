@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(70);
+select plan(77);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -517,6 +517,55 @@ select results_eq(
      where v.id = 'fa000000-0000-4000-8000-0000000006b1' and a.id = 'fa000000-0000-4000-8000-0000000007b1' $$,
   $$ values ('Curto', 60, 9000::bigint, 20) $$,
   'services: nothing changed in B'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 004: staff_members, staff_services
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.set_plan('fa000000-0000-4000-8000-00000000000a', 'jardim');
+select tests.set_plan('fa000000-0000-4000-8000-00000000000b', 'jardim');
+select tests.add_staff('fa000000-0000-4000-8000-00000000000a', 'Joana A', null, true, 'fa000000-0000-4000-8000-00000000f0a1');
+select tests.add_staff('fa000000-0000-4000-8000-00000000000b', 'Bela B', null, true, 'fa000000-0000-4000-8000-00000000f0b1');
+select tests.add_staff_service('fa000000-0000-4000-8000-00000000f0b1', 'fa000000-0000-4000-8000-0000000005b1');
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select results_eq(
+  $$ select establishment_id from public.staff_members union all select establishment_id from public.staff_services $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'staff_members, staff_services: the manager of A reads only A'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select throws_ok(
+  format('select public.save_staff_member(%L, %L)', 'fa000000-0000-4000-8000-00000000000b', '{"display_name": "Invasora"}'),
+  '42501', null,
+  'staff_members: the owner of A (professional of B) cannot add a professional to B'
+);
+select throws_ok(
+  $$ select public.update_staff_profile('fa000000-0000-4000-8000-00000000f0b1', '{"bio": "Invadido"}') $$,
+  '42501', null,
+  'staff_members: nor edit the profile of another professional of B'
+);
+select throws_ok(
+  $$ select public.set_staff_services('fa000000-0000-4000-8000-00000000f0a1', array['fa000000-0000-4000-8000-0000000005b1']::uuid[]) $$,
+  'P0001', 'staff_service_mismatch',
+  'staff_services: a service of B never goes to a professional of A'
+);
+select throws_ok(
+  $$ insert into public.staff_services (establishment_id, staff_member_id, service_id)
+     values ('fa000000-0000-4000-8000-00000000000a', 'fa000000-0000-4000-8000-00000000f0a1', 'fa000000-0000-4000-8000-0000000005a1') $$,
+  '42501', null,
+  'staff_services: no direct insert'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select results_eq(
+  $$ select establishment_id from public.staff_members $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'staff_members: support with access to A reads A and not B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select is_empty(
+  $$ select * from public.staff_members $$,
+  'staff_members: a deactivated membership reads nothing'
 );
 
 select * from finish();

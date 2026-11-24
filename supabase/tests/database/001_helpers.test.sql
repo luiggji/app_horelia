@@ -501,6 +501,38 @@ begin
 end;
 $$;
 
+-- A professional of a salon, with or without a linked account. Inactive
+-- records do not count for the limit of the plan.
+create or replace function tests.add_staff(
+  p_establishment uuid,
+  p_display_name text,
+  p_profile uuid default null,
+  p_active boolean default true,
+  p_id uuid default null
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := coalesce(p_id, gen_random_uuid());
+begin
+  insert into public.staff_members (id, establishment_id, profile_id, display_name, active, position)
+  values (
+    v_id, p_establishment, p_profile, p_display_name, p_active,
+    (select coalesce(max(s.position), 0) + 1 from public.staff_members s where s.establishment_id = p_establishment)
+  );
+  return v_id;
+end;
+$$;
+
+create or replace function tests.add_staff_service(p_staff uuid, p_service uuid)
+returns void
+language sql
+as $$
+  insert into public.staff_services (establishment_id, staff_member_id, service_id)
+  select s.establishment_id, s.id, p_service from public.staff_members s where s.id = p_staff;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);

@@ -189,16 +189,19 @@ select tests.create_user('eva@example.com', 'Eva Convidada', '22000000-0000-4000
 select tests.create_user('liz@example.com', 'Liz do Link', '22000000-0000-4000-8000-000000000003');
 select tests.create_user('rex@example.com', 'Rex Recusado', '22000000-0000-4000-8000-000000000004');
 select tests.create_establishment('22000000-0000-4000-8000-000000000001', 'Salao Tea', 'salon', '2b000000-0000-4000-8000-000000000001');
+-- Spec 004: a professional is invited for her record (inactive: no plan limit).
+select tests.add_staff('2b000000-0000-4000-8000-000000000001', 'Eva', null, false, '2b000000-0000-4000-8000-00000000f001');
+select tests.add_staff('2b000000-0000-4000-8000-000000000001', 'Rex', null, false, '2b000000-0000-4000-8000-00000000f002');
 -- Only what the functions write below counts.
 select set_config('tests.audit_before', (select count(*) from public.audit_log)::text, true);
 
 select tests.act_as('22000000-0000-4000-8000-000000000001');
 select set_config('tests.eva_invitation',
-  (select invitation_id::text from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'professional', 'eva@example.com')), true);
+  (select invitation_id::text from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'professional', 'eva@example.com', '2b000000-0000-4000-8000-00000000f001')), true);
 select set_config('tests.liz_token',
   (select token from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'manager')), true);
 select set_config('tests.rex_token',
-  (select token from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'professional')), true);
+  (select token from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'professional', null, '2b000000-0000-4000-8000-00000000f002')), true);
 select public.cancel_invitation(
   (select invitation_id from public.create_invitation('2b000000-0000-4000-8000-000000000001', 'manager', 'nunca@example.com')));
 select tests.act_as('22000000-0000-4000-8000-000000000002');
@@ -234,12 +237,14 @@ select results_eq(
        ('membership.deactivated', 'owner', 1),
        ('membership.deactivated', 'self', 1),
        ('membership.reactivated', 'owner', 1),
-       ('membership.role_changed', 'owner', 1) $$,
+       ('membership.role_changed', 'owner', 1),
+       -- Spec 004: accepting the invitation links Eva's record.
+       ('staff_member.linked', 'self', 1) $$,
   'each team action writes exactly one record of its kind, with the capacity of who acted'
 );
 select is(
   (select count(*)::int from public.audit_log) - current_setting('tests.audit_before')::int,
-  16,
+  17,
   'and nothing else'
 );
 select is(
