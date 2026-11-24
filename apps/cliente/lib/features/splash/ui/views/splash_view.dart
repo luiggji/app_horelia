@@ -17,8 +17,8 @@ typedef SplashPreparation = Future<void> Function(BuildContext context);
 
 /// Loads the images of the splash while the system splash stays on screen:
 /// Flutter holds its first frame until they are ready (or until
-/// [SplashContent.maxPreparation]), so the first thing it draws is the
-/// flower exactly where the system splash left it.
+/// [SplashContent.maxPreparation]), so the flower is there when the entrance
+/// starts and never pops in halfway through it.
 Future<void> prepareSplash(BuildContext context) async {
   final binding = WidgetsBinding.instance..deferFirstFrame();
   try {
@@ -33,9 +33,11 @@ Future<void> prepareSplash(BuildContext context) async {
 /// The first screen (CLI-01): the brand while the app gets ready, then the
 /// destination the splash decided.
 ///
-/// It takes over from the system splash, which shows only the symbol in the
-/// middle of the screen: the splash opens from that same picture and, when
-/// the app is ready, the first screen fades in over it.
+/// It takes over from the system splash, which shows only the off-white
+/// background: its first frame is that same background, and from it the
+/// whole entrance plays (the flower opens, the hand turns, the name, the
+/// phrase and the bar appear). When the app is ready, the first screen fades
+/// in over it.
 class SplashView extends StatelessWidget {
   const SplashView({this.prepare = prepareSplash, super.key});
 
@@ -68,8 +70,9 @@ class _SplashContentState extends State<SplashContent> {
   Timer? _timeout;
 
   /// The web page draws the splash before Flutter starts, already open.
-  /// On the phone it opens from the system splash, once the images are
-  /// ready; after a failure it comes back whole, without opening again.
+  /// On the phone it plays its entrance from the plain system splash, once
+  /// the images are ready; after a failure it comes back whole, without
+  /// opening again.
   HSplashEntrance get _entrance {
     if (kIsWeb || _failed) return HSplashEntrance.open;
     return _prepared ? HSplashEntrance.opening : HSplashEntrance.waiting;

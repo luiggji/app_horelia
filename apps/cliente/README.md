@@ -133,13 +133,25 @@ node tools/design/build_brand.cjs --favicon-only
 ícone tem duas camadas (`app_icon_background.png` e `app_icon_foreground.png`); o
 gerador encolhe a camada do símbolo em 16% de cada lado, e o script já desconta isso.
 
-**Splash.** A do sistema mostra só o símbolo, com 144 dp, no centro exato da tela, sobre
-o off-white. A splash do app (CLI-01) começa desse mesmo quadro: o símbolo sobe para o
-lugar dele enquanto o nome, a frase e a barra aparecem; depois de 2 segundos a primeira
-tela entra por cima, esmaecendo. Com "reduzir movimento" nada se mexe. O app só desenha
-o primeiro quadro quando as imagens da splash estão carregadas, para não piscar entre a
-splash do sistema e a do app. Em modo debug a splash do sistema dura mais (o app demora
-a iniciar); no APK de `stg` e de `prod` ela passa rápido.
+**Splash.** A do sistema mostra só o fundo off-white, sem o símbolo (no Android 12+ o
+ícone do centro é uma imagem transparente, `branding/splash_blank.png`; no iPhone, a
+`LaunchImage` também). Nada parado aparece antes da splash do app (CLI-01), que faz a
+entrada inteira a partir do primeiro quadro: a flor abre com o ponteiro girando, e o
+nome, a frase e a barra aparecem (900 ms). Ela fica no mínimo 2 segundos e a primeira
+tela entra por cima, esmaecendo. Com "reduzir movimento" ela aparece inteira e parada. O
+app só desenha o primeiro quadro quando as imagens da splash estão carregadas, para a
+flor não surgir no meio da entrada. Em modo debug a splash do sistema dura mais (o app
+demora a iniciar); para ver o tempo real, rode em release no celular:
+
+```bash
+fvm flutter run --release --flavor dev -t lib/main_dev.dart --dart-define-from-file=config/dev.json
+```
+
+O `flutter_native_splash` não é dependência do workspace (ADR-0020) e, ativado com
+`dart pub global`, recusa projetos Flutter. Rode-o de uma pasta à parte que o tenha como
+`dev_dependency` (versão 2.4.8), com links para `android`, `ios`, `branding` e `web`
+deste app, e confira depois se ele só reordenou os itens dos `styles.xml` (pode
+descartar essa mudança).
 
 ## QA no celular com scrcpy e hot reload
 

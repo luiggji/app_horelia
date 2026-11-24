@@ -6,7 +6,7 @@ desenvolve: nada daqui entra nos apps (ADR-0012).
 | Script | O que faz |
 |---|---|
 | `render_v2.cjs` | Renderiza cada prancha V2 (`docs/design/fontes/claude-design-v2/*.dc.html`) em PNG, no tamanho real, para conferir a tela e comparar com o Flutter. Avisa se a prancha não tem o tamanho declarado no `canvas.json` ou se uma folha do design system tem conteúdo cortado. |
-| `build_brand.cjs` | Gera todas as imagens da marca a partir de `docs/references/logo/horelia-simbolo.svg` e `horelia-logo.svg`: o kit de design, o símbolo e a flor do carregador no `horelia_ui`, e o ícone, o favicon e a splash do app da cliente. É o que se roda quando o símbolo muda. |
+| `build_brand.cjs` | Gera todas as imagens da marca a partir de `docs/references/logo/horelia-simbolo.svg` e `horelia-logo.svg`: o kit de design, o símbolo e a flor do carregador no `horelia_ui`, e o ícone e o favicon do app da cliente. A splash do sistema é só o fundo: o script gera para ela uma imagem transparente (`branding/splash_blank.png`). É o que se roda quando o símbolo muda. |
 | `export_svg.cjs` | Converte cada prancha em SVG editável (texto de verdade, vetores e fotos) para importar no Figma, mais um `meta.json` com a fonte de cada texto e as sombras que o SVG não carrega. |
 
 As pranchas apontam para as fotos do canvas (`/_blob/<id>`); `assets.json`, ao lado das

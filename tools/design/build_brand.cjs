@@ -11,7 +11,8 @@
  *   docs/design/kit                  symbol, symbol without hands and logo (the V2 screens use them)
  *   packages/horelia_ui/assets/brand symbol and loader flower at 1x, 2x and 3x
  *   apps/cliente/web                 splash symbol and favicon of the web preview
- *   apps/cliente/branding            sources of the launcher icon and of the system splash
+ *   apps/cliente/branding            sources of the launcher icon and the blank image of the
+ *                                    system splash
  *
  * After it, in apps/cliente (see its README): flutter_launcher_icons and
  * flutter_native_splash, then this script again with --favicon-only, because
@@ -252,14 +253,12 @@ async function main() {
     width: 1024,
     background: iconBackground(ADAPTIVE_VISIBLE),
   });
-  // System splash: the symbol alone in the exact middle of the screen, at the
-  // 144 dp the Flutter splash starts from (4x). Android 12+ shows an icon in
-  // the middle two thirds of a 288 dp canvas; the others centre the image.
-  await shot('apps/cliente/branding/splash_android12.png', full, {
-    width: 1152,
-    box: centred(1152, 576),
-  });
-  await shot('apps/cliente/branding/splash.png', full, { width: 576 });
+  // System splash: only the off-white, with no symbol, so nothing still shows
+  // before the Flutter splash, which plays its whole entrance from its first
+  // frame. The splash generator gets a transparent image: Android 12+ always
+  // shows an icon in the middle of its splash (else the launcher icon), on a
+  // 288 dp canvas (4x), and without an image the iPhone gets a black dot.
+  await shot('apps/cliente/branding/splash_blank.png', null, { width: 1152 });
 
   await browser.close();
 }
