@@ -197,9 +197,16 @@ os caminhos para quem chamou tirar os arquivos do Storage.
   `tag`, `position`, `authorization` (`{statement_version}`, obrigatória em `staff` e
   `portfolio`). Logo, capa, foto de serviço e foto da profissional substituem a anterior,
   que é excluída logicamente e volta nos caminhos a apagar.
-- **Erros**: `invalid_media_path`, `photo_limit_reached`,
-  `photo_authorization_required`, `portfolio_service_required`,
-  `portfolio_service_not_done`, `text_too_long`.
+- **Uma foto, um arquivo** (revisão de segurança, achado B): gravar de novo uma foto
+  (mesmo `id`) muda só os dados dela; outro `path` é recusado com `invalid_media_path` e
+  `detail` = `path_changed`. Arquivo novo é foto nova: sem `id`, e a antiga sai por
+  `delete_photo` (ou pela substituição, nos tipos de uma foto só). Assim nenhum nome volta
+  a uma linha, e o arquivo de uma foto aprovada não é trocado apagando e enviando de novo.
+  Na importação, a foto de um código que chega com outro arquivo é excluída (os caminhos
+  voltam para apagar) e uma linha nova é gravada com o mesmo código.
+- **Erros**: `invalid_media_path` (`detail`: `path_used` para um arquivo que outra foto
+  já usou; `path_changed`), `photo_limit_reached`, `photo_authorization_required`,
+  `portfolio_service_required`, `portfolio_service_not_done`, `text_too_long`.
 - **Retorno**: o `id` da foto e os caminhos da foto substituída, para quem chamou apagar
   do Storage.
 

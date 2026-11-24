@@ -533,7 +533,7 @@ adivinhar (FR-038); a leitura pública só devolve fotos vivas de salão aprovad
 | `kind` | `photo_kind` | |
 | `service_id` | `uuid` nulo | → `services (establishment_id, id)`; obrigatório em `service` e `portfolio` |
 | `staff_member_id` | `uuid` nulo | → `staff_members (establishment_id, id)`; obrigatório em `staff` e `portfolio` |
-| `path` | `text` | caminho da versão grande; formato e prefixo conferidos (`invalid_media_path`) |
+| `path` | `text` | caminho da versão grande; formato e prefixo conferidos (`invalid_media_path`); único em toda a tabela e **nunca muda** (trigger `catalog_photos_keep_path`): arquivo novo é foto nova |
 | `width`, `height` | `int` | da versão grande, até 2.048 |
 | `byte_size` | `int` | da versão grande, até 5 MB |
 | `source_hash` | `text` nulo | SHA-256 do arquivo de origem, para a importação não reenviar a mesma foto |

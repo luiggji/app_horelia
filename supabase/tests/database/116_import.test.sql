@@ -5,7 +5,7 @@
 -- team's invitations (P8); the history as platform_admin.
 begin;
 
-select plan(41);
+select plan(43);
 
 select tests.create_user('adm@horelia.test', 'Admin', '2e100000-0000-4000-8000-0000000000a1');
 select tests.create_user('dona@import.test', 'Dona Importada', '2e100000-0000-4000-8000-0000000000a2');
@@ -369,6 +369,32 @@ select throws_ok(
 select is(
   (select count(*)::int from public.catalog_imports where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
   5, 'the owner reads the imports of her salon'
+);
+
+-- A new file is a new photo (security re-check, finding B): importing a
+-- photo again with another file retires the row of that code and writes a
+-- new one; the row never moves to the new file.
+select tests.act_as_postgres();
+select set_config('tests.f02', (select id::text from public.catalog_photos where import_key = 'F02' and deleted_at is null), true);
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select set_config('tests.result4', public.admin_import_catalog(tests.doc116(jsonb_build_object(
+  'staff', jsonb_build_array(tests.doc116() -> 'staff' -> 0, tests.doc116() -> 'staff' -> 1 || '{"email": "iris.nova@import.test"}'),
+  'photos', jsonb_build_array(
+    tests.doc116() -> 'photos' -> 0 || '{"path": "2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0009.jpg"}',
+    tests.doc116() -> 'photos' -> 1 || jsonb_build_object('source_hash', repeat('e', 64),
+      'path', '2e100000-0000-4000-8000-0000000000e1/staff/2e100000-0000-4000-8000-00000000f002/2e100000-0000-4000-8000-0000000c0013.jpg')))
+))::text, true);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select id::text = current_setting('tests.f02'), deleted_at is null, right(path, 8) from public.catalog_photos
+     where import_key = 'F02' order by deleted_at is null $$,
+  $$ values (true, false, '0003.jpg'), (false, true, '0013.jpg') $$,
+  'the photo with a new file is a new row; the old one is retired with its file'
+);
+select ok(
+  current_setting('tests.result4')::jsonb -> 'replaced_paths'
+    ? '2e100000-0000-4000-8000-0000000000e1/staff/2e100000-0000-4000-8000-00000000f002/2e100000-0000-4000-8000-0000000c0003.jpg',
+  'and the old file comes back for the tool to delete'
 );
 
 select * from finish();

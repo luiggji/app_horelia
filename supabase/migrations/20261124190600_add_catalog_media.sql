@@ -358,9 +358,9 @@ create unique index catalog_photos_one_per_staff on public.catalog_photos (staff
 
 -- The statement "I have the authorization of whoever appears in this photo
 -- to publish it on Horélia" (FR-035). Never public; kept while the photo
--- exists, deleted or not. One row per declaration, never changed: saving the
--- same file again keeps who declared and when; a new file of the photo gets
--- a new declaration.
+-- exists, deleted or not. One row per photo (a photo never changes its
+-- file), never changed: saving the same photo again keeps who declared and
+-- when.
 create table public.photo_authorizations (
   id uuid primary key default gen_random_uuid(),
   establishment_id uuid not null,
@@ -408,6 +408,26 @@ $$;
 create trigger photo_authorizations_refuse_update_delete
   before update or delete on public.photo_authorizations
   for each row execute function private.photo_authorizations_refuse_change();
+
+-- The second barrier of finding B: no write moves a photo to another file,
+-- not even by `postgres`.
+create function private.catalog_photos_keep_path()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.path is distinct from old.path then
+    raise exception 'invalid_media_path' using detail = 'path_changed';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger catalog_photos_keep_path
+  before update of path on public.catalog_photos
+  for each row execute function private.catalog_photos_keep_path();
 
 -- The same limits in every plan (Q8d), counting live photos only: 12 in the
 -- gallery, 30 in each portfolio. The others are one each (unique indexes).
@@ -581,10 +601,12 @@ declare
   v_statement text := nullif(btrim(p_photo -> 'authorization' ->> 'statement_version'), '');
   v_replaced text[] := '{}'::text[];
   v_old public.catalog_photos;
+  v_by_key boolean := false;
 begin
   if v_id is null and v_key is not null then
     select p.id into v_id from public.catalog_photos p
     where p.establishment_id = p_establishment_id and p.import_key = v_key and p.deleted_at is null;
+    v_by_key := v_id is not null;
   end if;
   v_id := coalesce(v_id, gen_random_uuid());
   select * into v_existing from public.catalog_photos p where p.id = v_id;
@@ -659,6 +681,22 @@ begin
     raise exception 'forbidden' using errcode = '42501';
   end if;
 
+  -- A photo has one file for life, and a file one photo (security re-check,
+  -- finding B): a row moved from file X to Y and back would let X be
+  -- deleted, uploaded again with other content and shown under the approved
+  -- photo. A new file is a new photo: from the app, changing the file of a
+  -- photo is refused; the import retires the photo of that key (its files
+  -- come back to be deleted) and writes a new one.
+  if v_existing.id is not null and v_existing.deleted_at is null and v_existing.path <> v_path then
+    if not v_by_key then
+      raise exception 'invalid_media_path' using detail = 'path_changed';
+    end if;
+    update public.catalog_photos set deleted_at = now() where id = v_existing.id;
+    v_replaced := v_replaced || v_existing.path || private.small_path(v_existing.path);
+    v_id := gen_random_uuid();
+    v_existing := null;
+  end if;
+
   if exists (select 1 from public.catalog_photos p where p.path = v_path and p.id <> v_id) then
     raise exception 'invalid_media_path' using detail = 'path_used';
   end if;
@@ -708,14 +746,10 @@ begin
       coalesce((select auth.uid()), p_declared_by)
     );
   else
-    -- The same photo again: a new file replaces the old one's.
-    if v_existing.path <> v_path then
-      v_replaced := v_replaced || v_existing.path || private.small_path(v_existing.path);
-    end if;
+    -- The same photo and file again: only its data change.
     update public.catalog_photos
     set service_id = v_service,
       staff_member_id = v_staff,
-      path = v_path,
       width = (p_photo ->> 'width')::int,
       height = (p_photo ->> 'height')::int,
       byte_size = (p_photo ->> 'byte_size')::int,

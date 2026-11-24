@@ -366,3 +366,11 @@ A revisão de `b508e43` deixou cinco achados no banco, corrigidos nas próprias 
   API do Storage confere num savepoint que ela desfaz: dois envios ao mesmo tempo ainda
   podem passar da cota em um arquivo cada ([policies.md](contracts/policies.md#storage)).
   Testes em `111`.
+- **B. Uma foto, um arquivo**: a linha de `catalog_photos` nunca muda de `path`
+  (`apply_photo` e o trigger `catalog_photos_keep_path`). Escolhido no lugar de uma tabela
+  com todos os caminhos já usados porque o `path` já é único na tabela e a foto excluída
+  fica (exclusão lógica): com o arquivo fixo na linha, a regra "nome que uma linha usou
+  nunca volta" de `can_upload_catalog_media` passa a cobrir tudo, sem tabela nova. Pelo app,
+  outro arquivo para a mesma foto é `invalid_media_path` com `path_changed`; na importação,
+  a foto do código é excluída e uma linha nova entra. Uma declaração de autorização por
+  foto. Testes em `110` e `116`.

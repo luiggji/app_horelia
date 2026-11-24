@@ -3,7 +3,7 @@
 -- establishments, and deleting returns the paths.
 begin;
 
-select plan(36);
+select plan(38);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1a100000-0000-4000-8000-0000000000a1');
 select tests.create_user('pri@a.test', 'Pri Profissional', '1a100000-0000-4000-8000-0000000000a2');
@@ -169,16 +169,30 @@ select results_eq(
   $$ values ('1a100000-0000-4000-8000-0000000000a2'::uuid, '2026-11') $$,
   'the declaration of that file keeps who declared and its version'
 );
-select lives_ok(
+-- A photo has one file for life (security re-check, finding B): a new file
+-- is a new photo, so a name never comes back to a row.
+select throws_ok(
   format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1', tests.photo110('staff', jsonb_build_object(
     'id', '1a100000-0000-4000-8000-0000000c0010', 'staff_member_id', '1a100000-0000-4000-8000-00000000f001',
     'authorization', jsonb_build_object('statement_version', '2026-12')))),
-  'a new file of the same photo'
+  'P0001', 'invalid_media_path', 'a new file for the same photo is refused'
+);
+select is(
+  tests.error_detail(format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1', tests.photo110('staff', jsonb_build_object(
+    'id', '1a100000-0000-4000-8000-0000000c0010', 'staff_member_id', '1a100000-0000-4000-8000-00000000f001',
+    'authorization', jsonb_build_object('statement_version', '2026-12'))))),
+  'path_changed',
+  'the refusal says the file changed'
 );
 select is(
   (select count(*)::int from public.photo_authorizations where photo_id = '1a100000-0000-4000-8000-0000000c0010'),
-  2,
-  'gets a declaration of its own'
+  1,
+  'so a photo keeps one declaration'
+);
+select tests.act_as_postgres();
+select throws_ok(
+  $$ update public.catalog_photos set path = replace(path, '.jpg', 'a.jpg') where id = '1a100000-0000-4000-8000-0000000c0010' $$,
+  'P0001', 'invalid_media_path', 'not even postgres moves a photo to another file'
 );
 select tests.act_as_postgres();
 select throws_ok(

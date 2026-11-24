@@ -121,7 +121,9 @@ na Horélia." O `sim` na coluna é a declaração da dona; a linha de
   e nada é enviado.
 - A ferramenta gera as duas versões (2.048 px e 800 px, JPEG) e o SHA-256 do arquivo de
   origem. Se a foto com o mesmo código já está no banco com o mesmo SHA-256, não envia de
-  novo.
+  novo e manda o mesmo `path`. Com outro SHA-256, envia com nome novo: o banco exclui a foto
+  antiga daquele código (os caminhos voltam em `replaced_paths`) e grava uma linha nova,
+  porque uma foto nunca muda de arquivo (revisão de segurança, achado B).
 - Envia as versões novas para `catalog-media/<id do salão>/...` com nomes aleatórios.
   Salão novo: a ferramenta gera o `id` do salão antes e o manda no documento.
 - Se a função do banco recusar, a ferramenta apaga o que acabou de enviar. Se a rede cair
