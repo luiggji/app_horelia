@@ -214,7 +214,8 @@ jobs:
         run: deno fmt --check
       - name: Lint
         run: deno lint
+      # --frozen: the versions of deno.lock, or the job fails.
       - name: Type check every function
-        run: deno check */index.ts
+        run: deno check --frozen */index.ts
       - name: Tests
-        run: deno test --allow-env
+        run: deno test --frozen --allow-env

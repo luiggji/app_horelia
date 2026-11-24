@@ -118,15 +118,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
+    # The secrets reach only the steps that use them; the check sees only
+    # whether they exist.
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
     steps:
       - name: Check the credentials of the staging Environment
         id: credentials
+        env:
+          HAS_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
+          HAS_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD != '' }}
         run: |
-          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ] && [ -n "$SUPABASE_PROJECT_REF" ]; then
+          if [ "$HAS_ACCESS_TOKEN" = true ] && [ "$HAS_DB_PASSWORD" = true ] && [ -n "$SUPABASE_PROJECT_REF" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD or SUPABASE_PROJECT_REF missing in the staging Environment; migrations not pushed."
@@ -143,9 +146,15 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Migrations that will be applied
         if: steps.credentials.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: npx --no -- supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --dry-run --yes
       - name: Push the migrations
         if: steps.credentials.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: npx --no -- supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
 
   # The Edge Functions (spec 003, ADR-0027), after the migrations they call.
@@ -159,13 +168,14 @@ jobs:
     timeout-minutes: 15
     environment: staging
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
     steps:
       - name: Check the credentials of the staging Environment
         id: credentials
+        env:
+          HAS_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
         run: |
-          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_REF" ]; then
+          if [ "$HAS_ACCESS_TOKEN" = true ] && [ -n "$SUPABASE_PROJECT_REF" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::SUPABASE_ACCESS_TOKEN or SUPABASE_PROJECT_REF missing in the staging Environment; functions not deployed."
@@ -184,4 +194,6 @@ jobs:
       # map come from supabase/config.toml.
       - name: Deploy the functions
         if: steps.credentials.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: npx --no -- supabase functions deploy --remote="$SUPABASE_PROJECT_REF" --use-api
