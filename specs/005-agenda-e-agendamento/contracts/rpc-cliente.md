@@ -85,7 +85,7 @@ Os códigos novos entram em `ConflictCodes` (`horelia_core`) ou em `AppointmentC
 
 ## Marcar
 
-### `book_appointment(p_establishment_id uuid, p_lines jsonb, p_starts_at timestamptz, p_note text default null, p_request_id uuid, p_waitlist_entry_id uuid default null) returns jsonb`
+### `book_appointment(p_establishment_id uuid, p_lines jsonb, p_starts_at timestamptz, p_request_id uuid, p_note text default null, p_waitlist_entry_id uuid default null) returns jsonb`
 
 - **Quem**: cliente logada com cadastro completo (FR-012).
 - **Faz** (research R6): trava pela conta; pedido repetido devolve o mesmo agendamento;
