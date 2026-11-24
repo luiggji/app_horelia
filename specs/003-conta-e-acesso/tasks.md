@@ -68,7 +68,7 @@ US4 com o Google no Android e, por fim, a fase Apple (P3), que espera a conta da
 - [x] T004 [P] Acrescentar `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `TERMS_URL` e `PRIVACY_URL` (vazios) em `apps/cliente/config/dev.example.json`, `stg.example.json` e `prod.example.json`, e ler as quatro chaves na configuração do app (`apps/cliente/lib/app/flavor.dart` ou onde o `SUPABASE_URL` é lido), com teste de "vazia vira `null`"
 - [x] T005 [P] Subir `PersonName.maxLength` de 100 para 120 em `packages/horelia_core/lib/src/validation/person_name.dart` (FR-018, R25), com os testes de 120 aceito e 121 recusado em `packages/horelia_core/test/`
 - [x] T006 [P] Acrescentar em `ConflictCodes` (`packages/horelia_core/lib/src/failures/app_failure.dart`) `accountDeleted = 'account_deleted'`, `reauthenticationRequired = 'reauthentication_required'`, `soleOwner = 'sole_owner'` e `providerUnavailable = 'provider_unavailable'`, com teste dos valores
-- [ ] T007 Adicionar as dependências do ADR-0026 em `apps/cliente/pubspec.yaml` (`google_sign_in`, `crypto`, `shared_preferences`, `url_launcher`; `patrol` em `dev_dependencies`), `melos bootstrap`, e conferir `melos analyze` (`build(deps): add the account packages of spec 003`); `sign_in_with_apple` só na fase Apple
+- [x] T007 Adicionar as dependências do ADR-0026 em `apps/cliente/pubspec.yaml` (`google_sign_in`, `crypto`, `shared_preferences`, `url_launcher`; `patrol` em `dev_dependencies`), `melos bootstrap`, e conferir `melos analyze` (`build(deps): add the account packages of spec 003`); `sign_in_with_apple` só na fase Apple
 
 ---
 
