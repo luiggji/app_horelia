@@ -34,6 +34,14 @@ void main() {
     }
   });
 
+  test('reopens the sign-up for an account that did not finish it', () async {
+    session(const Success(AuthSession.needsProfile));
+    expect(
+      await GetStartDestination(auth)(),
+      const Success(StartDestination.signUp),
+    );
+  });
+
   test('passes the failure on', () async {
     session(const Failure(NetworkFailure()));
     expect(

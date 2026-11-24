@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_state.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -28,15 +29,19 @@ class SignInViewModel extends Cubit<SignInState> {
 
   Future<void> _social(
     SignInBusy busy,
-    Future<Result<bool>> Function() signIn,
+    Future<Result<SignInOutcome>> Function() signIn,
   ) async {
     final last = state.lastMethod;
     emit(SignInState.loading(busy: busy, lastMethod: last));
     final result = await signIn();
     if (isClosed) return;
     emit(switch (result) {
+      // She closed the window: back to the choice, with no message (FR-015).
+      Success(value: SignInOutcome.cancelled) => SignInState.initial(
+        lastMethod: last,
+      ),
       Success(:final value) => SignInState.success(
-        needsProfile: value,
+        needsProfile: value == SignInOutcome.needsProfile,
         lastMethod: last,
       ),
       Failure(:final failure) => SignInState.failure(

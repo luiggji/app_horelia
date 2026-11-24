@@ -112,6 +112,8 @@ class _SplashContentState extends State<SplashContent> {
           switch (destination) {
             case StartDestination.entry:
               const SignInRoute().go(context);
+            case StartDestination.signUp:
+              const SignUpRoute().go(context);
             case StartDestination.home:
               const HomeRoute().go(context);
           }

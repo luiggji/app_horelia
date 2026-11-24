@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_view_model.dart';
@@ -67,7 +68,7 @@ void main() {
     'the right code goes on to the sign-up the first time',
     setUp: () =>
         when(() => auth.verifyEmailCode(email, '123456'))
-            .thenAnswer((_) async => const Success(true)),
+            .thenAnswer((_) async => const Success(SignInOutcome.needsProfile)),
     build: build,
     act: (viewModel) => viewModel.verify('123456'),
     expect: () => const [

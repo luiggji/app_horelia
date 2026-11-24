@@ -23,19 +23,25 @@ void main() {
   tearDown(() => demo.dispose());
 
   test('has no profile before the sign-up', () async {
-    expect(_valueOf(await repository.getProfile()), isNull);
+    expect(_valueOf(await repository.getProfile()), ClientProfileDraft.empty);
   });
 
   test('saves the profile and completes the sign-in', () async {
     expect(_valueOf(await repository.saveProfile(profile)), same(profile));
-    expect(_valueOf(await repository.getProfile()), same(profile));
+    expect(
+      _valueOf(await repository.getProfile()),
+      ClientProfileDraft(
+        name: profile.name.value,
+        phone: profile.phone.formatted,
+      ),
+    );
     expect(demo.session.value, DemoSession.signedIn);
   });
 
   test('forgets everything when the demonstration restarts', () async {
     await repository.saveProfile(profile);
     demo.reset();
-    expect(_valueOf(await repository.getProfile()), isNull);
+    expect(_valueOf(await repository.getProfile()), ClientProfileDraft.empty);
   });
 
   test('fails as the scenario says, without saving', () async {

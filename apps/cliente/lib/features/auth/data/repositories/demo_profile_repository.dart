@@ -14,8 +14,15 @@ class DemoProfileRepository implements ProfileRepository {
   DemoAccount get _account => _demo.memory(DemoAccount.new);
 
   @override
-  Future<Result<ClientProfile?>> getProfile() =>
-      _demo.respond(() => _account.profile);
+  Future<Result<ClientProfileDraft>> getProfile() => _demo.respond(() {
+    final profile = _account.profile;
+    return profile == null
+        ? ClientProfileDraft.empty
+        : ClientProfileDraft(
+            name: profile.name.value,
+            phone: profile.phone.formatted,
+          );
+  });
 
   @override
   Future<Result<ClientProfile>> saveProfile(ClientProfile profile) =>

@@ -4,6 +4,7 @@ import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_account.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -38,30 +39,49 @@ class DemoAuthRepository implements AuthRepository {
   }
 
   @override
+  Stream<void> sessionEnded() => const Stream.empty();
+
+  @override
+  String? currentAccountId() =>
+      _demo.session.value == DemoSession.signedIn ? 'demo-account' : null;
+
+  @override
   Future<Result<void>> signOut() =>
       _demo.respond(() => _demo.session.value = DemoSession.none);
+
+  @override
+  Future<Result<void>> abandonSignUp() async {
+    _demo.session.value = DemoSession.none;
+    return const Success(null);
+  }
 
   @override
   Future<Result<SignInMethod?>> lastSignInMethod() =>
       _demo.respond(() => _account.lastMethod);
 
   @override
-  Future<Result<bool>> signInWithGoogle() => _signIn(SignInMethod.google);
+  Future<Result<SignInOutcome>> signInWithGoogle() =>
+      _signIn(SignInMethod.google);
 
   @override
-  Future<Result<bool>> signInWithApple() => _signIn(SignInMethod.apple);
+  Future<Result<SignInOutcome>> signInWithApple() =>
+      _signIn(SignInMethod.apple);
 
-  Future<Result<bool>> _signIn(SignInMethod method) => _demo.respond(() {
-    _account.lastMethod = method;
-    return _completeSignIn();
-  });
+  Future<Result<SignInOutcome>> _signIn(SignInMethod method) =>
+      _demo.respond(() {
+        _account.lastMethod = method;
+        return _completeSignIn();
+      });
 
   @override
   Future<Result<void>> requestEmailCode(EmailAddress email) =>
       _demo.respond(() => _account.email = email.value);
 
   @override
-  Future<Result<bool>> verifyEmailCode(EmailAddress email, String code) async {
+  Future<Result<SignInOutcome>> verifyEmailCode(
+    EmailAddress email,
+    String code,
+  ) async {
     final checked = await _demo.respond(() => code == DemoData.signInCode);
     return switch (checked) {
       Success(value: true) => Success(() {
@@ -76,11 +96,11 @@ class DemoAuthRepository implements AuthRepository {
   }
 
   /// Signed in when the profile already exists; otherwise the sign-up comes
-  /// next (true).
-  bool _completeSignIn() {
-    if (_account.profile == null) return true;
+  /// next.
+  SignInOutcome _completeSignIn() {
+    if (_account.profile == null) return SignInOutcome.needsProfile;
     _demo.session.value = DemoSession.signedIn;
-    return false;
+    return SignInOutcome.signedIn;
   }
 
   /// Going on as a guest asks nothing of a server, so it is instant and

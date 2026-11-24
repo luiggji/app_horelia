@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_state.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -64,7 +65,7 @@ class CodeViewModel extends Cubit<CodeState> {
     final left = state.secondsToResend;
     emit(switch (result) {
       Success(:final value) => CodeState.success(
-        needsProfile: value,
+        needsProfile: value == SignInOutcome.needsProfile,
         secondsToResend: left,
       ),
       Failure(failure: ValidationFailure()) => CodeState.wrongCode(

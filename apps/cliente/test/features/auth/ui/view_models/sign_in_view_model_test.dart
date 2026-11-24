@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_view_model.dart';
@@ -67,10 +68,26 @@ void main() {
 
   group('Google and Apple', () {
     blocTest<SignInViewModel, SignInState>(
-      'Google goes on to the sign-up the first time',
+      'closing the window goes back to the choice, with no message',
       setUp: () =>
           when(() => auth.signInWithGoogle())
-              .thenAnswer((_) async => const Success(true)),
+              .thenAnswer((_) async => const Success(SignInOutcome.cancelled)),
+      build: build,
+      seed: () => const SignInState.initial(lastMethod: SignInMethod.google),
+      act: (viewModel) => viewModel.signInWithGoogle(),
+      expect: () => const [
+        SignInState.loading(
+          busy: SignInBusy.google,
+          lastMethod: SignInMethod.google,
+        ),
+        SignInState.initial(lastMethod: SignInMethod.google),
+      ],
+    );
+
+    blocTest<SignInViewModel, SignInState>(
+      'Google goes on to the sign-up the first time',
+      setUp: () => when(() => auth.signInWithGoogle())
+          .thenAnswer((_) async => const Success(SignInOutcome.needsProfile)),
       build: build,
       act: (viewModel) => viewModel.signInWithGoogle(),
       expect: () => const [
@@ -83,7 +100,7 @@ void main() {
       'Apple signs in straight away with a profile',
       setUp: () =>
           when(() => auth.signInWithApple())
-              .thenAnswer((_) async => const Success(false)),
+              .thenAnswer((_) async => const Success(SignInOutcome.signedIn)),
       build: build,
       seed: () => const SignInState.initial(lastMethod: SignInMethod.apple),
       act: (viewModel) => viewModel.signInWithApple(),
