@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -41,6 +43,11 @@ void main() {
               HSocialButton(
                 provider: HSocialProvider.apple,
                 label: 'Continuar com Apple',
+                onPressed: () {},
+              ),
+              HSocialButton(
+                provider: HSocialProvider.email,
+                label: 'Continuar com e-mail',
                 onPressed: () {},
               ),
               HSocialButton(
@@ -180,6 +187,99 @@ void main() {
     }
   });
 
+  // The entry screen of CLI-03, with a stand-in photo: the sheet takes its
+  // content's height and the photo the rest, behind the sheet's corners.
+  group('photo entry goldens', () {
+    for (final (suffix, scale) in [('', 1.0), ('_large', largeText)]) {
+      unawaited(
+        goldenTest(
+          'photo entry$suffix',
+          fileName: 'photo_entry$suffix',
+          pumpBeforeTest: precacheAndPumpOnce,
+          builder: () => GoldenTestGroup(
+            children: scenarios(scale, [
+              (
+                'Entrada com foto',
+                SizedBox(
+                  width: 390,
+                  height: 700,
+                  child: MediaQuery(
+                    data: const MediaQueryData(
+                      size: Size(390, 700),
+                      padding: EdgeInsets.only(top: 47, bottom: 34),
+                    ),
+                    child: _photoEntry(leading: true),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
+  });
+
+  group('photo entry', () {
+    Future<void> pump(WidgetTester tester, Size size, double scale) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(
+            size: size,
+            padding: const EdgeInsets.only(top: 24),
+            textScaler: TextScaler.linear(scale),
+          ),
+          child: MaterialApp(
+            theme: HoreliaTheme.light(),
+            home: Scaffold(body: _photoEntry()),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('the sheet fits its content and the photo takes the rest', (
+      tester,
+    ) async {
+      await pump(tester, const Size(390, 844), 1);
+
+      final sheetTop = tester.getTopLeft(find.text('Marca')).dy - 24;
+      final photo = tester.getRect(find.byType(Image));
+      expect(photo.top, 0);
+      expect(photo.bottom, sheetTop + HPhotoEntry.photoUnderSheet);
+      // The sentence sits 20 above the sheet.
+      expect(
+        tester.getBottomLeft(find.text('Uma linha.')).dy,
+        moreOrLessEquals(sheetTop - 20),
+      );
+      // The bottom gap of a phone with no inset.
+      expect(
+        844 - tester.getBottomLeft(find.text('Termos')).dy,
+        HoreliaSpacing.bottomAction(tester.element(find.text('Termos'))),
+      );
+      expect(find.bySemanticsLabel('Foto'), findsOneWidget);
+    });
+
+    testWidgets('scrolls on a short phone with a large font, cutting nothing', (
+      tester,
+    ) async {
+      await pump(tester, const Size(360, 640), 2);
+
+      final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+      expect(scroll.position.maxScrollExtent, greaterThan(0));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('turns the status bar icons light', (tester) async {
+      await pump(tester, const Size(390, 844), 1);
+
+      final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+        find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+      );
+      expect(region.value, HoreliaSystemUi.onPhoto);
+    });
+  });
+
   group('flow A components', () {
     Widget app(Widget child) => MediaQuery(
       data: const MediaQueryData(disableAnimations: true),
@@ -310,3 +410,34 @@ void main() {
 }
 
 void _noop() {}
+
+/// A photo of the demonstration kit, copied to `test/assets`.
+final ImageProvider _photo = MemoryImage(
+  File('test/assets/banner-rosto.jpg').readAsBytesSync(),
+);
+
+/// The entry screen with a stand-in photo and simple content.
+Widget _photoEntry({bool leading = false}) => HPhotoEntry(
+  photo: _photo,
+  photoLabel: 'Foto',
+  title: 'Seu tempo\ntambém é beleza.',
+  subtitle: 'Uma linha.',
+  leading: leading
+      ? const HPhotoButton(
+          icon: HoreliaIcons.back,
+          label: 'Voltar',
+          onPressed: _noop,
+        )
+      : null,
+  sheet: [
+    Center(child: Text('Marca', style: HoreliaTextStyles.label)),
+    const SizedBox(height: 16),
+    HSocialButton(
+      provider: HSocialProvider.email,
+      label: 'Continuar com e-mail',
+      onPressed: () {},
+    ),
+    const SizedBox(height: 8),
+    Center(child: Text('Termos', style: HoreliaTextStyles.caption)),
+  ],
+);

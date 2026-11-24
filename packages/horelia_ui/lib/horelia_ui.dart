@@ -30,6 +30,7 @@ export 'src/components/notification_row.dart';
 export 'src/components/option.dart';
 export 'src/components/option_row.dart';
 export 'src/components/permission_illustration.dart';
+export 'src/components/photo_entry.dart';
 export 'src/components/photo_overlay.dart';
 export 'src/components/place_card.dart';
 export 'src/components/pressable.dart';

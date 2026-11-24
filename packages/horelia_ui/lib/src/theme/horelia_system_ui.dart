@@ -27,6 +27,14 @@ abstract final class HoreliaSystemUi {
     systemNavigationBarContrastEnforced: false,
   );
 
+  /// The [light] bars with light status bar icons, for a screen whose top
+  /// is a photo under a plum shade, as the entry screen (CLI-03). The
+  /// navigation bar keeps dark icons over the light sheet below.
+  static final SystemUiOverlayStyle onPhoto = light.copyWith(
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+  );
+
   /// Draws the app behind the system bars with the [light] style. Called
   /// once, as the app starts, before the first screen.
   static Future<void> drawEdgeToEdge() async {

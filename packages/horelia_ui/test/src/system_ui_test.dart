@@ -19,6 +19,17 @@ void main() {
     expect(style.systemStatusBarContrastEnforced, isFalse);
   });
 
+  test('over a photo, only the status bar icons turn light', () {
+    final style = HoreliaSystemUi.onPhoto;
+
+    expect(style.statusBarIconBrightness, Brightness.light);
+    expect(style.statusBarBrightness, Brightness.dark);
+    expect(style.statusBarColor, Colors.transparent);
+    expect(style.systemNavigationBarIconBrightness, Brightness.dark);
+    expect(style.systemNavigationBarColor, Colors.transparent);
+    expect(style.systemNavigationBarContrastEnforced, isFalse);
+  });
+
   test('the app is drawn edge to edge from the start', () async {
     final calls = <MethodCall>[];
     final messenger =

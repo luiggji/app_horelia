@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:horelia_ui/src/components/loaders.dart';
 import 'package:horelia_ui/src/components/pressable.dart';
+import 'package:horelia_ui/src/icons/horelia_icons.dart';
 import 'package:horelia_ui/src/tokens/horelia_colors.dart';
 import 'package:horelia_ui/src/tokens/horelia_radii.dart';
 import 'package:horelia_ui/src/tokens/horelia_shadows.dart';
@@ -15,11 +16,14 @@ enum HSocialProvider {
 
   /// Apple, with its mark in black. Shown only on the iPhone (ADR-0011).
   apple,
+
+  /// The code by e-mail, with the envelope in plum.
+  email,
 }
 
-/// A sign-in button of CLI-03: light pill with the provider's mark as the
-/// provider asks it to be shown, the label in ink and an optional badge on the
-/// border (such as "Último acesso").
+/// A sign-in button of CLI-03: light pill with the provider's mark at the
+/// start, as the provider asks it to be shown, the label in ink in the middle
+/// and an optional badge on the border (such as "Último acesso").
 class HSocialButton extends StatelessWidget {
   /// Creates the button.
   const HSocialButton({
@@ -46,6 +50,9 @@ class HSocialButton extends StatelessWidget {
   /// Shows the ring and ignores taps while signing in.
   final bool loading;
 
+  /// The room of the mark, at the start, and of the ring, at the end.
+  static const double _markSlot = 22;
+
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
@@ -71,9 +78,12 @@ class HSocialButton extends StatelessWidget {
           child: Opacity(
             opacity: onPressed == null ? 0.5 : 1,
             child: Row(
-              spacing: HoreliaSpacing.s12,
+              spacing: HoreliaSpacing.s14,
               children: [
-                _Mark(provider: provider),
+                SizedBox(
+                  width: _markSlot,
+                  child: Center(child: _Mark(provider: provider)),
+                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -83,13 +93,20 @@ class HSocialButton extends StatelessWidget {
                       label,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
                       style: HoreliaTextStyles.button.copyWith(
                         color: colors.ink,
                       ),
                     ),
                   ),
                 ),
-                if (loading) const HRing(),
+                // As wide as the mark, so the label sits in the middle.
+                SizedBox(
+                  width: _markSlot,
+                  child: loading
+                      ? const Center(child: HRing(size: HRing.inButton))
+                      : null,
+                ),
               ],
             ),
           ),
@@ -145,6 +162,11 @@ class _Mark extends StatelessWidget {
       width: 18,
       height: 22,
       excludeFromSemantics: true,
+    ),
+    HSocialProvider.email => Icon(
+      HoreliaIcons.email,
+      size: HSocialButton._markSlot,
+      color: HoreliaColors.of(context).plum,
     ),
   };
 }

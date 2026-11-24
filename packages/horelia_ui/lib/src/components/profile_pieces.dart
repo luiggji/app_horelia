@@ -230,14 +230,21 @@ class HSocialMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
-    child: Image.asset(
-      switch (provider) {
-        HSocialProvider.google => 'assets/brand/google_g.png',
-        HSocialProvider.apple => 'assets/brand/apple_mark.png',
-      },
-      package: 'horelia_ui',
-      fit: BoxFit.contain,
-      excludeFromSemantics: true,
-    ),
+    child: switch (provider) {
+      HSocialProvider.google => _image('assets/brand/google_g.png'),
+      HSocialProvider.apple => _image('assets/brand/apple_mark.png'),
+      HSocialProvider.email => Icon(
+        HoreliaIcons.email,
+        size: size,
+        color: HoreliaColors.of(context).plum,
+      ),
+    },
+  );
+
+  Widget _image(String asset) => Image.asset(
+    asset,
+    package: 'horelia_ui',
+    fit: BoxFit.contain,
+    excludeFromSemantics: true,
   );
 }
