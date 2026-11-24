@@ -106,6 +106,7 @@ jobs:
               - 'analysis_options.yaml'
               - '.fvmrc'
               - 'tools/quality/**'
+              - 'tools/catalog_import/**'
               - '.github/workflows/checks.yml'
             supabase:
               - 'supabase/**'
