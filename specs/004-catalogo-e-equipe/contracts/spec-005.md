@@ -26,8 +26,9 @@ usa o mesmo; as poucas diferenças de nome estão na última tabela.
 | 14 | Ligação da conta | `staff_members.profile_id` | muda só por `link_staff_member`, `unlink_staff_member`, o trigger do aceite do convite (Q5a), a importação com o e-mail da dona (P8) e o trigger da exclusão da conta (C12) |
 | 15 | Chave da Q12 | `HORELIA_REAL_DATA` | uma chave só para os dados reais, catálogo **e** agenda, lida na subida do app ([app.md](app.md#chave-dos-dados-reais-e-em-breve-q12-fr-050)) |
 
-O helper de política `private.my_staff_member_ids()` (os registros ligados à conta de
-quem chama, em salões com vínculo ativo) nasce na C5 desta spec, com o mesmo nome e o
+O helper de política `private.my_staff_member_ids()` (os registros **ativos** ligados à
+conta de quem chama, em salões com vínculo ativo; a profissional desativada perde o que
+faz por si, revisão de segurança, achado 9b) nasce na C5 desta spec, com o mesmo nome e o
 mesmo sentido que o plano da 005 descreve: a 005 o reaproveita em vez de criar de novo.
 `private.agenda_owner_of` fica com a 005.
 

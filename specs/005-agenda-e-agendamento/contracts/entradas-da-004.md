@@ -26,6 +26,13 @@ dono.
 | 14 | ligação da conta a uma profissional (convite da spec 001 que aponta para o registro, Q5a da 004) | o `profile_id` muda por uma função ou trigger da 004 | trigger de re-chaveamento (R1) |
 | 15 | chave da Q12 da 004 | uma chave só para "dados reais", lida na subida do app | DI do app da cliente |
 
+Resposta da frente do banco da 004 (24/11/2026): o helper `private.my_staff_member_ids()`
+nasce na migration C5 da 004 e devolve só os registros **ativos** (`staff_members.active`)
+ligados à conta de quem chama, em salões onde ela tem vínculo ativo. Uma profissional
+desativada não age mais por si (perfil, fotos, ausências, jornada como dela; revisão de
+segurança da 004, achado 9b). A spec 005 reaproveita o helper com esse sentido; para ver os
+registros de uma conta, ativos ou não, ela lê `staff_members` direto.
+
 ## O que esta spec acrescenta às tabelas e funções da 004
 
 A 004 diz: "Se a 005 precisar recusar ou avisar a desativação de uma profissional ou de um
