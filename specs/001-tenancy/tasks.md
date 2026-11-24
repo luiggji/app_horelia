@@ -226,4 +226,4 @@ Para depois (não feitos):
 
 ## Aplicação na nuvem
 
-- 23/11/2026: as 9 migrations foram aplicadas no projeto da nuvem pelo CI (execução manual do workflow `main`, depois que o envio original ficou descartado na fila). Falta o dono conferir no painel: "Confirm email" ligado, `private` fora de "Exposed schemas" e a consulta só de leitura dos privilégios do visitante.
+- 23/11/2026: as 9 migrations foram aplicadas no projeto da nuvem pelo CI (execução manual do workflow `main`, depois que o envio original ficou descartado na fila). Em 24/11/2026 o dono conferiu no painel: "Confirm email" ligado, `private` fora de "Exposed schemas", as 11 migrations em `supabase_migrations.schema_migrations` e as 9 tabelas no `public` com RLS ligado e sem leitura pelo visitante.
