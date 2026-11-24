@@ -91,7 +91,9 @@ Sem Docker na máquina, os testes rodam no CI.
 
 - **Buckets**, criados pela migration `add_catalog_media`: `catalog-media` (público pelo
   endereço, sem listagem para o visitante, sem sobrescrever) e `catalog-held` (privado,
-  só o admin), ambos com JPEG, PNG e WebP até 15 MB (ADR-0028).
+  só o admin), ambos com JPEG, PNG e WebP até 5 MB por arquivo, só as versões publicadas
+  (ADR-0028). Cota por dona, em arquivos e bytes, somando todos os salões dela, inclusive
+  os encerrados (`private.catalog_media_quota`).
 - **Escrita só por funções**: nenhuma tabela do catálogo aceita `insert`, `update` ou
   `delete` direto; as regras ficam nas `private.apply_*`, chamadas pelas funções da dona e
   pela importação. Visitante e cliente leem só pelas oito leituras públicas

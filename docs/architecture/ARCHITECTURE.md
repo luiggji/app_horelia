@@ -542,7 +542,8 @@ Spec 004 (`specs/004-catalogo-e-equipe/contracts/public-read.md`):
 | `private-media` | antes e depois sem autorização pública, anexos de anamnese | URL assinada de curta duração (specs de ficha) |
 
 Duas versões de cada foto (até 2.048 px e até 800 px, JPEG), preparadas por quem envia;
-JPEG, PNG e WebP até 15 MB. Limites iguais em todos os planos (12 na galeria, 30 por
+JPEG, PNG e WebP até 5 MB por arquivo (só as versões publicadas; a origem de até 15 MB
+fica na máquina de quem envia). Limites iguais em todos os planos (12 na galeria, 30 por
 portfólio, uma por serviço, uma por profissional, um logo e uma capa), e declaração de
 autorização na foto da profissional e do portfólio (ADR-0028).
 

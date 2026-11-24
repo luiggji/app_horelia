@@ -351,3 +351,18 @@ arquivos, `db lint` sem erro). O que mudou em relação ao plano e aos contratos
   aprovados e listados e as chaves das respostas continuam (`113`, `114`, `115`). A busca
   com texto e localização fica perto da meta: a próxima medida, se ela passar no aparelho,
   é o índice de trigramas no `search_name`.
+
+## Notas da nova revisão de segurança (frente 36, 24/11/2026)
+
+A revisão de `b508e43` deixou cinco achados no banco, corrigidos nas próprias migrations
+(nenhuma foi aplicada) e provados no pgTAP:
+
+- **A. Cota por dona, em bytes, com os salões encerrados**: a cota de `catalog-media`
+  passou do salão para a dona da organização, somando todos os salões dela, inclusive os
+  encerrados (400 arquivos e 300 MB antes de qualquer aprovação; 3.000 arquivos e 2 GB
+  depois), contando o tamanho que a API do Storage declara. Os buckets aceitam até 5 MB
+  por arquivo (só as versões publicadas). `admin_list_closed_media` lista os arquivos de
+  salão encerrado para o `reconcile` apagar. A conferência trava a cota da dona, mas a
+  API do Storage confere num savepoint que ela desfaz: dois envios ao mesmo tempo ainda
+  podem passar da cota em um arquivo cada ([policies.md](contracts/policies.md#storage)).
+  Testes em `111`.

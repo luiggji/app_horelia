@@ -519,8 +519,9 @@ adivinhar (FR-038); a leitura pública só devolve fotos vivas de salão aprovad
 
 - Quem envia (a ferramenta de importação agora; o app Negócios depois) recebe JPEG, PNG,
   WebP ou HEIC de até 15 MB (Q8d), converte e envia as duas versões. O bucket aceita só
-  `image/jpeg`, `image/png` e `image/webp` (o que todo aparelho mostra), até 15 MB por
-  arquivo, com `cacheControl` de 3.600 s.
+  `image/jpeg`, `image/png` e `image/webp` (o que todo aparelho mostra), até 5 MB por
+  arquivo (só as versões publicadas; revisão de segurança, achado A), com `cacheControl` de
+  3.600 s.
 - HEIC na importação: pergunta P6 do plano.
 
 ### `catalog_photos`
@@ -534,7 +535,7 @@ adivinhar (FR-038); a leitura pública só devolve fotos vivas de salão aprovad
 | `staff_member_id` | `uuid` nulo | → `staff_members (establishment_id, id)`; obrigatório em `staff` e `portfolio` |
 | `path` | `text` | caminho da versão grande; formato e prefixo conferidos (`invalid_media_path`) |
 | `width`, `height` | `int` | da versão grande, até 2.048 |
-| `byte_size` | `int` | até 15 MB |
+| `byte_size` | `int` | da versão grande, até 5 MB |
 | `source_hash` | `text` nulo | SHA-256 do arquivo de origem, para a importação não reenviar a mesma foto |
 | `description` | `text` nulo | para o leitor de tela, até 150; sem ela, o app usa o texto automático (FR-033) |
 | `title` | `text` nulo | portfólio: obrigatório, até 40 |

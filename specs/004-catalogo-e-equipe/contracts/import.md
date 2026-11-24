@@ -231,7 +231,9 @@ dono decidir naquela spec). Fica registrado como tarefa de acompanhamento.
 O `reconcile` roda depois de cada importação e de cada moderação, e pode rodar quando o
 admin quiser. Ele lista e corrige, com confirmação, o que um passo fora da transação pode
 ter deixado: arquivo público de foto excluída ou tirada do ar (move ou apaga), arquivo
-órfão com mais de uma hora (apaga), linha cujo arquivo sumiu (avisa).
+órfão com mais de uma hora (`admin_list_unregistered_media`, apaga), arquivo de salão
+encerrado (`admin_list_closed_media`, apaga), linha cujo arquivo sumiu (avisa; salão
+encerrado fora).
 
 ## Testes
 

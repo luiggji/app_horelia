@@ -223,6 +223,13 @@ os caminhos para quem chamou tirar os arquivos do Storage.
 - **Quem**: a dona e o admin. **Faz**: lista os arquivos de fotos excluídas ainda no
   Storage, para a limpeza.
 
+### `admin_list_unregistered_media(p_older_than interval default '1 hour')` e `admin_list_closed_media()`, `returns table (bucket text, name text, created_at timestamptz)`
+
+- **Quem**: só o admin (`42501`). **Faz**: a primeira lista os arquivos de
+  `catalog-media` sem linha viva em `catalog_photos` há mais de `p_older_than`; a segunda,
+  todos os arquivos de `catalog-media` de salões encerrados (revisão de segurança, achado
+  A). O `reconcile` da ferramenta apaga os dois ([import.md](import.md#conferência)).
+
 ## Perfil público do salão (edição direta)
 
 A dona grava `description`, `instagram_handle`, `amenities`, `payment_methods`,

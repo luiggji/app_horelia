@@ -13,10 +13,17 @@
 -- Buckets and Storage policies (policies.md, "Storage")
 -- ---------------------------------------------------------------------------
 
+-- 5 MB per file (security re-check, finding A). The buckets keep only the
+-- published versions, never the source the owner sends (up to 15 MB, Q8d):
+-- the uploader resizes to 2,048 px and 800 px JPEG first (data-model.md). A
+-- 2,048 x 2,048 JPEG at quality 82 is 1 to 2 MB for a real photo; even pure
+-- noise, the worst case, is 2.9 MB with 4:2:0 chroma (6.1 MB with 4:4:4),
+-- measured with the image package of the import tool, which encodes 4:2:0
+-- and lowers the quality if a version would still not fit.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
-  ('catalog-media', 'catalog-media', true, 15728640, array['image/jpeg', 'image/png', 'image/webp']),
-  ('catalog-held', 'catalog-held', false, 15728640, array['image/jpeg', 'image/png', 'image/webp'])
+  ('catalog-media', 'catalog-media', true, 5242880, array['image/jpeg', 'image/png', 'image/webp']),
+  ('catalog-held', 'catalog-held', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
 
 -- The establishment of a catalog path, or null when the path has none.
@@ -87,39 +94,111 @@ as $$
   );
 $$;
 
--- How many files a salon may keep in catalog-media, both versions counted
--- (security review, finding 3): 400 before approval, enough for the import
--- of a typical salon (about 120 photos, research R11), and 1,500 once
--- approved (750 photos: logo, cover, 12 in the gallery, one per service and
--- per professional, and the portfolios). With at most 3 drafts per account
--- (spec 001, too_many_drafts) and 15 MB per file, a new account cannot turn
--- the public bucket into free hosting; files with no photo row are listed by
--- admin_list_unregistered_media and deleted by the admin tool's reconcile.
-create function private.catalog_media_quota(p_establishment_id uuid)
-returns int
+-- The account a catalog file counts against: the owner of the organization
+-- of its salon (spec 001 keeps every salon of an owner in her organization).
+create function private.media_owner_id(p_establishment_id uuid)
+returns uuid
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select case when exists (
-    select 1 from public.establishments e
-    where e.id = p_establishment_id and e.status in ('approved', 'suspended')
-  ) then 1500 else 400 end;
+  select o.owner_profile_id
+  from public.establishments e
+  join public.organizations o on o.id = e.organization_id
+  where e.id = p_establishment_id;
 $$;
 
--- Upload: who may write that path, and the salon has room left. The
--- content type is the bucket's (allowed_mime_types): the Storage API checks
--- the insert before it knows the file's metadata, so a policy cannot.
-create function private.can_upload_catalog_media(p_object_name text)
-returns boolean
-language plpgsql
+-- How much an owner may keep in catalog-media, all her salons together,
+-- closed ones included (security re-check, finding A: with a quota per
+-- salon, closing a draft freed a place in the limit of 3 drafts and gave a
+-- new quota). Before any of her salons is approved: 400 files and 300 MB,
+-- well above the import of a typical salon (about 120 photos, both versions,
+-- under 200 MB; research R11). Once one is approved or suspended: 3,000
+-- files and 2 GB, room for a full catalog (750 photos) and a second salon.
+-- What no live photo uses is deleted by the admin tool's reconcile, closed
+-- salons included (admin_list_unregistered_media, admin_list_closed_media),
+-- so the quota bounds what an account keeps for a day, not forever.
+create function private.catalog_media_quota(p_owner_id uuid)
+returns table (max_files int, max_bytes bigint)
+language sql
 stable
 security definer
 set search_path = ''
 as $$
+  select case when x.approved then 3000 else 400 end,
+    case when x.approved then 2147483648 else 314572800 end::bigint
+  from (
+    select exists (
+      select 1
+      from public.establishments e
+      join public.organizations o on o.id = e.organization_id
+      where o.owner_profile_id = p_owner_id and e.status in ('approved', 'suspended')
+    ) as approved
+  ) x;
+$$;
+
+-- The size the Storage declares for a file: its size once uploaded, the
+-- content length while the upload is checked, or the largest the bucket
+-- takes when it says neither.
+create function private.media_object_size(p_metadata jsonb)
+returns bigint
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(
+    case when p_metadata ->> 'size' ~ '^[0-9]{1,12}$' then (p_metadata ->> 'size')::bigint end,
+    case when p_metadata ->> 'contentLength' ~ '^[0-9]{1,12}$' then (p_metadata ->> 'contentLength')::bigint end,
+    5242880
+  );
+$$;
+
+-- What an owner keeps in catalog-media now, in files and bytes, closed
+-- salons included. The range on the name (the prefix "<salon id>/" in the
+-- C collation) reads the Storage index on (bucket_id, name).
+create function private.catalog_media_usage(p_owner_id uuid)
+returns table (files int, bytes bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select count(o.id)::int, coalesce(sum(private.media_object_size(o.metadata)), 0)::bigint
+  from public.establishments e
+  join public.organizations g on g.id = e.organization_id
+  join storage.objects o
+    on o.bucket_id = 'catalog-media'
+    and o.name collate "C" >= (e.id::text || '/') collate "C"
+    and o.name collate "C" < (e.id::text || '0') collate "C"
+  where g.owner_profile_id = p_owner_id;
+$$;
+
+-- Upload: who may write that path, a name never used, and the owner has
+-- room left for this file. The Storage API checks the policy twice, with
+-- the declared content length before the upload and with the real size
+-- after, so the file counts at its size. The content type is the bucket's
+-- (allowed_mime_types).
+--
+-- Volatile, so it reads what other uploads committed after the lock: one
+-- upload of an owner is checked at a time. The Storage API checks the
+-- policy in a savepoint it rolls back and writes the row right after, as
+-- its own role (storage-api, uploader.completeUpload), so the lock lasts
+-- only the check: two uploads that pass it before either commits can still
+-- go over the quota by one file each (at most 5 MB). Closing that window
+-- needs a trigger on storage.objects, a table of the Storage service that
+-- migrations do not change.
+create function private.can_upload_catalog_media(p_object_name text, p_metadata jsonb default null)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
 declare
-  v_establishment uuid := private.media_establishment_id(p_object_name);
+  v_owner uuid;
+  v_usage record;
+  v_quota record;
 begin
   if not private.can_write_catalog_media(p_object_name) then
     return false;
@@ -136,10 +215,15 @@ begin
   ) then
     return false;
   end if;
-  return (
-    select count(*) from storage.objects o
-    where o.bucket_id = 'catalog-media' and o.name like v_establishment::text || '/%'
-  ) < private.catalog_media_quota(v_establishment);
+  v_owner := private.media_owner_id(private.media_establishment_id(p_object_name));
+  if v_owner is null then
+    return false;
+  end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('catalog-media-quota:' || v_owner::text, 0));
+  select * into v_usage from private.catalog_media_usage(v_owner);
+  select * into v_quota from private.catalog_media_quota(v_owner);
+  return v_usage.files < v_quota.max_files
+    and v_usage.bytes + private.media_object_size(p_metadata) <= v_quota.max_bytes;
 end;
 $$;
 
@@ -164,7 +248,7 @@ begin
 end;
 $$;
 
-grant execute on function private.can_upload_catalog_media(text) to authenticated;
+grant execute on function private.can_upload_catalog_media(text, jsonb) to authenticated;
 grant execute on function private.can_delete_catalog_media(text) to authenticated;
 grant execute on function private.can_read_catalog_media(text) to authenticated;
 
@@ -173,7 +257,7 @@ grant execute on function private.can_read_catalog_media(text) to authenticated;
 -- for anon: visitors open files by address and never list (FR-038).
 create policy catalog_media_insert on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'catalog-media' and private.can_upload_catalog_media(name));
+  with check (bucket_id = 'catalog-media' and private.can_upload_catalog_media(name, metadata));
 
 create policy catalog_media_delete on storage.objects
   for delete to authenticated
@@ -235,7 +319,7 @@ create table public.catalog_photos (
     and split_part(path, '/', 1) = establishment_id::text
   ),
   constraint catalog_photos_size check (
-    width between 1 and 2048 and height between 1 and 2048 and byte_size between 1 and 15728640
+    width between 1 and 2048 and height between 1 and 2048 and byte_size between 1 and 5242880
   ),
   constraint catalog_photos_source_hash_format check (source_hash ~ '^[0-9a-f]{64}$'),
   constraint catalog_photos_description_length check (char_length(description) <= 150),
@@ -520,7 +604,7 @@ begin
     or v_path !~ ('^' || p_establishment_id::text || '/' || v_area || '/[0-9a-f-]{36}\.jpg$')
     or (p_photo ->> 'width')::int not between 1 and 2048
     or (p_photo ->> 'height')::int not between 1 and 2048
-    or (p_photo ->> 'byte_size')::int not between 1 and 15728640
+    or (p_photo ->> 'byte_size')::int not between 1 and 5242880
     or (p_photo ->> 'source_hash' is not null and p_photo ->> 'source_hash' !~ '^[0-9a-f]{64}$') then
     raise exception 'invalid_media_path';
   end if;
@@ -904,3 +988,32 @@ end;
 $$;
 
 grant execute on function public.admin_list_unregistered_media(interval) to authenticated;
+
+-- Files in catalog-media of salons that are closed (a closed salon never
+-- opens again, spec 001): the reconcile deletes them too, so closing a draft
+-- never keeps public files around (security re-check, finding A). Their rows
+-- stay, as the salon's history. catalog-held is not listed: it is private,
+-- and what the admin took down stays with her.
+create function public.admin_list_closed_media()
+returns table (bucket text, name text, created_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  perform private.require_platform_admin();
+  return query
+  select o.bucket_id, o.name, o.created_at
+  from public.establishments e
+  join storage.objects o
+    on o.bucket_id = 'catalog-media'
+    and o.name collate "C" >= (e.id::text || '/') collate "C"
+    and o.name collate "C" < (e.id::text || '0') collate "C"
+  where e.status = 'closed'
+  order by o.created_at, o.name;
+end;
+$$;
+
+grant execute on function public.admin_list_closed_media() to authenticated;

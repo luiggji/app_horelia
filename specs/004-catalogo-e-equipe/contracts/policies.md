@@ -27,7 +27,7 @@ Convenções (as da spec 001, mais três):
 | Função | Devolve |
 |---|---|
 | `private.my_staff_member_ids()` | os registros ligados à conta de quem chama em salões onde ela tem vínculo ativo (a "profissional com login") |
-| `private.can_upload_catalog_media(p_object_name text)`, `private.can_delete_catalog_media(p_object_name text)` | se quem chama pode enviar ou apagar aquele arquivo: a dona do salão do primeiro trecho do caminho; a própria profissional em `staff/<id dela>/`; o admin em qualquer caminho (a regra comum fica em `private.can_write_catalog_media`, sem `execute` para a API); mais o nome, a cota e a foto viva (Storage, abaixo) |
+| `private.can_upload_catalog_media(p_object_name text, p_metadata jsonb)`, `private.can_delete_catalog_media(p_object_name text)` | se quem chama pode enviar ou apagar aquele arquivo: a dona do salão do primeiro trecho do caminho; a própria profissional em `staff/<id dela>/`; o admin em qualquer caminho (a regra comum fica em `private.can_write_catalog_media`, sem `execute` para a API); mais o nome, a cota e a foto viva (Storage, abaixo) |
 | `private.can_read_catalog_media(p_object_name text)` | se quem chama pode listar aquele arquivo: a equipe do salão e o admin (o público abre pelo endereço, sem listar) |
 
 Funções internas sem `EXECUTE` para ninguém da API: as de trigger, as `private.apply_*`
@@ -112,14 +112,21 @@ Buckets criados por migration (`insert into storage.buckets`), com as políticas
 
 | Bucket | `public` | Tamanho máximo | Tipos aceitos |
 |---|---|---|---|
-| `catalog-media` | `true` | 15 MB | `image/jpeg`, `image/png`, `image/webp` |
-| `catalog-held` | `false` | 15 MB | os mesmos |
+| `catalog-media` | `true` | 5 MB | `image/jpeg`, `image/png`, `image/webp` |
+| `catalog-held` | `false` | 5 MB | os mesmos |
+
+O bucket guarda só as versões publicadas (2.048 px e 800 px em JPEG), nunca o arquivo de
+origem da dona (até 15 MB, Q8d): quem envia reduz antes (data-model.md). Uma foto real de
+2.048 × 2.048 em JPEG qualidade 82 tem de 1 a 2 MB; nem ruído puro, o pior caso, passa de
+2,9 MB com croma 4:2:0 (6,1 MB com 4:4:4), medido com o pacote `image` da ferramenta, que
+codifica em 4:2:0 e baixa a qualidade se uma versão ainda passar do limite (revisão de
+segurança, achado A).
 
 ### Políticas em `storage.objects`
 
 | Política | Papel | Operação | Regra |
 |---|---|---|---|
-| `catalog_media_insert` | `authenticated` | `insert` | `bucket_id = 'catalog-media' and private.can_upload_catalog_media(name)`: quem pode escrever o caminho (`can_write_catalog_media`, interno), um nome que nenhuma linha de `catalog_photos` usou, viva ou excluída, versão grande ou pequena, e a cota do salão; o admin não tem nem nome nem cota |
+| `catalog_media_insert` | `authenticated` | `insert` | `bucket_id = 'catalog-media' and private.can_upload_catalog_media(name, metadata)`: quem pode escrever o caminho (`can_write_catalog_media`, interno), um nome que nenhuma linha de `catalog_photos` usou, viva ou excluída, versão grande ou pequena, e a cota da dona com este arquivo; o admin não tem nem nome nem cota |
 | `catalog_media_delete` | `authenticated` | `delete` | `bucket_id = 'catalog-media' and private.can_delete_catalog_media(name)`: quem pode escrever o caminho, e nenhuma foto viva usa o arquivo (a linha sai primeiro, por `delete_photo`); o admin pode sempre |
 | `catalog_media_select` | `authenticated` | `select` | `bucket_id = 'catalog-media' and private.can_read_catalog_media(name)` (listar e copiar; abrir pelo endereço público não passa por aqui) |
 | `catalog_held_select`, `catalog_held_insert`, `catalog_held_delete` | `authenticated` | `select`, `insert`, `delete` | `bucket_id = 'catalog-held' and (select private.is_platform_admin())` |
@@ -133,12 +140,31 @@ Buckets criados por migration (`insert into storage.buckets`), com as políticas
 - O primeiro trecho do caminho é o `establishment_id`; o helper confere que é um salão em
   que quem chama tem o papel, e que o salão não está encerrado.
 - Imagens dos nichos (`niches/`): só o admin.
-- **Cota por salão** (revisão de segurança, achado 3): `catalog_media_insert` chama
-  `private.can_upload_catalog_media`, que soma `can_write_catalog_media` e um limite de
-  arquivos em `catalog-media/<salão>/` (as duas versões contam): 400 antes da aprovação
-  (a importação de um salão típico, cerca de 120 fotos) e 1.500 depois (750 fotos). Junto
-  com o limite de 3 rascunhos por conta da spec 001 (`too_many_drafts`) e os 15 MB por
-  arquivo, uma conta nova não usa o bucket público como hospedagem.
+- **Cota por dona** (revisão de segurança, achado 3; nova revisão, achado A):
+  `catalog_media_insert` chama `private.can_upload_catalog_media`, que soma
+  `can_write_catalog_media` e a cota da dona da organização do salão
+  (`organizations.owner_profile_id`), contando **todos os salões dela, inclusive os
+  encerrados**: com a cota por salão, encerrar um rascunho liberava uma vaga no limite de
+  3 rascunhos e dava uma cota nova (uma conta guardou 810 arquivos). Contam os arquivos e
+  os bytes (`metadata->>'size'` de cada arquivo em `catalog-media/<salão>/`, as duas
+  versões; arquivo sem tamanho declarado conta 5 MB):
+
+  | Situação da dona | Arquivos | Bytes |
+  |---|---|---|
+  | nenhum salão aprovado ou suspenso | 400 | 300 MB |
+  | algum salão aprovado ou suspenso | 3.000 | 2 GB |
+
+  300 MB cabem com folga a importação de um salão típico (cerca de 120 fotos, as duas
+  versões, abaixo de 200 MB); 2 GB cabem um catálogo cheio (750 fotos) e um segundo
+  salão. O arquivo novo conta pelo tamanho que a API do Storage declara: o
+  `contentLength` na conferência antes do envio e o `size` real na conferência depois.
+- **Envios ao mesmo tempo**: a conferência trava a cota da dona
+  (`pg_advisory_xact_lock`), então dois envios dela são conferidos um de cada vez. A API
+  do Storage confere a política num savepoint que ela desfaz e grava a linha logo depois,
+  com o papel dela (`uploader.completeUpload` da storage-api); a trava dura só a
+  conferência, e dois envios que passem por ela antes de qualquer um gravar ainda podem
+  passar da cota em um arquivo cada (no máximo 5 MB cada). Fechar essa janela pediria um
+  trigger em `storage.objects`, tabela do serviço do Storage que as migrations não mudam.
 - **Tipo do arquivo**: só o `allowed_mime_types` do bucket (JPEG, PNG e WebP) e o nome
   terminado em `.jpg`; uma política não confere o tipo declarado, porque a API do Storage
   testa o `insert` antes de conhecer os metadados do arquivo.
@@ -146,6 +172,11 @@ Buckets criados por migration (`insert into storage.buckets`), com as políticas
   `catalog-media` há mais de uma hora sem linha viva em `catalog_photos`; o `reconcile` da
   ferramenta do admin apaga, rodando ao menos uma vez por dia (prazo de 24 horas). Uma
   Edge Function agendada assume isso quando o app Negócios enviar fotos (ADR-0028).
+- **Salão encerrado**: `admin_list_closed_media` lista todos os arquivos de
+  `catalog-media` de salões encerrados (o encerrado não volta, spec 001), com ou sem foto
+  viva; o `reconcile` apaga também, e a cota da dona volta a ter espaço. As linhas ficam,
+  como histórico do salão. `catalog-held` fica fora: é privado, e o que o admin tirou do
+  ar fica com ele.
 
 ### Mover para fora do ar (research R11)
 
