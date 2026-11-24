@@ -186,6 +186,8 @@ begin
   if v_uid is null then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+  -- The admin first: nobody else learns whether the id exists.
+  perform private.require_platform_admin();
   select e.status into v_status from public.establishments e where e.id = p_establishment_id;
   if not found then
     raise exception 'not_found' using errcode = 'P0002';

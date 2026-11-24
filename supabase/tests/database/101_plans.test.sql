@@ -3,7 +3,7 @@
 -- the admin and support with access) reads the plan of a salon.
 begin;
 
-select plan(19);
+select plan(20);
 
 select tests.create_user('adm@horelia.test', 'Admin', '11000000-0000-4000-8000-0000000000a1');
 select tests.create_user('ana@a.test', 'Ana Dona', '11000000-0000-4000-8000-0000000000a2');
@@ -36,6 +36,10 @@ select throws_ok(
 select throws_ok(
   $$ select public.admin_update_plan('botao', 'Botão', 10) $$,
   '42501', null, 'the owner cannot change a plan'
+);
+select throws_ok(
+  $$ select public.admin_set_establishment_plan(gen_random_uuid(), 'flor') $$,
+  '42501', null, 'nor probe salon ids: the admin is checked first'
 );
 select tests.act_as('11000000-0000-4000-8000-0000000000a1');
 select lives_ok(

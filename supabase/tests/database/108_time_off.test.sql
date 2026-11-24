@@ -3,7 +3,7 @@
 -- midnight to midnight; two live ones never cross; the reason stays inside.
 begin;
 
-select plan(18);
+select plan(19);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '18000000-0000-4000-8000-0000000000a1');
 select tests.create_user('mia@a.test', 'Mia Gerente', '18000000-0000-4000-8000-0000000000a2');
@@ -68,6 +68,11 @@ select results_eq(
   $$ select starts_at, ends_at from public.staff_time_off where id = '18000000-0000-4000-8000-00000000d002' $$,
   $$ values ('2026-12-21 00:00-03'::timestamptz, '2026-12-24 00:00-03'::timestamptz) $$,
   'a whole-day time off goes from local midnight to the midnight after the last day'
+);
+select throws_ok(
+  $$ select public.create_time_off('18000000-0000-4000-8000-00000000f001', 'block',
+       '2026-12-05 13:00-03', '2026-12-05 18:00-03', false, null, '18000000-0000-4000-8000-00000000d002') $$,
+  '42501', null, 'an id taken by the time off of someone else is refused, not a raw error (finding 10)'
 );
 select tests.act_as('18000000-0000-4000-8000-0000000000a1');
 update public.establishments set timezone = 'America/New_York' where id = '18000000-0000-4000-8000-0000000000e1';

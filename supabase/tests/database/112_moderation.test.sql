@@ -3,7 +3,7 @@
 -- and cannot undo; each action is logged once.
 begin;
 
-select plan(19);
+select plan(20);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1c100000-0000-4000-8000-0000000000a1');
 select tests.create_user('adm@horelia.test', 'Admin', '1c100000-0000-4000-8000-0000000000a2');
@@ -20,6 +20,10 @@ select tests.act_as('1c100000-0000-4000-8000-0000000000a1');
 select throws_ok(
   $$ select public.admin_take_down_photo('1c100000-0000-4000-8000-0000000c0001', 'Imagem fora das regras') $$,
   '42501', null, 'the owner cannot take a photo down'
+);
+select throws_ok(
+  $$ select public.admin_restore_service(gen_random_uuid()) $$,
+  '42501', null, 'nor learn whether an id exists: the admin is checked first (finding 10)'
 );
 
 select tests.act_as('1c100000-0000-4000-8000-0000000000a2');

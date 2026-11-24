@@ -662,6 +662,10 @@ begin
   ) then
     return p_id;
   end if;
+  -- An id taken by a time off of anyone else: refused, never a raw 23505.
+  if p_id is not null and exists (select 1 from public.staff_time_off t where t.id = p_id) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
   if p_kind is null or v_starts is null or v_ends is null then
     raise exception 'invalid_time_off_range';
   end if;

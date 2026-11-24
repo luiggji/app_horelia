@@ -665,6 +665,8 @@ begin
   if (select auth.uid()) is null then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+  -- The admin first: nobody else learns whether the id exists.
+  perform private.require_platform_admin();
   if not exists (select 1 from public.establishments e where e.id = p_establishment_id) then
     raise exception 'not_found' using errcode = 'P0002';
   end if;

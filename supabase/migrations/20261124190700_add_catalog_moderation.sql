@@ -71,6 +71,8 @@ begin
   if (select auth.uid()) is null then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+  -- The admin first: nobody else learns whether the id exists.
+  perform private.require_platform_admin();
   select * into v_photo from public.catalog_photos p where p.id = p_photo_id for update;
   if not found then
     raise exception 'not_found' using errcode = 'P0002';
@@ -100,6 +102,8 @@ begin
   if (select auth.uid()) is null then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+  -- The admin first: nobody else learns whether the id exists.
+  perform private.require_platform_admin();
   select * into v_photo from public.catalog_photos p where p.id = p_photo_id for update;
   if not found then
     raise exception 'not_found' using errcode = 'P0002';
@@ -129,6 +133,8 @@ begin
   if (select auth.uid()) is null then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+  -- The admin first: nobody else learns whether the id exists.
+  perform private.require_platform_admin();
   select * into v_service from public.services s where s.id = p_service_id for update;
   if not found then
     raise exception 'not_found' using errcode = 'P0002';
@@ -158,6 +164,8 @@ begin
   if (select auth.uid()) is null then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+  -- The admin first: nobody else learns whether the id exists.
+  perform private.require_platform_admin();
   select * into v_service from public.services s where s.id = p_service_id for update;
   if not found then
     raise exception 'not_found' using errcode = 'P0002';
