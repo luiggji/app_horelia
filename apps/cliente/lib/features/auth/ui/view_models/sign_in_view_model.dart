@@ -41,14 +41,15 @@ class SignInViewModel extends Cubit<SignInState> {
   /// without undoing what the client did in the meantime. Opened with an
   /// account already signed in, it sends her to Início instead.
   Future<void> load() async {
-    final session = await _auth.currentSession();
+    final (session, result) = await (
+      _auth.currentSession(),
+      _auth.lastSignInMethod(),
+    ).wait;
     if (isClosed) return;
     if (session case Success(value: AuthSession.signedIn)) {
-      emit(const SignInState.alreadySignedIn());
+      emit(SignInState.alreadySignedIn(lastMethod: state.lastMethod));
       return;
     }
-    final result = await _auth.lastSignInMethod();
-    if (isClosed) return;
     if (result case Success(:final value)) {
       emit(state.copyWith(lastMethod: value));
     }

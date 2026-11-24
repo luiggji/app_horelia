@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_view_model.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_up_view.dart';
@@ -27,6 +28,8 @@ void main() {
         phone: any(named: 'phone'),
       ),
     ).thenAnswer((_) async {});
+    when(() => viewModel.load()).thenAnswer((_) async {});
+    when(() => viewModel.leave()).thenAnswer((_) async {});
     getIt.registerFactory<SignUpViewModel>(() => viewModel);
   });
 
@@ -131,12 +134,109 @@ void main() {
     expect(router.uri.path, '/permissions/location');
   });
 
-  testWidgets('back returns to the sign-in', (tester) async {
-    final router = await tester.pumpRouted(const SignUpView());
+  testWidgets('back ends the session, by the button or the gesture', (
+    tester,
+  ) async {
+    await tester.pumpRouted(const SignUpView());
 
     await tester.tap(find.bySemanticsLabel(l10n.back));
+    await tester.pump();
+    verify(() => viewModel.leave()).called(1);
+
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    await navigator.maybePop();
+    await tester.pump();
+    verify(() => viewModel.leave()).called(1);
+  });
+
+  testWidgets('once the session ended, goes to the sign-in', (tester) async {
+    whenListen(
+      viewModel,
+      Stream.value(const SignUpState.left()),
+      initialState: const SignUpState.leaving(),
+    );
+    final router = await tester.pumpRouted(const SignUpView());
     await tester.pumpAndSettle();
 
     expect(router.uri.path, '/sign-in');
+  });
+
+  testWidgets('loads the draft and fills the form once', (tester) async {
+    whenListen(
+      viewModel,
+      Stream.value(
+        const SignUpState.initial(
+          draft: ClientProfileDraft(name: 'Marina', phone: '(43) 99876-5432'),
+          nameError: ValidationReason.fullNameRequired,
+        ),
+      ),
+      initialState: const SignUpState.initial(),
+    );
+    await tester.pumpRouted(const SignUpView());
+    await tester.pumpAndSettle();
+
+    verify(() => viewModel.load()).called(1);
+    expect(find.text('Marina'), findsOneWidget);
+    expect(find.text('(43) 99876-5432'), findsOneWidget);
+    expect(find.text(l10n.nameErrorFull), findsOneWidget);
+  });
+
+  testWidgets('opened with no session, goes to the sign-in', (tester) async {
+    whenListen(
+      viewModel,
+      Stream.value(const SignUpState.noSession()),
+      initialState: const SignUpState.initial(),
+    );
+    final router = await tester.pumpRouted(const SignUpView());
+    await tester.pumpAndSettle();
+
+    expect(router.uri.path, '/sign-in');
+  });
+
+  testWidgets('opened with the sign-up done, goes to Início', (tester) async {
+    whenListen(
+      viewModel,
+      Stream.value(const SignUpState.alreadyComplete()),
+      initialState: const SignUpState.initial(),
+    );
+    final router = await tester.pumpRouted(const SignUpView());
+    await tester.pumpAndSettle();
+
+    expect(router.uri.path, '/home');
+  });
+
+  testWidgets('while saving, back, the gesture and the fields wait', (
+    tester,
+  ) async {
+    when(() => viewModel.state).thenReturn(const SignUpState.loading());
+    await tester.pumpRouted(const SignUpView());
+
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    await navigator.maybePop();
+    await tester.pump();
+
+    verifyNever(() => viewModel.leave());
+    for (final field in tester.widgetList<HTextField>(
+      find.byType(HTextField),
+    )) {
+      expect(field.enabled, isFalse);
+    }
+  });
+
+  testWidgets('a failure keeps the name and the mobile typed', (tester) async {
+    whenListen(
+      viewModel,
+      Stream.fromIterable(const [
+        SignUpState.loading(),
+        SignUpState.failure(NetworkFailure()),
+      ]),
+      initialState: const SignUpState.initial(),
+    );
+    await tester.pumpRouted(const SignUpView());
+    await tester.enterText(field(l10n.nameLabel), 'Marina Souza');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Marina Souza'), findsOneWidget);
+    expect(find.text(l10n.errorOfflineTitle), findsOneWidget);
   });
 }

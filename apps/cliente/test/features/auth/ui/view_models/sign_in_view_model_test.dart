@@ -232,7 +232,6 @@ void main() {
     build: build,
     act: (viewModel) => viewModel.load(),
     expect: () => const [SignInState.alreadySignedIn()],
-    verify: (_) => verifyNever(() => auth.lastSignInMethod()),
   );
 
   blocTest<SignInViewModel, SignInState>(

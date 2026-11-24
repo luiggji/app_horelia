@@ -56,11 +56,15 @@ extension SignUpStatePatterns on SignUpState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SignUpInitial value)?  initial,TResult Function( SignUpLoading value)?  loading,TResult Function( SignUpFailure value)?  failure,TResult Function( SignUpSuccess value)?  success,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SignUpInitial value)?  initial,TResult Function( SignUpNoSession value)?  noSession,TResult Function( SignUpAlreadyComplete value)?  alreadyComplete,TResult Function( SignUpLeaving value)?  leaving,TResult Function( SignUpLeft value)?  left,TResult Function( SignUpLoading value)?  loading,TResult Function( SignUpFailure value)?  failure,TResult Function( SignUpSuccess value)?  success,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SignUpInitial() when initial != null:
-return initial(_that);case SignUpLoading() when loading != null:
+return initial(_that);case SignUpNoSession() when noSession != null:
+return noSession(_that);case SignUpAlreadyComplete() when alreadyComplete != null:
+return alreadyComplete(_that);case SignUpLeaving() when leaving != null:
+return leaving(_that);case SignUpLeft() when left != null:
+return left(_that);case SignUpLoading() when loading != null:
 return loading(_that);case SignUpFailure() when failure != null:
 return failure(_that);case SignUpSuccess() when success != null:
 return success(_that);case _:
@@ -81,11 +85,15 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SignUpInitial value)  initial,required TResult Function( SignUpLoading value)  loading,required TResult Function( SignUpFailure value)  failure,required TResult Function( SignUpSuccess value)  success,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SignUpInitial value)  initial,required TResult Function( SignUpNoSession value)  noSession,required TResult Function( SignUpAlreadyComplete value)  alreadyComplete,required TResult Function( SignUpLeaving value)  leaving,required TResult Function( SignUpLeft value)  left,required TResult Function( SignUpLoading value)  loading,required TResult Function( SignUpFailure value)  failure,required TResult Function( SignUpSuccess value)  success,}){
 final _that = this;
 switch (_that) {
 case SignUpInitial():
-return initial(_that);case SignUpLoading():
+return initial(_that);case SignUpNoSession():
+return noSession(_that);case SignUpAlreadyComplete():
+return alreadyComplete(_that);case SignUpLeaving():
+return leaving(_that);case SignUpLeft():
+return left(_that);case SignUpLoading():
 return loading(_that);case SignUpFailure():
 return failure(_that);case SignUpSuccess():
 return success(_that);}
@@ -102,11 +110,15 @@ return success(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SignUpInitial value)?  initial,TResult? Function( SignUpLoading value)?  loading,TResult? Function( SignUpFailure value)?  failure,TResult? Function( SignUpSuccess value)?  success,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SignUpInitial value)?  initial,TResult? Function( SignUpNoSession value)?  noSession,TResult? Function( SignUpAlreadyComplete value)?  alreadyComplete,TResult? Function( SignUpLeaving value)?  leaving,TResult? Function( SignUpLeft value)?  left,TResult? Function( SignUpLoading value)?  loading,TResult? Function( SignUpFailure value)?  failure,TResult? Function( SignUpSuccess value)?  success,}){
 final _that = this;
 switch (_that) {
 case SignUpInitial() when initial != null:
-return initial(_that);case SignUpLoading() when loading != null:
+return initial(_that);case SignUpNoSession() when noSession != null:
+return noSession(_that);case SignUpAlreadyComplete() when alreadyComplete != null:
+return alreadyComplete(_that);case SignUpLeaving() when leaving != null:
+return leaving(_that);case SignUpLeft() when left != null:
+return left(_that);case SignUpLoading() when loading != null:
 return loading(_that);case SignUpFailure() when failure != null:
 return failure(_that);case SignUpSuccess() when success != null:
 return success(_that);case _:
@@ -126,10 +138,14 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError)?  initial,TResult Function()?  loading,TResult Function( AppFailure failure)?  failure,TResult Function()?  success,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError,  ClientProfileDraft? draft)?  initial,TResult Function()?  noSession,TResult Function()?  alreadyComplete,TResult Function()?  leaving,TResult Function()?  left,TResult Function()?  loading,TResult Function( AppFailure failure)?  failure,TResult Function()?  success,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SignUpInitial() when initial != null:
-return initial(_that.nameValid,_that.nameError,_that.phoneError);case SignUpLoading() when loading != null:
+return initial(_that.nameValid,_that.nameError,_that.phoneError,_that.draft);case SignUpNoSession() when noSession != null:
+return noSession();case SignUpAlreadyComplete() when alreadyComplete != null:
+return alreadyComplete();case SignUpLeaving() when leaving != null:
+return leaving();case SignUpLeft() when left != null:
+return left();case SignUpLoading() when loading != null:
 return loading();case SignUpFailure() when failure != null:
 return failure(_that.failure);case SignUpSuccess() when success != null:
 return success();case _:
@@ -150,10 +166,14 @@ return success();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError)  initial,required TResult Function()  loading,required TResult Function( AppFailure failure)  failure,required TResult Function()  success,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError,  ClientProfileDraft? draft)  initial,required TResult Function()  noSession,required TResult Function()  alreadyComplete,required TResult Function()  leaving,required TResult Function()  left,required TResult Function()  loading,required TResult Function( AppFailure failure)  failure,required TResult Function()  success,}) {final _that = this;
 switch (_that) {
 case SignUpInitial():
-return initial(_that.nameValid,_that.nameError,_that.phoneError);case SignUpLoading():
+return initial(_that.nameValid,_that.nameError,_that.phoneError,_that.draft);case SignUpNoSession():
+return noSession();case SignUpAlreadyComplete():
+return alreadyComplete();case SignUpLeaving():
+return leaving();case SignUpLeft():
+return left();case SignUpLoading():
 return loading();case SignUpFailure():
 return failure(_that.failure);case SignUpSuccess():
 return success();}
@@ -170,10 +190,14 @@ return success();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError)?  initial,TResult? Function()?  loading,TResult? Function( AppFailure failure)?  failure,TResult? Function()?  success,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool nameValid,  ValidationReason? nameError,  ValidationReason? phoneError,  ClientProfileDraft? draft)?  initial,TResult? Function()?  noSession,TResult? Function()?  alreadyComplete,TResult? Function()?  leaving,TResult? Function()?  left,TResult? Function()?  loading,TResult? Function( AppFailure failure)?  failure,TResult? Function()?  success,}) {final _that = this;
 switch (_that) {
 case SignUpInitial() when initial != null:
-return initial(_that.nameValid,_that.nameError,_that.phoneError);case SignUpLoading() when loading != null:
+return initial(_that.nameValid,_that.nameError,_that.phoneError,_that.draft);case SignUpNoSession() when noSession != null:
+return noSession();case SignUpAlreadyComplete() when alreadyComplete != null:
+return alreadyComplete();case SignUpLeaving() when leaving != null:
+return leaving();case SignUpLeft() when left != null:
+return left();case SignUpLoading() when loading != null:
 return loading();case SignUpFailure() when failure != null:
 return failure(_that.failure);case SignUpSuccess() when success != null:
 return success();case _:
@@ -188,12 +212,13 @@ return success();case _:
 
 
 class SignUpInitial implements SignUpState {
-  const SignUpInitial({this.nameValid = false, this.nameError, this.phoneError});
+  const SignUpInitial({this.nameValid = false, this.nameError, this.phoneError, this.draft});
   
 
 @JsonKey() final  bool nameValid;
  final  ValidationReason? nameError;
  final  ValidationReason? phoneError;
+ final  ClientProfileDraft? draft;
 
 /// Create a copy of SignUpState
 /// with the given fields replaced by the non-null parameter values.
@@ -205,18 +230,18 @@ $SignUpInitialCopyWith<SignUpInitial> get copyWith => _$SignUpInitialCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpInitial&&(identical(other.nameValid, nameValid) || other.nameValid == nameValid)&&(identical(other.nameError, nameError) || other.nameError == nameError)&&(identical(other.phoneError, phoneError) || other.phoneError == phoneError));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpInitial&&(identical(other.nameValid, nameValid) || other.nameValid == nameValid)&&(identical(other.nameError, nameError) || other.nameError == nameError)&&(identical(other.phoneError, phoneError) || other.phoneError == phoneError)&&(identical(other.draft, draft) || other.draft == draft));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,nameValid,nameError,phoneError);
+    return Object.hash(runtimeType,nameValid,nameError,phoneError,draft);
 }
 
 @override
 String toString() {
-    return 'SignUpState.initial(nameValid: $nameValid, nameError: $nameError, phoneError: $phoneError)';
+    return 'SignUpState.initial(nameValid: $nameValid, nameError: $nameError, phoneError: $phoneError, draft: $draft)';
 }
 
 
@@ -227,7 +252,7 @@ abstract mixin class $SignUpInitialCopyWith<$Res> implements $SignUpStateCopyWit
   factory $SignUpInitialCopyWith(SignUpInitial value, $Res Function(SignUpInitial) _then) = _$SignUpInitialCopyWithImpl;
 @useResult
 $Res call({
- bool nameValid, ValidationReason? nameError, ValidationReason? phoneError
+ bool nameValid, ValidationReason? nameError, ValidationReason? phoneError, ClientProfileDraft? draft
 });
 
 
@@ -244,17 +269,146 @@ class _$SignUpInitialCopyWithImpl<$Res>
 
 /// Create a copy of SignUpState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? nameValid = null,Object? nameError = freezed,Object? phoneError = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? nameValid = null,Object? nameError = freezed,Object? phoneError = freezed,Object? draft = freezed,}) {
   return _then(SignUpInitial(
 nameValid: null == nameValid ? _self.nameValid : nameValid // ignore: cast_nullable_to_non_nullable
 as bool,nameError: freezed == nameError ? _self.nameError : nameError // ignore: cast_nullable_to_non_nullable
 as ValidationReason?,phoneError: freezed == phoneError ? _self.phoneError : phoneError // ignore: cast_nullable_to_non_nullable
-as ValidationReason?,
+as ValidationReason?,draft: freezed == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
+as ClientProfileDraft?,
   ));
 }
 
 
 }
+
+/// @nodoc
+
+
+class SignUpNoSession implements SignUpState {
+  const SignUpNoSession();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpNoSession);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SignUpState.noSession()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SignUpAlreadyComplete implements SignUpState {
+  const SignUpAlreadyComplete();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpAlreadyComplete);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SignUpState.alreadyComplete()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SignUpLeaving implements SignUpState {
+  const SignUpLeaving();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpLeaving);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SignUpState.leaving()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SignUpLeft implements SignUpState {
+  const SignUpLeft();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpLeft);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SignUpState.left()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 

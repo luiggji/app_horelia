@@ -214,10 +214,10 @@ completo entra direto (E2, E7).
 **Independent Test**: conta nova pelo código, perfil vazio, Concluir, nome e celular salvos;
 reabrir antes de concluir volta ao cadastro (E2, E3).
 
-- [ ] T061 [US3] `getProfile()` → `ClientProfileDraft` (aceita nome inválido vindo do provedor, para o erro aparecer no campo) e `saveProfile` (grava, marca "cadastro completo", sessão vai a `signedIn`) no `SupabaseProfileRepository`; `invalid_name` e `invalid_phone` do banco viram erro no campo; testes
-- [ ] T062 [US3] `SignUpViewModel` (`apps/cliente/lib/features/auth/ui/view_models/sign_up_view_model.dart`): rascunho com o nome do provedor; voltar chama `abandonSignUp()` (FR-019); depois de concluir, primeira abertura vai às permissões e ao Início, entrada no meio do caminho volta à origem sem as permissões (FR-021); evento `sign_up_completed`; `bloc_test` em todos os estados
-- [ ] T063 [P] [US3] Teste de widget em `apps/cliente/test/features/auth/ui/views/sign_up_view_test.dart`: voltar, gesto e "Concluir" travados ao salvar; nome e celular mantidos na falha; sem CPF, idade nem novidades; cadastro aberto sem sessão vai ao Entrar; já completo vai ao destino
-- [ ] T064 [US3] Reabrir o app com conta sem cadastro completo abre o cadastro (FR-019), pela marca do armazenamento seguro ou pela leitura do perfil, com teste do `entry_flow.dart` em `apps/cliente/test/app/router/`
+- [x] T061 [US3] `getProfile()` → `ClientProfileDraft` (aceita nome inválido vindo do provedor, para o erro aparecer no campo) e `saveProfile` (grava, marca "cadastro completo", sessão vai a `signedIn`) no `SupabaseProfileRepository`; `invalid_name` e `invalid_phone` do banco viram erro no campo; testes
+- [x] T062 [US3] `SignUpViewModel` (`apps/cliente/lib/features/auth/ui/view_models/sign_up_view_model.dart`): rascunho com o nome do provedor; voltar chama `abandonSignUp()` (FR-019); depois de concluir, primeira abertura vai às permissões e ao Início, entrada no meio do caminho volta à origem sem as permissões (FR-021); evento `sign_up_completed`; `bloc_test` em todos os estados
+- [x] T063 [P] [US3] Teste de widget em `apps/cliente/test/features/auth/ui/views/sign_up_view_test.dart`: voltar, gesto e "Concluir" travados ao salvar; nome e celular mantidos na falha; sem CPF, idade nem novidades; cadastro aberto sem sessão vai ao Entrar; já completo vai ao destino
+- [x] T064 [US3] Reabrir o app com conta sem cadastro completo abre o cadastro (FR-019), pela marca do armazenamento seguro ou pela leitura do perfil, com teste do `entry_flow.dart` em `apps/cliente/test/app/router/`
 - [ ] T065 [US3] E2E E3 em `apps/cliente/integration_test/e3_abandon_sign_up_test.dart`: conta nova → cadastro → voltar → Entrar sem sessão; reabrir → boas-vindas
 
 **Checkpoint**: primeira entrega usável no Android (US1 a US3).

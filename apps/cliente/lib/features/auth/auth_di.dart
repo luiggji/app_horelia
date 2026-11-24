@@ -16,5 +16,7 @@ void registerAuthFeature(GetIt getIt) {
     ..registerFactoryParam<CodeViewModel, EmailAddress, void>(
       (email, _) => CodeViewModel(getIt(), email: email, analytics: getIt()),
     )
-    ..registerFactory<SignUpViewModel>(() => SignUpViewModel(getIt()));
+    ..registerFactory<SignUpViewModel>(
+      () => SignUpViewModel(getIt(), getIt(), analytics: getIt()),
+    );
 }

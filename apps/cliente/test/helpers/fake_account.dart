@@ -39,6 +39,9 @@ class FakeAccountMemory {
   SignInMethod? lastMethod;
   String? email;
   ClientProfile? profile;
+
+  /// Signed in, with the sign-up still to fill.
+  bool signUpOpen = false;
 }
 
 /// [AuthRepository] of the demonstration (spec 002): nothing leaves the
@@ -52,6 +55,8 @@ class FakeAuthRepository implements AuthRepository {
   FakeAccountMemory get _account => _demo.memory(FakeAccountMemory.new);
 
   AuthSession get _session => switch (_demo.session.value) {
+    DemoSession.none ||
+    DemoSession.guest when _account.signUpOpen => AuthSession.needsProfile,
     DemoSession.none => AuthSession.none,
     DemoSession.guest => AuthSession.guest,
     DemoSession.signedIn => AuthSession.signedIn,
@@ -84,6 +89,7 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<Result<void>> abandonSignUp() async {
+    _account.signUpOpen = false;
     _demo.session.value = DemoSession.none;
     return const Success(null);
   }
@@ -131,7 +137,10 @@ class FakeAuthRepository implements AuthRepository {
   /// Signed in when the profile already exists; otherwise the sign-up comes
   /// next.
   SignInOutcome _completeSignIn() {
-    if (_account.profile == null) return SignInOutcome.needsProfile;
+    if (_account.profile == null) {
+      _account.signUpOpen = true;
+      return SignInOutcome.needsProfile;
+    }
     _demo.session.value = DemoSession.signedIn;
     return SignInOutcome.signedIn;
   }
@@ -169,7 +178,9 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<Result<ClientProfile>> saveProfile(ClientProfile profile) =>
       _demo.respond(() {
-        _account.profile = profile;
+        _account
+          ..profile = profile
+          ..signUpOpen = false;
         _demo
           ..accountProfile = profile
           ..session.value = DemoSession.signedIn;

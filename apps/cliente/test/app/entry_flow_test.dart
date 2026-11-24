@@ -172,4 +172,31 @@ void main() {
 
     expect(find.byType(PlaceView), findsOneWidget);
   });
+
+  testWidgets('reopening with the sign-up open goes back to the sign-up, '
+      'and leaving it ends the session (FR-019)', (tester) async {
+    // An account signed in before the app closed, without the sign-up done.
+    demo().memory(FakeAccountMemory.new).signUpOpen = true;
+    final router = createRouter();
+    addTearDown(router.dispose);
+    await tester.binding.setSurfaceSize(
+      const Size(HoreliaSizes.screenWidth, HoreliaSizes.screenHeight),
+    );
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: HoreliaClienteApp(flavor: AppFlavor.dev, router: router),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    await settle(tester);
+    expect(find.byType(SignUpView), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel(l10n.back));
+    await settle(tester);
+
+    expect(find.byType(SignInView), findsOneWidget);
+    expect(demo().memory(FakeAccountMemory.new).signUpOpen, isFalse);
+  });
 }
