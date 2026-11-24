@@ -822,6 +822,15 @@
   "page": "v2A",
   "is_interactive": true
  },
+  "V2-CLI-03-Entrar-final-F3.dc.html": {
+  "x": 5120,
+  "y": 10264,
+  "w": 390,
+  "h": 844,
+  "title": "CLI-03 Entrar · final · nome na folha · foto 3 · entrada-3.jpg",
+  "page": "v2A",
+  "is_interactive": true
+ },
   "V2-CLI-03-Entrar-final-F1.dc.html": {
   "x": 4180,
   "y": 10264,
@@ -1282,6 +1291,7 @@
   "V2-CLI-03-Entrar-final-R2.dc.html",
   "V2-CLI-03-Entrar-final-F1.dc.html",
   "V2-CLI-03-Entrar-final-F2.dc.html",
+  "V2-CLI-03-Entrar-final-F3.dc.html",
   "V2-CLI-04-Codigo.dc.html",
   "V2-CLI-04-Codigo-erro.dc.html",
   "V2-CLI-05-Cadastro.dc.html",
