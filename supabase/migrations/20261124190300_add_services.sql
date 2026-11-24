@@ -38,10 +38,10 @@ create table public.services (
     to_tsvector('pg_catalog.portuguese'::regconfig, coalesce(private.search_doc(name), ''))
   ) stored,
   is_vetoed boolean generated always as (
-    private.is_vetoed_query(private.search_doc(name))
-    or private.is_vetoed_query(private.search_doc(description))
-    or private.is_vetoed_query(private.search_doc(preparation_note))
-    or private.is_vetoed_query(private.search_doc(options_title))
+    private.is_vetoed_text(name)
+    or private.is_vetoed_text(description)
+    or private.is_vetoed_text(preparation_note)
+    or private.is_vetoed_text(options_title)
   ) stored,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -87,7 +87,7 @@ create table public.service_variants (
   import_key text,
   -- A variant that leaves the service is soft deleted: spec 005 points at it.
   deleted_at timestamptz,
-  is_vetoed boolean generated always as (private.is_vetoed_query(private.search_doc(name))) stored,
+  is_vetoed boolean generated always as (private.is_vetoed_text(name)) stored,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint service_variants_service_fkey foreign key (establishment_id, service_id)
@@ -115,7 +115,7 @@ create table public.service_addons (
   position int not null,
   import_key text,
   deleted_at timestamptz,
-  is_vetoed boolean generated always as (private.is_vetoed_query(private.search_doc(name))) stored,
+  is_vetoed boolean generated always as (private.is_vetoed_text(name)) stored,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint service_addons_service_fkey foreign key (establishment_id, service_id)
@@ -368,10 +368,10 @@ begin
   if exists (
     select 1
     from unnest(array[v_name, v_description, v_preparation, v_options_title]) as t (v)
-    where private.is_vetoed_query(private.search_doc(t.v))
+    where private.is_vetoed_text(t.v)
   ) or exists (
     select 1 from jsonb_array_elements(v_variants || v_addons) as e
-    where private.is_vetoed_query(private.search_doc(e ->> 'name'))
+    where private.is_vetoed_text(e ->> 'name')
   ) then
     raise exception 'vetoed_term';
   end if;

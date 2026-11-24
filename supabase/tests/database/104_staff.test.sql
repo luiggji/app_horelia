@@ -4,7 +4,7 @@
 -- two.
 begin;
 
-select plan(26);
+select plan(30);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '14000000-0000-4000-8000-0000000000a1');
 select tests.create_user('mia@a.test', 'Mia Gerente', '14000000-0000-4000-8000-0000000000a2');
@@ -167,6 +167,29 @@ select tests.act_as('14000000-0000-4000-8000-0000000000a1');
 select throws_ok(
   $$ update public.staff_members set display_name = 'Mudou' $$,
   '42501', null, 'nobody edits a record directly'
+);
+
+-- No harmonization nor injectable term in the public profile of a
+-- professional (FR-001; security re-check, finding D).
+select tests.act_as('14000000-0000-4000-8000-0000000000a3');
+select throws_ok(
+  $$ select public.update_staff_profile('14000000-0000-4000-8000-00000000f0a1', '{"role_short": "Harmonização facial"}') $$,
+  'P0001', 'vetoed_term', 'the professional cannot call herself what Horélia does not offer'
+);
+select is(
+  tests.error_detail($$ select public.update_staff_profile('14000000-0000-4000-8000-00000000f0a1', '{"bio": "Faço b.o.t.o.x e preenchimento"}') $$),
+  'bio', 'the refusal names the field'
+);
+select tests.act_as('14000000-0000-4000-8000-0000000000a1');
+select throws_ok(
+  $$ select public.save_staff_member('14000000-0000-4000-8000-0000000000e1',
+       '{"display_name": "Nova", "role_long": "Especialista em hamonizacao"}') $$,
+  'P0001', 'vetoed_term', 'nor does the owner, misspelled'
+);
+select lives_ok(
+  $$ select public.update_staff_profile('14000000-0000-4000-8000-00000000f0a1',
+       '{"role_short": "Visagista", "bio": "Cortes que harmonizam com o rosto; botox capilar e peeling enzimático."}') $$,
+  'a profile in the words of the salon is accepted'
 );
 
 select * from finish();

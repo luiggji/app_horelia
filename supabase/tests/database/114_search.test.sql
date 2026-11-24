@@ -9,7 +9,7 @@
 -- only a service on evaluation.
 begin;
 
-select plan(68);
+select plan(69);
 
 -- Only the salons of this scenario in the search: the ones of seed.sql (if
 -- loaded) leave it for this transaction.
@@ -136,6 +136,8 @@ select is(tests.total114('preenchimento labial'), 0, 'preenchimento labial finds
 select is(tests.total114('toxina'), 0, 'toxina finds nothing');
 select is(tests.total114('harmonisacao') + tests.total114('botoks') + tests.total114('prenchimento'), 0,
   'nor do their misspellings (security review, finding 6)');
+select is(tests.total114('hamonizacao') + tests.total114('b.o.t.o.x') + tests.total114('preeenchimento'), 0,
+  'nor the spellings of the re-check (finding D)');
 
 -- The text narrows: a word that matches nothing leaves the salon out.
 select ok(not tests.found114('manicure', array[5]), 'manicure does not bring the pedicure salon');

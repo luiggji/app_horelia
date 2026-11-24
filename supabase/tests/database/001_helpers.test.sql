@@ -421,6 +421,24 @@ begin
 end;
 $$;
 
+-- The message (the code of a business rule) of the error a statement
+-- raises, or null if it raises none.
+create or replace function tests.error_message(p_sql text)
+returns text
+language plpgsql
+as $$
+declare
+  v_message text;
+begin
+  execute p_sql;
+  return null;
+exception
+  when others then
+    get stacked diagnostics v_message = message_text;
+    return v_message;
+end;
+$$;
+
 -- The DETAIL of the error a statement raises, or null if it raises none.
 create or replace function tests.error_detail(p_sql text)
 returns text

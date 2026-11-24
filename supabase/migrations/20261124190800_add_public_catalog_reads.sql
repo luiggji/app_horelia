@@ -692,7 +692,7 @@ begin
   v_ref := coalesce(v_client, v_city.center);
 
   if v_query is not null then
-    if private.is_vetoed_query(v_query) then
+    if private.is_vetoed_text(p_query) then
       return jsonb_build_object(
         'places', '[]'::jsonb, 'total', 0, 'city', private.city_json(v_city),
         'location_known', v_known, 'alternatives', '[]'::jsonb
@@ -912,7 +912,7 @@ declare
 begin
   perform private.check_public_input(p_query, p_latitude, p_longitude);
   v_query := private.search_doc(p_query);
-  if v_query is null or char_length(v_query) < 2 or private.is_vetoed_query(v_query) then
+  if v_query is null or char_length(v_query) < 2 or private.is_vetoed_text(p_query) then
     return jsonb_build_object('service_types', '[]'::jsonb, 'places', '[]'::jsonb);
   end if;
   if v_known then

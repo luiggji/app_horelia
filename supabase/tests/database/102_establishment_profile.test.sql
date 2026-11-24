@@ -2,7 +2,7 @@
 -- order of its categories (FR-011) and the reference cities (Q10a).
 begin;
 
-select plan(26);
+select plan(30);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '12000000-0000-4000-8000-0000000000a1');
 select tests.create_user('mia@a.test', 'Mia Gerente', '12000000-0000-4000-8000-0000000000a2');
@@ -138,6 +138,29 @@ select throws_ok(
   $$ insert into public.establishment_niches (establishment_id, niche_id, position)
      select '12000000-0000-4000-8000-0000000000e1', id, 9 from public.niches where code = 'cilios' $$,
   '42501', null, 'nobody writes the order directly'
+);
+
+-- No harmonization nor injectable term in the description or the phrase
+-- of the salon (FR-001; security re-check, finding D).
+select tests.act_as('12000000-0000-4000-8000-0000000000a1');
+select throws_ok(
+  $$ update public.establishments set description = 'Botox e harmonização facial' where id = '12000000-0000-4000-8000-0000000000e1' $$,
+  'P0001', 'vetoed_term', 'a vetoed term in the description is refused'
+);
+select is(
+  tests.error_detail($$ update public.establishments set tagline = 'Preeenchimento labial' where id = '12000000-0000-4000-8000-0000000000e1' $$),
+  'tagline', 'so is one in the phrase, naming the field'
+);
+select is(
+  tests.affected($$ update public.establishments set tagline = 'Beleza que harmoniza com você'
+    where id = '12000000-0000-4000-8000-0000000000e1' $$),
+  1, 'a phrase in the words of the salon is accepted'
+);
+select tests.act_as_postgres();
+update public.establishments set description = 'Botox e harmonização facial' where false;
+select lives_ok(
+  $$ update public.establishments set listed = listed where id = '12000000-0000-4000-8000-0000000000e1' $$,
+  'and a change elsewhere in the row does not check the texts again'
 );
 
 -- Cities.

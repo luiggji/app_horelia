@@ -157,10 +157,17 @@ contém (lista de termos vetados no fim).
     Consultoria de estilo (closet, guarda-roupa); Personal shopper; Outro.
 
 Fora de propósito: bronzeamento em câmara (proibido pela Anvisa desde 2009) não entra.
-Termos vetados, que a importação aponta ao admin (aviso, não recusa: o admin decide se
-tira do ar, US-021 cenário 10): harmonização, botox (fora de "botox capilar"),
-preenchimento, toxina, bioestimulador, fios de PDO, lipo enzimática, intradermoterapia,
-enzimas, PMMA, skinbooster.
+Termos vetados: harmonização, botox (fora de "botox capilar"), preenchimento, toxina,
+bioestimulador, fios de PDO, lipo enzimática, intradermoterapia, enzimas, PMMA,
+skinbooster. Desde a revisão de segurança (achado 6), a gravação recusa com `vetoed_term`
+o serviço, a opção e o adicional que os trazem, e desde a nova revisão (achado D) também a
+especialidade e a apresentação da profissional e a descrição e a frase do salão; a busca
+por eles não acha nada. A leitura (`private.is_vetoed_text`) passa por cima de acento,
+maiúscula, dígito no lugar de letra (`b0t0x`), sinal dentro da palavra (`b.o.t.o.x`),
+letras soltas (`b o t o x`) e letra repetida (`preeenchimento`), e recusa, com cuidado,
+palavra de oito letras ou mais a uma letra dos termos longos (`hamonizacao`,
+`armonização`). Harmonização vale só como substantivo: "harmoniza com o rosto" é como o
+visagismo fala. A moderação continua sendo a última barreira (US-021, cenário 10).
 
 ## Salão: o que esta spec acrescenta
 

@@ -381,3 +381,15 @@ A revisão de `b508e43` deixou cinco achados no banco, corrigidos nas próprias 
   do ar. Na importação, o código de uma foto tirada do ar ganha foto nova com outro arquivo
   e `taken_down` com o mesmo arquivo de origem; `admin_get_import_state` diz qual é a foto
   de cada código. Testes em `112` e `116`.
+- **D. Termos vetados**: `private.is_vetoed_text` substitui `is_vetoed_query` e lê o texto
+  cru (acento, maiúscula, dígito por letra, sinal dentro da palavra, letras soltas e letra
+  repetida), com uma conferência conservadora de uma letra de distância só para os termos
+  longos e palavras de oito letras ou mais. "Harmonização" passou a valer só como
+  substantivo (`harmoni[sz]ac`): o verbo "harmoniza" é como o visagismo fala e era recusado.
+  "Preenchimento" continua vetado em qualquer contexto, como manda a lista de
+  [data-model.md](data-model.md) (sem exceção para sobrancelha): "preenchimento de
+  sobrancelha" é recusado e fica como pergunta ao dono. Vale também para especialidade e
+  apresentação da profissional (trigger em `staff_members`) e para descrição e frase do
+  salão (trigger de validação de `establishments`). Testes em `100` (nenhum nome ou
+  sinônimo da lista aprovada é recusado; palavras comuns de beleza passam), `102`, `103`,
+  `104` e `114`.

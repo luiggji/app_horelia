@@ -82,21 +82,107 @@ as $$
 $$;
 
 -- Harmonization and injectables are out of Horélia (FR-001), whatever the
--- spelling: the search finds nothing for them and a service cannot be saved
--- with them (security review, finding 6). "botox capilar" is a hair
--- treatment of the approved list.
-create function private.is_vetoed_query(p_doc text)
+-- spelling: the search finds nothing for them, and no service, variant,
+-- add-on, professional's profile or salon's description and phrase is saved
+-- with them (vetoed_term; security review, finding 6; re-check, finding D).
+-- Moderation stays the backstop.
+--
+-- The text the veto reads: lower case without accents; the digits and
+-- signs that stand for letters read as letters (b0t0x); the signs inside a
+-- word dropped (b.o.t.o.x, bo-tox); any other sign a space; letters spelt
+-- one by one joined (b o t o x); and a repeated letter read once
+-- (preeenchimento, bottox), so the terms below are written that way too.
+create function private.veto_fold(p_value text)
+returns text
+language sql
+immutable
+parallel safe
+set search_path = ''
+as $$
+  select nullif(btrim(
+    regexp_replace(
+      regexp_replace(
+        regexp_replace(
+          regexp_replace(
+            translate(
+              lower(extensions.unaccent('extensions.unaccent'::regdictionary, coalesce(p_value, ''))),
+              '01345@$7', 'oieasast'
+            ),
+            '([a-z])[._*''`^~|-]+(?=[a-z])', '\1', 'g'
+          ),
+          '[^a-z]+', ' ', 'g'
+        ),
+        '\m([a-z]) (?=[a-z]\M)', '\1', 'g'
+      ),
+      '([a-z])\1+', '\1', 'g'
+    )
+  ), '');
+$$;
+
+-- Whether two words are at most one letter apart: one letter more, less,
+-- swapped for another or traded with its neighbor.
+create function private.within_one_edit(p_a text, p_b text)
+returns boolean
+language plpgsql
+immutable
+parallel safe
+set search_path = ''
+as $$
+declare
+  v_la int := char_length(p_a);
+  v_lb int := char_length(p_b);
+  v_i int := 1;
+begin
+  if p_a is null or p_b is null or abs(v_la - v_lb) > 1 then
+    return false;
+  end if;
+  while v_i <= least(v_la, v_lb) and substr(p_a, v_i, 1) = substr(p_b, v_i, 1) loop
+    v_i := v_i + 1;
+  end loop;
+  if v_i > least(v_la, v_lb) then
+    return true;
+  end if;
+  if v_la = v_lb then
+    return substr(p_a, v_i + 1) = substr(p_b, v_i + 1)
+      or (substr(p_a, v_i, 1) = substr(p_b, v_i + 1, 1)
+        and substr(p_a, v_i + 1, 1) = substr(p_b, v_i, 1)
+        and substr(p_a, v_i + 2) = substr(p_b, v_i + 2));
+  elsif v_la > v_lb then
+    return substr(p_a, v_i + 1) = substr(p_b, v_i);
+  end if;
+  return substr(p_a, v_i) = substr(p_b, v_i + 1);
+end;
+$$;
+
+-- The vetoed terms of data-model.md (harmonização, botox, preenchimento,
+-- toxina, bioestimulador, fios de PDO, lipo enzimática, intradermoterapia,
+-- enzimas, PMMA, skinbooster) inside any word, and, conservatively, a word
+-- of eight letters or more one letter away from the long ones (hamonizacao,
+-- armonização, preenchimeto). "botox capilar" is a hair treatment of the
+-- approved list. Harmonization is the noun only: "harmoniza com o rosto"
+-- is how visagismo talks, and the verb passes.
+create function private.is_vetoed_text(p_value text)
 returns boolean
 language sql
 immutable
 parallel safe
 set search_path = ''
 as $$
-  select coalesce(
-    replace(p_doc, 'botox capilar', '') ~
-      '(harmoni[sz]a|botox|boto[ck]s|pre{1,2}nchiment|toxina|bioestimulador|\mpdo\M|lipo ?enzimatica|intradermoterapia|\menzimas?\M|pmma|skin ?booster)',
-    false
-  );
+  select coalesce((
+    select x.doc ~ '(harmoni[sz]ac|botox|boto[ck]s|prenchiment|toxina|bioestimulador|\mpdo\M|lipo ?enzimatica|intradermoterapia|\menzimas?\M|\mpma\M|skin ?boster)'
+      or exists (
+        select 1
+        from regexp_split_to_table(x.doc, ' ') as w (word)
+        join unnest(array[
+          'harmonizacao', 'harmonizacoes', 'prenchimento', 'prenchimentos', 'bioestimulador',
+          'bioestimuladores', 'intradermoterapia', 'lipoenzimatica', 'skinboster'
+        ]) as t (term)
+          on char_length(w.word) >= 8 and abs(char_length(w.word) - char_length(t.term)) <= 1
+        where private.within_one_edit(w.word, t.term)
+      )
+    from (select regexp_replace(private.veto_fold(p_value), 'botox ?capilar', ' ', 'g') as doc) x
+    where x.doc is not null
+  ), false);
 $$;
 
 -- ---------------------------------------------------------------------------

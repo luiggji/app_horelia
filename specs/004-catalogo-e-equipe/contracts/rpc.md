@@ -90,15 +90,15 @@ perfil por aqui).
 - **Faz**: cria ou atualiza `display_name`, `role_short`, `role_long`, `bio`,
   `position`. Profissional nova nasce ativa (conta para o limite) e com a jornada igual
   ao horário do salão.
-- **Erros**: `invalid_display_name`, `text_too_long`, `staff_limit_reached` (o `detail`
-  traz o código do plano seguinte, ou nada no Jardim).
+- **Erros**: `invalid_display_name`, `text_too_long`, `vetoed_term`, `staff_limit_reached`
+  (o `detail` traz o código do plano seguinte, ou nada no Jardim).
 
 ### `update_staff_profile(p_staff_member_id uuid, p_profile jsonb)`
 
 - **Quem**: a dona, ou a própria profissional com login (Q5c).
 - **Faz**: muda só `role_short`, `role_long` e `bio`. Sem aprovação da dona. Vale a última
   gravação (caso de borda da spec).
-- **Erros**: `text_too_long`.
+- **Erros**: `text_too_long`, `vetoed_term` (o `detail` diz o campo).
 
 ### `set_staff_member_active(p_staff_member_id uuid, p_active boolean)`
 
@@ -247,7 +247,8 @@ os caminhos para quem chamou tirar os arquivos do Storage.
 A dona grava `description`, `instagram_handle`, `amenities`, `payment_methods`,
 `goes_to_client` e `initials` direto em `establishments`, como os dados comuns da spec 001.
 O trigger de validação recusa com `invalid_description`, `invalid_instagram`,
-`invalid_initials`. `logo_path` e `cover_path` deixam de aceitar escrita direta: passam
+`invalid_initials` e `vetoed_term` (descrição e frase, com o campo no `detail`, conferidas
+quando mudam). `logo_path` e `cover_path` deixam de aceitar escrita direta: passam
 pelas fotos.
 
 ## Admin: moderação (FR-036)
@@ -331,7 +332,7 @@ Negócios.
 | `plan_not_found`, `invalid_limit` | planos |
 | `import_invalid`, `owner_account_not_found`, `owner_account_not_eligible`, `establishment_not_imported` | importação ([import.md](import.md)) |
 | `location_required`, `invalid_filter` | busca ([public-read.md](public-read.md)) |
-| `vetoed_term` | nome, descrição, aviso, pergunta das opções, opção ou adicional com termo de harmonização ou injetável, com erro de grafia ou não; "botox capilar" passa (revisão de segurança, achado 6) |
+| `vetoed_term` | nome, descrição, aviso, pergunta das opções, opção ou adicional do serviço; especialidade, especialidade longa ou apresentação da profissional; descrição ou frase do salão, com termo de harmonização ou injetável, com erro de grafia ou não (o `detail` diz o campo, fora do serviço). "botox capilar" passa, e "harmoniza" (verbo, como o visagismo fala) também; "preenchimento" é vetado em qualquer contexto, sobrancelha inclusive (revisão de segurança, achado 6; nova revisão, achado D) |
 | `taken_down` | excluir um serviço ou apagar uma foto que o admin tirou do ar (achado 5); na importação, mandar o arquivo de origem de uma foto tirada do ar com outro nome (achado C) |
 | `photo_authorization_immutable` | mudar ou apagar uma declaração de autorização (achado 7) |
 | `title_required`, `service_type_not_found`, `holiday_not_found`, `invalid_document` | foto do portfólio sem título; importação (notas de [tasks.md](../tasks.md)) |

@@ -3,7 +3,7 @@
 -- the owner writes, through the functions.
 begin;
 
-select plan(49);
+select plan(51);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '13000000-0000-4000-8000-0000000000a1');
 select tests.create_user('mia@a.test', 'Mia Gerente', '13000000-0000-4000-8000-0000000000a2');
@@ -170,6 +170,20 @@ select lives_ok(
     tests.doc103('{"name": "Botox capilar", "service_type_id": "' || tests.type_id('visagismo-outro') || '"}')),
   '"Botox capilar" is a hair treatment and is accepted'
 );
+-- The spellings that slipped through before (security re-check, finding D).
+select is(
+  (select array_agg(n order by n) from unnest(array['Hamonizacao facial', 'Armonização facial', 'B.o.t.o.x labial', 'Preeenchimento labial']) as n
+   where tests.error_message(format('select public.save_service(%L, %L)', '13000000-0000-4000-8000-0000000000e1',
+     tests.doc103(jsonb_build_object('name', n, 'service_type_id', tests.type_id('estetica-facial-outro'))))) is distinct from 'vetoed_term'),
+  null,
+  'misspelled, spaced and doubled terms are refused too'
+);
+select lives_ok(
+  format('select public.save_service(%L, %L)', '13000000-0000-4000-8000-0000000000e1',
+    tests.doc103(jsonb_build_object('name', 'Visagismo completo', 'service_type_id', tests.type_id('visagismo-visagismo'),
+      'description', 'Um corte que harmoniza com o seu rosto, com peeling enzimático no couro cabeludo'))),
+  'a description that harmonizes with the face is accepted'
+);
 
 -- Variants and add-ons (scenarios 4 to 6).
 select throws_ok(
@@ -288,7 +302,7 @@ select throws_ok(
 );
 select is(
   (select count(*)::int from public.services where establishment_id = '13000000-0000-4000-8000-0000000000e1'),
-  6,
+  7,
   'the professional reads the services of her salon, deleted included'
 );
 

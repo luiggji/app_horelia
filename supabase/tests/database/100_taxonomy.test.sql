@@ -3,7 +3,7 @@
 -- of each niche, no vetoed term anywhere, and only the admin changes them.
 begin;
 
-select plan(24);
+select plan(28);
 
 select tests.create_user('adm@horelia.test', 'Admin', '10000000-0000-4000-8000-0000000000a1');
 select tests.create_user('ana@a.test', 'Ana Dona', '10000000-0000-4000-8000-0000000000a2');
@@ -65,6 +65,44 @@ select is_empty(
      where replace(x.term, 'botox capilar', '') ~
        '(harmoniza|botox|preenchimento|toxina|bioestimulador|fios de pdo|lipo enzimatica|intradermoterapia|enzimas|pmma|skinbooster)' $$,
   'no vetoed term exists in niches, types or synonyms'
+);
+select is_empty(
+  $$ select x.term from (
+       select name as term from public.niches
+       union all select name from public.service_types
+       union all select s from public.service_types, unnest(synonyms) as s
+     ) x
+     where private.is_vetoed_text(x.term) $$,
+  'and the veto refuses none of the approved names and synonyms (no false refusal)'
+);
+
+-- The veto reads past spellings (security re-check, finding D): signs and
+-- digits inside a word, letters one by one, repeated letters, and one
+-- letter away from the long terms.
+select is(
+  (select array_agg(v order by v) from unnest(array[
+    'Harmonização facial', 'Hamonizacao facial', 'Armonização facial', 'Harmonisação', 'B.o.t.o.x labial',
+    'bo-tox', 'b o t o x', 'b0t0x', 'Bótox', 'Bottox', 'Preeenchimento labial', 'Preenchimeto', 'Prenchimento',
+    'Toxina botulínica', 'Skin booster', 'Skinbooster', 'Fios de PDO', 'PMMA', 'Lipo enzimática',
+    'Intradermoterapia', 'Bioestimulador de colágeno', 'Enzimas para gordura localizada'
+  ]) as v where not private.is_vetoed_text(v)),
+  null,
+  'every vetoed spelling is refused'
+);
+select is(
+  (select array_agg(v order by v) from unnest(array[
+    'Botox capilar', 'BOTOX CAPILAR orgânico', 'Botox-capilar', 'Harmonia', 'Um corte que harmoniza com o seu rosto',
+    'Detox capilar', 'Peeling enzimático', 'Livre de substâncias tóxicas', 'Bioestimulação capilar',
+    'Armação de cílios', 'Drenagem linfática pós-operatória', 'Microagulhamento', 'Lash lifting',
+    'Brow lamination', 'Fio a fio', 'Pé e mão', 'Pacote 3 sessões', 'Corte + escova', 'Corte/escova',
+    'Spa dos pés', 'Escova progressiva', 'Massagem relaxante', 'Coloração pessoal'
+  ]) as v where private.is_vetoed_text(v)),
+  null,
+  'common beauty words are not refused, "botox capilar" and the verb "harmoniza" included'
+);
+select ok(
+  private.is_vetoed_text('Preenchimento de sobrancelha'),
+  '"preenchimento" stays vetoed in brows too: the list of data-model.md has no exception for it'
 );
 
 -- Visitors read nothing; any signed-in person reads both tables.

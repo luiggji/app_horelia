@@ -61,6 +61,32 @@ create trigger staff_members_guard_open
 create trigger staff_members_set_updated_at
   before update on public.staff_members
   for each row execute function private.set_updated_at();
+-- The public profile of a professional carries no harmonization nor
+-- injectable term (FR-001; security re-check, finding D), whoever writes it:
+-- the owner, the professional herself or the import. The detail names the
+-- field, as text_too_long does.
+create function private.staff_members_refuse_vetoed()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if private.is_vetoed_text(new.role_short) then
+    raise exception 'vetoed_term' using detail = 'role_short';
+  elsif private.is_vetoed_text(new.role_long) then
+    raise exception 'vetoed_term' using detail = 'role_long';
+  elsif private.is_vetoed_text(new.bio) then
+    raise exception 'vetoed_term' using detail = 'bio';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger staff_members_refuse_vetoed
+  before insert or update of role_short, role_long, bio on public.staff_members
+  for each row execute function private.staff_members_refuse_vetoed();
+
 create trigger staff_services_guard_open
   before insert or update on public.staff_services
   for each row execute function private.guard_establishment_open();

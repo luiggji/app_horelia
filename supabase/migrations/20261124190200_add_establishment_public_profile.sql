@@ -60,6 +60,16 @@ begin
   if char_length(new.description) > 300 then
     raise exception 'invalid_description';
   end if;
+  -- No harmonization nor injectable term in the description or the phrase
+  -- (FR-001; security re-check, finding D), checked when they change.
+  if (tg_op = 'INSERT' or new.description is distinct from old.description)
+    and private.is_vetoed_text(new.description) then
+    raise exception 'vetoed_term' using detail = 'description';
+  end if;
+  if (tg_op = 'INSERT' or new.tagline is distinct from old.tagline)
+    and private.is_vetoed_text(new.tagline) then
+    raise exception 'vetoed_term' using detail = 'tagline';
+  end if;
 
   new.instagram_handle := nullif(lower(btrim(ltrim(btrim(new.instagram_handle), '@'))), '');
   if new.instagram_handle is not null and (
