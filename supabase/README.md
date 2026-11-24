@@ -98,7 +98,9 @@ npx supabase db push
 ```
 
 Depois que as migrations da spec 001 chegarem à nuvem, confira no painel que
-**Project Settings → Data API → Exposed schemas** não tem `private`.
+**Project Settings → Data API → Exposed schemas** não tem `private`. Depois da spec 003,
+confira também que não tem `net` (do `pg_net`): o Supabase dá aos papéis da API acesso às
+funções dele, e uma migration não consegue tirar (o comentário da migration 14 explica).
 
 ## Primeiro admin (uma vez, o dono roda)
 

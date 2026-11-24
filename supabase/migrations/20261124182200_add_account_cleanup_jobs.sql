@@ -10,6 +10,17 @@
 
 create extension if not exists pg_net with schema extensions;
 
+-- Supabase's event trigger (grant_pg_net_access) grants usage on the `net`
+-- schema and EXECUTE on its functions to anon and authenticated, and the
+-- extension grants its queue table to PUBLIC, all with supabase_admin as
+-- the grantor. The role that applies migrations (postgres) can neither
+-- revoke grants made by supabase_admin nor act as it, so a revoke here
+-- would be a silent no-op (checked on the local stack, 24/11/2026). What
+-- keeps the API roles away is that `net` is not an exposed schema of the
+-- Data API: it must stay out of Project Settings, Data API, Exposed schemas
+-- (supabase/README.md), and no function of ours that anon or authenticated
+-- can run calls `net`.
+
 -- The wait before the next try, by attempt: 10 min, 30 min, 2 h, 6 h, then
 -- one day, with no limit (research R7).
 create function private.cleanup_backoff(p_attempts int)
