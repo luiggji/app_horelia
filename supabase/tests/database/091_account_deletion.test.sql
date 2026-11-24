@@ -4,7 +4,7 @@
 -- scenario that produces them.
 begin;
 
-select plan(75);
+select plan(80);
 
 -- ---------------------------------------------------------------------------
 -- People and establishments
@@ -136,6 +136,17 @@ select set_config('request.jwt.claims', json_build_object('amr', tests.email_cod
 select ok(private.has_recent_email_code(), 'the magiclink method counts as a code by e-mail');
 select set_config('request.jwt.claims', json_build_object('amr', tests.email_code_amr(0, 'email/signup'))::text, true);
 select ok(private.has_recent_email_code(), 'the email/signup method counts as a code by e-mail');
+-- What must not count (security review, item 12).
+select set_config('request.jwt.claims', json_build_object('amr', tests.email_code_amr(0, 'recovery'))::text, true);
+select ok(not private.has_recent_email_code(), 'a password recovery link is not a code for the deletion');
+select set_config('request.jwt.claims', json_build_object('amr', tests.email_code_amr(0, 'email_change'))::text, true);
+select ok(not private.has_recent_email_code(), 'nor an e-mail change confirmation');
+select set_config('request.jwt.claims', '{"amr": [{"method": "otp", "timestamp": "99999999999"}]}', true);
+select ok(not private.has_recent_email_code(), 'a timestamp written as text does not count');
+select set_config('request.jwt.claims', '{"amr": {"method": "otp", "timestamp": 9999999999}}', true);
+select ok(not private.has_recent_email_code(), 'an amr that is not a list does not count');
+select set_config('request.jwt.claims', '{"amr": [{"method": "otp", "timestamp": 9999999999}]}', true);
+select ok(not private.has_recent_email_code(), 'nor a code time far in the future');
 select tests.act_as_postgres();
 
 -- ---------------------------------------------------------------------------

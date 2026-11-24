@@ -417,8 +417,11 @@ as $$
     ) as a(entry)
     where jsonb_typeof(a.entry) = 'object'
       and a.entry ->> 'method' in ('otp', 'magiclink', 'email/signup')
+      and jsonb_typeof(a.entry -> 'timestamp') = 'number'
       and (a.entry ->> 'timestamp') ~ '^[0-9]{1,12}$'
-      and to_timestamp((a.entry ->> 'timestamp')::bigint) >= now() - p_max_age
+      -- Recent, and not from the future beyond a minute of clock skew.
+      and to_timestamp((a.entry ->> 'timestamp')::bigint)
+        between now() - p_max_age and now() + interval '1 minute'
   );
 $$;
 
