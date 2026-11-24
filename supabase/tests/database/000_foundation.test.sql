@@ -90,7 +90,7 @@ select is_empty(
         'has_role', 'establishment_ids_for', 'has_support_access',
         'is_platform_admin', 'is_platform_support', 'current_user_confirmed_email',
         -- Spec 004.
-        'my_staff_member_ids'
+        'my_staff_member_ids', 'can_write_catalog_media', 'can_read_catalog_media'
       )
   $$,
   'authenticated executes in private only the policy helpers'

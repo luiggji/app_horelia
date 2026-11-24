@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(84);
+select plan(90);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -634,6 +634,53 @@ select is_empty(
      union all select establishment_id from public.establishment_holiday_openings
      union all select establishment_id from public.staff_time_off $$,
   'hours and time off: a deactivated membership reads nothing'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 004: catalog_photos, photo_authorizations (the files: 111)
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+insert into public.catalog_photos (id, establishment_id, kind, staff_member_id, path, width, height, byte_size, created_by)
+values
+  ('fa000000-0000-4000-8000-0000000c00a1', 'fa000000-0000-4000-8000-00000000000a', 'gallery', null,
+    'fa000000-0000-4000-8000-00000000000a/gallery/fa000000-0000-4000-8000-0000000c00a1.jpg', 800, 600, 1000, 'f0000000-0000-4000-8000-000000000001'),
+  ('fa000000-0000-4000-8000-0000000c00b1', 'fa000000-0000-4000-8000-00000000000b', 'staff', 'fa000000-0000-4000-8000-00000000f0b1',
+    'fa000000-0000-4000-8000-00000000000b/staff/fa000000-0000-4000-8000-00000000f0b1/fa000000-0000-4000-8000-0000000c00b1.jpg', 800, 600, 1000, 'f0000000-0000-4000-8000-000000000005');
+insert into public.photo_authorizations (establishment_id, photo_id, declared_by, recorded_by, source, statement_version)
+values ('fa000000-0000-4000-8000-00000000000b', 'fa000000-0000-4000-8000-0000000c00b1', 'f0000000-0000-4000-8000-000000000005', 'f0000000-0000-4000-8000-000000000005', 'app', '2026-11');
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select results_eq(
+  $$ select establishment_id from public.catalog_photos $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'catalog_photos: the manager of A reads only A'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select throws_ok(
+  format('select public.add_photo(%L, %L)', 'fa000000-0000-4000-8000-00000000000b', jsonb_build_object(
+    'kind', 'gallery', 'path', 'fa000000-0000-4000-8000-00000000000b/gallery/fa000000-0000-4000-8000-0000000c00b2.jpg',
+    'width', 800, 'height', 600, 'byte_size', 1000)),
+  '42501', null,
+  'catalog_photos: the owner of A (professional of B) cannot publish in B'
+);
+select throws_ok(
+  $$ select public.delete_photo('fa000000-0000-4000-8000-0000000c00b1') $$,
+  '42501', null,
+  'catalog_photos: nor delete a photo of a professional of B'
+);
+select is_empty(
+  $$ select * from public.photo_authorizations $$,
+  'photo_authorizations: a professional of B does not read the statements of B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select results_eq(
+  $$ select establishment_id from public.catalog_photos $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'catalog_photos: support with access to A reads A and not B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select is_empty(
+  $$ select id from public.catalog_photos union all select id from public.photo_authorizations $$,
+  'catalog_photos, photo_authorizations: a deactivated membership reads nothing'
 );
 
 select * from finish();
