@@ -457,7 +457,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeError.
   ///
   /// In pt, this message translates to:
-  /// **'Código incorreto. Confira e tente de novo.'**
+  /// **'Código incorreto ou vencido. Confira ou peça um novo.'**
   String get codeError;
 
   /// No description provided for @codeTooManyAttempts.
@@ -3627,6 +3627,60 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{day} · {periods} · com {professional}'**
   String waitlistItemWhenWith(String day, String periods, String professional);
+
+  /// Spec 003 (FR-014): o e-mail com o código não saiu (limite de envio ou falha do serviço). Nunca dizer que foi enviado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para enviar o código agora. Tente de novo daqui a pouco ou entre com o Google.'**
+  String get signInCodeNotSent;
+
+  /// Spec 003 (FR-015): o aparelho não tem os serviços do Google, ou o build não tem o cliente do Google.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar com Google não está disponível neste aparelho. Use o código por e-mail.'**
+  String get signInGoogleUnavailable;
+
+  /// Spec 003 (FR-024): aviso único quando o servidor encerra a sessão (conta excluída, sessão revogada). O app segue como convidada.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sua sessão terminou. Entre de novo para continuar.'**
+  String get sessionEndedNotice;
+
+  /// Spec 003 (Q2, research R3): ela é a única dona ativa de um salão em análise, aprovado ou suspenso.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não dá para excluir a sua conta'**
+  String get deleteAccountRefusedTitle;
+
+  /// Spec 003: a recusa da exclusão, com os nomes dos salões.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você é a única dona de {names}. Antes, convide outra dona ou peça à Horélia para encerrar o salão.'**
+  String deleteAccountRefusedMessage(String names);
+
+  /// Spec 003 (P1): rascunhos de salão em que ela é a única dona, encerrados com a conta.
+  ///
+  /// In pt, this message translates to:
+  /// **'O cadastro de {names}, que ainda não foi enviado, será encerrado junto com a conta.'**
+  String deleteAccountDraftNotice(String names);
+
+  /// Spec 003 (FR-028): o banco pediu um código conferido há menos de 10 minutos.
+  ///
+  /// In pt, this message translates to:
+  /// **'O código venceu. Peça outro.'**
+  String get deleteConfirmCodeExpired;
+
+  /// Spec 003 (FR-037): aviso depois de pedir a cópia dos dados.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido recebido. A cópia chega no e-mail da sua conta em até 15 dias.'**
+  String get dataCopyRequested;
+
+  /// Spec 003 (R20): o navegador do app não abriu os Termos ou a Política.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir a página agora. Tente de novo.'**
+  String get legalOpenFailed;
 }
 
 class _AppLocalizationsDelegate

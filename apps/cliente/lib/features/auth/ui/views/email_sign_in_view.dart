@@ -91,7 +91,9 @@ class _EmailSignInContentState extends State<EmailSignInContent> {
                   _ => null,
                 },
                 onChanged: (_) {
-                  if (state is SignInInvalidEmail || state is SignInFailure) {
+                  if (state is SignInInvalidEmail ||
+                      state is SignInFailure ||
+                      state is SignInCodeNotSent) {
                     viewModel.reset();
                   }
                 },
@@ -109,11 +111,14 @@ class _EmailSignInContentState extends State<EmailSignInContent> {
                 const SizedBox(height: HoreliaSpacing.s12),
                 FormMessage.failure(l10n, failure),
               ],
+              if (state is SignInCodeNotSent) ...[
+                const SizedBox(height: HoreliaSpacing.s12),
+                FormMessage(message: l10n.signInCodeNotSent),
+              ],
               const SizedBox(height: HoreliaSpacing.s12),
               const Spacer(),
-              Text.rich(
-                legalSpan(context, lead: l10n.legalContinue),
-                textAlign: TextAlign.center,
+              LegalText(
+                lead: l10n.legalContinue,
                 style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
               ),
               const SizedBox(height: HoreliaSpacing.s12),

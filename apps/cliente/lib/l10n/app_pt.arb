@@ -93,7 +93,7 @@
   "codeResendIn": "Reenviar código em",
   "codeResend": "Enviar um código novo",
   "codeSpamHint": "Não achou? Confira a caixa de spam. O código é conferido assim que você digitar o último número.",
-  "codeError": "Código incorreto. Confira e tente de novo.",
+  "codeError": "Código incorreto ou vencido. Confira ou peça um novo.",
   "codeTooManyAttempts": "Muitas tentativas. Espere um pouco e tente de novo.",
   "signUpTitle": "Vamos nos conhecer",
   "signUpSubtitle": "Com esses dados, o salão sabe quem vai atender.",
@@ -2940,5 +2940,53 @@
         "type": "String"
       }
     }
+  },
+  "signInCodeNotSent": "Não deu para enviar o código agora. Tente de novo daqui a pouco ou entre com o Google.",
+  "@signInCodeNotSent": {
+    "description": "Spec 003 (FR-014): o e-mail com o código não saiu (limite de envio ou falha do serviço). Nunca dizer que foi enviado."
+  },
+  "signInGoogleUnavailable": "Entrar com Google não está disponível neste aparelho. Use o código por e-mail.",
+  "@signInGoogleUnavailable": {
+    "description": "Spec 003 (FR-015): o aparelho não tem os serviços do Google, ou o build não tem o cliente do Google."
+  },
+  "sessionEndedNotice": "A sua sessão terminou. Entre de novo para continuar.",
+  "@sessionEndedNotice": {
+    "description": "Spec 003 (FR-024): aviso único quando o servidor encerra a sessão (conta excluída, sessão revogada). O app segue como convidada."
+  },
+  "deleteAccountRefusedTitle": "Ainda não dá para excluir a sua conta",
+  "@deleteAccountRefusedTitle": {
+    "description": "Spec 003 (Q2, research R3): ela é a única dona ativa de um salão em análise, aprovado ou suspenso."
+  },
+  "deleteAccountRefusedMessage": "Você é a única dona de {names}. Antes, convide outra dona ou peça à Horélia para encerrar o salão.",
+  "@deleteAccountRefusedMessage": {
+    "description": "Spec 003: a recusa da exclusão, com os nomes dos salões.",
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "Studio Bela Flor"
+      }
+    }
+  },
+  "deleteAccountDraftNotice": "O cadastro de {names}, que ainda não foi enviado, será encerrado junto com a conta.",
+  "@deleteAccountDraftNotice": {
+    "description": "Spec 003 (P1): rascunhos de salão em que ela é a única dona, encerrados com a conta.",
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "Studio Bela Flor"
+      }
+    }
+  },
+  "deleteConfirmCodeExpired": "O código venceu. Peça outro.",
+  "@deleteConfirmCodeExpired": {
+    "description": "Spec 003 (FR-028): o banco pediu um código conferido há menos de 10 minutos."
+  },
+  "dataCopyRequested": "Pedido recebido. A cópia chega no e-mail da sua conta em até 15 dias.",
+  "@dataCopyRequested": {
+    "description": "Spec 003 (FR-037): aviso depois de pedir a cópia dos dados."
+  },
+  "legalOpenFailed": "Não deu para abrir a página agora. Tente de novo.",
+  "@legalOpenFailed": {
+    "description": "Spec 003 (R20): o navegador do app não abriu os Termos ou a Política."
   }
 }

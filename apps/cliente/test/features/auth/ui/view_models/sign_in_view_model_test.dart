@@ -10,6 +10,8 @@ import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_view_model.
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/recording_analytics.dart';
+
 class _MockAuthRepository extends Mock implements AuthRepository;
 
 void main() {
@@ -158,20 +160,134 @@ void main() {
       ],
     );
 
+    for (final (name, failure) in const <(String, AppFailure)>[
+      ('a limit on codes', ConflictFailure(code: ConflictCodes.rateLimited)),
+      ('a failure of the e-mail service', ServerFailure(code: 'smtp')),
+    ]) {
+      blocTest<SignInViewModel, SignInState>(
+        '$name says the code did not leave, never that it was sent',
+        setUp: () =>
+            when(() => auth.requestEmailCode(any()))
+                .thenAnswer((_) async => Failure(failure)),
+        build: build,
+        act: (viewModel) => viewModel.requestCode('marina@email.com'),
+        expect: () => const [
+          SignInState.loading(busy: SignInBusy.email),
+          SignInState.codeNotSent(),
+        ],
+      );
+    }
+
     blocTest<SignInViewModel, SignInState>(
-      'shows the failure to send',
-      setUp: () => when(() => auth.requestEmailCode(any())).thenAnswer(
-        (_) async =>
-            const Failure(ConflictFailure(code: ConflictCodes.rateLimited)),
-      ),
+      'no connection keeps the failure, for the e-mail to stay',
+      setUp: () =>
+          when(() => auth.requestEmailCode(any()))
+              .thenAnswer((_) async => const Failure(NetworkFailure())),
       build: build,
       act: (viewModel) => viewModel.requestCode('marina@email.com'),
       expect: () => const [
         SignInState.loading(busy: SignInBusy.email),
-        SignInState.failure(
-          failure: ConflictFailure(code: ConflictCodes.rateLimited),
-        ),
+        SignInState.failure(failure: NetworkFailure()),
       ],
+    );
+
+    test('a second tap on "Receber código" sends once', () async {
+      final answer = Completer<Result<void>>();
+      when(() => auth.requestEmailCode(any())).thenAnswer((_) => answer.future);
+      final viewModel = build();
+      addTearDown(viewModel.close);
+
+      final first = viewModel.requestCode('marina@email.com');
+      await viewModel.requestCode('marina@email.com');
+      answer.complete(const Success(null));
+      await first;
+
+      verify(() => auth.requestEmailCode(any())).called(1);
+    });
+  });
+
+  test('a second tap on Google signs in once', () async {
+    final answer = Completer<Result<SignInOutcome>>();
+    when(() => auth.signInWithGoogle()).thenAnswer((_) => answer.future);
+    final viewModel = build();
+    addTearDown(viewModel.close);
+
+    final first = viewModel.signInWithGoogle();
+    await viewModel.signInWithGoogle();
+    await viewModel.continueAsGuest();
+    answer.complete(const Success(SignInOutcome.signedIn));
+    await first;
+
+    verify(() => auth.signInWithGoogle()).called(1);
+    verifyNever(() => auth.continueAsGuest());
+  });
+
+  group('funnel events, with the method only', () {
+    late RecordingAnalytics analytics;
+
+    setUp(() => analytics = RecordingAnalytics());
+
+    SignInViewModel tracked() => SignInViewModel(auth, analytics: analytics);
+
+    test('asking for the code', () async {
+      final viewModel = tracked();
+      addTearDown(viewModel.close);
+
+      await viewModel.requestCode('marina@email.com');
+
+      expect(analytics.described, [
+        'sign_in_started {method: email_code}',
+        'sign_in_code_requested {method: email_code}',
+      ]);
+      expect(analytics.described.join(), isNot(contains('marina')));
+    });
+
+    test('a code that did not leave', () async {
+      when(() => auth.requestEmailCode(any())).thenAnswer(
+        (_) async =>
+            const Failure(ConflictFailure(code: ConflictCodes.rateLimited)),
+      );
+      final viewModel = tracked();
+      addTearDown(viewModel.close);
+
+      await viewModel.requestCode('marina@email.com');
+
+      expect(
+        analytics.described.last,
+        'sign_in_failed {method: email_code, '
+        'failure: rate_limited}',
+      );
+    });
+
+    test(
+      'Google: completed, failed, and a closed window is no failure',
+      () async {
+        final viewModel = tracked();
+        addTearDown(viewModel.close);
+
+        when(() => auth.signInWithGoogle())
+            .thenAnswer((_) async => const Success(SignInOutcome.needsProfile));
+        await viewModel.signInWithGoogle();
+        viewModel.reset();
+        when(() => auth.signInWithGoogle()).thenAnswer(
+          (_) async => const Failure(
+            ConflictFailure(code: ConflictCodes.providerUnavailable),
+          ),
+        );
+        await viewModel.signInWithGoogle();
+        viewModel.reset();
+        when(() => auth.signInWithGoogle())
+            .thenAnswer((_) async => const Success(SignInOutcome.cancelled));
+        await viewModel.signInWithGoogle();
+
+        expect(analytics.described, [
+          'sign_in_started {method: google}',
+          'sign_in_completed {method: google, account: new}',
+          'sign_in_started {method: google}',
+          'sign_in_failed {method: google, failure: provider_unavailable}',
+          'sign_in_started {method: google}',
+        ]);
+      },
     );
   });
 

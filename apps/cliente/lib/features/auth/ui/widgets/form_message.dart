@@ -55,11 +55,14 @@ class FormMessage extends StatelessWidget {
   }
 }
 
-/// The text of a failure while signing in: too many attempts has its own
-/// wording; the rest uses the general one.
+/// The text of a failure while signing in: too many attempts and a way in
+/// this device does not have get their own wording; the rest uses the
+/// general one.
 String authFailureText(AppLocalizations l10n, AppFailure failure) =>
     switch (failure) {
       ConflictFailure(code: ConflictCodes.rateLimited) =>
         l10n.codeTooManyAttempts,
+      ConflictFailure(code: ConflictCodes.providerUnavailable) =>
+        l10n.signInGoogleUnavailable,
       _ => failureMessage(l10n, failure).title,
     };

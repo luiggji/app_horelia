@@ -24,6 +24,11 @@ sealed class SignInState with _$SignInState {
     SignInMethod? lastMethod,
   }) = SignInInvalidEmail;
 
+  /// The e-mail with the code did not leave: too many codes asked, or the
+  /// e-mail service failed. Never "sent" (FR-014); Google is the way out.
+  const factory SignInState.codeNotSent({SignInMethod? lastMethod}) =
+      SignInCodeNotSent;
+
   /// Something failed (no connection, error, too many attempts).
   const factory SignInState.failure({
     required AppFailure failure,

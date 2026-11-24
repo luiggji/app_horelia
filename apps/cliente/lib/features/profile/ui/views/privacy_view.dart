@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/app/widgets/legal_pages.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/privacy_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/privacy_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_topic_view.dart';
@@ -32,6 +33,18 @@ class PrivacyContent extends StatelessWidget {
 
   void _openTopic(BuildContext context, ProfileTopic topic) =>
       unawaited(ProfileTopicRoute(topic: topic).push<void>(context));
+
+  /// The Terms and the Policy open in the browser inside the app, or "Em
+  /// breve" without an address (spec 003, R20).
+  Future<void> _openLegal(BuildContext context, LegalPage page) async {
+    final opened = await openLegalPage(context, page);
+    if (!opened && context.mounted) {
+      HToast.show(
+        context,
+        message: AppLocalizations.of(context).legalOpenFailed,
+      );
+    }
+  }
 
   Future<void> _openMarketing(BuildContext context) async {
     final viewModel = context.read<PrivacyViewModel>();
@@ -111,12 +124,11 @@ class PrivacyContent extends StatelessWidget {
               ),
               HSettingsRow(
                 title: l10n.legalPrivacy,
-                onPressed: () =>
-                    _openTopic(context, ProfileTopic.privacyPolicy),
+                onPressed: () => _openLegal(context, LegalPage.privacy),
               ),
               HSettingsRow(
                 title: l10n.legalTerms,
-                onPressed: () => _openTopic(context, ProfileTopic.terms),
+                onPressed: () => _openLegal(context, LegalPage.terms),
               ),
             ],
           ),

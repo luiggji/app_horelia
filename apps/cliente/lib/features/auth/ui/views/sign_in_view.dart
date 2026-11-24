@@ -156,13 +156,9 @@ class SignInContent extends StatelessWidget {
                   ),
                   const SizedBox(height: HoreliaSpacing.s8),
                 ],
-                Text.rich(
-                  legalSpan(
-                    context,
-                    lead: l10n.legalContinue,
-                    breakAfterLead: true,
-                  ),
-                  textAlign: TextAlign.center,
+                LegalText(
+                  lead: l10n.legalContinue,
+                  breakAfterLead: true,
                   style: HoreliaTextStyles.caption.copyWith(
                     color: colors.muted,
                   ),

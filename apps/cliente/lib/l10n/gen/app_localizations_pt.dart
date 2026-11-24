@@ -200,7 +200,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não achou? Confira a caixa de spam. O código é conferido assim que você digitar o último número.';
 
   @override
-  String get codeError => 'Código incorreto. Confira e tente de novo.';
+  String get codeError =>
+      'Código incorreto ou vencido. Confira ou peça um novo.';
 
   @override
   String get codeTooManyAttempts =>
@@ -2392,4 +2393,41 @@ class AppLocalizationsPt extends AppLocalizations {
   String waitlistItemWhenWith(String day, String periods, String professional) {
     return '$day · $periods · com $professional';
   }
+
+  @override
+  String get signInCodeNotSent =>
+      'Não deu para enviar o código agora. Tente de novo daqui a pouco ou entre com o Google.';
+
+  @override
+  String get signInGoogleUnavailable =>
+      'Entrar com Google não está disponível neste aparelho. Use o código por e-mail.';
+
+  @override
+  String get sessionEndedNotice =>
+      'A sua sessão terminou. Entre de novo para continuar.';
+
+  @override
+  String get deleteAccountRefusedTitle =>
+      'Ainda não dá para excluir a sua conta';
+
+  @override
+  String deleteAccountRefusedMessage(String names) {
+    return 'Você é a única dona de $names. Antes, convide outra dona ou peça à Horélia para encerrar o salão.';
+  }
+
+  @override
+  String deleteAccountDraftNotice(String names) {
+    return 'O cadastro de $names, que ainda não foi enviado, será encerrado junto com a conta.';
+  }
+
+  @override
+  String get deleteConfirmCodeExpired => 'O código venceu. Peça outro.';
+
+  @override
+  String get dataCopyRequested =>
+      'Pedido recebido. A cópia chega no e-mail da sua conta em até 15 dias.';
+
+  @override
+  String get legalOpenFailed =>
+      'Não deu para abrir a página agora. Tente de novo.';
 }

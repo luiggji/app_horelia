@@ -10,7 +10,9 @@ import 'package:horelia_core/horelia_core.dart';
 /// (spec 003, Q1).
 void registerAuthFeature(GetIt getIt) {
   getIt
-    ..registerFactory<SignInViewModel>(() => SignInViewModel(getIt()))
+    ..registerFactory<SignInViewModel>(
+      () => SignInViewModel(getIt(), analytics: getIt()),
+    )
     ..registerFactoryParam<CodeViewModel, EmailAddress, void>(
       (email, _) => CodeViewModel(getIt(), email: email, analytics: getIt()),
     )
