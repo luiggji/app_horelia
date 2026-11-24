@@ -334,7 +334,7 @@ O dono instalou o app no celular e pediu estes ajustes. Valem para todas as tela
 | Até a borda | o app desenha atrás das barras do sistema (`HoreliaSystemUi.light`: barras transparentes, ícones escuros, sem véu de contraste). O fundo da barra de abas vai até a borda de baixo, e o espaço abaixo dos itens é o do aparelho: barra de 3 botões, de gestos ou iPhone |
 | Abas com fonte muito grande | quando os nomes não cabem, só os ícones; o nome fica no leitor de tela e aparece ao segurar o dedo; a aba escolhida ganha um traço framboesa de 16 × 3 sob o ícone |
 | Confirmar exclusão | folha "Excluir a sua conta?" com o código de 6 dígitos enviado ao e-mail e "Sim, excluir" em vermelho; trava enquanto exclui |
-| Rodapé | o último elemento embaixo (borda do botão fixo, da folha ou os nomes das abas) fica na altura da borda que o celular reserva, nunca a menos de 16 da borda: borda 0 → 16; 16 → 16; 24 → 24; 34 → 34; 48 → 48 (`HoreliaSpacing.bottomAction(context)`). Antes eram 24 a 58. Cada aba mantém pelo menos 48 de toque |
+| Rodapé | o último elemento embaixo (borda do botão fixo, da folha ou os nomes das abas) fica na altura da borda que o celular reserva, nunca a menos de 16 da borda: borda 0 → 16; 16 → 16; 24 → 24; 34 → 34; 48 → 48 (`HoreliaSpacing.bottomAction(context)`). Antes eram 24 a 58. Cada aba mantém pelo menos 48 de toque, sempre acima da barra de 3 botões do Android: nesses celulares os nomes das abas ficam a 58 da borda, para o toque não cair nos botões do sistema |
 | Cadastro | saíram as duas caixas de marcar: "Quero receber novidades e ofertas" e "Tenho 18 anos ou mais". Não há idade mínima; o aceite dos termos é a frase da tela de entrar |
 
 ## 5e. Fluxo E da spec 002 (meus agendamentos) e o calendário
