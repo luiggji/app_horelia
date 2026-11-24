@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(22);
+select plan(23);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -90,6 +90,15 @@ select is_empty(
       )
   $$,
   'authenticated executes in private only the policy helpers'
+);
+
+-- Spec 003: the account functions of the app run only for signed-in people.
+select ok(
+  has_function_privilege('authenticated', 'public.accept_legal_terms()', 'execute')
+    and has_function_privilege('authenticated', 'public.request_data_copy()', 'execute')
+    and has_function_privilege('authenticated', 'public.get_account_deletion_summary()', 'execute')
+    and has_function_privilege('authenticated', 'public.delete_my_account()', 'execute'),
+  'the account functions of the app are granted to authenticated'
 );
 
 -- Development data (seed.sql) uses only fake contacts: reserved e-mail

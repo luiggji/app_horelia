@@ -176,13 +176,14 @@ select throws_ok(
   'a deleted account cannot edit its old profile'
 );
 
--- Deleting the account deletes the profile.
+-- Deleting the login account keeps the profile, anonymous (spec 003,
+-- migration 12; the details are in 091_account_deletion).
 select tests.act_as_postgres();
 delete from auth.users where id = 'a0000000-0000-4000-8000-000000000002';
-select is(
-  (select count(*)::int from public.profiles where id = 'a0000000-0000-4000-8000-000000000002'),
-  0,
-  'deleting the account deletes its profile'
+select ok(
+  (select full_name is null and phone_e164 is null and deleted_at is not null
+   from public.profiles where id = 'a0000000-0000-4000-8000-000000000002'),
+  'deleting the account keeps its profile, anonymous'
 );
 
 select * from finish();

@@ -4,7 +4,7 @@
 -- their cases below.
 begin;
 
-select plan(29);
+select plan(31);
 
 select tests.create_user('ana@example.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@example.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
@@ -303,6 +303,20 @@ select is(
   (select count(*)::int from public.audit_log) - current_setting('tests.audit_before')::int,
   10,
   'and nothing else'
+);
+
+-- Spec 003 (P2, research R5): the log keeps the invitee's e-mail masked.
+select results_eq(
+  $$ select new_data ->> 'email' from public.audit_log
+     where action = 'invitation.created' and new_data ->> 'channel' = 'email'
+     order by 1 $$,
+  $$ values ('e***@example.com'), ('n***@example.com') $$,
+  'invitation.created keeps the e-mail masked'
+);
+select is(
+  (select count(*)::int from public.audit_log where new_data::text like '%eva@example.com%' or new_data::text like '%nunca@example.com%'),
+  0,
+  'no invitee e-mail appears in full in the log'
 );
 
 select * from finish();
