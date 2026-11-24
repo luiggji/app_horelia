@@ -160,7 +160,8 @@ US-025 cenário 4).
 ### `admin_get_import_state(p_slug text) returns jsonb`
 
 O `id` do salão com aquele endereço, se ele nasceu por importação; e, para cada código já
-importado, o `id` e o `source_hash` das fotos. Salão com o endereço criado fora da
+importado, o `id`, o `source_hash`, o `path` e `taken_down` da foto em que a importação
+grava (a publicada, ou a tirada do ar quando não há outra). Salão com o endereço criado fora da
 importação: `establishment_not_imported` (a importação não toma um salão que a dona criou
 pelo app).
 

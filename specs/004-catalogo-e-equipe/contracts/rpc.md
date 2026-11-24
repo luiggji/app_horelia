@@ -204,6 +204,11 @@ os caminhos para quem chamou tirar os arquivos do Storage.
   a uma linha, e o arquivo de uma foto aprovada não é trocado apagando e enviando de novo.
   Na importação, a foto de um código que chega com outro arquivo é excluída (os caminhos
   voltam para apagar) e uma linha nova é gravada com o mesmo código.
+- **Foto tirada do ar fica com o admin** (achado C): a substituição pula a foto tirada do
+  ar, que continua como está (não é excluída nem volta nos caminhos a apagar), e a nova
+  entra ao lado dela; a vaga de logo, capa, foto do serviço e da profissional é só da foto
+  publicada. Na importação, o código de uma foto tirada do ar que chega com outro arquivo
+  vira foto nova; o mesmo arquivo de origem (`source_hash`) com outro nome é `taken_down`.
 - **Erros**: `invalid_media_path` (`detail`: `path_used` para um arquivo que outra foto
   já usou; `path_changed`), `photo_limit_reached`, `photo_authorization_required`,
   `portfolio_service_required`, `portfolio_service_not_done`, `text_too_long`.
@@ -250,7 +255,7 @@ pelas fotos.
 | Função | Faz | Histórico | Erros |
 |---|---|---|---|
 | `admin_take_down_photo(p_photo_id uuid, p_reason text)` | marca a foto tirada do ar; some das leituras na hora; a ferramenta move o arquivo para `catalog-held` | `moderation.taken_down` | `reason_required`, `reason_too_short`, `already_taken_down` |
-| `admin_restore_photo(p_photo_id uuid)` | devolve; a ferramenta traz o arquivo de volta | `moderation.restored` | `not_taken_down` |
+| `admin_restore_photo(p_photo_id uuid)` | devolve; a ferramenta traz o arquivo de volta. Se a dona publicou outra no lugar enquanto ela estava fora do ar (logo, capa, foto do serviço ou da profissional, ou outro arquivo do mesmo código da importação), ela volta excluída: a nova fica, e os arquivos da antiga seguem a limpeza (achado C) | `moderation.restored` | `not_taken_down` |
 | `admin_take_down_service(p_service_id uuid, p_reason text)` | marca o serviço tirado do ar; a dona não desfaz | `moderation.taken_down` | os mesmos |
 | `admin_restore_service(p_service_id uuid)` | devolve | `moderation.restored` | `not_taken_down` |
 
@@ -327,6 +332,6 @@ Negócios.
 | `import_invalid`, `owner_account_not_found`, `owner_account_not_eligible`, `establishment_not_imported` | importação ([import.md](import.md)) |
 | `location_required`, `invalid_filter` | busca ([public-read.md](public-read.md)) |
 | `vetoed_term` | nome, descrição, aviso, pergunta das opções, opção ou adicional com termo de harmonização ou injetável, com erro de grafia ou não; "botox capilar" passa (revisão de segurança, achado 6) |
-| `taken_down` | excluir um serviço ou apagar uma foto que o admin tirou do ar (achado 5) |
+| `taken_down` | excluir um serviço ou apagar uma foto que o admin tirou do ar (achado 5); na importação, mandar o arquivo de origem de uma foto tirada do ar com outro nome (achado C) |
 | `photo_authorization_immutable` | mudar ou apagar uma declaração de autorização (achado 7) |
 | `title_required`, `service_type_not_found`, `holiday_not_found`, `invalid_document` | foto do portfólio sem título; importação (notas de [tasks.md](../tasks.md)) |

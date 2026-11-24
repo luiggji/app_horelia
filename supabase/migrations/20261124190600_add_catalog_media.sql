@@ -227,9 +227,11 @@ begin
 end;
 $$;
 
--- Delete: who may write that path, and no live photo uses the file; the
--- row goes first (delete_photo), the file after. The admin is exempt, to
--- move what she took down.
+-- Delete: who may write that path, no live photo uses the file and no
+-- photo the admin took down does, deleted or not (security re-check,
+-- finding C): what she took down stays with her. The row goes first
+-- (delete_photo), the file after. The admin is exempt, to move what she
+-- took down.
 create function private.can_delete_catalog_media(p_object_name text)
 returns boolean
 language plpgsql
@@ -243,7 +245,8 @@ begin
   end if;
   return private.is_platform_admin() or not exists (
     select 1 from public.catalog_photos p
-    where p.deleted_at is null and p.path = regexp_replace(p_object_name, '\.sm\.jpg$', '.jpg')
+    where (p.deleted_at is null or p.taken_down_at is not null)
+      and p.path = regexp_replace(p_object_name, '\.sm\.jpg$', '.jpg')
   );
 end;
 $$;
@@ -344,17 +347,21 @@ create index catalog_photos_kind_position_idx
   on public.catalog_photos (establishment_id, kind, position) where deleted_at is null;
 create index catalog_photos_staff_idx on public.catalog_photos (staff_member_id) where deleted_at is null;
 create index catalog_photos_service_idx on public.catalog_photos (service_id);
+-- One live photo per code of the import, one logo, one cover, one photo per
+-- service and one per professional. A photo the admin took down stays (it
+-- is never deleted from under her) and does not hold the place: the owner
+-- publishes another, and the one taken down comes back retired if the
+-- admin restores it (admin_restore_photo; security re-check, finding C).
 create unique index catalog_photos_import_key
-  on public.catalog_photos (establishment_id, import_key) where deleted_at is null;
--- One logo, one cover, one photo per service and one per professional.
+  on public.catalog_photos (establishment_id, import_key) where deleted_at is null and taken_down_at is null;
 create unique index catalog_photos_one_logo on public.catalog_photos (establishment_id)
-  where kind = 'logo' and deleted_at is null;
+  where kind = 'logo' and deleted_at is null and taken_down_at is null;
 create unique index catalog_photos_one_cover on public.catalog_photos (establishment_id)
-  where kind = 'cover' and deleted_at is null;
+  where kind = 'cover' and deleted_at is null and taken_down_at is null;
 create unique index catalog_photos_one_per_service on public.catalog_photos (service_id)
-  where kind = 'service' and deleted_at is null;
+  where kind = 'service' and deleted_at is null and taken_down_at is null;
 create unique index catalog_photos_one_per_staff on public.catalog_photos (staff_member_id)
-  where kind = 'staff' and deleted_at is null;
+  where kind = 'staff' and deleted_at is null and taken_down_at is null;
 
 -- The statement "I have the authorization of whoever appears in this photo
 -- to publish it on Horélia" (FR-035). Never public; kept while the photo
@@ -605,7 +612,9 @@ declare
 begin
   if v_id is null and v_key is not null then
     select p.id into v_id from public.catalog_photos p
-    where p.establishment_id = p_establishment_id and p.import_key = v_key and p.deleted_at is null;
+    where p.establishment_id = p_establishment_id and p.import_key = v_key and p.deleted_at is null
+    order by p.taken_down_at is not null, p.created_at desc
+    limit 1;
     v_by_key := v_id is not null;
   end if;
   v_id := coalesce(v_id, gen_random_uuid());
@@ -691,8 +700,15 @@ begin
     if not v_by_key then
       raise exception 'invalid_media_path' using detail = 'path_changed';
     end if;
-    update public.catalog_photos set deleted_at = now() where id = v_existing.id;
-    v_replaced := v_replaced || v_existing.path || private.small_path(v_existing.path);
+    -- One the admin took down stays as it is (finding C), and its source
+    -- does not come back under another name.
+    if v_existing.taken_down_at is not null and v_existing.source_hash = p_photo ->> 'source_hash' then
+      raise exception 'taken_down';
+    end if;
+    if v_existing.taken_down_at is null then
+      update public.catalog_photos set deleted_at = now() where id = v_existing.id;
+      v_replaced := v_replaced || v_existing.path || private.small_path(v_existing.path);
+    end if;
     v_id := gen_random_uuid();
     v_existing := null;
   end if;
@@ -701,13 +717,16 @@ begin
     raise exception 'invalid_media_path' using detail = 'path_used';
   end if;
 
-  -- The photo it replaces leaves; its files come back to be deleted.
+  -- The photo it replaces leaves; its files come back to be deleted. One
+  -- the admin took down is skipped: replacing it would delete it from
+  -- under her and free its file (security re-check, finding C).
   if v_kind in ('logo', 'cover', 'service', 'staff') then
     for v_old in
       select * from public.catalog_photos p
       where p.establishment_id = p_establishment_id
         and p.kind = v_kind
         and p.deleted_at is null
+        and p.taken_down_at is null
         and p.id <> v_id
         and (v_kind in ('logo', 'cover')
           or (v_kind = 'service' and p.service_id = v_service)

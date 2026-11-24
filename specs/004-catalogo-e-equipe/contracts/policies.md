@@ -127,7 +127,7 @@ segurança, achado A).
 | Política | Papel | Operação | Regra |
 |---|---|---|---|
 | `catalog_media_insert` | `authenticated` | `insert` | `bucket_id = 'catalog-media' and private.can_upload_catalog_media(name, metadata)`: quem pode escrever o caminho (`can_write_catalog_media`, interno), um nome que nenhuma linha de `catalog_photos` usou, viva ou excluída, versão grande ou pequena, e a cota da dona com este arquivo; o admin não tem nem nome nem cota |
-| `catalog_media_delete` | `authenticated` | `delete` | `bucket_id = 'catalog-media' and private.can_delete_catalog_media(name)`: quem pode escrever o caminho, e nenhuma foto viva usa o arquivo (a linha sai primeiro, por `delete_photo`); o admin pode sempre |
+| `catalog_media_delete` | `authenticated` | `delete` | `bucket_id = 'catalog-media' and private.can_delete_catalog_media(name)`: quem pode escrever o caminho, nenhuma foto viva usa o arquivo (a linha sai primeiro, por `delete_photo`) e nenhuma foto tirada do ar usa, excluída ou não (achado C); o admin pode sempre |
 | `catalog_media_select` | `authenticated` | `select` | `bucket_id = 'catalog-media' and private.can_read_catalog_media(name)` (listar e copiar; abrir pelo endereço público não passa por aqui) |
 | `catalog_held_select`, `catalog_held_insert`, `catalog_held_delete` | `authenticated` | `select`, `insert`, `delete` | `bucket_id = 'catalog-held' and (select private.is_platform_admin())` |
 

@@ -5,7 +5,7 @@
 -- team's invitations (P8); the history as platform_admin.
 begin;
 
-select plan(43);
+select plan(47);
 
 select tests.create_user('adm@horelia.test', 'Admin', '2e100000-0000-4000-8000-0000000000a1');
 select tests.create_user('dona@import.test', 'Dona Importada', '2e100000-0000-4000-8000-0000000000a2');
@@ -395,6 +395,49 @@ select ok(
   current_setting('tests.result4')::jsonb -> 'replaced_paths'
     ? '2e100000-0000-4000-8000-0000000000e1/staff/2e100000-0000-4000-8000-00000000f002/2e100000-0000-4000-8000-0000000c0003.jpg',
   'and the old file comes back for the tool to delete'
+);
+
+-- A photo the admin took down stays as it is when the sheet brings a new
+-- file for its code (security re-check, finding C): the new file is a new
+-- photo, and nothing of the one taken down comes back to be deleted.
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select public.admin_take_down_photo(
+  (select id from public.catalog_photos where import_key = 'F01' and deleted_at is null), 'Foto de outro salão no portfólio');
+select set_config('tests.result5', public.admin_import_catalog(tests.doc116(jsonb_build_object(
+  'staff', jsonb_build_array(tests.doc116() -> 'staff' -> 0, tests.doc116() -> 'staff' -> 1 || '{"email": "iris.nova@import.test"}'),
+  'photos', jsonb_build_array(
+    tests.doc116() -> 'photos' -> 0 || jsonb_build_object('source_hash', repeat('f', 64),
+      'path', '2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0019.jpg'),
+    tests.doc116() -> 'photos' -> 1 || jsonb_build_object('source_hash', repeat('e', 64),
+      'path', '2e100000-0000-4000-8000-0000000000e1/staff/2e100000-0000-4000-8000-00000000f002/2e100000-0000-4000-8000-0000000c0013.jpg')))
+))::text, true);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select right(path, 8), deleted_at is null, taken_down_at is not null from public.catalog_photos
+     where import_key = 'F01' and deleted_at is null order by path $$,
+  $$ values ('0009.jpg', true, true), ('0019.jpg', true, false) $$,
+  'the photo taken down stays with the admin and the new file is a new photo'
+);
+select is(
+  jsonb_array_length(current_setting('tests.result5')::jsonb -> 'replaced_paths'),
+  0, 'and no file of the photo taken down comes back to be deleted'
+);
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select is(
+  public.admin_get_import_state('teste-bela') -> 'photos' -> 'F01' ->> 'path',
+  '2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0019.jpg',
+  'the state of the import gives the live photo of the code'
+);
+select public.admin_take_down_photo(
+  (select id from public.catalog_photos where import_key = 'F02' and deleted_at is null), 'Rosto de cliente sem autorização');
+select ok(
+  tests.error_detail(format('select public.admin_import_catalog(%L)', tests.doc116(jsonb_build_object(
+    'staff', jsonb_build_array(tests.doc116() -> 'staff' -> 0, tests.doc116() -> 'staff' -> 1 || '{"email": "iris.nova@import.test"}'),
+    'photos', jsonb_build_array(
+      tests.doc116() -> 'photos' -> 1 || jsonb_build_object('source_hash', repeat('e', 64),
+        'path', '2e100000-0000-4000-8000-0000000000e1/staff/2e100000-0000-4000-8000-00000000f002/2e100000-0000-4000-8000-0000000c0023.jpg')))
+  )))::jsonb @> '[{"sheet": "Fotos", "row": 3, "code": "taken_down"}]'::jsonb,
+  'the source of a photo taken down does not come back under another name'
 );
 
 select * from finish();

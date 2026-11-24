@@ -374,3 +374,10 @@ A revisão de `b508e43` deixou cinco achados no banco, corrigidos nas próprias 
   outro arquivo para a mesma foto é `invalid_media_path` com `path_changed`; na importação,
   a foto do código é excluída e uma linha nova entra. Uma declaração de autorização por
   foto. Testes em `110` e `116`.
+- **C. Foto tirada do ar fica com o admin**: a substituição de logo, capa, foto do serviço
+  e da profissional pula a tirada do ar (os índices de "uma só" contam só as publicadas),
+  a dona não apaga o arquivo de nenhuma foto tirada do ar, excluída ou não, e
+  `admin_restore_photo` devolve excluída a foto que foi substituída enquanto estava fora
+  do ar. Na importação, o código de uma foto tirada do ar ganha foto nova com outro arquivo
+  e `taken_down` com o mesmo arquivo de origem; `admin_get_import_state` diz qual é a foto
+  de cada código. Testes em `112` e `116`.

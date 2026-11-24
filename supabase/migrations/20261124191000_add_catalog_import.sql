@@ -155,10 +155,17 @@ begin
       select jsonb_object_agg(m.import_key, m.id) from public.staff_members m
       where m.establishment_id = v_establishment and m.import_key is not null
     ), '{}'::jsonb),
+    -- The photo of each code that the import writes on: the live one, or
+    -- the one the admin took down (finding C), flagged.
     'photos', coalesce((
-      select jsonb_object_agg(p.import_key, jsonb_build_object('id', p.id, 'source_hash', p.source_hash, 'path', p.path))
-      from public.catalog_photos p
-      where p.establishment_id = v_establishment and p.import_key is not null and p.deleted_at is null
+      select jsonb_object_agg(x.import_key, jsonb_build_object(
+        'id', x.id, 'source_hash', x.source_hash, 'path', x.path, 'taken_down', x.taken_down_at is not null))
+      from (
+        select distinct on (p.import_key) p.import_key, p.id, p.source_hash, p.path, p.taken_down_at
+        from public.catalog_photos p
+        where p.establishment_id = v_establishment and p.import_key is not null and p.deleted_at is null
+        order by p.import_key, p.taken_down_at is not null, p.created_at desc
+      ) x
     ), '{}'::jsonb)
   );
 end;

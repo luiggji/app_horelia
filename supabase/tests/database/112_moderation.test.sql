@@ -3,7 +3,7 @@
 -- and cannot undo; each action is logged once.
 begin;
 
-select plan(20);
+select plan(28);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1c100000-0000-4000-8000-0000000000a1');
 select tests.create_user('adm@horelia.test', 'Admin', '1c100000-0000-4000-8000-0000000000a2');
@@ -115,6 +115,62 @@ select results_eq(
        ('services', 'moderation.taken_down', 'platform_admin', 'Injetável fora do escopo da Horélia'),
        ('services', 'moderation.restored', 'platform_admin', null) $$,
   'each moderation action is logged once, by the admin, with the reason'
+);
+
+-- A photo taken down is never replaced from under the admin (security
+-- re-check, finding C): a new logo leaves it as it is, its files stay, and
+-- restoring it afterwards brings it back retired.
+select tests.act_as('1c100000-0000-4000-8000-0000000000a2');
+select public.admin_take_down_photo('1c100000-0000-4000-8000-0000000c0001', 'Logo com marca de terceiros');
+select tests.act_as('1c100000-0000-4000-8000-0000000000a1');
+select is(
+  (select replaced_paths from public.add_photo('1c100000-0000-4000-8000-0000000000e1', jsonb_build_object(
+    'id', '1c100000-0000-4000-8000-0000000c0002', 'kind', 'logo',
+    'path', '1c100000-0000-4000-8000-0000000000e1/brand/1c100000-0000-4000-8000-0000000c0002.jpg',
+    'width', 800, 'height', 800, 'byte_size', 1000))),
+  '{}'::text[],
+  'a new logo does not replace the one taken down'
+);
+select results_eq(
+  $$ select id, deleted_at is null, taken_down_at is not null from public.catalog_photos where kind = 'logo' order by id $$,
+  $$ values ('1c100000-0000-4000-8000-0000000c0001'::uuid, true, true), ('1c100000-0000-4000-8000-0000000c0002'::uuid, true, false) $$,
+  'both stay: the one taken down with the admin, the new one live'
+);
+select is(
+  (select logo_path from public.establishments where id = '1c100000-0000-4000-8000-0000000000e1'),
+  '1c100000-0000-4000-8000-0000000000e1/brand/1c100000-0000-4000-8000-0000000c0002.jpg',
+  'the salon shows the new logo'
+);
+select tests.act_as_postgres();
+insert into storage.objects (bucket_id, name) values
+  ('catalog-media', '1c100000-0000-4000-8000-0000000000e1/brand/1c100000-0000-4000-8000-0000000c0001.jpg'),
+  ('catalog-media', '1c100000-0000-4000-8000-0000000000e1/brand/1c100000-0000-4000-8000-0000000c0001.sm.jpg');
+select set_config('storage.allow_delete_query', 'true', true);
+select tests.act_as('1c100000-0000-4000-8000-0000000000a1');
+select is(
+  tests.affected($$ delete from storage.objects where bucket_id = 'catalog-media'
+    and name like '1c100000-0000-4000-8000-0000000000e1/brand/1c100000-0000-4000-8000-0000000c0001%' $$),
+  0, 'the owner cannot delete the files of a photo taken down'
+);
+select tests.act_as('1c100000-0000-4000-8000-0000000000a2');
+select lives_ok(
+  $$ select public.admin_restore_photo('1c100000-0000-4000-8000-0000000c0001') $$,
+  'the admin restores the old logo'
+);
+select results_eq(
+  $$ select deleted_at is not null, taken_down_at is null from public.catalog_photos where id = '1c100000-0000-4000-8000-0000000c0001' $$,
+  $$ values (true, true) $$,
+  'replaced while it was down, it comes back retired'
+);
+select is(
+  (select logo_path from public.establishments where id = '1c100000-0000-4000-8000-0000000000e1'),
+  '1c100000-0000-4000-8000-0000000000e1/brand/1c100000-0000-4000-8000-0000000c0002.jpg',
+  'the salon keeps the new logo'
+);
+select ok(
+  exists (select 1 from public.list_replaced_media('1c100000-0000-4000-8000-0000000000e1')
+    where photo_id = '1c100000-0000-4000-8000-0000000c0001' and bucket = 'catalog-media'),
+  'and the files of the old one go to the clean-up'
 );
 
 select * from finish();

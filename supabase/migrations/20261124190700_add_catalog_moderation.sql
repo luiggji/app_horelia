@@ -90,6 +90,10 @@ begin
 end;
 $$;
 
+-- A photo replaced while it was down (the owner published another logo,
+-- cover, photo of the service or of the professional, or the import a new
+-- file for its code) comes back retired: the newer one stays, and the files
+-- of this one follow the clean-up (security re-check, finding C).
 create function public.admin_restore_photo(p_photo_id uuid)
 returns void
 language plpgsql
@@ -98,6 +102,7 @@ set search_path = ''
 as $$
 declare
   v_photo public.catalog_photos;
+  v_replaced boolean;
 begin
   if (select auth.uid()) is null then
     raise exception 'forbidden' using errcode = '42501';
@@ -112,8 +117,27 @@ begin
   if v_photo.taken_down_at is null then
     raise exception 'not_taken_down';
   end if;
+  v_replaced := v_photo.deleted_at is null and exists (
+    select 1 from public.catalog_photos p
+    where p.establishment_id = v_photo.establishment_id
+      and p.id <> v_photo.id
+      and p.deleted_at is null
+      and p.taken_down_at is null
+      and (
+        (v_photo.import_key is not null and p.import_key = v_photo.import_key)
+        or (p.kind = v_photo.kind and (
+          v_photo.kind in ('logo', 'cover')
+          or (v_photo.kind = 'service' and p.service_id = v_photo.service_id)
+          or (v_photo.kind = 'staff' and p.staff_member_id = v_photo.staff_member_id)
+        ))
+      )
+  );
   perform private.set_audit_context('platform_admin');
-  update public.catalog_photos set taken_down_at = null, taken_down_reason = null where id = p_photo_id;
+  update public.catalog_photos
+  set taken_down_at = null,
+    taken_down_reason = null,
+    deleted_at = case when v_replaced then now() else deleted_at end
+  where id = p_photo_id;
   perform private.clear_audit_context();
 end;
 $$;
