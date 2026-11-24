@@ -166,6 +166,35 @@ begin
 end;
 $$;
 
+-- Records written by the spec 001 trigger before this migration may hold
+-- the invitee's full e-mail in invitation.created. From here on no record
+-- can (the trigger above masks it), so they are masked once, now, and no
+-- deletion needs to touch the log later. The log stays immutable for every
+-- other change: the guard is off only inside this function, which no API
+-- role can run.
+create function private.mask_invitation_emails_in_audit_log()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count integer;
+begin
+  alter table public.audit_log disable trigger audit_log_refuse_update_delete;
+  update public.audit_log a
+  set new_data = jsonb_set(a.new_data, '{email}', to_jsonb(private.mask_email(a.new_data ->> 'email')))
+  where a.action = 'invitation.created'
+    and a.new_data ->> 'email' like '%@%'
+    and a.new_data ->> 'email' not like '%***@%';
+  get diagnostics v_count = row_count;
+  alter table public.audit_log enable trigger audit_log_refuse_update_delete;
+  return v_count;
+end;
+$$;
+
+select private.mask_invitation_emails_in_audit_log();
+
 -- ---------------------------------------------------------------------------
 -- The deletion
 -- ---------------------------------------------------------------------------

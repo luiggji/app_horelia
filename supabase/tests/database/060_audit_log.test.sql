@@ -4,7 +4,7 @@
 -- their cases below.
 begin;
 
-select plan(31);
+select plan(34);
 
 select tests.create_user('ana@example.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@example.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
@@ -317,6 +317,29 @@ select is(
   (select count(*)::int from public.audit_log where new_data::text like '%eva@example.com%' or new_data::text like '%nunca@example.com%'),
   0,
   'no invitee e-mail appears in full in the log'
+);
+
+-- Records written before spec 003 with the full e-mail are masked once by
+-- migration 12 (security review, item 13); the log stays immutable after.
+insert into public.audit_log (establishment_id, actor_capacity, action, table_name, record_id, new_data)
+values (
+  '2b000000-0000-4000-8000-000000000001', 'owner', 'invitation.created', 'invitations',
+  gen_random_uuid(), '{"channel": "email", "email": "antiga@example.com", "role": "manager"}'
+);
+select is(
+  private.mask_invitation_emails_in_audit_log(),
+  1,
+  'the one-time masking finds the old record with a full e-mail'
+);
+select is(
+  (select count(*)::int from public.audit_log where new_data::text like '%antiga@example.com%'),
+  0,
+  'and leaves only the masked e-mail'
+);
+select throws_ok(
+  $$ update public.audit_log set reason = 'x' where action = 'invitation.created' $$,
+  'P0001', 'audit_log_immutable',
+  'the log is immutable again right after'
 );
 
 select * from finish();
