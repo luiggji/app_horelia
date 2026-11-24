@@ -127,7 +127,7 @@ Specs de banco que todo o resto usa:
 
 | Épico | Conteúdo | Prioridade |
 |---|---|---|
-| EP-01 Conta e acesso | convidada, Google, Apple no iPhone, código por e-mail (sem SMS, ADR-0011), exclusão de conta | P0 |
+| EP-01 Conta e acesso | convidada, Google, Apple no iPhone, código por e-mail (sem SMS, ADR-0011), exclusão de conta. **Spec 003:** código por e-mail, cadastro, Meus dados, cópia dos dados e exclusão prontos no banco e no app; Google espera o projeto no Google Cloud; Apple depois da conta de desenvolvedor | P0 |
 | EP-02 Início | saudação, busca, nichos, próximos agendamentos, agendar de novo, destaques | P0 |
 | EP-03 Descobrir | busca por serviço, local e disponibilidade; filtros; **mapa dentro do app** | P0 |
 | EP-04 Perfil do estabelecimento | fotos, serviços, equipe, avaliações, políticas, link discreto de WhatsApp | P0 |

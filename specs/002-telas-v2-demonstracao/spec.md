@@ -226,6 +226,9 @@ confirmação).
 - **FR-005**: Na demonstração, nada DEVE ser gravado fora do aparelho nem enviado a
   servidor: login, agendamento, cancelamento, favorito e avaliação são simulados em
   memória.
+  > **Nota (24/11/2026):** a conta e a entrada saíram da demonstração com a spec 003
+  > (entrar por código, cadastro, Meus dados, exclusão). Agendamento, favorito e avaliação
+  > seguem simulados até as specs deles.
 - **FR-006**: Um painel de demonstração, só nos builds `dev` e `stg`, DEVE permitir ver os
   estados de carregando, vazio, sem internet, erro e horário indisponível em cada tela
   que os tem.

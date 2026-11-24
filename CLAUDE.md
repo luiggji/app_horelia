@@ -166,6 +166,14 @@ npx supabase test db                 # roda pgTAP (inclui as guardas de RLS, sea
 npx supabase db lint --schema public,private --fail-on error
 ```
 
+Edge Functions (Deno 2, o mesmo do CI; dentro de `supabase/functions`):
+
+```bash
+deno fmt --check && deno lint        # formato e lint
+deno check --frozen */index.ts       # tipos, com as versões do deno.lock
+deno test --frozen --allow-env       # testes com fetch e banco falsos
+```
+
 Até o beta, o app usa o único projeto na nuvem (ADR-0021); a máquina do dono não precisa
 de Docker. Na sessão do Claude na nuvem, ligue o Docker com `dockerd` e use as imagens do
 Docker Hub (`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`). Se o Docker não subir, valide
@@ -229,6 +237,7 @@ Detalhes e modelo de dados em `docs/architecture/ARCHITECTURE.md`.
 9. Auditoria por trigger em agendamentos, pagamentos, políticas e permissões (`audit_log`).
 10. Edge Functions: validam entrada (zod), são idempotentes em webhooks (tabela de eventos processados), não logam dados pessoais, usam segredos do Supabase Secrets.
 11. Dados sensíveis (anamnese, saúde, documentos) ficam em tabelas próprias com acesso mais restrito e registro de quem leu.
+12. **Conta excluída não deixa rastro pessoal** (spec 003, ADR-0027): toda spec que guardar dado da cliente diz o que a exclusão faz com ele e o põe em `private.erase_account`, no resumo da exclusão (`get_account_deletion_summary`) e na cópia dos dados (`private.account_data_export`), com pgTAP. Escrita que devolve acesso a uma conta excluída é recusada com `account_deleted`.
 
 ## 8. Design system e UX
 
