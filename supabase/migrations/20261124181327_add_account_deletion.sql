@@ -313,21 +313,30 @@ begin
 end;
 $$;
 
-create function private.memberships_refuse_deleted_profile()
+-- Only the writes that give access are refused: a new membership, one that
+-- becomes active again, and a role change. Deactivating and plain updates
+-- (a backfill of a later spec, say) pass. The trigger name sorts before
+-- memberships_keep_owner, so this one locks the profile before that one
+-- locks the establishment: the same order as the deletion, no deadlock.
+create function private.memberships_guard_deleted_profile()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
-  perform private.assert_profile_active(new.profile_id);
+  if tg_op = 'INSERT'
+    or (new.status = 'active' and old.status is distinct from 'active')
+    or new.role is distinct from old.role then
+    perform private.assert_profile_active(new.profile_id);
+  end if;
   return new;
 end;
 $$;
 
-create trigger memberships_refuse_deleted_profile
+create trigger memberships_guard_deleted_profile
   before insert or update on public.memberships
-  for each row execute function private.memberships_refuse_deleted_profile();
+  for each row execute function private.memberships_guard_deleted_profile();
 
 -- The same for what spec 001 lets an account create by itself, so its
 -- functions refuse a deleted account even without the API pre-request

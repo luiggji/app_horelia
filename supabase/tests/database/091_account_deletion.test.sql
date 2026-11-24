@@ -4,7 +4,7 @@
 -- scenario that produces them.
 begin;
 
-select plan(80);
+select plan(83);
 
 -- ---------------------------------------------------------------------------
 -- People and establishments
@@ -518,6 +518,31 @@ select throws_ok(
   $$ select public.leave_establishment('91a00000-0000-4000-8000-000000000001') $$,
   'P0001', 'last_owner',
   'and cannot leave the establishment to the deleted profile'
+);
+
+-- Writes that give nothing pass, so a backfill of a later spec never
+-- aborts on a deleted profile's row (follow-up of the re-check).
+select tests.act_as_postgres();
+select lives_ok(
+  $$ update public.memberships set updated_at = now()
+     where profile_id = '91000000-0000-4000-8000-000000000005'
+       and establishment_id in ('91a00000-0000-4000-8000-000000000002', '91a00000-0000-4000-8000-000000000003') $$,
+  'a plain update of a deleted profile''s memberships passes (outside closed establishments)'
+);
+select lives_ok(
+  $$ update public.memberships set status = 'inactive'
+     where profile_id = '91000000-0000-4000-8000-000000000005'
+       and establishment_id = '91a00000-0000-4000-8000-000000000001' $$,
+  'and deactivating one passes'
+);
+select is(
+  (select string_agg(t.tgname::text, ',' order by t.tgname)
+   from pg_catalog.pg_trigger t
+   where t.tgrelid = 'public.memberships'::regclass
+     and not t.tgisinternal
+     and (t.tgtype & 2) = 2),
+  'memberships_guard_deleted_profile,memberships_guard_open,memberships_keep_owner,memberships_set_updated_at',
+  'the deleted-profile guard fires before memberships_keep_owner (profile, then establishment)'
 );
 
 -- ---------------------------------------------------------------------------
