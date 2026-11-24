@@ -208,7 +208,7 @@ endereço, atrás de `HORELIA_REAL_DATA`.
 **Independent Test**: os testes de [contracts/app.md](contracts/app.md#testes-do-app) do
 perfil e o roteiro do quickstart (seção 6).
 
-- [ ] T070 [US7] `apps/cliente/lib/app/features.dart` (`AppFeatures`, padrão por flavor) e o campo `HORELIA_REAL_DATA` nos `config/*.example.json`; `SupabaseClient` e as fontes no `app/di/injector.dart`
+- [X] T070 [US7] `apps/cliente/lib/app/features.dart` (`AppFeatures`, padrão por flavor) e o campo `HORELIA_REAL_DATA` nos `config/*.example.json`; `SupabaseClient` e as fontes no `app/di/injector.dart`
 - [ ] T071 [P] [US7] Mudanças de entidade da [tabela](contracts/app.md#o-que-muda-nas-entidades) do perfil (`distanceMeters` `int?`, `PlaceAddress.street` `String?` e `city`, `tagline` `String?`, `closedDays`, `DayHours.ranges`, `goesToClient`, `hasServices`, `Professional.role` e `bio` vazios, `PortfolioItem.serviceId` vazio) com as telas que as usam; `Place.openStatus(nowUtc)` com a mesma tabela de `109_open_now`
 - [ ] T072 [P] [US7] `features/establishment/data/`: `PublicCatalogService` (funções de public-read.md, `POST`, endereços das fotos por `getPublicUrl`), DTOs freezed e `json_serializable`, mappers (endereço do `home_service`, imagem do nicho, texto automático das fotos do ARB, opções com preços iguais e diferentes), `SupabasePlaceRepository` e `CatalogPlaceRepository` (os três salões de demonstração continuam na demonstração), tudo por `guardSupabase`
 - [ ] T073 [US7] Estado `comingSoon` no `BookingViewModel` e no `WaitlistViewModel` para salão real (aviso do DS-06, por botão ou por link, FR-050) e o aviso "Em breve" no `horelia_ui` com golden
@@ -319,3 +319,10 @@ arquivos, `db lint` sem erro). O que mudou em relação ao plano e aos contratos
   passaram a convidar profissional com o registro.
 - **`tests.complete_catalog`** (helper novo): os testes da spec 001 que enviam para
   análise ou aprovam completam o catálogo (C10).
+- **Migrations renumeradas** (pedido do orquestrador, 24/11/2026): as onze vêm depois da
+  última da spec 003 (`20261124182200`), de `20261124190000_add_catalog_types_and_taxonomy`
+  a `20261124191000_add_catalog_import`, na mesma ordem.
+- **App, primeira parte**: `AppFeatures` (T070) registrado no get_it, lido na subida, e o
+  `PublicCatalogService` (parte de T072) com os nomes dos parâmetros das oito leituras e a
+  posição arredondada; ainda sem registro no DI, que entra com os repositórios reais e as
+  mudanças de entidade (T071).
