@@ -194,11 +194,15 @@ create unique index catalog_photos_one_per_staff on public.catalog_photos (staff
 
 -- The statement "I have the authorization of whoever appears in this photo
 -- to publish it on Horélia" (FR-035). Never public; kept while the photo
--- exists, deleted or not.
+-- exists, deleted or not. One row per declaration, never changed: saving the
+-- same file again keeps who declared and when; a new file of the photo gets
+-- a new declaration.
 create table public.photo_authorizations (
   id uuid primary key default gen_random_uuid(),
   establishment_id uuid not null,
   photo_id uuid not null,
+  -- The file declared (the large version).
+  path text not null,
   declared_by uuid not null references public.profiles (id),
   recorded_by uuid not null references public.profiles (id),
   source text not null,
@@ -208,7 +212,7 @@ create table public.photo_authorizations (
   updated_at timestamptz not null default now(),
   constraint photo_authorizations_photo_fkey foreign key (establishment_id, photo_id)
     references public.catalog_photos (establishment_id, id),
-  constraint photo_authorizations_photo_key unique (photo_id),
+  constraint photo_authorizations_photo_path_key unique (photo_id, path),
   constraint photo_authorizations_source check (source in ('app', 'import')),
   constraint photo_authorizations_statement_version_length check (char_length(statement_version) between 1 and 20)
 );
@@ -224,9 +228,22 @@ create trigger catalog_photos_set_updated_at
 create trigger photo_authorizations_guard_open
   before insert or update on public.photo_authorizations
   for each row execute function private.guard_establishment_open();
-create trigger photo_authorizations_set_updated_at
-  before update on public.photo_authorizations
-  for each row execute function private.set_updated_at();
+-- Insert-only, like the history: no API role writes it, and these refuse
+-- plain changes by `postgres` too.
+create function private.photo_authorizations_refuse_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  raise exception 'photo_authorization_immutable';
+end;
+$$;
+
+create trigger photo_authorizations_refuse_update_delete
+  before update or delete on public.photo_authorizations
+  for each row execute function private.photo_authorizations_refuse_change();
 
 -- The same limits in every plan (Q8d), counting live photos only: 12 in the
 -- gallery, 30 in each portfolio. The others are one each (unique indexes).
@@ -544,17 +561,15 @@ begin
   end if;
 
   if v_kind in ('staff', 'portfolio') then
+    -- A new declaration only for a file not declared yet.
     insert into public.photo_authorizations (
-      establishment_id, photo_id, declared_by, recorded_by, source, statement_version
+      establishment_id, photo_id, path, declared_by, recorded_by, source, statement_version
     )
     values (
-      p_establishment_id, v_id, p_declared_by, coalesce((select auth.uid()), p_declared_by),
+      p_establishment_id, v_id, v_path, p_declared_by, coalesce((select auth.uid()), p_declared_by),
       p_source, v_statement
     )
-    on conflict (photo_id) do update
-      set declared_by = excluded.declared_by, recorded_by = excluded.recorded_by,
-        source = excluded.source, statement_version = excluded.statement_version,
-        declared_at = now();
+    on conflict (photo_id, path) do nothing;
   end if;
 
   photo_id := v_id;

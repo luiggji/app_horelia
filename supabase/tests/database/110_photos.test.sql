@@ -3,7 +3,7 @@
 -- establishments, and deleting returns the paths.
 begin;
 
-select plan(30);
+select plan(35);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1a100000-0000-4000-8000-0000000000a1');
 select tests.create_user('pri@a.test', 'Pri Profissional', '1a100000-0000-4000-8000-0000000000a2');
@@ -149,6 +149,37 @@ select results_eq(
   $$ values ('1a100000-0000-4000-8000-0000000000a2'::uuid, '1a100000-0000-4000-8000-0000000000a2'::uuid, 'app', '2026-11') $$,
   'the statement keeps who declared, who recorded and the version of the text'
 );
+-- One declaration per file, never changed (FR-035, security review 7).
+select tests.act_as('1a100000-0000-4000-8000-0000000000a1');
+select lives_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1', tests.photo110('staff', jsonb_build_object(
+    'id', '1a100000-0000-4000-8000-0000000c0010', 'staff_member_id', '1a100000-0000-4000-8000-00000000f001',
+    'path', (select path from public.catalog_photos where id = '1a100000-0000-4000-8000-0000000c0010'),
+    'description', 'Pri sorrindo', 'authorization', jsonb_build_object('statement_version', '2026-12')))),
+  'the owner saves the same file of the photo again'
+);
+select results_eq(
+  $$ select declared_by, statement_version from public.photo_authorizations where photo_id = '1a100000-0000-4000-8000-0000000c0010' $$,
+  $$ values ('1a100000-0000-4000-8000-0000000000a2'::uuid, '2026-11') $$,
+  'the declaration of that file keeps who declared and its version'
+);
+select lives_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1', tests.photo110('staff', jsonb_build_object(
+    'id', '1a100000-0000-4000-8000-0000000c0010', 'staff_member_id', '1a100000-0000-4000-8000-00000000f001',
+    'authorization', jsonb_build_object('statement_version', '2026-12')))),
+  'a new file of the same photo'
+);
+select is(
+  (select count(*)::int from public.photo_authorizations where photo_id = '1a100000-0000-4000-8000-0000000c0010'),
+  2,
+  'gets a declaration of its own'
+);
+select tests.act_as_postgres();
+select throws_ok(
+  $$ update public.photo_authorizations set declared_by = '1a100000-0000-4000-8000-0000000000a1' $$,
+  'P0001', 'photo_authorization_immutable', 'a declaration is never changed, not even by postgres'
+);
+select tests.act_as('1a100000-0000-4000-8000-0000000000a2');
 select throws_ok(
   format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
     tests.photo110('portfolio', '{"staff_member_id": "1a100000-0000-4000-8000-00000000f001", "title": "Corte bob", "service_id": "1a100000-0000-4000-8000-0000000005a2", "authorization": {"statement_version": "2026-11"}}')),
