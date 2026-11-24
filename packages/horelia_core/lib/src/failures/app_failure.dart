@@ -58,6 +58,41 @@ abstract final class ConflictCodes {
 
   /// Too many attempts in a short time, such as asking for the sign-in code.
   static const String rateLimited = 'rate_limited';
+
+  // Agenda and booking (spec 005), used by both apps.
+
+  /// The establishment is not open for booking (draft, under review,
+  /// suspended or closed).
+  static const String establishmentUnavailable = 'establishment_unavailable';
+
+  /// The client already has the maximum number of future bookings at the
+  /// establishment.
+  static const String bookingLimitReached = 'booking_limit_reached';
+
+  /// The client has another booking at the same time, at any establishment.
+  static const String clientOverlap = 'client_overlap';
+
+  /// A chosen service was taken down while the client was choosing.
+  static const String serviceUnavailable = 'service_unavailable';
+
+  /// The chosen professional is no longer active or no longer does the
+  /// service.
+  static const String professionalUnavailable = 'professional_unavailable';
+
+  /// "No preference" was chosen at an establishment that turned it off.
+  static const String noPreferenceDisabled = 'no_preference_disabled';
+
+  /// The note to the establishment is longer than allowed.
+  static const String noteTooLong = 'note_too_long';
+
+  /// The waitlist day is in the past, beyond the horizon or a closed day.
+  static const String waitlistDateInvalid = 'waitlist_date_invalid';
+
+  /// A block, time off or account link would overlap an active commitment.
+  static const String agendaConflict = 'agenda_conflict';
+
+  /// The account has no complete sign-up (name and phone).
+  static const String profileIncomplete = 'profile_incomplete';
 }
 
 /// A typed failure returned inside a `Result` instead of throwing.

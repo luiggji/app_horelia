@@ -83,6 +83,22 @@ void main() {
       expect(ValidationReason.invalidCode.name, 'invalidCode');
     });
 
+    test('agenda conflict codes match the database refusals', () {
+      expect(
+        ConflictCodes.establishmentUnavailable,
+        'establishment_unavailable',
+      );
+      expect(ConflictCodes.bookingLimitReached, 'booking_limit_reached');
+      expect(ConflictCodes.clientOverlap, 'client_overlap');
+      expect(ConflictCodes.serviceUnavailable, 'service_unavailable');
+      expect(ConflictCodes.professionalUnavailable, 'professional_unavailable');
+      expect(ConflictCodes.noPreferenceDisabled, 'no_preference_disabled');
+      expect(ConflictCodes.noteTooLong, 'note_too_long');
+      expect(ConflictCodes.waitlistDateInvalid, 'waitlist_date_invalid');
+      expect(ConflictCodes.agendaConflict, 'agenda_conflict');
+      expect(ConflictCodes.profileIncomplete, 'profile_incomplete');
+    });
+
     test('server failures compare their code', () {
       expect(
         const ServerFailure(code: '500'),
