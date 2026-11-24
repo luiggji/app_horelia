@@ -186,7 +186,7 @@ cada ponto que exige conta; nenhuma linha nova em `auth.users` (E1).
 
 - [x] T051 [US1] `continueAsGuest()` no `SupabaseAuthRepository` grava `horelia.entry_choice = guest` sem servidor, e reabrir abre no Início de convidada (FR-001), com teste de repositório
 - [ ] T052 [P] [US1] Testes de widget de "Convidada e conta" nas telas que exigem conta (coração, confirmar agendamento, avaliar, Agendamentos, Favoritos, sino, "Entrar" no Perfil) e nas abertas por link (Meus dados, Privacidade, Excluir conta, detalhe de agendamento) mostrando o convite (FR-002), em `apps/cliente/test/app/router/` ou junto de cada tela
-- [ ] T053 [US1] E2E E1 em `apps/cliente/integration_test/e1_guest_test.dart` (Patrol): boas-vindas → convidada → Início; reabrir; convites; nenhuma conta criada
+- [ ] T053 [US1] E2E E1 em `apps/cliente/integration_test/e1_guest_test.dart` (Patrol): Entrar → convidada → Início; reabrir; convites; nenhuma conta criada
 
 ---
 
@@ -218,7 +218,7 @@ reabrir antes de concluir volta ao cadastro (E2, E3).
 - [x] T062 [US3] `SignUpViewModel` (`apps/cliente/lib/features/auth/ui/view_models/sign_up_view_model.dart`): rascunho com o nome do provedor; voltar chama `abandonSignUp()` (FR-019); depois de concluir, primeira abertura vai às permissões e ao Início, entrada no meio do caminho volta à origem sem as permissões (FR-021); evento `sign_up_completed`; `bloc_test` em todos os estados
 - [x] T063 [P] [US3] Teste de widget em `apps/cliente/test/features/auth/ui/views/sign_up_view_test.dart`: voltar, gesto e "Concluir" travados ao salvar; nome e celular mantidos na falha; sem CPF, idade nem novidades; cadastro aberto sem sessão vai ao Entrar; já completo vai ao destino
 - [x] T064 [US3] Reabrir o app com conta sem cadastro completo abre o cadastro (FR-019), pela marca do armazenamento seguro ou pela leitura do perfil, com teste do `entry_flow.dart` em `apps/cliente/test/app/router/`
-- [ ] T065 [US3] E2E E3 em `apps/cliente/integration_test/e3_abandon_sign_up_test.dart`: conta nova → cadastro → voltar → Entrar sem sessão; reabrir → boas-vindas
+- [ ] T065 [US3] E2E E3 em `apps/cliente/integration_test/e3_abandon_sign_up_test.dart`: conta nova → cadastro → voltar → Entrar sem sessão; reabrir → Entrar
 
 **Checkpoint**: primeira entrega usável no Android (US1 a US3).
 
@@ -259,7 +259,7 @@ isolamento).
 
 - [x] T072 [US7] `deletionSummary()`, `requestDeletionCode()` (`shouldCreateUser: false`) e `deleteAccount(code)` (confere o código, chama `delete_my_account`, sai neste aparelho e limpa tudo; sai `AccountDeletion.simulated`) no `SupabaseAccountRepository`, com testes de `sole_owner`, `reauthentication_required`, código errado, `NetworkFailure` e sucesso
 - [x] T073 [US7] `DeleteAccountViewModel` e `DeleteConfirmationViewModel` (`apps/cliente/lib/features/profile/ui/view_models/`): resumo com `blockingEstablishments` mostra a recusa com os nomes sem pedir código; `draftsToClose` mostra o aviso do rascunho; estados `codeSending`, `codeSent(secondsToResend)`, `wrongCode`, `deleting`, `refused`, `failure`, `deleted`; `sole_owner` recarrega o resumo; `reauthentication_required` mostra "O código venceu. Peça outro."; `bloc_test` em todos os estados
-- [x] T074 [P] [US7] Testes de widget de `apps/cliente/lib/features/profile/ui/widgets/delete_confirmation_sheet.dart` e da tela Excluir conta: "Sim, excluir" desligado até 6 dígitos; "Manter minha conta" principal; folha travada (voltar, gesto, botões) enquanto exclui; falha mantém a folha aberta com o código e mostra "Não deu para excluir a sua conta. Nada foi apagado."; sucesso vai a `WelcomeRoute().go` sem nada da conta na pilha; convidada vê o convite
+- [x] T074 [P] [US7] Testes de widget de `apps/cliente/lib/features/profile/ui/widgets/delete_confirmation_sheet.dart` e da tela Excluir conta: "Sim, excluir" desligado até 6 dígitos; "Manter minha conta" principal; folha travada (voltar, gesto, botões) enquanto exclui; falha mantém a folha aberta com o código e mostra "Não deu para excluir a sua conta. Nada foi apagado."; sucesso vai a `SignInRoute().go` (Entrar) sem nada da conta na pilha; convidada vê o convite
 - [ ] T075 [US7] E2E E8 e E9 em `apps/cliente/integration_test/` (no banco, perfil anônimo e nenhuma linha em `auth.users`; entrar de novo com o mesmo e-mail dá cadastro vazio)
 
 ---

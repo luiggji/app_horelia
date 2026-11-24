@@ -160,7 +160,7 @@ Golden só se um componente do `horelia_ui` mudar.
 
 - Excluir conta, Meus dados e Privacidade abertas por convidada mostram o convite para
   entrar (FR-002).
-- Depois de excluir: `WelcomeRoute().go`, sem nada da conta na pilha. Depois de sair:
+- Depois de excluir: `SignInRoute().go` (Entrar; as telas de boas-vindas saíram do app, decisão de 24/11/2026), sem nada da conta na pilha. Depois de sair:
   `SignInRoute().go`.
 - Toda ação desta spec trava voltar (`PopScope`) e os controles enquanto espera, ignora o
   segundo toque e mantém o que foi digitado na falha (FR-039).

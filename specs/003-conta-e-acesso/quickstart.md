@@ -78,14 +78,14 @@ de cada passo é lido na API do Mailpit, buscando pelo destinatário. Os e-mails
 
 | Cenário | Prova |
 |---|---|
-| E1 Convidada | boas-vindas → "Continuar como convidada" → Início de convidada; fechar e reabrir abre no Início; coração, Agendamentos, Favoritos, sino e "Entrar" no Perfil mostram o convite; nenhuma linha nova em `auth.users` (US-013) |
+| E1 Convidada | Entrar → "Continuar como convidada" → Início de convidada; fechar e reabrir abre no Início; coração, Agendamentos, Favoritos, sino e "Entrar" no Perfil mostram o convite; nenhuma linha nova em `auth.users` (US-013) |
 | E2 Conta nova pelo código | e-mail com maiúsculas e espaço → código errado (erro e dígitos mantidos) → código certo → cadastro → permissões → Início com o primeiro nome (US-014, US-015) |
-| E3 Voltar do cadastro | conta nova → cadastro → voltar → Entrar, sem sessão; reabrir → boas-vindas (FR-019) |
+| E3 Voltar do cadastro | conta nova → cadastro → voltar → Entrar, sem sessão; reabrir → Entrar (FR-019) |
 | E4 Sessão guardada | entrar, fechar e reabrir → Início com conta; modo avião e reabrir → Início com conta e estado sem conexão nas telas (US-017, cenários 1 e 2) |
 | E5 Volta ao ponto de origem | convidada no perfil de um salão → coração → entrar com conta existente → volta ao perfil, coração marcado, voltar não mostra tela de entrada (US-017, cenário 4) |
 | E6 Sair | Perfil → Sair → Entrar; nenhum dado da conta nas telas; o selo "Último acesso" continua (US-018) |
 | E7 Reenviar código | esperar os 60 s → "Enviar um código novo" → o código anterior é recusado como vencido, o novo entra (US-014, cenário 6) |
-| E8 Excluir | Privacidade → Excluir → marcar → folha final → código errado → código certo → boas-vindas; no banco, perfil anônimo e nenhuma linha em `auth.users`; entrar de novo com o mesmo e-mail → cadastro vazio (US-019, cenários 1 a 4 e 8) |
+| E8 Excluir | Privacidade → Excluir → marcar → folha final → código errado → código certo → Entrar; no banco, perfil anônimo e nenhuma linha em `auth.users`; entrar de novo com o mesmo e-mail → cadastro vazio (US-019, cenários 1 a 4 e 8) |
 | E9 Sem internet ao excluir | modo avião na folha final → "Não deu para excluir a sua conta. Nada foi apagado."; tudo continua no banco (US-019, cenário 6) |
 | E10 Sessão terminada pelo servidor | conta aberta no app; a conta é excluída por fora (SQL na pilha local) → próxima ação → aviso "A sua sessão terminou…" uma vez, app segue como convidada (US-017, cenário 5) |
 | E11 Pedido de cópia | Privacidade → Baixar uma cópia → aviso dos 15 dias; tocar de novo → o mesmo pedido, sem duplicar |

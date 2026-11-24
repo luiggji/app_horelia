@@ -189,7 +189,7 @@ sequenceDiagram
   DB->>DB: delete from auth.users
   DB->>DB: trigger: erase_account (recusa dona única; vínculos, papéis, convites, perfil anônimo, registros de acesso, registro da exclusão)
   DB-->>App: deleted_at
-  App->>App: sai neste aparelho, limpa tudo, PostHog reset, boas-vindas
+  App->>App: sai neste aparelho, limpa tudo, PostHog reset, Entrar
   Cron->>EF: a cada 10 min, se há pendência
   EF->>DB: claim_account_cleanups
   EF->>EF: apaga a pessoa no PostHog; revoga a Apple
@@ -333,7 +333,7 @@ O contrato completo está em [contracts/app.md](contracts/app.md).
   - "Sim, excluir" fica desligado até os 6 dígitos; "Manter minha conta" é a ação
     principal;
   - enquanto exclui, a folha trava voltar, gesto e botões (regra 13);
-  - sucesso: sai, limpa e vai às boas-vindas.
+  - sucesso: sai, limpa e vai ao Entrar.
 - **Pedido de cópia**: Privacidade → "Baixar uma cópia dos meus dados" registra o pedido e
   mostra o aviso dos 15 dias.
 - **Termos e Política**: os nomes no Entrar e em Privacidade viram links (`url_launcher`,
