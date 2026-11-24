@@ -67,3 +67,29 @@ class SecurePkceStorage extends GotrueAsyncStorage {
   Future<void> removeItem({required String key}) =>
       _storage.delete(key: '$keyPrefix$key');
 }
+
+/// Small values that live next to the session in secure storage, such as the
+/// mark that an account finished the sign-up (spec 003, research R15 and
+/// R16). Nothing personal goes here: only what the session needs beside it.
+class SecureValueStore {
+  /// Creates the store. Pass [storage] in tests.
+  SecureValueStore([FlutterSecureStorage? storage])
+    : _storage = storage ?? horeliaSecureStorage();
+
+  final FlutterSecureStorage _storage;
+
+  /// The value under [key], or null.
+  Future<String?> read(String key) => _storage.read(key: key);
+
+  /// Keeps [value] under [key].
+  Future<void> write(String key, String value) =>
+      _storage.write(key: key, value: value);
+
+  /// Removes the value under [key].
+  Future<void> delete(String key) => _storage.delete(key: key);
+
+  /// Erases everything the app keeps in secure storage: the session, the
+  /// PKCE verifier and these values. On the iPhone the Keychain outlives the
+  /// app, so the first opening after installing starts from nothing.
+  Future<void> clear() => _storage.deleteAll();
+}

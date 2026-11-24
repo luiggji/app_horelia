@@ -46,6 +46,31 @@ void main() {
     });
   });
 
+  group('SecureValueStore', () {
+    test('keeps, reads and removes a value', () async {
+      final store = SecureValueStore();
+
+      expect(await store.read('horelia.mark'), isNull);
+      await store.write('horelia.mark', 'value');
+      expect(await store.read('horelia.mark'), 'value');
+      await store.delete('horelia.mark');
+      expect(await store.read('horelia.mark'), isNull);
+    });
+
+    test('clear erases the session, the verifier and the values', () async {
+      const storage = FlutterSecureStorage();
+      await SecureSessionStorage(storage).persistSession('{}');
+      await SecurePkceStorage(storage).setItem(key: 'verifier', value: 'v');
+      final store = SecureValueStore(storage);
+      await store.write('horelia.mark', 'value');
+      expect(stored, hasLength(3));
+
+      await store.clear();
+
+      expect(stored, isEmpty);
+    });
+  });
+
   test('the iOS session never moves to another device', () {
     expect(
       horeliaSecureStorage().iOptions.accessibility,
