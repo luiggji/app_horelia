@@ -9,9 +9,10 @@ import {
   type CleanupRow,
   type CleanupStep,
   handleCleanup,
+  MIN_SECRET_LENGTH,
 } from "./handler.ts";
 
-const SECRET = "test-cleanup-secret-0123456789";
+const SECRET = "test-cleanup-secret-0123456789abcdef";
 const POSTHOG_KEY = "phx_test_personal_key_0123456789";
 const PROFILE_A = "a0000000-0000-4000-8000-00000000000a";
 const PROFILE_B = "b0000000-0000-4000-8000-00000000000b";
@@ -117,11 +118,16 @@ Deno.test("without the secret, or with a wrong one, nothing is processed", async
   }
 });
 
-Deno.test("without ACCOUNT_CLEANUP_SECRET configured, every call is refused", async () => {
-  const fake = fakeDeps([row("d1", PROFILE_A)], { config: {} });
-  const response = await handleCleanup(request({}, ""), fake.deps);
-  strictEqual(response.status, 401);
-  strictEqual(fake.claims(), 0);
+Deno.test("without ACCOUNT_CLEANUP_SECRET, or with a short one, every call is refused", async () => {
+  const short = "x".repeat(MIN_SECRET_LENGTH - 1);
+  for (const config of [{}, { cleanupSecret: "" }, { cleanupSecret: short }]) {
+    const fake = fakeDeps([row("d1", PROFILE_A)], { config });
+    const response = await handleCleanup(request({}, config.cleanupSecret ?? ""), fake.deps);
+    strictEqual(response.status, 500);
+    deepStrictEqual(await response.json(), { code: "server_misconfigured" });
+    strictEqual(fake.claims(), 0);
+  }
+  ok(SECRET.length >= MIN_SECRET_LENGTH);
 });
 
 Deno.test("an invalid body answers 400 without echoing it", async () => {

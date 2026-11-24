@@ -39,7 +39,10 @@ export interface PosthogConfig {
 }
 
 export interface CleanupConfig {
-  /** ACCOUNT_CLEANUP_SECRET: the same value the Vault keeps. */
+  /**
+   * ACCOUNT_CLEANUP_SECRET: the same value the Vault keeps. At least
+   * MIN_SECRET_LENGTH characters, or every call is refused.
+   */
   cleanupSecret?: string;
   /** Present only when the three PostHog secrets are set. */
   posthog?: PosthogConfig;
@@ -50,6 +53,9 @@ export interface CleanupDeps {
   config: CleanupConfig;
   fetch: typeof fetch;
 }
+
+/** A shorter shared secret is refused: the function fails closed. */
+export const MIN_SECRET_LENGTH = 32;
 
 const bodySchema = z.object({ limit: z.number().int().min(1).max(50).optional() }).strict();
 
@@ -63,8 +69,12 @@ export async function handleCleanup(req: Request, deps: CleanupDeps): Promise<Re
     return errorResponse(405, "method_not_allowed");
   }
   const expected = deps.config.cleanupSecret ?? "";
+  if (expected.length < MIN_SECRET_LENGTH) {
+    logEvent("account_cleanup_secret_invalid");
+    return errorResponse(500, "server_misconfigured");
+  }
   const given = req.headers.get("x-horelia-cleanup-secret") ?? "";
-  if (expected === "" || !safeEqual(given, expected)) {
+  if (!safeEqual(given, expected)) {
     logEvent("account_cleanup_unauthorized");
     return errorResponse(401, "unauthorized");
   }

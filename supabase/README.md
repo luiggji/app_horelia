@@ -126,7 +126,9 @@ Function `account-cleanup` rodar.
 Depois da primeira publicação da function (o `main.yml` publica), o dono cadastra, uma
 vez:
 
-1. em **Edge Functions → Secrets**: `ACCOUNT_CLEANUP_SECRET` com um valor aleatório e, se
+1. em **Edge Functions → Secrets**: `ACCOUNT_CLEANUP_SECRET` com um valor aleatório de pelo
+   menos 32 caracteres (gerado com `openssl rand -base64 32`; mais curto, a function recusa
+   toda chamada com `server_misconfigured`) e, se
    o PostHog estiver ligado, `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID` e
    `POSTHOG_API_HOST`;
 2. no **SQL Editor**, o mesmo segredo e o endereço da function no Vault (trocando os
