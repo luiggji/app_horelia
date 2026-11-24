@@ -48,6 +48,11 @@ sealed class SignInState with _$SignInState {
     SignInMethod? lastMethod,
   }) = SignInSuccess;
 
+  /// Opened with an account already signed in, by a link: Início comes
+  /// next (rule 15).
+  const factory SignInState.alreadySignedIn({SignInMethod? lastMethod}) =
+      SignInAlreadySignedIn;
+
   /// Going on as a guest ("Continuar como convidada"): Início, or the screen
   /// that opened the entry, comes next.
   const factory SignInState.guest({SignInMethod? lastMethod}) = SignInGuest;

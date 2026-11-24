@@ -38,8 +38,15 @@ class SignInViewModel extends Cubit<SignInState> {
       );
 
   /// Reads which method was used last, for the "Último acesso" badge,
-  /// without undoing what the client did in the meantime.
+  /// without undoing what the client did in the meantime. Opened with an
+  /// account already signed in, it sends her to Início instead.
   Future<void> load() async {
+    final session = await _auth.currentSession();
+    if (isClosed) return;
+    if (session case Success(value: AuthSession.signedIn)) {
+      emit(const SignInState.alreadySignedIn());
+      return;
+    }
     final result = await _auth.lastSignInMethod();
     if (isClosed) return;
     if (result case Success(:final value)) {

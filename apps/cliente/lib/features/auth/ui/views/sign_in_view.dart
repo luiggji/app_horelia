@@ -56,6 +56,8 @@ class SignInContent extends StatelessWidget {
         const SignUpRoute().pushReplacement(context);
       case SignInSuccess(needsProfile: false) || SignInGuest():
         goAfterEntry(context);
+      case SignInAlreadySignedIn():
+        const HomeRoute().go(context);
       default:
     }
   }

@@ -144,4 +144,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.uri.path, '/sign-in/email');
   });
+
+  Iterable<PopScope<Object?>> popScopes(WidgetTester tester) => tester
+      .widgetList(find.byWidgetPredicate((widget) => widget is PopScope))
+      .cast<PopScope<Object?>>();
+
+  group('while the code is checked (rule 13)', () {
+    testWidgets('back, the gesture and "trocar e-mail" wait', (tester) async {
+      when(() => viewModel.state)
+          .thenReturn(const CodeState.loading(secondsToResend: 30));
+      final router = await tester.pumpRouted(CodeView(email: email));
+
+      expect(popScopes(tester).any((scope) => !scope.canPop), isTrue);
+      await tester.tap(find.text(l10n.codeChangeEmail));
+      await tester.pumpAndSettle();
+      expect(router.uri.path, '/start');
+      expect(
+        tester.widget<HCodeField>(find.byType(HCodeField)).enabled,
+        isFalse,
+      );
+    });
+
+    testWidgets('once it answers, back works again', (tester) async {
+      when(() => viewModel.state)
+          .thenReturn(const CodeState.initial(secondsToResend: 30));
+      await tester.pumpRouted(CodeView(email: email));
+
+      expect(popScopes(tester).every((scope) => scope.canPop), isTrue);
+    });
+  });
+
+  testWidgets('no connection keeps the six digits on screen', (tester) async {
+    whenListen(
+      viewModel,
+      Stream.fromIterable(const [
+        CodeState.loading(secondsToResend: 30),
+        CodeState.failure(failure: NetworkFailure(), secondsToResend: 30),
+      ]),
+      initialState: const CodeState.initial(secondsToResend: 30),
+    );
+    await tester.pumpRouted(CodeView(email: email));
+
+    await tester.enterText(codeField(), '123456');
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.errorOfflineTitle), findsOneWidget);
+    expect(tester.widget<EditableText>(codeField()).controller.text, '123456');
+  });
+
+  testWidgets('too many attempts has its own words (FR-013)', (tester) async {
+    when(() => viewModel.state).thenReturn(
+      const CodeState.failure(
+        failure: ConflictFailure(code: ConflictCodes.rateLimited),
+        secondsToResend: 30,
+      ),
+    );
+    await tester.pumpRouted(CodeView(email: email));
+
+    expect(find.text(l10n.codeTooManyAttempts), findsOneWidget);
+  });
 }

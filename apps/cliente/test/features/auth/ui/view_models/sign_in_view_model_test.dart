@@ -27,6 +27,8 @@ void main() {
     auth = _MockAuthRepository();
     when(() => auth.lastSignInMethod())
         .thenAnswer((_) async => const Success(SignInMethod.google));
+    when(() => auth.currentSession())
+        .thenAnswer((_) async => const Success(AuthSession.guest));
     when(() => auth.requestEmailCode(any()))
         .thenAnswer((_) async => const Success(null));
   });
@@ -221,6 +223,27 @@ void main() {
     verify(() => auth.signInWithGoogle()).called(1);
     verifyNever(() => auth.continueAsGuest());
   });
+
+  blocTest<SignInViewModel, SignInState>(
+    'opened with an account signed in, sends her to Início',
+    setUp: () =>
+        when(() => auth.currentSession())
+            .thenAnswer((_) async => const Success(AuthSession.signedIn)),
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => const [SignInState.alreadySignedIn()],
+    verify: (_) => verifyNever(() => auth.lastSignInMethod()),
+  );
+
+  blocTest<SignInViewModel, SignInState>(
+    'an open sign-up still shows the entry, with the badge',
+    setUp: () =>
+        when(() => auth.currentSession())
+            .thenAnswer((_) async => const Success(AuthSession.needsProfile)),
+    build: build,
+    act: (viewModel) => viewModel.load(),
+    expect: () => const [SignInState.initial(lastMethod: SignInMethod.google)],
+  );
 
   group('funnel events, with the method only', () {
     late RecordingAnalytics analytics;

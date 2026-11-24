@@ -122,4 +122,32 @@ void main() {
 
     expect(router.uri.path, '/sign-in');
   });
+
+  testWidgets('a code that did not leave says so, with the e-mail kept', (
+    tester,
+  ) async {
+    whenListen(
+      viewModel,
+      Stream.fromIterable(const [
+        SignInState.loading(busy: SignInBusy.email),
+        SignInState.codeNotSent(),
+      ]),
+      initialState: const SignInState.initial(),
+    );
+    await tester.pumpRouted(const EmailSignInView());
+    await tester.enterText(find.byType(EditableText), 'marina@email.com');
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.signInCodeNotSent), findsOneWidget);
+    expect(find.text('marina@email.com'), findsOneWidget);
+  });
+
+  testWidgets('typing again clears the message', (tester) async {
+    when(() => viewModel.state).thenReturn(const SignInState.codeNotSent());
+    await tester.pumpRouted(const EmailSignInView());
+
+    await tester.enterText(find.byType(EditableText), 'marina@email.co');
+
+    verify(() => viewModel.reset()).called(1);
+  });
 }

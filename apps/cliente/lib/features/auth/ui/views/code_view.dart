@@ -71,95 +71,100 @@ class _CodeContentState extends State<CodeContent> {
       builder: (context, state) {
         final viewModel = context.read<CodeViewModel>();
         final wrong = state is CodeWrong;
-        return AuthLayout(
-          onBack: () =>
-              context.canPop() ? context.pop() : const EmailRoute().go(context),
-          children: [
-            const Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: HIconBadge(icon: HoreliaIcons.email),
-            ),
-            const SizedBox(height: HoreliaSpacing.s16),
-            AuthHeading(
-              title: l10n.codeTitle,
-              subtitle: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: '${l10n.codeSentTo} '),
-                    TextSpan(
-                      text: widget.email,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    const TextSpan(text: '.'),
-                  ],
-                ),
+        final checking = state is CodeLoading;
+        void back() =>
+            context.canPop() ? context.pop() : const EmailRoute().go(context);
+        // While the code is checked, neither the back button nor the
+        // gesture leaves, and "Trocar e-mail" waits (rule 13).
+        return PopScope(
+          canPop: !checking,
+          child: AuthLayout(
+            onBack: checking ? null : back,
+            children: [
+              const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: HIconBadge(icon: HoreliaIcons.email),
               ),
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: HLink(
-                label: l10n.codeChangeEmail,
-                onPressed: () => context.canPop()
-                    ? context.pop()
-                    : const EmailRoute().go(context),
-              ),
-            ),
-            const SizedBox(height: HoreliaSpacing.s12),
-            HCodeField(
-              semanticLabel: l10n.codeFieldLabel,
-              controller: _code,
-              autofocus: true,
-              hasError: wrong,
-              enabled: state is! CodeLoading,
-              onChanged: (_) => viewModel.edit(),
-              onCompleted: viewModel.verify,
-            ),
-            const SizedBox(height: HoreliaSpacing.s16),
-            ...switch (state) {
-              CodeWrong() => [
-                FormMessage(message: l10n.codeError),
-                const SizedBox(height: HoreliaSpacing.s8),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: HLink(
-                    label: l10n.codeResend,
-                    icon: HoreliaIcons.refresh,
-                    onPressed: () => _resend(viewModel),
+              const SizedBox(height: HoreliaSpacing.s16),
+              AuthHeading(
+                title: l10n.codeTitle,
+                subtitle: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: '${l10n.codeSentTo} '),
+                      TextSpan(
+                        text: widget.email,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      const TextSpan(text: '.'),
+                    ],
                   ),
                 ),
-              ],
-              CodeLoading() => [
-                Row(
-                  spacing: HoreliaSpacing.s8,
-                  children: [
-                    const HRing(size: HoreliaSizes.iconSm),
-                    Text(
-                      l10n.codeChecking,
-                      style: HoreliaTextStyles.body.copyWith(
-                        color: colors.muted,
-                      ),
-                    ),
-                  ],
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: HLink(
+                  label: l10n.codeChangeEmail,
+                  onPressed: checking ? null : back,
                 ),
-              ],
-              _ => [
-                if (state case CodeFailure(:final failure)) ...[
-                  FormMessage.failure(l10n, failure),
+              ),
+              const SizedBox(height: HoreliaSpacing.s12),
+              HCodeField(
+                semanticLabel: l10n.codeFieldLabel,
+                controller: _code,
+                autofocus: true,
+                hasError: wrong,
+                enabled: state is! CodeLoading,
+                onChanged: (_) => viewModel.edit(),
+                onCompleted: viewModel.verify,
+              ),
+              const SizedBox(height: HoreliaSpacing.s16),
+              ...switch (state) {
+                CodeWrong() => [
+                  FormMessage(message: l10n.codeError),
                   const SizedBox(height: HoreliaSpacing.s8),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: HLink(
+                      label: l10n.codeResend,
+                      icon: HoreliaIcons.refresh,
+                      onPressed: () => _resend(viewModel),
+                    ),
+                  ),
                 ],
-                ResendCode(
-                  seconds: state.secondsToResend,
-                  onResend: () => _resend(viewModel),
-                ),
-                const SizedBox(height: HoreliaSpacing.s10),
-                Text(
-                  l10n.codeSpamHint,
-                  style: HoreliaTextStyles.body.copyWith(color: colors.muted),
-                ),
-              ],
-            },
-            const Spacer(),
-          ],
+                CodeLoading() => [
+                  Row(
+                    spacing: HoreliaSpacing.s8,
+                    children: [
+                      const HRing(size: HoreliaSizes.iconSm),
+                      Text(
+                        l10n.codeChecking,
+                        style: HoreliaTextStyles.body.copyWith(
+                          color: colors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                _ => [
+                  if (state case CodeFailure(:final failure)) ...[
+                    FormMessage.failure(l10n, failure),
+                    const SizedBox(height: HoreliaSpacing.s8),
+                  ],
+                  ResendCode(
+                    seconds: state.secondsToResend,
+                    onResend: () => _resend(viewModel),
+                  ),
+                  const SizedBox(height: HoreliaSpacing.s10),
+                  Text(
+                    l10n.codeSpamHint,
+                    style: HoreliaTextStyles.body.copyWith(color: colors.muted),
+                  ),
+                ],
+              },
+              const Spacer(),
+            ],
+          ),
         );
       },
     );

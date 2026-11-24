@@ -228,4 +228,31 @@ void main() {
       expect(routeShown(route), findsOneWidget);
     });
   }
+
+  testWidgets('opened with an account signed in, goes to Início', (
+    tester,
+  ) async {
+    whenListen(
+      viewModel,
+      Stream.value(const SignInState.alreadySignedIn()),
+      initialState: const SignInState.initial(),
+    );
+    final router = await tester.pumpRouted(const SignInView(showApple: false));
+    await tester.pumpAndSettle();
+
+    expect(router.uri.path, '/home');
+  });
+
+  testWidgets('Google not on this device says so, with the code', (
+    tester,
+  ) async {
+    when(() => viewModel.state).thenReturn(
+      const SignInState.failure(
+        failure: ConflictFailure(code: ConflictCodes.providerUnavailable),
+      ),
+    );
+    await tester.pumpRouted(const SignInView(showApple: false));
+
+    expect(find.text(l10n.signInGoogleUnavailable), findsOneWidget);
+  });
 }
