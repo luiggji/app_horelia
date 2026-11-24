@@ -460,6 +460,47 @@ begin
 end;
 $$;
 
+-- The id of a service type by its code (`cabelo-corte`).
+create or replace function tests.type_id(p_code text)
+returns uuid
+language sql
+stable
+as $$
+  select t.id from public.service_types t where t.code = p_code;
+$$;
+
+-- A service with a fixed price, at the end of its niche.
+create or replace function tests.add_service(
+  p_establishment uuid,
+  p_type_code text,
+  p_name text,
+  p_price_cents bigint default 10000,
+  p_duration int default 60,
+  p_id uuid default null,
+  p_status public.service_status default 'active'
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := coalesce(p_id, gen_random_uuid());
+  v_type public.service_types;
+begin
+  select * into v_type from public.service_types t where t.code = p_type_code;
+  insert into public.services (
+    id, establishment_id, niche_id, service_type_id, name, price_mode, price_cents,
+    duration_minutes, status, deleted_at, position
+  )
+  values (
+    v_id, p_establishment, v_type.niche_id, v_type.id, p_name, 'fixed', p_price_cents,
+    p_duration, p_status, case when p_status = 'deleted' then now() end,
+    (select coalesce(max(s.position), 0) + 1 from public.services s
+     where s.establishment_id = p_establishment and s.niche_id = v_type.niche_id)
+  );
+  return v_id;
+end;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);

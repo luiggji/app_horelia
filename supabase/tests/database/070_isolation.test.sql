@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(60);
+select plan(70);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -439,6 +439,84 @@ select tests.act_as('f0000000-0000-4000-8000-000000000004');
 select is_empty(
   $$ select * from public.establishment_niches $$,
   'establishment_niches: a deactivated membership reads nothing'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 004: services, service_variants, service_addons
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.add_service('fa000000-0000-4000-8000-00000000000a', 'cabelo-corte', 'Corte A', 9000, 60, 'fa000000-0000-4000-8000-0000000005a1');
+select tests.add_service('fa000000-0000-4000-8000-00000000000b', 'cabelo-corte', 'Corte B', 9000, 60, 'fa000000-0000-4000-8000-0000000005b1');
+insert into public.service_variants (id, establishment_id, service_id, name, duration_minutes, price_cents, position)
+values ('fa000000-0000-4000-8000-0000000006b1', 'fa000000-0000-4000-8000-00000000000b', 'fa000000-0000-4000-8000-0000000005b1', 'Curto', 60, 9000, 1);
+insert into public.service_addons (id, establishment_id, service_id, name, duration_minutes, price_cents, position)
+values ('fa000000-0000-4000-8000-0000000007b1', 'fa000000-0000-4000-8000-00000000000b', 'fa000000-0000-4000-8000-0000000005b1', 'Hidratação', 20, 4000, 1);
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select results_eq(
+  $$ select establishment_id from public.services $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'services: the manager of A reads only A'
+);
+select is_empty(
+  $$ select * from public.service_variants union all select * from public.service_addons $$,
+  'service_variants, service_addons: the manager of A reads nothing of B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select throws_ok(
+  format('select public.save_service(%L, %L)', 'fa000000-0000-4000-8000-00000000000b', jsonb_build_object(
+    'service_type_id', tests.type_id('cabelo-corte'), 'name', 'Invasor', 'price_mode', 'fixed',
+    'price_cents', 100, 'duration_minutes', 30)),
+  '42501', null,
+  'services: the owner of A (professional of B) cannot create a service in B'
+);
+select throws_ok(
+  $$ select public.set_service_status('fa000000-0000-4000-8000-0000000005b1', 'deleted') $$,
+  '42501', null,
+  'services: nor delete a service of B'
+);
+select throws_ok(
+  format('select public.save_service(%L, %L)', 'fa000000-0000-4000-8000-00000000000a', jsonb_build_object(
+    'id', 'fa000000-0000-4000-8000-0000000005a1', 'service_type_id', tests.type_id('cabelo-corte-infantil'),
+    'name', 'Corte A', 'price_mode', 'fixed', 'options_title', 'Comprimento',
+    'variants', jsonb_build_array(
+      jsonb_build_object('id', 'fa000000-0000-4000-8000-0000000006b1', 'name', 'Curto', 'duration_minutes', 30, 'price_cents', 100),
+      jsonb_build_object('name', 'Longo', 'duration_minutes', 30, 'price_cents', 100)))),
+  '42501', null,
+  'service_variants: a forged document with a variant of B is refused'
+);
+select throws_ok(
+  format('select public.save_service(%L, %L)', 'fa000000-0000-4000-8000-00000000000a', jsonb_build_object(
+    'id', 'fa000000-0000-4000-8000-0000000005a1', 'service_type_id', tests.type_id('cabelo-corte'),
+    'name', 'Corte A', 'price_mode', 'fixed', 'price_cents', 9000, 'duration_minutes', 60,
+    'addons', jsonb_build_array(
+      jsonb_build_object('id', 'fa000000-0000-4000-8000-0000000007b1', 'name', 'Hidratação', 'duration_minutes', 0, 'price_cents', 0)))),
+  '42501', null,
+  'service_addons: a forged document with an add-on of B is refused'
+);
+select throws_ok(
+  $$ insert into public.service_variants (establishment_id, service_id, name, duration_minutes, price_cents, position)
+     values ('fa000000-0000-4000-8000-00000000000a', 'fa000000-0000-4000-8000-0000000005b1', 'X', 30, 100, 1) $$,
+  '42501', null,
+  'service_variants: no direct insert'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select results_eq(
+  $$ select establishment_id from public.services $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'services: support with access to A reads A and not B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select is_empty(
+  $$ select * from public.services $$,
+  'services: a deactivated membership reads nothing'
+);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select v.name, v.duration_minutes, v.price_cents, a.duration_minutes
+     from public.service_variants v, public.service_addons a
+     where v.id = 'fa000000-0000-4000-8000-0000000006b1' and a.id = 'fa000000-0000-4000-8000-0000000007b1' $$,
+  $$ values ('Curto', 60, 9000::bigint, 20) $$,
+  'services: nothing changed in B'
 );
 
 select * from finish();
