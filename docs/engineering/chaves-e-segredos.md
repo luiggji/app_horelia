@@ -52,6 +52,23 @@ se não aparecer, crie com esse nome). Os valores são usados pelo `main.yml` (A
 Sem esses valores o CI continua verde: as migrations não são aplicadas e o APK é gerado
 com a configuração de exemplo, com um aviso no log.
 
+## Spec 003: conta e acesso
+
+A ordem de cada passo e o que ele bloqueia estão no plano da spec 003 ("O que o dono
+configura fora do código"); os valores do Auth, em `specs/003-conta-e-acesso/contracts/auth-config.md`.
+
+| Chave | Onde | É segredo? |
+|---|---|---|
+| `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` (o do iPhone só na fase Apple) | `config/<flavor>.json` e variáveis do Environment `staging` | não, vão no app |
+| `TERMS_URL`, `PRIVACY_URL` | `config/<flavor>.json` e variáveis do Environment `staging` | não |
+| segredo do cliente web do Google | só no painel do Supabase (Authentication → Providers → Google), se ele pedir | sim |
+| chave de envio do Resend | só no SMTP do Supabase Auth (Authentication → Emails → SMTP Settings) | sim |
+| `ANDROID_STG_KEYSTORE_BASE64`, `ANDROID_STG_KEYSTORE_PASSWORD`, `ANDROID_STG_KEY_ALIAS`, `ANDROID_STG_KEY_PASSWORD` | segredos do Environment `staging` | sim |
+| `ACCOUNT_CLEANUP_SECRET` | segredos das Edge Functions e, com o mesmo valor, no Vault como `account_cleanup_secret` | sim |
+| `account_cleanup_url` | Vault (comando no `supabase/README.md`) | não, mas fica junto |
+| `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID`, `POSTHOG_API_HOST` | segredos das Edge Functions | a chave sim |
+| `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID`, `APPLE_TOKEN_KEY` (fase Apple) | segredos das Edge Functions | a chave e o `APPLE_TOKEN_KEY` sim |
+
 ## Depois (cada um no seu bloco ou spec)
 
 | Chave | Quando | Onde guardar |
@@ -59,8 +76,6 @@ com a configuração de exemplo, com um aviso no log.
 | Token de upload de símbolos do Sentry | primeiro release (`prod` ofuscado) | segredo do Environment `production` |
 | Firebase (`google-services.json`, `GoogleService-Info.plist`), só para push | spec de notificações (ADR-0023) | arquivos por flavor, fora do git; no CI, como segredo do Environment |
 | Google Maps API key | spec do Descobrir | `config/<env>.json` e manifesto, com restrição por app no Google Cloud |
-| Login com Google e Apple (client IDs e segredos) | spec de login | painel do Supabase → Authentication → Providers |
-| Resend API key (código de login por e-mail) | spec de login | painel do Supabase → Authentication → SMTP |
 | Stripe (assinatura do salão) | spec de assinatura | Supabase Secrets (Edge Functions) |
 | WhatsApp Cloud API | spec de notificações | Supabase Secrets (Edge Functions) |
 | Keystore Android de upload e certificados iOS | primeira publicação nas lojas | Environment `production` do GitHub |
