@@ -24,7 +24,8 @@ const AssetImage entryPhoto = AssetImage('assets/entry/entrada.jpg');
 ///
 /// It is the first screen after the splash on a first opening, and the one a
 /// guest sees when something asks for an account; then it has a back button
-/// over the photo and ends back on that screen (`entry_flow.dart`).
+/// over the photo in place of "Continuar como convidada" and ends back on
+/// that screen (`entry_flow.dart`).
 class SignInView extends StatelessWidget {
   const SignInView({this.showApple, super.key});
 
@@ -140,15 +141,21 @@ class SignInContent extends StatelessWidget {
                   const SizedBox(height: HoreliaSpacing.s12),
                   FormMessage.failure(l10n, failure),
                 ],
-                const SizedBox(height: HoreliaSpacing.s8),
-                Center(
-                  child: _GuestAction(
-                    label: l10n.continueAsGuest,
-                    loading: busy == SignInBusy.guest,
-                    onPressed: idle ? viewModel.continueAsGuest : null,
+                // Opened over another screen, she is already a guest: the
+                // back button takes her back, so the guest action goes.
+                if (hasCaller)
+                  const SizedBox(height: HoreliaSpacing.s24)
+                else ...[
+                  const SizedBox(height: HoreliaSpacing.s8),
+                  Center(
+                    child: _GuestAction(
+                      label: l10n.continueAsGuest,
+                      loading: busy == SignInBusy.guest,
+                      onPressed: idle ? viewModel.continueAsGuest : null,
+                    ),
                   ),
-                ),
-                const SizedBox(height: HoreliaSpacing.s8),
+                  const SizedBox(height: HoreliaSpacing.s8),
+                ],
                 Text.rich(
                   legalSpan(
                     context,

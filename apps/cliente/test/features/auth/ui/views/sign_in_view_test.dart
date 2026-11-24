@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_view_model.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
+import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -51,6 +55,60 @@ void main() {
     expect(find.text(l10n.signInApple), findsNothing);
     // Opened by the app itself: no back button over the photo.
     expect(find.byType(HPhotoButton), findsNothing);
+  });
+
+  group('"continuar como convidada"', () {
+    testWidgets('is offered on a first opening, with no back button', (
+      tester,
+    ) async {
+      await tester.pumpRouted(const SignInView());
+
+      expect(find.text(l10n.continueAsGuest), findsOneWidget);
+      expect(find.byType(HPhotoButton), findsNothing);
+    });
+
+    testWidgets('gives way to the back button over another screen', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(
+        const Size(HoreliaSizes.screenWidth, HoreliaSizes.screenHeight),
+      );
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final router = GoRouter(
+        initialLocation: '/places/studio-bela-flor',
+        routes: [
+          GoRoute(
+            path: '/places/:slug',
+            builder: (_, _) => const Scaffold(body: Text('route:place')),
+          ),
+          GoRoute(path: '/sign-in', builder: (_, _) => const SignInView()),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: MaterialApp.router(
+            theme: HoreliaTheme.light(),
+            routerConfig: router,
+            locale: const Locale('pt', 'BR'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+          ),
+        ),
+      );
+      unawaited(router.push<void>('/sign-in'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.signInGoogle), findsOneWidget);
+      expect(find.text(l10n.continueAsGuest), findsNothing);
+
+      await tester.tap(find.byType(HPhotoButton));
+      await tester.pumpAndSettle();
+
+      expect(routeShown('place'), findsOneWidget);
+      verifyNever(() => viewModel.continueAsGuest());
+    });
   });
 
   testWidgets('turns the status bar icons light over the photo', (

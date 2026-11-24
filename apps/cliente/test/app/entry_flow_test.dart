@@ -145,27 +145,13 @@ void main() {
       find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
     );
     expect(find.byType(SignInView), findsOneWidget);
+    // Already a guest: the back button, not "continuar como convidada".
+    expect(find.text(l10n.continueAsGuest), findsNothing);
     await tap(tester, find.bySemanticsLabel(l10n.back));
 
     expect(find.byType(PlaceView), findsOneWidget);
     expect(demo().session.value, DemoSession.guest);
-  });
-
-  testWidgets('"continuar como convidada" over a screen goes back to it', (
-    tester,
-  ) async {
-    final router = await openApp(tester, '/places/studio-bela-flor');
-
-    await tap(
-      tester,
-      find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
-    );
-    await tap(tester, find.text(l10n.continueAsGuest));
-
-    expectNoEntryLeft();
-    expect(find.byType(PlaceView), findsOneWidget);
-    expect(demo().session.value, DemoSession.guest);
-    expect(router.canPop(), isFalse);
+    expect(find.byType(SignInView, skipOffstage: false), findsNothing);
   });
 
   testWidgets('a guest who changes her mind on the e-mail step is back on '
