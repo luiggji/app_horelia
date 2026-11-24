@@ -166,13 +166,14 @@ void main() {
     }
 
     // Bottom inset of the phone -> room under an action, and under tabs
-    // that keep 10 of their own under their names.
+    // that keep 10 of their own under their names: lent to a gesture area,
+    // never to a bar of three buttons (over 34).
     for (final (inset, action, tabs) in [
       (0.0, 16.0, 6.0),
       (16.0, 16.0, 6.0),
       (24.0, 24.0, 14.0),
       (34.0, 34.0, 24.0),
-      (48.0, 48.0, 38.0),
+      (48.0, 48.0, 48.0),
     ]) {
       testWidgets('follows a bottom inset of $inset, 16 at least', (
         tester,

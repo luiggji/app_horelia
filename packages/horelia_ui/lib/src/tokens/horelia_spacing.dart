@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 
 /// The spacing scale of `docs/design/design-system.md`.
 ///
@@ -82,6 +83,7 @@ abstract final class HoreliaSpacing {
   ///
   /// Bottom inset 0, 16, 24, 34 (iPhone) and 48 (three buttons): 16, 16, 24,
   /// 34 and 48. The tab bar keeps the same line for the names of its tabs
+  /// over a gesture area, and stays whole above a bar of buttons
   /// ([bottomGap]).
   static double bottomAction(BuildContext context) =>
       math.max(MediaQuery.paddingOf(context).bottom, bottomFloor);
@@ -90,6 +92,16 @@ abstract final class HoreliaSpacing {
   /// seen of them (the tabs keep room under their names), so what is seen
   /// sits on the same line as an action: [bottomAction] less [air], never
   /// below zero.
-  static double bottomGap(BuildContext context, {required double air}) =>
-      math.max(0, bottomAction(context) - air);
+  ///
+  /// The air is lent only to a gesture area, up to the 34 of the iPhone
+  /// ([HoreliaSizes.gestureArea]), where a tap still reaches the app. A
+  /// taller inset is a bar of three buttons, which takes the taps over it:
+  /// the controls stay whole above it, and what is seen of them sits [air]
+  /// higher. Bottom inset 0, 16, 24, 34 and 48, with an air of 10: 6, 6, 14,
+  /// 24 and 48.
+  static double bottomGap(BuildContext context, {required double air}) {
+    final inset = MediaQuery.paddingOf(context).bottom;
+    if (inset > HoreliaSizes.gestureArea) return inset;
+    return math.max(0, bottomAction(context) - air);
+  }
 }

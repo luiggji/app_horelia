@@ -182,42 +182,75 @@ void main() {
   });
 
   group('HBottomNavBar', () {
+    Future<List<int>> pumpBar(WidgetTester tester, double inset) async {
+      final tapped = <int>[];
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(
+            size: const Size(390, 844),
+            padding: EdgeInsets.only(bottom: inset),
+          ),
+          child: MaterialApp(
+            theme: HoreliaTheme.light(),
+            home: Scaffold(
+              bottomNavigationBar: HBottomNavBar(
+                items: _tabs,
+                currentIndex: 0,
+                onSelected: tapped.add,
+              ),
+            ),
+          ),
+        ),
+      );
+      return tapped;
+    }
+
     // Bottom inset of the phone -> room under the names of the tabs: the
-    // line an action fixed at the bottom ends on (HoreliaSpacing).
+    // line an action fixed at the bottom ends on (HoreliaSpacing). Over a
+    // bar of three buttons (48) the tabs stay whole above it, 10 higher.
     for (final (inset, room) in [
       (0.0, 16.0),
       (16.0, 16.0),
       (24.0, 24.0),
       (34.0, 34.0),
-      (48.0, 48.0),
+      (48.0, 58.0),
     ]) {
       testWidgets('keeps $room under the names over a bottom inset of '
           '$inset', (tester) async {
-        await tester.binding.setSurfaceSize(const Size(390, 844));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-        await tester.pumpWidget(
-          MediaQuery(
-            data: MediaQueryData(
-              size: const Size(390, 844),
-              padding: EdgeInsets.only(bottom: inset),
-            ),
-            child: MaterialApp(
-              theme: HoreliaTheme.light(),
-              home: Scaffold(
-                bottomNavigationBar: HBottomNavBar(
-                  items: _tabs,
-                  currentIndex: 0,
-                  onSelected: (_) {},
-                ),
-              ),
-            ),
-          ),
-        );
+        await pumpBar(tester, inset);
 
         expect(844 - tester.getRect(find.text('Início')).bottom, room);
         // Each tab keeps its touch area above the room it lends.
         expect(
           tester.getSize(find.byType(HPressable).first).height,
+          greaterThanOrEqualTo(HoreliaSizes.touchTarget),
+        );
+      });
+    }
+
+    for (final inset in [24.0, 34.0, 48.0]) {
+      testWidgets('a touch right above a bottom inset of $inset selects the '
+          'tab', (tester) async {
+        final tapped = await pumpBar(tester, inset);
+        final tab = tester.getRect(
+          find.ancestor(
+            of: find.text('Favoritos'),
+            matching: find.byType(HPressable),
+          ),
+        );
+
+        await tester.tapAt(Offset(tab.center.dx, 844 - inset - 1));
+
+        expect(tapped, [3]);
+        // Above a bar of buttons, no part of the tab is under it.
+        if (inset > HoreliaSizes.gestureArea) {
+          expect(tab.bottom, lessThanOrEqualTo(844 - inset));
+        }
+        // The touch area above the inset is never under 48.
+        expect(
+          844 - inset - tab.top,
           greaterThanOrEqualTo(HoreliaSizes.touchTarget),
         );
       });
