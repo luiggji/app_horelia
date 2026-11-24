@@ -4,7 +4,7 @@
 -- scenario that produces them.
 begin;
 
-select plan(67);
+select plan(72);
 
 -- ---------------------------------------------------------------------------
 -- People and establishments
@@ -494,6 +494,50 @@ select throws_ok(
   $$ select public.leave_establishment('91a00000-0000-4000-8000-000000000001') $$,
   'P0001', 'last_owner',
   'and cannot leave the establishment to the deleted profile'
+);
+
+-- ---------------------------------------------------------------------------
+-- Soft delete by the Auth server (security review, item 2)
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.create_user('sofia@example.com', 'Sofia Soft', '91000000-0000-4000-8000-000000000012');
+select tests.create_user('tina@example.com', 'Tina Dona', '91000000-0000-4000-8000-000000000013');
+select tests.add_member('91a00000-0000-4000-8000-000000000003', '91000000-0000-4000-8000-000000000012', 'professional');
+select set_config('tests.inv_sofia', tests.add_invitation(
+  '91a00000-0000-4000-8000-000000000004', '91000000-0000-4000-8000-000000000007', 'manager', 'sofia@example.com'
+)::text, true);
+select tests.create_establishment('91000000-0000-4000-8000-000000000013', 'Salao Tina', 'salon', '91a00000-0000-4000-8000-000000000011');
+select tests.set_establishment_status('91a00000-0000-4000-8000-000000000011', 'approved');
+
+-- What GoTrue does: the row stays, the e-mail is scrambled, deleted_at is filled.
+update auth.users
+set deleted_at = now(), email = id || '@deleted.invalid'
+where id = '91000000-0000-4000-8000-000000000012';
+select results_eq(
+  $$ select d.origin, p.full_name, p.deleted_at is not null from private.account_deletions d
+     join public.profiles p on p.id = d.profile_id
+     where d.profile_id = '91000000-0000-4000-8000-000000000012' $$,
+  $$ values ('admin', null::text, true) $$,
+  'a soft delete by the Auth server runs the same deletion'
+);
+select is(
+  (select status from public.memberships where profile_id = '91000000-0000-4000-8000-000000000012'),
+  'inactive'::public.membership_status,
+  'and deactivates her memberships'
+);
+select results_eq(
+  $$ select status, email from public.invitations where id = current_setting('tests.inv_sofia')::uuid $$,
+  $$ values ('cancelled'::public.invitation_status, null::text) $$,
+  'with the e-mail from before the change, so her invitations lose it'
+);
+select throws_ok(
+  $$ update auth.users set deleted_at = now() where id = '91000000-0000-4000-8000-000000000013' $$,
+  'P0001', 'sole_owner',
+  'a soft delete of the only active owner is refused too'
+);
+select lives_ok(
+  $$ delete from auth.users where id = '91000000-0000-4000-8000-000000000012' $$,
+  'a hard delete after the soft one changes nothing more'
 );
 
 -- Spec 001 functions refuse a deleted account by themselves, without the

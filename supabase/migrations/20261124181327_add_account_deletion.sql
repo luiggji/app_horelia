@@ -422,7 +422,9 @@ $$;
 -- data-model.md. Called by the trigger on auth.users, so every path (the
 -- app, the Supabase panel, the admin API) follows the same rules (FR-035).
 -- p_origin is `app` (delete_my_account) or `admin` (anything else).
-create function private.erase_account(p_profile_id uuid, p_origin text)
+-- p_email is the account's e-mail as it was before the change: a soft delete
+-- by the Auth server has already replaced it when the trigger runs.
+create function private.erase_account(p_profile_id uuid, p_origin text, p_email text default null)
 returns void
 language plpgsql
 security definer
@@ -446,7 +448,10 @@ begin
   if not found or v_profile.deleted_at is not null then
     return;
   end if;
-  select lower(u.email) into v_email from auth.users u where u.id = p_profile_id;
+  v_email := lower(nullif(btrim(p_email), ''));
+  if v_email is null then
+    select lower(u.email) into v_email from auth.users u where u.id = p_profile_id;
+  end if;
   v_has_apple := exists (
     select 1 from auth.identities i where i.user_id = p_profile_id and i.provider = 'apple'
   );
@@ -586,10 +591,27 @@ as $$
 begin
   perform private.erase_account(
     old.id,
-    coalesce(nullif(current_setting('horelia.deletion_origin', true), ''), 'admin')
+    coalesce(nullif(current_setting('horelia.deletion_origin', true), ''), 'admin'),
+    old.email
   );
   perform set_config('horelia.deletion_origin', '', true);
   return old;
+end;
+$$;
+
+-- The Auth server can also delete softly (admin API with should_soft_delete):
+-- it keeps the row, scrambles the e-mail and the phone and fills deleted_at.
+-- The same deletion runs then, with the e-mail from before the change, and
+-- the same refusal of the only active owner (sole_owner) stops it.
+create function private.handle_soft_deleted_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.erase_account(new.id, 'admin', old.email);
+  return null;
 end;
 $$;
 
@@ -601,6 +623,12 @@ alter table public.profiles drop constraint profiles_id_fkey;
 create trigger on_auth_user_deleted
   before delete on auth.users
   for each row execute function private.handle_deleted_user();
+
+create trigger on_auth_user_soft_deleted
+  after update of deleted_at on auth.users
+  for each row
+  when (old.deleted_at is null and new.deleted_at is not null)
+  execute function private.handle_soft_deleted_user();
 
 comment on table public.profiles is
   'Global account of a person (spec 001). Created by a trigger on auth.users; '
