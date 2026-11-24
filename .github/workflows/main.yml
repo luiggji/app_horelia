@@ -87,13 +87,23 @@ jobs:
           SENTRY_DSN: ${{ vars.SENTRY_DSN }}
           POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
           POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
+          # Spec 003 (public values, see chaves-e-segredos.md); empty means
+          # not configured yet, and the app reads an empty value as null.
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
+          TERMS_URL: ${{ vars.TERMS_URL }}
+          PRIVACY_URL: ${{ vars.PRIVACY_URL }}
         run: |
           if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_PUBLISHABLE_KEY" ]; then
             jq -n --arg url "$SUPABASE_URL" --arg key "$SUPABASE_PUBLISHABLE_KEY" \
               --arg sentry "$SENTRY_DSN" --arg posthog "$POSTHOG_KEY" \
               --arg host "${POSTHOG_HOST:-https://us.i.posthog.com}" \
+              --arg gweb "$GOOGLE_WEB_CLIENT_ID" --arg gios "$GOOGLE_IOS_CLIENT_ID" \
+              --arg terms "$TERMS_URL" --arg privacy "$PRIVACY_URL" \
               '{SUPABASE_URL: $url, SUPABASE_PUBLISHABLE_KEY: $key, SENTRY_DSN: $sentry,
-                POSTHOG_KEY: $posthog, POSTHOG_HOST: $host, SENTRY_TEST_EVENT: false}' \
+                POSTHOG_KEY: $posthog, POSTHOG_HOST: $host, SENTRY_TEST_EVENT: false,
+                GOOGLE_WEB_CLIENT_ID: $gweb, GOOGLE_IOS_CLIENT_ID: $gios,
+                TERMS_URL: $terms, PRIVACY_URL: $privacy}' \
               > config/stg.json
           else
             echo "::warning::SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY missing in the staging Environment; building with the example config."
