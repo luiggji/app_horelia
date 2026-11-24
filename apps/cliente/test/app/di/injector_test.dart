@@ -42,7 +42,9 @@ void main() {
 
   test('registers the real data switch it receives', () {
     final container = GetIt.asNewInstance();
+    addTearDown(container.reset);
     configureDependencies(
+      registerAccount: registerFakeAccount,
       flavor: AppFlavor.dev,
       features: const AppFeatures(realData: true),
       container: container,
