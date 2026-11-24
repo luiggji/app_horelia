@@ -7,7 +7,10 @@
 -- beside it (<same name>.sm.jpg). Areas: brand (logo and cover), gallery,
 -- services, staff/<staff_member_id> (her photo and portfolio). Niche images:
 -- niches/<code>.jpg. The random name makes the address impossible to guess
--- (FR-038).
+-- (FR-038): the ids are canonical uuids, and the file name has the shape of
+-- a random one (version 4, lower case), so 36 hyphens or a word do not pass
+-- (security re-check, finding F). The database cannot tell a random name
+-- from a chosen one of that shape; the uploader draws it.
 
 -- ---------------------------------------------------------------------------
 -- Buckets and Storage policies (policies.md, "Storage")
@@ -60,7 +63,7 @@ begin
     return true;
   end if;
   if v_establishment is null
-    or p_object_name !~ '^[0-9a-f-]{36}/(brand|gallery|services|staff/[0-9a-f-]{36})/[0-9a-f-]{36}(\.sm)?\.jpg$'
+    or p_object_name !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/(brand|gallery|services|staff/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(\.sm)?\.jpg$'
     or exists (select 1 from public.establishments e where e.id = v_establishment and e.status = 'closed') then
     return false;
   end if;
@@ -318,7 +321,7 @@ create table public.catalog_photos (
   constraint catalog_photos_staff_fkey foreign key (establishment_id, staff_member_id)
     references public.staff_members (establishment_id, id),
   constraint catalog_photos_path_format check (
-    path ~ '^[0-9a-f-]{36}/(brand|gallery|services|staff/[0-9a-f-]{36})/[0-9a-f-]{36}\.jpg$'
+    path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/(brand|gallery|services|staff/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.jpg$'
     and split_part(path, '/', 1) = establishment_id::text
   ),
   constraint catalog_photos_size check (
@@ -632,7 +635,7 @@ begin
     else 'staff/' || coalesce(v_staff::text, '')
   end;
   if v_path is null
-    or v_path !~ ('^' || p_establishment_id::text || '/' || v_area || '/[0-9a-f-]{36}\.jpg$')
+    or v_path !~ ('^' || p_establishment_id::text || '/' || v_area || '/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.jpg$')
     or (p_photo ->> 'width')::int not between 1 and 2048
     or (p_photo ->> 'height')::int not between 1 and 2048
     or (p_photo ->> 'byte_size')::int not between 1 and 5242880

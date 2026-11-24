@@ -6,7 +6,7 @@
 -- deleting files through SQL.
 begin;
 
-select plan(35);
+select plan(38);
 
 select tests.create_user('ana@a.test', 'Ana Dona A', '1b100000-0000-4000-8000-0000000000a1');
 select tests.create_user('pri@a.test', 'Pri Profissional', '1b100000-0000-4000-8000-0000000000a2');
@@ -55,6 +55,19 @@ select throws_ok(
 select throws_ok(
   $$ select tests.upload111('catalog-media', '1b100000-0000-4000-8000-0000000000e1/gallery/minha-foto.jpg') $$,
   '42501', null, 'nor with a guessable name'
+);
+-- The shape of a random uuid (security re-check, finding F).
+select throws_ok(
+  $$ select tests.upload111('catalog-media', '1b100000-0000-4000-8000-0000000000e1/gallery/------------------------------------.jpg') $$,
+  '42501', null, 'nor with 36 hyphens'
+);
+select throws_ok(
+  $$ select tests.upload111('catalog-media', '1b100000-0000-4000-8000-0000000000e1/gallery/00000000-0000-0000-0000-000000000001.jpg') $$,
+  '42501', null, 'nor with a uuid that is not random (version 4)'
+);
+select throws_ok(
+  $$ select tests.upload111('catalog-media', '1b100000-0000-4000-8000-0000000000e1/gallery/1B100000-0000-4000-8000-00000000000A.jpg') $$,
+  '42501', null, 'nor in upper case'
 );
 select throws_ok(
   $$ select tests.upload111('catalog-media', 'niches/cabelo.jpg') $$,

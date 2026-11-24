@@ -393,3 +393,8 @@ A revisão de `b508e43` deixou cinco achados no banco, corrigidos nas próprias 
   salão (trigger de validação de `establishments`). Testes em `100` (nenhum nome ou
   sinônimo da lista aprovada é recusado; palavras comuns de beleza passam), `102`, `103`,
   `104` e `114`.
+- **F. Nome do arquivo**: o caminho exige os ids no formato canônico e o nome no formato
+  de um uuid aleatório (versão 4, minúsculas), na política do Storage, na `check` de
+  `catalog_photos.path` e em `apply_photo`; 36 hífens não passam mais. Testes em `110` e
+  `111`.
+- **E (C12)** continua aberta: espera a migration 10 da spec 003 na `main` (T081, T082).

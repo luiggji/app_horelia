@@ -3,7 +3,7 @@
 -- establishments, and deleting returns the paths.
 begin;
 
-select plan(38);
+select plan(39);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1a100000-0000-4000-8000-0000000000a1');
 select tests.create_user('pri@a.test', 'Pri Profissional', '1a100000-0000-4000-8000-0000000000a2');
@@ -81,6 +81,11 @@ select throws_ok(
   format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
     tests.photo110('gallery') || '{"path": "1a100000-0000-4000-8000-0000000000e1/gallery/minha-foto.jpg"}'),
   'P0001', 'invalid_media_path', 'a guessable file name is refused'
+);
+select throws_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
+    tests.photo110('gallery') || '{"path": "1a100000-0000-4000-8000-0000000000e1/gallery/------------------------------------.jpg"}'),
+  'P0001', 'invalid_media_path', 'and so is a name of 36 hyphens (security re-check, finding F)'
 );
 select throws_ok(
   format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',

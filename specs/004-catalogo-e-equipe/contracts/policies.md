@@ -139,6 +139,12 @@ segurança, achado A).
   lista o bucket (FR-038).
 - O primeiro trecho do caminho é o `establishment_id`; o helper confere que é um salão em
   que quem chama tem o papel, e que o salão não está encerrado.
+- **Nome do arquivo** (FR-038; nova revisão, achado F): `<uuid do salão>/<área>/<uuid
+  aleatório>.jpg` (e `.sm.jpg`), com os ids no formato canônico e o nome no formato de um
+  uuid aleatório (versão 4, minúsculas): 36 hífens, uma palavra ou um uuid de outra versão
+  são recusados no envio (`catalog_media_insert`) e na linha (`invalid_media_path`). O
+  banco não distingue um nome sorteado de um escolhido com esse formato: quem envia sorteia
+  (`gen_random_uuid` no banco, `Random.secure` na ferramenta).
 - Imagens dos nichos (`niches/`): só o admin.
 - **Cota por dona** (revisão de segurança, achado 3; nova revisão, achado A):
   `catalog_media_insert` chama `private.can_upload_catalog_media`, que soma
