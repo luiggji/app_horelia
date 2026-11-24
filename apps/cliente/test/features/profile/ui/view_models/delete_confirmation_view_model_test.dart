@@ -34,7 +34,7 @@ void main() {
     final viewModel = build();
     addTearDown(viewModel.close);
     expect(viewModel.state, const DeleteConfirmationState.sending());
-    expect(viewModel.resendAfter, const Duration(seconds: 45));
+    expect(viewModel.resendAfter, const Duration(seconds: 60));
   });
 
   blocTest<DeleteConfirmationViewModel, DeleteConfirmationState>(
@@ -43,7 +43,7 @@ void main() {
     act: (viewModel) => viewModel.start(),
     expect: () => const [
       DeleteConfirmationState.sending(),
-      DeleteConfirmationState.typing(secondsToResend: 45),
+      DeleteConfirmationState.typing(secondsToResend: 60),
     ],
     verify: (_) => verify(() => accounts.requestDeletionCode()).called(1),
   );
@@ -148,12 +148,23 @@ void main() {
 
       // Done: nothing is left to count.
       viewModel.emit(
-        const DeleteConfirmationState.done(AccountDeletion.simulated),
+        const DeleteConfirmationState.codeExpired(secondsToResend: 6),
       );
       async.elapse(const Duration(seconds: 1));
       expect(
         viewModel.state,
-        const DeleteConfirmationState.done(AccountDeletion.simulated),
+        const DeleteConfirmationState.codeExpired(secondsToResend: 5),
+      );
+      viewModel.emit(const DeleteConfirmationState.refused());
+      async.elapse(const Duration(seconds: 1));
+      expect(viewModel.state, const DeleteConfirmationState.refused());
+      viewModel.emit(
+        const DeleteConfirmationState.done(AccountDeletion.deleted),
+      );
+      async.elapse(const Duration(seconds: 1));
+      expect(
+        viewModel.state,
+        const DeleteConfirmationState.done(AccountDeletion.deleted),
       );
       unawaited(viewModel.close());
     });
@@ -174,16 +185,52 @@ void main() {
     );
 
     blocTest<DeleteConfirmationViewModel, DeleteConfirmationState>(
-      'says that nothing was deleted in the demonstration',
+      'the only owner of an open place: refused, the sheet closes',
       setUp: () => when(() => accounts.deleteAccount(code: any(named: 'code')))
-          .thenAnswer((_) async => const Success(AccountDeletion.simulated)),
+          .thenAnswer(
+            (_) async =>
+                const Failure(ConflictFailure(code: ConflictCodes.soleOwner)),
+          ),
       build: build,
       seed: () => const DeleteConfirmationState.typing(secondsToResend: 0),
       act: (viewModel) => viewModel.confirm('123456'),
       expect: () => const [
         DeleteConfirmationState.deleting(secondsToResend: 0),
-        DeleteConfirmationState.done(AccountDeletion.simulated),
+        DeleteConfirmationState.refused(),
       ],
+    );
+
+    blocTest<DeleteConfirmationViewModel, DeleteConfirmationState>(
+      'a code no longer recent says so, and a new one can be asked',
+      setUp: () =>
+          when(() => accounts.deleteAccount(code: any(named: 'code')))
+              .thenAnswer(
+                (_) async => const Failure(
+                  ConflictFailure(code: ConflictCodes.reauthenticationRequired),
+                ),
+              ),
+      build: build,
+      seed: () => const DeleteConfirmationState.typing(secondsToResend: 0),
+      act: (viewModel) async {
+        await viewModel.confirm('123456');
+        viewModel.edit();
+      },
+      expect: () => const [
+        DeleteConfirmationState.deleting(secondsToResend: 0),
+        DeleteConfirmationState.codeExpired(secondsToResend: 0),
+        DeleteConfirmationState.typing(secondsToResend: 0),
+      ],
+    );
+
+    blocTest<DeleteConfirmationViewModel, DeleteConfirmationState>(
+      'after a refusal, nothing more is sent',
+      build: build,
+      seed: () => const DeleteConfirmationState.refused(),
+      act: (viewModel) async {
+        await viewModel.resend();
+        await viewModel.confirm('123456');
+      },
+      expect: () => const <DeleteConfirmationState>[],
     );
 
     blocTest<DeleteConfirmationViewModel, DeleteConfirmationState>(
@@ -327,7 +374,7 @@ void main() {
       act: (viewModel) => viewModel.resend(),
       expect: () => const [
         DeleteConfirmationState.sending(),
-        DeleteConfirmationState.typing(secondsToResend: 45),
+        DeleteConfirmationState.typing(secondsToResend: 60),
       ],
       verify: (_) => verify(() => accounts.requestDeletionCode()).called(1),
     );

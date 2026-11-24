@@ -31,6 +31,16 @@ sealed class DeleteConfirmationState with _$DeleteConfirmationState {
     required int secondsToResend,
   }) = DeleteConfirmationWrongCode;
 
+  /// The code was right but is no longer recent enough for the database
+  /// (`reauthentication_required`): "O código venceu. Peça outro."
+  const factory DeleteConfirmationState.codeExpired({
+    required int secondsToResend,
+  }) = DeleteConfirmationCodeExpired;
+
+  /// The database refused: she is the only owner of an open establishment
+  /// (`sole_owner`). The sheet closes and CLI-64 shows the refusal.
+  const factory DeleteConfirmationState.refused() = DeleteConfirmationRefused;
+
   /// The deletion failed: nothing was deleted, and she can try again with
   /// the code she typed.
   const factory DeleteConfirmationState.deleteFailed({

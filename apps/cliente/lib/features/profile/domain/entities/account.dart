@@ -51,12 +51,9 @@ abstract class AccountDeletionSummary with _$AccountDeletionSummary {
   }) = _AccountDeletionSummary;
 }
 
-/// How a request to delete the account ended.
+/// How a request to delete the account ended (spec 003): the account is
+/// gone and the app goes back to Entrar. Any other end is a failure.
 enum AccountDeletion {
-  /// The account is gone: the app goes back to its first screen.
+  /// The account is gone.
   deleted,
-
-  /// Nothing was deleted, because this build only demonstrates the screens
-  /// (spec 002, US-012). The real repository never answers this.
-  simulated,
 }

@@ -3502,18 +3502,6 @@ abstract class AppLocalizations {
   /// **'Manter minha conta'**
   String get deleteAccountKeep;
 
-  /// CLI-64, aviso de que nada é excluído nesta versão.
-  ///
-  /// In pt, this message translates to:
-  /// **'Esta é uma demonstração.'**
-  String get deleteAccountDemoLead;
-
-  /// CLI-64, aviso de que nada é excluído nesta versão.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nada foi excluído: a sua conta continua aqui.'**
-  String get deleteAccountDemoMessage;
-
   /// CLI-64, aviso de erro.
   ///
   /// In pt, this message translates to:

@@ -18,22 +18,26 @@ class DeleteAccountViewModel extends Cubit<DeleteAccountState> {
     final result = await _accounts.deletionSummary();
     if (isClosed) return;
     emit(switch (result) {
+      Success(:final value) when value.blockingEstablishments.isNotEmpty =>
+        DeleteAccountState.blocked(value),
       Success(:final value) => DeleteAccountState.ready(value),
       Failure(:final failure) => DeleteAccountState.failure(failure),
     });
   }
 
-  /// How the final sheet ended (FR-028): the account is gone, or this
-  /// build only demonstrates the screens and nothing was deleted.
+  /// How the final sheet ended (FR-028): the account is gone.
   void finish(AccountDeletion deletion) {
-    final current = state;
-    if (isClosed || current is! DeleteAccountReady) return;
+    if (isClosed || state is! DeleteAccountReady) return;
     emit(switch (deletion) {
       AccountDeletion.deleted => const DeleteAccountState.deleted(),
-      AccountDeletion.simulated => DeleteAccountState.ready(
-        current.summary,
-        simulated: true,
-      ),
     });
+  }
+
+  /// The database refused the deletion because she became the only owner of
+  /// an open establishment while the sheet was open: the summary is read
+  /// again and shows the refusal (contracts/app.md).
+  Future<void> refused() async {
+    if (isClosed) return;
+    await load();
   }
 }

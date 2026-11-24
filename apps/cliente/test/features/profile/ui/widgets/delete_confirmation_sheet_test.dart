@@ -22,7 +22,7 @@ void main() {
   late _MockDeleteConfirmationViewModel viewModel;
 
   /// What the sheet answered, once it closed.
-  late List<AccountDeletion?> answers;
+  late List<DeleteConfirmationOutcome?> answers;
 
   setUp(() {
     answers = [];
@@ -294,6 +294,32 @@ void main() {
     await open(tester);
 
     expect(title(), findsNothing);
-    expect(answers, [AccountDeletion.deleted]);
+    expect(answers, [DeleteConfirmationOutcome.deleted]);
+  });
+
+  testWidgets('an expired code says so, with a new code at hand', (
+    tester,
+  ) async {
+    when(
+      () => viewModel.state,
+    ).thenReturn(const DeleteConfirmationState.codeExpired(secondsToResend: 0));
+    await open(tester);
+
+    expect(find.text(l10n.deleteConfirmCodeExpired), findsOneWidget);
+    await tester.tap(find.text(l10n.codeResend));
+    await tester.pump();
+    verify(() => viewModel.resend()).called(1);
+  });
+
+  testWidgets('a refusal closes the sheet with its outcome', (tester) async {
+    whenListen(
+      viewModel,
+      Stream.fromIterable([const DeleteConfirmationState.refused()]),
+      initialState: const DeleteConfirmationState.deleting(secondsToResend: 0),
+    );
+    await open(tester);
+
+    expect(title(), findsNothing);
+    expect(answers, [DeleteConfirmationOutcome.refused]);
   });
 }

@@ -56,7 +56,7 @@ extension DeleteConfirmationStatePatterns on DeleteConfirmationState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( DeleteConfirmationSending value)?  sending,TResult Function( DeleteConfirmationTyping value)?  typing,TResult Function( DeleteConfirmationFailure value)?  failure,TResult Function( DeleteConfirmationDeleting value)?  deleting,TResult Function( DeleteConfirmationWrongCode value)?  wrongCode,TResult Function( DeleteConfirmationDeleteFailed value)?  deleteFailed,TResult Function( DeleteConfirmationDone value)?  done,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( DeleteConfirmationSending value)?  sending,TResult Function( DeleteConfirmationTyping value)?  typing,TResult Function( DeleteConfirmationFailure value)?  failure,TResult Function( DeleteConfirmationDeleting value)?  deleting,TResult Function( DeleteConfirmationWrongCode value)?  wrongCode,TResult Function( DeleteConfirmationCodeExpired value)?  codeExpired,TResult Function( DeleteConfirmationRefused value)?  refused,TResult Function( DeleteConfirmationDeleteFailed value)?  deleteFailed,TResult Function( DeleteConfirmationDone value)?  done,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case DeleteConfirmationSending() when sending != null:
@@ -64,7 +64,9 @@ return sending(_that);case DeleteConfirmationTyping() when typing != null:
 return typing(_that);case DeleteConfirmationFailure() when failure != null:
 return failure(_that);case DeleteConfirmationDeleting() when deleting != null:
 return deleting(_that);case DeleteConfirmationWrongCode() when wrongCode != null:
-return wrongCode(_that);case DeleteConfirmationDeleteFailed() when deleteFailed != null:
+return wrongCode(_that);case DeleteConfirmationCodeExpired() when codeExpired != null:
+return codeExpired(_that);case DeleteConfirmationRefused() when refused != null:
+return refused(_that);case DeleteConfirmationDeleteFailed() when deleteFailed != null:
 return deleteFailed(_that);case DeleteConfirmationDone() when done != null:
 return done(_that);case _:
   return orElse();
@@ -84,7 +86,7 @@ return done(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( DeleteConfirmationSending value)  sending,required TResult Function( DeleteConfirmationTyping value)  typing,required TResult Function( DeleteConfirmationFailure value)  failure,required TResult Function( DeleteConfirmationDeleting value)  deleting,required TResult Function( DeleteConfirmationWrongCode value)  wrongCode,required TResult Function( DeleteConfirmationDeleteFailed value)  deleteFailed,required TResult Function( DeleteConfirmationDone value)  done,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( DeleteConfirmationSending value)  sending,required TResult Function( DeleteConfirmationTyping value)  typing,required TResult Function( DeleteConfirmationFailure value)  failure,required TResult Function( DeleteConfirmationDeleting value)  deleting,required TResult Function( DeleteConfirmationWrongCode value)  wrongCode,required TResult Function( DeleteConfirmationCodeExpired value)  codeExpired,required TResult Function( DeleteConfirmationRefused value)  refused,required TResult Function( DeleteConfirmationDeleteFailed value)  deleteFailed,required TResult Function( DeleteConfirmationDone value)  done,}){
 final _that = this;
 switch (_that) {
 case DeleteConfirmationSending():
@@ -92,7 +94,9 @@ return sending(_that);case DeleteConfirmationTyping():
 return typing(_that);case DeleteConfirmationFailure():
 return failure(_that);case DeleteConfirmationDeleting():
 return deleting(_that);case DeleteConfirmationWrongCode():
-return wrongCode(_that);case DeleteConfirmationDeleteFailed():
+return wrongCode(_that);case DeleteConfirmationCodeExpired():
+return codeExpired(_that);case DeleteConfirmationRefused():
+return refused(_that);case DeleteConfirmationDeleteFailed():
 return deleteFailed(_that);case DeleteConfirmationDone():
 return done(_that);}
 }
@@ -108,7 +112,7 @@ return done(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( DeleteConfirmationSending value)?  sending,TResult? Function( DeleteConfirmationTyping value)?  typing,TResult? Function( DeleteConfirmationFailure value)?  failure,TResult? Function( DeleteConfirmationDeleting value)?  deleting,TResult? Function( DeleteConfirmationWrongCode value)?  wrongCode,TResult? Function( DeleteConfirmationDeleteFailed value)?  deleteFailed,TResult? Function( DeleteConfirmationDone value)?  done,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( DeleteConfirmationSending value)?  sending,TResult? Function( DeleteConfirmationTyping value)?  typing,TResult? Function( DeleteConfirmationFailure value)?  failure,TResult? Function( DeleteConfirmationDeleting value)?  deleting,TResult? Function( DeleteConfirmationWrongCode value)?  wrongCode,TResult? Function( DeleteConfirmationCodeExpired value)?  codeExpired,TResult? Function( DeleteConfirmationRefused value)?  refused,TResult? Function( DeleteConfirmationDeleteFailed value)?  deleteFailed,TResult? Function( DeleteConfirmationDone value)?  done,}){
 final _that = this;
 switch (_that) {
 case DeleteConfirmationSending() when sending != null:
@@ -116,7 +120,9 @@ return sending(_that);case DeleteConfirmationTyping() when typing != null:
 return typing(_that);case DeleteConfirmationFailure() when failure != null:
 return failure(_that);case DeleteConfirmationDeleting() when deleting != null:
 return deleting(_that);case DeleteConfirmationWrongCode() when wrongCode != null:
-return wrongCode(_that);case DeleteConfirmationDeleteFailed() when deleteFailed != null:
+return wrongCode(_that);case DeleteConfirmationCodeExpired() when codeExpired != null:
+return codeExpired(_that);case DeleteConfirmationRefused() when refused != null:
+return refused(_that);case DeleteConfirmationDeleteFailed() when deleteFailed != null:
 return deleteFailed(_that);case DeleteConfirmationDone() when done != null:
 return done(_that);case _:
   return null;
@@ -135,14 +141,16 @@ return done(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  sending,TResult Function( int secondsToResend)?  typing,TResult Function( AppFailure failure,  int secondsToResend)?  failure,TResult Function( int secondsToResend)?  deleting,TResult Function( int secondsToResend)?  wrongCode,TResult Function( AppFailure failure,  int secondsToResend)?  deleteFailed,TResult Function( AccountDeletion deletion)?  done,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  sending,TResult Function( int secondsToResend)?  typing,TResult Function( AppFailure failure,  int secondsToResend)?  failure,TResult Function( int secondsToResend)?  deleting,TResult Function( int secondsToResend)?  wrongCode,TResult Function( int secondsToResend)?  codeExpired,TResult Function()?  refused,TResult Function( AppFailure failure,  int secondsToResend)?  deleteFailed,TResult Function( AccountDeletion deletion)?  done,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case DeleteConfirmationSending() when sending != null:
 return sending();case DeleteConfirmationTyping() when typing != null:
 return typing(_that.secondsToResend);case DeleteConfirmationFailure() when failure != null:
 return failure(_that.failure,_that.secondsToResend);case DeleteConfirmationDeleting() when deleting != null:
 return deleting(_that.secondsToResend);case DeleteConfirmationWrongCode() when wrongCode != null:
-return wrongCode(_that.secondsToResend);case DeleteConfirmationDeleteFailed() when deleteFailed != null:
+return wrongCode(_that.secondsToResend);case DeleteConfirmationCodeExpired() when codeExpired != null:
+return codeExpired(_that.secondsToResend);case DeleteConfirmationRefused() when refused != null:
+return refused();case DeleteConfirmationDeleteFailed() when deleteFailed != null:
 return deleteFailed(_that.failure,_that.secondsToResend);case DeleteConfirmationDone() when done != null:
 return done(_that.deletion);case _:
   return orElse();
@@ -162,14 +170,16 @@ return done(_that.deletion);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  sending,required TResult Function( int secondsToResend)  typing,required TResult Function( AppFailure failure,  int secondsToResend)  failure,required TResult Function( int secondsToResend)  deleting,required TResult Function( int secondsToResend)  wrongCode,required TResult Function( AppFailure failure,  int secondsToResend)  deleteFailed,required TResult Function( AccountDeletion deletion)  done,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  sending,required TResult Function( int secondsToResend)  typing,required TResult Function( AppFailure failure,  int secondsToResend)  failure,required TResult Function( int secondsToResend)  deleting,required TResult Function( int secondsToResend)  wrongCode,required TResult Function( int secondsToResend)  codeExpired,required TResult Function()  refused,required TResult Function( AppFailure failure,  int secondsToResend)  deleteFailed,required TResult Function( AccountDeletion deletion)  done,}) {final _that = this;
 switch (_that) {
 case DeleteConfirmationSending():
 return sending();case DeleteConfirmationTyping():
 return typing(_that.secondsToResend);case DeleteConfirmationFailure():
 return failure(_that.failure,_that.secondsToResend);case DeleteConfirmationDeleting():
 return deleting(_that.secondsToResend);case DeleteConfirmationWrongCode():
-return wrongCode(_that.secondsToResend);case DeleteConfirmationDeleteFailed():
+return wrongCode(_that.secondsToResend);case DeleteConfirmationCodeExpired():
+return codeExpired(_that.secondsToResend);case DeleteConfirmationRefused():
+return refused();case DeleteConfirmationDeleteFailed():
 return deleteFailed(_that.failure,_that.secondsToResend);case DeleteConfirmationDone():
 return done(_that.deletion);}
 }
@@ -185,14 +195,16 @@ return done(_that.deletion);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  sending,TResult? Function( int secondsToResend)?  typing,TResult? Function( AppFailure failure,  int secondsToResend)?  failure,TResult? Function( int secondsToResend)?  deleting,TResult? Function( int secondsToResend)?  wrongCode,TResult? Function( AppFailure failure,  int secondsToResend)?  deleteFailed,TResult? Function( AccountDeletion deletion)?  done,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  sending,TResult? Function( int secondsToResend)?  typing,TResult? Function( AppFailure failure,  int secondsToResend)?  failure,TResult? Function( int secondsToResend)?  deleting,TResult? Function( int secondsToResend)?  wrongCode,TResult? Function( int secondsToResend)?  codeExpired,TResult? Function()?  refused,TResult? Function( AppFailure failure,  int secondsToResend)?  deleteFailed,TResult? Function( AccountDeletion deletion)?  done,}) {final _that = this;
 switch (_that) {
 case DeleteConfirmationSending() when sending != null:
 return sending();case DeleteConfirmationTyping() when typing != null:
 return typing(_that.secondsToResend);case DeleteConfirmationFailure() when failure != null:
 return failure(_that.failure,_that.secondsToResend);case DeleteConfirmationDeleting() when deleting != null:
 return deleting(_that.secondsToResend);case DeleteConfirmationWrongCode() when wrongCode != null:
-return wrongCode(_that.secondsToResend);case DeleteConfirmationDeleteFailed() when deleteFailed != null:
+return wrongCode(_that.secondsToResend);case DeleteConfirmationCodeExpired() when codeExpired != null:
+return codeExpired(_that.secondsToResend);case DeleteConfirmationRefused() when refused != null:
+return refused();case DeleteConfirmationDeleteFailed() when deleteFailed != null:
 return deleteFailed(_that.failure,_that.secondsToResend);case DeleteConfirmationDone() when done != null:
 return done(_that.deletion);case _:
   return null;
@@ -507,6 +519,106 @@ as int,
 
 
 }
+
+/// @nodoc
+
+
+class DeleteConfirmationCodeExpired implements DeleteConfirmationState {
+  const DeleteConfirmationCodeExpired({required this.secondsToResend});
+  
+
+ final  int secondsToResend;
+
+/// Create a copy of DeleteConfirmationState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DeleteConfirmationCodeExpiredCopyWith<DeleteConfirmationCodeExpired> get copyWith => _$DeleteConfirmationCodeExpiredCopyWithImpl<DeleteConfirmationCodeExpired>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteConfirmationCodeExpired&&(identical(other.secondsToResend, secondsToResend) || other.secondsToResend == secondsToResend));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,secondsToResend);
+}
+
+@override
+String toString() {
+    return 'DeleteConfirmationState.codeExpired(secondsToResend: $secondsToResend)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DeleteConfirmationCodeExpiredCopyWith<$Res> implements $DeleteConfirmationStateCopyWith<$Res> {
+  factory $DeleteConfirmationCodeExpiredCopyWith(DeleteConfirmationCodeExpired value, $Res Function(DeleteConfirmationCodeExpired) _then) = _$DeleteConfirmationCodeExpiredCopyWithImpl;
+@useResult
+$Res call({
+ int secondsToResend
+});
+
+
+
+
+}
+/// @nodoc
+class _$DeleteConfirmationCodeExpiredCopyWithImpl<$Res>
+    implements $DeleteConfirmationCodeExpiredCopyWith<$Res> {
+  _$DeleteConfirmationCodeExpiredCopyWithImpl(this._self, this._then);
+
+  final DeleteConfirmationCodeExpired _self;
+  final $Res Function(DeleteConfirmationCodeExpired) _then;
+
+/// Create a copy of DeleteConfirmationState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? secondsToResend = null,}) {
+  return _then(DeleteConfirmationCodeExpired(
+secondsToResend: null == secondsToResend ? _self.secondsToResend : secondsToResend // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class DeleteConfirmationRefused implements DeleteConfirmationState {
+  const DeleteConfirmationRefused();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteConfirmationRefused);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'DeleteConfirmationState.refused()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 

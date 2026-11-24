@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/text/marked_text.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
+import 'package:horelia_cliente/features/profile/domain/entities/account.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/widgets/delete_confirmation_sheet.dart';
@@ -56,9 +57,15 @@ class _DeleteAccountContentState extends State<DeleteAccountContent> {
     if (_confirming) return;
     _confirming = true;
     final viewModel = context.read<DeleteAccountViewModel>();
-    final deletion = await showDeleteConfirmation(context, state.summary);
+    final outcome = await showDeleteConfirmation(context, state.summary);
     _confirming = false;
-    if (deletion != null) viewModel.finish(deletion);
+    switch (outcome) {
+      case DeleteConfirmationOutcome.deleted:
+        viewModel.finish(AccountDeletion.deleted);
+      case DeleteConfirmationOutcome.refused:
+        await viewModel.refused();
+      case null:
+    }
   }
 
   @override
@@ -85,8 +92,24 @@ class _DeleteAccountContentState extends State<DeleteAccountContent> {
               onRetry: viewModel.load,
             ),
             DeleteAccountReady() => _content(context, l10n, state),
+            DeleteAccountBlocked(:final summary) => _blocked(
+              context,
+              l10n,
+              summary,
+            ),
           },
-          bottomNavigationBar: ready == null
+          bottomNavigationBar: state is DeleteAccountBlocked
+              ? HActionBar(
+                  children: [
+                    Expanded(
+                      child: HButton.primary(
+                        label: l10n.deleteAccountKeep,
+                        onPressed: _close,
+                      ),
+                    ),
+                  ],
+                )
+              : ready == null
               ? null
               : HActionBar(
                   children: [
@@ -188,18 +211,62 @@ class _DeleteAccountContentState extends State<DeleteAccountContent> {
           label: l10n.deleteAccountUnderstand,
           onChanged: (value) => setState(() => _understood = value),
         ),
-        if (state.simulated) ...[
+        if (state.summary.draftsToClose.isNotEmpty) ...[
           const SizedBox(height: HoreliaSpacing.s8),
           HAlert(
-            lead: l10n.deleteAccountDemoLead,
-            message: l10n.deleteAccountDemoMessage,
-            announce: true,
+            tone: HAlertTone.warning,
+            message: l10n.deleteAccountDraftNotice(
+              joinNames(state.summary.draftsToClose),
+            ),
           ),
         ],
       ],
     );
   }
+
+  /// The refusal (DS-06): the names of the establishments and what to do;
+  /// no button sends a code (research R3).
+  Widget _blocked(
+    BuildContext context,
+    AppLocalizations l10n,
+    AccountDeletionSummary summary,
+  ) {
+    final colors = HoreliaColors.of(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        HoreliaSpacing.listMargin,
+        HoreliaSpacing.s4,
+        HoreliaSpacing.listMargin,
+        HoreliaSpacing.s24,
+      ),
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.deleteAccountTitle,
+            style: HoreliaTextStyles.titleLg.copyWith(color: colors.plum),
+          ),
+        ),
+        const SizedBox(height: HoreliaSpacing.s16),
+        HAlert(
+          tone: HAlertTone.warning,
+          lead: l10n.deleteAccountRefusedTitle,
+          message: l10n.deleteAccountRefusedMessage(
+            joinNames(summary.blockingEstablishments),
+          ),
+          announce: true,
+        ),
+      ],
+    );
+  }
 }
+
+/// "A", "A e B", "A, B e C".
+String joinNames(List<String> names) => switch (names) {
+  [] => '',
+  [final only] => only,
+  [...final first, final last] => '${first.join(', ')} e $last',
+};
 
 /// The top of a screen with only the way back, when the title comes in the
 /// content (CLI-64).

@@ -2825,14 +2825,6 @@
   "@deleteAccountKeep": {
     "description": "CLI-64."
   },
-  "deleteAccountDemoLead": "Esta é uma demonstração.",
-  "@deleteAccountDemoLead": {
-    "description": "CLI-64, aviso de que nada é excluído nesta versão."
-  },
-  "deleteAccountDemoMessage": "Nada foi excluído: a sua conta continua aqui.",
-  "@deleteAccountDemoMessage": {
-    "description": "CLI-64, aviso de que nada é excluído nesta versão."
-  },
   "deleteAccountFailedLead": "Não deu para excluir a sua conta.",
   "@deleteAccountFailedLead": {
     "description": "CLI-64, aviso de erro."

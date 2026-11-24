@@ -11,12 +11,21 @@ import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmat
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
-/// Opens "Excluir a sua conta?" over CLI-64 and answers how the deletion
-/// ended, or null when she kept the account.
-Future<AccountDeletion?> showDeleteConfirmation(
+/// How the final sheet closed.
+enum DeleteConfirmationOutcome {
+  /// The account is gone.
+  deleted,
+
+  /// The database refused: she is the only owner of an open establishment.
+  refused,
+}
+
+/// Opens "Excluir a sua conta?" over CLI-64 and answers how it closed, or
+/// null when she kept the account.
+Future<DeleteConfirmationOutcome?> showDeleteConfirmation(
   BuildContext context,
   AccountDeletionSummary summary,
-) => HBottomSheet.show<AccountDeletion>(
+) => HBottomSheet.show<DeleteConfirmationOutcome>(
   context,
   builder: (_) => BlocProvider(
     create: (_) {
@@ -63,15 +72,20 @@ class _DeleteConfirmationSheetState extends State<DeleteConfirmationSheet> {
     final colors = HoreliaColors.of(context);
     return BlocConsumer<DeleteConfirmationViewModel, DeleteConfirmationState>(
       listener: (context, state) {
-        if (state case DeleteConfirmationDone(:final deletion)) {
-          Navigator.of(context).pop(deletion);
+        switch (state) {
+          case DeleteConfirmationDone(deletion: AccountDeletion.deleted):
+            Navigator.of(context).pop(DeleteConfirmationOutcome.deleted);
+          case DeleteConfirmationRefused():
+            Navigator.of(context).pop(DeleteConfirmationOutcome.refused);
+          default:
         }
       },
       builder: (context, state) {
         final viewModel = context.read<DeleteConfirmationViewModel>();
         final deleting =
             state is DeleteConfirmationDeleting ||
-            state is DeleteConfirmationDone;
+            state is DeleteConfirmationDone ||
+            state is DeleteConfirmationRefused;
         final text = HoreliaTextStyles.body.copyWith(color: colors.ink);
         // The sheet's own drag closes it without asking PopScope, so a drag
         // that starts on it is taken here while deleting.
@@ -180,6 +194,18 @@ class _DeleteConfirmationSheetState extends State<DeleteConfirmationSheet> {
           ),
         ),
       ],
+      DeleteConfirmationCodeExpired() => [
+        FormMessage(message: l10n.deleteConfirmCodeExpired),
+        const SizedBox(height: HoreliaSpacing.s8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: HLink(
+            label: l10n.codeResend,
+            icon: HoreliaIcons.refresh,
+            onPressed: resend,
+          ),
+        ),
+      ],
       DeleteConfirmationFailure(:final failure, :final secondsToResend) => [
         FormMessage.failure(l10n, failure),
         const SizedBox(height: HoreliaSpacing.s8),
@@ -201,7 +227,7 @@ class _DeleteConfirmationSheetState extends State<DeleteConfirmationSheet> {
       DeleteConfirmationDeleting(:final secondsToResend) => [
         ResendCode(seconds: secondsToResend, onResend: null),
       ],
-      DeleteConfirmationDone() => [
+      DeleteConfirmationDone() || DeleteConfirmationRefused() => [
         const ResendCode(seconds: 0, onResend: null),
       ],
     };

@@ -306,7 +306,7 @@ void main() {
       whenListen(
         confirmation,
         Stream.fromIterable([
-          const DeleteConfirmationState.done(AccountDeletion.simulated),
+          const DeleteConfirmationState.done(AccountDeletion.deleted),
         ]),
         initialState: const DeleteConfirmationState.deleting(
           secondsToResend: 0,
@@ -316,25 +316,78 @@ void main() {
       await markAndDelete(tester);
 
       expect(sheetTitle(), findsNothing);
-      verify(() => viewModel.finish(AccountDeletion.simulated)).called(1);
+      verify(() => viewModel.finish(AccountDeletion.deleted)).called(1);
     });
 
-    testWidgets('in the demonstration, says that nothing was deleted', (
+    testWidgets('a refusal from the sheet reads the summary again', (
+      tester,
+    ) async {
+      when(() => viewModel.refused()).thenAnswer((_) async {});
+      whenListen(
+        confirmation,
+        Stream.fromIterable([const DeleteConfirmationState.refused()]),
+        initialState: const DeleteConfirmationState.deleting(
+          secondsToResend: 0,
+        ),
+      );
+      await tester.pumpRouted(const DeleteAccountView());
+      await markAndDelete(tester);
+
+      expect(sheetTitle(), findsNothing);
+      verify(() => viewModel.refused()).called(1);
+      verifyNever(() => viewModel.finish(any()));
+    });
+
+    testWidgets('the only owner sees the refusal with the names, and no '
+        'button sends a code', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        DeleteAccountState.blocked(
+          marinaDeletion.copyWith(
+            blockingEstablishments: ['Studio Bela', 'Espaço Flor'],
+          ),
+        ),
+      );
+      final router = await tester.pumpRouted(const DeleteAccountView());
+
+      final message = l10n.deleteAccountRefusedMessage(
+        'Studio Bela e Espaço Flor',
+      );
+      expect(
+        tester.getSemantics(find.byType(HAlert)),
+        isSemantics(
+          label: '${l10n.deleteAccountRefusedTitle} $message',
+          isLiveRegion: true,
+        ),
+      );
+      expect(find.text(l10n.deleteAccountAction), findsNothing);
+      expect(find.byType(HCheckbox), findsNothing);
+      await tester.tap(find.text(l10n.deleteAccountKeep));
+      await tester.pumpAndSettle();
+      expect(router.uri.path, '/profile');
+    });
+
+    testWidgets('drafts to close are said before the confirmation', (
       tester,
     ) async {
       when(() => viewModel.state).thenReturn(
-        const DeleteAccountState.ready(marinaDeletion, simulated: true),
+        DeleteAccountState.ready(
+          marinaDeletion.copyWith(draftsToClose: ['Studio Novo']),
+        ),
       );
       await tester.pumpRouted(const DeleteAccountView());
 
       expect(
-        tester.getSemantics(find.byType(HAlert)),
-        isSemantics(
-          label:
-              '${l10n.deleteAccountDemoLead} ${l10n.deleteAccountDemoMessage}',
-          isLiveRegion: true,
-        ),
+        find.text(l10n.deleteAccountDraftNotice('Studio Novo')),
+        findsOneWidget,
       );
+      expect(find.text(l10n.deleteAccountAction), findsOneWidget);
+    });
+
+    test('names are joined in Portuguese', () {
+      expect(joinNames(const []), '');
+      expect(joinNames(const ['A']), 'A');
+      expect(joinNames(const ['A', 'B']), 'A e B');
+      expect(joinNames(const ['A', 'B', 'C']), 'A, B e C');
     });
 
     testWidgets('deleted, goes back to the first screen of the app', (

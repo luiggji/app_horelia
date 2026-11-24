@@ -2308,13 +2308,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteAccountKeep => 'Manter minha conta';
 
   @override
-  String get deleteAccountDemoLead => 'Esta é uma demonstração.';
-
-  @override
-  String get deleteAccountDemoMessage =>
-      'Nada foi excluído: a sua conta continua aqui.';
-
-  @override
   String get deleteAccountFailedLead => 'Não deu para excluir a sua conta.';
 
   @override

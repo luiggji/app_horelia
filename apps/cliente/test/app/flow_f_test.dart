@@ -303,7 +303,7 @@ void main() {
     );
   });
 
-  testWidgets('excluir a conta stops at the confirmation in the demo', (
+  testWidgets('excluir a conta deletes it with the code and opens Entrar', (
     tester,
   ) async {
     await openApp(tester, DemoSession.signedIn);
@@ -332,16 +332,12 @@ void main() {
     await tester.enterText(find.byType(EditableText), DemoData.signInCode);
     await tap(tester, find.text(l10n.deleteConfirmAction));
 
+    // Deleted: the session ends and Entrar opens, with nothing of the
+    // account under it (spec 003, US-019).
     expect(find.text(l10n.deleteConfirmTitle), findsNothing);
-    expect(find.byType(HAlert), findsOneWidget);
-    expect(
-      find.text(l10n.deleteAccountDemoMessage, findRichText: true),
-      findsNothing,
-    );
-    expect(demo().session.value, DemoSession.signedIn);
-
-    await tap(tester, find.text(l10n.deleteAccountKeep));
-    expect(find.byType(PrivacyView), findsOneWidget);
+    expect(find.byType(SignInView), findsOneWidget);
+    expect(find.byType(PrivacyView), findsNothing);
+    expect(demo().session.value, DemoSession.none);
   });
 
   testWidgets('sair da conta goes back to the sign-in', (tester) async {

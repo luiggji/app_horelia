@@ -274,7 +274,16 @@ class FakeAccountRepository implements AccountRepository {
       await _demo.respond(() => code == DemoData.signInCode),
     );
     return switch (checked) {
-      Success(value: true) => const Success(AccountDeletion.simulated),
+      Success(value: true) => Success(() {
+        _memory
+          ..profile = null
+          ..lastMethod = null
+          ..email = null;
+        _demo
+          ..accountProfile = null
+          ..session.value = DemoSession.none;
+        return AccountDeletion.deleted;
+      }()),
       Success() => const Failure(
         ValidationFailure(field: 'code', reason: ValidationReason.invalidCode),
       ),

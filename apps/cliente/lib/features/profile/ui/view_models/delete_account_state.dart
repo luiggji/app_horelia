@@ -13,12 +13,16 @@ sealed class DeleteAccountState with _$DeleteAccountState {
   const factory DeleteAccountState.loading() = DeleteAccountLoading;
 
   /// What happens, waiting for the confirmation, which the final sheet
-  /// asks with a code (FR-028). [simulated] when the build only
-  /// demonstrates the screens and nothing was deleted.
-  const factory DeleteAccountState.ready(
-    AccountDeletionSummary summary, {
-    @Default(false) bool simulated,
-  }) = DeleteAccountReady;
+  /// asks with a code (FR-028). The drafts in [summary] are closed with the
+  /// account (P1).
+  const factory DeleteAccountState.ready(AccountDeletionSummary summary) =
+      DeleteAccountReady;
+
+  /// She is the only active owner of an establishment that is still open:
+  /// the account cannot be deleted yet, and no code is sent (spec 003, Q2,
+  /// research R3).
+  const factory DeleteAccountState.blocked(AccountDeletionSummary summary) =
+      DeleteAccountBlocked;
 
   /// What the deletion undoes could not be read.
   const factory DeleteAccountState.failure(AppFailure failure) =

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/auth/domain/entities/email_code_policy.dart';
 import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmation_state.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -11,11 +12,11 @@ import 'package:horelia_core/horelia_core.dart';
 class DeleteConfirmationViewModel extends Cubit<DeleteConfirmationState> {
   DeleteConfirmationViewModel(
     this._accounts, {
-    this.resendAfter = const Duration(seconds: 45),
+    this.resendAfter = EmailCodePolicy.resendInterval,
   }) : super(const DeleteConfirmationState.sending());
 
   /// How many digits the code has.
-  static const int codeLength = 6;
+  static const int codeLength = EmailCodePolicy.length;
 
   final AccountRepository _accounts;
 
@@ -31,8 +32,11 @@ class DeleteConfirmationViewModel extends Cubit<DeleteConfirmationState> {
     DeleteConfirmationFailure(:final secondsToResend) ||
     DeleteConfirmationDeleting(:final secondsToResend) ||
     DeleteConfirmationWrongCode(:final secondsToResend) ||
+    DeleteConfirmationCodeExpired(:final secondsToResend) ||
     DeleteConfirmationDeleteFailed(:final secondsToResend) => secondsToResend,
-    DeleteConfirmationSending() || DeleteConfirmationDone() => null,
+    DeleteConfirmationSending() ||
+    DeleteConfirmationDone() ||
+    DeleteConfirmationRefused() => null,
   };
 
   /// Sends the code as the sheet opens.
@@ -44,7 +48,8 @@ class DeleteConfirmationViewModel extends Cubit<DeleteConfirmationState> {
     final current = state;
     if (current is DeleteConfirmationSending ||
         current is DeleteConfirmationDeleting ||
-        current is DeleteConfirmationDone) {
+        current is DeleteConfirmationDone ||
+        current is DeleteConfirmationRefused) {
       return;
     }
     await _send();
@@ -95,12 +100,17 @@ class DeleteConfirmationViewModel extends Cubit<DeleteConfirmationState> {
     DeleteConfirmationWrongCode() => DeleteConfirmationState.wrongCode(
       secondsToResend: seconds,
     ),
+    DeleteConfirmationCodeExpired() => DeleteConfirmationState.codeExpired(
+      secondsToResend: seconds,
+    ),
     DeleteConfirmationDeleteFailed(:final failure) =>
       DeleteConfirmationState.deleteFailed(
         failure: failure,
         secondsToResend: seconds,
       ),
-    DeleteConfirmationSending() || DeleteConfirmationDone() => state,
+    DeleteConfirmationSending() ||
+    DeleteConfirmationDone() ||
+    DeleteConfirmationRefused() => state,
   });
 
   /// Clears the error while the code is being retyped.
@@ -132,12 +142,20 @@ class DeleteConfirmationViewModel extends Cubit<DeleteConfirmationState> {
       Success(:final value) => DeleteConfirmationState.done(value),
       Failure(failure: ValidationFailure()) =>
         DeleteConfirmationState.wrongCode(secondsToResend: left),
+      Failure(failure: ConflictFailure(code: ConflictCodes.soleOwner)) =>
+        const DeleteConfirmationState.refused(),
+      Failure(
+        failure: ConflictFailure(code: ConflictCodes.reauthenticationRequired),
+      ) =>
+        DeleteConfirmationState.codeExpired(secondsToResend: left),
       Failure(:final failure) => DeleteConfirmationState.deleteFailed(
         failure: failure,
         secondsToResend: left,
       ),
     });
-    if (state is DeleteConfirmationDone) _countdown?.cancel();
+    if (state is DeleteConfirmationDone || state is DeleteConfirmationRefused) {
+      _countdown?.cancel();
+    }
   }
 
   @override

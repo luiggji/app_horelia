@@ -127,12 +127,54 @@ void main() {
     );
 
     blocTest<DeleteAccountViewModel, DeleteAccountState>(
-      'says that nothing was deleted in the demonstration',
+      'the only owner of an open place sees the refusal, with no code',
+      setUp: () => when(() => accounts.deletionSummary()).thenAnswer(
+        (_) async => Success(
+          marinaDeletion.copyWith(blockingEstablishments: ['Studio Bela']),
+        ),
+      ),
+      build: build,
+      act: (viewModel) => viewModel.load(),
+      expect: () => [
+        const DeleteAccountState.loading(),
+        DeleteAccountState.blocked(
+          marinaDeletion.copyWith(blockingEstablishments: ['Studio Bela']),
+        ),
+      ],
+      verify: (_) => verifyNever(() => accounts.requestDeletionCode()),
+    );
+
+    blocTest<DeleteAccountViewModel, DeleteAccountState>(
+      'a refusal from the sheet reads the summary again',
+      setUp: () => when(() => accounts.deletionSummary()).thenAnswer(
+        (_) async => Success(
+          marinaDeletion.copyWith(blockingEstablishments: ['Studio Bela']),
+        ),
+      ),
       build: build,
       seed: () => const DeleteAccountState.ready(marinaDeletion),
-      act: (viewModel) => viewModel.finish(AccountDeletion.simulated),
-      expect: () => const [
-        DeleteAccountState.ready(marinaDeletion, simulated: true),
+      act: (viewModel) => viewModel.refused(),
+      expect: () => [
+        const DeleteAccountState.loading(),
+        DeleteAccountState.blocked(
+          marinaDeletion.copyWith(blockingEstablishments: ['Studio Bela']),
+        ),
+      ],
+    );
+
+    blocTest<DeleteAccountViewModel, DeleteAccountState>(
+      'drafts to close still let her go on',
+      setUp: () => when(() => accounts.deletionSummary()).thenAnswer(
+        (_) async =>
+            Success(marinaDeletion.copyWith(draftsToClose: ['Rascunho'])),
+      ),
+      build: build,
+      act: (viewModel) => viewModel.load(),
+      expect: () => [
+        const DeleteAccountState.loading(),
+        DeleteAccountState.ready(
+          marinaDeletion.copyWith(draftsToClose: ['Rascunho']),
+        ),
       ],
     );
 
