@@ -4,6 +4,7 @@ import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/demo/demo_session_bridge.dart';
 import 'package:horelia_cliente/app/di/account_backend.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/app/features.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_repository.dart';
@@ -30,12 +31,24 @@ void main() {
 
     expect(container<AppFlavor>(), AppFlavor.stg);
     expect(container<Analytics>(), isA<DisabledAnalytics>());
+    expect(container<AppFeatures>(), const AppFeatures());
     final first = container<SplashViewModel>();
     final second = container<SplashViewModel>();
     expect(first, isNot(same(second)));
 
     await first.close();
     await second.close();
+  });
+
+  test('registers the real data switch it receives', () {
+    final container = GetIt.asNewInstance();
+    configureDependencies(
+      flavor: AppFlavor.dev,
+      features: const AppFeatures(realData: true),
+      container: container,
+    );
+
+    expect(container<AppFeatures>().realData, isTrue);
   });
 
   test('uses the app locator by default', () async {

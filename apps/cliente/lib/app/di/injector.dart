@@ -3,6 +3,7 @@ import 'package:horelia_cliente/app/config/account_config.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/demo/demo_session_bridge.dart';
 import 'package:horelia_cliente/app/di/account_backend.dart';
+import 'package:horelia_cliente/app/features.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/app/observability/analytics_identity_binder.dart';
@@ -37,6 +38,7 @@ void configureDependencies({
   Analytics analytics = const DisabledAnalytics(),
   Clock clock = const SystemClock(),
   AccountConfig accountConfig = const AccountConfig(),
+  AppFeatures features = const AppFeatures(),
   GetIt? container,
 }) {
   final locator = (container ?? getIt)
@@ -45,6 +47,9 @@ void configureDependencies({
     ..registerSingleton<AccountConfig>(accountConfig)
     // "Now" for relative days (hoje, amanhã); tests fix it.
     ..registerSingleton<Clock>(clock)
+    // Real data or the demonstration (spec 004, Q12); off by default, so
+    // the tests stay on the demonstration.
+    ..registerSingleton<AppFeatures>(features)
     // Demonstration data of spec 002 until each epic brings the real data.
     ..registerSingleton<DemoController>(
       DemoController(clock: clock),

@@ -8,5 +8,6 @@
   "GOOGLE_WEB_CLIENT_ID": "",
   "GOOGLE_IOS_CLIENT_ID": "",
   "TERMS_URL": "",
-  "PRIVACY_URL": ""
+  "PRIVACY_URL": "",
+  "HORELIA_REAL_DATA": false
 }

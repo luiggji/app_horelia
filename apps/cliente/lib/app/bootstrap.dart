@@ -4,6 +4,7 @@ import 'package:horelia_cliente/app/app.dart';
 import 'package:horelia_cliente/app/config/account_config.dart';
 import 'package:horelia_cliente/app/di/account_backend.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/app/features.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/app/observability/observability_config.dart';
@@ -53,6 +54,7 @@ Future<void> bootstrap(AppFlavor flavor) async {
       registerAccount: supabaseAccount(supabase: supabase, device: device),
       analytics: analytics,
       accountConfig: AccountConfig.fromEnvironment(),
+      features: AppFeatures.fromEnvironment(flavor),
     );
     runApp(HoreliaClienteApp(flavor: flavor));
     if (observability.sentryEnabled && observability.sendSentryTestEvent) {
