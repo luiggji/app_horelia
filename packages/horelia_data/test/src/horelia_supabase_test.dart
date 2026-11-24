@@ -19,11 +19,21 @@ void main() {
         publishableKey: 'sb_publishable_test',
       ),
       storage: const FlutterSecureStorage(),
-      detectSessionInUri: false,
     );
 
     expect(client, same(Supabase.instance.client));
     expect(client.auth.currentSession, isNull);
     expect(Supabase.instance.client.rest.url, 'http://127.0.0.1:54321/rest/v1');
+  });
+
+  test('uses PKCE, secure storage and never a session from a link', () {
+    final options = HoreliaSupabase.authOptions(
+      storage: const FlutterSecureStorage(),
+    );
+
+    expect(options.detectSessionInUri, isFalse);
+    expect(options.authFlowType, AuthFlowType.pkce);
+    expect(options.localStorage, isA<SecureSessionStorage>());
+    expect(options.pkceAsyncStorage, isA<SecurePkceStorage>());
   });
 }
