@@ -96,9 +96,10 @@ grant select on public.staff_services to authenticated;
 -- Helpers
 -- ---------------------------------------------------------------------------
 
--- The records linked to the caller's account in salons where she has an
--- active membership: "the professional with login" (policies.md). Spec 005
--- reuses it.
+-- The active records linked to the caller's account in salons where she has
+-- an active membership: "the professional with login" (policies.md). A
+-- deactivated record gives no self-service right (security review, finding
+-- 9b). Spec 005 reuses it.
 create function private.my_staff_member_ids()
 returns setof uuid
 language sql
@@ -112,7 +113,8 @@ as $$
     on m.establishment_id = s.establishment_id
    and m.profile_id = s.profile_id
    and m.status = 'active'
-  where s.profile_id = (select auth.uid());
+  where s.profile_id = (select auth.uid())
+    and s.active;
 $$;
 
 grant execute on function private.my_staff_member_ids() to authenticated;

@@ -4,7 +4,7 @@
 -- two.
 begin;
 
-select plan(24);
+select plan(26);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '14000000-0000-4000-8000-0000000000a1');
 select tests.create_user('mia@a.test', 'Mia Gerente', '14000000-0000-4000-8000-0000000000a2');
@@ -134,6 +134,22 @@ select results_eq(
   $$ values ('staff_member.activated', 'owner'), ('staff_member.deactivated', 'owner') $$,
   'creating active and deactivating are logged once each, by the owner'
 );
+
+-- A deactivated record gives no self-service right (finding 9b).
+select tests.act_as_postgres();
+update public.staff_members set active = false where id = '14000000-0000-4000-8000-00000000f0b1';
+select tests.act_as('14000000-0000-4000-8000-0000000000a3');
+select throws_ok(
+  $$ select public.update_staff_profile('14000000-0000-4000-8000-00000000f0b1', '{"bio": "Ainda aqui"}') $$,
+  '42501', null, 'a deactivated professional no longer edits her own profile'
+);
+select results_eq(
+  $$ select * from private.my_staff_member_ids() $$,
+  $$ values ('14000000-0000-4000-8000-00000000f0a1'::uuid) $$,
+  'and that record is no longer hers to act on'
+);
+select tests.act_as_postgres();
+update public.staff_members set active = true where id = '14000000-0000-4000-8000-00000000f0b1';
 
 -- One record per salon for whoever works in two (scenario 10).
 select tests.act_as('14000000-0000-4000-8000-0000000000a3');
