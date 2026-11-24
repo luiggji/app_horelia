@@ -106,6 +106,20 @@ values
     'authenticated', 'authenticated', 'admin.local@horelia.test', now(),
     '{"provider": "email", "providers": ["email"]}', '{"full_name": "Admin Local"}', now(), now());
 
+-- The Auth server reads these token columns as text and fails on null
+-- ("Database error finding user"): the seeded accounts sign in with the
+-- e-mail code like any other (quickstart.md, section 3).
+update auth.users
+set confirmation_token = coalesce(confirmation_token, ''),
+  recovery_token = coalesce(recovery_token, ''),
+  email_change_token_new = coalesce(email_change_token_new, ''),
+  email_change = coalesce(email_change, ''),
+  email_change_token_current = coalesce(email_change_token_current, ''),
+  phone_change = coalesce(phone_change, ''),
+  phone_change_token = coalesce(phone_change_token, ''),
+  reauthentication_token = coalesce(reauthentication_token, '')
+where id::text like '5eed0000-%';
+
 -- Plans (Q4), set by the admin.
 insert into public.subscriptions (establishment_id, plan_id, assigned_by)
 select x.e::uuid, p.id, '5eed0000-0000-4000-8000-000000000005'
