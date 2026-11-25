@@ -1,13 +1,13 @@
 # Engenharia reversa: AppBarber Cliente (referência para o app Horélia)
 
-Status: **em andamento** · rodada 1 feita (gravação do iOS, 12/11/2026) · rodada 2 pendente (BlueStacks, roteiro em `appbarber/roteiro-android-bluestacks.md`)
+Status: **em andamento** · rodada 1 feita (gravação do iOS, 12/11/2026) · rodada 2 feita (BlueStacks, 25/11/2026: convidada, conta real, um agendamento de teste cancelado e inventário do APK) · pendências na seção 6
 
 ## 1. Alvos
 
 | App | Plataforma | Identificação | Papel na pesquisa |
 |---|---|---|---|
 | AppBarber: Cliente | iOS | App Store `id6450795073`; versão 6.2.0 observada; splash "by Zucchetti" | principal |
-| AppBarber: Cliente | Android | mesmo nome na Play Store; pacote a confirmar no emulador | principal, uso real + análise estática |
+| AppBarber: Cliente | Android | pacote `br.com.starapp.appbarbercli`, versão 6.2.0 (versionCode 126); React Native com Hermes; o mesmo pacote serve a marca AppBeleza | principal, uso real + análise estática |
 | AppBarber PRO: Profissionais | iOS/Android | App Store `id1602535418` | apoio: o lado do negócio que alimenta o app da cliente |
 | AppBarber Webadmin | navegador | citado na ficha do AppBarber PRO ("agendamento via Webadmin e App") | apoio: painel web de gestão; só a ficha foi vista (16/11/2026) |
 | AppBeleza PRO: Profissionais | iOS | App Store `id1615393486` | a avaliar: app de gestão voltado para salões de beleza |
@@ -83,10 +83,13 @@ limitações.
 
 ```
 docs/research/appbarber/
-├── 01-observacao-ios.md      # o que a gravação do iOS mostra (feito)
-├── 02-observacao-android.md  # emulador: telas, árvore de interface, fluxos que faltam
-├── 03-tecnologia.md          # framework, SDKs, permissões (análise estática do APK)
-└── 04-feature-map.md         # feature AppBarber → decisão Horélia (primeira versão feita)
+├── 01-observacao-ios.md                       # gravação do iOS (feito)
+├── 02-observacao-ios-login-e-agendamentos.md  # segunda gravação do iOS (feito)
+├── 02-observacao-android.md                   # emulador: telas, fluxos, estados e regras do FAQ (feito)
+├── 03-tecnologia.md                           # framework, SDKs, permissões, deep links (feito)
+├── 04-feature-map.md                          # feature AppBarber → decisão Horélia (atualizado com o Android)
+├── 05-medidas.md                              # medidas em dp × ADR-0018 (feito)
+└── roteiro-android-bluestacks.md              # como repetir a rodada Android
 ```
 
 Modelo do `04-feature-map.md`:
@@ -112,8 +115,14 @@ tempo de pausa, anamnese, sinal via Pix com hold, lista de espera automática).
 
 - [x] Gravação de tela no iPhone: navegação, busca, perfil do estabelecimento, escolha de horário, menu
 - [x] AppBarber: Cliente instalado no BlueStacks, aberto como convidado (16/11/2026); conta real para a segunda parte
-- [ ] ADB ligado no BlueStacks
-- [ ] Sessão local do Claude Code aberta na pasta do repositório
-- [ ] O que falta ver: login e cadastro, carrinho, confirmar, pagar, remarcar, cancelar,
-      avaliar, notificações, preferências, exclusão de conta
+- [x] ADB ligado no BlueStacks (25/11/2026)
+- [x] Sessão local do Claude Code aberta na pasta do repositório (25/11/2026)
+- [x] Visto na rodada Android: login e cadastro, carrinho, confirmar, lembrete, cancelar,
+      lista de espera, fidelidade, avaliar (até o formulário), preferências, FAQ
+- [ ] Ainda falta: confirmação de "Excluir conta" (o dono toca e para na confirmação);
+      push num celular real (confirmação, lembrete, pedido de avaliação); pagamento
+      antecipado, cupom e Pix numa barbearia que aceite pagamento online; compra de pacote
+      e assinatura; estado sem internet
+- [ ] Passada do REA (`inspect_android_package`) quando o MCP do REA estiver registrado
 - [ ] AppBarber PRO (opcional), para ver como a barbearia configura serviços e agenda
+- [ ] AppBeleza (mesma base do AppBarber, voltado para salões): ver a ficha e, se der, o app

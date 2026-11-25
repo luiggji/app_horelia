@@ -53,6 +53,6 @@ há prazo ou multa no cancelamento. Fica para a rodada no emulador, com um agend
 | Voltar para o ponto do fluxo depois do login | manter: requisito da spec de autenticação |
 | Selo "último acesso" no método de login usado antes | manter |
 | Login com Facebook | descartar |
-| "Access code" (código de acesso do estabelecimento) | descartar no MVP |
+| "Access code" | corrigido na rodada Android: é um código de login enviado por e-mail, não um código do estabelecimento; manter (ADR-0011). Ver `02-observacao-android.md` |
 | A cliente escolhe a antecedência do lembrete (24 h, 6 h, 30 min) | adaptar: opções de 24 h, 6 h, 2 h e 30 min, dentro do que o salão permitir |
 | Pagamento opcional por estabelecimento | manter: sinal é configuração do salão |

@@ -58,6 +58,30 @@ commite só os relatórios (docs(research)) e faça push.
    `assets/index.android.bundle`, React Native; senão, nativo), as permissões e os SDKs
    pelo manifesto (ferramenta `inspect_android_package` do REA, ou `aapt dump badging`).
 
+## 3.1 O que aprendemos na rodada de 25/11/2026
+
+- O ADB pode estar desligado mesmo depois de ligado uma vez: conferir
+  `bst.enable_adb_access` em `C:\ProgramData\BlueStacks_nxt\bluestacks.conf` (precisa ser
+  `"1"`, com o BlueStacks fechado na hora de editar). A porta da instância fica na linha
+  `bst.instance.<nome>.adb_port`.
+- Depois de abrir o BlueStacks, o `adb` pode aparecer como `emulator-5554` e
+  `127.0.0.1:5555` ao mesmo tempo. Esperar `getprop sys.boot_completed` dar `1` antes de
+  qualquer comando.
+- `screencap` sai **preto** se a janela do BlueStacks estiver minimizada. Deixar a janela
+  visível.
+- `uiautomator dump` trava em tela com animação contínua (o carrossel da Início). Usar
+  `timeout 25 uiautomator dump ...` e repetir a captura quando ela falhar.
+- O pacote é `br.com.starapp.appbarbercli` e a tela é uma só (`starapp.cliente.MainActivity`).
+  Para voltar ao app sem tocar em nada: `am start -n br.com.starapp.appbarbercli/starapp.cliente.MainActivity`.
+- Antes de cada toque, conferir que o AppBarber está em primeiro plano
+  (`dumpsys window | grep mCurrentFocus`): um "voltar" a mais leva à tela inicial do
+  BlueStacks, que tem atalhos de jogos.
+- Depois de agendar, o app chama o pedido de avaliação da Play Store. No emulador a janela
+  fica invisível e trava o `uiautomator` até ser fechada com "voltar".
+- Modo avião derruba o próprio `adb`; o estado sem internet precisa de outro jeito.
+- Agendamento de teste: usar uma barbearia que não seja a do dono, marcar com alguns dias
+  de folga e cancelar logo depois das capturas. Não tocar em "Confirmar presença".
+
 ## 4. Limites (CLAUDE.md, seção 15)
 
 - Não copiar código, textos, imagens, ícones, marca nem layout. A Horélia é original.
