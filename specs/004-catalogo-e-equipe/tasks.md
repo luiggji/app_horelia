@@ -209,10 +209,14 @@ endereço, atrás de `HORELIA_REAL_DATA`.
 perfil e o roteiro do quickstart (seção 6).
 
 - [X] T070 [US7] `apps/cliente/lib/app/features.dart` (`AppFeatures`, padrão por flavor) e o campo `HORELIA_REAL_DATA` nos `config/*.example.json`; `SupabaseClient` e as fontes no `app/di/injector.dart`
-- [ ] T071 [P] [US7] Mudanças de entidade da [tabela](contracts/app.md#o-que-muda-nas-entidades) do perfil (`distanceMeters` `int?`, `PlaceAddress.street` `String?` e `city`, `tagline` `String?`, `closedDays`, `DayHours.ranges`, `goesToClient`, `hasServices`, `Professional.role` e `bio` vazios, `PortfolioItem.serviceId` vazio) com as telas que as usam; `Place.openStatus(nowUtc)` com a mesma tabela de `109_open_now`
-- [ ] T072 [P] [US7] `features/establishment/data/`: `PublicCatalogService` (funções de public-read.md, `POST`, endereços das fotos por `getPublicUrl`), DTOs freezed e `json_serializable`, mappers (endereço do `home_service`, imagem do nicho, texto automático das fotos do ARB, opções com preços iguais e diferentes), `SupabasePlaceRepository` e `CatalogPlaceRepository` (os três salões de demonstração continuam na demonstração), tudo por `guardSupabase`
+- [X] T071 [P] [US7] Mudanças de entidade da [tabela](contracts/app.md#o-que-muda-nas-entidades) do perfil (`distanceMeters` `int?`, `PlaceAddress.street` `String?` e `city`, `tagline` `String?`, `closedDays`, `DayHours.ranges`, `goesToClient`, `hasServices`, `Professional.role` e `bio` vazios, `PortfolioItem.serviceId` vazio) com as telas que as usam; `Place.openStatus(nowUtc)` com a mesma tabela de `109_open_now`
+  - Feito: `DayHours.ranges` com `OpenRange` (os getters `opensAt` e `closesAt` ficam para a demonstração), `Place.isClosedOn` e a tabela de `109_open_now` em `place_open_now_test.dart`. Sem rua, o "Como chegar" some no topo e na aba Sobre; sem localização, a linha da nota e da distância some quando não há nota. As duas linhas de `booking` que liam `street` passaram a juntar o que existe (mudança mínima na área da frente 40).
+- [X] T072 [P] [US7] `features/establishment/data/`: `PublicCatalogService` (funções de public-read.md, `POST`, endereços das fotos por `getPublicUrl`), DTOs freezed e `json_serializable`, mappers (endereço do `home_service`, imagem do nicho, texto automático das fotos do ARB, opções com preços iguais e diferentes), `SupabasePlaceRepository` e `CatalogPlaceRepository` (os três salões de demonstração continuam na demonstração), tudo por `guardSupabase`
+  - Feito: `CatalogSource` (rpc e `getPublicUrl`) entra por `configureDependencies(catalog:)` e só é registrado com `HORELIA_REAL_DATA` ligada. Desvios: o salão sem cor fica com o ameixa da Horélia; foto e nicho sem imagem usam o texto vazio (`PublicCatalogMapper.noImage`), sem o "fundo neutro" desenhado; o texto automático da foto da profissional não foi usado (a entidade não tem descrição de foto). `json_serializable` com `field_rename: snake` em `apps/cliente/build.yaml`.
 - [ ] T073 [US7] Estado `comingSoon` no `BookingViewModel` e no `WaitlistViewModel` para salão real (aviso do DS-06, por botão ou por link, FR-050) e o aviso "Em breve" no `horelia_ui` com golden
-- [ ] T074 [P] [US7] Testes: unitários dos mappers e repositórios; `bloc_test` do perfil ("sem serviços no momento", `comingSoon`); widget de cada tela em carregando, vazio, sem internet, erro, sem distância, sem rua, sem frase, textos no limite com fonte 2×, e os casos da 4.5 (aberta por link, parâmetro ruim, fuso); golden de página sem reticências
+  - Não feito: o `BookingViewModel` e o `WaitlistViewModel` são da frente 40 (spec 005, mesma chave), que troca a agenda de demonstração pela real e tira o `comingSoon`. Pergunta ao dono no relatório.
+- [X] T074 [P] [US7] Testes: unitários dos mappers e repositórios; `bloc_test` do perfil ("sem serviços no momento", `comingSoon`); widget de cada tela em carregando, vazio, sem internet, erro, sem distância, sem rua, sem frase, textos no limite com fonte 2×, e os casos da 4.5 (aberta por link, parâmetro ruim, fuso); golden de página sem reticências
+  - Feito em parte: unitários de mappers, `SupabasePlaceRepository` e `CatalogPlaceRepository`; widget do perfil sem distância, sem rua, sem frase, almoço e feriado; profissional sem especialidade e sem apresentação (o `HProfessionalCard` esconde a especialidade vazia). Faltam os goldens de página com textos no limite: o nome e a frase do topo do perfil ainda cortam com reticências em duas linhas (código da spec 002).
 
 ---
 
@@ -224,10 +228,14 @@ localização arredondada.
 **Independent Test**: os testes do Descobrir e do Início de contracts/app.md e as 30
 buscas do SC-007 no teste Dart do repositório.
 
-- [ ] T075 [US6] `features/permissions/data/`: `DeviceLocationService` (`geolocator`, ADR-0028, 5 s, arredonda a três casas, nada em log, Sentry ou PostHog) e textos de permissão em `android/` e `ios/`
-- [ ] T076 [P] [US6] `features/discover/data/`: `SupabaseSearchRepository` (`SearchResults.locationKnown`, `SearchFilters.area`, códigos `location_required` e `invalid_filter` em `ConflictCodes` do `horelia_core`), `RecentSearchesStore` (`shared_preferences`, até seis); chip "Horário hoje" e seção "Quando" escondidos com o catálogo real (P2)
-- [ ] T077 [P] [US6] `features/home/data/repositories/catalog_home_repository.dart` (nichos com `listed_place_count > 0` e "Perto de você" reais; o resto da demonstração); favoritos de salões reais em memória e na aba pela busca com `p_place_ids` (P3)
+- [X] T075 [US6] `features/permissions/data/`: `DeviceLocationService` (`geolocator`, ADR-0028, 5 s, arredonda a três casas, nada em log, Sentry ou PostHog) e textos de permissão em `android/` e `ios/`
+  - Feito: `geolocator` 14.1.2 fixado; `DeviceLocationService` (5 s, três casas, nada guardado), `DeviceLocationRepository` (leitura em memória por 5 min) e `DevicePermissionsRepository` (só a localização é real; notificações seguem na demonstração). Textos de permissão no `AndroidManifest.xml` e no `Info.plist`.
+- [X] T076 [P] [US6] `features/discover/data/`: `SupabaseSearchRepository` (`SearchResults.locationKnown`, `SearchFilters.area`, códigos `location_required` e `invalid_filter` em `ConflictCodes` do `horelia_core`), `RecentSearchesStore` (`shared_preferences`, até seis); chip "Horário hoje" e seção "Quando" escondidos com o catálogo real (P2)
+  - Feito: `ConflictCodes.locationRequired` e `invalidFilter`; `DiscoverOptions` (sem "Horário hoje" e "Quando" e sem a troca Lista e Mapa com o catálogo real); "Mais perto" e "Distância" desligados sem localização, com o convite nos filtros, e a busca refeita sem eles quando o banco recusa com `location_required`. `HSearchField.maxLength` limita a busca a 100 caracteres. Falta apagar as buscas recentes na exclusão da conta (R16 da spec 003): `RecentSearchesStore.clear` existe, a ligação fica no fluxo de exclusão.
+- [X] T077 [P] [US6] `features/home/data/repositories/catalog_home_repository.dart` (nichos com `listed_place_count > 0` e "Perto de você" reais; o resto da demonstração); favoritos de salões reais em memória e na aba pela busca com `p_place_ids` (P3)
+  - Feito: `CatalogHomeRepository` e `CatalogFavoritesRepository` (P3). O "Ver no mapa" do Início continua e cai no aviso calmo do mapa.
 - [ ] T078 [P] [US6] Testes: `bloc_test` do Descobrir com e sem localização, filtro recusado, busca vazia com alternativas; widget nos estados e na 4.5 (trocar filtro refaz a busca, falha mantém texto e filtros); teste Dart com as 30 buscas do SC-007; Patrol contra a pilha local com a planilha de exemplo (com e sem localização)
+  - Feito em parte: `bloc_test` do Descobrir e dos filtros com e sem localização, filtro recusado e vazio com alternativas; widget dos chips e do mapa indisponível. Faltam o teste Dart das 30 buscas do SC-007 e o Patrol contra a pilha local.
 
 ---
 
@@ -238,12 +246,14 @@ buscas do SC-007 no teste Dart do repositório.
 **Independent Test**: roteiro do quickstart (seção 6, "Mapa"), com a chave do dono.
 
 - [ ] T079 [US10] `features/discover/ui/widgets/google_discover_map.dart` com `google_maps_flutter` (ADR-0028), chaves por plataforma dos `dart-defines` (Gradle, `xcconfig` gerado, script injetado na web), estilo e pinos no `horelia_ui` com golden; "Buscar nesta área" com `area`; sem chave, a troca Lista e Mapa some (Q11). Depende do Google Cloud do dono (plano, item 11)
+  - Feito em parte: sem a chave do mapa (o Google Cloud do dono ainda não existe), a troca Lista e Mapa some com o catálogo real e o mapa aberto por link mostra "O mapa chega em breve" com a volta para a lista. O `google_maps_flutter`, as chaves por plataforma, o estilo e os pinos ficam para quando houver a chave.
 
 ---
 
 ## Phase 12: User Story 9 - Taxonomia no app (P3) · US-029
 
-- [ ] T080 [US9] `Niche.id` como código da Horélia e `ServiceSuggestion.name` como nome do tipo, lidos de `list_public_taxonomy` e `suggest_public_search`; imagem do nicho pelo `image_path` ou o fundo neutro (o banco já está em C1, T003 a T009)
+- [X] T080 [US9] `Niche.id` como código da Horélia e `ServiceSuggestion.name` como nome do tipo, lidos de `list_public_taxonomy` e `suggest_public_search`; imagem do nicho pelo `image_path` ou o fundo neutro (o banco já está em C1, T003 a T009)
+  - Feito: `Niche.id` é o código, os nichos com `listed_place_count > 0` vão para o Início, e `ServiceSuggestion.name` é o nome do tipo.
 
 ---
 
