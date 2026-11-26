@@ -12,6 +12,7 @@ import 'package:horelia_cliente/features/auth/data/services/supabase_auth_servic
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
 import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
+import 'package:horelia_cliente/features/discover/data/services/recent_searches_store.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:mocktail/mocktail.dart';
@@ -299,6 +300,8 @@ void main() {
   group('signing out', () {
     test('ends the session here, also when the server fails', () async {
       signedIn();
+      await RecentSearchesStore(preferences: () async => preferences)
+          .remember('escova');
       await device.markCompletedProfile(fakeAccountId);
       await device.saveLastSignInMethod(SignInMethod.emailCode);
       await device.markGuest();
@@ -314,6 +317,8 @@ void main() {
       expect(currentSession, isNull);
       expect(await device.hasCompletedProfile(fakeAccountId), isFalse);
       expect(device.isGuest, isFalse);
+      // The recent searches go with the session (spec 004, FR-043).
+      expect(preferences.getStringList(RecentSearchesStore.key), isNull);
       // The badge stays (FR-027).
       expect(device.lastSignInMethod, SignInMethod.emailCode);
       expect(
@@ -341,10 +346,13 @@ void main() {
     test('a deleted account forgets the badge as well', () async {
       signedIn();
       await device.saveLastSignInMethod(SignInMethod.google);
+      await RecentSearchesStore(preferences: () async => preferences)
+          .remember('escova');
 
       await repository.accountDeleted();
 
       expect(device.lastSignInMethod, isNull);
+      expect(preferences.getStringList(RecentSearchesStore.key), isNull);
       expect(currentSession, isNull);
     });
   });
@@ -354,6 +362,7 @@ void main() {
       verifies();
       profileRow(_complete);
       await repository.verifyEmailCode(_email, '123456');
+      await preferences.setStringList(RecentSearchesStore.key, ['unhas']);
       final ended = <void>[];
       final sessions = <AuthSession>[];
       repository.sessionEnded().listen(ended.add);
@@ -382,6 +391,7 @@ void main() {
       expect(repository.profile, isNull);
       expect(device.isGuest, isTrue);
       expect(await device.hasCompletedProfile(fakeAccountId), isFalse);
+      expect(preferences.getStringList(RecentSearchesStore.key), isNull);
     });
 
     test('her own sign-out is not taken for one', () async {

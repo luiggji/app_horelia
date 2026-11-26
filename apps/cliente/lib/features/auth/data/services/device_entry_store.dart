@@ -24,6 +24,11 @@ class DeviceEntryStore {
   /// `google`, `apple` or `email_code`, for the "Último acesso" badge.
   static const String lastSignInMethodKey = 'horelia.last_sign_in_method';
 
+  /// The last searches of Descobrir (spec 004, FR-043), kept by the
+  /// `RecentSearchesStore`. Personal data of whoever used the phone: they go
+  /// when the session ends here, and when the account is deleted.
+  static const String recentSearchesKey = 'horelia.recent_searches';
+
   /// In secure storage: the id of the account whose sign-up is complete.
   static const String completedProfileKey = 'horelia.profile_complete_for';
 
@@ -78,6 +83,11 @@ class DeviceEntryStore {
   /// Marks the sign-up of [accountId] as complete.
   Future<void> markCompletedProfile(String accountId) =>
       _secure.write(completedProfileKey, accountId);
+
+  /// Forgets what the person left on this device besides the entry marks:
+  /// the recent searches (signing out, deleting, a session ended; spec 003,
+  /// FR-030 and research R16).
+  Future<void> clearPersonalData() => _preferences.remove(recentSearchesKey);
 
   /// Forgets the sign-up mark (signing out, deleting, a session ended).
   Future<void> clearCompletedProfile() => _secure.delete(completedProfileKey);

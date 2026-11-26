@@ -1,4 +1,5 @@
 import 'package:horelia_cliente/app/text/search_text.dart';
+import 'package:horelia_cliente/features/auth/data/services/device_entry_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The last searches of the client, only on this phone (FR-043, ADR-0026):
@@ -8,7 +9,8 @@ class RecentSearchesStore {
 
   final Future<SharedPreferences> Function() _preferences;
 
-  static const String key = 'horelia.recent_searches';
+  /// One of the device data the end of a session erases (spec 003, R16).
+  static const String key = DeviceEntryStore.recentSearchesKey;
   static const int max = 6;
 
   /// Newest first.
@@ -28,7 +30,8 @@ class RecentSearchesStore {
     await (await _preferences()).setStringList(key, recent.take(max).toList());
   }
 
-  /// "Limpar", and the deletion of the account (spec 003, R16).
+  /// "Limpar". The end of a session and the deletion of the account erase
+  /// them through `DeviceEntryStore.clearPersonalData`.
   Future<void> clear() async {
     await (await _preferences()).remove(key);
   }

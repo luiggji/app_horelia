@@ -106,4 +106,23 @@ void main() {
     await device.clearCompletedProfile();
     expect(await device.hasCompletedProfile('account-a'), isFalse);
   });
+
+  test(
+    'clearPersonalData forgets the recent searches, and only them',
+    () async {
+      final device = await store({
+        DeviceEntryStore.recentSearchesKey: ['escova'],
+        DeviceEntryStore.installedKey: true,
+      });
+
+      await device.clearPersonalData();
+
+      final preferences = await SharedPreferences.getInstance();
+      expect(
+        preferences.getStringList(DeviceEntryStore.recentSearchesKey),
+        isNull,
+      );
+      expect(preferences.getBool(DeviceEntryStore.installedKey), isTrue);
+    },
+  );
 }
