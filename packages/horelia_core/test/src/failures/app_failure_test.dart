@@ -81,6 +81,8 @@ void main() {
       expect(ConflictCodes.missingReference, 'missing_reference');
       expect(ConflictCodes.rateLimited, 'rate_limited');
       expect(ConflictCodes.accountDeleted, 'account_deleted');
+      expect(ConflictCodes.waitlistLimitReached, 'waitlist_limit_reached');
+      expect(ConflictCodes.invalidPeriod, 'invalid_period');
       expect(
         ConflictCodes.reauthenticationRequired,
         'reauthentication_required',

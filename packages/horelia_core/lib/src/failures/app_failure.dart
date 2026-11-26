@@ -88,6 +88,13 @@ abstract final class ConflictCodes {
   /// The waitlist day is in the past, beyond the horizon or a closed day.
   static const String waitlistDateInvalid = 'waitlist_date_invalid';
 
+  /// The client already has the maximum number of active waitlist entries
+  /// at the establishment; the detail is the limit.
+  static const String waitlistLimitReached = 'waitlist_limit_reached';
+
+  /// A year, month or day that is null or out of range.
+  static const String invalidPeriod = 'invalid_period';
+
   /// A block, time off or account link would overlap an active commitment.
   static const String agendaConflict = 'agenda_conflict';
 
