@@ -474,3 +474,8 @@ lugar (sem migration de correção).
   C3 (`vetoed_term`, `detail` = `name`), o que cobre `create_establishment`, a edição da
   dona e a importação. pgTAP em `100_taxonomy`, `102_establishment_profile`,
   `103_services` e `116_import`.
+- [X] T089 Duas comodidades novas (aprovadas pelo dono): `kids_area` ("Espaço para
+  crianças") e `private_room` ("Sala reservada") no `public.amenity` (C1), na planilha
+  (`comodidades`: "espaço para crianças", "espaço kids", "sala reservada"), no contrato de
+  leitura pública e no FR-030. Sem filtro na busca por enquanto. pgTAP em
+  `102_establishment_profile`; teste da leitura da planilha.

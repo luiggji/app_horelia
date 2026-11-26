@@ -839,7 +839,8 @@ de quem atende em casa.
 
 - **FR-030**: O perfil público do salão DEVE ter, além do que a spec 001 guarda: descrição,
   Instagram (nome de usuário), comodidades da lista da Horélia (Wi-Fi, café,
-  estacionamento, acessível) e formas de pagamento no salão (Pix, cartão, dinheiro),
+  estacionamento, acessível, espaço para crianças e sala reservada; as duas últimas por
+  decisão do dono em 26/11/2026, sem filtro na busca) e formas de pagamento no salão (Pix, cartão, dinheiro),
   sempre "no salão, depois do atendimento" (EST-02, ADR-0010).
 - **FR-031**: A identidade DEVE seguir a DS-02 e a spec 001: logo opcional, capa, uma cor
   que passa o contraste e uma frase de até 80 caracteres. A tela escurece a cor sem leitura
@@ -1103,7 +1104,8 @@ spec; até lá, a desativação é aceita.
   ciclo de manutenção de 1 a 365 dias; preço em reais com centavos, guardado em centavos
   inteiros (constitution V).
 - **Comodidades e formas de pagamento** são as listas fixas das telas (Wi-Fi, café,
-  estacionamento, acessível; Pix, cartão, dinheiro). Outras entram por decisão do dono.
+  estacionamento, acessível; Pix, cartão, dinheiro). Outras entram por decisão do dono:
+  espaço para crianças e sala reservada entraram em 26/11/2026.
 - **Redes sociais**: só o Instagram, como nas telas (EST-02 fala em "redes sociais").
 - **Perfil da profissional** (6.1, assumido): entra no MVP, como a spec 002 já desenhou.
 - **Ordem da equipe** escolhida pela dona; padrão, a ordem de cadastro.

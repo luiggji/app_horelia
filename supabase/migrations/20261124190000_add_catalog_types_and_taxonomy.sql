@@ -11,7 +11,8 @@ create type public.price_mode as enum ('fixed', 'from', 'on_evaluation');
 create type public.service_status as enum ('active', 'paused', 'deleted');
 create type public.time_off_kind as enum ('day_off', 'vacation', 'block', 'other');
 create type public.photo_kind as enum ('logo', 'cover', 'gallery', 'service', 'staff', 'portfolio');
-create type public.amenity as enum ('wifi', 'coffee', 'parking', 'accessible');
+-- kids_area and private_room: owner's decision of 26/11/2026 (no search filter).
+create type public.amenity as enum ('wifi', 'coffee', 'parking', 'accessible', 'kids_area', 'private_room');
 create type public.payment_method as enum ('pix', 'card', 'cash');
 
 -- ---------------------------------------------------------------------------

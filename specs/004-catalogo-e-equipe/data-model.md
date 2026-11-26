@@ -63,7 +63,7 @@ erDiagram
 | `service_status` | `active`, `paused`, `deleted` | ativo, pausado, excluído |
 | `time_off_kind` | `day_off`, `vacation`, `block`, `other` | folga, férias, bloqueio, outra |
 | `photo_kind` | `logo`, `cover`, `gallery`, `service`, `staff`, `portfolio` | logo, capa, galeria, foto do serviço, foto da profissional, portfólio |
-| `amenity` | `wifi`, `coffee`, `parking`, `accessible` | Wi-Fi, café, estacionamento, acessível (iguais ao `Amenity` do app) |
+| `amenity` | `wifi`, `coffee`, `parking`, `accessible`, `kids_area`, `private_room` | Wi-Fi, café, estacionamento, acessível (iguais ao `Amenity` do app); espaço para crianças e sala reservada (decisão do dono em 26/11/2026, sem filtro na busca) |
 | `payment_method` | `pix`, `card`, `cash` | Pix, cartão, dinheiro (iguais ao `PaymentMethod` do app) |
 
 O tipo `establishment_kind` da spec 001 não muda: `home_service` continua sendo o código

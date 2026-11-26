@@ -2,7 +2,7 @@
 -- order of its categories (FR-011) and the reference cities (Q10a).
 begin;
 
-select plan(37);
+select plan(38);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '12000000-0000-4000-8000-0000000000a1');
 select tests.create_user('mia@a.test', 'Mia Gerente', '12000000-0000-4000-8000-0000000000a2');
@@ -37,6 +37,14 @@ select results_eq(
      from public.establishments where id = '12000000-0000-4000-8000-0000000000e1' $$,
   $$ values ('Um studio de cor e cachos.', 'bela.flor_sap', '{wifi,coffee}', '{pix,cash}', true, 'BF') $$,
   'texts are trimmed, the handle loses @ and case, lists lose repeats and follow the type order'
+);
+-- The two amenities the owner added on 26/11/2026.
+update public.establishments set amenities = '{private_room,kids_area,wifi}'
+where id = '12000000-0000-4000-8000-0000000000e1';
+select is(
+  (select amenities::text from public.establishments where id = '12000000-0000-4000-8000-0000000000e1'),
+  '{wifi,kids_area,private_room}',
+  'the owner offers the kids area and the private room'
 );
 select throws_ok(
   format('update public.establishments set description = %L where id = %L', repeat('a', 301), '12000000-0000-4000-8000-0000000000e1'),

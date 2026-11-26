@@ -65,7 +65,7 @@ cabeçalho na linha 2.
 | `latitude`, `longitude` | para análise | o admin copia do Google Maps (clique com o botão direito no lugar) |
 | `fuso` | não | padrão `America/Sao_Paulo` |
 | `cor`, `frase`, `iniciais` | cor para análise | identidade (DS-02); cor sem leitura é recusada com a sugestão do tom que passa (US-028, cenário 1) |
-| `descricao`, `instagram`, `comodidades`, `pagamentos`, `vai_ate_a_cliente` | não | perfil público (FR-030) |
+| `descricao`, `instagram`, `comodidades`, `pagamentos`, `vai_ate_a_cliente` | não | perfil público (FR-030); comodidades: wi-fi, café, estacionamento, acessível, espaço para crianças, sala reservada (as duas últimas desde 26/11/2026) |
 | `logo`, `capa`, `descricao_capa` | capa para análise | nomes dos arquivos na pasta de fotos |
 | `autorizacao_logo`, `autorizacao_capa` (sim) | com o logo, com a capa | a declaração de cada foto (FR-035) |
 | `ordem_categorias` | não | nomes dos nichos separados por vírgula (FR-011) |

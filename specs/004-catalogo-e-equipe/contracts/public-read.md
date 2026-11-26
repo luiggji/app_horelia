@@ -129,7 +129,9 @@ O perfil do salão `approved`, listado ou não (FR-011); nulo para os outros e p
 não existe, sem distinguir um do outro (o app mostra "não encontrado"). Chaves:
 
 - tudo do `place_summary`;
-- `tagline`, `description`, `instagram_handle`, `whatsapp_e164`, `amenities`,
+- `tagline`, `description`, `instagram_handle`, `whatsapp_e164`, `amenities` (lista de
+  `wifi`, `coffee`, `parking`, `accessible`, `kids_area` "Espaço para crianças" e
+  `private_room` "Sala reservada"; as duas últimas desde 26/11/2026, sem filtro na busca),
   `payment_methods`, `timezone`;
 - endereço: `postal_code`, `street`, `street_number`, `address_complement` (nulos no
   `home_service`);
