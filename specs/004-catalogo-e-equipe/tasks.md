@@ -488,3 +488,7 @@ lugar (sem migration de correção).
   `private.is_vetoed_query` recusa o termo vetado com letras trocadas. pgTAP em
   `114_search`. Desempenho (`supabase/perf/catalog_volume.sql`, local): p95 de 107,5,
   108,8 e 58,2 ms nas três buscas (meta 150) e 28,5 ms nas sugestões (meta 80).
+- [X] T091 Seed: os salões de teste ganharam o prefixo `teste-`
+  (`teste-studio-bela-flor`, `teste-espaco-dalia`, `teste-atelie-iris`), porque o app manda
+  os endereços da demonstração para os dados de demonstração e os salões reais locais não
+  abriam. Quickstart e README da ferramenta atualizados.

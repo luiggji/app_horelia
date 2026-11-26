@@ -88,8 +88,9 @@ arquivos que ficaram para trás.
    ```
 
    Os endereços são `exemplo-bela-flor`, `exemplo-dalia` e `exemplo-iris`: os da
-   demonstração (`studio-bela-flor`...) já são salões do seed, criados fora da importação,
-   e a importação não os toma (`establishment_not_imported`).
+   demonstração (`studio-bela-flor`...) o app manda para os dados de demonstração, e os
+   do seed (`teste-studio-bela-flor`...) foram criados fora da importação, que não os toma
+   (`establishment_not_imported`).
 
 ## Testes
 

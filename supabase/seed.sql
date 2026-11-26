@@ -7,7 +7,9 @@
 -- Spec 001 (tenancy): four establishments in Santo Antônio da Platina, with
 -- the names of the demonstration screens (specs/001-tenancy/data-model.md):
 -- approved and listed, approved out of the search, in review, and a home
--- service approved and listed (to see the reduced public read, Q2).
+-- service approved and listed (to see the reduced public read, Q2). The
+-- slugs carry "teste-": the app sends the demonstration slugs
+-- (studio-bela-flor...) to its demonstration data, so these would never open.
 -- The owners' accounts have no password nor provider: nobody signs in with
 -- them. The documents are the public examples of the validators' tests.
 -- ---------------------------------------------------------------------------
@@ -44,15 +46,15 @@ insert into public.establishments (
 )
 values
   ('5eed0000-0000-4000-8000-0000000000e1', '5eed0000-0000-4000-8000-0000000000a1',
-    'studio-bela-flor', 'Studio Bela Flor', 'studio', true,
+    'teste-studio-bela-flor', 'Studio Bela Flor', 'studio', true,
     '86430000', 'Rua Rui Barbosa', '120', 'Sala 2', 'Centro', 'Santo Antônio da Platina', 'PR',
     -23.2930, -50.0795, '+5543900000011', '#B63B64', 'Beleza no seu tempo'),
   ('5eed0000-0000-4000-8000-0000000000e2', '5eed0000-0000-4000-8000-0000000000a2',
-    'espaco-dalia', 'Espaço Dália', 'home_service', true,
+    'teste-espaco-dalia', 'Espaço Dália', 'home_service', true,
     '86430000', 'Rua das Hortênsias', '45', null, 'Vila Maria', 'Santo Antônio da Platina', 'PR',
     -23.290512, -50.069044, '+5543900000012', '#6B3B52', 'Cuidado que vai até você'),
   ('5eed0000-0000-4000-8000-0000000000e3', '5eed0000-0000-4000-8000-0000000000a3',
-    'atelie-iris', 'Ateliê Íris', 'studio', false,
+    'teste-atelie-iris', 'Ateliê Íris', 'studio', false,
     '86430000', 'Avenida Oliveira Motta', '800', null, 'Centro', 'Santo Antônio da Platina', 'PR',
     -23.2915, -50.0930, '+5543900000013', null, null),
   ('5eed0000-0000-4000-8000-0000000000e4', '5eed0000-0000-4000-8000-0000000000a4',

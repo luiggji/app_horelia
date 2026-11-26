@@ -74,8 +74,9 @@ que cai no Mailpit com o modelo de e-mail da spec 003). Os comandos rodam em
 
    Esperado: `exemplo-bela-flor`, `exemplo-dalia` e `exemplo-iris` criados, com o resumo
    dos serviços, profissionais e fotos de cada um, em análise. Os endereços não são os da
-   demonstração (`studio-bela-flor`...) porque esses já são salões do seed, criados fora
-   da importação (`establishment_not_imported`). Aprovar com `approve --env local --slug
+   demonstração (`studio-bela-flor`...), que o app manda para os dados de demonstração,
+   nem os do seed (`teste-studio-bela-flor`...), criados fora da importação
+   (`establishment_not_imported`). Aprovar com `approve --env local --slug
    <endereço>` (a mesma função da spec 001 que o admin usa na nuvem, sem painel).
 4. Importar de novo a mesma planilha: tudo atualizado, nenhuma foto enviada ao Storage (o
    SHA-256 das fotos não mudou). Importar `demonstracao-corrigida.xlsx` (um serviço a
