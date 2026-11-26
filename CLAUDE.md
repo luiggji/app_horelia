@@ -45,8 +45,8 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 
 ## 2. Estado atual
 
-- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; specs 003 (conta e acesso), 004 (catálogo e equipe) e 005 (agenda e agendamento) aprovadas, com os planos escritos e aguardando a aprovação do dono. A abertura oficial já está no app: splash animada desde o primeiro quadro e a tela de entrar escolhida (foto no alto, nome "Horélia" na folha branca), sem as três telas de boas-vindas.
-- **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. Próximo passo: o **Sprint 0**, com blocos e critério de pronto em `docs/ROADMAP.md`.
+- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; spec 003 (conta e acesso de verdade: código por e-mail, cadastro, Meus dados, cópia dos dados e exclusão) com o banco na nuvem e o app na `main` desde 26/11/2026, faltando o Google (espera o projeto no Google Cloud) e a Apple; spec 004 (catálogo e equipe) com o banco e a ferramenta de importação na `main` desde 26/11/2026, e o app em integração; spec 005 (agenda e agendamento) aprovada e em implementação por frentes (banco, app da cliente e Horélia Negócios na web). A abertura oficial já está no app: splash animada desde o primeiro quadro e a tela de entrar escolhida (foto no alto, nome "Horélia" na folha branca), sem as três telas de boas-vindas.
+- **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. As telas do salão na web (NGW-01 a 04) foram aprovadas em 26/11/2026. Fases e próximas specs em `docs/ROADMAP.md`.
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.
 - **Foco imediato:** app **Cliente** completo, no nível do AppBarber: Cliente. O app
@@ -70,7 +70,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 | Web pública (Next.js) | página do estabelecimento para o link da bio, **depois do MVP** | decidido |
 | Monorepo | Dart pub workspaces + Melos | decidido |
 | Push | Firebase Cloud Messaging (só push) | decidido |
-| Erros | Sentry (app + functions) | decidido |
+| Erros | Sentry (app; nas functions a partir da spec de notificações, decisão de 26/11/2026) | decidido |
 | Analytics e flags | PostHog | decidido |
 | Mapas | Google Maps + Places; distância com PostGIS | decidido |
 | Busca | Postgres FTS (`unaccent`, `pg_trgm`) + PostGIS | decidido |
