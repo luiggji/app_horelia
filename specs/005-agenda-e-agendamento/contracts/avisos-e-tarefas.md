@@ -148,3 +148,15 @@ de cada mudança. Payload só com tipos, ids e dias locais (research R13).
 O app, ao receber, busca de novo só o que está na tela (com espera de 300 ms para juntar
 sinais seguidos). Ao reconectar o canal ou voltar ao primeiro plano, busca de novo mesmo
 sem sinal (FR-033).
+
+## Notas da implementação do banco (frente 37, 26/11/2026)
+
+- `finish_notification_delivery(..., 'failed', ..., 'resend_4xx')` é final na hora (sem nova
+  tentativa); os outros códigos seguem a espera de 1, 2, 4, 8 e 16 min.
+- `claim_notification_deliveries` devolve também `audience` e `title`.
+- Os avisos de "agendamento criado" nascem de um trigger por comando em
+  `appointment_items` (o texto já conhece os serviços); os outros, de `appointments`.
+- O payload dos avisos ganhou `establishment_whatsapp` (dado público do salão), para o link
+  discreto do e-mail de cancelamento pelo salão.
+- A chave de deduplicação do lembrete é `reminder:<agendamento>:<início>:<hora de saída>`; a
+  da vaga leva a hora da rodada.

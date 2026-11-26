@@ -223,3 +223,25 @@ Os códigos novos entram em `ConflictCodes` (`horelia_core`) ou em `AppointmentC
 | `private.set_notification_channel(p_channel text, p_enabled boolean, p_daily_cap int default null)` | liga ou desliga um canal |
 | `private.attendance_metrics_all(p_year int, p_month int)` | as métricas do SC-011 de todos os salões |
 | `private.agenda_consistency_report(p_week_start date)` | as diferenças do SC-012 (o esperado é nenhuma) |
+
+## Notas da implementação do banco (frente 37, 26/11/2026)
+
+Mudanças **aditivas**: nenhuma assinatura nem chave existente mudou.
+
+- `book_appointment`: a ordem é `(p_establishment_id, p_lines, p_starts_at, p_request_id,
+  p_note, p_waitlist_entry_id)`, como acima; chamar por nome. Sem `p_request_id`, recusa com
+  `invalid_request`.
+- Instantes saem no formato do Postgres (`2026-11-27T12:00:00+00:00`), sempre em UTC.
+- `get_waitlist_offer`: com a entrada viva, devolve `{ "status": "open", "entry_id",
+  "establishment_id", "slug", "lines", "local_date", "periods" }`; vencida ou fora,
+  `{ "status": "expired" }`.
+- `join_waitlist` guarda o pedido já conferido, só com as quatro chaves de `p_lines`.
+- `list_my_appointments` com `p_scope` fora de `upcoming` e `past`: `invalid_scope`.
+- `set_appointment_reminder` e `save_notification_preferences` sem antecedência:
+  `invalid_reminder_lead`.
+- `get_availability_month` com ano ou mês inválido: `invalid_period`. Dias passados e além do
+  horizonte vêm como `closed`.
+- Leituras públicas da 004 (M13): `get_public_place` ganha `accepts_no_preference`;
+  `suggest_public_search` ganha `places_with_slot_today` (até 3 salões perto com horário
+  livre ainda hoje, mesmo formato de `places`). `p_when` (`today`, `tomorrow`) filtra antes
+  da contagem e das páginas.

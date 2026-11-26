@@ -223,3 +223,50 @@ não aparece na API; sem RLS ela vaza. Para cada tabela com `establishment_id`, 
 pgTAP prova que um estabelecimento não lê nem escreve os dados de outro. Tabelas de
 permissão, agendamento, pagamento e política entram no histórico com um trigger que
 chama `private.write_audit` (ADR-0025).
+
+## Agenda e agendamento (spec 005)
+
+Treze migrations (`20261126120000` a `20261126121200`), na ordem do plano (M1 a M13), e os
+testes `120` a `132`. Regras em `specs/005-agenda-e-agendamento/` (contratos em `contracts/`).
+
+- **Sem horário em dobro por construção:** `agenda_blocks` tem `exclude using gist` por dono
+  da agenda (a conta da profissional, ou o registro dela sem login) e período (ADR-0006).
+  Folgas da mesma pessoa em dois salões podem se cruzar (cada folga tem a sua "faixa").
+- **Tudo por função:** nenhuma tabela da agenda tem `insert`, `update` ou `delete` para a API.
+  O cálculo fica em `private.*` com `p_now`; as funções públicas passam `now()`.
+- **Avisos:** nascem de triggers, entram na lista do app quando vencem (tarefa do minuto) e,
+  com o canal ligado, viram envios que a Edge Function `dispatch-notifications` manda.
+
+Tarefas agendadas (`pg_cron`, cada uma com o seu `pg_try_advisory_xact_lock`):
+
+| Nome | Quando (UTC) | O que faz |
+|---|---|---|
+| `agenda-deliver-notifications` | todo minuto | entrega os avisos vencidos e acorda a function se há envio |
+| `agenda-waitlist-openings` | todo minuto | lê a fila `pgmq` `agenda_openings` e avisa a lista de espera |
+| `agenda-auto-close` | minuto 7 de cada hora | fecha sozinho o que ficou aberto (Q4) e manda o resumo das 21h |
+| `agenda-purge-deliveries` | 04:23 | apaga envios com mais de 90 dias |
+
+Ligar o e-mail dos avisos (depois do domínio confirmado no Resend e dos segredos
+`RESEND_API_KEY`, `NOTIFICATIONS_FROM` e `NOTIFICATIONS_DISPATCH_SECRET` nas functions, e
+`notifications_dispatch_url` e `notifications_dispatch_secret` no Vault), no SQL Editor:
+
+```sql
+select private.set_notification_channel('email', true, 80);   -- teto de 80 e-mails por dia
+select private.set_notification_channel('email', false);      -- desligar
+```
+
+Roteiros que só rodam na pilha local (recusam outro host), depois do pgTAP, porque deixam
+dados no banco local (`npx supabase db reset` limpa):
+
+```bash
+supabase/tests/concurrency/run.sh   # disputa: 10 sessões ao mesmo tempo, exatamente um vencedor (SC-001); roda no CI
+supabase/tests/bench/run.sh         # desempenho no volume da meta x10 (SC-003, SC-004); sob demanda
+supabase/tests/bench/run.sh booking # só marcar, remarcar e cancelar
+```
+
+Relatórios semanais do beta (SQL Editor):
+
+```sql
+select private.attendance_metrics_all(2026, 12);            -- SC-011: presença por salão no mês
+select private.agenda_consistency_report('2026-12-07');     -- SC-012: diferenças da semana (o esperado é nenhuma)
+```

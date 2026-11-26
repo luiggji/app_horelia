@@ -150,3 +150,23 @@ menos um dos serviços do agendamento (pergunta P10). "Profissional dela" = o re
 Ficam para a spec do Negócios (Q1): encaixar uma cliente com ficha, remarcar pelo salão,
 passar o horário para outra profissional, editar regras, jornadas e catálogo, comanda e
 caixa, lista de espera vista pelo salão.
+
+## Notas da implementação do banco (frente 37, 26/11/2026)
+
+Mudanças **aditivas**:
+
+- `list_my_establishments`: cada salão ganha `read_only` (encerrado).
+- `get_salon_agenda`: `p_days` fora de 1 e 7 recusa com `invalid_period`; `p_staff_member_id`
+  de outro salão, `not_found`. `unclosed` traz o que ficou aberto em qualquer dia.
+- `get_salon_appointment` devolve `{ id, establishment_id, status, starts_at, ends_at,
+  timezone, client: { name, whatsapp_e164, account_deleted }, attendance, note,
+  cancellation_reason, rules: { cancel_notice_hours, late_tolerance_minutes }, flags,
+  services: [{ item_id, name, variant_name, addon_names, starts_at, ends_at, price_cents,
+  price_mode, staff_member_id, professional_name }], history: [{ at, action, actor_capacity,
+  actor_name, from_status, to_status, reason }], actions: { can_cancel, can_complete,
+  can_mark_no_show, can_correct } }`. `cancel_appointment_by_establishment` e
+  `close_appointment` devolvem esse mesmo formato.
+- `close_appointment` num agendamento cancelado: `invalid_appointment_status` (a tabela de
+  códigos acima: "fechar o cancelado"); repetir o mesmo resultado devolve o estado.
+- `cancel_appointment_by_establishment` repetido devolve o estado, sem exigir o motivo de novo.
+- `block_agenda_time` com fim antes do início: `invalid_period`.
