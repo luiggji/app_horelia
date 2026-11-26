@@ -5,7 +5,7 @@
 -- team's invitations (P8); the history as platform_admin.
 begin;
 
-select plan(51);
+select plan(52);
 
 select tests.create_user('adm@horelia.test', 'Admin', '2e100000-0000-4000-8000-0000000000a1');
 select tests.create_user('dona@import.test', 'Dona Importada', '2e100000-0000-4000-8000-0000000000a2');
@@ -333,6 +333,16 @@ select tests.act_as_postgres();
 select is(
   (select count(*)::int from public.establishments where slug = 'teste-erro'),
   0, 'nothing was written, not even the new salon (SC-008)'
+);
+-- The name of the salon passes the veto too (owner's decision of 26/11/2026).
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select ok(
+  tests.error_detail(format('select public.admin_import_catalog(%L)', tests.doc116(jsonb_build_object(
+    'establishment', tests.doc116() -> 'establishment' || jsonb_build_object(
+      'id', '2e100000-0000-4000-8000-0000000000e3', 'slug', 'teste-veto', 'name', 'Botox Express'),
+    'photos', '[]'::jsonb))))::jsonb
+    @> '[{"sheet": "Salão", "row": 2, "field": "name", "code": "vetoed_term"}]'::jsonb,
+  'an import with a vetoed salon name is refused on the row of the salon'
 );
 
 -- Sending for review in the same transaction (FR-060).

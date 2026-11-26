@@ -742,7 +742,11 @@ de quem atende em casa.
 
 - **FR-001**: A Horélia DEVE manter a lista fixa de nichos do lançamento (os 15 da VIS-04),
   cada um com nome, imagem e ordem. Harmonização facial e injetáveis NÃO DEVEM existir como
-  nicho nem como tipo de serviço.
+  nicho nem como tipo de serviço, e os termos vetados (data-model.md) NÃO DEVEM ser gravados
+  em serviço, profissional nem no nome, na descrição ou na frase do salão. Decisões do dono
+  em 26/11/2026: "preenchimento de sobrancelha(s)" (design com henna ou lápis) é permitido;
+  "preenchimento" sozinho ou com lábio ou rosto e "botulínica" continuam vetados; o nome do
+  salão também passa pelo veto.
 - **FR-002**: Cada nicho DEVE ter tipos de serviço da Horélia, com sinônimos para a busca e
   um tipo "Outro" (Q2b). A lista inicial é aprovada pelo dono antes do plano.
 - **FR-003**: Só o admin DEVE criar, renomear, ordenar e desativar nichos e tipos.

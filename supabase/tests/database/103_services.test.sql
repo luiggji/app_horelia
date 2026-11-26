@@ -3,7 +3,7 @@
 -- the owner writes, through the functions.
 begin;
 
-select plan(51);
+select plan(52);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '13000000-0000-4000-8000-0000000000a1');
 select tests.create_user('mia@a.test', 'Mia Gerente', '13000000-0000-4000-8000-0000000000a2');
@@ -170,6 +170,11 @@ select lives_ok(
     tests.doc103('{"name": "Botox capilar", "service_type_id": "' || tests.type_id('visagismo-outro') || '"}')),
   '"Botox capilar" is a hair treatment and is accepted'
 );
+select lives_ok(
+  format('select public.save_service(%L, %L)', '13000000-0000-4000-8000-0000000000e1',
+    tests.doc103('{"name": "Preenchimento de Sobrancelhas da Ju", "service_type_id": "' || tests.type_id('sobrancelhas-outro') || '"}')),
+  'the brow fill is a brow service and is accepted (owner''s decision of 26/11/2026)'
+);
 -- The spellings that slipped through before (security re-check, finding D).
 select is(
   (select array_agg(n order by n) from unnest(array['Hamonizacao facial', 'Armonização facial', 'B.o.t.o.x labial', 'Preeenchimento labial']) as n
@@ -302,7 +307,7 @@ select throws_ok(
 );
 select is(
   (select count(*)::int from public.services where establishment_id = '13000000-0000-4000-8000-0000000000e1'),
-  7,
+  8,
   'the professional reads the services of her salon, deleted included'
 );
 

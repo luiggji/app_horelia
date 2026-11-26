@@ -261,8 +261,9 @@ os caminhos para quem chamou tirar os arquivos do Storage.
 A dona grava `description`, `instagram_handle`, `amenities`, `payment_methods`,
 `goes_to_client` e `initials` direto em `establishments`, como os dados comuns da spec 001.
 O trigger de validação recusa com `invalid_description`, `invalid_instagram`,
-`invalid_initials` e `vetoed_term` (descrição e frase, com o campo no `detail`, conferidas
-quando mudam). `logo_path` e `cover_path` deixam de aceitar escrita direta: passam
+`invalid_initials` e `vetoed_term` (nome, descrição e frase, com o campo no `detail`,
+conferidos quando mudam; o nome também em `create_establishment` e na importação, decisão
+do dono de 26/11/2026). `logo_path` e `cover_path` deixam de aceitar escrita direta: passam
 pelas fotos.
 
 ## Admin: moderação (FR-036)
@@ -346,7 +347,7 @@ Negócios.
 | `plan_not_found`, `invalid_limit` | planos |
 | `import_invalid`, `owner_account_not_found`, `owner_account_not_eligible`, `establishment_not_imported` | importação ([import.md](import.md)) |
 | `location_required`, `invalid_filter` | busca ([public-read.md](public-read.md)) |
-| `vetoed_term` | nome, descrição, aviso, pergunta das opções, opção ou adicional do serviço; especialidade, especialidade longa ou apresentação da profissional; descrição ou frase do salão, com termo de harmonização ou injetável, com erro de grafia ou não (o `detail` diz o campo, fora do serviço). "botox capilar" passa, e "harmoniza" (verbo, como o visagismo fala) também; "preenchimento" é vetado em qualquer contexto, sobrancelha inclusive (revisão de segurança, achado 6; nova revisão, achado D) |
+| `vetoed_term` | nome, descrição, aviso, pergunta das opções, opção ou adicional do serviço; especialidade, especialidade longa ou apresentação da profissional; nome, descrição ou frase do salão, com termo de harmonização ou injetável, com erro de grafia ou não (o `detail` diz o campo, fora do serviço). "botox capilar" passa, e "harmoniza" (verbo, como o visagismo fala) também; "preenchimento de sobrancelha(s)" passa, e "preenchimento" sozinho ou com lábio ou rosto continua vetado; "botulínica" sozinha é vetada (revisão de segurança, achado 6; nova revisão, achado D; decisões do dono de 26/11/2026) |
 | `taken_down` | excluir um serviço ou apagar uma foto que o admin tirou do ar (achado 5); na importação, mandar o arquivo de origem de uma foto tirada do ar com outro nome (achado C) |
 | `photo_authorization_immutable` | mudar ou apagar uma declaração de autorização (achado 7) |
 | `title_required`, `service_type_not_found`, `holiday_not_found`, `invalid_document` | foto do portfólio sem título; importação (notas de [tasks.md](../tasks.md)) |

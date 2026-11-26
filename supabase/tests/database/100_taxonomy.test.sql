@@ -3,7 +3,7 @@
 -- of each niche, no vetoed term anywhere, and only the admin changes them.
 begin;
 
-select plan(28);
+select plan(29);
 
 select tests.create_user('adm@horelia.test', 'Admin', '10000000-0000-4000-8000-0000000000a1');
 select tests.create_user('ana@a.test', 'Ana Dona', '10000000-0000-4000-8000-0000000000a2');
@@ -84,7 +84,8 @@ select is(
     'Harmonização facial', 'Hamonizacao facial', 'Armonização facial', 'Harmonisação', 'B.o.t.o.x labial',
     'bo-tox', 'b o t o x', 'b0t0x', 'Bótox', 'Bottox', 'Preeenchimento labial', 'Preenchimeto', 'Prenchimento',
     'Toxina botulínica', 'Skin booster', 'Skinbooster', 'Fios de PDO', 'PMMA', 'Lipo enzimática',
-    'Intradermoterapia', 'Bioestimulador de colágeno', 'Enzimas para gordura localizada'
+    'Intradermoterapia', 'Bioestimulador de colágeno', 'Enzimas para gordura localizada',
+    'Botulínica', 'Aplicação de botulinica', 'Botulinca'
   ]) as v where not private.is_vetoed_text(v)),
   null,
   'every vetoed spelling is refused'
@@ -100,9 +101,28 @@ select is(
   null,
   'common beauty words are not refused, "botox capilar" and the verb "harmoniza" included'
 );
-select ok(
-  private.is_vetoed_text('Preenchimento de sobrancelha'),
-  '"preenchimento" stays vetoed in brows too: the list of data-model.md has no exception for it'
+-- "Preenchimento de sobrancelha(s)" is brow design with henna or pencil
+-- (owner's decision of 26/11/2026); every other "preenchimento" stays out.
+select is(
+  (select array_agg(v order by v) from unnest(array[
+    'Preenchimento de sobrancelha', 'Preenchimento de Sobrancelhas da Ju', 'PREENCHIMENTO DE SOBRANCELHAS',
+    'Preenchimento sobrancelha', 'Preenchimento das sobrancelhas com henna', 'Preenchimento de sombrancelha',
+    'Preenchimeto de sobrancelhas', 'Preeenchimento de sobrancelha', 'Design e preenchimento de sobrancelhas',
+    'Preenchimento de sobrancelha com lápis', 'Preenchimento na sobrancelha'
+  ]) as v where private.is_vetoed_text(v)),
+  null,
+  'the brow fill passes, with the usual spelling tolerance'
+);
+select is(
+  (select array_agg(v order by v) from unnest(array[
+    'Preenchimento', 'Preenchimento labial', 'Preenchimento de lábios', 'Preenchimento facial',
+    'Preenchimento do rosto', 'Preenchimento de bigode chinês', 'Preenchimento de olheiras',
+    'Preenchimento de sobrancelha e lábios', 'Preenchimento de sobrancelha e preenchimento labial',
+    'Preenchimento de sobrancelha e preenchimento', 'Preenchimento de queixo', 'Preenchimento malar',
+    'Preenchimento de sobrancelha com toxina', 'Preenchimentos'
+  ]) as v where not private.is_vetoed_text(v)),
+  null,
+  '"preenchimento" on its own or with lip and face words stays refused'
 );
 
 -- Visitors read nothing; any signed-in person reads both tables.

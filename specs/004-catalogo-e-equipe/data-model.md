@@ -157,12 +157,20 @@ contém (lista de termos vetados no fim).
     Consultoria de estilo (closet, guarda-roupa); Personal shopper; Outro.
 
 Fora de propósito: bronzeamento em câmara (proibido pela Anvisa desde 2009) não entra.
-Termos vetados: harmonização, botox (fora de "botox capilar"), preenchimento, toxina,
-bioestimulador, fios de PDO, lipo enzimática, intradermoterapia, enzimas, PMMA,
-skinbooster. Desde a revisão de segurança (achado 6), a gravação recusa com `vetoed_term`
-o serviço, a opção e o adicional que os trazem, e desde a nova revisão (achado D) também a
-especialidade e a apresentação da profissional e a descrição e a frase do salão; a busca
-por eles não acha nada. A leitura (`private.is_vetoed_text`) passa por cima de acento,
+Termos vetados: harmonização, botox (fora de "botox capilar"), preenchimento (fora de
+"preenchimento de sobrancelha(s)"), toxina, botulínica, bioestimulador, fios de PDO, lipo
+enzimática, intradermoterapia, enzimas, PMMA, skinbooster. Desde a revisão de segurança
+(achado 6), a gravação recusa com `vetoed_term` o serviço, a opção e o adicional que os
+trazem, desde a nova revisão (achado D) também a especialidade e a apresentação da
+profissional e a descrição e a frase do salão, e desde a decisão do dono de 26/11/2026
+também o nome do salão (`establishments.name`, com `detail` = `name`: na criação, na
+edição da dona e na importação); a busca por eles não acha nada.
+Decisões do dono de 26/11/2026: "preenchimento de sobrancelha(s)" (design com henna ou
+lápis) passa, com a mesma tolerância de grafia (`sombrancelha`, `preenchimeto`) e com ou
+sem "de", "da", "das", "na", "nas" ou "em" no meio; "preenchimento" sozinho, ou num texto
+que fala de lábio ou rosto (labial, lábios, boca, facial, face, rosto, bigode chinês,
+malar, mandíbula, queixo, olheiras, nariz), continua vetado; "botulínica" sozinha é
+vetada. A leitura (`private.is_vetoed_text`) passa por cima de acento,
 maiúscula, dígito no lugar de letra (`b0t0x`), sinal dentro da palavra (`b.o.t.o.x`),
 letras soltas (`b o t o x`) e letra repetida (`preeenchimento`), e recusa, com cuidado,
 palavra de oito letras ou mais a uma letra dos termos longos (`hamonizacao`,

@@ -83,7 +83,7 @@ $$;
 
 -- Harmonization and injectables are out of Horélia (FR-001), whatever the
 -- spelling: the search finds nothing for them, and no service, variant,
--- add-on, professional's profile or salon's description and phrase is saved
+-- add-on, professional's profile or salon's name, description and phrase is saved
 -- with them (vetoed_term; security review, finding 6; re-check, finding D).
 -- Moderation stays the backstop.
 --
@@ -155,34 +155,73 @@ end;
 $$;
 
 -- The vetoed terms of data-model.md (harmonização, botox, preenchimento,
--- toxina, bioestimulador, fios de PDO, lipo enzimática, intradermoterapia,
--- enzimas, PMMA, skinbooster) inside any word, and, conservatively, a word
--- of eight letters or more one letter away from the long ones (hamonizacao,
--- armonização, preenchimeto). "botox capilar" is a hair treatment of the
--- approved list. Harmonization is the noun only: "harmoniza com o rosto"
--- is how visagismo talks, and the verb passes.
+-- toxina, botulínica, bioestimulador, fios de PDO, lipo enzimática,
+-- intradermoterapia, enzimas, PMMA, skinbooster) inside any word, and,
+-- conservatively, a word of eight letters or more one letter away from the
+-- long ones (hamonizacao, armonização, preenchimeto, botulinca). "botox
+-- capilar" is a hair treatment of the approved list. Harmonization is the
+-- noun only: "harmoniza com o rosto" is how visagismo talks, and the verb
+-- passes.
+--
+-- "Preenchimento de sobrancelha(s)" is brow design with henna or pencil
+-- (owner's decision of 26/11/2026): the fill word, one letter off or not,
+-- followed by a brow word (sobrancelha, sombrancelha...), with or without
+-- "de", "da", "das", "na", "nas" or "em" between them, passes. A text that
+-- also names lips or the face (labial, lábios, boca, facial, face, rosto,
+-- bigode chinês, malar, mandíbula, queixo, olheiras, nariz) keeps every
+-- "preenchimento" refused, and so does "preenchimento" on its own.
 create function private.is_vetoed_text(p_value text)
 returns boolean
-language sql
+language plpgsql
 immutable
 parallel safe
 set search_path = ''
 as $$
-  select coalesce((
-    select x.doc ~ '(harmoni[sz]ac|botox|boto[ck]s|prenchiment|toxina|bioestimulador|\mpdo\M|lipo ?enzimatica|intradermoterapia|\menzimas?\M|\mpma\M|skin ?boster)'
-      or exists (
-        select 1
-        from regexp_split_to_table(x.doc, ' ') as w (word)
-        join unnest(array[
-          'harmonizacao', 'harmonizacoes', 'prenchimento', 'prenchimentos', 'bioestimulador',
-          'bioestimuladores', 'intradermoterapia', 'lipoenzimatica', 'skinboster'
-        ]) as t (term)
-          on char_length(w.word) >= 8 and abs(char_length(w.word) - char_length(t.term)) <= 1
-        where private.within_one_edit(w.word, t.term)
-      )
-    from (select regexp_replace(private.veto_fold(p_value), 'botox ?capilar', ' ', 'g') as doc) x
-    where x.doc is not null
-  ), false);
+declare
+  v_doc text := btrim(regexp_replace(coalesce(private.veto_fold(p_value), ''), 'botox ?capilar', ' ', 'g'));
+  v_words text[];
+  v_kept text := '';
+  v_i int := 1;
+  v_j int;
+begin
+  if v_doc = '' then
+    return false;
+  end if;
+
+  if v_doc !~ '\m(labial|labiais|labios?|boca|facial|faciais|face|rosto|bigode|malar|mandibula|queixo|olheiras?|nariz)\M' then
+    v_words := regexp_split_to_array(v_doc, ' ');
+    while v_i <= cardinality(v_words) loop
+      if v_words[v_i] ~ 'prenchiment'
+        or private.within_one_edit(v_words[v_i], 'prenchimento')
+        or private.within_one_edit(v_words[v_i], 'prenchimentos') then
+        v_j := v_i + 1;
+        if v_words[v_j] in ('de', 'da', 'das', 'na', 'nas', 'em') then
+          v_j := v_j + 1;
+        end if;
+        if private.within_one_edit(v_words[v_j], 'sobrancelha')
+          or private.within_one_edit(v_words[v_j], 'sobrancelhas') then
+          v_i := v_j + 1;
+          continue;
+        end if;
+      end if;
+      v_kept := v_kept || ' ' || v_words[v_i];
+      v_i := v_i + 1;
+    end loop;
+    v_doc := btrim(v_kept);
+  end if;
+
+  return v_doc ~ '(harmoni[sz]ac|botox|boto[ck]s|prenchiment|toxina|botulinic|bioestimulador|\mpdo\M|lipo ?enzimatica|intradermoterapia|\menzimas?\M|\mpma\M|skin ?boster)'
+    or exists (
+      select 1
+      from regexp_split_to_table(v_doc, ' ') as w (word)
+      join unnest(array[
+        'harmonizacao', 'harmonizacoes', 'prenchimento', 'prenchimentos', 'bioestimulador',
+        'bioestimuladores', 'intradermoterapia', 'lipoenzimatica', 'skinboster', 'botulinica'
+      ]) as t (term)
+        on char_length(w.word) >= 8 and abs(char_length(w.word) - char_length(t.term)) <= 1
+      where private.within_one_edit(w.word, t.term)
+    );
+end;
 $$;
 
 -- ---------------------------------------------------------------------------

@@ -60,8 +60,14 @@ begin
   if char_length(new.description) > 300 then
     raise exception 'invalid_description';
   end if;
-  -- No harmonization nor injectable term in the description or the phrase
-  -- (FR-001; security re-check, finding D), checked when they change.
+  -- No harmonization nor injectable term in the name, the description or
+  -- the phrase (FR-001; security re-check, finding D; the name: owner's
+  -- decision of 26/11/2026), checked when they change. The trigger covers
+  -- create_establishment, the owner's own update and the import.
+  if (tg_op = 'INSERT' or new.name is distinct from old.name)
+    and private.is_vetoed_text(new.name) then
+    raise exception 'vetoed_term' using detail = 'name';
+  end if;
   if (tg_op = 'INSERT' or new.description is distinct from old.description)
     and private.is_vetoed_text(new.description) then
     raise exception 'vetoed_term' using detail = 'description';
