@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(102);
+select plan(111);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -763,6 +763,67 @@ select throws_ok(
              tstzrange(now() + interval '1 day', now() + interval '25 hours'), 'block') $$,
   '42501', null,
   'agenda_blocks: no direct write'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 005: clients, appointments, appointment_items
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.create_client('cli1@a.test', 'Cliente Um', '+5543990000011', 'f0000000-0000-4000-8000-000000000011');
+select tests.create_client('cli2@b.test', 'Cliente Dois', '+5543990000012', 'f0000000-0000-4000-8000-000000000012');
+select tests.add_staff('fa000000-0000-4000-8000-00000000000a', 'Pri A', 'f0000000-0000-4000-8000-000000000003', true, 'fa000000-0000-4000-8000-00000000f0a2');
+select tests.add_appointment('f0000000-0000-4000-8000-000000000011', 'fa000000-0000-4000-8000-00000000f0a1', now() + interval '10 days');
+select tests.add_appointment('f0000000-0000-4000-8000-000000000012', 'fa000000-0000-4000-8000-00000000f0b1', now() + interval '10 days');
+select tests.add_appointment('f0000000-0000-4000-8000-000000000012', 'fa000000-0000-4000-8000-00000000f0a2', now() + interval '11 days');
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select results_eq(
+  $$ select distinct establishment_id from (select establishment_id from public.clients
+     union all select establishment_id from public.appointments
+     union all select establishment_id from public.appointment_items) x $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'clients, appointments, appointment_items: the manager of A reads only A'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select results_eq(
+  $$ select a.client_profile_id from public.appointments a $$,
+  $$ values ('f0000000-0000-4000-8000-000000000012'::uuid) $$,
+  'appointments: a professional reads only the appointments she serves, not a colleague''s'
+);
+select results_eq(
+  $$ select staff_member_id from public.appointment_items $$,
+  $$ values ('fa000000-0000-4000-8000-00000000f0a2'::uuid) $$,
+  'appointment_items: and only her services'
+);
+select results_eq(
+  $$ select profile_id from public.clients $$,
+  $$ values ('f0000000-0000-4000-8000-000000000012'::uuid) $$,
+  'clients: and only the records of her clients'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000011');
+select results_eq(
+  $$ select client_profile_id from public.appointments $$,
+  $$ values ('f0000000-0000-4000-8000-000000000011'::uuid) $$,
+  'appointments: client 1 reads only her own'
+);
+select is_empty(
+  $$ select * from public.clients $$,
+  'clients: a client does not read the records of the salon'
+);
+select throws_ok(
+  $$ update public.appointments set status = 'cancelled_by_client' $$,
+  '42501', null,
+  'appointments: no direct update, not even by the client'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select is_empty(
+  $$ select id from public.appointments union all select id from public.appointment_items union all select id from public.clients $$,
+  'clients, appointments, appointment_items: a deactivated membership reads nothing'
+);
+select tests.act_as_anon();
+select throws_ok(
+  $$ select * from public.appointments $$,
+  '42501', null,
+  'appointments: a visitor cannot read the table'
 );
 
 select * from finish();

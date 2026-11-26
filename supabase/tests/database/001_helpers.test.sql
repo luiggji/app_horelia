@@ -701,20 +701,103 @@ begin
 end;
 $$;
 
--- An appointment block on the agenda of a professional, as `postgres`
--- (migration M3 replaces it by a real appointment).
+-- An appointment written as `postgres`, with its service and its blocks
+-- (attendance and cleaning), for the tests that do not go through
+-- book_appointment. The service is the first one the professional does; the
+-- end is the start plus its duration unless p_ends_at is given.
+create or replace function tests.add_appointment(
+  p_client uuid,
+  p_staff_member_id uuid,
+  p_starts_at timestamptz,
+  p_ends_at timestamptz default null,
+  p_service uuid default null,
+  p_status public.appointment_status default 'confirmed',
+  p_note text default null
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_staff public.staff_members;
+  v_service public.services;
+  v_rules public.establishment_booking_rules;
+  v_client uuid;
+  v_appointment uuid := gen_random_uuid();
+  v_item uuid := gen_random_uuid();
+  v_ends timestamptz;
+begin
+  select * into v_staff from public.staff_members s where s.id = p_staff_member_id;
+  select * into v_service from public.services sv
+  where sv.id = coalesce(p_service, (
+    select ss.service_id from public.staff_services ss where ss.staff_member_id = v_staff.id
+    order by ss.service_id limit 1
+  ), (select x.id from public.services x where x.establishment_id = v_staff.establishment_id order by x.position limit 1));
+  select * into v_rules from public.establishment_booking_rules r where r.establishment_id = v_staff.establishment_id;
+  v_ends := coalesce(p_ends_at, p_starts_at + make_interval(mins => coalesce(v_service.duration_minutes, 60)));
+
+  insert into public.clients (establishment_id, profile_id) values (v_staff.establishment_id, p_client)
+  on conflict (establishment_id, profile_id) do nothing;
+  select c.id into v_client from public.clients c
+  where c.establishment_id = v_staff.establishment_id and c.profile_id = p_client;
+
+  insert into public.appointments (
+    id, establishment_id, client_id, client_profile_id, status, starts_at, ends_at, total_cents, note,
+    cancel_notice_hours, late_tolerance_minutes, request_id
+  )
+  values (
+    v_appointment, v_staff.establishment_id, v_client, p_client, 'confirmed', p_starts_at, v_ends,
+    coalesce(v_service.price_cents, 0), p_note, v_rules.free_cancel_hours, v_rules.late_tolerance_minutes,
+    gen_random_uuid()
+  );
+  insert into public.appointment_items (
+    id, establishment_id, appointment_id, position, service_id, service_name, price_mode, price_cents,
+    duration_minutes, buffer_after_minutes, staff_member_id, starts_at, ends_at
+  )
+  values (
+    v_item, v_staff.establishment_id, v_appointment, 1, v_service.id, v_service.name, v_service.price_mode,
+    v_service.price_cents, greatest(1, (extract(epoch from v_ends - p_starts_at) / 60)::int),
+    v_service.buffer_after_minutes, v_staff.id, p_starts_at, v_ends
+  );
+  insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, appointment_id, appointment_item_id)
+  values (v_staff.establishment_id, v_staff.id, tstzrange(p_starts_at, v_ends, '[)'), 'appointment', v_appointment, v_item);
+  if v_service.buffer_after_minutes > 0 then
+    insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, appointment_id, appointment_item_id)
+    values (v_staff.establishment_id, v_staff.id,
+            tstzrange(v_ends, v_ends + make_interval(mins => v_service.buffer_after_minutes), '[)'),
+            'buffer', v_appointment, v_item);
+  end if;
+  if p_status <> 'confirmed' then
+    update public.appointments set status = p_status where id = v_appointment;
+  end if;
+  return v_appointment;
+end;
+$$;
+
+-- The client who fills the agenda in the tests that only need it busy.
+create or replace function tests.busy_client()
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := 'b0000000-0000-4000-8000-0000000b05c1';
+begin
+  if not exists (select 1 from public.profiles p where p.id = v_id) then
+    perform tests.create_client('ocupada@agenda.test', 'Cliente Ocupada', '+5543990000001', v_id);
+  end if;
+  return v_id;
+end;
+$$;
+
+-- An appointment block on the agenda of a professional: an appointment of
+-- the busy client from p_starts_at to p_ends_at. Returns the block.
 create or replace function tests.add_busy(p_staff_member_id uuid, p_starts_at timestamptz, p_ends_at timestamptz)
 returns uuid
 language plpgsql
 as $$
 declare
-  v_id uuid;
+  v_appointment uuid := tests.add_appointment(tests.busy_client(), p_staff_member_id, p_starts_at, p_ends_at);
 begin
-  insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, appointment_id, appointment_item_id)
-  select s.establishment_id, s.id, tstzrange(p_starts_at, p_ends_at, '[)'), 'appointment', gen_random_uuid(), gen_random_uuid()
-  from public.staff_members s where s.id = p_staff_member_id
-  returning id into v_id;
-  return v_id;
+  return (select b.id from public.agenda_blocks b where b.appointment_id = v_appointment and b.kind = 'appointment');
 end;
 $$;
 

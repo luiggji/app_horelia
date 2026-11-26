@@ -4,7 +4,7 @@
 -- their cases below.
 begin;
 
-select plan(39);
+select plan(42);
 
 select tests.create_user('ana@example.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@example.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
@@ -409,6 +409,35 @@ select is(
   (select count(*)::int from public.audit_log where table_name = 'agenda_blocks' and (new_data ? 'note' or old_data ? 'note')),
   0,
   'the note of the block never goes to the log'
+);
+
+-- Spec 005, M3: one record per change of an appointment; a reschedule that
+-- also resets the status writes one; the note never goes to the log.
+select tests.create_client('cliente@historico.test', 'Cliente Histórico', '+5543990000003', '20000000-0000-4000-8000-000000000052');
+create temp table ap060 on commit drop as
+select tests.add_appointment('20000000-0000-4000-8000-000000000052',
+  tests.ref('2a000000-0000-4000-8000-000000000051', 'bianca'), tests.at(tests.agenda_day(4), '09:00'),
+  null, null, 'confirmed', 'Tenho alergia a esmalte') as id;
+update public.appointments set status = 'attendance_confirmed' where id = (select id from ap060);
+update public.appointments set status = 'confirmed', starts_at = starts_at + interval '2 hours', ends_at = ends_at + interval '2 hours'
+where id = (select id from ap060);
+update public.appointments set reminder_lead = 'hours_2' where id = (select id from ap060);
+select results_eq(
+  $$ select action from public.audit_log where record_id = (select id from ap060) order by action $$,
+  $$ values ('appointment.created'), ('appointment.reminder_changed'), ('appointment.rescheduled'), ('appointment.status_changed') $$,
+  'each change of an appointment is logged once'
+);
+select is(
+  (select old_data ->> 'status' || '>' || (new_data ->> 'status') from public.audit_log
+   where record_id = (select id from ap060) and action = 'appointment.rescheduled'),
+  'attendance_confirmed>confirmed',
+  'the reschedule carries the status before and after in one record'
+);
+select is(
+  (select count(*)::int from public.audit_log
+   where record_id = (select id from ap060) and (coalesce(old_data::text, '') || coalesce(new_data::text, '')) like '%alergia%'),
+  0,
+  'the note of the client never goes to the log'
 );
 
 select * from finish();

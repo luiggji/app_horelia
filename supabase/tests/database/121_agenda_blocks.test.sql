@@ -53,9 +53,7 @@ select is(
 -- Ana in two salons, one agenda (research R1)
 -- ---------------------------------------------------------------------------
 -- A past block and a future one of Ana in A, before she has a login.
-insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, appointment_id, appointment_item_id)
-values (pg_temp.v('a')::uuid, pg_temp.id('ana'), tstzrange(now() - interval '3 days', now() - interval '3 days' + interval '45 minutes'),
-        'appointment', gen_random_uuid(), gen_random_uuid());
+select tests.add_busy(pg_temp.id('ana'), now() - interval '3 days', now() - interval '3 days' + interval '45 minutes');
 select tests.add_busy(pg_temp.id('ana'), pg_temp.at('14:00'), pg_temp.at('14:45'));
 
 select tests.link_staff_login(pg_temp.id('ana'), '12100000-0000-4000-8000-000000000003');
