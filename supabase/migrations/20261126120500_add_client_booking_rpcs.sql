@@ -1060,12 +1060,15 @@ begin
 
   -- The caps of active entries of an account, in the salon and in all
   -- (abuse of the openings round); over one, nothing of this call stays.
+  -- Only the live ones count: a past day no longer holds a place.
   if (select count(*) from public.waitlist_entries w
-      where w.client_profile_id = v_uid and w.establishment_id = p_establishment_id and w.status = 'active')
+      where w.client_profile_id = v_uid and w.establishment_id = p_establishment_id and w.status = 'active'
+        and not private.waitlist_is_expired(w, p_now))
      > (private.agenda_limits()).waitlist_per_salon then
     raise exception 'waitlist_limit_reached' using detail = (private.agenda_limits()).waitlist_per_salon::text;
   end if;
-  if (select count(*) from public.waitlist_entries w where w.client_profile_id = v_uid and w.status = 'active')
+  if (select count(*) from public.waitlist_entries w
+      where w.client_profile_id = v_uid and w.status = 'active' and not private.waitlist_is_expired(w, p_now))
      > (private.agenda_limits()).waitlist_total then
     raise exception 'waitlist_limit_reached' using detail = (private.agenda_limits()).waitlist_total::text;
   end if;
@@ -1120,15 +1123,19 @@ declare
   v_uid uuid := private.require_signed_in();
   v_entry public.waitlist_entries;
 begin
+  if not exists (
+    select 1 from public.notifications n
+    where n.id = p_notification_id and n.audience = 'client' and n.recipient_profile_id = v_uid
+      and n.status = 'delivered' and n.kind = 'waitlist_opening'
+  ) then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
   select w.* into v_entry
   from public.notifications n
   join public.waitlist_entries w on w.id = n.waitlist_entry_id
-  where n.id = p_notification_id and n.audience = 'client' and n.recipient_profile_id = v_uid
-    and n.status = 'delivered' and n.kind = 'waitlist_opening';
-  if v_entry.id is null then
-    raise exception 'not_found' using errcode = 'P0002';
-  end if;
-  if v_entry.status <> 'active' or private.waitlist_is_expired(v_entry, p_now) then
+  where n.id = p_notification_id;
+  -- An entry already cleaned up (a past day, after 90 days) is expired too.
+  if v_entry.id is null or v_entry.status <> 'active' or private.waitlist_is_expired(v_entry, p_now) then
     return jsonb_build_object('status', 'expired');
   end if;
   -- `date` is the local day in the salon's zone; local_date is the same

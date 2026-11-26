@@ -3,7 +3,7 @@
 -- functions (M6) and the rounds of openings (M9) add their cases below.
 begin;
 
-select plan(44);
+select plan(49);
 
 select tests.create_user('dona@espera.test', 'Dona Espera', '12700000-0000-4000-8000-000000000001');
 select tests.create_client('maria@espera.test', 'Maria Espera', '+5543990000021', '12700000-0000-4000-8000-000000000002');
@@ -368,6 +368,41 @@ select lives_ok(
   'under both caps she joins'
 );
 select tests.act_as_postgres();
+
+-- Entries of a past day hold no place: they do not count toward the caps,
+-- and 90 days after their day they are cleaned up.
+select tests.create_client('passado@espera.test', 'Passado Espera', '+5543990000049', '12700000-0000-4000-8000-000000000019');
+insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
+select '127a0000-0000-4000-8000-00000000000a', '12700000-0000-4000-8000-000000000019', current_date - 2 - n, '{morning}', (select v from lines)
+from generate_series(0, 60) as n;
+select tests.act_as('12700000-0000-4000-8000-000000000019');
+select is(
+  jsonb_array_length(public.list_my_appointments('upcoming') -> 'waitlist'),
+  0,
+  'past days are not in her list'
+);
+select lives_ok(
+  format('select public.join_waitlist(%L, %L, %L, %L)', '127a0000-0000-4000-8000-00000000000a',
+    (select v from lines), array[tests.agenda_day(2)], '{morning}'),
+  'and 61 entries of past days do not count toward the caps'
+);
+select tests.act_as_postgres();
+select is(private.purge_stale_waitlist_entries(now()), 0 + (
+    select count(*)::int from public.waitlist_entries w
+    where w.status = 'active' and w.local_date < current_date - 91
+      and w.client_profile_id <> '12700000-0000-4000-8000-000000000019'),
+  'nothing within 90 days of its day is cleaned up'
+);
+select ok(
+  private.purge_stale_waitlist_entries(now() + interval '120 days') >= 61,
+  'entries of past days go 90 days after their day'
+);
+select is(
+  (select count(*)::int from public.waitlist_entries
+   where client_profile_id = '12700000-0000-4000-8000-000000000019' and local_date < current_date),
+  0,
+  'none of her past days is left'
+);
 
 select * from finish();
 rollback;

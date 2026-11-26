@@ -250,7 +250,8 @@ Mudanças **aditivas**: nenhuma assinatura nem chave existente mudou.
 - `get_reschedule_month`, `get_reschedule_slots` e `reschedule_appointment` conferem o que um
   agendamento novo confere: serviço que não está mais à venda (pausado, excluído, retirado)
   recusa com `service_unavailable`; profissional inativa, com `professional_unavailable`.
-- `join_waitlist`: no máximo **31** entradas ativas por conta num salão e **60** em todos
+- `join_waitlist`: no máximo **31** entradas ativas de dia ainda por vir (as de dia passado não
+  contam) por conta num salão e **60** em todos
   (`private.agenda_limits()`, um lugar só). Passou de um teto: `waitlist_limit_reached`, com o
   teto no `detail` (`"31"` ou `"60"`), e nada da chamada fica.
 - `join_waitlist` guarda o pedido já conferido, só com as quatro chaves de `p_lines`.

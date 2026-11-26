@@ -4,7 +4,7 @@
 -- salon; the clean-up of the deliveries; the jobs registered; the lock.
 begin;
 
-select plan(17);
+select plan(18);
 
 select tests.create_user('dona@tarefas.test', 'Dona Tarefas', '13200000-0000-4000-8000-000000000001');
 select tests.create_user('dona@ny.test', 'Dona NY', '13200000-0000-4000-8000-000000000002');
@@ -92,7 +92,7 @@ select ok((select n from purged) >= 1
 
 -- Notices read or cancelled more than 90 days ago go; unread ones stay.
 create temp table old_notices on commit drop as
-select n.id, row_number() over (order by n.id) as k from public.notifications n limit 3;
+select n.id, row_number() over (order by n.id) as k from public.notifications n where n.audience = 'client' limit 3;
 update public.notifications n set status = 'delivered', delivered_at = now() - interval '100 days',
   read_at = case when o.k = 1 then now() - interval '91 days' when o.k = 3 then now() - interval '10 days' end
 from old_notices o where o.id = n.id and o.k in (1, 3);
@@ -101,8 +101,15 @@ update public.notifications n set status = 'cancelled', delivered_at = null, rea
 alter table public.notifications disable trigger user;
 update public.notifications n set updated_at = now() - interval '91 days' from old_notices o where o.id = n.id and o.k = 2;
 alter table public.notifications enable trigger user;
-select is(private.purge_old_notifications(now()), 2,
-  'read and cancelled notices older than 90 days are removed');
+-- A notice of the salon has no reading: it goes 90 days after delivery.
+create temp table salon_notice on commit drop as
+select n.id from public.notifications n where n.audience = 'establishment' and n.id not in (select id from old_notices) limit 1;
+update public.notifications n set status = 'delivered', delivered_at = now() - interval '100 days', read_at = null
+where n.id in (select id from salon_notice);
+select is(private.purge_old_notifications(now()), 2 + (select count(*)::int from salon_notice),
+  'read and cancelled notices, and notices of the salon, older than 90 days are removed');
+select is((select count(*)::int from public.notifications where id in (select id from salon_notice)), 0,
+  'the notice of the salon delivered 100 days ago is gone');
 select results_eq(
   $$ select o.k::int from old_notices o join public.notifications n on n.id = o.id order by o.k $$,
   $$ values (3) $$,

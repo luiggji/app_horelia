@@ -90,7 +90,8 @@ end;
 $$;
 
 -- The notices: a read one and a cancelled one go after 90 days (the spec
--- gives no period; the same as the deliveries). Unread ones stay, and so do
+-- gives no period; the same as the deliveries), and a notice of the salon
+-- 90 days after its delivery. Unread notices of a client stay, and so do
 -- the scheduled ones. Their deliveries go with them.
 create function private.purge_old_notifications(p_now timestamptz default now())
 returns int
@@ -103,9 +104,33 @@ declare
 begin
   delete from public.notifications n
   where (n.status = 'delivered' and n.read_at < p_now - interval '90 days')
+     -- The notices of the salon have no reading in the API: by delivery.
+     or (n.status = 'delivered' and n.audience = 'establishment' and n.delivered_at < p_now - interval '90 days')
      or (n.status = 'cancelled' and n.updated_at < p_now - interval '90 days');
   get diagnostics v_count = row_count;
   return v_count;
+end;
+$$;
+
+-- Waitlist entries of a past day stay 'active' (expired is computed from the
+-- day). 90 days after their day they go; an offer that pointed to one reads
+-- as expired.
+create function private.purge_stale_waitlist_entries(p_now timestamptz default now())
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_ids uuid[];
+begin
+  select coalesce(array_agg(w.id), '{}') into v_ids
+  from public.waitlist_entries w
+  join public.establishments e on e.id = w.establishment_id
+  where w.status = 'active' and w.local_date < private.local_date(p_now, e.timezone) - 90;
+  update public.notifications set waitlist_entry_id = null where waitlist_entry_id = any (v_ids);
+  delete from public.waitlist_entries where id = any (v_ids);
+  return cardinality(v_ids);
 end;
 $$;
 
@@ -171,6 +196,7 @@ begin
     when 'purge-deliveries' then
       perform private.purge_notification_deliveries(now());
       perform private.purge_old_notifications(now());
+      perform private.purge_stale_waitlist_entries(now());
     else
       raise exception 'unknown_job';
   end case;
