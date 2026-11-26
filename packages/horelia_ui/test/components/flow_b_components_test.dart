@@ -575,6 +575,27 @@ void main() {
       expect(find.bySemanticsLabel('Limpar busca'), findsNothing);
     });
 
+    testWidgets('the search field takes no more than its maximum', (
+      tester,
+    ) async {
+      final typed = <String>[];
+      await pump(
+        tester,
+        HSearchField(
+          hintText: 'Buscar',
+          clearLabel: 'Limpar busca',
+          maxLength: 5,
+          onChanged: typed.add,
+        ),
+      );
+
+      await tester.enterText(find.byType(EditableText), 'escova');
+      await tester.pump();
+
+      expect(find.text('escov'), findsOneWidget);
+      expect(typed.last, 'escov');
+    });
+
     testWidgets('the search field shows the clear button once typed into', (
       tester,
     ) async {

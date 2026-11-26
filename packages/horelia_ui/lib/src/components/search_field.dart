@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:horelia_ui/src/components/icon_button.dart';
 import 'package:horelia_ui/src/components/pressable.dart';
 import 'package:horelia_ui/src/icons/horelia_icons.dart';
@@ -25,6 +26,7 @@ class HSearchField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.autofocus = false,
+    this.maxLength,
     super.key,
   }) : value = null,
        onPressed = null,
@@ -45,6 +47,7 @@ class HSearchField extends StatefulWidget {
        onChanged = null,
        onSubmitted = null,
        autofocus = false,
+       maxLength = null,
        _button = true;
 
   /// What can be searched: "Buscar serviços ou lugares".
@@ -76,6 +79,10 @@ class HSearchField extends StatefulWidget {
 
   /// Clears the search shown by [HSearchField.button].
   final VoidCallback? onClear;
+
+  /// The most characters it takes; what is typed beyond is not entered,
+  /// and no counter shows. Null takes any length.
+  final int? maxLength;
 
   final bool _button;
 
@@ -191,6 +198,10 @@ class _HSearchFieldState extends State<HSearchField> {
         keyboardType: TextInputType.text,
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
+        inputFormatters: [
+          if (widget.maxLength case final max?)
+            LengthLimitingTextInputFormatter(max),
+        ],
         decoration: InputDecoration(
           isCollapsed: true,
           border: InputBorder.none,
