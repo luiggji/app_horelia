@@ -67,6 +67,9 @@ const Map<String, String> amenities = {
   'estacionamento': 'parking',
   'acessivel': 'accessible',
   'acessibilidade': 'accessible',
+  'espaco para criancas': 'kids_area',
+  'espaco kids': 'kids_area',
+  'sala reservada': 'private_room',
 };
 
 /// `pagamentos`: `payment_method`.

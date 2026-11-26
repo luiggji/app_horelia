@@ -292,6 +292,32 @@ void main() {
       ]);
     });
 
+    test('reads the amenities added by the owner on 26/11/2026', () {
+      final read = SheetReader().read(
+        Workbook.decode(
+          rawWorkbook({
+            'Salão': [
+              ['endereco_web', 'email_da_dona', 'nome', 'tipo', 'comodidades'],
+              [
+                'um-salao',
+                'a@b.test',
+                'Um',
+                'salão',
+                'Espaço para crianças, sala reservada, wi-fi',
+              ],
+            ],
+          }),
+          headerMarkers: headerMarkers,
+        ),
+      );
+      expect(read.issues, isEmpty);
+      expect(read.salons.single.establishment['amenities'], [
+        'kids_area',
+        'private_room',
+        'wifi',
+      ]);
+    });
+
     test('every photo needs the declaration (owner, 26/11/2026)', () {
       final read = SheetReader().read(
         Workbook.decode(

@@ -129,7 +129,8 @@ const salonSheet = SheetSpec(
     ColumnSpec('instagram', 'o @ do Instagram'),
     ColumnSpec(
       'comodidades',
-      'wi-fi, café, estacionamento, acessível, separados por vírgula',
+      'wi-fi, café, estacionamento, acessível, espaço para crianças, sala '
+          'reservada, separados por vírgula',
     ),
     ColumnSpec('pagamentos', 'pix, cartão, dinheiro, separados por vírgula'),
     ColumnSpec(
