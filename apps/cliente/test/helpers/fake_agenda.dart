@@ -10,9 +10,10 @@ typedef AgendaCall = ({String function, Map<String, Object?> params});
 /// The agenda functions on a fake server: each function answers what the
 /// test chose, or throws the error the test chose, and every call is kept.
 class FakeAgenda {
-  FakeAgenda({String? accountId = agendaAccountId}) : _accountId = accountId;
+  FakeAgenda({this.accountId = agendaAccountId});
 
-  String? _accountId;
+  /// The account of the session; null signs out.
+  String? accountId;
 
   /// Every call, in order.
   final List<AgendaCall> calls = [];
@@ -30,9 +31,6 @@ class FakeAgenda {
       answers[function] = (_) =>
           PostgrestException(message: code, code: sqlState);
 
-  /// Signs out (null) or in.
-  set accountId(String? value) => _accountId = value;
-
   /// The calls of [function].
   List<Map<String, Object?>> paramsOf(String function) => [
     for (final call in calls)
@@ -46,10 +44,11 @@ class FakeAgenda {
       final answer = answers[function];
       if (answer == null) throw StateError('no answer for $function');
       final value = answer(params);
-      if (value is Exception || value is Error) throw value!;
+      if (value is Exception) throw value;
+      if (value is Error) throw value;
       return value;
     },
-    accountId: () => _accountId,
+    accountId: () => accountId,
     mediaUrl: (path) => 'https://media.test/$path',
   );
 }
