@@ -1,6 +1,6 @@
 # Engenharia reversa: AppBarber Cliente (referência para o app Horélia)
 
-Status: **em andamento** · rodada 1 feita (gravação do iOS, 12/11/2026) · rodada 2 feita (BlueStacks, 25/11/2026: convidada, conta real, um agendamento de teste cancelado e inventário do APK) · pendências na seção 6
+Status: **app da cliente concluído** · rodada 1 feita (gravação do iOS, 12/11/2026) · rodada 2 feita (BlueStacks, 25/11/2026: convidada, conta real, um agendamento de teste cancelado e inventário do APK) · passada do REA no APK (26/11/2026) · o que ficou de fora, e por quê, na seção 6
 
 ## 1. Alvos
 
@@ -119,10 +119,12 @@ tempo de pausa, anamnese, sinal via Pix com hold, lista de espera automática).
 - [x] Sessão local do Claude Code aberta na pasta do repositório (25/11/2026)
 - [x] Visto na rodada Android: login e cadastro, carrinho, confirmar, lembrete, cancelar,
       lista de espera, fidelidade, avaliar (até o formulário), preferências, FAQ
-- [ ] Ainda falta: confirmação de "Excluir conta" (o dono toca e para na confirmação);
-      push num celular real (confirmação, lembrete, pedido de avaliação); pagamento
-      antecipado, cupom e Pix numa barbearia que aceite pagamento online; compra de pacote
-      e assinatura; estado sem internet
-- [ ] Passada do REA (`inspect_android_package`) quando o MCP do REA estiver registrado
+- [x] Passada do REA no APK (26/11/2026, pela linha de comando): inventário, assinatura e
+      bibliotecas nativas, em `appbarber/03-tecnologia.md`, seção 8. O manifesto pelo REA
+      ficou de fora: exige JADX e Java 11 ou mais novo, e as declarações já estão no `dumpsys`
+- [x] **Fora do estudo, por decisão do dono (26/11/2026):** confirmação de "Excluir conta",
+      push num celular real, pagamento antecipado, cupom e Pix, compra de pacote e
+      assinatura, e o estado sem internet. A Horélia desenha essas partes do jeito dela,
+      sem precisar copiar o comportamento do AppBarber
 - [ ] AppBarber PRO (opcional), para ver como a barbearia configura serviços e agenda
 - [ ] AppBeleza (mesma base do AppBarber, voltado para salões): ver a ficha e, se der, o app

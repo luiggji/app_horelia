@@ -247,10 +247,13 @@ Sem internet não foi testado: ligar o modo avião no BlueStacks derruba o próp
 - A barbearia mais próxima do emulador (Itapetininga/SP) e várias outras têm nota 5,0.
   **Inferido:** a nota média quase sempre perto de 5 diz pouco para escolher.
 
-## 6. O que ainda falta
+## 6. O que ficou de fora
 
-- Confirmação de "Excluir conta" (o dono pode tocar e parar na confirmação).
+Por decisão do dono (26/11/2026), estes itens saem do estudo: a Horélia desenha cada um do
+jeito dela, sem precisar ver como o AppBarber faz.
+
+- Confirmação de "Excluir conta" (o toque foi bloqueado pela proteção do agente).
 - Push num celular real: confirmação, lembrete, pedido de avaliação.
 - Pagamento antecipado, cupom e Pix: a barbearia testada não aceita pagamento online.
 - Comprar pacote e assinar plano com conta (não testado para não gerar cobrança).
-- Sem internet (exige outra forma de cortar a rede do emulador).
+- Sem internet (o modo avião derruba o próprio `adb`).

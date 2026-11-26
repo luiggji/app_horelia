@@ -5,16 +5,16 @@
 - Pacote `br.com.starapp.appbarbercli`, versão **6.2.0** (versionCode 126), minSdk 21,
   targetSdk 35. Instalado a partir da Play Store como app bundle (base + splits de
   idioma `pt` e `es`, densidade `hdpi` e arquitetura `x86`).
-- Evidência (fora do git, em `research-artifacts/appbarber/apk/`): os cinco APKs
+- Evidência (fora do git): em `research-artifacts/appbarber/apk/`, os cinco APKs
   copiados do aparelho, `dumpsys-package.txt` (declarações que o Android registrou na
-  instalação) e a lista de textos do bundle JavaScript.
+  instalação) e a lista de textos do bundle JavaScript; em `research-artifacts/appbarber/rea/`,
+  os registros de evidência do REA (seção 8).
 - Método: só inventário. Lemos a lista de arquivos do pacote, as declarações registradas
   pelo gerenciador de pacotes e os textos guardados no bundle. Não decompilamos código,
   não executamos nada fora do uso normal do app e não chamamos a API deles.
-- As ferramentas MCP do REA não estavam registradas nesta sessão, e a CLI
-  (`npx rea-agents`) não respondeu dentro do tempo. O inventário foi feito com `adb`
-  e leitura do ZIP. Uma passada com `inspect_android_package` fica para quando o MCP do
-  REA estiver ligado.
+- Em 25/11 o inventário foi feito com `adb` e leitura do ZIP, porque o REA não rodou
+  (Node antigo demais para ele). Em 26/11 o REA 6.10.1 rodou pela linha de comando e
+  confirmou o inventário (seção 8).
 
 Cada linha diz se é **observado** (está no pacote ou nas declarações), **inferido**
 (conclusão a partir do observado) ou **desconhecido**.
@@ -124,3 +124,43 @@ de confirmação na rodada com a conta real.
 | Firebase Dynamic Links | descartar: App Links e Universal Links verificados |
 | Pedido de avaliação da loja logo depois de agendar | adaptar: pedir só depois de um atendimento concluído e bem avaliado no app |
 | Uma base para duas marcas | sem impacto direto: a Horélia é uma marca só |
+| 16 famílias de ícones empacotadas (seção 8) | descartar: uma família só, Phosphor, com ícones próprios para os nichos (ADR-0017) |
+| Dados de fuso e calendário dentro do app (seção 8) | adaptar: a regra de agenda usa o fuso do estabelecimento e é decidida no banco; o app só mostra (CLAUDE.md, regras 7 e 17) |
+
+## 8. Passada do REA (26/11/2026)
+
+- Ferramenta: REA (`rea-agents` 6.10.1), pela linha de comando. O servidor MCP foi
+  registrado no Claude Code, mas não carregou na sessão do app para desktop; a CLI dá o
+  mesmo resultado.
+- Alvo: `base.apk` (SHA-256 `bde0b6dd…d3d7`, 27 MB) e `split_config.x86.apk`, os mesmos
+  copiados em 25/11. Nada foi executado.
+- Registros de evidência em `research-artifacts/appbarber/rea/`: `artifact.evidence.json`
+  (inventário, `ev_bf9286d3…`), `signature.evidence.json` (assinatura, `ev_12c38cba…`),
+  `x86.evidence.json` (bibliotecas nativas) e `exposure.json`.
+
+| Achado | Tipo | Evidência |
+|---|---|---|
+| O `base.apk` tem **1.983 arquivos**: três `classes*.dex`, `resources.arsc`, 598 recursos, 1.271 assets e 62 arquivos de versão de bibliotecas em `META-INF` | observado | `inspect_artifact`, cobertura completa do índice do ZIP |
+| Os assets são quase todos (1.251) dados da **Time4J**, biblioteca Java de datas, fusos e calendários | observado | `assets/net/time4j/` |
+| A Time4J serve a algum módulo nativo que trata data e fuso; qual módulo, não se sabe | inferido / desconhecido | só o inventário; o código Java não foi lido |
+| **16 fontes de ícones** de famílias diferentes (Material, FontAwesome 4 e 5, Ionicons, Feather, AntDesign, Entypo e outras) | observado | `assets/fonts/*.ttf` |
+| Quais dessas famílias aparecem nas telas | desconhecido | a árvore de interface não diz a fonte do ícone |
+| A parte x86 traz **56 bibliotecas nativas**: React Native (arquitetura nova), Hermes, Yoga, Fresco (imagens), Sentry e uCrop | observado | `x86.evidence.json` |
+| Assinatura nos esquemas v1, v2 e v3, com o mesmo certificado nos três, sem troca de chave declarada, e com o **carimbo de origem** da Play | observado (declarado no APK; o REA não confere a criptografia) | `inspect_apk_signature` |
+| O app instalado veio da Play Store | inferido | carimbo de origem e o instalador visto no `dumpsys` |
+| `location`, `fido`, `auth-api-phone`, `cloud-messaging` e `review` entre os módulos do Play Services | observado | arquivos `play-services-*.properties` e `review.properties` |
+
+O que o REA **não** fez, e por quê:
+
+- **Manifesto e componentes pelo REA** (`inspect_android_package`): o comando exige o JADX
+  (o JAR do `jadx-headless-mcp`), que o REA não instala, e o JADX pede Java 11 ou mais
+  novo; este computador tem Java 8. Não instalamos. As declarações do manifesto já estão
+  no `dumpsys-package.txt` (seções 3 e 5), e o código Java de um app React Native é quase
+  todo de bibliotecas.
+- **Código do app:** fica no bytecode Hermes (`index.android.bundle`). A CLI 6.10.1 não tem
+  comando para bytecode Hermes; a leitura do app continua pelos textos do bundle (seção 6).
+- **Auditoria de exposição** (`audit_release_exposure`): todas as verificações voltaram
+  "desconhecido" ou "não avaliado", porque elas miram apps de desktop, Electron e binários
+  nativos. Não dá para concluir nada sobre mapas de código ou chaves no APK.
+
+Nada disso muda as conclusões das seções 1 a 6; o REA confirmou o que o `adb` mostrou.

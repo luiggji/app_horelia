@@ -82,6 +82,23 @@ commite só os relatórios (docs(research)) e faça push.
 - Agendamento de teste: usar uma barbearia que não seja a do dono, marcar com alguns dias
   de folga e cancelar logo depois das capturas. Não tocar em "Confirmar presença".
 
+## 3.2 REA no APK (26/11/2026)
+
+- O REA 6.10.1 exige Node 24.22.1 ou mais novo (ou 22.23.4, ou 26.12.1). Com Node mais
+  velho, `npx rea-agents` para na checagem de versão, e foi isso que pareceu "travar" em
+  25/11.
+- Configurar: `npx -y rea-agents@latest doctor --client claude_code --json` (só lê), depois
+  `setup --client claude_code --dry-run --json` para ver o plano e `setup --client
+  claude_code --yes` para aplicar. Ele grava em `~/.claude.json` (com cópia
+  `.rea.backup`) e põe uma cópia da skill em `~/.claude/skills/`.
+- Na sessão do app para desktop, o servidor do REA não carregou mesmo depois de reabrir o
+  app. A CLI resolve: `node <cache do npx>/rea-agents/scripts/rea.mjs <comando>`, com
+  `--detail summary --evidence_output <arquivo>` para guardar a evidência completa.
+- Comandos que funcionam sem programa extra: `inspect-artifact` (inventário do pacote),
+  `inspect-apk-signature` e `audit-release-exposure` (este não avalia APK).
+  `inspect-android-package` exige o JAR do `jadx-headless-mcp` e Java 11 ou mais novo.
+- Guardar as saídas em `research-artifacts/appbarber/rea/`, fora do git.
+
 ## 4. Limites (CLAUDE.md, seção 15)
 
 - Não copiar código, textos, imagens, ícones, marca nem layout. A Horélia é original.
