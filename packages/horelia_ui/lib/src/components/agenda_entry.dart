@@ -319,7 +319,7 @@ class HAgendaEntry extends StatelessWidget {
 
     content = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        edge == null ? HoreliaSpacing.s12 : HoreliaSpacing.s10,
+        edge == null ? HoreliaSpacing.s12 : HoreliaSpacing.s10 + 4,
         HoreliaSpacing.s8,
         HoreliaSpacing.s8,
         HoreliaSpacing.s8,
@@ -328,11 +328,19 @@ class HAgendaEntry extends StatelessWidget {
     );
 
     if (edge != null) {
-      content = Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      // The edge follows the height of the piece, fixed (timeline) or as
+      // tall as the text (list).
+      content = Stack(
+        fit: StackFit.passthrough,
         children: [
-          Container(width: 4, color: edge),
-          Expanded(child: content),
+          content,
+          PositionedDirectional(
+            start: 0,
+            top: 0,
+            bottom: 0,
+            width: 4,
+            child: ColoredBox(color: edge),
+          ),
         ],
       );
     }
