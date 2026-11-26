@@ -427,6 +427,20 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // wheelchair
 
+  /// Espaço para crianças (comodidade).
+  static const IconData kidsArea = IconData(
+    0xe774,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // baby
+
+  /// Sala reservada (comodidade).
+  static const IconData privateRoom = IconData(
+    0xe61c,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // door
+
   /// Pagamento (how the salon is paid).
   static const IconData card = IconData(
     0xe1d2,
