@@ -174,8 +174,6 @@ class HProfessionalCard extends StatelessWidget {
                     if (role.isNotEmpty)
                       Text(
                         role,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: HoreliaTextStyles.body.copyWith(
                           color: colors.muted,
                         ),

@@ -67,12 +67,8 @@ class HServiceCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          name,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: HoreliaTextStyles.label.copyWith(color: colors.plum),
-        ),
+        // The name wraps whole, never with an ellipsis (design-system 5f).
+        Text(name, style: HoreliaTextStyles.label.copyWith(color: colors.plum)),
         Text(
           duration,
           style: HoreliaTextStyles.body.copyWith(color: colors.muted),
