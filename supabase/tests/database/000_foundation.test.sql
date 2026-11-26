@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(27);
+select plan(28);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -237,6 +237,14 @@ select ok(
     and not has_function_privilege('anon', 'private.local_instant(date, time, text)', 'execute')
     and not has_function_privilege('authenticated', 'private.local_day_range(date, text)', 'execute'),
   'the time helpers of the agenda are not reachable by the API roles'
+);
+
+-- Spec 005, M4: the queue of the openings stays out of the API.
+select ok(
+  not has_schema_privilege('authenticated', 'pgmq', 'usage')
+    and not has_schema_privilege('anon', 'pgmq', 'usage')
+    and not has_table_privilege('authenticated', 'pgmq.q_agenda_openings', 'select'),
+  'the queue agenda_openings is out of reach of the API roles'
 );
 
 select * from finish();

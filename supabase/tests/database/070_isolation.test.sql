@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(111);
+select plan(116);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -824,6 +824,52 @@ select throws_ok(
   $$ select * from public.appointments $$,
   '42501', null,
   'appointments: a visitor cannot read the table'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 005: waitlist_entries, profile_notification_preferences,
+-- notifications, notification_deliveries
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
+values ('fa000000-0000-4000-8000-00000000000a', 'f0000000-0000-4000-8000-000000000011', current_date + 10, '{morning}', '[{}]'),
+       ('fa000000-0000-4000-8000-00000000000b', 'f0000000-0000-4000-8000-000000000012', current_date + 10, '{morning}', '[{}]');
+insert into public.profile_notification_preferences (profile_id, reminder_lead)
+values ('f0000000-0000-4000-8000-000000000011', 'hours_2'), ('f0000000-0000-4000-8000-000000000012', 'hours_6');
+insert into public.notifications (establishment_id, audience, recipient_profile_id, kind, deliver_at, status, delivered_at, dedupe_key)
+values ('fa000000-0000-4000-8000-00000000000a', 'client', 'f0000000-0000-4000-8000-000000000011', 'appointment_confirmed', now(), 'delivered', now(), 'iso:1'),
+       ('fa000000-0000-4000-8000-00000000000b', 'client', 'f0000000-0000-4000-8000-000000000012', 'appointment_confirmed', now(), 'delivered', now(), 'iso:2');
+insert into public.notification_deliveries (notification_id, establishment_id, channel)
+select id, establishment_id, 'email' from public.notifications where dedupe_key in ('iso:1', 'iso:2');
+select tests.act_as('f0000000-0000-4000-8000-000000000011');
+select results_eq(
+  $$ select client_profile_id from public.waitlist_entries
+     union all select profile_id from public.profile_notification_preferences
+     union all select recipient_profile_id from public.notifications $$,
+  $$ values ('f0000000-0000-4000-8000-000000000011'::uuid), ('f0000000-0000-4000-8000-000000000011'::uuid),
+            ('f0000000-0000-4000-8000-000000000011'::uuid) $$,
+  'waitlist, preferences, notifications: client 1 reads only her own, never client 2'
+);
+select throws_ok(
+  $$ select * from public.notification_deliveries $$,
+  '42501', null,
+  'notification_deliveries: no account reads them'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select is_empty(
+  $$ select id from public.waitlist_entries union all select id from public.notifications $$,
+  'waitlist, notifications: the owner of A reads neither'
+);
+select throws_ok(
+  $$ delete from public.notifications $$,
+  '42501', null,
+  'notifications: no direct delete'
+);
+select tests.act_as_anon();
+select throws_ok(
+  $$ select * from public.waitlist_entries $$,
+  '42501', null,
+  'waitlist_entries: a visitor cannot read the table'
 );
 
 select * from finish();
