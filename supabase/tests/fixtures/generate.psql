@@ -31,6 +31,7 @@ insert into fx select 'starts', starts_at::text from public.appointments where i
 insert into fx select 'soon_starts', starts_at::text from public.appointments where id = (select v from fx where k = 'appointment_soon')::uuid;
 insert into fx select 'soon_ends', ends_at::text from public.appointments where id = (select v from fx where k = 'appointment_soon')::uuid;
 insert into fx select 'soon_day', private.local_date((select v from fx where k = 'soon_starts')::timestamptz, 'America/Sao_Paulo')::text;
+insert into fx select 'slug', slug from public.establishments where id = '5eed0000-0000-4000-8000-0000000000e1';
 grant select on fx to authenticated, anon;
 
 create function pg_temp.v(p_k text) returns text language sql as $$ select v from fx where k = p_k $$;
@@ -80,6 +81,19 @@ select jsonb_pretty(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp
 \o :out/get_nearest_slots.json
 select jsonb_pretty(public.get_nearest_slots(pg_temp.v('salon')::uuid, pg_temp.lines(),
   pg_temp.v('starts')::timestamptz, 3));
+-- The public reads of spec 004 with the agenda (M13): next_free_slot and
+-- the time zone of the salon beside it.
+\o :out/search_public_places.json
+select jsonb_pretty(public.search_public_places(null, null, null, null, null, null, false, false, false, 'any', 'relevance',
+  null, null, null, null, 3, 0));
+\o :out/get_public_place.json
+select jsonb_pretty(public.get_public_place(pg_temp.v('slug')));
+\o :out/list_public_team.json
+select jsonb_pretty(public.list_public_team(pg_temp.v('salon')::uuid));
+\o :out/get_public_staff_member.json
+select jsonb_pretty(public.get_public_staff_member(pg_temp.v('staff')::uuid));
+\o :out/suggest_public_search.json
+select jsonb_pretty(public.suggest_public_search('escova'));
 \o
 reset role;
 
@@ -106,7 +120,7 @@ select jsonb_pretty(public.book_appointment(pg_temp.v('salon')::uuid, pg_temp.li
      pg_temp.v('day')::date + 2), '$.slots') as s where jsonb_array_length(s) > 0), gen_random_uuid(), 'Recado de teste'));
 \o :out/confirm_attendance.json
 select jsonb_pretty(coalesce(pg_temp.refusal_or(format('select public.confirm_attendance(%L)', pg_temp.v('appointment_soon'))), '{}'));
-\o :out/confirm_attendance.refusal.json
+\o :out/confirm_attendance.refusal.attendance_not_open.json
 select jsonb_pretty(pg_temp.refusal(format('select public.confirm_attendance(%L)', pg_temp.v('appointment'))));
 \o :out/get_waitlist_offer.json
 select jsonb_pretty(coalesce(public.get_waitlist_offer(pg_temp.v('offer')::uuid), '{}'::jsonb));
@@ -122,10 +136,109 @@ select jsonb_pretty(public.save_notification_preferences('hours_2'));
 select jsonb_pretty(public.get_notification_channels());
 \o :out/join_waitlist.json
 select jsonb_pretty(public.join_waitlist(pg_temp.v('salon')::uuid, pg_temp.lines(), array[pg_temp.v('day')::date + 1], '{morning,afternoon}'));
-\o :out/book_appointment.refusal.client_overlap.json
+\o
+reset role;
+-- Refusals of booking: the limit (the seed client has 3 times already), and
+-- the overlap with her own time (limit raised), with her other id as detail.
+update public.establishment_booking_rules set max_future_bookings_per_client = 1
+where establishment_id = pg_temp.v('salon')::uuid;
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
+\o :out/book_appointment.refusal.booking_limit_reached.json
 select jsonb_pretty(pg_temp.refusal(format('select public.book_appointment(%L, %L, %L, %L)', pg_temp.v('salon'),
-  jsonb_build_array(jsonb_build_object('service_id', pg_temp.v('service'))),
-  pg_temp.v('starts')::timestamptz, gen_random_uuid())));
+  pg_temp.lines(),
+  (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.lines(),
+     pg_temp.v('day')::date + 3), '$.slots') as s where jsonb_array_length(s) > 0), gen_random_uuid())));
+\o
+reset role;
+update public.establishment_booking_rules set max_future_bookings_per_client = 20
+where establishment_id = pg_temp.v('salon')::uuid;
+-- Another salon of the seed, free at the moment of her time.
+insert into fx select 'other_salon', e.id::text from public.establishments e
+  where e.status = 'approved' and e.id <> pg_temp.v('salon')::uuid order by e.name limit 1;
+insert into fx select 'other_service', s.id::text from public.services s
+  where s.establishment_id = pg_temp.v('other_salon')::uuid and private.is_bookable_service(s.id) order by s.name limit 1;
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
+\o :out/book_appointment.refusal.client_overlap.json
+select jsonb_pretty(pg_temp.refusal(format('select public.book_appointment(%L, %L, %L, %L)', pg_temp.v('other_salon'),
+  jsonb_build_array(jsonb_build_object('service_id', pg_temp.v('other_service'))),
+  (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_available_slots(pg_temp.v('other_salon')::uuid,
+     jsonb_build_array(jsonb_build_object('service_id', pg_temp.v('other_service'))), pg_temp.v('day')::date), '$.slots') as s
+   where jsonb_array_length(s) > 0 limit 1), gen_random_uuid())));
+\o :out/get_available_slots.refusal.invalid_period.json
+select jsonb_pretty(pg_temp.refusal(format('select public.get_available_slots(%L, %L, null)', pg_temp.v('salon'), pg_temp.lines())));
+\o
+reset role;
+
+-- The waitlist cap: 31 active days of hers in the salon, then one more.
+insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
+select pg_temp.v('salon')::uuid, pg_temp.v('client')::uuid, current_date + 100 + n, '{morning}', pg_temp.lines()
+from generate_series(0, 30) as n;
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
+\o :out/join_waitlist.refusal.waitlist_limit_reached.json
+select jsonb_pretty(pg_temp.refusal(format('select public.join_waitlist(%L, %L, %L, %L)', pg_temp.v('salon'), pg_temp.lines(),
+  array[pg_temp.v('day')::date + 2], '{morning}')));
+\o :out/leave_waitlist.json
+select coalesce((select 'null' from (select public.leave_waitlist(
+  (select w.id from public.waitlist_entries w where w.client_profile_id = pg_temp.v('client')::uuid and w.status = 'active'
+   order by w.local_date desc limit 1)) ) as x), 'null');
+\o :out/mark_notification_read.json
+select coalesce((select 'null' from (select public.mark_notification_read(pg_temp.v('offer')::uuid)) as x), 'null');
+\o :out/mark_all_notifications_read.json
+select coalesce((select 'null' from (select public.mark_all_notifications_read()) as x), 'null');
+\o
+reset role;
+
+-- Refusals of cancel and reschedule, each from the state that causes it,
+-- put back after.
+create temp table saved_appointment as select * from public.appointments where id = pg_temp.v('appointment')::uuid;
+-- The guard of frozen columns is off only for this edit of the fixture.
+alter table public.appointments disable trigger user;
+update public.appointments set cancel_notice_hours = 168 where id = pg_temp.v('appointment')::uuid;
+alter table public.appointments enable trigger user;
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
+\o :out/cancel_appointment.refusal.cancel_notice_passed.json
+select jsonb_pretty(pg_temp.refusal(format('select public.cancel_appointment(%L, %L)', pg_temp.v('appointment'), 'changed_mind')));
+\o :out/reschedule_appointment.refusal.reschedule_notice_passed.json
+select jsonb_pretty(pg_temp.refusal(format('select public.reschedule_appointment(%L, %L)', pg_temp.v('appointment'),
+  pg_temp.v('starts')::timestamptz + interval '1 day')));
+\o
+reset role;
+-- The guard of frozen columns is off only for this edit of the fixture.
+alter table public.appointments disable trigger user;
+update public.appointments set late_reschedule_used = true where id = pg_temp.v('appointment')::uuid;
+alter table public.appointments enable trigger user;
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
+\o :out/reschedule_appointment.refusal.late_reschedule_used.json
+select jsonb_pretty(pg_temp.refusal(format('select public.reschedule_appointment(%L, %L, true)', pg_temp.v('appointment'),
+  pg_temp.v('starts')::timestamptz + interval '1 day')));
+\o
+reset role;
+-- The guard of frozen columns is off only for this edit of the fixture.
+alter table public.appointments disable trigger user;
+update public.appointments a set cancel_notice_hours = x.cancel_notice_hours, late_reschedule_used = x.late_reschedule_used
+from saved_appointment x where a.id = x.id;
+alter table public.appointments enable trigger user;
+update public.services set status = 'paused'
+where id in (select service_id from public.appointment_items where appointment_id = pg_temp.v('appointment')::uuid);
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
+\o :out/reschedule_appointment.refusal.service_unavailable.json
+select jsonb_pretty(pg_temp.refusal(format('select public.reschedule_appointment(%L, %L)', pg_temp.v('appointment'),
+  pg_temp.v('starts')::timestamptz + interval '1 day')));
+\o
+reset role;
+update public.services set status = 'active'
+where id in (select service_id from public.appointment_items where appointment_id = pg_temp.v('appointment')::uuid);
+update public.staff_members set active = false
+where id in (select staff_member_id from public.appointment_items where appointment_id = pg_temp.v('appointment')::uuid);
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
+\o :out/reschedule_appointment.refusal.professional_unavailable.json
+select jsonb_pretty(pg_temp.refusal(format('select public.reschedule_appointment(%L, %L)', pg_temp.v('appointment'),
+  pg_temp.v('starts')::timestamptz + interval '1 day')));
+\o
+reset role;
+update public.staff_members set active = true
+where id in (select staff_member_id from public.appointment_items where appointment_id = pg_temp.v('appointment')::uuid);
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
 \o :out/get_my_appointment.refusal.not_found.json
 select jsonb_pretty(pg_temp.refusal(format('select public.get_my_appointment(%L)', gen_random_uuid())));
 \o :out/reschedule_appointment.json

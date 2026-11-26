@@ -1,0 +1,54 @@
+[
+    {
+        "id": "5eed0004-0000-4000-8000-00000000f101",
+        "bio": "Há doze anos no salão.",
+        "photo": null,
+        "timezone": "America/Sao_Paulo",
+        "portfolio": [
+        ],
+        "role_long": "Cabeleireira, especialista em cor e cachos",
+        "role_short": "Cabeleireira · cor e cachos",
+        "service_ids": [
+            "5eed0004-0000-4000-8000-000000000101",
+            "5eed0004-0000-4000-8000-000000000103",
+            "5eed0004-0000-4000-8000-000000000104"
+        ],
+        "display_name": "Marina",
+        "next_free_slot": "2026-11-27T16:00:00+00:00",
+        "establishment_id": "5eed0000-0000-4000-8000-0000000000e1"
+    },
+    {
+        "id": "5eed0004-0000-4000-8000-00000000f102",
+        "bio": null,
+        "photo": null,
+        "timezone": "America/Sao_Paulo",
+        "portfolio": [
+        ],
+        "role_long": "Manicure e nail designer",
+        "role_short": "Manicure",
+        "service_ids": [
+            "5eed0004-0000-4000-8000-000000000105",
+            "5eed0004-0000-4000-8000-000000000106"
+        ],
+        "display_name": "Carla",
+        "next_free_slot": "2026-11-26T21:00:00+00:00",
+        "establishment_id": "5eed0000-0000-4000-8000-0000000000e1"
+    },
+    {
+        "id": "5eed0004-0000-4000-8000-00000000f103",
+        "bio": null,
+        "photo": null,
+        "timezone": "America/Sao_Paulo",
+        "portfolio": [
+        ],
+        "role_long": null,
+        "role_short": "Cabeleireira",
+        "service_ids": [
+            "5eed0004-0000-4000-8000-000000000101",
+            "5eed0004-0000-4000-8000-000000000102"
+        ],
+        "display_name": "Bia",
+        "next_free_slot": "2026-11-27T12:00:00+00:00",
+        "establishment_id": "5eed0000-0000-4000-8000-0000000000e1"
+    }
+]

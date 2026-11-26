@@ -1,7 +1,7 @@
 {
     "waitlist": [
         {
-            "id": "35cedeb3-70f8-49fc-8f98-fb3d3f67d8ce",
+            "id": "3e3150d9-60ba-41f0-a429-9268fe3c3f2a",
             "periods": [
                 "afternoon"
             ],
@@ -14,7 +14,7 @@
     ],
     "appointments": [
         {
-            "id": "d36dec1f-afcf-4154-9b32-30a848342105",
+            "id": "b30cd11d-af5d-4292-adf1-95439c4133cf",
             "note": "Recado de teste",
             "place": {
                 "id": "5eed0000-0000-4000-8000-0000000000e1",
@@ -55,7 +55,7 @@
             "late_reschedule_available": true
         },
         {
-            "id": "45efe2e9-bb2f-405a-9d32-cb449dae2de8",
+            "id": "cc24d2f6-1247-4e57-ba41-5aead489c3f4",
             "note": "Recado de teste",
             "place": {
                 "id": "5eed0000-0000-4000-8000-0000000000e1",

@@ -1,5 +1,5 @@
 {
     "code": "P0001",
-    "detail": "3",
-    "message": "booking_limit_reached"
+    "detail": "cc24d2f6-1247-4e57-ba41-5aead489c3f4",
+    "message": "client_overlap"
 }

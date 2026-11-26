@@ -5,5 +5,5 @@
     "min_advance_minutes": 30,
     "no_preference_enabled": true,
     "late_tolerance_minutes": 15,
-    "max_future_bookings_per_client": 3
+    "max_future_bookings_per_client": 20
 }

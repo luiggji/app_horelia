@@ -1,0 +1,72 @@
+{
+    "city": {
+        "name": "Santo Antônio da Platina",
+        "state": "PR",
+        "latitude": -23.2958,
+        "longitude": -50.0778
+    },
+    "total": 2,
+    "places": [
+        {
+            "id": "5eed0000-0000-4000-8000-0000000000e1",
+            "city": "Santo Antônio da Platina",
+            "kind": "studio",
+            "name": "Studio Bela Flor",
+            "slug": "teste-studio-bela-flor",
+            "cover": null,
+            "state": "PR",
+            "rating": null,
+            "district": "Centro",
+            "initials": "SF",
+            "latitude": -23.293,
+            "timezone": "America/Sao_Paulo",
+            "longitude": -50.0795,
+            "niche_codes": [
+                "cabelo",
+                "unhas"
+            ],
+            "niche_names": [
+                "Cabelo",
+                "Unhas"
+            ],
+            "accent_color": "#B63B64",
+            "review_count": 0,
+            "goes_to_client": false,
+            "next_free_slot": "2026-11-26T21:00:00+00:00",
+            "distance_meters": null,
+            "min_price_cents": 4000
+        },
+        {
+            "id": "5eed0000-0000-4000-8000-0000000000e2",
+            "city": "Santo Antônio da Platina",
+            "kind": "home_service",
+            "name": "Espaço Dália",
+            "slug": "teste-espaco-dalia",
+            "cover": null,
+            "state": "PR",
+            "rating": null,
+            "district": "Vila Maria",
+            "initials": "ED",
+            "latitude": -23.29,
+            "timezone": "America/Sao_Paulo",
+            "longitude": -50.07,
+            "niche_codes": [
+                "cilios",
+                "sobrancelhas"
+            ],
+            "niche_names": [
+                "Cílios",
+                "Sobrancelhas"
+            ],
+            "accent_color": "#6B3B52",
+            "review_count": 0,
+            "goes_to_client": true,
+            "next_free_slot": "2026-11-27T11:00:00+00:00",
+            "distance_meters": null,
+            "min_price_cents": 5000
+        }
+    ],
+    "alternatives": [
+    ],
+    "location_known": false
+}

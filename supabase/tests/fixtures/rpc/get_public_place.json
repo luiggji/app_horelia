@@ -1,0 +1,137 @@
+{
+    "id": "5eed0000-0000-4000-8000-0000000000e1",
+    "city": "Santo Antônio da Platina",
+    "kind": "studio",
+    "logo": null,
+    "name": "Studio Bela Flor",
+    "slug": "teste-studio-bela-flor",
+    "cover": null,
+    "state": "PR",
+    "photos": [
+    ],
+    "rating": null,
+    "street": "Rua Rui Barbosa",
+    "tagline": "Beleza no seu tempo",
+    "district": "Centro",
+    "initials": "SF",
+    "latitude": -23.293,
+    "timezone": "America/Sao_Paulo",
+    "amenities": [
+        "wifi",
+        "coffee",
+        "accessible"
+    ],
+    "longitude": -50.0795,
+    "week_hours": [
+        {
+            "ranges": [
+                {
+                    "end_minute": 720,
+                    "start_minute": 540
+                },
+                {
+                    "end_minute": 1140,
+                    "start_minute": 780
+                }
+            ],
+            "weekday": 1
+        },
+        {
+            "ranges": [
+                {
+                    "end_minute": 720,
+                    "start_minute": 540
+                },
+                {
+                    "end_minute": 1140,
+                    "start_minute": 780
+                }
+            ],
+            "weekday": 2
+        },
+        {
+            "ranges": [
+                {
+                    "end_minute": 720,
+                    "start_minute": 540
+                },
+                {
+                    "end_minute": 1140,
+                    "start_minute": 780
+                }
+            ],
+            "weekday": 3
+        },
+        {
+            "ranges": [
+                {
+                    "end_minute": 720,
+                    "start_minute": 540
+                },
+                {
+                    "end_minute": 1140,
+                    "start_minute": 780
+                }
+            ],
+            "weekday": 4
+        },
+        {
+            "ranges": [
+                {
+                    "end_minute": 720,
+                    "start_minute": 540
+                },
+                {
+                    "end_minute": 1140,
+                    "start_minute": 780
+                }
+            ],
+            "weekday": 5
+        },
+        {
+            "ranges": [
+                {
+                    "end_minute": 840,
+                    "start_minute": 540
+                }
+            ],
+            "weekday": 6
+        },
+        {
+            "ranges": [
+            ],
+            "weekday": 7
+        }
+    ],
+    "closed_days": [
+    ],
+    "description": "Studio de cabelo e unhas no Centro, com hora marcada e café passado na hora.",
+    "niche_codes": [
+        "cabelo",
+        "unhas"
+    ],
+    "niche_names": [
+        "Cabelo",
+        "Unhas"
+    ],
+    "postal_code": "86430000",
+    "accent_color": "#B63B64",
+    "review_count": 0,
+    "street_number": "120",
+    "whatsapp_e164": "+5543900000011",
+    "goes_to_client": false,
+    "next_free_slot": "2026-11-26T21:00:00+00:00",
+    "distance_meters": null,
+    "min_price_cents": 4000,
+    "payment_methods": [
+        "pix",
+        "card",
+        "cash"
+    ],
+    "instagram_handle": "studiobelaflor",
+    "free_cancel_hours": 24,
+    "address_complement": "Sala 2",
+    "has_visible_services": true,
+    "accepts_no_preference": true,
+    "late_tolerance_minutes": 15
+}
