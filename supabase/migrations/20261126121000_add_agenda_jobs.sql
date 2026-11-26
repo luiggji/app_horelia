@@ -114,7 +114,7 @@ $$;
 
 -- Waitlist entries of a past day stay 'active' (expired is computed from the
 -- day). 90 days after their day they go; an offer that pointed to one reads
--- as expired.
+-- as expired, and an appointment that named one keeps no link to it.
 create function private.purge_stale_waitlist_entries(p_now timestamptz default now())
 returns int
 language plpgsql
@@ -129,6 +129,10 @@ begin
   join public.establishments e on e.id = w.establishment_id
   where w.status = 'active' and w.local_date < private.local_date(p_now, e.timezone) - 90;
   update public.notifications set waitlist_entry_id = null where waitlist_entry_id = any (v_ids);
+  -- An appointment keeps its history, without the link to the entry.
+  perform private.set_audit_context('system');
+  update public.appointments set waitlist_entry_id = null where waitlist_entry_id = any (v_ids);
+  perform private.clear_audit_context();
   delete from public.waitlist_entries where id = any (v_ids);
   return cardinality(v_ids);
 end;
@@ -194,9 +198,23 @@ begin
     when 'auto-close' then
       perform private.auto_close_appointments(now());
     when 'purge-deliveries' then
-      perform private.purge_notification_deliveries(now());
-      perform private.purge_old_notifications(now());
-      perform private.purge_stale_waitlist_entries(now());
+      -- Each purge on its own: one that fails is logged (its code only) and
+      -- the others still run.
+      begin
+        perform private.purge_notification_deliveries(now());
+      exception when others then
+        raise warning 'agenda job purge-deliveries: deliveries failed with %', sqlstate;
+      end;
+      begin
+        perform private.purge_old_notifications(now());
+      exception when others then
+        raise warning 'agenda job purge-deliveries: notifications failed with %', sqlstate;
+      end;
+      begin
+        perform private.purge_stale_waitlist_entries(now());
+      exception when others then
+        raise warning 'agenda job purge-deliveries: waitlist failed with %', sqlstate;
+      end;
     else
       raise exception 'unknown_job';
   end case;

@@ -231,6 +231,8 @@ Mudanças **aditivas**: nenhuma assinatura nem chave existente mudou.
 - `book_appointment`: a ordem é `(p_establishment_id, p_lines, p_starts_at, p_request_id,
   p_note, p_waitlist_entry_id)`, como acima; chamar por nome. Sem `p_request_id`, recusa com
   `invalid_request`.
+  `p_waitlist_entry_id` de outro dia que não o marcado também recusa com `invalid_request`
+  (de outra pessoa ou salão: `not_found`); a entrada do dia marcado termina `booked`.
 - Instantes saem no formato do Postgres (`2026-11-27T12:00:00+00:00`), sempre em UTC.
 - `get_waitlist_offer`: com a entrada viva, devolve `{ "status": "open", "entry_id",
   "establishment_id", "slug", "timezone", "lines", "date", "local_date", "periods" }`

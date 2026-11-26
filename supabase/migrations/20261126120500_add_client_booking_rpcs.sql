@@ -336,6 +336,13 @@ begin
   ) then
     raise exception 'not_found' using errcode = 'P0002';
   end if;
+  -- The entry named must be of the day booked: that is the one served below.
+  if p_waitlist_entry_id is not null and not exists (
+    select 1 from public.waitlist_entries w
+    where w.id = p_waitlist_entry_id and w.local_date = v_day
+  ) then
+    raise exception 'invalid_request';
+  end if;
 
   select coalesce((select p.reminder_lead from public.profile_notification_preferences p where p.profile_id = v_uid), 'hours_24')
   into v_lead;

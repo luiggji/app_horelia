@@ -3,7 +3,7 @@
 -- functions (M6) and the rounds of openings (M9) add their cases below.
 begin;
 
-select plan(49);
+select plan(54);
 
 select tests.create_user('dona@espera.test', 'Dona Espera', '12700000-0000-4000-8000-000000000001');
 select tests.create_client('maria@espera.test', 'Maria Espera', '+5543990000021', '12700000-0000-4000-8000-000000000002');
@@ -402,6 +402,61 @@ select is(
    where client_profile_id = '12700000-0000-4000-8000-000000000019' and local_date < current_date),
   0,
   'none of her past days is left'
+);
+
+-- Booking with an entry of the waitlist (N4): the entry must be of the day
+-- booked, and it ends as booked.
+create function pg_temp.first_slot(p_day date) returns timestamptz language sql as $$
+  select (public.get_available_slots('127a0000-0000-4000-8000-00000000000a', (select v from lines), p_day) -> 'slots' ->> 0)::timestamptz $$;
+grant execute on function pg_temp.first_slot(date) to authenticated;
+insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
+values ('127a0000-0000-4000-8000-00000000000a', '12700000-0000-4000-8000-000000000019', tests.agenda_day(2), '{morning}', (select v from lines));
+create temp table passado_entry on commit drop as
+select id from public.waitlist_entries
+where client_profile_id = '12700000-0000-4000-8000-000000000019' and status = 'active' and local_date = tests.agenda_day(2);
+grant select on passado_entry to authenticated;
+select tests.act_as('12700000-0000-4000-8000-000000000019');
+select throws_ok(
+  format('select public.book_appointment(p_establishment_id => %L, p_lines => %L, p_starts_at => %L, p_request_id => %L, p_waitlist_entry_id => %L)',
+    '127a0000-0000-4000-8000-00000000000a', (select v from lines), pg_temp.first_slot(tests.agenda_day(3)), gen_random_uuid(),
+    (select id from passado_entry)),
+  'P0001', 'invalid_request',
+  'an entry of another day than the one booked is refused'
+);
+select lives_ok(
+  format('select public.book_appointment(p_establishment_id => %L, p_lines => %L, p_starts_at => %L, p_request_id => %L, p_waitlist_entry_id => %L)',
+    '127a0000-0000-4000-8000-00000000000a', (select v from lines), pg_temp.first_slot(tests.agenda_day(2)), gen_random_uuid(),
+    (select id from passado_entry)),
+  'the entry of the day booked is accepted'
+);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select w.status::text, (select count(*)::int from public.appointments a where a.waitlist_entry_id = w.id)
+     from public.waitlist_entries w where w.id = (select id from passado_entry) $$,
+  $$ values ('booked', 1) $$,
+  'and ends as booked, linked to the appointment'
+);
+
+-- An appointment linked to an entry that is cleaned up keeps no link, and
+-- one purge that fails does not stop the others of the nightly job.
+insert into public.waitlist_entries (id, establishment_id, client_profile_id, local_date, periods, lines)
+values ('12700000-0000-4000-8000-0000000000f9', '127a0000-0000-4000-8000-00000000000a', '12700000-0000-4000-8000-000000000019',
+        current_date - 200, '{morning}', (select v from lines));
+update public.appointments set waitlist_entry_id = '12700000-0000-4000-8000-0000000000f9'
+where waitlist_entry_id = (select id from passado_entry);
+create or replace function private.purge_old_notifications(p_now timestamptz default now())
+returns int language plpgsql security definer set search_path = '' as $$
+begin
+  raise exception 'simulated_failure';
+end;
+$$;
+select is(private.run_agenda_job('purge-deliveries'), 'done', 'the nightly job ends even when one purge fails');
+select results_eq(
+  $$ select (select count(*)::int from public.waitlist_entries where id = '12700000-0000-4000-8000-0000000000f9'),
+            (select count(*)::int from public.appointments where client_profile_id = '12700000-0000-4000-8000-000000000019'
+               and waitlist_entry_id is null) $$,
+  $$ values (0, 1) $$,
+  'the other purges ran: the stale entry is gone and the appointment keeps no link to it'
 );
 
 select * from finish();
