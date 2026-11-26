@@ -277,6 +277,47 @@ void main() {
       expect(find.text(l10n.detailTitle), findsNothing);
     });
 
+    testWidgets('Enter opens the detail and Esc gives the focus back to the '
+        'piece', (tester) async {
+      await setUpApp();
+      useScreen(tester, wideScreen);
+      await tester.pumpApp(page);
+      await tester.settle();
+      final node = Focus.of(tester.element(find.text('Paula Ramos').first))
+        ..requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.settle();
+      expect(find.text(l10n.detailTitle), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.settle();
+      expect(find.text(l10n.detailTitle), findsNothing);
+      expect(node.hasFocus, isTrue);
+    });
+
+    testWidgets('a link to a detail on a phone opens the sheet over the '
+        'agenda, and closing goes to the agenda of that day', (tester) async {
+      await setUpApp(now: DateTime.utc(2026, 11, 27, 13, 20));
+      await getIt<SessionListenable>().start();
+      useScreen(tester, phoneScreen);
+      final router = createRouter(
+        session: getIt<SessionListenable>(),
+        initialLocation:
+            '/e/${DemoIds.belaFlor}/appointments/a0000000-0000-4000-8000-000000000010',
+      );
+      addTearDown(router.dispose);
+      await tester.pumpRouter(router);
+      await tester.settle();
+      expect(find.text(l10n.detailTitle), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel(l10n.detailClose));
+      await tester.settle();
+      expect(find.text(l10n.detailTitle), findsNothing);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.toString(),
+        '/e/${DemoIds.belaFlor}/agenda?date=2026-11-27',
+      );
+    });
+
     testWidgets('marking a no-show asks first, then closes', (tester) async {
       await setUpApp();
       useScreen(tester, wideScreen);

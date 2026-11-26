@@ -111,7 +111,12 @@ class _AgendaScreenState extends State<_AgendaScreen>
     }
   }
 
+  /// What had the keyboard focus when the panel opened (the piece of the
+  /// agenda), to give it back when the panel closes.
+  FocusNode? _returnFocus;
+
   void _open(AgendaPanel panel) {
+    _returnFocus ??= FocusManager.instance.primaryFocus;
     if (HAgendaScale.isWide(context)) {
       setState(() => _panel = panel);
     } else {
@@ -147,11 +152,16 @@ class _AgendaScreenState extends State<_AgendaScreen>
       ),
     );
     _sheetOpen = false;
-    if (mounted) setState(() => _panel = null);
+    if (mounted) _close();
   }
 
   void _close() {
     setState(() => _panel = null);
+    final focus = _returnFocus;
+    _returnFocus = null;
+    if (focus != null && focus.context != null && focus.canRequestFocus) {
+      focus.requestFocus();
+    }
     if (_openedFromLink) {
       // Opened alone by a link: closing goes to the agenda of that day
       // (rule 15), not back to a page that is not there.
@@ -179,7 +189,7 @@ class _AgendaScreenState extends State<_AgendaScreen>
         // A link to a detail on a phone: the sheet opens over the agenda.
         if (!wide && _openedFromLink && _panel != null && !_sheetOpen) {
           final panel = _panel!;
-          _openedFromLink = false;
+          // Closing it goes to the agenda of that day (rule 15).
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) unawaited(_openSheet(panel));
           });
