@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Supabase, maps and push. Debug builds get it from the debug manifest. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Places near the client (spec 004, ADR-0028): only while the app is
+         in use; the approximate location is enough. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <!-- No backup: the session stays on this phone (ADR-0019, ADR-0020). -->
     <application
