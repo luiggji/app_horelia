@@ -1,6 +1,9 @@
 import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/app/features.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/data/repositories/supabase_appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/data/services/foreground_signals.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
@@ -10,24 +13,68 @@ import 'package:horelia_cliente/features/appointments/ui/view_models/cancel_view
 import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/review_view_model.dart';
+import 'package:horelia_cliente/features/booking/data/services/agenda_service.dart';
+import 'package:horelia_data/horelia_data.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Registers Agendamentos: the demonstration repository until the spec of
-/// the agenda brings the real one, and a new ViewModel for each screen. It
-/// reads the session and the clock, registered before it.
+/// Whether the agenda is the real one (spec 005): the switch of the real
+/// data on (`AppFeatures`, Q12 of spec 004) and a Supabase client to call.
+/// Off, booking, Agendamentos and the notifications are the demonstration
+/// of spec 002.
+bool usesRealAgenda(GetIt getIt) =>
+    getIt<AppFeatures>().realData && getIt.isRegistered<SupabaseClient>();
+
+/// Registers, once, what the features of the real agenda share: the
+/// [AgendaService] and the live signals ([HoreliaRealtime]).
+void registerAgendaBackend(GetIt getIt) {
+  if (!getIt.isRegistered<AgendaService>()) {
+    getIt.registerLazySingleton<AgendaService>(
+      () => AgendaService.supabase(getIt<SupabaseClient>()),
+    );
+  }
+  if (!getIt.isRegistered<HoreliaRealtime>()) {
+    getIt.registerLazySingleton<HoreliaRealtime>(
+      () => HoreliaRealtime.supabase(getIt<SupabaseClient>()),
+    );
+  }
+}
+
+/// Registers Agendamentos: the real repository on the agenda of the database
+/// or the demonstration one, by [usesRealAgenda], and a new ViewModel for
+/// each screen. With the real agenda it also registers the
+/// [AgendaService] and the live signals ([HoreliaRealtime]) that booking
+/// and the notifications use. It reads the session and the clock,
+/// registered before it.
 ///
 /// The screens that open from another one take the appointment that screen
 /// already has as the second parameter, so they do not load it again.
 void registerAppointmentsFeature(GetIt getIt) {
-  getIt
-    // Under its own type too: the demonstration booking (flow D) adds what
-    // it books to the same memory.
-    ..registerLazySingleton<DemoAppointmentsRepository>(
-      () => DemoAppointmentsRepository(getIt<DemoController>()),
-      dispose: (repository) => repository.dispose(),
-    )
-    ..registerLazySingleton<AppointmentsRepository>(
+  // Under its own type too: the demonstration booking (flow D) adds what it
+  // books to the same memory, and the demonstration places read it.
+  getIt.registerLazySingleton<DemoAppointmentsRepository>(
+    () => DemoAppointmentsRepository(getIt<DemoController>()),
+    dispose: (repository) => repository.dispose(),
+  );
+  if (usesRealAgenda(getIt)) {
+    registerAgendaBackend(getIt);
+    getIt.registerLazySingleton<AppointmentsRepository>(
+      () => SupabaseAppointmentsRepository(
+        getIt<AgendaService>(),
+        signals: getIt<HoreliaRealtime>().watch,
+        resumes: appResumes,
+      ),
+      dispose: (repository) async {
+        if (repository is SupabaseAppointmentsRepository) {
+          await repository.dispose();
+        }
+      },
+    );
+  } else {
+    getIt.registerLazySingleton<AppointmentsRepository>(
       () => getIt<DemoAppointmentsRepository>(),
-    )
+    );
+  }
+  getIt
     ..registerFactoryParam<AppointmentsViewModel, AppointmentsTab, void>(
       (tab, _) => AppointmentsViewModel(getIt(), getIt(), tab: tab),
     )

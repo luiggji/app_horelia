@@ -23,6 +23,7 @@ import 'package:horelia_cliente/features/permissions/permissions_di.dart';
 import 'package:horelia_cliente/features/profile/profile_di.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The app's service locator. Views read their ViewModel from it; everything
 /// else receives its dependencies through the constructor.
@@ -45,6 +46,7 @@ void configureDependencies({
   AccountConfig accountConfig = const AccountConfig(),
   AppFeatures features = const AppFeatures(),
   CatalogSource? catalog,
+  SupabaseClient? supabase,
   GetIt? container,
 }) {
   final locator = (container ?? getIt)
@@ -64,6 +66,9 @@ void configureDependencies({
   if (catalog != null && features.realData) {
     registerCatalogSource(locator, catalog);
   }
+  // The client of the real data (spec 005): the features read it only with
+  // the real data on; tests leave it out and stay on the demonstration.
+  if (supabase != null) locator.registerSingleton<SupabaseClient>(supabase);
   registerAccount(locator);
   // The demonstration data follows the real session (spec 003, R17), before
   // any screen listens to it. The fakes of the tests drive the

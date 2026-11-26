@@ -62,6 +62,7 @@ Future<void> bootstrap(AppFlavor flavor) async {
             supabase.rpc<Object?>(function, params: params),
         mediaUrl: supabase.storage.from('catalog-media').getPublicUrl,
       ),
+      supabase: supabase,
     );
     runApp(HoreliaClienteApp(flavor: flavor));
     if (observability.sentryEnabled && observability.sendSentryTestEvent) {
