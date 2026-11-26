@@ -744,7 +744,8 @@ de quem atende em casa.
   cada um com nome, imagem e ordem. Harmonização facial e injetáveis NÃO DEVEM existir como
   nicho nem como tipo de serviço, e os termos vetados (data-model.md) NÃO DEVEM ser gravados
   em serviço, profissional nem no nome, na descrição ou na frase do salão. Decisões do dono
-  em 26/11/2026: "preenchimento de sobrancelha(s)" (design com henna ou lápis) é permitido;
+  em 26/11/2026: "preenchimento de sobrancelha(s)" (design com henna ou lápis) é permitido,
+  com a palavra de sobrancelha ou "henna" em qualquer ordem no mesmo campo;
   "preenchimento" sozinho ou com lábio ou rosto e "botulínica" continuam vetados; o nome do
   salão também passa pelo veto.
 - **FR-002**: Cada nicho DEVE ter tipos de serviço da Horélia, com sinônimos para a busca e

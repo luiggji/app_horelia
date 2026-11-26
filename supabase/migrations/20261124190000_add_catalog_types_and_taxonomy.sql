@@ -165,12 +165,13 @@ $$;
 -- passes.
 --
 -- "Preenchimento de sobrancelha(s)" is brow design with henna or pencil
--- (owner's decision of 26/11/2026): the fill word, one letter off or not,
--- followed by a brow word (sobrancelha, sombrancelha...), with or without
--- "de", "da", "das", "na", "nas" or "em" between them, passes. A text that
+-- (owner's decision of 26/11/2026): in a text that also has a brow word
+-- anywhere, in any order (sobrancelha, sobrancelhas, one letter off or
+-- not, or henna), the fill word, one letter off or not, passes. A text that
 -- also names lips or the face (labial, lábios, boca, facial, face, rosto,
 -- bigode chinês, malar, mandíbula, queixo, olheiras, nariz) keeps every
--- "preenchimento" refused, and so does "preenchimento" on its own.
+-- "preenchimento" refused, and so does "preenchimento" without a brow
+-- word. Any other vetoed term in the text still refuses it.
 create function private.is_vetoed_text(p_value text)
 returns boolean
 language plpgsql
@@ -181,9 +182,9 @@ as $$
 declare
   v_doc text := btrim(regexp_replace(coalesce(private.veto_fold(p_value), ''), 'botox ?capilar', ' ', 'g'));
   v_words text[];
+  v_word text;
+  v_brow boolean := false;
   v_kept text := '';
-  v_i int := 1;
-  v_j int;
 begin
   if v_doc = '' then
     return false;
@@ -191,24 +192,23 @@ begin
 
   if v_doc !~ '\m(labial|labiais|labios?|boca|facial|faciais|face|rosto|bigode|malar|mandibula|queixo|olheiras?|nariz)\M' then
     v_words := regexp_split_to_array(v_doc, ' ');
-    while v_i <= cardinality(v_words) loop
-      if v_words[v_i] ~ 'prenchiment'
-        or private.within_one_edit(v_words[v_i], 'prenchimento')
-        or private.within_one_edit(v_words[v_i], 'prenchimentos') then
-        v_j := v_i + 1;
-        if v_words[v_j] in ('de', 'da', 'das', 'na', 'nas', 'em') then
-          v_j := v_j + 1;
-        end if;
-        if private.within_one_edit(v_words[v_j], 'sobrancelha')
-          or private.within_one_edit(v_words[v_j], 'sobrancelhas') then
-          v_i := v_j + 1;
-          continue;
-        end if;
+    foreach v_word in array v_words loop
+      if v_word in ('hena', 'henas')
+        or private.within_one_edit(v_word, 'sobrancelha')
+        or private.within_one_edit(v_word, 'sobrancelhas') then
+        v_brow := true;
       end if;
-      v_kept := v_kept || ' ' || v_words[v_i];
-      v_i := v_i + 1;
     end loop;
-    v_doc := btrim(v_kept);
+    if v_brow then
+      foreach v_word in array v_words loop
+        if not (v_word ~ 'prenchiment'
+          or private.within_one_edit(v_word, 'prenchimento')
+          or private.within_one_edit(v_word, 'prenchimentos')) then
+          v_kept := v_kept || ' ' || v_word;
+        end if;
+      end loop;
+      v_doc := btrim(v_kept);
+    end if;
   end if;
 
   return v_doc ~ '(harmoni[sz]ac|botox|boto[ck]s|prenchiment|toxina|botulinic|bioestimulador|\mpdo\M|lipo ?enzimatica|intradermoterapia|\menzimas?\M|\mpma\M|skin ?boster)'

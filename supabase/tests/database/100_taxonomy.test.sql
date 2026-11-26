@@ -108,18 +108,22 @@ select is(
     'Preenchimento de sobrancelha', 'Preenchimento de Sobrancelhas da Ju', 'PREENCHIMENTO DE SOBRANCELHAS',
     'Preenchimento sobrancelha', 'Preenchimento das sobrancelhas com henna', 'Preenchimento de sombrancelha',
     'Preenchimeto de sobrancelhas', 'Preeenchimento de sobrancelha', 'Design e preenchimento de sobrancelhas',
-    'Preenchimento de sobrancelha com lápis', 'Preenchimento na sobrancelha'
+    'Preenchimento de sobrancelha com lápis', 'Preenchimento na sobrancelha',
+    'Design de sobrancelha com preenchimento', 'Preenchimento com henna de sobrancelha',
+    'Sobrancelha com preenchimento de henna', 'Preenchimento com henna'
   ]) as v where private.is_vetoed_text(v)),
   null,
-  'the brow fill passes, with the usual spelling tolerance'
+  'the brow fill passes, in any order, with the usual spelling tolerance'
 );
 select is(
   (select array_agg(v order by v) from unnest(array[
     'Preenchimento', 'Preenchimento labial', 'Preenchimento de lábios', 'Preenchimento facial',
     'Preenchimento do rosto', 'Preenchimento de bigode chinês', 'Preenchimento de olheiras',
     'Preenchimento de sobrancelha e lábios', 'Preenchimento de sobrancelha e preenchimento labial',
-    'Preenchimento de sobrancelha e preenchimento', 'Preenchimento de queixo', 'Preenchimento malar',
-    'Preenchimento de sobrancelha com toxina', 'Preenchimentos'
+    'Preenchimento de queixo', 'Preenchimento malar',
+    'Preenchimento de sobrancelha com toxina', 'Preenchimentos',
+    'Preenchimento labial e design de sobrancelha', 'Preenchimento facial com henna',
+    'Harmonização com preenchimento de sobrancelha'
   ]) as v where not private.is_vetoed_text(v)),
   null,
   '"preenchimento" on its own or with lip and face words stays refused'

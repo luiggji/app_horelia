@@ -467,8 +467,9 @@ lugar (sem migration de correção).
   `autorizacao_capa` (aba "Salão") e `autorizacao_foto` (aba "Serviços"), com a declaração
   no topo dessas abas, e `autorizacao` vale para a galeria também. pgTAP em `110_photos` e
   `116_import`; testes da ferramenta e planilhas de exemplo refeitas.
-- [X] T088 Termos vetados (`private.is_vetoed_text`, C1): "preenchimento de
-  sobrancelha(s)" passa (com a tolerância de grafia e "de/da/das/na/nas/em" no meio),
+- [X] T088 Termos vetados (`private.is_vetoed_text`, C1): "preenchimento" passa no
+  campo que também tem "sobrancelha(s)" ou "henna", em qualquer ordem (com a tolerância
+  de grafia),
   "preenchimento" sozinho ou num texto com lábio ou rosto continua vetado, e "botulínica"
   sozinha é vetada. O nome do salão (`establishments.name`) passa pelo veto no trigger de
   C3 (`vetoed_term`, `detail` = `name`), o que cobre `create_establishment`, a edição da
