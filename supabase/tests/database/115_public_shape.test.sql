@@ -79,7 +79,8 @@ select is(
 );
 select is(
   tests.keys115(public.suggest_public_search('forma')),
-  tests.sorted115(array['service_types', 'places']),
+  -- Spec 005 (M13): the suggestions "Com horário hoje por aqui".
+  tests.sorted115(array['service_types', 'places', 'places_with_slot_today']),
   'suggest_public_search'
 );
 select is(
@@ -95,7 +96,9 @@ select is(
     'min_price_cents', 'goes_to_client', 'rating', 'review_count', 'next_free_slot',
     'tagline', 'description', 'instagram_handle', 'whatsapp_e164', 'amenities', 'payment_methods',
     'timezone', 'postal_code', 'street', 'street_number', 'address_complement', 'logo', 'photos',
-    'week_hours', 'closed_days', 'has_visible_services', 'free_cancel_hours', 'late_tolerance_minutes'
+    'week_hours', 'closed_days', 'has_visible_services', 'free_cancel_hours', 'late_tolerance_minutes',
+    -- Spec 005 (M13).
+    'accepts_no_preference'
   ]),
   'get_public_place'
 );

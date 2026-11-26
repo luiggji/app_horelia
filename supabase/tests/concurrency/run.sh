@@ -27,6 +27,7 @@ sql() { psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -t -A "$@"; }
 
 # The helpers of the pgTAP files (the `tests` schema), then the fixture of
 # this run: a run id that prefixes every id.
+psql "$DB_URL" -X -q -c "create extension if not exists pgtap with schema extensions" >/dev/null
 sql -f "$HERE/../database/001_helpers.test.sql" >/dev/null
 RUN="$(sql -c "select substr(md5(random()::text), 1, 8)")"
 sql -v run="$RUN" -f "$HERE/fixture.sql" >/dev/null

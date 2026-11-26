@@ -22,6 +22,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 MODE="${1:-all}"
 
 # The test helpers (tests schema) must exist: they come from the pgTAP run.
+psql "$DB_URL" -X -q -c "create extension if not exists pgtap with schema extensions" >/dev/null
 psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$HERE/../database/001_helpers.test.sql" >/dev/null
 
 psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -v mode="$MODE" <<SQL

@@ -50,6 +50,12 @@ select pg_temp.measure('month, two services, sem preferência',
        extract(year from pg_temp.day($i))::int, extract(month from pg_temp.day($i))::int) $q$, 1500);
 select pg_temp.measure('20 cards, next free time of each salon',
   $q$ select private.next_free_slot_for_establishment(s.id, now()) from bench_salons s where s.n <= 20 $q$, 1500, 20);
+select pg_temp.measure('search page of 20 cards (M13)',
+  $q$ select public.search_public_places(null, null, null, null, null, null, false, false, false, 'any', 'relevance',
+       null, null, null, null, 20, 0) $q$, 1500, 20);
+select pg_temp.measure('search page, "Horário hoje" (M13)',
+  $q$ select public.search_public_places(null, null, null, null, null, null, false, false, false, 'today', 'relevance',
+       null, null, null, null, 20, 0) $q$, 1500, 20);
 \endif
 
 \ir measure_booking.sql

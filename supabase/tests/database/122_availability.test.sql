@@ -6,7 +6,7 @@
 -- below.
 begin;
 
-select plan(40);
+select plan(47);
 
 select tests.create_user('dona@livres.test', 'Dona Livres', '12200000-0000-4000-8000-000000000001');
 select tests.create_user('dona@dalia.test', 'Dona Dália', '12200000-0000-4000-8000-000000000002');
@@ -342,6 +342,60 @@ select ok(
   not private.has_free_slot_on(pg_temp.v('a')::uuid, pg_temp.day(3), pg_temp.now0())
     and private.has_free_slot_on(pg_temp.v('a')::uuid, pg_temp.day(1), pg_temp.now0()),
   '"has a free time on the day" is false on a closed day and true on an open one'
+);
+
+-- ---------------------------------------------------------------------------
+-- M13: the cards and the filters (US-040 8, FR-009)
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+update public.establishments set status = 'approved' where id = pg_temp.v('b')::uuid;
+create temp table place (j jsonb) on commit drop;
+grant insert, select on place to anon;
+select set_config('test.slug', (select slug from public.establishments where id = '122a0000-0000-4000-8000-00000000000a'), true);
+select tests.act_as_anon();
+insert into place select public.get_public_place(current_setting('test.slug'));
+select results_eq(
+  $$ select (j ->> 'free_cancel_hours')::int, (j ->> 'late_tolerance_minutes')::int, (j ->> 'accepts_no_preference')::boolean,
+            j ->> 'next_free_slot' is not null from place $$,
+  $$ values (24, 15, true, true) $$,
+  'the profile of the place has the commitments, "sem preferência" and the next free time'
+);
+select ok(
+  (select bool_and(m ->> 'next_free_slot' is not null) from jsonb_array_elements(public.list_public_team('122a0000-0000-4000-8000-00000000000a')) as m),
+  'each card of the team has her next free time'
+);
+select ok(
+  (select bool_and(p ->> 'next_free_slot' is not null)
+   from jsonb_array_elements(public.search_public_places(null, null, null, null, null, null, false, false, false, 'any') -> 'places') as p),
+  'the cards of the search have the next free time'
+);
+select tests.act_as_postgres();
+-- Studio Noite opens only from 18h: after closing time today it has nothing
+-- left today; Espaço Dália closes today with a closure.
+insert into public.establishment_closures (establishment_id, starts_on, ends_on)
+values (pg_temp.v('b')::uuid, private.local_date(now(), 'America/Sao_Paulo'), private.local_date(now(), 'America/Sao_Paulo'));
+select set_config('test.today', (select coalesce(jsonb_agg(p ->> 'id' order by p ->> 'id'), '[]')::text
+  from jsonb_array_elements(public.search_public_places(null, null, null, null, null, null, false, false, false, 'today', 'relevance',
+    null, null, null, array[pg_temp.v('a'), pg_temp.v('b')]::uuid[]) -> 'places') as p), true);
+select ok(
+  not (current_setting('test.today')::jsonb ? pg_temp.v('b')),
+  '"Horário hoje" leaves out a salon closed today'
+);
+select is(
+  (current_setting('test.today')::jsonb ? pg_temp.v('a')),
+  private.has_free_slot_on(pg_temp.v('a')::uuid, private.local_date(now(), 'America/Sao_Paulo'), now()),
+  'and keeps a salon exactly when it has a free time still today'
+);
+select ok(
+  (select count(*) from jsonb_array_elements(public.search_public_places(null, null, null, null, null, null, false, false, false, 'tomorrow', 'relevance',
+     null, null, null, array[pg_temp.v('b')]::uuid[]) -> 'places')) =
+  (case when private.has_free_slot_on(pg_temp.v('b')::uuid, private.local_date(now(), 'America/Sao_Paulo') + 1, now()) then 1 else 0 end),
+  '"Quando: amanhã" follows the free times of tomorrow'
+);
+select ok(
+  not exists (select 1 from jsonb_array_elements(public.suggest_public_search('x') -> 'places_with_slot_today') as p
+              where p ->> 'id' = pg_temp.v('b')),
+  'the suggestions "Com horário hoje por aqui" leave out the salon closed today'
 );
 
 select * from finish();

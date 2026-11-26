@@ -61,6 +61,9 @@ select gen_random_uuid() as id, gen_random_uuid() as item, b.*,
   (select bc.profile from bench_clients bc where bc.salon = b.establishment_id) as profile
 from bench_slots b;
 
+-- A bulk load: the triggers of the notices and the signals stay off for it
+-- (the measures are about reading and booking, not about this load).
+set local session_replication_role = replica;
 insert into public.appointments (id, establishment_id, client_id, client_profile_id, starts_at, ends_at, total_cents,
   cancel_notice_hours, late_tolerance_minutes, request_id)
 select id, establishment_id, client_id, profile, starts_at, starts_at + interval '1 hour', 8000, 24, 15, gen_random_uuid()
@@ -70,9 +73,12 @@ insert into public.appointment_items (id, establishment_id, appointment_id, posi
 select item, establishment_id, id, 1, tests.ref(establishment_id, 'escova'), 'Escova', 'fixed', 8000, 60, staff_id,
   starts_at, starts_at + interval '1 hour'
 from bench_appointments;
-insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, appointment_id, appointment_item_id)
-select establishment_id, staff_id, tstzrange(starts_at, starts_at + interval '1 hour'), 'appointment', id, item
+-- With the triggers off, the agenda owner is written here (no login: the record).
+insert into public.agenda_blocks (establishment_id, staff_member_id, agenda_owner_id, period, kind, appointment_id, appointment_item_id)
+select establishment_id, staff_id, staff_id, tstzrange(starts_at, starts_at + interval '1 hour'), 'appointment', id, item
 from bench_appointments;
+
+set local session_replication_role = origin;
 
 analyze public.agenda_blocks;
 analyze public.appointments;
