@@ -6,6 +6,20 @@ typedef CatalogRpc = Future<Object?> Function(
   Map<String, Object?> params,
 );
 
+/// The public address of a file of the `catalog-media` bucket, from its
+/// path (`storage.from('catalog-media').getPublicUrl`).
+typedef MediaUrl = String Function(String path);
+
+/// Where the real catalog is read: the eight functions and the bucket of
+/// the photos. The app builds it from its Supabase client; tests give
+/// fakes.
+class CatalogSource {
+  const CatalogSource({required this.rpc, required this.mediaUrl});
+
+  final CatalogRpc rpc;
+  final MediaUrl mediaUrl;
+}
+
 /// A point on the map, in degrees.
 typedef GeoPoint = ({double latitude, double longitude});
 

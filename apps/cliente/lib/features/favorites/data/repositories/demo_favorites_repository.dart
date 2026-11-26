@@ -17,6 +17,13 @@ class DemoFavorites {
   };
 }
 
+/// Whether the client, signed in, saved [placeId] in the memory of the
+/// demonstration: the hearts of the real places too, until the favorites
+/// spec (P3 of the plan of spec 004).
+bool isDemoSaved(DemoController demo, String placeId) =>
+    demo.session.value == DemoSession.signedIn &&
+    demo.memory(DemoFavorites.new).placeIds.contains(placeId);
+
 /// [FavoritesRepository] of the demonstration: saves in memory, and only
 /// with an account.
 class DemoFavoritesRepository implements FavoritesRepository {

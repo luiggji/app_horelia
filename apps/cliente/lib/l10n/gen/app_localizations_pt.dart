@@ -1619,6 +1619,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reviewsFilterEmpty => 'Nenhuma avaliação com este filtro.';
 
   @override
+  String photoAutoPlace(int number, int total, String place) {
+    return 'Foto $number de $total do $place';
+  }
+
+  @override
+  String photoAutoService(String service) {
+    return 'Foto do serviço $service';
+  }
+
+  @override
+  String photoAutoPortfolio(String title, String name) {
+    return '$title, trabalho de $name';
+  }
+
+  @override
   String get aboutPhotosLabel => 'Fotos do espaço';
 
   @override

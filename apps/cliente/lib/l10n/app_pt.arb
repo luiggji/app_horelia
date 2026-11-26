@@ -1896,6 +1896,42 @@
   "@reviewsFilterEmpty": {
     "description": "CLI-24, filtro sem resultado."
   },
+  "photoAutoPlace": "Foto {number} de {total} do {place}",
+  "@photoAutoPlace": {
+    "description": "Texto do leitor de tela para foto da capa ou do espaço sem descrição do salão (spec 004, FR-033).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "photoAutoService": "Foto do serviço {service}",
+  "@photoAutoService": {
+    "description": "Texto do leitor de tela para foto de serviço sem descrição (FR-033).",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "photoAutoPortfolio": "{title}, trabalho de {name}",
+  "@photoAutoPortfolio": {
+    "description": "Texto do leitor de tela para foto do portfólio sem descrição (FR-033).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "aboutPhotosLabel": "Fotos do espaço",
   "@aboutPhotosLabel": {
     "description": "CLI-25, nome da galeria para o leitor de tela."

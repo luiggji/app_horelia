@@ -12,10 +12,14 @@ import 'package:horelia_cliente/features/auth/data/repositories/supabase_profile
 import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/auth/domain/repositories/profile_repository.dart';
+import 'package:horelia_cliente/features/establishment/data/repositories/catalog_place_repository.dart';
+import 'package:horelia_cliente/features/establishment/data/repositories/demo_place_repository.dart';
+import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
 import 'package:horelia_cliente/features/profile/data/repositories/supabase_account_repository.dart';
 import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
 
+import '../../helpers/catalog_fixtures.dart';
 import '../../helpers/fake_account.dart';
 import '../../helpers/fake_account_services.dart';
 import '../../helpers/fake_supabase.dart';
@@ -51,6 +55,33 @@ void main() {
     );
 
     expect(container<AppFeatures>().realData, isTrue);
+  });
+
+  group('the catalog (spec 004)', () {
+    PlaceRepository places({required bool realData, bool withSource = true}) {
+      final container = GetIt.asNewInstance();
+      addTearDown(container.reset);
+      configureDependencies(
+        registerAccount: registerFakeAccount,
+        flavor: AppFlavor.dev,
+        features: AppFeatures(realData: realData),
+        catalog: withSource ? FakeCatalogRpc().source : null,
+        container: container,
+      );
+      return container<PlaceRepository>();
+    }
+
+    test('with the real data on, the real catalog beside the demo', () {
+      expect(places(realData: true), isA<CatalogPlaceRepository>());
+    });
+
+    test('with it off, or without the source, all demonstration', () {
+      expect(places(realData: false), isA<DemoPlaceRepository>());
+      expect(
+        places(realData: true, withSource: false),
+        isA<DemoPlaceRepository>(),
+      );
+    });
   });
 
   test('uses the app locator by default', () async {

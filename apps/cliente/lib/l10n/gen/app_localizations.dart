@@ -2428,6 +2428,24 @@ abstract class AppLocalizations {
   /// **'Nenhuma avaliação com este filtro.'**
   String get reviewsFilterEmpty;
 
+  /// Texto do leitor de tela para foto da capa ou do espaço sem descrição do salão (spec 004, FR-033).
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {number} de {total} do {place}'**
+  String photoAutoPlace(int number, int total, String place);
+
+  /// Texto do leitor de tela para foto de serviço sem descrição (FR-033).
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto do serviço {service}'**
+  String photoAutoService(String service);
+
+  /// Texto do leitor de tela para foto do portfólio sem descrição (FR-033).
+  ///
+  /// In pt, this message translates to:
+  /// **'{title}, trabalho de {name}'**
+  String photoAutoPortfolio(String title, String name);
+
   /// CLI-25, nome da galeria para o leitor de tela.
   ///
   /// In pt, this message translates to:

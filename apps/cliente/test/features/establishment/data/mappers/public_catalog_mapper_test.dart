@@ -1,0 +1,220 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/establishment/data/mappers/public_catalog_mapper.dart';
+import 'package:horelia_cliente/features/establishment/data/models/public_catalog_models.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+import '../../../../helpers/catalog_fixtures.dart';
+
+void main() {
+  final mapper = testCatalogMapper();
+
+  group('place', () {
+    test('reads the profile with its address, hours and closed days', () {
+      final place = mapper.place(PublicPlaceDto.fromJson(placeJson()));
+
+      expect(place.id, placeId);
+      expect(place.slug, 'teste-studio-flor');
+      expect(place.identity.accentColor, 0xFF5E7A64);
+      expect(place.identity.initials, 'SF');
+      expect(place.identity.tagline, 'Beleza com calma.');
+      expect(
+        place.identity.logoRef,
+        'https://media.test/places/flor/logo.sm.jpg',
+      );
+      expect(place.address.street, 'Rua das Flores, 120');
+      expect(place.address.neighborhood, 'Centro');
+      expect(place.address.city, 'Santo Antônio da Platina');
+      expect(place.distanceMeters, 450);
+      expect(place.whatsapp, '5543999990000');
+      expect(place.instagram, 'studioflor');
+      expect(place.timeZone, EstablishmentTimeZone.saoPaulo);
+      expect(place.closedDays, [DateTime.utc(2026, 11, 20)]);
+      expect(place.hasServices, isTrue);
+      expect(place.rating, isNull);
+      expect(place.reviewCount, 0);
+      final wednesday = place.hoursOn(DateTime.wednesday)!;
+      expect(wednesday.ranges, const [
+        OpenRange(start: 540, end: 720),
+        OpenRange(start: 780, end: 1080),
+      ]);
+      expect(place.hoursOn(DateTime.sunday)!.isClosed, isTrue);
+    });
+
+    test('leaves out the amenities the app does not know', () {
+      final place = mapper.place(PublicPlaceDto.fromJson(placeJson()));
+
+      expect(place.amenities, [Amenity.wifi, Amenity.accessible]);
+      expect(place.paymentMethods, [PaymentMethod.pix, PaymentMethod.card]);
+    });
+
+    test('photos without a text get one from the ARB (FR-033)', () {
+      final place = mapper.place(PublicPlaceDto.fromJson(placeJson()));
+
+      expect(place.photos.map((photo) => photo.description), [
+        'Foto 1 de 2 do Teste · Studio Flor',
+        'A recepção',
+      ]);
+      expect(place.photos.first.ref, 'https://media.test/places/flor/capa.jpg');
+    });
+
+    test('home service has no street, and the rest stays (FR-047)', () {
+      final place = mapper.place(
+        PublicPlaceDto.fromJson(placeJson(kind: 'home_service')),
+      );
+
+      expect(place.address.street, isNull);
+      expect(place.address.neighborhood, 'Centro');
+    });
+
+    test('without location, a phrase or services, those stay empty', () {
+      final place = mapper.place(
+        PublicPlaceDto.fromJson(
+          placeJson(tagline: '  ', distanceMeters: null, hasServices: false),
+        ),
+      );
+
+      expect(place.distanceMeters, isNull);
+      expect(place.identity.tagline, isNull);
+      expect(place.hasServices, isFalse);
+    });
+
+    test('a color that does not read falls back to the plum of Horélia', () {
+      expect(PublicCatalogMapper.parseAccentColor(null), 0xFF6B3B52);
+      expect(PublicCatalogMapper.parseAccentColor('#12'), 0xFF6B3B52);
+      expect(PublicCatalogMapper.parseAccentColor('#ZZZZZZ'), 0xFF6B3B52);
+      expect(PublicCatalogMapper.parseAccentColor('#B63B64'), 0xFFB63B64);
+    });
+
+    test('the card takes the small cover, or no image', () {
+      final card = mapper.summary(PublicPlaceDto.fromJson(summaryJson()));
+      final bare = mapper.summary(
+        PublicPlaceDto.fromJson(
+          summaryJson(withCover: false, distanceMeters: null),
+        ),
+        isFavorite: true,
+      );
+
+      expect(card.coverRef, 'https://media.test/places/flor/capa.sm.jpg');
+      expect(card.nicheNames, ['Cabelo', 'Unhas']);
+      expect(bare.coverRef, PublicCatalogMapper.noImage);
+      expect(bare.distanceMeters, isNull);
+      expect(bare.isFavorite, isTrue);
+    });
+  });
+
+  group('service', () {
+    test('without a photo it takes the image of its niche (FR-012)', () {
+      final service = mapper.service(PublicServiceDto.fromJson(serviceJson()));
+
+      expect(service.imageRef, 'https://media.test/niches/cabelo.jpg');
+      expect(service.coverRef, isNull);
+      expect(service.category, 'Cabelo');
+      expect(service.price, const Money.fromCents(6000));
+      expect(service.priceMode, PriceMode.fixed);
+      expect(service.hasOptions, isFalse);
+      expect(service.optionsTitle, isNull);
+    });
+
+    test('with a photo, the small one on the card and a text for it', () {
+      final service = mapper.service(
+        PublicServiceDto.fromJson(serviceJson(withPhoto: true)),
+      );
+
+      expect(service.imageRef, 'https://media.test/services/escova.sm.jpg');
+      expect(service.coverRef, 'https://media.test/services/escova.jpg');
+      expect(service.coverDescription, 'Foto do serviço Escova modelada');
+    });
+
+    test('options with different prices are "a partir de" (FR-006)', () {
+      final service = mapper.service(
+        PublicServiceDto.fromJson(
+          serviceJson(withOptions: true, priceMode: 'from'),
+        ),
+      );
+
+      expect(service.priceMode, PriceMode.from);
+      expect(service.optionsTitle, 'Escolha o comprimento');
+      expect(service.options.map((option) => option.name), ['Curto', 'Longo']);
+      expect(service.options.last.price, const Money.fromCents(22000));
+      expect(service.addOns.single.durationMinutes, 20);
+    });
+
+    test('options with the same price keep the price fixed', () {
+      final service = mapper.service(
+        PublicServiceDto.fromJson(serviceJson(withOptions: true)),
+      );
+
+      expect(service.priceMode, PriceMode.fixed);
+    });
+
+    test('a service under evaluation has its price on request', () {
+      final json = serviceJson(priceMode: 'on_evaluation')
+        ..['price_cents'] = null;
+      final service = mapper.service(PublicServiceDto.fromJson(json));
+
+      expect(service.priceMode, PriceMode.onRequest);
+      expect(service.price, Money.zero);
+    });
+  });
+
+  group('professional', () {
+    test('reads her, her services and her portfolio', () {
+      final professional = mapper.professional(
+        PublicStaffDto.fromJson(staffJson(bio: 'Cachos e cor.')),
+      );
+
+      expect(professional.name, 'Ana Paula');
+      expect(professional.role, 'Cabeleireira');
+      expect(professional.fullRole, isNull);
+      expect(professional.bio, 'Cachos e cor.');
+      expect(professional.photoRef, 'https://media.test/staff/ana.sm.jpg');
+      final work = professional.portfolio.single;
+      expect(work.imageRef, 'https://media.test/portfolio/penteado.sm.jpg');
+      expect(work.largeImageRef, 'https://media.test/portfolio/penteado.jpg');
+      expect(work.description, 'Penteado meio preso, trabalho de Ana Paula');
+      expect(work.serviceId, serviceId);
+    });
+
+    test('what she left empty stays empty', () {
+      final professional = mapper.professional(
+        PublicStaffDto.fromJson(
+          staffJson(roleShort: null, portfolioServiceId: null),
+        ),
+      );
+
+      expect(professional.role, isEmpty);
+      expect(professional.bio, isEmpty);
+      expect(professional.portfolio.single.serviceId, isNull);
+    });
+  });
+
+  group('taxonomy', () {
+    test('a niche is known by its code; without image, no image', () {
+      final niches = [
+        for (final json in taxonomyJson())
+          mapper.niche(NicheDto.fromJson(json)),
+      ];
+
+      expect(niches.first.id, 'cabelo');
+      expect(niches.first.imageRef, 'https://media.test/niches/cabelo.jpg');
+      expect(niches[1].imageRef, PublicCatalogMapper.noImage);
+    });
+
+    test('a suggestion is named by its type of service', () {
+      final suggestion = mapper.suggestion(
+        SuggestedTypeDto.fromJson(const {
+          'name': 'Escova',
+          'niche_code': 'cabelo',
+          'niche_name': 'Cabelo',
+          'place_count': 3,
+        }),
+      );
+
+      expect(suggestion.name, 'Escova');
+      expect(suggestion.nicheName, 'Cabelo');
+      expect(suggestion.placeCount, 3);
+    });
+  });
+}

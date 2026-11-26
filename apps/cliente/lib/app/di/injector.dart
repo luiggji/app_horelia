@@ -14,6 +14,7 @@ import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_re
 import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/booking/booking_di.dart';
 import 'package:horelia_cliente/features/discover/discover_di.dart';
+import 'package:horelia_cliente/features/establishment/data/services/public_catalog_service.dart';
 import 'package:horelia_cliente/features/establishment/establishment_di.dart';
 import 'package:horelia_cliente/features/favorites/favorites_di.dart';
 import 'package:horelia_cliente/features/home/home_di.dart';
@@ -32,6 +33,10 @@ final GetIt getIt = GetIt.instance;
 ///
 /// [registerAccount] registers the repositories of the account: the real
 /// ones on Supabase in the app (`supabaseAccount`), fakes in tests.
+///
+/// [catalog] is where the real catalog is read (spec 004). With
+/// [AppFeatures.realData] on and a [catalog], the features of the catalog
+/// register the real repositories; otherwise the demonstration.
 void configureDependencies({
   required AppFlavor flavor,
   required AccountRegistrar registerAccount,
@@ -39,6 +44,7 @@ void configureDependencies({
   Clock clock = const SystemClock(),
   AccountConfig accountConfig = const AccountConfig(),
   AppFeatures features = const AppFeatures(),
+  CatalogSource? catalog,
   GetIt? container,
 }) {
   final locator = (container ?? getIt)
@@ -55,6 +61,9 @@ void configureDependencies({
       DemoController(clock: clock),
       dispose: (controller) => controller.dispose(),
     );
+  if (catalog != null && features.realData) {
+    registerCatalogSource(locator, catalog);
+  }
   registerAccount(locator);
   // The demonstration data follows the real session (spec 003, R17), before
   // any screen listens to it. The fakes of the tests drive the

@@ -10,6 +10,7 @@ import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/app/observability/observability_config.dart';
 import 'package:horelia_cliente/app/observability/sentry_setup.dart';
 import 'package:horelia_cliente/features/auth/data/services/device_entry_store.dart';
+import 'package:horelia_cliente/features/establishment/data/services/public_catalog_service.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -55,6 +56,12 @@ Future<void> bootstrap(AppFlavor flavor) async {
       analytics: analytics,
       accountConfig: AccountConfig.fromEnvironment(),
       features: AppFeatures.fromEnvironment(flavor),
+      // The public reads of the catalog, always by POST (FR-046).
+      catalog: CatalogSource(
+        rpc: (function, params) =>
+            supabase.rpc<Object?>(function, params: params),
+        mediaUrl: supabase.storage.from('catalog-media').getPublicUrl,
+      ),
     );
     runApp(HoreliaClienteApp(flavor: flavor));
     if (observability.sentryEnabled && observability.sendSentryTestEvent) {
