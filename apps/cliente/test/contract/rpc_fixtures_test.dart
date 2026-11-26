@@ -17,6 +17,7 @@ import 'package:horelia_cliente/features/booking/data/mappers/agenda_failure_map
 import 'package:horelia_cliente/features/booking/data/mappers/availability_mapper.dart';
 import 'package:horelia_cliente/features/booking/data/models/availability_dto.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/other_appointment.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/data/mappers/notification_mapper.dart';
 import 'package:horelia_cliente/features/notifications/data/models/notification_dto.dart';
@@ -271,7 +272,7 @@ void main() {
 
     test('presence before the request opens', () async {
       expect(
-        await refusal('confirm_attendance.refusal'),
+        await refusal('confirm_attendance.refusal.attendance_not_open'),
         isA<ConflictFailure>().having(
           (failure) => failure.code,
           'code',
@@ -280,20 +281,23 @@ void main() {
       );
     });
 
-    test('the refusal of book_appointment, with its detail', () async {
+    test('the booking limit comes with its number', () async {
+      final failure = await refusal(
+        'book_appointment.refusal.booking_limit_reached',
+      ) as ConflictFailure;
+      expect(failure.code, ConflictCodes.bookingLimitReached);
+      expect((failure.cause! as BookingLimit).count, 1);
+    });
+
+    test('the overlap comes with the id of her other appointment', () async {
       final failure = await refusal(
         'book_appointment.refusal.client_overlap',
       ) as ConflictFailure;
-      // The file is named client_overlap but holds booking_limit_reached
-      // (reported to the database front); the app reads either.
-      switch (failure.code) {
-        case ConflictCodes.bookingLimitReached:
-          expect((failure.cause! as BookingLimit).count, 3);
-        case ConflictCodes.clientOverlap:
-          expect(failure.cause, isNotNull);
-        default:
-          fail('unexpected code ${failure.code}');
-      }
+      expect(failure.code, ConflictCodes.clientOverlap);
+      expect(
+        (failure.cause! as OtherAppointment).appointmentId,
+        '8c0dec8d-4816-4856-aac3-20a52b8e7859',
+      );
     });
 
     test('every client refusal maps to a known failure', () async {
@@ -312,8 +316,12 @@ void main() {
           anyOf(isA<ConflictFailure>(), isA<NotFoundFailure>()),
           reason: name,
         );
+        // The file name carries the code: <function>.refusal.<code>.json.
+        final code = name.split('.refusal.').last.replaceAll('.json', '');
         if (failure is ConflictFailure) {
-          expect(failure.code, isNotNull, reason: name);
+          expect(failure.code, code, reason: name);
+        } else {
+          expect(code, 'not_found', reason: name);
         }
       }
     });
