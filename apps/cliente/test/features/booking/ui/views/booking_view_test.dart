@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/features/booking/booking_di.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/other_appointment.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/views/booking_view.dart';
@@ -636,6 +637,22 @@ void main() {
       await tap(tester, find.text(l10n.bookingSeeAppointments));
 
       expect(router.uri.path, '/appointments');
+    });
+
+    testWidgets('a time of hers the agenda named links to it', (tester) async {
+      show(
+        reviewOfFriday.copyWith(
+          failure: const ConflictFailure(
+            code: ConflictCodes.clientOverlap,
+            cause: OtherAppointment('a-other'),
+          ),
+        ),
+      );
+      await open(tester);
+
+      await tap(tester, find.text(l10n.bookingSeeOtherAppointment));
+
+      expect(routeShown('appointment a-other'), findsOneWidget);
     });
 
     testWidgets('a note too long is an error on the field, text kept', (

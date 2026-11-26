@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
@@ -5,6 +7,7 @@ import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/other_appointment.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
@@ -132,22 +135,8 @@ Widget _failureNotice(
           : l10n.bookingLimitReachedNoCount,
       announce: true,
     ),
-  ConflictFailure(code: ConflictCodes.clientOverlap) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: HoreliaSpacing.s8,
-    children: [
-      HAlert(
-        tone: HAlertTone.warning,
-        lead: l10n.bookingOverlapLead,
-        message: l10n.bookingOverlapMessage,
-        announce: true,
-      ),
-      HLink(
-        label: l10n.bookingSeeAppointments,
-        onPressed: () => const AppointmentsRoute().go(context),
-      ),
-    ],
-  ),
+  ConflictFailure(code: ConflictCodes.clientOverlap, :final cause) =>
+    overlapNotice(context, l10n, cause),
   _ => actionFailureNotice(
     l10n,
     failure,
@@ -155,6 +144,37 @@ Widget _failureNotice(
     message: l10n.appointmentTryAgainSoon,
   ),
 };
+
+/// Her other appointment at the same hour (`client_overlap`), with the way
+/// to it: that appointment when the agenda named it, Agendamentos when not.
+Widget overlapNotice(
+  BuildContext context,
+  AppLocalizations l10n,
+  Object? cause,
+) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  spacing: HoreliaSpacing.s8,
+  children: [
+    HAlert(
+      tone: HAlertTone.warning,
+      lead: l10n.bookingOverlapLead,
+      message: l10n.bookingOverlapMessage,
+      announce: true,
+    ),
+    if (cause is OtherAppointment)
+      HLink(
+        label: l10n.bookingSeeOtherAppointment,
+        onPressed: () => unawaited(
+          AppointmentRoute(id: cause.appointmentId).push<void>(context),
+        ),
+      )
+    else
+      HLink(
+        label: l10n.bookingSeeAppointments,
+        onPressed: () => const AppointmentsRoute().go(context),
+      ),
+  ],
+);
 
 /// The booking as a card: a strip in the color of the place, its logo and
 /// address, when, each service and the total.

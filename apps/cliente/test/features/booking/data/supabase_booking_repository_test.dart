@@ -141,7 +141,7 @@ void main() {
         const PostgrestException(
           message: ConflictCodes.bookingLimitReached,
           code: 'P0001',
-          details: 'limit=3',
+          details: '3',
         ),
       );
 

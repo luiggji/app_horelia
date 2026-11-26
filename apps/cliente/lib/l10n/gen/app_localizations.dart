@@ -3981,6 +3981,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Horário cancelado. Se você pôs no calendário do celular, apague por lá também.'**
   String get calendarAdjustAfterCancel;
+
+  /// Spec 005 (client_overlap): link para o outro agendamento dela na mesma hora.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver o outro horário'**
+  String get bookingSeeOtherAppointment;
 }
 
 class _AppLocalizationsDelegate

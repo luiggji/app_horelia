@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/other_appointment.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Runs a call of the agenda functions with `guardSupabase` (ADR-0019) and
 /// reads the failures the way the client functions say them
@@ -14,7 +17,10 @@ import 'package:horelia_data/horelia_data.dart';
 ///   [NotFoundFailure], the same as `P0002`, never telling whether it exists
 ///   for someone else (FR-062);
 /// - `23P01` and `slot_unavailable` already arrive as
-///   `ConflictFailure(slot_unavailable)`.
+///   `ConflictFailure(slot_unavailable)`;
+/// - the `detail` of `booking_limit_reached` (the limit, a plain integer)
+///   and of `client_overlap` (the id of her other appointment) ride as the
+///   cause of the failure ([BookingLimit], [OtherAppointment]).
 Future<Result<T>> guardAgenda<T>(FutureOr<T> Function() body) async {
   final result = await guardSupabase(body);
   return switch (result) {
@@ -32,6 +38,32 @@ AppFailure agendaFailure(AppFailure failure) => switch (failure) {
   ConflictFailure(code: 'not_found', :final cause, :final stackTrace) =>
     NotFoundFailure(cause: cause, stackTrace: stackTrace),
   ConflictFailure(
+    code: ConflictCodes.bookingLimitReached,
+    :final cause,
+    :final stackTrace,
+  ) =>
+    switch (int.tryParse(_detail(cause))) {
+      final count? when count > 0 => ConflictFailure(
+        code: ConflictCodes.bookingLimitReached,
+        cause: BookingLimit(count),
+        stackTrace: stackTrace,
+      ),
+      _ => failure,
+    },
+  ConflictFailure(
+    code: ConflictCodes.clientOverlap,
+    :final cause,
+    :final stackTrace,
+  ) =>
+    switch (_detail(cause)) {
+      '' => failure,
+      final id => ConflictFailure(
+        code: ConflictCodes.clientOverlap,
+        cause: OtherAppointment(id),
+        stackTrace: stackTrace,
+      ),
+    },
+  ConflictFailure(
     code: 'waitlist_periods_required',
     :final cause,
     :final stackTrace,
@@ -44,3 +76,8 @@ AppFailure agendaFailure(AppFailure failure) => switch (failure) {
     ),
   _ => failure,
 };
+
+/// The `detail` of a refusal of the database, trimmed; empty when there is
+/// none.
+String _detail(Object? cause) =>
+    cause is PostgrestException ? (cause.details?.toString() ?? '').trim() : '';

@@ -287,7 +287,9 @@ as String,
 mixin _$AvailabilityMonthDto {
 
  int get year; int get month;/// Today in the place, as midnight UTC of that date.
- DateTime get today; bool get hasPrevious; bool get hasNext; List<AvailabilityDayDto> get days;
+ DateTime get today; bool get hasPrevious; bool get hasNext; List<AvailabilityDayDto> get days;/// The IANA zone of the place, when the answer brings it (the
+/// functions of a move do).
+ String? get timezone;
 /// Create a copy of AvailabilityMonthDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -299,20 +301,20 @@ $AvailabilityMonthDtoCopyWith<AvailabilityMonthDto> get copyWith => _$Availabili
 @override
 bool operator ==(Object other) {
   final _this = this as AvailabilityMonthDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AvailabilityMonthDto&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.month, _this.month) || other.month == _this.month)&&(identical(other.today, _this.today) || other.today == _this.today)&&(identical(other.hasPrevious, _this.hasPrevious) || other.hasPrevious == _this.hasPrevious)&&(identical(other.hasNext, _this.hasNext) || other.hasNext == _this.hasNext)&&const DeepCollectionEquality().equals(other.days, _this.days));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AvailabilityMonthDto&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.month, _this.month) || other.month == _this.month)&&(identical(other.today, _this.today) || other.today == _this.today)&&(identical(other.hasPrevious, _this.hasPrevious) || other.hasPrevious == _this.hasPrevious)&&(identical(other.hasNext, _this.hasNext) || other.hasNext == _this.hasNext)&&const DeepCollectionEquality().equals(other.days, _this.days)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AvailabilityMonthDto;
-  return Object.hash(runtimeType,_this.year,_this.month,_this.today,_this.hasPrevious,_this.hasNext,const DeepCollectionEquality().hash(_this.days));
+  return Object.hash(runtimeType,_this.year,_this.month,_this.today,_this.hasPrevious,_this.hasNext,const DeepCollectionEquality().hash(_this.days),_this.timezone);
 }
 
 @override
 String toString() {
   final _this = this as AvailabilityMonthDto;
-  return 'AvailabilityMonthDto(year: ${_this.year}, month: ${_this.month}, today: ${_this.today}, hasPrevious: ${_this.hasPrevious}, hasNext: ${_this.hasNext}, days: ${_this.days})';
+  return 'AvailabilityMonthDto(year: ${_this.year}, month: ${_this.month}, today: ${_this.today}, hasPrevious: ${_this.hasPrevious}, hasNext: ${_this.hasNext}, days: ${_this.days}, timezone: ${_this.timezone})';
 }
 
 
@@ -323,7 +325,7 @@ abstract mixin class $AvailabilityMonthDtoCopyWith<$Res>  {
   factory $AvailabilityMonthDtoCopyWith(AvailabilityMonthDto value, $Res Function(AvailabilityMonthDto) _then) = _$AvailabilityMonthDtoCopyWithImpl;
 @useResult
 $Res call({
- int year, int month, DateTime today, bool hasPrevious, bool hasNext, List<AvailabilityDayDto> days
+ int year, int month, DateTime today, bool hasPrevious, bool hasNext, List<AvailabilityDayDto> days, String? timezone
 });
 
 
@@ -340,7 +342,7 @@ class _$AvailabilityMonthDtoCopyWithImpl<$Res>
 
 /// Create a copy of AvailabilityMonthDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? year = null,Object? month = null,Object? today = null,Object? hasPrevious = null,Object? hasNext = null,Object? days = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? year = null,Object? month = null,Object? today = null,Object? hasPrevious = null,Object? hasNext = null,Object? days = null,Object? timezone = freezed,}) {
   return _then(AvailabilityMonthDto(
 year: null == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
 as int,month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
@@ -348,7 +350,8 @@ as int,today: null == today ? _self.today : today // ignore: cast_nullable_to_no
 as DateTime,hasPrevious: null == hasPrevious ? _self.hasPrevious : hasPrevious // ignore: cast_nullable_to_non_nullable
 as bool,hasNext: null == hasNext ? _self.hasNext : hasNext // ignore: cast_nullable_to_non_nullable
 as bool,days: null == days ? _self.days : days // ignore: cast_nullable_to_non_nullable
-as List<AvailabilityDayDto>,
+as List<AvailabilityDayDto>,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -433,10 +436,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int year,  int month,  DateTime today,  bool hasPrevious,  bool hasNext,  List<AvailabilityDayDto> days)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int year,  int month,  DateTime today,  bool hasPrevious,  bool hasNext,  List<AvailabilityDayDto> days,  String? timezone)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AvailabilityMonthDto() when $default != null:
-return $default(_that.year,_that.month,_that.today,_that.hasPrevious,_that.hasNext,_that.days);case _:
+return $default(_that.year,_that.month,_that.today,_that.hasPrevious,_that.hasNext,_that.days,_that.timezone);case _:
   return orElse();
 
 }
@@ -454,10 +457,10 @@ return $default(_that.year,_that.month,_that.today,_that.hasPrevious,_that.hasNe
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int year,  int month,  DateTime today,  bool hasPrevious,  bool hasNext,  List<AvailabilityDayDto> days)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int year,  int month,  DateTime today,  bool hasPrevious,  bool hasNext,  List<AvailabilityDayDto> days,  String? timezone)  $default,) {final _that = this;
 switch (_that) {
 case _AvailabilityMonthDto():
-return $default(_that.year,_that.month,_that.today,_that.hasPrevious,_that.hasNext,_that.days);case _:
+return $default(_that.year,_that.month,_that.today,_that.hasPrevious,_that.hasNext,_that.days,_that.timezone);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -474,10 +477,10 @@ return $default(_that.year,_that.month,_that.today,_that.hasPrevious,_that.hasNe
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int year,  int month,  DateTime today,  bool hasPrevious,  bool hasNext,  List<AvailabilityDayDto> days)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int year,  int month,  DateTime today,  bool hasPrevious,  bool hasNext,  List<AvailabilityDayDto> days,  String? timezone)?  $default,) {final _that = this;
 switch (_that) {
 case _AvailabilityMonthDto() when $default != null:
-return $default(_that.year,_that.month,_that.today,_that.hasPrevious,_that.hasNext,_that.days);case _:
+return $default(_that.year,_that.month,_that.today,_that.hasPrevious,_that.hasNext,_that.days,_that.timezone);case _:
   return null;
 
 }
@@ -489,7 +492,7 @@ return $default(_that.year,_that.month,_that.today,_that.hasPrevious,_that.hasNe
 
 
 class _AvailabilityMonthDto implements AvailabilityMonthDto {
-  const _AvailabilityMonthDto({required this.year, required this.month, required this.today, required this.hasPrevious, required this.hasNext, required  List<AvailabilityDayDto> days}): _days = days;
+  const _AvailabilityMonthDto({required this.year, required this.month, required this.today, required this.hasPrevious, required this.hasNext, required  List<AvailabilityDayDto> days, this.timezone}): _days = days;
   
 
 @override final  int year;
@@ -505,6 +508,9 @@ class _AvailabilityMonthDto implements AvailabilityMonthDto {
   return EqualUnmodifiableListView(_days);
 }
 
+/// The IANA zone of the place, when the answer brings it (the
+/// functions of a move do).
+@override final  String? timezone;
 
 /// Create a copy of AvailabilityMonthDto
 /// with the given fields replaced by the non-null parameter values.
@@ -516,18 +522,18 @@ _$AvailabilityMonthDtoCopyWith<_AvailabilityMonthDto> get copyWith => __$Availab
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AvailabilityMonthDto&&(identical(other.year, year) || other.year == year)&&(identical(other.month, month) || other.month == month)&&(identical(other.today, today) || other.today == today)&&(identical(other.hasPrevious, hasPrevious) || other.hasPrevious == hasPrevious)&&(identical(other.hasNext, hasNext) || other.hasNext == hasNext)&&const DeepCollectionEquality().equals(other.days, _days));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AvailabilityMonthDto&&(identical(other.year, year) || other.year == year)&&(identical(other.month, month) || other.month == month)&&(identical(other.today, today) || other.today == today)&&(identical(other.hasPrevious, hasPrevious) || other.hasPrevious == hasPrevious)&&(identical(other.hasNext, hasNext) || other.hasNext == hasNext)&&const DeepCollectionEquality().equals(other.days, _days)&&(identical(other.timezone, timezone) || other.timezone == timezone));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,year,month,today,hasPrevious,hasNext,const DeepCollectionEquality().hash(_days));
+    return Object.hash(runtimeType,year,month,today,hasPrevious,hasNext,const DeepCollectionEquality().hash(_days),timezone);
 }
 
 @override
 String toString() {
-    return 'AvailabilityMonthDto(year: $year, month: $month, today: $today, hasPrevious: $hasPrevious, hasNext: $hasNext, days: $days)';
+    return 'AvailabilityMonthDto(year: $year, month: $month, today: $today, hasPrevious: $hasPrevious, hasNext: $hasNext, days: $days, timezone: $timezone)';
 }
 
 
@@ -538,7 +544,7 @@ abstract mixin class _$AvailabilityMonthDtoCopyWith<$Res> implements $Availabili
   factory _$AvailabilityMonthDtoCopyWith(_AvailabilityMonthDto value, $Res Function(_AvailabilityMonthDto) _then) = __$AvailabilityMonthDtoCopyWithImpl;
 @override @useResult
 $Res call({
- int year, int month, DateTime today, bool hasPrevious, bool hasNext, List<AvailabilityDayDto> days
+ int year, int month, DateTime today, bool hasPrevious, bool hasNext, List<AvailabilityDayDto> days, String? timezone
 });
 
 
@@ -555,7 +561,7 @@ class __$AvailabilityMonthDtoCopyWithImpl<$Res>
 
 /// Create a copy of AvailabilityMonthDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? year = null,Object? month = null,Object? today = null,Object? hasPrevious = null,Object? hasNext = null,Object? days = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? year = null,Object? month = null,Object? today = null,Object? hasPrevious = null,Object? hasNext = null,Object? days = null,Object? timezone = freezed,}) {
   return _then(_AvailabilityMonthDto(
 year: null == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
 as int,month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
@@ -563,7 +569,8 @@ as int,today: null == today ? _self.today : today // ignore: cast_nullable_to_no
 as DateTime,hasPrevious: null == hasPrevious ? _self.hasPrevious : hasPrevious // ignore: cast_nullable_to_non_nullable
 as bool,hasNext: null == hasNext ? _self.hasNext : hasNext // ignore: cast_nullable_to_non_nullable
 as bool,days: null == days ? _self._days : days // ignore: cast_nullable_to_non_nullable
-as List<AvailabilityDayDto>,
+as List<AvailabilityDayDto>,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -573,7 +580,8 @@ as List<AvailabilityDayDto>,
 /// @nodoc
 mixin _$SlotsDto {
 
- List<DateTime> get slots;
+ List<DateTime> get slots;/// The IANA zone of the place, when the answer brings it.
+ String? get timezone;
 /// Create a copy of SlotsDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -585,20 +593,20 @@ $SlotsDtoCopyWith<SlotsDto> get copyWith => _$SlotsDtoCopyWithImpl<SlotsDto>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as SlotsDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SlotsDto&&const DeepCollectionEquality().equals(other.slots, _this.slots));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SlotsDto&&const DeepCollectionEquality().equals(other.slots, _this.slots)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SlotsDto;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.slots));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.slots),_this.timezone);
 }
 
 @override
 String toString() {
   final _this = this as SlotsDto;
-  return 'SlotsDto(slots: ${_this.slots})';
+  return 'SlotsDto(slots: ${_this.slots}, timezone: ${_this.timezone})';
 }
 
 
@@ -609,7 +617,7 @@ abstract mixin class $SlotsDtoCopyWith<$Res>  {
   factory $SlotsDtoCopyWith(SlotsDto value, $Res Function(SlotsDto) _then) = _$SlotsDtoCopyWithImpl;
 @useResult
 $Res call({
- List<DateTime> slots
+ List<DateTime> slots, String? timezone
 });
 
 
@@ -626,10 +634,11 @@ class _$SlotsDtoCopyWithImpl<$Res>
 
 /// Create a copy of SlotsDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? slots = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? slots = null,Object? timezone = freezed,}) {
   return _then(SlotsDto(
 slots: null == slots ? _self.slots : slots // ignore: cast_nullable_to_non_nullable
-as List<DateTime>,
+as List<DateTime>,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -714,10 +723,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DateTime> slots)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DateTime> slots,  String? timezone)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SlotsDto() when $default != null:
-return $default(_that.slots);case _:
+return $default(_that.slots,_that.timezone);case _:
   return orElse();
 
 }
@@ -735,10 +744,10 @@ return $default(_that.slots);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DateTime> slots)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DateTime> slots,  String? timezone)  $default,) {final _that = this;
 switch (_that) {
 case _SlotsDto():
-return $default(_that.slots);case _:
+return $default(_that.slots,_that.timezone);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -755,10 +764,10 @@ return $default(_that.slots);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DateTime> slots)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DateTime> slots,  String? timezone)?  $default,) {final _that = this;
 switch (_that) {
 case _SlotsDto() when $default != null:
-return $default(_that.slots);case _:
+return $default(_that.slots,_that.timezone);case _:
   return null;
 
 }
@@ -770,7 +779,7 @@ return $default(_that.slots);case _:
 
 
 class _SlotsDto implements SlotsDto {
-  const _SlotsDto({required  List<DateTime> slots}): _slots = slots;
+  const _SlotsDto({required  List<DateTime> slots, this.timezone}): _slots = slots;
   
 
  final  List<DateTime> _slots;
@@ -780,6 +789,8 @@ class _SlotsDto implements SlotsDto {
   return EqualUnmodifiableListView(_slots);
 }
 
+/// The IANA zone of the place, when the answer brings it.
+@override final  String? timezone;
 
 /// Create a copy of SlotsDto
 /// with the given fields replaced by the non-null parameter values.
@@ -791,18 +802,18 @@ _$SlotsDtoCopyWith<_SlotsDto> get copyWith => __$SlotsDtoCopyWithImpl<_SlotsDto>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SlotsDto&&const DeepCollectionEquality().equals(other.slots, _slots));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SlotsDto&&const DeepCollectionEquality().equals(other.slots, _slots)&&(identical(other.timezone, timezone) || other.timezone == timezone));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_slots));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_slots),timezone);
 }
 
 @override
 String toString() {
-    return 'SlotsDto(slots: $slots)';
+    return 'SlotsDto(slots: $slots, timezone: $timezone)';
 }
 
 
@@ -813,7 +824,7 @@ abstract mixin class _$SlotsDtoCopyWith<$Res> implements $SlotsDtoCopyWith<$Res>
   factory _$SlotsDtoCopyWith(_SlotsDto value, $Res Function(_SlotsDto) _then) = __$SlotsDtoCopyWithImpl;
 @override @useResult
 $Res call({
- List<DateTime> slots
+ List<DateTime> slots, String? timezone
 });
 
 
@@ -830,10 +841,11 @@ class __$SlotsDtoCopyWithImpl<$Res>
 
 /// Create a copy of SlotsDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? slots = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? slots = null,Object? timezone = freezed,}) {
   return _then(_SlotsDto(
 slots: null == slots ? _self._slots : slots // ignore: cast_nullable_to_non_nullable
-as List<DateTime>,
+as List<DateTime>,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

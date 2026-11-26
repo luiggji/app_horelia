@@ -7,6 +7,8 @@ import 'package:horelia_cliente/features/booking/data/models/availability_dto.da
 import 'package:horelia_cliente/features/booking/data/models/json_fields.dart';
 import 'package:horelia_cliente/features/booking/data/services/request_ids.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/other_appointment.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -190,6 +192,43 @@ void main() {
     test('the rest stays as it is', () {
       const conflict = ConflictFailure(code: ConflictCodes.clientOverlap);
       expect(agendaFailure(conflict), same(conflict));
+    });
+
+    test('the limit rides with its number, the overlap with the id', () async {
+      final limit = await guardAgenda<void>(
+        () => throw const PostgrestException(
+          message: ConflictCodes.bookingLimitReached,
+          code: 'P0001',
+          details: '3',
+        ),
+      );
+      expect(
+        ((limit.failureOrNull! as ConflictFailure).cause! as BookingLimit)
+            .count,
+        3,
+      );
+      final overlap = await guardAgenda<void>(
+        () => throw const PostgrestException(
+          message: ConflictCodes.clientOverlap,
+          code: 'P0001',
+          details: 'a-other',
+        ),
+      );
+      expect(
+        ((overlap.failureOrNull! as ConflictFailure).cause! as OtherAppointment)
+            .appointmentId,
+        'a-other',
+      );
+      final bare = await guardAgenda<void>(
+        () => throw const PostgrestException(
+          message: ConflictCodes.clientOverlap,
+          code: 'P0001',
+        ),
+      );
+      expect(
+        (bare.failureOrNull! as ConflictFailure).cause,
+        isA<PostgrestException>(),
+      );
     });
 
     test('guardAgenda maps what the database throws', () async {

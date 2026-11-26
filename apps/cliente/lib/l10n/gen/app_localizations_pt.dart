@@ -2627,4 +2627,7 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get calendarAdjustAfterCancel =>
       'Horário cancelado. Se você pôs no calendário do celular, apague por lá também.';
+
+  @override
+  String get bookingSeeOtherAppointment => 'Ver o outro horário';
 }

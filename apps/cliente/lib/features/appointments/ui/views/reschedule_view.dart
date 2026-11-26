@@ -12,6 +12,7 @@ import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/schedule_pieces.dart';
+import 'package:horelia_cliente/features/booking/ui/widgets/review_step.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -270,13 +271,9 @@ class _Body extends StatelessWidget {
               )
             else if (failure case ConflictFailure(
               code: ConflictCodes.clientOverlap,
+              :final cause,
             ))
-              HAlert(
-                tone: HAlertTone.warning,
-                lead: l10n.bookingOverlapLead,
-                message: l10n.bookingOverlapMessage,
-                announce: true,
-              )
+              overlapNotice(context, l10n, cause)
             else
               actionFailureNotice(
                 l10n,

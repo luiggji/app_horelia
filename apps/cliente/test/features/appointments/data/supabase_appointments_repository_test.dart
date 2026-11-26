@@ -346,6 +346,25 @@ void main() {
       expect(params['p_year'], 2026);
     });
 
+    test('the zone the answer brings wins', () async {
+      agenda
+        ..answer('get_my_appointment', appointmentJson())
+        ..answer('get_reschedule_slots', {
+          'date': '2026-11-14',
+          'timezone': 'America/Manaus',
+          'slots': ['2026-11-14T13:00:00Z'],
+        });
+      await repository.get('a1');
+
+      final result = await repository.rescheduleSlots(
+        'a1',
+        ZonedDateTime.local(zone, 2026, 11, 14),
+      );
+
+      expect(result.valueOrNull!.single.zone.name, 'America/Manaus');
+      expect(result.valueOrNull!.single.hour, 9);
+    });
+
     test('an appointment read before is not read again', () async {
       agenda
         ..answer('get_my_appointment', appointmentJson())

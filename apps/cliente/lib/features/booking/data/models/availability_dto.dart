@@ -33,6 +33,10 @@ abstract class AvailabilityMonthDto with _$AvailabilityMonthDto {
     required bool hasPrevious,
     required bool hasNext,
     required List<AvailabilityDayDto> days,
+
+    /// The IANA zone of the place, when the answer brings it (the
+    /// functions of a move do).
+    String? timezone,
   }) = _AvailabilityMonthDto;
 
   factory AvailabilityMonthDto.read(Object? answer) {
@@ -47,6 +51,7 @@ abstract class AvailabilityMonthDto with _$AvailabilityMonthDto {
         for (final day in JsonFields.objects(json, 'days'))
           AvailabilityDayDto.read(day),
       ],
+      timezone: JsonFields.optionalText(json, 'timezone'),
     );
   }
 }
@@ -55,7 +60,12 @@ abstract class AvailabilityMonthDto with _$AvailabilityMonthDto {
 /// `get_reschedule_slots`: instants in UTC, in order.
 @freezed
 abstract class SlotsDto with _$SlotsDto {
-  const factory SlotsDto({required List<DateTime> slots}) = _SlotsDto;
+  const factory SlotsDto({
+    required List<DateTime> slots,
+
+    /// The IANA zone of the place, when the answer brings it.
+    String? timezone,
+  }) = _SlotsDto;
 
   factory SlotsDto.read(Object? answer) {
     final json = JsonFields.object(answer);
@@ -67,6 +77,7 @@ abstract class SlotsDto with _$SlotsDto {
           else
             throw const FormatException('slot is not a text'),
       ],
+      timezone: JsonFields.optionalText(json, 'timezone'),
     );
   }
 }
