@@ -30,7 +30,7 @@ psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -v mode="$MODE" <<SQL
 \pset tuples_only on
 \pset format unaligned
 begin;
-\i $HERE/generate.sql
-\i $HERE/measure.sql
+\i $HERE/generate.psql
+\i $HERE/measure.psql
 rollback;
 SQL

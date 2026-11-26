@@ -30,7 +30,7 @@ sql() { psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -t -A "$@"; }
 psql "$DB_URL" -X -q -c "create extension if not exists pgtap with schema extensions" >/dev/null
 sql -f "$HERE/../database/001_helpers.test.sql" >/dev/null
 RUN="$(sql -c "select substr(md5(random()::text), 1, 8)")"
-sql -v run="$RUN" -f "$HERE/fixture.sql" >/dev/null
+sql -v run="$RUN" -f "$HERE/fixture.psql" >/dev/null
 
 # The id of a person of the fixture (client:1, ana), and of a record of a
 # salon (rec ana a, rec escova b).
@@ -51,7 +51,7 @@ $statement
 SQL
 }
 
-# Releases the statements written to $WORK/<scenario>/<n>.sql together.
+# Releases the statements written to $WORK/<scenario>/<n>.job together.
 race() {
   local dir="$1"
   local barrier_ready="$WORK/barrier_ready"

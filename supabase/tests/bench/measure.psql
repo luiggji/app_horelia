@@ -58,4 +58,4 @@ select pg_temp.measure('search page, "Horário hoje" (M13)',
        null, null, null, null, 20, 0) $q$, 1500, 20);
 \endif
 
-\ir measure_booking.sql
+\ir measure_booking.psql
