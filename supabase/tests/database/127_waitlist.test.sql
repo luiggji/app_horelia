@@ -3,7 +3,7 @@
 -- functions (M6) and the rounds of openings (M9) add their cases below.
 begin;
 
-select plan(19);
+select plan(37);
 
 select tests.create_user('dona@espera.test', 'Dona Espera', '12700000-0000-4000-8000-000000000001');
 select tests.create_client('maria@espera.test', 'Maria Espera', '+5543990000021', '12700000-0000-4000-8000-000000000002');
@@ -136,6 +136,158 @@ select throws_ok(
   'P0001', 'establishment_unavailable', 'a suspended salon takes no entry'
 );
 select tests.act_as_postgres();
+
+-- ---------------------------------------------------------------------------
+-- M9: the rounds of openings (US-047 2 to 10), with the clock fixed
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+update public.establishments set status = 'approved' where id = '127a0000-0000-4000-8000-00000000000a';
+insert into public.establishment_holiday_openings (establishment_id, holiday_id)
+select '127a0000-0000-4000-8000-00000000000a', h.id from public.holidays h on conflict do nothing;
+select tests.create_client('lia@espera.test', 'Lia Espera', '+5543990000023', '12700000-0000-4000-8000-000000000004');
+create temp table w on commit drop as select tests.agenda_day(3) as d;
+create function pg_temp.d(p_plus int default 0) returns date language sql as $$ select d + p_plus from w $$;
+create function pg_temp.at(p_time time, p_plus int default 0) returns timestamptz language sql as $$ select tests.at(pg_temp.d(p_plus), p_time) $$;
+create function pg_temp.offer_at(p_entry uuid, p_now timestamptz) returns timestamptz language plpgsql as $$
+  declare v_id uuid := private.offer_waitlist_entry(p_entry, p_now);
+  begin
+    return (select deliver_at from public.notifications where id = v_id);
+  end $$;
+create function pg_temp.line(p_service text, p_staff text default null) returns jsonb language sql as $$
+  select jsonb_build_array(jsonb_build_object('service_id', tests.ref('127a0000-0000-4000-8000-00000000000a', p_service),
+    'staff_member_id', case when p_staff is null then null else tests.ref('127a0000-0000-4000-8000-00000000000a', p_staff) end)) $$;
+
+-- Bianca (the manicure) and Ana full on the day.
+create temp table busy on commit drop as
+select tests.add_appointment(tests.busy_client(), tests.ref('127a0000-0000-4000-8000-00000000000a', 'bianca'),
+  pg_temp.at('09:00'), pg_temp.at('12:00')) as morning,
+  tests.add_appointment(tests.busy_client(), tests.ref('127a0000-0000-4000-8000-00000000000a', 'bianca'),
+  pg_temp.at('13:00'), pg_temp.at('18:00')) as afternoon;
+select tests.add_busy(tests.ref('127a0000-0000-4000-8000-00000000000a', 'ana'), pg_temp.at('09:00'), pg_temp.at('12:00'));
+select tests.add_busy(tests.ref('127a0000-0000-4000-8000-00000000000a', 'ana'), pg_temp.at('13:00'), pg_temp.at('18:00'));
+update public.waitlist_entries set status = 'left' where status = 'active';
+insert into public.waitlist_entries (id, establishment_id, client_profile_id, local_date, periods, lines)
+values ('12700000-0000-4000-8000-0000000000f1', '127a0000-0000-4000-8000-00000000000a', '12700000-0000-4000-8000-000000000002',
+        pg_temp.d(), '{morning}', pg_temp.line('manicure')),
+       ('12700000-0000-4000-8000-0000000000f2', '127a0000-0000-4000-8000-00000000000a', '12700000-0000-4000-8000-000000000003',
+        pg_temp.d(), '{morning,afternoon}', pg_temp.line('manicure', 'bianca')),
+       ('12700000-0000-4000-8000-0000000000f3', '127a0000-0000-4000-8000-00000000000a', '12700000-0000-4000-8000-000000000004',
+        pg_temp.d(), '{morning}', pg_temp.line('escova', 'ana'));
+select is(
+  (select count(*)::int from public.notifications where kind = 'waitlist_opening'
+   and waitlist_entry_id in ('12700000-0000-4000-8000-0000000000f1', '12700000-0000-4000-8000-0000000000f2', '12700000-0000-4000-8000-0000000000f3')),
+  0,
+  'entering on a full day tells nobody'
+);
+
+-- The morning of Bianca opens.
+select pgmq.purge_queue('agenda_openings');
+update public.appointments set status = 'cancelled_by_client' where id = (select morning from busy);
+update public.agenda_blocks set active = false where appointment_id = (select morning from busy);
+select ok(
+  (select count(*) from pgmq.read('agenda_openings', 0, 100) as m
+   where m.message ->> 'establishment_id' = '127a0000-0000-4000-8000-00000000000a'
+     and m.message ->> 'local_date' = pg_temp.d()::text) >= 1,
+  'a released block puts the salon and the day on the queue'
+);
+select is(private.process_agenda_openings(pg_temp.at('15:00', -1)), 2, 'the round tells both entries that serve (US-047 2)');
+select results_eq(
+  $$ select count(distinct deliver_at)::int, count(*)::int from public.notifications where kind = 'waitlist_opening'
+     and waitlist_entry_id in ('12700000-0000-4000-8000-0000000000f1', '12700000-0000-4000-8000-0000000000f2') $$,
+  $$ values (1, 2) $$,
+  'all with the same moment: nobody is favoured'
+);
+select is(
+  (select count(*)::int from public.notifications where kind = 'waitlist_opening' and waitlist_entry_id = '12700000-0000-4000-8000-0000000000f3'),
+  0,
+  'an entry with the chosen professional is not told of an opening of another (US-047 4)'
+);
+select ok(
+  (select body like 'Abriu uma vaga no Studio Bela Flor, %manhã. Quem confirmar primeiro fica com ela.'
+   from public.notifications where waitlist_entry_id = '12700000-0000-4000-8000-0000000000f1'),
+  'the text of the V2, with the day and the period'
+);
+select is(
+  (select count(*)::int from public.agenda_blocks
+   where staff_member_id = tests.ref('127a0000-0000-4000-8000-00000000000a', 'bianca') and active and period && tstzrange(pg_temp.at('09:00'), pg_temp.at('12:00'))),
+  0,
+  'and nothing is reserved'
+);
+
+-- Openings together: another one 2 minutes later is not told again yet.
+update public.appointments set status = 'cancelled_by_client' where id = (select afternoon from busy);
+update public.agenda_blocks set active = false where appointment_id = (select afternoon from busy);
+select is(
+  private.offer_waitlist_entry('12700000-0000-4000-8000-0000000000f2', pg_temp.at('15:02', -1)),
+  null,
+  'openings within 5 minutes of the last notice wait (US-047 9)'
+);
+select isnt(
+  private.offer_waitlist_entry('12700000-0000-4000-8000-0000000000f2', pg_temp.at('15:06', -1)),
+  null,
+  'and become one more notice after the 5 minutes, with the new starts only'
+);
+select is(
+  private.offer_waitlist_entry('12700000-0000-4000-8000-0000000000f2', pg_temp.at('15:20', -1)),
+  null,
+  'nothing new, no notice'
+);
+
+-- Quiet hours (US-047 10).
+update public.waitlist_entries set last_offered_slots = '{}', last_offered_at = null where id = '12700000-0000-4000-8000-0000000000f1';
+select is(
+  pg_temp.offer_at('12700000-0000-4000-8000-0000000000f1', pg_temp.at('22:00', -1)),
+  pg_temp.at('08:00'),
+  'an opening found at 22h for the next day goes at 8h'
+);
+update public.waitlist_entries set last_offered_slots = '{}', last_offered_at = null where id = '12700000-0000-4000-8000-0000000000f1';
+select is(
+  pg_temp.offer_at('12700000-0000-4000-8000-0000000000f1', pg_temp.at('07:00')),
+  pg_temp.at('07:00'),
+  'an opening found at 7h for the same day goes at once'
+);
+
+-- Expired, service down.
+update public.waitlist_entries set last_offered_slots = '{}', last_offered_at = null where id = '12700000-0000-4000-8000-0000000000f1';
+select is(private.offer_waitlist_entry('12700000-0000-4000-8000-0000000000f1', pg_temp.at('08:00', 1)), null,
+  'an expired entry is never told (US-047 6)');
+update public.services set status = 'paused' where id = tests.ref('127a0000-0000-4000-8000-00000000000a', 'manicure');
+select is(private.offer_waitlist_entry('12700000-0000-4000-8000-0000000000f1', pg_temp.at('15:00', -1)), null,
+  'an entry of a service taken down stays and never serves');
+update public.services set status = 'active' where id = tests.ref('127a0000-0000-4000-8000-00000000000a', 'manicure');
+
+-- "Quero a vaga" and the list.
+grant select on w to authenticated;
+grant execute on all functions in schema pg_temp to authenticated;
+select tests.act_as('12700000-0000-4000-8000-000000000002');
+select results_eq(
+  format($$ select o ->> 'status', o ->> 'local_date', o -> 'lines' -> 0 ->> 'service_id' from public.get_waitlist_offer(%L) as o $$,
+    (select id from public.notifications where waitlist_entry_id = '12700000-0000-4000-8000-0000000000f1' and status = 'delivered' limit 1)),
+  format($$ values ('open', %L, %L) $$, pg_temp.d(), tests.ref('127a0000-0000-4000-8000-00000000000a', 'manicure')),
+  '"Quero a vaga" opens the booking with the request and the day (CLI-51)'
+);
+select ok(
+  (select bool_or((x ->> 'has_offer')::boolean) from jsonb_array_elements(public.list_my_notifications()) as x),
+  'the notice in the list has the offer'
+);
+select public.leave_waitlist('12700000-0000-4000-8000-0000000000f1');
+select is(
+  (select public.get_waitlist_offer(id) ->> 'status' from public.notifications
+   where waitlist_entry_id = '12700000-0000-4000-8000-0000000000f1' and status = 'delivered' limit 1),
+  'expired',
+  'after leaving, the offer is expired (regra 15)'
+);
+select tests.act_as_postgres();
+
+-- Entering with an opening already there is told at once (US-047 8).
+insert into public.waitlist_entries (id, establishment_id, client_profile_id, local_date, periods, lines)
+values ('12700000-0000-4000-8000-0000000000f4', '127a0000-0000-4000-8000-00000000000a', '12700000-0000-4000-8000-000000000004',
+        pg_temp.d(1), '{morning,afternoon}', pg_temp.line('manicure'));
+select is(
+  (select count(*)::int from public.notifications where waitlist_entry_id = '12700000-0000-4000-8000-0000000000f4'),
+  1,
+  'an entry on a day with a free time already open is told at once (FR-044)'
+);
 
 select * from finish();
 rollback;
