@@ -1,9 +1,10 @@
 -- Catalog photos (spec 004, US-028, FR-031 to FR-037, Q8): the limits, the
--- authorization statement, the portfolio rule, the logo and cover kept on
+-- authorization statement on every photo (owner's decision of 26/11/2026),
+-- the portfolio rule, the logo and cover kept on
 -- establishments, and deleting returns the paths.
 begin;
 
-select plan(39);
+select plan(45);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1a100000-0000-4000-8000-0000000000a1');
 select tests.create_user('pri@a.test', 'Pri Profissional', '1a100000-0000-4000-8000-0000000000a2');
@@ -18,7 +19,8 @@ select tests.add_service('1a100000-0000-4000-8000-0000000000e1', 'cabelo-corte',
 select tests.add_service('1a100000-0000-4000-8000-0000000000e1', 'cabelo-escova', 'Escova', 7000, 45, '1a100000-0000-4000-8000-0000000005a2');
 select tests.add_staff_service('1a100000-0000-4000-8000-00000000f001', '1a100000-0000-4000-8000-0000000005a1');
 
--- A photo document: the area follows the kind; the file name is random.
+-- A photo document: the area follows the kind; the file name is random;
+-- the statement comes by default (a test drops it with "authorization": null).
 create function tests.photo110(p_kind text, p_fields jsonb default '{}')
 returns jsonb
 language sql
@@ -30,7 +32,8 @@ as $$
       when 'service' then 'services'
       else 'staff/' || coalesce(p_fields ->> 'staff_member_id', '1a100000-0000-4000-8000-00000000f001')
     end || '/' || gen_random_uuid() || '.jpg',
-    'width', 2048, 'height', 1365, 'byte_size', 480000
+    'width', 2048, 'height', 1365, 'byte_size', 480000,
+    'authorization', jsonb_build_object('statement_version', '2026-11')
   ) || p_fields;
 $$;
 grant execute on function tests.photo110(text, jsonb) to authenticated;
@@ -142,11 +145,43 @@ select is(private.service_image_path('1a100000-0000-4000-8000-0000000005a1'),
   'the service shows its photo');
 select tests.act_as('1a100000-0000-4000-8000-0000000000a1');
 
--- Staff and portfolio: the statement, always (FR-035, CHK015).
+-- Every photo: the statement, always (FR-035, CHK015; owner's decision of
+-- 26/11/2026, every published photo).
 select throws_ok(
   format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
-    tests.photo110('staff', '{"staff_member_id": "1a100000-0000-4000-8000-00000000f002"}')),
+    tests.photo110('staff', '{"staff_member_id": "1a100000-0000-4000-8000-00000000f002", "authorization": null}')),
   'P0001', 'photo_authorization_required', 'a photo of a professional without the statement is refused'
+);
+select throws_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
+    tests.photo110('portfolio', '{"staff_member_id": "1a100000-0000-4000-8000-00000000f001", "title": "Corte bob", "service_id": "1a100000-0000-4000-8000-0000000005a1", "authorization": null}')),
+  'P0001', 'photo_authorization_required', 'a portfolio photo without the statement is refused'
+);
+select throws_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
+    tests.photo110('gallery', '{"authorization": null}')),
+  'P0001', 'photo_authorization_required', 'a gallery photo without the statement is refused'
+);
+select throws_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
+    tests.photo110('logo', '{"authorization": {}}')),
+  'P0001', 'photo_authorization_required', 'a logo without the statement version is refused'
+);
+select throws_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
+    tests.photo110('cover', '{"authorization": {"statement_version": "  "}}')),
+  'P0001', 'photo_authorization_required', 'a cover with a blank statement is refused'
+);
+select throws_ok(
+  format('select public.add_photo(%L, %L)', '1a100000-0000-4000-8000-0000000000e1',
+    tests.photo110('service', '{"service_id": "1a100000-0000-4000-8000-0000000005a2", "authorization": null}')),
+  'P0001', 'photo_authorization_required', 'a service photo without the statement is refused'
+);
+select results_eq(
+  $$ select declared_by, recorded_by, source, statement_version from public.photo_authorizations
+     where photo_id = '1a100000-0000-4000-8000-0000000c0001' $$,
+  $$ values ('1a100000-0000-4000-8000-0000000000a1'::uuid, '1a100000-0000-4000-8000-0000000000a1'::uuid, 'app', '2026-11') $$,
+  'the cover keeps its declaration too'
 );
 select tests.act_as('1a100000-0000-4000-8000-0000000000a2');
 select lives_ok(

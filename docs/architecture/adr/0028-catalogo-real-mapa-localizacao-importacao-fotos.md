@@ -83,7 +83,8 @@ citar.
   some das leituras na hora, e a ferramenta do admin move o arquivo para `catalog-held`
   (devolver é o inverso). A conferência (`reconcile`) corrige o que ficar no lugar errado.
 - Declaração de autorização sempre na foto da profissional e na do portfólio, sem
-  perguntar se aparece alguém, guardada à parte (`photo_authorizations`) com quem declarou,
+  perguntar se aparece alguém (decisão do dono em 26/11/2026: em toda foto publicada,
+  da galeria, da capa, do logo e do serviço também), guardada à parte (`photo_authorizations`) com quem declarou,
   quem gravou e a versão do texto. Nunca pública.
 - **Foto com pessoa, publicada com a autorização declarada, é pública por finalidade.**
   Foto de rosto sem essa autorização (antes e depois da ficha, documento) segue a regra

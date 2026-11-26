@@ -24,7 +24,8 @@ redesenhar telas.
   app Negócios vai chamar na Fase 4 e que a importação chama agora (Q1).
 - **Fotos** no Storage: um bucket público com endereços impossíveis de adivinhar, outro
   privado para o que o admin tira do ar, duas versões de cada foto, limites iguais em
-  todos os planos, declaração de autorização na foto da profissional e do portfólio.
+  todos os planos, declaração de autorização em toda foto publicada (decisão do dono em
+  26/11/2026; antes, só na foto da profissional e do portfólio).
 - **Busca** no Postgres: sem acento, com um erro de digitação, distância com PostGIS,
   filtros e ordens da spec, relevância escrita em fórmula, sem plano pago na ordem.
 - **Entrada no beta**: uma ferramenta de importação em Dart que o dono roda na máquina
@@ -371,8 +372,8 @@ specs 001 e 003:
 - profissional com login vê só a própria jornada e as próprias ausências (PER-07);
 - serviço "sob avaliação" não tem opções nem adicionais;
 - duas ausências vivas da mesma profissional não se cruzam;
-- a declaração de autorização vale sempre para foto da profissional e do portfólio, sem
-  perguntar se aparece alguém (CHK015);
+- a declaração de autorização vale sempre para toda foto publicada (decisão do dono em
+  26/11/2026), sem perguntar se aparece alguém (CHK015);
 - na planilha, a profissional sem e-mail entra sem login (Q1); com e-mail, ganha o convite
   (P8);
 - salão importado nasce fora da busca, até a dona confirmar (US-025, cenário 5);

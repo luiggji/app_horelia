@@ -5,7 +5,7 @@
 -- team's invitations (P8); the history as platform_admin.
 begin;
 
-select plan(47);
+select plan(51);
 
 select tests.create_user('adm@horelia.test', 'Admin', '2e100000-0000-4000-8000-0000000000a1');
 select tests.create_user('dona@import.test', 'Dona Importada', '2e100000-0000-4000-8000-0000000000a2');
@@ -36,7 +36,8 @@ as $$
       'niche_order', jsonb_build_array('unhas', 'Cabelo'),
       'cover', jsonb_build_object(
         'path', '2e100000-0000-4000-8000-0000000000e1/brand/2e100000-0000-4000-8000-0000000c0001.jpg',
-        'width', 2048, 'height', 1365, 'byte_size', 400000, 'source_hash', repeat('b', 64), 'description', 'Fachada'),
+        'width', 2048, 'height', 1365, 'byte_size', 400000, 'source_hash', repeat('b', 64), 'description', 'Fachada',
+        'authorization', true),
       'source', jsonb_build_object('sheet', 'Salão', 'row', 2)
     ),
     'business_hours', jsonb_build_array(
@@ -69,7 +70,7 @@ as $$
         'source', jsonb_build_object('sheet', 'Equipe', 'row', 3))
     ),
     'photos', jsonb_build_array(
-      jsonb_build_object('key', 'F01', 'kind', 'gallery',
+      jsonb_build_object('key', 'F01', 'kind', 'gallery', 'authorization', true,
         'path', '2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0002.jpg',
         'width', 2048, 'height', 1365, 'byte_size', 300000, 'source_hash', repeat('c', 64),
         'source', jsonb_build_object('sheet', 'Fotos', 'row', 2)),
@@ -162,10 +163,14 @@ select results_eq(
   'a professional without rows gets the hours of the salon; one with rows, hers'
 );
 select results_eq(
-  $$ select declared_by, recorded_by, source, statement_version from public.photo_authorizations
+  $$ select distinct declared_by, recorded_by, source, statement_version from public.photo_authorizations
      where establishment_id = '2e100000-0000-4000-8000-0000000000e1' $$,
   $$ values ('2e100000-0000-4000-8000-0000000000a2'::uuid, '2e100000-0000-4000-8000-0000000000a1'::uuid, 'import', '2026-11') $$,
   'the statement keeps the owner as who declared and the admin as who recorded'
+);
+select is(
+  (select count(*)::int from public.photo_authorizations where establishment_id = '2e100000-0000-4000-8000-0000000000e1'),
+  3, 'every imported photo has its statement: cover, gallery and portfolio (owner''s decision of 26/11/2026)'
 );
 select results_eq(
   $$ select action, actor_capacity from public.audit_log
@@ -260,7 +265,7 @@ select public.set_work_schedule('2e100000-0000-4000-8000-00000000f009',
 select public.add_establishment_closure('2e100000-0000-4000-8000-0000000000e1', '2027-02-01', '2027-02-02', 'Da dona');
 select public.add_photo('2e100000-0000-4000-8000-0000000000e1', jsonb_build_object('kind', 'logo',
   'path', '2e100000-0000-4000-8000-0000000000e1/brand/2e100000-0000-4000-8000-0000000c0031.jpg',
-  'width', 800, 'height', 800, 'byte_size', 1000));
+  'width', 800, 'height', 800, 'byte_size', 1000, 'authorization', jsonb_build_object('statement_version', '2026-11')));
 select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
 select lives_ok(
   format('select public.admin_import_catalog(%L)', tests.doc116(jsonb_build_object('photos', jsonb_build_array(
@@ -284,17 +289,20 @@ select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
 select set_config('tests.errors', tests.error_detail(format('select public.admin_import_catalog(%L)', tests.doc116(jsonb_build_object(
   'establishment', tests.doc116() -> 'establishment' || jsonb_build_object(
     'id', '2e100000-0000-4000-8000-0000000000e2', 'slug', 'teste-erro', 'plan_code', 'botao',
-    'cover', (tests.doc116() -> 'establishment' -> 'cover') || jsonb_build_object(
+    'cover', (tests.doc116() -> 'establishment' -> 'cover') - 'authorization' || jsonb_build_object(
       'path', '2e100000-0000-4000-8000-0000000000e2/brand/2e100000-0000-4000-8000-0000000c0011.jpg')),
   'business_hours', jsonb_build_array(
     jsonb_build_object('weekday', 1, 'starts_at', '19:00', 'ends_at', '09:00', 'source', jsonb_build_object('sheet', 'Horários', 'row', 2))),
   'services', jsonb_build_array(
     tests.doc116() -> 'services' -> 0 || '{"price_cents": null}',
-    tests.doc116() -> 'services' -> 2),
+    tests.doc116() -> 'services' -> 2 || jsonb_build_object('photo', jsonb_build_object(
+      'path', '2e100000-0000-4000-8000-0000000000e2/services/2e100000-0000-4000-8000-0000000c0012.jpg',
+      'width', 2048, 'height', 1365, 'byte_size', 300000, 'source_hash', repeat('a', 64), 'authorization', false))),
   'staff', jsonb_build_array(
     jsonb_build_object('key', 'P01', 'display_name', 'Uma', 'service_keys', '["S03"]'::jsonb, 'source', jsonb_build_object('sheet', 'Equipe', 'row', 2)),
     jsonb_build_object('key', 'P02', 'display_name', 'Duas', 'service_keys', '["S03"]'::jsonb, 'source', jsonb_build_object('sheet', 'Equipe', 'row', 3))),
-  'photos', '[]'::jsonb
+  'photos', jsonb_build_array((tests.doc116() -> 'photos' -> 0) - 'authorization' || jsonb_build_object(
+    'path', '2e100000-0000-4000-8000-0000000000e2/gallery/2e100000-0000-4000-8000-0000000c0013.jpg'))
 )))), true);
 select ok(current_setting('tests.errors', true) is not null, 'a sheet with errors is refused');
 select ok(
@@ -308,6 +316,18 @@ select ok(
 select ok(
   current_setting('tests.errors')::jsonb @> '[{"sheet": "Equipe", "row": 3, "code": "staff_limit_reached"}]'::jsonb,
   'and the professional above the limit of the plan, on her own row'
+);
+select ok(
+  current_setting('tests.errors')::jsonb @> '[{"sheet": "Salão", "row": 2, "field": "cover", "code": "photo_authorization_required"}]'::jsonb,
+  'a cover without the statement is reported on the row of the salon (owner''s decision of 26/11/2026)'
+);
+select ok(
+  current_setting('tests.errors')::jsonb @> '[{"sheet": "Serviços", "row": 4, "field": "photo", "code": "photo_authorization_required"}]'::jsonb,
+  'so is a service photo without it'
+);
+select ok(
+  current_setting('tests.errors')::jsonb @> '[{"sheet": "Fotos", "row": 2, "code": "photo_authorization_required"}]'::jsonb,
+  'and a gallery photo without it'
 );
 select tests.act_as_postgres();
 select is(

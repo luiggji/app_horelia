@@ -582,7 +582,7 @@ $$;
 -- The rules of a photo (FR-057). The document: id or key, kind, path, width,
 -- height, byte_size, source_hash, description, service_id, staff_member_id,
 -- title, tag, position, authorization ({statement_version}, required for
--- staff and portfolio). Logo, cover, service photo and staff photo replace
+-- every kind: decisão do dono em 26/11/2026, toda foto publicada). Logo, cover, service photo and staff photo replace
 -- the previous one, whose paths come back to be deleted from the Storage.
 -- ---------------------------------------------------------------------------
 
@@ -642,6 +642,12 @@ begin
     or (p_photo ->> 'source_hash' is not null and p_photo ->> 'source_hash' !~ '^[0-9a-f]{64}$') then
     raise exception 'invalid_media_path';
   end if;
+  -- Every published photo carries the statement, whatever its kind and
+  -- without asking whether someone appears (FR-035, CHK015; owner's
+  -- decision of 26/11/2026).
+  if v_statement is null then
+    raise exception 'photo_authorization_required';
+  end if;
 
   if v_kind = 'service' then
     if v_service is null or not exists (
@@ -656,10 +662,6 @@ begin
       select 1 from public.staff_members s where s.id = v_staff and s.establishment_id = p_establishment_id
     ) then
       raise exception 'not_found' using errcode = 'P0002', detail = 'staff_member_id';
-    end if;
-    -- Always, without asking whether someone appears (CHK015).
-    if v_statement is null then
-      raise exception 'photo_authorization_required';
     end if;
     if v_kind = 'portfolio' then
       if v_service is null then
@@ -784,17 +786,15 @@ begin
     where id = v_id;
   end if;
 
-  if v_kind in ('staff', 'portfolio') then
-    -- A new declaration only for a file not declared yet.
-    insert into public.photo_authorizations (
-      establishment_id, photo_id, path, declared_by, recorded_by, source, statement_version
-    )
-    values (
-      p_establishment_id, v_id, v_path, p_declared_by, coalesce((select auth.uid()), p_declared_by),
-      p_source, v_statement
-    )
-    on conflict (photo_id, path) do nothing;
-  end if;
+  -- A new declaration only for a file not declared yet.
+  insert into public.photo_authorizations (
+    establishment_id, photo_id, path, declared_by, recorded_by, source, statement_version
+  )
+  values (
+    p_establishment_id, v_id, v_path, p_declared_by, coalesce((select auth.uid()), p_declared_by),
+    p_source, v_statement
+  )
+  on conflict (photo_id, path) do nothing;
 
   photo_id := v_id;
   replaced_paths := v_replaced;

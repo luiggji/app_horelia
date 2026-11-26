@@ -411,7 +411,11 @@ begin
     begin
       if v_item -> 'photo' is not null and jsonb_typeof(v_item -> 'photo') = 'object' then
         select p.replaced_paths into v_paths from private.apply_photo(
-          v_id, (v_item -> 'photo') || jsonb_build_object('kind', 'service', 'service_id', v_uuid, 'key', 'service:' || (v_item ->> 'key')),
+          v_id,
+          ((v_item -> 'photo') - 'authorization')
+            || jsonb_build_object('kind', 'service', 'service_id', v_uuid, 'key', 'service:' || (v_item ->> 'key'))
+            || case when coalesce((v_item -> 'photo' ->> 'authorization')::boolean, false)
+              then jsonb_build_object('authorization', jsonb_build_object('statement_version', v_statement)) else '{}'::jsonb end,
           v_owner, 'import') as p;
         v_replaced := v_replaced || v_paths;
       else
@@ -582,9 +586,9 @@ begin
     select e from jsonb_array_elements(
       coalesce(v_doc -> 'photos', '[]'::jsonb)
       || case when jsonb_typeof(v_est -> 'logo') = 'object'
-        then jsonb_build_array((v_est -> 'logo') || jsonb_build_object('kind', 'logo', 'key', 'logo')) else '[]'::jsonb end
+        then jsonb_build_array((v_est -> 'logo') || jsonb_build_object('kind', 'logo', 'key', 'logo', 'source', v_est -> 'source')) else '[]'::jsonb end
       || case when jsonb_typeof(v_est -> 'cover') = 'object'
-        then jsonb_build_array((v_est -> 'cover') || jsonb_build_object('kind', 'cover', 'key', 'cover')) else '[]'::jsonb end
+        then jsonb_build_array((v_est -> 'cover') || jsonb_build_object('kind', 'cover', 'key', 'cover', 'source', v_est -> 'source')) else '[]'::jsonb end
     ) as e
   loop
     v_existed := exists (
@@ -613,7 +617,9 @@ begin
         to_jsonb((v_summary ->> case when v_existed then 'photos_updated' else 'photos_created' end)::int + 1));
     exception when others then
       get stacked diagnostics v_code = message_text, v_detail = pg_exception_detail;
-      v_errors := v_errors || private.import_error(v_item, v_code, v_detail);
+      -- The logo and the cover are on the row of the salon: the field says which.
+      v_errors := v_errors || private.import_error(v_item, v_code, coalesce(nullif(v_detail, ''),
+        case when v_item ->> 'kind' in ('logo', 'cover') then v_item ->> 'kind' end));
     end;
   end loop;
 

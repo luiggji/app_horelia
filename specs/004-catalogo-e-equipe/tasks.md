@@ -452,3 +452,18 @@ O que mudou em relação ao plano e aos contratos:
   `catalog-held` e voltaram), `reconcile` (uma sobra apagada) e `niche-images` passaram.
 - **Pedido ao orquestrador** (T086): `CLAUDE.md`, seções 4 e 5 (a ferramenta e os
   comandos).
+
+## Decisões do dono de 26/11/2026 (frente 42)
+
+As migrations da spec 004 ainda não estavam aplicadas em lugar nenhum, então mudaram no
+lugar (sem migration de correção).
+
+- [X] T087 Toda foto publicada leva a declaração "Tenho autorização de quem aparece nesta
+  foto" (FR-035, Q8a): galeria, capa, logo, foto do serviço, da profissional e portfólio.
+  `private.apply_photo` recusa sem ela com `photo_authorization_required` e grava a
+  declaração (só inserção) para todo tipo; na importação, logo, capa e foto do serviço
+  levam `authorization` no objeto da foto, o logo e a capa voltam com a linha da aba
+  "Salão" e o campo (`logo`, `cover`); a planilha ganhou `autorizacao_logo`,
+  `autorizacao_capa` (aba "Salão") e `autorizacao_foto` (aba "Serviços"), com a declaração
+  no topo dessas abas, e `autorizacao` vale para a galeria também. pgTAP em `110_photos` e
+  `116_import`; testes da ferramenta e planilhas de exemplo refeitas.

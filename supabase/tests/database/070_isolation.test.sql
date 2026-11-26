@@ -660,7 +660,8 @@ select tests.act_as('f0000000-0000-4000-8000-000000000001');
 select throws_ok(
   format('select public.add_photo(%L, %L)', 'fa000000-0000-4000-8000-00000000000b', jsonb_build_object(
     'kind', 'gallery', 'path', 'fa000000-0000-4000-8000-00000000000b/gallery/fa000000-0000-4000-8000-0000000c00b2.jpg',
-    'width', 800, 'height', 600, 'byte_size', 1000)),
+    'width', 800, 'height', 600, 'byte_size', 1000,
+    'authorization', jsonb_build_object('statement_version', '2026-11'))),
   '42501', null,
   'catalog_photos: the owner of A (professional of B) cannot publish in B'
 );

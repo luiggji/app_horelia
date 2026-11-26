@@ -49,7 +49,8 @@ Um arquivo pode trazer mais de um salão (a planilha de exemplo traz os três da
 demonstração): uma linha por salão na aba "Salão", e a coluna `salao` (o endereço web)
 diz em cada linha das outras abas de qual salão ela é. Com um salão só, a coluna fica
 vazia. Cada salão é importado na sua transação; um recusado não impede os outros. As abas
-"Equipe" e "Fotos" têm a declaração na linha 1 e o cabeçalho na linha 2.
+que citam fotos ("Salão", "Serviços", "Equipe" e "Fotos") têm a declaração na linha 1 e o
+cabeçalho na linha 2.
 
 ### Aba "Salão" (uma linha)
 
@@ -66,6 +67,7 @@ vazia. Cada salão é importado na sua transação; um recusado não impede os o
 | `cor`, `frase`, `iniciais` | cor para análise | identidade (DS-02); cor sem leitura é recusada com a sugestão do tom que passa (US-028, cenário 1) |
 | `descricao`, `instagram`, `comodidades`, `pagamentos`, `vai_ate_a_cliente` | não | perfil público (FR-030) |
 | `logo`, `capa`, `descricao_capa` | capa para análise | nomes dos arquivos na pasta de fotos |
+| `autorizacao_logo`, `autorizacao_capa` (sim) | com o logo, com a capa | a declaração de cada foto (FR-035) |
 | `ordem_categorias` | não | nomes dos nichos separados por vírgula (FR-011) |
 
 ### Aba "Horários"
@@ -86,8 +88,8 @@ sem linha é fechado. Profissional sem linhas fica com a jornada igual ao horár
 `codigo`, `categoria` (nome do nicho), `tipo` (nome do tipo da Horélia, ou `Outro`),
 `nome`, `descricao`, `modo_preco` (fixo, a partir de, sob avaliação), `preco` (em reais,
 `120,00`), `duracao` (`1h30` ou minutos), `antes_de_vir`, `limpeza_min`,
-`manutencao_dias`, `pergunta_opcoes`, `foto`, `descricao_foto`, `situacao` (ativo ou
-pausado; padrão ativo). A ordem das linhas é a ordem do serviço dentro do nicho.
+`manutencao_dias`, `pergunta_opcoes`, `foto`, `descricao_foto`, `autorizacao_foto` (sim,
+com a foto), `situacao` (ativo ou pausado; padrão ativo). A ordem das linhas é a ordem do serviço dentro do nicho.
 
 ### Abas "Opções" e "Adicionais"
 
@@ -112,11 +114,13 @@ agenda do salão da spec 005 (pergunta P8 do plano; P7 do plano da 005):
 
 `codigo`, `tipo` (galeria ou portfólio), `arquivo`, `descricao`, `profissional` (código,
 no portfólio), `servico` (código, no portfólio), `titulo`, `rotulo`, `autorizacao` (sim,
-no portfólio). A ordem das linhas é a ordem da galeria e de cada portfólio.
+em toda foto, da galeria e do portfólio). A ordem das linhas é a ordem da galeria e de cada portfólio.
 
-A aba "Equipe" e a aba "Fotos" trazem no topo o texto da declaração (Q8a, versão
+As abas que citam fotos trazem no topo o texto da declaração (Q8a, versão
 `2026-11`): "Declaro que tenho a autorização de quem aparece nesta foto para publicá-la
-na Horélia." O `sim` na coluna é a declaração da dona; a linha de
+na Horélia." Toda foto publicada precisa dela (decisão do dono em 26/11/2026): foto
+citada sem o `sim` na coluna da declaração é um erro da linha, e nada é gravado. O `sim`
+na coluna é a declaração da dona; a linha de
 `photo_authorizations` guarda a dona como quem declarou e o admin como quem gravou.
 
 ## As fotos
@@ -156,7 +160,9 @@ para os erros:
 }
 ```
 
-`{photo}` = `path`, `width`, `height`, `byte_size`, `source_hash`, `description`.
+`{photo}` = `path`, `width`, `height`, `byte_size`, `source_hash`, `description`; no
+logo, na capa e na foto do serviço, também `authorization` (`true` com o `sim` da
+planilha). Na profissional, `authorization` fica no item, ao lado de `photo`.
 
 ## Funções do banco
 

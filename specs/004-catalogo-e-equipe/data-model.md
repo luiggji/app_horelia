@@ -573,9 +573,11 @@ a foto fica e a leitura pública devolve o serviço vazio (FR-034, Q8e).
 | `statement_version` | `text` | a versão do texto declarado, para saber o que foi aceito |
 | `declared_at` | `timestamptz` | |
 
-- Obrigatória para publicar foto de `staff` e de `portfolio`, sempre, sem perguntar se
-  aparece alguém (CHK015): a frase declara a autorização "de quem aparece na foto". Sem
-  ela, a função recusa com `photo_authorization_required`.
+- Obrigatória para publicar qualquer foto (`logo`, `cover`, `gallery`, `service`, `staff`
+  e `portfolio`), sempre, sem perguntar se aparece alguém (CHK015; decisão do dono em
+  26/11/2026: toda foto publicada): a frase declara a autorização "de quem aparece na
+  foto". Sem ela, a função recusa com `photo_authorization_required`. Só se insere: uma
+  por arquivo, nunca alterada.
 - Nunca pública. Fica enquanto a foto existir, apagada ou não (prova). Na exclusão da conta
   de quem declarou, a linha fica apontando para o perfil anônimo (spec 003).
 

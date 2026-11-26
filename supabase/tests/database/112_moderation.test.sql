@@ -127,7 +127,8 @@ select is(
   (select replaced_paths from public.add_photo('1c100000-0000-4000-8000-0000000000e1', jsonb_build_object(
     'id', '1c100000-0000-4000-8000-0000000c0002', 'kind', 'logo',
     'path', '1c100000-0000-4000-8000-0000000000e1/brand/1c100000-0000-4000-8000-0000000c0002.jpg',
-    'width', 800, 'height', 800, 'byte_size', 1000))),
+    'width', 800, 'height', 800, 'byte_size', 1000,
+    'authorization', jsonb_build_object('statement_version', '2026-11')))),
   '{}'::text[],
   'a new logo does not replace the one taken down'
 );

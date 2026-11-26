@@ -194,8 +194,8 @@ os caminhos para quem chamou tirar os arquivos do Storage.
   `portfolio` dela.
 - **Faz**: grava a foto publicada. Campos: `id`, `kind`, `path`, `width`, `height`,
   `byte_size`, `source_hash`, `description`, `service_id`, `staff_member_id`, `title`,
-  `tag`, `position`, `authorization` (`{statement_version}`, obrigatória em `staff` e
-  `portfolio`). Logo, capa, foto de serviço e foto da profissional substituem a anterior,
+  `tag`, `position`, `authorization` (`{statement_version}`, obrigatória em todo tipo de
+  foto: decisão do dono em 26/11/2026). Logo, capa, foto de serviço e foto da profissional substituem a anterior,
   que é excluída logicamente e volta nos caminhos a apagar.
 - **Uma foto, um arquivo** (revisão de segurança, achado B): gravar de novo uma foto
   (mesmo `id`) muda só os dados dela; outro `path` é recusado com `invalid_media_path` e

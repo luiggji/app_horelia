@@ -545,7 +545,7 @@ Duas versões de cada foto (até 2.048 px e até 800 px, JPEG), preparadas por q
 JPEG, PNG e WebP até 5 MB por arquivo (só as versões publicadas; a origem de até 15 MB
 fica na máquina de quem envia). Limites iguais em todos os planos (12 na galeria, 30 por
 portfólio, uma por serviço, uma por profissional, um logo e uma capa), e declaração de
-autorização na foto da profissional e do portfólio (ADR-0028).
+autorização em toda foto publicada (ADR-0028; decisão do dono em 26/11/2026).
 
 ## 12. Observabilidade
 

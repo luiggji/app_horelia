@@ -220,7 +220,10 @@ MVP, os planos só diferem em profissionais e WhatsApp.
     da profissional) declara que tem a autorização dela; a declaração fica guardada com
     quem declarou e quando. Foto publicada com autorização é pública por finalidade; foto
     de rosto sem autorização pública (antes e depois da ficha) não entra nesta spec e
-    seguirá a regra restrita da constitution. Validar com o advogado;
+    seguirá a regra restrita da constitution. Validar com o advogado.
+    Decisão do dono em 26/11/2026: toda foto publicada (galeria, capa, foto do serviço,
+    logo, foto da profissional e portfólio) leva a declaração, sem perguntar se aparece
+    alguém;
   - b) **moderação no beta:** a foto aparece ao ser publicada; o admin pode tirar do ar
     qualquer foto ou serviço, com motivo, no histórico, e a dona vê o motivo;
   - c) **regras de conteúdo** (você aprova o texto): sem nudez nem partes íntimas, sem
@@ -634,8 +637,9 @@ o público vê em cada passo.
    (Q8), **Quando** é enviado, **Então** é recusado com o motivo; numa tela, o resto do que
    foi preenchido continua lá (regra 13); na importação, nada é gravado e o resultado
    aponta a foto.
-6. **Dado** uma foto do portfólio ou da profissional, **Quando** quem publica não declara a
-   autorização de quem aparece, **Então** a foto não é publicada (Q8).
+6. **Dado** qualquer foto (galeria, capa, logo, serviço, profissional ou portfólio),
+   **Quando** quem publica não declara a autorização de quem aparece, **Então** a foto não
+   é publicada (Q8; decisão do dono em 26/11/2026: toda foto publicada).
 7. **Dado** uma foto ou um serviço contra as regras de conteúdo, **Quando** o admin tira do
    ar com motivo, **Então** some do app da cliente, a dona vê o motivo, e a ação fica no
    histórico; **Quando** o admin devolve, volta a aparecer.
@@ -845,9 +849,11 @@ de quem atende em casa.
   automático ("Foto 2 de 8 do Studio Bela Flor").
 - **FR-034**: Cada foto do portfólio DEVE pertencer a uma profissional, ter um título curto,
   um rótulo opcional e apontar para um serviço do mesmo salão que ela faz (Q8e).
-- **FR-035**: Quem publica foto do portfólio ou da profissional DEVE declarar que tem a
-  autorização de quem aparece; sem a declaração, a foto não é publicada. A declaração fica
-  guardada com quem declarou e quando (Q8a, `CLAUDE.md` seção 13).
+- **FR-035**: Quem publica qualquer foto (galeria, capa, foto do serviço, logo, foto da
+  profissional ou portfólio) DEVE declarar "Tenho autorização de quem aparece nesta foto";
+  sem a declaração, a foto não é publicada (`photo_authorization_required`). A declaração
+  fica guardada, sem mudança, com quem declarou e quando (Q8a, `CLAUDE.md` seção 13;
+  decisão do dono em 26/11/2026: toda foto publicada).
 - **FR-036**: O admin DEVE poder tirar do ar e devolver qualquer foto ou serviço, com
   motivo; a dona DEVE ver o motivo, e a ação DEVE ficar no histórico (Q8b). As regras de
   conteúdo são as da Q8c.
@@ -1067,7 +1073,7 @@ spec; até lá, a desativação é aceita.
 - **SC-008**: Um salão com 30 serviços, 5 profissionais e 40 fotos entra pela importação em
   até 2 horas do trabalho do admin, a partir da planilha preenchida, e nenhuma importação com
   erro grava qualquer parte. (US-025)
-- **SC-009**: 100% das fotos com pessoas publicadas no beta têm a declaração de autorização,
+- **SC-009**: 100% das fotos publicadas no beta têm a declaração de autorização,
   e 100% das fotos apagadas ou tiradas do ar deixam de abrir pelo endereço em até 24 horas.
   (US-028)
 - **SC-010**: 100% das telas desta spec têm teste de carregando, vazio, sem internet e erro
