@@ -423,6 +423,13 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/deno.json"
 
+# Spec 005: the notices by the outside channels, called only by the pg_cron
+# job of the minute with its own secret header (contracts/avisos-e-tarefas.md).
+[functions.dispatch-notifications]
+enabled = true
+verify_jwt = false
+import_map = "./functions/deno.json"
+
 [analytics]
 enabled = true
 port = 54327
