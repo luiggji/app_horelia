@@ -50,6 +50,7 @@ void main() {
     when(() => viewModel.showPreviousMonth()).thenAnswer((_) async {});
     when(() => viewModel.selectDay(any())).thenAnswer((_) async {});
     when(() => viewModel.chooseAlternative(any())).thenAnswer((_) async {});
+    when(() => viewModel.refreshTimes()).thenAnswer((_) async {});
     when(() => viewModel.confirm())
         .thenAnswer((_) async => BookingConfirm.failed);
     getIt.registerFactoryParam<BookingViewModel, BookingArgs, void>((given, _) {
@@ -720,5 +721,19 @@ void main() {
 
       verifyNever(() => viewModel.next());
     });
+  });
+
+  testWidgets('asks the free times again when the app comes back', (
+    tester,
+  ) async {
+    show(scheduleOnFriday);
+    await open(tester);
+
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    verify(() => viewModel.refreshTimes()).called(1);
   });
 }

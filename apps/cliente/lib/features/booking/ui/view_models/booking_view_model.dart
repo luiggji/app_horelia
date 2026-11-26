@@ -256,6 +256,33 @@ class BookingViewModel extends Cubit<BookingState> {
   /// Tries to load the calendar again.
   Future<void> retryMonth() => _loadMonth();
 
+  /// The free times again, when the screen is visible again (the app back
+  /// in the foreground): what someone else booked meanwhile leaves the
+  /// calendar, and a time she had picked that is gone is dropped (spec 005,
+  /// FR-031). Only on "Quando fica bom?", and never while it books.
+  Future<void> refreshTimes() async {
+    final before = state;
+    if (isClosed ||
+        before is! BookingReady ||
+        before.submitting ||
+        before.step != BookingStep.schedule ||
+        before.month == null ||
+        before.monthLoading) {
+      return;
+    }
+    await _loadMonth();
+    final day = before.day;
+    if (day == null) return;
+    await _loadSlots(day);
+    final current = state;
+    if (current is! BookingReady || current.day != day) return;
+    final start = current.draft.start;
+    final slots = current.slots;
+    if (start != null && slots != null && !slots.contains(start)) {
+      emit(current.copyWith(draft: current.draft.copyWith(start: null)));
+    }
+  }
+
   /// Shows the month after the one on the calendar.
   Future<void> showNextMonth() => _showMonth(1);
 

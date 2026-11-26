@@ -54,8 +54,40 @@ class BookingView extends StatelessWidget {
       unawaited(viewModel.load());
       return viewModel;
     },
-    child: BookingContent(slug: slug),
+    child: _RefreshOnResume(child: BookingContent(slug: slug)),
   );
+}
+
+/// Asks the free times again when the app comes back to the foreground
+/// (spec 005, FR-031).
+class _RefreshOnResume extends StatefulWidget {
+  const _RefreshOnResume({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_RefreshOnResume> createState() => _RefreshOnResumeState();
+}
+
+class _RefreshOnResumeState extends State<_RefreshOnResume> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _resume);
+  }
+
+  void _resume() => unawaited(context.read<BookingViewModel>().refreshTimes());
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class BookingContent extends StatelessWidget {

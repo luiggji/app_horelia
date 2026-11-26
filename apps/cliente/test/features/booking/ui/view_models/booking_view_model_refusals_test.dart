@@ -326,4 +326,63 @@ void main() {
       expect(state.day, isNull);
     });
   });
+
+  group('free times again on resume (FR-031)', () {
+    final picked = scheduleOnFriday;
+
+    blocTest<BookingViewModel, BookingState>(
+      'a time someone took meanwhile is dropped',
+      setUp: () {
+        when(() => availability.daysWithSlots(any(), year: 2026, month: 11))
+            .thenAnswer((_) async => Success(novemberMonth));
+        when(() => availability.slots(any(), november(13))).thenAnswer(
+          (_) async => Success([
+            for (final slot in fridaySlots)
+              if (slot != november(13, 15)) slot,
+          ]),
+        );
+      },
+      build: build,
+      seed: () => picked,
+      act: (viewModel) => viewModel.refreshTimes(),
+      verify: (viewModel) {
+        final state = viewModel.state as BookingReady;
+        expect(state.draft.start, isNull);
+        expect(state.day, november(13));
+        expect(state.slots, isNot(contains(november(13, 15))));
+      },
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'a time still free stays',
+      setUp: () {
+        when(() => availability.daysWithSlots(any(), year: 2026, month: 11))
+            .thenAnswer((_) async => Success(novemberMonth));
+        when(() => availability.slots(any(), november(13)))
+            .thenAnswer((_) async => Success(fridaySlots));
+      },
+      build: build,
+      seed: () => picked,
+      act: (viewModel) => viewModel.refreshTimes(),
+      verify: (viewModel) => expect(
+        (viewModel.state as BookingReady).draft.start,
+        november(13, 15),
+      ),
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'nothing is asked on the review or while it books',
+      build: build,
+      seed: () => reviewOfFriday.copyWith(submitting: true),
+      act: (viewModel) => viewModel.refreshTimes(),
+      expect: () => <BookingState>[],
+      verify: (_) => verifyNever(
+        () => availability.daysWithSlots(
+          any(),
+          year: any(named: 'year'),
+          month: any(named: 'month'),
+        ),
+      ),
+    );
+  });
 }

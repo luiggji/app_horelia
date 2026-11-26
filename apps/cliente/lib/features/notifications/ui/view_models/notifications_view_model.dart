@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/waitlist_offer.dart';
@@ -5,15 +7,55 @@ import 'package:horelia_cliente/features/notifications/domain/repositories/notif
 import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
-/// Notificações (CLI-51).
+/// Notificações (CLI-51). The list loads again, without the loading state,
+/// when the count of unread ones changes: a new notification, or one read
+/// on another screen (spec 005, live signals).
 class NotificationsViewModel extends Cubit<NotificationsState> {
   NotificationsViewModel(this._notifications)
     : super(const NotificationsState.initial());
 
   final NotificationsRepository _notifications;
+  StreamSubscription<int>? _changes;
+  int? _unread;
+
+  @override
+  Future<void> close() async {
+    await _changes?.cancel();
+    await super.close();
+  }
+
+  void _follow() {
+    _changes ??= _notifications.watchUnreadCount().listen((count) {
+      final before = _unread;
+      _unread = count;
+      if (before != null && before != count) unawaited(_refresh());
+    });
+  }
+
+  /// The list as it is now, keeping what is on screen when it fails.
+  Future<void> _refresh() async {
+    final before = state;
+    if (before is! NotificationsSuccess && before is! NotificationsEmpty) {
+      return;
+    }
+    final result = await _notifications.list();
+    if (isClosed) return;
+    final current = state;
+    if (current is! NotificationsSuccess && current is! NotificationsEmpty) {
+      return;
+    }
+    if (result case Success(:final value)) {
+      emit(switch (current) {
+        _ when value.isEmpty => const NotificationsState.empty(),
+        NotificationsSuccess() => current.copyWith(items: value),
+        _ => NotificationsState.success(value),
+      });
+    }
+  }
 
   /// Loads the notifications, also to try again.
   Future<void> load() async {
+    _follow();
     emit(const NotificationsState.loading());
     final result = await _notifications.list();
     if (isClosed) return;

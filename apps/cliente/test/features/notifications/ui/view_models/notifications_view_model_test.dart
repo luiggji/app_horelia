@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
@@ -20,6 +22,8 @@ void main() {
     repository = _MockNotificationsRepository();
     when(() => repository.list())
         .thenAnswer((_) async => Success(notifications));
+    when(() => repository.watchUnreadCount())
+        .thenAnswer((_) => const Stream.empty());
   });
 
   NotificationsViewModel build() => NotificationsViewModel(repository);
@@ -219,6 +223,68 @@ void main() {
         (viewModel.state as NotificationsSuccess).offerExpired,
         isTrue,
       ),
+    );
+  });
+
+  group('live (spec 005)', () {
+    late StreamController<int> counts;
+
+    setUp(() {
+      counts = StreamController<int>();
+      when(() => repository.watchUnreadCount())
+          .thenAnswer((_) => counts.stream);
+    });
+
+    tearDown(() => counts.close());
+
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'loads again, without the loading state, when the count changes',
+      build: build,
+      act: (viewModel) async {
+        await viewModel.load();
+        counts.add(2);
+        await pumpEventQueue();
+        when(() => repository.list())
+            .thenAnswer((_) async => Success(notifications.take(1).toList()));
+        counts.add(3);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        const NotificationsState.loading(),
+        NotificationsState.success(notifications),
+        NotificationsState.success(notifications.take(1).toList()),
+      ],
+    );
+
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'the same count loads nothing again',
+      build: build,
+      act: (viewModel) async {
+        await viewModel.load();
+        counts
+          ..add(2)
+          ..add(2);
+        await pumpEventQueue();
+      },
+      verify: (_) => verify(() => repository.list()).called(1),
+    );
+
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'a refresh that fails keeps the list',
+      build: build,
+      act: (viewModel) async {
+        await viewModel.load();
+        counts.add(2);
+        await pumpEventQueue();
+        when(() => repository.list())
+            .thenAnswer((_) async => const Failure(NetworkFailure()));
+        counts.add(3);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        const NotificationsState.loading(),
+        NotificationsState.success(notifications),
+      ],
     );
   });
 }
