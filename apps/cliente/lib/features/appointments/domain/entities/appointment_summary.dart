@@ -16,6 +16,17 @@ enum AppointmentStatus {
 
   /// Cancelled by the client.
   cancelledByClient,
+
+  /// Cancelled by the place (spec 005, FR-052): "Cancelado pelo salão".
+  cancelledByEstablishment,
+
+  /// She did not come, as the place recorded it (FR-052): "Não
+  /// compareceu".
+  noShow,
+
+  /// The time is over and the place has not closed the visit yet (FR-055):
+  /// "A confirmar pelo salão".
+  awaitingClose,
 }
 
 /// The short version of an appointment, as on the card of Início (CLI-10).

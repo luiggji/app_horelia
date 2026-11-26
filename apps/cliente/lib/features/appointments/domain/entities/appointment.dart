@@ -127,6 +127,14 @@ abstract class Appointment with _$Appointment {
     /// back end turns it off when she does (decision of 23/11/2026: once
     /// per appointment).
     @Default(true) bool lateRescheduleAvailable,
+
+    /// Whether the place still takes bookings. A place that was suspended or
+    /// closed keeps her appointment, but it cannot be moved (spec 005,
+    /// research R20).
+    @Default(true) bool placeAcceptsBookings,
+
+    /// What she wrote to the place when she booked.
+    String? note,
   }) = _Appointment;
 
   const Appointment._();
@@ -135,8 +143,17 @@ abstract class Appointment with _$Appointment {
   bool get isUpcoming => switch (status) {
     AppointmentStatus.confirmed ||
     AppointmentStatus.attendanceConfirmed => true,
-    AppointmentStatus.completed || AppointmentStatus.cancelledByClient => false,
+    AppointmentStatus.completed ||
+    AppointmentStatus.cancelledByClient ||
+    AppointmentStatus.cancelledByEstablishment ||
+    AppointmentStatus.noShow ||
+    AppointmentStatus.awaitingClose => false,
   };
+
+  /// Cancelled, by her or by the place.
+  bool get isCancelled =>
+      status == AppointmentStatus.cancelledByClient ||
+      status == AppointmentStatus.cancelledByEstablishment;
 
   /// The place is waiting for her to say whether she is coming.
   bool get asksAttendance =>
@@ -150,9 +167,12 @@ abstract class Appointment with _$Appointment {
   bool isWithinNotice(DateTime nowUtc) => nowUtc.isBefore(freeCancelUntil.utc);
 
   /// Whether, at [nowUtc], she can still move it: freely while there is the
-  /// notice, and once after it. Without it, only cancelling is left.
+  /// notice, and once after it. Without it, only cancelling is left; and a
+  /// place that no longer takes bookings cannot receive it at another time.
   bool canReschedule(DateTime nowUtc) =>
-      isUpcoming && (isWithinNotice(nowUtc) || lateRescheduleAvailable);
+      isUpcoming &&
+      placeAcceptsBookings &&
+      (isWithinNotice(nowUtc) || lateRescheduleAvailable);
 
   /// From the start of the first service to the end of the last, in minutes.
   int get durationMinutes => end.utc.difference(start.utc).inMinutes;

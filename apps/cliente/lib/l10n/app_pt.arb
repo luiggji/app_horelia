@@ -3045,5 +3045,17 @@
   "legalOpenFailed": "Não deu para abrir a página agora. Tente de novo.",
   "@legalOpenFailed": {
     "description": "Spec 003 (R20): o navegador do app não abriu os Termos ou a Política."
+  },
+  "appointmentStatusCancelledByPlace": "Cancelado pelo salão",
+  "@appointmentStatusCancelledByPlace": {
+    "description": "Spec 005 (FR-052): selo neutro de um horário que o salão cancelou (DS-06)."
+  },
+  "appointmentStatusNoShow": "Não compareceu",
+  "@appointmentStatusNoShow": {
+    "description": "Spec 005 (FR-052): selo neutro quando o salão registrou a falta (DS-06)."
+  },
+  "appointmentStatusAwaitingClose": "A confirmar pelo salão",
+  "@appointmentStatusAwaitingClose": {
+    "description": "Spec 005 (FR-055): selo de alerta de um horário que já passou e o salão ainda não fechou (DS-06)."
   }
 }

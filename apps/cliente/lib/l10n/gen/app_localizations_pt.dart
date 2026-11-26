@@ -2462,4 +2462,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get legalOpenFailed =>
       'Não deu para abrir a página agora. Tente de novo.';
+
+  @override
+  String get appointmentStatusCancelledByPlace => 'Cancelado pelo salão';
+
+  @override
+  String get appointmentStatusNoShow => 'Não compareceu';
+
+  @override
+  String get appointmentStatusAwaitingClose => 'A confirmar pelo salão';
 }

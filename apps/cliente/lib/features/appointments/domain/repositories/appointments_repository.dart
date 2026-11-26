@@ -18,6 +18,22 @@ abstract final class AppointmentConflicts {
   /// The notice is over and she already moved the appointment once after
   /// it: only cancelling is left (decision of 23/11/2026).
   static const String lateRescheduleUsed = 'late_reschedule_used';
+
+  /// The notice is over: moving it is still possible once, but she has to
+  /// confirm it knowing that (spec 005, research R7).
+  static const String rescheduleNoticePassed = 'reschedule_notice_passed';
+
+  /// Presence was asked for before the place opened the request (24 h
+  /// before the start).
+  static const String attendanceNotOpen = 'attendance_not_open';
+
+  /// Reviews arrive with their own spec; until then "Avaliar" says "Em
+  /// breve" (spec 005, research R21).
+  static const String reviewsUnavailable = 'reviews_unavailable';
+
+  /// The appointment does not exist or is not hers, as some functions say
+  /// it with a rule code instead of `P0002`.
+  static const String notFound = 'not_found';
 }
 
 /// The appointments of the client (spec 002, contracts/repositories.md).
@@ -72,8 +88,14 @@ abstract interface class AppointmentsRepository {
   /// the time first. Within the notice it is free; after it, once per
   /// appointment, and the place is told at once. A second time after the
   /// notice, this and the two above fail with
-  /// `ConflictFailure(late_reschedule_used)`.
-  Future<Result<Appointment>> reschedule(String id, ZonedDateTime start);
+  /// `ConflictFailure(late_reschedule_used)`. After the notice, without
+  /// [acceptLate], it fails with `ConflictFailure(reschedule_notice_passed)`
+  /// so she is told first.
+  Future<Result<Appointment>> reschedule(
+    String id,
+    ZonedDateTime start, {
+    bool acceptLate = false,
+  });
 
   /// Rates a visit that happened, once. The rating is of the place.
   Future<Result<Appointment>> review(

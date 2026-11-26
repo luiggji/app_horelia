@@ -147,35 +147,39 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
   ) => _withMovable(id, (appointment) => Success(_freeSlots(appointment, day)));
 
   @override
-  Future<Result<Appointment>> reschedule(String id, ZonedDateTime start) =>
-      _withMovable(id, booking: true, (appointment) {
-        if (!_freeSlots(appointment, start).contains(start)) {
-          return const Failure(
-            ConflictFailure(code: ConflictCodes.slotUnavailable),
-          );
-        }
-        // After the notice she moves it once; the place is told at once.
-        final late = !appointment.isWithinNotice(_now);
-        final shift = start.utc.difference(appointment.start.utc);
-        return _save(
-          appointment.copyWith(
-            start: start,
-            end: appointment.end.add(shift),
-            services: [
-              for (final service in appointment.services)
-                service.copyWith(start: service.start.add(shift)),
-            ],
-            freeCancelUntil: start.add(
-              Duration(hours: -appointment.cancelNoticeHours),
-            ),
-            // A new time: she confirms her presence again when the place asks.
-            status: AppointmentStatus.confirmed,
-            attendanceRequested: false,
-            lateRescheduleAvailable:
-                appointment.lateRescheduleAvailable && !late,
-          ),
-        );
-      });
+  Future<Result<Appointment>> reschedule(
+    String id,
+    ZonedDateTime start, {
+    // The demonstration moves it at once: the screen already told her about
+    // the notice before asking.
+    bool acceptLate = false,
+  }) => _withMovable(id, booking: true, (appointment) {
+    if (!_freeSlots(appointment, start).contains(start)) {
+      return const Failure(
+        ConflictFailure(code: ConflictCodes.slotUnavailable),
+      );
+    }
+    // After the notice she moves it once; the place is told at once.
+    final late = !appointment.isWithinNotice(_now);
+    final shift = start.utc.difference(appointment.start.utc);
+    return _save(
+      appointment.copyWith(
+        start: start,
+        end: appointment.end.add(shift),
+        services: [
+          for (final service in appointment.services)
+            service.copyWith(start: service.start.add(shift)),
+        ],
+        freeCancelUntil: start.add(
+          Duration(hours: -appointment.cancelNoticeHours),
+        ),
+        // A new time: she confirms her presence again when the place asks.
+        status: AppointmentStatus.confirmed,
+        attendanceRequested: false,
+        lateRescheduleAvailable: appointment.lateRescheduleAvailable && !late,
+      ),
+    );
+  });
 
   @override
   Future<Result<Appointment>> review(

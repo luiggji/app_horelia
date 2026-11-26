@@ -3723,6 +3723,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não deu para abrir a página agora. Tente de novo.'**
   String get legalOpenFailed;
+
+  /// Spec 005 (FR-052): selo neutro de um horário que o salão cancelou (DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado pelo salão'**
+  String get appointmentStatusCancelledByPlace;
+
+  /// Spec 005 (FR-052): selo neutro quando o salão registrou a falta (DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não compareceu'**
+  String get appointmentStatusNoShow;
+
+  /// Spec 005 (FR-055): selo de alerta de um horário que já passou e o salão ainda não fechou (DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'A confirmar pelo salão'**
+  String get appointmentStatusAwaitingClose;
 }
 
 class _AppLocalizationsDelegate

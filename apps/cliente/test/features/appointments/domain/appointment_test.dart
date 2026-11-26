@@ -13,10 +13,43 @@ void main() {
         final appointment = friday.copyWith(status: status);
         expect(
           appointment.isUpcoming,
-          status != AppointmentStatus.completed &&
-              status != AppointmentStatus.cancelledByClient,
+          status == AppointmentStatus.confirmed ||
+              status == AppointmentStatus.attendanceConfirmed,
           reason: status.name,
         );
+      }
+    });
+
+    test('is cancelled by her or by the place', () {
+      for (final status in AppointmentStatus.values) {
+        expect(
+          friday.copyWith(status: status).isCancelled,
+          status == AppointmentStatus.cancelledByClient ||
+              status == AppointmentStatus.cancelledByEstablishment,
+          reason: status.name,
+        );
+      }
+    });
+
+    test('a place that no longer takes bookings cannot receive it later', () {
+      final now = wednesday.nowUtc();
+      final suspended = friday.copyWith(placeAcceptsBookings: false);
+
+      expect(friday.placeAcceptsBookings, isTrue);
+      expect(suspended.canReschedule(now), isFalse);
+      expect(suspended.isUpcoming, isTrue);
+    });
+
+    test('what is over waiting for the place is not to come', () {
+      for (final status in [
+        AppointmentStatus.awaitingClose,
+        AppointmentStatus.noShow,
+        AppointmentStatus.cancelledByEstablishment,
+      ]) {
+        final appointment = friday.copyWith(status: status);
+        expect(appointment.canReschedule(wednesday.nowUtc()), isFalse);
+        expect(appointment.asksAttendance, isFalse);
+        expect(appointment.canReview, isFalse);
       }
     });
 

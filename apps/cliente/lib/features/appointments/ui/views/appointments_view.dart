@@ -324,9 +324,10 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
             ),
       linkLabel: l10n.appointmentBookAgain,
       onLink: () => _openPlace(appointment),
-      tag: appointment.status == AppointmentStatus.cancelledByClient
-          ? appointmentStatusTag(l10n, appointment.status)
-          : null,
+      // A visit that happened needs no tag; the rest says how it ended.
+      tag: appointment.status == AppointmentStatus.completed
+          ? null
+          : appointmentStatusTag(l10n, appointment.status),
       actionLabel: appointment.canReview ? l10n.appointmentReview : null,
       onAction: () => unawaited(
         ReviewRoute(

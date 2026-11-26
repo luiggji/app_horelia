@@ -27,6 +27,10 @@ String? appointmentStatusText(
   AppointmentStatus.confirmed => l10n.statusConfirmed,
   AppointmentStatus.attendanceConfirmed => l10n.appointmentStatusAttendance,
   AppointmentStatus.cancelledByClient => l10n.appointmentStatusCancelledByYou,
+  AppointmentStatus.cancelledByEstablishment =>
+    l10n.appointmentStatusCancelledByPlace,
+  AppointmentStatus.noShow => l10n.appointmentStatusNoShow,
+  AppointmentStatus.awaitingClose => l10n.appointmentStatusAwaitingClose,
   AppointmentStatus.completed => null,
 };
 
@@ -38,6 +42,11 @@ HTag? appointmentStatusTag(AppLocalizations l10n, AppointmentStatus status) {
   return switch (status) {
     AppointmentStatus.confirmed || AppointmentStatus.attendanceConfirmed =>
       HTag(label: label, tone: HTagTone.success, icon: HoreliaIcons.selected),
+    // Waiting for the place to close the visit (DS-06, amber).
+    AppointmentStatus.awaitingClose => HTag(
+      label: label,
+      tone: HTagTone.warning,
+    ),
     _ => HTag(label: label, tone: HTagTone.neutral),
   };
 }

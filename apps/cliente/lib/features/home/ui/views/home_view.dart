@@ -389,7 +389,10 @@ class _HomeContentState extends State<HomeContent> {
           appointmentStatusTag(l10n, next.status),
         // Início only shows what is still to come.
         AppointmentStatus.completed ||
-        AppointmentStatus.cancelledByClient => null,
+        AppointmentStatus.cancelledByClient ||
+        AppointmentStatus.cancelledByEstablishment ||
+        AppointmentStatus.noShow ||
+        AppointmentStatus.awaitingClose => null,
       },
       onPressed: () =>
           unawaited(AppointmentRoute(id: next.id).push<void>(context)),
