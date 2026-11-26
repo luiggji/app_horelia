@@ -54,6 +54,7 @@ sequenceDiagram
 | `offer_waitlist_entry(p_entry_id, p_now)` | confere uma entrada e grava o aviso se houver vaga nova |
 | `auto_close_appointments(p_now)` | fechamento automático (Q4) e o aviso das 21h ao salão |
 | `purge_notification_deliveries(p_now)` | apaga envios com mais de 90 dias |
+| `reap_stuck_deliveries(p_now)` | envio em `sending` há mais de 15 minutos (a function caiu entre pegar e terminar) volta para `queued` como uma tentativa, com `stuck_sending`; na sexta, `failed`. A chave de idempotência do Resend é o id do envio, então reenviar não duplica |
 
 ## Funções da `service_role` (para a Edge Function)
 
@@ -110,7 +111,7 @@ das functions, `verify_jwt = false` com segredo próprio, `deno test` espionando
 
 | Nome | Agenda (UTC) | Chama |
 |---|---|---|
-| `agenda-deliver-notifications` | `* * * * *` | `private.deliver_due_notifications()` e, se há envio, `private.kick_notification_dispatch()` |
+| `agenda-deliver-notifications` | `* * * * *` | `private.reap_stuck_deliveries()`, `private.deliver_due_notifications()` e, se há envio, `private.kick_notification_dispatch()` |
 | `agenda-waitlist-openings` | `* * * * *` | `private.process_agenda_openings()` |
 | `agenda-auto-close` | `7 * * * *` | `private.auto_close_appointments()` |
 | `agenda-purge-deliveries` | `23 4 * * *` | `private.purge_notification_deliveries()` |

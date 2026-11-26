@@ -90,6 +90,33 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
+-- Deliveries left in 'sending' (the function died between the claim and the
+-- finish): back to the queue after 15 minutes, as one attempt. The
+-- idempotency key of the provider is the delivery id, so a sending that did
+-- go out is not sent twice; on the sixth attempt it ends as failed.
+-- ---------------------------------------------------------------------------
+
+create function private.reap_stuck_deliveries(p_now timestamptz default now())
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count int;
+begin
+  update public.notification_deliveries d
+  set attempts = d.attempts + 1,
+    last_error_code = 'stuck_sending',
+    status = case when d.attempts + 1 >= 6 then 'failed'::public.delivery_status else 'queued'::public.delivery_status end,
+    next_attempt_at = p_now
+  where d.status = 'sending' and d.updated_at < p_now - interval '15 minutes';
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
 -- The jobs: one advisory lock each, so two runs never overlap
 -- ---------------------------------------------------------------------------
 
@@ -114,6 +141,7 @@ begin
   end if;
   case p_name
     when 'deliver-notifications' then
+      perform private.reap_stuck_deliveries(now());
       perform private.deliver_due_notifications(now());
       perform private.kick_notification_dispatch();
     when 'waitlist-openings' then

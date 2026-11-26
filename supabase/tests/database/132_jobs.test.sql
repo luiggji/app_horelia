@@ -4,7 +4,7 @@
 -- salon; the clean-up of the deliveries; the jobs registered; the lock.
 begin;
 
-select plan(12);
+select plan(15);
 
 select tests.create_user('dona@tarefas.test', 'Dona Tarefas', '13200000-0000-4000-8000-000000000001');
 select tests.create_user('dona@ny.test', 'Dona NY', '13200000-0000-4000-8000-000000000002');
@@ -89,6 +89,24 @@ create temp table purged on commit drop as select private.purge_notification_del
 select ok((select n from purged) >= 1
   and not exists (select 1 from public.notification_deliveries where created_at < now() - interval '90 days'),
   'deliveries older than 90 days are removed');
+
+-- Deliveries left in 'sending' go back to the queue after 15 minutes, as one
+-- attempt; on the sixth they end as failed.
+create temp table stuck on commit drop as
+select n.id as notification_id, n.establishment_id, row_number() over (order by n.id) as k
+from public.notifications n
+where not exists (select 1 from public.notification_deliveries d where d.notification_id = n.id and d.channel = 'email')
+limit 2;
+insert into public.notification_deliveries (notification_id, establishment_id, channel, status, attempts)
+select notification_id, establishment_id, 'email', 'sending', case when k = 1 then 0 else 5 end from stuck;
+select is(private.reap_stuck_deliveries(now() + interval '5 minutes'), 0, 'a sending of 5 minutes is left alone');
+select is(private.reap_stuck_deliveries(now() + interval '20 minutes'), 2, 'one of 20 minutes is taken back');
+select results_eq(
+  $$ select d.status::text, d.attempts::int, d.last_error_code from public.notification_deliveries d
+     join stuck s on s.notification_id = d.notification_id and d.channel = 'email' order by s.k $$,
+  $$ values ('queued', 1, 'stuck_sending'), ('failed', 6, 'stuck_sending') $$,
+  'back in the queue as one attempt, and failed on the sixth'
+);
 
 -- The jobs.
 select results_eq(

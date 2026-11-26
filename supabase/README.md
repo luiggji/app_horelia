@@ -241,7 +241,7 @@ Tarefas agendadas (`pg_cron`, cada uma com o seu `pg_try_advisory_xact_lock`):
 
 | Nome | Quando (UTC) | O que faz |
 |---|---|---|
-| `agenda-deliver-notifications` | todo minuto | entrega os avisos vencidos e acorda a function se há envio |
+| `agenda-deliver-notifications` | todo minuto | devolve à fila envios presos em `sending` há 15 min, entrega os avisos vencidos e acorda a function se há envio |
 | `agenda-waitlist-openings` | todo minuto | lê a fila `pgmq` `agenda_openings` e avisa a lista de espera |
 | `agenda-auto-close` | minuto 7 de cada hora | fecha sozinho o que ficou aberto (Q4) e manda o resumo das 21h |
 | `agenda-purge-deliveries` | 04:23 | apaga envios com mais de 90 dias |
