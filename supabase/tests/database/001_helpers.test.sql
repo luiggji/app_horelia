@@ -578,6 +578,146 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------------------
+-- Spec 005 (agenda): scenario builders. Dates are always in the future and
+-- relative to today, so the files keep passing as the calendar moves on.
+-- ---------------------------------------------------------------------------
+
+-- A stable id derived from a scope and a label: tests.ref(salon, 'ana').
+create or replace function tests.ref(p_scope uuid, p_label text)
+returns uuid
+language sql
+immutable
+as $$
+  select (substr(h, 1, 8) || '-' || substr(h, 9, 4) || '-4' || substr(h, 14, 3) || '-8'
+          || substr(h, 18, 3) || '-' || substr(h, 21, 12))::uuid
+  from (select md5(p_scope::text || ':' || p_label) as h) as x;
+$$;
+
+-- A future local day of the given ISO weekday, at least p_weeks weeks from
+-- today and never a national holiday.
+create or replace function tests.agenda_day(p_weeks int default 1, p_isodow int default 3)
+returns date
+language plpgsql
+stable
+as $$
+declare
+  v_day date := current_date + 7 * p_weeks;
+begin
+  v_day := v_day + ((p_isodow - extract(isodow from v_day)::int + 7) % 7);
+  while exists (select 1 from public.holidays h where h.holiday_date = v_day and h.active) loop
+    v_day := v_day + 7;
+  end loop;
+  return v_day;
+end;
+$$;
+
+-- A local wall-clock time of a day as an instant, in a salon's time zone.
+create or replace function tests.at(p_day date, p_time time, p_tz text default 'America/Sao_Paulo')
+returns timestamptz
+language sql
+stable
+as $$
+  select private.local_instant(p_day, p_time, p_tz);
+$$;
+
+-- The Studio Bela Flor of the scenarios: approved, open Monday to Saturday
+-- from 9h to 18h; Ana Paula and Juliana do the escova (45 min, R$ 80),
+-- Bianca the manicure (60 min, R$ 50); every schedule from 9h to 18h with
+-- lunch from 12h to 13h. Ids by tests.ref(salon, 'ana' | 'juliana' |
+-- 'bianca' | 'escova' | 'manicure').
+create or replace function tests.create_agenda_salon(
+  p_owner uuid,
+  p_id uuid,
+  p_name text default 'Studio Bela Flor',
+  p_tz text default 'America/Sao_Paulo'
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_staff uuid;
+begin
+  perform tests.create_establishment(p_owner, p_name, 'salon', p_id);
+  perform tests.complete_establishment(p_id);
+  update public.establishments set timezone = p_tz, accent_color = '#B63B64' where id = p_id;
+  perform tests.set_plan(p_id, 'jardim');
+  insert into public.business_hours (establishment_id, weekday, starts_at, ends_at)
+  select p_id, d, '09:00', '18:00' from generate_series(1, 6) as d;
+  perform tests.add_service(p_id, 'cabelo-escova', 'Escova', 8000, 45, tests.ref(p_id, 'escova'));
+  perform tests.add_service(p_id, 'unhas-manicure', 'Manicure', 5000, 60, tests.ref(p_id, 'manicure'));
+  perform tests.add_staff(p_id, 'Ana Paula', null, true, tests.ref(p_id, 'ana'));
+  perform tests.add_staff(p_id, 'Juliana', null, true, tests.ref(p_id, 'juliana'));
+  perform tests.add_staff(p_id, 'Bianca', null, true, tests.ref(p_id, 'bianca'));
+  perform tests.add_staff_service(tests.ref(p_id, 'ana'), tests.ref(p_id, 'escova'));
+  perform tests.add_staff_service(tests.ref(p_id, 'juliana'), tests.ref(p_id, 'escova'));
+  perform tests.add_staff_service(tests.ref(p_id, 'bianca'), tests.ref(p_id, 'manicure'));
+  delete from public.work_schedules where establishment_id = p_id;
+  insert into public.work_schedules (establishment_id, staff_member_id, weekday, starts_at, ends_at)
+  select p_id, s.id, d, r.starts_at, r.ends_at
+  from public.staff_members s
+  cross join generate_series(1, 6) as d
+  cross join (values (time '09:00', time '12:00'), (time '13:00', time '18:00')) as r (starts_at, ends_at)
+  where s.establishment_id = p_id;
+  insert into public.catalog_photos (establishment_id, kind, path, width, height, byte_size, created_by)
+  values (p_id, 'cover', p_id || '/brand/' || gen_random_uuid() || '.jpg', 2048, 1365, 400000, p_owner);
+  perform tests.set_establishment_status(p_id, 'approved');
+  return p_id;
+end;
+$$;
+
+-- A client with the complete sign-up (spec 003: name and WhatsApp).
+create or replace function tests.create_client(
+  p_email text,
+  p_full_name text,
+  p_phone text default '+5543990000000',
+  p_id uuid default null
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := tests.create_user(p_email, p_full_name, p_id);
+begin
+  update public.profiles set full_name = p_full_name, phone_e164 = p_phone where id = v_id;
+  return v_id;
+end;
+$$;
+
+-- Links an account to a professional, with an active professional
+-- membership in her salon (the login of spec 004).
+create or replace function tests.link_staff_login(p_staff_member_id uuid, p_profile_id uuid)
+returns void
+language plpgsql
+as $$
+declare
+  v_establishment uuid;
+begin
+  select s.establishment_id into v_establishment from public.staff_members s where s.id = p_staff_member_id;
+  insert into public.memberships (establishment_id, profile_id, role)
+  values (v_establishment, p_profile_id, 'professional')
+  on conflict (establishment_id, profile_id) do nothing;
+  update public.staff_members set profile_id = p_profile_id where id = p_staff_member_id;
+end;
+$$;
+
+-- An appointment block on the agenda of a professional, as `postgres`
+-- (migration M3 replaces it by a real appointment).
+create or replace function tests.add_busy(p_staff_member_id uuid, p_starts_at timestamptz, p_ends_at timestamptz)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, appointment_id, appointment_item_id)
+  select s.establishment_id, s.id, tstzrange(p_starts_at, p_ends_at, '[)'), 'appointment', gen_random_uuid(), gen_random_uuid()
+  from public.staff_members s where s.id = p_staff_member_id
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);

@@ -4,7 +4,7 @@
 -- their cases below.
 begin;
 
-select plan(37);
+select plan(39);
 
 select tests.create_user('ana@example.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@example.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
@@ -386,6 +386,29 @@ select throws_ok(
      values ('cliente', 'probe', 'probe', gen_random_uuid()) $$,
   '23514', null,
   'a capacity outside the list is still refused'
+);
+
+-- Spec 005, M2: one record per block of the salon created and released;
+-- the time off mirrored as a block writes none here (research R12).
+select tests.create_user('dona@blocos.test', 'Dona Blocos', '20000000-0000-4000-8000-000000000051');
+select tests.create_agenda_salon('20000000-0000-4000-8000-000000000051', '2a000000-0000-4000-8000-000000000051');
+insert into public.agenda_blocks (id, establishment_id, staff_member_id, period, kind, note)
+values ('2a000000-0000-4000-8000-0000000000b1', '2a000000-0000-4000-8000-000000000051',
+        tests.ref('2a000000-0000-4000-8000-000000000051', 'bianca'),
+        tstzrange(tests.at(tests.agenda_day(3), '09:00'), tests.at(tests.agenda_day(3), '10:00')), 'block', 'Maria, pelo WhatsApp');
+update public.agenda_blocks set active = false where id = '2a000000-0000-4000-8000-0000000000b1';
+insert into public.staff_time_off (establishment_id, staff_member_id, kind, starts_at, ends_at, created_by)
+values ('2a000000-0000-4000-8000-000000000051', tests.ref('2a000000-0000-4000-8000-000000000051', 'ana'), 'day_off',
+        tests.at(tests.agenda_day(3), '09:00'), tests.at(tests.agenda_day(3), '18:00'), '20000000-0000-4000-8000-000000000051');
+select results_eq(
+  $$ select action from public.audit_log where table_name = 'agenda_blocks' order by created_at, action $$,
+  $$ values ('agenda_block.created'), ('agenda_block.released') $$,
+  'a block of the salon is logged once when created and once when released, the time off not at all'
+);
+select is(
+  (select count(*)::int from public.audit_log where table_name = 'agenda_blocks' and (new_data ? 'note' or old_data ? 'note')),
+  0,
+  'the note of the block never goes to the log'
 );
 
 select * from finish();

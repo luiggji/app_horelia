@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(97);
+select plan(102);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -730,6 +730,39 @@ select throws_ok(
   $$ update public.establishment_booking_rules set horizon_days = 1 $$,
   '42501', null,
   'establishment_booking_rules: no direct write'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 005: agenda_blocks (the time off above is mirrored as blocks)
+-- ---------------------------------------------------------------------------
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select results_eq(
+  $$ select distinct establishment_id from public.agenda_blocks $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
+  'agenda_blocks: the manager of A reads only the blocks of A'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select is_empty(
+  $$ select * from public.agenda_blocks $$,
+  'agenda_blocks: a professional reads no block of a colleague, in A or in B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select is_empty(
+  $$ select * from public.agenda_blocks where establishment_id = 'fa000000-0000-4000-8000-00000000000b' $$,
+  'agenda_blocks: from A, nobody reads the agenda of B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select is_empty(
+  $$ select * from public.agenda_blocks $$,
+  'agenda_blocks: a deactivated membership reads nothing'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select throws_ok(
+  $$ insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind)
+     values ('fa000000-0000-4000-8000-00000000000a', 'fa000000-0000-4000-8000-00000000f0a1',
+             tstzrange(now() + interval '1 day', now() + interval '25 hours'), 'block') $$,
+  '42501', null,
+  'agenda_blocks: no direct write'
 );
 
 select * from finish();
