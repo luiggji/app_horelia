@@ -29,6 +29,11 @@ da spec 001.
 - Campos da spec 005 já existem, nulos: `next_free_slot` (lugar e profissional),
   `free_cancel_hours`, `late_tolerance_minutes`. Campos das avaliações já existem:
   `rating` nulo e `review_count` 0.
+- Spec 005 (migration 13) preenche `next_free_slot`: o primeiro horário livre procurado
+  **no máximo 60 dias à frente** (`private.agenda_limits()`), mesmo que o horizonte do salão
+  seja maior; sem vaga nesse prazo, volta nulo. Com `p_when` `today` ou `tomorrow`, a busca
+  procura a vaga só nos salões que os filtros baratos mantêm (listado, `p_place_ids`, vai até
+  a cliente, acessível, distância e área).
 
 ## Formas que se repetem
 

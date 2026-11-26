@@ -6,7 +6,7 @@
 -- below.
 begin;
 
-select plan(51);
+select plan(53);
 
 select tests.create_user('dona@livres.test', 'Dona Livres', '12200000-0000-4000-8000-000000000001');
 select tests.create_user('dona@dalia.test', 'Dona Dália', '12200000-0000-4000-8000-000000000002');
@@ -423,6 +423,23 @@ select is(
      null, null, now())),
   0,
   'and the calculation itself reads no day from a missing bound'
+);
+
+-- The next free time of the cards and profiles is looked for 60 days ahead
+-- at most, whatever the horizon of the salon (public-read.md).
+update public.establishment_booking_rules set horizon_days = 120 where establishment_id = pg_temp.v('a')::uuid;
+insert into public.establishment_closures (establishment_id, starts_on, ends_on)
+values (pg_temp.v('a')::uuid, private.local_date(now(), 'America/Sao_Paulo'), private.local_date(now(), 'America/Sao_Paulo') + 61);
+select is(
+  private.next_free_slot_for_establishment(pg_temp.v('a')::uuid, now()),
+  null,
+  'closed for the next 61 days: no next free time on the card, even with a horizon of 120'
+);
+update public.establishment_closures set ends_on = private.local_date(now(), 'America/Sao_Paulo') + 40
+where establishment_id = pg_temp.v('a')::uuid;
+select ok(
+  private.next_free_slot_for_establishment(pg_temp.v('a')::uuid, now()) is not null,
+  'closed for 41 days: the first free time after it'
 );
 
 select * from finish();

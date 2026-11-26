@@ -280,9 +280,9 @@ da meta ×10:
 | `get_available_slots` | um dia; `p_lines` de 1 a 5 linhas (`invalid_service_choice` fora disso) |
 | `get_availability_month` | um mês; até 5 linhas; dias além do horizonte do salão vêm `closed` sem cálculo |
 | `get_nearest_slots` | até 5 linhas; janela de 3 dias antes a 7 depois de `p_around`; `p_limit` até 3 |
-| `search_public_places` (`p_when` `today` ou `tomorrow`) | `p_limit` de 1 a 50 (recusa fora disso, spec 004); um dia por salão listado |
+| `search_public_places` (`p_when` `today` ou `tomorrow`) | `p_limit` de 1 a 50 e os outros filtros conferidos antes (`invalid_filter`); um dia só nos salões que os filtros baratos mantêm |
 | `suggest_public_search` | no máximo 3 salões com horário hoje |
-| `get_public_place`, `get_public_staff_member`, cartões | a próxima vaga de cada salão ou profissional, procurada hoje, depois 2 dias e então semana a semana até o horizonte |
+| `get_public_place`, `get_public_staff_member`, cartões | a próxima vaga de cada salão ou profissional, procurada hoje, depois 2 dias e então semana a semana, **no máximo 60 dias à frente** (nula se não houver) |
 
 O teto de 50 na busca fica: a página de favoritos pede 50 de uma vez (spec 004). Se o volume
 real passar da meta, o plano B é guardar a próxima vaga (research R19).

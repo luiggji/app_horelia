@@ -80,6 +80,19 @@ select pg_temp.measure('anon worst: search page of 50, "Quando: amanhã"',
        null, null, null, null, 50, 0) $q$, 2000, 20);
 select pg_temp.measure('anon worst: suggestions (with slot today)',
   $q$ select public.suggest_public_search('bench') $q$, 1500, 20);
+
+-- A salon with the most costly settings allowed and no free time at all
+-- (horizon of 365 days, step of 5 minutes, the team working only on the
+-- days the salon is closed): its profile still answers under the goal,
+-- because the next free time is looked for only 60 days ahead.
+begin;
+update public.establishment_booking_rules set horizon_days = 365, slot_step_minutes = 5
+where establishment_id = pg_temp.salon(0);
+delete from public.business_hours where establishment_id = pg_temp.salon(0) and weekday <> 7;
+delete from public.work_schedules where establishment_id = pg_temp.salon(0) and weekday = 7;
+select pg_temp.measure('anon worst: profile of a salon with no free time',
+  $q$ select public.get_public_place((select slug from public.establishments where id = pg_temp.salon(0))) $q$, 1500, 10);
+rollback;
 \endif
 
 \ir measure_booking.psql

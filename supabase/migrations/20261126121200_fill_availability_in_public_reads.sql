@@ -123,13 +123,39 @@ set search_path = ''
 as $$
 declare
   v_ids uuid[] := p_place_ids;
+  v_client extensions.geography;
+  v_area extensions.geography;
 begin
-  -- The salons with a free time on the day (in the time zone of each one).
+  -- The salons with a free time on the day (in the time zone of each one),
+  -- looked for only among the salons the cheap filters of spec 004 keep
+  -- (listed, chosen, goes to the client, accessible, distance, area), after
+  -- the same checks of the input; the query and the prices stay with 004.
   if p_when in ('today', 'tomorrow') then
+    perform private.check_public_input(p_query, p_latitude, p_longitude);
+    perform private.check_public_input(null, p_area_latitude, p_area_longitude);
+    if coalesce(p_limit, 0) not between 1 and 50 or coalesce(p_offset, -1) < 0
+      or (p_max_distance_km is not null and p_max_distance_km not in (1, 3, 5, 10))
+      or (p_area_radius_m is not null and (p_area_radius_m not between 1 and 50000
+        or p_area_latitude is null or p_area_longitude is null)) then
+      raise exception 'invalid_filter';
+    end if;
+    if p_latitude is not null and p_longitude is not null then
+      v_client := extensions.st_setsrid(extensions.st_makepoint(
+        round(p_longitude::numeric, 3)::double precision, round(p_latitude::numeric, 3)::double precision
+      ), 4326)::extensions.geography;
+    end if;
+    if p_area_radius_m is not null then
+      v_area := extensions.st_setsrid(extensions.st_makepoint(p_area_longitude, p_area_latitude), 4326)::extensions.geography;
+    end if;
     select coalesce(array_agg(e.id), '{}') into v_ids
     from public.establishments e
     where e.status = 'approved' and e.listed
       and (p_place_ids is null or e.id = any (p_place_ids))
+      and (not coalesce(p_goes_to_client, false) or e.goes_to_client)
+      and (not coalesce(p_wheelchair_accessible, false) or 'accessible' = any (e.amenities))
+      and (p_max_distance_km is null or v_client is null
+        or extensions.st_dwithin(e.location, v_client, p_max_distance_km * 1000))
+      and (v_area is null or extensions.st_dwithin(e.location, v_area, p_area_radius_m))
       and private.has_free_slot_on(
         e.id,
         private.local_date(now(), e.timezone) + case when p_when = 'tomorrow' then 1 else 0 end,

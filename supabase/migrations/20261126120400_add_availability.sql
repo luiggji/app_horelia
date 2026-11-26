@@ -465,6 +465,9 @@ begin
     return null;
   end if;
   v_today := private.local_date(p_now, v_tz);
+  -- The cards and profiles look only so far ahead (public-read.md): a salon
+  -- with a long horizon and no free time costs a bounded search.
+  v_horizon := least(v_horizon, (private.agenda_limits()).next_free_slot_days);
   v_from := v_today;
   v_to := v_today;
   while v_from <= v_today + v_horizon loop
@@ -476,7 +479,7 @@ begin
     -- Today, then the next two days, then a week at a time: in the evening
     -- today is usually over and tomorrow usually has a time.
     v_from := v_to + 1;
-    v_to := v_from + case when v_from = v_today + 1 then 1 else 6 end;
+    v_to := least(v_from + case when v_from = v_today + 1 then 1 else 6 end, v_today + v_horizon);
   end loop;
   return null;
 end;
