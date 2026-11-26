@@ -1,0 +1,1 @@
+-- The booking measures are added by M6.

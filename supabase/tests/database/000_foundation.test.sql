@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(28);
+select plan(29);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -79,7 +79,9 @@ select is_empty(
         'guard_request',
         -- Spec 004 (contracts/public-read.md).
         'list_public_taxonomy', 'search_public_places', 'suggest_public_search', 'get_public_place',
-        'list_public_services', 'get_public_service', 'list_public_team', 'get_public_staff_member'
+        'list_public_services', 'get_public_service', 'list_public_team', 'get_public_staff_member',
+        -- Spec 005: the free times (FR-010).
+        'get_availability_month', 'get_available_slots', 'get_nearest_slots'
       )
   $$,
   'anon executes no function in public or private but the public reads and the request guard'
@@ -245,6 +247,15 @@ select ok(
     and not has_schema_privilege('anon', 'pgmq', 'usage')
     and not has_table_privilege('authenticated', 'pgmq.q_agenda_openings', 'select'),
   'the queue agenda_openings is out of reach of the API roles'
+);
+
+-- Spec 005, M5: visitors and clients both read the free times.
+select ok(
+  has_function_privilege('anon', 'public.get_available_slots(uuid, jsonb, date)', 'execute')
+    and has_function_privilege('authenticated', 'public.get_available_slots(uuid, jsonb, date)', 'execute')
+    and has_function_privilege('anon', 'public.get_availability_month(uuid, jsonb, int, int)', 'execute')
+    and has_function_privilege('anon', 'public.get_nearest_slots(uuid, jsonb, timestamptz, int)', 'execute'),
+  'the three functions of free times are open to visitors and clients'
 );
 
 select * from finish();
