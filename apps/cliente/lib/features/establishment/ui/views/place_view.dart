@@ -141,10 +141,22 @@ class _PlaceContentState extends State<PlaceContent> {
         );
   }
 
-  double get _expandedHeight => math.max(
-    _collapsedHeight,
-    PlaceHeaderDelegate.expandedHeightFor(MediaQuery.textScalerOf(context)),
-  );
+  /// The cover, taller when the name or the phrase need more lines: both
+  /// show whole (design-system 5f).
+  double get _expandedHeight {
+    final state = _viewModel.state;
+    final place = state is PlaceSuccess ? state.place : null;
+    return math.max(
+      _collapsedHeight,
+      PlaceHeaderDelegate.coverHeightFor(
+        name: place?.name ?? '',
+        tagline: place?.identity.tagline,
+        width: MediaQuery.sizeOf(context).width,
+        statusBar: MediaQuery.paddingOf(context).top,
+        textScaler: MediaQuery.textScalerOf(context),
+      ),
+    );
+  }
 
   /// How far the screen scrolls until only the bar and the tabs are left.
   double? get _collapseOffset {

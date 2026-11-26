@@ -66,18 +66,74 @@ class PlaceHeaderDelegate extends SliverPersistentHeaderDelegate {
     if (name.isEmpty || room <= 0 || !room.isFinite) {
       return HoreliaSizes.topBar;
     }
+    final height = _wrappedHeight(name, _barNameStyle, room, textScaler);
+    return math.max(HoreliaSizes.topBar, height + 2 * HoreliaSpacing.s4);
+  }
+
+  /// The height of [text] as `HWrapText` lays it out [room] wide: whole, on
+  /// as many lines as it needs; only a word longer than the line shrinks.
+  static double _wrappedHeight(
+    String text,
+    TextStyle style,
+    double room,
+    TextScaler textScaler,
+  ) {
     final painter = TextPainter(
-      text: TextSpan(text: name, style: _barNameStyle),
+      text: TextSpan(text: text, style: style),
       textDirection: TextDirection.ltr,
       textScaler: textScaler,
     )..layout();
-    // As HWrapText: only a word longer than the line shrinks.
     final word = painter.minIntrinsicWidth;
     final scale = word > room ? room / word : 1.0;
     painter.layout(maxWidth: room / scale);
     final height = painter.height * scale;
     painter.dispose();
-    return math.max(HoreliaSizes.topBar, height + 2 * HoreliaSpacing.s4);
+    return height;
+  }
+
+  /// The name over the cover: the title style, in white.
+  static final TextStyle coverNameStyle = HoreliaTextStyles.titleLg;
+
+  /// The phrase under it.
+  static final TextStyle coverPhraseStyle = HoreliaTextStyles.body.copyWith(
+    fontWeight: FontWeight.w500,
+  );
+
+  /// The size of the logo over the cover.
+  static const double coverLogoSize = 64;
+
+  /// What the cover keeps under the identity: the edge of the sheet and its
+  /// margin.
+  static const double _coverBottom =
+      _CoverState.sheetOverlap + HoreliaSpacing.s16;
+
+  /// What the cover keeps over the identity, under the status bar: the bar
+  /// with its buttons, and room for the photo counter.
+  static const double _coverTop =
+      HoreliaSizes.topBar + HoreliaSizes.touchTarget;
+
+  /// The height the cover needs, with the status bar ([statusBar]) on a
+  /// phone [width] wide, for the name and the phrase to show whole (no
+  /// ellipsis: design-system 5f): at least [expandedHeightFor].
+  static double coverHeightFor({
+    required String name,
+    required String? tagline,
+    required double width,
+    required double statusBar,
+    required TextScaler textScaler,
+  }) {
+    final base = expandedHeightFor(textScaler);
+    final room =
+        width - 2 * HoreliaSpacing.s20 - coverLogoSize - HoreliaSpacing.s14;
+    if (name.isEmpty || room <= 0 || !room.isFinite) return base;
+    var text = _wrappedHeight(name, coverNameStyle, room, textScaler);
+    if (tagline != null) {
+      text +=
+          HoreliaSpacing.s2 +
+          _wrappedHeight(tagline, coverPhraseStyle, room, textScaler);
+    }
+    final identity = math.max(coverLogoSize, text);
+    return math.max(base, statusBar + _coverTop + identity + _coverBottom);
   }
 
   @override
@@ -288,7 +344,7 @@ class _CoverState extends State<_Cover> {
   int _photo = 0;
 
   // The sheet below starts over the last 24 of the photo.
-  static const double _sheetOverlap = 24;
+  static const double sheetOverlap = 24;
 
   @override
   Widget build(BuildContext context) {
@@ -326,7 +382,7 @@ class _CoverState extends State<_Cover> {
         Positioned(
           left: HoreliaSpacing.s20,
           right: HoreliaSpacing.s20,
-          bottom: _sheetOverlap + HoreliaSpacing.s16,
+          bottom: sheetOverlap + HoreliaSpacing.s16,
           child: IgnorePointer(
             child: Row(
               spacing: HoreliaSpacing.s14,
@@ -337,7 +393,7 @@ class _CoverState extends State<_Cover> {
                   image: place.identity.logoRef == null
                       ? null
                       : imageFromRef(place.identity.logoRef!),
-                  size: 64,
+                  size: PlaceHeaderDelegate.coverLogoSize,
                   onCover: true,
                 ),
                 Expanded(
@@ -345,26 +401,23 @@ class _CoverState extends State<_Cover> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Whole, never with an ellipsis (design-system 5f):
+                      // the cover grows with them (coverHeightFor).
                       Semantics(
                         header: true,
-                        child: Text(
+                        child: HWrapText(
                           place.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: HoreliaTextStyles.titleLg.copyWith(
+                          style: PlaceHeaderDelegate.coverNameStyle.copyWith(
                             color: colors.white,
                           ),
                         ),
                       ),
                       if (place.identity.tagline case final tagline?) ...[
                         const SizedBox(height: HoreliaSpacing.s2),
-                        Text(
+                        HWrapText(
                           tagline,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: HoreliaTextStyles.body.copyWith(
+                          style: PlaceHeaderDelegate.coverPhraseStyle.copyWith(
                             color: colors.white,
-                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
@@ -375,7 +428,7 @@ class _CoverState extends State<_Cover> {
             ),
           ),
         ),
-        const HSheetEdge(overlap: _sheetOverlap),
+        const HSheetEdge(overlap: sheetOverlap),
       ],
     );
   }

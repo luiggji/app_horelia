@@ -178,6 +178,35 @@ void main() {
       expect(logo.initials, 'BF');
     });
 
+    testWidgets('a long name and phrase show whole, never cut (5f)', (
+      tester,
+    ) async {
+      const name =
+          'Teste · Studio de Beleza e Bem-Estar Bela Flor do Centro da '
+          'Cidade';
+      const phrase =
+          'Beleza com calma, do seu jeito, no seu tempo, com carinho e '
+          'cuidado.';
+      when(() => viewModel.state).thenReturn(
+        PlaceState.success(
+          place: belaFlor.copyWith(
+            name: name,
+            identity: belaFlor.identity.copyWith(tagline: phrase),
+          ),
+        ),
+      );
+      await pump(tester, textScale: 2);
+
+      expect(find.text(name), findsWidgets);
+      expect(find.text(phrase), findsOneWidget);
+      for (final shown in [name, phrase]) {
+        final text = tester.widget<Text>(find.text(shown).first);
+        expect(text.maxLines, isNull);
+        expect(text.overflow, isNot(TextOverflow.ellipsis));
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('closed, it tells when it opens', (tester) async {
       // 21:00 of the same Friday.
       await pump(tester, clock: FixedClock(DateTime.utc(2026, 11, 21)));
