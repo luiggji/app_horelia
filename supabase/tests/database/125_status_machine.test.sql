@@ -4,7 +4,7 @@
 -- the functions (M6, M7), whose cases are added below.
 begin;
 
-select plan(11);
+select plan(16);
 
 select tests.create_user('dona@situacoes.test', 'Dona Situações', '12500000-0000-4000-8000-000000000001');
 select tests.create_client('maria@situacoes.test', 'Maria Souza', '+5543990000002', '12500000-0000-4000-8000-000000000002');
@@ -114,6 +114,43 @@ select is(
   'completed',
   'a closed appointment shows its status'
 );
+
+-- ---------------------------------------------------------------------------
+-- M6: the window of the attendance (Q3, US-049), with the clock fixed
+-- ---------------------------------------------------------------------------
+create temp table att on commit drop as
+select tests.add_appointment('12500000-0000-4000-8000-000000000002',
+  tests.ref('125a0000-0000-4000-8000-00000000000a', 'juliana'), tests.at(tests.agenda_day(3), '15:00')) as id;
+select tests.claims_as('12500000-0000-4000-8000-000000000002');
+select throws_ok(
+  format('select private.confirm_attendance_at(%L, %L)', (select id from att), tests.at(tests.agenda_day(3), '15:00') - interval '25 hours'),
+  'P0001', 'attendance_not_open',
+  'more than 24 h before, the attendance is not open'
+);
+select is(
+  private.confirm_attendance_at((select id from att), tests.at(tests.agenda_day(3), '15:00') - interval '23 hours') ->> 'display_status',
+  'attendance_confirmed',
+  'within 24 h she confirms'
+);
+select is(
+  private.confirm_attendance_at((select id from att), tests.at(tests.agenda_day(3), '15:00') - interval '22 hours') ->> 'display_status',
+  'attendance_confirmed',
+  'confirming again answers the state, with no error (US-049 5)'
+);
+select tests.act_as_postgres();
+update public.appointments set status = 'confirmed' where id = (select id from att);
+select tests.claims_as('12500000-0000-4000-8000-000000000002');
+select throws_ok(
+  format('select private.confirm_attendance_at(%L, %L)', (select id from att), tests.at(tests.agenda_day(3), '15:01')),
+  'P0001', 'invalid_appointment_status',
+  'after the start it is too late'
+);
+select is(
+  (private.appointment_json((select id from att), tests.at(tests.agenda_day(3), '15:00') - interval '2 hours') ->> 'attendance_requested')::boolean,
+  true,
+  'the attendance is asked within the 24 h while confirmed'
+);
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;

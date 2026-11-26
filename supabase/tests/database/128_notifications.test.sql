@@ -3,7 +3,7 @@
 -- and the functions (M6) add their cases below.
 begin;
 
-select plan(9);
+select plan(18);
 
 select tests.create_user('dona@avisos.test', 'Dona Avisos', '12800000-0000-4000-8000-000000000001');
 select tests.create_client('maria@avisos.test', 'Maria Avisos', '+5543990000031', '12800000-0000-4000-8000-000000000002');
@@ -72,6 +72,33 @@ select is_empty(
   $$ select * from public.profile_notification_preferences $$,
   'with no saved preference, there is no row'
 );
+
+-- ---------------------------------------------------------------------------
+-- M6: preferences, channels, the list, the count and reading
+-- ---------------------------------------------------------------------------
+select tests.act_as('12800000-0000-4000-8000-000000000002');
+select is(public.get_notification_preferences() ->> 'reminder_lead', 'hours_24', 'the default lead is 24 h');
+select is(public.save_notification_preferences('hours_2') ->> 'reminder_lead', 'hours_2', 'she saves another');
+select is(public.get_notification_preferences() ->> 'reminder_lead', 'hours_2', 'and reads it back');
+select is(
+  public.get_notification_channels(),
+  '{"in_app": true, "email": false, "whatsapp": false, "push": false}'::jsonb,
+  'the channels on: only the list of the app'
+);
+select results_eq(
+  $$ select x ->> 'id', x ->> 'title', (x ->> 'read')::boolean, x ->> 'place_slug' is not null
+     from jsonb_array_elements(public.list_my_notifications()) as x $$,
+  $$ values ('12800000-0000-4000-8000-0000000000a1', 'Horário confirmado', false, true) $$,
+  'the list has only her delivered notices'
+);
+select is(public.count_my_unread_notifications(), 1, 'one unread');
+select lives_ok($$ select public.mark_notification_read('12800000-0000-4000-8000-0000000000a1') $$, 'she reads it');
+select is(public.count_my_unread_notifications(), 0, 'none unread; reading again is not an error');
+select throws_ok(
+  $$ select public.mark_notification_read('12800000-0000-4000-8000-0000000000a3') $$,
+  'P0002', 'not_found', 'a notice of another client is not_found'
+);
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;

@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(29);
+select plan(30);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -256,6 +256,27 @@ select ok(
     and has_function_privilege('anon', 'public.get_availability_month(uuid, jsonb, int, int)', 'execute')
     and has_function_privilege('anon', 'public.get_nearest_slots(uuid, jsonb, timestamptz, int)', 'execute'),
   'the three functions of free times are open to visitors and clients'
+);
+
+-- Spec 005, M6: the functions of the client are for signed-in people only.
+select is(
+  (select count(*)::int from unnest(array[
+     'public.book_appointment(uuid, jsonb, timestamptz, uuid, text, uuid)',
+     'public.list_my_appointments(text)', 'public.get_my_appointment(uuid)',
+     'public.cancel_appointment(uuid, public.cancel_reason, boolean)',
+     'public.get_reschedule_month(uuid, int, int)', 'public.get_reschedule_slots(uuid, date)',
+     'public.reschedule_appointment(uuid, timestamptz, boolean)', 'public.confirm_attendance(uuid)',
+     'public.set_appointment_reminder(uuid, public.reminder_lead)', 'public.get_notification_preferences()',
+     'public.save_notification_preferences(public.reminder_lead)', 'public.get_notification_channels()',
+     'public.list_my_notifications(int, timestamptz)', 'public.count_my_unread_notifications()',
+     'public.mark_notification_read(uuid)', 'public.mark_all_notifications_read()',
+     'public.join_waitlist(uuid, jsonb, date[], public.day_period[])', 'public.leave_waitlist(uuid)',
+     'public.get_waitlist_offer(uuid)']) as f
+   where has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')
+     and not has_function_privilege('service_role', f, 'execute')),
+  19,
+  'the 19 functions of the client are granted to authenticated only'
 );
 
 select * from finish();

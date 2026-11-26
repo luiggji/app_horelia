@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(116);
+select plan(118);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -870,6 +870,41 @@ select throws_ok(
   $$ select * from public.waitlist_entries $$,
   '42501', null,
   'waitlist_entries: a visitor cannot read the table'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 005, M6: the functions of the client, called by client 2 with the ids
+-- of client 1 (FR-062)
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+create temp table cli1 on commit drop as
+select (select a.id from public.appointments a where a.client_profile_id = 'f0000000-0000-4000-8000-000000000011' limit 1) as ap,
+  (select w.id from public.waitlist_entries w where w.client_profile_id = 'f0000000-0000-4000-8000-000000000011' limit 1) as entry,
+  (select n.id from public.notifications n where n.recipient_profile_id = 'f0000000-0000-4000-8000-000000000011' limit 1) as notice;
+grant select on cli1 to authenticated;
+select tests.act_as('f0000000-0000-4000-8000-000000000012');
+select is(
+  (select count(*)::int from (values
+     (format('select public.get_my_appointment(%L)', (select ap from cli1))),
+     (format('select public.cancel_appointment(%L, null, true)', (select ap from cli1))),
+     (format('select public.reschedule_appointment(%L, now() + interval ''20 days'', true)', (select ap from cli1))),
+     (format('select public.get_reschedule_slots(%L, current_date + 20)', (select ap from cli1))),
+     (format('select public.get_reschedule_month(%L, 2027, 1)', (select ap from cli1))),
+     (format('select public.confirm_attendance(%L)', (select ap from cli1))),
+     (format('select public.set_appointment_reminder(%L, ''hours_2'')', (select ap from cli1))),
+     (format('select public.leave_waitlist(%L)', (select entry from cli1))),
+     (format('select public.mark_notification_read(%L)', (select notice from cli1))),
+     (format('select public.get_waitlist_offer(%L)', (select notice from cli1)))
+   ) as c (q)
+   where tests.error_message(c.q) = 'not_found'),
+  10,
+  'client functions: each of the 10 with an id of client 1 answers not_found to client 2'
+);
+select is(
+  (select count(*)::int from jsonb_array_elements(public.list_my_appointments('upcoming') -> 'appointments') as a
+   where (a ->> 'id')::uuid = (select ap from cli1)),
+  0,
+  'client functions: her list never brings an appointment of client 1'
 );
 
 select * from finish();

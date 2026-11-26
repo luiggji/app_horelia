@@ -214,6 +214,19 @@ begin
 end;
 $$;
 
+-- Spec 005: the token claims of a person, keeping the role of the tests
+-- (`postgres`), to call the private functions that take the clock as p_now.
+create or replace function tests.claims_as(p_user_id uuid)
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('role', 'none', true);
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user_id, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', p_user_id::text, true);
+end;
+$$;
+
 -- Back to the role that runs the tests (`postgres`), with no token.
 create or replace function tests.act_as_postgres()
 returns void
@@ -617,6 +630,8 @@ create or replace function tests.at(p_day date, p_time time, p_tz text default '
 returns timestamptz
 language sql
 stable
+security definer
+set search_path = ''
 as $$
   select private.local_instant(p_day, p_time, p_tz);
 $$;
