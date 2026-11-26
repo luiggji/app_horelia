@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
@@ -13,6 +14,7 @@ import 'package:horelia_cliente/features/booking/ui/views/booking_view.dart';
 import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_state.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/flow_c_fixtures.dart';
@@ -96,6 +98,26 @@ void main() {
     'cli_32_day_full',
     description: 'CLI-32 Dia sem horários',
     page: () => _booking(scheduleOnFullDay),
+  );
+  pageGolden(
+    'cli_33_review_limit',
+    description: 'spec 005 CLI-33 the limit of the place',
+    page: () => _booking(
+      reviewOfFriday.copyWith(
+        failure: const ConflictFailure(
+          code: ConflictCodes.bookingLimitReached,
+          cause: BookingLimit(3),
+        ),
+      ),
+    ),
+  );
+  pageGolden(
+    'cli_30_professional_left',
+    description: 'spec 005 CLI-30 the professional left, choose again',
+    page: () => _booking(
+      bookingReady(step: BookingStep.professional)
+          .copyWith(notice: BookingNotice.professionalLeft),
+    ),
   );
   pageGolden(
     'cli_33_review',

@@ -168,6 +168,37 @@ void main() {
 
     pageGolden('cli_41_appointment', page: () => detail(blowDry));
 
+    // Spec 005: how the past ends on the real agenda (DS-06 tags).
+    pageGolden(
+      'cli_40_appointments_past_endings',
+      description:
+          'spec 005 CLI-40 Anteriores: no-show, cancelled by the place',
+      page: () => list(
+        AppointmentsState.success(
+          tab: AppointmentsTab.past,
+          past: [
+            past.first.copyWith(status: AppointmentStatus.awaitingClose),
+            past.first.copyWith(
+              id: 'no-show',
+              status: AppointmentStatus.noShow,
+            ),
+            past.first.copyWith(
+              id: 'by-place',
+              status: AppointmentStatus.cancelledByEstablishment,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    pageGolden(
+      'cli_41_appointment_cancelled_by_place',
+      description: 'spec 005 CLI-41 cancelled by the place',
+      page: () => detail(
+        blowDry.copyWith(status: AppointmentStatus.cancelledByEstablishment),
+      ),
+    );
+
     pageGolden(
       'cli_41_appointment_attendance_confirmed',
       page: () => detail(
