@@ -138,6 +138,19 @@ Specs de banco que todo o resto usa:
 | EP-09 Sinal e pagamento | fora do MVP (ADR-0010); volta para a fila se as faltas ficarem altas no beta | depois do MVP |
 | EP-10 Perfil e privacidade | dados, consentimentos, perfil de beleza (P1) | P0 |
 
+**Próximas specs, na ordem** (dono, 26/11/2026; a lista completa, com o porquê de cada
+uma, está em `docs/research/appbarber/06-rea-para-horelia.md`):
+
+1. Notificações, primeira fatia (EP-07): push no Android e preferências de verdade, logo
+   depois da agenda e antes do beta. Push no iPhone quando houver a conta da Apple.
+2. Favoritos e avaliações (EP-08): avaliação só de quem concluiu o atendimento, com
+   destaques, fotos e resposta do salão.
+3. Perfil e privacidade (EP-10): chave de análise de uso e a preferência de atendimento
+   mais silencioso.
+4. Durante o beta (P1): "Para quem é" e agendar em dupla, fotos de referência e "Estou
+   atrasada".
+5. Depois (P2): pacotes e fidelidade, a confirmar com os salões do beta.
+
 ## Fase 4: App Negócios funcional e simples + admin mínimo (para o beta)
 
 No beta, o Negócios roda só na web (ADR-0013); Android e iOS vão para as lojas depois.

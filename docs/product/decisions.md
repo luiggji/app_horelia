@@ -194,6 +194,31 @@ ou a dona toca em "Concluir" e registra a forma de pagamento e o valor (ou marca
 "Faltou"). O app Negócios lembra quando o horário termina e mostra, no fim do dia, o que
 ficou sem fechar. Desse registro saem faturamento, caixa, comissão e taxa de faltas.
 
+## 6.2 Respostas de 26/11/2026
+
+O dono respondeu "como recomendado" às perguntas das revisões de segurança, das telas do
+salão e do cruzamento da pesquisa do AppBarber com as specs
+(`docs/research/appbarber/06-rea-para-horelia.md`).
+
+| Tema | Decisão | Status |
+|---|---|---|
+| Como usar a referência | O que no AppBarber é excelente e funciona, a Horélia usa, do jeito dela; o que é bom, a Horélia torna excelente; o que é fraco fica de fora; e a Horélia cria o que é só dela, sem precisar de referência (`CLAUDE.md`, seção 15). | ✅ |
+| Envio dos bancos | Bancos das specs 003 e 004 liberados para a nuvem, nessa ordem, depois das revisões de segurança independentes. | ✅ |
+| Sentry nas funções do servidor | Fica para a spec de notificações, a primeira com várias funções. Até lá, a falha de cada passo externo fica gravada na própria exclusão e nos logs da função, sem dado pessoal (spec 003, research R24). | ✅ |
+| Autorização nas fotos | **Toda foto publicada** (galeria, capa, serviço, logo, profissional e portfólio) pede a declaração "Tenho autorização de quem aparece nesta foto", guardada com quem declarou e quando. Antes valia só para profissional e portfólio. | ✅ |
+| Termos de harmonização e injetáveis | "Preenchimento de sobrancelha" é permitido (design com henna ou lápis); "preenchimento" sozinho ou com lábio e rosto segue recusado; "botulínica" sozinha é recusada; o **nome do salão** também é conferido. A aprovação de cada salão pela Horélia continua sendo a última barreira. | ✅ |
+| Comodidades | Entram "Espaço para crianças" e "Sala reservada", além de Wi-Fi, café, estacionamento e acessível. Sem filtro de busca por elas agora. | ✅ |
+| Telas do salão na web (NGW-01 a 04) | Aprovadas, com: a marca "Negócios" ao lado de "Horélia"; a semana em grade (profissional × dia); 66 por hora com mouse e 96 por hora no toque; a legenda "Como ler a agenda" começa aberta, pode ser fechada e a escolha fica guardada; ausência do cadastro aparece como "Folga", "Férias" ou "Ausência", e "Bloqueado" só para o bloqueio feito na agenda. | ✅ |
+| Calendário do celular | "Pôr no calendário do celular" entra na spec 005 (FR-071): abre o evento pronto pela tela do sistema, sem permissão de calendário. | ✅ |
+| Push no Android | Antes do beta, como primeira fatia de notificações, logo depois da agenda. | ✅ |
+| Agendar para outra pessoa | No MVP, pela observação. "Para quem é" e o agendamento em dupla viram uma spec P1 durante o beta. | ✅ |
+| Atendimento mais silencioso | Preferência salva no perfil ("Prefiro um atendimento mais silencioso"), na spec de perfil e privacidade. | ✅ |
+| Análise de uso | Chave em Privacidade para a cliente ligar ou desligar. Se começa ligada ou desligada, o advogado decide. | 🟡 |
+| Pacotes e fidelidade | Fora do MVP (P2). Perguntar aos salões do beta. | ✅ |
+| Pedir avaliação na loja | Só depois de um atendimento concluído com nota 4 ou 5 no app, e no máximo a cada 3 meses. | ✅ |
+| Tamanho do texto longo | Testar 16 em vez de 14 no beta; sem mudança agora. | ✅ |
+| AppBeleza | Uma olhada rápida antes do beta (ficha da loja e uso como convidada), com as mesmas regras do REA. | ✅ |
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |

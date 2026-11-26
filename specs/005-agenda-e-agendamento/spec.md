@@ -950,6 +950,19 @@ conferindo cada efeito.
 - **FR-069**: Toda ação desta spec DEVE seguir as regras de fluxo 13 a 17 do `CLAUDE.md` e
   ter os testes da `WORKFLOW.md` 4.5 que se aplicam a ela.
 
+**Calendário do celular** (emenda de 26/11/2026)
+
+- **FR-071**: No "Horário marcado" e no detalhe de um agendamento futuro, "Pôr no
+  calendário do celular" DEVE abrir a tela de novo evento do próprio sistema, já
+  preenchida: título com o serviço e o salão, início e fim no fuso do salão, e o endereço
+  quando ele pode ser mostrado. O app NÃO DEVE pedir permissão de calendário. A Horélia
+  não lê nem atualiza o evento depois: ao remarcar ou cancelar, a tela lembra a cliente
+  de ajustar na agenda do celular. Em agendamento cancelado ou passado, o botão não
+  aparece. Se o aparelho não tiver como abrir o evento, a tela diz isso em linguagem
+  simples. Decisão do dono a partir da pesquisa do AppBarber
+  (`docs/research/appbarber/06-rea-para-horelia.md`, L1): lá o evento é gravado direto,
+  com permissão de calendário; na Horélia, sem permissão.
+
 **Desempenho**
 
 - **FR-070**: As consultas de horário e as ações DEVEM cumprir as metas dos SC-003 e SC-004
