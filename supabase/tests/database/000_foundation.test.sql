@@ -102,7 +102,7 @@ select is_empty(
         'my_staff_member_ids', 'can_read_catalog_media', 'can_upload_catalog_media',
         'can_delete_catalog_media',
         -- Spec 005.
-        'my_appointment_ids_as_staff', 'my_client_ids_as_staff'
+        'my_appointment_ids_as_staff', 'my_client_ids_as_staff', 'can_listen_topic'
       )
   $$,
   'authenticated executes in private only the policy helpers'
