@@ -10,6 +10,7 @@ import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.d
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -199,5 +200,21 @@ void main() {
 
       expect(notice, findsOneWidget);
     });
+  });
+
+  testWidgets('says the channels the notice goes by', (tester) async {
+    show(
+      waitlistOfSaturday.copyWith(
+        channels: const NotificationChannels(email: true),
+      ),
+    );
+    await open(tester);
+
+    final line = l10n.waitlistChannelsOn(
+      'pela lista de notificações do app e por e-mail',
+    );
+    await tester.scrollUntilVisible(find.text(line), 200);
+    expect(find.text(line), findsOneWidget);
+    expect(find.text(l10n.waitlistChannels), findsNothing);
   });
 }

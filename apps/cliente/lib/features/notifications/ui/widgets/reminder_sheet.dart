@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/notifications/ui/channels_text.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -15,6 +17,7 @@ class ReminderSheet extends StatelessWidget {
     required this.onSave,
     this.saving = false,
     this.notice,
+    this.channels,
     super.key,
   });
 
@@ -36,6 +39,10 @@ class ReminderSheet extends StatelessWidget {
 
   /// A notice above the button, such as why saving did not work.
   final Widget? notice;
+
+  /// The channels the reminder goes by (spec 005, R18); null keeps the words
+  /// of spec 002.
+  final NotificationChannels? channels;
 
   /// The choices in the order of the screen, the longest notice first.
   static const List<ReminderLead> choices = [
@@ -76,10 +83,10 @@ class ReminderSheet extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Text(
-                l10n.reminderChannels,
-                style: HoreliaTextStyles.body.copyWith(color: colors.muted),
-              ),
+              child: Text(switch (channels) {
+                final on? => l10n.reminderChannelsOn(channelsPhrase(l10n, on)),
+                null => l10n.reminderChannels,
+              }, style: HoreliaTextStyles.body.copyWith(color: colors.muted)),
             ),
           ],
         ),

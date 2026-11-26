@@ -86,8 +86,14 @@ void registerAppointmentsFeature(GetIt getIt) {
           CancelViewModel(getIt(), getIt(), id, appointment: appointment),
     )
     ..registerFactoryParam<ReminderViewModel, String, Appointment?>(
-      (id, appointment) =>
-          ReminderViewModel(getIt(), id, appointment: appointment),
+      (id, appointment) => ReminderViewModel(
+        getIt(),
+        id,
+        appointment: appointment,
+        // The channels are asked only of the real agenda: the
+        // demonstration keeps the words of spec 002.
+        notifications: usesRealAgenda(getIt) ? getIt() : null,
+      ),
     )
     ..registerFactoryParam<RescheduleViewModel, String, void>(
       (id, _) => RescheduleViewModel(getIt(), getIt(), id),

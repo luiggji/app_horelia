@@ -166,6 +166,7 @@ class ReminderContent extends StatelessWidget {
       onChanged: state.submitting ? null : viewModel.select,
       onSave: viewModel.save,
       saving: state.submitting,
+      channels: state.channels,
       notice: failure == null
           ? null
           : actionFailureNotice(

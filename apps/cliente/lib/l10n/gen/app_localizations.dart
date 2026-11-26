@@ -3915,6 +3915,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível abrir a vaga.'**
   String get notificationOfferFailedLead;
+
+  /// Spec 005 (research R18): canal sempre ligado, a lista de avisos do app (CLI-51).
+  ///
+  /// In pt, this message translates to:
+  /// **'pela lista de notificações do app'**
+  String get channelByAppList;
+
+  /// Spec 005 (R18): canal de notificação no celular, quando ligado.
+  ///
+  /// In pt, this message translates to:
+  /// **'pela notificação do app'**
+  String get channelByPush;
+
+  /// Spec 005 (R18): canal de e-mail, quando ligado.
+  ///
+  /// In pt, this message translates to:
+  /// **'por e-mail'**
+  String get channelByEmail;
+
+  /// Spec 005 (R18): canal de WhatsApp, quando ligado.
+  ///
+  /// In pt, this message translates to:
+  /// **'pelo WhatsApp'**
+  String get channelByWhatsapp;
+
+  /// Spec 005 (CLI-36): por onde chega o aviso da vaga, com os canais ligados.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aviso {channels}'**
+  String waitlistChannelsOn(String channels);
+
+  /// Spec 005 (CLI-46): por onde chega o lembrete, com os canais ligados.
+  ///
+  /// In pt, this message translates to:
+  /// **'O aviso chega {channels}.'**
+  String reminderChannelsOn(String channels);
+
+  /// Spec 005 (CLI-62, P8): linha informativa no lugar das chaves de canal até a spec de notificações.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisamos {channels}. Confirmações e lembretes não se desligam.'**
+  String preferencesChannelsOn(String channels);
 }
 
 class _AppLocalizationsDelegate

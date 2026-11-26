@@ -30,6 +30,7 @@ import 'package:horelia_cliente/features/establishment/ui/views/professional_vie
 import 'package:horelia_cliente/features/establishment/ui/views/service_detail_view.dart';
 import 'package:horelia_cliente/features/favorites/ui/views/favorites_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notification_preferences_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notifications_view.dart';
@@ -517,6 +518,13 @@ class NotificationPreferencesRoute extends GoRouteData
       const NotificationPreferencesView();
 }
 
+/// What the preferences hand to the sheet of the lead of the reminder: the
+/// current choice and, with the real agenda, the channels that are on.
+typedef ReminderLeadArgs = ({
+  ReminderLead lead,
+  NotificationChannels? channels,
+});
+
 /// "Antecedência do lembrete" (CLI-46 from CLI-62), a sheet over the
 /// preferences. Push it with the current choice in `$extra`; it pops with
 /// the new one.
@@ -524,14 +532,16 @@ class NotificationPreferencesRoute extends GoRouteData
 class ReminderLeadRoute extends GoRouteData with $ReminderLeadRoute {
   const ReminderLeadRoute({this.$extra});
 
-  final ReminderLead? $extra;
+  final ReminderLeadArgs? $extra;
 
   @override
   Page<ReminderLead> buildPage(BuildContext context, GoRouterState state) =>
       SheetPage<ReminderLead>(
         key: state.pageKey,
-        builder: (_) =>
-            ReminderLeadView(initial: $extra ?? ReminderLead.hours24),
+        builder: (_) => ReminderLeadView(
+          initial: $extra?.lead ?? ReminderLead.hours24,
+          channels: $extra?.channels,
+        ),
       );
 }
 

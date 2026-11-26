@@ -68,6 +68,9 @@ void registerBookingFeature(GetIt getIt) {
         serviceCodes: args.serviceCodes,
         dayUtc: args.dayUtc,
         professionalId: args.professionalId,
+        // The channels are asked only of the real agenda: the
+        // demonstration keeps the words of spec 002.
+        notifications: usesRealAgenda(getIt) ? getIt() : null,
       ),
     );
 }

@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notification_preferences_state.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notification_preferences_view_model.dart';
@@ -192,5 +193,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(router.uri.path, '/profile');
+  });
+
+  testWidgets('with the real agenda one line says the channels on (P8)', (
+    tester,
+  ) async {
+    when(() => viewModel.state).thenReturn(
+      const NotificationPreferencesState.success(
+        saved,
+        channels: NotificationChannels(email: true),
+      ),
+    );
+    await tester.pumpRouted(const NotificationPreferencesView());
+
+    final line = l10n.preferencesChannelsOn(
+      'pela lista de notificações do app e por e-mail',
+    );
+    await tester.scrollUntilVisible(find.text(line), 200);
+    expect(find.text(line), findsOneWidget);
+    expect(find.text(l10n.channelWhatsapp), findsNothing);
+    expect(find.text(l10n.channelPush), findsNothing);
   });
 }

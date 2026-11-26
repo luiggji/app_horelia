@@ -2,16 +2,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_state.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// When the client is reminded of an appointment (CLI-46).
 class ReminderViewModel extends Cubit<ReminderState> {
-  ReminderViewModel(this._appointments, this._id, {Appointment? appointment})
-    : _known = appointment,
-      super(const ReminderState.initial());
+  ReminderViewModel(
+    this._appointments,
+    this._id, {
+    Appointment? appointment,
+    this._notifications,
+  }) : _known = appointment,
+       super(const ReminderState.initial());
 
   final AppointmentsRepository _appointments;
+
+  /// Where the channels that are on come from; without it the sheet keeps
+  /// the words of spec 002.
+  final NotificationsRepository? _notifications;
   final String _id;
   final Appointment? _known;
 
@@ -26,15 +36,35 @@ class ReminderViewModel extends Cubit<ReminderState> {
     final known = _known;
     if (known != null) {
       emit(_choosing(known));
-      return;
+    } else {
+      emit(const ReminderState.loading());
+      final result = await _appointments.get(_id);
+      if (isClosed) return;
+      emit(switch (result) {
+        Success(:final value) => _choosing(value),
+        Failure(:final failure) => ReminderState.failure(failure),
+      });
     }
-    emit(const ReminderState.loading());
-    final result = await _appointments.get(_id);
+    await _loadChannels();
+  }
+
+  /// The channels that are on, once the choices are on screen. When they
+  /// do not load, only the list of the app, which is always on.
+  Future<void> _loadChannels() async {
+    final notifications = _notifications;
+    if (notifications == null || state is! ReminderSuccess) return;
+    final result = await notifications.activeChannels();
     if (isClosed) return;
-    emit(switch (result) {
-      Success(:final value) => _choosing(value),
-      Failure(:final failure) => ReminderState.failure(failure),
-    });
+    final current = state;
+    if (current is! ReminderSuccess) return;
+    emit(
+      current.copyWith(
+        channels: switch (result) {
+          Success(:final value) => value,
+          Failure() => const NotificationChannels(),
+        },
+      ),
+    );
   }
 
   ReminderState _choosing(Appointment appointment) => appointment.isUpcoming

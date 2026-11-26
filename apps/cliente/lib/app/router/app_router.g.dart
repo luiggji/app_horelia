@@ -824,8 +824,10 @@ RouteBase get $reminderLeadRoute => GoRouteData.$route(
 );
 
 mixin $ReminderLeadRoute on GoRouteData {
-  static ReminderLeadRoute _fromState(GoRouterState state) =>
-      ReminderLeadRoute($extra: state.extra as ReminderLead?);
+  static ReminderLeadRoute _fromState(GoRouterState state) => ReminderLeadRoute(
+    $extra:
+        state.extra as ({NotificationChannels? channels, ReminderLead lead})?,
+  );
 
   ReminderLeadRoute get _self => this as ReminderLeadRoute;
 

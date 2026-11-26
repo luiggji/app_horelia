@@ -129,12 +129,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Appointment appointment,  ReminderLead lead,  bool submitting,  AppFailure? failure)?  success,TResult Function( Appointment appointment)?  done,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Appointment appointment,  ReminderLead lead,  bool submitting,  AppFailure? failure,  NotificationChannels? channels)?  success,TResult Function( Appointment appointment)?  done,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ReminderInitial() when initial != null:
 return initial();case ReminderLoading() when loading != null:
 return loading();case ReminderSuccess() when success != null:
-return success(_that.appointment,_that.lead,_that.submitting,_that.failure);case ReminderDone() when done != null:
+return success(_that.appointment,_that.lead,_that.submitting,_that.failure,_that.channels);case ReminderDone() when done != null:
 return done(_that.appointment);case ReminderFailure() when failure != null:
 return failure(_that.failure);case _:
   return orElse();
@@ -154,12 +154,12 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Appointment appointment,  ReminderLead lead,  bool submitting,  AppFailure? failure)  success,required TResult Function( Appointment appointment)  done,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Appointment appointment,  ReminderLead lead,  bool submitting,  AppFailure? failure,  NotificationChannels? channels)  success,required TResult Function( Appointment appointment)  done,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case ReminderInitial():
 return initial();case ReminderLoading():
 return loading();case ReminderSuccess():
-return success(_that.appointment,_that.lead,_that.submitting,_that.failure);case ReminderDone():
+return success(_that.appointment,_that.lead,_that.submitting,_that.failure,_that.channels);case ReminderDone():
 return done(_that.appointment);case ReminderFailure():
 return failure(_that.failure);}
 }
@@ -175,12 +175,12 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Appointment appointment,  ReminderLead lead,  bool submitting,  AppFailure? failure)?  success,TResult? Function( Appointment appointment)?  done,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Appointment appointment,  ReminderLead lead,  bool submitting,  AppFailure? failure,  NotificationChannels? channels)?  success,TResult? Function( Appointment appointment)?  done,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case ReminderInitial() when initial != null:
 return initial();case ReminderLoading() when loading != null:
 return loading();case ReminderSuccess() when success != null:
-return success(_that.appointment,_that.lead,_that.submitting,_that.failure);case ReminderDone() when done != null:
+return success(_that.appointment,_that.lead,_that.submitting,_that.failure,_that.channels);case ReminderDone() when done != null:
 return done(_that.appointment);case ReminderFailure() when failure != null:
 return failure(_that.failure);case _:
   return null;
@@ -258,7 +258,7 @@ String toString() {
 
 
 class ReminderSuccess implements ReminderState {
-  const ReminderSuccess({required this.appointment, required this.lead, this.submitting = false, this.failure});
+  const ReminderSuccess({required this.appointment, required this.lead, this.submitting = false, this.failure, this.channels});
   
 
  final  Appointment appointment;
@@ -268,6 +268,9 @@ class ReminderSuccess implements ReminderState {
 @JsonKey() final  bool submitting;
 /// Why saving did not work.
  final  AppFailure? failure;
+/// The channels the reminder goes by (spec 005, R18); null when nobody
+/// asked, and the sheet keeps the words of spec 002.
+ final  NotificationChannels? channels;
 
 /// Create a copy of ReminderState
 /// with the given fields replaced by the non-null parameter values.
@@ -279,18 +282,18 @@ $ReminderSuccessCopyWith<ReminderSuccess> get copyWith => _$ReminderSuccessCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReminderSuccess&&(identical(other.appointment, appointment) || other.appointment == appointment)&&(identical(other.lead, lead) || other.lead == lead)&&(identical(other.submitting, submitting) || other.submitting == submitting)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReminderSuccess&&(identical(other.appointment, appointment) || other.appointment == appointment)&&(identical(other.lead, lead) || other.lead == lead)&&(identical(other.submitting, submitting) || other.submitting == submitting)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.channels, channels) || other.channels == channels));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,appointment,lead,submitting,failure);
+    return Object.hash(runtimeType,appointment,lead,submitting,failure,channels);
 }
 
 @override
 String toString() {
-    return 'ReminderState.success(appointment: $appointment, lead: $lead, submitting: $submitting, failure: $failure)';
+    return 'ReminderState.success(appointment: $appointment, lead: $lead, submitting: $submitting, failure: $failure, channels: $channels)';
 }
 
 
@@ -301,11 +304,11 @@ abstract mixin class $ReminderSuccessCopyWith<$Res> implements $ReminderStateCop
   factory $ReminderSuccessCopyWith(ReminderSuccess value, $Res Function(ReminderSuccess) _then) = _$ReminderSuccessCopyWithImpl;
 @useResult
 $Res call({
- Appointment appointment, ReminderLead lead, bool submitting, AppFailure? failure
+ Appointment appointment, ReminderLead lead, bool submitting, AppFailure? failure, NotificationChannels? channels
 });
 
 
-$AppointmentCopyWith<$Res> get appointment;
+$AppointmentCopyWith<$Res> get appointment;$NotificationChannelsCopyWith<$Res>? get channels;
 
 }
 /// @nodoc
@@ -318,13 +321,14 @@ class _$ReminderSuccessCopyWithImpl<$Res>
 
 /// Create a copy of ReminderState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? appointment = null,Object? lead = null,Object? submitting = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? appointment = null,Object? lead = null,Object? submitting = null,Object? failure = freezed,Object? channels = freezed,}) {
   return _then(ReminderSuccess(
 appointment: null == appointment ? _self.appointment : appointment // ignore: cast_nullable_to_non_nullable
 as Appointment,lead: null == lead ? _self.lead : lead // ignore: cast_nullable_to_non_nullable
 as ReminderLead,submitting: null == submitting ? _self.submitting : submitting // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as AppFailure?,
+as AppFailure?,channels: freezed == channels ? _self.channels : channels // ignore: cast_nullable_to_non_nullable
+as NotificationChannels?,
   ));
 }
 
@@ -336,6 +340,18 @@ $AppointmentCopyWith<$Res> get appointment {
   
   return $AppointmentCopyWith<$Res>(_self.appointment, (value) {
     return _then(_self.copyWith(appointment: value));
+  });
+}/// Create a copy of ReminderState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$NotificationChannelsCopyWith<$Res>? get channels {
+    if (_self.channels == null) {
+    return null;
+  }
+
+  return $NotificationChannelsCopyWith<$Res>(_self.channels!, (value) {
+    return _then(_self.copyWith(channels: value));
   });
 }
 }

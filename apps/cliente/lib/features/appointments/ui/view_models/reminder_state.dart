@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -25,6 +26,10 @@ sealed class ReminderState with _$ReminderState {
 
     /// Why saving did not work.
     AppFailure? failure,
+
+    /// The channels the reminder goes by (spec 005, R18); null when nobody
+    /// asked, and the sheet keeps the words of spec 002.
+    NotificationChannels? channels,
   }) = ReminderSuccess;
 
   /// Saved.

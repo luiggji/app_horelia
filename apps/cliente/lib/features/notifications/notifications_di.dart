@@ -46,6 +46,9 @@ void registerNotificationsFeature(GetIt getIt) {
       () => NotificationsViewModel(getIt()),
     )
     ..registerFactory<NotificationPreferencesViewModel>(
-      () => NotificationPreferencesViewModel(getIt()),
+      () => NotificationPreferencesViewModel(
+        getIt(),
+        showsActiveChannels: usesRealAgenda(getIt),
+      ),
     );
 }

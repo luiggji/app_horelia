@@ -3179,5 +3179,51 @@
   "notificationOfferFailedLead": "Não foi possível abrir a vaga.",
   "@notificationOfferFailedLead": {
     "description": "Spec 005 (CLI-51): Quero a vaga sem resposta."
+  },
+  "channelByAppList": "pela lista de notificações do app",
+  "@channelByAppList": {
+    "description": "Spec 005 (research R18): canal sempre ligado, a lista de avisos do app (CLI-51)."
+  },
+  "channelByPush": "pela notificação do app",
+  "@channelByPush": {
+    "description": "Spec 005 (R18): canal de notificação no celular, quando ligado."
+  },
+  "channelByEmail": "por e-mail",
+  "@channelByEmail": {
+    "description": "Spec 005 (R18): canal de e-mail, quando ligado."
+  },
+  "channelByWhatsapp": "pelo WhatsApp",
+  "@channelByWhatsapp": {
+    "description": "Spec 005 (R18): canal de WhatsApp, quando ligado."
+  },
+  "waitlistChannelsOn": "Aviso {channels}",
+  "@waitlistChannelsOn": {
+    "description": "Spec 005 (CLI-36): por onde chega o aviso da vaga, com os canais ligados.",
+    "placeholders": {
+      "channels": {
+        "type": "String",
+        "example": "pela lista de notificações do app e por e-mail"
+      }
+    }
+  },
+  "reminderChannelsOn": "O aviso chega {channels}.",
+  "@reminderChannelsOn": {
+    "description": "Spec 005 (CLI-46): por onde chega o lembrete, com os canais ligados.",
+    "placeholders": {
+      "channels": {
+        "type": "String",
+        "example": "pela lista de notificações do app"
+      }
+    }
+  },
+  "preferencesChannelsOn": "Avisamos {channels}. Confirmações e lembretes não se desligam.",
+  "@preferencesChannelsOn": {
+    "description": "Spec 005 (CLI-62, P8): linha informativa no lugar das chaves de canal até a spec de notificações.",
+    "placeholders": {
+      "channels": {
+        "type": "String",
+        "example": "pela lista de notificações do app e por e-mail"
+      }
+    }
   }
 }

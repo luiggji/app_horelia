@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -19,6 +20,11 @@ sealed class NotificationPreferencesState with _$NotificationPreferencesState {
   const factory NotificationPreferencesState.success(
     NotificationPreferences preferences, {
     AppFailure? saveFailure,
+
+    /// The channels that are on, with the real agenda (spec 005, P8): the
+    /// screen shows them in one line in place of the channel switches.
+    /// Null keeps the switches of spec 002.
+    NotificationChannels? channels,
   }) = NotificationPreferencesSuccess;
 
   /// The preferences could not load.

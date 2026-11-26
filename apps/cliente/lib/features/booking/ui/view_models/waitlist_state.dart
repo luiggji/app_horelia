@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 part 'waitlist_state.freezed.dart';
@@ -63,6 +64,10 @@ sealed class WaitlistState with _$WaitlistState {
 
     /// Why joining the list did not work.
     AppFailure? failure,
+
+    /// The channels the notice of the time goes by (spec 005, R18); null
+    /// when nobody asked, and the screen keeps the words of spec 002.
+    NotificationChannels? channels,
   }) = WaitlistReady;
 
   /// On the list.

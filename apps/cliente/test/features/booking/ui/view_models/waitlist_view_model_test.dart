@@ -10,6 +10,8 @@ import 'package:horelia_cliente/features/booking/domain/repositories/booking_rep
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
+import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -22,6 +24,8 @@ class _Places extends Mock implements PlaceRepository;
 class _Availability extends Mock implements AvailabilityRepository;
 
 class _Booking extends Mock implements BookingRepository;
+
+class _Notifications extends Mock implements NotificationsRepository;
 
 void main() {
   late _Places places;
@@ -53,10 +57,12 @@ void main() {
     List<String> codes = const ['escova', 'manicure'],
     ZonedDateTime? day,
     String? professionalId,
+    NotificationsRepository? notifications,
   }) => WaitlistViewModel(
     places,
     availability,
     booking,
+    notifications: notifications,
     slug: belaFlor.slug,
     serviceCodes: codes,
     // Any instant of Saturday, the 14th.
@@ -386,4 +392,34 @@ void main() {
       );
     },
   );
+
+  group('the channels of the notice (spec 005)', () {
+    late _Notifications notifications;
+
+    setUp(() => notifications = _Notifications());
+
+    for (final (name, answer, channels) in [
+      (
+        'come with the days',
+        const Success<NotificationChannels>(NotificationChannels(email: true)),
+        const NotificationChannels(email: true),
+      ),
+      (
+        'that do not load are only the list of the app',
+        const Failure<NotificationChannels>(NetworkFailure()),
+        const NotificationChannels(),
+      ),
+    ]) {
+      blocTest<WaitlistViewModel, WaitlistState>(
+        name,
+        setUp: () =>
+            when(() => notifications.activeChannels())
+                .thenAnswer((_) async => answer),
+        build: () => build(notifications: notifications),
+        act: (viewModel) => viewModel.load(),
+        verify: (viewModel) =>
+            expect((viewModel.state as WaitlistReady).channels, channels),
+      );
+    }
+  });
 }

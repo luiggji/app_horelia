@@ -7,7 +7,9 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/notifications/ui/channels_text.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notification_preferences_state.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notification_preferences_view_model.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
@@ -56,6 +58,7 @@ class NotificationPreferencesContent extends StatelessWidget {
             NotificationPreferencesSuccess(
               :final preferences,
               :final saveFailure,
+              :final channels,
             ) =>
               _preferences(
                 context,
@@ -63,6 +66,7 @@ class NotificationPreferencesContent extends StatelessWidget {
                 preferences,
                 viewModel,
                 failed: saveFailure != null,
+                channels: channels,
               ),
             NotificationPreferencesFailure(:final failure) => FailureView(
               failure: failure,
@@ -80,6 +84,7 @@ class NotificationPreferencesContent extends StatelessWidget {
     NotificationPreferences preferences,
     NotificationPreferencesViewModel viewModel, {
     required bool failed,
+    NotificationChannels? channels,
   }) {
     final colors = HoreliaColors.of(context);
     void change(NotificationPreferences next) =>
@@ -133,7 +138,7 @@ class NotificationPreferencesContent extends StatelessWidget {
               subtitle: l10n.reminderLead(preferences.reminderLead.name),
               onPressed: () async {
                 final lead = await ReminderLeadRoute(
-                  $extra: preferences.reminderLead,
+                  $extra: (lead: preferences.reminderLead, channels: channels),
                 ).push<ReminderLead>(context);
                 if (lead != null && lead != preferences.reminderLead) {
                   change(preferences.copyWith(reminderLead: lead));
@@ -169,26 +174,39 @@ class NotificationPreferencesContent extends StatelessWidget {
           ],
         ),
         section(l10n.preferencesSectionChannels),
-        HListGroup(
-          children: [
-            HSettingsRow.toggle(
-              title: l10n.channelPush,
-              value: preferences.push,
-              onChanged: (value) => change(preferences.copyWith(push: value)),
-            ),
-            HSettingsRow.toggle(
-              title: l10n.channelWhatsapp,
-              value: preferences.whatsapp,
-              onChanged: (value) =>
-                  change(preferences.copyWith(whatsapp: value)),
-            ),
-            HSettingsRow.toggle(
-              title: l10n.emailLabel,
-              value: preferences.email,
-              onChanged: (value) => change(preferences.copyWith(email: value)),
-            ),
-          ],
-        ),
+        if (channels case final on?)
+          // With the real agenda the channels are not chosen yet (P8): one
+          // line says the ones that are on.
+          HListGroup(
+            children: [
+              HSettingsRow(
+                title: l10n.preferencesChannelsOn(channelsPhrase(l10n, on)),
+                locked: true,
+              ),
+            ],
+          )
+        else
+          HListGroup(
+            children: [
+              HSettingsRow.toggle(
+                title: l10n.channelPush,
+                value: preferences.push,
+                onChanged: (value) => change(preferences.copyWith(push: value)),
+              ),
+              HSettingsRow.toggle(
+                title: l10n.channelWhatsapp,
+                value: preferences.whatsapp,
+                onChanged: (value) =>
+                    change(preferences.copyWith(whatsapp: value)),
+              ),
+              HSettingsRow.toggle(
+                title: l10n.emailLabel,
+                value: preferences.email,
+                onChanged: (value) =>
+                    change(preferences.copyWith(email: value)),
+              ),
+            ],
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             HoreliaSpacing.s4,

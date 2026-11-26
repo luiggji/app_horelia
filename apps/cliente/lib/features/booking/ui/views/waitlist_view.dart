@@ -13,6 +13,7 @@ import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pie
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
+import 'package:horelia_cliente/features/notifications/ui/channels_text.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -366,7 +367,12 @@ class _Form extends StatelessWidget {
               Divider(height: 1, thickness: 1, color: colors.line),
               _RequestLine(
                 icon: HoreliaIcons.notification,
-                text: l10n.waitlistChannels,
+                text: switch (state.channels) {
+                  final channels? => l10n.waitlistChannelsOn(
+                    channelsPhrase(l10n, channels),
+                  ),
+                  null => l10n.waitlistChannels,
+                },
               ),
             ],
           ),

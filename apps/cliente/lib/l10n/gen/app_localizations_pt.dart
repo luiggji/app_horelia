@@ -2583,4 +2583,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notificationOfferFailedLead => 'Não foi possível abrir a vaga.';
+
+  @override
+  String get channelByAppList => 'pela lista de notificações do app';
+
+  @override
+  String get channelByPush => 'pela notificação do app';
+
+  @override
+  String get channelByEmail => 'por e-mail';
+
+  @override
+  String get channelByWhatsapp => 'pelo WhatsApp';
+
+  @override
+  String waitlistChannelsOn(String channels) {
+    return 'Aviso $channels';
+  }
+
+  @override
+  String reminderChannelsOn(String channels) {
+    return 'O aviso chega $channels.';
+  }
+
+  @override
+  String preferencesChannelsOn(String channels) {
+    return 'Avisamos $channels. Confirmações e lembretes não se desligam.';
+  }
 }
