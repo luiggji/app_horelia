@@ -810,7 +810,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get closeTooEarly =>
-      'Ainda não dá para marcar falta: espere a tolerância depois do início.';
+      'Ainda não dá para marcar falta: espere passar a tolerância depois do início do horário.';
 
   @override
   String get closeNotStarted => 'O horário ainda não começou.';
@@ -864,7 +864,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String blockConflictBusy(String start, String end) {
-    return '$start às $end, ocupado.';
+    return '$start às $end, ocupado em outro lugar.';
   }
 
   @override
@@ -902,7 +902,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get blockDetailTitle => 'Horário bloqueado';
 
   @override
-  String get forbiddenAction => 'Você não pode fazer isso neste salão.';
+  String get forbiddenAction =>
+      'Seu acesso a este salão não permite essa ação.';
 
   @override
   String get readOnlyAction =>
@@ -1013,4 +1014,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get yesterdayLower => 'ontem';
+
+  @override
+  String get blockConflictOccupiedTitle => 'Esse intervalo já está ocupado.';
+
+  @override
+  String blockConflictBlocked(String start, String end) {
+    return '$start às $end, bloqueado.';
+  }
+
+  @override
+  String blockConflictTimeOff(String start, String end) {
+    return '$start às $end, folga ou ausência.';
+  }
+
+  @override
+  String get blockConflictOccupiedHelp => 'Escolha outro intervalo.';
+
+  @override
+  String listAnd(String first, String last) {
+    return '$first e $last';
+  }
 }

@@ -7,6 +7,7 @@ import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/demo/demo_ids.dart';
 import 'package:horelia_negocios/features/agenda/data/repositories/shared_preferences_agenda_preferences.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
@@ -24,6 +25,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const SalonDate(2026, 11, 27));
     registerFallbackValue(AgendaView.day);
+    registerFallbackValue(DateTime.utc(2026));
   });
 
   Future<_MockRepository> withRepository(
@@ -165,6 +167,48 @@ void main() {
       await tester.settle();
       expect(find.text(l10n.agendaReadOnly), findsOneWidget);
     });
+  });
+
+  testWidgets('a block refused by a block and a time off says so, without '
+      'speaking of an appointment', (tester) async {
+    final repository = await withRepository(() async => Success(agendaOf()));
+    when(
+      () => repository.blockTime(
+        establishmentId: any(named: 'establishmentId'),
+        staffMemberId: any(named: 'staffMemberId'),
+        startsAt: any(named: 'startsAt'),
+        endsAt: any(named: 'endsAt'),
+        note: any(named: 'note'),
+      ),
+    ).thenAnswer(
+      (_) async => Success(
+        BlockConflict([
+          AgendaConflictItem(
+            startsAt: DateTime.utc(2026, 11, 27, 18),
+            endsAt: DateTime.utc(2026, 11, 27, 19),
+            kind: 'block',
+          ),
+          AgendaConflictItem(
+            startsAt: DateTime.utc(2026, 11, 27, 19),
+            endsAt: DateTime.utc(2026, 11, 27, 20),
+            kind: 'time_off',
+          ),
+        ]),
+      ),
+    );
+    useScreen(tester, wideScreen);
+    await tester.pumpApp(
+      const AgendaPage(establishmentId: DemoIds.belaFlor, staffMemberId: ana),
+    );
+    await tester.settle();
+    await tester.tap(find.widgetWithText(HButton, l10n.blockTimeButton));
+    await tester.settle();
+    await tester.tap(find.widgetWithText(HButton, l10n.blockSubmit));
+    await tester.settle();
+    expect(_rich(l10n.blockConflictOccupiedTitle), findsOneWidget);
+    expect(_rich(l10n.blockConflictBlocked('15:00', '16:00')), findsOneWidget);
+    expect(_rich(l10n.blockConflictTimeOff('16:00', '17:00')), findsOneWidget);
+    expect(_rich(l10n.blockConflictTitle), findsNothing);
   });
 
   group('with the demonstration', () {

@@ -746,9 +746,15 @@ class _AppointmentSummary extends StatelessWidget {
     final zone = appointment.zone;
     final name = appointment.client.name ?? l10n.clientDeleted;
     final date = SalonDate.of(appointment.startsAt, zone);
-    final services = appointment.services
-        .map((service) => service.serviceName)
-        .join(' e ');
+    final names = [
+      for (final service in appointment.services) service.serviceName,
+    ];
+    final services = names.length < 2
+        ? names.join()
+        : l10n.listAnd(
+            names.sublist(0, names.length - 1).join(', '),
+            names.last,
+          );
     return Container(
       padding: const EdgeInsets.all(HoreliaSpacing.s14),
       decoration: BoxDecoration(
@@ -1223,21 +1229,16 @@ class _BlockPanelState extends State<_BlockPanel> {
                   HAlert(
                     tone: HAlertTone.error,
                     announce: true,
-                    lead: l10n.blockConflictTitle,
+                    lead: conflicts.any((item) => item.kind == 'appointment')
+                        ? l10n.blockConflictTitle
+                        : l10n.blockConflictOccupiedTitle,
                     message: [
                       for (final item in conflicts)
-                        if (item.clientName case final String client)
-                          l10n.blockConflictWithClient(
-                            presenter.time(item.startsAt),
-                            presenter.time(item.endsAt),
-                            client,
-                          )
-                        else
-                          l10n.blockConflictBusy(
-                            presenter.time(item.startsAt),
-                            presenter.time(item.endsAt),
-                          ),
-                      l10n.blockConflictHelp,
+                        _conflictLine(l10n, presenter, item),
+                      if (conflicts.any((item) => item.kind == 'appointment'))
+                        l10n.blockConflictHelp
+                      else
+                        l10n.blockConflictOccupiedHelp,
                     ].join(' '),
                   ),
                 ],
@@ -1491,4 +1492,25 @@ class _FlexChild extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       HoreliaTextScale.isLarge(context) ? child : Expanded(child: child);
+}
+
+/// One commitment in the way of a block, in words: the client of an
+/// appointment of this salon, a block, a time off or busy elsewhere.
+String _conflictLine(
+  AppLocalizations l10n,
+  AgendaPresenter presenter,
+  AgendaConflictItem item,
+) {
+  final start = presenter.time(item.startsAt);
+  final end = presenter.time(item.endsAt);
+  return switch ((item.kind, item.clientName)) {
+    (_, final String client) => l10n.blockConflictWithClient(
+      start,
+      end,
+      client,
+    ),
+    ('block', _) => l10n.blockConflictBlocked(start, end),
+    ('time_off', _) => l10n.blockConflictTimeOff(start, end),
+    _ => l10n.blockConflictBusy(start, end),
+  };
 }

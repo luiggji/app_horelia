@@ -630,7 +630,7 @@
   "completeTitle": "Concluir o atendimento?",
   "completeMessage": "O horário fica como concluído no histórico. A dona ou a gerência pode corrigir em até 7 dias.",
   "completeConfirm": "Concluir",
-  "closeTooEarly": "Ainda não dá para marcar falta: espere a tolerância depois do início.",
+  "closeTooEarly": "Ainda não dá para marcar falta: espere passar a tolerância depois do início do horário.",
   "closeNotStarted": "O horário ainda não começou.",
   "closeWindowPassed": "Passaram 7 dias: o fechamento não pode mais ser corrigido.",
   "closeInvalid": "A situação deste horário mudou. Veja o detalhe de novo.",
@@ -659,7 +659,7 @@
       }
     }
   },
-  "blockConflictBusy": "{start} às {end}, ocupado.",
+  "blockConflictBusy": "{start} às {end}, ocupado em outro lugar.",
   "@blockConflictBusy": {
     "placeholders": {
       "start": {
@@ -680,7 +680,7 @@
   "blockReleaseMessage": "O intervalo volta a ficar livre para as clientes na hora.",
   "blockReleaseDone": "Horário liberado.",
   "blockDetailTitle": "Horário bloqueado",
-  "forbiddenAction": "Você não pode fazer isso neste salão.",
+  "forbiddenAction": "Seu acesso a este salão não permite essa ação.",
   "readOnlyAction": "Este salão está encerrado: a agenda é só para consulta.",
   "weekdayName": "{day, select, d1{segunda} d2{terça} d3{quarta} d4{quinta} d5{sexta} d6{sábado} d7{domingo} other{}}",
   "@weekdayName": {
@@ -759,5 +759,40 @@
     }
   },
   "todayLower": "hoje",
-  "yesterdayLower": "ontem"
+  "yesterdayLower": "ontem",
+  "blockConflictOccupiedTitle": "Esse intervalo já está ocupado.",
+  "blockConflictBlocked": "{start} às {end}, bloqueado.",
+  "@blockConflictBlocked": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "blockConflictTimeOff": "{start} às {end}, folga ou ausência.",
+  "@blockConflictTimeOff": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "blockConflictOccupiedHelp": "Escolha outro intervalo.",
+  "listAnd": "{first} e {last}",
+  "@listAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  }
 }

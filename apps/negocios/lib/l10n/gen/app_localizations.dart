@@ -1302,7 +1302,7 @@ abstract class AppLocalizations {
   /// No description provided for @closeTooEarly.
   ///
   /// In pt, this message translates to:
-  /// **'Ainda não dá para marcar falta: espere a tolerância depois do início.'**
+  /// **'Ainda não dá para marcar falta: espere passar a tolerância depois do início do horário.'**
   String get closeTooEarly;
 
   /// No description provided for @closeNotStarted.
@@ -1398,7 +1398,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockConflictBusy.
   ///
   /// In pt, this message translates to:
-  /// **'{start} às {end}, ocupado.'**
+  /// **'{start} às {end}, ocupado em outro lugar.'**
   String blockConflictBusy(String start, String end);
 
   /// No description provided for @blockConflictHelp.
@@ -1464,7 +1464,7 @@ abstract class AppLocalizations {
   /// No description provided for @forbiddenAction.
   ///
   /// In pt, this message translates to:
-  /// **'Você não pode fazer isso neste salão.'**
+  /// **'Seu acesso a este salão não permite essa ação.'**
   String get forbiddenAction;
 
   /// No description provided for @readOnlyAction.
@@ -1532,6 +1532,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'ontem'**
   String get yesterdayLower;
+
+  /// No description provided for @blockConflictOccupiedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse intervalo já está ocupado.'**
+  String get blockConflictOccupiedTitle;
+
+  /// No description provided for @blockConflictBlocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} às {end}, bloqueado.'**
+  String blockConflictBlocked(String start, String end);
+
+  /// No description provided for @blockConflictTimeOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} às {end}, folga ou ausência.'**
+  String blockConflictTimeOff(String start, String end);
+
+  /// No description provided for @blockConflictOccupiedHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha outro intervalo.'**
+  String get blockConflictOccupiedHelp;
+
+  /// No description provided for @listAnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'{first} e {last}'**
+  String listAnd(String first, String last);
 }
 
 class _AppLocalizationsDelegate
