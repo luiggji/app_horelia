@@ -169,14 +169,17 @@ class HProfessionalCard extends StatelessWidget {
                         color: colors.plum,
                       ),
                     ),
-                    Text(
-                      role,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: HoreliaTextStyles.body.copyWith(
-                        color: colors.muted,
+                    // A professional who wrote no role shows only her
+                    // name.
+                    if (role.isNotEmpty)
+                      Text(
+                        role,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: HoreliaTextStyles.body.copyWith(
+                          color: colors.muted,
+                        ),
                       ),
-                    ),
                     if (nextSlot != null)
                       _NextSlot(text: nextSlot!, soon: nextSlotSoon),
                   ],
