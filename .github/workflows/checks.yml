@@ -194,6 +194,10 @@ jobs:
       # public and the private schema of the policy helpers (spec 001, R1).
       - name: Lint our schemas
         run: npx --no -- supabase db lint --schema public,private --fail-on error
+      # Spec 005, SC-001: ten real sessions race for the same time; exactly one
+      # wins. After pgTAP, because it leaves its own data in the local database.
+      - name: Booking race scenarios
+        run: supabase/tests/concurrency/run.sh
 
   # The Edge Functions (spec 003, ADR-0027): format, lint, type check and the
   # deno tests, with fake fetch and database. Deno in the major version of the
