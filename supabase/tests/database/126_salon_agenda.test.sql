@@ -5,7 +5,7 @@
 -- the server allows, and the marks of Q5. The clock is fixed with p_now.
 begin;
 
-select plan(46);
+select plan(47);
 
 select tests.create_user('dona@agenda.test', 'Dona Agenda', '12600000-0000-4000-8000-000000000001');
 select tests.create_user('gerente@agenda.test', 'Gerente Agenda', '12600000-0000-4000-8000-000000000002');
@@ -226,9 +226,16 @@ select is(
 select is(
   (select jsonb_agg(h ->> 'to_status' order by h ->> 'at') from jsonb_array_elements(
      private.salon_appointment_at(pg_temp.v('ap_jul')::uuid, pg_temp.at('15:00', 3)) -> 'history') as h
-   where h ->> 'action' = 'appointment.status_changed'),
+   where h ->> 'action' in ('appointment.no_show', 'appointment.corrected')),
   '["no_show", "completed"]'::jsonb,
   'the history of the time shows each change'
+);
+
+select is(
+  (select jsonb_agg(h ->> 'action' order by h ->> 'at', h ->> 'action') from jsonb_array_elements(
+     private.salon_appointment_at(pg_temp.v('ap_jul')::uuid, pg_temp.at('15:00', 3)) -> 'history') as h),
+  '["appointment.booked", "appointment.corrected", "appointment.no_show"]'::jsonb,
+  'the history speaks the names the app maps: booked, no_show, corrected'
 );
 
 -- ---------------------------------------------------------------------------

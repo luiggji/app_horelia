@@ -56,6 +56,30 @@ select pg_temp.measure('search page of 20 cards (M13)',
 select pg_temp.measure('search page, "Horário hoje" (M13)',
   $q$ select public.search_public_places(null, null, null, null, null, null, false, false, false, 'today', 'relevance',
        null, null, null, null, 20, 0) $q$, 1500, 20);
+
+-- The worst input a visitor may send (contracts/rpc-cliente.md, "Custo das
+-- funções abertas"): 5 lines with "sem preferência", a whole month, the
+-- nearest window, a search page of 50 with the day filters, the suggestions.
+-- Each call must stay under half the statement timeout of anon (3 s), so
+-- the goal is 1.5 s per call at the 95th percentile.
+create function pg_temp.five(p_salon uuid) returns jsonb language sql as $$
+  select jsonb_agg(pg_temp.line(p_salon)) from generate_series(1, 5) $$;
+select pg_temp.measure('anon worst: day, 5 lines sem preferência',
+  $q$ select public.get_available_slots(pg_temp.salon($i), pg_temp.five(pg_temp.salon($i)), pg_temp.day($i)) $q$, 1500, 20);
+select pg_temp.measure('anon worst: month, 5 lines sem preferência',
+  $q$ select public.get_availability_month(pg_temp.salon($i), pg_temp.five(pg_temp.salon($i)),
+       extract(year from pg_temp.day($i))::int, extract(month from pg_temp.day($i))::int) $q$, 1500, 20);
+select pg_temp.measure('anon worst: nearest, 5 lines sem preferência',
+  $q$ select public.get_nearest_slots(pg_temp.salon($i), pg_temp.five(pg_temp.salon($i)),
+       tests.at(pg_temp.day($i), '10:00'), 3) $q$, 1500, 20);
+select pg_temp.measure('anon worst: search page of 50, "Horário hoje"',
+  $q$ select public.search_public_places(null, null, null, null, null, null, false, false, false, 'today', 'relevance',
+       null, null, null, null, 50, 0) $q$, 2000, 20);
+select pg_temp.measure('anon worst: search page of 50, "Quando: amanhã"',
+  $q$ select public.search_public_places(null, null, null, null, null, null, false, false, false, 'tomorrow', 'relevance',
+       null, null, null, null, 50, 0) $q$, 2000, 20);
+select pg_temp.measure('anon worst: suggestions (with slot today)',
+  $q$ select public.suggest_public_search('bench') $q$, 1500, 20);
 \endif
 
 \ir measure_booking.psql

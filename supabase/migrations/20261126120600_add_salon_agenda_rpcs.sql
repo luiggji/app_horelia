@@ -290,7 +290,7 @@ begin
             'starts_at', lower(b.period), 'ends_at', upper(b.period), 'note', b.note)
           else jsonb_build_object(
             'type', 'time_off', 'staff_member_id', b.staff_member_id,
-            'starts_at', lower(b.period), 'ends_at', upper(b.period),
+            'starts_at', lower(b.period), 'ends_at', upper(b.period), 'kind', o.kind,
             'label', case o.kind when 'day_off' then 'Folga' when 'vacation' then 'Férias'
               when 'block' then 'Bloqueio' else 'Ausência' end)
         end
@@ -420,7 +420,15 @@ begin
         'at', l.created_at,
         'actor_role', l.actor_capacity,
         'actor_name', case when l.actor_capacity in ('owner', 'manager', 'professional') then p.full_name end,
-        'action', l.action,
+        -- The names the app maps (contracts/rpc-salao.md, notes).
+        'action', case
+          when l.action = 'appointment.created' then 'appointment.booked'
+          when l.action = 'appointment.status_changed'
+            and l.old_data ->> 'status' in ('completed', 'no_show')
+            and l.new_data ->> 'status' in ('completed', 'no_show') then 'appointment.corrected'
+          when l.action = 'appointment.status_changed' then 'appointment.' || (l.new_data ->> 'status')
+          else l.action
+        end,
         'from_status', l.old_data ->> 'status',
         'to_status', l.new_data ->> 'status',
         'late', coalesce((l.new_data ->> 'late')::boolean, (l.new_data ->> 'cancelled_late')::boolean, false),

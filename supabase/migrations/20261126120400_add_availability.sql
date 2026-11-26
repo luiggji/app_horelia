@@ -250,9 +250,11 @@ as $$
         '[)'
       ) as iv
     ) as x
-    where exists (select 1 from work w where w.staff_id = ls.staff_id and w.day = c.day and w.r @> x.iv)
-      and exists (select 1 from biz z where z.day = c.day and z.r @> x.iv)
-      and not exists (
+    -- Joins, not correlated scans: the ranges of the schedule and of the
+    -- salon do not overlap, so each one matches at most once.
+    join work w on w.staff_id = ls.staff_id and w.day = c.day and w.r @> x.iv
+    join biz z on z.day = c.day and z.r @> x.iv
+    where not exists (
         select 1 from public.agenda_blocks ab
         where ab.agenda_owner_id = st.owner
           and ab.active
@@ -261,7 +263,7 @@ as $$
       )
   ),
   per_line as (
-    select f.day, f.st, f."position", jsonb_agg(f.staff_id order by f.staff_id) as ids
+    select f.day, f.st, f."position", jsonb_agg(distinct f.staff_id order by f.staff_id) as ids
     from fits f
     group by f.day, f.st, f."position"
   )
@@ -303,10 +305,16 @@ as $$
     join public.establishment_booking_rules r on r.establishment_id = e.id
     where e.id = p_establishment_id
   ),
+  -- Day by day: one query per day keeps the cost linear in the days, also
+  -- with 5 lines and "sem preferência" (the worst input of a visitor).
   counts as (
-    select s.local_date as day, count(*) as n
-    from month m, private.compute_slots(p_establishment_id, p_lines, m.first_day, m.last_day, p_now, p_ignore_appointment_id) as s
-    group by s.local_date
+    select d::date as day, x.n
+    from month m
+    cross join generate_series(m.first_day, m.last_day, interval '1 day') as d
+    cross join lateral (
+      select count(*) as n
+      from private.compute_slots(p_establishment_id, p_lines, d::date, d::date, p_now, p_ignore_appointment_id) as s
+    ) as x
   ),
   staff_ids as (
     select distinct x as id from unnest(p_lines) as l cross join lateral unnest(l.eligible_staff_ids) as x
@@ -426,8 +434,9 @@ as $$
   where x.duration is not null;
 $$;
 
--- The first free start of a set of lines, looking at today first and then a
--- week at a time up to the horizon, stopping at the first.
+-- The first free start of a set of lines, looking at today first, then the
+-- next two days and then a week at a time up to the horizon, stopping at
+-- the first.
 create function private.first_free_slot(p_establishment_id uuid, p_lines private.booking_line[], p_now timestamptz)
 returns timestamptz
 language plpgsql
@@ -462,8 +471,10 @@ begin
     if v_found is not null then
       return v_found;
     end if;
+    -- Today, then the next two days, then a week at a time: in the evening
+    -- today is usually over and tomorrow usually has a time.
     v_from := v_to + 1;
-    v_to := v_from + 6;
+    v_to := v_from + case when v_from = v_today + 1 then 1 else 6 end;
   end loop;
   return null;
 end;
