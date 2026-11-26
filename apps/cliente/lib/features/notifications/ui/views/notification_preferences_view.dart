@@ -176,12 +176,40 @@ class NotificationPreferencesContent extends StatelessWidget {
         section(l10n.preferencesSectionChannels),
         if (channels case final on?)
           // With the real agenda the channels are not chosen yet (P8): one
-          // line says the ones that are on.
+          // sentence, whole on any text size, says the ones that are on.
           HListGroup(
             children: [
-              HSettingsRow(
-                title: l10n.preferencesChannelsOn(channelsPhrase(l10n, on)),
-                locked: true,
+              Padding(
+                padding: const EdgeInsets.all(HoreliaSpacing.s16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: HoreliaSpacing.s12,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: HoreliaSpacing.onFirstLine(
+                          HoreliaSizes.iconSm,
+                          HoreliaTextStyles.body,
+                        ),
+                      ),
+                      child: ExcludeSemantics(
+                        child: Icon(
+                          HoreliaIcons.notification,
+                          size: HoreliaSizes.iconSm,
+                          color: colors.muted,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        l10n.preferencesChannelsOn(channelsPhrase(l10n, on)),
+                        style: HoreliaTextStyles.body.copyWith(
+                          color: colors.ink,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           )
