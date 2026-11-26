@@ -16,8 +16,8 @@ const int listRows = 300;
 /// Writes the template `catalogo-horelia.xlsx` (`template`) or a filled
 /// sheet ([rows] by sheet name, each row by column key, for the examples
 /// of the tests): the data sheets with their headers, the authorization
-/// statement above "Equipe" and "Fotos", the dropdown lists, the "Listas"
-/// sheet with the taxonomy and the "Como preencher" sheet.
+/// statement above the sheets that cite photos, the dropdown lists, the
+/// "Listas" sheet with the taxonomy and the "Como preencher" sheet.
 List<int> writeCatalogWorkbook({
   Map<String, List<Map<String, Object?>>> rows = const {},
 }) {
@@ -118,10 +118,10 @@ void _writeHelp(xl.Sheet sheet, xl.CellStyle bold) {
       'Fotos: JPEG, PNG ou WebP de até 15 MB, numa pasta, com os nomes que a '
       'planilha cita. HEIC não: mande pelo WhatsApp, que chega em JPEG.';
   const statement =
-      'Declaração das fotos de pessoas '
-      '(versão $authorizationStatementVersion): '
-      '$authorizationStatement O sim em autorizacao_foto e autorizacao é a '
-      'declaração da dona.';
+      'Declaração das fotos (versão $authorizationStatementVersion): '
+      '$authorizationStatement Toda foto publicada precisa dela: o sim em '
+      'autorizacao_logo, autorizacao_capa, autorizacao_foto e autorizacao é '
+      'a declaração da dona.';
   line([columns]);
   line([photos]);
   line([statement]);

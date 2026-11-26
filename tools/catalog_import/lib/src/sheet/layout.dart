@@ -58,7 +58,8 @@ class SheetSpec {
   /// The column whose header marks the header row.
   final String marker;
 
-  /// Whether the authorization statement goes above the header (Q8a).
+  /// Whether the authorization statement goes above the header (Q8a): every
+  /// sheet that cites a photo (owner's decision of 26/11/2026).
   final bool statement;
 
   /// The column with [key].
@@ -78,6 +79,7 @@ const salonSheet = SheetSpec(
   'Salão',
   purpose: 'os dados do salão, uma linha por salão',
   marker: 'endereco_web',
+  statement: true,
   [
     ColumnSpec(
       'endereco_web',
@@ -136,8 +138,18 @@ const salonSheet = SheetSpec(
       choices: _yesNo,
     ),
     ColumnSpec('logo', 'o nome do arquivo do logo na pasta de fotos'),
+    ColumnSpec(
+      'autorizacao_logo',
+      'sim: a declaração acima vale para o logo',
+      choices: _yesNo,
+    ),
     ColumnSpec('capa', 'o nome do arquivo da capa na pasta de fotos'),
     ColumnSpec('descricao_capa', 'o que a capa mostra, para leitor de tela'),
+    ColumnSpec(
+      'autorizacao_capa',
+      'sim: a declaração acima vale para a capa',
+      choices: _yesNo,
+    ),
     ColumnSpec(
       'ordem_categorias',
       'os nomes das categorias na ordem do salão, separados por vírgula',
@@ -193,6 +205,7 @@ const servicesSheet = SheetSpec(
   'Serviços',
   purpose: 'os serviços; a ordem das linhas é a ordem dentro de cada categoria',
   marker: 'codigo',
+  statement: true,
   [
     _salonColumn,
     ColumnSpec(
@@ -231,6 +244,11 @@ const servicesSheet = SheetSpec(
     ),
     ColumnSpec('foto', 'o nome do arquivo da foto do serviço'),
     ColumnSpec('descricao_foto', 'o que a foto mostra, para leitor de tela'),
+    ColumnSpec(
+      'autorizacao_foto',
+      'sim: a declaração acima vale para a foto do serviço',
+      choices: _yesNo,
+    ),
     ColumnSpec(
       'situacao',
       'ativo ou pausado (vazio: ativo)',
@@ -335,7 +353,7 @@ const photosSheet = SheetSpec(
     ColumnSpec('rotulo', 'no portfólio, até 16 letras (Antes e depois)'),
     ColumnSpec(
       'autorizacao',
-      'no portfólio, sim: a declaração acima vale para a foto',
+      'sim: a declaração acima vale para a foto (galeria e portfólio)',
       choices: _yesNo,
     ),
   ],

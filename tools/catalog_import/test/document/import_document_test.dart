@@ -38,11 +38,14 @@ void main() {
     expect(est['id'], plan.establishmentId);
     expect(est['slug'], 'exemplo-bela-flor');
     expect(est['owner_email'], 'dona.belaflor@example.com');
-    expect(est['source'], {'sheet': 'Salão', 'row': 2});
+    // The statement takes row 1 of every sheet that cites photos.
+    expect(est['source'], {'sheet': 'Salão', 'row': 3});
     expect(
       (est['cover']! as Map)['path'],
       startsWith('${plan.establishmentId}/brand/'),
     );
+    // Every photo carries the declaration (owner's decision of 26/11/2026).
+    expect((est['cover']! as Map)['authorization'], isTrue);
     expect(est.containsKey('logo'), isFalse);
     // Cover, 4 service photos, 3 staff photos, 6 gallery and portfolio.
     expect(plan.photoCount, 14);
@@ -65,6 +68,10 @@ void main() {
       'price_cents': 18000,
     });
     expect((progressiva['photo'] as Map)['path'], contains('/services/'));
+    expect((progressiva['photo'] as Map)['authorization'], isTrue);
+    final gallery = (doc['photos']! as List).first as Map;
+    expect(gallery['kind'], 'gallery');
+    expect(gallery['authorization'], isTrue);
     final ana = (doc['staff']! as List).first as Map;
     expect(ana['is_owner'], isTrue);
     expect(ana['authorization'], isTrue);

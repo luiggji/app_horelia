@@ -48,8 +48,10 @@ arquivos que ficaram para trás.
   vale `email_da_dona`), em qualquer ordem. Linha vazia é pulada. Preço `120,00`,
   `R$ 1.200,50` ou número; duração `90`, `1h30`, `1h`; hora `9:00`, `09:00` ou `9h`; data
   `25/12/2026`, `2026-12-25` ou célula de data.
-- As abas "Equipe" e "Fotos" trazem no topo a declaração de autorização (versão `2026-11`);
-  o cabeçalho fica na linha 2.
+- As abas que citam fotos ("Salão", "Serviços", "Equipe" e "Fotos") trazem no topo a
+  declaração de autorização (versão `2026-11`); o cabeçalho fica na linha 2. Toda foto
+  publicada precisa do `sim` na coluna da declaração (`autorizacao_logo`,
+  `autorizacao_capa`, `autorizacao_foto` ou `autorizacao`; decisão do dono em 26/11/2026).
 - Fotos: JPEG, PNG ou WebP de até 15 MB, com os nomes que a planilha cita, numa pasta só
   (nome com pasta, como `../x.jpg`, é recusado). HEIC é recusado com a orientação. A
   ferramenta aplica a orientação, tira todos os metadados (a localização do celular não vai

@@ -134,7 +134,7 @@ void main() {
     final read = readFixture('demonstracao-com-erros.xlsx');
     expect(read.issues.map((i) => i.describe()), [
       'Horários, linha 24, coluna fecha: invalid_time_range',
-      'Serviços, linha 4, coluna preco: price_required',
+      'Serviços, linha 5, coluna preco: price_required',
     ]);
   });
 
@@ -289,6 +289,56 @@ void main() {
         'Fotos, linha 2, coluna titulo: title_required',
         'Fotos, linha 2, coluna autorizacao: photo_authorization_required',
         'Fotos, linha 3, coluna salao: unknown_salon',
+      ]);
+    });
+
+    test('every photo needs the declaration (owner, 26/11/2026)', () {
+      final read = SheetReader().read(
+        Workbook.decode(
+          rawWorkbook({
+            'Salão': [
+              ['endereco_web', 'email_da_dona', 'nome', 'tipo', 'logo', 'capa'],
+              ['um-salao', 'a@b.test', 'Um', 'salão', 'logo.jpg', 'capa.jpg'],
+            ],
+            'Serviços': [
+              [
+                'codigo',
+                'categoria',
+                'tipo',
+                'nome',
+                'modo_preco',
+                'preco',
+                'duracao',
+                'foto',
+                'autorizacao_foto',
+              ],
+              ['S1', 'Cabelo', 'Corte', 'Corte', 'fixo', '50', '30', 's.jpg'],
+              [
+                'S2',
+                'Cabelo',
+                'Corte',
+                'Corte 2',
+                'fixo',
+                '50',
+                '30',
+                't.jpg',
+                'sim',
+              ],
+            ],
+            'Fotos': [
+              ['codigo', 'tipo', 'arquivo', 'autorizacao'],
+              ['F1', 'galeria', 'g.jpg'],
+              ['F2', 'galeria', 'h.jpg', 'sim'],
+            ],
+          }),
+          headerMarkers: headerMarkers,
+        ),
+      );
+      expect(read.issues.map((i) => i.describe()), [
+        'Salão, linha 2, coluna autorizacao_logo: $_authorization',
+        'Salão, linha 2, coluna autorizacao_capa: $_authorization',
+        'Serviços, linha 2, coluna autorizacao_foto: $_authorization',
+        'Fotos, linha 2, coluna autorizacao: $_authorization',
       ]);
     });
 

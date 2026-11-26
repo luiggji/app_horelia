@@ -214,16 +214,32 @@ class SheetReader {
       }
       final logo = readText(row['logo']);
       final cover = readText(row['capa']);
+      final logoAuthorized = _authorized(spec, row, 'autorizacao_logo', logo);
+      final coverAuthorized = _authorized(spec, row, 'autorizacao_capa', cover);
       _salons[slug] = SalonSheet(
         Source(spec.name, row.number),
         establishment: establishment,
         nicheOrder: order,
-        logo: logo == null ? null : PhotoRef(logo),
+        logo: logo == null ? null : PhotoRef(logo, authorized: logoAuthorized),
         cover: cover == null
             ? null
-            : PhotoRef(cover, description: readText(row['descricao_capa'])),
+            : PhotoRef(
+                cover,
+                description: readText(row['descricao_capa']),
+                authorized: coverAuthorized,
+              ),
       );
     }
+  }
+
+  /// The declaration of [column] for [photo] (FR-035): every photo the
+  /// sheet cites needs the yes (owner's decision of 26/11/2026).
+  bool _authorized(SheetSpec spec, SheetRow row, String column, String? photo) {
+    final authorized = _cell(spec, row, column, readYesNo) ?? false;
+    if (photo != null && !authorized) {
+      _issue(spec, row, column, 'photo_authorization_required');
+    }
+    return authorized;
   }
 
   List<String> _cellList(
@@ -284,6 +300,8 @@ class SheetReader {
       'situacao',
       (c) => readChoice(c, serviceStatuses, 'invalid_status'),
     );
+    final photo = readText(row['foto']);
+    final photoAuthorized = _authorized(spec, row, 'autorizacao_foto', photo);
     if (key == null || niche == null || type == null || name == null) return;
     if (salon.services.any((s) => s.key == key)) {
       _issue(spec, row, 'codigo', 'duplicate_code');
@@ -328,11 +346,12 @@ class SheetReader {
           'options_title': readText(row['pergunta_opcoes']),
           'status': status ?? 'active',
         },
-        photo: readText(row['foto']) == null
+        photo: photo == null
             ? null
             : PhotoRef(
-                readText(row['foto'])!,
+                photo,
                 description: readText(row['descricao_foto']),
+                authorized: photoAuthorized,
               ),
       ),
     );
@@ -574,9 +593,10 @@ class SheetReader {
         _issue(spec, row, 'servico', 'portfolio_service_not_done');
       }
       if (title == null) _issue(spec, row, 'titulo', 'title_required');
-      if (!authorized) {
-        _issue(spec, row, 'autorizacao', 'photo_authorization_required');
-      }
+    }
+    // Gallery and portfolio alike (owner's decision of 26/11/2026).
+    if (!authorized) {
+      _issue(spec, row, 'autorizacao', 'photo_authorization_required');
     }
     salon.photos.add(
       PhotoSheet(

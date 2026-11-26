@@ -80,8 +80,9 @@ class Workbook {
 
   /// Reads an `.xlsx` file. For each sheet, the header row is the first of
   /// the top five rows that has [headerMarkers] of that sheet (by default
-  /// any of them): the "Equipe" and "Fotos" sheets have the authorization
-  /// statement above the header.
+  /// any of them): the sheets that cite photos ("Salão", "Serviços",
+  /// "Equipe" and "Fotos") have the authorization statement above the
+  /// header.
   factory Workbook.decode(
     List<int> bytes, {
     Map<String, String> headerMarkers = const {},

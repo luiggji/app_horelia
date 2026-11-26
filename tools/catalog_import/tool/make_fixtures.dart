@@ -58,6 +58,7 @@ Rows demonstration() => {
       'comodidades': 'wi-fi, café, acessível',
       'pagamentos': 'pix, cartão, dinheiro',
       'capa': 'capa-studio-bela-flor.jpg',
+      'autorizacao_capa': 'sim',
       'descricao_capa': 'A recepção do Studio Bela Flor',
       'ordem_categorias': 'Cabelo, Unhas, Sobrancelhas',
     },
@@ -84,6 +85,7 @@ Rows demonstration() => {
       'pagamentos': 'pix; dinheiro',
       'vai_ate_a_cliente': 'sim',
       'capa': 'lugar-espaco-dalia.jpg',
+      'autorizacao_capa': 'sim',
       'descricao_capa': 'Maca e toalhas do Espaço Dália',
     },
     {
@@ -107,6 +109,7 @@ Rows demonstration() => {
       'cor': '#8E4A9E',
       'frase': 'Olhar de quem se cuida',
       'capa': 'lugar-atelie-iris.jpg',
+      'autorizacao_capa': 'sim',
     },
   ],
   'Horários': [
@@ -184,6 +187,7 @@ Rows demonstration() => {
       'preco': '60,00',
       'duracao': '45',
       'foto': 'servico-escova-modelada.jpg',
+      'autorizacao_foto': 'sim',
       'descricao_foto': 'Cabelo com escova modelada',
     },
     {
@@ -199,6 +203,7 @@ Rows demonstration() => {
       'antes_de_vir': 'Venha com o cabelo lavado há dois dias.',
       'manutencao_dias': 90,
       'foto': 'servico-progressiva.jpg',
+      'autorizacao_foto': 'sim',
     },
     {
       'salao': _bela,
@@ -221,6 +226,7 @@ Rows demonstration() => {
       'preco': r'R$ 85,00',
       'duracao': '1h15',
       'foto': 'servico-manicure.jpg',
+      'autorizacao_foto': 'sim',
     },
     {
       'salao': _bela,
@@ -232,6 +238,7 @@ Rows demonstration() => {
       'preco': '160',
       'duracao': '2h',
       'foto': 'servico-alongamento.jpg',
+      'autorizacao_foto': 'sim',
     },
     {
       'salao': _bela,
@@ -443,6 +450,7 @@ Rows demonstration() => {
       'codigo': 'F01',
       'tipo': 'galeria',
       'arquivo': 'espaco-bela-flor-1.jpg',
+      'autorizacao': 'sim',
       'descricao': 'As cadeiras do salão',
     },
     {
@@ -450,12 +458,14 @@ Rows demonstration() => {
       'codigo': 'F02',
       'tipo': 'galeria',
       'arquivo': 'espaco-bela-flor-2.jpg',
+      'autorizacao': 'sim',
     },
     {
       'salao': _bela,
       'codigo': 'F03',
       'tipo': 'galeria',
       'arquivo': 'espaco-bela-flor-3.jpg',
+      'autorizacao': 'sim',
     },
     {
       'salao': _bela,
@@ -493,12 +503,14 @@ Rows demonstration() => {
       'codigo': 'F01',
       'tipo': 'galeria',
       'arquivo': 'nicho-estetica.jpg',
+      'autorizacao': 'sim',
     },
     {
       'salao': _dalia,
       'codigo': 'F02',
       'tipo': 'galeria',
       'arquivo': 'nicho-massagem.jpg',
+      'autorizacao': 'sim',
     },
   ],
 };
@@ -542,6 +554,7 @@ Rows withErrors() {
     'codigo': 'F01',
     'tipo': 'galeria',
     'arquivo': 'nao-existe.jpg',
+    'autorizacao': 'sim',
   });
   return rows;
 }

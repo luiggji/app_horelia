@@ -50,7 +50,7 @@ void main() {
     expect(terminal.warnings, [
       '3 erro(s); nada foi enviado:',
       '  - Horários, linha 24, coluna fecha: invalid_time_range',
-      '  - Serviços, linha 4, coluna preco: price_required',
+      '  - Serviços, linha 5, coluna preco: price_required',
       '  - Fotos, linha 11, coluna arquivo: photo_not_found',
     ]);
   });

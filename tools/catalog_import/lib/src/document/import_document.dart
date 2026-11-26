@@ -185,8 +185,16 @@ class DocumentBuilder {
         'id': establishmentId,
         ...salon.establishment,
         'niche_order': salon.nicheOrder,
-        if (salon.logo != null) 'logo': photo(salon.logo!, 'logo', 'brand'),
-        if (salon.cover != null) 'cover': photo(salon.cover!, 'cover', 'brand'),
+        if (salon.logo != null)
+          'logo': {
+            ...photo(salon.logo!, 'logo', 'brand'),
+            'authorization': salon.logo!.authorized,
+          },
+        if (salon.cover != null)
+          'cover': {
+            ...photo(salon.cover!, 'cover', 'brand'),
+            'authorization': salon.cover!.authorized,
+          },
         'source': salon.source.toJson(),
       },
       'business_hours': hours(salon.businessHours),
@@ -213,7 +221,10 @@ class DocumentBuilder {
             'variants': [for (final v in s.variants) item(v)],
             'addons': [for (final a in s.addons) item(a)],
             if (s.photo != null)
-              'photo': photo(s.photo!, 'service:${s.key}', 'services'),
+              'photo': {
+                ...photo(s.photo!, 'service:${s.key}', 'services'),
+                'authorization': s.photo!.authorized,
+              },
             'source': s.source.toJson(),
           },
       ],
