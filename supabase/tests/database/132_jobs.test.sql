@@ -23,8 +23,15 @@ select tests.add_appointment('13200000-0000-4000-8000-000000000003', tests.ref('
   tests.add_appointment('13200000-0000-4000-8000-000000000003', tests.ref('132a0000-0000-4000-8000-00000000000a', 'juliana'),
   pg_temp.at('23:00'), pg_temp.at('00:30', 1)) as late_one;
 
-select is(private.auto_close_appointments(pg_temp.at('23:59', 1)), 0, 'nothing closes during the day after the end');
-select is(private.auto_close_appointments(pg_temp.at('00:01', 2)), 1, 'at the midnight of the second day, the one that ended closes (Q4)');
+-- The seed of the local database may have open times of its own: the
+-- checks look at the appointments of this file.
+create function pg_temp.open_count() returns int language sql as $$
+  select count(*)::int from public.appointments
+  where id in ((select day_one from ap), (select late_one from ap)) and status in ('confirmed', 'attendance_confirmed') $$;
+select private.auto_close_appointments(pg_temp.at('23:59', 1));
+select is(pg_temp.open_count(), 2, 'nothing closes during the day after the end');
+select private.auto_close_appointments(pg_temp.at('00:01', 2));
+select is(pg_temp.open_count(), 1, 'at the midnight of the second day, the one that ended closes (Q4)');
 select results_eq(
   $$ select status::text, closed_automatically from public.appointments where id = (select day_one from ap) $$,
   $$ values ('completed', true) $$,
@@ -40,7 +47,8 @@ select is(
   'confirmed',
   'the one that ended after midnight counts by the day it ended: still open'
 );
-select is(private.auto_close_appointments(pg_temp.at('00:01', 3)), 1, 'and closes a day later');
+select private.auto_close_appointments(pg_temp.at('00:01', 3));
+select is(pg_temp.open_count(), 0, 'and closes a day later');
 select is(
   (select count(*)::int from public.agenda_blocks where appointment_id = (select day_one from ap) and active),
   1,
@@ -55,13 +63,14 @@ select tests.add_appointment('13200000-0000-4000-8000-000000000003', tests.ref('
   pg_temp.at('10:00', 7, 'America/New_York')) as ny;
 select private.auto_close_appointments(pg_temp.at('21:07', 7));
 select results_eq(
-  $$ select establishment_id, status::text from public.notifications where kind = 'establishment_unclosed_summary' $$,
+  $$ select establishment_id, status::text from public.notifications where kind = 'establishment_unclosed_summary'
+     and establishment_id in ('132a0000-0000-4000-8000-00000000000a', '132a0000-0000-4000-8000-00000000000b') $$,
   $$ values ('132a0000-0000-4000-8000-00000000000a'::uuid, 'delivered') $$,
   'at 21h in Sao Paulo, only the salon of Sao Paulo gets what was left open'
 );
 select ok(
   (select body like '1 horário(s) de %ficaram sem "concluído" ou "faltou". Serão concluídos sozinhos à meia-noite de %'
-   from public.notifications where kind = 'establishment_unclosed_summary'),
+   from public.notifications where kind = 'establishment_unclosed_summary' and establishment_id = '132a0000-0000-4000-8000-00000000000a'),
   'with how many, which day and when they close by themselves'
 );
 select private.auto_close_appointments(pg_temp.at('21:07', 7, 'America/New_York'));
@@ -76,7 +85,10 @@ select is(
 insert into public.notification_deliveries (notification_id, establishment_id, channel, created_at)
 select n.id, n.establishment_id, 'email', now() - interval '91 days'
 from public.notifications n limit 1;
-select is(private.purge_notification_deliveries(now()), 1, 'deliveries older than 90 days are removed');
+create temp table purged on commit drop as select private.purge_notification_deliveries(now()) as n;
+select ok((select n from purged) >= 1
+  and not exists (select 1 from public.notification_deliveries where created_at < now() - interval '90 days'),
+  'deliveries older than 90 days are removed');
 
 -- The jobs.
 select results_eq(

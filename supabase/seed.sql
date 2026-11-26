@@ -269,3 +269,76 @@ values
     '2026-12-28 00:00-03', '2027-01-03 00:00-03', true, 'Férias', '5eed0000-0000-4000-8000-000000000001'),
   ('5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f103', 'block',
     '2026-12-04 13:00-03', '2026-12-04 19:00-03', false, 'Curso', '5eed0000-0000-4000-8000-000000000001');
+
+-- ---------------------------------------------------------------------------
+-- Spec 005 (agenda): a client who signs in with the e-mail code
+-- (cliente.local@horelia.test, in Mailpit), with the complete sign-up, an
+-- appointment with Ana at Bela Flor inside the deadline (in 5 days) and one
+-- outside it (tomorrow morning), and an entry of the waitlist. The rules of
+-- the agenda are born with each salon (the defaults of Q8). Written as
+-- postgres, relative to the day of the reset; the notices and the blocks are
+-- written by the triggers, as in the app.
+-- ---------------------------------------------------------------------------
+
+insert into auth.users (
+  id, instance_id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current,
+  phone_change, phone_change_token, reauthentication_token
+)
+values
+  ('5eed0005-0000-4000-8000-000000000001', '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'cliente.local@horelia.test', now(),
+    '{"provider": "email", "providers": ["email"]}', '{"full_name": "Cliente Local"}', now(), now(),
+    '', '', '', '', '', '', '', '');
+update public.profiles set full_name = 'Cliente Local', phone_e164 = '+5543900000099'
+where id = '5eed0005-0000-4000-8000-000000000001';
+
+do $$
+declare
+  v_salon uuid := '5eed0000-0000-4000-8000-0000000000e1';
+  v_staff uuid := '5eed0004-0000-4000-8000-00000000f101';
+  v_service public.services;
+  v_client uuid;
+  v_starts timestamptz;
+  v_appointment uuid;
+  v_item uuid;
+  v_day date;
+begin
+  select * into v_service from public.services where id = '5eed0004-0000-4000-8000-000000000101';
+  insert into public.clients (establishment_id, profile_id) values (v_salon, '5eed0005-0000-4000-8000-000000000001')
+  returning id into v_client;
+  foreach v_starts in array array[
+    -- in 5 days at 10h, and tomorrow at 10h (inside the 24 h of the deadline
+    -- when the reset runs in the afternoon)
+    private.local_instant(private.local_date(now(), 'America/Sao_Paulo') + 5, '10:00', 'America/Sao_Paulo'),
+    private.local_instant(private.local_date(now(), 'America/Sao_Paulo') + 1, '10:00', 'America/Sao_Paulo')
+  ] loop
+    -- Skip a Sunday (closed).
+    if extract(isodow from v_starts at time zone 'America/Sao_Paulo') = 7 then
+      v_starts := v_starts + interval '1 day';
+    end if;
+    v_appointment := gen_random_uuid();
+    v_item := gen_random_uuid();
+    insert into public.appointments (id, establishment_id, client_id, client_profile_id, starts_at, ends_at,
+      total_cents, note, cancel_notice_hours, late_tolerance_minutes, request_id)
+    values (v_appointment, v_salon, v_client, '5eed0005-0000-4000-8000-000000000001', v_starts,
+      v_starts + make_interval(mins => coalesce(v_service.duration_minutes, 60)), coalesce(v_service.price_cents, 0),
+      'Recado de teste', 24, 15, gen_random_uuid());
+    insert into public.appointment_items (id, establishment_id, appointment_id, position, service_id, service_name,
+      price_mode, price_cents, duration_minutes, buffer_after_minutes, staff_member_id, starts_at, ends_at)
+    values (v_item, v_salon, v_appointment, 1, v_service.id, v_service.name, v_service.price_mode, v_service.price_cents,
+      coalesce(v_service.duration_minutes, 60), v_service.buffer_after_minutes, v_staff, v_starts,
+      v_starts + make_interval(mins => coalesce(v_service.duration_minutes, 60)));
+    perform private.write_appointment_blocks(v_appointment);
+  end loop;
+
+  v_day := private.local_date(now(), 'America/Sao_Paulo') + 3;
+  if extract(isodow from v_day) = 7 then
+    v_day := v_day + 1;
+  end if;
+  insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
+  values (v_salon, '5eed0005-0000-4000-8000-000000000001', v_day, '{afternoon}',
+    jsonb_build_array(jsonb_build_object('service_id', v_service.id, 'staff_member_id', v_staff)));
+end;
+$$;
