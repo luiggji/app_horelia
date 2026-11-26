@@ -753,6 +753,106 @@ void main() {
       expect(find.text('09:00 às 19:00'), findsNothing);
     });
 
+    group('with the shapes of the real catalog (spec 004)', () {
+      void place(Place value) =>
+          when(() => viewModel.state)
+              .thenReturn(PlaceState.success(place: value));
+
+      testWidgets('without her location, no distance anywhere (Q10a)', (
+        tester,
+      ) async {
+        place(belaFlor.copyWith(distanceMeters: null, rating: null));
+        await pump(tester, tab: PlaceTab.about);
+
+        expect(find.textContaining('de você'), findsNothing);
+        expect(find.byType(HRatingLine), findsNothing);
+        expect(find.text('Centro'), findsOneWidget);
+      });
+
+      testWidgets('who only goes to the client has no street and no way '
+          'there (FR-047)', (tester) async {
+        place(
+          belaFlor.copyWith(
+            goesToClient: true,
+            address: belaFlor.address.copyWith(
+              street: null,
+              city: 'Santo Antônio da Platina',
+            ),
+          ),
+        );
+        await pump(tester, tab: PlaceTab.about);
+
+        expect(find.text('Rua das Flores, 120'), findsNothing);
+        expect(find.text('Centro'), findsOneWidget);
+        expect(
+          find.text('Santo Antônio da Platina · a 450 m de você'),
+          findsOneWidget,
+        );
+        expect(find.text('Também atende a domicílio'), findsOneWidget);
+        expect(find.text('Como chegar'), findsNothing);
+      });
+
+      testWidgets('without a phrase, the text of the salon stands alone', (
+        tester,
+      ) async {
+        place(
+          belaFlor.copyWith(
+            identity: belaFlor.identity.copyWith(tagline: null),
+          ),
+        );
+        await pump(tester, tab: PlaceTab.about);
+
+        expect(find.text('Beleza com calma, do seu jeito.'), findsNothing);
+        expect(find.byType(HSalonPhrase), findsNothing);
+        expect(find.text('Um salão acolhedor no centro.'), findsOneWidget);
+      });
+
+      testWidgets('a lunch break shows both stretches, and lunch is closed', (
+        tester,
+      ) async {
+        place(
+          belaFlor.copyWith(
+            weekHours: [
+              for (var day = 1; day <= 7; day++)
+                DayHours(
+                  weekday: day,
+                  ranges: const [
+                    OpenRange(start: 9 * 60, end: 12 * 60),
+                    OpenRange(start: 13 * 60, end: 18 * 60),
+                  ],
+                ),
+            ],
+          ),
+        );
+        // 12:30 of Friday 20/11 in São Paulo.
+        await pump(
+          tester,
+          tab: PlaceTab.about,
+          clock: FixedClock(DateTime.utc(2026, 11, 20, 15, 30)),
+        );
+
+        expect(find.text('09:00 às 12:00 e 13:00 às 18:00'), findsOneWidget);
+        expect(find.widgetWithText(HTag, 'Fechado'), findsOneWidget);
+        expect(find.textContaining('abre hoje às 13:00'), findsOneWidget);
+      });
+
+      testWidgets('a holiday closes today, whatever the week says', (
+        tester,
+      ) async {
+        place(belaFlor.copyWith(closedDays: [DateTime.utc(2026, 11, 20)]));
+        // 10:00 of Friday 20/11 in São Paulo.
+        await pump(
+          tester,
+          tab: PlaceTab.about,
+          clock: FixedClock(DateTime.utc(2026, 11, 20, 13)),
+        );
+
+        expect(find.widgetWithText(HTag, 'Fechado'), findsOneWidget);
+        expect(find.text('09:00 às 19:00'), findsNothing);
+        expect(find.textContaining('abre amanhã às 09:00'), findsOneWidget);
+      });
+    });
+
     testWidgets('the contact is a discreet link, off in the demonstration', (
       tester,
     ) async {

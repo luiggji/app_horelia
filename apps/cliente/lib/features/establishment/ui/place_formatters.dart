@@ -23,14 +23,18 @@ String formatServicePrice(AppLocalizations l10n, Service service) =>
 String? servicePricePrefix(AppLocalizations l10n, Service service) =>
     service.priceMode == PriceMode.from ? l10n.servicePriceFrom : null;
 
-/// "09:00 às 19:00", or "Fechado" for a day without hours.
+/// "09:00 às 19:00", "09:00 às 12:00 e 13:00 às 18:00" with a break, or
+/// "Fechado" for a day without hours.
 String formatDayHours(AppLocalizations l10n, DayHours? hours) =>
     hours == null || hours.isClosed
     ? l10n.placeClosed
-    : l10n.aboutHoursRange(
-        formatMinutesOfDay(hours.opensAt!),
-        formatMinutesOfDay(hours.closesAt!),
-      );
+    : formatList([
+        for (final range in hours.ranges)
+          l10n.aboutHoursRange(
+            formatMinutesOfDay(range.start),
+            formatMinutesOfDay(range.end),
+          ),
+      ], l10n.listAnd);
 
 /// What comes after "Aberto" or "Fechado": "fecha às 19:00", "abre amanhã
 /// às 09:00". Null when the place has no opening hours at all.

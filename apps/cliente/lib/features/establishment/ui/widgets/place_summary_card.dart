@@ -29,7 +29,7 @@ class PlaceSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final niches = place.nicheNames.join(' · ');
-    final distance = formatDistance(l10n, place.distanceMeters);
+    final distance = formatDistanceOrNull(l10n, place.distanceMeters);
     final rating = place.rating;
     final slot = place.nextFreeSlot;
     final favorite = HFavoriteButton(
@@ -49,10 +49,13 @@ class PlaceSummaryCard extends StatelessWidget {
       return HPlaceCard.compact(
         image: image,
         name: place.name,
-        details: niches,
+        // Without a rating the distance goes with the types of service.
+        details: ratingText == null ? joinDetails([niches, distance]) : niches,
         rating: ratingText,
-        reviewCount: '(${place.reviewCount}) · $distance',
-        ratingLabel: ratingLabel == null ? null : '$ratingLabel, $distance',
+        reviewCount: joinDetails(['(${place.reviewCount})', distance]),
+        ratingLabel: ratingLabel == null
+            ? null
+            : [ratingLabel, ?distance].join(', '),
         nextSlot: slot == null
             ? null
             : capitalize(formatSlot(l10n, slot, nowUtc)),
@@ -63,7 +66,7 @@ class PlaceSummaryCard extends StatelessWidget {
     return HPlaceCard(
       image: image,
       name: place.name,
-      details: '$niches · $distance',
+      details: joinDetails([niches, distance]),
       rating: ratingText,
       reviewCount: '(${place.reviewCount})',
       ratingLabel: ratingLabel,

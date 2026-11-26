@@ -230,9 +230,10 @@ class _SearchContentState extends State<SearchContent> {
                       image: imageFromRef(place.coverRef),
                       title: place.name,
                       highlight: matchedPrefixLength(place.name, query),
-                      subtitle:
-                          '${place.nicheNames.join(' · ')} · '
-                          '${formatDistance(l10n, place.distanceMeters)}',
+                      subtitle: joinDetails([
+                        ...place.nicheNames,
+                        formatDistanceOrNull(l10n, place.distanceMeters),
+                      ]),
                       chevron: true,
                       onPressed: () => unawaited(
                         PlaceRoute(slug: place.slug).push<void>(context),

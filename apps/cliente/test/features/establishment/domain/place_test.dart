@@ -91,9 +91,9 @@ void main() {
     expect(belaFlor.hoursOn(DateTime.monday)?.opensAt, 540);
     expect(belaFlor.copyWith(weekHours: const []).hoursOn(1), isNull);
     expect(
-      const DayHours(weekday: 1, opensAt: 540).isClosed,
+      const DayHours(weekday: 1).isClosed,
       isTrue,
-      reason: 'a day needs both times to be open',
+      reason: 'a day without stretches is closed',
     );
   });
 

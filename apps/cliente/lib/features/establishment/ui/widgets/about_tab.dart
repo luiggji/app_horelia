@@ -27,8 +27,9 @@ class AboutTab extends StatelessWidget {
   final Place place;
   final DateTime nowUtc;
 
-  /// Opens the map of the phone on the way to the place.
-  final VoidCallback onDirections;
+  /// Opens the map of the phone on the way to the place; null hides "Como
+  /// chegar", as for a professional who only goes to the client (FR-047).
+  final VoidCallback? onDirections;
 
   /// Opens a conversation with the place on WhatsApp.
   final VoidCallback onWhatsapp;
@@ -55,9 +56,8 @@ class AboutTab extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final accent = Color(place.identity.accentColor);
     final gallery = place.gallery;
-    final distance = l10n.placeDistanceAway(
-      formatDistance(l10n, place.distanceMeters),
-    );
+    final meters = formatDistanceOrNull(l10n, place.distanceMeters);
+    final distance = meters == null ? null : l10n.placeDistanceAway(meters);
     Widget block(String title, Widget child) => Padding(
       padding: _block,
       child: Column(
@@ -77,14 +77,26 @@ class AboutTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: HoreliaSpacing.listPadding,
-            child: HSalonPhrase(
-              phrase: place.identity.tagline,
-              text: place.about,
-              accent: accent,
+          // Without a phrase the text of the salon stands alone.
+          if (place.identity.tagline case final tagline?)
+            Padding(
+              padding: HoreliaSpacing.listPadding,
+              child: HSalonPhrase(
+                phrase: tagline,
+                text: place.about.isEmpty ? null : place.about,
+                accent: accent,
+              ),
+            )
+          else if (place.about.isNotEmpty)
+            Padding(
+              padding: HoreliaSpacing.listPadding,
+              child: Text(
+                place.about,
+                style: HoreliaTextStyles.body.copyWith(
+                  color: HoreliaColors.of(context).ink,
+                ),
+              ),
             ),
-          ),
           if (gallery.isNotEmpty) ...[
             const SizedBox(height: HoreliaSpacing.s16),
             Semantics(
@@ -290,7 +302,8 @@ class _HoursCardState extends State<_HoursCard> {
       children: [
         day(
           l10n.aboutToday(l10n.weekdayName('d${today.weekday}')),
-          place.hoursOn(today.weekday),
+          // A recess or a holiday closes the whole day.
+          place.isClosedOn(today) ? null : place.hoursOn(today.weekday),
           tag: HTag(
             label: status.isOpen ? l10n.placeOpen : l10n.placeClosed,
             tone: status.isOpen ? HTagTone.success : HTagTone.neutral,
@@ -341,7 +354,8 @@ class _HoursCardState extends State<_HoursCard> {
 }
 
 /// Where the place is: a small drawn map with its pin, the street and the
-/// way to get there.
+/// way to get there. A professional who only goes to the client shows her
+/// neighborhood and city, never a street (FR-047).
 class _AddressCard extends StatelessWidget {
   const _AddressCard({
     required this.place,
@@ -350,8 +364,19 @@ class _AddressCard extends StatelessWidget {
   });
 
   final Place place;
-  final String distance;
-  final VoidCallback onDirections;
+
+  /// "a 450 m de você"; null when her location is not known.
+  final String? distance;
+  final VoidCallback? onDirections;
+
+  /// Under the street: the neighborhood (or, without a street, the city)
+  /// and the distance, with what is known.
+  String? _secondLine(AppLocalizations l10n) {
+    final address = place.address;
+    final area = address.street == null ? address.city : address.neighborhood;
+    final line = joinDetails([area, distance]);
+    return line.isEmpty ? null : line;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -413,30 +438,37 @@ class _AddressCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Without a street (FR-047) the neighborhood leads.
                       Text(
-                        place.address.street,
+                        place.address.street ?? place.address.neighborhood,
                         style: HoreliaTextStyles.body.copyWith(
                           color: colors.ink,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      Text(
-                        l10n.aboutAddressLine(
-                          place.address.neighborhood,
-                          distance,
+                      if (_secondLine(l10n) case final line?)
+                        Text(
+                          line,
+                          style: HoreliaTextStyles.body.copyWith(
+                            color: colors.muted,
+                          ),
                         ),
-                        style: HoreliaTextStyles.body.copyWith(
-                          color: colors.muted,
+                      if (place.goesToClient)
+                        Text(
+                          l10n.aboutGoesToClient,
+                          style: HoreliaTextStyles.body.copyWith(
+                            color: colors.ink,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
-                HButton.text(
-                  label: l10n.appointmentDirections,
-                  trailingIcon: HoreliaIcons.external,
-                  onPressed: onDirections,
-                ),
+                if (onDirections case final directions?)
+                  HButton.text(
+                    label: l10n.appointmentDirections,
+                    trailingIcon: HoreliaIcons.external,
+                    onPressed: directions,
+                  ),
               ],
             ),
           ),

@@ -1649,6 +1649,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get aboutGoesToClient => 'Também atende a domicílio';
+
+  @override
   String aboutAddressLine(String neighborhood, String distance) {
     return '$neighborhood · $distance';
   }

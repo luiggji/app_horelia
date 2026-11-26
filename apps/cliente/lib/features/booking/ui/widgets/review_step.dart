@@ -173,8 +173,10 @@ class _ReviewCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${place.address.street} · '
-                        '${place.address.neighborhood}',
+                        [
+                          ?place.address.street,
+                          place.address.neighborhood,
+                        ].join(' · '),
                         style: HoreliaTextStyles.caption.copyWith(
                           color: colors.muted,
                         ),

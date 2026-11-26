@@ -19,7 +19,7 @@ final ZonedDateTime _today15 = ZonedDateTime.local(
 /// Monday to Saturday from 09:00 to 19:00, closed on Sunday.
 final List<DayHours> weekHours = [
   for (var day = DateTime.monday; day <= DateTime.saturday; day++)
-    DayHours(weekday: day, opensAt: 9 * 60, closesAt: 19 * 60),
+    DayHours.single(weekday: day, opensAt: 9 * 60, closesAt: 19 * 60),
   const DayHours(weekday: DateTime.sunday),
 ];
 

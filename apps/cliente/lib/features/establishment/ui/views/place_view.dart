@@ -319,7 +319,7 @@ class _PlaceContentState extends State<PlaceContent> {
               child: PlaceInfo(
                 place: place,
                 nowUtc: now,
-                onDirections: () => showExternalLinkNotice(context),
+                onDirections: _directions(context, place),
               ),
             ),
           ),
@@ -386,12 +386,19 @@ class _PlaceContentState extends State<PlaceContent> {
       PlaceTab.about => AboutTab(
         place: place,
         nowUtc: now,
-        onDirections: () => showExternalLinkNotice(context),
+        onDirections: _directions(context, place),
         onWhatsapp: () => showExternalLinkNotice(context),
         onInstagram: () => showExternalLinkNotice(context),
       ),
     };
   }
+
+  /// "Como chegar", or null without a street: a professional who only goes
+  /// to the client has no place to get to (FR-047).
+  VoidCallback? _directions(BuildContext context, Place place) =>
+      place.address.street == null
+      ? null
+      : () => showExternalLinkNotice(context);
 
   /// With services chosen, their summary and "Continuar" (CLI-20 seleção).
   /// Without, "Agendar" under Avaliações and Sobre; Serviços and Equipe

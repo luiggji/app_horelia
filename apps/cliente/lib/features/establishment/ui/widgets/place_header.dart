@@ -356,16 +356,18 @@ class _CoverState extends State<_Cover> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: HoreliaSpacing.s2),
-                      Text(
-                        place.identity.tagline,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: HoreliaTextStyles.body.copyWith(
-                          color: colors.white,
-                          fontWeight: FontWeight.w500,
+                      if (place.identity.tagline case final tagline?) ...[
+                        const SizedBox(height: HoreliaSpacing.s2),
+                        Text(
+                          tagline,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: HoreliaTextStyles.body.copyWith(
+                            color: colors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -392,13 +394,18 @@ class PlaceInfo extends StatelessWidget {
 
   final Place place;
   final DateTime nowUtc;
-  final VoidCallback onDirections;
+
+  /// "Como chegar"; null hides it (FR-047).
+  final VoidCallback? onDirections;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
-    final distance = formatDistance(l10n, place.distanceMeters);
+    final distance = formatDistanceOrNull(l10n, place.distanceMeters);
+    final distanceAway = distance == null
+        ? null
+        : l10n.placeDistanceAway(distance);
     final rating = place.rating == null ? null : formatRating(place.rating!);
     final status = place.openStatus(nowUtc);
     final change = formatStatusChange(l10n, status, nowUtc);
@@ -413,16 +420,24 @@ class PlaceInfo extends StatelessWidget {
             style: HoreliaTextStyles.body.copyWith(color: colors.muted),
           ),
           const SizedBox(height: HoreliaSpacing.s6),
-          HRatingLine(
-            rating: rating,
-            detail: rating == null
-                ? distance
-                : '${l10n.placeReviewCount(place.reviewCount)} · $distance',
-            semanticLabel: rating == null
-                ? l10n.placeDistanceAway(distance)
-                : '${l10n.placeRatingLabel(rating, place.reviewCount)}, '
-                      '${l10n.placeDistanceAway(distance)}',
-          ),
+          // Without a rating and without her location there is nothing to
+          // tell on this line (Q10a).
+          if (rating != null || distance != null)
+            HRatingLine(
+              rating: rating,
+              detail: rating == null
+                  ? distance
+                  : joinDetails([
+                      l10n.placeReviewCount(place.reviewCount),
+                      distance,
+                    ]),
+              semanticLabel: rating == null
+                  ? distanceAway
+                  : [
+                      l10n.placeRatingLabel(rating, place.reviewCount),
+                      ?distanceAway,
+                    ].join(', '),
+            ),
           // The way there sits at the end of the line, or under the status
           // when the two do not fit side by side (large text).
           Wrap(
@@ -465,11 +480,12 @@ class PlaceInfo extends StatelessWidget {
                   ),
                 ],
               ),
-              HButton.text(
-                label: l10n.appointmentDirections,
-                trailingIcon: HoreliaIcons.external,
-                onPressed: onDirections,
-              ),
+              if (onDirections case final directions?)
+                HButton.text(
+                  label: l10n.appointmentDirections,
+                  trailingIcon: HoreliaIcons.external,
+                  onPressed: directions,
+                ),
             ],
           ),
         ],

@@ -17,9 +17,10 @@ mixin _$PlaceSummary {
 
  String get id;/// The address of its profile: `/places/<slug>`.
  String get slug; String get name;/// The types of service it offers, in the order shown on the card.
- List<String> get nicheNames;/// How far it is from the client, in meters.
- int get distanceMeters; double get latitude; double get longitude;/// Where its cover photo is: an asset path or a URL.
- String get coverRef; int get reviewCount;/// From 1 to 5; null while it has no reviews.
+ List<String> get nicheNames; double get latitude; double get longitude;/// Where its cover photo is: an asset path or a URL.
+ String get coverRef; int get reviewCount;/// How far it is from the client, in meters; null when her location is
+/// not known (Q10a).
+ int? get distanceMeters;/// From 1 to 5; null while it has no reviews.
  double? get rating;/// The next time it can attend, in its own time zone; null when the
 /// agenda is full or closed.
  ZonedDateTime? get nextFreeSlot;/// Saved by this client.
@@ -35,20 +36,20 @@ $PlaceSummaryCopyWith<PlaceSummary> get copyWith => _$PlaceSummaryCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as PlaceSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaceSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.nicheNames, _this.nicheNames)&&(identical(other.distanceMeters, _this.distanceMeters) || other.distanceMeters == _this.distanceMeters)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.coverRef, _this.coverRef) || other.coverRef == _this.coverRef)&&(identical(other.reviewCount, _this.reviewCount) || other.reviewCount == _this.reviewCount)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.nextFreeSlot, _this.nextFreeSlot) || other.nextFreeSlot == _this.nextFreeSlot)&&(identical(other.isFavorite, _this.isFavorite) || other.isFavorite == _this.isFavorite));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaceSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.nicheNames, _this.nicheNames)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.coverRef, _this.coverRef) || other.coverRef == _this.coverRef)&&(identical(other.reviewCount, _this.reviewCount) || other.reviewCount == _this.reviewCount)&&(identical(other.distanceMeters, _this.distanceMeters) || other.distanceMeters == _this.distanceMeters)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.nextFreeSlot, _this.nextFreeSlot) || other.nextFreeSlot == _this.nextFreeSlot)&&(identical(other.isFavorite, _this.isFavorite) || other.isFavorite == _this.isFavorite));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PlaceSummary;
-  return Object.hash(runtimeType,_this.id,_this.slug,_this.name,const DeepCollectionEquality().hash(_this.nicheNames),_this.distanceMeters,_this.latitude,_this.longitude,_this.coverRef,_this.reviewCount,_this.rating,_this.nextFreeSlot,_this.isFavorite);
+  return Object.hash(runtimeType,_this.id,_this.slug,_this.name,const DeepCollectionEquality().hash(_this.nicheNames),_this.latitude,_this.longitude,_this.coverRef,_this.reviewCount,_this.distanceMeters,_this.rating,_this.nextFreeSlot,_this.isFavorite);
 }
 
 @override
 String toString() {
   final _this = this as PlaceSummary;
-  return 'PlaceSummary(id: ${_this.id}, slug: ${_this.slug}, name: ${_this.name}, nicheNames: ${_this.nicheNames}, distanceMeters: ${_this.distanceMeters}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, coverRef: ${_this.coverRef}, reviewCount: ${_this.reviewCount}, rating: ${_this.rating}, nextFreeSlot: ${_this.nextFreeSlot}, isFavorite: ${_this.isFavorite})';
+  return 'PlaceSummary(id: ${_this.id}, slug: ${_this.slug}, name: ${_this.name}, nicheNames: ${_this.nicheNames}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, coverRef: ${_this.coverRef}, reviewCount: ${_this.reviewCount}, distanceMeters: ${_this.distanceMeters}, rating: ${_this.rating}, nextFreeSlot: ${_this.nextFreeSlot}, isFavorite: ${_this.isFavorite})';
 }
 
 
@@ -59,7 +60,7 @@ abstract mixin class $PlaceSummaryCopyWith<$Res>  {
   factory $PlaceSummaryCopyWith(PlaceSummary value, $Res Function(PlaceSummary) _then) = _$PlaceSummaryCopyWithImpl;
 @useResult
 $Res call({
- String id, String slug, String name, List<String> nicheNames, int distanceMeters, double latitude, double longitude, String coverRef, int reviewCount, double? rating, ZonedDateTime? nextFreeSlot, bool isFavorite
+ String id, String slug, String name, List<String> nicheNames, double latitude, double longitude, String coverRef, int reviewCount, int? distanceMeters, double? rating, ZonedDateTime? nextFreeSlot, bool isFavorite
 });
 
 
@@ -76,18 +77,18 @@ class _$PlaceSummaryCopyWithImpl<$Res>
 
 /// Create a copy of PlaceSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? nicheNames = null,Object? distanceMeters = null,Object? latitude = null,Object? longitude = null,Object? coverRef = null,Object? reviewCount = null,Object? rating = freezed,Object? nextFreeSlot = freezed,Object? isFavorite = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? nicheNames = null,Object? latitude = null,Object? longitude = null,Object? coverRef = null,Object? reviewCount = null,Object? distanceMeters = freezed,Object? rating = freezed,Object? nextFreeSlot = freezed,Object? isFavorite = null,}) {
   return _then(PlaceSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,nicheNames: null == nicheNames ? _self.nicheNames : nicheNames // ignore: cast_nullable_to_non_nullable
-as List<String>,distanceMeters: null == distanceMeters ? _self.distanceMeters : distanceMeters // ignore: cast_nullable_to_non_nullable
-as int,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as List<String>,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
 as double,coverRef: null == coverRef ? _self.coverRef : coverRef // ignore: cast_nullable_to_non_nullable
 as String,reviewCount: null == reviewCount ? _self.reviewCount : reviewCount // ignore: cast_nullable_to_non_nullable
-as int,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
+as int,distanceMeters: freezed == distanceMeters ? _self.distanceMeters : distanceMeters // ignore: cast_nullable_to_non_nullable
+as int?,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
 as double?,nextFreeSlot: freezed == nextFreeSlot ? _self.nextFreeSlot : nextFreeSlot // ignore: cast_nullable_to_non_nullable
 as ZonedDateTime?,isFavorite: null == isFavorite ? _self.isFavorite : isFavorite // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -175,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  List<String> nicheNames,  int distanceMeters,  double latitude,  double longitude,  String coverRef,  int reviewCount,  double? rating,  ZonedDateTime? nextFreeSlot,  bool isFavorite)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  List<String> nicheNames,  double latitude,  double longitude,  String coverRef,  int reviewCount,  int? distanceMeters,  double? rating,  ZonedDateTime? nextFreeSlot,  bool isFavorite)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlaceSummary() when $default != null:
-return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.distanceMeters,_that.latitude,_that.longitude,_that.coverRef,_that.reviewCount,_that.rating,_that.nextFreeSlot,_that.isFavorite);case _:
+return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.latitude,_that.longitude,_that.coverRef,_that.reviewCount,_that.distanceMeters,_that.rating,_that.nextFreeSlot,_that.isFavorite);case _:
   return orElse();
 
 }
@@ -196,10 +197,10 @@ return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.distanceMe
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  List<String> nicheNames,  int distanceMeters,  double latitude,  double longitude,  String coverRef,  int reviewCount,  double? rating,  ZonedDateTime? nextFreeSlot,  bool isFavorite)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  List<String> nicheNames,  double latitude,  double longitude,  String coverRef,  int reviewCount,  int? distanceMeters,  double? rating,  ZonedDateTime? nextFreeSlot,  bool isFavorite)  $default,) {final _that = this;
 switch (_that) {
 case _PlaceSummary():
-return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.distanceMeters,_that.latitude,_that.longitude,_that.coverRef,_that.reviewCount,_that.rating,_that.nextFreeSlot,_that.isFavorite);case _:
+return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.latitude,_that.longitude,_that.coverRef,_that.reviewCount,_that.distanceMeters,_that.rating,_that.nextFreeSlot,_that.isFavorite);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -216,10 +217,10 @@ return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.distanceMe
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String slug,  String name,  List<String> nicheNames,  int distanceMeters,  double latitude,  double longitude,  String coverRef,  int reviewCount,  double? rating,  ZonedDateTime? nextFreeSlot,  bool isFavorite)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String slug,  String name,  List<String> nicheNames,  double latitude,  double longitude,  String coverRef,  int reviewCount,  int? distanceMeters,  double? rating,  ZonedDateTime? nextFreeSlot,  bool isFavorite)?  $default,) {final _that = this;
 switch (_that) {
 case _PlaceSummary() when $default != null:
-return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.distanceMeters,_that.latitude,_that.longitude,_that.coverRef,_that.reviewCount,_that.rating,_that.nextFreeSlot,_that.isFavorite);case _:
+return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.latitude,_that.longitude,_that.coverRef,_that.reviewCount,_that.distanceMeters,_that.rating,_that.nextFreeSlot,_that.isFavorite);case _:
   return null;
 
 }
@@ -231,7 +232,7 @@ return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.distanceMe
 
 
 class _PlaceSummary implements PlaceSummary {
-  const _PlaceSummary({required this.id, required this.slug, required this.name, required  List<String> nicheNames, required this.distanceMeters, required this.latitude, required this.longitude, required this.coverRef, required this.reviewCount, this.rating, this.nextFreeSlot, this.isFavorite = false}): _nicheNames = nicheNames;
+  const _PlaceSummary({required this.id, required this.slug, required this.name, required  List<String> nicheNames, required this.latitude, required this.longitude, required this.coverRef, required this.reviewCount, this.distanceMeters, this.rating, this.nextFreeSlot, this.isFavorite = false}): _nicheNames = nicheNames;
   
 
 @override final  String id;
@@ -247,13 +248,14 @@ class _PlaceSummary implements PlaceSummary {
   return EqualUnmodifiableListView(_nicheNames);
 }
 
-/// How far it is from the client, in meters.
-@override final  int distanceMeters;
 @override final  double latitude;
 @override final  double longitude;
 /// Where its cover photo is: an asset path or a URL.
 @override final  String coverRef;
 @override final  int reviewCount;
+/// How far it is from the client, in meters; null when her location is
+/// not known (Q10a).
+@override final  int? distanceMeters;
 /// From 1 to 5; null while it has no reviews.
 @override final  double? rating;
 /// The next time it can attend, in its own time zone; null when the
@@ -272,18 +274,18 @@ _$PlaceSummaryCopyWith<_PlaceSummary> get copyWith => __$PlaceSummaryCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaceSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.nicheNames, _nicheNames)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.coverRef, coverRef) || other.coverRef == coverRef)&&(identical(other.reviewCount, reviewCount) || other.reviewCount == reviewCount)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.nextFreeSlot, nextFreeSlot) || other.nextFreeSlot == nextFreeSlot)&&(identical(other.isFavorite, isFavorite) || other.isFavorite == isFavorite));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaceSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.nicheNames, _nicheNames)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.coverRef, coverRef) || other.coverRef == coverRef)&&(identical(other.reviewCount, reviewCount) || other.reviewCount == reviewCount)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.nextFreeSlot, nextFreeSlot) || other.nextFreeSlot == nextFreeSlot)&&(identical(other.isFavorite, isFavorite) || other.isFavorite == isFavorite));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,slug,name,const DeepCollectionEquality().hash(_nicheNames),distanceMeters,latitude,longitude,coverRef,reviewCount,rating,nextFreeSlot,isFavorite);
+    return Object.hash(runtimeType,id,slug,name,const DeepCollectionEquality().hash(_nicheNames),latitude,longitude,coverRef,reviewCount,distanceMeters,rating,nextFreeSlot,isFavorite);
 }
 
 @override
 String toString() {
-    return 'PlaceSummary(id: $id, slug: $slug, name: $name, nicheNames: $nicheNames, distanceMeters: $distanceMeters, latitude: $latitude, longitude: $longitude, coverRef: $coverRef, reviewCount: $reviewCount, rating: $rating, nextFreeSlot: $nextFreeSlot, isFavorite: $isFavorite)';
+    return 'PlaceSummary(id: $id, slug: $slug, name: $name, nicheNames: $nicheNames, latitude: $latitude, longitude: $longitude, coverRef: $coverRef, reviewCount: $reviewCount, distanceMeters: $distanceMeters, rating: $rating, nextFreeSlot: $nextFreeSlot, isFavorite: $isFavorite)';
 }
 
 
@@ -294,7 +296,7 @@ abstract mixin class _$PlaceSummaryCopyWith<$Res> implements $PlaceSummaryCopyWi
   factory _$PlaceSummaryCopyWith(_PlaceSummary value, $Res Function(_PlaceSummary) _then) = __$PlaceSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String slug, String name, List<String> nicheNames, int distanceMeters, double latitude, double longitude, String coverRef, int reviewCount, double? rating, ZonedDateTime? nextFreeSlot, bool isFavorite
+ String id, String slug, String name, List<String> nicheNames, double latitude, double longitude, String coverRef, int reviewCount, int? distanceMeters, double? rating, ZonedDateTime? nextFreeSlot, bool isFavorite
 });
 
 
@@ -311,18 +313,18 @@ class __$PlaceSummaryCopyWithImpl<$Res>
 
 /// Create a copy of PlaceSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? nicheNames = null,Object? distanceMeters = null,Object? latitude = null,Object? longitude = null,Object? coverRef = null,Object? reviewCount = null,Object? rating = freezed,Object? nextFreeSlot = freezed,Object? isFavorite = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? nicheNames = null,Object? latitude = null,Object? longitude = null,Object? coverRef = null,Object? reviewCount = null,Object? distanceMeters = freezed,Object? rating = freezed,Object? nextFreeSlot = freezed,Object? isFavorite = null,}) {
   return _then(_PlaceSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,nicheNames: null == nicheNames ? _self._nicheNames : nicheNames // ignore: cast_nullable_to_non_nullable
-as List<String>,distanceMeters: null == distanceMeters ? _self.distanceMeters : distanceMeters // ignore: cast_nullable_to_non_nullable
-as int,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as List<String>,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
 as double,coverRef: null == coverRef ? _self.coverRef : coverRef // ignore: cast_nullable_to_non_nullable
 as String,reviewCount: null == reviewCount ? _self.reviewCount : reviewCount // ignore: cast_nullable_to_non_nullable
-as int,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
+as int,distanceMeters: freezed == distanceMeters ? _self.distanceMeters : distanceMeters // ignore: cast_nullable_to_non_nullable
+as int?,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
 as double?,nextFreeSlot: freezed == nextFreeSlot ? _self.nextFreeSlot : nextFreeSlot // ignore: cast_nullable_to_non_nullable
 as ZonedDateTime?,isFavorite: null == isFavorite ? _self.isFavorite : isFavorite // ignore: cast_nullable_to_non_nullable
 as bool,

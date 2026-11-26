@@ -2476,6 +2476,12 @@ abstract class AppLocalizations {
   /// **'Mapa com a localização de {place}'**
   String aboutMapLabel(String place);
 
+  /// CLI-25, o lugar também vai até a cliente (Q7).
+  ///
+  /// In pt, this message translates to:
+  /// **'Também atende a domicílio'**
+  String get aboutGoesToClient;
+
   /// CLI-25, bairro e distância.
   ///
   /// In pt, this message translates to:

@@ -1946,6 +1946,10 @@
       }
     }
   },
+  "aboutGoesToClient": "Também atende a domicílio",
+  "@aboutGoesToClient": {
+    "description": "CLI-25, o lugar também vai até a cliente (Q7)."
+  },
   "aboutAddressLine": "{neighborhood} · {distance}",
   "@aboutAddressLine": {
     "description": "CLI-25, bairro e distância.",

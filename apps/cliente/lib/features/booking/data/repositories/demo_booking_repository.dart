@@ -66,7 +66,10 @@ class DemoBookingRepository implements BookingRepository {
         name: place.name,
         initials: place.identity.initials,
         accentColor: place.identity.accentColor,
-        addressLine: '${place.address.street} · ${place.address.neighborhood}',
+        addressLine: [
+          ?place.address.street,
+          place.address.neighborhood,
+        ].join(' · '),
         logoRef: place.identity.logoRef,
         whatsapp: place.whatsapp,
       ),

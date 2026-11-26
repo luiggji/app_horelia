@@ -17,14 +17,16 @@ abstract class PlaceSummary with _$PlaceSummary {
     /// The types of service it offers, in the order shown on the card.
     required List<String> nicheNames,
 
-    /// How far it is from the client, in meters.
-    required int distanceMeters,
     required double latitude,
     required double longitude,
 
     /// Where its cover photo is: an asset path or a URL.
     required String coverRef,
     required int reviewCount,
+
+    /// How far it is from the client, in meters; null when her location is
+    /// not known (Q10a).
+    int? distanceMeters,
 
     /// From 1 to 5; null while it has no reviews.
     double? rating,

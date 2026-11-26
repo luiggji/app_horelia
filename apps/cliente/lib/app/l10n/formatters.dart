@@ -16,6 +16,17 @@ String formatDistance(AppLocalizations l10n, int meters) {
   return l10n.distanceInKm(text);
 }
 
+/// [formatDistance] of [meters], or null when the distance is not known
+/// (no location, Q10a).
+String? formatDistanceOrNull(AppLocalizations l10n, int? meters) =>
+    meters == null ? null : formatDistance(l10n, meters);
+
+/// The pieces that are there, joined by " · ": "Cabelo · Unhas · 450 m".
+String joinDetails(Iterable<String?> parts) => [
+  for (final part in parts)
+    if (part != null && part.isNotEmpty) part,
+].join(' · ');
+
 /// "4,9".
 String formatRating(double rating) =>
     rating.toStringAsFixed(1).replaceAll('.', ',');

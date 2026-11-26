@@ -232,7 +232,7 @@ List<DayHours> _week(int opens, int closes, {Set<int> closed = const {}}) => [
     if (day == DateTime.sunday || closed.contains(day))
       DayHours(weekday: day)
     else
-      DayHours(weekday: day, opensAt: opens, closesAt: closes),
+      DayHours.single(weekday: day, opensAt: opens, closesAt: closes),
 ];
 
 /// The profiles of the three demonstration places (CLI-20 to CLI-25, DS-02).
