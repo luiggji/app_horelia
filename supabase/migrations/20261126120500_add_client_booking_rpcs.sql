@@ -588,8 +588,10 @@ $$;
 -- Reschedule (FR-037 to FR-039; research R7)
 -- ---------------------------------------------------------------------------
 
--- The appointment can still move: open, not started, salon approved, and
--- the one late reschedule not used up once the deadline passed.
+-- The appointment can still move: open, not started, salon approved, the
+-- one late reschedule not used up once the deadline passed, and every
+-- service still bookable with its professional still active, as a new
+-- booking would require (FR-037).
 create function private.assert_reschedulable(p_row public.appointments, p_now timestamptz)
 returns text
 language plpgsql
@@ -597,6 +599,8 @@ stable
 security definer
 set search_path = ''
 as $$
+declare
+  v_tz text;
 begin
   if p_row.status not in ('confirmed', 'attendance_confirmed') or p_now >= p_row.starts_at then
     raise exception 'invalid_appointment_status';
@@ -604,7 +608,21 @@ begin
   if p_row.late_reschedule_used and p_now > p_row.starts_at - make_interval(hours => p_row.cancel_notice_hours) then
     raise exception 'late_reschedule_used';
   end if;
-  return private.assert_bookable_establishment(p_row.establishment_id);
+  v_tz := private.assert_bookable_establishment(p_row.establishment_id);
+  if exists (
+    select 1 from public.appointment_items i
+    where i.appointment_id = p_row.id and not private.is_bookable_service(i.service_id)
+  ) then
+    raise exception 'service_unavailable';
+  end if;
+  if exists (
+    select 1 from public.appointment_items i
+    join public.staff_members s on s.id = i.staff_member_id
+    where i.appointment_id = p_row.id and not s.active
+  ) then
+    raise exception 'professional_unavailable';
+  end if;
+  return v_tz;
 end;
 $$;
 

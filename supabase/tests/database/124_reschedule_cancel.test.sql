@@ -4,7 +4,7 @@
 -- time. Cancel works on real now(); reschedule fixes the clock with p_now.
 begin;
 
-select plan(31);
+select plan(37);
 
 select tests.create_user('dona@remarcar.test', 'Dona Remarcar', '12400000-0000-4000-8000-000000000001');
 select tests.create_client('maria@remarcar.test', 'Maria Souza', '+5543990000051', '12400000-0000-4000-8000-000000000002');
@@ -222,6 +222,45 @@ select throws_ok(
   format('select public.reschedule_appointment(%L, %L)', pg_temp.v('done'), pg_temp.at('11:00', 3)),
   'P0001', 'invalid_appointment_status',
   'a completed appointment cannot be rescheduled'
+);
+
+-- A paused service or an inactive professional: no reschedule, as no new
+-- booking (FR-037), in the month, the slots and the action.
+select tests.act_as_postgres();
+insert into t values ('stale', pg_temp.ap('juliana', date_trunc('hour', now()) + interval '8 days')::text);
+update public.services set status = 'paused'
+where id = (select service_id from public.appointment_items where appointment_id = pg_temp.v('stale')::uuid limit 1);
+select tests.act_as(pg_temp.v('maria')::uuid);
+select throws_ok(
+  format('select public.get_reschedule_month(%L, %s, %s)', pg_temp.v('stale'),
+    extract(year from now() + interval '8 days')::int, extract(month from now() + interval '8 days')::int),
+  'P0001', 'service_unavailable', 'a paused service: no month to reschedule'
+);
+select throws_ok(
+  format('select public.get_reschedule_slots(%L, %L)', pg_temp.v('stale'), (now() + interval '9 days')::date),
+  'P0001', 'service_unavailable', 'nor slots'
+);
+select throws_ok(
+  format('select public.reschedule_appointment(%L, %L)', pg_temp.v('stale'), date_trunc('hour', now()) + interval '9 days'),
+  'P0001', 'service_unavailable', 'nor the move'
+);
+select tests.act_as_postgres();
+update public.services set status = 'active'
+where id = (select service_id from public.appointment_items where appointment_id = pg_temp.v('stale')::uuid limit 1);
+update public.staff_members set active = false where id = pg_temp.id('juliana');
+select tests.act_as(pg_temp.v('maria')::uuid);
+select throws_ok(
+  format('select public.get_reschedule_month(%L, %s, %s)', pg_temp.v('stale'),
+    extract(year from now() + interval '8 days')::int, extract(month from now() + interval '8 days')::int),
+  'P0001', 'professional_unavailable', 'an inactive professional: no month to reschedule'
+);
+select throws_ok(
+  format('select public.get_reschedule_slots(%L, %L)', pg_temp.v('stale'), (now() + interval '9 days')::date),
+  'P0001', 'professional_unavailable', 'nor slots'
+);
+select throws_ok(
+  format('select public.reschedule_appointment(%L, %L)', pg_temp.v('stale'), date_trunc('hour', now()) + interval '9 days'),
+  'P0001', 'professional_unavailable', 'nor the move'
 );
 
 select * from finish();

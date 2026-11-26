@@ -247,6 +247,9 @@ Mudanças **aditivas**: nenhuma assinatura nem chave existente mudou.
 - Sem sessão: `42501` (`forbidden`). Agendamento, entrada ou aviso que não existe ou é de
   outra pessoa: código `P0002` com a mensagem `not_found`, igual nos dois casos (como o
   contrato manda, "Regras comuns"); o app reconhece pela mensagem.
+- `get_reschedule_month`, `get_reschedule_slots` e `reschedule_appointment` conferem o que um
+  agendamento novo confere: serviço que não está mais à venda (pausado, excluído, retirado)
+  recusa com `service_unavailable`; profissional inativa, com `professional_unavailable`.
 - `join_waitlist` guarda o pedido já conferido, só com as quatro chaves de `p_lines`.
 - `list_my_appointments` com `p_scope` fora de `upcoming` e `past`: `invalid_scope`.
 - `set_appointment_reminder` e `save_notification_preferences` sem antecedência:
