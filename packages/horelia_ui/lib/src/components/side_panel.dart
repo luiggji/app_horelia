@@ -112,10 +112,16 @@ class _HSidePanelState extends State<HSidePanel> {
     );
   }
 
-  Widget _top(HoreliaColors colors, {required double start}) => SizedBox(
-    height: 64,
+  // 64 high, and taller when the title wraps with large text.
+  Widget _top(HoreliaColors colors, {required double start}) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 64),
     child: Padding(
-      padding: EdgeInsetsDirectional.only(start: start, end: HoreliaSpacing.s8),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        start,
+        HoreliaSpacing.s8,
+        HoreliaSpacing.s8,
+        HoreliaSpacing.s8,
+      ),
       child: Row(
         children: [
           Expanded(

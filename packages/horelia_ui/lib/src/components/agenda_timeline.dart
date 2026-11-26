@@ -465,12 +465,20 @@ class HAgendaAvatar extends StatelessWidget {
               ? Image(image: photo!, fit: BoxFit.cover)
               : ColoredBox(
                   color: colors.babyPink,
-                  child: Center(
-                    child: Text(
-                      initials ?? '',
-                      style: HoreliaTextStyles.caption.copyWith(
-                        color: colors.plum,
-                        fontWeight: FontWeight.w600,
+                  child: Padding(
+                    padding: const EdgeInsets.all(HoreliaSpacing.s2),
+                    // The initials shrink to the circle with large text,
+                    // instead of being cut by it.
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          initials ?? '',
+                          style: HoreliaTextStyles.caption.copyWith(
+                            color: colors.plum,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ),
