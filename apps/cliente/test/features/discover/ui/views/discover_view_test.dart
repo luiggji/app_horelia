@@ -476,6 +476,32 @@ void main() {
       verify(() => viewModel.setLayout(DiscoverLayout.list)).called(1);
     });
 
+    testWidgets('a place without a cover shows the neutral surface', (
+      tester,
+    ) async {
+      when(() => viewModel.state).thenReturn(
+        DiscoverState.success(
+          query: '',
+          filters: none,
+          layout: DiscoverLayout.list,
+          results: twoPlaces.copyWith(
+            places: [twoPlaces.places.first.copyWith(coverRef: '')],
+          ),
+          selectedPlaceId: 'studio',
+          options: real,
+        ),
+      );
+      await tester.pumpRouted(const DiscoverView());
+      await tester.pump();
+
+      final images = tester.widgetList<Image>(find.byType(Image));
+      expect(
+        images.map((image) => image.image),
+        contains(HNeutralImage.surface),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('cards without distance show the types of service', (
       tester,
     ) async {

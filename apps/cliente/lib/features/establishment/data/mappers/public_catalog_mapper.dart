@@ -19,8 +19,9 @@ class PublicCatalogMapper {
   final MediaUrl mediaUrl;
   final AppLocalizations l10n;
 
-  /// What a missing picture points to: no image, over the neutral
-  /// background of its frame (FR-012).
+  /// What a missing picture points to; the screens draw the neutral surface
+  /// of the design system in its place (`imageFromRef`, FR-012). A missing
+  /// logo or professional photo is null instead: the initials show (DS-02).
   static const String noImage = '';
 
   /// The color of a salon that chose none: the plum of Horélia (DS-02).
