@@ -191,7 +191,7 @@ Os códigos novos entram em `ConflictCodes` (`horelia_core`) ou em `AppointmentC
 - **Faz** (R16): uma entrada por dia; o mesmo dia de novo atualiza; confere vaga na hora.
 - **Retorno**: `{ "entries": [WaitlistItem] }`.
 - **Erros**: `establishment_unavailable`, `waitlist_date_invalid`,
-  `waitlist_periods_required`, códigos de linha.
+  `waitlist_periods_required`, `waitlist_limit_reached`, códigos de linha.
 
 ### `leave_waitlist(p_entry_id uuid) returns void`
 
@@ -250,6 +250,9 @@ Mudanças **aditivas**: nenhuma assinatura nem chave existente mudou.
 - `get_reschedule_month`, `get_reschedule_slots` e `reschedule_appointment` conferem o que um
   agendamento novo confere: serviço que não está mais à venda (pausado, excluído, retirado)
   recusa com `service_unavailable`; profissional inativa, com `professional_unavailable`.
+- `join_waitlist`: no máximo **31** entradas ativas por conta num salão e **60** em todos
+  (`private.agenda_limits()`, um lugar só). Passou de um teto: `waitlist_limit_reached`, com o
+  teto no `detail` (`"31"` ou `"60"`), e nada da chamada fica.
 - `join_waitlist` guarda o pedido já conferido, só com as quatro chaves de `p_lines`.
 - `list_my_appointments` com `p_scope` fora de `upcoming` e `past`: `invalid_scope`.
 - `set_appointment_reminder` e `save_notification_preferences` sem antecedência:

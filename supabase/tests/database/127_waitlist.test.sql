@@ -3,7 +3,7 @@
 -- functions (M6) and the rounds of openings (M9) add their cases below.
 begin;
 
-select plan(39);
+select plan(43);
 
 select tests.create_user('dona@espera.test', 'Dona Espera', '12700000-0000-4000-8000-000000000001');
 select tests.create_client('maria@espera.test', 'Maria Espera', '+5543990000021', '12700000-0000-4000-8000-000000000002');
@@ -303,6 +303,64 @@ select results_eq(
      where n.waitlist_entry_id = '12700000-0000-4000-8000-0000000000f4' $$,
   format($$ values (%L, 'America/Sao_Paulo', true) $$, pg_temp.d(1)),
   'the offer has the local date, the zone and the slug (Frente 40)'
+);
+select tests.act_as_postgres();
+
+-- The caps of active entries of an account: 31 in a salon, 60 in all.
+select tests.create_user('dona2@espera.test', 'Dona Espera Dois', '12700000-0000-4000-8000-000000000011');
+select tests.create_agenda_salon('12700000-0000-4000-8000-000000000011', '127b0000-0000-4000-8000-00000000000b');
+select tests.create_client('teto@espera.test', 'Teto Espera', '+5543990000039', '12700000-0000-4000-8000-000000000009');
+insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
+select '127a0000-0000-4000-8000-00000000000a', '12700000-0000-4000-8000-000000000009', tests.agenda_day(100) + n, '{morning}', (select v from lines)
+from generate_series(0, 30) as n;
+create function pg_temp.refusal_detail(p_sql text) returns text language plpgsql as $$
+declare v_detail text;
+begin
+  execute p_sql;
+  return null;
+exception when others then
+  get stacked diagnostics v_detail = pg_exception_detail;
+  return sqlerrm || ':' || v_detail;
+end;
+$$;
+grant execute on function pg_temp.refusal_detail(text) to authenticated;
+grant select on lines to authenticated;
+select tests.act_as('12700000-0000-4000-8000-000000000009');
+select is(
+  pg_temp.refusal_detail(format('select public.join_waitlist(%L, %L, %L, %L)', '127a0000-0000-4000-8000-00000000000a',
+    (select v from lines), array[tests.agenda_day(2)], '{morning}')),
+  'waitlist_limit_reached:31',
+  'the 32nd active entry in a salon is refused, with the cap as the detail'
+);
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from public.waitlist_entries where client_profile_id = '12700000-0000-4000-8000-000000000009' and status = 'active'),
+  31,
+  'and nothing of that call stays'
+);
+delete from public.waitlist_entries
+where client_profile_id = '12700000-0000-4000-8000-000000000009' and local_date = tests.agenda_day(100) + 30;
+insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
+select '127b0000-0000-4000-8000-00000000000b', '12700000-0000-4000-8000-000000000009', tests.agenda_day(100) + n, '{morning}',
+  jsonb_build_array(jsonb_build_object('service_id', tests.ref('127b0000-0000-4000-8000-00000000000b', 'escova'),
+    'variant_id', null, 'addon_ids', '[]'::jsonb, 'staff_member_id', null))
+from generate_series(0, 29) as n;
+select tests.act_as('12700000-0000-4000-8000-000000000009');
+select is(
+  pg_temp.refusal_detail(format('select public.join_waitlist(%L, %L, %L, %L)', '127a0000-0000-4000-8000-00000000000a',
+    (select v from lines), array[tests.agenda_day(2)], '{morning}')),
+  'waitlist_limit_reached:60',
+  'the 61st active entry in all salons is refused, with the cap as the detail'
+);
+select tests.act_as_postgres();
+update public.waitlist_entries set status = 'left'
+where client_profile_id = '12700000-0000-4000-8000-000000000009' and establishment_id = '127b0000-0000-4000-8000-00000000000b'
+  and local_date = tests.agenda_day(100);
+select tests.act_as('12700000-0000-4000-8000-000000000009');
+select lives_ok(
+  format('select public.join_waitlist(%L, %L, %L, %L)', '127a0000-0000-4000-8000-00000000000a',
+    (select v from lines), array[tests.agenda_day(2)], '{morning}'),
+  'under both caps she joins'
 );
 select tests.act_as_postgres();
 

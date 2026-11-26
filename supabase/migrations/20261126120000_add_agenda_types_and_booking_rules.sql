@@ -55,13 +55,15 @@ create function private.agenda_limits(
   out max_lines int,
   out few_slots_max int,
   out quiet_starts time,
-  out quiet_ends time
+  out quiet_ends time,
+  out waitlist_per_salon int,
+  out waitlist_total int
 )
 language sql
 immutable
 set search_path = ''
 as $$
-  select 300, 5, 2, time '21:00', time '08:00';
+  select 300, 5, 2, time '21:00', time '08:00', 31, 60;
 $$;
 
 -- ---------------------------------------------------------------------------

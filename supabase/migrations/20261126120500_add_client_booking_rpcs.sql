@@ -1032,6 +1032,8 @@ begin
     end if;
   end loop;
 
+  -- One join of hers at a time, so the caps below hold.
+  perform private.lock_client(v_uid);
   -- One entry per day; the same day again changes the request (idempotent).
   foreach v_day in array (select array_agg(distinct d order by d) from unnest(p_dates) as d) loop
     update public.waitlist_entries
@@ -1046,6 +1048,18 @@ begin
     v_ids := v_ids || v_id;
     v_id := null;
   end loop;
+
+  -- The caps of active entries of an account, in the salon and in all
+  -- (abuse of the openings round); over one, nothing of this call stays.
+  if (select count(*) from public.waitlist_entries w
+      where w.client_profile_id = v_uid and w.establishment_id = p_establishment_id and w.status = 'active')
+     > (private.agenda_limits()).waitlist_per_salon then
+    raise exception 'waitlist_limit_reached' using detail = (private.agenda_limits()).waitlist_per_salon::text;
+  end if;
+  if (select count(*) from public.waitlist_entries w where w.client_profile_id = v_uid and w.status = 'active')
+     > (private.agenda_limits()).waitlist_total then
+    raise exception 'waitlist_limit_reached' using detail = (private.agenda_limits()).waitlist_total::text;
+  end if;
 
   return jsonb_build_object('entries', (
     select jsonb_agg(private.waitlist_item_json(w) order by w.local_date)
