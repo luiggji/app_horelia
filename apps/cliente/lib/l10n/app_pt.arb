@@ -3057,5 +3057,71 @@
   "appointmentStatusAwaitingClose": "A confirmar pelo salão",
   "@appointmentStatusAwaitingClose": {
     "description": "Spec 005 (FR-055): selo de alerta de um horário que já passou e o salão ainda não fechou (DS-06)."
+  },
+  "bookingServiceLeftTitle": "Esse serviço saiu da agenda",
+  "@bookingServiceLeftTitle": {
+    "description": "Spec 005 (FR-068, service_unavailable): o serviço saiu do ar enquanto ela escolhia; volta aos serviços do salão (regra 14)."
+  },
+  "bookingServiceLeftMessage": "O salão tirou esse serviço da agenda enquanto você escolhia. Veja os serviços e escolha de novo.",
+  "@bookingServiceLeftMessage": {
+    "description": "Spec 005 (service_unavailable)."
+  },
+  "bookingPlaceUnavailableTitle": "Esse salão não está recebendo agendamentos",
+  "@bookingPlaceUnavailableTitle": {
+    "description": "Spec 005 (establishment_unavailable): salão suspenso, encerrado ou ainda não aprovado (DS-06)."
+  },
+  "bookingPlaceUnavailableMessage": "Agora não dá para marcar horário aqui. Veja outros salões no início.",
+  "@bookingPlaceUnavailableMessage": {
+    "description": "Spec 005 (establishment_unavailable)."
+  },
+  "bookingGoHome": "Ir para o início",
+  "@bookingGoHome": {
+    "description": "Spec 005: saída do aviso de salão indisponível."
+  },
+  "bookingProfessionalLeftNotice": "Essa profissional não faz mais esse serviço. Escolha outra pessoa ou sem preferência.",
+  "@bookingProfessionalLeftNotice": {
+    "description": "Spec 005 (professional_unavailable): volta ao Com quem? (regra 14)."
+  },
+  "bookingNoPreferenceOffNotice": "O salão pede que você escolha quem vai atender. Escolha uma profissional.",
+  "@bookingNoPreferenceOffNotice": {
+    "description": "Spec 005 (no_preference_disabled): o salão desligou o sem preferência."
+  },
+  "bookingChooseAgainLead": "Escolha de novo.",
+  "@bookingChooseAgainLead": {
+    "description": "Spec 005: frase forte do aviso quando a escolha de profissional deixou de valer."
+  },
+  "bookingLimitReachedMessage": "Você já tem {count, plural, =1{1 horário marcado} other{{count} horários marcados}} neste salão, o máximo que ele aceita. Para marcar outro, espere um passar ou cancele um deles.",
+  "@bookingLimitReachedMessage": {
+    "description": "Spec 005 (booking_limit_reached, FR-068), com o limite do salão.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "bookingLimitReachedNoCount": "Você já tem o máximo de horários marcados que esse salão aceita. Para marcar outro, espere um passar ou cancele um deles.",
+  "@bookingLimitReachedNoCount": {
+    "description": "Spec 005 (booking_limit_reached) quando o limite não veio na resposta."
+  },
+  "bookingLimitLead": "Limite de horários.",
+  "@bookingLimitLead": {
+    "description": "Spec 005: frase forte do aviso de limite."
+  },
+  "bookingOverlapLead": "Você já tem um horário nessa hora.",
+  "@bookingOverlapLead": {
+    "description": "Spec 005 (client_overlap): outro agendamento dela ao mesmo tempo, em qualquer salão."
+  },
+  "bookingOverlapMessage": "Escolha outro horário ou veja o que já está marcado.",
+  "@bookingOverlapMessage": {
+    "description": "Spec 005 (client_overlap)."
+  },
+  "bookingSeeAppointments": "Ver meus agendamentos",
+  "@bookingSeeAppointments": {
+    "description": "Spec 005 (client_overlap): link para Agendamentos."
+  },
+  "bookingNoteTooLong": "Escreva até 300 caracteres.",
+  "@bookingNoteTooLong": {
+    "description": "Spec 005 (note_too_long): erro no campo do recado, com o texto mantido."
   }
 }

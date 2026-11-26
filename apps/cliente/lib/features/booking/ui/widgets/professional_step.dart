@@ -94,11 +94,27 @@ class ProfessionalStep extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: HoreliaSpacing.s16),
-        _NoPreferenceCard(
-          selected: line.professional == null,
-          onPressed: () => viewModel.selectProfessional(null),
-        ),
+        if (state.notice case final notice?) ...[
+          const SizedBox(height: HoreliaSpacing.s16),
+          HAlert(
+            tone: HAlertTone.warning,
+            lead: l10n.bookingChooseAgainLead,
+            message: switch (notice) {
+              BookingNotice.professionalLeft =>
+                l10n.bookingProfessionalLeftNotice,
+              BookingNotice.noPreferenceOff =>
+                l10n.bookingNoPreferenceOffNotice,
+            },
+            announce: true,
+          ),
+        ],
+        if (state.noPreferenceAllowed) ...[
+          const SizedBox(height: HoreliaSpacing.s16),
+          _NoPreferenceCard(
+            selected: line.professional == null,
+            onPressed: () => viewModel.selectProfessional(null),
+          ),
+        ],
         if (candidates.isNotEmpty) ...[
           const SizedBox(height: HoreliaSpacing.s20),
           Semantics(
@@ -270,12 +286,18 @@ class ProfessionalFooter extends StatelessWidget {
     return BookingFooter(
       caption: state.line.choice.service.name,
       title: professional == null
-          ? l10n.bookingWithNoPreference
+          ? (state.noPreferenceAllowed
+                ? l10n.bookingWithNoPreference
+                : l10n.bookingChooseProfessional)
           : l10n.bookingWith(professional.name),
       button: HButton.primary(
         label: l10n.bookingContinue,
         expand: HoreliaTextScale.isLarge(context),
-        onPressed: context.read<BookingViewModel>().next,
+        // Someone has to be chosen when the place turned "sem preferência"
+        // off.
+        onPressed: state.lineChosen
+            ? context.read<BookingViewModel>().next
+            : null,
       ),
     );
   }

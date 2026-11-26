@@ -2471,4 +2471,64 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appointmentStatusAwaitingClose => 'A confirmar pelo salão';
+
+  @override
+  String get bookingServiceLeftTitle => 'Esse serviço saiu da agenda';
+
+  @override
+  String get bookingServiceLeftMessage =>
+      'O salão tirou esse serviço da agenda enquanto você escolhia. Veja os serviços e escolha de novo.';
+
+  @override
+  String get bookingPlaceUnavailableTitle =>
+      'Esse salão não está recebendo agendamentos';
+
+  @override
+  String get bookingPlaceUnavailableMessage =>
+      'Agora não dá para marcar horário aqui. Veja outros salões no início.';
+
+  @override
+  String get bookingGoHome => 'Ir para o início';
+
+  @override
+  String get bookingProfessionalLeftNotice =>
+      'Essa profissional não faz mais esse serviço. Escolha outra pessoa ou sem preferência.';
+
+  @override
+  String get bookingNoPreferenceOffNotice =>
+      'O salão pede que você escolha quem vai atender. Escolha uma profissional.';
+
+  @override
+  String get bookingChooseAgainLead => 'Escolha de novo.';
+
+  @override
+  String bookingLimitReachedMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários marcados',
+      one: '1 horário marcado',
+    );
+    return 'Você já tem $_temp0 neste salão, o máximo que ele aceita. Para marcar outro, espere um passar ou cancele um deles.';
+  }
+
+  @override
+  String get bookingLimitReachedNoCount =>
+      'Você já tem o máximo de horários marcados que esse salão aceita. Para marcar outro, espere um passar ou cancele um deles.';
+
+  @override
+  String get bookingLimitLead => 'Limite de horários.';
+
+  @override
+  String get bookingOverlapLead => 'Você já tem um horário nessa hora.';
+
+  @override
+  String get bookingOverlapMessage =>
+      'Escolha outro horário ou veja o que já está marcado.';
+
+  @override
+  String get bookingSeeAppointments => 'Ver meus agendamentos';
+
+  @override
+  String get bookingNoteTooLong => 'Escreva até 300 caracteres.';
 }

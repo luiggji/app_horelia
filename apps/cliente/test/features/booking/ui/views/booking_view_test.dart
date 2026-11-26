@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/features/booking/booking_di.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
@@ -554,6 +555,170 @@ void main() {
       await open(tester);
 
       expect(find.text(l10n.bookingNoAlternatives), findsOneWidget);
+    });
+  });
+
+  group('refusals of the agenda (spec 005)', () {
+    testWidgets('a sign-up still to finish goes to it over the review', (
+      tester,
+    ) async {
+      show(reviewOfFriday);
+      when(() => viewModel.confirm())
+          .thenAnswer((_) async => BookingConfirm.needsProfile);
+      final router = await open(tester);
+
+      await tap(tester, find.text(l10n.bookingConfirm));
+
+      expect(routeShown('sign-up'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.bookingReviewTitle), findsOneWidget);
+    });
+
+    testWidgets('the limit of the place says the number', (tester) async {
+      show(
+        reviewOfFriday.copyWith(
+          failure: const ConflictFailure(
+            code: ConflictCodes.bookingLimitReached,
+            cause: BookingLimit(3),
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(
+        find.textContaining(l10n.bookingLimitLead, findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          l10n.bookingLimitReachedMessage(3),
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the limit without a number still explains it', (tester) async {
+      show(
+        reviewOfFriday.copyWith(
+          failure: const ConflictFailure(
+            code: ConflictCodes.bookingLimitReached,
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(
+        find.textContaining(
+          l10n.bookingLimitReachedNoCount,
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a time of hers at the same hour links to Agendamentos', (
+      tester,
+    ) async {
+      show(
+        reviewOfFriday.copyWith(
+          failure: const ConflictFailure(code: ConflictCodes.clientOverlap),
+        ),
+      );
+      final router = await open(tester);
+
+      expect(
+        find.textContaining(l10n.bookingOverlapLead, findRichText: true),
+        findsOneWidget,
+      );
+      await tap(tester, find.text(l10n.bookingSeeAppointments));
+
+      expect(router.uri.path, '/appointments');
+    });
+
+    testWidgets('a note too long is an error on the field, text kept', (
+      tester,
+    ) async {
+      show(
+        reviewOfFriday.copyWith(
+          draft: fridayDraft.copyWith(note: 'tenho alergia a acetona'),
+          failure: const ConflictFailure(code: ConflictCodes.noteTooLong),
+        ),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.bookingNoteTooLong), findsOneWidget);
+      expect(find.text('tenho alergia a acetona'), findsOneWidget);
+      expect(find.text(l10n.bookingFailedLead), findsNothing);
+    });
+
+    testWidgets('a place that stopped taking bookings leads to Início', (
+      tester,
+    ) async {
+      show(
+        const BookingState.failure(
+          ConflictFailure(code: ConflictCodes.establishmentUnavailable),
+        ),
+      );
+      final router = await open(tester);
+
+      expect(find.text(l10n.bookingPlaceUnavailableTitle), findsOneWidget);
+      await tap(tester, find.text(l10n.bookingGoHome));
+
+      expect(router.uri.path, '/home');
+    });
+
+    testWidgets('a service that left sends to the services again', (
+      tester,
+    ) async {
+      show(BookingState.noServices(slug: belaFlor.slug, serviceLeft: true));
+      await open(tester);
+
+      expect(find.text(l10n.bookingServiceLeftTitle), findsOneWidget);
+      expect(find.text(l10n.bookingSeeServices), findsOneWidget);
+    });
+
+    testWidgets('a professional who left asks to choose again', (tester) async {
+      show(
+        bookingReady(step: BookingStep.professional)
+            .copyWith(notice: BookingNotice.professionalLeft),
+      );
+      await open(tester);
+
+      expect(
+        find.textContaining(
+          l10n.bookingProfessionalLeftNotice,
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.bookingNoPreference), findsWidgets);
+    });
+
+    testWidgets('without "sem preferência" she has to choose someone', (
+      tester,
+    ) async {
+      show(
+        bookingReady(step: BookingStep.professional).copyWith(
+          noPreferenceAllowed: false,
+          notice: BookingNotice.noPreferenceOff,
+        ),
+      );
+      await open(tester);
+      clearInteractions(viewModel);
+
+      expect(
+        find.textContaining(
+          l10n.bookingNoPreferenceOffNotice,
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.bookingWithNoPreference), findsNothing);
+      await tap(tester, find.text(l10n.bookingContinue));
+
+      verifyNever(() => viewModel.next());
     });
   });
 }

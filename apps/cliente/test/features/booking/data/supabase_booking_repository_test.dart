@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/booking/data/repositories/supabase_booking_repository.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -130,6 +131,36 @@ void main() {
       final result = await repository.book(fridayDraft);
 
       expect(result.failureOrNull, isA<UnauthenticatedFailure>());
+    });
+  });
+
+  group('the limit of the place', () {
+    test('rides with the number of the detail', () async {
+      agenda.answer(
+        'book_appointment',
+        const PostgrestException(
+          message: ConflictCodes.bookingLimitReached,
+          code: 'P0001',
+          details: 'limit=3',
+        ),
+      );
+
+      final result = await repository.book(fridayDraft);
+
+      final failure = result.failureOrNull! as ConflictFailure;
+      expect(failure.code, ConflictCodes.bookingLimitReached);
+      expect(failure.cause, isA<BookingLimit>());
+      expect((failure.cause! as BookingLimit).count, 3);
+    });
+
+    test('without a number it stays as it came', () async {
+      agenda.refuse('book_appointment', ConflictCodes.bookingLimitReached);
+
+      final result = await repository.book(fridayDraft);
+
+      final failure = result.failureOrNull! as ConflictFailure;
+      expect(failure.code, ConflictCodes.bookingLimitReached);
+      expect(failure.cause, isA<PostgrestException>());
     });
   });
 

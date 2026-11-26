@@ -3741,6 +3741,96 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'A confirmar pelo salão'**
   String get appointmentStatusAwaitingClose;
+
+  /// Spec 005 (FR-068, service_unavailable): o serviço saiu do ar enquanto ela escolhia; volta aos serviços do salão (regra 14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse serviço saiu da agenda'**
+  String get bookingServiceLeftTitle;
+
+  /// Spec 005 (service_unavailable).
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão tirou esse serviço da agenda enquanto você escolhia. Veja os serviços e escolha de novo.'**
+  String get bookingServiceLeftMessage;
+
+  /// Spec 005 (establishment_unavailable): salão suspenso, encerrado ou ainda não aprovado (DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse salão não está recebendo agendamentos'**
+  String get bookingPlaceUnavailableTitle;
+
+  /// Spec 005 (establishment_unavailable).
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não dá para marcar horário aqui. Veja outros salões no início.'**
+  String get bookingPlaceUnavailableMessage;
+
+  /// Spec 005: saída do aviso de salão indisponível.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir para o início'**
+  String get bookingGoHome;
+
+  /// Spec 005 (professional_unavailable): volta ao Com quem? (regra 14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa profissional não faz mais esse serviço. Escolha outra pessoa ou sem preferência.'**
+  String get bookingProfessionalLeftNotice;
+
+  /// Spec 005 (no_preference_disabled): o salão desligou o sem preferência.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão pede que você escolha quem vai atender. Escolha uma profissional.'**
+  String get bookingNoPreferenceOffNotice;
+
+  /// Spec 005: frase forte do aviso quando a escolha de profissional deixou de valer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha de novo.'**
+  String get bookingChooseAgainLead;
+
+  /// Spec 005 (booking_limit_reached, FR-068), com o limite do salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem {count, plural, =1{1 horário marcado} other{{count} horários marcados}} neste salão, o máximo que ele aceita. Para marcar outro, espere um passar ou cancele um deles.'**
+  String bookingLimitReachedMessage(int count);
+
+  /// Spec 005 (booking_limit_reached) quando o limite não veio na resposta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem o máximo de horários marcados que esse salão aceita. Para marcar outro, espere um passar ou cancele um deles.'**
+  String get bookingLimitReachedNoCount;
+
+  /// Spec 005: frase forte do aviso de limite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limite de horários.'**
+  String get bookingLimitLead;
+
+  /// Spec 005 (client_overlap): outro agendamento dela ao mesmo tempo, em qualquer salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem um horário nessa hora.'**
+  String get bookingOverlapLead;
+
+  /// Spec 005 (client_overlap).
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha outro horário ou veja o que já está marcado.'**
+  String get bookingOverlapMessage;
+
+  /// Spec 005 (client_overlap): link para Agendamentos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver meus agendamentos'**
+  String get bookingSeeAppointments;
+
+  /// Spec 005 (note_too_long): erro no campo do recado, com o texto mantido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva até 300 caracteres.'**
+  String get bookingNoteTooLong;
 }
 
 class _AppLocalizationsDelegate

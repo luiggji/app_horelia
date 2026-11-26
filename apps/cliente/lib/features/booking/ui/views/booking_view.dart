@@ -69,10 +69,22 @@ class BookingContent extends StatelessWidget {
 
   Future<void> _confirm(BuildContext context) async {
     final outcome = await context.read<BookingViewModel>().confirm();
-    if (!context.mounted || outcome != BookingConfirm.needsSignIn) return;
-    // A guest signs in over the review and comes back to it as she left it
-    // (the entry flow ends on the screen that opened it).
-    unawaited(const SignInRoute().push<void>(context));
+    if (!context.mounted) return;
+    switch (outcome) {
+      case BookingConfirm.needsSignIn:
+        // A guest signs in over the review and comes back to it as she left
+        // it (the entry flow ends on the screen that opened it).
+        unawaited(const SignInRoute().push<void>(context));
+      case BookingConfirm.needsProfile:
+        // The same for a sign-up still to finish (spec 003, FR-019).
+        unawaited(const SignUpRoute().push<void>(context));
+      case BookingConfirm.done ||
+          BookingConfirm.unavailable ||
+          BookingConfirm.choiceGone ||
+          BookingConfirm.failed ||
+          BookingConfirm.ignored:
+        break;
+    }
   }
 
   void _waitlist(BuildContext context, BookingReady state) {
@@ -112,12 +124,16 @@ class BookingContent extends StatelessWidget {
                   onBack: () => _back(context),
                   child: _failure(context, l10n, failure),
                 ),
-                BookingNoServices() => _Plain(
+                BookingNoServices(:final serviceLeft) => _Plain(
                   onBack: () => _back(context),
                   child: HStateView(
                     icon: HoreliaIcons.calendar,
-                    title: l10n.bookingNoServicesTitle,
-                    message: l10n.bookingNoServicesMessage,
+                    title: serviceLeft
+                        ? l10n.bookingServiceLeftTitle
+                        : l10n.bookingNoServicesTitle,
+                    message: serviceLeft
+                        ? l10n.bookingServiceLeftMessage
+                        : l10n.bookingNoServicesMessage,
                     actionLabel: l10n.bookingSeeServices,
                     onAction: () => PlaceRoute(slug: slug).go(context),
                   ),
@@ -198,6 +214,17 @@ class BookingContent extends StatelessWidget {
     AppFailure failure,
   ) {
     // [_Plain] already centers it.
+    if (failure case ConflictFailure(
+      code: ConflictCodes.establishmentUnavailable,
+    )) {
+      return HStateView(
+        icon: HoreliaIcons.place,
+        title: l10n.bookingPlaceUnavailableTitle,
+        message: l10n.bookingPlaceUnavailableMessage,
+        actionLabel: l10n.bookingGoHome,
+        onAction: () => const HomeRoute().go(context),
+      );
+    }
     return FailureView(
       failure: failure,
       onRetry: context.read<BookingViewModel>().load,

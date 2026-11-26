@@ -139,10 +139,36 @@ void main() {
       expect(routeShown('place ${booked.place.slug}'), findsOneWidget);
     });
 
+    testWidgets('says who attends as the agenda assigned, with no preference', (
+      tester,
+    ) async {
+      // She booked "sem preferência"; the agenda chose Juliana (spec 005).
+      show(
+        AppointmentDetailState.success(
+          appointment: booked.copyWith(
+            services: [
+              for (final service in booked.services)
+                service.copyWith(professionalName: 'Juliana'),
+            ],
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(find.textContaining('Juliana', findRichText: true), findsWidgets);
+      expect(
+        find.textContaining('Ana Paula', findRichText: true),
+        findsNothing,
+      );
+    });
+
     for (final status in [
       AppointmentStatus.attendanceConfirmed,
       AppointmentStatus.completed,
       AppointmentStatus.cancelledByClient,
+      AppointmentStatus.cancelledByEstablishment,
+      AppointmentStatus.noShow,
+      AppointmentStatus.awaitingClose,
     ]) {
       testWidgets('opens an appointment that is ${status.name} on its screen', (
         tester,

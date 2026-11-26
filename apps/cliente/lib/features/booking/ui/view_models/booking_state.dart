@@ -32,6 +32,13 @@ enum BookingConfirm {
   /// She is a guest: sign in and come back to the review.
   needsSignIn,
 
+  /// Her sign-up is not complete: finish it and come back to the review.
+  needsProfile,
+
+  /// A choice of hers no longer holds: the state is back on the step to
+  /// choose again (flow rule 14).
+  choiceGone,
+
   /// Someone took the time first: the state shows what is closest.
   unavailable,
 
@@ -40,6 +47,15 @@ enum BookingConfirm {
 
   /// Nothing to confirm, or a confirmation is already on its way.
   ignored,
+}
+
+/// Why "Com quem?" opened again after a confirmation (CLI-30).
+enum BookingNotice {
+  /// The professional she chose no longer does the service.
+  professionalLeft,
+
+  /// The place turned "sem preferência" off: she chooses someone.
+  noPreferenceOff,
 }
 
 /// What a tap on back did, for the screen to act on.
@@ -66,8 +82,13 @@ sealed class BookingState with _$BookingState {
   const factory BookingState.failure(AppFailure failure) = BookingFailure;
 
   /// The link brought no service to book: she picks one at the place first.
-  const factory BookingState.noServices({required String slug}) =
-      BookingNoServices;
+  const factory BookingState.noServices({
+    required String slug,
+
+    /// The service she was booking left the place while she chose (spec
+    /// 005, `service_unavailable`).
+    @Default(false) bool serviceLeft,
+  }) = BookingNoServices;
 
   /// "Agendar com {name}" brought no service: she picks one of the services
   /// of that professional, and the booking goes on with her.
@@ -122,6 +143,12 @@ sealed class BookingState with _$BookingState {
     /// Booking.
     @Default(false) bool submitting,
 
+    /// Whether "Sem preferência" is offered; the place may turn it off.
+    @Default(true) bool noPreferenceAllowed,
+
+    /// Why "Com quem?" opened again, until she chooses.
+    BookingNotice? notice,
+
     /// Why the calendar or the booking did not work.
     AppFailure? failure,
   }) = BookingReady;
@@ -138,6 +165,10 @@ extension BookingReadyDetails on BookingReady {
 
   /// Who can do the service "Com quem?" is asking about.
   List<Professional> get lineCandidates => candidates[lineIndex];
+
+  /// "Continuar" on "Com quem?" can go on: someone is chosen, or "sem
+  /// preferência" is offered.
+  bool get lineChosen => line.professional != null || noPreferenceAllowed;
 
   /// The chosen day has no free time left (CLI-32).
   bool get dayIsFull => day != null && (slots?.isEmpty ?? false);

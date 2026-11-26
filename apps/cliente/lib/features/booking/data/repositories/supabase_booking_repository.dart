@@ -6,9 +6,11 @@ import 'package:horelia_cliente/features/booking/data/mappers/booking_lines_mapp
 import 'package:horelia_cliente/features/booking/data/services/agenda_service.dart';
 import 'package:horelia_cliente/features/booking/data/services/request_ids.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// [BookingRepository] on the agenda of the database (spec 005,
 /// contracts/rpc-cliente.md, "Marcar" and "Lista de espera"). The database
@@ -63,7 +65,27 @@ class SupabaseBookingRepository implements BookingRepository {
       );
     });
     if (!_answerUnknown(result)) _pending = null;
-    return result;
+    return switch (result) {
+      Failure(:final ConflictFailure failure)
+          when failure.code == ConflictCodes.bookingLimitReached =>
+        Failure(_withLimit(failure)),
+      _ => result,
+    };
+  }
+
+  /// The limit of the place, from the `detail` of the refusal, as the cause
+  /// of the failure; as it came when the detail has no number.
+  static ConflictFailure _withLimit(ConflictFailure failure) {
+    final cause = failure.cause;
+    final detail = cause is PostgrestException ? cause.details : null;
+    final digits = RegExp(r'\d+').firstMatch('${detail ?? ''}')?.group(0);
+    final count = digits == null ? null : int.tryParse(digits);
+    if (count == null || count <= 0) return failure;
+    return ConflictFailure(
+      code: failure.code,
+      cause: BookingLimit(count),
+      stackTrace: failure.stackTrace,
+    );
   }
 
   @override

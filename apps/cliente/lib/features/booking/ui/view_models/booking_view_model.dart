@@ -170,6 +170,7 @@ class BookingViewModel extends Cubit<BookingState> {
     final current = state;
     if (isClosed || current is! BookingReady || current.submitting) return;
     if (current.line.professional == professional) return;
+    if (professional == null && !current.noPreferenceAllowed) return;
     final lines = [...current.draft.lines];
     lines[current.lineIndex] = lines[current.lineIndex].copyWith(
       professional: professional,
@@ -184,6 +185,7 @@ class BookingViewModel extends Cubit<BookingState> {
         alternatives: const [],
         taken: null,
         failure: null,
+        notice: null,
       ),
     );
   }
@@ -195,6 +197,7 @@ class BookingViewModel extends Cubit<BookingState> {
     if (isClosed || current is! BookingReady || current.submitting) return;
     switch (current.step) {
       case BookingStep.professional:
+        if (!current.lineChosen) return;
         if (current.lineIndex < current.draft.lines.length - 1) {
           emit(current.copyWith(lineIndex: current.lineIndex + 1));
         } else {
@@ -326,9 +329,14 @@ class BookingViewModel extends Cubit<BookingState> {
     final current = state;
     if (isClosed || current is! BookingReady || current.submitting) return;
     final text = note.trim();
+    final failure = current.failure;
+    // Writing again clears the error of a note that was too long.
+    final noteRefused =
+        failure is ConflictFailure && failure.code == ConflictCodes.noteTooLong;
     emit(
       current.copyWith(
         draft: current.draft.copyWith(note: text.isEmpty ? null : text),
+        failure: noteRefused ? null : failure,
       ),
     );
   }
@@ -370,6 +378,30 @@ class BookingViewModel extends Cubit<BookingState> {
       emit(idle);
       return BookingConfirm.needsSignIn;
     }
+    final code = failure is ConflictFailure ? failure.code : null;
+    switch (code) {
+      case ConflictCodes.profileIncomplete:
+        emit(idle);
+        return BookingConfirm.needsProfile;
+      case ConflictCodes.establishmentUnavailable:
+        // The place stopped taking bookings: nothing here can go on.
+        emit(BookingState.failure(failure));
+        return BookingConfirm.failed;
+      case ConflictCodes.serviceUnavailable:
+        // The service left the place: she picks one again there (rule 14).
+        final picker = _picker;
+        emit(
+          picker != null && current.servicePickedHere
+              ? picker
+              : BookingState.noServices(slug: slug, serviceLeft: true),
+        );
+        return BookingConfirm.choiceGone;
+      case ConflictCodes.professionalUnavailable:
+      case ConflictCodes.noPreferenceDisabled:
+        final noPreference = code == ConflictCodes.noPreferenceDisabled;
+        emit(_chooseAgain(idle, noPreferenceOff: noPreference));
+        return BookingConfirm.choiceGone;
+    }
     if (taken) {
       emit(
         idle.copyWith(
@@ -386,6 +418,33 @@ class BookingViewModel extends Cubit<BookingState> {
     }
     emit(idle.copyWith(failure: failure));
     return BookingConfirm.failed;
+  }
+
+  /// Back to the first "Com quem?" after a choice of who stopped holding:
+  /// the time and the calendar depend on it, so they go (flow rule 14).
+  BookingReady _chooseAgain(
+    BookingReady from, {
+    required bool noPreferenceOff,
+  }) {
+    final index = noPreferenceOff
+        ? from.draft.lines.indexWhere((line) => line.professional == null)
+        : 0;
+    return from.copyWith(
+      step: BookingStep.professional,
+      lineIndex: index < 0 ? 0 : index,
+      draft: from.draft.copyWith(start: null),
+      month: null,
+      day: null,
+      slots: null,
+      slotsFailure: null,
+      alternatives: const [],
+      taken: null,
+      failure: null,
+      noPreferenceAllowed: !noPreferenceOff && from.noPreferenceAllowed,
+      notice: noPreferenceOff
+          ? BookingNotice.noPreferenceOff
+          : BookingNotice.professionalLeft,
+    );
   }
 
   /// The professional the link chose, when she is among [candidates].

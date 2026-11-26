@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
+import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
@@ -59,17 +61,15 @@ class _ReviewStepState extends State<ReviewStep> {
           // Nothing that changes the booking while it is on its way.
           onChangeTime: state.submitting ? null : viewModel.changeTime,
         ),
-        if (failure != null) ...[
+        if (failure != null && !_isNoteTooLong(failure)) ...[
           const SizedBox(height: HoreliaSpacing.s12),
-          actionFailureNotice(
-            l10n,
-            failure,
-            lead: l10n.bookingFailedLead,
-            message: l10n.appointmentTryAgainSoon,
-          ),
+          _failureNotice(context, l10n, failure),
         ],
         const SizedBox(height: HoreliaSpacing.s20),
         HTextField(
+          errorText: failure != null && _isNoteTooLong(failure)
+              ? l10n.bookingNoteTooLong
+              : null,
           label: l10n.bookingNoteLabel,
           labelSuffix: l10n.bookingNoteOptional,
           hintText: l10n.bookingNoteHint,
@@ -111,6 +111,50 @@ class _ReviewStepState extends State<ReviewStep> {
     );
   }
 }
+
+bool _isNoteTooLong(AppFailure failure) =>
+    failure is ConflictFailure && failure.code == ConflictCodes.noteTooLong;
+
+/// Why the booking did not go through, as the agenda said it (FR-068): the
+/// limit of the place with its number, a time of hers at the same hour
+/// with the way to it, and the rest as a failure to try again.
+Widget _failureNotice(
+  BuildContext context,
+  AppLocalizations l10n,
+  AppFailure failure,
+) => switch (failure) {
+  ConflictFailure(code: ConflictCodes.bookingLimitReached, :final cause) =>
+    HAlert(
+      tone: HAlertTone.warning,
+      lead: l10n.bookingLimitLead,
+      message: cause is BookingLimit
+          ? l10n.bookingLimitReachedMessage(cause.count)
+          : l10n.bookingLimitReachedNoCount,
+      announce: true,
+    ),
+  ConflictFailure(code: ConflictCodes.clientOverlap) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: HoreliaSpacing.s8,
+    children: [
+      HAlert(
+        tone: HAlertTone.warning,
+        lead: l10n.bookingOverlapLead,
+        message: l10n.bookingOverlapMessage,
+        announce: true,
+      ),
+      HLink(
+        label: l10n.bookingSeeAppointments,
+        onPressed: () => const AppointmentsRoute().go(context),
+      ),
+    ],
+  ),
+  _ => actionFailureNotice(
+    l10n,
+    failure,
+    lead: l10n.bookingFailedLead,
+    message: l10n.appointmentTryAgainSoon,
+  ),
+};
 
 /// The booking as a card: a strip in the color of the place, its logo and
 /// address, when, each service and the total.

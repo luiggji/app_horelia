@@ -1,0 +1,274 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
+import 'package:horelia_cliente/features/booking/domain/repositories/availability_repository.dart';
+import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
+import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
+import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
+import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/flow_c_fixtures.dart';
+import '../../../../helpers/flow_d_fixtures.dart';
+import '../../../../helpers/flow_e_fixtures.dart';
+
+class _Places extends Mock implements PlaceRepository;
+
+class _Availability extends Mock implements AvailabilityRepository;
+
+class _Booking extends Mock implements BookingRepository;
+
+/// The refusals of the agenda on "Confirmar agendamento" (spec 005, T103,
+/// FR-068): each code leaves the screen where it can go on, with nothing
+/// she chose or wrote lost, and a choice that no longer holds clears what
+/// depends on it (flow rule 14).
+void main() {
+  late _Places places;
+  late _Availability availability;
+  late _Booking booking;
+
+  setUp(() {
+    registerFallbackValue(bookingDraft());
+    places = _Places();
+    availability = _Availability();
+    booking = _Booking();
+  });
+
+  BookingViewModel build() => BookingViewModel(
+    places,
+    availability,
+    booking,
+    FixedClock(bookingNow),
+    slug: belaFlor.slug,
+    serviceCodes: const ['escova', 'manicure'],
+  );
+
+  void refuse(String code, {Object? cause}) => when(
+    () => booking.book(any()),
+  ).thenAnswer((_) async => Failure(ConflictFailure(code: code, cause: cause)));
+
+  final review = reviewOfFriday.copyWith(
+    draft: fridayDraft.copyWith(note: 'tenho alergia a acetona'),
+  );
+
+  ConflictFailure? failureOf(BookingState state) =>
+      (state as BookingReady).failure as ConflictFailure?;
+
+  blocTest<BookingViewModel, BookingState>(
+    'a sign-up still to finish goes to it and keeps the review',
+    setUp: () => refuse(ConflictCodes.profileIncomplete),
+    build: build,
+    seed: () => review,
+    act: (viewModel) async =>
+        expect(await viewModel.confirm(), BookingConfirm.needsProfile),
+    expect: () => [review.copyWith(submitting: true), review],
+  );
+
+  blocTest<BookingViewModel, BookingState>(
+    'the limit of the place stays on the review with its number',
+    setUp: () =>
+        refuse(ConflictCodes.bookingLimitReached, cause: const BookingLimit(3)),
+    build: build,
+    seed: () => review,
+    act: (viewModel) async =>
+        expect(await viewModel.confirm(), BookingConfirm.failed),
+    expect: () => [
+      review.copyWith(submitting: true),
+      isA<BookingReady>()
+          .having((s) => s.step, 'step', BookingStep.review)
+          .having((s) => s.draft, 'draft', review.draft)
+          .having(
+            (s) => (s.failure! as ConflictFailure).cause,
+            'cause',
+            isA<BookingLimit>().having((l) => l.count, 'count', 3),
+          ),
+    ],
+  );
+
+  blocTest<BookingViewModel, BookingState>(
+    'a time of hers at the same hour stays on the review',
+    setUp: () => refuse(ConflictCodes.clientOverlap),
+    build: build,
+    seed: () => review,
+    act: (viewModel) async =>
+        expect(await viewModel.confirm(), BookingConfirm.failed),
+    verify: (viewModel) {
+      expect(failureOf(viewModel.state)!.code, ConflictCodes.clientOverlap);
+      expect((viewModel.state as BookingReady).draft, review.draft);
+    },
+  );
+
+  blocTest<BookingViewModel, BookingState>(
+    'a note too long keeps the text and clears when she writes again',
+    setUp: () => refuse(ConflictCodes.noteTooLong),
+    build: build,
+    seed: () => review,
+    act: (viewModel) async {
+      await viewModel.confirm();
+      expect(failureOf(viewModel.state)!.code, ConflictCodes.noteTooLong);
+      expect(
+        (viewModel.state as BookingReady).draft.note,
+        'tenho alergia a acetona',
+      );
+      viewModel.setNote('alergia');
+    },
+    verify: (viewModel) {
+      final state = viewModel.state as BookingReady;
+      expect(state.failure, isNull);
+      expect(state.draft.note, 'alergia');
+    },
+  );
+
+  blocTest<BookingViewModel, BookingState>(
+    'another failure stays after she writes',
+    setUp: () =>
+        when(() => booking.book(any()))
+            .thenAnswer((_) async => const Failure(NetworkFailure())),
+    build: build,
+    seed: () => review,
+    act: (viewModel) async {
+      await viewModel.confirm();
+      viewModel.setNote('alergia');
+    },
+    verify: (viewModel) => expect(
+      (viewModel.state as BookingReady).failure,
+      isA<NetworkFailure>(),
+    ),
+  );
+
+  blocTest<BookingViewModel, BookingState>(
+    'a place that stopped taking bookings ends the booking',
+    setUp: () => refuse(ConflictCodes.establishmentUnavailable),
+    build: build,
+    seed: () => review,
+    act: (viewModel) async =>
+        expect(await viewModel.confirm(), BookingConfirm.failed),
+    expect: () => [
+      review.copyWith(submitting: true),
+      isA<BookingFailure>().having(
+        (s) => (s.failure as ConflictFailure).code,
+        'code',
+        ConflictCodes.establishmentUnavailable,
+      ),
+    ],
+  );
+
+  blocTest<BookingViewModel, BookingState>(
+    'a service that left goes back to the services of the place',
+    setUp: () => refuse(ConflictCodes.serviceUnavailable),
+    build: build,
+    seed: () => review,
+    act: (viewModel) async =>
+        expect(await viewModel.confirm(), BookingConfirm.choiceGone),
+    expect: () => [
+      review.copyWith(submitting: true),
+      BookingState.noServices(slug: belaFlor.slug, serviceLeft: true),
+    ],
+  );
+
+  blocTest<BookingViewModel, BookingState>(
+    'a professional who left goes back to "Com quem?" with nothing after it',
+    setUp: () => refuse(ConflictCodes.professionalUnavailable),
+    build: build,
+    seed: () => review,
+    act: (viewModel) async =>
+        expect(await viewModel.confirm(), BookingConfirm.choiceGone),
+    expect: () => [
+      review.copyWith(submitting: true),
+      review.copyWith(
+        step: BookingStep.professional,
+        lineIndex: 0,
+        draft: review.draft.copyWith(start: null),
+        month: null,
+        day: null,
+        slots: null,
+        notice: BookingNotice.professionalLeft,
+      ),
+    ],
+  );
+
+  group('"sem preferência" turned off by the place', () {
+    final noPreference = review.copyWith(
+      draft: bookingDraft(
+        first: ana,
+        start: november(13, 15),
+        note: 'tenho alergia a acetona',
+      ),
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'goes back to the service with no one chosen, without the option',
+      setUp: () => refuse(ConflictCodes.noPreferenceDisabled),
+      build: build,
+      seed: () => noPreference,
+      act: (viewModel) async =>
+          expect(await viewModel.confirm(), BookingConfirm.choiceGone),
+      expect: () => [
+        noPreference.copyWith(submitting: true),
+        noPreference.copyWith(
+          step: BookingStep.professional,
+          lineIndex: 1,
+          draft: noPreference.draft.copyWith(start: null),
+          month: null,
+          day: null,
+          slots: null,
+          noPreferenceAllowed: false,
+          notice: BookingNotice.noPreferenceOff,
+        ),
+      ],
+    );
+
+    final asking = noPreference.copyWith(
+      step: BookingStep.professional,
+      lineIndex: 1,
+      draft: noPreference.draft.copyWith(start: null),
+      noPreferenceAllowed: false,
+      notice: BookingNotice.noPreferenceOff,
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'does not go on until she chooses someone',
+      build: build,
+      seed: () => asking,
+      act: (viewModel) async {
+        viewModel.selectProfessional(null);
+        await viewModel.next();
+      },
+      expect: () => <BookingState>[],
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'choosing someone clears the notice',
+      build: build,
+      seed: () => asking,
+      act: (viewModel) => viewModel.selectProfessional(bianca),
+      expect: () => [
+        asking.copyWith(
+          draft: asking.draft.copyWith(
+            lines: [
+              asking.draft.lines.first,
+              asking.draft.lines.last.copyWith(professional: bianca),
+            ],
+          ),
+          month: null,
+          day: null,
+          slots: null,
+          notice: null,
+        ),
+      ],
+    );
+  });
+
+  test('a booking that went through is not a refusal', () async {
+    when(() => booking.book(any())).thenAnswer(
+      (_) async =>
+          Success(BookingOutcome(appointment: appointmentAt(november(13, 15)))),
+    );
+    final viewModel = build()..emit(review);
+    addTearDown(viewModel.close);
+
+    expect(await viewModel.confirm(), BookingConfirm.done);
+  });
+}

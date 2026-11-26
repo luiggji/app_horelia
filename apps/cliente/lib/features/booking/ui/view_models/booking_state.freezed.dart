@@ -135,15 +135,15 @@ return done(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( AppFailure failure)?  failure,TResult Function( String slug)?  noServices,TResult Function( Place place,  Professional professional,  List<Service> services)?  pickService,TResult Function( BookingDraft draft,  BookingStep step,  List<List<Professional>> candidates,  DateTime nowUtc,  int lineIndex,  MonthAvailability? month,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  List<ZonedDateTime> alternatives,  ZonedDateTime? taken,  bool servicePickedHere,  bool submitting,  AppFailure? failure)?  ready,TResult Function( BookingOutcome outcome)?  done,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( AppFailure failure)?  failure,TResult Function( String slug,  bool serviceLeft)?  noServices,TResult Function( Place place,  Professional professional,  List<Service> services)?  pickService,TResult Function( BookingDraft draft,  BookingStep step,  List<List<Professional>> candidates,  DateTime nowUtc,  int lineIndex,  MonthAvailability? month,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  List<ZonedDateTime> alternatives,  ZonedDateTime? taken,  bool servicePickedHere,  bool submitting,  bool noPreferenceAllowed,  BookingNotice? notice,  AppFailure? failure)?  ready,TResult Function( BookingOutcome outcome)?  done,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case BookingInitial() when initial != null:
 return initial();case BookingLoading() when loading != null:
 return loading();case BookingFailure() when failure != null:
 return failure(_that.failure);case BookingNoServices() when noServices != null:
-return noServices(_that.slug);case BookingPickService() when pickService != null:
+return noServices(_that.slug,_that.serviceLeft);case BookingPickService() when pickService != null:
 return pickService(_that.place,_that.professional,_that.services);case BookingReady() when ready != null:
-return ready(_that.draft,_that.step,_that.candidates,_that.nowUtc,_that.lineIndex,_that.month,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.alternatives,_that.taken,_that.servicePickedHere,_that.submitting,_that.failure);case BookingDone() when done != null:
+return ready(_that.draft,_that.step,_that.candidates,_that.nowUtc,_that.lineIndex,_that.month,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.alternatives,_that.taken,_that.servicePickedHere,_that.submitting,_that.noPreferenceAllowed,_that.notice,_that.failure);case BookingDone() when done != null:
 return done(_that.outcome);case _:
   return orElse();
 
@@ -162,15 +162,15 @@ return done(_that.outcome);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( AppFailure failure)  failure,required TResult Function( String slug)  noServices,required TResult Function( Place place,  Professional professional,  List<Service> services)  pickService,required TResult Function( BookingDraft draft,  BookingStep step,  List<List<Professional>> candidates,  DateTime nowUtc,  int lineIndex,  MonthAvailability? month,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  List<ZonedDateTime> alternatives,  ZonedDateTime? taken,  bool servicePickedHere,  bool submitting,  AppFailure? failure)  ready,required TResult Function( BookingOutcome outcome)  done,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( AppFailure failure)  failure,required TResult Function( String slug,  bool serviceLeft)  noServices,required TResult Function( Place place,  Professional professional,  List<Service> services)  pickService,required TResult Function( BookingDraft draft,  BookingStep step,  List<List<Professional>> candidates,  DateTime nowUtc,  int lineIndex,  MonthAvailability? month,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  List<ZonedDateTime> alternatives,  ZonedDateTime? taken,  bool servicePickedHere,  bool submitting,  bool noPreferenceAllowed,  BookingNotice? notice,  AppFailure? failure)  ready,required TResult Function( BookingOutcome outcome)  done,}) {final _that = this;
 switch (_that) {
 case BookingInitial():
 return initial();case BookingLoading():
 return loading();case BookingFailure():
 return failure(_that.failure);case BookingNoServices():
-return noServices(_that.slug);case BookingPickService():
+return noServices(_that.slug,_that.serviceLeft);case BookingPickService():
 return pickService(_that.place,_that.professional,_that.services);case BookingReady():
-return ready(_that.draft,_that.step,_that.candidates,_that.nowUtc,_that.lineIndex,_that.month,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.alternatives,_that.taken,_that.servicePickedHere,_that.submitting,_that.failure);case BookingDone():
+return ready(_that.draft,_that.step,_that.candidates,_that.nowUtc,_that.lineIndex,_that.month,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.alternatives,_that.taken,_that.servicePickedHere,_that.submitting,_that.noPreferenceAllowed,_that.notice,_that.failure);case BookingDone():
 return done(_that.outcome);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -185,15 +185,15 @@ return done(_that.outcome);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( AppFailure failure)?  failure,TResult? Function( String slug)?  noServices,TResult? Function( Place place,  Professional professional,  List<Service> services)?  pickService,TResult? Function( BookingDraft draft,  BookingStep step,  List<List<Professional>> candidates,  DateTime nowUtc,  int lineIndex,  MonthAvailability? month,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  List<ZonedDateTime> alternatives,  ZonedDateTime? taken,  bool servicePickedHere,  bool submitting,  AppFailure? failure)?  ready,TResult? Function( BookingOutcome outcome)?  done,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( AppFailure failure)?  failure,TResult? Function( String slug,  bool serviceLeft)?  noServices,TResult? Function( Place place,  Professional professional,  List<Service> services)?  pickService,TResult? Function( BookingDraft draft,  BookingStep step,  List<List<Professional>> candidates,  DateTime nowUtc,  int lineIndex,  MonthAvailability? month,  bool monthLoading,  ZonedDateTime? day,  List<ZonedDateTime>? slots,  AppFailure? slotsFailure,  List<ZonedDateTime> alternatives,  ZonedDateTime? taken,  bool servicePickedHere,  bool submitting,  bool noPreferenceAllowed,  BookingNotice? notice,  AppFailure? failure)?  ready,TResult? Function( BookingOutcome outcome)?  done,}) {final _that = this;
 switch (_that) {
 case BookingInitial() when initial != null:
 return initial();case BookingLoading() when loading != null:
 return loading();case BookingFailure() when failure != null:
 return failure(_that.failure);case BookingNoServices() when noServices != null:
-return noServices(_that.slug);case BookingPickService() when pickService != null:
+return noServices(_that.slug,_that.serviceLeft);case BookingPickService() when pickService != null:
 return pickService(_that.place,_that.professional,_that.services);case BookingReady() when ready != null:
-return ready(_that.draft,_that.step,_that.candidates,_that.nowUtc,_that.lineIndex,_that.month,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.alternatives,_that.taken,_that.servicePickedHere,_that.submitting,_that.failure);case BookingDone() when done != null:
+return ready(_that.draft,_that.step,_that.candidates,_that.nowUtc,_that.lineIndex,_that.month,_that.monthLoading,_that.day,_that.slots,_that.slotsFailure,_that.alternatives,_that.taken,_that.servicePickedHere,_that.submitting,_that.noPreferenceAllowed,_that.notice,_that.failure);case BookingDone() when done != null:
 return done(_that.outcome);case _:
   return null;
 
@@ -338,10 +338,13 @@ as AppFailure,
 
 
 class BookingNoServices implements BookingState {
-  const BookingNoServices({required this.slug});
+  const BookingNoServices({required this.slug, this.serviceLeft = false});
   
 
  final  String slug;
+/// The service she was booking left the place while she chose (spec
+/// 005, `service_unavailable`).
+@JsonKey() final  bool serviceLeft;
 
 /// Create a copy of BookingState
 /// with the given fields replaced by the non-null parameter values.
@@ -353,18 +356,18 @@ $BookingNoServicesCopyWith<BookingNoServices> get copyWith => _$BookingNoService
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingNoServices&&(identical(other.slug, slug) || other.slug == slug));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingNoServices&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.serviceLeft, serviceLeft) || other.serviceLeft == serviceLeft));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,slug);
+    return Object.hash(runtimeType,slug,serviceLeft);
 }
 
 @override
 String toString() {
-    return 'BookingState.noServices(slug: $slug)';
+    return 'BookingState.noServices(slug: $slug, serviceLeft: $serviceLeft)';
 }
 
 
@@ -375,7 +378,7 @@ abstract mixin class $BookingNoServicesCopyWith<$Res> implements $BookingStateCo
   factory $BookingNoServicesCopyWith(BookingNoServices value, $Res Function(BookingNoServices) _then) = _$BookingNoServicesCopyWithImpl;
 @useResult
 $Res call({
- String slug
+ String slug, bool serviceLeft
 });
 
 
@@ -392,10 +395,11 @@ class _$BookingNoServicesCopyWithImpl<$Res>
 
 /// Create a copy of BookingState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? slug = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? slug = null,Object? serviceLeft = null,}) {
   return _then(BookingNoServices(
 slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
-as String,
+as String,serviceLeft: null == serviceLeft ? _self.serviceLeft : serviceLeft // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -504,7 +508,7 @@ $ProfessionalCopyWith<$Res> get professional {
 
 
 class BookingReady implements BookingState {
-  const BookingReady({required this.draft, required this.step, required  List<List<Professional>> candidates, required this.nowUtc, this.lineIndex = 0, this.month, this.monthLoading = false, this.day,  List<ZonedDateTime>? slots, this.slotsFailure,  List<ZonedDateTime> alternatives = const <ZonedDateTime>[], this.taken, this.servicePickedHere = false, this.submitting = false, this.failure}): _candidates = candidates,_slots = slots,_alternatives = alternatives;
+  const BookingReady({required this.draft, required this.step, required  List<List<Professional>> candidates, required this.nowUtc, this.lineIndex = 0, this.month, this.monthLoading = false, this.day,  List<ZonedDateTime>? slots, this.slotsFailure,  List<ZonedDateTime> alternatives = const <ZonedDateTime>[], this.taken, this.servicePickedHere = false, this.submitting = false, this.noPreferenceAllowed = true, this.notice, this.failure}): _candidates = candidates,_slots = slots,_alternatives = alternatives;
   
 
  final  BookingDraft draft;
@@ -559,6 +563,10 @@ class BookingReady implements BookingState {
 @JsonKey() final  bool servicePickedHere;
 /// Booking.
 @JsonKey() final  bool submitting;
+/// Whether "Sem preferência" is offered; the place may turn it off.
+@JsonKey() final  bool noPreferenceAllowed;
+/// Why "Com quem?" opened again, until she chooses.
+ final  BookingNotice? notice;
 /// Why the calendar or the booking did not work.
  final  AppFailure? failure;
 
@@ -572,18 +580,18 @@ $BookingReadyCopyWith<BookingReady> get copyWith => _$BookingReadyCopyWithImpl<B
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingReady&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.step, step) || other.step == step)&&const DeepCollectionEquality().equals(other.candidates, _candidates)&&(identical(other.nowUtc, nowUtc) || other.nowUtc == nowUtc)&&(identical(other.lineIndex, lineIndex) || other.lineIndex == lineIndex)&&(identical(other.month, month) || other.month == month)&&(identical(other.monthLoading, monthLoading) || other.monthLoading == monthLoading)&&(identical(other.day, day) || other.day == day)&&const DeepCollectionEquality().equals(other.slots, _slots)&&(identical(other.slotsFailure, slotsFailure) || other.slotsFailure == slotsFailure)&&const DeepCollectionEquality().equals(other.alternatives, _alternatives)&&(identical(other.taken, taken) || other.taken == taken)&&(identical(other.servicePickedHere, servicePickedHere) || other.servicePickedHere == servicePickedHere)&&(identical(other.submitting, submitting) || other.submitting == submitting)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingReady&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.step, step) || other.step == step)&&const DeepCollectionEquality().equals(other.candidates, _candidates)&&(identical(other.nowUtc, nowUtc) || other.nowUtc == nowUtc)&&(identical(other.lineIndex, lineIndex) || other.lineIndex == lineIndex)&&(identical(other.month, month) || other.month == month)&&(identical(other.monthLoading, monthLoading) || other.monthLoading == monthLoading)&&(identical(other.day, day) || other.day == day)&&const DeepCollectionEquality().equals(other.slots, _slots)&&(identical(other.slotsFailure, slotsFailure) || other.slotsFailure == slotsFailure)&&const DeepCollectionEquality().equals(other.alternatives, _alternatives)&&(identical(other.taken, taken) || other.taken == taken)&&(identical(other.servicePickedHere, servicePickedHere) || other.servicePickedHere == servicePickedHere)&&(identical(other.submitting, submitting) || other.submitting == submitting)&&(identical(other.noPreferenceAllowed, noPreferenceAllowed) || other.noPreferenceAllowed == noPreferenceAllowed)&&(identical(other.notice, notice) || other.notice == notice)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,draft,step,const DeepCollectionEquality().hash(_candidates),nowUtc,lineIndex,month,monthLoading,day,const DeepCollectionEquality().hash(_slots),slotsFailure,const DeepCollectionEquality().hash(_alternatives),taken,servicePickedHere,submitting,failure);
+    return Object.hash(runtimeType,draft,step,const DeepCollectionEquality().hash(_candidates),nowUtc,lineIndex,month,monthLoading,day,const DeepCollectionEquality().hash(_slots),slotsFailure,const DeepCollectionEquality().hash(_alternatives),taken,servicePickedHere,submitting,noPreferenceAllowed,notice,failure);
 }
 
 @override
 String toString() {
-    return 'BookingState.ready(draft: $draft, step: $step, candidates: $candidates, nowUtc: $nowUtc, lineIndex: $lineIndex, month: $month, monthLoading: $monthLoading, day: $day, slots: $slots, slotsFailure: $slotsFailure, alternatives: $alternatives, taken: $taken, servicePickedHere: $servicePickedHere, submitting: $submitting, failure: $failure)';
+    return 'BookingState.ready(draft: $draft, step: $step, candidates: $candidates, nowUtc: $nowUtc, lineIndex: $lineIndex, month: $month, monthLoading: $monthLoading, day: $day, slots: $slots, slotsFailure: $slotsFailure, alternatives: $alternatives, taken: $taken, servicePickedHere: $servicePickedHere, submitting: $submitting, noPreferenceAllowed: $noPreferenceAllowed, notice: $notice, failure: $failure)';
 }
 
 
@@ -594,7 +602,7 @@ abstract mixin class $BookingReadyCopyWith<$Res> implements $BookingStateCopyWit
   factory $BookingReadyCopyWith(BookingReady value, $Res Function(BookingReady) _then) = _$BookingReadyCopyWithImpl;
 @useResult
 $Res call({
- BookingDraft draft, BookingStep step, List<List<Professional>> candidates, DateTime nowUtc, int lineIndex, MonthAvailability? month, bool monthLoading, ZonedDateTime? day, List<ZonedDateTime>? slots, AppFailure? slotsFailure, List<ZonedDateTime> alternatives, ZonedDateTime? taken, bool servicePickedHere, bool submitting, AppFailure? failure
+ BookingDraft draft, BookingStep step, List<List<Professional>> candidates, DateTime nowUtc, int lineIndex, MonthAvailability? month, bool monthLoading, ZonedDateTime? day, List<ZonedDateTime>? slots, AppFailure? slotsFailure, List<ZonedDateTime> alternatives, ZonedDateTime? taken, bool servicePickedHere, bool submitting, bool noPreferenceAllowed, BookingNotice? notice, AppFailure? failure
 });
 
 
@@ -611,7 +619,7 @@ class _$BookingReadyCopyWithImpl<$Res>
 
 /// Create a copy of BookingState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? draft = null,Object? step = null,Object? candidates = null,Object? nowUtc = null,Object? lineIndex = null,Object? month = freezed,Object? monthLoading = null,Object? day = freezed,Object? slots = freezed,Object? slotsFailure = freezed,Object? alternatives = null,Object? taken = freezed,Object? servicePickedHere = null,Object? submitting = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? draft = null,Object? step = null,Object? candidates = null,Object? nowUtc = null,Object? lineIndex = null,Object? month = freezed,Object? monthLoading = null,Object? day = freezed,Object? slots = freezed,Object? slotsFailure = freezed,Object? alternatives = null,Object? taken = freezed,Object? servicePickedHere = null,Object? submitting = null,Object? noPreferenceAllowed = null,Object? notice = freezed,Object? failure = freezed,}) {
   return _then(BookingReady(
 draft: null == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
 as BookingDraft,step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
@@ -627,7 +635,9 @@ as AppFailure?,alternatives: null == alternatives ? _self._alternatives : altern
 as List<ZonedDateTime>,taken: freezed == taken ? _self.taken : taken // ignore: cast_nullable_to_non_nullable
 as ZonedDateTime?,servicePickedHere: null == servicePickedHere ? _self.servicePickedHere : servicePickedHere // ignore: cast_nullable_to_non_nullable
 as bool,submitting: null == submitting ? _self.submitting : submitting // ignore: cast_nullable_to_non_nullable
-as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as bool,noPreferenceAllowed: null == noPreferenceAllowed ? _self.noPreferenceAllowed : noPreferenceAllowed // ignore: cast_nullable_to_non_nullable
+as bool,notice: freezed == notice ? _self.notice : notice // ignore: cast_nullable_to_non_nullable
+as BookingNotice?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as AppFailure?,
   ));
 }
