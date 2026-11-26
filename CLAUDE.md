@@ -392,6 +392,10 @@ Plano completo: `docs/research/rea-appbarber-cliente.md`.
   análise é feita numa sessão local do Claude Code, via `adb`.
 - **Objetivo:** mapear funcionalidades, fluxos, telas, estados, regras de agenda,
   notificações, permissões e integrações, e com isso alimentar as specs da Horélia.
+- **Como usar o que achamos** (dono, 26/11/2026): o que lá é excelente e funciona, a
+  Horélia usa, do jeito dela; o que é bom, a Horélia torna excelente; o que é fraco fica de
+  fora. E a Horélia cria o que é só dela, sem precisar de referência: o AppBarber é ponto
+  de partida, não teto.
 - **Limites:** não copiar código, textos, imagens, ícones, marca nem layout proprietário;
   não chamar a API deles nem usar credenciais; a implementação da Horélia é original.
 - Toda conclusão separa **observado**, **inferido** e **desconhecido**, com referência à evidência.
