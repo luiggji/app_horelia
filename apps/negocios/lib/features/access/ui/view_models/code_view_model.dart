@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/code_state.dart';
 
 /// The code step: checks the six digits as soon as the last one is typed and
@@ -11,10 +12,12 @@ class CodeViewModel extends Cubit<CodeState> {
   CodeViewModel(
     this._auth, {
     required this.email,
+    this._analytics = const DisabledAnalytics(),
     this.resendAfter = EmailCodePolicy.resendInterval,
   }) : super(CodeState.initial(secondsToResend: resendAfter.inSeconds));
 
   final AuthRepository _auth;
+  final Analytics _analytics;
 
   /// Where the code went.
   final EmailAddress email;
@@ -64,6 +67,19 @@ class CodeViewModel extends Cubit<CodeState> {
     final result = await _auth.verifyEmailCode(email, code);
     if (isClosed) return;
     final left = state.secondsToResend;
+    unawaited(switch (result) {
+      Success() => _analytics.track(
+        'sign_in_completed',
+        properties: {'method': 'email_code'},
+      ),
+      Failure(:final failure) => _analytics.track(
+        'sign_in_failed',
+        properties: {
+          'method': 'email_code',
+          'failure': failureEventName(failure),
+        },
+      ),
+    });
     emit(switch (result) {
       Success() => CodeState.success(secondsToResend: left),
       Failure(failure: ValidationFailure()) => CodeState.wrongCode(

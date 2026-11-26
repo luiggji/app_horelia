@@ -3,6 +3,8 @@ import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/flavor.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
+import 'package:horelia_negocios/app/observability/analytics_identity_binder.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/features/access/access_di.dart';
@@ -50,18 +52,29 @@ void configureDependencies({
   required SharedPreferences preferences,
   NegociosConfig config = const NegociosConfig(),
   SupabaseClient? supabase,
+  Analytics analytics = const DisabledAnalytics(),
   Clock clock = const SystemClock(),
   GetIt? container,
 }) {
   final locator = (container ?? getIt)
     ..registerSingleton<AppFlavor>(flavor)
     ..registerSingleton<NegociosConfig>(config)
+    ..registerSingleton<Analytics>(analytics)
     ..registerSingleton<Clock>(clock);
   registerAccount(locator);
   locator
     ..registerSingleton<SessionListenable>(
       SessionListenable(locator<AuthRepository>()),
       dispose: (session) => session.dispose(),
+    )
+    // PostHog knows the account by its id only, and forgets it when the
+    // session ends (spec 003, R19).
+    ..registerSingleton<AnalyticsIdentityBinder>(
+      AnalyticsIdentityBinder(
+        auth: locator<AuthRepository>(),
+        analytics: locator<Analytics>(),
+      )..start(),
+      dispose: (binder) => binder.dispose(),
     )
     ..registerFactory<AccountViewModel>(
       () => AccountViewModel(

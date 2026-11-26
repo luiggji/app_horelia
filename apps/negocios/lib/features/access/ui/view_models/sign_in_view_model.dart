@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/sign_in_state.dart';
 
 /// NGW-01, the e-mail: only the six-digit code in the beta (P5). A second
 /// tap while the code is on its way does nothing (rule 13).
 class SignInViewModel extends Cubit<SignInState> {
-  SignInViewModel(this._auth) : super(const SignInState.initial());
+  SignInViewModel(this._auth, {this._analytics = const DisabledAnalytics()})
+    : super(const SignInState.initial());
 
   final AuthRepository _auth;
+  final Analytics _analytics;
 
   /// Sends the code to [raw], once it is a valid e-mail.
   Future<void> submit(String raw) async {
@@ -25,6 +30,19 @@ class SignInViewModel extends Cubit<SignInState> {
     emit(const SignInState.sending());
     final result = await _auth.requestEmailCode(email);
     if (isClosed) return;
+    unawaited(switch (result) {
+      Success() => _analytics.track(
+        'sign_in_code_requested',
+        properties: {'method': 'email_code'},
+      ),
+      Failure(:final failure) => _analytics.track(
+        'sign_in_failed',
+        properties: {
+          'method': 'email_code',
+          'failure': failureEventName(failure),
+        },
+      ),
+    });
     emit(switch (result) {
       Success() => SignInState.sent(email),
       Failure(:final failure) => SignInState.failure(failure),

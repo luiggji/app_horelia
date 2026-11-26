@@ -1,15 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/access/domain/repositories/establishments_repository.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/establishments_state.dart';
 
 /// NGW-02: the salons of the account, the closed ones read-only, and the
 /// invitations with "Aceitar" (P7).
 class EstablishmentsViewModel extends Cubit<EstablishmentsState> {
-  EstablishmentsViewModel(this._repository)
-    : super(const EstablishmentsState.initial());
+  EstablishmentsViewModel(
+    this._repository, {
+    this._analytics = const DisabledAnalytics(),
+  }) : super(const EstablishmentsState.initial());
 
   final EstablishmentsRepository _repository;
+  final Analytics _analytics;
 
   /// Reads the salons. [autoOpen] sends her straight to the only salon, as
   /// on the first opening; coming back to the list on purpose shows it.
@@ -43,8 +49,15 @@ class EstablishmentsViewModel extends Cubit<EstablishmentsState> {
     if (isClosed) return;
     switch (result) {
       case Failure(:final failure):
+        unawaited(
+          _analytics.track(
+            'invitation_accept_failed',
+            properties: {'failure': failureEventName(failure)},
+          ),
+        );
         emit(current.copyWith(accepting: null, acceptFailure: failure));
       case Success(:final value):
+        unawaited(_analytics.track('invitation_accepted'));
         final list = await _repository.list();
         if (isClosed) return;
         emit(

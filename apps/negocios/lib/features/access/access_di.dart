@@ -23,12 +23,16 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
       () => EstablishmentsRepositoryImpl(getIt()),
     )
     ..registerFactory<SignInViewModel>(
-      () => SignInViewModel(getIt<AuthRepository>()),
+      () => SignInViewModel(getIt<AuthRepository>(), analytics: getIt()),
     )
     ..registerFactoryParam<CodeViewModel, EmailAddress, void>(
-      (email, _) => CodeViewModel(getIt<AuthRepository>(), email: email),
+      (email, _) => CodeViewModel(
+        getIt<AuthRepository>(),
+        email: email,
+        analytics: getIt(),
+      ),
     )
     ..registerFactory<EstablishmentsViewModel>(
-      () => EstablishmentsViewModel(getIt()),
+      () => EstablishmentsViewModel(getIt(), analytics: getIt()),
     );
 }

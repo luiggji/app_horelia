@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
@@ -27,9 +30,11 @@ class BlockTimeViewModel extends Cubit<BlockTimeState> {
     required this.establishmentId,
     required this.zone,
     required BlockForm initial,
+    this._analytics = const DisabledAnalytics(),
   }) : super(BlockTimeState.editing(form: initial));
 
   final SalonAgendaRepository _repository;
+  final Analytics _analytics;
   final String establishmentId;
 
   /// The salon's zone: the times of the form are wall times there.
@@ -84,6 +89,19 @@ class BlockTimeViewModel extends Cubit<BlockTimeState> {
       note: note.isEmpty ? null : note,
     );
     if (isClosed) return;
+    unawaited(switch (result) {
+      Success(value: BlockCreated()) => _analytics.track(
+        'agenda_block_created',
+      ),
+      Success(value: BlockConflict()) => _analytics.track(
+        'agenda_block_refused',
+        properties: {'failure': 'agenda_conflict'},
+      ),
+      Failure(:final failure) => _analytics.track(
+        'agenda_block_refused',
+        properties: {'failure': failureEventName(failure)},
+      ),
+    });
     emit(switch (result) {
       Success(value: BlockCreated()) => const BlockTimeState.done(),
       Success(value: BlockConflict(:final items)) => BlockTimeState.editing(

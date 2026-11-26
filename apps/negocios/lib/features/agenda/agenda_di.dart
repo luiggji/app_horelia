@@ -57,12 +57,16 @@ void registerAgendaFeature(
         getIt(),
         establishmentId: establishmentId,
         appointmentId: appointmentId,
+        analytics: getIt(),
       ),
     )
     ..registerFactory<LegendViewModel>(() => LegendViewModel(getIt()))
     ..registerFactoryParam<CancelBySalonViewModel, String, void>(
-      (appointmentId, _) =>
-          CancelBySalonViewModel(getIt(), appointmentId: appointmentId),
+      (appointmentId, _) => CancelBySalonViewModel(
+        getIt(),
+        appointmentId: appointmentId,
+        analytics: getIt(),
+      ),
     )
     ..registerFactoryParam<BlockTimeViewModel, BlockTimeArgs, void>(
       (args, _) => BlockTimeViewModel(
@@ -70,9 +74,11 @@ void registerAgendaFeature(
         establishmentId: args.establishmentId,
         zone: args.zone,
         initial: args.initial,
+        analytics: getIt(),
       ),
     )
     ..registerFactoryParam<ReleaseBlockViewModel, String, void>(
-      (blockId, _) => ReleaseBlockViewModel(getIt(), blockId: blockId),
+      (blockId, _) =>
+          ReleaseBlockViewModel(getIt(), blockId: blockId, analytics: getIt()),
     );
 }

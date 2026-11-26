@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
 import 'package:horelia_negocios/features/agenda/ui/view_models/salon_appointment_state.dart';
@@ -15,9 +16,11 @@ class SalonAppointmentViewModel extends Cubit<SalonAppointmentState> {
     this._repository, {
     required this.establishmentId,
     required this.appointmentId,
+    this._analytics = const DisabledAnalytics(),
   }) : super(const SalonAppointmentState.loading());
 
   final SalonAgendaRepository _repository;
+  final Analytics _analytics;
   final String establishmentId;
   final String appointmentId;
 
@@ -61,6 +64,22 @@ class SalonAppointmentViewModel extends Cubit<SalonAppointmentState> {
     emit(current.copyWith(closing: outcome, closeFailure: null));
     final result = await _repository.close(appointmentId, outcome);
     if (isClosed) return false;
+    final outcomeName = outcome == CloseOutcome.completed
+        ? 'completed'
+        : 'no_show';
+    unawaited(switch (result) {
+      Success() => _analytics.track(
+        'appointment_closed',
+        properties: {'outcome': outcomeName},
+      ),
+      Failure(:final failure) => _analytics.track(
+        'appointment_close_failed',
+        properties: {
+          'outcome': outcomeName,
+          'failure': failureEventName(failure),
+        },
+      ),
+    });
     switch (result) {
       case Success():
         emit(current.copyWith(closing: null));
