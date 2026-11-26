@@ -111,7 +111,10 @@ class PublicCatalogMapper {
       distanceMeters: dto.distanceMeters,
       whatsapp: _digits(dto.whatsappE164),
       instagram: _text(dto.instagramHandle)?.replaceFirst('@', ''),
-      amenities: _known(Amenity.values, dto.amenities),
+      amenities: [
+        for (final code in dto.amenities)
+          ?Amenity.values.where((value) => value.code == code).firstOrNull,
+      ],
       paymentMethods: _known(PaymentMethod.values, dto.paymentMethods),
       freeCancelHours: dto.freeCancelHours,
       lateToleranceMinutes: dto.lateToleranceMinutes,

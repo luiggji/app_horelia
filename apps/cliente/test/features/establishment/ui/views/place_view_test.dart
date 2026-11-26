@@ -927,7 +927,14 @@ void main() {
       );
       await pump(tester, tab: PlaceTab.about);
 
-      for (final name in ['Wi-Fi', 'Café', 'Estacionamento', 'Acessível']) {
+      for (final name in [
+        'Wi-Fi',
+        'Café',
+        'Estacionamento',
+        'Acessível',
+        'Espaço para crianças',
+        'Sala reservada',
+      ]) {
         expect(find.widgetWithText(HInfoPill, name), findsOneWidget);
       }
     });

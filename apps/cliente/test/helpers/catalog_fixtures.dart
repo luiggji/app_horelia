@@ -70,7 +70,7 @@ Map<String, Object?> placeJson({
   'description': 'Um salão no centro.',
   'instagram_handle': 'studioflor',
   'whatsapp_e164': '+5543999990000',
-  'amenities': ['wifi', 'accessible', 'sauna'],
+  'amenities': ['wifi', 'accessible', 'kids_area', 'private_room', 'sauna'],
   'payment_methods': ['pix', 'card'],
   'timezone': 'America/Sao_Paulo',
   'postal_code': kind == 'home_service' ? null : '86430-000',

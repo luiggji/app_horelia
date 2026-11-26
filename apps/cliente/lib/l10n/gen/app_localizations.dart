@@ -2566,10 +2566,10 @@ abstract class AppLocalizations {
   /// **'Comodidades'**
   String get aboutAmenities;
 
-  /// CLI-25, comodidades: wifi, coffee, parking e accessible.
+  /// CLI-25, comodidades: wifi, coffee, parking, accessible, kidsArea e privateRoom (spec 004).
   ///
   /// In pt, this message translates to:
-  /// **'{amenity, select, wifi{Wi-Fi} coffee{Café} parking{Estacionamento} other{Acessível}}'**
+  /// **'{amenity, select, wifi{Wi-Fi} coffee{Café} parking{Estacionamento} kidsArea{Espaço para crianças} privateRoom{Sala reservada} other{Acessível}}'**
   String amenityName(String amenity);
 
   /// CLI-25, título.

@@ -42,10 +42,15 @@ void main() {
       expect(place.hoursOn(DateTime.sunday)!.isClosed, isTrue);
     });
 
-    test('leaves out the amenities the app does not know', () {
+    test('reads the amenity codes and ignores the unknown ones', () {
       final place = mapper.place(PublicPlaceDto.fromJson(placeJson()));
 
-      expect(place.amenities, [Amenity.wifi, Amenity.accessible]);
+      expect(place.amenities, [
+        Amenity.wifi,
+        Amenity.accessible,
+        Amenity.kidsArea,
+        Amenity.privateRoom,
+      ]);
       expect(place.paymentMethods, [PaymentMethod.pix, PaymentMethod.card]);
     });
 

@@ -110,8 +110,21 @@ abstract class OpenStatus with _$OpenStatus {
   }) = _OpenStatus;
 }
 
-/// What a place offers besides the services.
-enum Amenity { wifi, coffee, parking, accessible }
+/// What a place offers besides the services, with its code in the
+/// database (`public.amenity`).
+enum Amenity {
+  wifi('wifi'),
+  coffee('coffee'),
+  parking('parking'),
+  accessible('accessible'),
+  kidsArea('kids_area'),
+  privateRoom('private_room');
+
+  Amenity(this.code);
+
+  /// The value the public reads send.
+  final String code;
+}
 
 /// How a place takes the payment, always at the salon (ADR-0010).
 enum PaymentMethod { pix, card, cash }

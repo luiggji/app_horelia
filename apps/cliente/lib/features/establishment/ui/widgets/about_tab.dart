@@ -49,6 +49,8 @@ class AboutTab extends StatelessWidget {
     Amenity.coffee => HoreliaIcons.coffee,
     Amenity.parking => HoreliaIcons.parking,
     Amenity.accessible => HoreliaIcons.accessible,
+    Amenity.kidsArea => HoreliaIcons.kidsArea,
+    Amenity.privateRoom => HoreliaIcons.privateRoom,
   };
 
   @override

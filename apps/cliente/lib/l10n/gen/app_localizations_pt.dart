@@ -1713,6 +1713,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'wifi': 'Wi-Fi',
       'coffee': 'Café',
       'parking': 'Estacionamento',
+      'kidsArea': 'Espaço para crianças',
+      'privateRoom': 'Sala reservada',
       'other': 'Acessível',
     });
     return '$_temp0';

@@ -2048,9 +2048,9 @@
   "@aboutAmenities": {
     "description": "CLI-25, título."
   },
-  "amenityName": "{amenity, select, wifi{Wi-Fi} coffee{Café} parking{Estacionamento} other{Acessível}}",
+  "amenityName": "{amenity, select, wifi{Wi-Fi} coffee{Café} parking{Estacionamento} kidsArea{Espaço para crianças} privateRoom{Sala reservada} other{Acessível}}",
   "@amenityName": {
-    "description": "CLI-25, comodidades: wifi, coffee, parking e accessible.",
+    "description": "CLI-25, comodidades: wifi, coffee, parking, accessible, kidsArea e privateRoom (spec 004).",
     "placeholders": {
       "amenity": {
         "type": "String"
