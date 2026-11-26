@@ -9,6 +9,7 @@ import 'package:horelia_cliente/features/favorites/domain/entities/favorite_chan
 import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:horelia_cliente/features/home/domain/repositories/home_repository.dart';
+import 'package:horelia_cliente/features/home/domain/use_cases/get_home_feed.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_state.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_view_model.dart';
 import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
@@ -16,6 +17,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/flow_b_fixtures.dart';
+import '../../../../helpers/flow_e_fixtures.dart';
 
 class _MockHomeRepository extends Mock implements HomeRepository;
 
@@ -303,6 +305,34 @@ void main() {
         await pumpEventQueue();
       },
       expect: () => [const HomeState.loading(), HomeState.success(guestFeed)],
+    );
+  });
+
+  group('with the real agenda (spec 005)', () {
+    blocTest<HomeViewModel, HomeState>(
+      'shows her next appointment from the agenda',
+      setUp: () {
+        when(() => home.getHome())
+            .thenAnswer((_) async => Success(accountFeed));
+        when(() => appointments.upcoming())
+            .thenAnswer((_) async => Success(upcomingList));
+        when(() => appointments.past())
+            .thenAnswer((_) async => Success(pastList));
+      },
+      build: () => HomeViewModel(
+        home,
+        favorites,
+        auth,
+        notifications,
+        appointments,
+        feed: GetHomeFeed(home, appointments: appointments),
+      ),
+      act: (viewModel) => viewModel.load(),
+      verify: (viewModel) {
+        final feed = (viewModel.state as HomeSuccess).feed;
+        expect(feed.nextAppointment?.id, friday.id);
+        expect(feed.bookAgain.single.placeSlug, done.place.slug);
+      },
     );
   });
 }

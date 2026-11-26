@@ -82,6 +82,9 @@ abstract class AppointmentService with _$AppointmentService {
     /// Whose agenda this service takes: the professional she chose or, with
     /// no preference, the one the place assigned. Null when nobody is known.
     String? professionalId,
+
+    /// Where the photo of the service is: a URL; null when it has none.
+    String? imageRef,
   }) = _AppointmentService;
 }
 

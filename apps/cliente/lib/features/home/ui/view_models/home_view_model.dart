@@ -9,6 +9,7 @@ import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:horelia_cliente/features/home/domain/entities/home_feed.dart';
 import 'package:horelia_cliente/features/home/domain/repositories/home_repository.dart';
+import 'package:horelia_cliente/features/home/domain/use_cases/get_home_feed.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_state.dart';
 import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -16,12 +17,14 @@ import 'package:horelia_core/horelia_core.dart';
 /// Início (CLI-10 with an account, CLI-11 for a guest).
 class HomeViewModel extends Cubit<HomeState> {
   HomeViewModel(
-    this._home,
+    HomeRepository home,
     this._favorites,
     AuthRepository auth,
     NotificationsRepository notifications,
-    AppointmentsRepository appointments,
-  ) : super(const HomeState.initial()) {
+    AppointmentsRepository appointments, {
+    GetHomeFeed? feed,
+  }) : _getFeed = feed ?? GetHomeFeed(home),
+       super(const HomeState.initial()) {
     // Início differs for a guest and for an account: reload when it changes.
     _session = auth.watchSession().listen((_) => unawaited(load()));
     // A heart tapped on another screen (Favoritos, Descobrir) shows here too.
@@ -45,8 +48,11 @@ class HomeViewModel extends Cubit<HomeState> {
     );
   }
 
-  final HomeRepository _home;
   final FavoritesRepository _favorites;
+
+  /// The feed, with the real appointments when the agenda is real (spec
+  /// 005).
+  final GetHomeFeed _getFeed;
   late final StreamSubscription<AuthSession> _session;
   late final StreamSubscription<FavoriteChange> _favoriteChanges;
   late final StreamSubscription<int> _unread;
@@ -64,7 +70,7 @@ class HomeViewModel extends Cubit<HomeState> {
   /// Loads Início, also to try again or to refresh.
   Future<void> load() async {
     emit(const HomeState.loading());
-    final result = await _home.getHome();
+    final result = await _getFeed();
     if (isClosed) return;
     emit(switch (result) {
       Success(:final value) => _showing(value),
@@ -77,7 +83,7 @@ class HomeViewModel extends Cubit<HomeState> {
   /// failed: [load] brings the new data.
   Future<void> _refresh() async {
     if (_feed == null) return;
-    final result = await _home.getHome();
+    final result = await _getFeed();
     if (isClosed || _feed == null) return;
     if (result case Success(:final value)) emit(_showing(value));
   }

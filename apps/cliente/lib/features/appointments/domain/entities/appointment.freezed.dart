@@ -318,7 +318,8 @@ mixin _$AppointmentService {
  ZonedDateTime get start; int get durationMinutes; Money get price;/// Who attends; null when the client had no preference.
  String? get professionalName;/// Whose agenda this service takes: the professional she chose or, with
 /// no preference, the one the place assigned. Null when nobody is known.
- String? get professionalId;
+ String? get professionalId;/// Where the photo of the service is: a URL; null when it has none.
+ String? get imageRef;
 /// Create a copy of AppointmentService
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -330,20 +331,20 @@ $AppointmentServiceCopyWith<AppointmentService> get copyWith => _$AppointmentSer
 @override
 bool operator ==(Object other) {
   final _this = this as AppointmentService;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppointmentService&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.durationMinutes, _this.durationMinutes) || other.durationMinutes == _this.durationMinutes)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.professionalName, _this.professionalName) || other.professionalName == _this.professionalName)&&(identical(other.professionalId, _this.professionalId) || other.professionalId == _this.professionalId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppointmentService&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.durationMinutes, _this.durationMinutes) || other.durationMinutes == _this.durationMinutes)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.professionalName, _this.professionalName) || other.professionalName == _this.professionalName)&&(identical(other.professionalId, _this.professionalId) || other.professionalId == _this.professionalId)&&(identical(other.imageRef, _this.imageRef) || other.imageRef == _this.imageRef));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppointmentService;
-  return Object.hash(runtimeType,_this.name,_this.start,_this.durationMinutes,_this.price,_this.professionalName,_this.professionalId);
+  return Object.hash(runtimeType,_this.name,_this.start,_this.durationMinutes,_this.price,_this.professionalName,_this.professionalId,_this.imageRef);
 }
 
 @override
 String toString() {
   final _this = this as AppointmentService;
-  return 'AppointmentService(name: ${_this.name}, start: ${_this.start}, durationMinutes: ${_this.durationMinutes}, price: ${_this.price}, professionalName: ${_this.professionalName}, professionalId: ${_this.professionalId})';
+  return 'AppointmentService(name: ${_this.name}, start: ${_this.start}, durationMinutes: ${_this.durationMinutes}, price: ${_this.price}, professionalName: ${_this.professionalName}, professionalId: ${_this.professionalId}, imageRef: ${_this.imageRef})';
 }
 
 
@@ -354,7 +355,7 @@ abstract mixin class $AppointmentServiceCopyWith<$Res>  {
   factory $AppointmentServiceCopyWith(AppointmentService value, $Res Function(AppointmentService) _then) = _$AppointmentServiceCopyWithImpl;
 @useResult
 $Res call({
- String name, ZonedDateTime start, int durationMinutes, Money price, String? professionalName, String? professionalId
+ String name, ZonedDateTime start, int durationMinutes, Money price, String? professionalName, String? professionalId, String? imageRef
 });
 
 
@@ -371,7 +372,7 @@ class _$AppointmentServiceCopyWithImpl<$Res>
 
 /// Create a copy of AppointmentService
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? start = null,Object? durationMinutes = null,Object? price = null,Object? professionalName = freezed,Object? professionalId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? start = null,Object? durationMinutes = null,Object? price = null,Object? professionalName = freezed,Object? professionalId = freezed,Object? imageRef = freezed,}) {
   return _then(AppointmentService(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
@@ -379,6 +380,7 @@ as ZonedDateTime,durationMinutes: null == durationMinutes ? _self.durationMinute
 as int,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as Money,professionalName: freezed == professionalName ? _self.professionalName : professionalName // ignore: cast_nullable_to_non_nullable
 as String?,professionalId: freezed == professionalId ? _self.professionalId : professionalId // ignore: cast_nullable_to_non_nullable
+as String?,imageRef: freezed == imageRef ? _self.imageRef : imageRef // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -464,10 +466,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  ZonedDateTime start,  int durationMinutes,  Money price,  String? professionalName,  String? professionalId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  ZonedDateTime start,  int durationMinutes,  Money price,  String? professionalName,  String? professionalId,  String? imageRef)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppointmentService() when $default != null:
-return $default(_that.name,_that.start,_that.durationMinutes,_that.price,_that.professionalName,_that.professionalId);case _:
+return $default(_that.name,_that.start,_that.durationMinutes,_that.price,_that.professionalName,_that.professionalId,_that.imageRef);case _:
   return orElse();
 
 }
@@ -485,10 +487,10 @@ return $default(_that.name,_that.start,_that.durationMinutes,_that.price,_that.p
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  ZonedDateTime start,  int durationMinutes,  Money price,  String? professionalName,  String? professionalId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  ZonedDateTime start,  int durationMinutes,  Money price,  String? professionalName,  String? professionalId,  String? imageRef)  $default,) {final _that = this;
 switch (_that) {
 case _AppointmentService():
-return $default(_that.name,_that.start,_that.durationMinutes,_that.price,_that.professionalName,_that.professionalId);case _:
+return $default(_that.name,_that.start,_that.durationMinutes,_that.price,_that.professionalName,_that.professionalId,_that.imageRef);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -505,10 +507,10 @@ return $default(_that.name,_that.start,_that.durationMinutes,_that.price,_that.p
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  ZonedDateTime start,  int durationMinutes,  Money price,  String? professionalName,  String? professionalId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  ZonedDateTime start,  int durationMinutes,  Money price,  String? professionalName,  String? professionalId,  String? imageRef)?  $default,) {final _that = this;
 switch (_that) {
 case _AppointmentService() when $default != null:
-return $default(_that.name,_that.start,_that.durationMinutes,_that.price,_that.professionalName,_that.professionalId);case _:
+return $default(_that.name,_that.start,_that.durationMinutes,_that.price,_that.professionalName,_that.professionalId,_that.imageRef);case _:
   return null;
 
 }
@@ -520,7 +522,7 @@ return $default(_that.name,_that.start,_that.durationMinutes,_that.price,_that.p
 
 
 class _AppointmentService implements AppointmentService {
-  const _AppointmentService({required this.name, required this.start, required this.durationMinutes, required this.price, this.professionalName, this.professionalId});
+  const _AppointmentService({required this.name, required this.start, required this.durationMinutes, required this.price, this.professionalName, this.professionalId, this.imageRef});
   
 
 @override final  String name;
@@ -533,6 +535,8 @@ class _AppointmentService implements AppointmentService {
 /// Whose agenda this service takes: the professional she chose or, with
 /// no preference, the one the place assigned. Null when nobody is known.
 @override final  String? professionalId;
+/// Where the photo of the service is: a URL; null when it has none.
+@override final  String? imageRef;
 
 /// Create a copy of AppointmentService
 /// with the given fields replaced by the non-null parameter values.
@@ -544,18 +548,18 @@ _$AppointmentServiceCopyWith<_AppointmentService> get copyWith => __$Appointment
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppointmentService&&(identical(other.name, name) || other.name == name)&&(identical(other.start, start) || other.start == start)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.price, price) || other.price == price)&&(identical(other.professionalName, professionalName) || other.professionalName == professionalName)&&(identical(other.professionalId, professionalId) || other.professionalId == professionalId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppointmentService&&(identical(other.name, name) || other.name == name)&&(identical(other.start, start) || other.start == start)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.price, price) || other.price == price)&&(identical(other.professionalName, professionalName) || other.professionalName == professionalName)&&(identical(other.professionalId, professionalId) || other.professionalId == professionalId)&&(identical(other.imageRef, imageRef) || other.imageRef == imageRef));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,start,durationMinutes,price,professionalName,professionalId);
+    return Object.hash(runtimeType,name,start,durationMinutes,price,professionalName,professionalId,imageRef);
 }
 
 @override
 String toString() {
-    return 'AppointmentService(name: $name, start: $start, durationMinutes: $durationMinutes, price: $price, professionalName: $professionalName, professionalId: $professionalId)';
+    return 'AppointmentService(name: $name, start: $start, durationMinutes: $durationMinutes, price: $price, professionalName: $professionalName, professionalId: $professionalId, imageRef: $imageRef)';
 }
 
 
@@ -566,7 +570,7 @@ abstract mixin class _$AppointmentServiceCopyWith<$Res> implements $AppointmentS
   factory _$AppointmentServiceCopyWith(_AppointmentService value, $Res Function(_AppointmentService) _then) = __$AppointmentServiceCopyWithImpl;
 @override @useResult
 $Res call({
- String name, ZonedDateTime start, int durationMinutes, Money price, String? professionalName, String? professionalId
+ String name, ZonedDateTime start, int durationMinutes, Money price, String? professionalName, String? professionalId, String? imageRef
 });
 
 
@@ -583,7 +587,7 @@ class __$AppointmentServiceCopyWithImpl<$Res>
 
 /// Create a copy of AppointmentService
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? start = null,Object? durationMinutes = null,Object? price = null,Object? professionalName = freezed,Object? professionalId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? start = null,Object? durationMinutes = null,Object? price = null,Object? professionalName = freezed,Object? professionalId = freezed,Object? imageRef = freezed,}) {
   return _then(_AppointmentService(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
@@ -591,6 +595,7 @@ as ZonedDateTime,durationMinutes: null == durationMinutes ? _self.durationMinute
 as int,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as Money,professionalName: freezed == professionalName ? _self.professionalName : professionalName // ignore: cast_nullable_to_non_nullable
 as String?,professionalId: freezed == professionalId ? _self.professionalId : professionalId // ignore: cast_nullable_to_non_nullable
+as String?,imageRef: freezed == imageRef ? _self.imageRef : imageRef // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

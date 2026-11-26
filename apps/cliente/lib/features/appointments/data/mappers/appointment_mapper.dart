@@ -46,6 +46,10 @@ abstract final class AppointmentMapper {
             price: Money.fromCents(service.priceCents),
             professionalName: service.professionalName,
             professionalId: service.professionalId,
+            imageRef: switch (service.imagePath) {
+              final path? => mediaUrl(path),
+              null => null,
+            },
           ),
       ],
       start: at(dto.startsAt),
