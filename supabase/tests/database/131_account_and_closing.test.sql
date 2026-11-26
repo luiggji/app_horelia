@@ -1,0 +1,195 @@
+-- A deleted account, a suspended salon and a closed salon on the agenda
+-- (spec 005, FR-059, FR-060, FR-064; research R20; CLAUDE.md, section 7,
+-- rule 12). The deletion runs private.erase_account of spec 003.
+begin;
+
+select plan(31);
+
+select tests.create_user('dona@efeitos.test', 'Dona Efeitos', '13100000-0000-4000-8000-000000000001');
+select tests.create_user('dona@fecha.test', 'Dona Fecha', '13100000-0000-4000-8000-000000000002');
+select tests.create_user('ana@efeitos.test', 'Ana Paula', '13100000-0000-4000-8000-000000000003');
+select tests.create_client('maria@efeitos.test', 'Maria Souza', '+5543990000091', '13100000-0000-4000-8000-000000000004');
+select tests.create_client('joana@efeitos.test', 'Joana Lima', '+5543990000092', '13100000-0000-4000-8000-000000000005');
+select tests.create_agenda_salon('13100000-0000-4000-8000-000000000001', '131a0000-0000-4000-8000-00000000000a');
+select tests.create_agenda_salon('13100000-0000-4000-8000-000000000002', '131a0000-0000-4000-8000-00000000000b', 'Studio Fecha');
+insert into public.establishment_holiday_openings (establishment_id, holiday_id)
+select e.id, h.id from public.holidays h
+cross join (values ('131a0000-0000-4000-8000-00000000000a'::uuid), ('131a0000-0000-4000-8000-00000000000b'::uuid)) as e (id);
+create function pg_temp.id(p_label text, p_salon text default '131a0000-0000-4000-8000-00000000000a') returns uuid
+  language sql as $$ select tests.ref(p_salon::uuid, p_label) $$;
+
+-- ---------------------------------------------------------------------------
+-- A deleted account (FR-064)
+-- ---------------------------------------------------------------------------
+create temp table m on commit drop as
+select tests.add_appointment('13100000-0000-4000-8000-000000000004', pg_temp.id('juliana'),
+    tests.at(tests.agenda_day(2), '10:00'), null, null, 'confirmed', 'Tenho uma condição de saúde') as future,
+  tests.add_appointment('13100000-0000-4000-8000-000000000004', pg_temp.id('bianca'),
+    now() - interval '10 minutes', now() + interval '50 minutes', null, 'confirmed', 'Recado do atendimento de agora') as started,
+  tests.add_appointment('13100000-0000-4000-8000-000000000004', pg_temp.id('bianca'),
+    now() - interval '10 days', now() - interval '10 days' + interval '1 hour', null, 'confirmed', 'Recado antigo') as done;
+update public.appointments set status = 'completed' where id = (select done from m);
+insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
+values ('131a0000-0000-4000-8000-00000000000a', '13100000-0000-4000-8000-000000000004', tests.agenda_day(3), '{morning}',
+        jsonb_build_array(jsonb_build_object('service_id', pg_temp.id('escova'))));
+insert into public.profile_notification_preferences (profile_id, reminder_lead) values ('13100000-0000-4000-8000-000000000004', 'hours_6');
+
+select is(private.count_upcoming_appointments('13100000-0000-4000-8000-000000000004'), 1,
+  'the summary of the deletion (CLI-64) counts her times still to come');
+select tests.act_as('13100000-0000-4000-8000-000000000004');
+select is((public.get_account_deletion_summary() ->> 'upcoming_appointments')::int, 1, 'and so does the function of spec 003');
+select tests.act_as_postgres();
+select results_eq(
+  $$ select jsonb_array_length(x -> 'appointments'), jsonb_array_length(x -> 'waitlist'), x ->> 'reminder_lead'
+     from private.export_agenda_data('13100000-0000-4000-8000-000000000004') as x $$,
+  $$ values (3, 1, 'hours_6') $$,
+  'the copy of her data has her appointments, waitlist and lead'
+);
+
+select private.erase_account('13100000-0000-4000-8000-000000000004', 'admin');
+select is((select status::text from public.appointments where id = (select future from m)), 'cancelled_by_client',
+  'her time still to come is cancelled');
+select results_eq(
+  $$ select actor_capacity, reason from public.audit_log
+     where record_id = (select future from m) and action = 'appointment.status_changed' $$,
+  $$ values ('system', 'account_deleted') $$,
+  'as the system, with the reason account_deleted in the history'
+);
+select is((select count(*)::int from public.agenda_blocks where appointment_id = (select future from m) and active), 0,
+  'and the agenda is free again');
+select ok(
+  exists (select 1 from public.notifications where appointment_id = (select future from m) and kind = 'establishment_appointment_cancelled'),
+  'the salon is told'
+);
+select is((select status::text from public.appointments where id = (select started from m)), 'confirmed',
+  'the one already started stays for the salon to close');
+select is((select count(*)::int from public.appointments where client_profile_id = '13100000-0000-4000-8000-000000000004' and note is not null), 0,
+  'the note is gone from all her appointments');
+select is((select status::text from public.appointments where id = (select done from m)), 'completed',
+  'the services done stay (legal keeping)');
+select is((select status::text from public.waitlist_entries where client_profile_id = '13100000-0000-4000-8000-000000000004'), 'removed',
+  'her waitlist entry is removed');
+select is((select count(*)::int from public.notifications where recipient_profile_id = '13100000-0000-4000-8000-000000000004'), 0,
+  'her notices are deleted');
+select is((select count(*)::int from public.profile_notification_preferences where profile_id = '13100000-0000-4000-8000-000000000004'), 0,
+  'her preference is deleted');
+select tests.claims_as('13100000-0000-4000-8000-000000000001');
+select results_eq(
+  format($$ select e -> 'client' ->> 'name', e -> 'flags' ? 'account_deleted'
+            from jsonb_array_elements(private.salon_agenda_at(%L, %L, 1, null, now()) -> 'entries') as e
+            where e ->> 'appointment_id' = %L $$,
+    '131a0000-0000-4000-8000-00000000000a', current_date, (select started from m)),
+  $$ values (null::text, true) $$,
+  'the agenda shows the time with no name and the mark account_deleted'
+);
+select tests.act_as_postgres();
+
+-- A professional with a login whose account is deleted: her blocks go back to
+-- the record, without conflict.
+select tests.link_staff_login(pg_temp.id('ana'), '13100000-0000-4000-8000-000000000003');
+select tests.add_busy(pg_temp.id('ana'), tests.at(tests.agenda_day(2), '14:00'), tests.at(tests.agenda_day(2), '15:00'));
+select lives_ok($$ select private.erase_account('13100000-0000-4000-8000-000000000003', 'admin') $$,
+  'deleting the account of a professional with times booked works');
+select is(
+  (select agenda_owner_id from public.agenda_blocks where staff_member_id = pg_temp.id('ana') and active limit 1),
+  pg_temp.id('ana'),
+  'and her blocks belong to her record again'
+);
+
+-- ---------------------------------------------------------------------------
+-- A suspended salon (Q6, FR-059)
+-- ---------------------------------------------------------------------------
+create temp table s on commit drop as
+select tests.add_appointment('13100000-0000-4000-8000-000000000005', pg_temp.id('juliana'), tests.at(tests.agenda_day(4), '10:00')) as a1,
+  tests.add_appointment('13100000-0000-4000-8000-000000000005', pg_temp.id('bianca'), tests.at(tests.agenda_day(4), '10:00')) as a2;
+update public.establishments set status = 'suspended' where id = '131a0000-0000-4000-8000-00000000000a';
+grant select on s to authenticated;
+grant execute on all functions in schema pg_temp to authenticated;
+select tests.act_as('13100000-0000-4000-8000-000000000005');
+select is((public.get_my_appointment((select a1 from s)) -> 'place' ->> 'accepts_bookings')::boolean, false,
+  'suspended: the detail says it takes no booking, so "Remarcar" hides');
+select throws_ok(
+  format('select public.reschedule_appointment(%L, %L)', (select a1 from s), tests.at(tests.agenda_day(4), '15:00')),
+  'P0001', 'establishment_unavailable', 'suspended: no reschedule'
+);
+select throws_ok(
+  format('select public.join_waitlist(%L, %L, %L, %L)', '131a0000-0000-4000-8000-00000000000a',
+    jsonb_build_array(jsonb_build_object('service_id', pg_temp.id('escova'))), array[tests.agenda_day(4)], '{morning}'),
+  'P0001', 'establishment_unavailable', 'suspended: no waitlist'
+);
+select is(public.cancel_appointment((select a1 from s)) ->> 'display_status', 'cancelled_by_client',
+  'suspended: the client still cancels');
+select tests.act_as('13100000-0000-4000-8000-000000000001');
+select is(public.cancel_appointment_by_establishment((select a2 from s), 'Salão em pausa') ->> 'status', 'cancelled_by_establishment',
+  'suspended: the team still sees and cancels');
+select tests.act_as_postgres();
+
+-- ---------------------------------------------------------------------------
+-- A closed salon (Q6, NEG-08)
+-- ---------------------------------------------------------------------------
+create temp table c on commit drop as
+select tests.add_appointment('13100000-0000-4000-8000-000000000005', pg_temp.id('juliana', '131a0000-0000-4000-8000-00000000000b'),
+    tests.at(tests.agenda_day(5), '10:00')) as future,
+  tests.add_appointment('13100000-0000-4000-8000-000000000005', pg_temp.id('bianca', '131a0000-0000-4000-8000-00000000000b'),
+    now() - interval '10 minutes', now() + interval '50 minutes') as started;
+insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
+values ('131a0000-0000-4000-8000-00000000000b', '13100000-0000-4000-8000-000000000005', tests.agenda_day(6), '{morning}',
+        jsonb_build_array(jsonb_build_object('service_id', pg_temp.id('escova', '131a0000-0000-4000-8000-00000000000b'))));
+select tests.act_as('13100000-0000-4000-8000-000000000002');
+select lives_ok($$ select public.close_establishment('131a0000-0000-4000-8000-00000000000b') $$, 'the owner closes the salon');
+select tests.act_as_postgres();
+select results_eq(
+  $$ select a.status::text, l.actor_capacity, l.reason from public.appointments a
+     join public.audit_log l on l.record_id = a.id and l.action = 'appointment.status_changed'
+     where a.id = (select future from c) $$,
+  $$ values ('cancelled_by_establishment', 'owner', 'establishment_closed') $$,
+  'closing cancels the times still to come, as the owner, with establishment_closed'
+);
+select ok(
+  exists (select 1 from public.notifications where appointment_id = (select future from c)
+    and kind = 'appointment_cancelled_by_establishment' and status in ('scheduled', 'delivered')),
+  'and the clients are told'
+);
+select results_eq(
+  $$ select status::text, closed_automatically from public.appointments where id = (select started from c) $$,
+  $$ values ('completed', true) $$,
+  'what already started is completed by the rule of Q4'
+);
+select is((select status::text from public.waitlist_entries where establishment_id = '131a0000-0000-4000-8000-00000000000b'), 'removed',
+  'the waitlist is removed');
+select throws_ok(
+  format($$ insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind)
+            values (%L, %L, tstzrange(now() + interval '2 days', now() + interval '49 hours'), 'block') $$,
+    '131a0000-0000-4000-8000-00000000000b', pg_temp.id('juliana', '131a0000-0000-4000-8000-00000000000b')),
+  'P0001', 'establishment_closed',
+  'and the salon is read-only afterwards'
+);
+
+-- ---------------------------------------------------------------------------
+-- The weekly reports (SC-011, SC-012)
+-- ---------------------------------------------------------------------------
+select is(
+  private.agenda_consistency_report(tests.agenda_day(2) - 3) -> 'issues',
+  '[]'::jsonb,
+  'the consistency report of a sound week has no issue (SC-012)'
+);
+create temp table broken on commit drop as
+select tests.add_appointment('13100000-0000-4000-8000-000000000005', pg_temp.id('juliana'), tests.at(tests.agenda_day(2), '16:00')) as id;
+update public.agenda_blocks set active = false where appointment_id = (select id from broken);
+select is(
+  private.agenda_consistency_report(tests.agenda_day(2) - 3) -> 'issues',
+  jsonb_build_array(jsonb_build_object('issue', 'missing_block', 'record_id', (select id from broken))),
+  'and finds an open time whose block went away'
+);
+select ok(
+  jsonb_array_length(private.attendance_metrics_all(extract(year from tests.agenda_day(2))::int, extract(month from tests.agenda_day(2))::int)) >= 1,
+  'the attendance report lists the salons (SC-011)'
+);
+select ok(
+  not has_function_privilege('authenticated', 'private.agenda_consistency_report(date)', 'execute')
+    and not has_function_privilege('authenticated', 'private.attendance_metrics_all(int, int)', 'execute'),
+  'the reports are for the owner of Horélia only, in the SQL Editor'
+);
+
+select * from finish();
+rollback;

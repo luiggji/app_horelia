@@ -147,16 +147,17 @@ select is(
   1,
   'and the requests'
 );
+-- Spec 005 (M12) replaced the stub: the agenda part has its four keys,
+-- empty for a person with no agenda (the cases with data are in 131).
 select is(
   private.account_data_export('90000000-0000-4000-8000-000000000001') -> 'agenda',
-  '{}'::jsonb,
-  'the agenda part of the copy is empty until spec 005'
+  '{"appointments": [], "waitlist": [], "notifications": [], "reminder_lead": null}'::jsonb,
+  'the agenda part of the copy has the keys of spec 005, empty with no agenda'
 );
 select ok(
-  private.export_agenda_data('90000000-0000-4000-8000-000000000001') = '{}'::jsonb
-    and not has_function_privilege('authenticated', 'private.export_agenda_data(uuid)', 'execute')
+  not has_function_privilege('authenticated', 'private.export_agenda_data(uuid)', 'execute')
     and not has_function_privilege('anon', 'private.export_agenda_data(uuid)', 'execute'),
-  'the agenda stub answers an empty object and no API role runs it'
+  'no API role runs the agenda part of the copy'
 );
 select ok(
   not has_function_privilege('authenticated', 'private.account_data_export(uuid)', 'execute')
