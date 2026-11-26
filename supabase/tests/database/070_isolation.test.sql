@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(93);
+select plan(97);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -706,6 +706,31 @@ select throws_ok(
 );
 select tests.act_as('f0000000-0000-4000-8000-000000000002');
 select is_empty($$ select * from public.catalog_imports $$, 'catalog_imports: the manager reads none');
+
+-- ---------------------------------------------------------------------------
+-- Spec 005: establishment_booking_rules
+-- ---------------------------------------------------------------------------
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select is_empty(
+  $$ select * from public.establishment_booking_rules where establishment_id = 'fa000000-0000-4000-8000-00000000000b' $$,
+  'establishment_booking_rules: the manager of A does not read B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select results_eq(
+  $$ select establishment_id from public.establishment_booking_rules order by 1 $$,
+  $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid), ('fa000000-0000-4000-8000-00000000000b'::uuid) $$,
+  'establishment_booking_rules: the professional of both reads the rules of both'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select is_empty(
+  $$ select * from public.establishment_booking_rules $$,
+  'establishment_booking_rules: a deactivated membership reads nothing'
+);
+select throws_ok(
+  $$ update public.establishment_booking_rules set horizon_days = 1 $$,
+  '42501', null,
+  'establishment_booking_rules: no direct write'
+);
 
 select * from finish();
 rollback;

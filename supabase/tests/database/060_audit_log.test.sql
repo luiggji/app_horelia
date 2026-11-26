@@ -4,7 +4,7 @@
 -- their cases below.
 begin;
 
-select plan(35);
+select plan(37);
 
 select tests.create_user('ana@example.com', 'Ana Dona', '20000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@example.com', 'Mia Gerente', '20000000-0000-4000-8000-000000000002');
@@ -371,6 +371,21 @@ select throws_ok(
   $$ update public.audit_log set reason = 'x' where action = 'invitation.created' $$,
   'P0001', 'audit_log_immutable',
   'the log is immutable again right after'
+);
+
+-- Spec 005, M1: the capacity `client` is accepted, and the old records stay.
+select tests.act_as_postgres();
+select lives_ok(
+  $$ select private.set_audit_context('client');
+     select private.write_audit(null, 'probe.client', 'probe', gen_random_uuid(), null, null);
+     select private.clear_audit_context() $$,
+  'the capacity client is accepted (FR-056)'
+);
+select throws_ok(
+  $$ insert into public.audit_log (actor_capacity, action, table_name, record_id)
+     values ('cliente', 'probe', 'probe', gen_random_uuid()) $$,
+  '23514', null,
+  'a capacity outside the list is still refused'
 );
 
 select * from finish();

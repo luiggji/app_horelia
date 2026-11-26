@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(25);
+select plan(27);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -216,6 +216,25 @@ select isnt_empty(
 select isnt_empty(
   $$ select * from pg_temp.authenticated_write_privileges() as t(relname) where relname = 'zz_probe' $$,
   'the write guard catches an insert granted to authenticated'
+);
+
+-- Spec 005, M1: the types of the agenda exist, and the time helpers stay out
+-- of reach of the API roles.
+select is(
+  (select count(*)::int from pg_catalog.pg_type t
+   join pg_catalog.pg_namespace n on n.oid = t.typnamespace
+   where n.nspname = 'public' and t.typname in (
+     'appointment_status', 'appointment_source', 'agenda_block_kind', 'reminder_lead', 'day_period',
+     'cancel_reason', 'waitlist_status', 'close_outcome', 'notification_audience', 'notification_kind',
+     'notification_status', 'delivery_channel', 'delivery_status')),
+  13,
+  'the 13 types of the agenda exist'
+);
+select ok(
+  not has_function_privilege('authenticated', 'private.local_instant(date, time, text)', 'execute')
+    and not has_function_privilege('anon', 'private.local_instant(date, time, text)', 'execute')
+    and not has_function_privilege('authenticated', 'private.local_day_range(date, text)', 'execute'),
+  'the time helpers of the agenda are not reachable by the API roles'
 );
 
 select * from finish();
