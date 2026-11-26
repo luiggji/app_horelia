@@ -28,6 +28,14 @@ ficam desligados e o app roda normalmente.
 | `POSTHOG_HOST` | `https://us.i.posthog.com` (nuvem dos EUA) ou `https://eu.i.posthog.com` (Europa), conforme a região escolhida ao criar a conta | não |
 | `SENTRY_TEST_EVENT` | `true` só para conferir o Sentry; depois volte para `false` | não |
 
+**Horélia Negócios** (`apps/negocios/config/dev.json`, copiado de `dev.example.json`) usa
+os mesmos campos: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SENTRY_DSN`, `POSTHOG_KEY`,
+`POSTHOG_HOST` e `SENTRY_TEST_EVENT`, mais `TERMS_URL`, `PRIVACY_URL` e
+`HORELIA_REAL_DATA` (`false` roda com os dados de demonstração; `true` fala com o banco).
+Na web, o PostHog fica desligado mesmo com a chave, e o Sentry só funciona depois que o
+endereço de envio dele entrar na regra de segurança da página (`apps/negocios/web/_headers`,
+ADR-0031).
+
 ### 2. GitHub: Environment `staging`
 
 No repositório: Settings → Environments → `staging` (o primeiro push com o CI já cria;
