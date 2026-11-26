@@ -67,6 +67,24 @@ class CatalogSearchRequest {
   final List<String>? placeIds;
   final int limit;
   final int offset;
+
+  /// The same search, with [count] places per page.
+  CatalogSearchRequest withLimit(int count) => CatalogSearchRequest(
+    text: text,
+    near: near,
+    maxDistanceKm: maxDistanceKm,
+    minPriceCents: minPriceCents,
+    maxPriceCents: maxPriceCents,
+    goesToClient: goesToClient,
+    wheelchairAccessible: wheelchairAccessible,
+    openNow: openNow,
+    sort: sort,
+    areaCenter: areaCenter,
+    areaRadiusMeters: areaRadiusMeters,
+    placeIds: placeIds,
+    limit: count,
+    offset: offset,
+  );
 }
 
 /// The public reads of the catalog (spec 004, contracts/public-read.md): the
