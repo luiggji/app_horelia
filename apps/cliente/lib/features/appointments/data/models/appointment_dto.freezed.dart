@@ -942,8 +942,8 @@ mixin _$WaitlistItemDto {
 
  String get id; String get placeName; String get serviceName;/// The day of the calendar of the place, as midnight UTC of that date.
  DateTime get localDate;/// `morning`, `afternoon` or `evening`.
- List<String> get periods; String? get professionalName;/// The IANA zone of the place, when the answer brings it.
- String? get timezone;
+ List<String> get periods;/// The IANA zone of the place.
+ String get timezone; String? get professionalName;
 /// Create a copy of WaitlistItemDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -955,20 +955,20 @@ $WaitlistItemDtoCopyWith<WaitlistItemDto> get copyWith => _$WaitlistItemDtoCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as WaitlistItemDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WaitlistItemDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.placeName, _this.placeName) || other.placeName == _this.placeName)&&(identical(other.serviceName, _this.serviceName) || other.serviceName == _this.serviceName)&&(identical(other.localDate, _this.localDate) || other.localDate == _this.localDate)&&const DeepCollectionEquality().equals(other.periods, _this.periods)&&(identical(other.professionalName, _this.professionalName) || other.professionalName == _this.professionalName)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WaitlistItemDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.placeName, _this.placeName) || other.placeName == _this.placeName)&&(identical(other.serviceName, _this.serviceName) || other.serviceName == _this.serviceName)&&(identical(other.localDate, _this.localDate) || other.localDate == _this.localDate)&&const DeepCollectionEquality().equals(other.periods, _this.periods)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.professionalName, _this.professionalName) || other.professionalName == _this.professionalName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as WaitlistItemDto;
-  return Object.hash(runtimeType,_this.id,_this.placeName,_this.serviceName,_this.localDate,const DeepCollectionEquality().hash(_this.periods),_this.professionalName,_this.timezone);
+  return Object.hash(runtimeType,_this.id,_this.placeName,_this.serviceName,_this.localDate,const DeepCollectionEquality().hash(_this.periods),_this.timezone,_this.professionalName);
 }
 
 @override
 String toString() {
   final _this = this as WaitlistItemDto;
-  return 'WaitlistItemDto(id: ${_this.id}, placeName: ${_this.placeName}, serviceName: ${_this.serviceName}, localDate: ${_this.localDate}, periods: ${_this.periods}, professionalName: ${_this.professionalName}, timezone: ${_this.timezone})';
+  return 'WaitlistItemDto(id: ${_this.id}, placeName: ${_this.placeName}, serviceName: ${_this.serviceName}, localDate: ${_this.localDate}, periods: ${_this.periods}, timezone: ${_this.timezone}, professionalName: ${_this.professionalName})';
 }
 
 
@@ -979,7 +979,7 @@ abstract mixin class $WaitlistItemDtoCopyWith<$Res>  {
   factory $WaitlistItemDtoCopyWith(WaitlistItemDto value, $Res Function(WaitlistItemDto) _then) = _$WaitlistItemDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String placeName, String serviceName, DateTime localDate, List<String> periods, String? professionalName, String? timezone
+ String id, String placeName, String serviceName, DateTime localDate, List<String> periods, String timezone, String? professionalName
 });
 
 
@@ -996,15 +996,15 @@ class _$WaitlistItemDtoCopyWithImpl<$Res>
 
 /// Create a copy of WaitlistItemDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? placeName = null,Object? serviceName = null,Object? localDate = null,Object? periods = null,Object? professionalName = freezed,Object? timezone = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? placeName = null,Object? serviceName = null,Object? localDate = null,Object? periods = null,Object? timezone = null,Object? professionalName = freezed,}) {
   return _then(WaitlistItemDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,placeName: null == placeName ? _self.placeName : placeName // ignore: cast_nullable_to_non_nullable
 as String,serviceName: null == serviceName ? _self.serviceName : serviceName // ignore: cast_nullable_to_non_nullable
 as String,localDate: null == localDate ? _self.localDate : localDate // ignore: cast_nullable_to_non_nullable
 as DateTime,periods: null == periods ? _self.periods : periods // ignore: cast_nullable_to_non_nullable
-as List<String>,professionalName: freezed == professionalName ? _self.professionalName : professionalName // ignore: cast_nullable_to_non_nullable
-as String?,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as List<String>,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String,professionalName: freezed == professionalName ? _self.professionalName : professionalName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -1090,10 +1090,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String placeName,  String serviceName,  DateTime localDate,  List<String> periods,  String? professionalName,  String? timezone)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String placeName,  String serviceName,  DateTime localDate,  List<String> periods,  String timezone,  String? professionalName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WaitlistItemDto() when $default != null:
-return $default(_that.id,_that.placeName,_that.serviceName,_that.localDate,_that.periods,_that.professionalName,_that.timezone);case _:
+return $default(_that.id,_that.placeName,_that.serviceName,_that.localDate,_that.periods,_that.timezone,_that.professionalName);case _:
   return orElse();
 
 }
@@ -1111,10 +1111,10 @@ return $default(_that.id,_that.placeName,_that.serviceName,_that.localDate,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String placeName,  String serviceName,  DateTime localDate,  List<String> periods,  String? professionalName,  String? timezone)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String placeName,  String serviceName,  DateTime localDate,  List<String> periods,  String timezone,  String? professionalName)  $default,) {final _that = this;
 switch (_that) {
 case _WaitlistItemDto():
-return $default(_that.id,_that.placeName,_that.serviceName,_that.localDate,_that.periods,_that.professionalName,_that.timezone);case _:
+return $default(_that.id,_that.placeName,_that.serviceName,_that.localDate,_that.periods,_that.timezone,_that.professionalName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1131,10 +1131,10 @@ return $default(_that.id,_that.placeName,_that.serviceName,_that.localDate,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String placeName,  String serviceName,  DateTime localDate,  List<String> periods,  String? professionalName,  String? timezone)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String placeName,  String serviceName,  DateTime localDate,  List<String> periods,  String timezone,  String? professionalName)?  $default,) {final _that = this;
 switch (_that) {
 case _WaitlistItemDto() when $default != null:
-return $default(_that.id,_that.placeName,_that.serviceName,_that.localDate,_that.periods,_that.professionalName,_that.timezone);case _:
+return $default(_that.id,_that.placeName,_that.serviceName,_that.localDate,_that.periods,_that.timezone,_that.professionalName);case _:
   return null;
 
 }
@@ -1146,7 +1146,7 @@ return $default(_that.id,_that.placeName,_that.serviceName,_that.localDate,_that
 
 
 class _WaitlistItemDto implements WaitlistItemDto {
-  const _WaitlistItemDto({required this.id, required this.placeName, required this.serviceName, required this.localDate, required  List<String> periods, this.professionalName, this.timezone}): _periods = periods;
+  const _WaitlistItemDto({required this.id, required this.placeName, required this.serviceName, required this.localDate, required  List<String> periods, required this.timezone, this.professionalName}): _periods = periods;
   
 
 @override final  String id;
@@ -1163,9 +1163,9 @@ class _WaitlistItemDto implements WaitlistItemDto {
   return EqualUnmodifiableListView(_periods);
 }
 
+/// The IANA zone of the place.
+@override final  String timezone;
 @override final  String? professionalName;
-/// The IANA zone of the place, when the answer brings it.
-@override final  String? timezone;
 
 /// Create a copy of WaitlistItemDto
 /// with the given fields replaced by the non-null parameter values.
@@ -1177,18 +1177,18 @@ _$WaitlistItemDtoCopyWith<_WaitlistItemDto> get copyWith => __$WaitlistItemDtoCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WaitlistItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.placeName, placeName) || other.placeName == placeName)&&(identical(other.serviceName, serviceName) || other.serviceName == serviceName)&&(identical(other.localDate, localDate) || other.localDate == localDate)&&const DeepCollectionEquality().equals(other.periods, _periods)&&(identical(other.professionalName, professionalName) || other.professionalName == professionalName)&&(identical(other.timezone, timezone) || other.timezone == timezone));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WaitlistItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.placeName, placeName) || other.placeName == placeName)&&(identical(other.serviceName, serviceName) || other.serviceName == serviceName)&&(identical(other.localDate, localDate) || other.localDate == localDate)&&const DeepCollectionEquality().equals(other.periods, _periods)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.professionalName, professionalName) || other.professionalName == professionalName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,placeName,serviceName,localDate,const DeepCollectionEquality().hash(_periods),professionalName,timezone);
+    return Object.hash(runtimeType,id,placeName,serviceName,localDate,const DeepCollectionEquality().hash(_periods),timezone,professionalName);
 }
 
 @override
 String toString() {
-    return 'WaitlistItemDto(id: $id, placeName: $placeName, serviceName: $serviceName, localDate: $localDate, periods: $periods, professionalName: $professionalName, timezone: $timezone)';
+    return 'WaitlistItemDto(id: $id, placeName: $placeName, serviceName: $serviceName, localDate: $localDate, periods: $periods, timezone: $timezone, professionalName: $professionalName)';
 }
 
 
@@ -1199,7 +1199,7 @@ abstract mixin class _$WaitlistItemDtoCopyWith<$Res> implements $WaitlistItemDto
   factory _$WaitlistItemDtoCopyWith(_WaitlistItemDto value, $Res Function(_WaitlistItemDto) _then) = __$WaitlistItemDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String placeName, String serviceName, DateTime localDate, List<String> periods, String? professionalName, String? timezone
+ String id, String placeName, String serviceName, DateTime localDate, List<String> periods, String timezone, String? professionalName
 });
 
 
@@ -1216,15 +1216,15 @@ class __$WaitlistItemDtoCopyWithImpl<$Res>
 
 /// Create a copy of WaitlistItemDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? placeName = null,Object? serviceName = null,Object? localDate = null,Object? periods = null,Object? professionalName = freezed,Object? timezone = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? placeName = null,Object? serviceName = null,Object? localDate = null,Object? periods = null,Object? timezone = null,Object? professionalName = freezed,}) {
   return _then(_WaitlistItemDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,placeName: null == placeName ? _self.placeName : placeName // ignore: cast_nullable_to_non_nullable
 as String,serviceName: null == serviceName ? _self.serviceName : serviceName // ignore: cast_nullable_to_non_nullable
 as String,localDate: null == localDate ? _self.localDate : localDate // ignore: cast_nullable_to_non_nullable
 as DateTime,periods: null == periods ? _self._periods : periods // ignore: cast_nullable_to_non_nullable
-as List<String>,professionalName: freezed == professionalName ? _self.professionalName : professionalName // ignore: cast_nullable_to_non_nullable
-as String?,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as List<String>,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String,professionalName: freezed == professionalName ? _self.professionalName : professionalName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

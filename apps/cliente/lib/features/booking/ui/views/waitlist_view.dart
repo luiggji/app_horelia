@@ -10,6 +10,7 @@ import 'package:horelia_cliente/app/widgets/content_skeleton.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
@@ -386,6 +387,18 @@ class _Form extends StatelessWidget {
               message: l10n.waitlistDayInvalidMessage,
               announce: true,
             ),
+            ConflictFailure(
+              code: ConflictCodes.waitlistLimitReached,
+              :final cause,
+            ) =>
+              HAlert(
+                tone: HAlertTone.warning,
+                lead: l10n.waitlistLimitLead,
+                message: cause is BookingLimit
+                    ? l10n.waitlistLimitMessage(cause.count)
+                    : l10n.waitlistLimitNoCount,
+                announce: true,
+              ),
             ConflictFailure(code: ConflictCodes.establishmentUnavailable) =>
               HAlert(
                 tone: HAlertTone.warning,

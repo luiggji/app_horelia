@@ -140,7 +140,10 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
     switch (code) {
       case AppointmentConflicts.lateRescheduleUsed ||
           AppointmentConflicts.invalidStatus ||
-          ConflictCodes.establishmentUnavailable:
+          ConflictCodes.establishmentUnavailable ||
+          // A move keeps the services and who attends: one of them left.
+          ConflictCodes.professionalUnavailable ||
+          ConflictCodes.serviceUnavailable:
         // Nothing left to move: she moved it once after the notice
         // already, it started or was cancelled, or the place stopped
         // taking bookings while she chose.

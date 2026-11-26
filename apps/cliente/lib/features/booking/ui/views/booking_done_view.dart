@@ -180,12 +180,12 @@ class _Done extends StatelessWidget {
             for (final service in appointment.services)
               HTicketLine(
                 title: service.name,
-                detail: service.professionalName,
+                detail: appointmentServiceDetail(l10n, service),
                 time: formatTime(service.start),
               ),
           ],
           totalLabel: l10n.appointmentTotalLabel,
-          total: appointment.total.format(),
+          total: formatAppointmentTotal(l10n, appointment),
         ),
         const SizedBox(height: HoreliaSpacing.s12),
         DecoratedBox(

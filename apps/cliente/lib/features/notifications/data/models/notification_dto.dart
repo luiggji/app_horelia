@@ -29,7 +29,7 @@ abstract class NotificationDto with _$NotificationDto {
     title: JsonFields.optionalText(json, 'title') ?? '',
     body: JsonFields.optionalText(json, 'body') ?? '',
     deliveredAt: JsonFields.instant(json, 'delivered_at'),
-    timezone: JsonFields.optionalText(json, 'timezone') ?? 'America/Sao_Paulo',
+    timezone: JsonFields.text(json, 'timezone'),
     read: JsonFields.flag(json, 'read', fallback: false),
     hasOffer: JsonFields.flag(json, 'has_offer', fallback: false),
     placeSlug: JsonFields.optionalText(json, 'place_slug'),
@@ -79,7 +79,7 @@ abstract class WaitlistOfferDto with _$WaitlistOfferDto {
       slug: JsonFields.text(json, 'slug'),
       lines: JsonFields.objects(json, 'lines'),
       date: date == null ? null : JsonFields.parseDate(date),
-      timezone: JsonFields.optionalText(json, 'timezone'),
+      timezone: JsonFields.text(json, 'timezone'),
     );
   }
 }

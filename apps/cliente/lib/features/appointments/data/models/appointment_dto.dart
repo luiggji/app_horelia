@@ -152,10 +152,10 @@ abstract class WaitlistItemDto with _$WaitlistItemDto {
 
     /// `morning`, `afternoon` or `evening`.
     required List<String> periods,
-    String? professionalName,
 
-    /// The IANA zone of the place, when the answer brings it.
-    String? timezone,
+    /// The IANA zone of the place.
+    required String timezone,
+    String? professionalName,
   }) = _WaitlistItemDto;
 
   factory WaitlistItemDto.read(Map<String, Object?> json) => WaitlistItemDto(
@@ -167,8 +167,8 @@ abstract class WaitlistItemDto with _$WaitlistItemDto {
       for (final period in JsonFields.list(json, 'periods'))
         if (period is String) period,
     ],
+    timezone: JsonFields.text(json, 'timezone'),
     professionalName: JsonFields.optionalText(json, 'professional_name'),
-    timezone: JsonFields.optionalText(json, 'timezone'),
   );
 }
 

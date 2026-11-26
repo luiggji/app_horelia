@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -85,6 +86,13 @@ abstract class AppointmentService with _$AppointmentService {
 
     /// Where the photo of the service is: a URL; null when it has none.
     String? imageRef,
+
+    /// How the price is set: one price, "a partir de" or "sob avaliação"
+    /// (spec 005, frozen when she booked).
+    @Default(PriceMode.fixed) PriceMode priceMode,
+
+    /// The add-ons she chose, in order.
+    @Default(<String>[]) List<String> addOnNames,
   }) = _AppointmentService;
 }
 
@@ -184,6 +192,14 @@ abstract class Appointment with _$Appointment {
   List<String> get serviceNames => [
     for (final service in services) service.name,
   ];
+
+  /// Some service has a price that varies: the total is the lowest.
+  bool get hasPriceFrom =>
+      services.any((service) => service.priceMode == PriceMode.from);
+
+  /// Some service is priced by the salon after seeing her.
+  bool get hasPriceOnRequest =>
+      services.any((service) => service.priceMode == PriceMode.onRequest);
 
   /// Who attends, each name once, in the order of the services.
   List<String> get professionalNames {

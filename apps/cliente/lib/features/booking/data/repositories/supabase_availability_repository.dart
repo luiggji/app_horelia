@@ -32,9 +32,10 @@ class SupabaseAvailabilityRepository implements AvailabilityRepository {
       year: year,
       month: month,
     );
+    final dto = AvailabilityMonthDto.read(answer);
     return AvailabilityMapper.toMonth(
-      AvailabilityMonthDto.read(answer),
-      draft.place.timeZone,
+      dto,
+      AvailabilityMapper.zoneOf(dto.timezone, draft.place.timeZone),
     );
   });
 
@@ -50,7 +51,11 @@ class SupabaseAvailabilityRepository implements AvailabilityRepository {
       // The day of the calendar of the place, whatever zone it came in.
       date: AvailabilityMapper.dateParam(ZonedDateTime.fromUtc(day.utc, zone)),
     );
-    return AvailabilityMapper.toSlots(SlotsDto.read(answer), zone);
+    final dto = SlotsDto.read(answer);
+    return AvailabilityMapper.toSlots(
+      dto,
+      AvailabilityMapper.zoneOf(dto.timezone, zone),
+    );
   });
 
   @override
@@ -67,9 +72,10 @@ class SupabaseAvailabilityRepository implements AvailabilityRepository {
         aroundUtc: around.utc,
         limit: limit > maxNearest ? maxNearest : limit,
       );
+      final dto = SlotsDto.read(answer);
       final slots = AvailabilityMapper.toSlots(
-        SlotsDto.read(answer),
-        draft.place.timeZone,
+        dto,
+        AvailabilityMapper.zoneOf(dto.timezone, draft.place.timeZone),
       );
       // Never the time itself, as the interface promises.
       return [

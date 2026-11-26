@@ -3987,6 +3987,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ver o outro horário'**
   String get bookingSeeOtherAppointment;
+
+  /// Spec 005: total de um horário com serviço de preço que varia, como o catálogo mostra.
+  ///
+  /// In pt, this message translates to:
+  /// **'a partir de {total}'**
+  String appointmentTotalFrom(String total);
+
+  /// Spec 005: total de um horário com serviço que o salão avalia na hora.
+  ///
+  /// In pt, this message translates to:
+  /// **'{total} + sob avaliação'**
+  String appointmentTotalPlusOnRequest(String total);
+
+  /// Spec 005: os adicionais de um serviço, embaixo dele no cartão do horário.
+  ///
+  /// In pt, this message translates to:
+  /// **'+ {names}'**
+  String appointmentAddOns(String names);
+
+  /// Spec 005 (invalid_period): ano, mês ou dia vazio ou fora do intervalo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse período não está disponível. Escolha outro mês.'**
+  String get invalidPeriodMessage;
+
+  /// Spec 005 (waitlist_limit_reached): frase forte do aviso.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limite da lista de espera.'**
+  String get waitlistLimitLead;
+
+  /// Spec 005 (waitlist_limit_reached), com o limite do salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já está na lista de espera de {count, plural, =1{1 dia} other{{count} dias}} neste salão, o máximo que ele aceita. Saia de um para entrar em outro.'**
+  String waitlistLimitMessage(int count);
+
+  /// Spec 005 (waitlist_limit_reached) quando o limite não veio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já está no máximo de dias na lista de espera deste salão. Saia de um para entrar em outro.'**
+  String get waitlistLimitNoCount;
+
+  /// Spec 005 (professional_unavailable ao remarcar).
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa profissional não atende mais esse serviço'**
+  String get rescheduleProfessionalGoneTitle;
+
+  /// Spec 005 (service_unavailable ao remarcar).
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse serviço saiu da agenda do salão'**
+  String get rescheduleServiceGoneTitle;
+
+  /// Spec 005: remarcar mantém os mesmos serviços e profissionais; quando um deles saiu, só cancelar e marcar de novo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu horário continua marcado. Para outro horário, cancele e marque de novo.'**
+  String get rescheduleChoiceGoneMessage;
 }
 
 class _AppLocalizationsDelegate

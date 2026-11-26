@@ -2630,4 +2630,53 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bookingSeeOtherAppointment => 'Ver o outro horário';
+
+  @override
+  String appointmentTotalFrom(String total) {
+    return 'a partir de $total';
+  }
+
+  @override
+  String appointmentTotalPlusOnRequest(String total) {
+    return '$total + sob avaliação';
+  }
+
+  @override
+  String appointmentAddOns(String names) {
+    return '+ $names';
+  }
+
+  @override
+  String get invalidPeriodMessage =>
+      'Esse período não está disponível. Escolha outro mês.';
+
+  @override
+  String get waitlistLimitLead => 'Limite da lista de espera.';
+
+  @override
+  String waitlistLimitMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return 'Você já está na lista de espera de $_temp0 neste salão, o máximo que ele aceita. Saia de um para entrar em outro.';
+  }
+
+  @override
+  String get waitlistLimitNoCount =>
+      'Você já está no máximo de dias na lista de espera deste salão. Saia de um para entrar em outro.';
+
+  @override
+  String get rescheduleProfessionalGoneTitle =>
+      'Essa profissional não atende mais esse serviço';
+
+  @override
+  String get rescheduleServiceGoneTitle =>
+      'Esse serviço saiu da agenda do salão';
+
+  @override
+  String get rescheduleChoiceGoneMessage =>
+      'Seu horário continua marcado. Para outro horário, cancele e marque de novo.';
 }

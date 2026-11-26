@@ -4,6 +4,7 @@ import 'package:horelia_cliente/features/appointments/data/models/appointment_dt
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -95,6 +96,7 @@ void main() {
           'local_date': '2026-11-21',
           'periods': ['evening', 'night'],
           'professional_name': null,
+          'timezone': 'America/Sao_Paulo',
         },
         {
           'id': 'w1',
@@ -115,12 +117,45 @@ void main() {
     expect(first.day.zone.name, 'America/Manaus');
     expect(first.periods, [DayPart.morning]);
     expect(first.professionalName, 'Ana Paula');
-    // No zone in the answer: São Paulo; an unknown period is left out.
+    // Each item in the zone it brings; an unknown period is left out.
     expect(upcoming.waitlist.last.day.zone, EstablishmentTimeZone.saoPaulo);
     expect(upcoming.waitlist.last.periods, [DayPart.evening]);
 
     final past = AppointmentMapper.toPast(dto, mediaUrl: media);
     expect([for (final a in past) a.id], ['late', 'soon']);
+  });
+
+  test('a waitlist item without its zone breaks the contract', () {
+    expect(
+      () => WaitlistItemDto.read({
+        'id': 'w1',
+        'place_name': 'Studio',
+        'service_name': 'Escova',
+        'local_date': '2026-11-14',
+        'periods': ['morning'],
+      }),
+      throwsFormatException,
+    );
+  });
+
+  test('the price mode and the add-ons of each service', () {
+    final json = appointmentJson();
+    final services = json['services']! as List<Object?>;
+    final service = Map<String, Object?>.from(services.first! as Map)
+      ..['price_mode'] = 'from'
+      ..['addon_names'] = ['Hidratação', 'Franja'];
+    final appointment = read({
+      ...json,
+      'services': [service],
+    });
+
+    expect(appointment.services.single.priceMode, PriceMode.from);
+    expect(appointment.services.single.addOnNames, ['Hidratação', 'Franja']);
+    expect(appointment.hasPriceFrom, isTrue);
+    expect(appointment.hasPriceOnRequest, isFalse);
+    expect(AppointmentMapper.priceMode('on_evaluation'), PriceMode.onRequest);
+    expect(AppointmentMapper.priceMode('fixed'), PriceMode.fixed);
+    expect(AppointmentMapper.priceMode('new'), PriceMode.fixed);
   });
 
   test('writes the values of the enums of the database', () {

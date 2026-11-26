@@ -137,6 +137,23 @@ class RescheduleContent extends StatelessWidget {
         ),
       );
     }
+    if (failure case ConflictFailure(:final code?)
+        when code == ConflictCodes.professionalUnavailable ||
+            code == ConflictCodes.serviceUnavailable) {
+      return Center(
+        child: SingleChildScrollView(
+          child: HStateView(
+            icon: HoreliaIcons.calendar,
+            title: code == ConflictCodes.professionalUnavailable
+                ? l10n.rescheduleProfessionalGoneTitle
+                : l10n.rescheduleServiceGoneTitle,
+            message: l10n.rescheduleChoiceGoneMessage,
+            actionLabel: l10n.rescheduleSeeAppointment,
+            onAction: () => _back(context),
+          ),
+        ),
+      );
+    }
     final found = failure is! NotFoundFailure && failure is! ConflictFailure;
     if (found) {
       return FailureView(

@@ -230,12 +230,12 @@ class _Body extends StatelessWidget {
             for (final service in appointment.services)
               HTicketLine(
                 title: service.name,
-                detail: service.professionalName,
+                detail: appointmentServiceDetail(l10n, service),
                 time: formatTime(service.start),
               ),
           ],
           totalLabel: l10n.appointmentTotalLabel,
-          total: appointment.total.format(),
+          total: formatAppointmentTotal(l10n, appointment),
         ),
         if (appointment.asksAttendance) ...[
           const SizedBox(height: HoreliaSpacing.s12),

@@ -231,6 +231,27 @@ void main() {
       );
     });
 
+    test('not_found with P0002 is not found, missing or not hers', () async {
+      final result = await guardAgenda<void>(
+        () =>
+            throw const PostgrestException(message: 'not_found', code: 'P0002'),
+      );
+      expect(result.failureOrNull, isA<NotFoundFailure>());
+    });
+
+    test('the waitlist limit rides with its number', () async {
+      final result = await guardAgenda<void>(
+        () => throw const PostgrestException(
+          message: ConflictCodes.waitlistLimitReached,
+          code: 'P0001',
+          details: '5',
+        ),
+      );
+      final failure = result.failureOrNull! as ConflictFailure;
+      expect(failure.code, ConflictCodes.waitlistLimitReached);
+      expect((failure.cause! as BookingLimit).count, 5);
+    });
+
     test('guardAgenda maps what the database throws', () async {
       final result = await guardAgenda<void>(
         () => throw const PostgrestException(message: 'x', code: '42501'),

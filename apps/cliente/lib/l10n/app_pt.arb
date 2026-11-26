@@ -3255,5 +3255,69 @@
   "bookingSeeOtherAppointment": "Ver o outro horário",
   "@bookingSeeOtherAppointment": {
     "description": "Spec 005 (client_overlap): link para o outro agendamento dela na mesma hora."
+  },
+  "appointmentTotalFrom": "a partir de {total}",
+  "@appointmentTotalFrom": {
+    "description": "Spec 005: total de um horário com serviço de preço que varia, como o catálogo mostra.",
+    "placeholders": {
+      "total": {
+        "type": "String",
+        "example": "R$ 80,00"
+      }
+    }
+  },
+  "appointmentTotalPlusOnRequest": "{total} + sob avaliação",
+  "@appointmentTotalPlusOnRequest": {
+    "description": "Spec 005: total de um horário com serviço que o salão avalia na hora.",
+    "placeholders": {
+      "total": {
+        "type": "String",
+        "example": "R$ 80,00"
+      }
+    }
+  },
+  "appointmentAddOns": "+ {names}",
+  "@appointmentAddOns": {
+    "description": "Spec 005: os adicionais de um serviço, embaixo dele no cartão do horário.",
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "Hidratação e Franja"
+      }
+    }
+  },
+  "invalidPeriodMessage": "Esse período não está disponível. Escolha outro mês.",
+  "@invalidPeriodMessage": {
+    "description": "Spec 005 (invalid_period): ano, mês ou dia vazio ou fora do intervalo."
+  },
+  "waitlistLimitLead": "Limite da lista de espera.",
+  "@waitlistLimitLead": {
+    "description": "Spec 005 (waitlist_limit_reached): frase forte do aviso."
+  },
+  "waitlistLimitMessage": "Você já está na lista de espera de {count, plural, =1{1 dia} other{{count} dias}} neste salão, o máximo que ele aceita. Saia de um para entrar em outro.",
+  "@waitlistLimitMessage": {
+    "description": "Spec 005 (waitlist_limit_reached), com o limite do salão.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "waitlistLimitNoCount": "Você já está no máximo de dias na lista de espera deste salão. Saia de um para entrar em outro.",
+  "@waitlistLimitNoCount": {
+    "description": "Spec 005 (waitlist_limit_reached) quando o limite não veio."
+  },
+  "rescheduleProfessionalGoneTitle": "Essa profissional não atende mais esse serviço",
+  "@rescheduleProfessionalGoneTitle": {
+    "description": "Spec 005 (professional_unavailable ao remarcar)."
+  },
+  "rescheduleServiceGoneTitle": "Esse serviço saiu da agenda do salão",
+  "@rescheduleServiceGoneTitle": {
+    "description": "Spec 005 (service_unavailable ao remarcar)."
+  },
+  "rescheduleChoiceGoneMessage": "Seu horário continua marcado. Para outro horário, cancele e marque de novo.",
+  "@rescheduleChoiceGoneMessage": {
+    "description": "Spec 005: remarcar mantém os mesmos serviços e profissionais; quando um deles saiu, só cancelar e marcar de novo."
   }
 }

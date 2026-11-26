@@ -137,6 +137,8 @@ void main() {
       AppointmentConflicts.lateRescheduleUsed,
       AppointmentConflicts.invalidStatus,
       ConflictCodes.establishmentUnavailable,
+      ConflictCodes.professionalUnavailable,
+      ConflictCodes.serviceUnavailable,
     ]) {
       blocTest<RescheduleViewModel, RescheduleState>(
         '$code leaves nothing to move',

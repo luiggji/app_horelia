@@ -3,6 +3,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/upcoming_appointments.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -50,6 +51,8 @@ abstract final class AppointmentMapper {
               final path? => mediaUrl(path),
               null => null,
             },
+            priceMode: priceMode(service.priceMode),
+            addOnNames: service.addonNames,
           ),
       ],
       start: at(dto.startsAt),
@@ -90,15 +93,9 @@ abstract final class AppointmentMapper {
       toAppointment(item, mediaUrl: mediaUrl),
   ]..sort((a, b) => b.start.compareTo(a.start));
 
-  /// A day on the waitlist. The answer has no zone in the contract: the
-  /// date is a day of the calendar of the place, so the zone only places
-  /// its first instant, and São Paulo (every launch city) is used when it
-  /// is missing.
+  /// A day on the waitlist, at its first instant in the zone of the place.
   static WaitlistItem toWaitlistItem(WaitlistItemDto dto) {
-    final zoneName = dto.timezone;
-    final zone = zoneName == null
-        ? EstablishmentTimeZone.saoPaulo
-        : timeZone(zoneName);
+    final zone = timeZone(dto.timezone);
     final date = dto.localDate;
     return WaitlistItem(
       id: dto.id,
@@ -127,6 +124,14 @@ abstract final class AppointmentMapper {
     'cancelled_by_client' => AppointmentStatus.cancelledByClient,
     'cancelled_by_establishment' => AppointmentStatus.cancelledByEstablishment,
     _ => throw FormatException('unknown display_status $value'),
+  };
+
+  /// The price mode of a service: `fixed`, `from` or `on_evaluation`; an
+  /// unknown one reads as one price.
+  static PriceMode priceMode(String value) => switch (value) {
+    'from' => PriceMode.from,
+    'on_evaluation' => PriceMode.onRequest,
+    _ => PriceMode.fixed,
   };
 
   /// `public.reminder_lead`; an unknown one is the default, 24 hours.

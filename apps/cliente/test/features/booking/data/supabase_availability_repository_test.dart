@@ -116,6 +116,19 @@ void main() {
       );
     });
 
+    test('the zone the answer brings wins over the place', () async {
+      agenda.answer('get_available_slots', {
+        'date': '2026-11-13',
+        'timezone': 'America/Manaus',
+        'slots': ['2026-11-13T13:00:00+00:00'],
+      });
+
+      final result = await repository.slots(fridayDraft, november(13));
+
+      expect(result.valueOrNull!.single.zone.name, 'America/Manaus');
+      expect(result.valueOrNull!.single.hour, 9);
+    });
+
     test('a full day is empty', () async {
       agenda.answer('get_available_slots', {
         'date': '2026-11-13',

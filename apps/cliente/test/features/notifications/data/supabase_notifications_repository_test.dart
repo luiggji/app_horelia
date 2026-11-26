@@ -228,8 +228,14 @@ void main() {
   group('waitlistOffer', () {
     test('opens on the day with the services of the request', () async {
       answer('get_waitlist_offer', {
+        'status': 'open',
+        'entry_id': 'w1',
+        'establishment_id': 'p1',
         'slug': 'studio-bela-flor',
+        'timezone': 'America/Sao_Paulo',
         'date': '2026-11-21',
+        'local_date': '2026-11-21',
+        'periods': ['morning'],
         'lines': [
           {
             'service_id': 'escova',
@@ -270,7 +276,9 @@ void main() {
       expect(
         NotificationMapper.toOffer(
           WaitlistOfferDto.read({
+            'status': 'open',
             'slug': 'studio-bela-flor',
+            'timezone': 'America/Sao_Paulo',
             'date': '2026-11-21',
             'lines': <Object>[],
           }),
@@ -280,7 +288,9 @@ void main() {
       expect(
         NotificationMapper.toOffer(
           WaitlistOfferDto.read({
+            'status': 'open',
             'slug': 'studio-bela-flor',
+            'timezone': 'America/Sao_Paulo',
             'lines': <Object>[],
           }),
         ),

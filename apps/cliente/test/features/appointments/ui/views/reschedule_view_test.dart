@@ -420,4 +420,39 @@ void main() {
 
     expect(find.text(l10n.calendarAdjustAfterReschedule), findsOneWidget);
   });
+
+  for (final (code, title) in [
+    (
+      ConflictCodes.professionalUnavailable,
+      l10n.rescheduleProfessionalGoneTitle,
+    ),
+    (ConflictCodes.serviceUnavailable, l10n.rescheduleServiceGoneTitle),
+  ]) {
+    testWidgets('$code keeps her time and says to cancel and book', (
+      tester,
+    ) async {
+      show(RescheduleState.failure(ConflictFailure(code: code)));
+      await open(tester);
+
+      expect(find.text(title), findsOneWidget);
+      expect(find.text(l10n.rescheduleChoiceGoneMessage), findsOneWidget);
+      expect(find.byType(HMonthCalendar), findsNothing);
+    });
+  }
+
+  testWidgets('a month the agenda does not know says so plainly', (
+    tester,
+  ) async {
+    show(
+      choosing.copyWith(
+        failure: const ConflictFailure(code: ConflictCodes.invalidPeriod),
+      ),
+    );
+    await open(tester);
+
+    expect(
+      find.textContaining(l10n.invalidPeriodMessage, findRichText: true),
+      findsOneWidget,
+    );
+  });
 }

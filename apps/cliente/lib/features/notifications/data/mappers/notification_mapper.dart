@@ -100,9 +100,8 @@ abstract final class NotificationMapper {
     }
     if (codes.isEmpty) return const WaitlistOffer.expired();
     final zoneName = dto.timezone;
-    final zone = zoneName == null
-        ? EstablishmentTimeZone.saoPaulo
-        : AppointmentMapper.timeZone(zoneName);
+    if (zoneName == null) return const WaitlistOffer.expired();
+    final zone = AppointmentMapper.timeZone(zoneName);
     return WaitlistOffer.open(
       slug: slug,
       serviceCodes: codes,

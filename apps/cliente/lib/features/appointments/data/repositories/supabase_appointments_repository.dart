@@ -134,7 +134,10 @@ class SupabaseAppointmentsRepository implements AppointmentsRepository {
         month: month,
       );
       final dto = AvailabilityMonthDto.read(answer);
-      return AvailabilityMapper.toMonth(dto, _zoneOf(dto.timezone, zone));
+      return AvailabilityMapper.toMonth(
+        dto,
+        AvailabilityMapper.zoneOf(dto.timezone, zone),
+      );
     }),
   );
 
@@ -150,15 +153,12 @@ class SupabaseAppointmentsRepository implements AppointmentsRepository {
         AvailabilityMapper.dateParam(ZonedDateTime.fromUtc(day.utc, zone)),
       );
       final dto = SlotsDto.read(answer);
-      return AvailabilityMapper.toSlots(dto, _zoneOf(dto.timezone, zone));
+      return AvailabilityMapper.toSlots(
+        dto,
+        AvailabilityMapper.zoneOf(dto.timezone, zone),
+      );
     }),
   );
-
-  /// The zone the answer brings, else the one of the appointment.
-  static EstablishmentTimeZone _zoneOf(
-    String? name,
-    EstablishmentTimeZone known,
-  ) => name == null ? known : AppointmentMapper.timeZone(name);
 
   @override
   Future<Result<Appointment>> reschedule(

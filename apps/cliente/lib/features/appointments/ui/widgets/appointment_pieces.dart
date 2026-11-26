@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
@@ -61,6 +62,41 @@ Widget actionFailureNotice(
 }) => HAlert(
   tone: HAlertTone.error,
   lead: failure is NetworkFailure ? '${l10n.errorOfflineTitle}.' : lead,
-  message: failure is NetworkFailure ? l10n.errorOfflineMessage : message,
+  message: switch (failure) {
+    NetworkFailure() => l10n.errorOfflineMessage,
+    // A month or day the agenda does not know (spec 005).
+    ConflictFailure(code: ConflictCodes.invalidPeriod) =>
+      l10n.invalidPeriodMessage,
+    _ => message,
+  },
   announce: true,
 );
+
+/// What she pays at the place, as the catalog writes it (spec 005): "a
+/// partir de" when a price varies, "+ sob avaliação" when the salon prices
+/// a service after seeing her, "Sob avaliação" when that is all there is.
+String formatAppointmentTotal(AppLocalizations l10n, Appointment appointment) {
+  final total = appointment.total;
+  if (appointment.hasPriceOnRequest) {
+    return total == Money.zero
+        ? l10n.servicePriceOnRequest
+        : l10n.appointmentTotalPlusOnRequest(total.format());
+  }
+  return appointment.hasPriceFrom
+      ? l10n.appointmentTotalFrom(total.format())
+      : total.format();
+}
+
+/// The line under a service on the ticket: who attends and the add-ons
+/// she chose ("Ana Paula · + Hidratação"); null when there is neither.
+String? appointmentServiceDetail(
+  AppLocalizations l10n,
+  AppointmentService service,
+) {
+  final parts = [
+    ?service.professionalName,
+    if (service.addOnNames.isNotEmpty)
+      l10n.appointmentAddOns(formatList(service.addOnNames, l10n.listAnd)),
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}

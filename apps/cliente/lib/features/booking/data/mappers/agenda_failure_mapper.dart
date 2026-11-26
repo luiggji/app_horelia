@@ -18,7 +18,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 ///   for someone else (FR-062);
 /// - `23P01` and `slot_unavailable` already arrive as
 ///   `ConflictFailure(slot_unavailable)`;
-/// - the `detail` of `booking_limit_reached` (the limit, a plain integer)
+/// - the `detail` of `booking_limit_reached` and `waitlist_limit_reached`
+///   (the limit, a plain integer)
 ///   and of `client_overlap` (the id of her other appointment) ride as the
 ///   cause of the failure ([BookingLimit], [OtherAppointment]).
 Future<Result<T>> guardAgenda<T>(FutureOr<T> Function() body) async {
@@ -37,14 +38,12 @@ AppFailure agendaFailure(AppFailure failure) => switch (failure) {
   ),
   ConflictFailure(code: 'not_found', :final cause, :final stackTrace) =>
     NotFoundFailure(cause: cause, stackTrace: stackTrace),
-  ConflictFailure(
-    code: ConflictCodes.bookingLimitReached,
-    :final cause,
-    :final stackTrace,
-  ) =>
+  ConflictFailure(:final code?, :final cause, :final stackTrace)
+      when code == ConflictCodes.bookingLimitReached ||
+          code == ConflictCodes.waitlistLimitReached =>
     switch (int.tryParse(_detail(cause))) {
       final count? when count > 0 => ConflictFailure(
-        code: ConflictCodes.bookingLimitReached,
+        code: code,
         cause: BookingLimit(count),
         stackTrace: stackTrace,
       ),

@@ -50,6 +50,7 @@ void main() {
         'local_date': '2026-11-14',
         'periods': ['morning'],
         'professional_name': null,
+        'timezone': 'America/Sao_Paulo',
       },
     ],
   };

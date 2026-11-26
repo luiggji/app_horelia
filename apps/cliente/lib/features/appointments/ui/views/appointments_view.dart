@@ -308,7 +308,7 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
     Appointment appointment,
   ) {
     final professionals = appointment.professionalNames;
-    final total = appointment.total.format();
+    final total = formatAppointmentTotal(l10n, appointment);
     final rating = appointment.rating;
     final services = appointment.serviceNames.join(' · ');
     return HPastAppointmentCard(

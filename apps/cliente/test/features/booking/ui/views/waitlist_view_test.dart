@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/booking/booking_di.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
@@ -216,5 +217,24 @@ void main() {
     await tester.scrollUntilVisible(find.text(line), 200);
     expect(find.text(line), findsOneWidget);
     expect(find.text(l10n.waitlistChannels), findsNothing);
+  });
+
+  testWidgets('the waitlist limit says the number', (tester) async {
+    show(
+      waitlistOfSaturday.copyWith(
+        failure: const ConflictFailure(
+          code: ConflictCodes.waitlistLimitReached,
+          cause: BookingLimit(3),
+        ),
+      ),
+    );
+    await open(tester);
+    final notice = find.textContaining(
+      l10n.waitlistLimitMessage(3),
+      findRichText: true,
+    );
+    await tester.scrollUntilVisible(notice, 200);
+
+    expect(notice, findsOneWidget);
   });
 }

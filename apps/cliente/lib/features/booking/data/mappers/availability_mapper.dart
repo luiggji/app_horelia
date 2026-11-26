@@ -31,6 +31,20 @@ abstract final class AvailabilityMapper {
     return slots;
   }
 
+  /// The zone the answer brings ([name]); [known], the zone of the place
+  /// already read, when it brings none. An unknown name breaks the
+  /// contract.
+  static EstablishmentTimeZone zoneOf(
+    String? name,
+    EstablishmentTimeZone known,
+  ) {
+    if (name == null) return known;
+    return switch (EstablishmentTimeZone.parse(name)) {
+      Success(:final value) => value,
+      Failure() => throw FormatException('unknown time zone $name'),
+    };
+  }
+
   /// A day of the calendar of the place (midnight UTC of its date) as its
   /// first instant in [zone].
   static ZonedDateTime day(DateTime date, EstablishmentTimeZone zone) =>
