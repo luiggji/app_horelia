@@ -843,11 +843,11 @@ insert into public.notification_deliveries (notification_id, establishment_id, c
 select id, establishment_id, 'email' from public.notifications where dedupe_key in ('iso:1', 'iso:2');
 select tests.act_as('f0000000-0000-4000-8000-000000000011');
 select results_eq(
-  $$ select client_profile_id from public.waitlist_entries
-     union all select profile_id from public.profile_notification_preferences
-     union all select recipient_profile_id from public.notifications $$,
-  $$ values ('f0000000-0000-4000-8000-000000000011'::uuid), ('f0000000-0000-4000-8000-000000000011'::uuid),
-            ('f0000000-0000-4000-8000-000000000011'::uuid) $$,
+  $$ select 'w', client_profile_id from public.waitlist_entries
+     union select 'p', profile_id from public.profile_notification_preferences
+     union select 'n', recipient_profile_id from public.notifications order by 1 $$,
+  $$ values ('n', 'f0000000-0000-4000-8000-000000000011'::uuid), ('p', 'f0000000-0000-4000-8000-000000000011'::uuid),
+            ('w', 'f0000000-0000-4000-8000-000000000011'::uuid) $$,
   'waitlist, preferences, notifications: client 1 reads only her own, never client 2'
 );
 select throws_ok(

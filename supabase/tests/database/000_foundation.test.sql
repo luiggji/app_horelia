@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(31);
+select plan(32);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -291,6 +291,17 @@ select is(
      and not has_function_privilege('anon', f, 'execute')),
   9,
   'the 9 functions of the salon are granted to authenticated only'
+);
+
+-- Spec 005, M8: the deliveries of the notices are for the Edge Function only.
+select ok(
+  has_function_privilege('service_role', 'public.claim_notification_deliveries(int)', 'execute')
+    and has_function_privilege('service_role', 'public.finish_notification_delivery(uuid, text, text, text)', 'execute')
+    and not has_function_privilege('authenticated', 'public.claim_notification_deliveries(int)', 'execute')
+    and not has_function_privilege('authenticated', 'public.finish_notification_delivery(uuid, text, text, text)', 'execute')
+    and not has_function_privilege('anon', 'public.claim_notification_deliveries(int)', 'execute')
+    and not has_function_privilege('anon', 'public.finish_notification_delivery(uuid, text, text, text)', 'execute'),
+  'only the service role claims and finishes the deliveries of the notices'
 );
 
 select * from finish();

@@ -3,7 +3,7 @@
 -- and the functions (M6) add their cases below.
 begin;
 
-select plan(18);
+select plan(45);
 
 select tests.create_user('dona@avisos.test', 'Dona Avisos', '12800000-0000-4000-8000-000000000001');
 select tests.create_client('maria@avisos.test', 'Maria Avisos', '+5543990000031', '12800000-0000-4000-8000-000000000002');
@@ -97,6 +97,227 @@ select is(public.count_my_unread_notifications(), 0, 'none unread; reading again
 select throws_ok(
   $$ select public.mark_notification_read('12800000-0000-4000-8000-0000000000a3') $$,
   'P0002', 'not_found', 'a notice of another client is not_found'
+);
+select tests.act_as_postgres();
+
+
+
+-- ---------------------------------------------------------------------------
+-- M8: the notices born from an appointment (data-model.md, "Avisos")
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+insert into public.establishment_holiday_openings (establishment_id, holiday_id)
+select '128a0000-0000-4000-8000-00000000000a', h.id from public.holidays h;
+create temp table n on commit drop as
+select tests.add_appointment('12800000-0000-4000-8000-000000000003', tests.ref('128a0000-0000-4000-8000-00000000000a', 'ana'),
+  tests.at(tests.agenda_day(1), '15:00'), null, null, 'confirmed', 'Tenho alergia a tinta') as id;
+create function pg_temp.kinds(p_id uuid) returns text[] language sql as $$
+  select array_agg(x.kind::text || ':' || x.status::text order by x.kind::text, x.status::text)
+  from public.notifications x where x.appointment_id = p_id $$;
+
+select is(
+  pg_temp.kinds((select id from n)),
+  array['appointment_confirmed:delivered', 'appointment_reminder:scheduled', 'establishment_new_appointment:delivered'],
+  'a new appointment: "Horário confirmado" and the notice to the salon delivered, the reminder scheduled'
+);
+select results_eq(
+  $$ select title, body like '%Escova com Ana Paula no Studio Bela Flor%' from public.notifications
+     where appointment_id = (select id from n) and kind = 'appointment_confirmed' $$,
+  $$ values ('Horário confirmado', true) $$,
+  'the text names the services, who serves and the salon, in pt-BR'
+);
+select is(
+  (select deliver_at from public.notifications where appointment_id = (select id from n) and kind = 'appointment_reminder'),
+  tests.at(tests.agenda_day(1), '15:00') - interval '24 hours',
+  'the reminder goes 24 h before by default'
+);
+select is(
+  (select count(*)::int from public.notifications
+   where appointment_id = (select id from n) and (payload::text || coalesce(body, '')) like '%alergia%'),
+  0,
+  'no notice carries the note of the client (FR-049)'
+);
+select is(
+  (select audience::text || ':' || coalesce(recipient_profile_id::text, '-') from public.notifications
+   where appointment_id = (select id from n) and kind = 'establishment_new_appointment'),
+  'establishment:-',
+  'the notice to the salon names no client (P9)'
+);
+
+-- A new lead: the reminder is scheduled again, the old one cancelled.
+update public.appointments set reminder_lead = 'hours_2' where id = (select id from n);
+select results_eq(
+  $$ select deliver_at, status::text from public.notifications
+     where appointment_id = (select id from n) and kind = 'appointment_reminder' order by deliver_at $$,
+  $$ values (tests.at(tests.agenda_day(1), '15:00') - interval '24 hours', 'cancelled'),
+            (tests.at(tests.agenda_day(1), '15:00') - interval '2 hours', 'scheduled') $$,
+  'changing the lead cancels the reminder and schedules the new one'
+);
+
+-- Reschedule: the salon is told, the reminder follows the new time.
+update public.appointment_items set starts_at = starts_at + interval '1 day', ends_at = ends_at + interval '1 day'
+where appointment_id = (select id from n);
+update public.appointments set starts_at = starts_at + interval '1 day', ends_at = ends_at + interval '1 day'
+where id = (select id from n);
+select is(
+  (select deliver_at from public.notifications
+   where appointment_id = (select id from n) and kind = 'appointment_reminder' and status = 'scheduled'),
+  tests.at(tests.agenda_day(1) + 1, '15:00') - interval '2 hours',
+  'a reschedule schedules the reminder of the new time'
+);
+select ok(
+  (select body like '%passou de%para%' from public.notifications
+   where appointment_id = (select id from n) and kind = 'establishment_appointment_rescheduled'),
+  'and tells the salon the old and the new time'
+);
+
+-- Cancel by the salon: the client is told, neutral, never the reason.
+select private.set_audit_context('owner', 'Motivo interno secreto');
+update public.appointments set status = 'cancelled_by_establishment' where id = (select id from n);
+select private.clear_audit_context();
+select is(
+  (select count(*)::int from public.notifications
+   where appointment_id = (select id from n) and kind = 'appointment_reminder' and status = 'scheduled'),
+  0,
+  'a cancelled appointment never gets its reminder'
+);
+select is(
+  (select recipient_profile_id from public.notifications
+   where appointment_id = (select id from n) and kind = 'appointment_cancelled_by_establishment'),
+  '12800000-0000-4000-8000-000000000003'::uuid,
+  'the client is told the salon cancelled'
+);
+select is(
+  (select count(*)::int from public.notifications where (payload::text || coalesce(body, '')) like '%secreto%'),
+  0,
+  'never with the internal reason'
+);
+
+-- Cancel by the client: the salon is told, with "fora do prazo".
+create temp table n2 on commit drop as
+select tests.add_appointment('12800000-0000-4000-8000-000000000003', tests.ref('128a0000-0000-4000-8000-00000000000a', 'juliana'),
+  tests.at(tests.agenda_day(1), '10:00')) as id;
+update public.appointments set status = 'cancelled_by_client', cancelled_late = true where id = (select id from n2);
+select ok(
+  (select body like '%fora do prazo%' from public.notifications
+   where appointment_id = (select id from n2) and kind = 'establishment_appointment_cancelled'),
+  'a cancel by the client tells the salon, with "fora do prazo"'
+);
+
+-- No show tells the client nothing.
+create temp table n3 on commit drop as
+select tests.add_appointment('12800000-0000-4000-8000-000000000003', tests.ref('128a0000-0000-4000-8000-00000000000a', 'bianca'),
+  tests.at(tests.agenda_day(1), '10:00')) as id;
+update public.appointments set status = 'no_show' where id = (select id from n3);
+select is(
+  pg_temp.kinds((select id from n3)),
+  array['appointment_confirmed:delivered', 'appointment_reminder:cancelled', 'establishment_new_appointment:delivered'],
+  'no show: the reminder is cancelled and the client is told nothing'
+);
+
+-- ---------------------------------------------------------------------------
+-- M8: the reminder by Q8 and the quiet hours, with the clock fixed
+-- ---------------------------------------------------------------------------
+create temp table q on commit drop as
+select tests.add_appointment('12800000-0000-4000-8000-000000000002', tests.ref('128a0000-0000-4000-8000-00000000000a', 'juliana'),
+  tests.at(tests.agenda_day(2), '15:00')) as id15,
+  tests.add_appointment('12800000-0000-4000-8000-000000000002', tests.ref('128a0000-0000-4000-8000-00000000000a', 'bianca'),
+  tests.at(tests.agenda_day(3), '08:15')) as id0815;
+create function pg_temp.reminder_at(p_id uuid, p_now timestamptz) returns timestamptz language plpgsql as $$
+  declare v_id uuid := private.schedule_reminder(p_id, p_now);
+  begin
+    return (select deliver_at from public.notifications where id = v_id);
+  end $$;
+select is(
+  pg_temp.reminder_at((select id15 from q), tests.at(tests.agenda_day(2), '05:00')),
+  tests.at(tests.agenda_day(2), '09:00'),
+  'booked 10 h before: the 24 h passed, the reminder goes 6 h before'
+);
+select is(
+  pg_temp.reminder_at((select id15 from q), tests.at(tests.agenda_day(2), '14:40')),
+  null,
+  'with less than 30 min left there is no reminder'
+);
+update public.appointments set reminder_lead = 'hours_2' where id = (select id0815 from q);
+select is(
+  pg_temp.reminder_at((select id0815 from q), tests.at(tests.agenda_day(3) - 2, '12:00')),
+  tests.at(tests.agenda_day(3) - 1, '20:00'),
+  'at 8h15 with 2 h: 6h15 is quiet, 8h leaves no 30 min, so 20h of the eve'
+);
+update public.appointments set reminder_lead = 'hours_24' where id = (select id0815 from q);
+select is(
+  pg_temp.reminder_at((select id0815 from q), tests.at(tests.agenda_day(3) - 1, '22:00')),
+  null,
+  'booked at 22h for 8h15: both ways out are past, no reminder (research R15)'
+);
+select is(
+  private.quiet_hours_adjust('128a0000-0000-4000-8000-00000000000a', tests.at(tests.agenda_day(2), '22:30'),
+    tests.agenda_day(2) + 3, tests.at(tests.agenda_day(2), '22:30')),
+  tests.at(tests.agenda_day(2) + 1, '08:00'),
+  'a notice about another day found at 22h30 goes at 8h'
+);
+select is(
+  private.quiet_hours_adjust('128a0000-0000-4000-8000-00000000000a', tests.at(tests.agenda_day(2), '07:00'),
+    tests.agenda_day(2), tests.at(tests.agenda_day(2), '07:00')),
+  tests.at(tests.agenda_day(2), '07:00'),
+  'about the same day, at once'
+);
+
+-- ---------------------------------------------------------------------------
+-- M8: delivery, channels, the daily cap, retries (service role only)
+-- ---------------------------------------------------------------------------
+select ok(
+  private.deliver_due_notifications(tests.at(tests.agenda_day(2), '09:01')) >= 1,
+  'the job of the minute delivers what is due'
+);
+select is(
+  (select count(*)::int from public.notification_deliveries),
+  1,
+  'with the e-mail off, no delivery outside the app (only the one written by hand above)'
+);
+delete from public.notification_deliveries;
+select private.set_notification_channel('email', true, 1);
+create temp table q2 on commit drop as
+select tests.add_appointment('12800000-0000-4000-8000-000000000002', tests.ref('128a0000-0000-4000-8000-00000000000a', 'ana'),
+  tests.at(tests.agenda_day(4), '10:00')) as id;
+select is(
+  (select count(*)::int from public.notification_deliveries d join public.notifications x on x.id = d.notification_id
+   where x.appointment_id = (select id from q2) and d.channel = 'email' and d.status = 'queued'),
+  2,
+  'with the e-mail on, each delivered notice gets an e-mail to send'
+);
+set local role service_role;
+create temp table claimed on commit drop as select public.claim_notification_deliveries(10) as j;
+reset role;
+select is(
+  (select jsonb_array_length(j) from claimed),
+  1,
+  'the Edge Function claims up to the daily cap'
+);
+select is(
+  (select count(*)::int from public.notification_deliveries where last_error_code = 'daily_cap'),
+  1,
+  'and the one over the cap is skipped with daily_cap'
+);
+set local role service_role;
+select public.finish_notification_delivery(((select j from claimed) -> 0 ->> 'delivery_id')::uuid, 'failed', null, 'resend_429');
+reset role;
+select results_eq(
+  format($$ select status::text, attempts::int, next_attempt_at > now() + interval '50 seconds'
+            from public.notification_deliveries where id = %L $$, (select j from claimed) -> 0 ->> 'delivery_id'),
+  $$ values ('queued', 1, true) $$,
+  'a failure goes back to the queue, a minute later'
+);
+select ok(
+  (select case j -> 0 ->> 'audience' when 'client' then j -> 0 ->> 'to' = 'maria@avisos.test'
+     else j -> 0 ->> 'to' = 'contato@example.com' end from claimed),
+  'the address is read at the moment: the account of the client, or the contact of the salon'
+);
+select tests.act_as('12800000-0000-4000-8000-000000000002');
+select throws_ok(
+  $$ select public.claim_notification_deliveries(1) $$,
+  '42501', null,
+  'only the service role claims'
 );
 select tests.act_as_postgres();
 
