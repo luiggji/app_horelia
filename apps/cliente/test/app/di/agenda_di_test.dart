@@ -6,25 +6,34 @@ import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/supabase_appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/booking/data/repositories/demo_availability_repository.dart';
 import 'package:horelia_cliente/features/booking/data/repositories/demo_booking_repository.dart';
-import 'package:horelia_cliente/features/booking/data/repositories/supabase_availability_repository.dart';
-import 'package:horelia_cliente/features/booking/data/repositories/supabase_booking_repository.dart';
+import 'package:horelia_cliente/features/booking/data/repositories/routed_agenda_repositories.dart';
 import 'package:horelia_cliente/features/booking/data/services/agenda_service.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/availability_repository.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
+import 'package:horelia_cliente/features/establishment/data/services/public_catalog_service.dart';
 import 'package:horelia_cliente/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'package:horelia_cliente/features/notifications/data/repositories/supabase_notifications_repository.dart';
 import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../helpers/catalog_fixtures.dart';
 import '../../helpers/fake_account.dart';
 import '../../helpers/fake_supabase.dart';
+import '../../helpers/flow_d_fixtures.dart';
 
 void main() {
-  GetIt configure({required bool realData, SupabaseClient? supabase}) {
+  GetIt configure({
+    required bool realData,
+    SupabaseClient? supabase,
+    CatalogSource? catalog,
+  }) {
     final container = GetIt.asNewInstance();
     addTearDown(container.reset);
     configureDependencies(
@@ -32,6 +41,7 @@ void main() {
       flavor: AppFlavor.dev,
       features: AppFeatures(realData: realData),
       supabase: supabase,
+      catalog: catalog,
       container: container,
     );
     return container;
@@ -51,11 +61,12 @@ void main() {
       container<AppointmentsRepository>(),
       isA<SupabaseAppointmentsRepository>(),
     );
+    // Each draft goes to the agenda of its salon.
     expect(
       container<AvailabilityRepository>(),
-      isA<SupabaseAvailabilityRepository>(),
+      isA<RoutedAvailabilityRepository>(),
     );
-    expect(container<BookingRepository>(), isA<SupabaseBookingRepository>());
+    expect(container<BookingRepository>(), isA<RoutedBookingRepository>());
     expect(
       container<NotificationsRepository>(),
       isA<SupabaseNotificationsRepository>(),
@@ -112,5 +123,69 @@ void main() {
     registerAgendaBackend(container);
 
     expect(container<AgendaService>(), same(service));
+  });
+
+  group('real ids end to end', () {
+    BookingDraft draftAt(String placeId) =>
+        fridayDraft.copyWith(place: fridayDraft.place.copyWith(id: placeId));
+    const realId = '7d3b5f0e-1c2a-4b6d-9e8f-0a1b2c3d4e5f';
+
+    test(
+      'a real salon goes to the database, a demonstration one does not',
+      () async {
+        final supabase = FakeSupabase()
+          ..respond = (_) async => json200({
+            'year': 2026,
+            'month': 11,
+            'today': '2026-11-11',
+            'has_previous': false,
+            'has_next': true,
+            'days': <Object>[],
+          });
+        final container = configure(
+          realData: true,
+          supabase: supabase.client,
+          catalog: FakeCatalogRpc().source,
+        );
+        final availability = container<AvailabilityRepository>();
+
+        final real = await availability.daysWithSlots(
+          draftAt(realId),
+          year: 2026,
+          month: 11,
+        );
+        expect(real, isA<Success<MonthAvailability>>());
+        expect(supabase.requests, hasLength(1));
+        expect(supabase.last.url.path, endsWith('/rpc/get_availability_month'));
+        expect(supabase.lastBody['p_establishment_id'], realId);
+
+        // The demonstration salon stays in the demonstration memory.
+        await availability.daysWithSlots(
+          draftAt(fridayDraft.place.id),
+          year: 2026,
+          month: 11,
+        );
+        expect(supabase.requests, hasLength(1));
+      },
+    );
+
+    test(
+      'the real catalog without the database refuses a real salon',
+      () async {
+        final container = configure(
+          realData: true,
+          catalog: FakeCatalogRpc().source,
+        );
+
+        final result = await container<BookingRepository>().book(
+          draftAt(realId),
+        );
+
+        expect(
+          (result.failureOrNull! as ConflictFailure).code,
+          ConflictCodes.establishmentUnavailable,
+        );
+      },
+    );
   });
 }

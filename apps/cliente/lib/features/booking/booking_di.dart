@@ -4,6 +4,7 @@ import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/booking/data/repositories/demo_availability_repository.dart';
 import 'package:horelia_cliente/features/booking/data/repositories/demo_booking_repository.dart';
+import 'package:horelia_cliente/features/booking/data/repositories/routed_agenda_repositories.dart';
 import 'package:horelia_cliente/features/booking/data/repositories/supabase_availability_repository.dart';
 import 'package:horelia_cliente/features/booking/data/repositories/supabase_booking_repository.dart';
 import 'package:horelia_cliente/features/booking/data/services/agenda_service.dart';
@@ -11,6 +12,7 @@ import 'package:horelia_cliente/features/booking/domain/repositories/availabilit
 import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
+import 'package:horelia_cliente/features/establishment/establishment_di.dart';
 
 /// What a booking link carries: the place, the services and who she already
 /// chose.
@@ -29,22 +31,41 @@ typedef WaitlistArgs = ({
   String? professionalId,
 });
 
-/// Registers booking: the real repositories on the agenda of the database or
-/// the demonstration ones, by [usesRealAgenda], and a new ViewModel for each
-/// screen. It reads the place, the appointments, the notifications and the
-/// clock, registered before it (and the [AgendaService] of the
-/// appointments, with the real agenda).
+/// Registers booking and a new ViewModel for each screen. With the real
+/// data, each draft goes to the agenda of its salon (spec 005): a salon of
+/// the real catalog to the agenda of the database, and the demonstration
+/// salons to the demonstration; a real salon never reaches the
+/// demonstration agenda, and without the client of the database it is
+/// refused as a salon that does not take bookings. Without the real data,
+/// all demonstration, as in spec 002. It reads the place, the
+/// appointments, the notifications and the clock, registered before it
+/// (and the [AgendaService] of the appointments, with the real agenda).
 void registerBookingFeature(GetIt getIt) {
-  if (usesRealAgenda(getIt)) {
+  final realAgenda = usesRealAgenda(getIt);
+  if (realAgenda || usesRealCatalog(getIt)) {
     getIt
       ..registerLazySingleton<AvailabilityRepository>(
-        () => SupabaseAvailabilityRepository(getIt<AgendaService>()),
+        () => RoutedAvailabilityRepository(
+          real: realAgenda
+              ? SupabaseAvailabilityRepository(getIt<AgendaService>())
+              : const ClosedAgendaRepository(),
+          demo: _demoAvailability(getIt),
+        ),
       )
       ..registerLazySingleton<BookingRepository>(
-        () => SupabaseBookingRepository(getIt<AgendaService>()),
+        () => RoutedBookingRepository(
+          real: realAgenda
+              ? SupabaseBookingRepository(getIt<AgendaService>())
+              : const ClosedAgendaRepository(),
+          demo: _demoBooking(getIt),
+        ),
       );
   } else {
-    _registerDemo(getIt);
+    getIt
+      ..registerLazySingleton<AvailabilityRepository>(
+        () => _demoAvailability(getIt),
+      )
+      ..registerLazySingleton<BookingRepository>(() => _demoBooking(getIt));
   }
   getIt
     ..registerFactoryParam<BookingViewModel, BookingArgs, void>(
@@ -75,21 +96,17 @@ void registerBookingFeature(GetIt getIt) {
     );
 }
 
-/// The demonstration of spec 002: the free times and the booking in the
-/// same memory as Agendamentos.
-void _registerDemo(GetIt getIt) {
-  getIt
-    ..registerLazySingleton<AvailabilityRepository>(
-      () => DemoAvailabilityRepository(
-        getIt<DemoController>(),
-        getIt<DemoAppointmentsRepository>(),
-      ),
-    )
-    ..registerLazySingleton<BookingRepository>(
-      () => DemoBookingRepository(
-        getIt<DemoController>(),
-        getIt<DemoAppointmentsRepository>(),
-        getIt(),
-      ),
+/// The free times of the demonstration of spec 002, in the same memory as
+/// Agendamentos.
+AvailabilityRepository _demoAvailability(GetIt getIt) =>
+    DemoAvailabilityRepository(
+      getIt<DemoController>(),
+      getIt<DemoAppointmentsRepository>(),
     );
-}
+
+/// The booking of the demonstration of spec 002.
+BookingRepository _demoBooking(GetIt getIt) => DemoBookingRepository(
+  getIt<DemoController>(),
+  getIt<DemoAppointmentsRepository>(),
+  getIt(),
+);
