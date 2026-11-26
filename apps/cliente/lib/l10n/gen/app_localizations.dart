@@ -2350,6 +2350,12 @@ abstract class AppLocalizations {
   /// **'{title}. Toque para ver e agendar'**
   String portfolioItemLabel(String title);
 
+  /// CLI-23 aberta por link, profissional sem fotos e sem apresentação (spec 004).
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} ainda não tem fotos de trabalhos por aqui.'**
+  String portfolioEmpty(String name);
+
   /// CLI-23 foto, botão sobre a foto.
   ///
   /// In pt, this message translates to:

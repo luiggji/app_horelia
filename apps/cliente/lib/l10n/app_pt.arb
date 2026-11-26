@@ -1808,6 +1808,15 @@
       }
     }
   },
+  "portfolioEmpty": "{name} ainda não tem fotos de trabalhos por aqui.",
+  "@portfolioEmpty": {
+    "description": "CLI-23 aberta por link, profissional sem fotos e sem apresentação (spec 004).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "portfolioClose": "Fechar",
   "@portfolioClose": {
     "description": "CLI-23 foto, botão sobre a foto."

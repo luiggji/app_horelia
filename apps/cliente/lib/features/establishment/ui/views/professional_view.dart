@@ -193,22 +193,28 @@ class _ProfessionalContentState extends State<ProfessionalContent> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: HoreliaSpacing.s2),
-                      Text(
-                        professional.fullRole ?? professional.role,
-                        textAlign: TextAlign.center,
-                        style: HoreliaTextStyles.body.copyWith(
-                          color: colors.muted,
+                      // What she left empty is not shown (spec 004).
+                      if (professional.fullRole ?? professional.role
+                          case final role when role.isNotEmpty) ...[
+                        const SizedBox(height: HoreliaSpacing.s2),
+                        Text(
+                          role,
+                          textAlign: TextAlign.center,
+                          style: HoreliaTextStyles.body.copyWith(
+                            color: colors.muted,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: HoreliaSpacing.s10),
-                      Text(
-                        professional.bio,
-                        textAlign: TextAlign.center,
-                        style: HoreliaTextStyles.bodyLg.copyWith(
-                          color: colors.ink,
+                      ],
+                      if (professional.bio.isNotEmpty) ...[
+                        const SizedBox(height: HoreliaSpacing.s10),
+                        Text(
+                          professional.bio,
+                          textAlign: TextAlign.center,
+                          style: HoreliaTextStyles.bodyLg.copyWith(
+                            color: colors.ink,
+                          ),
                         ),
-                      ),
+                      ],
                       if (slot != null) ...[
                         const SizedBox(height: HoreliaSpacing.s12),
                         HTag(

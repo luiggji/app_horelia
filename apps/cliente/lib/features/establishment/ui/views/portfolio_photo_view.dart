@@ -185,7 +185,9 @@ class _PortfolioPhotoContentState extends State<PortfolioPhotoContent> {
                 child: HStateView(
                   icon: HoreliaIcons.photo,
                   title: l10n.professionalPortfolio,
-                  message: professional.bio,
+                  message: professional.bio.isEmpty
+                      ? l10n.portfolioEmpty(professional.name)
+                      : professional.bio,
                 ),
               ),
             ),

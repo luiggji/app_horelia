@@ -1543,6 +1543,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String portfolioEmpty(String name) {
+    return '$name ainda não tem fotos de trabalhos por aqui.';
+  }
+
+  @override
   String get portfolioClose => 'Fechar';
 
   @override

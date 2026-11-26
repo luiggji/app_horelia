@@ -80,6 +80,25 @@ void main() {
       });
     });
 
+    testWidgets('what she left empty is not shown (spec 004)', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        showing(
+          anaPaula.copyWith(
+            role: '',
+            fullRole: null,
+            bio: '',
+            nextFreeSlot: null,
+          ),
+        ),
+      );
+      await pump(tester);
+
+      expect(find.text('Ana Paula'), findsOneWidget);
+      expect(find.text('Cabeleireira · cor, mechas e cachos'), findsNothing);
+      expect(find.text('Há 8 anos cuidando de cor e de cachos.'), findsNothing);
+      expect(find.text('Portfólio'), findsOneWidget);
+    });
+
     testWidgets('shows who she is, her next time and her work, without stars', (
       tester,
     ) async {
