@@ -282,22 +282,22 @@ void main() {
     });
 
     test('the booking limit comes with its number', () async {
-      final failure = await refusal(
-        'book_appointment.refusal.booking_limit_reached',
-      ) as ConflictFailure;
+      const name = 'book_appointment.refusal.booking_limit_reached';
+      final detail = (_fixture(name)! as Map<String, dynamic>)['detail'];
+      final failure = await refusal(name) as ConflictFailure;
       expect(failure.code, ConflictCodes.bookingLimitReached);
-      expect((failure.cause! as BookingLimit).count, 1);
+      expect(
+        (failure.cause! as BookingLimit).count,
+        int.parse(detail as String),
+      );
     });
 
     test('the overlap comes with the id of her other appointment', () async {
-      final failure = await refusal(
-        'book_appointment.refusal.client_overlap',
-      ) as ConflictFailure;
+      const name = 'book_appointment.refusal.client_overlap';
+      final detail = (_fixture(name)! as Map<String, dynamic>)['detail'];
+      final failure = await refusal(name) as ConflictFailure;
       expect(failure.code, ConflictCodes.clientOverlap);
-      expect(
-        (failure.cause! as OtherAppointment).appointmentId,
-        '8c0dec8d-4816-4856-aac3-20a52b8e7859',
-      );
+      expect((failure.cause! as OtherAppointment).appointmentId, detail);
     });
 
     test('every client refusal maps to a known failure', () async {
