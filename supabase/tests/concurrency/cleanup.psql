@@ -1,0 +1,38 @@
+-- Removes everything one run of run.sh created: the two salons, their
+-- people and every row that points to them, so the local database is as
+-- before the run and the pgTAP files can run after it. Rows are found by
+-- the ids of the run (tests.ref(md5(run), label)), in every table with a
+-- column that holds a salon or a person. Triggers are off for the delete
+-- (session_replication_role), so the guards and the audit of the app do
+-- not apply to this clean-up of test data.
+\set ON_ERROR_STOP 1
+begin;
+set local session_replication_role = replica;
+create temp table run_ids on commit drop as
+select tests.ref(md5(:'run')::uuid, l) as id
+from unnest(array['salon:a', 'salon:b', 'owner:a', 'owner:b', 'ana']
+  || array(select 'client:' || n from generate_series(1, 11) as n)) as l;
+do $$
+declare
+  v_col record;
+begin
+  for v_col in
+    select c.table_schema, c.table_name, c.column_name
+    from information_schema.columns c
+    join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
+    where t.table_type = 'BASE TABLE'
+      and c.table_schema in ('public', 'private', 'auth')
+      and c.data_type = 'uuid'
+      and c.column_name in ('establishment_id', 'profile_id', 'client_profile_id', 'recipient_profile_id',
+        'user_id', 'actor_id', 'created_by', 'cancelled_by', 'closed_by', 'agenda_owner_id', 'invited_by', 'accepted_by')
+  loop
+    execute format('delete from %I.%I where %I in (select id from run_ids)',
+      v_col.table_schema, v_col.table_name, v_col.column_name);
+  end loop;
+end;
+$$;
+delete from public.establishments where id in (select id from run_ids);
+delete from public.profiles where id in (select id from run_ids);
+delete from auth.users where id in (select id from run_ids);
+delete from pgmq.q_agenda_openings where (message ->> 'establishment_id')::uuid in (select id from run_ids);
+commit;

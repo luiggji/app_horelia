@@ -255,8 +255,10 @@ select private.set_notification_channel('email', true, 80);   -- teto de 80 e-ma
 select private.set_notification_channel('email', false);      -- desligar
 ```
 
-Roteiros que só rodam na pilha local (recusam outro host), depois do pgTAP, porque deixam
-dados no banco local (`npx supabase db reset` limpa):
+Roteiros que só rodam na pilha local (recusam outro host). A disputa apaga no fim tudo o
+que criou, mesmo se um cenário falhar (`concurrency/cleanup.psql`), então pode rodar antes ou
+depois do pgTAP. O bench deixa o volume no banco: rode depois do pgTAP e, ao terminar,
+`npx supabase db reset`.
 
 ```bash
 supabase/tests/concurrency/run.sh   # disputa: 10 sessões ao mesmo tempo, exatamente um vencedor (SC-001); roda no CI

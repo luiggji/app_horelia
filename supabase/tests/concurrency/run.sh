@@ -3,8 +3,8 @@
 # sessions, each with the role and the claims of one person, as the Data API
 # would run them, released at the same instant by an advisory lock, then the
 # outcome is checked. One run creates its own salons and people with fresh
-# ids and leaves them in the local database (a `supabase db reset` clears
-# them), so it runs after the pgTAP files, as in the CI.
+# ids and removes them at the end, even when a scenario fails
+# (cleanup.psql), so the order with the pgTAP files does not matter.
 #
 # Only for the local stack: refuses any other host.
 #
@@ -19,7 +19,14 @@ esac
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
+RUN=""
+cleanup() {
+  if [ -n "$RUN" ]; then
+    psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -v run="$RUN" -f "$HERE/cleanup.psql" >/dev/null || echo "concurrency: clean-up failed" >&2
+  fi
+  rm -rf "$WORK"
+}
+trap cleanup EXIT
 LOCK_KEY=$((RANDOM * 32768 + RANDOM))
 FAILED=0
 
