@@ -40,6 +40,14 @@ implementação**: o build do Flutter web pode pedir mais alguma fonte (por exem
 em imagens ou estilo embutido); o que for preciso entra no `_headers` com o motivo
 registrado neste ADR, e nada além disso.
 
+Acréscimos registrados:
+
+- `connect-src https://<host-de-ingestão-do-sentry>` (o host do `SENTRY_DSN`, por exemplo
+  `o123.ingest.us.sentry.io`), para o Sentry receber os erros do Negócios (ADR-0023;
+  Frente 39, 26/11/2026). Sem o `SENTRY_DSN` o Sentry fica desligado e o host pode sair.
+- O PostHog continua desligado na web: ligar exige o script dele no `index.html` e o
+  host dele em `script-src` e `connect-src`, o que é uma decisão nova, não feita aqui.
+
 **Instalável na tela inicial** com o `manifest.json` e os ícones gerados pelo
 `tools/design/build_brand.cjs`.
 
