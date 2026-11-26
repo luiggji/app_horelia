@@ -1,0 +1,90 @@
+-- The scheduled jobs of the agenda (spec 005, FR-048, FR-054, SC-006;
+-- research R9): the automatic close at the end of the next day by the end
+-- of the time, also after midnight; the 21h notice in the time zone of each
+-- salon; the clean-up of the deliveries; the jobs registered; the lock.
+begin;
+
+select plan(12);
+
+select tests.create_user('dona@tarefas.test', 'Dona Tarefas', '13200000-0000-4000-8000-000000000001');
+select tests.create_user('dona@ny.test', 'Dona NY', '13200000-0000-4000-8000-000000000002');
+select tests.create_client('maria@tarefas.test', 'Maria Souza', '+5543990000081', '13200000-0000-4000-8000-000000000003');
+select tests.create_agenda_salon('13200000-0000-4000-8000-000000000001', '132a0000-0000-4000-8000-00000000000a');
+select tests.create_agenda_salon('13200000-0000-4000-8000-000000000002', '132a0000-0000-4000-8000-00000000000b', 'Studio NY', 'America/New_York');
+
+create temp table d on commit drop as select tests.agenda_day(2) as day;
+create function pg_temp.at(p_time time, p_plus int default 0, p_tz text default 'America/Sao_Paulo') returns timestamptz
+  language sql as $$ select tests.at((select day from d) + p_plus, p_time, p_tz) $$;
+
+-- One that ends at 15h45, and one from 23h to 00h30 (ends the next day).
+create temp table ap on commit drop as
+select tests.add_appointment('13200000-0000-4000-8000-000000000003', tests.ref('132a0000-0000-4000-8000-00000000000a', 'ana'),
+  pg_temp.at('15:00'), pg_temp.at('15:45')) as day_one,
+  tests.add_appointment('13200000-0000-4000-8000-000000000003', tests.ref('132a0000-0000-4000-8000-00000000000a', 'juliana'),
+  pg_temp.at('23:00'), pg_temp.at('00:30', 1)) as late_one;
+
+select is(private.auto_close_appointments(pg_temp.at('23:59', 1)), 0, 'nothing closes during the day after the end');
+select is(private.auto_close_appointments(pg_temp.at('00:01', 2)), 1, 'at the midnight of the second day, the one that ended closes (Q4)');
+select results_eq(
+  $$ select status::text, closed_automatically from public.appointments where id = (select day_one from ap) $$,
+  $$ values ('completed', true) $$,
+  'as completed, closed automatically'
+);
+select results_eq(
+  $$ select action, actor_capacity from public.audit_log where record_id = (select day_one from ap) and action = 'appointment.status_changed' $$,
+  $$ values ('appointment.status_changed', 'system') $$,
+  'logged once, as the system'
+);
+select is(
+  (select status::text from public.appointments where id = (select late_one from ap)),
+  'confirmed',
+  'the one that ended after midnight counts by the day it ended: still open'
+);
+select is(private.auto_close_appointments(pg_temp.at('00:01', 3)), 1, 'and closes a day later');
+select is(
+  (select count(*)::int from public.agenda_blocks where appointment_id = (select day_one from ap) and active),
+  1,
+  'completed keeps the agenda as it was'
+);
+
+-- The 21h notice in the time zone of each salon.
+create temp table ap2 on commit drop as
+select tests.add_appointment('13200000-0000-4000-8000-000000000003', tests.ref('132a0000-0000-4000-8000-00000000000a', 'bianca'),
+  pg_temp.at('10:00', 7)) as sp,
+  tests.add_appointment('13200000-0000-4000-8000-000000000003', tests.ref('132a0000-0000-4000-8000-00000000000b', 'bianca'),
+  pg_temp.at('10:00', 7, 'America/New_York')) as ny;
+select private.auto_close_appointments(pg_temp.at('21:07', 7));
+select results_eq(
+  $$ select establishment_id, status::text from public.notifications where kind = 'establishment_unclosed_summary' $$,
+  $$ values ('132a0000-0000-4000-8000-00000000000a'::uuid, 'delivered') $$,
+  'at 21h in Sao Paulo, only the salon of Sao Paulo gets what was left open'
+);
+select ok(
+  (select body like '1 horário(s) de %ficaram sem "concluído" ou "faltou". Serão concluídos sozinhos à meia-noite de %'
+   from public.notifications where kind = 'establishment_unclosed_summary'),
+  'with how many, which day and when they close by themselves'
+);
+select private.auto_close_appointments(pg_temp.at('21:07', 7, 'America/New_York'));
+select is(
+  (select count(*)::int from public.notifications where kind = 'establishment_unclosed_summary'
+   and establishment_id = '132a0000-0000-4000-8000-00000000000b'),
+  1,
+  'and at 21h in New York, the salon of New York'
+);
+
+-- The clean-up after 90 days.
+insert into public.notification_deliveries (notification_id, establishment_id, channel, created_at)
+select n.id, n.establishment_id, 'email', now() - interval '91 days'
+from public.notifications n limit 1;
+select is(private.purge_notification_deliveries(now()), 1, 'deliveries older than 90 days are removed');
+
+-- The jobs.
+select results_eq(
+  $$ select jobname, schedule from cron.job where jobname like 'agenda-%' order by jobname $$,
+  $$ values ('agenda-auto-close', '7 * * * *'), ('agenda-deliver-notifications', '* * * * *'),
+            ('agenda-purge-deliveries', '23 4 * * *'), ('agenda-waitlist-openings', '* * * * *') $$,
+  'the four jobs are registered'
+);
+
+select * from finish();
+rollback;
