@@ -562,3 +562,13 @@ conferidos contra as tarefas).
 | F12 | baixa | `contracts/rpc-salao.md` (`staff[].sort_order`) | a 004 chama a ordem da equipe de `position` | T060 lê `position` e devolve a chave do contrato | nenhum (só nome de chave) |
 | F13 | baixa | plano, "Ordem de entrega", fase 5 | não cita que o app real precisa da conta real da 003 e da fase 4 do app da 004 | T097, T099 e T102 marcam a espera | a linha da fase 5 no plano |
 | F14 | média | plano, "Como as migrations chegam à nuvem", passo 2 | "só quando a cadeia inteira passa no local" não diz se M1 a M7 podem ir antes de M8 a M11; a primeira entrega no celular depende disso | as tarefas tratam cada leva como uma cadeia | decisão do orquestrador (e do dono, se mudar o plano) |
+
+## Emenda FR-071: pôr no calendário do celular (aprovada pelo dono em 26/11/2026)
+
+A FR-071 chega à `main` com o texto do `spec.md` pelo orquestrador; estas tarefas são do
+app da cliente (frente 40, `feat/005-agenda-cliente`).
+
+- [x] T142 [US2] ADR-0032 e o pacote `add_2_calendar` 3.1.1 no mesmo commit; `<queries>` do intent de inserir evento no `AndroidManifest.xml` (sem `WRITE_CALENDAR` nem `READ_CALENDAR`) e o `NSCalendarsUsageDescription` exigido pela revisão da App Store no `Info.plist`, sem nunca pedir acesso
+- [x] T143 [US2] `CalendarEvent` e `DeviceCalendarRepository` no domínio de `appointments`; `DeviceCalendarService` (`Add2CalendarService`, único que importa o pacote; iOS 15 e 16 e web não abrem) e `SystemCalendarRepository` em `data/` (Android sem app de calendário: `calendar_unavailable`; iOS fechado sem salvar: sucesso); testes com serviço falso em `apps/cliente/test/features/appointments/calendar_test.dart`
+- [x] T144 [US2] `AppointmentDetailViewModel.addToCalendar(title)` e `canAddToCalendar` (só por vir e antes do início; toque duplo faz um só): CLI-35 e CLI-41 abrem a tela do sistema com os serviços e o salão no título, início e fim no fuso do salão e o endereço quando aparece; sem botão no cancelado e no passado; aparelho que não abre: aviso. Testes de ViewModel (por vir, cancelado, cancelado pelo salão, passado, começado, não abre, toque duplo) e de widget nas duas telas
+- [x] T145 [US7] Depois de remarcar e de cancelar, o aviso "Se você pôs no calendário do celular, ajuste (apague) por lá também" (CLI-43 e CLI-42), com widget tests
