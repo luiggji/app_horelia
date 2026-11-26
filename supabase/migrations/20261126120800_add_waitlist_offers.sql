@@ -300,7 +300,9 @@ begin
     end loop;
   end loop;
 
-  perform pgmq.archive('agenda_openings', v_ids);
+  -- Deleted, not archived: an opening already told is worth nothing, and
+  -- the archive would only grow.
+  perform pgmq.delete('agenda_openings', v_ids);
   return v_told;
 end;
 $$;

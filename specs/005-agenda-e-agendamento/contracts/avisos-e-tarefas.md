@@ -54,6 +54,7 @@ sequenceDiagram
 | `offer_waitlist_entry(p_entry_id, p_now)` | confere uma entrada e grava o aviso se houver vaga nova |
 | `auto_close_appointments(p_now)` | fechamento automático (Q4) e o aviso das 21h ao salão |
 | `purge_notification_deliveries(p_now)` | apaga envios com mais de 90 dias |
+| `purge_old_notifications(p_now)` | apaga avisos lidos (pelo `read_at`) e cancelados (pelo `updated_at`) há mais de 90 dias, com os envios deles; os não lidos e os agendados ficam. **Prazo provisório**: a spec não dá um; 90 dias, o mesmo dos envios |
 | `reap_stuck_deliveries(p_now)` | envio em `sending` há mais de 15 minutos (a function caiu entre pegar e terminar) volta para `queued` como uma tentativa, com `stuck_sending`; na sexta, `failed`. A chave de idempotência do Resend é o id do envio, então reenviar não duplica |
 
 ## Funções da `service_role` (para a Edge Function)

@@ -3,7 +3,7 @@
 -- functions (M6) and the rounds of openings (M9) add their cases below.
 begin;
 
-select plan(43);
+select plan(44);
 
 select tests.create_user('dona@espera.test', 'Dona Espera', '12700000-0000-4000-8000-000000000001');
 select tests.create_client('maria@espera.test', 'Maria Espera', '+5543990000021', '12700000-0000-4000-8000-000000000002');
@@ -198,6 +198,11 @@ select ok(
   'a released block puts the salon and the day on the queue'
 );
 select is(private.process_agenda_openings(pg_temp.at('15:00', -1)), 2, 'the round tells both entries that serve (US-047 2)');
+select is(
+  (select count(*)::int from pgmq.q_agenda_openings) + (select count(*)::int from pgmq.a_agenda_openings),
+  0,
+  'the openings read are deleted, not archived: neither the queue nor the archive grows'
+);
 select results_eq(
   $$ select count(distinct deliver_at)::int, count(*)::int from public.notifications where kind = 'waitlist_opening'
      and waitlist_entry_id in ('12700000-0000-4000-8000-0000000000f1', '12700000-0000-4000-8000-0000000000f2') $$,

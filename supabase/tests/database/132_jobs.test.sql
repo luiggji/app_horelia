@@ -4,7 +4,7 @@
 -- salon; the clean-up of the deliveries; the jobs registered; the lock.
 begin;
 
-select plan(15);
+select plan(17);
 
 select tests.create_user('dona@tarefas.test', 'Dona Tarefas', '13200000-0000-4000-8000-000000000001');
 select tests.create_user('dona@ny.test', 'Dona NY', '13200000-0000-4000-8000-000000000002');
@@ -89,6 +89,25 @@ create temp table purged on commit drop as select private.purge_notification_del
 select ok((select n from purged) >= 1
   and not exists (select 1 from public.notification_deliveries where created_at < now() - interval '90 days'),
   'deliveries older than 90 days are removed');
+
+-- Notices read or cancelled more than 90 days ago go; unread ones stay.
+create temp table old_notices on commit drop as
+select n.id, row_number() over (order by n.id) as k from public.notifications n limit 3;
+update public.notifications n set status = 'delivered', delivered_at = now() - interval '100 days',
+  read_at = case when o.k = 1 then now() - interval '91 days' when o.k = 3 then now() - interval '10 days' end
+from old_notices o where o.id = n.id and o.k in (1, 3);
+update public.notifications n set status = 'cancelled' from old_notices o where o.id = n.id and o.k = 2;
+-- updated_at is set by its trigger; the cancelled one is made old by hand.
+alter table public.notifications disable trigger user;
+update public.notifications n set updated_at = now() - interval '91 days' from old_notices o where o.id = n.id and o.k = 2;
+alter table public.notifications enable trigger user;
+select is(private.purge_old_notifications(now()), 2,
+  'read and cancelled notices older than 90 days are removed');
+select results_eq(
+  $$ select o.k::int from old_notices o join public.notifications n on n.id = o.id order by o.k $$,
+  $$ values (3) $$,
+  'the one read 10 days ago stays'
+);
 
 -- Deliveries left in 'sending' go back to the queue after 15 minutes, as one
 -- attempt; on the sixth they end as failed.

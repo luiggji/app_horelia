@@ -89,6 +89,26 @@ begin
 end;
 $$;
 
+-- The notices: a read one and a cancelled one go after 90 days (the spec
+-- gives no period; the same as the deliveries). Unread ones stay, and so do
+-- the scheduled ones. Their deliveries go with them.
+create function private.purge_old_notifications(p_now timestamptz default now())
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count int;
+begin
+  delete from public.notifications n
+  where (n.status = 'delivered' and n.read_at < p_now - interval '90 days')
+     or (n.status = 'cancelled' and n.updated_at < p_now - interval '90 days');
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- Deliveries left in 'sending' (the function died between the claim and the
 -- finish): back to the queue after 15 minutes, as one attempt. The
@@ -150,6 +170,7 @@ begin
       perform private.auto_close_appointments(now());
     when 'purge-deliveries' then
       perform private.purge_notification_deliveries(now());
+      perform private.purge_old_notifications(now());
     else
       raise exception 'unknown_job';
   end case;
