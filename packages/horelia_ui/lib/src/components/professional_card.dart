@@ -348,20 +348,17 @@ class HProfessionalOption extends StatelessWidget {
               children: [
                 HPersonPhoto(image: photo, ringColor: ringColor, size: 96),
                 const SizedBox(height: HoreliaSpacing.s12),
+                // Whole, on as many lines as it needs (design-system 5f).
                 Text(
                   name,
-                  maxLines: 2,
                   textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
                   style: HoreliaTextStyles.label.copyWith(color: colors.plum),
                 ),
                 if (role != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     role!,
-                    maxLines: 2,
                     textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
                     style: HoreliaTextStyles.caption.copyWith(
                       color: colors.muted,
                     ),

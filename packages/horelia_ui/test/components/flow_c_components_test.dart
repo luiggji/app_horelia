@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -788,6 +789,36 @@ void main() {
         tester.getSemantics(find.byType(HProfessionalOption)),
         isSemantics(hasCheckedState: true, isChecked: true),
       );
+    });
+
+    testWidgets('a professional to choose shows her name and role whole', (
+      tester,
+    ) async {
+      const name = 'Maria Aparecida dos Santos Albuquerque';
+      const role = 'Cabeleireira, colorista e especialista em cachos';
+      await pump(
+        tester,
+        SizedBox(
+          width: 170,
+          child: HProfessionalOption(
+            photo: _photo('avatar-marina'),
+            ringColor: _sage,
+            name: name,
+            role: role,
+            selected: false,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      // Never an ellipsis on a name or a role (design-system 5f).
+      for (final text in [name, role]) {
+        final widget = tester.widget<Text>(find.text(text));
+        expect(widget.maxLines, isNull, reason: text);
+        expect(widget.overflow, isNot(TextOverflow.ellipsis), reason: text);
+        final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+        expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+      }
     });
 
     testWidgets('a portfolio photo reads its label and opens', (tester) async {
