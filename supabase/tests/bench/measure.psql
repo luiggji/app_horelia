@@ -85,14 +85,23 @@ select pg_temp.measure('anon worst: suggestions (with slot today)',
 -- (horizon of 365 days, step of 5 minutes, the team working only on the
 -- days the salon is closed): its profile still answers under the goal,
 -- because the next free time is looked for only 60 days ahead.
-begin;
+create temp table extreme_rules as
+select * from public.establishment_booking_rules where establishment_id = pg_temp.salon(0);
+create temp table extreme_hours as
+select * from public.business_hours where establishment_id = pg_temp.salon(0) and weekday <> 7;
+create temp table extreme_work as
+select * from public.work_schedules where establishment_id = pg_temp.salon(0) and weekday = 7;
 update public.establishment_booking_rules set horizon_days = 365, slot_step_minutes = 5
 where establishment_id = pg_temp.salon(0);
-delete from public.business_hours where establishment_id = pg_temp.salon(0) and weekday <> 7;
-delete from public.work_schedules where establishment_id = pg_temp.salon(0) and weekday = 7;
+delete from public.business_hours where id in (select id from extreme_hours);
+delete from public.work_schedules where id in (select id from extreme_work);
 select pg_temp.measure('anon worst: profile of a salon with no free time',
   $q$ select public.get_public_place((select slug from public.establishments where id = pg_temp.salon(0))) $q$, 1500, 10);
-rollback;
+-- Back as it was, for the measures that follow.
+update public.establishment_booking_rules r set horizon_days = x.horizon_days, slot_step_minutes = x.slot_step_minutes
+from extreme_rules x where r.establishment_id = x.establishment_id;
+insert into public.business_hours select * from extreme_hours;
+insert into public.work_schedules select * from extreme_work;
 \endif
 
 \ir measure_booking.psql
