@@ -19,6 +19,10 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
     code: AppointmentConflicts.lateRescheduleUsed,
   );
 
+  static const ConflictFailure _placeUnavailable = ConflictFailure(
+    code: ConflictCodes.establishmentUnavailable,
+  );
+
   /// Loads the appointment and the calendar, also to try again.
   Future<void> load() async {
     emit(const RescheduleState.loading());
@@ -42,6 +46,12 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
       return;
     }
     final now = _clock.nowUtc();
+    // The place stopped taking bookings: it keeps her time, but it cannot
+    // receive it at another one (research R20).
+    if (!appointment.placeAcceptsBookings) {
+      emit(const RescheduleState.failure(_placeUnavailable));
+      return;
+    }
     // Moved once after the notice already: only cancelling is left.
     if (!appointment.canReschedule(now)) {
       emit(const RescheduleState.failure(_lateRescheduleUsed));
@@ -110,32 +120,56 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
     final slot = before.slot;
     if (slot == null) return;
     emit(before.copyWith(submitting: true, failure: null));
-    final result = await _appointments.reschedule(_id, slot);
+    // With the notice over she was told on screen (`late`): the agenda
+    // takes the one move after it.
+    final result = await _appointments.reschedule(
+      _id,
+      slot,
+      acceptLate: before.late,
+    );
     if (isClosed) return;
+    final AppFailure failure;
     switch (result) {
       case Success(:final value):
         emit(RescheduleState.done(appointment: value));
-      case Failure(failure: _lateRescheduleUsed):
-        // The notice passed while she chose, and she had moved it once
-        // after it already: there is nothing left to move.
-        emit(const RescheduleState.failure(_lateRescheduleUsed));
-      case Failure(:final failure):
-        // From what is on screen now. Only a time someone took first is
-        // dropped; otherwise she can try the same time again.
-        final current = state;
-        if (current is! RescheduleSuccess) return;
-        final taken = failure is ConflictFailure;
-        emit(
-          current.copyWith(
-            submitting: false,
-            slot: taken ? null : current.slot,
-            failure: failure,
-          ),
-        );
-        // Someone took the time first: show what is still free.
-        final day = current.day;
-        if (taken && day != null) await _loadSlots(day);
+        return;
+      case Failure(failure: final reason):
+        failure = reason;
     }
+    final code = failure is ConflictFailure ? failure.code : null;
+    switch (code) {
+      case AppointmentConflicts.lateRescheduleUsed ||
+          AppointmentConflicts.invalidStatus ||
+          ConflictCodes.establishmentUnavailable:
+        // Nothing left to move: she moved it once after the notice
+        // already, it started or was cancelled, or the place stopped
+        // taking bookings while she chose.
+        emit(RescheduleState.failure(failure));
+        return;
+    }
+    // From what is on screen now.
+    final current = state;
+    if (current is! RescheduleSuccess) return;
+    if (code == AppointmentConflicts.rescheduleNoticePassed) {
+      // The notice passed while she chose: she is told, and the same time
+      // goes again with her knowing it.
+      emit(current.copyWith(submitting: false, late: true, failure: failure));
+      return;
+    }
+    // A time someone took first, or one that overlaps another of hers, is
+    // dropped; otherwise she can try the same time again.
+    final taken = code == ConflictCodes.slotUnavailable;
+    final dropped = taken || code == ConflictCodes.clientOverlap;
+    emit(
+      current.copyWith(
+        submitting: false,
+        slot: dropped ? null : current.slot,
+        failure: failure,
+      ),
+    );
+    // Someone took the time first: show what is still free.
+    final day = current.day;
+    if (taken && day != null) await _loadSlots(day);
   }
 
   Future<void> _showMonth(int step) async {

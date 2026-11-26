@@ -2531,4 +2531,23 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bookingNoteTooLong => 'Escreva até 300 caracteres.';
+
+  @override
+  String get reschedulePlaceUnavailableTitle =>
+      'Esse salão não está remarcando agora';
+
+  @override
+  String get reschedulePlaceUnavailableMessage =>
+      'Seu horário continua marcado. Se não puder ir, cancele pelo agendamento.';
+
+  @override
+  String get rescheduleSeeAppointment => 'Ver agendamento';
+
+  @override
+  String get cancelNotPossibleTitle =>
+      'Esse horário não pode mais ser cancelado';
+
+  @override
+  String get cancelNotPossibleMessage =>
+      'Ele já começou, já passou ou foi cancelado. Veja como ele está agora.';
 }

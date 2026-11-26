@@ -45,8 +45,9 @@ class RescheduleContent extends StatelessWidget {
   /// The appointment is done or cancelled: there is nothing to move.
   static bool _finished(RescheduleState state) =>
       state is RescheduleFailure &&
-      state.failure ==
-          const ConflictFailure(code: AppointmentConflicts.invalidStatus);
+      state.failure is ConflictFailure &&
+      (state.failure as ConflictFailure).code ==
+          AppointmentConflicts.invalidStatus;
 
   /// Moving the appointment: nothing closes the screen until it answers.
   static bool _busy(RescheduleState state) =>
@@ -101,8 +102,9 @@ class RescheduleContent extends StatelessWidget {
   ) {
     // Moved once after the notice already: only cancelling is left, on the
     // appointment itself.
-    if (failure ==
-        const ConflictFailure(code: AppointmentConflicts.lateRescheduleUsed)) {
+    if (failure case ConflictFailure(
+      code: AppointmentConflicts.lateRescheduleUsed,
+    )) {
       return Center(
         child: SingleChildScrollView(
           child: HStateView(
@@ -110,6 +112,21 @@ class RescheduleContent extends StatelessWidget {
             title: l10n.rescheduleUsedTitle,
             message: l10n.rescheduleUsedMessage,
             actionLabel: l10n.rescheduleUsedAction,
+            onAction: () => _back(context),
+          ),
+        ),
+      );
+    }
+    if (failure case ConflictFailure(
+      code: ConflictCodes.establishmentUnavailable,
+    )) {
+      return Center(
+        child: SingleChildScrollView(
+          child: HStateView(
+            icon: HoreliaIcons.place,
+            title: l10n.reschedulePlaceUnavailableTitle,
+            message: l10n.reschedulePlaceUnavailableMessage,
+            actionLabel: l10n.rescheduleSeeAppointment,
             onAction: () => _back(context),
           ),
         ),
@@ -231,7 +248,12 @@ class _Body extends StatelessWidget {
           onNext: viewModel.showNextMonth,
         ),
         ...[
-          if (failure != null) ...[
+          // The notice passed while she chose: the notice of a late move
+          // above says it, and the same time goes again.
+          if (failure != null &&
+              !(failure is ConflictFailure &&
+                  failure.code ==
+                      AppointmentConflicts.rescheduleNoticePassed)) ...[
             const SizedBox(height: HoreliaSpacing.s12),
             if (failure case ConflictFailure(
               code: ConflictCodes.slotUnavailable,
@@ -240,6 +262,15 @@ class _Body extends StatelessWidget {
                 tone: HAlertTone.error,
                 lead: l10n.slotTakenLead,
                 message: l10n.slotTakenMessage,
+                announce: true,
+              )
+            else if (failure case ConflictFailure(
+              code: ConflictCodes.clientOverlap,
+            ))
+              HAlert(
+                tone: HAlertTone.warning,
+                lead: l10n.bookingOverlapLead,
+                message: l10n.bookingOverlapMessage,
                 announce: true,
               )
             else

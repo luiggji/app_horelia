@@ -213,7 +213,15 @@ class SupabaseAppointmentsRepository implements AppointmentsRepository {
         return _read(await _agenda.myAppointment(id));
       }
     });
-    if (result is Success) _changes.add(null);
+    // A refusal because it is no longer in that situation (the place
+    // cancelled it first, it started) also means the screens are stale.
+    final stale = switch (result) {
+      Success() => true,
+      Failure(:final failure) =>
+        failure is ConflictFailure &&
+            failure.code == AppointmentConflicts.invalidStatus,
+    };
+    if (stale) _changes.add(null);
     return result;
   });
 

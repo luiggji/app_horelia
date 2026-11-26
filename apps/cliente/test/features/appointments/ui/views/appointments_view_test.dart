@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
@@ -323,5 +324,32 @@ void main() {
 
     await tester.pumpWidget(content(past));
     verify(() => viewModel.selectTab(past)).called(1);
+  });
+
+  testWidgets('the past says how each one ended (spec 005)', (tester) async {
+    show(
+      AppointmentsState.success(
+        tab: past,
+        past: [
+          done.copyWith(id: 'p1', status: AppointmentStatus.noShow),
+          done.copyWith(
+            id: 'p2',
+            status: AppointmentStatus.cancelledByEstablishment,
+          ),
+          done.copyWith(id: 'p3', status: AppointmentStatus.awaitingClose),
+        ],
+      ),
+    );
+    await tester.pumpRouted(const AppointmentsView(tab: past));
+
+    expect(find.text(l10n.appointmentStatusNoShow), findsOneWidget);
+    expect(find.text(l10n.appointmentStatusCancelledByPlace), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(l10n.appointmentStatusAwaitingClose),
+      200,
+    );
+    expect(find.text(l10n.appointmentStatusAwaitingClose), findsOneWidget);
+    // None of them can be rated.
+    expect(find.text(l10n.appointmentReview), findsNothing);
   });
 }

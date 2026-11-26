@@ -3123,5 +3123,25 @@
   "bookingNoteTooLong": "Escreva até 300 caracteres.",
   "@bookingNoteTooLong": {
     "description": "Spec 005 (note_too_long): erro no campo do recado, com o texto mantido."
+  },
+  "reschedulePlaceUnavailableTitle": "Esse salão não está remarcando agora",
+  "@reschedulePlaceUnavailableTitle": {
+    "description": "Spec 005 (research R20, establishment_unavailable): salão suspenso ou encerrado; o horário dela continua, mas não muda de hora."
+  },
+  "reschedulePlaceUnavailableMessage": "Seu horário continua marcado. Se não puder ir, cancele pelo agendamento.",
+  "@reschedulePlaceUnavailableMessage": {
+    "description": "Spec 005 (R20)."
+  },
+  "rescheduleSeeAppointment": "Ver agendamento",
+  "@rescheduleSeeAppointment": {
+    "description": "Spec 005: saída do aviso de remarcação indisponível."
+  },
+  "cancelNotPossibleTitle": "Esse horário não pode mais ser cancelado",
+  "@cancelNotPossibleTitle": {
+    "description": "Spec 005 (regra 15, invalid_appointment_status): o horário já começou, já foi cancelado (por ela ou pelo salão) ou já passou."
+  },
+  "cancelNotPossibleMessage": "Ele já começou, já passou ou foi cancelado. Veja como ele está agora.",
+  "@cancelNotPossibleMessage": {
+    "description": "Spec 005 (invalid_appointment_status)."
   }
 }

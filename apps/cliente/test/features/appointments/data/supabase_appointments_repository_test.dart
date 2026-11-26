@@ -443,8 +443,24 @@ void main() {
       await subscription.cancel();
     });
 
-    test('a refused action does not fire', () async {
+    test('a refusal because it changed fires, the screens are stale', () async {
       agenda.refuse('cancel_appointment', AppointmentConflicts.invalidStatus);
+      final signals = <void>[];
+      final subscription = repository.watchChanges().listen(signals.add);
+      await pumpEventQueue();
+
+      await repository.cancel('a1');
+      await pumpEventQueue();
+
+      expect(signals, hasLength(1));
+      await subscription.cancel();
+    });
+
+    test('a refused action does not fire', () async {
+      agenda.refuse(
+        'cancel_appointment',
+        AppointmentConflicts.cancelNoticePassed,
+      );
       final signals = <void>[];
       final subscription = repository.watchChanges().listen(signals.add);
       await pumpEventQueue();

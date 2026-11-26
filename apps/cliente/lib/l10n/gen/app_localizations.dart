@@ -3831,6 +3831,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Escreva até 300 caracteres.'**
   String get bookingNoteTooLong;
+
+  /// Spec 005 (research R20, establishment_unavailable): salão suspenso ou encerrado; o horário dela continua, mas não muda de hora.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse salão não está remarcando agora'**
+  String get reschedulePlaceUnavailableTitle;
+
+  /// Spec 005 (R20).
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu horário continua marcado. Se não puder ir, cancele pelo agendamento.'**
+  String get reschedulePlaceUnavailableMessage;
+
+  /// Spec 005: saída do aviso de remarcação indisponível.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver agendamento'**
+  String get rescheduleSeeAppointment;
+
+  /// Spec 005 (regra 15, invalid_appointment_status): o horário já começou, já foi cancelado (por ela ou pelo salão) ou já passou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse horário não pode mais ser cancelado'**
+  String get cancelNotPossibleTitle;
+
+  /// Spec 005 (invalid_appointment_status).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele já começou, já passou ou foi cancelado. Veja como ele está agora.'**
+  String get cancelNotPossibleMessage;
 }
 
 class _AppLocalizationsDelegate

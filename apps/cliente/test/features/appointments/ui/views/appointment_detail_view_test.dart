@@ -335,4 +335,51 @@ void main() {
 
     expect(router.uri.path, '/appointments');
   });
+
+  group('situations of the real agenda (spec 005)', () {
+    for (final (status, label) in [
+      (
+        AppointmentStatus.cancelledByEstablishment,
+        l10n.appointmentStatusCancelledByPlace,
+      ),
+      (AppointmentStatus.noShow, l10n.appointmentStatusNoShow),
+      (AppointmentStatus.awaitingClose, l10n.appointmentStatusAwaitingClose),
+    ]) {
+      testWidgets('${status.name} shows its tag and no change to it', (
+        tester,
+      ) async {
+        showAppointment(friday.copyWith(status: status));
+        await open(tester);
+
+        expect(find.text(label), findsOneWidget);
+        expect(find.text(l10n.appointmentCancel), findsNothing);
+        expect(find.text(l10n.appointmentReschedule), findsNothing);
+        expect(find.text(l10n.appointmentBookAgain), findsOneWidget);
+      });
+    }
+
+    testWidgets('a place that stopped taking bookings has no "Remarcar"', (
+      tester,
+    ) async {
+      show(
+        AppointmentDetailState.success(
+          appointment: friday.copyWith(placeAcceptsBookings: false),
+          canReschedule: false,
+        ),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.appointmentCancel), findsOneWidget);
+      expect(find.text(l10n.appointmentReschedule), findsNothing);
+    });
+
+    testWidgets('"Você vem?" comes from the request of the place', (
+      tester,
+    ) async {
+      showAppointment(friday.copyWith(attendanceRequested: false));
+      await open(tester);
+
+      expect(find.text(l10n.appointmentAttendanceQuestion), findsNothing);
+    });
+  });
 }

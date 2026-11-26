@@ -22,7 +22,9 @@ class CancelViewModel extends Cubit<CancelState> {
   final String _id;
   final Appointment? _known;
 
-  /// Shows the appointment the screen before already had, or loads it.
+  /// Shows the appointment the screen before already had, or loads it. One
+  /// that is over or was cancelled (a link can name any) goes to its own
+  /// screen, which says what became of it (flow rule 15).
   Future<void> load() async {
     final known = _known;
     if (known != null) {
@@ -56,17 +58,35 @@ class CancelViewModel extends Cubit<CancelState> {
       acceptLate: before.late,
     );
     if (isClosed) return;
-    emit(switch (result) {
-      Success(:final value) => CancelState.done(appointment: value),
-      Failure(
+    switch (result) {
+      case Success(:final value):
+        emit(CancelState.done(appointment: value));
+      case Failure(
         failure: ConflictFailure(code: AppointmentConflicts.cancelNoticePassed),
-      ) =>
-        before.copyWith(
-          late: true,
-          canReschedule: before.appointment.lateRescheduleAvailable,
-        ),
-      Failure(:final failure) => before.copyWith(failure: failure),
-    });
+      ):
+        emit(
+          before.copyWith(
+            late: true,
+            canReschedule:
+                before.appointment.lateRescheduleAvailable &&
+                before.appointment.placeAcceptsBookings,
+          ),
+        );
+      case Failure(failure: final ConflictFailure refusal)
+          when refusal.code == AppointmentConflicts.invalidStatus:
+        // The place cancelled it first, or it started: as it is now, so the
+        // screen shows what became of it; one that started stays to come
+        // but cannot be cancelled anymore.
+        final now = await _appointments.get(_id);
+        if (isClosed) return;
+        emit(switch (now) {
+          Success(:final value) when !value.isUpcoming => _asking(value),
+          Success() => CancelState.failure(refusal),
+          Failure(:final failure) => CancelState.failure(failure),
+        });
+      case Failure(:final failure):
+        emit(before.copyWith(failure: failure));
+    }
   }
 
   CancelState _asking(Appointment appointment) => CancelState.success(

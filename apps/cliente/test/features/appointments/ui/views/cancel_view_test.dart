@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/cancel_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/cancel_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/cancel_view.dart';
@@ -339,5 +340,55 @@ void main() {
 
     expect(router.uri.path, '/appointments');
     expect(router.uri.queryParameters['past'], 'true');
+  });
+
+  group('refusals of the agenda (spec 005)', () {
+    testWidgets('one that started cannot be cancelled anymore', (tester) async {
+      show(
+        CancelState.failure(
+          ConflictFailure(
+            code: AppointmentConflicts.invalidStatus,
+            cause: Exception('started'),
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.cancelNotPossibleTitle), findsOneWidget);
+      expect(find.text(l10n.tryAgain), findsNothing);
+      expect(find.text(l10n.rescheduleSeeAppointment), findsOneWidget);
+    });
+
+    testWidgets('one that is not hers is not found', (tester) async {
+      show(const CancelState.failure(NotFoundFailure()));
+      final router = await open(tester);
+
+      expect(find.text(l10n.appointmentNotFoundTitle), findsOneWidget);
+      await tester.tap(find.text(l10n.appointmentsSeeMine));
+      await tester.pumpAndSettle();
+
+      expect(router.uri.path, '/appointments');
+    });
+
+    testWidgets('cancelled by the place first opens the appointment', (
+      tester,
+    ) async {
+      whenListen(
+        viewModel,
+        Stream.value(
+          CancelState.success(
+            appointment: friday.copyWith(
+              status: AppointmentStatus.cancelledByEstablishment,
+            ),
+            late: false,
+          ),
+        ),
+        initialState: CancelState.success(appointment: friday, late: false),
+      );
+      await open(tester);
+      await tester.pumpAndSettle();
+
+      expect(routeShown('appointment ${friday.id}'), findsOneWidget);
+    });
   });
 }

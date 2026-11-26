@@ -332,4 +332,78 @@ void main() {
 
     expect(router.uri.path, '/appointments/friday');
   });
+
+  group('refusals of the agenda (spec 005)', () {
+    testWidgets('a place that stopped taking bookings keeps her time', (
+      tester,
+    ) async {
+      show(
+        const RescheduleState.failure(
+          ConflictFailure(code: ConflictCodes.establishmentUnavailable),
+        ),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.reschedulePlaceUnavailableTitle), findsOneWidget);
+      expect(find.text(l10n.rescheduleSeeAppointment), findsOneWidget);
+      expect(find.byType(HMonthCalendar), findsNothing);
+    });
+
+    testWidgets('the notice that passed shows the late notice, no error', (
+      tester,
+    ) async {
+      show(
+        onMonday.copyWith(
+          late: true,
+          slot: november(16, 10, 30),
+          failure: const ConflictFailure(
+            code: AppointmentConflicts.rescheduleNoticePassed,
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(
+        find.textContaining(
+          l10n.lateRescheduleLead(friday.cancelNoticeHours),
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(l10n.rescheduleFailedLead, findRichText: true),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a time of hers at the same hour says so', (tester) async {
+      show(
+        onMonday.copyWith(
+          failure: const ConflictFailure(code: ConflictCodes.clientOverlap),
+        ),
+      );
+      await open(tester);
+
+      expect(
+        find.textContaining(l10n.bookingOverlapLead, findRichText: true),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a second late move, as a new refusal, leaves only cancel', (
+      tester,
+    ) async {
+      show(
+        RescheduleState.failure(
+          ConflictFailure(
+            code: AppointmentConflicts.lateRescheduleUsed,
+            cause: Exception('late'),
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.rescheduleUsedTitle), findsOneWidget);
+    });
+  });
 }
