@@ -156,14 +156,69 @@ as $$
   );
 $$;
 
-create function private.words_match(p_words text[], p_doc text)
+-- Two letters traded with their neighbor in a word of five letters or more
+-- (contracts/public-read.md, "um erro"): trigrams miss it (escvoa is about
+-- 0.43 from escova), so the search builds, once per query, the variants of
+-- each word with one adjacent pair swapped, and a document matches when a
+-- variant starts one of its words. Null for a shorter word.
+create function private.swap_variants(p_word text)
+returns text[]
+language sql
+immutable
+parallel safe
+set search_path = ''
+as $$
+  select coalesce(array_agg(distinct
+      substr(p_word, 1, i - 1) || substr(p_word, i + 1, 1) || substr(p_word, i, 1) || substr(p_word, i + 2)), '{}'::text[])
+  from generate_series(1, char_length(p_word) - 1) as i
+  where char_length(p_word) >= 5
+    and substr(p_word, i, 1) ~ '[a-z0-9]' and substr(p_word, i + 1, 1) ~ '[a-z0-9]'
+    and substr(p_word, i, 1) <> substr(p_word, i + 1, 1);
+$$;
+
+create function private.swap_pattern(p_word text)
+returns text
+language sql
+immutable
+parallel safe
+set search_path = ''
+as $$
+  select '(^| )(' || string_agg(v, '|') || ')'
+  from unnest(private.swap_variants(p_word)) as v;
+$$;
+
+-- Every query word matches the document (p_patterns: the swap pattern of
+-- each word, in the same order, built once per query).
+create function private.words_match(p_words text[], p_patterns text[], p_doc text)
 returns boolean
 language sql
 immutable
 parallel safe
 set search_path = ''
 as $$
-  select coalesce(bool_and(private.word_matches(w, p_doc)), true) from unnest(p_words) as w;
+  select coalesce(bool_and(private.word_matches(x.w, p_doc) or coalesce(p_doc ~ x.p, false)), true)
+  from unnest(p_words, p_patterns) as x (w, p);
+$$;
+
+-- A query that is a vetoed term with two neighbor letters traded (btoox)
+-- finds nothing either: the query is read again with each swap variant of
+-- each word in its place.
+create function private.is_vetoed_query(p_query text)
+returns boolean
+language sql
+immutable
+parallel safe
+set search_path = ''
+as $$
+  select private.is_vetoed_text(p_query) or exists (
+    select 1
+    from regexp_split_to_table(coalesce(private.search_doc(p_query), ''), ' ') with ordinality as q (w, n)
+    cross join unnest(private.swap_variants(q.w)) as v (x)
+    where private.is_vetoed_text((
+      select string_agg(case when r.n = q.n then v.x else r.w end, ' ' order by r.n)
+      from regexp_split_to_table(private.search_doc(p_query), ' ') with ordinality as r (w, n)
+    ))
+  );
 $$;
 
 -- What anyone may send to the public reads, checked before any work, so a
@@ -640,6 +695,7 @@ declare
   v_ref extensions.geography;
   v_query text;
   v_words text[];
+  v_patterns text[];
   v_word_count int := 0;
   v_total int;
   v_places jsonb;
@@ -675,14 +731,14 @@ begin
   v_ref := coalesce(v_client, v_city.center);
 
   if v_query is not null then
-    if private.is_vetoed_text(p_query) then
+    if private.is_vetoed_query(p_query) then
       return jsonb_build_object(
         'places', '[]'::jsonb, 'total', 0, 'city', private.city_json(v_city),
         'location_known', v_known, 'alternatives', '[]'::jsonb
       );
     end if;
-    select array_agg(w) into v_words
-    from regexp_split_to_table(v_query, ' ') as w
+    select array_agg(w order by n), array_agg(private.swap_pattern(w) order by n) into v_words, v_patterns
+    from regexp_split_to_table(v_query, ' ') with ordinality as q (w, n)
     where char_length(w) >= 3 and length(to_tsvector('pg_catalog.portuguese'::regconfig, w)) > 0;
   end if;
   v_word_count := (select count(distinct w)::int from unnest(coalesce(v_words, '{}'::text[])) as w);
@@ -714,7 +770,7 @@ begin
     ) vm on vm.service_id = s.id
   ),
   words as (
-    select distinct w from unnest(coalesce(v_words, '{}'::text[])) as w
+    select distinct x.w, x.p as swaps from unnest(coalesce(v_words, '{}'::text[]), v_patterns) as x (w, p)
   ),
   -- The folded synonyms once per type, not once per matched service.
   type_docs as materialized (
@@ -728,10 +784,12 @@ begin
   ),
   -- Each query word against each part, once.
   type_hits as materialized (
-    select t.id, w.w from type_docs t cross join words w where private.word_matches(w.w, t.doc)
+    select t.id, w.w from type_docs t cross join words w
+    where private.word_matches(w.w, t.doc) or t.doc ~ w.swaps
   ),
   niche_hits as materialized (
-    select n.id, w.w from niche_docs n cross join words w where private.word_matches(w.w, n.doc)
+    select n.id, w.w from niche_docs n cross join words w
+    where private.word_matches(w.w, n.doc) or n.doc ~ w.swaps
   ),
   -- The rule of private.word_matches written out, with the stored
   -- dictionary form of the name (search_tsv): a function with its own
@@ -743,6 +801,7 @@ begin
     where (' ' || v.name_doc) like ('% ' || w.w || '%')
       or (char_length(w.w) >= 5 and extensions.word_similarity(w.w, v.name_doc) >= 0.5)
       or v.name_tsv @@ to_tsquery('pg_catalog.portuguese'::regconfig, w.w)
+      or v.name_doc ~ w.swaps
   ),
   service_hits as (
     select v.service_id, h.w from visible v join type_hits h on h.id = v.service_type_id
@@ -771,7 +830,7 @@ begin
   ),
   candidates as (
     select l.id, l.name, l.location, ms.establishment_id is not null as by_service, ms.best,
-      v_word_count > 0 and private.words_match(v_words, private.search_doc(l.name)) as by_name
+      v_word_count > 0 and private.words_match(v_words, v_patterns, private.search_doc(l.name)) as by_name
     from listed l
     join (select distinct v.establishment_id from visible v) vl on vl.establishment_id = l.id
     left join matched_salons ms on ms.establishment_id = l.id
@@ -901,12 +960,14 @@ declare
   v_known boolean := p_latitude is not null and p_longitude is not null;
   v_client extensions.geography;
   v_ref extensions.geography;
+  v_pattern text;
 begin
   perform private.check_public_input(p_query, p_latitude, p_longitude);
   v_query := private.search_doc(p_query);
-  if v_query is null or char_length(v_query) < 2 or private.is_vetoed_text(p_query) then
+  if v_query is null or char_length(v_query) < 2 or private.is_vetoed_query(p_query) then
     return jsonb_build_object('service_types', '[]'::jsonb, 'places', '[]'::jsonb);
   end if;
+  v_pattern := private.swap_pattern(v_query);
   if v_known then
     v_client := extensions.st_setsrid(extensions.st_makepoint(
       round(p_longitude::numeric, 3)::double precision, round(p_latitude::numeric, 3)::double precision
@@ -926,7 +987,8 @@ begin
         join private.visible_services vs on vs.service_type_id = t.id
         join public.establishments e on e.id = vs.establishment_id and e.listed
         where t.active
-          and (' ' || private.search_doc(t.search_text)) like ('% ' || v_query || '%')
+          and ((' ' || private.search_doc(t.search_text)) like ('% ' || v_query || '%')
+            or private.search_doc(t.search_text) ~ v_pattern)
         group by t.id, t.name, n.code, n.name
         order by 4 desc, 1
         limit 6
@@ -938,7 +1000,8 @@ begin
         select e.id, e.name, extensions.st_distance(e.location, v_ref) as meters
         from public.establishments e
         where e.status = 'approved' and e.listed
-          and (' ' || private.search_doc(e.name)) like ('% ' || v_query || '%')
+          and ((' ' || private.search_doc(e.name)) like ('% ' || v_query || '%')
+            or private.search_doc(e.name) ~ v_pattern)
           and exists (select 1 from private.visible_services vs where vs.establishment_id = e.id)
         order by 3 nulls last, 2
         limit 3

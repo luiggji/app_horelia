@@ -88,7 +88,11 @@ Regras:
   dicionário `portuguese` do Postgres (plural e variações). Os campos: nome e sinônimos
   dos tipos dos serviços visíveis, nomes dos serviços visíveis, nomes dos nichos e nome
   do salão. **Um erro de digitação** = uma letra trocada, faltando, sobrando ou duas
-  letras trocadas de lugar numa palavra de cinco letras ou mais (CHK011).
+  letras trocadas de lugar numa palavra de cinco letras ou mais (CHK011). A troca de
+  lugar não passa pelos trigramas (`escvoa` fica a 0,43 de `escova`): a busca monta uma
+  vez por consulta as variantes de cada palavra com um par vizinho trocado e aceita o
+  documento em que uma delas começa uma palavra, nos mesmos campos; as sugestões também.
+  Termo vetado com letras trocadas (`btoox`) não acha nada.
 - **Faixa de preço** e **"Menor preço"** (Q10b): com texto que encontra serviços, contam
   os serviços encontrados; sem texto, todos os serviços visíveis. O preço de um serviço
   com opções é o da opção mais barata. Sob avaliação não conta. O salão passa se tem pelo

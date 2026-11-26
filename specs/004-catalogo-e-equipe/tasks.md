@@ -480,3 +480,11 @@ lugar (sem migration de correção).
   (`comodidades`: "espaço para crianças", "espaço kids", "sala reservada"), no contrato de
   leitura pública e no FR-030. Sem filtro na busca por enquanto. pgTAP em
   `102_establishment_profile`; teste da leitura da planilha.
+- [X] T090 Busca: duas letras vizinhas trocadas de lugar (palavra de cinco letras ou
+  mais) encontram, como diz o contrato, sem baixar o limite dos trigramas:
+  `private.swap_variants`/`swap_pattern` montam as variantes uma vez por consulta, e
+  `search_public_places` (tipos, nichos, nomes dos serviços e do salão) e
+  `suggest_public_search` aceitam a variante no começo de uma palavra;
+  `private.is_vetoed_query` recusa o termo vetado com letras trocadas. pgTAP em
+  `114_search`. Desempenho (`supabase/perf/catalog_volume.sql`, local): p95 de 107,5,
+  108,8 e 58,2 ms nas três buscas (meta 150) e 28,5 ms nas sugestões (meta 80).

@@ -9,7 +9,7 @@
 -- only a service on evaluation.
 begin;
 
-select plan(69);
+select plan(75);
 
 -- Only the salons of this scenario in the search: the ones of seed.sql (if
 -- loaded) leave it for this transaction.
@@ -138,6 +138,20 @@ select is(tests.total114('harmonisacao') + tests.total114('botoks') + tests.tota
   'nor do their misspellings (security review, finding 6)');
 select is(tests.total114('hamonizacao') + tests.total114('b.o.t.o.x') + tests.total114('preeenchimento'), 0,
   'nor the spellings of the re-check (finding D)');
+
+-- Two neighbor letters traded in a word of five letters or more
+-- (contracts/public-read.md, "um erro"), without lowering the trigrams.
+select ok(tests.found114('escvoa', array[10]), 'escvoa: two letters traded finds escova');
+select ok(tests.found114('unahs', array[4, 5, 11, 12]), 'unahs finds the nail niche');
+select ok(tests.found114('manciure', array[4]), 'manciure finds manicure');
+select is(tests.total114('unah'), 0, 'a word of four letters with letters traded does not match');
+select is(tests.total114('btoox') + tests.total114('toxnia') + tests.total114('hramonizacao'), 0,
+  'a vetoed term with letters traded still finds nothing');
+select ok(
+  public.suggest_public_search('escvoa') -> 'service_types' @> '[{"name": "Escova"}]'::jsonb
+    and public.suggest_public_search('btoox') = '{"places": [], "service_types": []}'::jsonb,
+  'the suggestions read the traded letters too, and refuse a vetoed term with letters traded'
+);
 
 -- The text narrows: a word that matches nothing leaves the salon out.
 select ok(not tests.found114('manicure', array[5]), 'manicure does not bring the pedicure salon');
