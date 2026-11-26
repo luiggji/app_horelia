@@ -3,14 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
 void main() {
-  Widget ticket({Widget? status}) => MaterialApp(
+  Widget ticket({
+    Widget? status,
+    String address = 'Rua das Flores, 120 · Centro',
+  }) => MaterialApp(
     theme: HoreliaTheme.light(),
     home: Scaffold(
       body: HAppointmentTicket(
         accentColor: const Color(0xFF5E7A64),
         placeLogo: const HSalonLogo(initials: 'BF', accent: Color(0xFF5E7A64)),
         placeName: 'Studio Bela Flor',
-        placeAddress: 'Rua das Flores, 120 · Centro',
+        placeAddress: address,
         dayLabel: 'SEXTA',
         day: '13 de novembro',
         timeLabel: 'HORÁRIO',
@@ -57,5 +60,17 @@ void main() {
     final withStatus = tester.getSize(find.byType(HAppointmentTicket));
 
     expect(withStatus.height, greaterThan(without.height));
+  });
+
+  testWidgets('a place whose address is not shown has no address line', (
+    tester,
+  ) async {
+    await tester.pumpWidget(ticket());
+    final withAddress = tester.getSize(find.byType(HAppointmentTicket));
+    await tester.pumpWidget(ticket(address: ''));
+    final without = tester.getSize(find.byType(HAppointmentTicket));
+
+    expect(find.text('Rua das Flores, 120 · Centro'), findsNothing);
+    expect(without.height, lessThan(withAddress.height));
   });
 }

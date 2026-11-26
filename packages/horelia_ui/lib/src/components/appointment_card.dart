@@ -644,7 +644,8 @@ class HAppointmentTicket extends StatelessWidget {
   /// The name of the place.
   final String placeName;
 
-  /// Where it is: "Rua das Flores, 120 · Centro".
+  /// Where it is: "Rua das Flores, 120 · Centro"; empty when it is not
+  /// shown, and the line goes.
   final String placeAddress;
 
   /// The day of the week, above the date: "SEXTA".
@@ -706,12 +707,14 @@ class HAppointmentTicket extends StatelessWidget {
                   placeName,
                   style: HoreliaTextStyles.titleSm.copyWith(color: colors.plum),
                 ),
-                Text(
-                  placeAddress,
-                  style: HoreliaTextStyles.caption.copyWith(
-                    color: colors.muted,
+                // No address (a place whose address is not shown): no line.
+                if (placeAddress.isNotEmpty)
+                  Text(
+                    placeAddress,
+                    style: HoreliaTextStyles.caption.copyWith(
+                      color: colors.muted,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
