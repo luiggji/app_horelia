@@ -427,6 +427,7 @@ _PublicStaffDto _$PublicStaffDtoFromJson(
             const <PortfolioDto>[],
       ),
       nextFreeSlot: $checkedConvert('next_free_slot', (v) => v as String?),
+      timezone: $checkedConvert('timezone', (v) => v as String?),
       establishmentSlug: $checkedConvert(
         'establishment_slug',
         (v) => v as String?,
@@ -457,6 +458,7 @@ Map<String, dynamic> _$PublicStaffDtoToJson(_PublicStaffDto instance) =>
       'service_ids': instance.serviceIds,
       'portfolio': instance.portfolio,
       'next_free_slot': instance.nextFreeSlot,
+      'timezone': instance.timezone,
       'establishment_slug': instance.establishmentSlug,
     };
 
@@ -605,30 +607,49 @@ Map<String, dynamic> _$SuggestedTypeDtoToJson(_SuggestedTypeDto instance) =>
 
 _SuggestAnswerDto _$SuggestAnswerDtoFromJson(
   Map<String, dynamic> json,
-) => $checkedCreate('_SuggestAnswerDto', json, ($checkedConvert) {
-  final val = _SuggestAnswerDto(
-    serviceTypes: $checkedConvert(
-      'service_types',
-      (v) =>
-          (v as List<dynamic>?)
-              ?.map((e) => SuggestedTypeDto.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const <SuggestedTypeDto>[],
-    ),
-    places: $checkedConvert(
-      'places',
-      (v) =>
-          (v as List<dynamic>?)
-              ?.map((e) => PublicPlaceDto.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const <PublicPlaceDto>[],
-    ),
-  );
-  return val;
-}, fieldKeyMap: const {'serviceTypes': 'service_types'});
+) => $checkedCreate(
+  '_SuggestAnswerDto',
+  json,
+  ($checkedConvert) {
+    final val = _SuggestAnswerDto(
+      serviceTypes: $checkedConvert(
+        'service_types',
+        (v) =>
+            (v as List<dynamic>?)
+                ?.map(
+                  (e) => SuggestedTypeDto.fromJson(e as Map<String, dynamic>),
+                )
+                .toList() ??
+            const <SuggestedTypeDto>[],
+      ),
+      places: $checkedConvert(
+        'places',
+        (v) =>
+            (v as List<dynamic>?)
+                ?.map((e) => PublicPlaceDto.fromJson(e as Map<String, dynamic>))
+                .toList() ??
+            const <PublicPlaceDto>[],
+      ),
+      placesWithSlotToday: $checkedConvert(
+        'places_with_slot_today',
+        (v) =>
+            (v as List<dynamic>?)
+                ?.map((e) => PublicPlaceDto.fromJson(e as Map<String, dynamic>))
+                .toList() ??
+            const <PublicPlaceDto>[],
+      ),
+    );
+    return val;
+  },
+  fieldKeyMap: const {
+    'serviceTypes': 'service_types',
+    'placesWithSlotToday': 'places_with_slot_today',
+  },
+);
 
 Map<String, dynamic> _$SuggestAnswerDtoToJson(_SuggestAnswerDto instance) =>
     <String, dynamic>{
       'service_types': instance.serviceTypes,
       'places': instance.places,
+      'places_with_slot_today': instance.placesWithSlotToday,
     };

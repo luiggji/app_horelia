@@ -156,11 +156,14 @@ class PublicCatalogMapper {
       ?values.where((value) => value.name == code).firstOrNull,
   ];
 
-  static EstablishmentTimeZone _zone(String? name) {
-    if (name == null) return EstablishmentTimeZone.saoPaulo;
-    return EstablishmentTimeZone.parse(name).valueOrNull ??
-        EstablishmentTimeZone.saoPaulo;
-  }
+  /// The zone of the place, where every agenda rule is read: a profile
+  /// without one, or with one the app does not know, breaks the contract
+  /// (never a guessed zone).
+  static EstablishmentTimeZone _zone(String? name) =>
+      switch (EstablishmentTimeZone.parse(name ?? '')) {
+        Success(:final value) => value,
+        Failure() => throw FormatException('unknown time zone $name'),
+      };
 
   /// `2026-12-24` as that date at midnight UTC; null when it is not one.
   static DateTime? _day(String text) {
@@ -229,17 +232,17 @@ class PublicCatalogMapper {
     );
   }
 
-  /// The next free time of the agenda (spec 005, R19), read in the zone of
-  /// the place; São Paulo, the zone of every launch city, when the answer
-  /// does not bring it. A time without its offset, or none, is no time.
+  /// The next free time of the agenda (spec 005, R19), read in the zone the
+  /// answer brings next to it. A time without its offset, or without a zone
+  /// the app knows, breaks the contract and is no time: a guessed zone would
+  /// show another hour.
   static ZonedDateTime? nextFreeSlot(String? value, String? timezone) {
     final instant = DateTime.tryParse(value ?? '');
-    if (instant == null || !instant.isUtc) return null;
-    final zone = switch (EstablishmentTimeZone.parse(timezone ?? '')) {
-      Success(:final value) => value,
-      Failure() => EstablishmentTimeZone.saoPaulo,
+    if (instant == null || !instant.isUtc || timezone == null) return null;
+    return switch (EstablishmentTimeZone.parse(timezone)) {
+      Success(:final value) => ZonedDateTime.fromUtc(instant, value),
+      Failure() => null,
     };
-    return ZonedDateTime.fromUtc(instant, zone);
   }
 
   // --- Team -------------------------------------------------------------
@@ -257,7 +260,7 @@ class PublicCatalogMapper {
       serviceIds: dto.serviceIds,
       fullRole: _text(dto.roleLong),
       photoRef: dto.photo == null ? null : _small(dto.photo!),
-      nextFreeSlot: nextFreeSlot(dto.nextFreeSlot, null),
+      nextFreeSlot: nextFreeSlot(dto.nextFreeSlot, dto.timezone),
       portfolio: [
         for (final item in dto.portfolio)
           PortfolioItem(

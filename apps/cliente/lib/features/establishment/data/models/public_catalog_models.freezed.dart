@@ -2252,7 +2252,8 @@ as String?,
 /// @nodoc
 mixin _$PublicStaffDto {
 
- String get id; String get establishmentId; String get displayName; String? get roleShort; String? get roleLong; String? get bio; PhotoDto? get photo; List<String> get serviceIds; List<PortfolioDto> get portfolio; String? get nextFreeSlot;/// Only from `get_public_staff_member`.
+ String get id; String get establishmentId; String get displayName; String? get roleShort; String? get roleLong; String? get bio; PhotoDto? get photo; List<String> get serviceIds; List<PortfolioDto> get portfolio; String? get nextFreeSlot;/// The IANA zone of the place, next to [nextFreeSlot] (spec 005).
+ String? get timezone;/// Only from `get_public_staff_member`.
  String? get establishmentSlug;
 /// Create a copy of PublicStaffDto
 /// with the given fields replaced by the non-null parameter values.
@@ -2267,20 +2268,20 @@ $PublicStaffDtoCopyWith<PublicStaffDto> get copyWith => _$PublicStaffDtoCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as PublicStaffDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicStaffDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.establishmentId, _this.establishmentId) || other.establishmentId == _this.establishmentId)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.roleShort, _this.roleShort) || other.roleShort == _this.roleShort)&&(identical(other.roleLong, _this.roleLong) || other.roleLong == _this.roleLong)&&(identical(other.bio, _this.bio) || other.bio == _this.bio)&&(identical(other.photo, _this.photo) || other.photo == _this.photo)&&const DeepCollectionEquality().equals(other.serviceIds, _this.serviceIds)&&const DeepCollectionEquality().equals(other.portfolio, _this.portfolio)&&(identical(other.nextFreeSlot, _this.nextFreeSlot) || other.nextFreeSlot == _this.nextFreeSlot)&&(identical(other.establishmentSlug, _this.establishmentSlug) || other.establishmentSlug == _this.establishmentSlug));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicStaffDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.establishmentId, _this.establishmentId) || other.establishmentId == _this.establishmentId)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.roleShort, _this.roleShort) || other.roleShort == _this.roleShort)&&(identical(other.roleLong, _this.roleLong) || other.roleLong == _this.roleLong)&&(identical(other.bio, _this.bio) || other.bio == _this.bio)&&(identical(other.photo, _this.photo) || other.photo == _this.photo)&&const DeepCollectionEquality().equals(other.serviceIds, _this.serviceIds)&&const DeepCollectionEquality().equals(other.portfolio, _this.portfolio)&&(identical(other.nextFreeSlot, _this.nextFreeSlot) || other.nextFreeSlot == _this.nextFreeSlot)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.establishmentSlug, _this.establishmentSlug) || other.establishmentSlug == _this.establishmentSlug));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PublicStaffDto;
-  return Object.hash(runtimeType,_this.id,_this.establishmentId,_this.displayName,_this.roleShort,_this.roleLong,_this.bio,_this.photo,const DeepCollectionEquality().hash(_this.serviceIds),const DeepCollectionEquality().hash(_this.portfolio),_this.nextFreeSlot,_this.establishmentSlug);
+  return Object.hash(runtimeType,_this.id,_this.establishmentId,_this.displayName,_this.roleShort,_this.roleLong,_this.bio,_this.photo,const DeepCollectionEquality().hash(_this.serviceIds),const DeepCollectionEquality().hash(_this.portfolio),_this.nextFreeSlot,_this.timezone,_this.establishmentSlug);
 }
 
 @override
 String toString() {
   final _this = this as PublicStaffDto;
-  return 'PublicStaffDto(id: ${_this.id}, establishmentId: ${_this.establishmentId}, displayName: ${_this.displayName}, roleShort: ${_this.roleShort}, roleLong: ${_this.roleLong}, bio: ${_this.bio}, photo: ${_this.photo}, serviceIds: ${_this.serviceIds}, portfolio: ${_this.portfolio}, nextFreeSlot: ${_this.nextFreeSlot}, establishmentSlug: ${_this.establishmentSlug})';
+  return 'PublicStaffDto(id: ${_this.id}, establishmentId: ${_this.establishmentId}, displayName: ${_this.displayName}, roleShort: ${_this.roleShort}, roleLong: ${_this.roleLong}, bio: ${_this.bio}, photo: ${_this.photo}, serviceIds: ${_this.serviceIds}, portfolio: ${_this.portfolio}, nextFreeSlot: ${_this.nextFreeSlot}, timezone: ${_this.timezone}, establishmentSlug: ${_this.establishmentSlug})';
 }
 
 
@@ -2291,7 +2292,7 @@ abstract mixin class $PublicStaffDtoCopyWith<$Res>  {
   factory $PublicStaffDtoCopyWith(PublicStaffDto value, $Res Function(PublicStaffDto) _then) = _$PublicStaffDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String establishmentId, String displayName, String? roleShort, String? roleLong, String? bio, PhotoDto? photo, List<String> serviceIds, List<PortfolioDto> portfolio, String? nextFreeSlot, String? establishmentSlug
+ String id, String establishmentId, String displayName, String? roleShort, String? roleLong, String? bio, PhotoDto? photo, List<String> serviceIds, List<PortfolioDto> portfolio, String? nextFreeSlot, String? timezone, String? establishmentSlug
 });
 
 
@@ -2308,7 +2309,7 @@ class _$PublicStaffDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicStaffDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? establishmentId = null,Object? displayName = null,Object? roleShort = freezed,Object? roleLong = freezed,Object? bio = freezed,Object? photo = freezed,Object? serviceIds = null,Object? portfolio = null,Object? nextFreeSlot = freezed,Object? establishmentSlug = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? establishmentId = null,Object? displayName = null,Object? roleShort = freezed,Object? roleLong = freezed,Object? bio = freezed,Object? photo = freezed,Object? serviceIds = null,Object? portfolio = null,Object? nextFreeSlot = freezed,Object? timezone = freezed,Object? establishmentSlug = freezed,}) {
   return _then(PublicStaffDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,establishmentId: null == establishmentId ? _self.establishmentId : establishmentId // ignore: cast_nullable_to_non_nullable
@@ -2320,6 +2321,7 @@ as String?,photo: freezed == photo ? _self.photo : photo // ignore: cast_nullabl
 as PhotoDto?,serviceIds: null == serviceIds ? _self.serviceIds : serviceIds // ignore: cast_nullable_to_non_nullable
 as List<String>,portfolio: null == portfolio ? _self.portfolio : portfolio // ignore: cast_nullable_to_non_nullable
 as List<PortfolioDto>,nextFreeSlot: freezed == nextFreeSlot ? _self.nextFreeSlot : nextFreeSlot // ignore: cast_nullable_to_non_nullable
+as String?,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,establishmentSlug: freezed == establishmentSlug ? _self.establishmentSlug : establishmentSlug // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -2418,10 +2420,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String establishmentId,  String displayName,  String? roleShort,  String? roleLong,  String? bio,  PhotoDto? photo,  List<String> serviceIds,  List<PortfolioDto> portfolio,  String? nextFreeSlot,  String? establishmentSlug)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String establishmentId,  String displayName,  String? roleShort,  String? roleLong,  String? bio,  PhotoDto? photo,  List<String> serviceIds,  List<PortfolioDto> portfolio,  String? nextFreeSlot,  String? timezone,  String? establishmentSlug)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PublicStaffDto() when $default != null:
-return $default(_that.id,_that.establishmentId,_that.displayName,_that.roleShort,_that.roleLong,_that.bio,_that.photo,_that.serviceIds,_that.portfolio,_that.nextFreeSlot,_that.establishmentSlug);case _:
+return $default(_that.id,_that.establishmentId,_that.displayName,_that.roleShort,_that.roleLong,_that.bio,_that.photo,_that.serviceIds,_that.portfolio,_that.nextFreeSlot,_that.timezone,_that.establishmentSlug);case _:
   return orElse();
 
 }
@@ -2439,10 +2441,10 @@ return $default(_that.id,_that.establishmentId,_that.displayName,_that.roleShort
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String establishmentId,  String displayName,  String? roleShort,  String? roleLong,  String? bio,  PhotoDto? photo,  List<String> serviceIds,  List<PortfolioDto> portfolio,  String? nextFreeSlot,  String? establishmentSlug)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String establishmentId,  String displayName,  String? roleShort,  String? roleLong,  String? bio,  PhotoDto? photo,  List<String> serviceIds,  List<PortfolioDto> portfolio,  String? nextFreeSlot,  String? timezone,  String? establishmentSlug)  $default,) {final _that = this;
 switch (_that) {
 case _PublicStaffDto():
-return $default(_that.id,_that.establishmentId,_that.displayName,_that.roleShort,_that.roleLong,_that.bio,_that.photo,_that.serviceIds,_that.portfolio,_that.nextFreeSlot,_that.establishmentSlug);case _:
+return $default(_that.id,_that.establishmentId,_that.displayName,_that.roleShort,_that.roleLong,_that.bio,_that.photo,_that.serviceIds,_that.portfolio,_that.nextFreeSlot,_that.timezone,_that.establishmentSlug);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2459,10 +2461,10 @@ return $default(_that.id,_that.establishmentId,_that.displayName,_that.roleShort
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String establishmentId,  String displayName,  String? roleShort,  String? roleLong,  String? bio,  PhotoDto? photo,  List<String> serviceIds,  List<PortfolioDto> portfolio,  String? nextFreeSlot,  String? establishmentSlug)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String establishmentId,  String displayName,  String? roleShort,  String? roleLong,  String? bio,  PhotoDto? photo,  List<String> serviceIds,  List<PortfolioDto> portfolio,  String? nextFreeSlot,  String? timezone,  String? establishmentSlug)?  $default,) {final _that = this;
 switch (_that) {
 case _PublicStaffDto() when $default != null:
-return $default(_that.id,_that.establishmentId,_that.displayName,_that.roleShort,_that.roleLong,_that.bio,_that.photo,_that.serviceIds,_that.portfolio,_that.nextFreeSlot,_that.establishmentSlug);case _:
+return $default(_that.id,_that.establishmentId,_that.displayName,_that.roleShort,_that.roleLong,_that.bio,_that.photo,_that.serviceIds,_that.portfolio,_that.nextFreeSlot,_that.timezone,_that.establishmentSlug);case _:
   return null;
 
 }
@@ -2474,7 +2476,7 @@ return $default(_that.id,_that.establishmentId,_that.displayName,_that.roleShort
 @JsonSerializable()
 
 class _PublicStaffDto implements PublicStaffDto {
-  const _PublicStaffDto({required this.id, required this.establishmentId, required this.displayName, this.roleShort, this.roleLong, this.bio, this.photo,  List<String> serviceIds = const <String>[],  List<PortfolioDto> portfolio = const <PortfolioDto>[], this.nextFreeSlot, this.establishmentSlug}): _serviceIds = serviceIds,_portfolio = portfolio;
+  const _PublicStaffDto({required this.id, required this.establishmentId, required this.displayName, this.roleShort, this.roleLong, this.bio, this.photo,  List<String> serviceIds = const <String>[],  List<PortfolioDto> portfolio = const <PortfolioDto>[], this.nextFreeSlot, this.timezone, this.establishmentSlug}): _serviceIds = serviceIds,_portfolio = portfolio;
   factory _PublicStaffDto.fromJson(Map<String, dynamic> json) => _$PublicStaffDtoFromJson(json);
 
 @override final  String id;
@@ -2499,6 +2501,8 @@ class _PublicStaffDto implements PublicStaffDto {
 }
 
 @override final  String? nextFreeSlot;
+/// The IANA zone of the place, next to [nextFreeSlot] (spec 005).
+@override final  String? timezone;
 /// Only from `get_public_staff_member`.
 @override final  String? establishmentSlug;
 
@@ -2515,18 +2519,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicStaffDto&&(identical(other.id, id) || other.id == id)&&(identical(other.establishmentId, establishmentId) || other.establishmentId == establishmentId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.roleShort, roleShort) || other.roleShort == roleShort)&&(identical(other.roleLong, roleLong) || other.roleLong == roleLong)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.photo, photo) || other.photo == photo)&&const DeepCollectionEquality().equals(other.serviceIds, _serviceIds)&&const DeepCollectionEquality().equals(other.portfolio, _portfolio)&&(identical(other.nextFreeSlot, nextFreeSlot) || other.nextFreeSlot == nextFreeSlot)&&(identical(other.establishmentSlug, establishmentSlug) || other.establishmentSlug == establishmentSlug));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicStaffDto&&(identical(other.id, id) || other.id == id)&&(identical(other.establishmentId, establishmentId) || other.establishmentId == establishmentId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.roleShort, roleShort) || other.roleShort == roleShort)&&(identical(other.roleLong, roleLong) || other.roleLong == roleLong)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.photo, photo) || other.photo == photo)&&const DeepCollectionEquality().equals(other.serviceIds, _serviceIds)&&const DeepCollectionEquality().equals(other.portfolio, _portfolio)&&(identical(other.nextFreeSlot, nextFreeSlot) || other.nextFreeSlot == nextFreeSlot)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.establishmentSlug, establishmentSlug) || other.establishmentSlug == establishmentSlug));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,establishmentId,displayName,roleShort,roleLong,bio,photo,const DeepCollectionEquality().hash(_serviceIds),const DeepCollectionEquality().hash(_portfolio),nextFreeSlot,establishmentSlug);
+    return Object.hash(runtimeType,id,establishmentId,displayName,roleShort,roleLong,bio,photo,const DeepCollectionEquality().hash(_serviceIds),const DeepCollectionEquality().hash(_portfolio),nextFreeSlot,timezone,establishmentSlug);
 }
 
 @override
 String toString() {
-    return 'PublicStaffDto(id: $id, establishmentId: $establishmentId, displayName: $displayName, roleShort: $roleShort, roleLong: $roleLong, bio: $bio, photo: $photo, serviceIds: $serviceIds, portfolio: $portfolio, nextFreeSlot: $nextFreeSlot, establishmentSlug: $establishmentSlug)';
+    return 'PublicStaffDto(id: $id, establishmentId: $establishmentId, displayName: $displayName, roleShort: $roleShort, roleLong: $roleLong, bio: $bio, photo: $photo, serviceIds: $serviceIds, portfolio: $portfolio, nextFreeSlot: $nextFreeSlot, timezone: $timezone, establishmentSlug: $establishmentSlug)';
 }
 
 
@@ -2537,7 +2541,7 @@ abstract mixin class _$PublicStaffDtoCopyWith<$Res> implements $PublicStaffDtoCo
   factory _$PublicStaffDtoCopyWith(_PublicStaffDto value, $Res Function(_PublicStaffDto) _then) = __$PublicStaffDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String establishmentId, String displayName, String? roleShort, String? roleLong, String? bio, PhotoDto? photo, List<String> serviceIds, List<PortfolioDto> portfolio, String? nextFreeSlot, String? establishmentSlug
+ String id, String establishmentId, String displayName, String? roleShort, String? roleLong, String? bio, PhotoDto? photo, List<String> serviceIds, List<PortfolioDto> portfolio, String? nextFreeSlot, String? timezone, String? establishmentSlug
 });
 
 
@@ -2554,7 +2558,7 @@ class __$PublicStaffDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicStaffDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? establishmentId = null,Object? displayName = null,Object? roleShort = freezed,Object? roleLong = freezed,Object? bio = freezed,Object? photo = freezed,Object? serviceIds = null,Object? portfolio = null,Object? nextFreeSlot = freezed,Object? establishmentSlug = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? establishmentId = null,Object? displayName = null,Object? roleShort = freezed,Object? roleLong = freezed,Object? bio = freezed,Object? photo = freezed,Object? serviceIds = null,Object? portfolio = null,Object? nextFreeSlot = freezed,Object? timezone = freezed,Object? establishmentSlug = freezed,}) {
   return _then(_PublicStaffDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,establishmentId: null == establishmentId ? _self.establishmentId : establishmentId // ignore: cast_nullable_to_non_nullable
@@ -2566,6 +2570,7 @@ as String?,photo: freezed == photo ? _self.photo : photo // ignore: cast_nullabl
 as PhotoDto?,serviceIds: null == serviceIds ? _self._serviceIds : serviceIds // ignore: cast_nullable_to_non_nullable
 as List<String>,portfolio: null == portfolio ? _self._portfolio : portfolio // ignore: cast_nullable_to_non_nullable
 as List<PortfolioDto>,nextFreeSlot: freezed == nextFreeSlot ? _self.nextFreeSlot : nextFreeSlot // ignore: cast_nullable_to_non_nullable
+as String?,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,establishmentSlug: freezed == establishmentSlug ? _self.establishmentSlug : establishmentSlug // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -4027,7 +4032,8 @@ as String?,
 /// @nodoc
 mixin _$SuggestAnswerDto {
 
- List<SuggestedTypeDto> get serviceTypes; List<PublicPlaceDto> get places;
+ List<SuggestedTypeDto> get serviceTypes; List<PublicPlaceDto> get places;/// Up to 3 places near with a free time still today (spec 005, M13).
+ List<PublicPlaceDto> get placesWithSlotToday;
 /// Create a copy of SuggestAnswerDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4041,20 +4047,20 @@ $SuggestAnswerDtoCopyWith<SuggestAnswerDto> get copyWith => _$SuggestAnswerDtoCo
 @override
 bool operator ==(Object other) {
   final _this = this as SuggestAnswerDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SuggestAnswerDto&&const DeepCollectionEquality().equals(other.serviceTypes, _this.serviceTypes)&&const DeepCollectionEquality().equals(other.places, _this.places));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SuggestAnswerDto&&const DeepCollectionEquality().equals(other.serviceTypes, _this.serviceTypes)&&const DeepCollectionEquality().equals(other.places, _this.places)&&const DeepCollectionEquality().equals(other.placesWithSlotToday, _this.placesWithSlotToday));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SuggestAnswerDto;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.serviceTypes),const DeepCollectionEquality().hash(_this.places));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.serviceTypes),const DeepCollectionEquality().hash(_this.places),const DeepCollectionEquality().hash(_this.placesWithSlotToday));
 }
 
 @override
 String toString() {
   final _this = this as SuggestAnswerDto;
-  return 'SuggestAnswerDto(serviceTypes: ${_this.serviceTypes}, places: ${_this.places})';
+  return 'SuggestAnswerDto(serviceTypes: ${_this.serviceTypes}, places: ${_this.places}, placesWithSlotToday: ${_this.placesWithSlotToday})';
 }
 
 
@@ -4065,7 +4071,7 @@ abstract mixin class $SuggestAnswerDtoCopyWith<$Res>  {
   factory $SuggestAnswerDtoCopyWith(SuggestAnswerDto value, $Res Function(SuggestAnswerDto) _then) = _$SuggestAnswerDtoCopyWithImpl;
 @useResult
 $Res call({
- List<SuggestedTypeDto> serviceTypes, List<PublicPlaceDto> places
+ List<SuggestedTypeDto> serviceTypes, List<PublicPlaceDto> places, List<PublicPlaceDto> placesWithSlotToday
 });
 
 
@@ -4082,10 +4088,11 @@ class _$SuggestAnswerDtoCopyWithImpl<$Res>
 
 /// Create a copy of SuggestAnswerDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? serviceTypes = null,Object? places = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? serviceTypes = null,Object? places = null,Object? placesWithSlotToday = null,}) {
   return _then(SuggestAnswerDto(
 serviceTypes: null == serviceTypes ? _self.serviceTypes : serviceTypes // ignore: cast_nullable_to_non_nullable
 as List<SuggestedTypeDto>,places: null == places ? _self.places : places // ignore: cast_nullable_to_non_nullable
+as List<PublicPlaceDto>,placesWithSlotToday: null == placesWithSlotToday ? _self.placesWithSlotToday : placesWithSlotToday // ignore: cast_nullable_to_non_nullable
 as List<PublicPlaceDto>,
   ));
 }
@@ -4171,10 +4178,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<SuggestedTypeDto> serviceTypes,  List<PublicPlaceDto> places)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<SuggestedTypeDto> serviceTypes,  List<PublicPlaceDto> places,  List<PublicPlaceDto> placesWithSlotToday)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SuggestAnswerDto() when $default != null:
-return $default(_that.serviceTypes,_that.places);case _:
+return $default(_that.serviceTypes,_that.places,_that.placesWithSlotToday);case _:
   return orElse();
 
 }
@@ -4192,10 +4199,10 @@ return $default(_that.serviceTypes,_that.places);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<SuggestedTypeDto> serviceTypes,  List<PublicPlaceDto> places)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<SuggestedTypeDto> serviceTypes,  List<PublicPlaceDto> places,  List<PublicPlaceDto> placesWithSlotToday)  $default,) {final _that = this;
 switch (_that) {
 case _SuggestAnswerDto():
-return $default(_that.serviceTypes,_that.places);case _:
+return $default(_that.serviceTypes,_that.places,_that.placesWithSlotToday);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4212,10 +4219,10 @@ return $default(_that.serviceTypes,_that.places);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<SuggestedTypeDto> serviceTypes,  List<PublicPlaceDto> places)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<SuggestedTypeDto> serviceTypes,  List<PublicPlaceDto> places,  List<PublicPlaceDto> placesWithSlotToday)?  $default,) {final _that = this;
 switch (_that) {
 case _SuggestAnswerDto() when $default != null:
-return $default(_that.serviceTypes,_that.places);case _:
+return $default(_that.serviceTypes,_that.places,_that.placesWithSlotToday);case _:
   return null;
 
 }
@@ -4227,7 +4234,7 @@ return $default(_that.serviceTypes,_that.places);case _:
 @JsonSerializable()
 
 class _SuggestAnswerDto implements SuggestAnswerDto {
-  const _SuggestAnswerDto({ List<SuggestedTypeDto> serviceTypes = const <SuggestedTypeDto>[],  List<PublicPlaceDto> places = const <PublicPlaceDto>[]}): _serviceTypes = serviceTypes,_places = places;
+  const _SuggestAnswerDto({ List<SuggestedTypeDto> serviceTypes = const <SuggestedTypeDto>[],  List<PublicPlaceDto> places = const <PublicPlaceDto>[],  List<PublicPlaceDto> placesWithSlotToday = const <PublicPlaceDto>[]}): _serviceTypes = serviceTypes,_places = places,_placesWithSlotToday = placesWithSlotToday;
   factory _SuggestAnswerDto.fromJson(Map<String, dynamic> json) => _$SuggestAnswerDtoFromJson(json);
 
  final  List<SuggestedTypeDto> _serviceTypes;
@@ -4244,6 +4251,15 @@ class _SuggestAnswerDto implements SuggestAnswerDto {
   return EqualUnmodifiableListView(_places);
 }
 
+/// Up to 3 places near with a free time still today (spec 005, M13).
+ final  List<PublicPlaceDto> _placesWithSlotToday;
+/// Up to 3 places near with a free time still today (spec 005, M13).
+@override@JsonKey() List<PublicPlaceDto> get placesWithSlotToday {
+  if (_placesWithSlotToday is EqualUnmodifiableListView) return _placesWithSlotToday;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_placesWithSlotToday);
+}
+
 
 /// Create a copy of SuggestAnswerDto
 /// with the given fields replaced by the non-null parameter values.
@@ -4258,18 +4274,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SuggestAnswerDto&&const DeepCollectionEquality().equals(other.serviceTypes, _serviceTypes)&&const DeepCollectionEquality().equals(other.places, _places));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SuggestAnswerDto&&const DeepCollectionEquality().equals(other.serviceTypes, _serviceTypes)&&const DeepCollectionEquality().equals(other.places, _places)&&const DeepCollectionEquality().equals(other.placesWithSlotToday, _placesWithSlotToday));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_serviceTypes),const DeepCollectionEquality().hash(_places));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_serviceTypes),const DeepCollectionEquality().hash(_places),const DeepCollectionEquality().hash(_placesWithSlotToday));
 }
 
 @override
 String toString() {
-    return 'SuggestAnswerDto(serviceTypes: $serviceTypes, places: $places)';
+    return 'SuggestAnswerDto(serviceTypes: $serviceTypes, places: $places, placesWithSlotToday: $placesWithSlotToday)';
 }
 
 
@@ -4280,7 +4296,7 @@ abstract mixin class _$SuggestAnswerDtoCopyWith<$Res> implements $SuggestAnswerD
   factory _$SuggestAnswerDtoCopyWith(_SuggestAnswerDto value, $Res Function(_SuggestAnswerDto) _then) = __$SuggestAnswerDtoCopyWithImpl;
 @override @useResult
 $Res call({
- List<SuggestedTypeDto> serviceTypes, List<PublicPlaceDto> places
+ List<SuggestedTypeDto> serviceTypes, List<PublicPlaceDto> places, List<PublicPlaceDto> placesWithSlotToday
 });
 
 
@@ -4297,10 +4313,11 @@ class __$SuggestAnswerDtoCopyWithImpl<$Res>
 
 /// Create a copy of SuggestAnswerDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? serviceTypes = null,Object? places = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? serviceTypes = null,Object? places = null,Object? placesWithSlotToday = null,}) {
   return _then(_SuggestAnswerDto(
 serviceTypes: null == serviceTypes ? _self._serviceTypes : serviceTypes // ignore: cast_nullable_to_non_nullable
 as List<SuggestedTypeDto>,places: null == places ? _self._places : places // ignore: cast_nullable_to_non_nullable
+as List<PublicPlaceDto>,placesWithSlotToday: null == placesWithSlotToday ? _self._placesWithSlotToday : placesWithSlotToday // ignore: cast_nullable_to_non_nullable
 as List<PublicPlaceDto>,
   ));
 }

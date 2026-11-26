@@ -64,11 +64,22 @@ class SupabasePlaceRepository implements PlaceRepository {
       final json = await read();
       return json == null ? null : parse(json);
     });
-    return switch (answer) {
-      Failure(:final failure) => Failure(failure),
-      Success(value: null) => const Failure(NotFoundFailure()),
-      Success(:final value?) => Success(map(value)),
-    };
+    switch (answer) {
+      case Failure(:final failure):
+        return Failure(failure);
+      case Success(value: null):
+        return const Failure(NotFoundFailure());
+      case Success(:final value?):
+        // An answer out of the contract (a profile without its zone) is a
+        // failure, never an exception out of the repository.
+        try {
+          return Success(map(value));
+        } on FormatException catch (error, stackTrace) {
+          return Failure(
+            UnexpectedFailure(cause: error, stackTrace: stackTrace),
+          );
+        }
+    }
   }
 
   @override

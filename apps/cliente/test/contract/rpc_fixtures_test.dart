@@ -18,6 +18,8 @@ import 'package:horelia_cliente/features/booking/data/mappers/availability_mappe
 import 'package:horelia_cliente/features/booking/data/models/availability_dto.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/other_appointment.dart';
+import 'package:horelia_cliente/features/establishment/data/mappers/public_catalog_mapper.dart';
+import 'package:horelia_cliente/features/establishment/data/models/public_catalog_models.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/data/mappers/notification_mapper.dart';
 import 'package:horelia_cliente/features/notifications/data/models/notification_dto.dart';
@@ -26,6 +28,8 @@ import 'package:horelia_cliente/features/notifications/domain/entities/notificat
 import 'package:horelia_cliente/features/notifications/domain/entities/waitlist_offer.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../helpers/catalog_fixtures.dart';
 
 const String _fixtures = '../../supabase/tests/fixtures/rpc';
 
@@ -324,6 +328,107 @@ void main() {
           expect(code, 'not_found', reason: name);
         }
       }
+    });
+  });
+
+  group('public reads of the catalog, with the agenda (spec 004 and 005)', () {
+    final mapper = testCatalogMapper();
+
+    /// The time is read in the zone the answer brings, never a guess.
+    void expectSlot(ZonedDateTime? slot, Map<String, dynamic> json) {
+      expect(json['timezone'], 'America/Sao_Paulo', reason: '$json');
+      expect(slot, isNotNull);
+      expect(slot!.zone.name, json['timezone']);
+      expect(slot.utc, DateTime.parse(json['next_free_slot'] as String));
+    }
+
+    test('search_public_places', () {
+      final json = _fixture('search_public_places')! as Map<String, dynamic>;
+      final answer = SearchAnswerDto.fromJson(json);
+      expect(answer.places, isNotEmpty);
+      final raw = json['places'] as List<dynamic>;
+      for (final (index, place) in answer.places.indexed) {
+        final summary = mapper.summary(place);
+        expect(summary.id, isNotEmpty);
+        expect(summary.slug, isNotEmpty);
+        final item = raw[index] as Map<String, dynamic>;
+        if (item['next_free_slot'] != null) {
+          expectSlot(summary.nextFreeSlot, item);
+        }
+      }
+    });
+
+    test('get_public_place', () {
+      final json = _fixture('get_public_place')! as Map<String, dynamic>;
+      final place = mapper.place(PublicPlaceDto.fromJson(json));
+      expect(place.id, isNotEmpty);
+      expect(place.timeZone.name, json['timezone']);
+      expect(place.acceptsNoPreference, json['accepts_no_preference']);
+      expect(place.freeCancelHours, json['free_cancel_hours']);
+      expect(place.lateToleranceMinutes, json['late_tolerance_minutes']);
+      expectSlot(
+        PublicCatalogMapper.nextFreeSlot(
+          json['next_free_slot'] as String?,
+          json['timezone'] as String?,
+        ),
+        json,
+      );
+    });
+
+    test('list_public_team', () {
+      final json = _fixture('list_public_team')! as List<dynamic>;
+      expect(json, isNotEmpty);
+      for (final item in json.cast<Map<String, dynamic>>()) {
+        final professional = mapper.professional(PublicStaffDto.fromJson(item));
+        expect(professional.name, isNotEmpty);
+        if (item['next_free_slot'] != null) {
+          expectSlot(professional.nextFreeSlot, item);
+        }
+      }
+    });
+
+    test('get_public_staff_member', () {
+      final json = _fixture('get_public_staff_member')! as Map<String, dynamic>;
+      final professional = mapper.professional(PublicStaffDto.fromJson(json));
+      expect(professional.id, json['id']);
+      expectSlot(professional.nextFreeSlot, json);
+    });
+
+    test('suggest_public_search, with the places free today', () {
+      final json = _fixture('suggest_public_search')! as Map<String, dynamic>;
+      final answer = SuggestAnswerDto.fromJson(json);
+      expect(answer.placesWithSlotToday, isNotEmpty);
+      final raw = json['places_with_slot_today'] as List<dynamic>;
+      for (final (index, place) in answer.placesWithSlotToday.indexed) {
+        expectSlot(
+          mapper.summary(place).nextFreeSlot,
+          raw[index] as Map<String, dynamic>,
+        );
+      }
+      for (final type in answer.serviceTypes) {
+        expect(mapper.suggestion(type).name, isNotEmpty);
+      }
+    });
+
+    test('a time whose zone is missing is no time, never São Paulo', () {
+      final json = Map<String, dynamic>.from(
+        _fixture('get_public_staff_member')! as Map,
+      )..remove('timezone');
+      expect(
+        mapper.professional(PublicStaffDto.fromJson(json)).nextFreeSlot,
+        isNull,
+      );
+      // A zone other than the one of the seed reads another hour: the
+      // answer's zone, not a fallback, decides.
+      final elsewhere = Map<String, dynamic>.from(json)
+        ..['timezone'] = _elsewhere.name;
+      expect(
+        mapper
+            .professional(PublicStaffDto.fromJson(elsewhere))
+            .nextFreeSlot!
+            .zone,
+        _elsewhere,
+      );
     });
   });
 }

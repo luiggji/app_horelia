@@ -74,6 +74,14 @@ void main() {
       });
     });
 
+    test('a profile without its zone is unexpected, never a guess', () async {
+      rpc.answers['get_public_place'] = {...placeJson()}..remove('timezone');
+
+      final result = await repository.getPlace('teste-studio-flor');
+
+      expect(result.failureOrNull, isA<UnexpectedFailure>());
+    });
+
     test('a place that is not shown is not found', () async {
       final result = await repository.getPlace('nao-existe');
 

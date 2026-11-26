@@ -181,6 +181,9 @@ abstract class PublicStaffDto with _$PublicStaffDto {
     @Default(<PortfolioDto>[]) List<PortfolioDto> portfolio,
     String? nextFreeSlot,
 
+    /// The IANA zone of the place, next to [nextFreeSlot] (spec 005).
+    String? timezone,
+
     /// Only from `get_public_staff_member`.
     String? establishmentSlug,
   }) = _PublicStaffDto;
@@ -267,6 +270,9 @@ abstract class SuggestAnswerDto with _$SuggestAnswerDto {
   const factory SuggestAnswerDto({
     @Default(<SuggestedTypeDto>[]) List<SuggestedTypeDto> serviceTypes,
     @Default(<PublicPlaceDto>[]) List<PublicPlaceDto> places,
+
+    /// Up to 3 places near with a free time still today (spec 005, M13).
+    @Default(<PublicPlaceDto>[]) List<PublicPlaceDto> placesWithSlotToday,
   }) = _SuggestAnswerDto;
 
   factory SuggestAnswerDto.fromJson(Map<String, dynamic> json) =>

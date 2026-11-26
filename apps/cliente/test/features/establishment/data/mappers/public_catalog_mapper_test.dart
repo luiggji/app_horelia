@@ -17,9 +17,14 @@ void main() {
         'America/Sao_Paulo',
       );
       expect(slot!.hour, 10);
+      // No zone, or one the app does not know: no time, never a guess.
       expect(
-        PublicCatalogMapper.nextFreeSlot('2026-11-27T13:00:00Z', null)!.zone,
-        EstablishmentTimeZone.saoPaulo,
+        PublicCatalogMapper.nextFreeSlot('2026-11-27T13:00:00Z', null),
+        isNull,
+      );
+      expect(
+        PublicCatalogMapper.nextFreeSlot('2026-11-27T13:00:00Z', 'Mars/X'),
+        isNull,
       );
       expect(PublicCatalogMapper.nextFreeSlot(null, null), isNull);
       // A time without its offset would be read in the zone of the phone.
@@ -34,6 +39,7 @@ void main() {
         PublicPlaceDto.fromJson({
           ...summaryJson(),
           'next_free_slot': '2026-11-27T13:00:00Z',
+          'timezone': 'America/Sao_Paulo',
         }),
       );
       expect(summary.nextFreeSlot!.utc, DateTime.utc(2026, 11, 27, 13));
@@ -41,9 +47,18 @@ void main() {
         PublicStaffDto.fromJson({
           ...staffJson(),
           'next_free_slot': '2026-11-27T14:00:00Z',
+          'timezone': 'America/Sao_Paulo',
         }),
       );
       expect(professional.nextFreeSlot!.utc, DateTime.utc(2026, 11, 27, 14));
+    });
+
+    test('a profile without its zone breaks the contract', () {
+      final json = {...placeJson()}..remove('timezone');
+      expect(
+        () => mapper.place(PublicPlaceDto.fromJson(json)),
+        throwsFormatException,
+      );
     });
 
     test('"sem preferência" as the salon chose, on by default', () {
