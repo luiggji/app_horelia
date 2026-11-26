@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(118);
+select plan(122);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -905,6 +905,48 @@ select is(
    where (a ->> 'id')::uuid = (select ap from cli1)),
   0,
   'client functions: her list never brings an appointment of client 1'
+);
+
+-- ---------------------------------------------------------------------------
+-- Spec 005, M7: the functions of the salon with ids of B
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+create temp table b_ids on commit drop as
+select (select a.id from public.appointments a where a.establishment_id = 'fa000000-0000-4000-8000-00000000000b' limit 1) as ap;
+grant select on b_ids to authenticated;
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select is(
+  (select count(*)::int from (values
+     ($$ select public.get_salon_agenda('fa000000-0000-4000-8000-00000000000b', current_date) $$),
+     (format('select public.get_salon_appointment(%L)', (select ap from b_ids))),
+     (format('select public.cancel_appointment_by_establishment(%L, %L)', (select ap from b_ids), 'Invasão')),
+     (format('select public.close_appointment(%L, %L)', (select ap from b_ids), 'completed')),
+     ($$ select public.block_agenda_time('fa000000-0000-4000-8000-00000000000b', 'fa000000-0000-4000-8000-00000000f0b1',
+          now() + interval '3 days', now() + interval '73 hours') $$),
+     ($$ select public.update_booking_rules('fa000000-0000-4000-8000-00000000000b', '{"horizon_days": 5}') $$),
+     ($$ select public.get_attendance_metrics('fa000000-0000-4000-8000-00000000000b', 2026, 12) $$)
+   ) as c (q)
+   where tests.error_message(c.q) = 'forbidden'),
+  7,
+  'salon functions: the manager of A gets forbidden in each of the 7 with ids of B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select throws_ok(
+  $$ select public.get_salon_agenda('fa000000-0000-4000-8000-00000000000a', current_date, 1, 'fa000000-0000-4000-8000-00000000f0a1') $$,
+  '42501', null,
+  'salon functions: a professional asking for the agenda of a colleague gets forbidden'
+);
+select lives_ok(
+  format('select public.cancel_appointment_by_establishment(%L, %L)',
+    (select a.id from public.appointments a join public.appointment_items i on i.appointment_id = a.id
+     where i.staff_member_id = 'fa000000-0000-4000-8000-00000000f0a2' limit 1), 'Teste'),
+  'salon functions: the professional of the time may act on it (P10)'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000004');
+select throws_ok(
+  $$ select public.get_salon_agenda('fa000000-0000-4000-8000-00000000000a', current_date) $$,
+  '42501', null,
+  'salon functions: a deactivated membership acts as no membership'
 );
 
 select * from finish();

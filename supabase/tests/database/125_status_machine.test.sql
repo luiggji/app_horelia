@@ -4,7 +4,7 @@
 -- the functions (M6, M7), whose cases are added below.
 begin;
 
-select plan(16);
+select plan(18);
 
 select tests.create_user('dona@situacoes.test', 'Dona Situações', '12500000-0000-4000-8000-000000000001');
 select tests.create_client('maria@situacoes.test', 'Maria Souza', '+5543990000002', '12500000-0000-4000-8000-000000000002');
@@ -149,6 +149,26 @@ select is(
   (private.appointment_json((select id from att), tests.at(tests.agenda_day(3), '15:00') - interval '2 hours') ->> 'attendance_requested')::boolean,
   true,
   'the attendance is asked within the 24 h while confirmed'
+);
+select tests.act_as_postgres();
+
+-- ---------------------------------------------------------------------------
+-- M7: the tolerance of the moment rules the no show (Q4)
+-- ---------------------------------------------------------------------------
+create temp table ns on commit drop as
+select tests.add_appointment('12500000-0000-4000-8000-000000000002',
+  tests.ref('125a0000-0000-4000-8000-00000000000a', 'juliana'), tests.at(tests.agenda_day(4), '15:00')) as id;
+update public.establishment_booking_rules set late_tolerance_minutes = 60 where establishment_id = '125a0000-0000-4000-8000-00000000000a';
+select tests.claims_as('12500000-0000-4000-8000-000000000001');
+select throws_ok(
+  format('select private.close_appointment_at(%L, %L, %L)', (select id from ns), 'no_show', tests.at(tests.agenda_day(4), '15:14')),
+  'P0001', 'no_show_too_early',
+  'before the frozen tolerance of 15 min, no show is refused'
+);
+select is(
+  private.close_appointment_at((select id from ns), 'no_show', tests.at(tests.agenda_day(4), '15:16')) ->> 'status',
+  'no_show',
+  'after it, accepted, whatever the salon changed meanwhile'
 );
 select tests.act_as_postgres();
 

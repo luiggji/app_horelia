@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(30);
+select plan(31);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -277,6 +277,20 @@ select is(
      and not has_function_privilege('service_role', f, 'execute')),
   19,
   'the 19 functions of the client are granted to authenticated only'
+);
+
+-- Spec 005, M7: the functions of the salon are for signed-in people only.
+select is(
+  (select count(*)::int from unnest(array[
+     'public.list_my_establishments()', 'public.get_salon_agenda(uuid, date, int, uuid)',
+     'public.get_salon_appointment(uuid)', 'public.block_agenda_time(uuid, uuid, timestamptz, timestamptz, text)',
+     'public.release_agenda_block(uuid)', 'public.cancel_appointment_by_establishment(uuid, text)',
+     'public.close_appointment(uuid, public.close_outcome)', 'public.update_booking_rules(uuid, jsonb)',
+     'public.get_attendance_metrics(uuid, int, int)']) as f
+   where has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')),
+  9,
+  'the 9 functions of the salon are granted to authenticated only'
 );
 
 select * from finish();

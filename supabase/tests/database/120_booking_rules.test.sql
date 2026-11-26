@@ -4,7 +4,7 @@
 -- whose cases are added below.
 begin;
 
-select plan(16);
+select plan(24);
 
 select tests.create_user('dona@regras.test', 'Dona Regras', '12000000-0000-4000-8000-000000000001');
 select tests.create_user('pro@regras.test', 'Pro Regras', '12000000-0000-4000-8000-000000000002');
@@ -102,6 +102,56 @@ select tests.act_as_anon();
 select throws_ok(
   $$ select * from public.establishment_booking_rules $$,
   '42501', null, 'a visitor cannot read the table'
+);
+
+-- ---------------------------------------------------------------------------
+-- M7: update_booking_rules (FR-002, P3)
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.create_user('adm@regras.test', 'Admin Regras', '12000000-0000-4000-8000-000000000005');
+select tests.add_platform_role('12000000-0000-4000-8000-000000000005', 'admin');
+select tests.create_user('ger@regras.test', 'Gerente Regras', '12000000-0000-4000-8000-000000000006');
+select tests.add_member('12a00000-0000-4000-8000-00000000000a', '12000000-0000-4000-8000-000000000006', 'manager');
+select tests.act_as('12000000-0000-4000-8000-000000000001');
+select is(
+  (public.update_booking_rules('12a00000-0000-4000-8000-00000000000a', '{"horizon_days": 90, "no_preference_enabled": false}') ->> 'horizon_days')::int,
+  90,
+  'the owner changes only the keys she sends'
+);
+select is(
+  (select free_cancel_hours from public.establishment_booking_rules where establishment_id = '12a00000-0000-4000-8000-00000000000a'),
+  12,
+  'the others stay'
+);
+select throws_ok(
+  $$ select public.update_booking_rules('12a00000-0000-4000-8000-00000000000a', '{"slot_step_minutes": 200}') $$,
+  'P0001', 'invalid_booking_rule', 'a value outside the limits is refused'
+);
+select is(
+  tests.error_detail($$ select public.update_booking_rules('12a00000-0000-4000-8000-00000000000a', '{"slot_step_minutes": 200}') $$),
+  'slot_step_minutes',
+  'with the key in the detail'
+);
+select throws_ok(
+  $$ select public.update_booking_rules('12a00000-0000-4000-8000-00000000000a', '{"color": 1}') $$,
+  'P0001', 'invalid_booking_rule', 'an unknown key is refused'
+);
+select tests.act_as('12000000-0000-4000-8000-000000000006');
+select throws_ok(
+  $$ select public.update_booking_rules('12a00000-0000-4000-8000-00000000000a', '{"horizon_days": 30}') $$,
+  '42501', null, 'the manager cannot change the rules'
+);
+select tests.act_as('12000000-0000-4000-8000-000000000005');
+select lives_ok(
+  $$ select public.update_booking_rules('12a00000-0000-4000-8000-00000000000a', '{"free_cancel_hours": 48}') $$,
+  'the admin changes them in the beta, at the request of the salon (P3)'
+);
+select tests.act_as_postgres();
+select is(
+  (select actor_capacity from public.audit_log where table_name = 'establishment_booking_rules'
+   and (new_data ->> 'free_cancel_hours')::int = 48),
+  'platform_admin',
+  'logged as platform_admin'
 );
 
 select * from finish();
