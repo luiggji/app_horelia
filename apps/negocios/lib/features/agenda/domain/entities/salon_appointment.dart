@@ -1,0 +1,139 @@
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
+
+/// One service of the appointment in the detail: the professional only sees
+/// her own (rpc-salao.md, `get_salon_appointment`).
+class AppointmentService {
+  const AppointmentService({
+    required this.itemId,
+    required this.serviceName,
+    required this.staffMemberId,
+    required this.staffName,
+    required this.startsAt,
+    required this.endsAt,
+    this.variantName,
+    this.addonNames = const [],
+    this.bufferMinutes = 0,
+  });
+
+  final String itemId;
+  final String serviceName;
+  final String? variantName;
+  final List<String> addonNames;
+  final String staffMemberId;
+  final String staffName;
+  final DateTime startsAt;
+  final DateTime endsAt;
+
+  /// The cleaning time after it.
+  final int bufferMinutes;
+}
+
+/// Who did something in the history.
+enum HistoryActor {
+  client,
+  owner,
+  manager,
+  professional,
+  system,
+  platformAdmin,
+}
+
+/// What happened, in the history of the appointment (`audit_log`).
+enum HistoryAction {
+  booked,
+  rescheduled,
+  attendanceConfirmed,
+  cancelledByClient,
+  cancelledByEstablishment,
+  completed,
+  noShow,
+  corrected,
+  other,
+}
+
+/// A line of the history of the appointment.
+class AgendaHistoryItem {
+  const AgendaHistoryItem({
+    required this.at,
+    required this.actor,
+    required this.action,
+    this.actorName,
+    this.late = false,
+    this.reason,
+  });
+
+  final DateTime at;
+  final HistoryActor actor;
+  final HistoryAction action;
+
+  /// The name of who did it, when it was a person.
+  final String? actorName;
+
+  /// Done outside the deadline (cancel or reschedule).
+  final bool late;
+
+  /// The salon's reason to cancel; only the salon reads it.
+  final String? reason;
+}
+
+/// What the person may do now, decided by the server (rule 17).
+class AppointmentActions {
+  const AppointmentActions({
+    this.canCancel = false,
+    this.canComplete = false,
+    this.canMarkNoShow = false,
+    this.canCorrect = false,
+  });
+
+  static const AppointmentActions none = AppointmentActions();
+
+  final bool canCancel;
+  final bool canComplete;
+  final bool canMarkNoShow;
+  final bool canCorrect;
+
+  bool get any => canCancel || canComplete || canMarkNoShow || canCorrect;
+}
+
+/// The detail of an appointment for the salon (NGW-04).
+class SalonAppointment {
+  const SalonAppointment({
+    required this.id,
+    required this.establishmentId,
+    required this.zone,
+    required this.startsAt,
+    required this.endsAt,
+    required this.status,
+    required this.attendance,
+    required this.client,
+    required this.services,
+    required this.actions,
+    this.note,
+    this.clientReason,
+    this.flags = const {},
+    this.history = const [],
+  });
+
+  final String id;
+  final String establishmentId;
+  final EstablishmentTimeZone zone;
+  final DateTime startsAt;
+  final DateTime endsAt;
+  final AppointmentStatus status;
+  final Attendance attendance;
+  final AgendaClient client;
+  final List<AppointmentService> services;
+  final AppointmentActions actions;
+
+  /// The client's note for the salon.
+  final String? note;
+
+  /// The reason the client gave when she cancelled (CLI-42).
+  final String? clientReason;
+
+  final Set<AppointmentFlag> flags;
+
+  /// Newest first.
+  final List<AgendaHistoryItem> history;
+}

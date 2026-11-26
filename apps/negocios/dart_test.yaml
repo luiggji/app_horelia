@@ -1,0 +1,3 @@
+# Tags used by the tests. "golden" marks the image tests (alchemist).
+tags:
+  golden:

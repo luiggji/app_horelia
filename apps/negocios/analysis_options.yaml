@@ -1,0 +1,14 @@
+# Regras do workspace (ADR-0015). Num app, a documentação de API pública não é exigida.
+include: ../../analysis_options.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "lib/l10n/gen/**"
+    - "build/**"
+    - "web/**"
+
+linter:
+  rules:
+    public_member_api_docs: false

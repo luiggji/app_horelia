@@ -12,6 +12,7 @@ workspace:
   - packages/horelia_data
   - packages/horelia_auth
   - apps/cliente
+  - apps/negocios
   - tools/catalog_import
 
 dev_dependencies:
