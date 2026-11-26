@@ -1562,6 +1562,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{first} e {last}'**
   String listAnd(String first, String last);
+
+  /// No description provided for @blockConflictBuffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} às {end}, limpeza depois de um horário.'**
+  String blockConflictBuffer(String start, String end);
 }
 
 class _AppLocalizationsDelegate

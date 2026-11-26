@@ -1510,6 +1510,7 @@ String _conflictLine(
       client,
     ),
     ('block', _) => l10n.blockConflictBlocked(start, end),
+    ('buffer', _) => l10n.blockConflictBuffer(start, end),
     ('time_off', _) => l10n.blockConflictTimeOff(start, end),
     _ => l10n.blockConflictBusy(start, end),
   };

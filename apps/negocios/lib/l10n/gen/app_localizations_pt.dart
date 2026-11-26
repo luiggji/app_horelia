@@ -1035,4 +1035,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String listAnd(String first, String last) {
     return '$first e $last';
   }
+
+  @override
+  String blockConflictBuffer(String start, String end) {
+    return '$start às $end, limpeza depois de um horário.';
+  }
 }

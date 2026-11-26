@@ -794,5 +794,16 @@
         "type": "String"
       }
     }
+  },
+  "blockConflictBuffer": "{start} às {end}, limpeza depois de um horário.",
+  "@blockConflictBuffer": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -193,6 +193,11 @@ void main() {
             endsAt: DateTime.utc(2026, 11, 27, 20),
             kind: 'time_off',
           ),
+          AgendaConflictItem(
+            startsAt: DateTime.utc(2026, 11, 27, 20),
+            endsAt: DateTime.utc(2026, 11, 27, 20, 15),
+            kind: 'buffer',
+          ),
         ]),
       ),
     );
@@ -208,6 +213,7 @@ void main() {
     expect(_rich(l10n.blockConflictOccupiedTitle), findsOneWidget);
     expect(_rich(l10n.blockConflictBlocked('15:00', '16:00')), findsOneWidget);
     expect(_rich(l10n.blockConflictTimeOff('16:00', '17:00')), findsOneWidget);
+    expect(_rich(l10n.blockConflictBuffer('17:00', '17:15')), findsOneWidget);
     expect(_rich(l10n.blockConflictTitle), findsNothing);
   });
 
