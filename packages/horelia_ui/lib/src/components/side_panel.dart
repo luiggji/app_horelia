@@ -23,7 +23,7 @@ import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
 ///
 /// While an action is being sent the host passes a null [onClose]: the close
 /// button and Esc do nothing (flow rule 13).
-class HSidePanel extends StatelessWidget {
+class HSidePanel extends StatefulWidget {
   /// Creates the panel.
   const HSidePanel({
     required this.title,
@@ -60,8 +60,38 @@ class HSidePanel extends StatelessWidget {
   final bool headerTitle;
 
   @override
+  State<HSidePanel> createState() => _HSidePanelState();
+}
+
+class _HSidePanelState extends State<HSidePanel> {
+  // The panel takes the keyboard focus when it opens, so Esc closes it
+  // even when the piece that opened it had the focus.
+  final FocusScopeNode _scope = FocusScopeNode(debugLabel: 'HSidePanel');
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scope.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scope.dispose();
+    super.dispose();
+  }
+
+  String get title => widget.title;
+  String get closeLabel => widget.closeLabel;
+  VoidCallback? get onClose => widget.onClose;
+  Widget get child => widget.child;
+  Widget? get footer => widget.footer;
+  bool get headerTitle => widget.headerTitle;
+
+  @override
   Widget build(BuildContext context) {
-    final isWide = wide ?? HAgendaScale.isWide(context);
+    final isWide = widget.wide ?? HAgendaScale.isWide(context);
     final colors = HoreliaColors.of(context);
     final close = onClose;
     final panel = isWide ? _wide(context, colors) : _sheet(context, colors);
@@ -70,7 +100,7 @@ class HSidePanel extends StatelessWidget {
         const SingleActivator(LogicalKeyboardKey.escape): () => close?.call(),
       },
       child: FocusScope(
-        autofocus: true,
+        node: _scope,
         child: Semantics(
           scopesRoute: true,
           namesRoute: true,
