@@ -265,7 +265,8 @@ Mudanças **aditivas**: nenhuma assinatura nem chave existente mudou.
 
 O `statement_timeout` de `anon` é 3 s. Cada leitura aberta tem um teto de entrada, conferido
 no banco, e o pior caso permitido é medido em `supabase/tests/bench/measure.psql` (casos
-`anon worst`, meta de 1,5 s, metade do limite) no volume da meta ×10:
+`anon worst`, meta de 1,5 s, a metade do limite, e 2 s na página de 50 da busca) no volume
+da meta ×10:
 
 | Função | Teto da entrada |
 |---|---|
