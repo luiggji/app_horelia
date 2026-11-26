@@ -276,6 +276,7 @@ da meta ×10:
 
 | Função | Teto da entrada |
 |---|---|
+| todas | dia, instante ou mês nulo (`p_date`, `p_around`, `p_year`/`p_month`; e `p_starts_at` ao marcar e remarcar) recusa com `invalid_period` antes de qualquer cálculo, nunca vale como "o horizonte inteiro" |
 | `get_available_slots` | um dia; `p_lines` de 1 a 5 linhas (`invalid_service_choice` fora disso) |
 | `get_availability_month` | um mês; até 5 linhas; dias além do horizonte do salão vêm `closed` sem cálculo |
 | `get_nearest_slots` | até 5 linhas; janela de 3 dias antes a 7 depois de `p_around`; `p_limit` até 3 |

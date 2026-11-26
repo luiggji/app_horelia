@@ -188,6 +188,8 @@ as $$
     from public.establishments e
     join public.establishment_booking_rules r on r.establishment_id = e.id
     where e.id = p_establishment_id and e.status = 'approved'
+      -- A missing day is no day, never the whole horizon.
+      and p_from is not null and p_to is not null
   ),
   days as (
     select d::date as day
@@ -611,6 +613,9 @@ security definer
 set search_path = ''
 as $$
 begin
+  if p_year is null or p_month is null or p_month not between 1 and 12 or p_year not between 2000 and 2200 then
+    raise exception 'invalid_period';
+  end if;
   perform private.assert_bookable_establishment(p_establishment_id);
   return private.availability_month(
     p_establishment_id,
@@ -629,8 +634,12 @@ set search_path = ''
 as $$
 declare
   v_lines private.booking_line[];
-  v_tz text := private.assert_bookable_establishment(p_establishment_id);
+  v_tz text;
 begin
+  if p_date is null then
+    raise exception 'invalid_period';
+  end if;
+  v_tz := private.assert_bookable_establishment(p_establishment_id);
   v_lines := array(select l from private.resolve_booking_lines(p_establishment_id, p_lines) as l);
   return jsonb_build_object(
     'date', p_date,
@@ -652,8 +661,12 @@ set search_path = ''
 as $$
 declare
   v_lines private.booking_line[];
-  v_tz text := private.assert_bookable_establishment(p_establishment_id);
+  v_tz text;
 begin
+  if p_around is null then
+    raise exception 'invalid_period';
+  end if;
+  v_tz := private.assert_bookable_establishment(p_establishment_id);
   v_lines := array(select l from private.resolve_booking_lines(p_establishment_id, p_lines) as l);
   return jsonb_build_object(
     'timezone', v_tz,

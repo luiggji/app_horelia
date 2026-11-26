@@ -6,7 +6,7 @@
 -- below.
 begin;
 
-select plan(47);
+select plan(51);
 
 select tests.create_user('dona@livres.test', 'Dona Livres', '12200000-0000-4000-8000-000000000001');
 select tests.create_user('dona@dalia.test', 'Dona Dália', '12200000-0000-4000-8000-000000000002');
@@ -396,6 +396,33 @@ select ok(
   not exists (select 1 from jsonb_array_elements(public.suggest_public_search('x') -> 'places_with_slot_today') as p
               where p ->> 'id' = pg_temp.v('b')),
   'the suggestions "Com horário hoje por aqui" leave out the salon closed today'
+);
+
+-- A missing day, moment or month is refused before any work, never read as
+-- the whole horizon (the cost of the open reads).
+select tests.act_as_postgres();
+select set_config('test.lines', jsonb_build_array(pg_temp.line('escova'))::text, true);
+select set_config('test.salon', pg_temp.v('a'), true);
+select tests.act_as_anon();
+select throws_ok(
+  format('select public.get_available_slots(%L, %L, null)', current_setting('test.salon'), current_setting('test.lines')),
+  'P0001', 'invalid_period', 'free times without a day: invalid_period'
+);
+select throws_ok(
+  format('select public.get_nearest_slots(%L, %L, null)', current_setting('test.salon'), current_setting('test.lines')),
+  'P0001', 'invalid_period', 'nearest times without a moment: invalid_period'
+);
+select throws_ok(
+  format('select public.get_availability_month(%L, %L, null, 1)', current_setting('test.salon'), current_setting('test.lines')),
+  'P0001', 'invalid_period', 'a month without a year: invalid_period'
+);
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from private.compute_slots(pg_temp.v('a')::uuid,
+     array(select l from private.resolve_booking_lines(pg_temp.v('a')::uuid, current_setting('test.lines')::jsonb) as l),
+     null, null, now())),
+  0,
+  'and the calculation itself reads no day from a missing bound'
 );
 
 select * from finish();

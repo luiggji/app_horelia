@@ -4,7 +4,7 @@
 -- supabase/tests/concurrency.
 begin;
 
-select plan(38);
+select plan(39);
 
 select tests.create_user('dona@marcar.test', 'Dona Marcar', '12300000-0000-4000-8000-000000000001');
 select tests.create_user('dona@dalia.test', 'Dona Dália', '12300000-0000-4000-8000-000000000002');
@@ -317,6 +317,13 @@ select throws_ok(
   'P0001', 'account_deleted',
   'and the request guard of spec 003 refuses it first'
 );
+
+select tests.act_as(pg_temp.v('maria')::uuid);
+select throws_ok(
+  pg_temp.book_sql(jsonb_build_array(pg_temp.line('escova')), null, 'no-start'),
+  'P0001', 'invalid_period', 'booking without a start: invalid_period, before any work'
+);
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;

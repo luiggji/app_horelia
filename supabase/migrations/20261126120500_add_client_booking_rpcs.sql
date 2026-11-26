@@ -286,6 +286,9 @@ begin
   if p_request_id is null then
     raise exception 'invalid_request';
   end if;
+  if p_starts_at is null then
+    raise exception 'invalid_period';
+  end if;
   -- The same request again answers the same appointment and writes nothing
   -- (FR-018).
   select a.id into v_existing from public.appointments a
@@ -652,6 +655,9 @@ declare
   v_row public.appointments := private.my_appointment(p_appointment_id);
   v_tz text;
 begin
+  if p_date is null then
+    raise exception 'invalid_period';
+  end if;
   v_tz := private.assert_reschedulable(v_row, p_now);
   return jsonb_build_object(
     'date', p_date,
@@ -701,6 +707,9 @@ declare
   v_delta interval;
   v_overlap uuid;
 begin
+  if p_starts_at is null then
+    raise exception 'invalid_period';
+  end if;
   perform private.lock_client(v_uid);
   v_row := private.my_appointment(p_appointment_id, true);
   -- The same start again changes nothing.
