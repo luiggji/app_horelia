@@ -120,7 +120,7 @@ select throws_ok(
 select is(public.cancel_appointment((select a1 from s)) ->> 'display_status', 'cancelled_by_client',
   'suspended: the client still cancels');
 select tests.act_as('13100000-0000-4000-8000-000000000001');
-select is(public.cancel_appointment_by_establishment((select a2 from s), 'Salão em pausa') ->> 'status', 'cancelled_by_establishment',
+select is(public.cancel_appointment_by_establishment((select a2 from s), 'Salão em pausa') -> 'appointment' ->> 'status', 'cancelled_by_establishment',
   'suspended: the team still sees and cancels');
 select tests.act_as_postgres();
 

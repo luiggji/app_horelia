@@ -233,8 +233,20 @@ Mudanças **aditivas**: nenhuma assinatura nem chave existente mudou.
   `invalid_request`.
 - Instantes saem no formato do Postgres (`2026-11-27T12:00:00+00:00`), sempre em UTC.
 - `get_waitlist_offer`: com a entrada viva, devolve `{ "status": "open", "entry_id",
-  "establishment_id", "slug", "lines", "local_date", "periods" }`; vencida ou fora,
-  `{ "status": "expired" }`.
+  "establishment_id", "slug", "timezone", "lines", "date", "local_date", "periods" }`
+  (`date` = `local_date`, o dia no fuso do salão; `lines` no formato de `p_lines`); vencida ou
+  fora, `{ "status": "expired" }`.
+- `timezone` (fuso IANA do salão) também em `get_availability_month`, `get_available_slots`,
+  `get_nearest_slots`, `get_reschedule_month`, `get_reschedule_slots` e em cada
+  `WaitlistItem`. O app nunca supõe São Paulo.
+- `client_overlap`: o `detail` é o id do outro agendamento **dela** (nunca de outra
+  pessoa). `booking_limit_reached`: o `detail` é o limite, um inteiro (`"3"`).
+- `confirm_attendance`, `cancel_appointment`, `reschedule_appointment` e
+  `set_appointment_reminder` devolvem o agendamento mudado no formato de
+  `get_my_appointment`.
+- Sem sessão: `42501` (`forbidden`). Agendamento, entrada ou aviso que não existe ou é de
+  outra pessoa: código `P0002` com a mensagem `not_found`, igual nos dois casos (como o
+  contrato manda, "Regras comuns"); o app reconhece pela mensagem.
 - `join_waitlist` guarda o pedido já conferido, só com as quatro chaves de `p_lines`.
 - `list_my_appointments` com `p_scope` fora de `upcoming` e `past`: `invalid_scope`.
 - `set_appointment_reminder` e `save_notification_preferences` sem antecedência:

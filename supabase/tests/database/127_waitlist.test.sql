@@ -3,7 +3,7 @@
 -- functions (M6) and the rounds of openings (M9) add their cases below.
 begin;
 
-select plan(38);
+select plan(39);
 
 select tests.create_user('dona@espera.test', 'Dona Espera', '12700000-0000-4000-8000-000000000001');
 select tests.create_client('maria@espera.test', 'Maria Espera', '+5543990000021', '12700000-0000-4000-8000-000000000002');
@@ -295,6 +295,16 @@ select is(
   1,
   'an entry on a day with a free time already open is told at once (FR-044)'
 );
+
+select tests.act_as('12700000-0000-4000-8000-000000000004');
+select results_eq(
+  $$ select o ->> 'date', o ->> 'timezone', o ->> 'slug' is not null
+     from public.notifications n, public.get_waitlist_offer(n.id) as o
+     where n.waitlist_entry_id = '12700000-0000-4000-8000-0000000000f4' $$,
+  format($$ values (%L, 'America/Sao_Paulo', true) $$, pg_temp.d(1)),
+  'the offer has the local date, the zone and the slug (Frente 40)'
+);
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;

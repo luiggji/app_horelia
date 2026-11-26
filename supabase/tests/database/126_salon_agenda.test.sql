@@ -5,7 +5,7 @@
 -- the server allows, and the marks of Q5. The clock is fixed with p_now.
 begin;
 
-select plan(40);
+select plan(46);
 
 select tests.create_user('dona@agenda.test', 'Dona Agenda', '12600000-0000-4000-8000-000000000001');
 select tests.create_user('gerente@agenda.test', 'Gerente Agenda', '12600000-0000-4000-8000-000000000002');
@@ -156,7 +156,7 @@ select throws_ok(
   '42501', null, 'the professional cannot cancel the time of a colleague'
 );
 select is(
-  private.cancel_by_establishment_at(pg_temp.v('ap_ana')::uuid, 'Profissional doente', pg_temp.at('08:00')) ->> 'status',
+  private.cancel_by_establishment_at(pg_temp.v('ap_ana')::uuid, 'Profissional doente', pg_temp.at('08:00')) -> 'appointment' ->> 'status',
   'cancelled_by_establishment',
   'the professional of the time cancels it, with a reason'
 );
@@ -174,7 +174,7 @@ select is(
 );
 select tests.claims_as(pg_temp.v('owner')::uuid);
 select is(
-  private.cancel_by_establishment_at(pg_temp.v('ap_ana')::uuid, 'Outra vez', pg_temp.at('08:00')) ->> 'status',
+  private.cancel_by_establishment_at(pg_temp.v('ap_ana')::uuid, 'Outra vez', pg_temp.at('08:00')) -> 'appointment' ->> 'status',
   'cancelled_by_establishment',
   'cancelling again answers the state'
 );
@@ -202,7 +202,7 @@ select is(
   'the actions the server allows at 14h20'
 );
 select is(
-  private.close_appointment_at(pg_temp.v('ap_jul')::uuid, 'no_show', pg_temp.at('14:20')) ->> 'status',
+  private.close_appointment_at(pg_temp.v('ap_jul')::uuid, 'no_show', pg_temp.at('14:20')) -> 'appointment' ->> 'status',
   'no_show',
   'after the tolerance, the professional marks no show'
 );
@@ -219,7 +219,7 @@ select throws_ok(
   'P0001', 'correction_window_passed', 'more than 7 days after the start, no correction'
 );
 select is(
-  private.close_appointment_at(pg_temp.v('ap_jul')::uuid, 'completed', pg_temp.at('15:00', 3)) ->> 'status',
+  private.close_appointment_at(pg_temp.v('ap_jul')::uuid, 'completed', pg_temp.at('15:00', 3)) -> 'appointment' ->> 'status',
   'completed',
   'the owner corrects no show to completed within 7 days'
 );
@@ -291,6 +291,57 @@ select tests.act_as(pg_temp.v('manager')::uuid);
 select throws_ok(
   format('select public.get_attendance_metrics(%L, 2026, 12)', pg_temp.v('a')),
   '42501', null, 'the manager does not'
+);
+
+-- ---------------------------------------------------------------------------
+-- The shapes Frente 39 reads (contracts/rpc-salao.md, notes)
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+insert into t values ('ap_late', tests.add_appointment(pg_temp.v('maria')::uuid, pg_temp.id('juliana'), pg_temp.at('16:00', 2))::text);
+select tests.claims_as(pg_temp.v('owner')::uuid);
+select is(
+  (tests.error_detail(format('select public.block_agenda_time(%L, %L, %L, %L)', pg_temp.v('a'), pg_temp.id('juliana'),
+     pg_temp.at('16:00', 2), pg_temp.at('17:00', 2)))::jsonb -> 0 ->> 'client_name'),
+  'Maria Souza',
+  'agenda_conflict tells the owner the name of the client of her salon'
+);
+select tests.claims_as(pg_temp.v('ana')::uuid);
+select is(
+  (tests.error_detail(format('select public.block_agenda_time(%L, %L, %L, %L)', pg_temp.v('a'), pg_temp.id('ana'),
+     pg_temp.at('16:00'), pg_temp.at('16:30')))::jsonb -> 0),
+  jsonb_build_object('starts_at', pg_temp.at('16:00'), 'ends_at', pg_temp.at('17:00'), 'kind', 'appointment'),
+  'a time of Ana in another salon never carries a name'
+);
+select tests.claims_as(pg_temp.v('owner')::uuid);
+select results_eq(
+  $$ select array(select jsonb_object_keys(j) order by 1), array(select jsonb_object_keys(j -> 'appointment') order by 1),
+            array(select jsonb_object_keys(j -> 'items' -> 0) order by 1)
+     from private.salon_appointment_at(pg_temp.v('ap_late')::uuid, now()) as j $$,
+  $$ values (array['actions', 'appointment', 'history', 'items'],
+             array['attendance', 'client', 'client_reason', 'ends_at', 'establishment_id', 'flags', 'id', 'note', 'starts_at', 'status', 'timezone'],
+             array['addon_names', 'buffer_minutes', 'ends_at', 'id', 'service_name', 'staff_display_name', 'staff_member_id', 'starts_at', 'variant_name']) $$,
+  'get_salon_appointment has the shape of the contract'
+);
+select is(
+  (select array(select jsonb_object_keys(h) order by 1) from jsonb_array_elements(
+     private.salon_appointment_at(pg_temp.v('ap_late')::uuid, now()) -> 'history') as h limit 1),
+  array['action', 'actor_name', 'actor_role', 'at', 'from_status', 'late', 'reason', 'to_status'],
+  'and each line of the history'
+);
+select results_eq(
+  $$ select a -> 'establishment' ->> 'accent_color', a -> 'establishment' ->> 'city'
+     from (select pg_temp.agenda('owner') as a) x $$,
+  $$ values ('#B63B64', 'Santo Antônio da Platina') $$,
+  'the agenda carries the color and the city of the salon'
+);
+select tests.act_as_postgres();
+update public.appointments set starts_at = starts_at - interval '20 days', ends_at = ends_at - interval '20 days'
+where id = pg_temp.v('ap_late')::uuid;
+select results_eq(
+  $$ select u ->> 'client_name', u ->> 'service_name'
+     from jsonb_array_elements(pg_temp.agenda('owner') -> 'unclosed') as u where u ->> 'appointment_id' = pg_temp.v('ap_late') $$,
+  $$ values ('Maria Souza', 'Escova') $$,
+  'what was left open carries the name and the services'
 );
 
 select * from finish();

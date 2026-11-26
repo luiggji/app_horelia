@@ -166,7 +166,7 @@ select throws_ok(
   'before the frozen tolerance of 15 min, no show is refused'
 );
 select is(
-  private.close_appointment_at((select id from ns), 'no_show', tests.at(tests.agenda_day(4), '15:16')) ->> 'status',
+  private.close_appointment_at((select id from ns), 'no_show', tests.at(tests.agenda_day(4), '15:16')) -> 'appointment' ->> 'status',
   'no_show',
   'after it, accepted, whatever the salon changed meanwhile'
 );

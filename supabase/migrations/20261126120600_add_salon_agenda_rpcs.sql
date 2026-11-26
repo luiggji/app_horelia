@@ -89,6 +89,9 @@ begin
         'id', e.id,
         'name', e.name,
         'status', e.status,
+        'accent_color', e.accent_color,
+        'logo_path', e.logo_path,
+        'city', e.city,
         'role', m.role,
         'read_only', e.status = 'closed',
         'staff_member_id', (
@@ -219,7 +222,9 @@ begin
   return jsonb_build_object(
     'establishment', jsonb_build_object(
       'id', v_establishment.id, 'name', v_establishment.name,
-      'timezone', v_establishment.timezone, 'status', v_establishment.status
+      'timezone', v_establishment.timezone, 'status', v_establishment.status,
+      'accent_color', v_establishment.accent_color, 'logo_path', v_establishment.logo_path,
+      'city', v_establishment.city
     ),
     'viewer', jsonb_build_object('role', v_ctx.role, 'staff_member_id', v_ctx.staff_member_id),
     'staff', coalesce((
@@ -313,11 +318,18 @@ begin
     ), '[]'::jsonb),
     -- What was left open, any day (Q4).
     'unclosed', coalesce((
+      -- The name and the services, so the card makes sense when the time is
+      -- outside the period shown (the professional sees only her services).
       select jsonb_agg(jsonb_build_object(
         'appointment_id', a.id,
         'starts_at', a.starts_at,
         'staff_member_ids', (
           select jsonb_agg(distinct i.staff_member_id) from public.appointment_items i where i.appointment_id = a.id
+        ),
+        'client_name', (select p.full_name from public.profiles p where p.id = a.client_profile_id),
+        'service_name', (
+          select string_agg(i.service_name, ' e ' order by i.position) from public.appointment_items i
+          where i.appointment_id = a.id and i.staff_member_id = any (v_scope)
         )
       ) order by a.starts_at)
       from public.appointments a
@@ -370,34 +382,34 @@ begin
   v_open := v_row.status in ('confirmed', 'attendance_confirmed');
 
   return jsonb_build_object(
-    'id', v_row.id,
-    'establishment_id', v_row.establishment_id,
-    'status', v_row.status,
-    'starts_at', v_row.starts_at,
-    'ends_at', v_row.ends_at,
-    'timezone', (select e.timezone from public.establishments e where e.id = v_row.establishment_id),
-    'client', (
-      select jsonb_build_object('name', p.full_name, 'whatsapp_e164', p.phone_e164, 'account_deleted', p.deleted_at is not null)
-      from public.profiles p where p.id = v_row.client_profile_id
+    'appointment', jsonb_build_object(
+      'id', v_row.id,
+      'establishment_id', v_row.establishment_id,
+      'timezone', (select e.timezone from public.establishments e where e.id = v_row.establishment_id),
+      'starts_at', v_row.starts_at,
+      'ends_at', v_row.ends_at,
+      'status', v_row.status,
+      'attendance', private.attendance_label(v_row, p_now),
+      'note', v_row.note,
+      -- The reason the client gave when she cancelled (CLI-42).
+      'client_reason', v_row.cancellation_reason,
+      'flags', coalesce((
+        select jsonb_agg(distinct f)
+        from public.appointment_items i, jsonb_array_elements_text(private.appointment_flags(i, p_now)) as f
+        where i.appointment_id = v_row.id
+      ), '[]'::jsonb),
+      'client', (
+        select jsonb_build_object('name', p.full_name, 'whatsapp_e164', p.phone_e164)
+        from public.profiles p where p.id = v_row.client_profile_id
+      )
     ),
-    'attendance', private.attendance_label(v_row, p_now),
-    'note', v_row.note,
-    'cancellation_reason', v_row.cancellation_reason,
-    'rules', jsonb_build_object(
-      'cancel_notice_hours', v_row.cancel_notice_hours,
-      'late_tolerance_minutes', v_row.late_tolerance_minutes
-    ),
-    'flags', coalesce((
-      select jsonb_agg(distinct f)
-      from public.appointment_items i, jsonb_array_elements_text(private.appointment_flags(i, p_now)) as f
-      where i.appointment_id = v_row.id
-    ), '[]'::jsonb),
     -- The professional sees only her services.
-    'services', coalesce((
+    'items', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'item_id', i.id, 'name', i.service_name, 'variant_name', i.variant_name, 'addon_names', to_jsonb(i.addon_names),
-        'starts_at', i.starts_at, 'ends_at', i.ends_at, 'price_cents', i.price_cents, 'price_mode', i.price_mode,
-        'staff_member_id', i.staff_member_id, 'professional_name', s.display_name
+        'id', i.id, 'service_name', i.service_name, 'variant_name', i.variant_name,
+        'addon_names', to_jsonb(i.addon_names), 'staff_member_id', i.staff_member_id,
+        'staff_display_name', s.display_name, 'starts_at', i.starts_at, 'ends_at', i.ends_at,
+        'buffer_minutes', i.buffer_after_minutes
       ) order by i.position)
       from public.appointment_items i
       join public.staff_members s on s.id = i.staff_member_id
@@ -406,11 +418,12 @@ begin
     'history', coalesce((
       select jsonb_agg(jsonb_build_object(
         'at', l.created_at,
-        'action', l.action,
-        'actor_capacity', l.actor_capacity,
+        'actor_role', l.actor_capacity,
         'actor_name', case when l.actor_capacity in ('owner', 'manager', 'professional') then p.full_name end,
+        'action', l.action,
         'from_status', l.old_data ->> 'status',
         'to_status', l.new_data ->> 'status',
+        'late', coalesce((l.new_data ->> 'late')::boolean, (l.new_data ->> 'cancelled_late')::boolean, false),
         'reason', l.reason
       ) order by l.created_at, l.action)
       from public.audit_log l
@@ -478,7 +491,7 @@ begin
 exception
   when exclusion_violation then
     raise exception 'agenda_conflict' using detail = private.agenda_conflicts(
-      private.agenda_owner_of(p_staff_member_id), tstzrange(p_starts_at, p_ends_at, '[)'))::text;
+      private.agenda_owner_of(p_staff_member_id), tstzrange(p_starts_at, p_ends_at, '[)'), null, true, p_establishment_id)::text;
 end;
 $$;
 

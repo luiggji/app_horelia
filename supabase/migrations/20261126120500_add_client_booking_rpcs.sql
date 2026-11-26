@@ -149,6 +149,7 @@ as $$
       join public.services s on s.id = nullif(l.line ->> 'service_id', '')::uuid
     ),
     'local_date', p_entry.local_date,
+    'timezone', e.timezone,
     'periods', to_jsonb(p_entry.periods),
     'professional_name', (
       select case when count(distinct l.line ->> 'staff_member_id') = 1
@@ -631,10 +632,12 @@ set search_path = ''
 as $$
 declare
   v_row public.appointments := private.my_appointment(p_appointment_id);
+  v_tz text;
 begin
-  perform private.assert_reschedulable(v_row, p_now);
+  v_tz := private.assert_reschedulable(v_row, p_now);
   return jsonb_build_object(
     'date', p_date,
+    'timezone', v_tz,
     'slots', coalesce((
       select jsonb_agg(s.starts_at order by s.starts_at)
       from private.compute_slots(v_row.establishment_id, private.appointment_lines(v_row.id), p_date, p_date, p_now, v_row.id) as s
@@ -1087,14 +1090,21 @@ begin
   if v_entry.status <> 'active' or private.waitlist_is_expired(v_entry, p_now) then
     return jsonb_build_object('status', 'expired');
   end if;
-  return jsonb_build_object(
-    'status', 'open',
-    'entry_id', v_entry.id,
-    'establishment_id', v_entry.establishment_id,
-    'slug', (select e.slug from public.establishments e where e.id = v_entry.establishment_id),
-    'lines', v_entry.lines,
-    'local_date', v_entry.local_date,
-    'periods', to_jsonb(v_entry.periods)
+  -- `date` is the local day in the salon's zone; local_date is the same
+  -- value, kept for readers of the first shape.
+  return (
+    select jsonb_build_object(
+      'status', 'open',
+      'entry_id', v_entry.id,
+      'establishment_id', v_entry.establishment_id,
+      'slug', e.slug,
+      'timezone', e.timezone,
+      'lines', v_entry.lines,
+      'date', v_entry.local_date,
+      'local_date', v_entry.local_date,
+      'periods', to_jsonb(v_entry.periods)
+    )
+    from public.establishments e where e.id = v_entry.establishment_id
   );
 end;
 $$;

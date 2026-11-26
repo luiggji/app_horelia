@@ -580,6 +580,7 @@ begin
   return jsonb_build_object(
     'year', p_year,
     'month', p_month,
+    'timezone', v_tz,
     'today', v_today,
     'has_previous', v_first > v_today,
     'has_next', (v_first + interval '1 month')::date <= v_today + v_horizon,
@@ -617,11 +618,12 @@ set search_path = ''
 as $$
 declare
   v_lines private.booking_line[];
+  v_tz text := private.assert_bookable_establishment(p_establishment_id);
 begin
-  perform private.assert_bookable_establishment(p_establishment_id);
   v_lines := array(select l from private.resolve_booking_lines(p_establishment_id, p_lines) as l);
   return jsonb_build_object(
     'date', p_date,
+    'timezone', v_tz,
     'slots', coalesce((
       select jsonb_agg(s.starts_at order by s.starts_at)
       from private.compute_slots(p_establishment_id, v_lines, p_date, p_date, now()) as s
@@ -639,10 +641,11 @@ set search_path = ''
 as $$
 declare
   v_lines private.booking_line[];
+  v_tz text := private.assert_bookable_establishment(p_establishment_id);
 begin
-  perform private.assert_bookable_establishment(p_establishment_id);
   v_lines := array(select l from private.resolve_booking_lines(p_establishment_id, p_lines) as l);
   return jsonb_build_object(
+    'timezone', v_tz,
     'slots', coalesce((
       select jsonb_agg(s order by s)
       from private.nearest_slots(p_establishment_id, v_lines, p_around, p_limit, now()) as s

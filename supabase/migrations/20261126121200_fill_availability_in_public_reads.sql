@@ -174,7 +174,17 @@ declare
   v_known boolean := p_latitude is not null and p_longitude is not null;
   v_ref extensions.geography;
   v_suggestions jsonb := private.suggest_without_agenda(p_query, p_latitude, p_longitude);
+  v_vetoed boolean := private.is_vetoed_text(p_query);
+  v_check text := 'private.is_vetoed_query';
 begin
+  -- A refused term answers exactly as spec 004 does. The check of 004 for
+  -- traded letters (is_vetoed_query) is used when the base has it.
+  if not v_vetoed and to_regprocedure('private.is_vetoed_query(text)') is not null then
+    execute 'select ' || v_check || '($1)' into v_vetoed using p_query;
+  end if;
+  if v_vetoed then
+    return v_suggestions;
+  end if;
   if v_known then
     v_ref := extensions.st_setsrid(extensions.st_makepoint(
       round(p_longitude::numeric, 3)::double precision, round(p_latitude::numeric, 3)::double precision

@@ -154,8 +154,8 @@ select is(
 select is(
   (select jsonb_agg(k) from (select jsonb_object_keys(public.get_available_slots(pg_temp.v('a')::uuid,
      jsonb_build_array(pg_temp.line('escova', 'ana')), pg_temp.day(2))) as k order by 1) x),
-  '["date", "slots"]'::jsonb,
-  'the answer has only the day and the starts, nothing of who booked'
+  '["date", "slots", "timezone"]'::jsonb,
+  'the answer has only the day, the zone and the starts, nothing of who booked'
 );
 
 -- ---------------------------------------------------------------------------

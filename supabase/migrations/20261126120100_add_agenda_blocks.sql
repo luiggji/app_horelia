@@ -87,30 +87,46 @@ create unique index agenda_blocks_time_off_active_key on public.agenda_blocks (t
 
 -- ---------------------------------------------------------------------------
 -- What stands in the way: the active blocks of an owner that cross a period,
--- as [{starts_at, ends_at, kind}], with no name, service or salon (Q5).
+-- as [{starts_at, ends_at, kind}], with no service and no salon (Q5). An
+-- appointment of the salon given (p_establishment_id) carries the name of
+-- its client as client_name, only for its owner or manager or for the
+-- professional of that time; one of another salon never does.
 -- ---------------------------------------------------------------------------
 
 create function private.agenda_conflicts(
   p_owner uuid,
   p_period tstzrange,
   p_except uuid default null,
-  p_time_off_too boolean default true
+  p_time_off_too boolean default true,
+  p_establishment_id uuid default null
 )
 returns jsonb
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
-  select coalesce(jsonb_agg(jsonb_build_object(
-    'starts_at', lower(b.period), 'ends_at', upper(b.period), 'kind', b.kind
-  ) order by lower(b.period)), '[]'::jsonb)
-  from public.agenda_blocks b
-  where b.agenda_owner_id = p_owner
-    and b.active
-    and b.period && p_period
-    and b.id is distinct from p_except
-    and (p_time_off_too or b.kind <> 'time_off');
+declare
+  v_names boolean := p_establishment_id is not null and private.has_role(p_establishment_id, '{owner,manager}');
+begin
+  return coalesce((
+    select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
+      'starts_at', lower(b.period), 'ends_at', upper(b.period), 'kind', b.kind,
+      'client_name', case
+        when b.kind = 'appointment' and b.establishment_id = p_establishment_id
+          and (v_names or b.staff_member_id in (select private.my_staff_member_ids()))
+        then (select p.full_name from public.appointments a join public.profiles p on p.id = a.client_profile_id
+              where a.id = b.appointment_id)
+      end
+    )) order by lower(b.period))
+    from public.agenda_blocks b
+    where b.agenda_owner_id = p_owner
+      and b.active
+      and b.period && p_period
+      and b.id is distinct from p_except
+      and (p_time_off_too or b.kind <> 'time_off')
+  ), '[]'::jsonb);
+end;
 $$;
 
 -- ---------------------------------------------------------------------------
@@ -171,7 +187,7 @@ begin
   -- into slot_unavailable.
   if new.kind in ('block', 'time_off')
     and (tg_op = 'INSERT' or new.period <> old.period or not old.active) then
-    v_conflicts := private.agenda_conflicts(new.agenda_owner_id, new.period, new.id, new.kind <> 'time_off');
+    v_conflicts := private.agenda_conflicts(new.agenda_owner_id, new.period, new.id, new.kind <> 'time_off', new.establishment_id);
     if jsonb_array_length(v_conflicts) > 0 then
       raise exception 'agenda_conflict' using detail = v_conflicts::text;
     end if;
@@ -347,22 +363,31 @@ create trigger staff_members_rekey_agenda
 
 create function private.appointments_on_closed_days(p_establishment_id uuid, p_from date, p_to date)
 returns jsonb
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
-  select coalesce(jsonb_agg(jsonb_build_object(
-    'starts_at', lower(b.period), 'ends_at', upper(b.period), 'kind', b.kind
-  ) order by lower(b.period)), '[]'::jsonb)
-  from public.agenda_blocks b
-  join public.establishments e on e.id = b.establishment_id
-  where b.establishment_id = p_establishment_id
-    and b.kind = 'appointment'
-    and b.active
-    and upper(b.period) > now()
-    and private.local_date(lower(b.period), e.timezone) between p_from and p_to
-    and private.is_closed_day(p_establishment_id, private.local_date(lower(b.period), e.timezone));
+declare
+  v_names boolean := private.has_role(p_establishment_id, '{owner,manager}');
+begin
+  return coalesce((
+    select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
+      'starts_at', lower(b.period), 'ends_at', upper(b.period), 'kind', b.kind,
+      'client_name', case when v_names then (
+        select p.full_name from public.appointments a join public.profiles p on p.id = a.client_profile_id
+        where a.id = b.appointment_id) end
+    )) order by lower(b.period))
+    from public.agenda_blocks b
+    join public.establishments e on e.id = b.establishment_id
+    where b.establishment_id = p_establishment_id
+      and b.kind = 'appointment'
+      and b.active
+      and upper(b.period) > now()
+      and private.local_date(lower(b.period), e.timezone) between p_from and p_to
+      and private.is_closed_day(p_establishment_id, private.local_date(lower(b.period), e.timezone))
+  ), '[]'::jsonb);
+end;
 $$;
 
 create function private.refuse_closure_over_appointments()

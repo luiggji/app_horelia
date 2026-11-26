@@ -153,20 +153,37 @@ caixa, lista de espera vista pelo salão.
 
 ## Notas da implementação do banco (frente 37, 26/11/2026)
 
-Mudanças **aditivas**:
+Formas finais, alinhadas com a frente 39 (Negócios web). Chaves acrescentadas às do
+contrato acima; nada foi tirado.
 
-- `list_my_establishments`: cada salão ganha `read_only` (encerrado).
-- `get_salon_agenda`: `p_days` fora de 1 e 7 recusa com `invalid_period`; `p_staff_member_id`
-  de outro salão, `not_found`. `unclosed` traz o que ficou aberto em qualquer dia.
-- `get_salon_appointment` devolve `{ id, establishment_id, status, starts_at, ends_at,
-  timezone, client: { name, whatsapp_e164, account_deleted }, attendance, note,
-  cancellation_reason, rules: { cancel_notice_hours, late_tolerance_minutes }, flags,
-  services: [{ item_id, name, variant_name, addon_names, starts_at, ends_at, price_cents,
-  price_mode, staff_member_id, professional_name }], history: [{ at, action, actor_capacity,
-  actor_name, from_status, to_status, reason }], actions: { can_cancel, can_complete,
-  can_mark_no_show, can_correct } }`. `cancel_appointment_by_establishment` e
-  `close_appointment` devolvem esse mesmo formato.
-- `close_appointment` num agendamento cancelado: `invalid_appointment_status` (a tabela de
-  códigos acima: "fechar o cancelado"); repetir o mesmo resultado devolve o estado.
-- `cancel_appointment_by_establishment` repetido devolve o estado, sem exigir o motivo de novo.
+- `list_my_establishments`: cada salão `{ id, name, status, accent_color, logo_path, city,
+  role, read_only, staff_member_id }`; convites `{ id, establishment_name, role, expires_at }`.
+- `get_salon_agenda`: `establishment` ganha `accent_color`, `logo_path` e `city`; cada item de
+  `unclosed` ganha `client_name` e `service_name` (os serviços juntos com " e "; a
+  profissional vê só os dela). `p_days` fora de 1 e 7: `invalid_period`; `p_staff_member_id`
+  de outro salão: `not_found`.
+- `get_salon_appointment` (e a resposta de `cancel_appointment_by_establishment` e de
+  `close_appointment`):
+  ```json
+  { "appointment": { "id", "establishment_id", "timezone", "starts_at", "ends_at", "status",
+                     "attendance", "note", "client_reason", "flags": [],
+                     "client": { "name", "whatsapp_e164" } },
+    "items": [ { "id", "service_name", "variant_name", "addon_names", "staff_member_id",
+                 "staff_display_name", "starts_at", "ends_at", "buffer_minutes" } ],
+    "history": [ { "at", "actor_role", "actor_name", "action", "from_status", "to_status",
+                   "late", "reason" } ],
+    "actions": { "can_cancel", "can_complete", "can_mark_no_show", "can_correct" } }
+  ```
+  `client_reason` é o motivo que a cliente escolheu ao cancelar; `action` é
+  `appointment.created`, `appointment.rescheduled`, `appointment.status_changed` ou
+  `appointment.reminder_changed`; `actor_name` só para dona, gerência e profissional. A
+  profissional vê em `items` só os serviços dela.
+- `agenda_conflict`: cada item do `detail` é `{ starts_at, ends_at, kind }` e, só para um
+  atendimento do mesmo salão e para quem pode vê-lo (dona, gerência ou a profissional do
+  horário), `client_name`. De outro salão, nunca.
+- `close_appointment` num agendamento cancelado: `invalid_appointment_status`; repetir o
+  mesmo resultado devolve o estado. `cancel_appointment_by_establishment` repetido devolve
+  o estado, sem exigir o motivo de novo.
 - `block_agenda_time` com fim antes do início: `invalid_period`.
+- Tempo real: `agenda:<salão>` e `agenda:<salão>:<profissional>`, evento `agenda_changed`
+  `{ dates, staff_member_ids }`.
