@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$FiltersState {
 
- SearchFilters get filters;
+ SearchFilters get filters; bool get freeTime; bool get locationKnown;
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $FiltersStateCopyWith<FiltersState> get copyWith => _$FiltersStateCopyWithImpl<F
 @override
 bool operator ==(Object other) {
   final _this = this as FiltersState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersState&&(identical(other.filters, _this.filters) || other.filters == _this.filters));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersState&&(identical(other.filters, _this.filters) || other.filters == _this.filters)&&(identical(other.freeTime, _this.freeTime) || other.freeTime == _this.freeTime)&&(identical(other.locationKnown, _this.locationKnown) || other.locationKnown == _this.locationKnown));
 }
 
 
 @override
 int get hashCode {
   final _this = this as FiltersState;
-  return Object.hash(runtimeType,_this.filters);
+  return Object.hash(runtimeType,_this.filters,_this.freeTime,_this.locationKnown);
 }
 
 @override
 String toString() {
   final _this = this as FiltersState;
-  return 'FiltersState(filters: ${_this.filters})';
+  return 'FiltersState(filters: ${_this.filters}, freeTime: ${_this.freeTime}, locationKnown: ${_this.locationKnown})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $FiltersStateCopyWith<$Res>  {
   factory $FiltersStateCopyWith(FiltersState value, $Res Function(FiltersState) _then) = _$FiltersStateCopyWithImpl;
 @useResult
 $Res call({
- SearchFilters filters
+ SearchFilters filters, bool freeTime, bool locationKnown
 });
 
 
@@ -68,10 +68,12 @@ class _$FiltersStateCopyWithImpl<$Res>
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? filters = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? filters = null,Object? freeTime = null,Object? locationKnown = null,}) {
   return _then(_self.copyWith(
 filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
-as SearchFilters,
+as SearchFilters,freeTime: null == freeTime ? _self.freeTime : freeTime // ignore: cast_nullable_to_non_nullable
+as bool,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of FiltersState
@@ -174,14 +176,14 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SearchFilters filters)?  initial,TResult Function( SearchFilters filters)?  loading,TResult Function( SearchFilters filters,  int total)?  success,TResult Function( SearchFilters filters)?  empty,TResult Function( SearchFilters filters,  AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SearchFilters filters,  bool freeTime,  bool locationKnown)?  initial,TResult Function( SearchFilters filters,  bool freeTime,  bool locationKnown)?  loading,TResult Function( SearchFilters filters,  int total,  bool freeTime,  bool locationKnown)?  success,TResult Function( SearchFilters filters,  bool freeTime,  bool locationKnown)?  empty,TResult Function( SearchFilters filters,  AppFailure failure,  bool freeTime,  bool locationKnown)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FiltersInitial() when initial != null:
-return initial(_that.filters);case FiltersLoading() when loading != null:
-return loading(_that.filters);case FiltersSuccess() when success != null:
-return success(_that.filters,_that.total);case FiltersEmpty() when empty != null:
-return empty(_that.filters);case FiltersFailure() when failure != null:
-return failure(_that.filters,_that.failure);case _:
+return initial(_that.filters,_that.freeTime,_that.locationKnown);case FiltersLoading() when loading != null:
+return loading(_that.filters,_that.freeTime,_that.locationKnown);case FiltersSuccess() when success != null:
+return success(_that.filters,_that.total,_that.freeTime,_that.locationKnown);case FiltersEmpty() when empty != null:
+return empty(_that.filters,_that.freeTime,_that.locationKnown);case FiltersFailure() when failure != null:
+return failure(_that.filters,_that.failure,_that.freeTime,_that.locationKnown);case _:
   return orElse();
 
 }
@@ -199,14 +201,14 @@ return failure(_that.filters,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SearchFilters filters)  initial,required TResult Function( SearchFilters filters)  loading,required TResult Function( SearchFilters filters,  int total)  success,required TResult Function( SearchFilters filters)  empty,required TResult Function( SearchFilters filters,  AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SearchFilters filters,  bool freeTime,  bool locationKnown)  initial,required TResult Function( SearchFilters filters,  bool freeTime,  bool locationKnown)  loading,required TResult Function( SearchFilters filters,  int total,  bool freeTime,  bool locationKnown)  success,required TResult Function( SearchFilters filters,  bool freeTime,  bool locationKnown)  empty,required TResult Function( SearchFilters filters,  AppFailure failure,  bool freeTime,  bool locationKnown)  failure,}) {final _that = this;
 switch (_that) {
 case FiltersInitial():
-return initial(_that.filters);case FiltersLoading():
-return loading(_that.filters);case FiltersSuccess():
-return success(_that.filters,_that.total);case FiltersEmpty():
-return empty(_that.filters);case FiltersFailure():
-return failure(_that.filters,_that.failure);}
+return initial(_that.filters,_that.freeTime,_that.locationKnown);case FiltersLoading():
+return loading(_that.filters,_that.freeTime,_that.locationKnown);case FiltersSuccess():
+return success(_that.filters,_that.total,_that.freeTime,_that.locationKnown);case FiltersEmpty():
+return empty(_that.filters,_that.freeTime,_that.locationKnown);case FiltersFailure():
+return failure(_that.filters,_that.failure,_that.freeTime,_that.locationKnown);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -220,14 +222,14 @@ return failure(_that.filters,_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SearchFilters filters)?  initial,TResult? Function( SearchFilters filters)?  loading,TResult? Function( SearchFilters filters,  int total)?  success,TResult? Function( SearchFilters filters)?  empty,TResult? Function( SearchFilters filters,  AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SearchFilters filters,  bool freeTime,  bool locationKnown)?  initial,TResult? Function( SearchFilters filters,  bool freeTime,  bool locationKnown)?  loading,TResult? Function( SearchFilters filters,  int total,  bool freeTime,  bool locationKnown)?  success,TResult? Function( SearchFilters filters,  bool freeTime,  bool locationKnown)?  empty,TResult? Function( SearchFilters filters,  AppFailure failure,  bool freeTime,  bool locationKnown)?  failure,}) {final _that = this;
 switch (_that) {
 case FiltersInitial() when initial != null:
-return initial(_that.filters);case FiltersLoading() when loading != null:
-return loading(_that.filters);case FiltersSuccess() when success != null:
-return success(_that.filters,_that.total);case FiltersEmpty() when empty != null:
-return empty(_that.filters);case FiltersFailure() when failure != null:
-return failure(_that.filters,_that.failure);case _:
+return initial(_that.filters,_that.freeTime,_that.locationKnown);case FiltersLoading() when loading != null:
+return loading(_that.filters,_that.freeTime,_that.locationKnown);case FiltersSuccess() when success != null:
+return success(_that.filters,_that.total,_that.freeTime,_that.locationKnown);case FiltersEmpty() when empty != null:
+return empty(_that.filters,_that.freeTime,_that.locationKnown);case FiltersFailure() when failure != null:
+return failure(_that.filters,_that.failure,_that.freeTime,_that.locationKnown);case _:
   return null;
 
 }
@@ -239,10 +241,12 @@ return failure(_that.filters,_that.failure);case _:
 
 
 class FiltersInitial implements FiltersState {
-  const FiltersInitial({required this.filters});
+  const FiltersInitial({required this.filters, this.freeTime = true, this.locationKnown = true});
   
 
 @override final  SearchFilters filters;
+@override@JsonKey() final  bool freeTime;
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
@@ -254,18 +258,18 @@ $FiltersInitialCopyWith<FiltersInitial> get copyWith => _$FiltersInitialCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersInitial&&(identical(other.filters, filters) || other.filters == filters));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersInitial&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.freeTime, freeTime) || other.freeTime == freeTime)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,filters);
+    return Object.hash(runtimeType,filters,freeTime,locationKnown);
 }
 
 @override
 String toString() {
-    return 'FiltersState.initial(filters: $filters)';
+    return 'FiltersState.initial(filters: $filters, freeTime: $freeTime, locationKnown: $locationKnown)';
 }
 
 
@@ -276,7 +280,7 @@ abstract mixin class $FiltersInitialCopyWith<$Res> implements $FiltersStateCopyW
   factory $FiltersInitialCopyWith(FiltersInitial value, $Res Function(FiltersInitial) _then) = _$FiltersInitialCopyWithImpl;
 @override @useResult
 $Res call({
- SearchFilters filters
+ SearchFilters filters, bool freeTime, bool locationKnown
 });
 
 
@@ -293,10 +297,12 @@ class _$FiltersInitialCopyWithImpl<$Res>
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,Object? freeTime = null,Object? locationKnown = null,}) {
   return _then(FiltersInitial(
 filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
-as SearchFilters,
+as SearchFilters,freeTime: null == freeTime ? _self.freeTime : freeTime // ignore: cast_nullable_to_non_nullable
+as bool,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -316,10 +322,12 @@ $SearchFiltersCopyWith<$Res> get filters {
 
 
 class FiltersLoading implements FiltersState {
-  const FiltersLoading({required this.filters});
+  const FiltersLoading({required this.filters, this.freeTime = true, this.locationKnown = true});
   
 
 @override final  SearchFilters filters;
+@override@JsonKey() final  bool freeTime;
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
@@ -331,18 +339,18 @@ $FiltersLoadingCopyWith<FiltersLoading> get copyWith => _$FiltersLoadingCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersLoading&&(identical(other.filters, filters) || other.filters == filters));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersLoading&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.freeTime, freeTime) || other.freeTime == freeTime)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,filters);
+    return Object.hash(runtimeType,filters,freeTime,locationKnown);
 }
 
 @override
 String toString() {
-    return 'FiltersState.loading(filters: $filters)';
+    return 'FiltersState.loading(filters: $filters, freeTime: $freeTime, locationKnown: $locationKnown)';
 }
 
 
@@ -353,7 +361,7 @@ abstract mixin class $FiltersLoadingCopyWith<$Res> implements $FiltersStateCopyW
   factory $FiltersLoadingCopyWith(FiltersLoading value, $Res Function(FiltersLoading) _then) = _$FiltersLoadingCopyWithImpl;
 @override @useResult
 $Res call({
- SearchFilters filters
+ SearchFilters filters, bool freeTime, bool locationKnown
 });
 
 
@@ -370,10 +378,12 @@ class _$FiltersLoadingCopyWithImpl<$Res>
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,Object? freeTime = null,Object? locationKnown = null,}) {
   return _then(FiltersLoading(
 filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
-as SearchFilters,
+as SearchFilters,freeTime: null == freeTime ? _self.freeTime : freeTime // ignore: cast_nullable_to_non_nullable
+as bool,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -393,11 +403,13 @@ $SearchFiltersCopyWith<$Res> get filters {
 
 
 class FiltersSuccess implements FiltersState {
-  const FiltersSuccess({required this.filters, required this.total});
+  const FiltersSuccess({required this.filters, required this.total, this.freeTime = true, this.locationKnown = true});
   
 
 @override final  SearchFilters filters;
  final  int total;
+@override@JsonKey() final  bool freeTime;
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
@@ -409,18 +421,18 @@ $FiltersSuccessCopyWith<FiltersSuccess> get copyWith => _$FiltersSuccessCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersSuccess&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.total, total) || other.total == total));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersSuccess&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.total, total) || other.total == total)&&(identical(other.freeTime, freeTime) || other.freeTime == freeTime)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,filters,total);
+    return Object.hash(runtimeType,filters,total,freeTime,locationKnown);
 }
 
 @override
 String toString() {
-    return 'FiltersState.success(filters: $filters, total: $total)';
+    return 'FiltersState.success(filters: $filters, total: $total, freeTime: $freeTime, locationKnown: $locationKnown)';
 }
 
 
@@ -431,7 +443,7 @@ abstract mixin class $FiltersSuccessCopyWith<$Res> implements $FiltersStateCopyW
   factory $FiltersSuccessCopyWith(FiltersSuccess value, $Res Function(FiltersSuccess) _then) = _$FiltersSuccessCopyWithImpl;
 @override @useResult
 $Res call({
- SearchFilters filters, int total
+ SearchFilters filters, int total, bool freeTime, bool locationKnown
 });
 
 
@@ -448,11 +460,13 @@ class _$FiltersSuccessCopyWithImpl<$Res>
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,Object? total = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,Object? total = null,Object? freeTime = null,Object? locationKnown = null,}) {
   return _then(FiltersSuccess(
 filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as SearchFilters,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
-as int,
+as int,freeTime: null == freeTime ? _self.freeTime : freeTime // ignore: cast_nullable_to_non_nullable
+as bool,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -472,10 +486,12 @@ $SearchFiltersCopyWith<$Res> get filters {
 
 
 class FiltersEmpty implements FiltersState {
-  const FiltersEmpty({required this.filters});
+  const FiltersEmpty({required this.filters, this.freeTime = true, this.locationKnown = true});
   
 
 @override final  SearchFilters filters;
+@override@JsonKey() final  bool freeTime;
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
@@ -487,18 +503,18 @@ $FiltersEmptyCopyWith<FiltersEmpty> get copyWith => _$FiltersEmptyCopyWithImpl<F
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersEmpty&&(identical(other.filters, filters) || other.filters == filters));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersEmpty&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.freeTime, freeTime) || other.freeTime == freeTime)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,filters);
+    return Object.hash(runtimeType,filters,freeTime,locationKnown);
 }
 
 @override
 String toString() {
-    return 'FiltersState.empty(filters: $filters)';
+    return 'FiltersState.empty(filters: $filters, freeTime: $freeTime, locationKnown: $locationKnown)';
 }
 
 
@@ -509,7 +525,7 @@ abstract mixin class $FiltersEmptyCopyWith<$Res> implements $FiltersStateCopyWit
   factory $FiltersEmptyCopyWith(FiltersEmpty value, $Res Function(FiltersEmpty) _then) = _$FiltersEmptyCopyWithImpl;
 @override @useResult
 $Res call({
- SearchFilters filters
+ SearchFilters filters, bool freeTime, bool locationKnown
 });
 
 
@@ -526,10 +542,12 @@ class _$FiltersEmptyCopyWithImpl<$Res>
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,Object? freeTime = null,Object? locationKnown = null,}) {
   return _then(FiltersEmpty(
 filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
-as SearchFilters,
+as SearchFilters,freeTime: null == freeTime ? _self.freeTime : freeTime // ignore: cast_nullable_to_non_nullable
+as bool,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -549,11 +567,13 @@ $SearchFiltersCopyWith<$Res> get filters {
 
 
 class FiltersFailure implements FiltersState {
-  const FiltersFailure({required this.filters, required this.failure});
+  const FiltersFailure({required this.filters, required this.failure, this.freeTime = true, this.locationKnown = true});
   
 
 @override final  SearchFilters filters;
  final  AppFailure failure;
+@override@JsonKey() final  bool freeTime;
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
@@ -565,18 +585,18 @@ $FiltersFailureCopyWith<FiltersFailure> get copyWith => _$FiltersFailureCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersFailure&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FiltersFailure&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.freeTime, freeTime) || other.freeTime == freeTime)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,filters,failure);
+    return Object.hash(runtimeType,filters,failure,freeTime,locationKnown);
 }
 
 @override
 String toString() {
-    return 'FiltersState.failure(filters: $filters, failure: $failure)';
+    return 'FiltersState.failure(filters: $filters, failure: $failure, freeTime: $freeTime, locationKnown: $locationKnown)';
 }
 
 
@@ -587,7 +607,7 @@ abstract mixin class $FiltersFailureCopyWith<$Res> implements $FiltersStateCopyW
   factory $FiltersFailureCopyWith(FiltersFailure value, $Res Function(FiltersFailure) _then) = _$FiltersFailureCopyWithImpl;
 @override @useResult
 $Res call({
- SearchFilters filters, AppFailure failure
+ SearchFilters filters, AppFailure failure, bool freeTime, bool locationKnown
 });
 
 
@@ -604,11 +624,13 @@ class _$FiltersFailureCopyWithImpl<$Res>
 
 /// Create a copy of FiltersState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,Object? failure = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,Object? failure = null,Object? freeTime = null,Object? locationKnown = null,}) {
   return _then(FiltersFailure(
 filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as SearchFilters,failure: null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as AppFailure,
+as AppFailure,freeTime: null == freeTime ? _self.freeTime : freeTime // ignore: cast_nullable_to_non_nullable
+as bool,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

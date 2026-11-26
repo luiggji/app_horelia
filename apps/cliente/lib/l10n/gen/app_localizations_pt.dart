@@ -37,6 +37,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabProfile => 'Perfil';
 
   @override
+  String get discoverMapUnavailableTitle => 'O mapa chega em breve';
+
+  @override
+  String get discoverMapUnavailableMessage =>
+      'Enquanto isso, os mesmos lugares estão na lista, do mais relevante para o menos.';
+
+  @override
+  String get discoverMapUnavailableAction => 'Ver a lista';
+
+  @override
+  String get filtersLocationOff =>
+      'Para ver o que está mais perto e filtrar pela distância, permita a localização nos ajustes do celular.';
+
+  @override
   String get comingSoonTitle => 'Em breve';
 
   @override

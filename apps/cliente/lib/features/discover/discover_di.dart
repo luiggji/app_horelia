@@ -1,25 +1,47 @@
 import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/features/discover/data/repositories/demo_search_repository.dart';
+import 'package:horelia_cliente/features/discover/data/repositories/supabase_search_repository.dart';
+import 'package:horelia_cliente/features/discover/data/services/recent_searches_store.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
 import 'package:horelia_cliente/features/discover/domain/repositories/search_repository.dart';
+import 'package:horelia_cliente/features/discover/ui/view_models/discover_state.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/discover_view_model.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/filters_view_model.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/search_view_model.dart';
+import 'package:horelia_cliente/features/establishment/establishment_di.dart';
+import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
 
-/// Registers Descobrir. It reads the session and the favorites, registered
-/// before it.
+/// Registers Descobrir: with the real catalog (spec 004), only real places,
+/// the recent searches on the phone, no free times (P2) and no map until
+/// the real one (Q11); without it, the demonstration. It reads the session
+/// and the favorites, registered before it.
 void registerDiscoverFeature(GetIt getIt) {
+  final real = usesRealCatalog(getIt);
+  final options = DiscoverOptions(freeTime: !real, map: !real);
   getIt
     ..registerLazySingleton<SearchRepository>(
-      () => DemoSearchRepository(getIt<DemoController>()),
+      () => real
+          ? SupabaseSearchRepository(
+              catalog: getIt(),
+              mapper: getIt(),
+              recent: RecentSearchesStore(),
+              location: getIt(),
+              isSaved: (placeId) =>
+                  isDemoSaved(getIt<DemoController>(), placeId),
+            )
+          : DemoSearchRepository(getIt<DemoController>()),
     )
     ..registerFactory<DiscoverViewModel>(
-      () => DiscoverViewModel(getIt(), getIt(), getIt()),
+      () => DiscoverViewModel(getIt(), getIt(), getIt(), options: options),
     )
     ..registerFactory<SearchViewModel>(() => SearchViewModel(getIt()))
     ..registerFactoryParam<FiltersViewModel, String, SearchFilters>(
-      (query, filters) =>
-          FiltersViewModel(getIt(), query: query, filters: filters),
+      (query, filters) => FiltersViewModel(
+        getIt(),
+        query: query,
+        filters: filters,
+        freeTime: options.freeTime,
+      ),
     );
 }

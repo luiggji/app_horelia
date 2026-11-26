@@ -15,8 +15,12 @@ import 'package:horelia_core/horelia_core.dart';
 /// Descobrir (CLI-12 to CLI-16): the search, its filters, and the list or
 /// the map of what was found.
 class DiscoverViewModel extends Cubit<DiscoverState> {
-  DiscoverViewModel(this._search, this._favorites, AuthRepository auth)
-    : super(const DiscoverState.initial()) {
+  DiscoverViewModel(
+    this._search,
+    this._favorites,
+    AuthRepository auth, {
+    DiscoverOptions options = const DiscoverOptions(),
+  }) : super(DiscoverState.initial(options: options)) {
     // The hearts depend on who is using the app: search again when it
     // changes, once there is something on screen.
     _session = auth.watchSession().listen((_) {
@@ -50,9 +54,12 @@ class DiscoverViewModel extends Cubit<DiscoverState> {
     DiscoverLayout? layout,
   }) async {
     final request = ++_request;
+    final options = state.options;
+    final asked = filters ?? state.filters;
     final searched = (
       query: query ?? state.query,
-      filters: filters ?? state.filters,
+      // Without free times, no day is asked for (P2).
+      filters: options.freeTime ? asked : asked.copyWith(when: SearchWhen.any),
       layout: layout ?? state.layout,
     );
     emit(
@@ -60,16 +67,31 @@ class DiscoverViewModel extends Cubit<DiscoverState> {
         query: searched.query,
         filters: searched.filters,
         layout: searched.layout,
+        options: options,
+        locationKnown: state.locationKnown,
       ),
     );
     final result = await _search.search(searched.query, searched.filters);
     if (isClosed || request != _request) return;
+    // "Mais perto" or a distance without the location: the same search
+    // without them, and the chips off (Q10a).
+    if (result
+        case Failure(
+          failure: ConflictFailure(code: ConflictCodes.locationRequired),
+        )
+        when _needsLocation(searched.filters)) {
+      emit(state.copyWith(locationKnown: false));
+      await search(filters: _withoutLocation(searched.filters));
+      return;
+    }
     emit(switch (result) {
       Success(:final value) when value.places.isEmpty => DiscoverState.empty(
         query: searched.query,
         filters: searched.filters,
         layout: state.layout,
         results: value,
+        options: options,
+        locationKnown: value.locationKnown,
       ),
       Success(:final value) => DiscoverState.success(
         query: searched.query,
@@ -77,21 +99,40 @@ class DiscoverViewModel extends Cubit<DiscoverState> {
         layout: state.layout,
         results: value,
         selectedPlaceId: value.places.first.id,
+        options: options,
+        locationKnown: value.locationKnown,
       ),
       Failure(:final failure) => DiscoverState.failure(
         query: searched.query,
         filters: searched.filters,
         layout: state.layout,
         failure: failure,
+        options: options,
+        locationKnown: state.locationKnown,
       ),
     });
   }
 
+  static bool _needsLocation(SearchFilters filters) =>
+      filters.sort == SearchSort.nearest || filters.maxDistanceKm != null;
+
+  static SearchFilters _withoutLocation(SearchFilters filters) =>
+      filters.copyWith(
+        sort: filters.sort == SearchSort.nearest
+            ? SearchSort.relevance
+            : filters.sort,
+        maxDistanceKm: null,
+      );
+
   /// Searches again with the same words and filters.
   Future<void> retry() => search();
 
-  /// Shows the list or the map of the same results.
-  void setLayout(DiscoverLayout layout) => emit(state.copyWith(layout: layout));
+  /// Shows the list or the map of the same results. Without the map, the
+  /// list stays.
+  void setLayout(DiscoverLayout layout) {
+    if (layout == DiscoverLayout.map && !state.options.map) return;
+    emit(state.copyWith(layout: layout));
+  }
 
   /// Turns a quick filter on or off and searches again.
   Future<void> toggleQuick(QuickFilter quick) {

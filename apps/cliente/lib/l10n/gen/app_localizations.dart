@@ -148,6 +148,30 @@ abstract class AppLocalizations {
   /// **'Perfil'**
   String get tabProfile;
 
+  /// CLI-16 com o catálogo real e sem o mapa de verdade (spec 004, Q11).
+  ///
+  /// In pt, this message translates to:
+  /// **'O mapa chega em breve'**
+  String get discoverMapUnavailableTitle;
+
+  /// CLI-16 sem o mapa de verdade (Q11).
+  ///
+  /// In pt, this message translates to:
+  /// **'Enquanto isso, os mesmos lugares estão na lista, do mais relevante para o menos.'**
+  String get discoverMapUnavailableMessage;
+
+  /// CLI-16 sem o mapa: volta para a lista.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a lista'**
+  String get discoverMapUnavailableAction;
+
+  /// CLI-13 sem a localização da cliente: Mais perto e Distância desligados (spec 004, Q10a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Para ver o que está mais perto e filtrar pela distância, permita a localização nos ajustes do celular.'**
+  String get filtersLocationOff;
+
   /// Título de uma tela que ainda não entrou.
   ///
   /// In pt, this message translates to:

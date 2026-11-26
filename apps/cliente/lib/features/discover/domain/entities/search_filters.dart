@@ -9,6 +9,17 @@ enum SearchSort { relevance, nearest, bestRated, lowestPrice }
 /// The day the client wants a free time on.
 enum SearchWhen { any, today, tomorrow }
 
+/// The part of the map the client is looking at ("Buscar nesta área",
+/// US-030): its center and how far it reaches, up to 50 km.
+@freezed
+abstract class SearchArea with _$SearchArea {
+  const factory SearchArea({
+    required double latitude,
+    required double longitude,
+    required int radiusMeters,
+  }) = _SearchArea;
+}
+
 /// What narrows a search in Descobrir (CLI-13).
 @freezed
 abstract class SearchFilters with _$SearchFilters {
@@ -33,6 +44,9 @@ abstract class SearchFilters with _$SearchFilters {
 
     /// Only places open at this moment.
     @Default(false) bool openNow,
+
+    /// Only places in this part of the map (the real map, US-030).
+    SearchArea? area,
   }) = _SearchFilters;
 
   const SearchFilters._();

@@ -46,7 +46,11 @@ class SupabasePlaceRepository implements PlaceRepository {
     final position = await _location.currentPosition();
     return position == null
         ? null
-        : (latitude: position.latitude, longitude: position.longitude);
+        // Rounded here too, whatever the source (FR-046).
+        : (
+            latitude: PublicCatalogService.roundCoordinate(position.latitude),
+            longitude: PublicCatalogService.roundCoordinate(position.longitude),
+          );
   }
 
   /// [read] of the database turned into the entity by [map]; a null answer

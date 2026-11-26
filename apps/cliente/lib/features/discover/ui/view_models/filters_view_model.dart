@@ -11,7 +11,8 @@ class FiltersViewModel extends Cubit<FiltersState> {
     this._search, {
     required this.query,
     required SearchFilters filters,
-  }) : super(FiltersState.initial(filters: filters));
+    bool freeTime = true,
+  }) : super(FiltersState.initial(filters: filters, freeTime: freeTime));
 
   final SearchRepository _search;
 
@@ -27,20 +28,42 @@ class FiltersViewModel extends Cubit<FiltersState> {
   /// Takes the new [filters] and counts the places again.
   Future<void> change(SearchFilters filters) async {
     final request = ++_request;
-    emit(FiltersState.loading(filters: filters));
+    final freeTime = state.freeTime;
+    final known = state.locationKnown;
+    emit(
+      FiltersState.loading(
+        filters: filters,
+        freeTime: freeTime,
+        locationKnown: known,
+      ),
+    );
     final result = await _search.search(query, filters);
     if (isClosed || request != _request) return;
     emit(switch (result) {
       Success(:final value) when value.total == 0 => FiltersState.empty(
         filters: filters,
+        freeTime: freeTime,
+        locationKnown: value.locationKnown,
       ),
       Success(:final value) => FiltersState.success(
         filters: filters,
         total: value.total,
+        freeTime: freeTime,
+        locationKnown: value.locationKnown,
       ),
+      // Asked by distance without the location: the chips go off.
+      Failure(failure: ConflictFailure(code: ConflictCodes.locationRequired)) =>
+        FiltersState.failure(
+          filters: filters,
+          failure: const ConflictFailure(code: ConflictCodes.locationRequired),
+          freeTime: freeTime,
+          locationKnown: false,
+        ),
       Failure(:final failure) => FiltersState.failure(
         filters: filters,
         failure: failure,
+        freeTime: freeTime,
+        locationKnown: known,
       ),
     });
   }

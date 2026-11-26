@@ -108,6 +108,9 @@ class _SearchContentState extends State<SearchContent> {
                       clearLabel: l10n.searchClear,
                       controller: _text,
                       autofocus: widget.autofocus,
+                      // The public search takes up to 100 characters
+                      // (contracts/public-read.md); nothing is cut later.
+                      maxLength: searchMaxLength,
                       onChanged: viewModel.queryChanged,
                       onSubmitted: _search,
                     ),

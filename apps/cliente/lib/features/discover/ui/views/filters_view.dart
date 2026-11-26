@@ -128,32 +128,42 @@ class FiltersContent extends StatelessWidget {
                     HChip(
                       label: label,
                       selected: filters.sort == sort,
-                      onPressed: () => change(filters.copyWith(sort: sort)),
+                      // "Mais perto" needs the location (Q10a).
+                      onPressed:
+                          sort == SearchSort.nearest && !state.locationKnown
+                          ? null
+                          : () => change(filters.copyWith(sort: sort)),
                     ),
                 ],
               ),
-              const SizedBox(height: HoreliaSpacing.s16),
-              HGroupLabel(icon: HoreliaIcons.calendar, label: l10n.filterWhen),
-              const SizedBox(height: HoreliaSpacing.s6),
-              Wrap(
-                spacing: HoreliaSpacing.s8,
-                children: [
-                  for (final (day, label) in [
-                    (SearchWhen.today, l10n.whenToday),
-                    (SearchWhen.tomorrow, l10n.whenTomorrow),
-                  ])
-                    HChip(
-                      label: label,
-                      selected: filters.when == day,
-                      // A second tap goes back to any day.
-                      onPressed: () => change(
-                        filters.copyWith(
-                          when: filters.when == day ? SearchWhen.any : day,
+              // No free times to search by before spec 005 (P2).
+              if (state.freeTime) ...[
+                const SizedBox(height: HoreliaSpacing.s16),
+                HGroupLabel(
+                  icon: HoreliaIcons.calendar,
+                  label: l10n.filterWhen,
+                ),
+                const SizedBox(height: HoreliaSpacing.s6),
+                Wrap(
+                  spacing: HoreliaSpacing.s8,
+                  children: [
+                    for (final (day, label) in [
+                      (SearchWhen.today, l10n.whenToday),
+                      (SearchWhen.tomorrow, l10n.whenTomorrow),
+                    ])
+                      HChip(
+                        label: label,
+                        selected: filters.when == day,
+                        // A second tap goes back to any day.
+                        onPressed: () => change(
+                          filters.copyWith(
+                            when: filters.when == day ? SearchWhen.any : day,
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                ),
+              ],
               const SizedBox(height: HoreliaSpacing.s16),
               HGroupLabel(icon: HoreliaIcons.place, label: l10n.filterDistance),
               const SizedBox(height: HoreliaSpacing.s6),
@@ -164,16 +174,27 @@ class FiltersContent extends StatelessWidget {
                     HChip(
                       label: l10n.distanceInKm('$km'),
                       selected: filters.maxDistanceKm == km,
-                      onPressed: () => change(
-                        filters.copyWith(
-                          maxDistanceKm: filters.maxDistanceKm == km
-                              ? null
-                              : km,
-                        ),
-                      ),
+                      onPressed: !state.locationKnown
+                          ? null
+                          : () => change(
+                              filters.copyWith(
+                                maxDistanceKm: filters.maxDistanceKm == km
+                                    ? null
+                                    : km,
+                              ),
+                            ),
                     ),
                 ],
               ),
+              if (!state.locationKnown) ...[
+                const SizedBox(height: HoreliaSpacing.s6),
+                Text(
+                  l10n.filtersLocationOff,
+                  style: HoreliaTextStyles.body.copyWith(
+                    color: HoreliaColors.of(context).muted,
+                  ),
+                ),
+              ],
               const SizedBox(height: HoreliaSpacing.s16),
               HGroupLabel(
                 icon: HoreliaIcons.price,

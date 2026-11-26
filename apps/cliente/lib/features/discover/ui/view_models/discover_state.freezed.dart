@@ -13,9 +13,281 @@ part of 'discover_state.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$DiscoverOptions {
+
+/// "Horário hoje" and "Quando".
+ bool get freeTime;/// The switch between the list and the map.
+ bool get map;
+/// Create a copy of DiscoverOptions
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DiscoverOptionsCopyWith<DiscoverOptions> get copyWith => _$DiscoverOptionsCopyWithImpl<DiscoverOptions>(this as DiscoverOptions, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DiscoverOptions;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverOptions&&(identical(other.freeTime, _this.freeTime) || other.freeTime == _this.freeTime)&&(identical(other.map, _this.map) || other.map == _this.map));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as DiscoverOptions;
+  return Object.hash(runtimeType,_this.freeTime,_this.map);
+}
+
+@override
+String toString() {
+  final _this = this as DiscoverOptions;
+  return 'DiscoverOptions(freeTime: ${_this.freeTime}, map: ${_this.map})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DiscoverOptionsCopyWith<$Res>  {
+  factory $DiscoverOptionsCopyWith(DiscoverOptions value, $Res Function(DiscoverOptions) _then) = _$DiscoverOptionsCopyWithImpl;
+@useResult
+$Res call({
+ bool freeTime, bool map
+});
+
+
+
+
+}
+/// @nodoc
+class _$DiscoverOptionsCopyWithImpl<$Res>
+    implements $DiscoverOptionsCopyWith<$Res> {
+  _$DiscoverOptionsCopyWithImpl(this._self, this._then);
+
+  final DiscoverOptions _self;
+  final $Res Function(DiscoverOptions) _then;
+
+/// Create a copy of DiscoverOptions
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? freeTime = null,Object? map = null,}) {
+  return _then(DiscoverOptions(
+freeTime: null == freeTime ? _self.freeTime : freeTime // ignore: cast_nullable_to_non_nullable
+as bool,map: null == map ? _self.map : map // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DiscoverOptions].
+extension DiscoverOptionsPatterns on DiscoverOptions {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DiscoverOptions value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DiscoverOptions() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DiscoverOptions value)  $default,){
+final _that = this;
+switch (_that) {
+case _DiscoverOptions():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DiscoverOptions value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DiscoverOptions() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool freeTime,  bool map)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DiscoverOptions() when $default != null:
+return $default(_that.freeTime,_that.map);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool freeTime,  bool map)  $default,) {final _that = this;
+switch (_that) {
+case _DiscoverOptions():
+return $default(_that.freeTime,_that.map);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool freeTime,  bool map)?  $default,) {final _that = this;
+switch (_that) {
+case _DiscoverOptions() when $default != null:
+return $default(_that.freeTime,_that.map);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _DiscoverOptions implements DiscoverOptions {
+  const _DiscoverOptions({this.freeTime = true, this.map = true});
+  
+
+/// "Horário hoje" and "Quando".
+@override@JsonKey() final  bool freeTime;
+/// The switch between the list and the map.
+@override@JsonKey() final  bool map;
+
+/// Create a copy of DiscoverOptions
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DiscoverOptionsCopyWith<_DiscoverOptions> get copyWith => __$DiscoverOptionsCopyWithImpl<_DiscoverOptions>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiscoverOptions&&(identical(other.freeTime, freeTime) || other.freeTime == freeTime)&&(identical(other.map, map) || other.map == map));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,freeTime,map);
+}
+
+@override
+String toString() {
+    return 'DiscoverOptions(freeTime: $freeTime, map: $map)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DiscoverOptionsCopyWith<$Res> implements $DiscoverOptionsCopyWith<$Res> {
+  factory _$DiscoverOptionsCopyWith(_DiscoverOptions value, $Res Function(_DiscoverOptions) _then) = __$DiscoverOptionsCopyWithImpl;
+@override @useResult
+$Res call({
+ bool freeTime, bool map
+});
+
+
+
+
+}
+/// @nodoc
+class __$DiscoverOptionsCopyWithImpl<$Res>
+    implements _$DiscoverOptionsCopyWith<$Res> {
+  __$DiscoverOptionsCopyWithImpl(this._self, this._then);
+
+  final _DiscoverOptions _self;
+  final $Res Function(_DiscoverOptions) _then;
+
+/// Create a copy of DiscoverOptions
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? freeTime = null,Object? map = null,}) {
+  return _then(_DiscoverOptions(
+freeTime: null == freeTime ? _self.freeTime : freeTime // ignore: cast_nullable_to_non_nullable
+as bool,map: null == map ? _self.map : map // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$DiscoverState {
 
- String get query; SearchFilters get filters; DiscoverLayout get layout;
+ String get query; SearchFilters get filters; DiscoverLayout get layout; DiscoverOptions get options;/// Whether the last search knew where the client is (Q10a).
+ bool get locationKnown;
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +299,20 @@ $DiscoverStateCopyWith<DiscoverState> get copyWith => _$DiscoverStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as DiscoverState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverState&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.filters, _this.filters) || other.filters == _this.filters)&&(identical(other.layout, _this.layout) || other.layout == _this.layout));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverState&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.filters, _this.filters) || other.filters == _this.filters)&&(identical(other.layout, _this.layout) || other.layout == _this.layout)&&(identical(other.options, _this.options) || other.options == _this.options)&&(identical(other.locationKnown, _this.locationKnown) || other.locationKnown == _this.locationKnown));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DiscoverState;
-  return Object.hash(runtimeType,_this.query,_this.filters,_this.layout);
+  return Object.hash(runtimeType,_this.query,_this.filters,_this.layout,_this.options,_this.locationKnown);
 }
 
 @override
 String toString() {
   final _this = this as DiscoverState;
-  return 'DiscoverState(query: ${_this.query}, filters: ${_this.filters}, layout: ${_this.layout})';
+  return 'DiscoverState(query: ${_this.query}, filters: ${_this.filters}, layout: ${_this.layout}, options: ${_this.options}, locationKnown: ${_this.locationKnown})';
 }
 
 
@@ -51,11 +323,11 @@ abstract mixin class $DiscoverStateCopyWith<$Res>  {
   factory $DiscoverStateCopyWith(DiscoverState value, $Res Function(DiscoverState) _then) = _$DiscoverStateCopyWithImpl;
 @useResult
 $Res call({
- String query, SearchFilters filters, DiscoverLayout layout
+ String query, SearchFilters filters, DiscoverLayout layout, DiscoverOptions options, bool locationKnown
 });
 
 
-$SearchFiltersCopyWith<$Res> get filters;
+$SearchFiltersCopyWith<$Res> get filters;$DiscoverOptionsCopyWith<$Res> get options;
 
 }
 /// @nodoc
@@ -68,12 +340,14 @@ class _$DiscoverStateCopyWithImpl<$Res>
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? filters = null,Object? layout = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? filters = null,Object? layout = null,Object? options = null,Object? locationKnown = null,}) {
   return _then(_self.copyWith(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as SearchFilters,layout: null == layout ? _self.layout : layout // ignore: cast_nullable_to_non_nullable
-as DiscoverLayout,
+as DiscoverLayout,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
+as DiscoverOptions,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of DiscoverState
@@ -84,6 +358,15 @@ $SearchFiltersCopyWith<$Res> get filters {
   
   return $SearchFiltersCopyWith<$Res>(_self.filters, (value) {
     return _then(_self.copyWith(filters: value));
+  });
+}/// Create a copy of DiscoverState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DiscoverOptionsCopyWith<$Res> get options {
+  
+  return $DiscoverOptionsCopyWith<$Res>(_self.options, (value) {
+    return _then(_self.copyWith(options: value));
   });
 }
 }
@@ -176,14 +459,14 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout)?  initial,TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout)?  loading,TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results,  String? selectedPlaceId)?  success,TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results)?  empty,TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  DiscoverOptions options,  bool locationKnown)?  initial,TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  DiscoverOptions options,  bool locationKnown)?  loading,TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results,  String? selectedPlaceId,  DiscoverOptions options,  bool locationKnown)?  success,TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results,  DiscoverOptions options,  bool locationKnown)?  empty,TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  AppFailure failure,  DiscoverOptions options,  bool locationKnown)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case DiscoverInitial() when initial != null:
-return initial(_that.query,_that.filters,_that.layout);case DiscoverLoading() when loading != null:
-return loading(_that.query,_that.filters,_that.layout);case DiscoverSuccess() when success != null:
-return success(_that.query,_that.filters,_that.layout,_that.results,_that.selectedPlaceId);case DiscoverEmpty() when empty != null:
-return empty(_that.query,_that.filters,_that.layout,_that.results);case DiscoverFailure() when failure != null:
-return failure(_that.query,_that.filters,_that.layout,_that.failure);case _:
+return initial(_that.query,_that.filters,_that.layout,_that.options,_that.locationKnown);case DiscoverLoading() when loading != null:
+return loading(_that.query,_that.filters,_that.layout,_that.options,_that.locationKnown);case DiscoverSuccess() when success != null:
+return success(_that.query,_that.filters,_that.layout,_that.results,_that.selectedPlaceId,_that.options,_that.locationKnown);case DiscoverEmpty() when empty != null:
+return empty(_that.query,_that.filters,_that.layout,_that.results,_that.options,_that.locationKnown);case DiscoverFailure() when failure != null:
+return failure(_that.query,_that.filters,_that.layout,_that.failure,_that.options,_that.locationKnown);case _:
   return orElse();
 
 }
@@ -201,14 +484,14 @@ return failure(_that.query,_that.filters,_that.layout,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout)  initial,required TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout)  loading,required TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results,  String? selectedPlaceId)  success,required TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results)  empty,required TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  DiscoverOptions options,  bool locationKnown)  initial,required TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  DiscoverOptions options,  bool locationKnown)  loading,required TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results,  String? selectedPlaceId,  DiscoverOptions options,  bool locationKnown)  success,required TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results,  DiscoverOptions options,  bool locationKnown)  empty,required TResult Function( String query,  SearchFilters filters,  DiscoverLayout layout,  AppFailure failure,  DiscoverOptions options,  bool locationKnown)  failure,}) {final _that = this;
 switch (_that) {
 case DiscoverInitial():
-return initial(_that.query,_that.filters,_that.layout);case DiscoverLoading():
-return loading(_that.query,_that.filters,_that.layout);case DiscoverSuccess():
-return success(_that.query,_that.filters,_that.layout,_that.results,_that.selectedPlaceId);case DiscoverEmpty():
-return empty(_that.query,_that.filters,_that.layout,_that.results);case DiscoverFailure():
-return failure(_that.query,_that.filters,_that.layout,_that.failure);}
+return initial(_that.query,_that.filters,_that.layout,_that.options,_that.locationKnown);case DiscoverLoading():
+return loading(_that.query,_that.filters,_that.layout,_that.options,_that.locationKnown);case DiscoverSuccess():
+return success(_that.query,_that.filters,_that.layout,_that.results,_that.selectedPlaceId,_that.options,_that.locationKnown);case DiscoverEmpty():
+return empty(_that.query,_that.filters,_that.layout,_that.results,_that.options,_that.locationKnown);case DiscoverFailure():
+return failure(_that.query,_that.filters,_that.layout,_that.failure,_that.options,_that.locationKnown);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -222,14 +505,14 @@ return failure(_that.query,_that.filters,_that.layout,_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String query,  SearchFilters filters,  DiscoverLayout layout)?  initial,TResult? Function( String query,  SearchFilters filters,  DiscoverLayout layout)?  loading,TResult? Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results,  String? selectedPlaceId)?  success,TResult? Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results)?  empty,TResult? Function( String query,  SearchFilters filters,  DiscoverLayout layout,  AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String query,  SearchFilters filters,  DiscoverLayout layout,  DiscoverOptions options,  bool locationKnown)?  initial,TResult? Function( String query,  SearchFilters filters,  DiscoverLayout layout,  DiscoverOptions options,  bool locationKnown)?  loading,TResult? Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results,  String? selectedPlaceId,  DiscoverOptions options,  bool locationKnown)?  success,TResult? Function( String query,  SearchFilters filters,  DiscoverLayout layout,  SearchResults results,  DiscoverOptions options,  bool locationKnown)?  empty,TResult? Function( String query,  SearchFilters filters,  DiscoverLayout layout,  AppFailure failure,  DiscoverOptions options,  bool locationKnown)?  failure,}) {final _that = this;
 switch (_that) {
 case DiscoverInitial() when initial != null:
-return initial(_that.query,_that.filters,_that.layout);case DiscoverLoading() when loading != null:
-return loading(_that.query,_that.filters,_that.layout);case DiscoverSuccess() when success != null:
-return success(_that.query,_that.filters,_that.layout,_that.results,_that.selectedPlaceId);case DiscoverEmpty() when empty != null:
-return empty(_that.query,_that.filters,_that.layout,_that.results);case DiscoverFailure() when failure != null:
-return failure(_that.query,_that.filters,_that.layout,_that.failure);case _:
+return initial(_that.query,_that.filters,_that.layout,_that.options,_that.locationKnown);case DiscoverLoading() when loading != null:
+return loading(_that.query,_that.filters,_that.layout,_that.options,_that.locationKnown);case DiscoverSuccess() when success != null:
+return success(_that.query,_that.filters,_that.layout,_that.results,_that.selectedPlaceId,_that.options,_that.locationKnown);case DiscoverEmpty() when empty != null:
+return empty(_that.query,_that.filters,_that.layout,_that.results,_that.options,_that.locationKnown);case DiscoverFailure() when failure != null:
+return failure(_that.query,_that.filters,_that.layout,_that.failure,_that.options,_that.locationKnown);case _:
   return null;
 
 }
@@ -241,12 +524,15 @@ return failure(_that.query,_that.filters,_that.layout,_that.failure);case _:
 
 
 class DiscoverInitial extends DiscoverState {
-  const DiscoverInitial({this.query = '', this.filters = const SearchFilters(), this.layout = DiscoverLayout.list}): super._();
+  const DiscoverInitial({this.query = '', this.filters = const SearchFilters(), this.layout = DiscoverLayout.list, this.options = const DiscoverOptions(), this.locationKnown = true}): super._();
   
 
 @override@JsonKey() final  String query;
 @override@JsonKey() final  SearchFilters filters;
 @override@JsonKey() final  DiscoverLayout layout;
+@override@JsonKey() final  DiscoverOptions options;
+/// Whether the last search knew where the client is (Q10a).
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
@@ -258,18 +544,18 @@ $DiscoverInitialCopyWith<DiscoverInitial> get copyWith => _$DiscoverInitialCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverInitial&&(identical(other.query, query) || other.query == query)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.layout, layout) || other.layout == layout));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverInitial&&(identical(other.query, query) || other.query == query)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.options, options) || other.options == options)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,query,filters,layout);
+    return Object.hash(runtimeType,query,filters,layout,options,locationKnown);
 }
 
 @override
 String toString() {
-    return 'DiscoverState.initial(query: $query, filters: $filters, layout: $layout)';
+    return 'DiscoverState.initial(query: $query, filters: $filters, layout: $layout, options: $options, locationKnown: $locationKnown)';
 }
 
 
@@ -280,11 +566,11 @@ abstract mixin class $DiscoverInitialCopyWith<$Res> implements $DiscoverStateCop
   factory $DiscoverInitialCopyWith(DiscoverInitial value, $Res Function(DiscoverInitial) _then) = _$DiscoverInitialCopyWithImpl;
 @override @useResult
 $Res call({
- String query, SearchFilters filters, DiscoverLayout layout
+ String query, SearchFilters filters, DiscoverLayout layout, DiscoverOptions options, bool locationKnown
 });
 
 
-@override $SearchFiltersCopyWith<$Res> get filters;
+@override $SearchFiltersCopyWith<$Res> get filters;@override $DiscoverOptionsCopyWith<$Res> get options;
 
 }
 /// @nodoc
@@ -297,12 +583,14 @@ class _$DiscoverInitialCopyWithImpl<$Res>
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? filters = null,Object? layout = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? filters = null,Object? layout = null,Object? options = null,Object? locationKnown = null,}) {
   return _then(DiscoverInitial(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as SearchFilters,layout: null == layout ? _self.layout : layout // ignore: cast_nullable_to_non_nullable
-as DiscoverLayout,
+as DiscoverLayout,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
+as DiscoverOptions,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -315,6 +603,15 @@ $SearchFiltersCopyWith<$Res> get filters {
   return $SearchFiltersCopyWith<$Res>(_self.filters, (value) {
     return _then(_self.copyWith(filters: value));
   });
+}/// Create a copy of DiscoverState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DiscoverOptionsCopyWith<$Res> get options {
+  
+  return $DiscoverOptionsCopyWith<$Res>(_self.options, (value) {
+    return _then(_self.copyWith(options: value));
+  });
 }
 }
 
@@ -322,12 +619,15 @@ $SearchFiltersCopyWith<$Res> get filters {
 
 
 class DiscoverLoading extends DiscoverState {
-  const DiscoverLoading({required this.query, required this.filters, required this.layout}): super._();
+  const DiscoverLoading({required this.query, required this.filters, required this.layout, this.options = const DiscoverOptions(), this.locationKnown = true}): super._();
   
 
 @override final  String query;
 @override final  SearchFilters filters;
 @override final  DiscoverLayout layout;
+@override@JsonKey() final  DiscoverOptions options;
+/// Whether the last search knew where the client is (Q10a).
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
@@ -339,18 +639,18 @@ $DiscoverLoadingCopyWith<DiscoverLoading> get copyWith => _$DiscoverLoadingCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverLoading&&(identical(other.query, query) || other.query == query)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.layout, layout) || other.layout == layout));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverLoading&&(identical(other.query, query) || other.query == query)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.options, options) || other.options == options)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,query,filters,layout);
+    return Object.hash(runtimeType,query,filters,layout,options,locationKnown);
 }
 
 @override
 String toString() {
-    return 'DiscoverState.loading(query: $query, filters: $filters, layout: $layout)';
+    return 'DiscoverState.loading(query: $query, filters: $filters, layout: $layout, options: $options, locationKnown: $locationKnown)';
 }
 
 
@@ -361,11 +661,11 @@ abstract mixin class $DiscoverLoadingCopyWith<$Res> implements $DiscoverStateCop
   factory $DiscoverLoadingCopyWith(DiscoverLoading value, $Res Function(DiscoverLoading) _then) = _$DiscoverLoadingCopyWithImpl;
 @override @useResult
 $Res call({
- String query, SearchFilters filters, DiscoverLayout layout
+ String query, SearchFilters filters, DiscoverLayout layout, DiscoverOptions options, bool locationKnown
 });
 
 
-@override $SearchFiltersCopyWith<$Res> get filters;
+@override $SearchFiltersCopyWith<$Res> get filters;@override $DiscoverOptionsCopyWith<$Res> get options;
 
 }
 /// @nodoc
@@ -378,12 +678,14 @@ class _$DiscoverLoadingCopyWithImpl<$Res>
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? filters = null,Object? layout = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? filters = null,Object? layout = null,Object? options = null,Object? locationKnown = null,}) {
   return _then(DiscoverLoading(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as SearchFilters,layout: null == layout ? _self.layout : layout // ignore: cast_nullable_to_non_nullable
-as DiscoverLayout,
+as DiscoverLayout,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
+as DiscoverOptions,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -396,6 +698,15 @@ $SearchFiltersCopyWith<$Res> get filters {
   return $SearchFiltersCopyWith<$Res>(_self.filters, (value) {
     return _then(_self.copyWith(filters: value));
   });
+}/// Create a copy of DiscoverState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DiscoverOptionsCopyWith<$Res> get options {
+  
+  return $DiscoverOptionsCopyWith<$Res>(_self.options, (value) {
+    return _then(_self.copyWith(options: value));
+  });
 }
 }
 
@@ -403,7 +714,7 @@ $SearchFiltersCopyWith<$Res> get filters {
 
 
 class DiscoverSuccess extends DiscoverState {
-  const DiscoverSuccess({required this.query, required this.filters, required this.layout, required this.results, this.selectedPlaceId}): super._();
+  const DiscoverSuccess({required this.query, required this.filters, required this.layout, required this.results, this.selectedPlaceId, this.options = const DiscoverOptions(), this.locationKnown = true}): super._();
   
 
 @override final  String query;
@@ -411,6 +722,9 @@ class DiscoverSuccess extends DiscoverState {
 @override final  DiscoverLayout layout;
  final  SearchResults results;
  final  String? selectedPlaceId;
+@override@JsonKey() final  DiscoverOptions options;
+/// Whether the last search knew where the client is (Q10a).
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
@@ -422,18 +736,18 @@ $DiscoverSuccessCopyWith<DiscoverSuccess> get copyWith => _$DiscoverSuccessCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverSuccess&&(identical(other.query, query) || other.query == query)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.results, results) || other.results == results)&&(identical(other.selectedPlaceId, selectedPlaceId) || other.selectedPlaceId == selectedPlaceId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverSuccess&&(identical(other.query, query) || other.query == query)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.results, results) || other.results == results)&&(identical(other.selectedPlaceId, selectedPlaceId) || other.selectedPlaceId == selectedPlaceId)&&(identical(other.options, options) || other.options == options)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,query,filters,layout,results,selectedPlaceId);
+    return Object.hash(runtimeType,query,filters,layout,results,selectedPlaceId,options,locationKnown);
 }
 
 @override
 String toString() {
-    return 'DiscoverState.success(query: $query, filters: $filters, layout: $layout, results: $results, selectedPlaceId: $selectedPlaceId)';
+    return 'DiscoverState.success(query: $query, filters: $filters, layout: $layout, results: $results, selectedPlaceId: $selectedPlaceId, options: $options, locationKnown: $locationKnown)';
 }
 
 
@@ -444,11 +758,11 @@ abstract mixin class $DiscoverSuccessCopyWith<$Res> implements $DiscoverStateCop
   factory $DiscoverSuccessCopyWith(DiscoverSuccess value, $Res Function(DiscoverSuccess) _then) = _$DiscoverSuccessCopyWithImpl;
 @override @useResult
 $Res call({
- String query, SearchFilters filters, DiscoverLayout layout, SearchResults results, String? selectedPlaceId
+ String query, SearchFilters filters, DiscoverLayout layout, SearchResults results, String? selectedPlaceId, DiscoverOptions options, bool locationKnown
 });
 
 
-@override $SearchFiltersCopyWith<$Res> get filters;$SearchResultsCopyWith<$Res> get results;
+@override $SearchFiltersCopyWith<$Res> get filters;$SearchResultsCopyWith<$Res> get results;@override $DiscoverOptionsCopyWith<$Res> get options;
 
 }
 /// @nodoc
@@ -461,14 +775,16 @@ class _$DiscoverSuccessCopyWithImpl<$Res>
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? filters = null,Object? layout = null,Object? results = null,Object? selectedPlaceId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? filters = null,Object? layout = null,Object? results = null,Object? selectedPlaceId = freezed,Object? options = null,Object? locationKnown = null,}) {
   return _then(DiscoverSuccess(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as SearchFilters,layout: null == layout ? _self.layout : layout // ignore: cast_nullable_to_non_nullable
 as DiscoverLayout,results: null == results ? _self.results : results // ignore: cast_nullable_to_non_nullable
 as SearchResults,selectedPlaceId: freezed == selectedPlaceId ? _self.selectedPlaceId : selectedPlaceId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
+as DiscoverOptions,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -490,6 +806,15 @@ $SearchResultsCopyWith<$Res> get results {
   return $SearchResultsCopyWith<$Res>(_self.results, (value) {
     return _then(_self.copyWith(results: value));
   });
+}/// Create a copy of DiscoverState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DiscoverOptionsCopyWith<$Res> get options {
+  
+  return $DiscoverOptionsCopyWith<$Res>(_self.options, (value) {
+    return _then(_self.copyWith(options: value));
+  });
 }
 }
 
@@ -497,13 +822,16 @@ $SearchResultsCopyWith<$Res> get results {
 
 
 class DiscoverEmpty extends DiscoverState {
-  const DiscoverEmpty({required this.query, required this.filters, required this.layout, required this.results}): super._();
+  const DiscoverEmpty({required this.query, required this.filters, required this.layout, required this.results, this.options = const DiscoverOptions(), this.locationKnown = true}): super._();
   
 
 @override final  String query;
 @override final  SearchFilters filters;
 @override final  DiscoverLayout layout;
  final  SearchResults results;
+@override@JsonKey() final  DiscoverOptions options;
+/// Whether the last search knew where the client is (Q10a).
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
@@ -515,18 +843,18 @@ $DiscoverEmptyCopyWith<DiscoverEmpty> get copyWith => _$DiscoverEmptyCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverEmpty&&(identical(other.query, query) || other.query == query)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.results, results) || other.results == results));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverEmpty&&(identical(other.query, query) || other.query == query)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.results, results) || other.results == results)&&(identical(other.options, options) || other.options == options)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,query,filters,layout,results);
+    return Object.hash(runtimeType,query,filters,layout,results,options,locationKnown);
 }
 
 @override
 String toString() {
-    return 'DiscoverState.empty(query: $query, filters: $filters, layout: $layout, results: $results)';
+    return 'DiscoverState.empty(query: $query, filters: $filters, layout: $layout, results: $results, options: $options, locationKnown: $locationKnown)';
 }
 
 
@@ -537,11 +865,11 @@ abstract mixin class $DiscoverEmptyCopyWith<$Res> implements $DiscoverStateCopyW
   factory $DiscoverEmptyCopyWith(DiscoverEmpty value, $Res Function(DiscoverEmpty) _then) = _$DiscoverEmptyCopyWithImpl;
 @override @useResult
 $Res call({
- String query, SearchFilters filters, DiscoverLayout layout, SearchResults results
+ String query, SearchFilters filters, DiscoverLayout layout, SearchResults results, DiscoverOptions options, bool locationKnown
 });
 
 
-@override $SearchFiltersCopyWith<$Res> get filters;$SearchResultsCopyWith<$Res> get results;
+@override $SearchFiltersCopyWith<$Res> get filters;$SearchResultsCopyWith<$Res> get results;@override $DiscoverOptionsCopyWith<$Res> get options;
 
 }
 /// @nodoc
@@ -554,13 +882,15 @@ class _$DiscoverEmptyCopyWithImpl<$Res>
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? filters = null,Object? layout = null,Object? results = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? filters = null,Object? layout = null,Object? results = null,Object? options = null,Object? locationKnown = null,}) {
   return _then(DiscoverEmpty(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as SearchFilters,layout: null == layout ? _self.layout : layout // ignore: cast_nullable_to_non_nullable
 as DiscoverLayout,results: null == results ? _self.results : results // ignore: cast_nullable_to_non_nullable
-as SearchResults,
+as SearchResults,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
+as DiscoverOptions,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -582,6 +912,15 @@ $SearchResultsCopyWith<$Res> get results {
   return $SearchResultsCopyWith<$Res>(_self.results, (value) {
     return _then(_self.copyWith(results: value));
   });
+}/// Create a copy of DiscoverState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DiscoverOptionsCopyWith<$Res> get options {
+  
+  return $DiscoverOptionsCopyWith<$Res>(_self.options, (value) {
+    return _then(_self.copyWith(options: value));
+  });
 }
 }
 
@@ -589,13 +928,16 @@ $SearchResultsCopyWith<$Res> get results {
 
 
 class DiscoverFailure extends DiscoverState {
-  const DiscoverFailure({required this.query, required this.filters, required this.layout, required this.failure}): super._();
+  const DiscoverFailure({required this.query, required this.filters, required this.layout, required this.failure, this.options = const DiscoverOptions(), this.locationKnown = true}): super._();
   
 
 @override final  String query;
 @override final  SearchFilters filters;
 @override final  DiscoverLayout layout;
  final  AppFailure failure;
+@override@JsonKey() final  DiscoverOptions options;
+/// Whether the last search knew where the client is (Q10a).
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
@@ -607,18 +949,18 @@ $DiscoverFailureCopyWith<DiscoverFailure> get copyWith => _$DiscoverFailureCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverFailure&&(identical(other.query, query) || other.query == query)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverFailure&&(identical(other.query, query) || other.query == query)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.options, options) || other.options == options)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,query,filters,layout,failure);
+    return Object.hash(runtimeType,query,filters,layout,failure,options,locationKnown);
 }
 
 @override
 String toString() {
-    return 'DiscoverState.failure(query: $query, filters: $filters, layout: $layout, failure: $failure)';
+    return 'DiscoverState.failure(query: $query, filters: $filters, layout: $layout, failure: $failure, options: $options, locationKnown: $locationKnown)';
 }
 
 
@@ -629,11 +971,11 @@ abstract mixin class $DiscoverFailureCopyWith<$Res> implements $DiscoverStateCop
   factory $DiscoverFailureCopyWith(DiscoverFailure value, $Res Function(DiscoverFailure) _then) = _$DiscoverFailureCopyWithImpl;
 @override @useResult
 $Res call({
- String query, SearchFilters filters, DiscoverLayout layout, AppFailure failure
+ String query, SearchFilters filters, DiscoverLayout layout, AppFailure failure, DiscoverOptions options, bool locationKnown
 });
 
 
-@override $SearchFiltersCopyWith<$Res> get filters;
+@override $SearchFiltersCopyWith<$Res> get filters;@override $DiscoverOptionsCopyWith<$Res> get options;
 
 }
 /// @nodoc
@@ -646,13 +988,15 @@ class _$DiscoverFailureCopyWithImpl<$Res>
 
 /// Create a copy of DiscoverState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? filters = null,Object? layout = null,Object? failure = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? filters = null,Object? layout = null,Object? failure = null,Object? options = null,Object? locationKnown = null,}) {
   return _then(DiscoverFailure(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as SearchFilters,layout: null == layout ? _self.layout : layout // ignore: cast_nullable_to_non_nullable
 as DiscoverLayout,failure: null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as AppFailure,
+as AppFailure,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
+as DiscoverOptions,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -664,6 +1008,15 @@ $SearchFiltersCopyWith<$Res> get filters {
   
   return $SearchFiltersCopyWith<$Res>(_self.filters, (value) {
     return _then(_self.copyWith(filters: value));
+  });
+}/// Create a copy of DiscoverState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DiscoverOptionsCopyWith<$Res> get options {
+  
+  return $DiscoverOptionsCopyWith<$Res>(_self.options, (value) {
+    return _then(_self.copyWith(options: value));
   });
 }
 }

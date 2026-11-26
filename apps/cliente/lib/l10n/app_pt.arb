@@ -21,6 +21,22 @@
   "tabDiscover": "Descobrir",
   "tabFavorites": "Favoritos",
   "tabProfile": "Perfil",
+  "discoverMapUnavailableTitle": "O mapa chega em breve",
+  "@discoverMapUnavailableTitle": {
+    "description": "CLI-16 com o catálogo real e sem o mapa de verdade (spec 004, Q11)."
+  },
+  "discoverMapUnavailableMessage": "Enquanto isso, os mesmos lugares estão na lista, do mais relevante para o menos.",
+  "@discoverMapUnavailableMessage": {
+    "description": "CLI-16 sem o mapa de verdade (Q11)."
+  },
+  "discoverMapUnavailableAction": "Ver a lista",
+  "@discoverMapUnavailableAction": {
+    "description": "CLI-16 sem o mapa: volta para a lista."
+  },
+  "filtersLocationOff": "Para ver o que está mais perto e filtrar pela distância, permita a localização nos ajustes do celular.",
+  "@filtersLocationOff": {
+    "description": "CLI-13 sem a localização da cliente: Mais perto e Distância desligados (spec 004, Q10a)."
+  },
   "comingSoonTitle": "Em breve",
   "@comingSoonTitle": {
     "description": "Título de uma tela que ainda não entrou."

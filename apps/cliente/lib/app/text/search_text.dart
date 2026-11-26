@@ -44,3 +44,6 @@ const Map<String, String> _unaccented = {
   'ç': 'c',
   'ñ': 'n',
 };
+
+/// The most characters a search takes (spec 004, contracts/public-read.md).
+const int searchMaxLength = 100;

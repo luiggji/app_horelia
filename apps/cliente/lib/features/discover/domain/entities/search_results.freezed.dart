@@ -19,7 +19,10 @@ mixin _$SearchResults {
  int get total;/// The city searched in.
  String get cityName;/// Where the client is (or the center of the city), for the map.
  double get latitude; double get longitude;/// Other searches with results, offered when this one has none.
- List<String> get alternatives;
+ List<String> get alternatives;/// Whether the search knew where the client is. Without it, the
+/// distances are not shown, and "Mais perto" and "Distância de você"
+/// are off (Q10a).
+ bool get locationKnown;
 /// Create a copy of SearchResults
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +34,20 @@ $SearchResultsCopyWith<SearchResults> get copyWith => _$SearchResultsCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SearchResults;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchResults&&const DeepCollectionEquality().equals(other.places, _this.places)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.cityName, _this.cityName) || other.cityName == _this.cityName)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&const DeepCollectionEquality().equals(other.alternatives, _this.alternatives));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchResults&&const DeepCollectionEquality().equals(other.places, _this.places)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.cityName, _this.cityName) || other.cityName == _this.cityName)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&const DeepCollectionEquality().equals(other.alternatives, _this.alternatives)&&(identical(other.locationKnown, _this.locationKnown) || other.locationKnown == _this.locationKnown));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SearchResults;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.places),_this.total,_this.cityName,_this.latitude,_this.longitude,const DeepCollectionEquality().hash(_this.alternatives));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.places),_this.total,_this.cityName,_this.latitude,_this.longitude,const DeepCollectionEquality().hash(_this.alternatives),_this.locationKnown);
 }
 
 @override
 String toString() {
   final _this = this as SearchResults;
-  return 'SearchResults(places: ${_this.places}, total: ${_this.total}, cityName: ${_this.cityName}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, alternatives: ${_this.alternatives})';
+  return 'SearchResults(places: ${_this.places}, total: ${_this.total}, cityName: ${_this.cityName}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, alternatives: ${_this.alternatives}, locationKnown: ${_this.locationKnown})';
 }
 
 
@@ -55,7 +58,7 @@ abstract mixin class $SearchResultsCopyWith<$Res>  {
   factory $SearchResultsCopyWith(SearchResults value, $Res Function(SearchResults) _then) = _$SearchResultsCopyWithImpl;
 @useResult
 $Res call({
- List<PlaceSummary> places, int total, String cityName, double latitude, double longitude, List<String> alternatives
+ List<PlaceSummary> places, int total, String cityName, double latitude, double longitude, List<String> alternatives, bool locationKnown
 });
 
 
@@ -72,7 +75,7 @@ class _$SearchResultsCopyWithImpl<$Res>
 
 /// Create a copy of SearchResults
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? places = null,Object? total = null,Object? cityName = null,Object? latitude = null,Object? longitude = null,Object? alternatives = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? places = null,Object? total = null,Object? cityName = null,Object? latitude = null,Object? longitude = null,Object? alternatives = null,Object? locationKnown = null,}) {
   return _then(SearchResults(
 places: null == places ? _self.places : places // ignore: cast_nullable_to_non_nullable
 as List<PlaceSummary>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
@@ -80,7 +83,8 @@ as int,cityName: null == cityName ? _self.cityName : cityName // ignore: cast_nu
 as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
 as double,alternatives: null == alternatives ? _self.alternatives : alternatives // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -165,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PlaceSummary> places,  int total,  String cityName,  double latitude,  double longitude,  List<String> alternatives)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PlaceSummary> places,  int total,  String cityName,  double latitude,  double longitude,  List<String> alternatives,  bool locationKnown)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SearchResults() when $default != null:
-return $default(_that.places,_that.total,_that.cityName,_that.latitude,_that.longitude,_that.alternatives);case _:
+return $default(_that.places,_that.total,_that.cityName,_that.latitude,_that.longitude,_that.alternatives,_that.locationKnown);case _:
   return orElse();
 
 }
@@ -186,10 +190,10 @@ return $default(_that.places,_that.total,_that.cityName,_that.latitude,_that.lon
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PlaceSummary> places,  int total,  String cityName,  double latitude,  double longitude,  List<String> alternatives)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PlaceSummary> places,  int total,  String cityName,  double latitude,  double longitude,  List<String> alternatives,  bool locationKnown)  $default,) {final _that = this;
 switch (_that) {
 case _SearchResults():
-return $default(_that.places,_that.total,_that.cityName,_that.latitude,_that.longitude,_that.alternatives);case _:
+return $default(_that.places,_that.total,_that.cityName,_that.latitude,_that.longitude,_that.alternatives,_that.locationKnown);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +210,10 @@ return $default(_that.places,_that.total,_that.cityName,_that.latitude,_that.lon
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PlaceSummary> places,  int total,  String cityName,  double latitude,  double longitude,  List<String> alternatives)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PlaceSummary> places,  int total,  String cityName,  double latitude,  double longitude,  List<String> alternatives,  bool locationKnown)?  $default,) {final _that = this;
 switch (_that) {
 case _SearchResults() when $default != null:
-return $default(_that.places,_that.total,_that.cityName,_that.latitude,_that.longitude,_that.alternatives);case _:
+return $default(_that.places,_that.total,_that.cityName,_that.latitude,_that.longitude,_that.alternatives,_that.locationKnown);case _:
   return null;
 
 }
@@ -221,7 +225,7 @@ return $default(_that.places,_that.total,_that.cityName,_that.latitude,_that.lon
 
 
 class _SearchResults implements SearchResults {
-  const _SearchResults({required  List<PlaceSummary> places, required this.total, required this.cityName, required this.latitude, required this.longitude,  List<String> alternatives = const <String>[]}): _places = places,_alternatives = alternatives;
+  const _SearchResults({required  List<PlaceSummary> places, required this.total, required this.cityName, required this.latitude, required this.longitude,  List<String> alternatives = const <String>[], this.locationKnown = true}): _places = places,_alternatives = alternatives;
   
 
  final  List<PlaceSummary> _places;
@@ -247,6 +251,10 @@ class _SearchResults implements SearchResults {
   return EqualUnmodifiableListView(_alternatives);
 }
 
+/// Whether the search knew where the client is. Without it, the
+/// distances are not shown, and "Mais perto" and "Distância de você"
+/// are off (Q10a).
+@override@JsonKey() final  bool locationKnown;
 
 /// Create a copy of SearchResults
 /// with the given fields replaced by the non-null parameter values.
@@ -258,18 +266,18 @@ _$SearchResultsCopyWith<_SearchResults> get copyWith => __$SearchResultsCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SearchResults&&const DeepCollectionEquality().equals(other.places, _places)&&(identical(other.total, total) || other.total == total)&&(identical(other.cityName, cityName) || other.cityName == cityName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&const DeepCollectionEquality().equals(other.alternatives, _alternatives));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SearchResults&&const DeepCollectionEquality().equals(other.places, _places)&&(identical(other.total, total) || other.total == total)&&(identical(other.cityName, cityName) || other.cityName == cityName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&const DeepCollectionEquality().equals(other.alternatives, _alternatives)&&(identical(other.locationKnown, locationKnown) || other.locationKnown == locationKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_places),total,cityName,latitude,longitude,const DeepCollectionEquality().hash(_alternatives));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_places),total,cityName,latitude,longitude,const DeepCollectionEquality().hash(_alternatives),locationKnown);
 }
 
 @override
 String toString() {
-    return 'SearchResults(places: $places, total: $total, cityName: $cityName, latitude: $latitude, longitude: $longitude, alternatives: $alternatives)';
+    return 'SearchResults(places: $places, total: $total, cityName: $cityName, latitude: $latitude, longitude: $longitude, alternatives: $alternatives, locationKnown: $locationKnown)';
 }
 
 
@@ -280,7 +288,7 @@ abstract mixin class _$SearchResultsCopyWith<$Res> implements $SearchResultsCopy
   factory _$SearchResultsCopyWith(_SearchResults value, $Res Function(_SearchResults) _then) = __$SearchResultsCopyWithImpl;
 @override @useResult
 $Res call({
- List<PlaceSummary> places, int total, String cityName, double latitude, double longitude, List<String> alternatives
+ List<PlaceSummary> places, int total, String cityName, double latitude, double longitude, List<String> alternatives, bool locationKnown
 });
 
 
@@ -297,7 +305,7 @@ class __$SearchResultsCopyWithImpl<$Res>
 
 /// Create a copy of SearchResults
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? places = null,Object? total = null,Object? cityName = null,Object? latitude = null,Object? longitude = null,Object? alternatives = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? places = null,Object? total = null,Object? cityName = null,Object? latitude = null,Object? longitude = null,Object? alternatives = null,Object? locationKnown = null,}) {
   return _then(_SearchResults(
 places: null == places ? _self._places : places // ignore: cast_nullable_to_non_nullable
 as List<PlaceSummary>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
@@ -305,7 +313,8 @@ as int,cityName: null == cityName ? _self.cityName : cityName // ignore: cast_nu
 as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
 as double,alternatives: null == alternatives ? _self._alternatives : alternatives // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,locationKnown: null == locationKnown ? _self.locationKnown : locationKnown // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

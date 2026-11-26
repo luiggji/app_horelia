@@ -8,11 +8,26 @@ part 'discover_state.freezed.dart';
 /// How Descobrir shows the places.
 enum DiscoverLayout { list, map }
 
+/// What this Descobrir offers. With the real catalog before spec 005 there
+/// is no free time to search by (P2), and without the key of the real map
+/// the map is not offered (Q11).
+@freezed
+abstract class DiscoverOptions with _$DiscoverOptions {
+  const factory DiscoverOptions({
+    /// "Horário hoje" and "Quando".
+    @Default(true) bool freeTime,
+
+    /// The switch between the list and the map.
+    @Default(true) bool map,
+  }) = _DiscoverOptions;
+}
+
 /// The quick filters above the results (CLI-12).
 enum QuickFilter { availableToday, nearest, bestRated, openNow }
 
-/// Descobrir. Every state keeps what was searched ([query], [filters]) and
-/// how it is shown ([layout]).
+/// Descobrir. Every state keeps what was searched ([query], [filters]), how
+/// it is shown ([layout]), what is offered ([options]) and whether the
+/// location was known ([locationKnown]).
 @freezed
 sealed class DiscoverState with _$DiscoverState {
   /// Before the first search.
@@ -20,6 +35,10 @@ sealed class DiscoverState with _$DiscoverState {
     @Default('') String query,
     @Default(SearchFilters()) SearchFilters filters,
     @Default(DiscoverLayout.list) DiscoverLayout layout,
+    @Default(DiscoverOptions()) DiscoverOptions options,
+
+    /// Whether the last search knew where the client is (Q10a).
+    @Default(true) bool locationKnown,
   }) = DiscoverInitial;
 
   /// Searching (CLI-15a).
@@ -27,6 +46,10 @@ sealed class DiscoverState with _$DiscoverState {
     required String query,
     required SearchFilters filters,
     required DiscoverLayout layout,
+    @Default(DiscoverOptions()) DiscoverOptions options,
+
+    /// Whether the last search knew where the client is (Q10a).
+    @Default(true) bool locationKnown,
   }) = DiscoverLoading;
 
   /// Places found (CLI-12, CLI-16). [selectedPlaceId] is the pin chosen on
@@ -37,6 +60,10 @@ sealed class DiscoverState with _$DiscoverState {
     required DiscoverLayout layout,
     required SearchResults results,
     String? selectedPlaceId,
+    @Default(DiscoverOptions()) DiscoverOptions options,
+
+    /// Whether the last search knew where the client is (Q10a).
+    @Default(true) bool locationKnown,
   }) = DiscoverSuccess;
 
   /// Nothing found (CLI-15b).
@@ -45,6 +72,10 @@ sealed class DiscoverState with _$DiscoverState {
     required SearchFilters filters,
     required DiscoverLayout layout,
     required SearchResults results,
+    @Default(DiscoverOptions()) DiscoverOptions options,
+
+    /// Whether the last search knew where the client is (Q10a).
+    @Default(true) bool locationKnown,
   }) = DiscoverEmpty;
 
   /// The search failed (CLI-15c without connection, CLI-15d otherwise).
@@ -53,9 +84,23 @@ sealed class DiscoverState with _$DiscoverState {
     required SearchFilters filters,
     required DiscoverLayout layout,
     required AppFailure failure,
+    @Default(DiscoverOptions()) DiscoverOptions options,
+
+    /// Whether the last search knew where the client is (Q10a).
+    @Default(true) bool locationKnown,
   }) = DiscoverFailure;
 
   const DiscoverState._();
+
+  /// The quick filters offered: without free times, no "Horário hoje".
+  List<QuickFilter> get quickFilters => [
+    for (final quick in QuickFilter.values)
+      if (quick != QuickFilter.availableToday || options.freeTime) quick,
+  ];
+
+  /// Whether [quick] can be tapped: "Mais perto" needs the location.
+  bool canUse(QuickFilter quick) =>
+      quick != QuickFilter.nearest || locationKnown;
 
   /// Whether a quick filter is on.
   bool isOn(QuickFilter quick) => switch (quick) {

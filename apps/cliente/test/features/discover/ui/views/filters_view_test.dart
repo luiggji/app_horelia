@@ -311,4 +311,43 @@ void main() {
       });
     }
   });
+
+  group('with the real catalog (spec 004)', () {
+    testWidgets('has no "Quando" before spec 005 (P2)', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        const FiltersState.success(filters: none, total: 8, freeTime: false),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.filterWhen), findsNothing);
+      expect(find.widgetWithText(HChip, l10n.whenToday), findsNothing);
+      expect(find.text(l10n.filterDistance), findsOneWidget);
+    });
+
+    testWidgets('without the location, "Mais perto" and the distance are '
+        'off, with the invitation (Q10a)', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        const FiltersState.success(
+          filters: none,
+          total: 8,
+          freeTime: false,
+          locationKnown: false,
+        ),
+      );
+      await open(tester);
+
+      HChip chip(String label) =>
+          tester.widget<HChip>(find.widgetWithText(HChip, label));
+      expect(chip(l10n.quickNearest).onPressed, isNull);
+      expect(chip(l10n.distanceInKm('3')).onPressed, isNull);
+      expect(chip(l10n.quickBestRated).onPressed, isNotNull);
+      expect(find.text(l10n.filtersLocationOff), findsOneWidget);
+
+      await tester.tap(
+        find.widgetWithText(HChip, l10n.quickNearest),
+        warnIfMissed: false,
+      );
+      verifyNever(() => viewModel.change(any()));
+    });
+  });
 }

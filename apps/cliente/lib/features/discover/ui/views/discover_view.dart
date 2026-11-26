@@ -148,23 +148,26 @@ class _DiscoverContentState extends State<DiscoverContent> {
             children: [
               HTopBar.tab(
                 title: l10n.tabDiscover,
-                trailing: HSegmentedControl<DiscoverLayout>(
-                  semanticLabel: l10n.discoverViewToggle,
-                  value: state.layout,
-                  onChanged: _viewModel.setLayout,
-                  segments: [
-                    HSegment(
-                      value: DiscoverLayout.list,
-                      label: l10n.viewList,
-                      icon: HoreliaIcons.list,
-                    ),
-                    HSegment(
-                      value: DiscoverLayout.map,
-                      label: l10n.viewMap,
-                      icon: HoreliaIcons.map,
-                    ),
-                  ],
-                ),
+                // Without the real map, only the list (Q11).
+                trailing: !state.options.map
+                    ? null
+                    : HSegmentedControl<DiscoverLayout>(
+                        semanticLabel: l10n.discoverViewToggle,
+                        value: state.layout,
+                        onChanged: _viewModel.setLayout,
+                        segments: [
+                          HSegment(
+                            value: DiscoverLayout.list,
+                            label: l10n.viewList,
+                            icon: HoreliaIcons.list,
+                          ),
+                          HSegment(
+                            value: DiscoverLayout.map,
+                            label: l10n.viewMap,
+                            icon: HoreliaIcons.map,
+                          ),
+                        ],
+                      ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -208,17 +211,19 @@ class _DiscoverContentState extends State<DiscoverContent> {
                   child: Row(
                     spacing: HoreliaSpacing.s8,
                     children: [
-                      for (final (quick, label) in [
-                        (QuickFilter.availableToday, l10n.quickToday),
-                        (QuickFilter.nearest, l10n.quickNearest),
-                        (QuickFilter.bestRated, l10n.quickBestRated),
-                        (QuickFilter.openNow, l10n.quickOpenNow),
-                      ])
+                      for (final quick in state.quickFilters)
                         HChip(
-                          label: label,
+                          label: switch (quick) {
+                            QuickFilter.availableToday => l10n.quickToday,
+                            QuickFilter.nearest => l10n.quickNearest,
+                            QuickFilter.bestRated => l10n.quickBestRated,
+                            QuickFilter.openNow => l10n.quickOpenNow,
+                          },
                           selected: state.isOn(quick),
-                          onPressed: () =>
-                              unawaited(_viewModel.toggleQuick(quick)),
+                          // "Mais perto" is off without the location.
+                          onPressed: state.canUse(quick)
+                              ? () => unawaited(_viewModel.toggleQuick(quick))
+                              : null,
                         ),
                     ],
                   ),
@@ -322,6 +327,18 @@ class _DiscoverContentState extends State<DiscoverContent> {
           ),
         );
       case DiscoverSuccess(:final results, :final selectedPlaceId):
+        // Opened on the map by a link, without the real map (Q11).
+        if (state.layout == DiscoverLayout.map && !state.options.map) {
+          return _centered(
+            HStateView(
+              icon: HoreliaIcons.map,
+              title: l10n.discoverMapUnavailableTitle,
+              message: l10n.discoverMapUnavailableMessage,
+              actionLabel: l10n.discoverMapUnavailableAction,
+              onAction: () => _viewModel.setLayout(DiscoverLayout.list),
+            ),
+          );
+        }
         if (state.layout == DiscoverLayout.map) {
           return DiscoverMap(
             results: results,

@@ -417,4 +417,89 @@ void main() {
       verify(() => viewModel.toggleFavorite('dalia')).called(1);
     });
   });
+
+  group('with the real catalog (spec 004)', () {
+    const real = DiscoverOptions(freeTime: false, map: false);
+
+    DiscoverState realFound({
+      DiscoverLayout layout = DiscoverLayout.list,
+      bool locationKnown = false,
+    }) => DiscoverState.success(
+      query: 'manicure',
+      filters: none,
+      layout: layout,
+      results: twoPlaces.copyWith(locationKnown: locationKnown),
+      selectedPlaceId: 'studio',
+      options: real,
+      locationKnown: locationKnown,
+    );
+
+    testWidgets('no map switch and no "Horário hoje" (Q11, P2)', (
+      tester,
+    ) async {
+      when(() => viewModel.state).thenReturn(realFound(locationKnown: true));
+      await tester.pumpRouted(const DiscoverView());
+
+      expect(find.byType(HSegmentedControl<DiscoverLayout>), findsNothing);
+      expect(find.widgetWithText(HChip, l10n.quickToday), findsNothing);
+      expect(find.widgetWithText(HChip, l10n.quickOpenNow), findsOneWidget);
+    });
+
+    testWidgets('without the location "Mais perto" is off (Q10a)', (
+      tester,
+    ) async {
+      when(() => viewModel.state).thenReturn(realFound());
+      await tester.pumpRouted(const DiscoverView());
+
+      final nearest = tester.widget<HChip>(
+        find.widgetWithText(HChip, l10n.quickNearest),
+      );
+      expect(nearest.onPressed, isNull);
+      await tester.tap(
+        find.widgetWithText(HChip, l10n.quickNearest),
+        warnIfMissed: false,
+      );
+      verifyNever(() => viewModel.toggleQuick(QuickFilter.nearest));
+    });
+
+    testWidgets('opened on the map by a link, a calm way back to the list', (
+      tester,
+    ) async {
+      when(() => viewModel.state)
+          .thenReturn(realFound(layout: DiscoverLayout.map));
+      when(() => viewModel.setLayout(any())).thenReturn(null);
+      await tester.pumpRouted(const DiscoverView());
+
+      expect(find.byType(DiscoverMap), findsNothing);
+      expect(find.text(l10n.discoverMapUnavailableTitle), findsOneWidget);
+      await tester.tap(find.text(l10n.discoverMapUnavailableAction));
+      verify(() => viewModel.setLayout(DiscoverLayout.list)).called(1);
+    });
+
+    testWidgets('cards without distance show the types of service', (
+      tester,
+    ) async {
+      when(() => viewModel.state).thenReturn(
+        DiscoverState.success(
+          query: 'manicure',
+          filters: none,
+          layout: DiscoverLayout.list,
+          results: twoPlaces.copyWith(
+            locationKnown: false,
+            places: [
+              for (final place in twoPlaces.places)
+                place.copyWith(distanceMeters: null, rating: null),
+            ],
+          ),
+          selectedPlaceId: 'studio',
+          options: real,
+          locationKnown: false,
+        ),
+      );
+      await tester.pumpRouted(const DiscoverView());
+
+      expect(find.textContaining(' m'), findsNothing);
+      expect(find.textContaining('km'), findsNothing);
+    });
+  });
 }

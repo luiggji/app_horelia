@@ -21,6 +21,11 @@ abstract class SearchResults with _$SearchResults {
 
     /// Other searches with results, offered when this one has none.
     @Default(<String>[]) List<String> alternatives,
+
+    /// Whether the search knew where the client is. Without it, the
+    /// distances are not shown, and "Mais perto" and "Distância de você"
+    /// are off (Q10a).
+    @Default(true) bool locationKnown,
   }) = _SearchResults;
 }
 
