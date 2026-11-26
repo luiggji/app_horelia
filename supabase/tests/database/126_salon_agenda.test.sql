@@ -223,11 +223,13 @@ select is(
   'completed',
   'the owner corrects no show to completed within 7 days'
 );
+-- Both changes happen in this one transaction, with the same moment, so
+-- their order is not checked here (each call of the app has its own).
 select is(
-  (select jsonb_agg(h ->> 'to_status' order by h ->> 'at') from jsonb_array_elements(
+  (select jsonb_agg(h ->> 'action' || ':' || (h ->> 'to_status') order by h ->> 'action') from jsonb_array_elements(
      private.salon_appointment_at(pg_temp.v('ap_jul')::uuid, pg_temp.at('15:00', 3)) -> 'history') as h
    where h ->> 'action' in ('appointment.no_show', 'appointment.corrected')),
-  '["no_show", "completed"]'::jsonb,
+  '["appointment.corrected:completed", "appointment.no_show:no_show"]'::jsonb,
   'the history of the time shows each change'
 );
 

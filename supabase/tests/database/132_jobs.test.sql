@@ -96,7 +96,7 @@ select n.id, row_number() over (order by n.id) as k from public.notifications n 
 update public.notifications n set status = 'delivered', delivered_at = now() - interval '100 days',
   read_at = case when o.k = 1 then now() - interval '91 days' when o.k = 3 then now() - interval '10 days' end
 from old_notices o where o.id = n.id and o.k in (1, 3);
-update public.notifications n set status = 'cancelled' from old_notices o where o.id = n.id and o.k = 2;
+update public.notifications n set status = 'cancelled', delivered_at = null, read_at = null from old_notices o where o.id = n.id and o.k = 2;
 -- updated_at is set by its trigger; the cancelled one is made old by hand.
 alter table public.notifications disable trigger user;
 update public.notifications n set updated_at = now() - interval '91 days' from old_notices o where o.id = n.id and o.k = 2;
