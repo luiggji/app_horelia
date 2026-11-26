@@ -3,7 +3,7 @@
 -- functions (M6) and the rounds of openings (M9) add their cases below.
 begin;
 
-select plan(37);
+select plan(38);
 
 select tests.create_user('dona@espera.test', 'Dona Espera', '12700000-0000-4000-8000-000000000001');
 select tests.create_client('maria@espera.test', 'Maria Espera', '+5543990000021', '12700000-0000-4000-8000-000000000002');
@@ -86,9 +86,16 @@ select results_eq(
 );
 select lives_ok(
   format('select public.join_waitlist(%L, %L, %L, %L)', '127a0000-0000-4000-8000-00000000000a',
-    jsonb_build_array(jsonb_build_object('service_id', tests.ref('127a0000-0000-4000-8000-00000000000a', 'escova'))),
+    jsonb_build_array(jsonb_build_object('service_id', tests.ref('127a0000-0000-4000-8000-00000000000a', 'escova'),
+      'extra', repeat('x', 1000))),
     array[tests.agenda_day(2)], '{evening}'),
   'joining the same day again changes the request'
+);
+select is(
+  (select jsonb_agg(k order by k) from public.waitlist_entries w, jsonb_object_keys(w.lines -> 0) as k
+   where w.client_profile_id = '12700000-0000-4000-8000-000000000002' and w.local_date = tests.agenda_day(2) and w.status = 'active'),
+  '["addon_ids", "service_id", "staff_member_id", "variant_id"]'::jsonb,
+  'the request is stored as resolved, never with what else was sent'
 );
 select is(
   (select count(*)::int from public.waitlist_entries

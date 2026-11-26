@@ -979,6 +979,7 @@ declare
   v_periods public.day_period[];
   v_ids uuid[] := '{}'::uuid[];
   v_id uuid;
+  v_lines jsonb;
 begin
   perform private.require_complete_profile(v_uid);
   v_tz := private.assert_bookable_establishment(p_establishment_id);
@@ -986,7 +987,13 @@ begin
   if v_periods is null then
     raise exception 'waitlist_periods_required';
   end if;
-  perform private.resolve_booking_lines(p_establishment_id, p_lines);
+  -- Stored as resolved, never as sent: only the four keys of p_lines.
+  select jsonb_agg(jsonb_build_object(
+      'service_id', l.service_id, 'variant_id', l.variant_id,
+      'addon_ids', to_jsonb(l.addon_ids), 'staff_member_id', l.staff_member_id
+    ) order by l."position")
+  into v_lines
+  from private.resolve_booking_lines(p_establishment_id, p_lines) as l;
 
   v_today := private.local_date(p_now, v_tz);
   select r.horizon_days into v_horizon from public.establishment_booking_rules r where r.establishment_id = p_establishment_id;
@@ -1007,12 +1014,12 @@ begin
   -- One entry per day; the same day again changes the request (idempotent).
   foreach v_day in array (select array_agg(distinct d order by d) from unnest(p_dates) as d) loop
     update public.waitlist_entries
-    set lines = p_lines, periods = v_periods
+    set lines = v_lines, periods = v_periods
     where client_profile_id = v_uid and establishment_id = p_establishment_id and local_date = v_day and status = 'active'
     returning id into v_id;
     if v_id is null then
       insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
-      values (p_establishment_id, v_uid, v_day, v_periods, p_lines)
+      values (p_establishment_id, v_uid, v_day, v_periods, v_lines)
       returning id into v_id;
     end if;
     v_ids := v_ids || v_id;
