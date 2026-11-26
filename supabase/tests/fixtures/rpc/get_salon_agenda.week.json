@@ -222,21 +222,21 @@
             },
             "status": "attendance_confirmed",
             "ends_at": "2026-11-27T14:00:00+00:00",
-            "item_id": "b61cccb3-5f10-4990-8ff0-1d75be3c94ad",
+            "item_id": "16771521-ae43-4f98-b9d3-ad899277ec23",
             "starts_at": "2026-11-27T13:00:00+00:00",
             "attendance": "confirmed",
             "addon_names": [
             ],
             "service_name": "Corte feminino",
             "variant_name": null,
-            "appointment_id": "8651ea46-8ea9-4cff-abca-ef1cde8e0c49",
+            "appointment_id": "101e0806-fe75-4fa8-85db-0b84e9efb28d",
             "staff_member_id": "5eed0004-0000-4000-8000-00000000f101"
         },
         {
             "type": "buffer",
             "ends_at": "2026-11-27T14:10:00+00:00",
             "starts_at": "2026-11-27T14:00:00+00:00",
-            "appointment_id": "8651ea46-8ea9-4cff-abca-ef1cde8e0c49",
+            "appointment_id": "101e0806-fe75-4fa8-85db-0b84e9efb28d",
             "staff_member_id": "5eed0004-0000-4000-8000-00000000f101"
         },
         {
@@ -250,14 +250,14 @@
             },
             "status": "cancelled_by_client",
             "ends_at": "2026-12-02T13:00:00+00:00",
-            "item_id": "3a38175c-3b59-443a-a701-9c2c43a1030a",
+            "item_id": "f5832ba3-1628-48b8-8c7e-01fea9cbc9f4",
             "starts_at": "2026-12-02T12:00:00+00:00",
             "attendance": "not_requested",
             "addon_names": [
             ],
             "service_name": "Corte feminino",
             "variant_name": null,
-            "appointment_id": "8c0dec8d-4816-4856-aac3-20a52b8e7859",
+            "appointment_id": "1097d3be-41cc-4378-8f4a-cd99e1e626d4",
             "staff_member_id": "5eed0004-0000-4000-8000-00000000f101"
         }
     ],

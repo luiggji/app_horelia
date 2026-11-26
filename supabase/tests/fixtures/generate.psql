@@ -164,6 +164,15 @@ select jsonb_pretty(pg_temp.refusal(format('select public.book_appointment(%L, %
   (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_available_slots(pg_temp.v('other_salon')::uuid,
      jsonb_build_array(jsonb_build_object('service_id', pg_temp.v('other_service'))), pg_temp.v('day')::date), '$.slots') as s
    where jsonb_array_length(s) > 0 limit 1), gen_random_uuid())));
+\o :out/book_appointment.refusal.invalid_request.json
+select jsonb_pretty(pg_temp.refusal(format(
+  'select public.book_appointment(p_establishment_id => %L, p_lines => %L, p_starts_at => %L, p_request_id => %L, p_waitlist_entry_id => %L)',
+  pg_temp.v('salon'), pg_temp.lines(),
+  (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.lines(),
+     pg_temp.v('day')::date + 2), '$.slots') as s where jsonb_array_length(s) > 0),
+  gen_random_uuid(),
+  (select w.id from public.waitlist_entries w where w.client_profile_id = pg_temp.v('client')::uuid and w.status = 'active'
+     and w.local_date = pg_temp.v('day')::date + 1))));
 \o :out/get_available_slots.refusal.invalid_period.json
 select jsonb_pretty(pg_temp.refusal(format('select public.get_available_slots(%L, %L, null)', pg_temp.v('salon'), pg_temp.lines())));
 \o

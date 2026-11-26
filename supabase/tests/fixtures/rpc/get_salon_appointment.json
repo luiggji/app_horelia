@@ -1,7 +1,7 @@
 {
     "items": [
         {
-            "id": "3a38175c-3b59-443a-a701-9c2c43a1030a",
+            "id": "f5832ba3-1628-48b8-8c7e-01fea9cbc9f4",
             "ends_at": "2026-12-02T13:00:00+00:00",
             "starts_at": "2026-12-02T12:00:00+00:00",
             "addon_names": [
@@ -21,7 +21,7 @@
     },
     "history": [
         {
-            "at": "2026-11-26T20:10:46.323433+00:00",
+            "at": "2026-11-26T20:36:20.431228+00:00",
             "late": false,
             "action": "appointment.booked",
             "reason": null,
@@ -31,7 +31,7 @@
             "from_status": null
         },
         {
-            "at": "2026-11-26T20:10:47.366316+00:00",
+            "at": "2026-11-26T20:36:21.378925+00:00",
             "late": false,
             "action": "appointment.reminder_changed",
             "reason": null,
@@ -41,7 +41,7 @@
             "from_status": null
         },
         {
-            "at": "2026-11-26T20:10:47.366316+00:00",
+            "at": "2026-11-26T20:36:21.378925+00:00",
             "late": false,
             "action": "appointment.rescheduled",
             "reason": null,
@@ -51,7 +51,7 @@
             "from_status": "confirmed"
         },
         {
-            "at": "2026-11-26T20:10:47.366316+00:00",
+            "at": "2026-11-26T20:36:21.378925+00:00",
             "late": false,
             "action": "appointment.cancelled_by_client",
             "reason": null,
@@ -62,7 +62,7 @@
         }
     ],
     "appointment": {
-        "id": "8c0dec8d-4816-4856-aac3-20a52b8e7859",
+        "id": "1097d3be-41cc-4378-8f4a-cd99e1e626d4",
         "note": "Recado de teste",
         "flags": [
         ],
