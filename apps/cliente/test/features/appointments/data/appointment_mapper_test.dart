@@ -1,0 +1,157 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/appointments/data/mappers/appointment_mapper.dart';
+import 'package:horelia_cliente/features/appointments/data/models/appointment_dto.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_core/horelia_core.dart';
+
+import '../../../helpers/fake_agenda.dart';
+
+void main() {
+  String media(String path) => 'https://media.test/$path';
+
+  Appointment read(Map<String, Object?> json) =>
+      AppointmentMapper.toAppointment(
+        AppointmentDto.read(json),
+        mediaUrl: media,
+      );
+
+  test('reads an appointment in the zone the answer brings', () {
+    final appointment = read(
+      appointmentJson(variantName: 'Longo', reminderLead: 'hours_2'),
+    );
+
+    expect(appointment.id, 'a1');
+    expect(appointment.start.zone.name, 'America/Sao_Paulo');
+    expect(appointment.start.hour, 15);
+    expect(appointment.end.minute, 45);
+    expect(appointment.freeCancelUntil.utc, DateTime.utc(2026, 11, 12, 18));
+    expect(appointment.cancelNoticeHours, 24);
+    expect(appointment.total, const Money.fromCents(8000));
+    expect(appointment.reminder, ReminderLead.hours2);
+    expect(appointment.place.accentColor, 0xFF5E7A64);
+    expect(appointment.place.logoRef, 'https://media.test/p1/logo.jpg');
+    expect(appointment.place.whatsapp, '5543999990101');
+    expect(appointment.placeAcceptsBookings, isTrue);
+    expect(appointment.services.single.name, 'Escova · Longo');
+    expect(appointment.services.single.professionalId, 's1');
+    expect(appointment.services.single.price, const Money.fromCents(8000));
+  });
+
+  test('reads every situation of the client', () {
+    const statuses = {
+      'confirmed': AppointmentStatus.confirmed,
+      'attendance_confirmed': AppointmentStatus.attendanceConfirmed,
+      'awaiting_close': AppointmentStatus.awaitingClose,
+      'completed': AppointmentStatus.completed,
+      'no_show': AppointmentStatus.noShow,
+      'cancelled_by_client': AppointmentStatus.cancelledByClient,
+      'cancelled_by_establishment': AppointmentStatus.cancelledByEstablishment,
+    };
+    for (final MapEntry(:key, :value) in statuses.entries) {
+      expect(read(appointmentJson(status: key)).status, value, reason: key);
+    }
+    expect(
+      () => read(appointmentJson(status: 'approved')),
+      throwsFormatException,
+    );
+  });
+
+  test('a suspended place keeps it, without moving it', () {
+    final appointment = read(appointmentJson(acceptsBookings: false));
+
+    expect(appointment.placeAcceptsBookings, isFalse);
+    expect(appointment.canReschedule(DateTime.utc(2026, 11, 10)), isFalse);
+  });
+
+  test('an unknown zone breaks the contract', () {
+    expect(
+      () => read(appointmentJson(timezone: 'Mars/Olympus')),
+      throwsFormatException,
+    );
+  });
+
+  test('a color that is not one falls back to the Framboesa', () {
+    expect(AppointmentMapper.accent(null), AppointmentMapper.defaultAccent);
+    expect(AppointmentMapper.accent('red'), AppointmentMapper.defaultAccent);
+    expect(AppointmentMapper.accent('#b63b64'), 0xFFB63B64);
+    expect(AppointmentMapper.whatsapp(null), isNull);
+    expect(AppointmentMapper.whatsapp('+'), isNull);
+  });
+
+  test('upcoming soonest first, past latest first, with the waitlist', () {
+    final dto = MyAppointmentsDto.read({
+      'appointments': [
+        appointmentJson(id: 'late', startsAt: '2026-11-20T18:00:00Z'),
+        appointmentJson(id: 'soon'),
+      ],
+      'waitlist': [
+        {
+          'id': 'w2',
+          'place_name': 'Studio Bela Flor',
+          'service_name': 'Escova e Manicure',
+          'local_date': '2026-11-21',
+          'periods': ['evening', 'night'],
+          'professional_name': null,
+        },
+        {
+          'id': 'w1',
+          'place_name': 'Studio Bela Flor',
+          'service_name': 'Escova',
+          'local_date': '2026-11-14',
+          'periods': ['morning'],
+          'professional_name': 'Ana Paula',
+          'timezone': 'America/Manaus',
+        },
+      ],
+    });
+
+    final upcoming = AppointmentMapper.toUpcoming(dto, mediaUrl: media);
+    expect([for (final a in upcoming.appointments) a.id], ['soon', 'late']);
+    expect([for (final w in upcoming.waitlist) w.id], ['w1', 'w2']);
+    final first = upcoming.waitlist.first;
+    expect(first.day.zone.name, 'America/Manaus');
+    expect(first.periods, [DayPart.morning]);
+    expect(first.professionalName, 'Ana Paula');
+    // No zone in the answer: São Paulo; an unknown period is left out.
+    expect(upcoming.waitlist.last.day.zone, EstablishmentTimeZone.saoPaulo);
+    expect(upcoming.waitlist.last.periods, [DayPart.evening]);
+
+    final past = AppointmentMapper.toPast(dto, mediaUrl: media);
+    expect([for (final a in past) a.id], ['late', 'soon']);
+  });
+
+  test('writes the values of the enums of the database', () {
+    expect(
+      [
+        for (final lead in ReminderLead.values)
+          AppointmentMapper.reminderLeadParam(lead),
+      ],
+      ['minutes_30', 'hours_2', 'hours_6', 'hours_24'],
+    );
+    for (final lead in ReminderLead.values) {
+      expect(
+        AppointmentMapper.reminderLead(
+          AppointmentMapper.reminderLeadParam(lead),
+        ),
+        lead,
+      );
+    }
+    expect(AppointmentMapper.reminderLead('weekly'), ReminderLead.hours24);
+    expect(
+      [
+        for (final reason in CancelReason.values)
+          AppointmentMapper.cancelReasonParam(reason),
+      ],
+      ['unforeseen', 'changed_mind', 'found_other_time', 'other'],
+    );
+    for (final part in DayPart.values) {
+      expect(
+        AppointmentMapper.dayPart(AppointmentMapper.dayPartParam(part)),
+        part,
+      );
+    }
+  });
+}
