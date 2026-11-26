@@ -115,4 +115,34 @@ void main() {
     act: (viewModel) => viewModel.save(),
     expect: () => const <ReminderState>[],
   );
+
+  blocTest<ReminderViewModel, ReminderState>(
+    'one that is over or was cancelled has no reminder (rule 15)',
+    build: () => build(known: cancelled),
+    act: (viewModel) => viewModel.load(),
+    verify: (viewModel) => expect(
+      ((viewModel.state as ReminderFailure).failure as ConflictFailure).code,
+      AppointmentConflicts.invalidStatus,
+    ),
+  );
+
+  blocTest<ReminderViewModel, ReminderState>(
+    'cancelled while she chose ends the sheet',
+    setUp: () =>
+        when(() => appointments.setReminder(friday.id, ReminderLead.hours24))
+            .thenAnswer(
+              (_) async => Failure(
+                ConflictFailure(
+                  code: AppointmentConflicts.invalidStatus,
+                  cause: Exception('cancelled'),
+                ),
+              ),
+            ),
+    build: () => build(known: friday),
+    act: (viewModel) async {
+      await viewModel.load();
+      await viewModel.save();
+    },
+    verify: (viewModel) => expect(viewModel.state, isA<ReminderFailure>()),
+  );
 }

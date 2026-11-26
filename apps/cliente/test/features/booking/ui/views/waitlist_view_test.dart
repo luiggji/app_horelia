@@ -10,6 +10,7 @@ import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_state.d
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -145,6 +146,58 @@ void main() {
       ]) {
         expect(waitlistRouteOf(draft, november(14)).professional, isNull);
       }
+    });
+  });
+
+  group('refusals of the agenda (spec 005)', () {
+    testWidgets('a sign-up still to finish goes to it over the list', (
+      tester,
+    ) async {
+      when(() => viewModel.join())
+          .thenAnswer((_) async => WaitlistJoin.needsProfile);
+      await open(tester);
+
+      await tester.ensureVisible(find.text(l10n.waitlistJoin));
+      await tester.tap(find.text(l10n.waitlistJoin));
+      await tester.pumpAndSettle();
+
+      expect(routeShown('sign-up'), findsOneWidget);
+    });
+
+    testWidgets('a day that closed says so', (tester) async {
+      show(
+        waitlistOfSaturday.copyWith(
+          failure: const ConflictFailure(
+            code: ConflictCodes.waitlistDateInvalid,
+          ),
+        ),
+      );
+      await open(tester);
+      final notice = find.textContaining(
+        l10n.waitlistDayInvalidLead,
+        findRichText: true,
+      );
+      await tester.scrollUntilVisible(notice, 200);
+
+      expect(notice, findsOneWidget);
+    });
+
+    testWidgets('a place that stopped taking bookings says so', (tester) async {
+      show(
+        waitlistOfSaturday.copyWith(
+          failure: const ConflictFailure(
+            code: ConflictCodes.establishmentUnavailable,
+          ),
+        ),
+      );
+      await open(tester);
+      final notice = find.textContaining(
+        l10n.waitlistPlaceUnavailableLead,
+        findRichText: true,
+      );
+      await tester.scrollUntilVisible(notice, 200);
+
+      expect(notice, findsOneWidget);
     });
   });
 }

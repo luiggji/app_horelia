@@ -188,6 +188,11 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
       case Failure(failure: UnauthenticatedFailure()):
         emit(current.copyWith(submitting: false));
         return WaitlistJoin.needsSignIn;
+      case Failure(
+        failure: ConflictFailure(code: ConflictCodes.profileIncomplete),
+      ):
+        emit(current.copyWith(submitting: false));
+        return WaitlistJoin.needsProfile;
       case Failure(:final failure):
         emit(current.copyWith(submitting: false, failure: failure));
         return WaitlistJoin.failed;

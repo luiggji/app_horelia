@@ -3143,5 +3143,29 @@
   "cancelNotPossibleMessage": "Ele já começou, já passou ou foi cancelado. Veja como ele está agora.",
   "@cancelNotPossibleMessage": {
     "description": "Spec 005 (invalid_appointment_status)."
+  },
+  "waitlistDayInvalidLead": "Um dos dias não está mais aberto.",
+  "@waitlistDayInvalidLead": {
+    "description": "Spec 005 (waitlist_date_invalid): um dia já passou, saiu do horizonte ou o salão fechou."
+  },
+  "waitlistDayInvalidMessage": "Desmarque esse dia ou escolha outro e tente de novo.",
+  "@waitlistDayInvalidMessage": {
+    "description": "Spec 005 (waitlist_date_invalid)."
+  },
+  "waitlistPlaceUnavailableLead": "Esse salão não está recebendo agendamentos.",
+  "@waitlistPlaceUnavailableLead": {
+    "description": "Spec 005 (establishment_unavailable) na lista de espera."
+  },
+  "waitlistPlaceUnavailableMessage": "Agora não dá para entrar na lista de espera dele.",
+  "@waitlistPlaceUnavailableMessage": {
+    "description": "Spec 005 (establishment_unavailable) na lista de espera."
+  },
+  "reminderNotPossibleTitle": "Esse horário não tem mais lembrete",
+  "@reminderNotPossibleTitle": {
+    "description": "Spec 005 (regra 15): lembrete aberto por link de um horário que já passou, começou ou foi cancelado."
+  },
+  "reminderNotPossibleMessage": "Ele já passou ou foi cancelado. Veja como ele está agora.",
+  "@reminderNotPossibleMessage": {
+    "description": "Spec 005 (regra 15)."
   }
 }

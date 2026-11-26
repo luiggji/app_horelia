@@ -70,9 +70,18 @@ class WaitlistContent extends StatelessWidget {
 
   Future<void> _join(BuildContext context) async {
     final outcome = await context.read<WaitlistViewModel>().join();
-    if (!context.mounted || outcome != WaitlistJoin.needsSignIn) return;
-    // A guest signs in over this screen and comes back to it as she left it.
-    unawaited(const SignInRoute().push<void>(context));
+    if (!context.mounted) return;
+    switch (outcome) {
+      case WaitlistJoin.needsSignIn:
+        // A guest signs in over this screen and comes back to it as she
+        // left it.
+        unawaited(const SignInRoute().push<void>(context));
+      case WaitlistJoin.needsProfile:
+        // The same for a sign-up still to finish.
+        unawaited(const SignUpRoute().push<void>(context));
+      case WaitlistJoin.done || WaitlistJoin.failed || WaitlistJoin.ignored:
+        break;
+    }
   }
 
   @override
@@ -364,12 +373,27 @@ class _Form extends StatelessWidget {
         ),
         if (failure != null) ...[
           const SizedBox(height: HoreliaSpacing.s12),
-          actionFailureNotice(
-            l10n,
-            failure,
-            lead: l10n.waitlistJoinFailedLead,
-            message: l10n.appointmentTryAgainSoon,
-          ),
+          switch (failure) {
+            ConflictFailure(code: ConflictCodes.waitlistDateInvalid) => HAlert(
+              tone: HAlertTone.warning,
+              lead: l10n.waitlistDayInvalidLead,
+              message: l10n.waitlistDayInvalidMessage,
+              announce: true,
+            ),
+            ConflictFailure(code: ConflictCodes.establishmentUnavailable) =>
+              HAlert(
+                tone: HAlertTone.warning,
+                lead: l10n.waitlistPlaceUnavailableLead,
+                message: l10n.waitlistPlaceUnavailableMessage,
+                announce: true,
+              ),
+            _ => actionFailureNotice(
+              l10n,
+              failure,
+              lead: l10n.waitlistJoinFailedLead,
+              message: l10n.appointmentTryAgainSoon,
+            ),
+          },
         ],
       ],
     );

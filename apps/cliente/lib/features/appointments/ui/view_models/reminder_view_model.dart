@@ -15,24 +15,34 @@ class ReminderViewModel extends Cubit<ReminderState> {
   final String _id;
   final Appointment? _known;
 
-  /// Shows the appointment the screen before already had, or loads it.
+  static const ConflictFailure _notToCome = ConflictFailure(
+    code: AppointmentConflicts.invalidStatus,
+  );
+
+  /// Shows the appointment the screen before already had, or loads it. One
+  /// that is over or was cancelled (a link can name any) has no reminder
+  /// (flow rule 15).
   Future<void> load() async {
     final known = _known;
     if (known != null) {
-      emit(ReminderState.success(appointment: known, lead: known.reminder));
+      emit(_choosing(known));
       return;
     }
     emit(const ReminderState.loading());
     final result = await _appointments.get(_id);
     if (isClosed) return;
     emit(switch (result) {
-      Success(:final value) => ReminderState.success(
-        appointment: value,
-        lead: value.reminder,
-      ),
+      Success(:final value) => _choosing(value),
       Failure(:final failure) => ReminderState.failure(failure),
     });
   }
+
+  ReminderState _choosing(Appointment appointment) => appointment.isUpcoming
+      ? ReminderState.success(
+          appointment: appointment,
+          lead: appointment.reminder,
+        )
+      : const ReminderState.failure(_notToCome);
 
   /// Picks when to be reminded.
   void select(ReminderLead lead) {
@@ -50,6 +60,10 @@ class ReminderViewModel extends Cubit<ReminderState> {
     if (isClosed) return;
     emit(switch (result) {
       Success(:final value) => ReminderState.done(appointment: value),
+      // It started or was cancelled while she chose.
+      Failure(:final ConflictFailure failure)
+          when failure.code == AppointmentConflicts.invalidStatus =>
+        ReminderState.failure(failure),
       Failure(:final failure) => before.copyWith(failure: failure),
     });
   }

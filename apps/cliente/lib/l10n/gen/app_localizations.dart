@@ -3861,6 +3861,42 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ele já começou, já passou ou foi cancelado. Veja como ele está agora.'**
   String get cancelNotPossibleMessage;
+
+  /// Spec 005 (waitlist_date_invalid): um dia já passou, saiu do horizonte ou o salão fechou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um dos dias não está mais aberto.'**
+  String get waitlistDayInvalidLead;
+
+  /// Spec 005 (waitlist_date_invalid).
+  ///
+  /// In pt, this message translates to:
+  /// **'Desmarque esse dia ou escolha outro e tente de novo.'**
+  String get waitlistDayInvalidMessage;
+
+  /// Spec 005 (establishment_unavailable) na lista de espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse salão não está recebendo agendamentos.'**
+  String get waitlistPlaceUnavailableLead;
+
+  /// Spec 005 (establishment_unavailable) na lista de espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não dá para entrar na lista de espera dele.'**
+  String get waitlistPlaceUnavailableMessage;
+
+  /// Spec 005 (regra 15): lembrete aberto por link de um horário que já passou, começou ou foi cancelado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse horário não tem mais lembrete'**
+  String get reminderNotPossibleTitle;
+
+  /// Spec 005 (regra 15).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele já passou ou foi cancelado. Veja como ele está agora.'**
+  String get reminderNotPossibleMessage;
 }
 
 class _AppLocalizationsDelegate

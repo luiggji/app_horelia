@@ -2550,4 +2550,26 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get cancelNotPossibleMessage =>
       'Ele já começou, já passou ou foi cancelado. Veja como ele está agora.';
+
+  @override
+  String get waitlistDayInvalidLead => 'Um dos dias não está mais aberto.';
+
+  @override
+  String get waitlistDayInvalidMessage =>
+      'Desmarque esse dia ou escolha outro e tente de novo.';
+
+  @override
+  String get waitlistPlaceUnavailableLead =>
+      'Esse salão não está recebendo agendamentos.';
+
+  @override
+  String get waitlistPlaceUnavailableMessage =>
+      'Agora não dá para entrar na lista de espera dele.';
+
+  @override
+  String get reminderNotPossibleTitle => 'Esse horário não tem mais lembrete';
+
+  @override
+  String get reminderNotPossibleMessage =>
+      'Ele já passou ou foi cancelado. Veja como ele está agora.';
 }

@@ -352,4 +352,38 @@ void main() {
     expect: () => const <WaitlistState>[],
     verify: (_) => verifyNever(() => booking.joinWaitlist(any())),
   );
+
+  blocTest<WaitlistViewModel, WaitlistState>(
+    'tells the screen to finish the sign-up and keeps the choices',
+    setUp: () => answerJoin(
+      const Failure(ConflictFailure(code: ConflictCodes.profileIncomplete)),
+    ),
+    build: build,
+    seed: () => waitlistOfSaturday,
+    act: (viewModel) async =>
+        expect(await viewModel.join(), WaitlistJoin.needsProfile),
+    expect: () => [
+      waitlistOfSaturday.copyWith(submitting: true),
+      waitlistOfSaturday,
+    ],
+  );
+
+  blocTest<WaitlistViewModel, WaitlistState>(
+    'a day the place no longer opens stays on screen with the choices',
+    setUp: () => answerJoin(
+      const Failure(ConflictFailure(code: ConflictCodes.waitlistDateInvalid)),
+    ),
+    build: build,
+    seed: () => waitlistOfSaturday,
+    act: (viewModel) async =>
+        expect(await viewModel.join(), WaitlistJoin.failed),
+    verify: (viewModel) {
+      final state = viewModel.state as WaitlistReady;
+      expect(state.days, waitlistOfSaturday.days);
+      expect(
+        (state.failure! as ConflictFailure).code,
+        ConflictCodes.waitlistDateInvalid,
+      );
+    },
+  );
 }

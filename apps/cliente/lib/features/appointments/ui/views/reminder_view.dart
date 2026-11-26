@@ -10,6 +10,7 @@ import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/content_skeleton.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
@@ -100,6 +101,33 @@ class ReminderContent extends StatelessWidget {
     AppLocalizations l10n,
     AppFailure failure,
   ) {
+    // Over, cancelled or not hers: nothing to remind, and trying again would
+    // not change it (flow rule 15).
+    final gone = failure is NotFoundFailure;
+    final notToCome =
+        failure is ConflictFailure &&
+        failure.code == AppointmentConflicts.invalidStatus;
+    if (gone || notToCome) {
+      return HBottomSheet(
+        title: gone
+            ? l10n.appointmentNotFoundTitle
+            : l10n.reminderNotPossibleTitle,
+        message: gone
+            ? l10n.appointmentNotFoundMessage
+            : l10n.reminderNotPossibleMessage,
+        children: [
+          const SizedBox(height: HoreliaSpacing.s24),
+          HButton.primary(
+            label: gone
+                ? l10n.appointmentsSeeMine
+                : l10n.rescheduleSeeAppointment,
+            onPressed: gone
+                ? () => const AppointmentsRoute().go(context)
+                : () => _close(context),
+          ),
+        ],
+      );
+    }
     // Without an account no retry would work: the way on is to sign in.
     final guest = failure is UnauthenticatedFailure;
     final message = failureMessage(l10n, failure);

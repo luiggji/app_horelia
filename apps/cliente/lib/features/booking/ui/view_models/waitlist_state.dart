@@ -13,6 +13,9 @@ enum WaitlistJoin {
   /// She is a guest: sign in and come back.
   needsSignIn,
 
+  /// Her sign-up is not complete: finish it and come back.
+  needsProfile,
+
   /// It did not work: the state carries why.
   failed,
 
