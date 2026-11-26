@@ -89,6 +89,7 @@ docs/research/appbarber/
 ├── 03-tecnologia.md                           # framework, SDKs, permissões, deep links (feito)
 ├── 04-feature-map.md                          # feature AppBarber → decisão Horélia (atualizado com o Android)
 ├── 05-medidas.md                              # medidas em dp × ADR-0018 (feito)
+├── 06-rea-para-horelia.md                     # o que o estudo muda nas specs e no backlog (feito)
 └── roteiro-android-bluestacks.md              # como repetir a rodada Android
 ```
 
