@@ -30,8 +30,12 @@ stable
 security definer
 set search_path = ''
 as $$
+  -- With the time zone of the salon, to read the next free time (FR-066).
   select private.place_summary_without_agenda(p_establishment_id, p_ref, p_known, p_counting, p_min_price, p_niches)
-    || jsonb_build_object('next_free_slot', private.next_free_slot_for_establishment(p_establishment_id, now()));
+    || jsonb_build_object(
+      'next_free_slot', private.next_free_slot_for_establishment(p_establishment_id, now()),
+      'timezone', (select e.timezone from public.establishments e where e.id = p_establishment_id)
+    );
 $$;
 
 alter function private.public_staff_json(uuid) rename to public_staff_json_without_agenda;
@@ -44,7 +48,14 @@ security definer
 set search_path = ''
 as $$
   select private.public_staff_json_without_agenda(p_staff_member_id)
-    || jsonb_build_object('next_free_slot', private.next_free_slot_for_staff(p_staff_member_id, now()));
+    || jsonb_build_object(
+      'next_free_slot', private.next_free_slot_for_staff(p_staff_member_id, now()),
+      'timezone', (
+        select e.timezone from public.staff_members s
+        join public.establishments e on e.id = s.establishment_id
+        where s.id = p_staff_member_id
+      )
+    );
 $$;
 
 -- ---------------------------------------------------------------------------

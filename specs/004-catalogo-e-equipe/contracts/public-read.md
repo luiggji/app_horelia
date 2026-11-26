@@ -34,6 +34,10 @@ da spec 001.
   seja maior; sem vaga nesse prazo, volta nulo. Com `p_when` `today` ou `tomorrow`, a busca
   procura a vaga só nos salões que os filtros baratos mantêm (listado, `p_place_ids`, vai até
   a cliente, acessível, distância e área).
+- Spec 005, 26/11/2026: todo objeto com `next_free_slot` traz também `timezone`, o fuso IANA
+  do salão (cartão do lugar em busca, Início, favoritos e sugestões; profissional em
+  `list_public_team` e `get_public_staff_member`; `get_public_place` já tinha). O app lê o
+  instante nesse fuso, nunca supõe São Paulo.
 
 ## Formas que se repetem
 

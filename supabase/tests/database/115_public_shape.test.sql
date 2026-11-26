@@ -5,7 +5,7 @@
 -- the reads.
 begin;
 
-select plan(17);
+select plan(18);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '1f100000-0000-4000-8000-0000000000a1');
 select tests.create_establishment('1f100000-0000-4000-8000-0000000000a1', 'Studio Forma', 'studio', '1f100000-0000-4000-8000-0000000000e1');
@@ -68,7 +68,9 @@ select is(
   tests.sorted115(array[
     'id', 'slug', 'name', 'kind', 'district', 'city', 'state', 'latitude', 'longitude',
     'distance_meters', 'cover', 'accent_color', 'initials', 'niche_codes', 'niche_names',
-    'min_price_cents', 'goes_to_client', 'rating', 'review_count', 'next_free_slot'
+    'min_price_cents', 'goes_to_client', 'rating', 'review_count', 'next_free_slot',
+    -- Spec 005 (M13): the time zone of the salon, beside the next free time.
+    'timezone'
   ]),
   'place_summary'
 );
@@ -142,7 +144,7 @@ select is(
   tests.keys115(public.list_public_team('1f100000-0000-4000-8000-0000000000e1') -> 0),
   tests.sorted115(array[
     'id', 'establishment_id', 'display_name', 'role_short', 'role_long', 'bio', 'photo',
-    'service_ids', 'portfolio', 'next_free_slot'
+    'service_ids', 'portfolio', 'next_free_slot', 'timezone'
   ]),
   'list_public_team: professional'
 );
@@ -155,9 +157,20 @@ select is(
   tests.keys115(public.get_public_staff_member((public.list_public_team('1f100000-0000-4000-8000-0000000000e1') -> 0 ->> 'id')::uuid)),
   tests.sorted115(array[
     'id', 'establishment_id', 'display_name', 'role_short', 'role_long', 'bio', 'photo',
-    'service_ids', 'portfolio', 'next_free_slot', 'establishment_slug'
+    'service_ids', 'portfolio', 'next_free_slot', 'timezone', 'establishment_slug'
   ]),
   'get_public_staff_member'
+);
+select is(
+  array[
+    public.search_public_places('forma') -> 'places' -> 0 ->> 'timezone',
+    public.list_public_team('1f100000-0000-4000-8000-0000000000e1') -> 0 ->> 'timezone'
+  ],
+  array[
+    public.get_public_place(public.search_public_places('forma') -> 'places' -> 0 ->> 'slug') ->> 'timezone',
+    public.get_public_place('studio-forma') ->> 'timezone'
+  ],
+  'the time zone beside the next free time is the one of the salon (spec 005, FR-066)'
 );
 select is(
   tests.keys115(public.list_public_taxonomy() -> 0) || tests.keys115(public.list_public_taxonomy() -> 0 -> 'types' -> 0),

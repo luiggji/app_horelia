@@ -323,7 +323,7 @@ timezone, periods, place_name, service_name, professional_name }`.
 | `get_notification_preferences() returns jsonb` | authenticated | `{ reminder_lead }` |
 | `save_notification_preferences(p_reminder_lead public.reminder_lead) returns jsonb` | authenticated | `{ reminder_lead }` |
 | `get_notification_channels() returns jsonb` | authenticated | `{ in_app, email, whatsapp, push }` |
-| `get_public_place(p_slug text, p_latitude double precision default null, p_longitude double precision default null) returns jsonb` | anon, authenticated | o da 004 + `free_cancel_hours`, `late_tolerance_minutes`, `accepts_no_preference`; cartões e equipe com `next_free_slot` |
-| `get_public_staff_member(p_staff_member_id uuid) returns jsonb` | anon, authenticated | o da 004 + `next_free_slot` |
-| `search_public_places(…17 parâmetros da 004…) returns jsonb` | anon, authenticated | o da 004; cada cartão com `next_free_slot`; `p_when` aceita `today` e `tomorrow` |
+| `get_public_place(p_slug text, p_latitude double precision default null, p_longitude double precision default null) returns jsonb` | anon, authenticated | o da 004 + `free_cancel_hours`, `late_tolerance_minutes`, `accepts_no_preference`; cartões e equipe com `next_free_slot` e `timezone` |
+| `get_public_staff_member(p_staff_member_id uuid) returns jsonb` | anon, authenticated | o da 004 + `next_free_slot` e `timezone` |
+| `search_public_places(…17 parâmetros da 004…) returns jsonb` | anon, authenticated | o da 004; cada cartão com `next_free_slot` e `timezone`; `p_when` aceita `today` e `tomorrow` |
 | `suggest_public_search(p_query text, p_latitude double precision default null, p_longitude double precision default null) returns jsonb` | anon, authenticated | o da 004 + `places_with_slot_today: [cartão]` (termo recusado: a resposta da 004, sem a chave) |
