@@ -1,7 +1,7 @@
 {
     "items": [
         {
-            "id": "cbe69a73-e044-4098-bbb6-db376e65a231",
+            "id": "b61cccb3-5f10-4990-8ff0-1d75be3c94ad",
             "ends_at": "2026-11-27T14:00:00+00:00",
             "starts_at": "2026-11-27T13:00:00+00:00",
             "addon_names": [
@@ -21,7 +21,7 @@
     },
     "history": [
         {
-            "at": "2026-11-26T20:02:14.234171+00:00",
+            "at": "2026-11-26T20:10:46.323433+00:00",
             "late": false,
             "action": "appointment.booked",
             "reason": null,
@@ -31,7 +31,7 @@
             "from_status": null
         },
         {
-            "at": "2026-11-26T20:02:15.069536+00:00",
+            "at": "2026-11-26T20:10:47.366316+00:00",
             "late": false,
             "action": "appointment.attendance_confirmed",
             "reason": null,
@@ -41,7 +41,7 @@
             "from_status": "confirmed"
         },
         {
-            "at": "2026-11-26T20:02:15.069536+00:00",
+            "at": "2026-11-26T20:10:47.366316+00:00",
             "late": false,
             "action": "appointment.cancelled_by_establishment",
             "reason": "Imprevisto no salão",
@@ -52,7 +52,7 @@
         }
     ],
     "appointment": {
-        "id": "b30cd11d-af5d-4292-adf1-95439c4133cf",
+        "id": "8651ea46-8ea9-4cff-abca-ef1cde8e0c49",
         "note": "Recado de teste",
         "flags": [
         ],
