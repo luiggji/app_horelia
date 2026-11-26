@@ -238,11 +238,17 @@ class _Monogram extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(color: color, width: HoreliaSizes.strokeEmphasis),
         ),
-        child: Text(
-          initialsOf(name),
-          style: HoreliaTextStyles.label.copyWith(
-            fontFamily: HoreliaTextStyles.titleSm.fontFamily,
-            color: faded ? colors.muted : colors.plum,
+        child: Padding(
+          padding: const EdgeInsets.all(HoreliaSpacing.s4),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              initialsOf(name),
+              style: HoreliaTextStyles.label.copyWith(
+                fontFamily: HoreliaTextStyles.titleSm.fontFamily,
+                color: faded ? colors.muted : colors.plum,
+              ),
+            ),
           ),
         ),
       ),

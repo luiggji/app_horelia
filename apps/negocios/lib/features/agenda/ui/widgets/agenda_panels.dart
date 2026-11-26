@@ -314,11 +314,20 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
         const SizedBox(height: HoreliaSpacing.s8),
       ],
       if (actions.canComplete || actions.canMarkNoShow)
-        Row(
+        Flex(
+          // Side by side; one over the other with large text, so the labels
+          // stay whole.
+          direction: HoreliaTextScale.isLarge(context)
+              ? Axis.vertical
+              : Axis.horizontal,
+          crossAxisAlignment: HoreliaTextScale.isLarge(context)
+              ? CrossAxisAlignment.stretch
+              : CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           spacing: HoreliaSpacing.s12,
           children: [
             if (actions.canMarkNoShow)
-              Expanded(
+              _FlexChild(
                 child: HButton.outline(
                   label: l10n.detailNoShow,
                   onPressed: off || busy
@@ -327,7 +336,7 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
                 ),
               ),
             if (actions.canComplete)
-              Expanded(
+              _FlexChild(
                 child: HButton.primary(
                   label: l10n.detailComplete,
                   onPressed: off || busy
@@ -454,9 +463,17 @@ class AppointmentDetailContent extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: ExcludeSemantics(
-                child: Text(
-                  initialsOf(name),
-                  style: HoreliaTextStyles.label.copyWith(color: colors.plum),
+                child: Padding(
+                  padding: const EdgeInsets.all(HoreliaSpacing.s4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      initialsOf(name),
+                      style: HoreliaTextStyles.label.copyWith(
+                        color: colors.plum,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -751,11 +768,17 @@ class _AppointmentSummary extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: ExcludeSemantics(
-              child: Text(
-                initialsOf(name),
-                style: HoreliaTextStyles.caption.copyWith(
-                  color: colors.plum,
-                  fontWeight: FontWeight.w600,
+              child: Padding(
+                padding: const EdgeInsets.all(HoreliaSpacing.s4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    initialsOf(name),
+                    style: HoreliaTextStyles.caption.copyWith(
+                      color: colors.plum,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1456,4 +1479,16 @@ class _BlockDetailPanel extends StatelessWidget {
       },
     );
   }
+}
+
+/// Shares the row between the buttons; in a column (large text) each takes
+/// its own height.
+class _FlexChild extends StatelessWidget {
+  const _FlexChild({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      HoreliaTextScale.isLarge(context) ? child : Expanded(child: child);
 }

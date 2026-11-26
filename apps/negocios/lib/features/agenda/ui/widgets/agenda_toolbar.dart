@@ -34,7 +34,9 @@ class SalonSwitcher extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: HoreliaSpacing.s8,
             children: [
-              HAgendaAvatar(name: name, initials: initialsOf(name), size: 32),
+              // With large text the name takes the room of the monogram.
+              if (!HoreliaTextScale.isLarge(context))
+                HAgendaAvatar(name: name, initials: initialsOf(name), size: 32),
               Flexible(
                 child: Text(
                   name,
@@ -173,6 +175,10 @@ class AgendaToolbar extends StatelessWidget {
             if (week && agenda.unclosed.isNotEmpty)
               Semantics(
                 button: true,
+                label:
+                    '${l10n.unclosedChip(agenda.unclosed.length)}. '
+                    '${l10n.unclosedBannerAction}',
+                excludeSemantics: true,
                 child: InkWell(
                   onTap: onOpenUnclosed,
                   borderRadius: HoreliaRadii.pillRadius,

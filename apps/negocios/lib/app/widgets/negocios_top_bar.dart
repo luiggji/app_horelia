@@ -78,9 +78,13 @@ class NegociosTopBar extends StatelessWidget {
                 ),
                 color: colors.line,
               ),
-            Flexible(child: center!),
+            if (compact) ...[
+              Expanded(child: center!),
+              const SizedBox(width: HoreliaSpacing.s12),
+            ] else
+              Flexible(child: center!),
           ],
-          const Spacer(),
+          if (!compact || center == null) const Spacer(),
           if (trailing != null) ...[
             trailing!,
             const SizedBox(width: HoreliaSpacing.s16),
@@ -127,9 +131,13 @@ class _AccountButton extends StatelessWidget {
         ),
       ],
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: HoreliaSizes.touchTarget),
+        constraints: const BoxConstraints(
+          minHeight: HoreliaSizes.touchTarget,
+          minWidth: HoreliaSizes.touchTarget,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           spacing: HoreliaSpacing.s8,
           children: [
             Container(
@@ -140,11 +148,15 @@ class _AccountButton extends StatelessWidget {
                 color: colors.babyPink,
                 shape: BoxShape.circle,
               ),
-              child: Text(
-                initialsOf(shown),
-                style: HoreliaTextStyles.caption.copyWith(
-                  color: colors.plum,
-                  fontWeight: FontWeight.w600,
+              padding: const EdgeInsets.all(HoreliaSpacing.s4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  initialsOf(shown),
+                  style: HoreliaTextStyles.caption.copyWith(
+                    color: colors.plum,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),

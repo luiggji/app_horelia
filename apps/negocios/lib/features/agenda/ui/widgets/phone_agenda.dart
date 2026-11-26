@@ -107,6 +107,10 @@ class PhoneAgenda extends StatelessWidget {
           const SizedBox(height: HoreliaSpacing.s12),
           Semantics(
             button: true,
+            label:
+                '${l10n.unclosedBanner(agenda.unclosed.length)} '
+                '${l10n.unclosedBannerAction}',
+            excludeSemantics: true,
             child: InkWell(
               borderRadius: HoreliaRadii.cardRadius,
               onTap: () =>
@@ -362,7 +366,8 @@ class _EntryRow extends StatelessWidget {
         spacing: HoreliaSpacing.s8,
         children: [
           SizedBox(
-            width: 52,
+            // "09:00" whole, also with large text.
+            width: MediaQuery.textScalerOf(context).scale(44) + 8,
             child: ExcludeSemantics(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
