@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
@@ -33,6 +34,8 @@ void main() {
     showAppointment(friday);
     when(() => viewModel.load()).thenAnswer((_) async {});
     when(() => viewModel.confirmAttendance()).thenAnswer((_) async {});
+    when(() => viewModel.addToCalendar(any()))
+        .thenAnswer((_) async => CalendarAdd.opened);
     getIt
       ..registerFactoryParam<AppointmentDetailViewModel, String, void>(
         (_, _) => viewModel,
@@ -209,9 +212,6 @@ void main() {
     ) async {
       await open(tester);
 
-      await tapText(tester, l10n.appointmentAddToCalendar);
-      expect(find.text(l10n.demoOutsideApp), findsOneWidget);
-
       await tapText(tester, l10n.appointmentWhatsapp);
       expect(find.text(l10n.demoOutsideApp), findsOneWidget);
       expect(
@@ -380,6 +380,50 @@ void main() {
       await open(tester);
 
       expect(find.text(l10n.appointmentAttendanceQuestion), findsNothing);
+    });
+  });
+
+  group('"Pôr no calendário do celular" (FR-071)', () {
+    testWidgets('opens the new-event screen with the services and the place', (
+      tester,
+    ) async {
+      await open(tester);
+
+      await tapText(tester, l10n.appointmentAddToCalendar);
+
+      verify(
+        () => viewModel.addToCalendar(
+          l10n.calendarEventTitle(
+            formatList(friday.serviceNames, l10n.listAnd),
+            friday.place.name,
+          ),
+        ),
+      ).called(1);
+      expect(find.text(l10n.calendarUnavailable), findsNothing);
+    });
+
+    testWidgets('a phone that cannot open it says so', (tester) async {
+      when(() => viewModel.addToCalendar(any()))
+          .thenAnswer((_) async => CalendarAdd.unavailable);
+      await open(tester);
+
+      await tapText(tester, l10n.appointmentAddToCalendar);
+
+      expect(find.text(l10n.calendarUnavailable), findsOneWidget);
+    });
+
+    testWidgets('a cancelled or past appointment has no button', (
+      tester,
+    ) async {
+      show(
+        AppointmentDetailState.success(
+          appointment: friday,
+          canAddToCalendar: false,
+        ),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.appointmentAddToCalendar), findsNothing);
     });
   });
 }

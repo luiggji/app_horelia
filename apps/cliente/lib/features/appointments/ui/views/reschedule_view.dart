@@ -58,8 +58,12 @@ class RescheduleContent extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return BlocConsumer<RescheduleViewModel, RescheduleState>(
       listener: (context, state) {
-        // Moved: back to the appointment, which shows the new time.
-        if (state is RescheduleDone) _back(context);
+        // Moved: back to the appointment, which shows the new time. Horélia
+        // never changes the event of the phone, so she is reminded (FR-071).
+        if (state is RescheduleDone) {
+          HToast.show(context, message: l10n.calendarAdjustAfterReschedule);
+          _back(context);
+        }
         // A link to an appointment that is done or cancelled: its own
         // screen says what became of it.
         if (_finished(state)) AppointmentRoute(id: id).pushReplacement(context);

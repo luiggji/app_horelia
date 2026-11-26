@@ -2,15 +2,21 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/calendar_event.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/device_calendar_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// One appointment (CLI-41). It loads again when the appointment changes on
 /// another screen: rescheduled, a new reminder, cancelled.
 class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
-  AppointmentDetailViewModel(this._appointments, this._clock, this._id)
-    : super(const AppointmentDetailState.initial()) {
+  AppointmentDetailViewModel(
+    this._appointments,
+    this._clock,
+    this._id, {
+    this._calendar,
+  }) : super(const AppointmentDetailState.initial()) {
     _changes = _appointments.watchChanges().listen(
       (_) => unawaited(_refresh()),
     );
@@ -21,6 +27,13 @@ class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
   final String _id;
   late final StreamSubscription<void> _changes;
 
+  /// The calendar of the phone (FR-071); without it nothing is offered.
+  final DeviceCalendarRepository? _calendar;
+  bool _addingToCalendar = false;
+
+  bool _canAddToCalendar(Appointment appointment) =>
+      appointment.isUpcoming && appointment.start.utc.isAfter(_clock.nowUtc());
+
   bool _withinNotice(Appointment appointment) =>
       appointment.isWithinNotice(_clock.nowUtc());
 
@@ -29,6 +42,7 @@ class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
         appointment: appointment,
         withinNotice: _withinNotice(appointment),
         canReschedule: appointment.canReschedule(_clock.nowUtc()),
+        canAddToCalendar: _canAddToCalendar(appointment),
       );
 
   @override
@@ -64,6 +78,37 @@ class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
     });
   }
 
+  /// "Pôr no calendário do celular": opens the new-event screen of the
+  /// phone with [title], the start and end in the zone of the place and the
+  /// address when it may be shown. Horélia never reads it again.
+  Future<CalendarAdd> addToCalendar(String title) async {
+    final current = state;
+    final calendar = _calendar;
+    if (isClosed ||
+        calendar == null ||
+        _addingToCalendar ||
+        current is! AppointmentDetailSuccess ||
+        !_canAddToCalendar(current.appointment)) {
+      return CalendarAdd.ignored;
+    }
+    final appointment = current.appointment;
+    final address = appointment.place.addressLine.trim();
+    _addingToCalendar = true;
+    final result = await calendar.addEvent(
+      CalendarEvent(
+        title: title,
+        start: appointment.start,
+        end: appointment.end,
+        location: address.isEmpty ? null : address,
+      ),
+    );
+    _addingToCalendar = false;
+    return switch (result) {
+      Success() => CalendarAdd.opened,
+      Failure() => CalendarAdd.unavailable,
+    };
+  }
+
   /// After a change on another screen: the same appointment as it is now,
   /// without the loading state. A failure keeps what is on the screen.
   Future<void> _refresh() async {
@@ -79,6 +124,7 @@ class AppointmentDetailViewModel extends Cubit<AppointmentDetailState> {
           appointment: value,
           withinNotice: _withinNotice(value),
           canReschedule: value.canReschedule(_clock.nowUtc()),
+          canAddToCalendar: _canAddToCalendar(value),
         ),
       );
     }

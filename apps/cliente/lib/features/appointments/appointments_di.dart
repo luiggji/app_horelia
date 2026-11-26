@@ -3,9 +3,12 @@ import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/features.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/supabase_appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/data/repositories/system_calendar_repository.dart';
+import 'package:horelia_cliente/features/appointments/data/services/device_calendar_service.dart';
 import 'package:horelia_cliente/features/appointments/data/services/foreground_signals.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/device_calendar_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_view_model.dart';
@@ -78,8 +81,14 @@ void registerAppointmentsFeature(GetIt getIt) {
     ..registerFactoryParam<AppointmentsViewModel, AppointmentsTab, void>(
       (tab, _) => AppointmentsViewModel(getIt(), getIt(), tab: tab),
     )
+    // The calendar of the phone, in every build: it only opens the screen
+    // of the system (FR-071, ADR-0032).
+    ..registerLazySingleton<DeviceCalendarRepository>(
+      () => SystemCalendarRepository(const Add2CalendarService()),
+    )
     ..registerFactoryParam<AppointmentDetailViewModel, String, void>(
-      (id, _) => AppointmentDetailViewModel(getIt(), getIt(), id),
+      (id, _) =>
+          AppointmentDetailViewModel(getIt(), getIt(), id, calendar: getIt()),
     )
     ..registerFactoryParam<CancelViewModel, String, Appointment?>(
       (id, appointment) =>

@@ -126,12 +126,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Appointment appointment,  bool withinNotice,  bool canReschedule,  bool confirming,  AppFailure? actionFailure)?  success,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Appointment appointment,  bool withinNotice,  bool canReschedule,  bool canAddToCalendar,  bool confirming,  AppFailure? actionFailure)?  success,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AppointmentDetailInitial() when initial != null:
 return initial();case AppointmentDetailLoading() when loading != null:
 return loading();case AppointmentDetailSuccess() when success != null:
-return success(_that.appointment,_that.withinNotice,_that.canReschedule,_that.confirming,_that.actionFailure);case AppointmentDetailFailure() when failure != null:
+return success(_that.appointment,_that.withinNotice,_that.canReschedule,_that.canAddToCalendar,_that.confirming,_that.actionFailure);case AppointmentDetailFailure() when failure != null:
 return failure(_that.failure);case _:
   return orElse();
 
@@ -150,12 +150,12 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Appointment appointment,  bool withinNotice,  bool canReschedule,  bool confirming,  AppFailure? actionFailure)  success,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Appointment appointment,  bool withinNotice,  bool canReschedule,  bool canAddToCalendar,  bool confirming,  AppFailure? actionFailure)  success,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case AppointmentDetailInitial():
 return initial();case AppointmentDetailLoading():
 return loading();case AppointmentDetailSuccess():
-return success(_that.appointment,_that.withinNotice,_that.canReschedule,_that.confirming,_that.actionFailure);case AppointmentDetailFailure():
+return success(_that.appointment,_that.withinNotice,_that.canReschedule,_that.canAddToCalendar,_that.confirming,_that.actionFailure);case AppointmentDetailFailure():
 return failure(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -170,12 +170,12 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Appointment appointment,  bool withinNotice,  bool canReschedule,  bool confirming,  AppFailure? actionFailure)?  success,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Appointment appointment,  bool withinNotice,  bool canReschedule,  bool canAddToCalendar,  bool confirming,  AppFailure? actionFailure)?  success,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case AppointmentDetailInitial() when initial != null:
 return initial();case AppointmentDetailLoading() when loading != null:
 return loading();case AppointmentDetailSuccess() when success != null:
-return success(_that.appointment,_that.withinNotice,_that.canReschedule,_that.confirming,_that.actionFailure);case AppointmentDetailFailure() when failure != null:
+return success(_that.appointment,_that.withinNotice,_that.canReschedule,_that.canAddToCalendar,_that.confirming,_that.actionFailure);case AppointmentDetailFailure() when failure != null:
 return failure(_that.failure);case _:
   return null;
 
@@ -252,7 +252,7 @@ String toString() {
 
 
 class AppointmentDetailSuccess implements AppointmentDetailState {
-  const AppointmentDetailSuccess({required this.appointment, this.withinNotice = true, this.canReschedule = true, this.confirming = false, this.actionFailure});
+  const AppointmentDetailSuccess({required this.appointment, this.withinNotice = true, this.canReschedule = true, this.canAddToCalendar = true, this.confirming = false, this.actionFailure});
   
 
  final  Appointment appointment;
@@ -262,6 +262,9 @@ class AppointmentDetailSuccess implements AppointmentDetailState {
 /// Whether "Remarcar" is still offered: always within the notice, and
 /// once after it (decision of 23/11/2026).
 @JsonKey() final  bool canReschedule;
+/// Whether "Pôr no calendário do celular" is offered: only for one
+/// still to come and not started (spec 005, FR-071).
+@JsonKey() final  bool canAddToCalendar;
 /// Telling the place she is coming.
 @JsonKey() final  bool confirming;
 /// Why confirming her presence did not work.
@@ -277,18 +280,18 @@ $AppointmentDetailSuccessCopyWith<AppointmentDetailSuccess> get copyWith => _$Ap
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppointmentDetailSuccess&&(identical(other.appointment, appointment) || other.appointment == appointment)&&(identical(other.withinNotice, withinNotice) || other.withinNotice == withinNotice)&&(identical(other.canReschedule, canReschedule) || other.canReschedule == canReschedule)&&(identical(other.confirming, confirming) || other.confirming == confirming)&&(identical(other.actionFailure, actionFailure) || other.actionFailure == actionFailure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppointmentDetailSuccess&&(identical(other.appointment, appointment) || other.appointment == appointment)&&(identical(other.withinNotice, withinNotice) || other.withinNotice == withinNotice)&&(identical(other.canReschedule, canReschedule) || other.canReschedule == canReschedule)&&(identical(other.canAddToCalendar, canAddToCalendar) || other.canAddToCalendar == canAddToCalendar)&&(identical(other.confirming, confirming) || other.confirming == confirming)&&(identical(other.actionFailure, actionFailure) || other.actionFailure == actionFailure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,appointment,withinNotice,canReschedule,confirming,actionFailure);
+    return Object.hash(runtimeType,appointment,withinNotice,canReschedule,canAddToCalendar,confirming,actionFailure);
 }
 
 @override
 String toString() {
-    return 'AppointmentDetailState.success(appointment: $appointment, withinNotice: $withinNotice, canReschedule: $canReschedule, confirming: $confirming, actionFailure: $actionFailure)';
+    return 'AppointmentDetailState.success(appointment: $appointment, withinNotice: $withinNotice, canReschedule: $canReschedule, canAddToCalendar: $canAddToCalendar, confirming: $confirming, actionFailure: $actionFailure)';
 }
 
 
@@ -299,7 +302,7 @@ abstract mixin class $AppointmentDetailSuccessCopyWith<$Res> implements $Appoint
   factory $AppointmentDetailSuccessCopyWith(AppointmentDetailSuccess value, $Res Function(AppointmentDetailSuccess) _then) = _$AppointmentDetailSuccessCopyWithImpl;
 @useResult
 $Res call({
- Appointment appointment, bool withinNotice, bool canReschedule, bool confirming, AppFailure? actionFailure
+ Appointment appointment, bool withinNotice, bool canReschedule, bool canAddToCalendar, bool confirming, AppFailure? actionFailure
 });
 
 
@@ -316,11 +319,12 @@ class _$AppointmentDetailSuccessCopyWithImpl<$Res>
 
 /// Create a copy of AppointmentDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? appointment = null,Object? withinNotice = null,Object? canReschedule = null,Object? confirming = null,Object? actionFailure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? appointment = null,Object? withinNotice = null,Object? canReschedule = null,Object? canAddToCalendar = null,Object? confirming = null,Object? actionFailure = freezed,}) {
   return _then(AppointmentDetailSuccess(
 appointment: null == appointment ? _self.appointment : appointment // ignore: cast_nullable_to_non_nullable
 as Appointment,withinNotice: null == withinNotice ? _self.withinNotice : withinNotice // ignore: cast_nullable_to_non_nullable
 as bool,canReschedule: null == canReschedule ? _self.canReschedule : canReschedule // ignore: cast_nullable_to_non_nullable
+as bool,canAddToCalendar: null == canAddToCalendar ? _self.canAddToCalendar : canAddToCalendar // ignore: cast_nullable_to_non_nullable
 as bool,confirming: null == confirming ? _self.confirming : confirming // ignore: cast_nullable_to_non_nullable
 as bool,actionFailure: freezed == actionFailure ? _self.actionFailure : actionFailure // ignore: cast_nullable_to_non_nullable
 as AppFailure?,

@@ -391,4 +391,18 @@ void main() {
       expect(routeShown('appointment ${friday.id}'), findsOneWidget);
     });
   });
+
+  testWidgets('cancelled, it reminds her of the calendar of the phone', (
+    tester,
+  ) async {
+    whenListen(
+      viewModel,
+      Stream.value(CancelState.done(appointment: friday)),
+      initialState: CancelState.success(appointment: friday, late: false),
+    );
+    await openOverHome(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.calendarAdjustAfterCancel), findsOneWidget);
+  });
 }

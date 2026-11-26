@@ -3225,5 +3225,31 @@
         "example": "pela lista de notificações do app e por e-mail"
       }
     }
+  },
+  "calendarEventTitle": "{services} · {place}",
+  "@calendarEventTitle": {
+    "description": "Spec 005 (FR-071): título do evento no calendário do celular: os serviços e o salão.",
+    "placeholders": {
+      "services": {
+        "type": "String",
+        "example": "Escova modelada e Manicure em gel"
+      },
+      "place": {
+        "type": "String",
+        "example": "Studio Bela Flor"
+      }
+    }
+  },
+  "calendarUnavailable": "Não deu para abrir o calendário do celular. Anote o horário por aqui mesmo.",
+  "@calendarUnavailable": {
+    "description": "Spec 005 (FR-071): o aparelho não consegue abrir a tela de novo evento sem pedir acesso ao calendário."
+  },
+  "calendarAdjustAfterReschedule": "Horário remarcado. Se você pôs no calendário do celular, ajuste por lá também.",
+  "@calendarAdjustAfterReschedule": {
+    "description": "Spec 005 (FR-071): depois de remarcar; a Horélia nunca mexe no evento do celular."
+  },
+  "calendarAdjustAfterCancel": "Horário cancelado. Se você pôs no calendário do celular, apague por lá também.",
+  "@calendarAdjustAfterCancel": {
+    "description": "Spec 005 (FR-071): depois de cancelar; a Horélia nunca mexe no evento do celular."
   }
 }

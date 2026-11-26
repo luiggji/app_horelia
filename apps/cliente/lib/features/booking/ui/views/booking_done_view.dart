@@ -6,13 +6,13 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/content_skeleton.dart';
-import 'package:horelia_cliente/app/widgets/external_link_notice.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
+import 'package:horelia_cliente/features/appointments/ui/widgets/calendar_action.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
@@ -90,6 +90,7 @@ class BookingDoneContent extends StatelessWidget {
                 _Done(
                   appointment: appointment,
                   asksNotifications: asksNotifications,
+                  canAddToCalendar: state.canAddToCalendar,
                 ),
               AppointmentDetailInitial() ||
               AppointmentDetailLoading() ||
@@ -116,10 +117,17 @@ class BookingDoneContent extends StatelessWidget {
 }
 
 class _Done extends StatelessWidget {
-  const _Done({required this.appointment, required this.asksNotifications});
+  const _Done({
+    required this.appointment,
+    required this.asksNotifications,
+    this.canAddToCalendar = true,
+  });
 
   final Appointment appointment;
   final bool asksNotifications;
+
+  /// "Pôr no calendário" is offered (FR-071).
+  final bool canAddToCalendar;
 
   @override
   Widget build(BuildContext context) {
@@ -240,11 +248,12 @@ class _Done extends StatelessWidget {
           alignment: WrapAlignment.center,
           spacing: HoreliaSpacing.s16,
           children: [
-            HLink(
-              label: l10n.bookingAddToCalendar,
-              icon: HoreliaIcons.calendarAdd,
-              onPressed: () => showExternalLinkNotice(context),
-            ),
+            if (canAddToCalendar)
+              HLink(
+                label: l10n.bookingAddToCalendar,
+                icon: HoreliaIcons.calendarAdd,
+                onPressed: () => addAppointmentToCalendar(context, appointment),
+              ),
             HLink(
               label: l10n.appointmentDirections,
               icon: HoreliaIcons.place,

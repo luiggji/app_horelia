@@ -406,4 +406,18 @@ void main() {
       expect(find.text(l10n.rescheduleUsedTitle), findsOneWidget);
     });
   });
+
+  testWidgets('moved, it reminds her of the calendar of the phone', (
+    tester,
+  ) async {
+    whenListen(
+      viewModel,
+      Stream.value(RescheduleState.done(appointment: friday)),
+      initialState: choosing,
+    );
+    await openOverHome(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.calendarAdjustAfterReschedule), findsOneWidget);
+  });
 }

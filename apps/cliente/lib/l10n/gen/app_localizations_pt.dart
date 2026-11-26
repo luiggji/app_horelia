@@ -2610,4 +2610,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String preferencesChannelsOn(String channels) {
     return 'Avisamos $channels. Confirmações e lembretes não se desligam.';
   }
+
+  @override
+  String calendarEventTitle(String services, String place) {
+    return '$services · $place';
+  }
+
+  @override
+  String get calendarUnavailable =>
+      'Não deu para abrir o calendário do celular. Anote o horário por aqui mesmo.';
+
+  @override
+  String get calendarAdjustAfterReschedule =>
+      'Horário remarcado. Se você pôs no calendário do celular, ajuste por lá também.';
+
+  @override
+  String get calendarAdjustAfterCancel =>
+      'Horário cancelado. Se você pôs no calendário do celular, apague por lá também.';
 }

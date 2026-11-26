@@ -13,6 +13,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
+import 'package:horelia_cliente/features/appointments/ui/widgets/calendar_action.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -286,12 +287,14 @@ class _Body extends StatelessWidget {
                   ).push<void>(context),
                 ),
               ),
-              HSettingsRow(
-                compact: true,
-                icon: HoreliaIcons.calendarAdd,
-                title: l10n.appointmentAddToCalendar,
-                onPressed: outsideApp,
-              ),
+              if (state.canAddToCalendar)
+                HSettingsRow(
+                  compact: true,
+                  icon: HoreliaIcons.calendarAdd,
+                  title: l10n.appointmentAddToCalendar,
+                  onPressed: () =>
+                      addAppointmentToCalendar(context, appointment),
+                ),
               // A discreet link, never a main button: booking is always in
               // the app (CLAUDE.md, section 8).
               if (place.whatsapp != null)

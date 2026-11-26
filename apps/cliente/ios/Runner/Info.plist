@@ -72,5 +72,11 @@
 		<false/>
 		<key>com.posthog.posthog.AUTO_INIT</key>
 		<false/>
+		<!-- Required by the review of the store because add_2_calendar links
+		     EventKit (ADR-0032). The app never asks for calendar access: on
+		     iOS 17 or newer the event sheet of the system needs none, and on
+		     older versions the button says the phone cannot open it. -->
+		<key>NSCalendarsUsageDescription</key>
+		<string>A Horélia só abre a tela do seu calendário para você salvar o horário marcado. Ela não lê nem muda os seus eventos.</string>
 	</dict>
 </plist>

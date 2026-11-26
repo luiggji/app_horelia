@@ -62,7 +62,10 @@ class CancelContent extends StatelessWidget {
     return BlocConsumer<CancelViewModel, CancelState>(
       listener: (context, state) {
         // Cancelled: it is now among the past ones (CLI-40, Anteriores).
+        // Horélia never deletes the event of the phone: she is reminded
+        // (FR-071).
         if (state is CancelDone) {
+          HToast.show(context, message: l10n.calendarAdjustAfterCancel);
           const AppointmentsRoute(past: true).go(context);
         }
         // A link to an appointment that is done or cancelled: its own

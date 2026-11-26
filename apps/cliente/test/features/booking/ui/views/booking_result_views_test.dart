@@ -61,6 +61,8 @@ void main() {
       askedKind = null;
       show(AppointmentDetailState.success(appointment: booked));
       when(() => viewModel.load()).thenAnswer((_) async {});
+      when(() => viewModel.addToCalendar(any()))
+          .thenAnswer((_) async => CalendarAdd.opened);
       // She answered the notifications before: nothing is asked.
       when(() => permission.state).thenReturn(const PermissionState.success());
       when(() => permission.offerOnce()).thenAnswer((_) async {});
@@ -128,7 +130,7 @@ void main() {
       );
 
       await tap(tester, find.text(l10n.bookingAddToCalendar));
-      expect(find.text(l10n.demoOutsideApp), findsOneWidget);
+      verify(() => viewModel.addToCalendar(any())).called(1);
 
       await tap(tester, find.text(l10n.appointmentReminderChange));
       expect(routeShown('reminder novo'), findsOneWidget);
@@ -245,6 +247,33 @@ void main() {
       router = await open(tester);
       await tap(tester, find.text(l10n.backToHome));
       expect(router.uri.path, '/home');
+    });
+
+    testWidgets('"Pôr no calendário" that cannot open says so (FR-071)', (
+      tester,
+    ) async {
+      when(() => viewModel.addToCalendar(any()))
+          .thenAnswer((_) async => CalendarAdd.unavailable);
+      await open(tester);
+
+      await tap(tester, find.text(l10n.bookingAddToCalendar));
+
+      expect(find.text(l10n.calendarUnavailable), findsOneWidget);
+    });
+
+    testWidgets('no "Pôr no calendário" when it cannot be added', (
+      tester,
+    ) async {
+      show(
+        AppointmentDetailState.success(
+          appointment: booked,
+          canAddToCalendar: false,
+        ),
+      );
+      await open(tester);
+
+      expect(find.text(l10n.bookingAddToCalendar), findsNothing);
+      expect(find.text(l10n.appointmentDirections), findsOneWidget);
     });
   });
 

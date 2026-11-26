@@ -3957,6 +3957,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Avisamos {channels}. Confirmações e lembretes não se desligam.'**
   String preferencesChannelsOn(String channels);
+
+  /// Spec 005 (FR-071): título do evento no calendário do celular: os serviços e o salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'{services} · {place}'**
+  String calendarEventTitle(String services, String place);
+
+  /// Spec 005 (FR-071): o aparelho não consegue abrir a tela de novo evento sem pedir acesso ao calendário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir o calendário do celular. Anote o horário por aqui mesmo.'**
+  String get calendarUnavailable;
+
+  /// Spec 005 (FR-071): depois de remarcar; a Horélia nunca mexe no evento do celular.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário remarcado. Se você pôs no calendário do celular, ajuste por lá também.'**
+  String get calendarAdjustAfterReschedule;
+
+  /// Spec 005 (FR-071): depois de cancelar; a Horélia nunca mexe no evento do celular.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário cancelado. Se você pôs no calendário do celular, apague por lá também.'**
+  String get calendarAdjustAfterCancel;
 }
 
 class _AppLocalizationsDelegate
