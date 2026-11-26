@@ -434,6 +434,13 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // credit-card
 
+  /// Sem acesso: no permission for what was opened (salon agenda).
+  static const IconData noAccess = IconData(
+    0xe412,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // shield-warning
+
   /// Every icon with its name on the DS-00 sheet, in the order of the sheet.
   static const Map<String, IconData> all = {
     'Início': home,

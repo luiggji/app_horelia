@@ -4,6 +4,10 @@
 /// DS-00 to DS-06 in the V2 canvas.
 library;
 
+export 'src/components/agenda_entry.dart';
+export 'src/components/agenda_layout.dart';
+export 'src/components/agenda_timeline.dart';
+export 'src/components/agenda_week_cell.dart';
 export 'src/components/alert.dart';
 export 'src/components/appointment_card.dart';
 export 'src/components/bars.dart';
@@ -43,6 +47,7 @@ export 'src/components/search_field.dart';
 export 'src/components/segmented.dart';
 export 'src/components/service_card.dart';
 export 'src/components/settings_row.dart';
+export 'src/components/side_panel.dart';
 export 'src/components/social_button.dart';
 export 'src/components/splash.dart';
 export 'src/components/stars.dart';
