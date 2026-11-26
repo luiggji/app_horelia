@@ -110,6 +110,14 @@ abstract final class ConflictCodes {
   /// The sign-in provider is not available on this device, such as Google
   /// without the Google services (spec 003, FR-015).
   static const String providerUnavailable = 'provider_unavailable';
+
+  /// "Mais perto" or a distance was asked without the client's location
+  /// (spec 004, contracts/public-read.md).
+  static const String locationRequired = 'location_required';
+
+  /// A filter, an order, a page or a text the public search does not take,
+  /// such as a text of more than 100 characters and 8 words (spec 004).
+  static const String invalidFilter = 'invalid_filter';
 }
 
 /// A typed failure returned inside a `Result` instead of throwing.

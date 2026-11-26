@@ -87,6 +87,8 @@ void main() {
       );
       expect(ConflictCodes.soleOwner, 'sole_owner');
       expect(ConflictCodes.providerUnavailable, 'provider_unavailable');
+      expect(ConflictCodes.locationRequired, 'location_required');
+      expect(ConflictCodes.invalidFilter, 'invalid_filter');
       expect(ValidationReason.invalidCode.name, 'invalidCode');
     });
 
