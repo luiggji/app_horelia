@@ -106,6 +106,8 @@ void main() {
       expect(request.goesToClient, isTrue);
       expect(request.wheelchairAccessible, isTrue);
       expect(request.openNow, isTrue);
+      // "Quando" goes to the search, answered by the agenda (spec 005).
+      expect(request.when, 'today');
       expect(request.sort, 'lowest_price');
       expect(request.areaCenter, (latitude: -23.3, longitude: -50.1));
       expect(request.areaRadiusMeters, 2000);
@@ -121,6 +123,7 @@ void main() {
         ),
         isA<CatalogSearchRequest>()
             .having((it) => it.sort, 'sort', 'best_rated')
+            .having((it) => it.when, 'when', 'any')
             .having((it) => it.maxPriceCents, 'max', 8000),
       );
     });

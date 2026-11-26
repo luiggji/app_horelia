@@ -165,6 +165,8 @@ class BookingViewModel extends Cubit<BookingState> {
         nowUtc: _clock.nowUtc(),
         lineIndex: chosen ? lines.length - 1 : 0,
         servicePickedHere: servicePickedHere,
+        // A salon that turned "sem preferência" off: she chooses who.
+        noPreferenceAllowed: place.acceptsNoPreference,
       ),
     );
     if (chosen) await _loadMonth();

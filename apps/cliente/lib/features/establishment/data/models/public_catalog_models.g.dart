@@ -178,6 +178,10 @@ _PublicPlaceDto _$PublicPlaceDtoFromJson(
         'late_tolerance_minutes',
         (v) => (v as num?)?.toInt(),
       ),
+      acceptsNoPreference: $checkedConvert(
+        'accepts_no_preference',
+        (v) => v as bool? ?? true,
+      ),
     );
     return val;
   },
@@ -201,6 +205,7 @@ _PublicPlaceDto _$PublicPlaceDtoFromJson(
     'hasVisibleServices': 'has_visible_services',
     'freeCancelHours': 'free_cancel_hours',
     'lateToleranceMinutes': 'late_tolerance_minutes',
+    'acceptsNoPreference': 'accepts_no_preference',
   },
 );
 
@@ -244,6 +249,7 @@ Map<String, dynamic> _$PublicPlaceDtoToJson(_PublicPlaceDto instance) =>
       'has_visible_services': instance.hasVisibleServices,
       'free_cancel_hours': instance.freeCancelHours,
       'late_tolerance_minutes': instance.lateToleranceMinutes,
+      'accepts_no_preference': instance.acceptsNoPreference,
     };
 
 _ServicePartDto _$ServicePartDtoFromJson(Map<String, dynamic> json) =>

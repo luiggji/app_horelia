@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/discover/data/repositories/demo_search_repository.dart';
 import 'package:horelia_cliente/features/discover/data/repositories/supabase_search_repository.dart';
 import 'package:horelia_cliente/features/discover/data/services/recent_searches_store.dart';
@@ -18,7 +19,12 @@ import 'package:horelia_cliente/features/favorites/data/repositories/demo_favori
 /// and the favorites, registered before it.
 void registerDiscoverFeature(GetIt getIt) {
   final real = usesRealCatalog(getIt);
-  final options = DiscoverOptions(freeTime: !real, map: !real);
+  // "Horário hoje" and "Quando" search by the free times of the agenda:
+  // with the real catalog only once the agenda is real too (spec 005).
+  final options = DiscoverOptions(
+    freeTime: !real || usesRealAgenda(getIt),
+    map: !real,
+  );
   getIt
     ..registerLazySingleton<SearchRepository>(
       () => real

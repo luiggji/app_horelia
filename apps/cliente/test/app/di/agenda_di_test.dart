@@ -15,6 +15,7 @@ import 'package:horelia_cliente/features/booking/data/services/agenda_service.da
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/availability_repository.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
+import 'package:horelia_cliente/features/discover/ui/view_models/discover_view_model.dart';
 import 'package:horelia_cliente/features/establishment/data/services/public_catalog_service.dart';
 import 'package:horelia_cliente/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'package:horelia_cliente/features/notifications/data/repositories/supabase_notifications_repository.dart';
@@ -187,5 +188,25 @@ void main() {
         );
       },
     );
+  });
+
+  test('"Horário hoje" and "Quando" come with the real agenda', () async {
+    final real = configure(
+      realData: true,
+      supabase: FakeSupabase().client,
+      catalog: FakeCatalogRpc().source,
+    );
+    final catalogOnly = configure(
+      realData: true,
+      catalog: FakeCatalogRpc().source,
+    );
+
+    final withAgenda = real<DiscoverViewModel>();
+    final withoutAgenda = catalogOnly<DiscoverViewModel>();
+    addTearDown(withAgenda.close);
+    addTearDown(withoutAgenda.close);
+
+    expect(withAgenda.state.options.freeTime, isTrue);
+    expect(withoutAgenda.state.options.freeTime, isFalse);
   });
 }

@@ -63,6 +63,7 @@ class PublicCatalogMapper {
         rating: dto.rating,
         distanceMeters: dto.distanceMeters,
         isFavorite: isFavorite,
+        nextFreeSlot: nextFreeSlot(dto.nextFreeSlot, dto.timezone),
       );
 
   /// The profile of a place (CLI-20 to CLI-25).
@@ -119,6 +120,7 @@ class PublicCatalogMapper {
       paymentMethods: _known(PaymentMethod.values, dto.paymentMethods),
       freeCancelHours: dto.freeCancelHours,
       lateToleranceMinutes: dto.lateToleranceMinutes,
+      acceptsNoPreference: dto.acceptsNoPreference,
       closedDays: [for (final day in dto.closedDays) ?_day(day)],
       goesToClient: dto.goesToClient,
       hasServices: dto.hasVisibleServices,
@@ -227,6 +229,19 @@ class PublicCatalogMapper {
     );
   }
 
+  /// The next free time of the agenda (spec 005, R19), read in the zone of
+  /// the place; São Paulo, the zone of every launch city, when the answer
+  /// does not bring it. A time without its offset, or none, is no time.
+  static ZonedDateTime? nextFreeSlot(String? value, String? timezone) {
+    final instant = DateTime.tryParse(value ?? '');
+    if (instant == null || !instant.isUtc) return null;
+    final zone = switch (EstablishmentTimeZone.parse(timezone ?? '')) {
+      Success(:final value) => value,
+      Failure() => EstablishmentTimeZone.saoPaulo,
+    };
+    return ZonedDateTime.fromUtc(instant, zone);
+  }
+
   // --- Team -------------------------------------------------------------
 
   /// A visible professional. What she left empty stays empty, and the
@@ -242,6 +257,7 @@ class PublicCatalogMapper {
       serviceIds: dto.serviceIds,
       fullRole: _text(dto.roleLong),
       photoRef: dto.photo == null ? null : _small(dto.photo!),
+      nextFreeSlot: nextFreeSlot(dto.nextFreeSlot, null),
       portfolio: [
         for (final item in dto.portfolio)
           PortfolioItem(

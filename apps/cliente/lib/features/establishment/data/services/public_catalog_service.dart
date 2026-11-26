@@ -35,6 +35,7 @@ class CatalogSearchRequest {
     this.goesToClient = false,
     this.wheelchairAccessible = false,
     this.openNow = false,
+    this.when = 'any',
     this.sort = 'relevance',
     this.areaCenter,
     this.areaRadiusMeters,
@@ -55,6 +56,10 @@ class CatalogSearchRequest {
   final bool goesToClient;
   final bool wheelchairAccessible;
   final bool openNow;
+
+  /// "Quando": `any`, `today` or `tomorrow`; the search answers by the free
+  /// times of the agenda (spec 005, research R19).
+  final String when;
 
   /// `relevance`, `nearest`, `best_rated` or `lowest_price`.
   final String sort;
@@ -78,6 +83,7 @@ class CatalogSearchRequest {
     goesToClient: goesToClient,
     wheelchairAccessible: wheelchairAccessible,
     openNow: openNow,
+    when: when,
     sort: sort,
     areaCenter: areaCenter,
     areaRadiusMeters: areaRadiusMeters,
@@ -116,6 +122,7 @@ class PublicCatalogService {
       'p_goes_to_client': request.goesToClient,
       'p_wheelchair_accessible': request.wheelchairAccessible,
       'p_open_now': request.openNow,
+      if (request.when != 'any') 'p_when': request.when,
       'p_sort': request.sort,
       if (request.areaCenter case final center?) ...{
         'p_area_latitude': center.latitude,

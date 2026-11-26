@@ -63,6 +63,18 @@ void main() {
     },
   );
 
+  test('sends "Quando" only when a day was chosen (spec 005)', () async {
+    await service.search(const CatalogSearchRequest(when: 'tomorrow'));
+    await service.search(const CatalogSearchRequest().withLimit(10));
+
+    expect(rpc.calls.first.$2['p_when'], 'tomorrow');
+    expect(rpc.calls.last.$2.containsKey('p_when'), isFalse);
+    expect(
+      const CatalogSearchRequest(when: 'today').withLimit(5).when,
+      'today',
+    );
+  });
+
   test('sends no position and no text when there is none', () async {
     await service.search(const CatalogSearchRequest(text: '   '));
 

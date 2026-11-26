@@ -1677,7 +1677,9 @@ mixin _$Place {
  String? get whatsapp;/// Its Instagram handle, without the `@`.
  String? get instagram; List<Amenity> get amenities; List<PaymentMethod> get paymentMethods;/// Until how many hours before a client can cancel or reschedule.
  int? get freeCancelHours;/// How many minutes late a client can arrive.
- int? get lateToleranceMinutes;/// How far it is from the client, in meters; null when her location is
+ int? get lateToleranceMinutes;/// Whether the salon takes "sem preferência" on booking (spec 005); off,
+/// she chooses who attends.
+ bool get acceptsNoPreference;/// How far it is from the client, in meters; null when her location is
 /// not known (Q10a), and the distance is not shown.
  int? get distanceMeters;/// The local days of the next two weeks it is closed by a recess or a
 /// holiday (FR-028), as dates at midnight UTC.
@@ -1697,20 +1699,20 @@ $PlaceCopyWith<Place> get copyWith => _$PlaceCopyWithImpl<Place>(this as Place, 
 @override
 bool operator ==(Object other) {
   final _this = this as Place;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Place&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.nicheNames, _this.nicheNames)&&(identical(other.identity, _this.identity) || other.identity == _this.identity)&&const DeepCollectionEquality().equals(other.photos, _this.photos)&&(identical(other.reviewCount, _this.reviewCount) || other.reviewCount == _this.reviewCount)&&(identical(other.about, _this.about) || other.about == _this.about)&&(identical(other.address, _this.address) || other.address == _this.address)&&const DeepCollectionEquality().equals(other.weekHours, _this.weekHours)&&(identical(other.timeZone, _this.timeZone) || other.timeZone == _this.timeZone)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.whatsapp, _this.whatsapp) || other.whatsapp == _this.whatsapp)&&(identical(other.instagram, _this.instagram) || other.instagram == _this.instagram)&&const DeepCollectionEquality().equals(other.amenities, _this.amenities)&&const DeepCollectionEquality().equals(other.paymentMethods, _this.paymentMethods)&&(identical(other.freeCancelHours, _this.freeCancelHours) || other.freeCancelHours == _this.freeCancelHours)&&(identical(other.lateToleranceMinutes, _this.lateToleranceMinutes) || other.lateToleranceMinutes == _this.lateToleranceMinutes)&&(identical(other.distanceMeters, _this.distanceMeters) || other.distanceMeters == _this.distanceMeters)&&const DeepCollectionEquality().equals(other.closedDays, _this.closedDays)&&(identical(other.goesToClient, _this.goesToClient) || other.goesToClient == _this.goesToClient)&&(identical(other.hasServices, _this.hasServices) || other.hasServices == _this.hasServices)&&(identical(other.isFavorite, _this.isFavorite) || other.isFavorite == _this.isFavorite));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Place&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.nicheNames, _this.nicheNames)&&(identical(other.identity, _this.identity) || other.identity == _this.identity)&&const DeepCollectionEquality().equals(other.photos, _this.photos)&&(identical(other.reviewCount, _this.reviewCount) || other.reviewCount == _this.reviewCount)&&(identical(other.about, _this.about) || other.about == _this.about)&&(identical(other.address, _this.address) || other.address == _this.address)&&const DeepCollectionEquality().equals(other.weekHours, _this.weekHours)&&(identical(other.timeZone, _this.timeZone) || other.timeZone == _this.timeZone)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.whatsapp, _this.whatsapp) || other.whatsapp == _this.whatsapp)&&(identical(other.instagram, _this.instagram) || other.instagram == _this.instagram)&&const DeepCollectionEquality().equals(other.amenities, _this.amenities)&&const DeepCollectionEquality().equals(other.paymentMethods, _this.paymentMethods)&&(identical(other.freeCancelHours, _this.freeCancelHours) || other.freeCancelHours == _this.freeCancelHours)&&(identical(other.lateToleranceMinutes, _this.lateToleranceMinutes) || other.lateToleranceMinutes == _this.lateToleranceMinutes)&&(identical(other.acceptsNoPreference, _this.acceptsNoPreference) || other.acceptsNoPreference == _this.acceptsNoPreference)&&(identical(other.distanceMeters, _this.distanceMeters) || other.distanceMeters == _this.distanceMeters)&&const DeepCollectionEquality().equals(other.closedDays, _this.closedDays)&&(identical(other.goesToClient, _this.goesToClient) || other.goesToClient == _this.goesToClient)&&(identical(other.hasServices, _this.hasServices) || other.hasServices == _this.hasServices)&&(identical(other.isFavorite, _this.isFavorite) || other.isFavorite == _this.isFavorite));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Place;
-  return Object.hashAll([runtimeType,_this.id,_this.slug,_this.name,const DeepCollectionEquality().hash(_this.nicheNames),_this.identity,const DeepCollectionEquality().hash(_this.photos),_this.reviewCount,_this.about,_this.address,const DeepCollectionEquality().hash(_this.weekHours),_this.timeZone,_this.rating,_this.whatsapp,_this.instagram,const DeepCollectionEquality().hash(_this.amenities),const DeepCollectionEquality().hash(_this.paymentMethods),_this.freeCancelHours,_this.lateToleranceMinutes,_this.distanceMeters,const DeepCollectionEquality().hash(_this.closedDays),_this.goesToClient,_this.hasServices,_this.isFavorite]);
+  return Object.hashAll([runtimeType,_this.id,_this.slug,_this.name,const DeepCollectionEquality().hash(_this.nicheNames),_this.identity,const DeepCollectionEquality().hash(_this.photos),_this.reviewCount,_this.about,_this.address,const DeepCollectionEquality().hash(_this.weekHours),_this.timeZone,_this.rating,_this.whatsapp,_this.instagram,const DeepCollectionEquality().hash(_this.amenities),const DeepCollectionEquality().hash(_this.paymentMethods),_this.freeCancelHours,_this.lateToleranceMinutes,_this.acceptsNoPreference,_this.distanceMeters,const DeepCollectionEquality().hash(_this.closedDays),_this.goesToClient,_this.hasServices,_this.isFavorite]);
 }
 
 @override
 String toString() {
   final _this = this as Place;
-  return 'Place(id: ${_this.id}, slug: ${_this.slug}, name: ${_this.name}, nicheNames: ${_this.nicheNames}, identity: ${_this.identity}, photos: ${_this.photos}, reviewCount: ${_this.reviewCount}, about: ${_this.about}, address: ${_this.address}, weekHours: ${_this.weekHours}, timeZone: ${_this.timeZone}, rating: ${_this.rating}, whatsapp: ${_this.whatsapp}, instagram: ${_this.instagram}, amenities: ${_this.amenities}, paymentMethods: ${_this.paymentMethods}, freeCancelHours: ${_this.freeCancelHours}, lateToleranceMinutes: ${_this.lateToleranceMinutes}, distanceMeters: ${_this.distanceMeters}, closedDays: ${_this.closedDays}, goesToClient: ${_this.goesToClient}, hasServices: ${_this.hasServices}, isFavorite: ${_this.isFavorite})';
+  return 'Place(id: ${_this.id}, slug: ${_this.slug}, name: ${_this.name}, nicheNames: ${_this.nicheNames}, identity: ${_this.identity}, photos: ${_this.photos}, reviewCount: ${_this.reviewCount}, about: ${_this.about}, address: ${_this.address}, weekHours: ${_this.weekHours}, timeZone: ${_this.timeZone}, rating: ${_this.rating}, whatsapp: ${_this.whatsapp}, instagram: ${_this.instagram}, amenities: ${_this.amenities}, paymentMethods: ${_this.paymentMethods}, freeCancelHours: ${_this.freeCancelHours}, lateToleranceMinutes: ${_this.lateToleranceMinutes}, acceptsNoPreference: ${_this.acceptsNoPreference}, distanceMeters: ${_this.distanceMeters}, closedDays: ${_this.closedDays}, goesToClient: ${_this.goesToClient}, hasServices: ${_this.hasServices}, isFavorite: ${_this.isFavorite})';
 }
 
 
@@ -1721,7 +1723,7 @@ abstract mixin class $PlaceCopyWith<$Res>  {
   factory $PlaceCopyWith(Place value, $Res Function(Place) _then) = _$PlaceCopyWithImpl;
 @useResult
 $Res call({
- String id, String slug, String name, List<String> nicheNames, PlaceIdentity identity, List<PlacePhoto> photos, int reviewCount, String about, PlaceAddress address, List<DayHours> weekHours, EstablishmentTimeZone timeZone, double? rating, String? whatsapp, String? instagram, List<Amenity> amenities, List<PaymentMethod> paymentMethods, int? freeCancelHours, int? lateToleranceMinutes, int? distanceMeters, List<DateTime> closedDays, bool goesToClient, bool hasServices, bool isFavorite
+ String id, String slug, String name, List<String> nicheNames, PlaceIdentity identity, List<PlacePhoto> photos, int reviewCount, String about, PlaceAddress address, List<DayHours> weekHours, EstablishmentTimeZone timeZone, double? rating, String? whatsapp, String? instagram, List<Amenity> amenities, List<PaymentMethod> paymentMethods, int? freeCancelHours, int? lateToleranceMinutes, bool acceptsNoPreference, int? distanceMeters, List<DateTime> closedDays, bool goesToClient, bool hasServices, bool isFavorite
 });
 
 
@@ -1738,7 +1740,7 @@ class _$PlaceCopyWithImpl<$Res>
 
 /// Create a copy of Place
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? nicheNames = null,Object? identity = null,Object? photos = null,Object? reviewCount = null,Object? about = null,Object? address = null,Object? weekHours = null,Object? timeZone = null,Object? rating = freezed,Object? whatsapp = freezed,Object? instagram = freezed,Object? amenities = null,Object? paymentMethods = null,Object? freeCancelHours = freezed,Object? lateToleranceMinutes = freezed,Object? distanceMeters = freezed,Object? closedDays = null,Object? goesToClient = null,Object? hasServices = null,Object? isFavorite = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? nicheNames = null,Object? identity = null,Object? photos = null,Object? reviewCount = null,Object? about = null,Object? address = null,Object? weekHours = null,Object? timeZone = null,Object? rating = freezed,Object? whatsapp = freezed,Object? instagram = freezed,Object? amenities = null,Object? paymentMethods = null,Object? freeCancelHours = freezed,Object? lateToleranceMinutes = freezed,Object? acceptsNoPreference = null,Object? distanceMeters = freezed,Object? closedDays = null,Object? goesToClient = null,Object? hasServices = null,Object? isFavorite = null,}) {
   return _then(Place(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
@@ -1758,7 +1760,8 @@ as String?,amenities: null == amenities ? _self.amenities : amenities // ignore:
 as List<Amenity>,paymentMethods: null == paymentMethods ? _self.paymentMethods : paymentMethods // ignore: cast_nullable_to_non_nullable
 as List<PaymentMethod>,freeCancelHours: freezed == freeCancelHours ? _self.freeCancelHours : freeCancelHours // ignore: cast_nullable_to_non_nullable
 as int?,lateToleranceMinutes: freezed == lateToleranceMinutes ? _self.lateToleranceMinutes : lateToleranceMinutes // ignore: cast_nullable_to_non_nullable
-as int?,distanceMeters: freezed == distanceMeters ? _self.distanceMeters : distanceMeters // ignore: cast_nullable_to_non_nullable
+as int?,acceptsNoPreference: null == acceptsNoPreference ? _self.acceptsNoPreference : acceptsNoPreference // ignore: cast_nullable_to_non_nullable
+as bool,distanceMeters: freezed == distanceMeters ? _self.distanceMeters : distanceMeters // ignore: cast_nullable_to_non_nullable
 as int?,closedDays: null == closedDays ? _self.closedDays : closedDays // ignore: cast_nullable_to_non_nullable
 as List<DateTime>,goesToClient: null == goesToClient ? _self.goesToClient : goesToClient // ignore: cast_nullable_to_non_nullable
 as bool,hasServices: null == hasServices ? _self.hasServices : hasServices // ignore: cast_nullable_to_non_nullable
@@ -1866,10 +1869,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  List<String> nicheNames,  PlaceIdentity identity,  List<PlacePhoto> photos,  int reviewCount,  String about,  PlaceAddress address,  List<DayHours> weekHours,  EstablishmentTimeZone timeZone,  double? rating,  String? whatsapp,  String? instagram,  List<Amenity> amenities,  List<PaymentMethod> paymentMethods,  int? freeCancelHours,  int? lateToleranceMinutes,  int? distanceMeters,  List<DateTime> closedDays,  bool goesToClient,  bool hasServices,  bool isFavorite)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  List<String> nicheNames,  PlaceIdentity identity,  List<PlacePhoto> photos,  int reviewCount,  String about,  PlaceAddress address,  List<DayHours> weekHours,  EstablishmentTimeZone timeZone,  double? rating,  String? whatsapp,  String? instagram,  List<Amenity> amenities,  List<PaymentMethod> paymentMethods,  int? freeCancelHours,  int? lateToleranceMinutes,  bool acceptsNoPreference,  int? distanceMeters,  List<DateTime> closedDays,  bool goesToClient,  bool hasServices,  bool isFavorite)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Place() when $default != null:
-return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.identity,_that.photos,_that.reviewCount,_that.about,_that.address,_that.weekHours,_that.timeZone,_that.rating,_that.whatsapp,_that.instagram,_that.amenities,_that.paymentMethods,_that.freeCancelHours,_that.lateToleranceMinutes,_that.distanceMeters,_that.closedDays,_that.goesToClient,_that.hasServices,_that.isFavorite);case _:
+return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.identity,_that.photos,_that.reviewCount,_that.about,_that.address,_that.weekHours,_that.timeZone,_that.rating,_that.whatsapp,_that.instagram,_that.amenities,_that.paymentMethods,_that.freeCancelHours,_that.lateToleranceMinutes,_that.acceptsNoPreference,_that.distanceMeters,_that.closedDays,_that.goesToClient,_that.hasServices,_that.isFavorite);case _:
   return orElse();
 
 }
@@ -1887,10 +1890,10 @@ return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.identity,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  List<String> nicheNames,  PlaceIdentity identity,  List<PlacePhoto> photos,  int reviewCount,  String about,  PlaceAddress address,  List<DayHours> weekHours,  EstablishmentTimeZone timeZone,  double? rating,  String? whatsapp,  String? instagram,  List<Amenity> amenities,  List<PaymentMethod> paymentMethods,  int? freeCancelHours,  int? lateToleranceMinutes,  int? distanceMeters,  List<DateTime> closedDays,  bool goesToClient,  bool hasServices,  bool isFavorite)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  List<String> nicheNames,  PlaceIdentity identity,  List<PlacePhoto> photos,  int reviewCount,  String about,  PlaceAddress address,  List<DayHours> weekHours,  EstablishmentTimeZone timeZone,  double? rating,  String? whatsapp,  String? instagram,  List<Amenity> amenities,  List<PaymentMethod> paymentMethods,  int? freeCancelHours,  int? lateToleranceMinutes,  bool acceptsNoPreference,  int? distanceMeters,  List<DateTime> closedDays,  bool goesToClient,  bool hasServices,  bool isFavorite)  $default,) {final _that = this;
 switch (_that) {
 case _Place():
-return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.identity,_that.photos,_that.reviewCount,_that.about,_that.address,_that.weekHours,_that.timeZone,_that.rating,_that.whatsapp,_that.instagram,_that.amenities,_that.paymentMethods,_that.freeCancelHours,_that.lateToleranceMinutes,_that.distanceMeters,_that.closedDays,_that.goesToClient,_that.hasServices,_that.isFavorite);case _:
+return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.identity,_that.photos,_that.reviewCount,_that.about,_that.address,_that.weekHours,_that.timeZone,_that.rating,_that.whatsapp,_that.instagram,_that.amenities,_that.paymentMethods,_that.freeCancelHours,_that.lateToleranceMinutes,_that.acceptsNoPreference,_that.distanceMeters,_that.closedDays,_that.goesToClient,_that.hasServices,_that.isFavorite);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1907,10 +1910,10 @@ return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.identity,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String slug,  String name,  List<String> nicheNames,  PlaceIdentity identity,  List<PlacePhoto> photos,  int reviewCount,  String about,  PlaceAddress address,  List<DayHours> weekHours,  EstablishmentTimeZone timeZone,  double? rating,  String? whatsapp,  String? instagram,  List<Amenity> amenities,  List<PaymentMethod> paymentMethods,  int? freeCancelHours,  int? lateToleranceMinutes,  int? distanceMeters,  List<DateTime> closedDays,  bool goesToClient,  bool hasServices,  bool isFavorite)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String slug,  String name,  List<String> nicheNames,  PlaceIdentity identity,  List<PlacePhoto> photos,  int reviewCount,  String about,  PlaceAddress address,  List<DayHours> weekHours,  EstablishmentTimeZone timeZone,  double? rating,  String? whatsapp,  String? instagram,  List<Amenity> amenities,  List<PaymentMethod> paymentMethods,  int? freeCancelHours,  int? lateToleranceMinutes,  bool acceptsNoPreference,  int? distanceMeters,  List<DateTime> closedDays,  bool goesToClient,  bool hasServices,  bool isFavorite)?  $default,) {final _that = this;
 switch (_that) {
 case _Place() when $default != null:
-return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.identity,_that.photos,_that.reviewCount,_that.about,_that.address,_that.weekHours,_that.timeZone,_that.rating,_that.whatsapp,_that.instagram,_that.amenities,_that.paymentMethods,_that.freeCancelHours,_that.lateToleranceMinutes,_that.distanceMeters,_that.closedDays,_that.goesToClient,_that.hasServices,_that.isFavorite);case _:
+return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.identity,_that.photos,_that.reviewCount,_that.about,_that.address,_that.weekHours,_that.timeZone,_that.rating,_that.whatsapp,_that.instagram,_that.amenities,_that.paymentMethods,_that.freeCancelHours,_that.lateToleranceMinutes,_that.acceptsNoPreference,_that.distanceMeters,_that.closedDays,_that.goesToClient,_that.hasServices,_that.isFavorite);case _:
   return null;
 
 }
@@ -1922,7 +1925,7 @@ return $default(_that.id,_that.slug,_that.name,_that.nicheNames,_that.identity,_
 
 
 class _Place extends Place {
-  const _Place({required this.id, required this.slug, required this.name, required  List<String> nicheNames, required this.identity, required  List<PlacePhoto> photos, required this.reviewCount, required this.about, required this.address, required  List<DayHours> weekHours, required this.timeZone, this.rating, this.whatsapp, this.instagram,  List<Amenity> amenities = const <Amenity>[],  List<PaymentMethod> paymentMethods = const <PaymentMethod>[], this.freeCancelHours, this.lateToleranceMinutes, this.distanceMeters,  List<DateTime> closedDays = const <DateTime>[], this.goesToClient = false, this.hasServices = true, this.isFavorite = false}): _nicheNames = nicheNames,_photos = photos,_weekHours = weekHours,_amenities = amenities,_paymentMethods = paymentMethods,_closedDays = closedDays,super._();
+  const _Place({required this.id, required this.slug, required this.name, required  List<String> nicheNames, required this.identity, required  List<PlacePhoto> photos, required this.reviewCount, required this.about, required this.address, required  List<DayHours> weekHours, required this.timeZone, this.rating, this.whatsapp, this.instagram,  List<Amenity> amenities = const <Amenity>[],  List<PaymentMethod> paymentMethods = const <PaymentMethod>[], this.freeCancelHours, this.lateToleranceMinutes, this.acceptsNoPreference = true, this.distanceMeters,  List<DateTime> closedDays = const <DateTime>[], this.goesToClient = false, this.hasServices = true, this.isFavorite = false}): _nicheNames = nicheNames,_photos = photos,_weekHours = weekHours,_amenities = amenities,_paymentMethods = paymentMethods,_closedDays = closedDays,super._();
   
 
 @override final  String id;
@@ -1986,6 +1989,9 @@ class _Place extends Place {
 @override final  int? freeCancelHours;
 /// How many minutes late a client can arrive.
 @override final  int? lateToleranceMinutes;
+/// Whether the salon takes "sem preferência" on booking (spec 005); off,
+/// she chooses who attends.
+@override@JsonKey() final  bool acceptsNoPreference;
 /// How far it is from the client, in meters; null when her location is
 /// not known (Q10a), and the distance is not shown.
 @override final  int? distanceMeters;
@@ -2018,18 +2024,18 @@ _$PlaceCopyWith<_Place> get copyWith => __$PlaceCopyWithImpl<_Place>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Place&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.nicheNames, _nicheNames)&&(identical(other.identity, identity) || other.identity == identity)&&const DeepCollectionEquality().equals(other.photos, _photos)&&(identical(other.reviewCount, reviewCount) || other.reviewCount == reviewCount)&&(identical(other.about, about) || other.about == about)&&(identical(other.address, address) || other.address == address)&&const DeepCollectionEquality().equals(other.weekHours, _weekHours)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.whatsapp, whatsapp) || other.whatsapp == whatsapp)&&(identical(other.instagram, instagram) || other.instagram == instagram)&&const DeepCollectionEquality().equals(other.amenities, _amenities)&&const DeepCollectionEquality().equals(other.paymentMethods, _paymentMethods)&&(identical(other.freeCancelHours, freeCancelHours) || other.freeCancelHours == freeCancelHours)&&(identical(other.lateToleranceMinutes, lateToleranceMinutes) || other.lateToleranceMinutes == lateToleranceMinutes)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters)&&const DeepCollectionEquality().equals(other.closedDays, _closedDays)&&(identical(other.goesToClient, goesToClient) || other.goesToClient == goesToClient)&&(identical(other.hasServices, hasServices) || other.hasServices == hasServices)&&(identical(other.isFavorite, isFavorite) || other.isFavorite == isFavorite));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Place&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.nicheNames, _nicheNames)&&(identical(other.identity, identity) || other.identity == identity)&&const DeepCollectionEquality().equals(other.photos, _photos)&&(identical(other.reviewCount, reviewCount) || other.reviewCount == reviewCount)&&(identical(other.about, about) || other.about == about)&&(identical(other.address, address) || other.address == address)&&const DeepCollectionEquality().equals(other.weekHours, _weekHours)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.whatsapp, whatsapp) || other.whatsapp == whatsapp)&&(identical(other.instagram, instagram) || other.instagram == instagram)&&const DeepCollectionEquality().equals(other.amenities, _amenities)&&const DeepCollectionEquality().equals(other.paymentMethods, _paymentMethods)&&(identical(other.freeCancelHours, freeCancelHours) || other.freeCancelHours == freeCancelHours)&&(identical(other.lateToleranceMinutes, lateToleranceMinutes) || other.lateToleranceMinutes == lateToleranceMinutes)&&(identical(other.acceptsNoPreference, acceptsNoPreference) || other.acceptsNoPreference == acceptsNoPreference)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters)&&const DeepCollectionEquality().equals(other.closedDays, _closedDays)&&(identical(other.goesToClient, goesToClient) || other.goesToClient == goesToClient)&&(identical(other.hasServices, hasServices) || other.hasServices == hasServices)&&(identical(other.isFavorite, isFavorite) || other.isFavorite == isFavorite));
 }
 
 
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,id,slug,name,const DeepCollectionEquality().hash(_nicheNames),identity,const DeepCollectionEquality().hash(_photos),reviewCount,about,address,const DeepCollectionEquality().hash(_weekHours),timeZone,rating,whatsapp,instagram,const DeepCollectionEquality().hash(_amenities),const DeepCollectionEquality().hash(_paymentMethods),freeCancelHours,lateToleranceMinutes,distanceMeters,const DeepCollectionEquality().hash(_closedDays),goesToClient,hasServices,isFavorite]);
+    return Object.hashAll([runtimeType,id,slug,name,const DeepCollectionEquality().hash(_nicheNames),identity,const DeepCollectionEquality().hash(_photos),reviewCount,about,address,const DeepCollectionEquality().hash(_weekHours),timeZone,rating,whatsapp,instagram,const DeepCollectionEquality().hash(_amenities),const DeepCollectionEquality().hash(_paymentMethods),freeCancelHours,lateToleranceMinutes,acceptsNoPreference,distanceMeters,const DeepCollectionEquality().hash(_closedDays),goesToClient,hasServices,isFavorite]);
 }
 
 @override
 String toString() {
-    return 'Place(id: $id, slug: $slug, name: $name, nicheNames: $nicheNames, identity: $identity, photos: $photos, reviewCount: $reviewCount, about: $about, address: $address, weekHours: $weekHours, timeZone: $timeZone, rating: $rating, whatsapp: $whatsapp, instagram: $instagram, amenities: $amenities, paymentMethods: $paymentMethods, freeCancelHours: $freeCancelHours, lateToleranceMinutes: $lateToleranceMinutes, distanceMeters: $distanceMeters, closedDays: $closedDays, goesToClient: $goesToClient, hasServices: $hasServices, isFavorite: $isFavorite)';
+    return 'Place(id: $id, slug: $slug, name: $name, nicheNames: $nicheNames, identity: $identity, photos: $photos, reviewCount: $reviewCount, about: $about, address: $address, weekHours: $weekHours, timeZone: $timeZone, rating: $rating, whatsapp: $whatsapp, instagram: $instagram, amenities: $amenities, paymentMethods: $paymentMethods, freeCancelHours: $freeCancelHours, lateToleranceMinutes: $lateToleranceMinutes, acceptsNoPreference: $acceptsNoPreference, distanceMeters: $distanceMeters, closedDays: $closedDays, goesToClient: $goesToClient, hasServices: $hasServices, isFavorite: $isFavorite)';
 }
 
 
@@ -2040,7 +2046,7 @@ abstract mixin class _$PlaceCopyWith<$Res> implements $PlaceCopyWith<$Res> {
   factory _$PlaceCopyWith(_Place value, $Res Function(_Place) _then) = __$PlaceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String slug, String name, List<String> nicheNames, PlaceIdentity identity, List<PlacePhoto> photos, int reviewCount, String about, PlaceAddress address, List<DayHours> weekHours, EstablishmentTimeZone timeZone, double? rating, String? whatsapp, String? instagram, List<Amenity> amenities, List<PaymentMethod> paymentMethods, int? freeCancelHours, int? lateToleranceMinutes, int? distanceMeters, List<DateTime> closedDays, bool goesToClient, bool hasServices, bool isFavorite
+ String id, String slug, String name, List<String> nicheNames, PlaceIdentity identity, List<PlacePhoto> photos, int reviewCount, String about, PlaceAddress address, List<DayHours> weekHours, EstablishmentTimeZone timeZone, double? rating, String? whatsapp, String? instagram, List<Amenity> amenities, List<PaymentMethod> paymentMethods, int? freeCancelHours, int? lateToleranceMinutes, bool acceptsNoPreference, int? distanceMeters, List<DateTime> closedDays, bool goesToClient, bool hasServices, bool isFavorite
 });
 
 
@@ -2057,7 +2063,7 @@ class __$PlaceCopyWithImpl<$Res>
 
 /// Create a copy of Place
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? nicheNames = null,Object? identity = null,Object? photos = null,Object? reviewCount = null,Object? about = null,Object? address = null,Object? weekHours = null,Object? timeZone = null,Object? rating = freezed,Object? whatsapp = freezed,Object? instagram = freezed,Object? amenities = null,Object? paymentMethods = null,Object? freeCancelHours = freezed,Object? lateToleranceMinutes = freezed,Object? distanceMeters = freezed,Object? closedDays = null,Object? goesToClient = null,Object? hasServices = null,Object? isFavorite = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? nicheNames = null,Object? identity = null,Object? photos = null,Object? reviewCount = null,Object? about = null,Object? address = null,Object? weekHours = null,Object? timeZone = null,Object? rating = freezed,Object? whatsapp = freezed,Object? instagram = freezed,Object? amenities = null,Object? paymentMethods = null,Object? freeCancelHours = freezed,Object? lateToleranceMinutes = freezed,Object? acceptsNoPreference = null,Object? distanceMeters = freezed,Object? closedDays = null,Object? goesToClient = null,Object? hasServices = null,Object? isFavorite = null,}) {
   return _then(_Place(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
@@ -2077,7 +2083,8 @@ as String?,amenities: null == amenities ? _self._amenities : amenities // ignore
 as List<Amenity>,paymentMethods: null == paymentMethods ? _self._paymentMethods : paymentMethods // ignore: cast_nullable_to_non_nullable
 as List<PaymentMethod>,freeCancelHours: freezed == freeCancelHours ? _self.freeCancelHours : freeCancelHours // ignore: cast_nullable_to_non_nullable
 as int?,lateToleranceMinutes: freezed == lateToleranceMinutes ? _self.lateToleranceMinutes : lateToleranceMinutes // ignore: cast_nullable_to_non_nullable
-as int?,distanceMeters: freezed == distanceMeters ? _self.distanceMeters : distanceMeters // ignore: cast_nullable_to_non_nullable
+as int?,acceptsNoPreference: null == acceptsNoPreference ? _self.acceptsNoPreference : acceptsNoPreference // ignore: cast_nullable_to_non_nullable
+as bool,distanceMeters: freezed == distanceMeters ? _self.distanceMeters : distanceMeters // ignore: cast_nullable_to_non_nullable
 as int?,closedDays: null == closedDays ? _self._closedDays : closedDays // ignore: cast_nullable_to_non_nullable
 as List<DateTime>,goesToClient: null == goesToClient ? _self.goesToClient : goesToClient // ignore: cast_nullable_to_non_nullable
 as bool,hasServices: null == hasServices ? _self.hasServices : hasServices // ignore: cast_nullable_to_non_nullable

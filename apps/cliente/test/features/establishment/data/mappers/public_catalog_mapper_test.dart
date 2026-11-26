@@ -10,6 +10,61 @@ import '../../../../helpers/catalog_fixtures.dart';
 void main() {
   final mapper = testCatalogMapper();
 
+  group('the agenda of spec 005', () {
+    test('the next free time in the zone of the place', () {
+      final slot = PublicCatalogMapper.nextFreeSlot(
+        '2026-11-27T13:00:00Z',
+        'America/Sao_Paulo',
+      );
+      expect(slot!.hour, 10);
+      expect(
+        PublicCatalogMapper.nextFreeSlot('2026-11-27T13:00:00Z', null)!.zone,
+        EstablishmentTimeZone.saoPaulo,
+      );
+      expect(PublicCatalogMapper.nextFreeSlot(null, null), isNull);
+      // A time without its offset would be read in the zone of the phone.
+      expect(
+        PublicCatalogMapper.nextFreeSlot('2026-11-27T13:00:00', null),
+        isNull,
+      );
+    });
+
+    test('the card and the professional carry it', () {
+      final summary = mapper.summary(
+        PublicPlaceDto.fromJson({
+          ...summaryJson(),
+          'next_free_slot': '2026-11-27T13:00:00Z',
+        }),
+      );
+      expect(summary.nextFreeSlot!.utc, DateTime.utc(2026, 11, 27, 13));
+      final professional = mapper.professional(
+        PublicStaffDto.fromJson({
+          ...staffJson(),
+          'next_free_slot': '2026-11-27T14:00:00Z',
+        }),
+      );
+      expect(professional.nextFreeSlot!.utc, DateTime.utc(2026, 11, 27, 14));
+    });
+
+    test('"sem preferência" as the salon chose, on by default', () {
+      expect(
+        mapper.place(PublicPlaceDto.fromJson(placeJson())).acceptsNoPreference,
+        isTrue,
+      );
+      expect(
+        mapper
+            .place(
+              PublicPlaceDto.fromJson({
+                ...placeJson(),
+                'accepts_no_preference': false,
+              }),
+            )
+            .acceptsNoPreference,
+        isFalse,
+      );
+    });
+  });
+
   group('place', () {
     test('reads the profile with its address, hours and closed days', () {
       final place = mapper.place(PublicPlaceDto.fromJson(placeJson()));

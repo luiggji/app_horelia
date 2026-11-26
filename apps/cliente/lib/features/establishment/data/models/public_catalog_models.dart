@@ -93,6 +93,9 @@ abstract class PublicPlaceDto with _$PublicPlaceDto {
     @Default(true) bool hasVisibleServices,
     int? freeCancelHours,
     int? lateToleranceMinutes,
+
+    /// Whether the salon takes "sem preferência" (spec 005, R19).
+    @Default(true) bool acceptsNoPreference,
   }) = _PublicPlaceDto;
 
   factory PublicPlaceDto.fromJson(Map<String, dynamic> json) =>

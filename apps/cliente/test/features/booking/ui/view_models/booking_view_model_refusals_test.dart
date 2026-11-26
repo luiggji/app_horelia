@@ -385,4 +385,24 @@ void main() {
       ),
     );
   });
+
+  test('a salon without "sem preferência" asks who from the start', () async {
+    when(() => places.getPlace(belaFlor.slug)).thenAnswer(
+      (_) async => Success(belaFlor.copyWith(acceptsNoPreference: false)),
+    );
+    when(() => places.getServices(belaFlor.id))
+        .thenAnswer((_) async => const Success(studioServices));
+    when(() => places.getTeam(belaFlor.id))
+        .thenAnswer((_) async => Success(bookingTeam));
+    final viewModel = build();
+    addTearDown(viewModel.close);
+
+    await viewModel.load();
+    await viewModel.next();
+
+    final state = viewModel.state as BookingReady;
+    expect(state.noPreferenceAllowed, isFalse);
+    expect(state.step, BookingStep.professional);
+    expect(state.lineIndex, 0);
+  });
 }

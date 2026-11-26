@@ -89,8 +89,8 @@ class SupabaseSearchRepository implements SearchRepository {
         );
       });
 
-  /// What [filters] ask of `search_public_places`. "Quando" is not sent: the
-  /// real search does not know free times before spec 005 (P2).
+  /// What [filters] ask of `search_public_places`, "Quando" included: the
+  /// search answers it by the free times of the agenda (spec 005, R19).
   static CatalogSearchRequest request(
     String query,
     SearchFilters filters,
@@ -110,6 +110,11 @@ class SupabaseSearchRepository implements SearchRepository {
       goesToClient: filters.homeService,
       wheelchairAccessible: filters.wheelchairAccessible,
       openNow: filters.openNow,
+      when: switch (filters.when) {
+        SearchWhen.any => 'any',
+        SearchWhen.today => 'today',
+        SearchWhen.tomorrow => 'tomorrow',
+      },
       sort: switch (filters.sort) {
         SearchSort.relevance => 'relevance',
         SearchSort.nearest => 'nearest',

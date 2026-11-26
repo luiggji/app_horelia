@@ -174,6 +174,10 @@ abstract class Place with _$Place {
     /// How many minutes late a client can arrive.
     int? lateToleranceMinutes,
 
+    /// Whether the salon takes "sem preferência" on booking (spec 005); off,
+    /// she chooses who attends.
+    @Default(true) bool acceptsNoPreference,
+
     /// How far it is from the client, in meters; null when her location is
     /// not known (Q10a), and the distance is not shown.
     int? distanceMeters,
