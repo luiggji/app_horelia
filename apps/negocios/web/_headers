@@ -1,0 +1,7 @@
+# Cabeçalhos do Cloudflare Pages (ADR-0031). Troque <projeto> pelo id do projeto
+# Supabase do ambiente na publicação (job negocios-web do main.yml, T132).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://<projeto>.supabase.co wss://<projeto>.supabase.co; img-src 'self' https://<projeto>.supabase.co; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

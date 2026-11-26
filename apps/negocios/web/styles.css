@@ -1,0 +1,3 @@
+/* Fundo off-white enquanto o Flutter carrega. Arquivo próprio, sem estilo embutido,
+   para a CSP do ADR-0031 não precisar de 'unsafe-inline'. */
+html, body { height: 100%; margin: 0; background: #F8F5F2; }

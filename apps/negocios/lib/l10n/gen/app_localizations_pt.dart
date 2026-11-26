@@ -1,0 +1,1016 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get appTitle => 'Horélia Negócios';
+
+  @override
+  String get brandTag => 'Negócios';
+
+  @override
+  String get brandSemantic => 'Horélia Negócios';
+
+  @override
+  String get privacyLink => 'Privacidade';
+
+  @override
+  String get termsLink => 'Termos de uso';
+
+  @override
+  String get linkSoon => 'Esta página fica pronta em breve.';
+
+  @override
+  String get signInPhotoTitle => 'Sua agenda, ao vivo\ne no seu tempo.';
+
+  @override
+  String get signInPhotoMessage =>
+      'Cada horário que a cliente marca no app aparece aqui na hora, para toda a equipe.';
+
+  @override
+  String get signInTitle => 'Entrar';
+
+  @override
+  String get signInMessage =>
+      'Use o e-mail com que você foi convidada para o salão. Enviamos um código de 6 dígitos, sem senha.';
+
+  @override
+  String get signInEmailLabel => 'E-mail';
+
+  @override
+  String get signInEmailHint => 'seu@email.com.br';
+
+  @override
+  String get signInEmailInvalid =>
+      'Confira o e-mail. Ele precisa ter um @ e o endereço completo.';
+
+  @override
+  String get signInSubmit => 'Receber código';
+
+  @override
+  String get signInNoAccess =>
+      'Ainda não tem acesso? Peça o convite à dona do salão.';
+
+  @override
+  String get codeTitle => 'Digite o código';
+
+  @override
+  String codeMessage(String email) {
+    return 'Enviamos um código de 6 dígitos para $email. Ele vale por alguns minutos.';
+  }
+
+  @override
+  String get codeFieldLabel => 'Código de 6 dígitos';
+
+  @override
+  String get codeWrong =>
+      'Código errado ou vencido. Confira o e-mail ou peça um código novo.';
+
+  @override
+  String codeResendIn(int seconds) {
+    return 'Enviar um código novo em $seconds s';
+  }
+
+  @override
+  String get codeResend => 'Enviar um código novo';
+
+  @override
+  String get codeChangeEmail => 'Usar outro e-mail';
+
+  @override
+  String get codeChecking => 'Conferindo o código';
+
+  @override
+  String get back => 'Voltar';
+
+  @override
+  String get errorOfflineTitle => 'Você está sem conexão';
+
+  @override
+  String get errorOfflineMessage =>
+      'Confira o Wi-Fi ou os dados móveis. Quando a internet voltar, é só tentar de novo.';
+
+  @override
+  String get errorGenericTitle => 'Algo deu errado do nosso lado';
+
+  @override
+  String get errorGenericMessage =>
+      'Não foi nada que você fez. Tente de novo em instantes.';
+
+  @override
+  String get errorRateLimited =>
+      'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
+
+  @override
+  String get retry => 'Tentar de novo';
+
+  @override
+  String get loading => 'Carregando';
+
+  @override
+  String get signOut => 'Sair';
+
+  @override
+  String accountMenu(String name) {
+    return 'Conta: $name';
+  }
+
+  @override
+  String get accountFallbackName => 'Minha conta';
+
+  @override
+  String get roleOwner => 'Dona';
+
+  @override
+  String get roleManager => 'Gerência';
+
+  @override
+  String get roleProfessional => 'Profissional';
+
+  @override
+  String get establishmentsTitle => 'Escolha o salão';
+
+  @override
+  String establishmentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Você faz parte de $count salões. Troque quando quiser, no topo da agenda.',
+      one: 'Você faz parte de 1 salão.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get establishmentClosed => 'Encerrado';
+
+  @override
+  String get establishmentReadOnly =>
+      'Somente leitura: dá para ver o histórico, sem marcar nada';
+
+  @override
+  String establishmentOpenSemantic(String name, String role) {
+    return '$name, $role. Abrir a agenda';
+  }
+
+  @override
+  String get invitationsTitle => 'Convite para você';
+
+  @override
+  String invitationMessage(String role) {
+    return 'Convidou você para a equipe como $role.';
+  }
+
+  @override
+  String invitationValidUntil(String date) {
+    return 'Vale até $date';
+  }
+
+  @override
+  String get invitationAccept => 'Aceitar';
+
+  @override
+  String invitationAcceptSemantic(String name) {
+    return 'Aceitar o convite do $name';
+  }
+
+  @override
+  String get invitationFailed =>
+      'Não deu para aceitar o convite agora. Tente de novo.';
+
+  @override
+  String get invitationGone =>
+      'Este convite não vale mais. Peça um novo à dona do salão.';
+
+  @override
+  String get establishmentsEmptyTitle =>
+      'Você ainda não faz parte de nenhum salão';
+
+  @override
+  String get establishmentsEmptyMessage =>
+      'Quando a dona do salão convidar você, o convite aparece aqui. Ele vai para o e-mail com que você entrou.';
+
+  @override
+  String get establishmentsEmptyAction => 'Ver de novo';
+
+  @override
+  String get notFoundTitle => 'Não encontramos esta página';
+
+  @override
+  String get notFoundMessage =>
+      'O endereço pode estar errado ou o horário não é deste salão.';
+
+  @override
+  String get notFoundAction => 'Escolher o salão';
+
+  @override
+  String get liveLabel => 'Ao vivo';
+
+  @override
+  String get liveSemantic => 'Agenda ao vivo';
+
+  @override
+  String get switchSalon => 'Trocar de salão';
+
+  @override
+  String get todayButton => 'Hoje';
+
+  @override
+  String get previousDay => 'Dia anterior';
+
+  @override
+  String get nextDay => 'Dia seguinte';
+
+  @override
+  String get previousWeek => 'Semana anterior';
+
+  @override
+  String get nextWeek => 'Semana seguinte';
+
+  @override
+  String get viewDay => 'Dia';
+
+  @override
+  String get viewWeek => 'Semana';
+
+  @override
+  String get allProfessionals => 'Todas as profissionais';
+
+  @override
+  String get allShort => 'Todas';
+
+  @override
+  String get chooseProfessional => 'Escolher a profissional';
+
+  @override
+  String get blockTimeButton => 'Bloquear horário';
+
+  @override
+  String weekRange(String start, String end) {
+    return '$start a $end';
+  }
+
+  @override
+  String unclosedChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sem fechar',
+      one: '1 sem fechar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String columnAppointments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários',
+      one: '1 horário',
+      zero: 'Nenhum horário',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get columnDayOff => 'Folga hoje';
+
+  @override
+  String dayOffWholeDay(String label) {
+    return '$label · dia todo';
+  }
+
+  @override
+  String get timeOffDayOff => 'Folga';
+
+  @override
+  String get timeOffVacation => 'Férias';
+
+  @override
+  String get timeOffAbsence => 'Ausência';
+
+  @override
+  String get entryBuffer => 'Limpeza';
+
+  @override
+  String entryBufferWithMinutes(int minutes) {
+    return 'Limpeza · $minutes min';
+  }
+
+  @override
+  String get entryBlocked => 'Bloqueado';
+
+  @override
+  String get entryBusy => 'Ocupado';
+
+  @override
+  String entryBusyDetail(String time) {
+    return '$time · em outro lugar';
+  }
+
+  @override
+  String entryDetail(String time, String service) {
+    return '$time · $service';
+  }
+
+  @override
+  String get clientDeleted => 'Conta excluída';
+
+  @override
+  String hour(String time) {
+    return '$time';
+  }
+
+  @override
+  String nowSemantic(String time) {
+    return 'Agora, $time';
+  }
+
+  @override
+  String get markUnclosed => 'Sem fechar';
+
+  @override
+  String get markOutsideSchedule => 'Fora da jornada';
+
+  @override
+  String get markStaffInactive => 'Profissional desativada';
+
+  @override
+  String get markServiceUnavailable => 'Serviço fora do ar';
+
+  @override
+  String get markLateCancel => 'Cancelou fora do prazo';
+
+  @override
+  String get markLateReschedule => 'Remarcou fora do prazo';
+
+  @override
+  String get markNoShow => 'Faltou';
+
+  @override
+  String get markAutoClosed => 'Fechado sozinho';
+
+  @override
+  String get markAccountDeleted => 'Conta excluída';
+
+  @override
+  String get attendanceConfirmed => 'Presença confirmada';
+
+  @override
+  String get attendanceNoAnswer => 'Presença sem resposta';
+
+  @override
+  String get statusConfirmed => 'Confirmado';
+
+  @override
+  String get statusCompleted => 'Concluído';
+
+  @override
+  String get statusNoShow => 'Faltou';
+
+  @override
+  String get statusCancelledByClient => 'Cancelado pela cliente';
+
+  @override
+  String get statusCancelledByEstablishment => 'Cancelado pelo salão';
+
+  @override
+  String entrySemantic(
+    String start,
+    String end,
+    String client,
+    String service,
+    String professional,
+    String extra,
+  ) {
+    return '$start a $end, $client, $service com $professional$extra';
+  }
+
+  @override
+  String bufferSemantic(String start, String end) {
+    return '$start a $end, limpeza';
+  }
+
+  @override
+  String blockSemantic(String start, String end, String note) {
+    return '$start a $end, bloqueado$note. Abrir para liberar';
+  }
+
+  @override
+  String busySemantic(String start, String end) {
+    return '$start a $end, ocupado em outro lugar';
+  }
+
+  @override
+  String timeOffSemantic(String start, String end, String label) {
+    return '$start a $end, $label';
+  }
+
+  @override
+  String weekCellSemantic(
+    String professional,
+    String day,
+    int count,
+    String occupancy,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários',
+      one: '1 horário',
+      zero: 'nenhum horário',
+    );
+    return '$professional, $day, $_temp0, $occupancy. Abrir o dia';
+  }
+
+  @override
+  String weekCellClosedSemantic(String professional, String day, String label) {
+    return '$professional, $day, $label';
+  }
+
+  @override
+  String weekMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count horários',
+      one: '+1 horário',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekOccupancy(String booked, String total) {
+    return '$booked de $total h ocupadas';
+  }
+
+  @override
+  String get weekClosed => 'Fechado';
+
+  @override
+  String get weekDayOff => 'Folga';
+
+  @override
+  String weekStaffAppointments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários',
+      one: '1 horário',
+      zero: 'Nenhum horário',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dayHeaderSemantic(String day, String today) {
+    String _temp0 = intl.Intl.selectLogic(today, {
+      'true': ', hoje',
+      'other': '',
+    });
+    return '$day$_temp0';
+  }
+
+  @override
+  String get unclosedTitle => 'Ficou sem fechar';
+
+  @override
+  String get unclosedMessage =>
+      'Marque como concluído ou falta. O que ficar aberto vira concluído no fim do dia seguinte.';
+
+  @override
+  String get unclosedToday => 'Hoje';
+
+  @override
+  String get unclosedYesterday => 'Ontem';
+
+  @override
+  String unclosedBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ficaram sem fechar.',
+      one: '1 ficou sem fechar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unclosedBannerAction => 'Marque como concluído ou falta.';
+
+  @override
+  String unclosedItemSemantic(
+    String day,
+    String time,
+    String client,
+    String service,
+  ) {
+    return '$day, $time, $client, $service. Abrir';
+  }
+
+  @override
+  String get legendTitle => 'Como ler a agenda';
+
+  @override
+  String get legendOpen => 'Como ler';
+
+  @override
+  String get legendClose => 'Fechar a legenda';
+
+  @override
+  String get legendBooked => 'Marcado';
+
+  @override
+  String get legendAttended => 'Já atendido';
+
+  @override
+  String get legendBuffer => 'Limpeza';
+
+  @override
+  String get legendBlocked => 'Bloqueado';
+
+  @override
+  String get legendBusy => 'Ocupado em outro lugar';
+
+  @override
+  String get legendMarks => 'Marcas';
+
+  @override
+  String get agendaLoading => 'Carregando a agenda';
+
+  @override
+  String get agendaEmptyTitle => 'Nenhum horário neste dia';
+
+  @override
+  String get agendaEmptyMessage =>
+      'Quando uma cliente marcar pelo app, o horário aparece aqui na hora.';
+
+  @override
+  String get agendaEmptyWeekTitle => 'Nenhum horário nesta semana';
+
+  @override
+  String get agendaEmptyAction => 'Ver a semana';
+
+  @override
+  String get agendaNoPermissionTitle => 'Sem acesso a este salão';
+
+  @override
+  String get agendaNoPermissionMessage =>
+      'A dona pode ter retirado o seu acesso. Fale com ela ou escolha outro salão.';
+
+  @override
+  String get agendaChooseOther => 'Escolher outro salão';
+
+  @override
+  String get agendaOfflineTitle => 'Você está sem conexão';
+
+  @override
+  String get agendaOfflineMessage =>
+      'Confira o Wi-Fi ou os dados móveis. A agenda aparece assim que a internet voltar.';
+
+  @override
+  String agendaOfflineSince(String time) {
+    return 'Sem conexão desde $time.';
+  }
+
+  @override
+  String get agendaOfflineExplain =>
+      'A agenda é a daquele momento; bloquear, cancelar e fechar voltam com a internet.';
+
+  @override
+  String get agendaReadOnly => 'Salão encerrado: a agenda é só para consulta.';
+
+  @override
+  String get agendaSuspended =>
+      'Salão suspenso: nada novo é marcado até a Horélia liberar.';
+
+  @override
+  String get detailTitle => 'Detalhe do horário';
+
+  @override
+  String get detailClose => 'Fechar o detalhe';
+
+  @override
+  String get detailLoading => 'Carregando o horário';
+
+  @override
+  String get detailNotFoundTitle => 'Horário não encontrado';
+
+  @override
+  String get detailNotFoundMessage =>
+      'Ele pode ser de outro salão ou estar fora do seu alcance.';
+
+  @override
+  String get detailWhatsapp => 'Conversar no WhatsApp';
+
+  @override
+  String detailWhatsappSemantic(String name) {
+    return 'Conversar no WhatsApp com $name. Abre fora do app';
+  }
+
+  @override
+  String detailTimeRange(String start, String end) {
+    return '$start às $end';
+  }
+
+  @override
+  String detailServiceWith(String professional, String start, String end) {
+    return 'com $professional · $start às $end';
+  }
+
+  @override
+  String detailBuffer(int minutes) {
+    return 'Limpeza de $minutes min depois de cada uma';
+  }
+
+  @override
+  String get detailNote => 'Recado da cliente';
+
+  @override
+  String get detailClientReason => 'Motivo da cliente';
+
+  @override
+  String get detailHistory => 'Histórico';
+
+  @override
+  String detailHistoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailEnded => 'Esse horário já terminou.';
+
+  @override
+  String get detailEndedExplain =>
+      'Marque se a cliente veio. Se ninguém marcar, ele vira concluído no fim de amanhã.';
+
+  @override
+  String get detailActionsLater =>
+      'Concluir e Marcar falta aparecem no início do horário.';
+
+  @override
+  String get detailCancel => 'Cancelar horário';
+
+  @override
+  String get detailComplete => 'Concluir';
+
+  @override
+  String get detailNoShow => 'Marcar falta';
+
+  @override
+  String get detailCorrectNoShow => 'Corrigir para falta';
+
+  @override
+  String get detailCorrectCompleted => 'Corrigir para concluído';
+
+  @override
+  String get detailOfflineActions =>
+      'Sem conexão: as ações voltam com a internet.';
+
+  @override
+  String historyBooked(String name) {
+    return '$name marcou pelo app.';
+  }
+
+  @override
+  String historyRescheduled(String name, String late) {
+    String _temp0 = intl.Intl.selectLogic(late, {
+      'true': ', fora do prazo',
+      'other': '',
+    });
+    return '$name remarcou$_temp0.';
+  }
+
+  @override
+  String historyAttendance(String name) {
+    return '$name confirmou presença pelo app.';
+  }
+
+  @override
+  String historyCancelledByClient(String name, String late) {
+    String _temp0 = intl.Intl.selectLogic(late, {
+      'true': ', fora do prazo',
+      'other': '',
+    });
+    return '$name cancelou$_temp0.';
+  }
+
+  @override
+  String historyCancelledByEstablishment(String name) {
+    return '$name cancelou pelo salão.';
+  }
+
+  @override
+  String historyCancelReason(String reason) {
+    return 'Motivo: $reason';
+  }
+
+  @override
+  String historyCompleted(String name) {
+    return '$name marcou como concluído.';
+  }
+
+  @override
+  String historyNoShow(String name) {
+    return '$name marcou falta.';
+  }
+
+  @override
+  String historyCorrected(String name) {
+    return '$name corrigiu o fechamento.';
+  }
+
+  @override
+  String historyOther(String name) {
+    return '$name mudou o horário.';
+  }
+
+  @override
+  String get historySystem => 'A Horélia';
+
+  @override
+  String get historyClient => 'A cliente';
+
+  @override
+  String historyWhen(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get cancelTitle => 'Cancelar horário';
+
+  @override
+  String get cancelReasonLabel => 'Motivo';
+
+  @override
+  String get cancelReasonHelp => 'Obrigatório. Fica só no histórico do salão.';
+
+  @override
+  String get cancelReasonRequired => 'Escreva o motivo para cancelar.';
+
+  @override
+  String get cancelReasonTooLong => 'O motivo pode ter até 300 caracteres.';
+
+  @override
+  String get cancelNotice =>
+      'A cliente recebe um aviso neutro de que o salão cancelou, sem o motivo. O horário volta a ficar livre.';
+
+  @override
+  String get cancelConfirm => 'Cancelar horário';
+
+  @override
+  String get cancelKeep => 'Manter horário';
+
+  @override
+  String get cancelAlreadyStarted =>
+      'Esse horário já começou e não pode mais ser cancelado. Use Concluir ou Marcar falta.';
+
+  @override
+  String get cancelDone => 'Horário cancelado. A cliente recebeu o aviso.';
+
+  @override
+  String textCounter(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String get noShowTitle => 'A cliente faltou?';
+
+  @override
+  String get noShowMessage =>
+      'A falta fica no histórico do horário. A dona ou a gerência pode corrigir em até 7 dias.';
+
+  @override
+  String get noShowConfirm => 'Marcar falta';
+
+  @override
+  String get completeTitle => 'Concluir o atendimento?';
+
+  @override
+  String get completeMessage =>
+      'O horário fica como concluído no histórico. A dona ou a gerência pode corrigir em até 7 dias.';
+
+  @override
+  String get completeConfirm => 'Concluir';
+
+  @override
+  String get closeTooEarly =>
+      'Ainda não dá para marcar falta: espere a tolerância depois do início.';
+
+  @override
+  String get closeNotStarted => 'O horário ainda não começou.';
+
+  @override
+  String get closeWindowPassed =>
+      'Passaram 7 dias: o fechamento não pode mais ser corrigido.';
+
+  @override
+  String get closeInvalid =>
+      'A situação deste horário mudou. Veja o detalhe de novo.';
+
+  @override
+  String get closeDone => 'Horário fechado.';
+
+  @override
+  String get blockTitle => 'Bloquear horário';
+
+  @override
+  String get blockMessage =>
+      'O intervalo some dos horários livres na hora. A cliente não vê o recado.';
+
+  @override
+  String get blockProfessional => 'Profissional';
+
+  @override
+  String get blockDay => 'Dia';
+
+  @override
+  String get blockStart => 'Começa';
+
+  @override
+  String get blockEnd => 'Termina';
+
+  @override
+  String get blockNote => 'Recado (opcional)';
+
+  @override
+  String get blockNoteHelp => 'Só a equipe vê.';
+
+  @override
+  String get blockSubmit => 'Bloquear';
+
+  @override
+  String get blockConflictTitle => 'Já tem horário marcado aí.';
+
+  @override
+  String blockConflictWithClient(String start, String end, String client) {
+    return '$start às $end, $client.';
+  }
+
+  @override
+  String blockConflictBusy(String start, String end) {
+    return '$start às $end, ocupado.';
+  }
+
+  @override
+  String get blockConflictHelp =>
+      'Escolha outro intervalo ou cancele o horário antes.';
+
+  @override
+  String get blockInPast =>
+      'Esse intervalo já começou. Escolha um horário a partir de agora.';
+
+  @override
+  String get blockInvalidPeriod =>
+      'O fim precisa ser depois do início, num intervalo de até 24 horas.';
+
+  @override
+  String get blockEndBeforeStart => 'O fim precisa ser depois do início.';
+
+  @override
+  String get blockNoteTooLong => 'O recado pode ter até 300 caracteres.';
+
+  @override
+  String get blockDone => 'Horário bloqueado.';
+
+  @override
+  String get blockRelease => 'Liberar horário';
+
+  @override
+  String get blockReleaseMessage =>
+      'O intervalo volta a ficar livre para as clientes na hora.';
+
+  @override
+  String get blockReleaseDone => 'Horário liberado.';
+
+  @override
+  String get blockDetailTitle => 'Horário bloqueado';
+
+  @override
+  String get forbiddenAction => 'Você não pode fazer isso neste salão.';
+
+  @override
+  String get readOnlyAction =>
+      'Este salão está encerrado: a agenda é só para consulta.';
+
+  @override
+  String weekdayName(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'segunda',
+      'd2': 'terça',
+      'd3': 'quarta',
+      'd4': 'quinta',
+      'd5': 'sexta',
+      'd6': 'sábado',
+      'd7': 'domingo',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'SEG',
+      'd2': 'TER',
+      'd3': 'QUA',
+      'd4': 'QUI',
+      'd5': 'SEX',
+      'd6': 'SÁB',
+      'd7': 'DOM',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayLetter(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'S',
+      'd2': 'T',
+      'd3': 'Q',
+      'd4': 'Q',
+      'd5': 'S',
+      'd6': 'S',
+      'd7': 'D',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String monthName(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'janeiro',
+      'm2': 'fevereiro',
+      'm3': 'março',
+      'm4': 'abril',
+      'm5': 'maio',
+      'm6': 'junho',
+      'm7': 'julho',
+      'm8': 'agosto',
+      'm9': 'setembro',
+      'm10': 'outubro',
+      'm11': 'novembro',
+      'm12': 'dezembro',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String monthShort(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'jan',
+      'm2': 'fev',
+      'm3': 'mar',
+      'm4': 'abr',
+      'm5': 'mai',
+      'm6': 'jun',
+      'm7': 'jul',
+      'm8': 'ago',
+      'm9': 'set',
+      'm10': 'out',
+      'm11': 'nov',
+      'm12': 'dez',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dateLong(int day, String month) {
+    return '$day de $month';
+  }
+
+  @override
+  String dateWeekdayLong(String weekday, int day, String month) {
+    return '$weekday, $day de $month';
+  }
+
+  @override
+  String dateShort(int day, String month) {
+    return '$day $month';
+  }
+
+  @override
+  String get todayLower => 'hoje';
+
+  @override
+  String get yesterdayLower => 'ontem';
+}

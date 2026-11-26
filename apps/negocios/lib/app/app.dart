@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:horelia_negocios/app/di/injector.dart';
+import 'package:horelia_negocios/app/flavor.dart';
+import 'package:horelia_negocios/app/router/app_router.dart';
+import 'package:horelia_negocios/app/session/account_view_model.dart';
+import 'package:horelia_negocios/app/session/session_listenable.dart';
+import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+
+/// Horélia Negócios: theme, Brazilian Portuguese texts and routes.
+class HoreliaNegociosApp extends StatefulWidget {
+  const HoreliaNegociosApp({required this.flavor, this.router, super.key});
+
+  final AppFlavor flavor;
+
+  /// The router to use; tests pass their own.
+  final GoRouter? router;
+
+  @override
+  State<HoreliaNegociosApp> createState() => _HoreliaNegociosAppState();
+}
+
+class _HoreliaNegociosAppState extends State<HoreliaNegociosApp> {
+  late final GoRouter _router =
+      widget.router ?? createRouter(session: getIt<SessionListenable>());
+
+  @override
+  void dispose() {
+    if (widget.router == null) _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocProvider<AccountViewModel>(
+    create: (_) => getIt<AccountViewModel>(),
+    child: MaterialApp.router(
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      theme: HoreliaTheme.light(),
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      routerConfig: _router,
+      debugShowCheckedModeBanner: false,
+      builder: (context, child) => widget.flavor.showsEnvironment
+          ? Banner(
+              message: widget.flavor.name.toUpperCase(),
+              location: BannerLocation.bottomStart,
+              color: HoreliaColors.of(context).plum,
+              child: child,
+            )
+          : child!,
+    ),
+  );
+}

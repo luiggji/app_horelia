@@ -1,0 +1,406 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_negocios/app/di/injector.dart';
+import 'package:horelia_negocios/app/l10n/formatters.dart';
+import 'package:horelia_negocios/app/router/app_router.dart';
+import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/agenda_state.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/agenda_view_model.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/legend_view_model.dart';
+import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_panels.dart';
+import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_states.dart';
+import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_toolbar.dart';
+import 'package:horelia_negocios/features/agenda/ui/widgets/day_timeline.dart';
+import 'package:horelia_negocios/features/agenda/ui/widgets/phone_agenda.dart';
+import 'package:horelia_negocios/features/agenda/ui/widgets/side_cards.dart';
+import 'package:horelia_negocios/features/agenda/ui/widgets/week_grid.dart';
+import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+
+/// NGW-03 with NGW-04 over it: the agenda of a salon. On a wide screen the
+/// detail and the actions open in the side panel, with the agenda still
+/// visible; on a phone, in a bottom sheet.
+class AgendaPage extends StatelessWidget {
+  const AgendaPage({
+    required this.establishmentId,
+    this.date,
+    this.view = AgendaView.day,
+    this.staffMemberId,
+    this.openAppointmentId,
+    super.key,
+  });
+
+  final String establishmentId;
+  final SalonDate? date;
+  final AgendaView view;
+  final String? staffMemberId;
+
+  /// The detail opened by a link (`/e/:id/appointments/:id`).
+  final String? openAppointmentId;
+
+  @override
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) {
+          final viewModel = getIt<AgendaViewModel>(param1: establishmentId);
+          unawaited(
+            viewModel.open(
+              date: date,
+              view: view,
+              staffMemberId: staffMemberId,
+            ),
+          );
+          return viewModel;
+        },
+      ),
+      BlocProvider(create: (_) => getIt<LegendViewModel>()),
+    ],
+    child: _AgendaScreen(
+      establishmentId: establishmentId,
+      openAppointmentId: openAppointmentId,
+    ),
+  );
+}
+
+class _AgendaScreen extends StatefulWidget {
+  const _AgendaScreen({
+    required this.establishmentId,
+    required this.openAppointmentId,
+  });
+
+  final String establishmentId;
+  final String? openAppointmentId;
+
+  @override
+  State<_AgendaScreen> createState() => _AgendaScreenState();
+}
+
+class _AgendaScreenState extends State<_AgendaScreen>
+    with WidgetsBindingObserver {
+  AgendaPanel? _panel;
+  bool _openedFromLink = false;
+  bool _sheetOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final id = widget.openAppointmentId;
+    if (id != null) {
+      _panel = AppointmentPanelRequest(id);
+      _openedFromLink = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Coming back to the tab fetches again (ADR-0029).
+    if (state == AppLifecycleState.resumed) {
+      context.read<AgendaViewModel>().resumed();
+    }
+  }
+
+  void _open(AgendaPanel panel) {
+    if (HAgendaScale.isWide(context)) {
+      setState(() => _panel = panel);
+    } else {
+      unawaited(_openSheet(panel));
+    }
+  }
+
+  Future<void> _openSheet(AgendaPanel panel) async {
+    if (_sheetOpen) return;
+    _sheetOpen = true;
+    setState(() => _panel = panel);
+    final agendaViewModel = context.read<AgendaViewModel>();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: HoreliaColors.of(context).scrim,
+      builder: (sheetContext) => BlocProvider.value(
+        value: agendaViewModel,
+        child: AgendaPanelView(
+          panel: panel,
+          establishmentId: widget.establishmentId,
+          wide: false,
+          onClose: () => Navigator.of(sheetContext).pop(),
+          onOpen: (next) {
+            Navigator.of(sheetContext).pop();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _open(next);
+            });
+          },
+        ),
+      ),
+    );
+    _sheetOpen = false;
+    if (mounted) setState(() => _panel = null);
+  }
+
+  void _close() {
+    setState(() => _panel = null);
+    if (_openedFromLink) {
+      // Opened alone by a link: closing goes to the agenda of that day
+      // (rule 15), not back to a page that is not there.
+      _openedFromLink = false;
+      final query = switch (context.read<AgendaViewModel>().state) {
+        AgendaSuccess(:final query) || AgendaEmpty(:final query) => query,
+        _ => null,
+      };
+      AgendaRoute(
+        establishmentId: widget.establishmentId,
+        date: query?.date.toIso(),
+      ).go(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = HAgendaScale.isWide(context);
+    final colors = HoreliaColors.of(context);
+    return BlocConsumer<AgendaViewModel, AgendaState>(
+      listenWhen: (previous, current) =>
+          previous is! AgendaSuccess && current is AgendaSuccess ||
+          previous is! AgendaEmpty && current is AgendaEmpty,
+      listener: (context, state) {
+        // A link to a detail on a phone: the sheet opens over the agenda.
+        if (!wide && _openedFromLink && _panel != null && !_sheetOpen) {
+          final panel = _panel!;
+          _openedFromLink = false;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) unawaited(_openSheet(panel));
+          });
+        }
+      },
+      builder: (context, state) {
+        final agenda = switch (state) {
+          AgendaSuccess(:final agenda) || AgendaEmpty(:final agenda) => agenda,
+          _ => null,
+        };
+        final offline = switch (state) {
+          AgendaSuccess(:final offlineSince) ||
+          AgendaEmpty(:final offlineSince) => offlineSince,
+          _ => null,
+        };
+        final l10n = AppLocalizations.of(context);
+        final topBar = NegociosTopBar(
+          compact: !wide,
+          center: agenda == null
+              ? null
+              : SalonSwitcher(name: agenda.establishment.name),
+          trailing: agenda == null
+              ? null
+              : LiveIndicator(live: offline == null, compact: !wide),
+          roleLabel: agenda == null
+              ? null
+              : roleLabel(l10n, agenda.viewer.role),
+        );
+        final content = switch (state) {
+          AgendaInitial() || AgendaLoading() => AgendaLoadingView(wide: wide),
+          AgendaNoPermission() => const AgendaNoPermissionView(),
+          AgendaNotFound() => const AgendaNotFoundView(),
+          AgendaFailure(:final failure) => AgendaFailureView(
+            failure: failure,
+            onRetry: () => context.read<AgendaViewModel>().retry(),
+          ),
+          AgendaEmpty() || AgendaSuccess() => _Loaded(
+            state: state,
+            wide: wide,
+            panel: _panel,
+            onOpen: _open,
+          ),
+        };
+        final panel = _panel;
+        final showPanel = wide && panel != null && agenda != null;
+        return Scaffold(
+          backgroundColor: colors.offWhite,
+          body: SafeArea(
+            child: Column(
+              children: [
+                topBar,
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: content),
+                      if (showPanel)
+                        AgendaPanelView(
+                          key: ValueKey(panel),
+                          panel: panel,
+                          establishmentId: widget.establishmentId,
+                          wide: true,
+                          onClose: _close,
+                          onOpen: _open,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The agenda once it arrived: the toolbar, the day or the week, and the
+/// cards on the side (wide), or the phone list.
+class _Loaded extends StatelessWidget {
+  const _Loaded({
+    required this.state,
+    required this.wide,
+    required this.panel,
+    required this.onOpen,
+  });
+
+  final AgendaState state;
+  final bool wide;
+  final AgendaPanel? panel;
+  final void Function(AgendaPanel panel) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final (query, agenda, now, offline) = switch (state) {
+      AgendaSuccess(
+        :final query,
+        :final agenda,
+        :final now,
+        :final offlineSince,
+      ) =>
+        (query, agenda, now, offlineSince),
+      AgendaEmpty(
+        :final query,
+        :final agenda,
+        :final now,
+        :final offlineSince,
+      ) =>
+        (query, agenda, now, offlineSince),
+      _ => throw StateError('not loaded'),
+    };
+    final readOnly = agenda.establishment.status.readOnly;
+    final actionsOff = offline != null || readOnly;
+    final selected = switch (panel) {
+      AppointmentPanelRequest(:final appointmentId) => appointmentId,
+      _ => null,
+    };
+    void openAppointment(String id) => onOpen(AppointmentPanelRequest(id));
+    void openBlock() =>
+        onOpen(BlockPanelRequest(query.date, query.staffMemberId));
+    final empty = state is AgendaEmpty;
+
+    final notices = <Widget>[
+      if (offline != null) OfflineNotice(since: offline, zone: agenda.zone),
+      if (readOnly)
+        HAlert(
+          message: AppLocalizations.of(context).agendaReadOnly,
+          tone: HAlertTone.warning,
+        ),
+    ];
+
+    if (!wide) {
+      return PhoneAgenda(
+        query: query,
+        agenda: agenda,
+        now: now,
+        empty: empty,
+        notices: notices,
+        actionsOff: actionsOff,
+        selectedAppointmentId: selected,
+        onOpenAppointment: openAppointment,
+        onOpenBlock: (block) => onOpen(BlockDetailRequest(block)),
+        onBlockTime: openBlock,
+      );
+    }
+
+    final body = empty
+        ? AgendaEmptyView(
+            week: query.view == AgendaView.week,
+            onSeeWeek: () =>
+                context.read<AgendaViewModel>().setView(AgendaView.week),
+          )
+        : query.view == AgendaView.day
+        ? DayTimeline(
+            query: query,
+            agenda: agenda,
+            now: now,
+            selectedAppointmentId: selected,
+            onOpenAppointment: openAppointment,
+            onOpenBlock: (block) => onOpen(BlockDetailRequest(block)),
+          )
+        : WeekGrid(query: query, agenda: agenda, now: now);
+
+    final showSide = panel == null && query.view == AgendaView.day;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        HoreliaSpacing.s24,
+        HoreliaSpacing.s16,
+        HoreliaSpacing.s24,
+        HoreliaSpacing.s16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AgendaToolbar(
+            query: query,
+            agenda: agenda,
+            today: context.read<AgendaViewModel>().today,
+            compactActions: panel != null,
+            actionsOff: actionsOff,
+            onBlockTime: openBlock,
+            onOpenUnclosed: agenda.unclosed.isEmpty
+                ? null
+                : () => openAppointment(agenda.unclosed.first.appointmentId),
+          ),
+          for (final notice in notices) ...[
+            const SizedBox(height: HoreliaSpacing.s12),
+            notice,
+          ],
+          const SizedBox(height: HoreliaSpacing.s16),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: HoreliaColors.of(context).surface,
+                      borderRadius: HoreliaRadii.cardRadius,
+                      boxShadow: HoreliaShadows.card,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: body,
+                  ),
+                ),
+                if (showSide) ...[
+                  const SizedBox(width: HoreliaSpacing.s16),
+                  SizedBox(
+                    width: 280,
+                    child: SideCards(
+                      agenda: agenda,
+                      today: context.read<AgendaViewModel>().today,
+                      onOpenAppointment: openAppointment,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

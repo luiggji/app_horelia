@@ -1,0 +1,7 @@
+{
+  "SUPABASE_URL": "https://<id-do-projeto>.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_cole_aqui_a_chave_publicavel_do_projeto",
+  "TERMS_URL": "",
+  "PRIVACY_URL": "",
+  "HORELIA_REAL_DATA": false
+}

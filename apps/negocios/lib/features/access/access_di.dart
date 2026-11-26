@@ -1,0 +1,34 @@
+import 'package:get_it/get_it.dart';
+import 'package:horelia_auth/horelia_auth.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/features/access/data/repositories/establishments_repository_impl.dart';
+import 'package:horelia_negocios/features/access/data/services/demo_establishments_service.dart';
+import 'package:horelia_negocios/features/access/data/services/establishments_service.dart';
+import 'package:horelia_negocios/features/access/domain/repositories/establishments_repository.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/code_view_model.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/establishments_view_model.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/sign_in_view_model.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Registers the entry and the choice of the salon (NGW-01, NGW-02).
+/// [supabase] is null for the demonstration of the salons.
+void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
+  getIt
+    ..registerLazySingleton<EstablishmentsService>(
+      () => supabase == null
+          ? DemoEstablishmentsService(clock: getIt<Clock>())
+          : SupabaseEstablishmentsService(supabase),
+    )
+    ..registerLazySingleton<EstablishmentsRepository>(
+      () => EstablishmentsRepositoryImpl(getIt()),
+    )
+    ..registerFactory<SignInViewModel>(
+      () => SignInViewModel(getIt<AuthRepository>()),
+    )
+    ..registerFactoryParam<CodeViewModel, EmailAddress, void>(
+      (email, _) => CodeViewModel(getIt<AuthRepository>(), email: email),
+    )
+    ..registerFactory<EstablishmentsViewModel>(
+      () => EstablishmentsViewModel(getIt()),
+    );
+}

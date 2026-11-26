@@ -1,0 +1,411 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/features/agenda/data/mappers/salon_appointment_mapper.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_appointment.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
+import 'package:horelia_negocios/features/agenda/domain/repositories/agenda_preferences_repository.dart';
+import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/block_time_state.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/block_time_view_model.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/cancel_by_salon_state.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/cancel_by_salon_view_model.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/legend_view_model.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/release_block_state.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/release_block_view_model.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/salon_appointment_state.dart';
+import 'package:horelia_negocios/features/agenda/ui/view_models/salon_appointment_view_model.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/agenda_fixtures.dart';
+
+class _MockRepository extends Mock implements SalonAgendaRepository;
+
+class _MockPreferences extends Mock implements AgendaPreferencesRepository;
+
+void main() {
+  late _MockRepository repository;
+  late StreamController<void> signals;
+  final appointment = SalonAppointmentMapper.fromJson(appointmentJson())!;
+  final cancelled = SalonAppointmentMapper.fromJson(
+    appointmentJson(status: 'cancelled_by_establishment', actions: const {}),
+  )!;
+
+  setUpAll(() {
+    registerFallbackValue(CloseOutcome.completed);
+    registerFallbackValue(DateTime.utc(2026));
+  });
+
+  setUp(() {
+    repository = _MockRepository();
+    signals = StreamController<void>.broadcast();
+    when(
+      () => repository.watchChanges(
+        any(),
+        staffMemberId: any(named: 'staffMemberId'),
+      ),
+    ).thenAnswer((_) => signals.stream);
+  });
+  tearDown(() => signals.close());
+
+  group('SalonAppointmentViewModel', () {
+    SalonAppointmentViewModel build() => SalonAppointmentViewModel(
+      repository,
+      establishmentId: salonId,
+      appointmentId: apptId,
+    );
+
+    blocTest<SalonAppointmentViewModel, SalonAppointmentState>(
+      'reads the detail',
+      setUp: () =>
+          when(() => repository.appointment(apptId))
+              .thenAnswer((_) async => Success(appointment)),
+      build: build,
+      act: (vm) => vm.load(),
+      expect: () => [
+        const SalonAppointmentState.loading(),
+        SalonAppointmentState.success(appointment: appointment),
+      ],
+    );
+
+    blocTest<SalonAppointmentViewModel, SalonAppointmentState>(
+      'another salon, not found or out of reach is "não encontrado"',
+      setUp: () {
+        var call = 0;
+        final other = SalonAppointmentMapper.fromJson(
+          appointmentJson(establishmentId: 'other-salon'),
+        )!;
+        when(() => repository.appointment(apptId)).thenAnswer(
+          (_) async => switch (call++) {
+            0 => Success(other),
+            1 => const Failure(NotFoundFailure()),
+            _ => const Failure(PermissionFailure()),
+          },
+        );
+      },
+      build: build,
+      act: (vm) async {
+        await vm.load();
+        await vm.load();
+        await vm.load();
+      },
+      expect: () => const [
+        SalonAppointmentState.loading(),
+        SalonAppointmentState.notFound(),
+        SalonAppointmentState.loading(),
+        SalonAppointmentState.notFound(),
+        SalonAppointmentState.loading(),
+        SalonAppointmentState.notFound(),
+      ],
+    );
+
+    blocTest<SalonAppointmentViewModel, SalonAppointmentState>(
+      'a failure to open shows, with retry',
+      setUp: () =>
+          when(() => repository.appointment(apptId))
+              .thenAnswer((_) async => const Failure(NetworkFailure())),
+      build: build,
+      act: (vm) => vm.load(),
+      expect: () => const [
+        SalonAppointmentState.loading(),
+        SalonAppointmentState.failure(NetworkFailure()),
+      ],
+    );
+
+    blocTest<SalonAppointmentViewModel, SalonAppointmentState>(
+      'someone else of the salon acting first reloads the detail',
+      setUp: () {
+        var call = 0;
+        when(() => repository.appointment(apptId)).thenAnswer(
+          (_) async => Success(call++ == 0 ? appointment : cancelled),
+        );
+      },
+      build: build,
+      act: (vm) async {
+        await vm.load();
+        signals.add(null);
+        await Future<void>.delayed(Duration.zero);
+      },
+      expect: () => [
+        const SalonAppointmentState.loading(),
+        SalonAppointmentState.success(appointment: appointment),
+        SalonAppointmentState.success(appointment: cancelled),
+      ],
+    );
+
+    blocTest<SalonAppointmentViewModel, SalonAppointmentState>(
+      'closes once, then reads the detail again',
+      setUp: () {
+        when(() => repository.appointment(apptId))
+            .thenAnswer((_) async => Success(appointment));
+        when(() => repository.close(apptId, any()))
+            .thenAnswer((_) async => const Success(null));
+      },
+      build: build,
+      seed: () => SalonAppointmentState.success(appointment: appointment),
+      act: (vm) async {
+        final results = await Future.wait([
+          vm.finish(CloseOutcome.noShow),
+          vm.finish(CloseOutcome.noShow),
+        ]);
+        expect(results, [true, false]);
+      },
+      expect: () => [
+        SalonAppointmentState.success(
+          appointment: appointment,
+          closing: CloseOutcome.noShow,
+        ),
+        SalonAppointmentState.success(appointment: appointment),
+      ],
+      verify: (_) =>
+          verify(() => repository.close(apptId, CloseOutcome.noShow)).called(1),
+    );
+
+    blocTest<SalonAppointmentViewModel, SalonAppointmentState>(
+      'a refusal to close stays on the panel with the reason',
+      setUp: () => when(() => repository.close(apptId, any())).thenAnswer(
+        (_) async => const Failure(ConflictFailure(code: 'no_show_too_early')),
+      ),
+      build: build,
+      seed: () => SalonAppointmentState.success(appointment: appointment),
+      act: (vm) => vm.finish(CloseOutcome.noShow),
+      expect: () => [
+        SalonAppointmentState.success(
+          appointment: appointment,
+          closing: CloseOutcome.noShow,
+        ),
+        SalonAppointmentState.success(
+          appointment: appointment,
+          closeFailure: const ConflictFailure(code: 'no_show_too_early'),
+        ),
+      ],
+    );
+  });
+
+  group('CancelBySalonViewModel', () {
+    CancelBySalonViewModel build() =>
+        CancelBySalonViewModel(repository, appointmentId: apptId);
+
+    blocTest<CancelBySalonViewModel, CancelBySalonState>(
+      'the reason is required',
+      build: build,
+      act: (vm) => vm.submit(),
+      expect: () => const [
+        CancelBySalonState.editing(
+          failure: ConflictFailure(code: SalonConflictCodes.reasonRequired),
+        ),
+      ],
+      verify: (_) => verifyNever(() => repository.cancelBySalon(any(), any())),
+    );
+
+    blocTest<CancelBySalonViewModel, CancelBySalonState>(
+      'sends once and keeps the reason after a failure (rule 13)',
+      setUp: () =>
+          when(() => repository.cancelBySalon(apptId, 'Saiu cedo'))
+              .thenAnswer((_) async => const Failure(NetworkFailure())),
+      build: build,
+      act: (vm) async {
+        vm.edit('Saiu cedo ');
+        await Future.wait([vm.submit(), vm.submit()]);
+        expect(vm.reason, 'Saiu cedo ');
+      },
+      expect: () => const [
+        CancelBySalonState.editing(reason: 'Saiu cedo '),
+        CancelBySalonState.sending(reason: 'Saiu cedo '),
+        CancelBySalonState.editing(
+          reason: 'Saiu cedo ',
+          failure: NetworkFailure(),
+        ),
+      ],
+      verify: (_) =>
+          verify(() => repository.cancelBySalon(apptId, 'Saiu cedo')).called(1),
+    );
+
+    blocTest<CancelBySalonViewModel, CancelBySalonState>(
+      'too long a reason is not sent; a good one finishes',
+      setUp: () =>
+          when(() => repository.cancelBySalon(apptId, 'Ok'))
+              .thenAnswer((_) async => const Success(null)),
+      build: build,
+      act: (vm) async {
+        vm.edit('x' * 301);
+        expect(vm.canSend, isFalse);
+        await vm.submit();
+        vm.edit('Ok');
+        await vm.submit();
+        vm.edit('ignored');
+        expect(vm.reason, '');
+      },
+      expect: () => [
+        CancelBySalonState.editing(reason: 'x' * 301),
+        const CancelBySalonState.editing(reason: 'Ok'),
+        const CancelBySalonState.sending(reason: 'Ok'),
+        const CancelBySalonState.done(),
+      ],
+    );
+  });
+
+  group('BlockTimeViewModel', () {
+    const form = BlockForm(
+      staffMemberId: ana,
+      date: SalonDate(2026, 11, 28),
+      startMinute: 15 * 60,
+      endMinute: 16 * 60,
+    );
+
+    BlockTimeViewModel build({BlockForm initial = form}) => BlockTimeViewModel(
+      repository,
+      establishmentId: salonId,
+      zone: EstablishmentTimeZone.saoPaulo,
+      initial: initial,
+    );
+
+    void answer(Result<BlockOutcome> result) => when(
+      () => repository.blockTime(
+        establishmentId: any(named: 'establishmentId'),
+        staffMemberId: any(named: 'staffMemberId'),
+        startsAt: any(named: 'startsAt'),
+        endsAt: any(named: 'endsAt'),
+        note: any(named: 'note'),
+      ),
+    ).thenAnswer((_) async => result);
+
+    blocTest<BlockTimeViewModel, BlockTimeState>(
+      'sends the wall times of the salon in UTC, once',
+      setUp: () => answer(const Success(BlockCreated('b1'))),
+      build: build,
+      act: (vm) async {
+        vm.edit((form) => form.copyWith(note: ' Curso '));
+        await Future.wait([vm.submit(), vm.submit()]);
+      },
+      expect: () => [
+        BlockTimeState.editing(form: form.copyWith(note: ' Curso ')),
+        BlockTimeState.sending(form: form.copyWith(note: ' Curso ')),
+        const BlockTimeState.done(),
+      ],
+      verify: (_) => verify(
+        () => repository.blockTime(
+          establishmentId: salonId,
+          staffMemberId: ana,
+          startsAt: DateTime.utc(2026, 11, 28, 18),
+          endsAt: DateTime.utc(2026, 11, 28, 19),
+          note: 'Curso',
+        ),
+      ).called(1),
+    );
+
+    final item = AgendaConflictItem(
+      startsAt: DateTime.utc(2026, 11, 28, 18),
+      endsAt: DateTime.utc(2026, 11, 28, 18, 45),
+      kind: 'appointment',
+      clientName: 'Maria Souza',
+    );
+
+    blocTest<BlockTimeViewModel, BlockTimeState>(
+      'a conflict shows the list and keeps the form; changing it clears it',
+      setUp: () => answer(Success(BlockConflict([item]))),
+      build: build,
+      act: (vm) async {
+        await vm.submit();
+        vm.edit(
+          (form) => form.copyWith(startMinute: 17 * 60, endMinute: 18 * 60),
+        );
+      },
+      expect: () => [
+        const BlockTimeState.sending(form: form),
+        BlockTimeState.editing(form: form, conflicts: [item]),
+        BlockTimeState.editing(
+          form: form.copyWith(startMinute: 17 * 60, endMinute: 18 * 60),
+        ),
+      ],
+    );
+
+    blocTest<BlockTimeViewModel, BlockTimeState>(
+      'another refusal keeps the form with the reason',
+      setUp: () =>
+          answer(const Failure(ConflictFailure(code: 'block_in_past'))),
+      build: build,
+      act: (vm) => vm.submit(),
+      expect: () => const [
+        BlockTimeState.sending(form: form),
+        BlockTimeState.editing(
+          form: form,
+          failure: ConflictFailure(code: 'block_in_past'),
+        ),
+      ],
+    );
+
+    blocTest<BlockTimeViewModel, BlockTimeState>(
+      'without a professional, or with the end before the start, nothing goes',
+      build: () => build(initial: form.copyWith(staffMemberId: null)),
+      act: (vm) async {
+        expect(vm.canSend, isFalse);
+        await vm.submit();
+        vm.edit(
+          (form) => form.copyWith(staffMemberId: ana, endMinute: 14 * 60),
+        );
+        expect(vm.canSend, isFalse);
+        await vm.submit();
+      },
+      expect: () => [
+        BlockTimeState.editing(form: form.copyWith(endMinute: 14 * 60)),
+      ],
+    );
+  });
+
+  group('ReleaseBlockViewModel', () {
+    blocTest<ReleaseBlockViewModel, ReleaseBlockState>(
+      'releases once',
+      setUp: () =>
+          when(() => repository.releaseBlock('b1'))
+              .thenAnswer((_) async => const Success(null)),
+      build: () => ReleaseBlockViewModel(repository, blockId: 'b1'),
+      act: (vm) async {
+        await Future.wait([vm.release(), vm.release()]);
+        await vm.release();
+      },
+      expect: () => const [
+        ReleaseBlockState.sending(),
+        ReleaseBlockState.done(),
+      ],
+      verify: (_) => verify(() => repository.releaseBlock('b1')).called(1),
+    );
+
+    blocTest<ReleaseBlockViewModel, ReleaseBlockState>(
+      'a failure lets her try again',
+      setUp: () =>
+          when(() => repository.releaseBlock('b1'))
+              .thenAnswer((_) async => const Failure(NetworkFailure())),
+      build: () => ReleaseBlockViewModel(repository, blockId: 'b1'),
+      act: (vm) => vm.release(),
+      expect: () => const [
+        ReleaseBlockState.sending(),
+        ReleaseBlockState.idle(failure: NetworkFailure()),
+      ],
+    );
+  });
+
+  group('LegendViewModel', () {
+    blocTest<LegendViewModel, bool>(
+      'starts as remembered and remembers the choice',
+      setUp: () {},
+      build: () {
+        final preferences = _MockPreferences();
+        when(() => preferences.legendOpen).thenReturn(true);
+        when(() => preferences.setLegendOpen(open: any(named: 'open')))
+            .thenAnswer((_) async {});
+        return LegendViewModel(preferences);
+      },
+      act: (vm) => vm.setOpen(open: false),
+      expect: () => const [false],
+    );
+  });
+
+  test('the actions of an appointment', () {
+    expect(AppointmentActions.none.any, isFalse);
+    expect(appointment.actions.canCancel, isTrue);
+  });
+}

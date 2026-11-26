@@ -1,0 +1,470 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/di/injector.dart';
+import 'package:horelia_negocios/app/l10n/failure_messages.dart';
+import 'package:horelia_negocios/app/l10n/formatters.dart';
+import 'package:horelia_negocios/app/router/app_router.dart';
+import 'package:horelia_negocios/app/session/account_view_model.dart';
+import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
+import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/establishments_state.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/establishments_view_model.dart';
+import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
+import 'package:horelia_ui/horelia_ui.dart';
+
+/// NGW-02: choose the salon. With a single salon and no invitation, it goes
+/// straight to its agenda when [autoOpen].
+class EstablishmentsView extends StatelessWidget {
+  const EstablishmentsView({this.autoOpen = true, super.key});
+
+  final bool autoOpen;
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) {
+      final viewModel = getIt<EstablishmentsViewModel>();
+      unawaited(viewModel.load(autoOpen: autoOpen));
+      return viewModel;
+    },
+    child: const _EstablishmentsBody(),
+  );
+}
+
+class _EstablishmentsBody extends StatelessWidget {
+  const _EstablishmentsBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = HoreliaColors.of(context);
+    final wide = HAgendaScale.isWide(context);
+    return BlocConsumer<EstablishmentsViewModel, EstablishmentsState>(
+      listener: (context, state) {
+        switch (state) {
+          case EstablishmentsSingle(:final establishmentId):
+            AgendaRoute(establishmentId: establishmentId).go(context);
+          case EstablishmentsSuccess(:final joined?):
+            context.read<EstablishmentsViewModel>().joinedOpened();
+            AgendaRoute(establishmentId: joined).go(context);
+          default:
+            break;
+        }
+      },
+      builder: (context, state) {
+        final viewModel = context.read<EstablishmentsViewModel>();
+        final body = switch (state) {
+          EstablishmentsInitial() ||
+          EstablishmentsLoading() ||
+          EstablishmentsSingle() => const _ListSkeleton(),
+          EstablishmentsEmpty() => _Empty(
+            onReload: () => viewModel.load(autoOpen: false),
+          ),
+          EstablishmentsFailure(:final failure) => _FailureState(
+            failure: failure,
+            onRetry: viewModel.load,
+          ),
+          EstablishmentsSuccess() => _List(state: state),
+        };
+        return Scaffold(
+          backgroundColor: colors.offWhite,
+          body: SafeArea(
+            child: Column(
+              children: [
+                NegociosTopBar(
+                  compact: !wide,
+                  trailing: _SignOutButton(label: l10n.signOut),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      HoreliaSpacing.s16,
+                      wide ? 48 : HoreliaSpacing.s24,
+                      HoreliaSpacing.s16,
+                      HoreliaSpacing.bottomAction(context),
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 600),
+                        child: body,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SignOutButton extends StatelessWidget {
+  const _SignOutButton({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => HLink(
+    label: label,
+    icon: HoreliaIcons.signOut,
+    onPressed: () => context.read<AccountViewModel>().signOut(),
+  );
+}
+
+class _List extends StatelessWidget {
+  const _List({required this.state});
+
+  final EstablishmentsSuccess state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = HoreliaColors.of(context);
+    final data = state.data;
+    final locked = state.accepting != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (data.establishments.isNotEmpty) ...[
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.establishmentsTitle,
+              style: HoreliaTextStyles.titleLg.copyWith(color: colors.plum),
+            ),
+          ),
+          const SizedBox(height: HoreliaSpacing.s4),
+          Text(
+            l10n.establishmentsCount(data.establishments.length),
+            style: HoreliaTextStyles.bodyLg.copyWith(color: colors.muted),
+          ),
+          const SizedBox(height: HoreliaSpacing.s24),
+          _Card(
+            children: [
+              for (final establishment in data.establishments)
+                _EstablishmentRow(
+                  establishment: establishment,
+                  enabled: !locked,
+                ),
+            ],
+          ),
+        ],
+        if (data.invitations.isNotEmpty) ...[
+          const SizedBox(height: HoreliaSpacing.s32),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.invitationsTitle,
+              style: HoreliaTextStyles.headline.copyWith(color: colors.plum),
+            ),
+          ),
+          const SizedBox(height: HoreliaSpacing.s12),
+          if (state.acceptFailure case final AppFailure failure) ...[
+            HAlert(
+              message: failure is NotFoundFailure
+                  ? l10n.invitationGone
+                  : failure is NetworkFailure
+                  ? failureLine(l10n, failure)
+                  : l10n.invitationFailed,
+              tone: HAlertTone.error,
+              announce: true,
+            ),
+            const SizedBox(height: HoreliaSpacing.s12),
+          ],
+          _Card(
+            children: [
+              for (final invitation in data.invitations)
+                _InvitationRow(
+                  invitation: invitation,
+                  accepting: state.accepting == invitation.id,
+                  enabled: !locked,
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: HoreliaRadii.cardRadius,
+        boxShadow: HoreliaShadows.card,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (final (index, child) in children.indexed) ...[
+            if (index > 0) Divider(height: 1, thickness: 1, color: colors.line),
+            child,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Monogram extends StatelessWidget {
+  const _Monogram({required this.name, this.faded = false});
+
+  final String name;
+  final bool faded;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    final color = faded ? colors.taupe : colors.plum;
+    return ExcludeSemantics(
+      child: Container(
+        width: 44,
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: colors.white,
+          shape: BoxShape.circle,
+          border: Border.all(color: color, width: HoreliaSizes.strokeEmphasis),
+        ),
+        child: Text(
+          initialsOf(name),
+          style: HoreliaTextStyles.label.copyWith(
+            fontFamily: HoreliaTextStyles.titleSm.fontFamily,
+            color: faded ? colors.muted : colors.plum,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EstablishmentRow extends StatelessWidget {
+  const _EstablishmentRow({required this.establishment, required this.enabled});
+
+  final MyEstablishment establishment;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = HoreliaColors.of(context);
+    final closed = establishment.status.readOnly;
+    final role = roleLabel(l10n, establishment.role);
+    return HPressable(
+      semanticLabel: l10n.establishmentOpenSemantic(establishment.name, role),
+      onPressed: enabled
+          ? () => AgendaRoute(establishmentId: establishment.id).go(context)
+          : null,
+      builder: (context, states) => ColoredBox(
+        color: states.contains(WidgetState.pressed)
+            ? colors.pressed
+            : Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: HoreliaSpacing.s20,
+            vertical: HoreliaSpacing.s14,
+          ),
+          child: Row(
+            spacing: HoreliaSpacing.s14,
+            children: [
+              _Monogram(name: establishment.name, faded: closed),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: HoreliaSpacing.s2,
+                  children: [
+                    Wrap(
+                      spacing: HoreliaSpacing.s8,
+                      runSpacing: HoreliaSpacing.s4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          establishment.name,
+                          style: HoreliaTextStyles.label.copyWith(
+                            color: closed ? colors.muted : colors.ink,
+                          ),
+                        ),
+                        if (closed)
+                          HTag(
+                            label: l10n.establishmentClosed,
+                            tone: HTagTone.neutral,
+                          ),
+                      ],
+                    ),
+                    Text(
+                      closed ? l10n.establishmentReadOnly : role,
+                      style: HoreliaTextStyles.body.copyWith(
+                        color: colors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                HoreliaIcons.open,
+                size: HoreliaSizes.iconMd,
+                color: colors.plum,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InvitationRow extends StatelessWidget {
+  const _InvitationRow({
+    required this.invitation,
+    required this.accepting,
+    required this.enabled,
+  });
+
+  final PendingInvitation invitation;
+  final bool accepting;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = HoreliaColors.of(context);
+    final zone = EstablishmentTimeZone.saoPaulo;
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          invitation.establishmentName,
+          style: HoreliaTextStyles.label.copyWith(color: colors.ink),
+        ),
+        Text(
+          l10n.invitationMessage(
+            roleLabel(l10n, invitation.role).toLowerCase(),
+          ),
+          style: HoreliaTextStyles.body.copyWith(color: colors.ink),
+        ),
+        Text(
+          l10n.invitationValidUntil(
+            formatInstantDay(l10n, invitation.expiresAt, zone),
+          ),
+          style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
+        ),
+      ],
+    );
+    final button = Semantics(
+      label: l10n.invitationAcceptSemantic(invitation.establishmentName),
+      excludeSemantics: true,
+      button: true,
+      child: HButton.primary(
+        label: l10n.invitationAccept,
+        size: HButtonSize.compact,
+        loading: accepting,
+        onPressed: enabled
+            ? () =>
+                  context.read<EstablishmentsViewModel>().accept(invitation.id)
+            : null,
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: HoreliaSpacing.s20,
+        vertical: HoreliaSpacing.s14,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = constraints.maxWidth >= 480;
+          final head = Row(
+            spacing: HoreliaSpacing.s14,
+            children: [
+              _Monogram(name: invitation.establishmentName),
+              Expanded(child: texts),
+              if (side) button,
+            ],
+          );
+          if (side) return head;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: HoreliaSpacing.s12,
+            children: [
+              head,
+              Align(alignment: AlignmentDirectional.centerEnd, child: button),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ListSkeleton extends StatelessWidget {
+  const _ListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      label: l10n.loading,
+      liveRegion: true,
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: HoreliaSpacing.s16,
+        children: [
+          const HSkeleton(width: 240, height: 32),
+          const HSkeleton(width: 360),
+          for (var i = 0; i < 3; i++)
+            const HSkeleton(height: 72, borderRadius: HoreliaRadii.cardRadius),
+        ],
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty({required this.onReload});
+
+  final VoidCallback onReload;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return HStateView(
+      icon: HoreliaIcons.team,
+      title: l10n.establishmentsEmptyTitle,
+      message: l10n.establishmentsEmptyMessage,
+      actionLabel: l10n.establishmentsEmptyAction,
+      onAction: onReload,
+    );
+  }
+}
+
+class _FailureState extends StatelessWidget {
+  const _FailureState({required this.failure, required this.onRetry});
+
+  final AppFailure failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final message = failureMessage(l10n, failure);
+    return HStateView(
+      icon: message.icon,
+      title: message.title,
+      message: message.message,
+      actionLabel: l10n.retry,
+      onAction: onRetry,
+    );
+  }
+}

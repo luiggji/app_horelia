@@ -1,0 +1,1567 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_pt.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'gen/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('pt')];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horélia Negócios'**
+  String get appTitle;
+
+  /// Etiqueta ao lado do nome Horélia no topo (pergunta 1 do dono: fica, por enquanto).
+  ///
+  /// In pt, this message translates to:
+  /// **'Negócios'**
+  String get brandTag;
+
+  /// No description provided for @brandSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horélia Negócios'**
+  String get brandSemantic;
+
+  /// No description provided for @privacyLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade'**
+  String get privacyLink;
+
+  /// No description provided for @termsLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termos de uso'**
+  String get termsLink;
+
+  /// No description provided for @linkSoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta página fica pronta em breve.'**
+  String get linkSoon;
+
+  /// No description provided for @signInPhotoTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua agenda, ao vivo\ne no seu tempo.'**
+  String get signInPhotoTitle;
+
+  /// No description provided for @signInPhotoMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada horário que a cliente marca no app aparece aqui na hora, para toda a equipe.'**
+  String get signInPhotoMessage;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get signInTitle;
+
+  /// No description provided for @signInMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use o e-mail com que você foi convidada para o salão. Enviamos um código de 6 dígitos, sem senha.'**
+  String get signInMessage;
+
+  /// No description provided for @signInEmailLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail'**
+  String get signInEmailLabel;
+
+  /// No description provided for @signInEmailHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'seu@email.com.br'**
+  String get signInEmailHint;
+
+  /// No description provided for @signInEmailInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o e-mail. Ele precisa ter um @ e o endereço completo.'**
+  String get signInEmailInvalid;
+
+  /// No description provided for @signInSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receber código'**
+  String get signInSubmit;
+
+  /// No description provided for @signInNoAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não tem acesso? Peça o convite à dona do salão.'**
+  String get signInNoAccess;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite o código'**
+  String get codeTitle;
+
+  /// No description provided for @codeMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviamos um código de 6 dígitos para {email}. Ele vale por alguns minutos.'**
+  String codeMessage(String email);
+
+  /// No description provided for @codeFieldLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código de 6 dígitos'**
+  String get codeFieldLabel;
+
+  /// No description provided for @codeWrong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código errado ou vencido. Confira o e-mail ou peça um código novo.'**
+  String get codeWrong;
+
+  /// No description provided for @codeResendIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar um código novo em {seconds} s'**
+  String codeResendIn(int seconds);
+
+  /// No description provided for @codeResend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar um código novo'**
+  String get codeResend;
+
+  /// No description provided for @codeChangeEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar outro e-mail'**
+  String get codeChangeEmail;
+
+  /// No description provided for @codeChecking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferindo o código'**
+  String get codeChecking;
+
+  /// No description provided for @back.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get back;
+
+  /// No description provided for @errorOfflineTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está sem conexão'**
+  String get errorOfflineTitle;
+
+  /// No description provided for @errorOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o Wi-Fi ou os dados móveis. Quando a internet voltar, é só tentar de novo.'**
+  String get errorOfflineMessage;
+
+  /// No description provided for @errorGenericTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Algo deu errado do nosso lado'**
+  String get errorGenericTitle;
+
+  /// No description provided for @errorGenericMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi nada que você fez. Tente de novo em instantes.'**
+  String get errorGenericMessage;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In pt, this message translates to:
+  /// **'Muitas tentativas seguidas. Espere um minuto e tente de novo.'**
+  String get errorRateLimited;
+
+  /// No description provided for @retry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get retry;
+
+  /// No description provided for @loading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando'**
+  String get loading;
+
+  /// No description provided for @signOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair'**
+  String get signOut;
+
+  /// No description provided for @accountMenu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta: {name}'**
+  String accountMenu(String name);
+
+  /// No description provided for @accountFallbackName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minha conta'**
+  String get accountFallbackName;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dona'**
+  String get roleOwner;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerência'**
+  String get roleManager;
+
+  /// No description provided for @roleProfessional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissional'**
+  String get roleProfessional;
+
+  /// No description provided for @establishmentsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o salão'**
+  String get establishmentsTitle;
+
+  /// No description provided for @establishmentsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Você faz parte de 1 salão.} other{Você faz parte de {count} salões. Troque quando quiser, no topo da agenda.}}'**
+  String establishmentsCount(int count);
+
+  /// No description provided for @establishmentClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrado'**
+  String get establishmentClosed;
+
+  /// No description provided for @establishmentReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Somente leitura: dá para ver o histórico, sem marcar nada'**
+  String get establishmentReadOnly;
+
+  /// No description provided for @establishmentOpenSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, {role}. Abrir a agenda'**
+  String establishmentOpenSemantic(String name, String role);
+
+  /// No description provided for @invitationsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite para você'**
+  String get invitationsTitle;
+
+  /// No description provided for @invitationMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidou você para a equipe como {role}.'**
+  String invitationMessage(String role);
+
+  /// No description provided for @invitationValidUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale até {date}'**
+  String invitationValidUntil(String date);
+
+  /// No description provided for @invitationAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar'**
+  String get invitationAccept;
+
+  /// No description provided for @invitationAcceptSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar o convite do {name}'**
+  String invitationAcceptSemantic(String name);
+
+  /// No description provided for @invitationFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para aceitar o convite agora. Tente de novo.'**
+  String get invitationFailed;
+
+  /// No description provided for @invitationGone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este convite não vale mais. Peça um novo à dona do salão.'**
+  String get invitationGone;
+
+  /// No description provided for @establishmentsEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não faz parte de nenhum salão'**
+  String get establishmentsEmptyTitle;
+
+  /// No description provided for @establishmentsEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando a dona do salão convidar você, o convite aparece aqui. Ele vai para o e-mail com que você entrou.'**
+  String get establishmentsEmptyMessage;
+
+  /// No description provided for @establishmentsEmptyAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver de novo'**
+  String get establishmentsEmptyAction;
+
+  /// No description provided for @notFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos esta página'**
+  String get notFoundTitle;
+
+  /// No description provided for @notFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço pode estar errado ou o horário não é deste salão.'**
+  String get notFoundMessage;
+
+  /// No description provided for @notFoundAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher o salão'**
+  String get notFoundAction;
+
+  /// No description provided for @liveLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao vivo'**
+  String get liveLabel;
+
+  /// No description provided for @liveSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda ao vivo'**
+  String get liveSemantic;
+
+  /// No description provided for @switchSalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar de salão'**
+  String get switchSalon;
+
+  /// No description provided for @todayButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje'**
+  String get todayButton;
+
+  /// No description provided for @previousDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia anterior'**
+  String get previousDay;
+
+  /// No description provided for @nextDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia seguinte'**
+  String get nextDay;
+
+  /// No description provided for @previousWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana anterior'**
+  String get previousWeek;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana seguinte'**
+  String get nextWeek;
+
+  /// No description provided for @viewDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia'**
+  String get viewDay;
+
+  /// No description provided for @viewWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana'**
+  String get viewWeek;
+
+  /// No description provided for @allProfessionals.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as profissionais'**
+  String get allProfessionals;
+
+  /// No description provided for @allShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas'**
+  String get allShort;
+
+  /// No description provided for @chooseProfessional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher a profissional'**
+  String get chooseProfessional;
+
+  /// No description provided for @blockTimeButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloquear horário'**
+  String get blockTimeButton;
+
+  /// No description provided for @weekRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} a {end}'**
+  String weekRange(String start, String end);
+
+  /// No description provided for @unclosedChip.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 sem fechar} other{{count} sem fechar}}'**
+  String unclosedChip(int count);
+
+  /// No description provided for @columnAppointments.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhum horário} =1{1 horário} other{{count} horários}}'**
+  String columnAppointments(int count);
+
+  /// No description provided for @columnDayOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Folga hoje'**
+  String get columnDayOff;
+
+  /// No description provided for @dayOffWholeDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'{label} · dia todo'**
+  String dayOffWholeDay(String label);
+
+  /// No description provided for @timeOffDayOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Folga'**
+  String get timeOffDayOff;
+
+  /// No description provided for @timeOffVacation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Férias'**
+  String get timeOffVacation;
+
+  /// No description provided for @timeOffAbsence.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ausência'**
+  String get timeOffAbsence;
+
+  /// No description provided for @entryBuffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpeza'**
+  String get entryBuffer;
+
+  /// No description provided for @entryBufferWithMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpeza · {minutes} min'**
+  String entryBufferWithMinutes(int minutes);
+
+  /// No description provided for @entryBlocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloqueado'**
+  String get entryBlocked;
+
+  /// No description provided for @entryBusy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocupado'**
+  String get entryBusy;
+
+  /// No description provided for @entryBusyDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'{time} · em outro lugar'**
+  String entryBusyDetail(String time);
+
+  /// No description provided for @entryDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'{time} · {service}'**
+  String entryDetail(String time, String service);
+
+  /// No description provided for @clientDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta excluída'**
+  String get clientDeleted;
+
+  /// No description provided for @hour.
+  ///
+  /// In pt, this message translates to:
+  /// **'{time}'**
+  String hour(String time);
+
+  /// No description provided for @nowSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora, {time}'**
+  String nowSemantic(String time);
+
+  /// No description provided for @markUnclosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem fechar'**
+  String get markUnclosed;
+
+  /// No description provided for @markOutsideSchedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fora da jornada'**
+  String get markOutsideSchedule;
+
+  /// No description provided for @markStaffInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissional desativada'**
+  String get markStaffInactive;
+
+  /// No description provided for @markServiceUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço fora do ar'**
+  String get markServiceUnavailable;
+
+  /// No description provided for @markLateCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelou fora do prazo'**
+  String get markLateCancel;
+
+  /// No description provided for @markLateReschedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remarcou fora do prazo'**
+  String get markLateReschedule;
+
+  /// No description provided for @markNoShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltou'**
+  String get markNoShow;
+
+  /// No description provided for @markAutoClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechado sozinho'**
+  String get markAutoClosed;
+
+  /// No description provided for @markAccountDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta excluída'**
+  String get markAccountDeleted;
+
+  /// No description provided for @attendanceConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Presença confirmada'**
+  String get attendanceConfirmed;
+
+  /// No description provided for @attendanceNoAnswer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Presença sem resposta'**
+  String get attendanceNoAnswer;
+
+  /// No description provided for @statusConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmado'**
+  String get statusConfirmed;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluído'**
+  String get statusCompleted;
+
+  /// No description provided for @statusNoShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltou'**
+  String get statusNoShow;
+
+  /// No description provided for @statusCancelledByClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado pela cliente'**
+  String get statusCancelledByClient;
+
+  /// No description provided for @statusCancelledByEstablishment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado pelo salão'**
+  String get statusCancelledByEstablishment;
+
+  /// No description provided for @entrySemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} a {end}, {client}, {service} com {professional}{extra}'**
+  String entrySemantic(
+    String start,
+    String end,
+    String client,
+    String service,
+    String professional,
+    String extra,
+  );
+
+  /// No description provided for @bufferSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} a {end}, limpeza'**
+  String bufferSemantic(String start, String end);
+
+  /// No description provided for @blockSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} a {end}, bloqueado{note}. Abrir para liberar'**
+  String blockSemantic(String start, String end, String note);
+
+  /// No description provided for @busySemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} a {end}, ocupado em outro lugar'**
+  String busySemantic(String start, String end);
+
+  /// No description provided for @timeOffSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} a {end}, {label}'**
+  String timeOffSemantic(String start, String end, String label);
+
+  /// No description provided for @weekCellSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{professional}, {day}, {count, plural, =0{nenhum horário} =1{1 horário} other{{count} horários}}, {occupancy}. Abrir o dia'**
+  String weekCellSemantic(
+    String professional,
+    String day,
+    int count,
+    String occupancy,
+  );
+
+  /// No description provided for @weekCellClosedSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{professional}, {day}, {label}'**
+  String weekCellClosedSemantic(String professional, String day, String label);
+
+  /// No description provided for @weekMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{+1 horário} other{+{count} horários}}'**
+  String weekMore(int count);
+
+  /// No description provided for @weekOccupancy.
+  ///
+  /// In pt, this message translates to:
+  /// **'{booked} de {total} h ocupadas'**
+  String weekOccupancy(String booked, String total);
+
+  /// No description provided for @weekClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechado'**
+  String get weekClosed;
+
+  /// No description provided for @weekDayOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Folga'**
+  String get weekDayOff;
+
+  /// No description provided for @weekStaffAppointments.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhum horário} =1{1 horário} other{{count} horários}}'**
+  String weekStaffAppointments(int count);
+
+  /// No description provided for @dayHeaderSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}{today, select, true{, hoje} other{}}'**
+  String dayHeaderSemantic(String day, String today);
+
+  /// No description provided for @unclosedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficou sem fechar'**
+  String get unclosedTitle;
+
+  /// No description provided for @unclosedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque como concluído ou falta. O que ficar aberto vira concluído no fim do dia seguinte.'**
+  String get unclosedMessage;
+
+  /// No description provided for @unclosedToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje'**
+  String get unclosedToday;
+
+  /// No description provided for @unclosedYesterday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ontem'**
+  String get unclosedYesterday;
+
+  /// No description provided for @unclosedBanner.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 ficou sem fechar.} other{{count} ficaram sem fechar.}}'**
+  String unclosedBanner(int count);
+
+  /// No description provided for @unclosedBannerAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque como concluído ou falta.'**
+  String get unclosedBannerAction;
+
+  /// No description provided for @unclosedItemSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, {time}, {client}, {service}. Abrir'**
+  String unclosedItemSemantic(
+    String day,
+    String time,
+    String client,
+    String service,
+  );
+
+  /// No description provided for @legendTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como ler a agenda'**
+  String get legendTitle;
+
+  /// No description provided for @legendOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como ler'**
+  String get legendOpen;
+
+  /// No description provided for @legendClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar a legenda'**
+  String get legendClose;
+
+  /// No description provided for @legendBooked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcado'**
+  String get legendBooked;
+
+  /// No description provided for @legendAttended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já atendido'**
+  String get legendAttended;
+
+  /// No description provided for @legendBuffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpeza'**
+  String get legendBuffer;
+
+  /// No description provided for @legendBlocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloqueado'**
+  String get legendBlocked;
+
+  /// No description provided for @legendBusy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocupado em outro lugar'**
+  String get legendBusy;
+
+  /// No description provided for @legendMarks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcas'**
+  String get legendMarks;
+
+  /// No description provided for @agendaLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando a agenda'**
+  String get agendaLoading;
+
+  /// No description provided for @agendaEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum horário neste dia'**
+  String get agendaEmptyTitle;
+
+  /// No description provided for @agendaEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando uma cliente marcar pelo app, o horário aparece aqui na hora.'**
+  String get agendaEmptyMessage;
+
+  /// No description provided for @agendaEmptyWeekTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum horário nesta semana'**
+  String get agendaEmptyWeekTitle;
+
+  /// No description provided for @agendaEmptyAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a semana'**
+  String get agendaEmptyAction;
+
+  /// No description provided for @agendaNoPermissionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem acesso a este salão'**
+  String get agendaNoPermissionTitle;
+
+  /// No description provided for @agendaNoPermissionMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A dona pode ter retirado o seu acesso. Fale com ela ou escolha outro salão.'**
+  String get agendaNoPermissionMessage;
+
+  /// No description provided for @agendaChooseOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher outro salão'**
+  String get agendaChooseOther;
+
+  /// No description provided for @agendaOfflineTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está sem conexão'**
+  String get agendaOfflineTitle;
+
+  /// No description provided for @agendaOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o Wi-Fi ou os dados móveis. A agenda aparece assim que a internet voltar.'**
+  String get agendaOfflineMessage;
+
+  /// No description provided for @agendaOfflineSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem conexão desde {time}.'**
+  String agendaOfflineSince(String time);
+
+  /// No description provided for @agendaOfflineExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'A agenda é a daquele momento; bloquear, cancelar e fechar voltam com a internet.'**
+  String get agendaOfflineExplain;
+
+  /// No description provided for @agendaReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salão encerrado: a agenda é só para consulta.'**
+  String get agendaReadOnly;
+
+  /// No description provided for @agendaSuspended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salão suspenso: nada novo é marcado até a Horélia liberar.'**
+  String get agendaSuspended;
+
+  /// No description provided for @detailTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhe do horário'**
+  String get detailTitle;
+
+  /// No description provided for @detailClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar o detalhe'**
+  String get detailClose;
+
+  /// No description provided for @detailLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando o horário'**
+  String get detailLoading;
+
+  /// No description provided for @detailNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário não encontrado'**
+  String get detailNotFoundTitle;
+
+  /// No description provided for @detailNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele pode ser de outro salão ou estar fora do seu alcance.'**
+  String get detailNotFoundMessage;
+
+  /// No description provided for @detailWhatsapp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversar no WhatsApp'**
+  String get detailWhatsapp;
+
+  /// No description provided for @detailWhatsappSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversar no WhatsApp com {name}. Abre fora do app'**
+  String detailWhatsappSemantic(String name);
+
+  /// No description provided for @detailTimeRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} às {end}'**
+  String detailTimeRange(String start, String end);
+
+  /// No description provided for @detailServiceWith.
+  ///
+  /// In pt, this message translates to:
+  /// **'com {professional} · {start} às {end}'**
+  String detailServiceWith(String professional, String start, String end);
+
+  /// No description provided for @detailBuffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpeza de {minutes} min depois de cada uma'**
+  String detailBuffer(int minutes);
+
+  /// No description provided for @detailNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recado da cliente'**
+  String get detailNote;
+
+  /// No description provided for @detailClientReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo da cliente'**
+  String get detailClientReason;
+
+  /// No description provided for @detailHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico'**
+  String get detailHistory;
+
+  /// No description provided for @detailHistoryCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 registro} other{{count} registros}}'**
+  String detailHistoryCount(int count);
+
+  /// No description provided for @detailEnded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse horário já terminou.'**
+  String get detailEnded;
+
+  /// No description provided for @detailEndedExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque se a cliente veio. Se ninguém marcar, ele vira concluído no fim de amanhã.'**
+  String get detailEndedExplain;
+
+  /// No description provided for @detailActionsLater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir e Marcar falta aparecem no início do horário.'**
+  String get detailActionsLater;
+
+  /// No description provided for @detailCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar horário'**
+  String get detailCancel;
+
+  /// No description provided for @detailComplete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir'**
+  String get detailComplete;
+
+  /// No description provided for @detailNoShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar falta'**
+  String get detailNoShow;
+
+  /// No description provided for @detailCorrectNoShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Corrigir para falta'**
+  String get detailCorrectNoShow;
+
+  /// No description provided for @detailCorrectCompleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Corrigir para concluído'**
+  String get detailCorrectCompleted;
+
+  /// No description provided for @detailOfflineActions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem conexão: as ações voltam com a internet.'**
+  String get detailOfflineActions;
+
+  /// No description provided for @historyBooked.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} marcou pelo app.'**
+  String historyBooked(String name);
+
+  /// No description provided for @historyRescheduled.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} remarcou{late, select, true{, fora do prazo} other{}}.'**
+  String historyRescheduled(String name, String late);
+
+  /// No description provided for @historyAttendance.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} confirmou presença pelo app.'**
+  String historyAttendance(String name);
+
+  /// No description provided for @historyCancelledByClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} cancelou{late, select, true{, fora do prazo} other{}}.'**
+  String historyCancelledByClient(String name, String late);
+
+  /// No description provided for @historyCancelledByEstablishment.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} cancelou pelo salão.'**
+  String historyCancelledByEstablishment(String name);
+
+  /// No description provided for @historyCancelReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo: {reason}'**
+  String historyCancelReason(String reason);
+
+  /// No description provided for @historyCompleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} marcou como concluído.'**
+  String historyCompleted(String name);
+
+  /// No description provided for @historyNoShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} marcou falta.'**
+  String historyNoShow(String name);
+
+  /// No description provided for @historyCorrected.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} corrigiu o fechamento.'**
+  String historyCorrected(String name);
+
+  /// No description provided for @historyOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} mudou o horário.'**
+  String historyOther(String name);
+
+  /// No description provided for @historySystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia'**
+  String get historySystem;
+
+  /// No description provided for @historyClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente'**
+  String get historyClient;
+
+  /// No description provided for @historyWhen.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, {time}'**
+  String historyWhen(String day, String time);
+
+  /// No description provided for @cancelTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar horário'**
+  String get cancelTitle;
+
+  /// No description provided for @cancelReasonLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo'**
+  String get cancelReasonLabel;
+
+  /// No description provided for @cancelReasonHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigatório. Fica só no histórico do salão.'**
+  String get cancelReasonHelp;
+
+  /// No description provided for @cancelReasonRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o motivo para cancelar.'**
+  String get cancelReasonRequired;
+
+  /// No description provided for @cancelReasonTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'O motivo pode ter até 300 caracteres.'**
+  String get cancelReasonTooLong;
+
+  /// No description provided for @cancelNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente recebe um aviso neutro de que o salão cancelou, sem o motivo. O horário volta a ficar livre.'**
+  String get cancelNotice;
+
+  /// No description provided for @cancelConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar horário'**
+  String get cancelConfirm;
+
+  /// No description provided for @cancelKeep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter horário'**
+  String get cancelKeep;
+
+  /// No description provided for @cancelAlreadyStarted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse horário já começou e não pode mais ser cancelado. Use Concluir ou Marcar falta.'**
+  String get cancelAlreadyStarted;
+
+  /// No description provided for @cancelDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário cancelado. A cliente recebeu o aviso.'**
+  String get cancelDone;
+
+  /// No description provided for @textCounter.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/{max}'**
+  String textCounter(int count, int max);
+
+  /// No description provided for @noShowTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente faltou?'**
+  String get noShowTitle;
+
+  /// No description provided for @noShowMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A falta fica no histórico do horário. A dona ou a gerência pode corrigir em até 7 dias.'**
+  String get noShowMessage;
+
+  /// No description provided for @noShowConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar falta'**
+  String get noShowConfirm;
+
+  /// No description provided for @completeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir o atendimento?'**
+  String get completeTitle;
+
+  /// No description provided for @completeMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O horário fica como concluído no histórico. A dona ou a gerência pode corrigir em até 7 dias.'**
+  String get completeMessage;
+
+  /// No description provided for @completeConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir'**
+  String get completeConfirm;
+
+  /// No description provided for @closeTooEarly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não dá para marcar falta: espere a tolerância depois do início.'**
+  String get closeTooEarly;
+
+  /// No description provided for @closeNotStarted.
+  ///
+  /// In pt, this message translates to:
+  /// **'O horário ainda não começou.'**
+  String get closeNotStarted;
+
+  /// No description provided for @closeWindowPassed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passaram 7 dias: o fechamento não pode mais ser corrigido.'**
+  String get closeWindowPassed;
+
+  /// No description provided for @closeInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'A situação deste horário mudou. Veja o detalhe de novo.'**
+  String get closeInvalid;
+
+  /// No description provided for @closeDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário fechado.'**
+  String get closeDone;
+
+  /// No description provided for @blockTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloquear horário'**
+  String get blockTitle;
+
+  /// No description provided for @blockMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O intervalo some dos horários livres na hora. A cliente não vê o recado.'**
+  String get blockMessage;
+
+  /// No description provided for @blockProfessional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissional'**
+  String get blockProfessional;
+
+  /// No description provided for @blockDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia'**
+  String get blockDay;
+
+  /// No description provided for @blockStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começa'**
+  String get blockStart;
+
+  /// No description provided for @blockEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termina'**
+  String get blockEnd;
+
+  /// No description provided for @blockNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recado (opcional)'**
+  String get blockNote;
+
+  /// No description provided for @blockNoteHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a equipe vê.'**
+  String get blockNoteHelp;
+
+  /// No description provided for @blockSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloquear'**
+  String get blockSubmit;
+
+  /// No description provided for @blockConflictTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já tem horário marcado aí.'**
+  String get blockConflictTitle;
+
+  /// No description provided for @blockConflictWithClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} às {end}, {client}.'**
+  String blockConflictWithClient(String start, String end, String client);
+
+  /// No description provided for @blockConflictBusy.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} às {end}, ocupado.'**
+  String blockConflictBusy(String start, String end);
+
+  /// No description provided for @blockConflictHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha outro intervalo ou cancele o horário antes.'**
+  String get blockConflictHelp;
+
+  /// No description provided for @blockInPast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse intervalo já começou. Escolha um horário a partir de agora.'**
+  String get blockInPast;
+
+  /// No description provided for @blockInvalidPeriod.
+  ///
+  /// In pt, this message translates to:
+  /// **'O fim precisa ser depois do início, num intervalo de até 24 horas.'**
+  String get blockInvalidPeriod;
+
+  /// No description provided for @blockEndBeforeStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'O fim precisa ser depois do início.'**
+  String get blockEndBeforeStart;
+
+  /// No description provided for @blockNoteTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'O recado pode ter até 300 caracteres.'**
+  String get blockNoteTooLong;
+
+  /// No description provided for @blockDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário bloqueado.'**
+  String get blockDone;
+
+  /// No description provided for @blockRelease.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liberar horário'**
+  String get blockRelease;
+
+  /// No description provided for @blockReleaseMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O intervalo volta a ficar livre para as clientes na hora.'**
+  String get blockReleaseMessage;
+
+  /// No description provided for @blockReleaseDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário liberado.'**
+  String get blockReleaseDone;
+
+  /// No description provided for @blockDetailTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário bloqueado'**
+  String get blockDetailTitle;
+
+  /// No description provided for @forbiddenAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não pode fazer isso neste salão.'**
+  String get forbiddenAction;
+
+  /// No description provided for @readOnlyAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este salão está encerrado: a agenda é só para consulta.'**
+  String get readOnlyAction;
+
+  /// No description provided for @weekdayName.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day, select, d1{segunda} d2{terça} d3{quarta} d4{quinta} d5{sexta} d6{sábado} d7{domingo} other{}}'**
+  String weekdayName(String day);
+
+  /// No description provided for @weekdayShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day, select, d1{SEG} d2{TER} d3{QUA} d4{QUI} d5{SEX} d6{SÁB} d7{DOM} other{}}'**
+  String weekdayShort(String day);
+
+  /// No description provided for @weekdayLetter.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day, select, d1{S} d2{T} d3{Q} d4{Q} d5{S} d6{S} d7{D} other{}}'**
+  String weekdayLetter(String day);
+
+  /// No description provided for @monthName.
+  ///
+  /// In pt, this message translates to:
+  /// **'{month, select, m1{janeiro} m2{fevereiro} m3{março} m4{abril} m5{maio} m6{junho} m7{julho} m8{agosto} m9{setembro} m10{outubro} m11{novembro} m12{dezembro} other{}}'**
+  String monthName(String month);
+
+  /// No description provided for @monthShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'{month, select, m1{jan} m2{fev} m3{mar} m4{abr} m5{mai} m6{jun} m7{jul} m8{ago} m9{set} m10{out} m11{nov} m12{dez} other{}}'**
+  String monthShort(String month);
+
+  /// No description provided for @dateLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} de {month}'**
+  String dateLong(int day, String month);
+
+  /// No description provided for @dateWeekdayLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}, {day} de {month}'**
+  String dateWeekdayLong(String weekday, int day, String month);
+
+  /// No description provided for @dateShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} {month}'**
+  String dateShort(int day, String month);
+
+  /// No description provided for @todayLower.
+  ///
+  /// In pt, this message translates to:
+  /// **'hoje'**
+  String get todayLower;
+
+  /// No description provided for @yesterdayLower.
+  ///
+  /// In pt, this message translates to:
+  /// **'ontem'**
+  String get yesterdayLower;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['pt'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'pt':
+      return AppLocalizationsPt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

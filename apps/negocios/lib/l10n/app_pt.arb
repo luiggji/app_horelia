@@ -1,0 +1,763 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Horélia Negócios",
+  "brandTag": "Negócios",
+  "@brandTag": {
+    "description": "Etiqueta ao lado do nome Horélia no topo (pergunta 1 do dono: fica, por enquanto)."
+  },
+  "brandSemantic": "Horélia Negócios",
+  "privacyLink": "Privacidade",
+  "termsLink": "Termos de uso",
+  "linkSoon": "Esta página fica pronta em breve.",
+  "signInPhotoTitle": "Sua agenda, ao vivo\ne no seu tempo.",
+  "signInPhotoMessage": "Cada horário que a cliente marca no app aparece aqui na hora, para toda a equipe.",
+  "signInTitle": "Entrar",
+  "signInMessage": "Use o e-mail com que você foi convidada para o salão. Enviamos um código de 6 dígitos, sem senha.",
+  "signInEmailLabel": "E-mail",
+  "signInEmailHint": "seu@email.com.br",
+  "signInEmailInvalid": "Confira o e-mail. Ele precisa ter um @ e o endereço completo.",
+  "signInSubmit": "Receber código",
+  "signInNoAccess": "Ainda não tem acesso? Peça o convite à dona do salão.",
+  "codeTitle": "Digite o código",
+  "codeMessage": "Enviamos um código de 6 dígitos para {email}. Ele vale por alguns minutos.",
+  "@codeMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "codeFieldLabel": "Código de 6 dígitos",
+  "codeWrong": "Código errado ou vencido. Confira o e-mail ou peça um código novo.",
+  "codeResendIn": "Enviar um código novo em {seconds} s",
+  "@codeResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeResend": "Enviar um código novo",
+  "codeChangeEmail": "Usar outro e-mail",
+  "codeChecking": "Conferindo o código",
+  "back": "Voltar",
+  "errorOfflineTitle": "Você está sem conexão",
+  "errorOfflineMessage": "Confira o Wi-Fi ou os dados móveis. Quando a internet voltar, é só tentar de novo.",
+  "errorGenericTitle": "Algo deu errado do nosso lado",
+  "errorGenericMessage": "Não foi nada que você fez. Tente de novo em instantes.",
+  "errorRateLimited": "Muitas tentativas seguidas. Espere um minuto e tente de novo.",
+  "retry": "Tentar de novo",
+  "loading": "Carregando",
+  "signOut": "Sair",
+  "accountMenu": "Conta: {name}",
+  "@accountMenu": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountFallbackName": "Minha conta",
+  "roleOwner": "Dona",
+  "roleManager": "Gerência",
+  "roleProfessional": "Profissional",
+  "establishmentsTitle": "Escolha o salão",
+  "establishmentsCount": "{count, plural, =1{Você faz parte de 1 salão.} other{Você faz parte de {count} salões. Troque quando quiser, no topo da agenda.}}",
+  "@establishmentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "establishmentClosed": "Encerrado",
+  "establishmentReadOnly": "Somente leitura: dá para ver o histórico, sem marcar nada",
+  "establishmentOpenSemantic": "{name}, {role}. Abrir a agenda",
+  "@establishmentOpenSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationsTitle": "Convite para você",
+  "invitationMessage": "Convidou você para a equipe como {role}.",
+  "@invitationMessage": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationValidUntil": "Vale até {date}",
+  "@invitationValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationAccept": "Aceitar",
+  "invitationAcceptSemantic": "Aceitar o convite do {name}",
+  "@invitationAcceptSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationFailed": "Não deu para aceitar o convite agora. Tente de novo.",
+  "invitationGone": "Este convite não vale mais. Peça um novo à dona do salão.",
+  "establishmentsEmptyTitle": "Você ainda não faz parte de nenhum salão",
+  "establishmentsEmptyMessage": "Quando a dona do salão convidar você, o convite aparece aqui. Ele vai para o e-mail com que você entrou.",
+  "establishmentsEmptyAction": "Ver de novo",
+  "notFoundTitle": "Não encontramos esta página",
+  "notFoundMessage": "O endereço pode estar errado ou o horário não é deste salão.",
+  "notFoundAction": "Escolher o salão",
+  "liveLabel": "Ao vivo",
+  "liveSemantic": "Agenda ao vivo",
+  "switchSalon": "Trocar de salão",
+  "todayButton": "Hoje",
+  "previousDay": "Dia anterior",
+  "nextDay": "Dia seguinte",
+  "previousWeek": "Semana anterior",
+  "nextWeek": "Semana seguinte",
+  "viewDay": "Dia",
+  "viewWeek": "Semana",
+  "allProfessionals": "Todas as profissionais",
+  "allShort": "Todas",
+  "chooseProfessional": "Escolher a profissional",
+  "blockTimeButton": "Bloquear horário",
+  "weekRange": "{start} a {end}",
+  "@weekRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "unclosedChip": "{count, plural, =1{1 sem fechar} other{{count} sem fechar}}",
+  "@unclosedChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "columnAppointments": "{count, plural, =0{Nenhum horário} =1{1 horário} other{{count} horários}}",
+  "@columnAppointments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "columnDayOff": "Folga hoje",
+  "dayOffWholeDay": "{label} · dia todo",
+  "@dayOffWholeDay": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffDayOff": "Folga",
+  "timeOffVacation": "Férias",
+  "timeOffAbsence": "Ausência",
+  "entryBuffer": "Limpeza",
+  "entryBufferWithMinutes": "Limpeza · {minutes} min",
+  "@entryBufferWithMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "entryBlocked": "Bloqueado",
+  "entryBusy": "Ocupado",
+  "entryBusyDetail": "{time} · em outro lugar",
+  "@entryBusyDetail": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryDetail": "{time} · {service}",
+  "@entryDetail": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "clientDeleted": "Conta excluída",
+  "hour": "{time}",
+  "@hour": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowSemantic": "Agora, {time}",
+  "@nowSemantic": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "markUnclosed": "Sem fechar",
+  "markOutsideSchedule": "Fora da jornada",
+  "markStaffInactive": "Profissional desativada",
+  "markServiceUnavailable": "Serviço fora do ar",
+  "markLateCancel": "Cancelou fora do prazo",
+  "markLateReschedule": "Remarcou fora do prazo",
+  "markNoShow": "Faltou",
+  "markAutoClosed": "Fechado sozinho",
+  "markAccountDeleted": "Conta excluída",
+  "attendanceConfirmed": "Presença confirmada",
+  "attendanceNoAnswer": "Presença sem resposta",
+  "statusConfirmed": "Confirmado",
+  "statusCompleted": "Concluído",
+  "statusNoShow": "Faltou",
+  "statusCancelledByClient": "Cancelado pela cliente",
+  "statusCancelledByEstablishment": "Cancelado pelo salão",
+  "entrySemantic": "{start} a {end}, {client}, {service} com {professional}{extra}",
+  "@entrySemantic": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "service": {
+        "type": "String"
+      },
+      "professional": {
+        "type": "String"
+      },
+      "extra": {
+        "type": "String"
+      }
+    }
+  },
+  "bufferSemantic": "{start} a {end}, limpeza",
+  "@bufferSemantic": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "blockSemantic": "{start} a {end}, bloqueado{note}. Abrir para liberar",
+  "@blockSemantic": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "busySemantic": "{start} a {end}, ocupado em outro lugar",
+  "@busySemantic": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffSemantic": "{start} a {end}, {label}",
+  "@timeOffSemantic": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "weekCellSemantic": "{professional}, {day}, {count, plural, =0{nenhum horário} =1{1 horário} other{{count} horários}}, {occupancy}. Abrir o dia",
+  "@weekCellSemantic": {
+    "placeholders": {
+      "professional": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "occupancy": {
+        "type": "String"
+      }
+    }
+  },
+  "weekCellClosedSemantic": "{professional}, {day}, {label}",
+  "@weekCellClosedSemantic": {
+    "placeholders": {
+      "professional": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "weekMore": "{count, plural, =1{+1 horário} other{+{count} horários}}",
+  "@weekMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekOccupancy": "{booked} de {total} h ocupadas",
+  "@weekOccupancy": {
+    "placeholders": {
+      "booked": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "weekClosed": "Fechado",
+  "weekDayOff": "Folga",
+  "weekStaffAppointments": "{count, plural, =0{Nenhum horário} =1{1 horário} other{{count} horários}}",
+  "@weekStaffAppointments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayHeaderSemantic": "{day}{today, select, true{, hoje} other{}}",
+  "@dayHeaderSemantic": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "today": {
+        "type": "String"
+      }
+    }
+  },
+  "unclosedTitle": "Ficou sem fechar",
+  "unclosedMessage": "Marque como concluído ou falta. O que ficar aberto vira concluído no fim do dia seguinte.",
+  "unclosedToday": "Hoje",
+  "unclosedYesterday": "Ontem",
+  "unclosedBanner": "{count, plural, =1{1 ficou sem fechar.} other{{count} ficaram sem fechar.}}",
+  "@unclosedBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unclosedBannerAction": "Marque como concluído ou falta.",
+  "unclosedItemSemantic": "{day}, {time}, {client}, {service}. Abrir",
+  "@unclosedItemSemantic": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "legendTitle": "Como ler a agenda",
+  "legendOpen": "Como ler",
+  "legendClose": "Fechar a legenda",
+  "legendBooked": "Marcado",
+  "legendAttended": "Já atendido",
+  "legendBuffer": "Limpeza",
+  "legendBlocked": "Bloqueado",
+  "legendBusy": "Ocupado em outro lugar",
+  "legendMarks": "Marcas",
+  "agendaLoading": "Carregando a agenda",
+  "agendaEmptyTitle": "Nenhum horário neste dia",
+  "agendaEmptyMessage": "Quando uma cliente marcar pelo app, o horário aparece aqui na hora.",
+  "agendaEmptyWeekTitle": "Nenhum horário nesta semana",
+  "agendaEmptyAction": "Ver a semana",
+  "agendaNoPermissionTitle": "Sem acesso a este salão",
+  "agendaNoPermissionMessage": "A dona pode ter retirado o seu acesso. Fale com ela ou escolha outro salão.",
+  "agendaChooseOther": "Escolher outro salão",
+  "agendaOfflineTitle": "Você está sem conexão",
+  "agendaOfflineMessage": "Confira o Wi-Fi ou os dados móveis. A agenda aparece assim que a internet voltar.",
+  "agendaOfflineSince": "Sem conexão desde {time}.",
+  "@agendaOfflineSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaOfflineExplain": "A agenda é a daquele momento; bloquear, cancelar e fechar voltam com a internet.",
+  "agendaReadOnly": "Salão encerrado: a agenda é só para consulta.",
+  "agendaSuspended": "Salão suspenso: nada novo é marcado até a Horélia liberar.",
+  "detailTitle": "Detalhe do horário",
+  "detailClose": "Fechar o detalhe",
+  "detailLoading": "Carregando o horário",
+  "detailNotFoundTitle": "Horário não encontrado",
+  "detailNotFoundMessage": "Ele pode ser de outro salão ou estar fora do seu alcance.",
+  "detailWhatsapp": "Conversar no WhatsApp",
+  "detailWhatsappSemantic": "Conversar no WhatsApp com {name}. Abre fora do app",
+  "@detailWhatsappSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailTimeRange": "{start} às {end}",
+  "@detailTimeRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "detailServiceWith": "com {professional} · {start} às {end}",
+  "@detailServiceWith": {
+    "placeholders": {
+      "professional": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "detailBuffer": "Limpeza de {minutes} min depois de cada uma",
+  "@detailBuffer": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "detailNote": "Recado da cliente",
+  "detailClientReason": "Motivo da cliente",
+  "detailHistory": "Histórico",
+  "detailHistoryCount": "{count, plural, =1{1 registro} other{{count} registros}}",
+  "@detailHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailEnded": "Esse horário já terminou.",
+  "detailEndedExplain": "Marque se a cliente veio. Se ninguém marcar, ele vira concluído no fim de amanhã.",
+  "detailActionsLater": "Concluir e Marcar falta aparecem no início do horário.",
+  "detailCancel": "Cancelar horário",
+  "detailComplete": "Concluir",
+  "detailNoShow": "Marcar falta",
+  "detailCorrectNoShow": "Corrigir para falta",
+  "detailCorrectCompleted": "Corrigir para concluído",
+  "detailOfflineActions": "Sem conexão: as ações voltam com a internet.",
+  "historyBooked": "{name} marcou pelo app.",
+  "@historyBooked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyRescheduled": "{name} remarcou{late, select, true{, fora do prazo} other{}}.",
+  "@historyRescheduled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "late": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAttendance": "{name} confirmou presença pelo app.",
+  "@historyAttendance": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCancelledByClient": "{name} cancelou{late, select, true{, fora do prazo} other{}}.",
+  "@historyCancelledByClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "late": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCancelledByEstablishment": "{name} cancelou pelo salão.",
+  "@historyCancelledByEstablishment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCancelReason": "Motivo: {reason}",
+  "@historyCancelReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCompleted": "{name} marcou como concluído.",
+  "@historyCompleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNoShow": "{name} marcou falta.",
+  "@historyNoShow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCorrected": "{name} corrigiu o fechamento.",
+  "@historyCorrected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyOther": "{name} mudou o horário.",
+  "@historyOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historySystem": "A Horélia",
+  "historyClient": "A cliente",
+  "historyWhen": "{day}, {time}",
+  "@historyWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelTitle": "Cancelar horário",
+  "cancelReasonLabel": "Motivo",
+  "cancelReasonHelp": "Obrigatório. Fica só no histórico do salão.",
+  "cancelReasonRequired": "Escreva o motivo para cancelar.",
+  "cancelReasonTooLong": "O motivo pode ter até 300 caracteres.",
+  "cancelNotice": "A cliente recebe um aviso neutro de que o salão cancelou, sem o motivo. O horário volta a ficar livre.",
+  "cancelConfirm": "Cancelar horário",
+  "cancelKeep": "Manter horário",
+  "cancelAlreadyStarted": "Esse horário já começou e não pode mais ser cancelado. Use Concluir ou Marcar falta.",
+  "cancelDone": "Horário cancelado. A cliente recebeu o aviso.",
+  "textCounter": "{count}/{max}",
+  "@textCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noShowTitle": "A cliente faltou?",
+  "noShowMessage": "A falta fica no histórico do horário. A dona ou a gerência pode corrigir em até 7 dias.",
+  "noShowConfirm": "Marcar falta",
+  "completeTitle": "Concluir o atendimento?",
+  "completeMessage": "O horário fica como concluído no histórico. A dona ou a gerência pode corrigir em até 7 dias.",
+  "completeConfirm": "Concluir",
+  "closeTooEarly": "Ainda não dá para marcar falta: espere a tolerância depois do início.",
+  "closeNotStarted": "O horário ainda não começou.",
+  "closeWindowPassed": "Passaram 7 dias: o fechamento não pode mais ser corrigido.",
+  "closeInvalid": "A situação deste horário mudou. Veja o detalhe de novo.",
+  "closeDone": "Horário fechado.",
+  "blockTitle": "Bloquear horário",
+  "blockMessage": "O intervalo some dos horários livres na hora. A cliente não vê o recado.",
+  "blockProfessional": "Profissional",
+  "blockDay": "Dia",
+  "blockStart": "Começa",
+  "blockEnd": "Termina",
+  "blockNote": "Recado (opcional)",
+  "blockNoteHelp": "Só a equipe vê.",
+  "blockSubmit": "Bloquear",
+  "blockConflictTitle": "Já tem horário marcado aí.",
+  "blockConflictWithClient": "{start} às {end}, {client}.",
+  "@blockConflictWithClient": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "blockConflictBusy": "{start} às {end}, ocupado.",
+  "@blockConflictBusy": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "blockConflictHelp": "Escolha outro intervalo ou cancele o horário antes.",
+  "blockInPast": "Esse intervalo já começou. Escolha um horário a partir de agora.",
+  "blockInvalidPeriod": "O fim precisa ser depois do início, num intervalo de até 24 horas.",
+  "blockEndBeforeStart": "O fim precisa ser depois do início.",
+  "blockNoteTooLong": "O recado pode ter até 300 caracteres.",
+  "blockDone": "Horário bloqueado.",
+  "blockRelease": "Liberar horário",
+  "blockReleaseMessage": "O intervalo volta a ficar livre para as clientes na hora.",
+  "blockReleaseDone": "Horário liberado.",
+  "blockDetailTitle": "Horário bloqueado",
+  "forbiddenAction": "Você não pode fazer isso neste salão.",
+  "readOnlyAction": "Este salão está encerrado: a agenda é só para consulta.",
+  "weekdayName": "{day, select, d1{segunda} d2{terça} d3{quarta} d4{quinta} d5{sexta} d6{sábado} d7{domingo} other{}}",
+  "@weekdayName": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayShort": "{day, select, d1{SEG} d2{TER} d3{QUA} d4{QUI} d5{SEX} d6{SÁB} d7{DOM} other{}}",
+  "@weekdayShort": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayLetter": "{day, select, d1{S} d2{T} d3{Q} d4{Q} d5{S} d6{S} d7{D} other{}}",
+  "@weekdayLetter": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "monthName": "{month, select, m1{janeiro} m2{fevereiro} m3{março} m4{abril} m5{maio} m6{junho} m7{julho} m8{agosto} m9{setembro} m10{outubro} m11{novembro} m12{dezembro} other{}}",
+  "@monthName": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthShort": "{month, select, m1{jan} m2{fev} m3{mar} m4{abr} m5{mai} m6{jun} m7{jul} m8{ago} m9{set} m10{out} m11{nov} m12{dez} other{}}",
+  "@monthShort": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dateLong": "{day} de {month}",
+  "@dateLong": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dateWeekdayLong": "{weekday}, {day} de {month}",
+  "@dateWeekdayLong": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dateShort": "{day} {month}",
+  "@dateShort": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "todayLower": "hoje",
+  "yesterdayLower": "ontem"
+}

@@ -1,0 +1,77 @@
+import 'package:get_it/get_it.dart';
+import 'package:horelia_auth/horelia_auth.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/config.dart';
+import 'package:horelia_negocios/app/flavor.dart';
+import 'package:horelia_negocios/app/session/account_view_model.dart';
+import 'package:horelia_negocios/app/session/session_listenable.dart';
+import 'package:horelia_negocios/features/access/access_di.dart';
+import 'package:horelia_negocios/features/agenda/agenda_di.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// The app's service locator. Views read their ViewModel from it; everything
+/// else receives its dependencies through the constructor.
+final GetIt getIt = GetIt.instance;
+
+/// Registers the account (real ones on Supabase in the app, fakes in tests).
+typedef AccountRegistrar = void Function(GetIt getIt);
+
+/// The account of spec 003 on Supabase (`horelia_auth`).
+AccountRegistrar supabaseAccount({
+  required SupabaseClient supabase,
+  required DeviceEntryStore device,
+}) => (getIt) {
+  getIt
+    ..registerSingleton<DeviceEntryStore>(device)
+    ..registerLazySingleton<SupabaseAuthService>(
+      () => SupabaseAuthService(supabase.auth),
+    )
+    ..registerLazySingleton<ProfileService>(() => ProfileService(supabase))
+    ..registerLazySingleton<SupabaseAuthRepository>(
+      () => SupabaseAuthRepository(
+        auth: getIt(),
+        profiles: getIt(),
+        device: getIt(),
+      ),
+      dispose: (repository) => repository.dispose(),
+    )
+    ..registerLazySingleton<AuthRepository>(getIt.call<SupabaseAuthRepository>);
+};
+
+/// Registers what the app needs, feature by feature.
+///
+/// [supabase] reaches the database functions of spec 005 when
+/// [NegociosConfig.realData] is on; otherwise the salons and the agenda come
+/// from the demonstration.
+void configureDependencies({
+  required AppFlavor flavor,
+  required AccountRegistrar registerAccount,
+  required SharedPreferences preferences,
+  NegociosConfig config = const NegociosConfig(),
+  SupabaseClient? supabase,
+  Clock clock = const SystemClock(),
+  GetIt? container,
+}) {
+  final locator = (container ?? getIt)
+    ..registerSingleton<AppFlavor>(flavor)
+    ..registerSingleton<NegociosConfig>(config)
+    ..registerSingleton<Clock>(clock);
+  registerAccount(locator);
+  locator
+    ..registerSingleton<SessionListenable>(
+      SessionListenable(locator<AuthRepository>()),
+      dispose: (session) => session.dispose(),
+    )
+    ..registerFactory<AccountViewModel>(
+      () => AccountViewModel(
+        locator<AuthRepository>(),
+        currentName: locator.isRegistered<SupabaseAuthRepository>()
+            ? () => locator<SupabaseAuthRepository>().profile?.name.value
+            : null,
+      ),
+    );
+  final data = config.realData ? supabase : null;
+  registerAccessFeature(locator, supabase: data);
+  registerAgendaFeature(locator, preferences: preferences, supabase: data);
+}
