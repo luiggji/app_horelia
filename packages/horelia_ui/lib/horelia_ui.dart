@@ -29,6 +29,7 @@ export 'src/components/link.dart';
 export 'src/components/list_row.dart';
 export 'src/components/loaders.dart';
 export 'src/components/map.dart';
+export 'src/components/neutral_image.dart';
 export 'src/components/notice.dart';
 export 'src/components/notification_row.dart';
 export 'src/components/option.dart';
