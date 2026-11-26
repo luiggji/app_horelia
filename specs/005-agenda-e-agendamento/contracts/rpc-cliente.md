@@ -257,3 +257,65 @@ Mudanças **aditivas**: nenhuma assinatura nem chave existente mudou.
   `suggest_public_search` ganha `places_with_slot_today` (até 3 salões perto com horário
   livre ainda hoje, mesmo formato de `places`). `p_when` (`today`, `tomorrow`) filtra antes
   da contagem e das páginas.
+- Fixtures do contrato: `supabase/tests/fixtures/rpc/<função>.json` (as recusas em
+  `<função>.refusal.<código>.json`), a resposta real no seed; o app da cliente as lê com os
+  mappers dele (como gerar: `supabase/README.md`).
+
+## Custo das leituras abertas (visitante, `anon`)
+
+O `statement_timeout` de `anon` é 3 s. Cada leitura aberta tem um teto de entrada, conferido
+no banco, e o pior caso permitido é medido em `supabase/tests/bench/measure.psql` (casos
+`anon worst`, meta de 1,5 s, metade do limite) no volume da meta ×10:
+
+| Função | Teto da entrada |
+|---|---|
+| `get_available_slots` | um dia; `p_lines` de 1 a 5 linhas (`invalid_service_choice` fora disso) |
+| `get_availability_month` | um mês; até 5 linhas; dias além do horizonte do salão vêm `closed` sem cálculo |
+| `get_nearest_slots` | até 5 linhas; janela de 3 dias antes a 7 depois de `p_around`; `p_limit` até 3 |
+| `search_public_places` (`p_when` `today` ou `tomorrow`) | `p_limit` de 1 a 50 (recusa fora disso, spec 004); um dia por salão listado |
+| `suggest_public_search` | no máximo 3 salões com horário hoje |
+| `get_public_place`, `get_public_staff_member`, cartões | a próxima vaga de cada salão ou profissional, procurada hoje, depois 2 dias e então semana a semana até o horizonte |
+
+O teto de 50 na busca fica: a página de favoritos pede 50 de uma vez (spec 004). Se o volume
+real passar da meta, o plano B é guardar a próxima vaga (research R19).
+
+## Tabela das funções da cliente
+
+`anon` = visitante sem conta; `authenticated` = conta logada. As de conta recusam sem sessão
+com `42501` e, para algo que não existe ou é de outra pessoa, `P0002` `not_found`.
+`Appointment` = a resposta de `get_my_appointment`: `{ id, starts_at, ends_at, timezone,
+display_status, attendance_requested, note, total_cents, reminder_lead, free_cancel_until,
+cancel_notice_hours, late_reschedule_available, rating, place: { id, slug, name, initials,
+logo_path, accent_color, address_line, whatsapp_e164, accepts_bookings }, services: [{ name,
+variant_name, addon_names, price_cents, price_mode, duration_minutes, starts_at,
+professional_id, professional_name, image_path }] }`. `WaitlistItem` = `{ id, local_date,
+timezone, periods, place_name, service_name, professional_name }`.
+
+| Assinatura | Quem chama | Devolve (chaves) |
+|---|---|---|
+| `get_availability_month(p_establishment_id uuid, p_lines jsonb, p_year int, p_month int) returns jsonb` | anon, authenticated | `{ year, month, timezone, today, has_previous, has_next, days: [{ date, level }] }` |
+| `get_available_slots(p_establishment_id uuid, p_lines jsonb, p_date date) returns jsonb` | anon, authenticated | `{ date, timezone, slots: [instante] }` |
+| `get_nearest_slots(p_establishment_id uuid, p_lines jsonb, p_around timestamptz, p_limit int default 3) returns jsonb` | anon, authenticated | `{ timezone, slots: [instante] }` |
+| `book_appointment(p_establishment_id uuid, p_lines jsonb, p_starts_at timestamptz, p_request_id uuid, p_note text default null, p_waitlist_entry_id uuid default null) returns jsonb` | authenticated, cadastro completo | `Appointment` |
+| `list_my_appointments(p_scope text) returns jsonb` | authenticated | `upcoming`: `{ appointments: [Appointment], waitlist: [WaitlistItem] }`; `past`: `{ appointments: [Appointment] }` |
+| `get_my_appointment(p_appointment_id uuid) returns jsonb` | authenticated | `Appointment` |
+| `confirm_attendance(p_appointment_id uuid) returns jsonb` | authenticated | `Appointment` |
+| `cancel_appointment(p_appointment_id uuid, p_reason public.cancel_reason, p_accept_late boolean default false) returns jsonb` | authenticated | `Appointment` |
+| `get_reschedule_month(p_appointment_id uuid, p_year int, p_month int) returns jsonb` | authenticated | como `get_availability_month` |
+| `get_reschedule_slots(p_appointment_id uuid, p_date date) returns jsonb` | authenticated | como `get_available_slots` |
+| `reschedule_appointment(p_appointment_id uuid, p_starts_at timestamptz, p_accept_late boolean default false) returns jsonb` | authenticated | `Appointment` |
+| `set_appointment_reminder(p_appointment_id uuid, p_lead public.reminder_lead) returns jsonb` | authenticated | `Appointment` |
+| `join_waitlist(p_establishment_id uuid, p_lines jsonb, p_dates date[], p_periods public.day_period[]) returns jsonb` | authenticated, cadastro completo | `{ entries: [WaitlistItem] }` |
+| `leave_waitlist(p_entry_id uuid) returns void` | authenticated | nada |
+| `get_waitlist_offer(p_notification_id uuid) returns jsonb` | authenticated | `{ status: "open", entry_id, establishment_id, slug, timezone, lines: [{ service_id, staff_member_id, … }], date, local_date, periods }` ou `{ status: "expired" }` |
+| `list_my_notifications(p_limit int default 50, p_before timestamptz default null) returns jsonb` | authenticated | `[{ id, kind, title, body, delivered_at, timezone, read, place_slug, appointment_id, has_offer }]` (p_limit de 1 a 100) |
+| `count_my_unread_notifications() returns int` | authenticated | um inteiro |
+| `mark_notification_read(p_notification_id uuid) returns void` | authenticated | nada |
+| `mark_all_notifications_read() returns void` | authenticated | nada |
+| `get_notification_preferences() returns jsonb` | authenticated | `{ reminder_lead }` |
+| `save_notification_preferences(p_reminder_lead public.reminder_lead) returns jsonb` | authenticated | `{ reminder_lead }` |
+| `get_notification_channels() returns jsonb` | authenticated | `{ in_app, email, whatsapp, push }` |
+| `get_public_place(p_slug text, p_latitude double precision default null, p_longitude double precision default null) returns jsonb` | anon, authenticated | o da 004 + `free_cancel_hours`, `late_tolerance_minutes`, `accepts_no_preference`; cartões e equipe com `next_free_slot` |
+| `get_public_staff_member(p_staff_member_id uuid) returns jsonb` | anon, authenticated | o da 004 + `next_free_slot` |
+| `search_public_places(…17 parâmetros da 004…) returns jsonb` | anon, authenticated | o da 004; cada cartão com `next_free_slot`; `p_when` aceita `today` e `tomorrow` |
+| `suggest_public_search(p_query text, p_latitude double precision default null, p_longitude double precision default null) returns jsonb` | anon, authenticated | o da 004 + `places_with_slot_today: [cartão]` (termo recusado: a resposta da 004, sem a chave) |

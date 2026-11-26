@@ -174,10 +174,18 @@ contrato acima; nada foi tirado.
                    "late", "reason" } ],
     "actions": { "can_cancel", "can_complete", "can_mark_no_show", "can_correct" } }
   ```
-  `client_reason` é o motivo que a cliente escolheu ao cancelar; `action` é
-  `appointment.created`, `appointment.rescheduled`, `appointment.status_changed` ou
-  `appointment.reminder_changed`; `actor_name` só para dona, gerência e profissional. A
-  profissional vê em `items` só os serviços dela.
+  `client_reason` é o motivo que a cliente escolheu ao cancelar. `action` usa os nomes que o
+  Horélia Negócios mapeia: `appointment.booked`, `appointment.rescheduled`,
+  `appointment.attendance_confirmed`, `appointment.cancelled_by_client`,
+  `appointment.cancelled_by_establishment`, `appointment.completed`, `appointment.no_show`,
+  `appointment.corrected` (troca entre `completed` e `no_show`) e
+  `appointment.reminder_changed` (o app mostra como "outro"). `actor_name` só para dona,
+  gerência e profissional. A profissional vê em `items` só os serviços dela.
+- `get_salon_agenda`, entradas: `appointment` (com `appointment_id`, `item_id`,
+  `service_name`, `variant_name`, `addon_names`, `client`, `status`, `attendance`, `note`,
+  `flags`), `buffer` (`appointment_id`), `block` (`block_id`, `note`), `time_off` (`kind`:
+  `day_off`, `vacation`, `block` ou outro; e `label`) e `busy_elsewhere` (só o horário). Todas
+  com `staff_member_id`, `starts_at` e `ends_at`.
 - `agenda_conflict`: cada item do `detail` é `{ starts_at, ends_at, kind }` e, só para um
   atendimento do mesmo salão e para quem pode vê-lo (dona, gerência ou a profissional do
   horário), `client_name`. De outro salão, nunca.
@@ -187,3 +195,24 @@ contrato acima; nada foi tirado.
 - `block_agenda_time` com fim antes do início: `invalid_period`.
 - Tempo real: `agenda:<salão>` e `agenda:<salão>:<profissional>`, evento `agenda_changed`
   `{ dates, staff_member_ids }`.
+- Fixtures do contrato: `supabase/tests/fixtures/rpc/<função>.json`, a resposta real no seed,
+  lidas pelos mappers do app em `apps/negocios/test/contract/` (como gerar:
+  `supabase/README.md`).
+
+## Tabela das funções do salão
+
+Todas só para `authenticated` (sem sessão: `42501`). "Equipe" = dona, gerência e
+profissional com vínculo ativo no salão; a profissional vê e mexe só no que é dela. Não
+existe ou é de outro salão: `P0002` `not_found`.
+
+| Assinatura | Quem chama | Devolve (chaves) |
+|---|---|---|
+| `list_my_establishments() returns jsonb` | qualquer conta | `{ establishments: [{ id, name, status, role, read_only, staff_member_id, accent_color, logo_path, city }], invitations: [{ id, establishment_name, role, expires_at }] }` |
+| `get_salon_agenda(p_establishment_id uuid, p_from date, p_days int default 1, p_staff_member_id uuid default null) returns jsonb` | equipe | `{ establishment: { id, name, timezone, status, accent_color, logo_path, city }, viewer: { role, staff_member_id }, staff: [{ id, display_name, photo_path, sort_order, active }], days: [{ date, open, work }], entries: [entrada], unclosed: [{ appointment_id, starts_at, staff_member_ids, client_name, service_name }] }` |
+| `get_salon_appointment(p_appointment_id uuid) returns jsonb` | equipe | `{ appointment: { id, establishment_id, timezone, starts_at, ends_at, status, attendance, note, client_reason, flags, client: { name, whatsapp_e164 } }, items: [{ id, service_name, variant_name, addon_names, staff_member_id, staff_display_name, starts_at, ends_at, buffer_minutes }], history: [{ at, actor_role, actor_name, action, from_status, to_status, late, reason }], actions: { can_cancel, can_complete, can_mark_no_show, can_correct } }` |
+| `cancel_appointment_by_establishment(p_appointment_id uuid, p_reason text) returns jsonb` | equipe | o mesmo de `get_salon_appointment` |
+| `close_appointment(p_appointment_id uuid, p_outcome public.close_outcome) returns jsonb` | equipe | o mesmo de `get_salon_appointment` |
+| `block_agenda_time(p_establishment_id uuid, p_staff_member_id uuid, p_starts_at timestamptz, p_ends_at timestamptz, p_note text default null) returns uuid` | equipe | o id do bloqueio; conflito: `agenda_conflict` com `detail` `[{ starts_at, ends_at, kind, client_name? }]` |
+| `release_agenda_block(p_block_id uuid) returns void` | equipe | nada |
+| `update_booking_rules(p_establishment_id uuid, p_rules jsonb) returns jsonb` | dona; admin da plataforma no beta | `{ slot_step_minutes, min_advance_minutes, horizon_days, free_cancel_hours, late_tolerance_minutes, max_future_bookings_per_client, no_preference_enabled }` |
+| `get_attendance_metrics(p_establishment_id uuid, p_year int, p_month int) returns jsonb` | dona; admin da plataforma | `{ booked, completed, no_show, cancelled_by_client, cancelled_by_establishment, cancelled_late, no_show_rate, late_cancel_rate }` |
