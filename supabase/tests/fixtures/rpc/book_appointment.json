@@ -1,0 +1,41 @@
+{
+    "id": "be18a91b-f5c6-46c2-b991-e601357e1f1b",
+    "note": "Recado de teste",
+    "place": {
+        "id": "5eed0000-0000-4000-8000-0000000000e1",
+        "name": "Studio Bela Flor",
+        "slug": "teste-studio-bela-flor",
+        "initials": "SF",
+        "logo_path": null,
+        "accent_color": "#B63B64",
+        "address_line": "Rua Rui Barbosa, 120 · Centro",
+        "whatsapp_e164": "+5543900000011",
+        "accepts_bookings": true
+    },
+    "rating": null,
+    "ends_at": "2026-12-03T13:00:00+00:00",
+    "services": [
+        {
+            "name": "Corte feminino",
+            "starts_at": "2026-12-03T12:00:00+00:00",
+            "image_path": null,
+            "price_mode": "fixed",
+            "addon_names": [
+            ],
+            "price_cents": 9000,
+            "variant_name": null,
+            "professional_id": "5eed0004-0000-4000-8000-00000000f101",
+            "duration_minutes": 60,
+            "professional_name": "Marina"
+        }
+    ],
+    "timezone": "America/Sao_Paulo",
+    "starts_at": "2026-12-03T12:00:00+00:00",
+    "total_cents": 9000,
+    "reminder_lead": "hours_24",
+    "display_status": "confirmed",
+    "free_cancel_until": "2026-12-02T12:00:00+00:00",
+    "cancel_notice_hours": 24,
+    "attendance_requested": false,
+    "late_reschedule_available": true
+}

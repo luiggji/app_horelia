@@ -264,6 +264,18 @@ supabase/tests/bench/run.sh         # desempenho no volume da meta x10 (SC-003, 
 supabase/tests/bench/run.sh booking # só marcar, remarcar e cancelar
 ```
 
+Fixtures do contrato: a resposta JSON real de cada função que os apps chamam, em
+`supabase/tests/fixtures/rpc/<função>.json` (recusas em `<função>.refusal.<código>.json`, com
+`code`, `message` e `detail`). O Horélia Negócios lê as do salão com os mappers de verdade
+(`apps/negocios/test/contract/`); o app da cliente lê as dele. Mudou a forma de uma resposta:
+gere de novo, rode os testes dos dois apps e faça o commit das fixtures junto com a migration.
+
+```bash
+npx supabase db reset && supabase/tests/fixtures/generate.sh   # uma transação desfeita; só na pilha local
+```
+
+Os valores mudam com o dia do reset; as chaves, não.
+
 Relatórios semanais do beta (SQL Editor):
 
 ```sql

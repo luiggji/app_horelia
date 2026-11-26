@@ -1,0 +1,166 @@
+-- Called by generate.sh (see there). Every answer comes from the real
+-- function, called as the person the Data API would call it as.
+\set QUIET on
+\pset tuples_only on
+\pset format unaligned
+begin;
+do $$
+begin
+  if md5(coalesce(current_setting('app.settings.jwt_secret', true), '')) <> '2a60121f68a3f2b1fb7de7040cb89646' then
+    raise exception 'fixtures_local_only';
+  end if;
+end;
+$$;
+
+-- The seed personas and records.
+create temp table fx (k text primary key, v text);
+insert into fx values
+  ('salon', '5eed0000-0000-4000-8000-0000000000e1'),
+  ('owner', '5eed0000-0000-4000-8000-000000000001'),
+  ('client', '5eed0005-0000-4000-8000-000000000001'),
+  ('service', '5eed0004-0000-4000-8000-000000000101'),
+  ('staff', '5eed0004-0000-4000-8000-00000000f101');
+insert into fx select 'appointment', a.id::text from public.appointments a
+  where a.client_profile_id = '5eed0005-0000-4000-8000-000000000001' order by a.starts_at desc limit 1;
+insert into fx select 'appointment_soon', a.id::text from public.appointments a
+  where a.client_profile_id = '5eed0005-0000-4000-8000-000000000001' order by a.starts_at limit 1;
+insert into fx select 'offer', n.id::text from public.notifications n
+  where n.recipient_profile_id = '5eed0005-0000-4000-8000-000000000001' and n.kind = 'waitlist_opening' limit 1;
+insert into fx select 'day', private.local_date((select starts_at from public.appointments where id = (select v from fx where k = 'appointment')::uuid), 'America/Sao_Paulo')::text;
+insert into fx select 'starts', starts_at::text from public.appointments where id = (select v from fx where k = 'appointment')::uuid;
+insert into fx select 'soon_starts', starts_at::text from public.appointments where id = (select v from fx where k = 'appointment_soon')::uuid;
+insert into fx select 'soon_ends', ends_at::text from public.appointments where id = (select v from fx where k = 'appointment_soon')::uuid;
+insert into fx select 'soon_day', private.local_date((select v from fx where k = 'soon_starts')::timestamptz, 'America/Sao_Paulo')::text;
+grant select on fx to authenticated, anon;
+
+create function pg_temp.v(p_k text) returns text language sql as $$ select v from fx where k = p_k $$;
+create function pg_temp.lines() returns jsonb language sql as $$
+  select jsonb_build_array(jsonb_build_object('service_id', pg_temp.v('service'), 'variant_id', null,
+    'addon_ids', '[]'::jsonb, 'staff_member_id', pg_temp.v('staff'))) $$;
+-- The message and detail of a refusal, as the app receives them.
+create function pg_temp.refusal(p_sql text) returns jsonb language plpgsql as $$
+  declare v_message text; v_detail text; v_state text;
+  begin
+    execute p_sql;
+    return jsonb_build_object('error', 'none');
+  exception when others then
+    get stacked diagnostics v_message = message_text, v_detail = pg_exception_detail, v_state = returned_sqlstate;
+    return jsonb_build_object('code', v_state, 'message', v_message,
+      'detail', case when v_detail ~ '^\s*[\[{]' then v_detail::jsonb else to_jsonb(nullif(v_detail, '')) end);
+  end $$;
+-- The answer of a call, or its refusal (when the seed day makes it refuse).
+create function pg_temp.refusal_or(p_sql text) returns jsonb language plpgsql as $$
+  declare v jsonb;
+  begin
+    execute p_sql into v;
+    return v;
+  exception when others then
+    return pg_temp.refusal(p_sql);
+  end $$;
+grant execute on all functions in schema pg_temp to authenticated, anon;
+
+create function pg_temp.act(p_who uuid) returns void language plpgsql as $$
+  begin
+    perform set_config('role', 'none', true);
+    perform set_config('request.jwt.claims', json_build_object('sub', p_who, 'role', 'authenticated',
+      'email', (select email from auth.users where id = p_who))::text, true);
+    perform set_config('request.jwt.claim.sub', p_who::text, true);
+    perform set_config('role', 'authenticated', true);
+  end $$;
+
+-- ---------------------------------------------------------------------------
+-- Free times, as a visitor
+-- ---------------------------------------------------------------------------
+select set_config('role', 'anon', true) \g /dev/null
+\o :out/get_availability_month.json
+select jsonb_pretty(public.get_availability_month(pg_temp.v('salon')::uuid, pg_temp.lines(),
+  extract(year from pg_temp.v('day')::date)::int, extract(month from pg_temp.v('day')::date)::int));
+\o :out/get_available_slots.json
+select jsonb_pretty(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.lines(), pg_temp.v('day')::date + 1));
+\o :out/get_nearest_slots.json
+select jsonb_pretty(public.get_nearest_slots(pg_temp.v('salon')::uuid, pg_temp.lines(),
+  pg_temp.v('starts')::timestamptz, 3));
+\o
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- The client
+-- ---------------------------------------------------------------------------
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
+\o :out/list_my_appointments.upcoming.json
+select jsonb_pretty(public.list_my_appointments('upcoming'));
+\o :out/list_my_appointments.past.json
+select jsonb_pretty(public.list_my_appointments('past'));
+\o :out/get_my_appointment.json
+select jsonb_pretty(public.get_my_appointment(pg_temp.v('appointment')::uuid));
+\o :out/get_reschedule_month.json
+select jsonb_pretty(public.get_reschedule_month(pg_temp.v('appointment')::uuid,
+  extract(year from pg_temp.v('day')::date)::int, extract(month from pg_temp.v('day')::date)::int));
+\o :out/get_reschedule_slots.json
+select jsonb_pretty(public.get_reschedule_slots(pg_temp.v('appointment')::uuid, pg_temp.v('day')::date));
+\o :out/set_appointment_reminder.json
+select jsonb_pretty(public.set_appointment_reminder(pg_temp.v('appointment')::uuid, 'hours_6'));
+\o :out/book_appointment.json
+select jsonb_pretty(public.book_appointment(pg_temp.v('salon')::uuid, pg_temp.lines(),
+  (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.lines(),
+     pg_temp.v('day')::date + 2), '$.slots') as s where jsonb_array_length(s) > 0), gen_random_uuid(), 'Recado de teste'));
+\o :out/confirm_attendance.json
+select jsonb_pretty(coalesce(pg_temp.refusal_or(format('select public.confirm_attendance(%L)', pg_temp.v('appointment_soon'))), '{}'));
+\o :out/confirm_attendance.refusal.json
+select jsonb_pretty(pg_temp.refusal(format('select public.confirm_attendance(%L)', pg_temp.v('appointment'))));
+\o :out/get_waitlist_offer.json
+select jsonb_pretty(coalesce(public.get_waitlist_offer(pg_temp.v('offer')::uuid), '{}'::jsonb));
+\o :out/list_my_notifications.json
+select jsonb_pretty(public.list_my_notifications());
+\o :out/count_my_unread_notifications.json
+select public.count_my_unread_notifications();
+\o :out/get_notification_preferences.json
+select jsonb_pretty(public.get_notification_preferences());
+\o :out/save_notification_preferences.json
+select jsonb_pretty(public.save_notification_preferences('hours_2'));
+\o :out/get_notification_channels.json
+select jsonb_pretty(public.get_notification_channels());
+\o :out/join_waitlist.json
+select jsonb_pretty(public.join_waitlist(pg_temp.v('salon')::uuid, pg_temp.lines(), array[pg_temp.v('day')::date + 1], '{morning,afternoon}'));
+\o :out/book_appointment.refusal.client_overlap.json
+select jsonb_pretty(pg_temp.refusal(format('select public.book_appointment(%L, %L, %L, %L)', pg_temp.v('salon'),
+  jsonb_build_array(jsonb_build_object('service_id', pg_temp.v('service'))),
+  pg_temp.v('starts')::timestamptz, gen_random_uuid())));
+\o :out/get_my_appointment.refusal.not_found.json
+select jsonb_pretty(pg_temp.refusal(format('select public.get_my_appointment(%L)', gen_random_uuid())));
+\o :out/reschedule_appointment.json
+select jsonb_pretty(public.reschedule_appointment(pg_temp.v('appointment')::uuid,
+  (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_reschedule_slots(pg_temp.v('appointment')::uuid, pg_temp.v('day')::date + 1), '$.slots') as s
+   where jsonb_array_length(s) > 0), true));
+\o :out/cancel_appointment.json
+select jsonb_pretty(public.cancel_appointment(pg_temp.v('appointment')::uuid, 'changed_mind', true));
+\o
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- The salon (the owner of Studio Bela Flor, who also attends)
+-- ---------------------------------------------------------------------------
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/list_my_establishments.json
+select jsonb_pretty(public.list_my_establishments());
+\o :out/get_salon_agenda.day.json
+select jsonb_pretty(public.get_salon_agenda(pg_temp.v('salon')::uuid,
+  pg_temp.v('soon_day')::date, 1));
+\o :out/get_salon_agenda.week.json
+select jsonb_pretty(public.get_salon_agenda(pg_temp.v('salon')::uuid, current_date, 7));
+\o :out/get_salon_appointment.json
+select jsonb_pretty(public.get_salon_appointment(pg_temp.v('appointment')::uuid));
+\o :out/block_agenda_time.refusal.agenda_conflict.json
+select jsonb_pretty(pg_temp.refusal(format('select public.block_agenda_time(%L, %L, %L, %L, %L)', pg_temp.v('salon'), pg_temp.v('staff'),
+  pg_temp.v('soon_starts')::timestamptz,
+  pg_temp.v('soon_ends')::timestamptz, 'Teste')));
+\o :out/update_booking_rules.json
+select jsonb_pretty(public.update_booking_rules(pg_temp.v('salon')::uuid, '{"horizon_days": 60}'));
+\o :out/get_attendance_metrics.json
+select jsonb_pretty(public.get_attendance_metrics(pg_temp.v('salon')::uuid,
+  extract(year from current_date)::int, extract(month from current_date)::int));
+\o :out/cancel_appointment_by_establishment.json
+select jsonb_pretty(public.cancel_appointment_by_establishment(pg_temp.v('appointment_soon')::uuid, 'Imprevisto no salão'));
+\o
+reset role;
+rollback;

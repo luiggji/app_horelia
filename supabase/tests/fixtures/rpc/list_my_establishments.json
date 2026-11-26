@@ -1,0 +1,17 @@
+{
+    "invitations": [
+    ],
+    "establishments": [
+        {
+            "id": "5eed0000-0000-4000-8000-0000000000e1",
+            "city": "Santo Antônio da Platina",
+            "name": "Studio Bela Flor",
+            "role": "owner",
+            "status": "approved",
+            "logo_path": null,
+            "read_only": false,
+            "accent_color": "#B63B64",
+            "staff_member_id": "5eed0004-0000-4000-8000-00000000f101"
+        }
+    ]
+}

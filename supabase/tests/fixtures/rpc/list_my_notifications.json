@@ -1,0 +1,50 @@
+[
+    {
+        "id": "74568b5f-8ac6-4428-8a3d-e518b3e833f3",
+        "body": "Corte feminino com Marina no Studio Bela Flor, quinta-feira, 3 de dezembro, às 09:00.",
+        "kind": "appointment_confirmed",
+        "read": false,
+        "title": "Horário confirmado",
+        "timezone": "America/Sao_Paulo",
+        "has_offer": false,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-11-26T19:03:34.744102+00:00",
+        "appointment_id": "be18a91b-f5c6-46c2-b991-e601357e1f1b"
+    },
+    {
+        "id": "46baed13-06d2-4565-bf99-d6f04eaa0481",
+        "body": "Abriu uma vaga no Studio Bela Flor, segunda-feira, 30 de novembro, tarde. Quem confirmar primeiro fica com ela.",
+        "kind": "waitlist_opening",
+        "read": false,
+        "title": "Abriu uma vaga",
+        "timezone": "America/Sao_Paulo",
+        "has_offer": true,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-11-26T19:03:29.712406+00:00",
+        "appointment_id": null
+    },
+    {
+        "id": "6b57e144-2a15-4233-9ca1-33d3681666ba",
+        "body": "Corte feminino com Marina no Studio Bela Flor, terça-feira, 1 de dezembro, às 10:00.",
+        "kind": "appointment_confirmed",
+        "read": false,
+        "title": "Horário confirmado",
+        "timezone": "America/Sao_Paulo",
+        "has_offer": false,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-11-26T19:03:29.712406+00:00",
+        "appointment_id": "45efe2e9-bb2f-405a-9d32-cb449dae2de8"
+    },
+    {
+        "id": "8d73903a-be99-45a0-8702-be5e1ce95110",
+        "body": "Corte feminino com Marina no Studio Bela Flor, sexta-feira, 27 de novembro, às 10:00.",
+        "kind": "appointment_confirmed",
+        "read": false,
+        "title": "Horário confirmado",
+        "timezone": "America/Sao_Paulo",
+        "has_offer": false,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-11-26T19:03:29.712406+00:00",
+        "appointment_id": "d36dec1f-afcf-4154-9b32-30a848342105"
+    }
+]

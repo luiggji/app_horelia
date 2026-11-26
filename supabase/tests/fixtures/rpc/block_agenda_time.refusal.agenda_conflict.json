@@ -1,0 +1,12 @@
+{
+    "code": "P0001",
+    "detail": [
+        {
+            "kind": "appointment",
+            "ends_at": "2026-11-27T14:00:00+00:00",
+            "starts_at": "2026-11-27T13:00:00+00:00",
+            "client_name": "Cliente Local"
+        }
+    ],
+    "message": "agenda_conflict"
+}
