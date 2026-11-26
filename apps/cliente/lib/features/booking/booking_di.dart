@@ -18,6 +18,7 @@ typedef BookingArgs = ({
   String slug,
   List<String> serviceCodes,
   String? professionalId,
+  DateTime? dayUtc,
 });
 
 /// What a waitlist link carries.
@@ -55,6 +56,7 @@ void registerBookingFeature(GetIt getIt) {
         slug: args.slug,
         serviceCodes: args.serviceCodes,
         professionalId: args.professionalId,
+        dayUtc: args.dayUtc,
       ),
     )
     ..registerFactoryParam<WaitlistViewModel, WaitlistArgs, void>(

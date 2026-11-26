@@ -14,6 +14,9 @@ import 'package:horelia_cliente/features/booking/data/repositories/supabase_book
 import 'package:horelia_cliente/features/booking/data/services/agenda_service.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/availability_repository.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
+import 'package:horelia_cliente/features/notifications/data/repositories/demo_notifications_repository.dart';
+import 'package:horelia_cliente/features/notifications/data/repositories/supabase_notifications_repository.dart';
+import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -53,6 +56,10 @@ void main() {
       isA<SupabaseAvailabilityRepository>(),
     );
     expect(container<BookingRepository>(), isA<SupabaseBookingRepository>());
+    expect(
+      container<NotificationsRepository>(),
+      isA<SupabaseNotificationsRepository>(),
+    );
     // The demonstration places still read the demonstration agenda until
     // the catalog of spec 004 is real in this app.
     expect(
@@ -78,6 +85,10 @@ void main() {
       isA<DemoAvailabilityRepository>(),
     );
     expect(container<BookingRepository>(), isA<DemoBookingRepository>());
+    expect(
+      container<NotificationsRepository>(),
+      isA<DemoNotificationsRepository>(),
+    );
   });
 
   test('without a Supabase client it is the demonstration too', () {

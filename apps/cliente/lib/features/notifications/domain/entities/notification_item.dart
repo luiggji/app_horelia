@@ -20,6 +20,10 @@ enum NotificationKind {
 
   /// A service is due again ("Hora de cuidar dos cílios").
   careReminder,
+
+  /// The place cancelled an appointment (spec 005): neutral, never the
+  /// internal reason; it opens the appointment.
+  appointmentCancelledByEstablishment,
 }
 
 /// One notification of the list (CLI-51). The texts are written by the back
@@ -41,5 +45,9 @@ abstract class NotificationItem with _$NotificationItem {
 
     /// The appointment it is about, to open its details.
     String? appointmentId,
+
+    /// A time that opened on the waitlist, still to answer: "Quero a vaga"
+    /// reads it with `NotificationsRepository.waitlistOffer` (spec 005).
+    @Default(false) bool hasOffer,
   }) = _NotificationItem;
 }

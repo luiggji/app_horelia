@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/waitlist_offer.dart';
 import 'package:horelia_cliente/features/notifications/ui/notification_time.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_state.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_view_model.dart';
@@ -287,6 +289,102 @@ void main() {
         notificationPeriod(at(13, 23, 59), nowUtc),
         NotificationPeriod.earlier,
       );
+    });
+  });
+
+  group('spec 005', () {
+    final offer = notifications[1].copyWith(hasOffer: true);
+    final open = WaitlistOfferOpen(
+      slug: 'espaco-dalia',
+      serviceCodes: const ['escova'],
+      day: ZonedDateTime.local(EstablishmentTimeZone.saoPaulo, 2026, 11, 21),
+    );
+
+    testWidgets('"Quero a vaga" opens the booking on the day of the time', (
+      tester,
+    ) async {
+      when(() => viewModel.state)
+          .thenReturn(NotificationsState.success([offer]));
+      when(() => viewModel.takeOffer(offer)).thenAnswer((_) async => open);
+      await tester.pumpRouted(const NotificationsView());
+
+      await tapText(tester, l10n.notificationWaitlistAction);
+
+      verify(() => viewModel.markRead(offer.id)).called(1);
+      final day = Uri.encodeQueryComponent('2026-11-21T03:00:00.000Z');
+      expect(routeShown('book services=escova&day=$day'), findsOneWidget);
+    });
+
+    testWidgets('a time that is no longer hers stays with why', (tester) async {
+      when(() => viewModel.state)
+          .thenReturn(NotificationsState.success([offer], offerExpired: true));
+      when(() => viewModel.takeOffer(offer)).thenAnswer((_) async => null);
+      await tester.pumpRouted(const NotificationsView());
+
+      expect(
+        find.textContaining(
+          l10n.notificationOfferExpiredLead,
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      await tapText(tester, l10n.notificationWaitlistAction);
+      expect(find.byType(NotificationsView), findsOneWidget);
+    });
+
+    testWidgets('a time that did not load says so', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        NotificationsState.success([
+          offer,
+        ], offerFailure: const NetworkFailure()),
+      );
+      await tester.pumpRouted(const NotificationsView());
+
+      expect(
+        find.textContaining(l10n.errorOfflineTitle, findRichText: true),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a cancellation by the place opens the appointment', (
+      tester,
+    ) async {
+      final cancelled = NotificationItem(
+        id: 'c1',
+        kind: NotificationKind.appointmentCancelledByEstablishment,
+        title: 'Horário cancelado',
+        body: 'O Studio Bela Flor cancelou o seu horário de sexta.',
+        sentAt: notifications.first.sentAt,
+        appointmentId: 'a1',
+      );
+      when(() => viewModel.state)
+          .thenReturn(NotificationsState.success([cancelled]));
+      await tester.pumpRouted(const NotificationsView());
+
+      expect(find.byIcon(HoreliaIcons.calendar), findsOneWidget);
+      await tapText(tester, 'Horário cancelado');
+
+      expect(routeShown('appointment a1'), findsOneWidget);
+    });
+
+    testWidgets('a cancellation with no appointment opens the past', (
+      tester,
+    ) async {
+      final cancelled = NotificationItem(
+        id: 'c1',
+        kind: NotificationKind.appointmentCancelledByEstablishment,
+        title: 'Horário cancelado',
+        body: 'O Studio Bela Flor cancelou o seu horário de sexta.',
+        sentAt: notifications.first.sentAt,
+      );
+      when(() => viewModel.state)
+          .thenReturn(NotificationsState.success([cancelled]));
+      final router = await tester.pumpRouted(const NotificationsView());
+
+      await tapText(tester, 'Horário cancelado');
+
+      expect(router.uri.path, '/appointments');
+      expect(router.uri.queryParameters['past'], 'true');
     });
   });
 }

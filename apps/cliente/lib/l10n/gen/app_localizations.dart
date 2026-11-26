@@ -3897,6 +3897,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ele já passou ou foi cancelado. Veja como ele está agora.'**
   String get reminderNotPossibleMessage;
+
+  /// Spec 005 (CLI-51, regra 15): Quero a vaga de um pedido que venceu, saiu ou já foi atendido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa vaga não está mais disponível.'**
+  String get notificationOfferExpiredLead;
+
+  /// Spec 005 (CLI-51).
+  ///
+  /// In pt, this message translates to:
+  /// **'Alguém confirmou primeiro ou o pedido da lista de espera venceu.'**
+  String get notificationOfferExpiredMessage;
+
+  /// Spec 005 (CLI-51): Quero a vaga sem resposta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a vaga.'**
+  String get notificationOfferFailedLead;
 }
 
 class _AppLocalizationsDelegate

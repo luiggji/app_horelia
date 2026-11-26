@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/availability_repository.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
@@ -23,7 +24,9 @@ class BookingViewModel extends Cubit<BookingState> {
     required this.slug,
     this.serviceCodes = const [],
     this.professionalId,
-  }) : super(const BookingState.initial());
+    DateTime? dayUtc,
+  }) : _pendingDayUtc = dayUtc?.toUtc(),
+       super(const BookingState.initial());
 
   final PlaceRepository _places;
   final AvailabilityRepository _availability;
@@ -39,6 +42,10 @@ class BookingViewModel extends Cubit<BookingState> {
   /// Who she already chose, on a professional's page or on a photo of her
   /// portfolio: it goes to every service she does.
   final String? professionalId;
+
+  /// The day the link asked the calendar to open on, until it opens: any
+  /// instant of it, read in the zone of the place ("Quero a vaga").
+  DateTime? _pendingDayUtc;
 
   /// Who works at the place, once it loads.
   List<Professional> _team = const [];
@@ -495,7 +502,10 @@ class BookingViewModel extends Cubit<BookingState> {
     if (shown == null) {
       final anchor =
           before.day ??
-          ZonedDateTime.fromUtc(_clock.nowUtc(), before.draft.place.timeZone);
+          ZonedDateTime.fromUtc(
+            _pendingDayUtc ?? _clock.nowUtc(),
+            before.draft.place.timeZone,
+          );
       year = anchor.year;
       month = anchor.month;
     } else {
@@ -523,6 +533,27 @@ class BookingViewModel extends Cubit<BookingState> {
         failure: failure,
       ),
     });
+    await _openPendingDay();
+  }
+
+  /// The day of the link, once its month is on the calendar: only when the
+  /// agenda says it can be booked; otherwise the calendar opens with no day
+  /// (flow rule 15). Once, whatever happens.
+  Future<void> _openPendingDay() async {
+    final pending = _pendingDayUtc;
+    final current = state;
+    if (pending == null || current is! BookingReady) return;
+    final month = current.month;
+    if (month == null) return;
+    _pendingDayUtc = null;
+    final day = ZonedDateTime.fromUtc(
+      pending,
+      current.draft.place.timeZone,
+    ).startOfDay();
+    if (current.day != null || current.draft.start != null) return;
+    if (month.year != day.year || month.month != day.month) return;
+    if (month.levelOf(day) == AvailabilityLevel.closed) return;
+    await selectDay(day);
   }
 
   Future<void> _loadSlots(ZonedDateTime day) async {

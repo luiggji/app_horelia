@@ -132,12 +132,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<NotificationItem> items)?  success,TResult Function()?  empty,TResult Function()?  guest,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<NotificationItem> items,  String? openingId,  bool offerExpired,  AppFailure? offerFailure)?  success,TResult Function()?  empty,TResult Function()?  guest,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case NotificationsInitial() when initial != null:
 return initial();case NotificationsLoading() when loading != null:
 return loading();case NotificationsSuccess() when success != null:
-return success(_that.items);case NotificationsEmpty() when empty != null:
+return success(_that.items,_that.openingId,_that.offerExpired,_that.offerFailure);case NotificationsEmpty() when empty != null:
 return empty();case NotificationsGuest() when guest != null:
 return guest();case NotificationsFailure() when failure != null:
 return failure(_that.failure);case _:
@@ -158,12 +158,12 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<NotificationItem> items)  success,required TResult Function()  empty,required TResult Function()  guest,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<NotificationItem> items,  String? openingId,  bool offerExpired,  AppFailure? offerFailure)  success,required TResult Function()  empty,required TResult Function()  guest,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case NotificationsInitial():
 return initial();case NotificationsLoading():
 return loading();case NotificationsSuccess():
-return success(_that.items);case NotificationsEmpty():
+return success(_that.items,_that.openingId,_that.offerExpired,_that.offerFailure);case NotificationsEmpty():
 return empty();case NotificationsGuest():
 return guest();case NotificationsFailure():
 return failure(_that.failure);}
@@ -180,12 +180,12 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<NotificationItem> items)?  success,TResult? Function()?  empty,TResult? Function()?  guest,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<NotificationItem> items,  String? openingId,  bool offerExpired,  AppFailure? offerFailure)?  success,TResult? Function()?  empty,TResult? Function()?  guest,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case NotificationsInitial() when initial != null:
 return initial();case NotificationsLoading() when loading != null:
 return loading();case NotificationsSuccess() when success != null:
-return success(_that.items);case NotificationsEmpty() when empty != null:
+return success(_that.items,_that.openingId,_that.offerExpired,_that.offerFailure);case NotificationsEmpty() when empty != null:
 return empty();case NotificationsGuest() when guest != null:
 return guest();case NotificationsFailure() when failure != null:
 return failure(_that.failure);case _:
@@ -264,7 +264,7 @@ String toString() {
 
 
 class NotificationsSuccess extends NotificationsState {
-  const NotificationsSuccess( List<NotificationItem> items): _items = items,super._();
+  const NotificationsSuccess( List<NotificationItem> items, {this.openingId, this.offerExpired = false, this.offerFailure}): _items = items,super._();
   
 
  final  List<NotificationItem> _items;
@@ -274,6 +274,12 @@ class NotificationsSuccess extends NotificationsState {
   return EqualUnmodifiableListView(_items);
 }
 
+/// The notification whose time is being read for "Quero a vaga".
+ final  String? openingId;
+/// The time of the last "Quero a vaga" is no longer hers (CLI-51).
+@JsonKey() final  bool offerExpired;
+/// Why the last "Quero a vaga" did not open.
+ final  AppFailure? offerFailure;
 
 /// Create a copy of NotificationsState
 /// with the given fields replaced by the non-null parameter values.
@@ -285,18 +291,18 @@ $NotificationsSuccessCopyWith<NotificationsSuccess> get copyWith => _$Notificati
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationsSuccess&&const DeepCollectionEquality().equals(other.items, _items));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationsSuccess&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.openingId, openingId) || other.openingId == openingId)&&(identical(other.offerExpired, offerExpired) || other.offerExpired == offerExpired)&&(identical(other.offerFailure, offerFailure) || other.offerFailure == offerFailure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),openingId,offerExpired,offerFailure);
 }
 
 @override
 String toString() {
-    return 'NotificationsState.success(items: $items)';
+    return 'NotificationsState.success(items: $items, openingId: $openingId, offerExpired: $offerExpired, offerFailure: $offerFailure)';
 }
 
 
@@ -307,7 +313,7 @@ abstract mixin class $NotificationsSuccessCopyWith<$Res> implements $Notificatio
   factory $NotificationsSuccessCopyWith(NotificationsSuccess value, $Res Function(NotificationsSuccess) _then) = _$NotificationsSuccessCopyWithImpl;
 @useResult
 $Res call({
- List<NotificationItem> items
+ List<NotificationItem> items, String? openingId, bool offerExpired, AppFailure? offerFailure
 });
 
 
@@ -324,10 +330,13 @@ class _$NotificationsSuccessCopyWithImpl<$Res>
 
 /// Create a copy of NotificationsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? items = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? items = null,Object? openingId = freezed,Object? offerExpired = null,Object? offerFailure = freezed,}) {
   return _then(NotificationsSuccess(
 null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
-as List<NotificationItem>,
+as List<NotificationItem>,openingId: freezed == openingId ? _self.openingId : openingId // ignore: cast_nullable_to_non_nullable
+as String?,offerExpired: null == offerExpired ? _self.offerExpired : offerExpired // ignore: cast_nullable_to_non_nullable
+as bool,offerFailure: freezed == offerFailure ? _self.offerFailure : offerFailure // ignore: cast_nullable_to_non_nullable
+as AppFailure?,
   ));
 }
 

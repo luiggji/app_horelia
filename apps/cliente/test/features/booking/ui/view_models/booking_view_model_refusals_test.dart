@@ -271,4 +271,59 @@ void main() {
 
     expect(await viewModel.confirm(), BookingConfirm.done);
   });
+
+  group('opened on a day ("Quero a vaga")', () {
+    BookingViewModel open(DateTime dayUtc) => BookingViewModel(
+      places,
+      availability,
+      booking,
+      FixedClock(bookingNow),
+      slug: belaFlor.slug,
+      serviceCodes: const ['escova', 'manicure'],
+      professionalId: 'ana',
+      dayUtc: dayUtc,
+    );
+
+    setUp(() {
+      when(() => places.getPlace(belaFlor.slug))
+          .thenAnswer((_) async => Success(belaFlor));
+      when(() => places.getServices(belaFlor.id))
+          .thenAnswer((_) async => const Success(studioServices));
+      when(() => places.getTeam(belaFlor.id))
+          .thenAnswer((_) async => Success(bookingTeam));
+      when(() => availability.daysWithSlots(any(), year: 2026, month: 11))
+          .thenAnswer((_) async => Success(novemberMonth));
+      when(() => availability.slots(any(), november(13)))
+          .thenAnswer((_) async => Success(fridaySlots));
+    });
+
+    test('the calendar opens on the day, with its times', () async {
+      final viewModel = open(november(13).utc);
+      addTearDown(viewModel.close);
+      // Ana does the blow-dry; the manicure still asks "Com quem?".
+      await viewModel.load();
+      viewModel.selectProfessional(bianca);
+      await viewModel.next();
+      await viewModel.next();
+
+      final state = viewModel.state as BookingReady;
+      expect(state.step, BookingStep.schedule);
+      expect(state.day, november(13));
+      expect(state.slots, fridaySlots);
+    });
+
+    test('a day the agenda says is closed opens with no day', () async {
+      // The 15th is a Sunday, closed in the month of the fixtures.
+      final viewModel = open(november(15).utc);
+      addTearDown(viewModel.close);
+      await viewModel.load();
+      viewModel.selectProfessional(bianca);
+      await viewModel.next();
+      await viewModel.next();
+
+      final state = viewModel.state as BookingReady;
+      expect(state.step, BookingStep.schedule);
+      expect(state.day, isNull);
+    });
+  });
 }

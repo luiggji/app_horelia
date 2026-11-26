@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/waitlist_offer.dart';
 import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_state.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -24,6 +25,41 @@ class NotificationsViewModel extends Cubit<NotificationsState> {
         const NotificationsState.guest(),
       Failure(:final failure) => NotificationsState.failure(failure),
     });
+  }
+
+  /// "Quero a vaga" on [item]: the time that opened, to open the booking on
+  /// its day. Null when there is nothing to open, with the reason on the
+  /// state (the time is no longer hers, or it did not load), and while
+  /// another one is on its way (flow rule 13).
+  Future<WaitlistOfferOpen?> takeOffer(NotificationItem item) async {
+    final before = state;
+    if (isClosed || before is! NotificationsSuccess) return null;
+    if (before.openingId != null) return null;
+    emit(
+      before.copyWith(
+        openingId: item.id,
+        offerExpired: false,
+        offerFailure: null,
+      ),
+    );
+    final result = await _notifications.waitlistOffer(item.id);
+    if (isClosed) return null;
+    final current = state;
+    if (current is! NotificationsSuccess) return null;
+    final idle = current.copyWith(openingId: null);
+    switch (result) {
+      case Success(value: final WaitlistOfferOpen offer):
+        emit(idle);
+        return offer;
+      // Over, left, taken, or not hers: the same clear state (rule 15).
+      case Success(value: WaitlistOfferExpired()) ||
+          Failure(failure: NotFoundFailure()):
+        emit(idle.copyWith(offerExpired: true));
+        return null;
+      case Failure(:final failure):
+        emit(idle.copyWith(offerFailure: failure));
+        return null;
+    }
   }
 
   /// Marks one notification as read, when she opens or answers it. The dot
@@ -58,8 +94,10 @@ class NotificationsViewModel extends Cubit<NotificationsState> {
     NotificationsSuccess shown,
     Set<String> ids, {
     required bool read,
-  }) => NotificationsState.success([
-    for (final item in shown.items)
-      if (ids.contains(item.id)) item.copyWith(read: read) else item,
-  ]);
+  }) => shown.copyWith(
+    items: [
+      for (final item in shown.items)
+        if (ids.contains(item.id)) item.copyWith(read: read) else item,
+    ],
+  );
 }

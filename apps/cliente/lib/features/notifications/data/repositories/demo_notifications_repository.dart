@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_notifications.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/notifications/domain/entities/waitlist_offer.dart';
 import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -71,6 +73,20 @@ class DemoNotificationsRepository implements NotificationsRepository {
     if (answer is Success) _memory.preferences = preferences;
     return answer;
   }
+
+  /// The channels the V2 screens promise: the app and WhatsApp.
+  @override
+  Future<Result<NotificationChannels>> activeChannels() async => _withAccount(
+    await _demo.respond(
+      () => const NotificationChannels(push: true, whatsapp: true),
+    ),
+  );
+
+  /// The demonstration keeps no waitlist offer to read: "Quero a vaga"
+  /// opens the place, as in spec 002.
+  @override
+  Future<Result<WaitlistOffer>> waitlistOffer(String notificationId) async =>
+      const Failure(NotFoundFailure());
 
   /// Ends the stream of the unread count, with the app.
   Future<void> dispose() => _unread.close();

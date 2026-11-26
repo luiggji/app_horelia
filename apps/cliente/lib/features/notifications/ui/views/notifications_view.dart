@@ -7,6 +7,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
+import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
 import 'package:horelia_cliente/features/notifications/ui/notification_time.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_state.dart';
@@ -63,7 +64,12 @@ class NotificationsContent extends StatelessWidget {
               groups: const [2, 3],
               withIcon: true,
             ),
-            NotificationsSuccess(:final items) => _list(context, l10n, items),
+            NotificationsSuccess(:final items) => _list(
+              context,
+              l10n,
+              items,
+              notice: _offerNotice(l10n, state),
+            ),
             NotificationsEmpty() => _state(
               HStateView(
                 icon: HoreliaIcons.notification,
@@ -104,11 +110,32 @@ class NotificationsContent extends StatelessWidget {
     return FailureView(failure: failure, onRetry: viewModel.load);
   }
 
+  /// Why the last "Quero a vaga" did not open the booking.
+  Widget? _offerNotice(AppLocalizations l10n, NotificationsSuccess state) {
+    final failure = state.offerFailure;
+    if (state.offerExpired) {
+      return HAlert(
+        tone: HAlertTone.warning,
+        lead: l10n.notificationOfferExpiredLead,
+        message: l10n.notificationOfferExpiredMessage,
+        announce: true,
+      );
+    }
+    if (failure == null) return null;
+    return actionFailureNotice(
+      l10n,
+      failure,
+      lead: l10n.notificationOfferFailedLead,
+      message: l10n.appointmentTryAgainSoon,
+    );
+  }
+
   Widget _list(
     BuildContext context,
     AppLocalizations l10n,
-    List<NotificationItem> items,
-  ) {
+    List<NotificationItem> items, {
+    Widget? notice,
+  }) {
     final colors = HoreliaColors.of(context);
     final nowUtc = clock.nowUtc();
     final groups = <NotificationPeriod, List<NotificationItem>>{};
@@ -127,6 +154,10 @@ class NotificationsContent extends StatelessWidget {
         HoreliaSpacing.s24 + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
+        if (notice != null) ...[
+          const SizedBox(height: HoreliaSpacing.s8),
+          notice,
+        ],
         for (final period in NotificationPeriod.values)
           if (groups[period] case final group?) ...[
             Padding(
@@ -170,7 +201,7 @@ class NotificationsContent extends StatelessWidget {
     final viewModel = context.read<NotificationsViewModel>();
     void open() {
       unawaited(viewModel.markRead(item.id));
-      _open(context, item);
+      unawaited(_open(context, item));
     }
 
     final answers = item.kind == NotificationKind.waitlistOpening;
@@ -182,6 +213,8 @@ class NotificationsContent extends StatelessWidget {
         NotificationKind.appointmentReminder => HoreliaIcons.notification,
         NotificationKind.reviewRequest => HoreliaIcons.review,
         NotificationKind.careReminder => HoreliaIcons.time,
+        NotificationKind.appointmentCancelledByEstablishment =>
+          HoreliaIcons.calendar,
       },
       title: item.title,
       message: item.body,
@@ -195,18 +228,23 @@ class NotificationsContent extends StatelessWidget {
   }
 
   /// Where a notification leads. One about an appointment opens that
-  /// appointment, and the invitation to rate a visit opens its review;
-  /// without the appointment, the list where it is. A place opens its
-  /// profile; the booking of a time that opened comes with flow D of spec
-  /// 002.
-  void _open(BuildContext context, NotificationItem item) {
+  /// appointment (the one the place cancelled too), and the invitation to
+  /// rate a visit opens its review; without the appointment, the list where
+  /// it is. A time that opened opens the booking already on its day ("Quero
+  /// a vaga", spec 005); without the request to read, the place.
+  Future<void> _open(BuildContext context, NotificationItem item) async {
     final placeSlug = item.placeSlug;
     final appointmentId = item.appointmentId;
     switch (item.kind) {
       case NotificationKind.appointmentConfirmed ||
-          NotificationKind.appointmentReminder:
+          NotificationKind.appointmentReminder ||
+          NotificationKind.appointmentCancelledByEstablishment:
         if (appointmentId == null) {
-          const AppointmentsRoute().go(context);
+          AppointmentsRoute(
+            past:
+                item.kind ==
+                NotificationKind.appointmentCancelledByEstablishment,
+          ).go(context);
         } else {
           unawaited(AppointmentRoute(id: appointmentId).push<void>(context));
         }
@@ -216,6 +254,19 @@ class NotificationsContent extends StatelessWidget {
         } else {
           unawaited(ReviewRoute(id: appointmentId).push<void>(context));
         }
+      case NotificationKind.waitlistOpening when item.hasOffer:
+        final offer = await context.read<NotificationsViewModel>().takeOffer(
+          item,
+        );
+        if (offer == null || !context.mounted) return;
+        unawaited(
+          BookingRoute(
+            slug: offer.slug,
+            services: offer.serviceCodes,
+            professional: offer.professionalId,
+            day: offer.day.utc.toIso8601String(),
+          ).push<void>(context),
+        );
       case NotificationKind.waitlistOpening || NotificationKind.careReminder:
         if (placeSlug != null) {
           unawaited(PlaceRoute(slug: placeSlug).push<void>(context));

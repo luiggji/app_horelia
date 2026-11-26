@@ -3167,5 +3167,17 @@
   "reminderNotPossibleMessage": "Ele já passou ou foi cancelado. Veja como ele está agora.",
   "@reminderNotPossibleMessage": {
     "description": "Spec 005 (regra 15)."
+  },
+  "notificationOfferExpiredLead": "Essa vaga não está mais disponível.",
+  "@notificationOfferExpiredLead": {
+    "description": "Spec 005 (CLI-51, regra 15): Quero a vaga de um pedido que venceu, saiu ou já foi atendido."
+  },
+  "notificationOfferExpiredMessage": "Alguém confirmou primeiro ou o pedido da lista de espera venceu.",
+  "@notificationOfferExpiredMessage": {
+    "description": "Spec 005 (CLI-51)."
+  },
+  "notificationOfferFailedLead": "Não foi possível abrir a vaga.",
+  "@notificationOfferFailedLead": {
+    "description": "Spec 005 (CLI-51): Quero a vaga sem resposta."
   }
 }

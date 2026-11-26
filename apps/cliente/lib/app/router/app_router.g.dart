@@ -453,6 +453,7 @@ mixin $BookingRoute on GoRouteData {
         state.uri.queryParametersAll['services']?.map((e) => e).toList() ??
         const [],
     professional: state.uri.queryParameters['professional'],
+    day: state.uri.queryParameters['day'],
   );
 
   BookingRoute get _self => this as BookingRoute;
@@ -464,6 +465,7 @@ mixin $BookingRoute on GoRouteData {
       if (!_$iterablesEqual(_self.services, const []))
         'services': _self.services.map((e) => e).toList(),
       if (_self.professional != null) 'professional': _self.professional,
+      if (_self.day != null) 'day': _self.day,
     },
   );
 

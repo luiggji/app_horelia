@@ -308,21 +308,36 @@ class PortfolioRoute extends GoRouteData with $PortfolioRoute {
 /// `/places/<slug>/book?services=<code>&professional=`. Each of [services]
 /// is a `ServiceChoice.code` (the service with its option and extras);
 /// [professional] is who the client chose, when she chose.
+///
+/// [day] opens the calendar already on that day (spec 005, "Quero a vaga"):
+/// any instant of it in ISO 8601 in UTC (`Z`) or with its offset; a day
+/// with no zone (it would be read in the zone of the phone), that does not
+/// parse or that is not open opens the booking with no day (flow rule 15).
 @TypedGoRoute<BookingRoute>(path: '/places/:slug/book')
 class BookingRoute extends GoRouteData with $BookingRoute {
   const BookingRoute({
     required this.slug,
     this.services = const [],
     this.professional,
+    this.day,
   });
 
   final String slug;
   final List<String> services;
   final String? professional;
+  final String? day;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      BookingView(slug: slug, services: services, professionalId: professional);
+  Widget build(BuildContext context, GoRouterState state) => BookingView(
+    slug: slug,
+    services: services,
+    professionalId: professional,
+    dayUtc: switch (DateTime.tryParse(day ?? '')) {
+      // Dart reads a time with `Z` or an offset as UTC.
+      final parsed? when parsed.isUtc => parsed,
+      _ => null,
+    },
+  );
 }
 
 /// Lista de espera (CLI-36):

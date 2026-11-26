@@ -2572,4 +2572,15 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get reminderNotPossibleMessage =>
       'Ele já passou ou foi cancelado. Veja como ele está agora.';
+
+  @override
+  String get notificationOfferExpiredLead =>
+      'Essa vaga não está mais disponível.';
+
+  @override
+  String get notificationOfferExpiredMessage =>
+      'Alguém confirmou primeiro ou o pedido da lista de espera venceu.';
+
+  @override
+  String get notificationOfferFailedLead => 'Não foi possível abrir a vaga.';
 }

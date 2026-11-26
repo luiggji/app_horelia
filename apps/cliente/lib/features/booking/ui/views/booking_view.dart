@@ -25,6 +25,7 @@ class BookingView extends StatelessWidget {
     required this.slug,
     this.services = const [],
     this.professionalId,
+    this.dayUtc,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class BookingView extends StatelessWidget {
   /// Who she already chose, when she came from a professional.
   final String? professionalId;
 
+  /// Any instant of the day the calendar opens on, in UTC ("Quero a vaga").
+  final DateTime? dayUtc;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) {
@@ -44,6 +48,7 @@ class BookingView extends StatelessWidget {
           slug: slug,
           serviceCodes: services,
           professionalId: professionalId,
+          dayUtc: dayUtc,
         ),
       );
       unawaited(viewModel.load());

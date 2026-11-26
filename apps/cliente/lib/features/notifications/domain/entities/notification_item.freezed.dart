@@ -18,7 +18,9 @@ mixin _$NotificationItem {
  String get id; NotificationKind get kind; String get title; String get body;/// When it was sent, in the time zone of the place it is about.
  ZonedDateTime get sentAt; bool get read;/// The place it is about, to open its profile.
  String? get placeSlug;/// The appointment it is about, to open its details.
- String? get appointmentId;
+ String? get appointmentId;/// A time that opened on the waitlist, still to answer: "Quero a vaga"
+/// reads it with `NotificationsRepository.waitlistOffer` (spec 005).
+ bool get hasOffer;
 /// Create a copy of NotificationItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +32,20 @@ $NotificationItemCopyWith<NotificationItem> get copyWith => _$NotificationItemCo
 @override
 bool operator ==(Object other) {
   final _this = this as NotificationItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.sentAt, _this.sentAt) || other.sentAt == _this.sentAt)&&(identical(other.read, _this.read) || other.read == _this.read)&&(identical(other.placeSlug, _this.placeSlug) || other.placeSlug == _this.placeSlug)&&(identical(other.appointmentId, _this.appointmentId) || other.appointmentId == _this.appointmentId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.sentAt, _this.sentAt) || other.sentAt == _this.sentAt)&&(identical(other.read, _this.read) || other.read == _this.read)&&(identical(other.placeSlug, _this.placeSlug) || other.placeSlug == _this.placeSlug)&&(identical(other.appointmentId, _this.appointmentId) || other.appointmentId == _this.appointmentId)&&(identical(other.hasOffer, _this.hasOffer) || other.hasOffer == _this.hasOffer));
 }
 
 
 @override
 int get hashCode {
   final _this = this as NotificationItem;
-  return Object.hash(runtimeType,_this.id,_this.kind,_this.title,_this.body,_this.sentAt,_this.read,_this.placeSlug,_this.appointmentId);
+  return Object.hash(runtimeType,_this.id,_this.kind,_this.title,_this.body,_this.sentAt,_this.read,_this.placeSlug,_this.appointmentId,_this.hasOffer);
 }
 
 @override
 String toString() {
   final _this = this as NotificationItem;
-  return 'NotificationItem(id: ${_this.id}, kind: ${_this.kind}, title: ${_this.title}, body: ${_this.body}, sentAt: ${_this.sentAt}, read: ${_this.read}, placeSlug: ${_this.placeSlug}, appointmentId: ${_this.appointmentId})';
+  return 'NotificationItem(id: ${_this.id}, kind: ${_this.kind}, title: ${_this.title}, body: ${_this.body}, sentAt: ${_this.sentAt}, read: ${_this.read}, placeSlug: ${_this.placeSlug}, appointmentId: ${_this.appointmentId}, hasOffer: ${_this.hasOffer})';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $NotificationItemCopyWith<$Res>  {
   factory $NotificationItemCopyWith(NotificationItem value, $Res Function(NotificationItem) _then) = _$NotificationItemCopyWithImpl;
 @useResult
 $Res call({
- String id, NotificationKind kind, String title, String body, ZonedDateTime sentAt, bool read, String? placeSlug, String? appointmentId
+ String id, NotificationKind kind, String title, String body, ZonedDateTime sentAt, bool read, String? placeSlug, String? appointmentId, bool hasOffer
 });
 
 
@@ -71,7 +73,7 @@ class _$NotificationItemCopyWithImpl<$Res>
 
 /// Create a copy of NotificationItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? title = null,Object? body = null,Object? sentAt = null,Object? read = null,Object? placeSlug = freezed,Object? appointmentId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? title = null,Object? body = null,Object? sentAt = null,Object? read = null,Object? placeSlug = freezed,Object? appointmentId = freezed,Object? hasOffer = null,}) {
   return _then(NotificationItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -81,7 +83,8 @@ as String,sentAt: null == sentAt ? _self.sentAt : sentAt // ignore: cast_nullabl
 as ZonedDateTime,read: null == read ? _self.read : read // ignore: cast_nullable_to_non_nullable
 as bool,placeSlug: freezed == placeSlug ? _self.placeSlug : placeSlug // ignore: cast_nullable_to_non_nullable
 as String?,appointmentId: freezed == appointmentId ? _self.appointmentId : appointmentId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,hasOffer: null == hasOffer ? _self.hasOffer : hasOffer // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -166,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  NotificationKind kind,  String title,  String body,  ZonedDateTime sentAt,  bool read,  String? placeSlug,  String? appointmentId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  NotificationKind kind,  String title,  String body,  ZonedDateTime sentAt,  bool read,  String? placeSlug,  String? appointmentId,  bool hasOffer)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotificationItem() when $default != null:
-return $default(_that.id,_that.kind,_that.title,_that.body,_that.sentAt,_that.read,_that.placeSlug,_that.appointmentId);case _:
+return $default(_that.id,_that.kind,_that.title,_that.body,_that.sentAt,_that.read,_that.placeSlug,_that.appointmentId,_that.hasOffer);case _:
   return orElse();
 
 }
@@ -187,10 +190,10 @@ return $default(_that.id,_that.kind,_that.title,_that.body,_that.sentAt,_that.re
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  NotificationKind kind,  String title,  String body,  ZonedDateTime sentAt,  bool read,  String? placeSlug,  String? appointmentId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  NotificationKind kind,  String title,  String body,  ZonedDateTime sentAt,  bool read,  String? placeSlug,  String? appointmentId,  bool hasOffer)  $default,) {final _that = this;
 switch (_that) {
 case _NotificationItem():
-return $default(_that.id,_that.kind,_that.title,_that.body,_that.sentAt,_that.read,_that.placeSlug,_that.appointmentId);case _:
+return $default(_that.id,_that.kind,_that.title,_that.body,_that.sentAt,_that.read,_that.placeSlug,_that.appointmentId,_that.hasOffer);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +210,10 @@ return $default(_that.id,_that.kind,_that.title,_that.body,_that.sentAt,_that.re
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  NotificationKind kind,  String title,  String body,  ZonedDateTime sentAt,  bool read,  String? placeSlug,  String? appointmentId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  NotificationKind kind,  String title,  String body,  ZonedDateTime sentAt,  bool read,  String? placeSlug,  String? appointmentId,  bool hasOffer)?  $default,) {final _that = this;
 switch (_that) {
 case _NotificationItem() when $default != null:
-return $default(_that.id,_that.kind,_that.title,_that.body,_that.sentAt,_that.read,_that.placeSlug,_that.appointmentId);case _:
+return $default(_that.id,_that.kind,_that.title,_that.body,_that.sentAt,_that.read,_that.placeSlug,_that.appointmentId,_that.hasOffer);case _:
   return null;
 
 }
@@ -222,7 +225,7 @@ return $default(_that.id,_that.kind,_that.title,_that.body,_that.sentAt,_that.re
 
 
 class _NotificationItem implements NotificationItem {
-  const _NotificationItem({required this.id, required this.kind, required this.title, required this.body, required this.sentAt, this.read = false, this.placeSlug, this.appointmentId});
+  const _NotificationItem({required this.id, required this.kind, required this.title, required this.body, required this.sentAt, this.read = false, this.placeSlug, this.appointmentId, this.hasOffer = false});
   
 
 @override final  String id;
@@ -236,6 +239,9 @@ class _NotificationItem implements NotificationItem {
 @override final  String? placeSlug;
 /// The appointment it is about, to open its details.
 @override final  String? appointmentId;
+/// A time that opened on the waitlist, still to answer: "Quero a vaga"
+/// reads it with `NotificationsRepository.waitlistOffer` (spec 005).
+@override@JsonKey() final  bool hasOffer;
 
 /// Create a copy of NotificationItem
 /// with the given fields replaced by the non-null parameter values.
@@ -247,18 +253,18 @@ _$NotificationItemCopyWith<_NotificationItem> get copyWith => __$NotificationIte
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationItem&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.read, read) || other.read == read)&&(identical(other.placeSlug, placeSlug) || other.placeSlug == placeSlug)&&(identical(other.appointmentId, appointmentId) || other.appointmentId == appointmentId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationItem&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.read, read) || other.read == read)&&(identical(other.placeSlug, placeSlug) || other.placeSlug == placeSlug)&&(identical(other.appointmentId, appointmentId) || other.appointmentId == appointmentId)&&(identical(other.hasOffer, hasOffer) || other.hasOffer == hasOffer));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,kind,title,body,sentAt,read,placeSlug,appointmentId);
+    return Object.hash(runtimeType,id,kind,title,body,sentAt,read,placeSlug,appointmentId,hasOffer);
 }
 
 @override
 String toString() {
-    return 'NotificationItem(id: $id, kind: $kind, title: $title, body: $body, sentAt: $sentAt, read: $read, placeSlug: $placeSlug, appointmentId: $appointmentId)';
+    return 'NotificationItem(id: $id, kind: $kind, title: $title, body: $body, sentAt: $sentAt, read: $read, placeSlug: $placeSlug, appointmentId: $appointmentId, hasOffer: $hasOffer)';
 }
 
 
@@ -269,7 +275,7 @@ abstract mixin class _$NotificationItemCopyWith<$Res> implements $NotificationIt
   factory _$NotificationItemCopyWith(_NotificationItem value, $Res Function(_NotificationItem) _then) = __$NotificationItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, NotificationKind kind, String title, String body, ZonedDateTime sentAt, bool read, String? placeSlug, String? appointmentId
+ String id, NotificationKind kind, String title, String body, ZonedDateTime sentAt, bool read, String? placeSlug, String? appointmentId, bool hasOffer
 });
 
 
@@ -286,7 +292,7 @@ class __$NotificationItemCopyWithImpl<$Res>
 
 /// Create a copy of NotificationItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? title = null,Object? body = null,Object? sentAt = null,Object? read = null,Object? placeSlug = freezed,Object? appointmentId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? title = null,Object? body = null,Object? sentAt = null,Object? read = null,Object? placeSlug = freezed,Object? appointmentId = freezed,Object? hasOffer = null,}) {
   return _then(_NotificationItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -296,7 +302,8 @@ as String,sentAt: null == sentAt ? _self.sentAt : sentAt // ignore: cast_nullabl
 as ZonedDateTime,read: null == read ? _self.read : read // ignore: cast_nullable_to_non_nullable
 as bool,placeSlug: freezed == placeSlug ? _self.placeSlug : placeSlug // ignore: cast_nullable_to_non_nullable
 as String?,appointmentId: freezed == appointmentId ? _self.appointmentId : appointmentId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,hasOffer: null == hasOffer ? _self.hasOffer : hasOffer // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

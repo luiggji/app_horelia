@@ -13,8 +13,18 @@ sealed class NotificationsState with _$NotificationsState {
   const factory NotificationsState.loading() = NotificationsLoading;
 
   /// The notifications, newest first.
-  const factory NotificationsState.success(List<NotificationItem> items) =
-      NotificationsSuccess;
+  const factory NotificationsState.success(
+    List<NotificationItem> items, {
+
+    /// The notification whose time is being read for "Quero a vaga".
+    String? openingId,
+
+    /// The time of the last "Quero a vaga" is no longer hers (CLI-51).
+    @Default(false) bool offerExpired,
+
+    /// Why the last "Quero a vaga" did not open.
+    AppFailure? offerFailure,
+  }) = NotificationsSuccess;
 
   /// No notification yet.
   const factory NotificationsState.empty() = NotificationsEmpty;
