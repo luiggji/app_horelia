@@ -1,0 +1,25 @@
+name: horelia_auth
+description: Conta da Horélia compartilhada pelos apps (spec 003) - sessão, código por e-mail e perfil sobre o Supabase Auth.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  freezed_annotation: ^3.1.0
+  horelia_core: any
+  horelia_data: any
+  shared_preferences: ^2.5.6
+  supabase_flutter: ^2.18.3
+
+dev_dependencies:
+  flutter_secure_storage: ^11.2.0
+  flutter_secure_storage_platform_interface: ^2.1.1
+  flutter_test:
+    sdk: flutter
+  http: ^1.6.0
+  mocktail: ^1.0.5
