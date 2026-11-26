@@ -5,7 +5,7 @@
 -- the server allows, and the marks of Q5. The clock is fixed with p_now.
 begin;
 
-select plan(47);
+select plan(50);
 
 select tests.create_user('dona@agenda.test', 'Dona Agenda', '12600000-0000-4000-8000-000000000001');
 select tests.create_user('gerente@agenda.test', 'Gerente Agenda', '12600000-0000-4000-8000-000000000002');
@@ -350,6 +350,24 @@ select results_eq(
   $$ values ('Maria Souza', 'Escova') $$,
   'what was left open carries the name and the services'
 );
+
+-- An unknown id and an id of another salon answer the same (no probing).
+select tests.act_as_postgres();
+select set_config('test.ap', pg_temp.v('ap_ana'), true);
+select tests.act_as(pg_temp.v('maria')::uuid);
+select throws_ok(
+  format('select public.get_salon_appointment(%L)', current_setting('test.ap')),
+  'P0002', 'not_found', 'an appointment of a salon she is not part of: not_found'
+);
+select throws_ok(
+  format('select public.get_salon_appointment(%L)', gen_random_uuid()),
+  'P0002', 'not_found', 'an unknown id: the same not_found'
+);
+select throws_ok(
+  format('select public.cancel_appointment_by_establishment(%L, %L)', current_setting('test.ap'), 'x'),
+  'P0002', 'not_found', 'and the actions answer the same'
+);
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;

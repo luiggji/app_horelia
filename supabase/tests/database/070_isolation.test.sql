@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(122);
+select plan(123);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -918,17 +918,24 @@ select tests.act_as('f0000000-0000-4000-8000-000000000002');
 select is(
   (select count(*)::int from (values
      ($$ select public.get_salon_agenda('fa000000-0000-4000-8000-00000000000b', current_date) $$),
-     (format('select public.get_salon_appointment(%L)', (select ap from b_ids))),
-     (format('select public.cancel_appointment_by_establishment(%L, %L)', (select ap from b_ids), 'Invasão')),
-     (format('select public.close_appointment(%L, %L)', (select ap from b_ids), 'completed')),
      ($$ select public.block_agenda_time('fa000000-0000-4000-8000-00000000000b', 'fa000000-0000-4000-8000-00000000f0b1',
           now() + interval '3 days', now() + interval '73 hours') $$),
      ($$ select public.update_booking_rules('fa000000-0000-4000-8000-00000000000b', '{"horizon_days": 5}') $$),
      ($$ select public.get_attendance_metrics('fa000000-0000-4000-8000-00000000000b', 2026, 12) $$)
    ) as c (q)
    where tests.error_message(c.q) = 'forbidden'),
-  7,
-  'salon functions: the manager of A gets forbidden in each of the 7 with ids of B'
+  4,
+  'salon functions: the manager of A gets forbidden in each of the 4 with the salon B'
+);
+select is(
+  (select count(*)::int from (values
+     (format('select public.get_salon_appointment(%L)', (select ap from b_ids))),
+     (format('select public.cancel_appointment_by_establishment(%L, %L)', (select ap from b_ids), 'Invasão')),
+     (format('select public.close_appointment(%L, %L)', (select ap from b_ids), 'completed'))
+   ) as c (q)
+   where tests.error_message(c.q) = 'not_found'),
+  3,
+  'salon functions: and not_found in each of the 3 with an appointment of B, as for an unknown id'
 );
 select tests.act_as('f0000000-0000-4000-8000-000000000003');
 select throws_ok(

@@ -53,8 +53,14 @@ declare
   v_establishment uuid;
   v_ctx record;
 begin
+  perform private.require_signed_in();
   select a.establishment_id into v_establishment from public.appointments a where a.id = p_appointment_id;
-  if v_establishment is null then
+  -- An unknown id and an id of a salon she is not part of answer the same,
+  -- so the ids of other salons cannot be probed.
+  if v_establishment is null or not exists (
+    select 1 from public.memberships m
+    where m.establishment_id = v_establishment and m.profile_id = (select auth.uid()) and m.status = 'active'
+  ) then
     raise exception 'not_found' using errcode = 'P0002';
   end if;
   v_ctx := private.require_salon_member(v_establishment, p_roles);
