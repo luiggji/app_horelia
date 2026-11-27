@@ -12,11 +12,13 @@ arquivo no mesmo commit.
    4.5), `docs/product/decisions.md` (seção 6.2) e `docs/ROADMAP.md`.
 3. Conferir o estado real antes de agir: `git log --oneline -15`, `git branch -r`,
    `gh run list --branch main --limit 5`.
-4. O dono fala só com o orquestrador, em português. O orquestrador divide o trabalho em
+4. O orquestrador trabalha no clone principal, na `main` (sem worktree próprio), porque é
+   ele quem integra e faz o push; as frentes é que usam worktrees.
+5. O dono fala só com o orquestrador, em português. O orquestrador divide o trabalho em
    frentes (worktrees ou sessões aninhadas), integra na `main` por rebase ou cherry-pick,
    sem commit de merge, faz o push e relata. O orquestrador roda no Fable e as frentes no
    Opus (decisão do dono).
-5. Regras que não mudam: commits no nome do dono, sem menção a IA (`CLAUDE.md`, seção
+6. Regras que não mudam: commits no nome do dono, sem menção a IA (`CLAUDE.md`, seção
    10); nenhuma feature sem spec e plano aprovados; o Claude nunca aplica migration na
    nuvem, quem aplica é o CI, e só com o "pode enviar" do dono; nenhuma chave no chat nem
    no repositório.
@@ -42,7 +44,7 @@ Projeto único do Supabase, no papel de staging (ADR-0021). Aplicado pelo CI:
 | 002 telas V2 | n/a | demonstração completa, fluxos A a F |
 | 003 conta e acesso | 26/11/2026 (5 migrations) | entrar por código, cadastro, Meus dados, cópia dos dados, exclusão |
 | 004 catálogo e equipe | 26/11/2026 (12 migrations) | Início, Descobrir, perfil, equipe, serviços e favoritos lendo o catálogo real; ferramenta de importação |
-| 005 agenda e agendamento | 27/11/2026 (13 migrations, conferir o CI) | agenda da cliente (marcar, remarcar, cancelar, presença, lista de espera, avisos, calendário do celular) e Horélia Negócios na web (entrar, escolher o salão, agenda do dia e da semana, detalhe, bloquear, cancelar, concluir, falta) |
+| 005 agenda e agendamento | 27/11/2026 (13 migrations) | agenda da cliente (marcar, remarcar, cancelar, presença, lista de espera, avisos, calendário do celular) e Horélia Negócios na web (entrar, escolher o salão, agenda do dia e da semana, detalhe, bloquear, cancelar, concluir, falta) |
 
 - `HORELIA_REAL_DATA` no `config/*.json` de cada app liga os dados reais: ligado em `dev`
   e `stg`, desligado em `prod`. Desligado, o app roda com a demonstração da spec 002.
@@ -74,6 +76,15 @@ Projeto único do Supabase, no papel de staging (ADR-0021). Aplicado pelo CI:
 
 Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-segredos.md`.
 
+0. **Token do CI (urgente: a `main` fica vermelha até resolver).** A etapa
+   `functions-deploy` do `main.yml` falha com 403, "Missing required permission(s):
+   edge_functions_write", mesmo depois de o dono trocar o token em 27/11. As duas funções
+   (`account-cleanup` e `dispatch-notifications`) nunca foram publicadas. Conferir com o
+   dono: o token novo precisa da permissão de escrever Edge Functions, e tem de estar no
+   segredo `SUPABASE_ACCESS_TOKEN` do **Environment `staging`** (Settings → Environments),
+   não só nos segredos do repositório. Depois, rodar de novo só a etapa que falhou
+   (`gh run rerun <id> --failed`). Enquanto a `main` não tiver uma execução verde, o CI
+   compara cada push com a última verde, que é antiga, e roda todas as áreas a cada push.
 1. **Função de limpeza de contas:** `ACCOUNT_CLEANUP_SECRET` em Edge Functions → Secrets
    e os dois valores do Vault (`account_cleanup_secret`, `account_cleanup_url`). O dono
    criou o primeiro do Vault em 27/11; conferir os outros dois.
@@ -131,7 +142,9 @@ Uma frente por linha, sem arquivos em comum:
   próximo, para o GitHub não cancelar a etapa de migrations que ficou na fila.
 - **Migration:** ainda não aplicada, corrige no próprio arquivo; aplicada, cria outra. As
   migrations de uma spec nova têm data depois da última aplicada.
-- **Docker local:** `dockerd` em segundo plano e `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`.
+- **Sem Docker no computador do dono** (ADR-0021): numa sessão local, o banco é validado
+  pelo CI ou por uma frente numa sessão da nuvem; não declare pgTAP rodado sem ter rodado.
+- **Docker na sessão da nuvem:** `dockerd` em segundo plano e `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`.
   Se o Docker Hub responder 429, baixar as mesmas imagens de `mirror.gcr.io` e reetiquetar.
   Dois bancos ao mesmo tempo: no segundo, `project_id` diferente e portas +1000 no
   `supabase/config.toml`, com `git update-index --skip-worktree`.
