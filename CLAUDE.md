@@ -45,7 +45,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 
 ## 2. Estado atual
 
-- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; spec 003 (conta e acesso de verdade: código por e-mail, cadastro, Meus dados, cópia dos dados e exclusão) com o banco na nuvem e o app na `main` desde 26/11/2026, faltando o Google (espera o projeto no Google Cloud) e a Apple; spec 004 (catálogo e equipe) com o banco e a ferramenta de importação na `main` desde 26/11/2026, e o app em integração; spec 005 (agenda e agendamento) aprovada e em implementação por frentes (banco, app da cliente e Horélia Negócios na web). A abertura oficial já está no app: splash animada desde o primeiro quadro e a tela de entrar escolhida (foto no alto, nome "Horélia" na folha branca), sem as três telas de boas-vindas.
+- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; spec 003 (conta e acesso de verdade: código por e-mail, cadastro, Meus dados, cópia dos dados e exclusão) com o banco na nuvem e o app na `main` desde 26/11/2026, faltando o Google (espera o projeto no Google Cloud) e a Apple; spec 004 (catálogo e equipe) com o banco, a ferramenta de importação e o app na `main` desde 26/11/2026 (falta o mapa de verdade, que espera as chaves do Google Maps); spec 005 (agenda e agendamento) com o banco na nuvem e os dois apps na `main` desde 27/11/2026: agenda da cliente e Horélia Negócios na web, ainda sem validação no aparelho. O estado detalhado, as pendências e as próximas frentes estão em `docs/engineering/ORQUESTRADOR.md`. A abertura oficial já está no app: splash animada desde o primeiro quadro e a tela de entrar escolhida (foto no alto, nome "Horélia" na folha branca), sem as três telas de boas-vindas.
 - **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. As telas do salão na web (NGW-01 a 04) foram aprovadas em 26/11/2026. Fases e próximas specs em `docs/ROADMAP.md`.
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.
@@ -95,11 +95,12 @@ horelia/
 ├── CLAUDE.md                  # este arquivo
 ├── apps/
 │   ├── cliente/               # app Flutter da cliente (flavors dev | stg | prod)
-│   └── negocios/              # app Flutter do negócio (Fase 4; web no beta, lojas depois)
+│   └── negocios/              # app Flutter do negócio (web no beta, lojas depois): entrar, escolher o salão e a agenda
 ├── packages/
 │   ├── horelia_core/          # Result, AppFailure, Money, tempo/fuso, env, logger (Dart puro)
 │   ├── horelia_ui/            # design system: tokens, tema, componentes, ícones
-│   └── horelia_data/          # bootstrap Supabase, tipos gerados, mapeamento de erros
+│   ├── horelia_data/          # bootstrap Supabase, tipos gerados, mapeamento de erros, sinais ao vivo (HoreliaRealtime)
+│   └── horelia_auth/          # conta e sessão (domínio e dados), usada pelo Negócios; o app da cliente migra para ela (T117 da spec 005)
 ├── supabase/
 │   ├── config.toml
 │   ├── migrations/            # única forma de mudar o banco
@@ -172,6 +173,20 @@ Edge Functions (Deno 2, o mesmo do CI; dentro de `supabase/functions`):
 deno fmt --check && deno lint        # formato e lint
 deno check --frozen */index.ts       # tipos, com as versões do deno.lock
 deno test --frozen --allow-env       # testes com fetch e banco falsos
+```
+
+Horélia Negócios (em `apps/negocios`, depois de `cp config/dev.example.json config/dev.json`):
+
+```bash
+flutter run -d chrome -t lib/main_dev.dart --dart-define-from-file=config/dev.json   # agenda do salão no navegador
+flutter build web -t lib/main_dev.dart --dart-define-from-file=config/dev.json       # build da web
+```
+
+Contrato entre banco e apps, e disputa de horário (pilha local):
+
+```bash
+npx supabase db reset && supabase/tests/fixtures/generate.sh   # refaz as respostas de exemplo em supabase/tests/fixtures/rpc
+supabase/tests/concurrency/run.sh                              # 10 sessões no mesmo horário: exatamente um vencedor
 ```
 
 Importação do catálogo (admin, spec 004; dentro de `tools/catalog_import`, passo a passo no README):
@@ -455,6 +470,7 @@ Plano completo: `docs/research/rea-appbarber-cliente.md`.
 | `docs/architecture/adr/` | decisões de arquitetura (ADR-0001 em diante) |
 | `docs/engineering/WORKFLOW.md` | git, commits, PR, SDD, testes, QA, CI/CD, release |
 | `docs/engineering/chaves-e-segredos.md` | onde vai cada chave: config do app, GitHub Environments, Supabase |
+| `docs/engineering/ORQUESTRADOR.md` | passagem de orquestrador: estado, pendências do dono, decisões abertas, próximas frentes e receitas |
 | `docs/research/rea-appbarber-cliente.md` | plano de engenharia reversa do app de referência |
 | `docs/research/appbarber/` | o que já foi observado no AppBarber e o feature map para a Horélia |
 | `docs/design/` | processo, kit, curadoria, direção visual, padrões de UX, design system (tokens e componentes) e fontes das telas (v1 e v2) |

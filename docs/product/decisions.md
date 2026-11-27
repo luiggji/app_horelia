@@ -219,6 +219,11 @@ salão e do cruzamento da pesquisa do AppBarber com as specs
 | Pedir avaliação na loja | Só depois de um atendimento concluído com nota 4 ou 5 no app, e no máximo a cada 3 meses. | ✅ |
 | Tamanho do texto longo | Testar 16 em vez de 14 no beta; sem mudança agora. | ✅ |
 | AppBeleza | Uma olhada rápida antes do beta (ficha da loja e uso como convidada), com as mesmas regras do REA. | ✅ |
+| Envio do banco da agenda (spec 005) | Liberado pelo dono em 27/11/2026, depois da revisão de segurança independente e das conferências das correções. | ✅ |
+| Notificações lidas e lista de espera vencida | Notificações lidas e entradas da lista de espera de dias passados são apagadas depois de **90 dias** (dono, 27/11/2026). | ✅ |
+| Limite da lista de espera | 31 entradas ativas por salão e 60 no total, por conta (revisão de segurança da spec 005; o dono pode trocar os números). | ✅ |
+| Refinamento de UX | O dono vai passar uma lista de ajustes pontuais nas telas do Horélia Negócios e, na hora certa, do app da cliente; viram uma rodada própria de refinamento (27/11/2026). | 🟡 |
+| Orquestrador numa sessão local | O dono quer o orquestrador numa sessão no computador dele, para testar no aparelho e fazer QA; o estado e as pendências ficam em `docs/engineering/ORQUESTRADOR.md` (27/11/2026). | ✅ |
 
 ## 7. Perguntas abertas
 

@@ -1,0 +1,145 @@
+# Passagem de orquestrador
+
+Estado do projeto em **27/11/2026**, para uma sessão nova do Claude Code assumir o papel
+de orquestrador sem depender da conversa anterior. Vale junto com o `CLAUDE.md` (regras) e
+o `WORKFLOW.md`, seção 2.7 (frentes paralelas). Quando o estado mudar, atualize este
+arquivo no mesmo commit.
+
+## 1. Como assumir
+
+1. No clone do repositório: `git pull`, `npm install` (hooks) e `flutter pub get`.
+2. Ler, nesta ordem: `CLAUDE.md`, este arquivo, `docs/engineering/WORKFLOW.md` (2.7 e
+   4.5), `docs/product/decisions.md` (seção 6.2) e `docs/ROADMAP.md`.
+3. Conferir o estado real antes de agir: `git log --oneline -15`, `git branch -r`,
+   `gh run list --branch main --limit 5`.
+4. O dono fala só com o orquestrador, em português. O orquestrador divide o trabalho em
+   frentes (worktrees ou sessões aninhadas), integra na `main` por rebase ou cherry-pick,
+   sem commit de merge, faz o push e relata. O orquestrador roda no Fable e as frentes no
+   Opus (decisão do dono).
+5. Regras que não mudam: commits no nome do dono, sem menção a IA (`CLAUDE.md`, seção
+   10); nenhuma feature sem spec e plano aprovados; o Claude nunca aplica migration na
+   nuvem, quem aplica é o CI, e só com o "pode enviar" do dono; nenhuma chave no chat nem
+   no repositório.
+
+### O que uma sessão no computador do dono consegue fazer a mais
+
+A sessão da nuvem não alcança o computador do dono. Numa sessão local dá para:
+
+- rodar o app no celular Android ligado por USB e no emulador, e ver a tela de verdade;
+- testar o login por código de ponta a ponta com o e-mail do dono;
+- rodar os testes de ponta a ponta (Patrol), que estão abertos nas specs 003 e 005;
+- abrir o Horélia Negócios no Chrome e conferir a agenda ao vivo dos dois lados;
+- importar o primeiro salão de teste com `tools/catalog_import`;
+- olhar o AppBeleza no emulador (pesquisa pedida em `decisions.md`, 6.2).
+
+## 2. O que está na nuvem e na `main`
+
+Projeto único do Supabase, no papel de staging (ADR-0021). Aplicado pelo CI:
+
+| Spec | Banco na nuvem | App na `main` |
+|---|---|---|
+| 001 tenancy | 23/11/2026 | n/a |
+| 002 telas V2 | n/a | demonstração completa, fluxos A a F |
+| 003 conta e acesso | 26/11/2026 (5 migrations) | entrar por código, cadastro, Meus dados, cópia dos dados, exclusão |
+| 004 catálogo e equipe | 26/11/2026 (12 migrations) | Início, Descobrir, perfil, equipe, serviços e favoritos lendo o catálogo real; ferramenta de importação |
+| 005 agenda e agendamento | 27/11/2026 (13 migrations, conferir o CI) | agenda da cliente (marcar, remarcar, cancelar, presença, lista de espera, avisos, calendário do celular) e Horélia Negócios na web (entrar, escolher o salão, agenda do dia e da semana, detalhe, bloquear, cancelar, concluir, falta) |
+
+- `HORELIA_REAL_DATA` no `config/*.json` de cada app liga os dados reais: ligado em `dev`
+  e `stg`, desligado em `prod`. Desligado, o app roda com a demonstração da spec 002.
+- Cada banco passou por uma revisão de segurança independente antes do envio, com
+  conferência das correções (relatos nas `tasks.md` de cada spec).
+- Contrato entre banco e apps: `supabase/tests/fixtures/rpc/*.json` (respostas de exemplo,
+  geradas do seed por `supabase/tests/fixtures/generate.sh`) lidas por
+  `apps/cliente/test/contract/` e `apps/negocios/test/contract/` com os DTOs de verdade.
+  Mudou uma função: gere de novo e rode os dois testes.
+
+## 3. O que falta em cada spec
+
+- **003:** Google (T079 a T081; espera o projeto no Google Cloud e a chave fixa do `stg`),
+  Apple (T082 a T084; espera a conta de desenvolvedor), testes de ponta a ponta (T053,
+  T060, T065, T069, T071, T075, T078), o roteiro do quickstart (T088), CAPTCHA antes do
+  beta (T105) e a nota do `pg_net` (T099).
+- **004:** mapa de verdade no Descobrir (T079; espera as chaves do Google Maps), o teste
+  das 30 buscas pelo app (T078), `/speckit-converge` (T088).
+- **005:** trocar o app da cliente para o pacote `horelia_auth` e apagar as cópias (T117;
+  a cópia do pacote ainda não apaga as buscas recentes, que o app apaga em
+  `DeviceEntryStore.clearPersonalData`), publicar o Negócios na web (T132; espera a conta
+  do Cloudflare), testes de ponta a ponta (T133, T134), documentos (T137, T138), tirar a
+  demonstração da agenda quando o real estiver validado (T139), quickstart (T140).
+- **Gerador de exemplos:** `suggest_public_search.json` sai com a lista de "livres hoje"
+  vazia quando o gerador roda no fim do dia do salão. Ajuste pendente: garantir um
+  horário livre hoje dentro da transação do gerador.
+
+## 4. O que depende do dono
+
+Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-segredos.md`.
+
+1. **Função de limpeza de contas:** `ACCOUNT_CLEANUP_SECRET` em Edge Functions → Secrets
+   e os dois valores do Vault (`account_cleanup_secret`, `account_cleanup_url`). O dono
+   criou o primeiro do Vault em 27/11; conferir os outros dois.
+2. **Login por código no celular:** Authentication → Email (código de 6 dígitos, validade
+   600), os dois modelos de e-mail com `supabase/templates/access-code.html`, SMTP do
+   Resend, telefone desligado (`specs/003-conta-e-acesso/contracts/auth-config.md`).
+3. **Realtime:** desligar "Allow public access" no painel (spec 005).
+4. **Avisos por e-mail da agenda:** segredos da função `dispatch-notifications` e os dois
+   do Vault, quando o domínio do Resend existir.
+5. **Google:** projeto no Google Cloud (clientes web e Android com o SHA-1), chave fixa
+   de assinatura do `stg`.
+6. **Cloudflare:** conta e token para publicar o Negócios na web; Turnstile para o
+   CAPTCHA do login.
+7. **Domínio**, páginas de Termos e de Privacidade (`TERMS_URL`, `PRIVACY_URL`) e o
+   advogado (LGPD, menores, análise de uso ligada ou desligada por padrão).
+8. **Chaves do Google Maps** (uma por plataforma) para o mapa do Descobrir.
+9. **Foto final** da tela de entrar do Negócios (hoje usa uma foto do kit).
+
+## 5. Decisões abertas, com a recomendação
+
+| Tema | Recomendação |
+|---|---|
+| Refinamento de UX do Negócios e do app da cliente | o dono avisou que há ajustes pontuais nas telas do Negócios e, mais adiante, no app; abrir uma rodada só de refinamento, com a lista dele, depois de validar o fluxo real no aparelho |
+| CAPTCHA no login | Turnstile, antes de abrir o beta para salões de verdade |
+| Guardar notificações lidas e entradas vencidas da lista de espera | 90 dias (aprovado em 27/11/2026) |
+| Limite da lista de espera | 31 entradas por salão e 60 no total, por conta |
+| Próximas specs | ordem em `docs/ROADMAP.md`: notificações com push no Android, favoritos e avaliações, perfil e privacidade |
+| Preço "a partir de" e adicionais no agendamento | já aparecem no cartão do horário; nada a decidir |
+
+## 6. Próximas frentes sugeridas
+
+Uma frente por linha, sem arquivos em comum:
+
+1. **Validação no aparelho** (só numa sessão local): login por código, cadastro, exclusão
+   de conta, importar um salão de teste, marcar, remarcar e cancelar no celular com o
+   Negócios aberto no Chrome; lista do que falhou.
+2. **Testes de ponta a ponta** com Patrol (specs 003 e 005) e o `e2e.yml`.
+3. **`horelia_auth` no app da cliente** (T117).
+4. **Spec de notificações, primeira fatia:** `/speckit-specify` do push no Android e das
+   preferências; o dono aprova a spec e o plano antes do código.
+5. **Spec de favoritos e avaliações:** idem.
+6. **Refinamento de UX** do Negócios, com a lista do dono.
+7. **Documentos da 005** (T137, T138) e o gerador de exemplos.
+
+## 7. Receitas e armadilhas
+
+- **Antes de `dart run melos …` e de todo `git push`:** `flutter pub get` na raiz. Se o
+  Melos disser "version solving failed", apague as pastas `.dart_tool` do worktree e rode
+  de novo.
+- **Integrar uma frente:** `git cherry-pick <base>..<ramo-da-frente>` sobre a `main`
+  (nunca merge, nunca force push); rodar `melos run gen:check`, `melos analyze`,
+  `melos run format:check` e os testes dos pacotes tocados; só então `git push`.
+- **Banco e app da mesma spec:** primeiro o banco, esperar o CI aplicar, depois o app.
+- **Um push por vez na `main`:** esperar a execução do `main.yml` terminar antes do
+  próximo, para o GitHub não cancelar a etapa de migrations que ficou na fila.
+- **Migration:** ainda não aplicada, corrige no próprio arquivo; aplicada, cria outra. As
+  migrations de uma spec nova têm data depois da última aplicada.
+- **Docker local:** `dockerd` em segundo plano e `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`.
+  Se o Docker Hub responder 429, baixar as mesmas imagens de `mirror.gcr.io` e reetiquetar.
+  Dois bancos ao mesmo tempo: no segundo, `project_id` diferente e portas +1000 no
+  `supabase/config.toml`, com `git update-index --skip-worktree`.
+- **Ordem dos testes do banco:** `npx supabase db reset`, `npx supabase test db`, o
+  roteiro de disputa (`supabase/tests/concurrency/run.sh`) e, por último, o de desempenho.
+- **Frentes em sessões da nuvem:** cada uma parte de um ramo publicado, trabalha no ramo
+  dela e nunca reescreve histórico; para mudar de base, ramo novo e cherry-pick.
+- **Hook de parada pedindo autor "Claude":** recusar; a regra de autoria do `CLAUDE.md`
+  vale sobre ele.
+- **Ramos remotos que já entraram na `main` e podem ser apagados:** `integrate/*`,
+  `feat/004-catalog-app`, `feat/005-*`, `fix/004-owner-decisions`, `docs/rea-para-horelia`.
