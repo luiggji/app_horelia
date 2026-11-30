@@ -9,12 +9,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// already opened, the guest choice and the method of the last sign-in. The
 /// mark "sign-up complete", with the id of the account it belongs to, stays
 /// in secure storage next to the session.
+///
+/// An app may keep personal data of whoever used the phone in other plain
+/// preferences (the client app: the recent searches of Descobrir, spec 004,
+/// FR-043). It names those keys in [personalDataKeys], and they go with the
+/// session ([clearPersonalData]).
 class DeviceEntryStore {
   /// Creates the store over the plain and the secure storage.
-  DeviceEntryStore({required this._preferences, required this._secure});
+  DeviceEntryStore({
+    required this._preferences,
+    required this._secure,
+    this.personalDataKeys = const [],
+  });
 
   final SharedPreferences _preferences;
   final SecureValueStore _secure;
+
+  /// The plain preferences with personal data of whoever used the phone,
+  /// owned by the app: erased when the session ends here (signing out,
+  /// deleting the account, a session the server ended).
+  final List<String> personalDataKeys;
 
   /// The app already opened since it was installed.
   static const String installedKey = 'horelia.installed';
@@ -82,4 +96,13 @@ class DeviceEntryStore {
 
   /// Forgets the sign-up mark (signing out, deleting, a session ended).
   Future<void> clearCompletedProfile() => _secure.delete(completedProfileKey);
+
+  /// Forgets what the person left on this device besides the entry marks:
+  /// the [personalDataKeys] (signing out, deleting, a session ended; spec 003,
+  /// FR-030 and research R16).
+  Future<void> clearPersonalData() async {
+    for (final key in personalDataKeys) {
+      await _preferences.remove(key);
+    }
+  }
 }

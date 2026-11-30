@@ -248,6 +248,7 @@ class SupabaseAuthRepository implements AuthRepository {
     await guardSupabase(() async {
       await _device.clearCompletedProfile();
       await _device.clearEntryChoice();
+      await _device.clearPersonalData();
     });
     if (_profile != null) profileChanged(null);
     _set(next);
@@ -280,6 +281,7 @@ class SupabaseAuthRepository implements AuthRepository {
     }
     await guardSupabase(() async {
       await _device.clearCompletedProfile();
+      await _device.clearPersonalData();
       await _device.markGuest();
     });
     _ended.add(null);

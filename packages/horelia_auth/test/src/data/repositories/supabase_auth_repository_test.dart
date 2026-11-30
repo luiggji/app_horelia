@@ -32,6 +32,10 @@ const Map<String, dynamic> _complete = {
   'phone_e164': '+5543999998888',
 };
 
+/// A plain preference with personal data, named by the app (in the client
+/// app, the recent searches of Descobrir).
+const String _personalKey = 'app.recent_searches';
+
 void main() {
   late _MockAuthService auth;
   late _MockProfileService profiles;
@@ -58,6 +62,7 @@ void main() {
     device = DeviceEntryStore(
       preferences: preferences,
       secure: SecureValueStore(const FlutterSecureStorage()),
+      personalDataKeys: const [_personalKey],
     );
     currentSession = null;
     when(() => auth.authStateChanges).thenAnswer((_) => changes.stream);
@@ -299,6 +304,7 @@ void main() {
   group('signing out', () {
     test('ends the session here, also when the server fails', () async {
       signedIn();
+      await preferences.setStringList(_personalKey, ['escova']);
       await device.markCompletedProfile(fakeAccountId);
       await device.saveLastSignInMethod(SignInMethod.emailCode);
       await device.markGuest();
@@ -314,6 +320,8 @@ void main() {
       expect(currentSession, isNull);
       expect(await device.hasCompletedProfile(fakeAccountId), isFalse);
       expect(device.isGuest, isFalse);
+      // The personal data of the app goes with the session (FR-030).
+      expect(preferences.getStringList(_personalKey), isNull);
       // The badge stays (FR-027).
       expect(device.lastSignInMethod, SignInMethod.emailCode);
       expect(
@@ -341,10 +349,12 @@ void main() {
     test('a deleted account forgets the badge as well', () async {
       signedIn();
       await device.saveLastSignInMethod(SignInMethod.google);
+      await preferences.setStringList(_personalKey, ['escova']);
 
       await repository.accountDeleted();
 
       expect(device.lastSignInMethod, isNull);
+      expect(preferences.getStringList(_personalKey), isNull);
       expect(currentSession, isNull);
     });
   });
@@ -354,6 +364,7 @@ void main() {
       verifies();
       profileRow(_complete);
       await repository.verifyEmailCode(_email, '123456');
+      await preferences.setStringList(_personalKey, ['unhas']);
       final ended = <void>[];
       final sessions = <AuthSession>[];
       repository.sessionEnded().listen(ended.add);
@@ -382,6 +393,7 @@ void main() {
       expect(repository.profile, isNull);
       expect(device.isGuest, isTrue);
       expect(await device.hasCompletedProfile(fakeAccountId), isFalse);
+      expect(preferences.getStringList(_personalKey), isNull);
     });
 
     test('her own sign-out is not taken for one', () async {

@@ -12,11 +12,13 @@ void main() {
 
   Future<DeviceEntryStore> store([
     Map<String, Object> values = const {},
+    List<String> personalDataKeys = const [],
   ]) async {
     SharedPreferences.setMockInitialValues(values);
     return DeviceEntryStore(
       preferences: await SharedPreferences.getInstance(),
       secure: SecureValueStore(const FlutterSecureStorage()),
+      personalDataKeys: personalDataKeys,
     );
   }
 
@@ -105,5 +107,45 @@ void main() {
 
     await device.clearCompletedProfile();
     expect(await device.hasCompletedProfile('account-a'), isFalse);
+  });
+
+  group('personal data', () {
+    test(
+      'clearPersonalData forgets the keys of the app, and only them',
+      () async {
+        final device = await store(
+          {
+            'app.recent_searches': ['escova'],
+            'app.last_place': 'place-1',
+            'app.theme': 'light',
+            DeviceEntryStore.installedKey: true,
+            DeviceEntryStore.lastSignInMethodKey: 'email_code',
+          },
+          ['app.recent_searches', 'app.last_place'],
+        );
+
+        await device.clearPersonalData();
+
+        final preferences = await SharedPreferences.getInstance();
+        expect(preferences.getStringList('app.recent_searches'), isNull);
+        expect(preferences.getString('app.last_place'), isNull);
+        expect(preferences.getString('app.theme'), 'light');
+        expect(preferences.getBool(DeviceEntryStore.installedKey), isTrue);
+        expect(device.lastSignInMethod, SignInMethod.emailCode);
+      },
+    );
+
+    test('without keys of the app, nothing goes', () async {
+      final device = await store({
+        'app.recent_searches': ['escova'],
+        DeviceEntryStore.installedKey: true,
+      });
+
+      await device.clearPersonalData();
+
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getStringList('app.recent_searches'), ['escova']);
+      expect(preferences.getBool(DeviceEntryStore.installedKey), isTrue);
+    });
   });
 }
