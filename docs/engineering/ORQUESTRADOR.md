@@ -126,6 +126,22 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 | Próximas specs | ordem em `docs/ROADMAP.md`: notificações com push no Android, favoritos e avaliações, perfil e privacidade |
 | Preço "a partir de" e adicionais no agendamento | já aparecem no cartão do horário; nada a decidir |
 
+## 5a. Frentes em andamento
+
+Sessões aninhadas abertas pelo orquestrador local em 30/11/2026, cada uma no seu worktree
+(Opus), partindo da `main` local em `add7096`. Ao integrar uma, tire a linha daqui no
+mesmo commit.
+
+| Frente | Sessão | Escopo | Integração |
+|---|---|---|---|
+| A | `frente-a-auth` | T117: app da cliente no `horelia_auth` | primeiro (as outras não dependem dela, mas a B usa as mesmas telas) |
+| B | `frente-b-e2e` | Patrol da 003 (E1 a E11) e da 005 (E20 a E25) e o `e2e.yml` | depois da A; a primeira execução real é no CI |
+| C | `frente-c-docs` | T137, T138, T135 (conferência da 4.5) e o gerador de exemplos | qualquer ordem; o gerador fica "não rodado" até haver Docker |
+| D | `frente-d-spec-push` | spec 006 (push no Android), só a `spec.md` | vai para o dono aprovar antes do plano |
+
+O orquestrador fica com a validação no aparelho (missão 3) e com o painel do Supabase junto
+com o dono (missões 1 e 2).
+
 ## 6. Próximas frentes sugeridas
 
 Uma frente por linha, sem arquivos em comum:
