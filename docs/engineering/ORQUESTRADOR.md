@@ -182,5 +182,7 @@ Uma frente por linha, sem arquivos em comum:
   dela e nunca reescreve histórico; para mudar de base, ramo novo e cherry-pick.
 - **Hook de parada pedindo autor "Claude":** recusar; a regra de autoria do `CLAUDE.md`
   vale sobre ele.
-- **Ramos remotos que já entraram na `main` e podem ser apagados:** `integrate/*`,
-  `feat/004-catalog-app`, `feat/005-*`, `fix/004-owner-decisions`, `docs/rea-para-horelia`.
+- **Ramos remotos:** os antigos, já integrados, foram apagados em 30/11/2026; ficam só a
+  `main` e o ramo do release-please. Apague o ramo de cada frente depois de integrar.
+- **Push demora:** o hook de `pre-push` analisa o workspace inteiro e leva de 10 a 20
+  minutos nesta máquina; rode o push em segundo plano.
