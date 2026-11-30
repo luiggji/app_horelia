@@ -45,7 +45,7 @@ se não aparecer, crie com esse nome). Os valores são usados pelo `main.yml` (A
 
 | Nome | De onde vem |
 |---|---|
-| `SUPABASE_ACCESS_TOKEN` | supabase.com → avatar → Account preferences → Access Tokens → Generate new token (nome sugerido: `github-actions-horelia`). Se a tela pedir permissões, o token precisa das do banco e da de **escrever Edge Functions**: sem ela, o CI aplica as migrations, mas a publicação das funções falha com 403 (`edge_functions_write`) |
+| `SUPABASE_ACCESS_TOKEN` | supabase.com → avatar → Account preferences → Access Tokens → Generate new token (nome sugerido: `github-actions-horelia`). Se a tela pedir permissões, o token precisa das do banco e de **Edge Functions: Read-write**: sem ela, o CI aplica as migrations, mas a publicação das funções falha com 403 (`edge_functions_write`) |
 | `SUPABASE_DB_PASSWORD` | a senha do banco definida ao criar o projeto; se não tiver guardado, Project Settings → Database → Reset database password |
 
 **Environment variables** (não são segredo):

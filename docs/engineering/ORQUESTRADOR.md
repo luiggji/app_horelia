@@ -34,6 +34,17 @@ A sessão da nuvem não alcança o computador do dono. Numa sessão local dá pa
 - importar o primeiro salão de teste com `tools/catalog_import`;
 - olhar o AppBeleza no emulador (pesquisa pedida em `decisions.md`, 6.2).
 
+### Como está a máquina do dono (conferido em 27/11/2026)
+
+- **`gh` não está instalado.** Até instalar (`winget install --id GitHub.cli` e
+  `gh auth login`), o CI se confere pela página de Actions do repositório.
+- **Docker Desktop está instalado, mas desligado.** Com ele aberto, o banco local
+  (`npx supabase db start`, pgTAP) talvez rode aqui; ainda não testado. Até lá vale a regra
+  do ADR-0021: banco pelo CI ou por uma sessão da nuvem.
+- **`adb`** fica em `%LOCALAPPDATA%\Android\Sdk\platform-tools`, fora do PATH. O celular
+  ainda não apareceu em `adb devices`: falta ligar a depuração USB e autorizar o computador.
+- `apps/cliente/config/dev.json` existe; `apps/negocios/config/dev.json` ainda não.
+
 ## 2. O que está na nuvem e na `main`
 
 Projeto único do Supabase, no papel de staging (ADR-0021). Aplicado pelo CI:
@@ -79,10 +90,11 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 0. **Token do CI (urgente: a `main` fica vermelha até resolver).** A etapa
    `functions-deploy` do `main.yml` falha com 403, "Missing required permission(s):
    edge_functions_write", mesmo depois de o dono trocar o token em 27/11. As duas funções
-   (`account-cleanup` e `dispatch-notifications`) nunca foram publicadas. Conferir com o
-   dono: o token novo precisa da permissão de escrever Edge Functions, e tem de estar no
-   segredo `SUPABASE_ACCESS_TOKEN` do **Environment `staging`** (Settings → Environments),
-   não só nos segredos do repositório. Depois, rodar de novo só a etapa que falhou
+   (`account-cleanup` e `dispatch-notifications`) nunca foram publicadas. Causa (log da
+   execução de `bccd699`): o token é um token com permissões escolhidas, aceito pelas
+   migrations, mas sem **Edge Functions: Read-write**. Gerar um token novo com essa
+   permissão e pôr no segredo `SUPABASE_ACCESS_TOKEN` do **Environment `staging`**
+   (Settings → Environments), que vale sobre o do repositório. Depois, rodar de novo só a etapa que falhou
    (`gh run rerun <id> --failed`). Enquanto a `main` não tiver uma execução verde, o CI
    compara cada push com a última verde, que é antiga, e roda todas as áreas a cada push.
 1. **Função de limpeza de contas:** `ACCOUNT_CLEANUP_SECRET` em Edge Functions → Secrets
