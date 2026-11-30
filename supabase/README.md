@@ -367,6 +367,11 @@ npx supabase db reset && supabase/tests/fixtures/generate.sh   # uma transação
 
 Os valores mudam com o dia do reset; as chaves, não.
 
+Para `suggest_public_search.json` sair com a lista "Com horário hoje por aqui" preenchida a
+qualquer hora, o gerador abre, num `savepoint` desfeito logo depois dessa chamada, o dia
+inteiro de hoje para uma profissional do Studio Bela Flor (só nos últimos 5 minutos antes
+da meia-noite do salão a lista ainda sai vazia).
+
 ### Relatórios semanais do beta
 
 Toda semana, no SQL Editor (cada um devolve um JSON numa linha só):

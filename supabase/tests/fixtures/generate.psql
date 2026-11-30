@@ -92,10 +92,59 @@ select jsonb_pretty(public.get_public_place(pg_temp.v('slug')));
 select jsonb_pretty(public.list_public_team(pg_temp.v('salon')::uuid));
 \o :out/get_public_staff_member.json
 select jsonb_pretty(public.get_public_staff_member(pg_temp.v('staff')::uuid));
+\o
+reset role;
+
+-- "Com horário hoje por aqui" (places_with_slot_today) needs a free time
+-- today in the time zone of the salon, and the seed hours end by 19h. So
+-- that the list is not empty whatever the hour of the run, inside a
+-- savepoint undone right after this one call (no other fixture sees it):
+-- Bela Flor opens all day today, the professional of the fixtures works all
+-- day, her shortest service lasts 5 minutes with no cleaning, the step is 5
+-- minutes with no advance, and her agenda is free from now to the end of
+-- the day. Only a run in the last 5 minutes before midnight of the salon
+-- still gets an empty list.
+savepoint free_today;
+do $$
+declare
+  v_salon uuid := pg_temp.v('salon')::uuid;
+  v_staff uuid := pg_temp.v('staff')::uuid;
+  v_tz text;
+  v_today date;
+  v_weekday smallint;
+begin
+  select e.timezone into v_tz from public.establishments e where e.id = v_salon;
+  v_today := private.local_date(now(), v_tz);
+  v_weekday := extract(isodow from v_today)::smallint;
+  -- Open today: no closure, and a holiday of today opens.
+  update public.establishment_closures set deleted_at = now()
+  where establishment_id = v_salon and deleted_at is null and v_today between starts_on and ends_on;
+  insert into public.establishment_holiday_openings (establishment_id, holiday_id)
+  select v_salon, h.id from public.holidays h where h.holiday_date = v_today and h.active
+  on conflict do nothing;
+  -- The whole day, for the salon and for her.
+  delete from public.business_hours where establishment_id = v_salon and weekday = v_weekday;
+  insert into public.business_hours (establishment_id, weekday, starts_at, ends_at)
+  values (v_salon, v_weekday, '00:00', '24:00');
+  delete from public.work_schedules where staff_member_id = v_staff and weekday = v_weekday;
+  insert into public.work_schedules (establishment_id, staff_member_id, weekday, starts_at, ends_at)
+  values (v_salon, v_staff, v_weekday, '00:00', '24:00');
+  -- Her shortest service (the one of the fixtures) and the step of the salon.
+  update public.services set duration_minutes = 5, buffer_after_minutes = 0 where id = pg_temp.v('service')::uuid;
+  update public.establishment_booking_rules set min_advance_minutes = 0, slot_step_minutes = 5
+  where establishment_id = v_salon;
+  -- Her agenda free from now to the end of the day, in every salon.
+  update public.agenda_blocks set active = false
+  where agenda_owner_id = private.agenda_owner_of(v_staff) and active
+    and period && tstzrange(now(), private.local_day_start(v_today + 1, v_tz), '[)');
+end;
+$$;
+select set_config('role', 'anon', true) \g /dev/null
 \o :out/suggest_public_search.json
 select jsonb_pretty(public.suggest_public_search('escova'));
 \o
 reset role;
+rollback to savepoint free_today;
 
 -- ---------------------------------------------------------------------------
 -- The client
