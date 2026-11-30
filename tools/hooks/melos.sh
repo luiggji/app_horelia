@@ -10,6 +10,10 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
 if command -v fvm >/dev/null 2>&1 && [ -f .fvmrc ]; then
   exec fvm dart run melos "$@"
+elif command -v flutter >/dev/null 2>&1; then
+  # The Dart bundled with Flutter: a standalone Dart SDK earlier on the PATH cannot
+  # resolve the Flutter packages of the workspace.
+  exec "$(dirname "$(command -v flutter)")/dart" run melos "$@"
 elif command -v dart >/dev/null 2>&1; then
   exec dart run melos "$@"
 fi
