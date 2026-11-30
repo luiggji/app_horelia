@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place_summary.dart';
 import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';

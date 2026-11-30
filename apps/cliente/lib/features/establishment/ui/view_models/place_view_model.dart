@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/place_state.dart';

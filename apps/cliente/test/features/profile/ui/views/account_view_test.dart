@@ -1,8 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/account_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/account_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/views/account_view.dart';

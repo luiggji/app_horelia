@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
-import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_repository.dart';
-import 'package:horelia_cliente/features/auth/data/services/device_entry_store.dart';
-import 'package:horelia_cliente/features/auth/data/services/profile_service.dart';
-import 'package:horelia_cliente/features/auth/data/services/supabase_auth_service.dart';
+import 'package:horelia_auth/horelia_auth.dart';
+import 'package:horelia_cliente/app/di/account_backend.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,7 +30,9 @@ class FakeAccountServices {
     SharedPreferences.setMockInitialValues({
       DeviceEntryStore.installedKey: true,
     });
-    final device = DeviceEntryStore(
+    // The device store of the app, so its personal data goes with the
+    // session as in the real build.
+    final device = clientDeviceStore(
       preferences: await SharedPreferences.getInstance(),
       secure: SecureValueStore(const FlutterSecureStorage()),
     );

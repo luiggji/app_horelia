@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/shell/session_notice_host.dart';
 import 'package:horelia_cliente/app/shell/session_notice_view_model.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/pump_app.dart';

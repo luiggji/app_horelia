@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/profile_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/profile_view_model.dart';

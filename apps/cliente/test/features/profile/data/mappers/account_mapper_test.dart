@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:horelia_cliente/features/auth/data/mappers/profile_row_mapper.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/features/profile/data/mappers/account_mapper.dart';
 import 'package:horelia_cliente/features/profile/domain/entities/account.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// What the demonstration repositories answer, chosen in the demo panel

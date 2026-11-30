@@ -1,8 +1,4 @@
-import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_repository.dart';
-import 'package:horelia_cliente/features/auth/data/repositories/supabase_profile_repository.dart';
-import 'package:horelia_cliente/features/auth/data/services/profile_service.dart';
-import 'package:horelia_cliente/features/auth/data/services/supabase_auth_service.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/features/profile/data/mappers/account_mapper.dart';
 import 'package:horelia_cliente/features/profile/domain/entities/account.dart';
 import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';

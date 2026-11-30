@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_filters.dart';
 import 'package:horelia_cliente/features/discover/domain/entities/search_results.dart';
 import 'package:horelia_cliente/features/discover/domain/repositories/search_repository.dart';

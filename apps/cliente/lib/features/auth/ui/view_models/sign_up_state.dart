@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 part 'sign_up_state.freezed.dart';

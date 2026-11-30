@@ -1,9 +1,7 @@
 import 'dart:async';
 
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 
 /// Copies the real session and account into the [DemoController], so the
 /// demonstration data of the places (Início, Descobrir, a place, booking,

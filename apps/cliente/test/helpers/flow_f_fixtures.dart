@@ -1,4 +1,4 @@
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place_summary.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
 import 'package:horelia_cliente/features/profile/domain/entities/account.dart';

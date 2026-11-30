@@ -1,14 +1,24 @@
 import 'package:get_it/get_it.dart';
-import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_repository.dart';
-import 'package:horelia_cliente/features/auth/data/repositories/supabase_profile_repository.dart';
-import 'package:horelia_cliente/features/auth/data/services/device_entry_store.dart';
-import 'package:horelia_cliente/features/auth/data/services/profile_service.dart';
-import 'package:horelia_cliente/features/auth/data/services/supabase_auth_service.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/profile_repository.dart';
+import 'package:horelia_auth/horelia_auth.dart';
+import 'package:horelia_cliente/features/discover/data/services/recent_searches_store.dart';
 import 'package:horelia_cliente/features/profile/data/repositories/supabase_account_repository.dart';
 import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';
+import 'package:horelia_data/horelia_data.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// The device marks of the client app. Besides the entry marks, the end of a
+/// session here (signing out, deleting the account, a session the server
+/// ended) erases the recent searches of Descobrir (spec 003, FR-030 and
+/// research R16; spec 004, FR-043).
+DeviceEntryStore clientDeviceStore({
+  required SharedPreferences preferences,
+  required SecureValueStore secure,
+}) => DeviceEntryStore(
+  preferences: preferences,
+  secure: secure,
+  personalDataKeys: const [RecentSearchesStore.key],
+);
 
 /// Registers the repositories of the account: [AuthRepository],
 /// [ProfileRepository] and [AccountRepository]. The app registers the real

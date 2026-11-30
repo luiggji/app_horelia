@@ -1,9 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/observability/analytics_identity_binder.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/recording_analytics.dart';

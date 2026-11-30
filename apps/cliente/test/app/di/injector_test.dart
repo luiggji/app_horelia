@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/demo/demo_session_bridge.dart';
 import 'package:horelia_cliente/app/di/account_backend.dart';
@@ -7,11 +8,6 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/features.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
-import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_repository.dart';
-import 'package:horelia_cliente/features/auth/data/repositories/supabase_profile_repository.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/profile_repository.dart';
 import 'package:horelia_cliente/features/establishment/data/repositories/catalog_place_repository.dart';
 import 'package:horelia_cliente/features/establishment/data/repositories/demo_place_repository.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';

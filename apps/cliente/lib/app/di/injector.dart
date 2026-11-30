@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/config/account_config.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/demo/demo_session_bridge.dart';
@@ -10,8 +11,6 @@ import 'package:horelia_cliente/app/observability/analytics_identity_binder.dart
 import 'package:horelia_cliente/app/shell/session_notice_view_model.dart';
 import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/auth/auth_di.dart';
-import 'package:horelia_cliente/features/auth/data/repositories/supabase_auth_repository.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 import 'package:horelia_cliente/features/booking/booking_di.dart';
 import 'package:horelia_cliente/features/discover/discover_di.dart';
 import 'package:horelia_cliente/features/establishment/data/services/public_catalog_service.dart';

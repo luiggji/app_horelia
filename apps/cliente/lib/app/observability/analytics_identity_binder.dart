@@ -1,8 +1,7 @@
 import 'dart:async';
 
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
 
 /// Keeps who [Analytics] sees in step with the session (spec 003,
 /// contracts/app.md, "Eventos de uso"): the account id after signing in, and

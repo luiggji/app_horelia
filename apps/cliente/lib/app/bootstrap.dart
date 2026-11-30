@@ -9,7 +9,6 @@ import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/app/observability/observability_config.dart';
 import 'package:horelia_cliente/app/observability/sentry_setup.dart';
-import 'package:horelia_cliente/features/auth/data/services/device_entry_store.dart';
 import 'package:horelia_cliente/features/establishment/data/services/public_catalog_service.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -41,7 +40,7 @@ Future<void> bootstrap(AppFlavor flavor) async {
     WidgetsFlutterBinding.ensureInitialized();
     // Behind the system bars, with no band of another color under the app.
     await HoreliaSystemUi.drawEdgeToEdge();
-    final device = DeviceEntryStore(
+    final device = clientDeviceStore(
       preferences: await SharedPreferences.getInstance(),
       secure: SecureValueStore(),
     );

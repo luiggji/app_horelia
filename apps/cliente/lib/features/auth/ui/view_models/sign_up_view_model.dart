@@ -1,11 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/profile_repository.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_up_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 

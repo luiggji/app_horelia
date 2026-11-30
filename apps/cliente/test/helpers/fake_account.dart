@@ -1,15 +1,11 @@
 import 'dart:async';
 
 import 'package:get_it/get_it.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/auth_session.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/client_profile.dart';
-import 'package:horelia_cliente/features/auth/domain/entities/sign_in_outcome.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/auth_repository.dart';
-import 'package:horelia_cliente/features/auth/domain/repositories/profile_repository.dart';
 import 'package:horelia_cliente/features/profile/domain/entities/account.dart';
 import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
