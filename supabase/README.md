@@ -237,36 +237,125 @@ testes `120` a `132`. Regras em `specs/005-agenda-e-agendamento/` (contratos em 
 - **Avisos:** nascem de triggers, entram na lista do app quando vencem (tarefa do minuto) e,
   com o canal ligado, viram envios que a Edge Function `dispatch-notifications` manda.
 
-Tarefas agendadas (`pg_cron`, cada uma com o seu `pg_try_advisory_xact_lock`):
+### Tarefas agendadas
+
+Criadas pela migration `add_agenda_jobs`. Cada uma passa por `private.run_agenda_job`, que
+pega um `pg_try_advisory_xact_lock` próprio e sai se outra execução ainda está rodando.
 
 | Nome | Quando (UTC) | O que faz |
 |---|---|---|
-| `agenda-deliver-notifications` | todo minuto | devolve à fila envios presos em `sending` há 15 min, entrega os avisos vencidos e acorda a function se há envio |
+| `agenda-deliver-notifications` | todo minuto | devolve à fila envios presos em `sending` há 15 min, entrega os avisos vencidos na lista do app e, se há envio pendente, acorda a function |
 | `agenda-waitlist-openings` | todo minuto | lê a fila `pgmq` `agenda_openings`, avisa a lista de espera e apaga as mensagens lidas (sem arquivo) |
-| `agenda-auto-close` | minuto 7 de cada hora | fecha sozinho o que ficou aberto (Q4) e manda o resumo das 21h |
+| `agenda-auto-close` | minuto 7 de cada hora | conclui sozinho o que ficou aberto (Q4) e, nos salões em que são 21h, manda o resumo do que ficou sem fechar |
 | `agenda-purge-deliveries` | 04:23 | apaga envios com mais de 90 dias, avisos lidos, cancelados ou do salão há mais de 90 dias e entradas da lista de espera 90 dias depois do dia delas |
 
-Ligar o e-mail dos avisos (depois do domínio confirmado no Resend e dos segredos
-`RESEND_API_KEY`, `NOTIFICATIONS_FROM` e `NOTIFICATIONS_DISPATCH_SECRET` nas functions, e
-`notifications_dispatch_url` e `notifications_dispatch_secret` no Vault), no SQL Editor:
+Para conferir no SQL Editor que elas existem e estão rodando:
+
+```sql
+select jobname, schedule, active from cron.job where jobname like 'agenda-%' order by jobname;
+```
+
+```sql
+select j.jobname, d.status, d.start_time, d.return_message
+from cron.job_run_details d join cron.job j on j.jobid = d.jobid
+where j.jobname like 'agenda-%'
+order by d.start_time desc
+limit 20;
+```
+
+O esperado é `succeeded`. Uma execução que encontra a anterior ainda rodando sai sem fazer
+nada e também aparece como `succeeded`; `failed` traz o erro em `return_message`.
+
+### Ligar o e-mail dos avisos
+
+Sem nada disso, os avisos chegam só na lista do app, e nada falha. Depois que o `main.yml`
+publicar a function e o domínio estiver confirmado no Resend, o dono faz, uma vez:
+
+1. em **Edge Functions → Secrets**: `RESEND_API_KEY`, `NOTIFICATIONS_FROM` e
+   `NOTIFICATIONS_DISPATCH_SECRET` (valor aleatório de pelo menos 32 caracteres, gerado com
+   `openssl rand -base64 32`) e, quando a web do Negócios existir, `NEGOCIOS_WEB_URL`. O que
+   é cada um: `docs/engineering/chaves-e-segredos.md`, "Spec 005";
+2. no **SQL Editor**, o mesmo segredo e o endereço da function no Vault (trocando os
+   valores; nada disso entra no repositório):
+
+```sql
+select vault.create_secret('<o mesmo valor do NOTIFICATIONS_DISPATCH_SECRET>', 'notifications_dispatch_secret');
+select vault.create_secret('https://<id-do-projeto>.supabase.co/functions/v1/dispatch-notifications', 'notifications_dispatch_url');
+```
+
+3. ainda no SQL Editor, ligar o canal:
 
 ```sql
 select private.set_notification_channel('email', true, 80);   -- teto de 80 e-mails por dia
 select private.set_notification_channel('email', false);      -- desligar
+select channel, enabled, daily_cap, enabled_at from private.notification_channels;   -- conferir
 ```
 
-Roteiros que só rodam na pilha local (recusam outro host). A disputa apaga no fim tudo o
-que criou, mesmo se um cenário falhar (`concurrency/cleanup.psql`), então pode rodar antes ou
-depois do pgTAP. O bench deixa o volume no banco: rode depois do pgTAP e, ao terminar,
-`npx supabase db reset`.
+Trocar o segredo depois: mudar nos dois lugares, nos Secrets e no Vault; enquanto estiverem
+diferentes, a function responde 401 e os envios esperam na fila.
+
+```sql
+select vault.update_secret(
+  (select id from vault.secrets where name = 'notifications_dispatch_secret'),
+  '<o novo valor>'
+);
+```
+
+A lista do app (`in_app`) não desliga (`channel_always_on`). WhatsApp e push só ligam com a
+spec de notificações: até lá, ligar esses canais só gera envios `skipped`.
+
+Para acompanhar os envios dos últimos 7 dias (só códigos, nenhum dado pessoal); o Resend
+mostra o volume do dia, e o plano sobe perto de 25 agendamentos por dia:
+
+```sql
+select channel, status, last_error_code, count(*)
+from public.notification_deliveries
+where created_at > now() - interval '7 days'
+group by 1, 2, 3
+order by 1, 2, 3;
+```
+
+`daily_cap` é o teto do dia; `no_address`, conta sem e-mail confirmado ou salão sem e-mail
+de contato; `resend_4xx`, endereço recusado; `resend_429`, `resend_5xx` e `resend_network`
+tentam de novo depois de 1, 2, 4, 8 e 16 minutos e viram `failed` na sexta vez.
+
+### Realtime
+
+Depois das migrations da spec 005 na nuvem, o dono desliga **Realtime → Settings → Allow
+public access**. Os sinais da agenda já vão só em canais privados, que passam pela política
+de `realtime.messages` (`private.can_listen_topic`); desligado, os canais públicos, que não
+passam por política nenhuma, deixam de existir para quem tem a chave publicável.
+
+### Roteiros de disputa e de desempenho
+
+Os dois só rodam na pilha local (recusam outro host) e precisam do banco com as migrations
+(`npx supabase db reset`). Na máquina sem Docker, a disputa roda no CI (job Supabase do
+`checks.yml`, depois do pgTAP) e o desempenho fica para uma sessão com Docker.
 
 ```bash
-supabase/tests/concurrency/run.sh   # disputa: 10 sessões ao mesmo tempo, exatamente um vencedor (SC-001); roda no CI
-supabase/tests/bench/run.sh         # desempenho no volume da meta x10 (SC-003, SC-004); sob demanda
-supabase/tests/bench/run.sh booking # só marcar, remarcar e cancelar
+supabase/tests/concurrency/run.sh   # disputa: 10 sessões ao mesmo tempo, exatamente um vencedor (SC-001)
+supabase/tests/bench/run.sh         # desempenho no volume da meta x10 (SC-003, SC-004)
+supabase/tests/bench/run.sh availability   # só horários livres, mês e próximo horário
+supabase/tests/bench/run.sh booking        # só marcar, remarcar e cancelar
 ```
 
-Fixtures do contrato: a resposta JSON real de cada função que os apps chamam, em
+- **Disputa** (`concurrency/`): cria salões e pessoas com ids novos, abre 10 sessões `psql`
+  com o papel e as claims de cada pessoa, solta todas ao mesmo tempo e confere o
+  resultado de cada cenário (`scenarios/`): 10 clientes no mesmo horário, cliente contra
+  bloqueio do salão, a mesma profissional em dois salões, remarcar contra marcar, aviso da
+  lista de espera contra cliente comum, a mesma cliente em dois aparelhos e o mesmo pedido
+  10 vezes. No fim apaga tudo o que criou, mesmo se um cenário falhar
+  (`concurrency/cleanup.psql`), então pode rodar antes ou depois do pgTAP.
+- **Desempenho** (`bench/`): gera 25 salões com 10 profissionais, jornadas das 9h às 19h
+  com almoço e 60 dias com cerca de 60% da agenda ocupada, mede cada função 100 vezes e
+  compara o p95 com as metas (horários de um dia < 1 s, mês e próximo horário de 20
+  cartões < 1,5 s, marcar, remarcar e cancelar < 2 s). Roda tudo numa transação desfeita
+  no fim: não deixa nada no banco. Também recusa um banco sem o segredo JWT de
+  desenvolvimento. Fora da meta: plano B do research da spec 005 (R4 e R19) e nova medição.
+
+### Fixtures do contrato
+
+A resposta JSON real de cada função que os apps chamam, em
 `supabase/tests/fixtures/rpc/<função>.json` (recusas em `<função>.refusal.<código>.json`, com
 `code`, `message` e `detail`). O Horélia Negócios lê as do salão com os mappers de verdade
 (`apps/negocios/test/contract/`); o app da cliente lê as dele. Mudou a forma de uma resposta:
@@ -278,9 +367,22 @@ npx supabase db reset && supabase/tests/fixtures/generate.sh   # uma transação
 
 Os valores mudam com o dia do reset; as chaves, não.
 
-Relatórios semanais do beta (SQL Editor):
+### Relatórios semanais do beta
+
+Toda semana, no SQL Editor (cada um devolve um JSON numa linha só):
 
 ```sql
-select private.attendance_metrics_all(2026, 12);            -- SC-011: presença por salão no mês
-select private.agenda_consistency_report('2026-12-07');     -- SC-012: diferenças da semana (o esperado é nenhuma)
+select private.agenda_consistency_report('2026-12-07');   -- SC-012: a segunda-feira da semana
+select private.attendance_metrics_all(2026, 12);           -- SC-011: presença por salão no mês
 ```
+
+- `agenda_consistency_report` lista o que a agenda e os agendamentos discordam na semana
+  (só ids e o tipo do problema). O esperado é `"issues": []`. Os tipos: `missing_block`
+  (serviço aberto sem bloco), `stale_block` (bloco ativo de horário cancelado ou falta),
+  `block_mismatch` e `item_mismatch` (horários que não batem) e `time_off_unmirrored`
+  (ausência da 004 sem o bloco). Qualquer um é um bug: abrir uma tarefa.
+- `attendance_metrics_all` dá, por salão (aprovado, suspenso ou encerrado), os números de
+  presença do mês no fuso de cada salão; a dona vê os do salão dela por
+  `get_attendance_metrics`.
+- Junto, a consulta dos envios acima (falhas do e-mail; sem Sentry nas functions, P11) e
+  um salão conferido na tela do Negócios.

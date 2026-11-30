@@ -77,6 +77,51 @@ configura fora do código"); os valores do Auth, em `specs/003-conta-e-acesso/co
 | `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID`, `POSTHOG_API_HOST` | segredos das Edge Functions | a chave sim |
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID`, `APPLE_TOKEN_KEY` (fase Apple) | segredos das Edge Functions | a chave e o `APPLE_TOKEN_KEY` sim |
 
+## Spec 005: agenda e agendamento
+
+A ordem de cada passo está no plano da spec 005 ("O que o dono faz fora do código") e no
+`supabase/README.md` ("Agenda e agendamento"). Nada disso é preciso para a agenda
+funcionar: sem as chaves dos avisos, só a lista do app recebe; sem as do Cloudflare, o
+Negócios roda só na máquina.
+
+### Avisos por e-mail (Edge Function `dispatch-notifications`)
+
+Só depois do domínio confirmado no Resend (o mesmo pedido da spec 003).
+
+| Chave | Onde | É segredo? |
+|---|---|---|
+| `RESEND_API_KEY` | segredos das Edge Functions (Edge Functions → Secrets). Resend → API Keys → Create API Key, com permissão "Sending access" e restrita ao domínio confirmado. Recomendado: uma chave só para os avisos, separada da do SMTP do Auth, para trocar uma sem derrubar a outra | sim |
+| `NOTIFICATIONS_FROM` | segredos das Edge Functions. O remetente, num endereço do domínio confirmado, no formato `Horélia <avisos@seu-dominio>` | não, mas fica junto |
+| `NOTIFICATIONS_DISPATCH_SECRET` | segredos das Edge Functions e, com o mesmo valor, no Vault como `notifications_dispatch_secret`. Valor aleatório de pelo menos 32 caracteres (`openssl rand -base64 32`); mais curto, a função recusa toda chamada com `server_misconfigured` | sim |
+| `notifications_dispatch_url` | Vault: `https://<id-do-projeto>.supabase.co/functions/v1/dispatch-notifications` (comando no `supabase/README.md`) | não, mas fica junto |
+| `NEGOCIOS_WEB_URL` | segredos das Edge Functions. O endereço da agenda do salão na web (o `*.pages.dev` do Cloudflare e, depois, o domínio). Sem ele, os e-mails ao salão saem sem o link "Ver na agenda" | não |
+
+- Sem `RESEND_API_KEY` ou sem `NOTIFICATIONS_FROM`, cada envio termina como `skipped`
+  (`not_configured`); sem os dois valores do Vault, o banco nem chama a função. Nos dois
+  casos a lista do app funciona e nada falha.
+- `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`, que a função também lê, o próprio Supabase
+  entrega a toda Edge Function: não cadastre.
+- Depois das chaves, o e-mail ainda fica desligado até o dono ligar o canal no SQL Editor
+  (`supabase/README.md`).
+
+### Horélia Negócios na web (Cloudflare Pages, ADR-0031)
+
+Para o job `negocios-web` do `main.yml` (T132), que ainda não existe: os nomes abaixo são
+os que o `wrangler` lê sozinho e os que a T132 vai usar. Se ela escolher outros, este
+quadro muda junto.
+
+| Nome | Onde | É segredo? |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` | segredo do Environment `staging`. Cloudflare → My Profile → API Tokens → Create Token → Custom token, com a permissão Account → Cloudflare Pages → Edit, só na conta da Horélia | sim |
+| `CLOUDFLARE_ACCOUNT_ID` | variável do Environment `staging`. O Account ID aparece no painel da conta (Workers & Pages, na lateral) | não |
+
+- O build usa o `config/stg.json` montado com as variáveis que o Environment `staging` já
+  tem (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e, se quiser, `SENTRY_DSN`); nenhum
+  segredo vai para a web.
+- Os marcadores de `apps/negocios/web/_headers` (`<projeto>` e o host do Sentry) são
+  trocados na publicação pelos mesmos valores: não são segredo.
+- O endereço publicado é o que vai em `NEGOCIOS_WEB_URL`, acima.
+
 ## Depois (cada um no seu bloco ou spec)
 
 | Chave | Quando | Onde guardar |
