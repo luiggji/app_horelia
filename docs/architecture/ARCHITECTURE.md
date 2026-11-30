@@ -2,6 +2,9 @@
 
 Versão 0.1 · 12/11/2026 · status: **rascunho para aprovação**
 
+Atualizado em 30/11/2026 com o que a spec 005 (agenda e agendamento) construiu: seções 3,
+5, 6, 7 e 8.
+
 Este documento descreve como a Horélia é construída. As decisões com trade-off estão
 em `adr/`. O que ainda depende do dono do produto está marcado **(provisório)** e
 listado em `../product/decisions.md`.
@@ -92,12 +95,46 @@ flowchart TB
 | Container | Responsabilidade | Quando |
 |---|---|---|
 | `apps/cliente` | descoberta, agendamento, pagamentos, histórico, favoritos, avaliações | MVP (agora) |
-| `apps/negocios` | agenda, encaixe, catálogo, equipe, horários, clientes, comanda, caixa | MVP (funcional e simples; no beta só na web, lojas depois: ADR-0013) |
+| `apps/negocios` | agenda, encaixe, catálogo, equipe, horários, clientes, comanda, caixa | MVP (funcional e simples; no beta só na web, lojas depois: ADR-0013). Hoje (spec 005): entrar, escolher o salão e a agenda (seção 3.1) |
 | Admin Horélia | aprovação de estabelecimentos, planos, nichos, moderação, métricas | MVP mínimo, em Flutter Web no mesmo workspace |
 | Página pública | perfil do estabelecimento para o link da bio, SEO, link para o app | depois do MVP (Next.js) |
 | Postgres | dados, regras críticas, RLS, agenda, busca | MVP |
-| Edge Functions | gateway, WhatsApp, e-mail, push, tarefas agendadas | MVP |
+| Edge Functions | gateway, WhatsApp, e-mail, push, tarefas agendadas | MVP. Hoje: `account-cleanup` (spec 003) e `dispatch-notifications` (avisos por e-mail, spec 005) |
 | API NestJS | só se surgir carga ou integração que não cabe em Edge Function | fora do MVP (ADR-0004) |
+
+### 3.1 Horélia Negócios na web (spec 005)
+
+No beta, o Negócios é um app Flutter web (ADR-0013), feito só com os tokens e os
+componentes do `horelia_ui`, para a dona, a gerência e as profissionais. Ele tem o mínimo
+da Q1 da spec 005, nas telas aprovadas NGW-01 a NGW-04:
+
+| Tela | Rota | O que faz |
+|---|---|---|
+| Entrar (NGW-01) | `/sign-in`, `/sign-in/code` | só o código de 6 dígitos por e-mail (P5); a mesma conta do app da cliente |
+| Escolher o salão (NGW-02) | `/establishments` | os salões em que a pessoa tem vínculo ativo e os convites pendentes para o e-mail dela, com "Aceitar" (`list_my_establishments` e `accept_invitation` da spec 001; P7) |
+| Agenda (NGW-03) | `/e/:establishmentId/agenda` | o dia ou a semana por profissional, ao vivo; colunas na tela larga, lista no celular; bloquear e liberar horário |
+| Detalhe do horário (NGW-04) | `/e/:establishmentId/appointments/:appointmentId` | painel ou folha com cliente (nome e link discreto de WhatsApp), serviços, quem atende, recado, situação, presença, marcas e histórico; só as ações que o servidor libera: cancelar com motivo, concluir, faltou |
+
+- **Duas features:** `access` (entrar e escolher o salão) e `agenda` (agenda e detalhe),
+  no mesmo MVVM do app da cliente (seção 4.2).
+- **Conta:** a conta e a sessão da spec 003 saíram para `packages/horelia_auth` (regra de
+  extração). O Negócios já usa o pacote; o app da cliente ainda usa a cópia dele (T117).
+- **Ao vivo:** `HoreliaRealtime` (`packages/horelia_data`) escuta os tópicos `agenda:` do
+  salão e busca de novo o que está na tela (seção 8.3).
+- **Quem vê o quê:** decidido no banco. A profissional vê só a agenda dela (o banco
+  recusa outra com `forbidden`); a dona e a gerência veem a equipe toda ou uma
+  profissional escolhida. A tela só mostra as ações que a resposta traz.
+- **Sem sessão**, qualquer rota leva à entrada e volta à mesma rota depois (regra 16).
+- **Publicação** (ADR-0031): Cloudflare Pages, plano gratuito, endereço `*.pages.dev`
+  antes do domínio, publicado pelo job `negocios-web` do `main.yml` com o `config/stg.json`
+  do Environment `staging` (T132, espera a conta e o token do dono). Os cabeçalhos de
+  segurança (CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`) ficam em
+  `apps/negocios/web/_headers`; o CSP só libera o projeto do Supabase e, quando houver, o
+  host do Sentry. Na web o PostHog fica desligado.
+- Ainda fora: 2FA da dona e da gerência (P4, antes de abrir o beta a salões além dos
+  pilotos; o banco tem um único ponto para exigir, `private.require_salon_member`), encaixe,
+  remarcar pelo salão, tela de regras da agenda (no beta, o admin muda a pedido do salão,
+  P3) e Google na web.
 
 ---
 
@@ -268,11 +305,29 @@ e suporte leem por `read_establishment_private`, que registra a leitura (ADR-002
 
 **Escrita crítica** só por RPC `security definer` que valida o chamador e o papel
 naquele estabelecimento. Tenancy (spec 001): criar estabelecimento, toda mudança de
-situação, convites, vínculos, papéis da plataforma e acessos do suporte. Agenda (specs
-seguintes): `create_appointment`, `reschedule_appointment`, `cancel_appointment`,
-`confirm_attendance`, `transition_appointment_status`. Nenhum `insert` nem `delete`
-direto nas tabelas de tenancy; a dona edita os dados comuns do salão e o próprio
-documento direto, só nas colunas liberadas, com validação por trigger.
+situação, convites, vínculos, papéis da plataforma e acessos do suporte. Nenhum `insert`
+nem `delete` direto nas tabelas de tenancy; a dona edita os dados comuns do salão e o
+próprio documento direto, só nas colunas liberadas, com validação por trigger.
+
+**Agenda (spec 005):** nenhuma tabela da agenda aceita `insert`, `update` ou `delete`
+pela API; tudo passa pelas funções abaixo (`contracts/` da spec 005). O cálculo e as
+regras ficam em `private.*_at(..., p_now)`, e cada função pública só repassa `now()`, para
+os testes fixarem o relógio. Recusa de regra: `RAISE EXCEPTION '<codigo>'`, que o app
+recebe como `ConflictFailure(code)` (ADR-0019); `forbidden` e `not_found` são os mesmos de
+toda a API, e um id de outro salão responde `not_found`, para não dar para sondar ids.
+
+| Quem chama | Funções |
+|---|---|
+| visitante e cliente (`anon`, `authenticated`) | `get_availability_month`, `get_available_slots`, `get_nearest_slots` (horários livres; não dizem quem marcou nem por quê) e as leituras públicas da 004 recriadas com o próximo horário (`get_public_place`, `search_public_places`, `suggest_public_search`) |
+| cliente com conta | `book_appointment`, `list_my_appointments`, `get_my_appointment`, `cancel_appointment`, `get_reschedule_month`, `get_reschedule_slots`, `reschedule_appointment`, `confirm_attendance`, `set_appointment_reminder`, `get_notification_preferences`, `save_notification_preferences`, `get_notification_channels`, `list_my_notifications`, `count_my_unread_notifications`, `mark_notification_read`, `mark_all_notifications_read`, `join_waitlist`, `leave_waitlist`, `get_waitlist_offer` |
+| pessoa do salão (Negócios) | `list_my_establishments`, `get_salon_agenda`, `get_salon_appointment`, `block_agenda_time`, `release_agenda_block`, `cancel_appointment_by_establishment`, `close_appointment`, `get_attendance_metrics`; `update_booking_rules` (a dona, e o admin no beta, P3) |
+| `service_role` (Edge Function) | `claim_notification_deliveries`, `finish_notification_delivery` |
+| o dono, no SQL Editor | `private.set_notification_channel`, `private.attendance_metrics_all`, `private.agenda_consistency_report` (sem GRANT para a API) |
+
+Cada função do salão lê o papel da pessoa **naquele salão** num único lugar
+(`private.require_salon_member`), onde entra o 2FA quando vier (P4). "A profissional do
+horário" é quem atende pelo menos um dos serviços do agendamento (P10): ela cancela,
+conclui e marca falta do agendamento inteiro, e o histórico mostra quem fez.
 
 **Matriz resumida (MVP)**
 
@@ -280,11 +335,12 @@ documento direto, só nas colunas liberadas, com validação por trigger.
 |---|---|---|---|---|---|
 | Perfil público do estabelecimento | ler | ler | ler | editar | ler; aprova, devolve e suspende |
 | Serviços e preços | ler | ler | ler | editar | ler |
-| Agenda própria | n/a | ler, encaixar, bloquear | ler, encaixar | tudo | ler (auditado) |
-| Agenda das colegas | n/a | não | ler, encaixar | tudo | ler (auditado) |
-| Ficha da cliente | a própria conta | ler (telefone e histórico) | ler, editar | tudo | não |
+| Agenda própria | n/a | ler, bloquear, cancelar, concluir e faltou nos horários dela (encaixe depois) | ler, bloquear, cancelar, concluir, faltou (encaixe depois) | tudo | só as regras (P3); leitura auditada depois |
+| Agenda das colegas | n/a | não | ler, bloquear, cancelar, concluir, faltou | tudo | idem |
+| Corrigir concluído ↔ faltou (até 7 dias) | n/a | não | sim | sim | não |
+| Ficha da cliente | a própria conta | nome e WhatsApp das clientes dos horários dela | ler | tudo | não |
 | Faturamento | n/a | o próprio e a comissão | caixa do dia | tudo | agregados |
-| Configurações e políticas | n/a | não | não | editar | ler |
+| Configurações e políticas | n/a | não | não | editar (regras da agenda por `update_booking_rules`) | ler; muda as regras da agenda a pedido do salão no beta (P3) |
 
 ---
 
@@ -299,7 +355,7 @@ erDiagram
   establishments ||--o{ invitations : "convida"
   establishments ||--o{ support_access_grants : "acesso do suporte"
   profiles ||--o{ platform_roles : "admin, suporte"
-  establishments ||--|| establishment_settings : "regras"
+  establishments ||--|| establishment_booking_rules : "regras da agenda"
   establishments ||--o{ establishment_niches : "ordem das categorias"
   niches ||--o{ service_types : "agrupa"
   establishments ||--o{ services : "oferece"
@@ -323,13 +379,18 @@ erDiagram
   establishments ||--o{ appointments : "recebe"
   clients ||--o{ appointments : "agenda"
   appointments ||--|{ appointment_items : "serviços em sequência"
-  appointment_items ||--|{ agenda_blocks : "ocupa"
+  appointment_items ||--o{ agenda_blocks : "atendimento e limpeza"
   staff_members ||--o{ agenda_blocks : "agenda"
-  appointments ||--o{ appointment_events : "histórico de status"
+  staff_time_off ||--o| agenda_blocks : "espelho da ausência"
+  appointments ||--o{ audit_log : "histórico"
   appointments ||--o{ payments : "sinal / restante"
   appointments ||--o| reviews : "avaliação"
   profiles ||--o{ favorites : "favorita"
   establishments ||--o{ waitlist_entries : "lista de espera"
+  profiles ||--o{ waitlist_entries : "cliente"
+  profiles ||--o| profile_notification_preferences : "antecedência do lembrete"
+  establishments ||--o{ notifications : "avisos"
+  notifications ||--o{ notification_deliveries : "envios por canal"
   establishments ||--o{ subscriptions : "plano Horélia"
   plans ||--o{ subscriptions : "define"
 ```
@@ -346,7 +407,7 @@ erDiagram
 | `memberships` | `profile_id`, `role` (owner, manager, professional), `status` (active, inactive) | um papel por pessoa por estabelecimento |
 | `invitations` | `role`, `email` ou `token_hash`, `status`, `expires_at` (7 dias), `accepted_by` | por e-mail (vale na hora) ou por link de uso único (a dona confirma) |
 | `support_access_grants` | `support_profile_id`, `reason`, `starts_at`, `expires_at` (até 60 min), `ended_at` | acesso de leitura do suporte |
-| `establishment_settings` | `min_advance_minutes`, `max_horizon_days`, `slot_step_minutes`, `default_buffer_minutes`, `free_cancel_hours`, `late_tolerance_minutes`, `max_future_bookings_per_client`, `accept_marketplace_clients`, `no_show_block_threshold` | EST-06 |
+| `establishment_booking_rules` | `establishment_id` (PK), `min_advance_minutes` (30), `horizon_days` (60), `slot_step_minutes` (30), `free_cancel_hours` (24), `late_tolerance_minutes` (15), `max_future_bookings_per_client` (3), `no_preference_enabled` (sim) | EST-06 (spec 005, padrões da Q8 entre parênteses); nasce por trigger com o salão; muda só por `update_booking_rules`, com histórico; vale para os agendamentos novos. `accept_marketplace_clients` e o bloqueio por faltas ficam para depois |
 | `business_hours` | `weekday` (1 a 7, ISO), `starts_at`, `ends_at` (`time` local, até 24:00), sem sobreposição (exclusão) | dia sem faixa = fechado (spec 004) |
 | `holidays`, `establishment_holiday_openings` | `holiday_date`, `name`, `active`; o salão que abre no feriado | feriados da lei e a Sexta-feira Santa, 2026 a 2030 (spec 004, P4) |
 | `establishment_closures` | `starts_on`, `ends_on` (dias locais), `note` interna, `deleted_at` | recesso, feriado municipal |
@@ -362,46 +423,79 @@ erDiagram
 | `catalog_photos` | `kind` (logo, cover, gallery, service, staff, portfolio), `path`, `width`, `height`, `byte_size`, `source_hash`, `description`, `title`, `tag`, `position`, `taken_down_at`, `deleted_at` | ADR-0028; limites iguais em todos os planos |
 | `photo_authorizations` | `photo_id`, `declared_by`, `recorded_by`, `source` (app, import), `statement_version` | declaração de autorização, nunca pública |
 | `catalog_imports` | `imported_by`, `file_name`, `document_hash`, `summary` | importações do beta (spec 004, US-025) |
-| `clients` | `profile_id` opcional, `name`, `phone_e164`, `tags`, `notes`, `no_show_count`, `blocked` | ficha no salão |
-| `appointments` | `client_id`, `status`, `source` (app, web, marketplace, walk_in), `policy_snapshot jsonb`, `hold_expires_at`, `total_cents`, `deposit_cents` | |
-| `appointment_items` | `service_id`, `variant_id`, `staff_member_id`, `starts_at`, `ends_at`, `price_cents` | sequência de serviços |
-| `agenda_blocks` | `agenda_owner_id`, `establishment_id`, `period tstzrange`, `kind` (appointment, processing, buffer, time_off), `appointment_item_id`, `active` | ADR-0006 |
-| `appointment_events` | `from_status`, `to_status`, `actor_id`, `reason` | auditoria de status |
+| `clients` | `profile_id` (sempre preenchido na spec 005), `first_booked_at`; único por salão e conta | ficha no salão (Q7), criada só pelo primeiro `book_appointment`, nunca ligada pelo celular; sem nome nem celular: o salão lê os da conta. Conta excluída: a ficha fica, ligada ao perfil anônimo. Nome, celular, etiquetas e notas da ficha feita à mão entram com a spec de clientes |
+| `appointments` | `client_id`, `client_profile_id`, `status`, `source` (só `app` no MVP), `starts_at`, `ends_at`, `total_cents`, `note` (recado da cliente, até 300), `cancel_notice_hours` e `late_tolerance_minutes` (as regras do momento, congeladas), `reminder_lead`, `attendance_confirmed_at`, `late_reschedule_used`, `rescheduled_late_at`, `cancelled_late`, `cancellation_reason`, `cancelled_at`/`cancelled_by`, `closed_at`/`closed_by`, `closed_automatically`, `request_id` (único com a conta), `waitlist_entry_id` | spec 005. Nunca apagado (guarda dos atendimentos feitos); as colunas congeladas não mudam (trigger `frozen_column`). O motivo do salão ao cancelar fica só no `audit_log`. O recado pode ter dado de saúde: nunca vai para log, aviso ou sinal e é apagado na exclusão da conta. Sinal e pagamento ficam fora do MVP (ADR-0010) |
+| `appointment_items` | `position` (1 a 5), `service_id`, `variant_id`, `addon_ids`, `service_name`, `variant_name`, `addon_names`, `price_mode`, `price_cents` (nulo em "sob avaliação"), `duration_minutes`, `buffer_after_minutes`, `staff_member_id`, `assigned_by_system` ("sem preferência"), `starts_at`, `ends_at` | serviços em sequência, congelados; remarcar só move os horários, todos juntos |
+| `agenda_blocks` | `establishment_id`, `staff_member_id`, `agenda_owner_id` (preenchido por trigger), `period tstzrange` `[)`, `kind` (appointment, buffer, time_off, block), `active`, `appointment_id`, `appointment_item_id`, `time_off_id`, `note` (só em `block`, até 300), `created_by`, `released_at`, `released_by`, `lane` (calculada) | ADR-0006, seção 7.1. Sem `processing` no MVP |
+| histórico do agendamento | no `audit_log` (ADR-0025): `appointment.created`, `appointment.status_changed`, `appointment.rescheduled`, `block.*` e `booking_rules.updated`, com a condição de quem fez (`client`, dona, gerência, profissional, `platform_admin`, `system`) | não há tabela `appointment_events`; a condição `client` entrou na `check` do `audit_log` com a spec 005 |
 | `payments` | `provider`, `provider_ref`, `method` (pix, card, on_site), `amount_cents`, `status`, `kind` (deposit, balance, refund) | |
 | `payment_events` | `provider_event_id` único | idempotência de webhook |
 | `reviews` | notas do estabelecimento e da profissional, texto, fotos, resposta | só após `completed` |
 | `favorites` | `target_type`, `target_id` | |
-| `waitlist_entries` | serviço, profissional opcional, janela desejada, `status` | AG11 |
-| `notification_jobs` | canal, modelo, agenda de envio, status | fila via `pgmq` |
+| `waitlist_entries` | `client_profile_id`, `local_date` (o dia, no fuso do salão), `periods` (manhã, tarde, noite), `lines` (o pedido no formato de `p_lines`), `status` (active, booked, left, removed), `last_offered_at`, `last_offered_slots` | AG11, spec 005. Uma entrada ativa por cliente, salão e dia; "vencida" é calculada pelo dia. No máximo 31 entradas ativas por salão e 60 no total, por conta. Apagada 90 dias depois do dia |
+| `profile_notification_preferences` | `profile_id` (PK), `reminder_lead` (padrão 24 h) | da conta, sem `establishment_id`; os canais e as outras preferências da CLI-62 ficam para a spec de notificações |
+| `notifications` | `establishment_id`, `audience` (client, establishment), `recipient_profile_id`, `kind`, `appointment_id`, `waitlist_entry_id`, `deliver_at`, `status` (scheduled, delivered, cancelled), `delivered_at`, `read_at`, `title`, `body`, `payload`, `dedupe_key` (único) | cada aviso uma vez, seja qual for o canal (seção 8). A cliente lê só os dela já entregues; os do salão não têm leitura pela API |
+| `notification_deliveries` | `notification_id`, `channel` (email, whatsapp, push), `status` (queued, sending, sent, failed, skipped), `attempts`, `next_attempt_at`, `provider_message_id`, `last_error_code`, `sent_at` | cada envio por canal de fora; sem endereço, texto nem nome; nenhum papel da API lê; apagado em 90 dias |
+| `private.notification_channels` | `channel` (in_app, email, whatsapp, push), `enabled`, `daily_cap`, `enabled_at` | quais canais estão ligados; só a lista do app começa ligada; o e-mail tem teto de 80 por dia |
 | `plans` | `code` (botao, flor, buque, jardim), `name`, `max_active_staff` (nulo = ilimitado), `position`, `active` (spec 004); `price_cents`, `whatsapp_monthly_quota`, `features jsonb` e `stripe_price_id` entram com a spec de assinatura | preços e limites editáveis no admin |
 | `subscriptions` | `plan_id`, `assigned_by` (spec 004); `status` (trialing, active, past_due, suspended, canceled), `trial_ends_at`, `current_period_end`, `activation` (manual, stripe) e `stripe_subscription_id` entram com a spec de assinatura | um por estabelecimento; sem linha vale o Botão |
 | `feature_flags` | recurso × plano × estabelecimento (liga e desliga) | pronto desde o MVP, usado depois |
 | `app_config` | versão mínima por app e plataforma | força atualização |
 | `audit_log` | estabelecimento, ator, condição (`actor_capacity`), ação, tabela, registro, antes/depois, motivo | só trigger; imutável para os papéis da API; documento mascarado (ADR-0025) |
 
-**Status do agendamento**
+**Situação do agendamento** (spec 005; `appointment_status`)
 
 ```mermaid
 stateDiagram-v2
-  [*] --> awaiting_deposit: exige sinal
-  [*] --> confirmed: com vaga, confirma na hora (sem aprovação no MVP)
-  awaiting_deposit --> confirmed: sinal pago (webhook)
-  awaiting_deposit --> expired: 15 min sem pagamento
-  confirmed --> attendance_confirmed: cliente confirma presença
-  confirmed --> in_service
-  attendance_confirmed --> in_service: chegou / iniciou
-  in_service --> completed
-  confirmed --> cancelled_by_client
+  [*] --> confirmed: book_appointment (horário livre, sem aprovação do salão)
+  confirmed --> attendance_confirmed: confirm_attendance (de 24 h antes até o início)
+  confirmed --> confirmed: reschedule_appointment
+  attendance_confirmed --> confirmed: reschedule_appointment
+  confirmed --> cancelled_by_client: cliente, ou sistema na exclusão da conta
   attendance_confirmed --> cancelled_by_client
-  confirmed --> cancelled_by_establishment
+  confirmed --> cancelled_by_establishment: salão com motivo, ou encerramento
   attendance_confirmed --> cancelled_by_establishment
-  confirmed --> no_show
+  confirmed --> completed: salão a partir do início, ou sistema (Q4)
+  attendance_confirmed --> completed
+  confirmed --> no_show: salão depois do início + tolerância
   attendance_confirmed --> no_show
-  completed --> [*]
+  completed --> no_show: dona ou gerência, até 7 dias
+  no_show --> completed: dona ou gerência, até 7 dias
 ```
 
-As transições válidas ficam numa função; um trigger rejeita qualquer outra.
-Estados `expired`, `cancelled_*` e `no_show` liberam os blocos (`active = false`).
+- Cancelar (pela cliente ou pelo salão) e remarcar só antes do início. A cliente remarca
+  dentro do prazo do salão quantas vezes quiser e, fora dele, uma vez
+  (`late_reschedule_used`); cancelar fora do prazo é aceito e marcado (`cancelled_late`),
+  sem punição no MVP.
+- Cancelado e faltou liberam a agenda (os blocos ficam `active = false`); concluído não.
+  Corrigir faltou para concluído não volta a ocupar a agenda.
+- Um trigger em `appointments` recusa qualquer outro par com `invalid_status_transition` e
+  recusa mudar as colunas congeladas (`frozen_column`). Cada mudança vai para o
+  `audit_log`, com a condição de quem fez.
+- A cliente vê também `awaiting_close` ("A confirmar pelo salão"): situação aberta com o
+  fim já passado, decidida pelo servidor (`private.display_status`), nunca pelo relógio do
+  aparelho.
+- Fechamento automático (Q4): o que segue aberto é concluído pelo sistema à meia-noite que
+  começa o segundo dia depois do fim, no fuso do salão (`closed_automatically`). Às 21h do
+  salão, um aviso por e-mail lembra o que ficou sem fechar.
+- Sinal, "em atendimento" e "estou chegando" ficam fora do MVP (ADR-0010; spec 005,
+  Diferenças): não existem `awaiting_deposit`, `expired` nem `in_service`.
+
+**Conta excluída e salão encerrado** (spec 005, research R20; `CLAUDE.md`, seção 7, regra
+12):
+
+| Dado | Conta excluída (trigger em `profiles.deleted_at`) | Salão encerrado (`close_establishment` recriada, Q6) |
+|---|---|---|
+| horário que não começou | `cancelled_by_client`, motivo `account_deleted`, salão avisado | `cancelled_by_establishment`, motivo `establishment_closed`, cliente avisada |
+| horário que começou e está aberto | fica para o salão fechar | concluído pelo sistema |
+| recado | apagado de todos os agendamentos dela | fica, somente leitura |
+| lista de espera | `removed` | `removed` |
+| avisos | todos os dela são apagados | os agendados do salão são cancelados, menos os de cancelamento |
+| preferência de lembrete | apagada | não muda |
+| ficha e atendimentos feitos | ficam, ligados ao perfil anônimo | ficam, somente leitura |
+
+O resumo da exclusão conta os horários futuros (`private.count_upcoming_appointments`), e a
+cópia dos dados leva agendamentos, lista de espera e avisos (`private.export_agenda_data`).
 
 ---
 
@@ -409,46 +503,110 @@ Estados `expired`, `cancelled_*` e `no_show` liberam os blocos (`active = false`
 
 ### 7.1 Blocos de agenda (ADR-0006)
 
-Todo intervalo que ocupa uma profissional vira uma linha em `agenda_blocks`:
+Todo intervalo que ocupa uma profissional vira uma linha em `agenda_blocks`, e o banco não
+deixa existir dois ao mesmo tempo para a mesma dona da agenda:
 
 ```sql
-create extension if not exists btree_gist;
-
-alter table public.agenda_blocks
-  add constraint agenda_blocks_no_overlap
-  exclude using gist (agenda_owner_id with =, period with &&)
-  where (active);
+-- migration add_agenda_blocks (spec 005), resumida
+constraint agenda_blocks_no_overlap exclude using gist (
+  agenda_owner_id with =,
+  period with &&,
+  lane with &&
+) where (active)
 ```
 
-- `agenda_owner_id` = `profile_id` da profissional quando ela tem login (bloqueia todos os
-  estabelecimentos em que ela trabalha: agenda unificada, PER-03) ou o `staff_members.id`
-  quando não tem.
-- Folga e férias também são blocos (`time_off`). Intervalo de limpeza é bloco `buffer`.
-- Tempo de pausa (P1): o serviço gera dois blocos com um vão no meio, e o vão fica livre
-  para outro atendimento.
-- Recursos físicos (P1): mesma ideia em `resource_blocks` com exclusão por `resource_id`.
+- `agenda_owner_id` = `coalesce(staff_members.profile_id, staff_members.id)`: a conta da
+  profissional quando ela tem login (bloqueia todos os salões em que ela atende: agenda
+  unificada, PER-03) ou o registro dela quando não tem. É preenchido por trigger, nunca
+  pela API. Quando a profissional ganha ou troca de login, um trigger em `staff_members`
+  re-chaveia os blocos futuros; se isso criar conflito, a ligação é recusada com
+  `agenda_conflict`.
+- `period` é `[início, fim)`: um compromisso pode começar exatamente quando o outro acaba.
+- `lane` (calculada): as folgas da mesma pessoa em dois salões podem se cruzar (as mesmas
+  férias lançadas nos dois), então cada folga tem a sua faixa; qualquer outro bloco ocupa a
+  faixa toda e conflita com tudo.
+- Tipos: `appointment` (cada serviço), `buffer` (a limpeza, só depois do último serviço da
+  profissional naquele agendamento), `time_off` (espelho das ausências da spec 004, mantido
+  por trigger) e `block` (o "Bloquear horário" do salão, até 24 h, com recado de até 300
+  caracteres que só a equipe vê). Sem `processing` no MVP.
+- Bloqueio e folga por cima de um compromisso ativo são recusados com `agenda_conflict` e a
+  lista do que atrapalha no `detail` (Q5); o nome da cliente só aparece para quem pode vê-lo
+  naquele salão. Bloqueio no passado: `block_in_past`. Fechamento do salão (recesso,
+  feriado municipal, feriado em que o salão deixa de abrir) por cima de agendamento também
+  é recusado (P1), conferido no fim da transação por causa da importação da 004.
+- Agendamento por cima de outro cai na exclusão (`23P01`), que as funções de marcar e
+  remarcar devolvem como `slot_unavailable`.
+- Tempo de pausa e recursos físicos (P1) ficam para depois: dois blocos com um vão no meio
+  e `resource_blocks` com exclusão por `resource_id`.
 
 ### 7.2 Horários disponíveis
 
-RPC `get_available_slots(establishment_id, items[], staff_member_id?, date_from, date_to)`:
+O cálculo fica no banco (regra 17), em `private`, sempre com `p_now` e no fuso IANA do
+salão; nunca no fuso da sessão nem no relógio do aparelho. As funções públicas:
 
-1. Resolve duração e intervalo de cada item (variação, profissional, adicionais).
-2. Para cada profissional elegível: jornada do dia (no fuso do estabelecimento) menos
-   feriados, menos blocos ativos.
-3. Gera candidatos no passo `slot_step_minutes`, respeitando antecedência mínima e
-   horizonte máximo.
-4. Para vários serviços em sequência, encaixa cada item no fim do anterior, podendo
-   trocar de profissional (AGE-04).
-5. "Sem preferência": ordena por menor ocupação do dia (padrão), com rodízio ou
-   prioridade como configuração futura.
-6. Retorna `{starts_at, ends_at, staff_member_id[]}` em UTC; o app mostra no fuso do
-   estabelecimento.
+| Função | Entrada | Saída |
+|---|---|---|
+| `get_availability_month` | salão, `p_lines`, ano, mês | situação de cada dia: `closed`, `full`, `few` (1 ou 2 livres) ou `available`; mais `today`, `has_previous`, `has_next` e o fuso |
+| `get_available_slots` | salão, `p_lines`, dia local | os inícios livres do dia, em UTC, e o fuso |
+| `get_nearest_slots` | salão, `p_lines`, instante, limite (3) | os mais próximos, de 3 dias antes a 7 depois, nunca o próprio |
+| `get_reschedule_month`, `get_reschedule_slots` | agendamento, mês ou dia | o mesmo, com os serviços e as profissionais do agendamento, ignorando os blocos dele |
 
-`create_appointment` recalcula tudo dentro de uma transação e insere os blocos; se
-outra pessoa pegou o horário no meio, a constraint falha e a RPC devolve
-`slot_unavailable`. O app mostra os horários mais próximos.
+`p_lines` é o pedido, de 1 a 5 linhas na ordem em que acontecem:
+`[{ service_id, variant_id, addon_ids, staff_member_id }]`, com `staff_member_id` nulo para
+"sem preferência". As funções públicas devolvem só os inícios: não dizem quem marcou, por
+quê, nem quem atende.
+
+Como `private.compute_slots` decide (research R4), numa consulta só:
+
+1. `resolve_booking_lines` confere cada linha no catálogo (serviço ativo, opção obrigatória,
+   adicionais do serviço, profissional ativa que faz o serviço) e calcula duração, preço,
+   modo de preço, limpeza e quem pode atender; recusa com `invalid_service_choice`,
+   `service_unavailable` ou `professional_unavailable`.
+2. Os dias vão de hoje (no fuso do salão) até o horizonte (`horizon_days`), sem os dias
+   fechados (fechamento, feriado sem abertura) e só com o salão `approved`.
+3. Os candidatos saem da jornada de cada profissional da primeira linha, no passo
+   `slot_step_minutes` contado do início da faixa da jornada, na hora local; a hora que não
+   existe na mudança de horário é pulada e a que se repete vale a primeira vez
+   (`private.local_instant`). O início respeita a antecedência mínima
+   (`min_advance_minutes`).
+4. Cada linha começa no fim da anterior (pode trocar de profissional, AGE-04) e, com a
+   limpeza depois, precisa caber inteira numa faixa da jornada da profissional e do horário
+   do salão, sem nenhum bloco ativo da agenda dela em nenhum salão (o índice GiST da
+   exclusão).
+5. Um início vale quando todas as linhas têm pelo menos uma profissional livre.
+
+**"Sem preferência"** (research R5), ligado por salão (`no_preference_enabled`; desligado,
+a recusa é `no_preference_disabled`): na hora de marcar, linha por linha, o banco escolhe
+entre as livres a que tem menos minutos ocupados naquele dia local, somando todos os salões
+em que ela atende; empate pela ordem da equipe e depois pelo id (`private.assign_staff`).
+Se a escolhida perder o horário no meio, tenta a próxima, até cinco vezes. O serviço
+guarda `assigned_by_system`, e a resposta já traz o nome de quem vai atender. Rodízio e
+prioridade ficam como configuração futura.
+
+**Marcar** (`book_appointment`): numa transação, trava a cliente (duas abas ou dois
+aparelhos não passam juntos), recalcula tudo, confere o limite de agendamentos futuros
+(`booking_limit_reached`), a sobreposição com outro horário dela em qualquer salão
+(`client_overlap`), o cadastro completo (`profile_incomplete`) e o recado
+(`note_too_long`), cria a ficha no salão na primeira vez, grava os blocos e congela as
+regras do momento. O mesmo `request_id` devolve o mesmo agendamento sem gravar de novo.
+Se outra pessoa pegou o horário, a resposta é `slot_unavailable`, e o app mostra os mais
+próximos. O roteiro `supabase/tests/concurrency/run.sh` prova, com 10 sessões ao mesmo
+tempo, que passa exatamente uma.
+
+**Próximo horário e "livres hoje"** (research R19): os cartões da busca e do perfil trazem
+o próximo horário de cada profissional e do salão, calculado com o serviço mais curto de
+cada uma, procurando hoje, os dois dias seguintes e depois uma semana por vez, até 60 dias
+(`private.next_free_slot_for_staff`, `private.next_free_slot_for_establishment`). Os
+filtros "Horário hoje" e "Quando: amanhã" e as sugestões "Com horário hoje por aqui" usam
+`private.has_free_slot_on`. As leituras públicas da spec 004 (`get_public_place`,
+`search_public_places`, `suggest_public_search`) foram recriadas com esses campos e com
+`accepts_no_preference`.
 
 ### 7.3 Fluxo de agendamento com sinal via Pix
+
+Desenho futuro, fora do MVP (ADR-0010): no MVP a cliente reserva e paga no salão, e o
+agendamento nasce `confirmed` por `book_appointment`. Os nomes abaixo são do desenho
+antigo.
 
 ```mermaid
 sequenceDiagram
@@ -476,13 +634,129 @@ sequenceDiagram
 
 ## 8. Notificações
 
-- Gatilhos no banco (novo agendamento, mudança de status, vaga na lista de espera) e
-  agendamentos por `pg_cron` (lembretes, confirmação de presença, manutenção) gravam em
-  `notification_jobs` e enfileiram em `pgmq`.
-- A Edge Function `dispatch-notifications` consome a fila, aplica horário de silêncio
-  (21h às 8h, exceto avisos do mesmo dia) e preferências, e envia por FCM, WhatsApp ou e-mail.
-- WhatsApp usa modelos aprovados pela Meta com variáveis (`{nome}`, `{serviço}`, `{hora}`).
-- Botões de resposta (Confirmar, Remarcar, Cancelar) chegam por webhook e viram RPC.
+### 8.1 Avisos da agenda (spec 005, ADR-0030)
+
+O servidor agenda cada aviso uma vez, numa linha de `notifications` com uma chave única
+(`dedupe_key`), seja qual for o canal. Os avisos nascem no banco: dos triggers em
+`appointments` (e em `appointment_items`, para o "agendamento criado", que precisa dos
+serviços), da rodada da lista de espera e da tarefa das 21h.
+
+| Aviso (`notification_kind`) | Para | Sai |
+|---|---|---|
+| `appointment_confirmed` | cliente | na hora |
+| `appointment_reminder` | cliente | pela regra da Q8 (abaixo), com "Você vem?" enquanto a presença não foi confirmada |
+| `appointment_cancelled_by_establishment` | cliente | na hora se for do mesmo dia; senão, fora do silêncio |
+| `waitlist_opening` | cliente | na hora se for do mesmo dia; senão, fora do silêncio |
+| `establishment_new_appointment`, `establishment_appointment_cancelled`, `establishment_appointment_rescheduled` | salão | na hora |
+| `establishment_unclosed_summary` | salão | 21h no fuso do salão, se ficou algo sem fechar |
+
+- **Silêncio:** das 21h às 8h no fuso do salão. Aviso sobre o mesmo dia local do horário
+  sai na hora; os outros esperam as 8h.
+- **Lembrete (Q8, research R15):** sai com a antecedência do agendamento (30 min, 2 h, 6 h
+  ou 24 h; padrão da conta em `profile_notification_preferences`) ou, se ela já passou, com
+  a próxima menor que ainda está no futuro, nunca com menos de 30 min. Se cair no
+  silêncio, vai para as 8h quando ainda faltarem 30 min para o início; senão, para as 20h
+  da véspera; sem lembrete quando as duas já passaram. Remarcar ou trocar a antecedência
+  cancela o anterior e agenda outro.
+- **Texto:** escrito na entrega, em pt-BR, com a hora no fuso do salão (research R17).
+  Nunca leva o recado da cliente, dado de outra cliente nem o motivo interno do salão; o
+  e-mail ao salão não leva o nome da cliente (P9).
+- **Sem aviso:** falta marcada, presença confirmada e salão suspenso. O salão não tem lista
+  de avisos no app: vê a agenda ao vivo e recebe e-mail no contato do salão.
+
+**Entrega.** Aviso que já venceu ao nascer é entregue na mesma transação; os outros, pela
+tarefa do minuto. Entregar é: marcar `delivered`, escrever título e texto, mandar o sinal
+`notifications_changed` (o ponto no sino) e criar um envio em `notification_deliveries`
+para cada canal de fora que estiver ligado. A cliente lê só os avisos dela já entregues.
+
+**Canais** (`private.notification_channels`, Q2): a lista do app está sempre ligada. O
+e-mail começa desligado e o dono liga com `private.set_notification_channel('email', true,
+80)` depois do domínio confirmado no Resend (`supabase/README.md`); o teto é de 80 e-mails
+por dia (passou, o envio fica `skipped` com `daily_cap`). WhatsApp e push ficam para a spec
+de notificações. Enquanto isso, a CLI-62 mostra só uma linha com os canais ligados
+(`get_notification_channels`, P8), e a única preferência gravada é a antecedência.
+
+**E-mail pela Edge Function `dispatch-notifications`.** A tarefa do minuto acorda a função
+por `pg_net` só quando há envio pendente, com o endereço e o segredo guardados no Vault
+(`notifications_dispatch_url`, `notifications_dispatch_secret`). A função:
+
+1. aceita só `POST` com o cabeçalho `x-horelia-dispatch-secret` igual a
+   `NOTIFICATIONS_DISPATCH_SECRET` (pelo menos 32 caracteres, comparação em tempo
+   constante; `verify_jwt = false`), corpo validado por `zod`;
+2. pega até 20 envios (no máximo 50) com `claim_notification_deliveries`, que só a
+   `service_role` chama e que lê o endereço na hora: o e-mail confirmado da conta, ou o
+   e-mail de contato do salão (`establishments_private`); sem endereço, `no_address`;
+3. manda pelo Resend com `Idempotency-Key` igual ao id do envio, monta o modelo do tipo
+   (`templates/<kind>.ts`) e, nos e-mails ao salão, o link "Ver na agenda" quando
+   `NEGOCIOS_WEB_URL` existe;
+4. fecha cada envio com `finish_notification_delivery`: `sent`; `failed` com nova tentativa
+   depois de 1, 2, 4, 8 e 16 min e final na sexta (endereço recusado, `resend_4xx`, é final
+   na hora); `skipped` quando o canal não está configurado. Envio preso em `sending` por 15
+   min volta à fila como uma tentativa.
+
+O envio não guarda endereço, texto nem nome; o log da função só leva códigos e ids. Sem os
+segredos, só a lista do app funciona, e nada falha. Sentry nas functions fica para a spec
+de notificações (P11): cada falha fica no `last_error_code` do envio.
+
+**Guarda:** envios apagados em 90 dias; avisos lidos, cancelados e os do salão, 90 dias
+depois; aviso da cliente ainda não lido fica.
+
+### 8.2 Lista de espera (rodada de vagas)
+
+- Uma entrada por cliente, salão e dia, com os períodos e o pedido (`waitlist_entries`).
+- Tudo que pode abrir horário põe uma mensagem na fila `pgmq` `agenda_openings`: bloco que
+  deixa de valer (cancelado, faltou, remarcado, bloqueio ou folga liberados) em cada dia
+  que ele tocava, em todos os salões da profissional, e as mudanças das tabelas da 004
+  (horário, jornada, fechamento retirado, feriado em que o salão passa a abrir,
+  profissional ou serviço de volta, profissional a mais num serviço).
+- A tarefa do minuto lê até 100 mensagens (invisíveis por 60 s, para voltarem se a tarefa
+  cair), junta por salão e dia e avisa, com o mesmo instante, toda entrada para a qual há
+  um início livre que não estava no último aviso. Ninguém fica com a vaga reservada: quem
+  confirmar primeiro fica (FR-041). Vagas juntas em 5 minutos viram um aviso só. As
+  mensagens lidas são apagadas, sem arquivo.
+- Entrada nova num dia que já tem horário livre é avisada na hora (FR-044). Entrada
+  vencida, serviço que saiu ou profissional que saiu nunca recebem aviso.
+- "Quero a vaga" abre o agendamento no dia (`get_waitlist_offer`). Marcar naquele salão e
+  dia dá baixa na entrada (`booked`); quando veio do aviso, o agendamento guarda
+  `waitlist_entry_id`.
+
+### 8.3 Ao vivo (ADR-0029)
+
+Os triggers mandam, por `realtime.send` em canais privados, um sinal só com tipos, ids e
+dias locais, sem dado pessoal. Quem recebe busca de novo pelas funções, que aplicam as
+regras de acesso.
+
+| Tópico | Evento | Quem escuta |
+|---|---|---|
+| `client:<profile_id>` | `appointments_changed`, `waitlist_changed`, `notifications_changed` | a própria conta, não excluída |
+| `agenda:<establishment_id>` | `agenda_changed` (`dates`, `staff_member_ids`) | dona e gerência do salão |
+| `agenda:<establishment_id>:<staff_member_id>` | `agenda_changed` | dona, gerência e a profissional ligada àquele registro |
+
+- Quem pode escutar é decidido por uma política em `realtime.messages`
+  (`private.can_listen_topic`); ninguém da API manda sinal. No painel, Realtime →
+  Settings, "Allow public access" fica desligado.
+- Uma mudança da profissional num salão avisa também a agenda dela nos outros salões.
+- O app espera 300 ms para juntar sinais seguidos, busca de novo só o que está na tela e
+  busca de novo também ao reconectar e ao voltar ao primeiro plano (`HoreliaRealtime`).
+
+### 8.4 Tarefas agendadas da agenda (`pg_cron`)
+
+| Tarefa | Quando (UTC) | O que faz |
+|---|---|---|
+| `agenda-deliver-notifications` | todo minuto | devolve à fila os envios presos, entrega os avisos vencidos e acorda a `dispatch-notifications` se há envio |
+| `agenda-waitlist-openings` | todo minuto | a rodada da lista de espera (8.2) |
+| `agenda-auto-close` | minuto 7 de cada hora | o fechamento automático (Q4) e, nos salões em que são 21h, o aviso do que ficou sem fechar |
+| `agenda-purge-deliveries` | 04:23 | apaga envios e avisos antigos (8.1) e entradas da lista de espera 90 dias depois do dia |
+
+Cada tarefa passa por `private.run_agenda_job`, que pega um `pg_try_advisory_xact_lock`
+próprio e sai se outra execução ainda está rodando. Nos testes, as funções são chamadas
+direto, com `p_now` fixo.
+
+### 8.5 Outros canais e login
+
+- WhatsApp (Meta Cloud API, modelos aprovados com variáveis) e push (FCM) entram com a
+  spec de notificações, como canais novos em `notification_deliveries`. Botões de
+  resposta (Confirmar, Remarcar, Cancelar) chegarão por webhook e virarão RPC.
 - Login não usa SMS nem WhatsApp na primeira versão (ADR-0011). O código de login vai por
   e-mail, com o Resend como SMTP do Supabase Auth.
 - A limpeza fora do banco depois de excluir uma conta (PostHog e, na fase Apple, a
