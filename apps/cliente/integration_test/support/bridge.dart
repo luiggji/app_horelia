@@ -1,0 +1,100 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+/// The address of the end-to-end bridge (`tools/e2e/bridge.dart`) as the
+/// emulator sees the computer. `config/e2e.json` may point elsewhere.
+const String _bridgeUrl = String.fromEnvironment(
+  'E2E_BRIDGE_URL',
+  defaultValue: 'http://10.0.2.2:54399',
+);
+
+/// What the tests ask of the computer that runs the local stack: SQL as
+/// postgres, the access codes that land in Mailpit and the signals of the
+/// paired tests (E24 and E25). Only ever the local stack: the bridge refuses
+/// anything else.
+abstract final class Bridge {
+  static final Uri _base = Uri.parse(_bridgeUrl);
+
+  /// Runs [sql] in one transaction and returns what psql prints (`-t -A`).
+  static Future<String> sql(String sql) async {
+    final response = await http.post(
+      _base.replace(path: '/sql'),
+      headers: {'content-type': 'text/plain; charset=utf-8'},
+      body: sql,
+    );
+    return _decode(response)['output']! as String;
+  }
+
+  /// The rows of a select, as JSON objects (jsonb prints on one line).
+  static Future<List<Map<String, Object?>>> rows(String select) async {
+    final output = await sql(
+      "select coalesce(jsonb_agg(to_jsonb(q)), '[]'::jsonb) from ($select) q",
+    );
+    return (jsonDecode(output) as List).cast<Map<String, Object?>>();
+  }
+
+  /// The single value of a select of one column and one row.
+  static Future<Object?> value(String select) async {
+    final found = await rows(select);
+    if (found.isEmpty) return null;
+    return found.single.values.single;
+  }
+
+  /// How many e-mails Mailpit holds for [email].
+  static Future<int> mailCount(String email) async {
+    final response = await http.get(
+      _base.replace(path: '/mail/count', queryParameters: {'to': email}),
+    );
+    return _decode(response)['count']! as int;
+  }
+
+  /// The code of the newest e-mail to [email], waiting until there are at
+  /// least [count] of them.
+  static Future<String> code(String email, {required int count}) async {
+    final response = await http.get(
+      _base.replace(
+        path: '/mail/code',
+        queryParameters: {'to': email, 'count': '$count', 'timeout': '60'},
+      ),
+    );
+    return _decode(response)['code']! as String;
+  }
+
+  /// Tells the other side of a paired test that [name] happened.
+  static Future<void> signal(String name, [Object? payload]) async {
+    final response = await http.post(
+      _base.replace(path: '/signal/$name'),
+      headers: {'content-type': 'text/plain; charset=utf-8'},
+      body: payload == null ? '' : jsonEncode(payload),
+    );
+    _decode(response);
+  }
+
+  /// Waits for the other side of a paired test to send [name].
+  static Future<Object?> waitSignal(
+    String name, {
+    Duration timeout = const Duration(minutes: 10),
+  }) async {
+    final response = await http
+        .get(
+          _base.replace(
+            path: '/signal/$name',
+            queryParameters: {'timeout': '${timeout.inSeconds}'},
+          ),
+        )
+        .timeout(timeout + const Duration(seconds: 30));
+    return _decode(response)['payload'];
+  }
+
+  static Map<String, Object?> _decode(http.Response response) {
+    final body = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      throw StateError('bridge ${response.statusCode}: $body');
+    }
+    return body as Map<String, Object?>;
+  }
+}
+
+/// Quotes [value] as an SQL literal.
+String sqlText(String value) => "'${value.replaceAll("'", "''")}'";

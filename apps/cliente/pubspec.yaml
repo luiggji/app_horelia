@@ -60,3 +60,12 @@ flutter:
     # Fotos de demonstração (spec 002). Ficam fora das lojas pela checagem do release
     # (tools/quality/check_no_demo.sh, research R4).
     - assets/demo/
+
+# End-to-end tests (Patrol, ADR-0026): the dev flavor on the Android emulator,
+# against the local Supabase stack. How to run: integration_test/README.md.
+patrol:
+  app_name: Horélia Dev
+  test_directory: integration_test
+  flavor: dev
+  android:
+    package_name: br.com.horelia.cliente.dev

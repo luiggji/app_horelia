@@ -25,6 +25,15 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // End-to-end tests with Patrol (ADR-0026): each test runs in its own
+        // process with the app data cleared, as if just installed.
+        testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
+    }
+
+    testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
     // One app per environment, side by side on the same phone (ADR-0020).
@@ -67,4 +76,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Runs each Patrol test in a fresh process (see testOptions above).
+    androidTestUtil("androidx.test:orchestrator:1.5.1")
 }

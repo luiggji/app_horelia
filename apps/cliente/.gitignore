@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Patrol (end-to-end tests): generated bundle and local dart-defines.
+/integration_test/test_bundle.dart
+.patrol.env
