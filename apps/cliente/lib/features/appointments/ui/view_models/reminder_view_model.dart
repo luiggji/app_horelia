@@ -3,8 +3,8 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_state.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
-import 'package:horelia_cliente/features/push/domain/use_cases/get_active_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/push/domain/use_cases/get_active_channels.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// When the client is reminded of an appointment (CLI-46).
