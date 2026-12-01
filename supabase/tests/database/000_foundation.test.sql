@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(37);
+select plan(38);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -347,6 +347,20 @@ select is_empty(
        and p.proname in ('register_push_device', 'unregister_push_device', 'forget_push_device', 'purge_stale_push_devices')
        and not (p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false)) $$,
   'the device functions are security definer with an empty search_path'
+);
+
+-- Spec 006, M2: the preference functions are for signed-in people only
+-- (security review, finding 5).
+select ok(
+  has_function_privilege('authenticated', 'public.get_notification_preferences()', 'execute')
+    and has_function_privilege('authenticated', 'public.set_notification_preference(text, boolean)', 'execute')
+    and not has_function_privilege('anon', 'public.get_notification_preferences()', 'execute')
+    and not has_function_privilege('anon', 'public.set_notification_preference(text, boolean)', 'execute')
+    and not has_function_privilege('service_role', 'public.get_notification_preferences()', 'execute')
+    and not has_function_privilege('service_role', 'public.set_notification_preference(text, boolean)', 'execute')
+    and not has_function_privilege('authenticated', 'private.notification_preferences_of(uuid)', 'execute')
+    and not has_function_privilege('anon', 'private.notification_preferences_of(uuid)', 'execute'),
+  'the preference functions are granted to authenticated only, the helper to nobody'
 );
 
 select * from finish();
