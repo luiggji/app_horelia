@@ -110,7 +110,7 @@ insert into public.establishment_holiday_openings (establishment_id, holiday_id)
 select '128a0000-0000-4000-8000-00000000000a', h.id from public.holidays h;
 create temp table n on commit drop as
 select tests.add_appointment('12800000-0000-4000-8000-000000000003', tests.ref('128a0000-0000-4000-8000-00000000000a', 'ana'),
-  tests.at(tests.agenda_day(1), '15:00'), null, null, 'confirmed', 'Tenho alergia a tinta') as id;
+  tests.at(tests.agenda_day(1), '15:00'), null, null, 'confirmed', 'RECADO_ISCA_7f3a') as id;
 create function pg_temp.kinds(p_id uuid) returns text[] language sql as $$
   select array_agg(x.kind::text || ':' || x.status::text order by x.kind::text, x.status::text)
   from public.notifications x where x.appointment_id = p_id $$;
@@ -133,7 +133,7 @@ select is(
 );
 select is(
   (select count(*)::int from public.notifications
-   where appointment_id = (select id from n) and (payload::text || coalesce(body, '')) like '%alergia%'),
+   where appointment_id = (select id from n) and (payload::text || coalesce(body, '')) like '%RECADO_ISCA_7f3a%'),
   0,
   'no notice carries the note of the client (FR-049)'
 );

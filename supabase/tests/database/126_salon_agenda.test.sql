@@ -46,7 +46,7 @@ grant execute on all functions in schema pg_temp to authenticated;
 -- The day: Maria with Ana at 10h (with a note), Juliana at 14h; Ana busy in
 -- Espaço Dália at 16h; a block of Bianca at 9h.
 insert into t values
-  ('ap_ana', tests.add_appointment(pg_temp.v('maria')::uuid, pg_temp.id('ana'), pg_temp.at('10:00'), null, null, 'confirmed', 'Tenho alergia')::text),
+  ('ap_ana', tests.add_appointment(pg_temp.v('maria')::uuid, pg_temp.id('ana'), pg_temp.at('10:00'), null, null, 'confirmed', 'RECADO_ISCA_7f3a')::text),
   ('ap_jul', tests.add_appointment(pg_temp.v('maria')::uuid, pg_temp.id('juliana'), pg_temp.at('14:00'))::text);
 select tests.add_busy(pg_temp.id('ana', 'b'), pg_temp.at('16:00'), pg_temp.at('17:00'));
 insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, note)
@@ -63,7 +63,7 @@ select is(
 select results_eq(
   $$ select e -> 'client' ->> 'name', e -> 'client' ->> 'whatsapp_e164', e ->> 'note'
      from pg_temp.entries(pg_temp.agenda('manager'), 'appointment') as e where e ->> 'staff_member_id' = pg_temp.id('ana')::text $$,
-  $$ values ('Maria Souza', '+5543990000061', 'Tenho alergia') $$,
+  $$ values ('Maria Souza', '+5543990000061', 'RECADO_ISCA_7f3a') $$,
   'the manager sees the name and WhatsApp of the client and her note'
 );
 select is(
