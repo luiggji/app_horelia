@@ -123,10 +123,10 @@ return done(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String reason,  AppFailure? failure)?  editing,TResult Function( String reason)?  sending,TResult Function()?  done,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String reason,  AppFailure? failure,  CancelRefusal? refusal,  SalonAppointment? current)?  editing,TResult Function( String reason)?  sending,TResult Function()?  done,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CancelEditing() when editing != null:
-return editing(_that.reason,_that.failure);case CancelSending() when sending != null:
+return editing(_that.reason,_that.failure,_that.refusal,_that.current);case CancelSending() when sending != null:
 return sending(_that.reason);case CancelDone() when done != null:
 return done();case _:
   return orElse();
@@ -146,10 +146,10 @@ return done();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String reason,  AppFailure? failure)  editing,required TResult Function( String reason)  sending,required TResult Function()  done,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String reason,  AppFailure? failure,  CancelRefusal? refusal,  SalonAppointment? current)  editing,required TResult Function( String reason)  sending,required TResult Function()  done,}) {final _that = this;
 switch (_that) {
 case CancelEditing():
-return editing(_that.reason,_that.failure);case CancelSending():
+return editing(_that.reason,_that.failure,_that.refusal,_that.current);case CancelSending():
 return sending(_that.reason);case CancelDone():
 return done();}
 }
@@ -165,10 +165,10 @@ return done();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String reason,  AppFailure? failure)?  editing,TResult? Function( String reason)?  sending,TResult? Function()?  done,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String reason,  AppFailure? failure,  CancelRefusal? refusal,  SalonAppointment? current)?  editing,TResult? Function( String reason)?  sending,TResult? Function()?  done,}) {final _that = this;
 switch (_that) {
 case CancelEditing() when editing != null:
-return editing(_that.reason,_that.failure);case CancelSending() when sending != null:
+return editing(_that.reason,_that.failure,_that.refusal,_that.current);case CancelSending() when sending != null:
 return sending(_that.reason);case CancelDone() when done != null:
 return done();case _:
   return null;
@@ -182,11 +182,13 @@ return done();case _:
 
 
 class CancelEditing implements CancelBySalonState {
-  const CancelEditing({this.reason = '', this.failure});
+  const CancelEditing({this.reason = '', this.failure, this.refusal, this.current});
   
 
 @JsonKey() final  String reason;
  final  AppFailure? failure;
+ final  CancelRefusal? refusal;
+ final  SalonAppointment? current;
 
 /// Create a copy of CancelBySalonState
 /// with the given fields replaced by the non-null parameter values.
@@ -198,18 +200,18 @@ $CancelEditingCopyWith<CancelEditing> get copyWith => _$CancelEditingCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is CancelEditing&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CancelEditing&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.refusal, refusal) || other.refusal == refusal)&&(identical(other.current, current) || other.current == current));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,reason,failure);
+    return Object.hash(runtimeType,reason,failure,refusal,current);
 }
 
 @override
 String toString() {
-    return 'CancelBySalonState.editing(reason: $reason, failure: $failure)';
+    return 'CancelBySalonState.editing(reason: $reason, failure: $failure, refusal: $refusal, current: $current)';
 }
 
 
@@ -220,7 +222,7 @@ abstract mixin class $CancelEditingCopyWith<$Res> implements $CancelBySalonState
   factory $CancelEditingCopyWith(CancelEditing value, $Res Function(CancelEditing) _then) = _$CancelEditingCopyWithImpl;
 @useResult
 $Res call({
- String reason, AppFailure? failure
+ String reason, AppFailure? failure, CancelRefusal? refusal, SalonAppointment? current
 });
 
 
@@ -237,11 +239,13 @@ class _$CancelEditingCopyWithImpl<$Res>
 
 /// Create a copy of CancelBySalonState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? reason = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? reason = null,Object? failure = freezed,Object? refusal = freezed,Object? current = freezed,}) {
   return _then(CancelEditing(
 reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as String,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as AppFailure?,
+as AppFailure?,refusal: freezed == refusal ? _self.refusal : refusal // ignore: cast_nullable_to_non_nullable
+as CancelRefusal?,current: freezed == current ? _self.current : current // ignore: cast_nullable_to_non_nullable
+as SalonAppointment?,
   ));
 }
 

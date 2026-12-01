@@ -67,12 +67,35 @@ class CancelBySalonViewModel extends Cubit<CancelBySalonState> {
         properties: {'failure': failureEventName(failure)},
       ),
     });
-    emit(switch (result) {
-      Success() => const CancelBySalonState.done(),
-      Failure(:final failure) => CancelBySalonState.editing(
+    switch (result) {
+      case Success():
+        emit(const CancelBySalonState.done());
+      case Failure(:final ConflictFailure failure)
+          when failure.code == SalonConflictCodes.invalidAppointmentStatus:
+        // Two real causes: it started, or someone cancelled it first. Still
+        // locked, the appointment is read again to tell which.
+        final explained = await _explain(typed, failure);
+        if (isClosed) return;
+        emit(explained);
+      case Failure(:final failure):
+        emit(CancelBySalonState.editing(reason: typed, failure: failure));
+    }
+  }
+
+  /// The refusal [failure] with the appointment as it is now; when it cannot
+  /// be read, the refusal alone, as before.
+  Future<CancelBySalonState> _explain(String typed, AppFailure failure) async {
+    final current = await _repository.appointment(appointmentId);
+    return switch (current) {
+      Success(:final value) => CancelBySalonState.editing(
         reason: typed,
         failure: failure,
+        refusal: value.status.isCancelled
+            ? CancelRefusal.alreadyCancelled
+            : CancelRefusal.alreadyStarted,
+        current: value,
       ),
-    });
+      Failure() => CancelBySalonState.editing(reason: typed, failure: failure),
+    };
   }
 }
