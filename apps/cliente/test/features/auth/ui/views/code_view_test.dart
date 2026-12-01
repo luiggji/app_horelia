@@ -114,7 +114,12 @@ void main() {
     expect(find.textContaining('1:05', findRichText: true), findsOneWidget);
   });
 
-  for (final (needsProfile, route) in [(true, 'sign-up'), (false, 'home')]) {
+  // An account that already exists goes by the offer of notifications,
+  // which moves on by itself when it should not show (spec 006, P1).
+  for (final (needsProfile, route) in [
+    (true, 'sign-up'),
+    (false, 'notifications'),
+  ]) {
     testWidgets('a right code goes to $route', (tester) async {
       whenListen(
         viewModel,

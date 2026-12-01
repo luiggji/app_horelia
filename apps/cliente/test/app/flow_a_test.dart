@@ -122,6 +122,9 @@ void main() {
 
     await tapText(tester, l10n.locationAllow);
     await settle(tester);
+    // The offer of notifications checks first whether it should show
+    // (spec 006, FR-013).
+    await settle(tester);
     expect(find.text(l10n.notificationsTitle), findsOneWidget);
 
     await tapText(tester, l10n.notNow);
