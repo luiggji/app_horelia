@@ -1,9 +1,9 @@
 {
     "items": [
         {
-            "id": "f5832ba3-1628-48b8-8c7e-01fea9cbc9f4",
-            "ends_at": "2026-12-02T13:00:00+00:00",
-            "starts_at": "2026-12-02T12:00:00+00:00",
+            "id": "2caa9ec1-3551-42df-a153-e3e12edf21d3",
+            "ends_at": "2026-12-08T13:00:00+00:00",
+            "starts_at": "2026-12-08T12:00:00+00:00",
             "addon_names": [
             ],
             "service_name": "Corte feminino",
@@ -21,7 +21,7 @@
     },
     "history": [
         {
-            "at": "2026-11-26T20:36:20.431228+00:00",
+            "at": "2026-12-01T20:57:55.775631+00:00",
             "late": false,
             "action": "appointment.booked",
             "reason": null,
@@ -31,7 +31,7 @@
             "from_status": null
         },
         {
-            "at": "2026-11-26T20:36:21.378925+00:00",
+            "at": "2026-12-01T20:57:56.710096+00:00",
             "late": false,
             "action": "appointment.reminder_changed",
             "reason": null,
@@ -41,7 +41,7 @@
             "from_status": null
         },
         {
-            "at": "2026-11-26T20:36:21.378925+00:00",
+            "at": "2026-12-01T20:57:56.710096+00:00",
             "late": false,
             "action": "appointment.rescheduled",
             "reason": null,
@@ -51,7 +51,7 @@
             "from_status": "confirmed"
         },
         {
-            "at": "2026-11-26T20:36:21.378925+00:00",
+            "at": "2026-12-01T20:57:56.710096+00:00",
             "late": false,
             "action": "appointment.cancelled_by_client",
             "reason": null,
@@ -62,7 +62,7 @@
         }
     ],
     "appointment": {
-        "id": "1097d3be-41cc-4378-8f4a-cd99e1e626d4",
+        "id": "1771686d-bb98-4470-af9e-7d1c320ed35d",
         "note": "Recado de teste",
         "flags": [
         ],
@@ -71,9 +71,9 @@
             "whatsapp_e164": "+5543900000099"
         },
         "status": "cancelled_by_client",
-        "ends_at": "2026-12-02T13:00:00+00:00",
+        "ends_at": "2026-12-08T13:00:00+00:00",
         "timezone": "America/Sao_Paulo",
-        "starts_at": "2026-12-02T12:00:00+00:00",
+        "starts_at": "2026-12-08T12:00:00+00:00",
         "attendance": "not_requested",
         "client_reason": "changed_mind",
         "establishment_id": "5eed0000-0000-4000-8000-0000000000e1"

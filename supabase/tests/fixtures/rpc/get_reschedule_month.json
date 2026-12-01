@@ -2,7 +2,7 @@
     "days": [
         {
             "date": "2026-12-01",
-            "level": "available"
+            "level": "full"
         },
         {
             "date": "2026-12-02",
@@ -127,8 +127,8 @@
     ],
     "year": 2026,
     "month": 12,
-    "today": "2026-11-26",
+    "today": "2026-12-01",
     "has_next": true,
     "timezone": "America/Sao_Paulo",
-    "has_previous": true
+    "has_previous": false
 }

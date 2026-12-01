@@ -10,5 +10,34 @@
         }
     ],
     "places_with_slot_today": [
+        {
+            "id": "5eed0000-0000-4000-8000-0000000000e1",
+            "city": "Santo Antônio da Platina",
+            "kind": "studio",
+            "name": "Studio Bela Flor",
+            "slug": "teste-studio-bela-flor",
+            "cover": null,
+            "state": "PR",
+            "rating": null,
+            "district": "Centro",
+            "initials": "SF",
+            "latitude": -23.293,
+            "timezone": "America/Sao_Paulo",
+            "longitude": -50.0795,
+            "niche_codes": [
+                "cabelo",
+                "unhas"
+            ],
+            "niche_names": [
+                "Cabelo",
+                "Unhas"
+            ],
+            "accent_color": "#B63B64",
+            "review_count": 0,
+            "goes_to_client": false,
+            "next_free_slot": "2026-12-01T21:00:00+00:00",
+            "distance_meters": null,
+            "min_price_cents": 4000
+        }
     ]
 }

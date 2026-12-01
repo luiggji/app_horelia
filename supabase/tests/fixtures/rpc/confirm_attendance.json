@@ -1,5 +1,5 @@
 {
-    "id": "101e0806-fe75-4fa8-85db-0b84e9efb28d",
+    "id": "2c22982f-8279-4192-8148-04ad5b0e74f5",
     "note": "Recado de teste",
     "place": {
         "id": "5eed0000-0000-4000-8000-0000000000e1",
@@ -13,11 +13,11 @@
         "accepts_bookings": true
     },
     "rating": null,
-    "ends_at": "2026-11-27T14:00:00+00:00",
+    "ends_at": "2026-12-02T14:00:00+00:00",
     "services": [
         {
             "name": "Corte feminino",
-            "starts_at": "2026-11-27T13:00:00+00:00",
+            "starts_at": "2026-12-02T13:00:00+00:00",
             "image_path": null,
             "price_mode": "fixed",
             "addon_names": [
@@ -30,11 +30,11 @@
         }
     ],
     "timezone": "America/Sao_Paulo",
-    "starts_at": "2026-11-27T13:00:00+00:00",
+    "starts_at": "2026-12-02T13:00:00+00:00",
     "total_cents": 9000,
     "reminder_lead": "hours_24",
     "display_status": "attendance_confirmed",
-    "free_cancel_until": "2026-11-26T13:00:00+00:00",
+    "free_cancel_until": "2026-12-01T13:00:00+00:00",
     "cancel_notice_hours": 24,
     "attendance_requested": false,
     "late_reschedule_available": true

@@ -1,50 +1,50 @@
 [
     {
-        "id": "645e765b-0315-4f59-8319-38a8f0d14549",
-        "body": "Corte feminino com Marina no Studio Bela Flor, quinta-feira, 3 de dezembro, às 09:00.",
+        "id": "e32ec587-05c2-4398-bb1e-a60c09c3f33c",
+        "body": "Corte feminino com Marina no Studio Bela Flor, quarta-feira, 9 de dezembro, às 09:00.",
         "kind": "appointment_confirmed",
         "read": false,
         "title": "Horário confirmado",
         "timezone": "America/Sao_Paulo",
         "has_offer": false,
         "place_slug": "teste-studio-bela-flor",
-        "delivered_at": "2026-11-26T20:36:21.378925+00:00",
-        "appointment_id": "87bbebd1-e148-4b25-9f8d-58006872c2ea"
+        "delivered_at": "2026-12-01T20:57:56.710096+00:00",
+        "appointment_id": "8479c597-c9a3-45d5-ac9d-ff01c29b9bfa"
     },
     {
-        "id": "2c96378b-0396-46c7-bc83-516c68dd04a0",
-        "body": "Corte feminino com Marina no Studio Bela Flor, terça-feira, 1 de dezembro, às 10:00.",
+        "id": "7488ab10-d290-4531-ba9d-c226b77be8f4",
+        "body": "Corte feminino com Marina no Studio Bela Flor, quarta-feira, 2 de dezembro, às 10:00.",
         "kind": "appointment_confirmed",
         "read": false,
         "title": "Horário confirmado",
         "timezone": "America/Sao_Paulo",
         "has_offer": false,
         "place_slug": "teste-studio-bela-flor",
-        "delivered_at": "2026-11-26T20:36:20.431228+00:00",
-        "appointment_id": "1097d3be-41cc-4378-8f4a-cd99e1e626d4"
+        "delivered_at": "2026-12-01T20:57:55.775631+00:00",
+        "appointment_id": "2c22982f-8279-4192-8148-04ad5b0e74f5"
     },
     {
-        "id": "48a1dbf4-0f79-4ce9-b5dc-8af895f12466",
-        "body": "Corte feminino com Marina no Studio Bela Flor, sexta-feira, 27 de novembro, às 10:00.",
-        "kind": "appointment_confirmed",
-        "read": false,
-        "title": "Horário confirmado",
-        "timezone": "America/Sao_Paulo",
-        "has_offer": false,
-        "place_slug": "teste-studio-bela-flor",
-        "delivered_at": "2026-11-26T20:36:20.431228+00:00",
-        "appointment_id": "101e0806-fe75-4fa8-85db-0b84e9efb28d"
-    },
-    {
-        "id": "c3bd15ef-8cd3-44cc-9598-f94ea7fc31c4",
-        "body": "Abriu uma vaga no Studio Bela Flor, segunda-feira, 30 de novembro, tarde. Quem confirmar primeiro fica com ela.",
+        "id": "c0b42c5f-fe3a-4555-a7aa-04ed2b1a5400",
+        "body": "Abriu uma vaga no Studio Bela Flor, sexta-feira, 4 de dezembro, tarde. Quem confirmar primeiro fica com ela.",
         "kind": "waitlist_opening",
         "read": false,
         "title": "Abriu uma vaga",
         "timezone": "America/Sao_Paulo",
         "has_offer": true,
         "place_slug": "teste-studio-bela-flor",
-        "delivered_at": "2026-11-26T20:36:20.431228+00:00",
+        "delivered_at": "2026-12-01T20:57:55.775631+00:00",
         "appointment_id": null
+    },
+    {
+        "id": "e454abe9-920a-429d-9e79-3307ef489f69",
+        "body": "Corte feminino com Marina no Studio Bela Flor, segunda-feira, 7 de dezembro, às 10:00.",
+        "kind": "appointment_confirmed",
+        "read": false,
+        "title": "Horário confirmado",
+        "timezone": "America/Sao_Paulo",
+        "has_offer": false,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-12-01T20:57:55.775631+00:00",
+        "appointment_id": "1771686d-bb98-4470-af9e-7d1c320ed35d"
     }
 ]

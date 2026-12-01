@@ -1,10 +1,10 @@
 {
-    "booked": 1,
+    "booked": 3,
     "no_show": 0,
     "completed": 0,
     "no_show_rate": null,
     "cancelled_late": 0,
     "late_cancel_rate": 0.0000,
-    "cancelled_by_client": 0,
+    "cancelled_by_client": 1,
     "cancelled_by_establishment": 0
 }
