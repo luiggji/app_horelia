@@ -288,6 +288,51 @@ void main() {
         ),
       ],
     );
+    blocTest<SalonAppointmentViewModel, SalonAppointmentState>(
+      'someone of the salon acting first while it closes: the signal waits '
+      'for the answer, the refusal says why, and the next signal reads the '
+      'detail again (T142)',
+      setUp: () {
+        var call = 0;
+        when(() => repository.appointment(apptId)).thenAnswer(
+          (_) async => Success(call++ == 0 ? appointment : cancelled),
+        );
+      },
+      build: build,
+      act: (vm) async {
+        final answer = Completer<Result<void>>();
+        when(() => repository.close(apptId, any()))
+            .thenAnswer((_) => answer.future);
+        await vm.load();
+        final closing = vm.finish(CloseOutcome.completed);
+        signals.add(null);
+        await Future<void>.delayed(Duration.zero);
+        answer.complete(
+          const Failure(
+            ConflictFailure(code: SalonConflictCodes.invalidAppointmentStatus),
+          ),
+        );
+        expect(await closing, isFalse);
+        signals.add(null);
+        await Future<void>.delayed(Duration.zero);
+      },
+      expect: () => [
+        const SalonAppointmentState.loading(),
+        SalonAppointmentState.success(appointment: appointment),
+        SalonAppointmentState.success(
+          appointment: appointment,
+          closing: CloseOutcome.completed,
+        ),
+        SalonAppointmentState.success(
+          appointment: appointment,
+          closeFailure: const ConflictFailure(
+            code: SalonConflictCodes.invalidAppointmentStatus,
+          ),
+        ),
+        SalonAppointmentState.success(appointment: cancelled),
+      ],
+      verify: (_) => verify(() => repository.appointment(apptId)).called(2),
+    );
   });
 
   group('CancelBySalonViewModel', () {
@@ -327,6 +372,35 @@ void main() {
       ],
       verify: (_) =>
           verify(() => repository.cancelBySalon(apptId, 'Saiu cedo')).called(1),
+    );
+
+    blocTest<CancelBySalonViewModel, CancelBySalonState>(
+      'refused because someone of the salon acted first, it keeps the '
+      'reason and lets her try again (T142)',
+      setUp: () => when(() => repository.cancelBySalon(apptId, 'Saiu cedo'))
+          .thenAnswer(
+            (_) async => const Failure(
+              ConflictFailure(
+                code: SalonConflictCodes.invalidAppointmentStatus,
+              ),
+            ),
+          ),
+      build: build,
+      act: (vm) async {
+        vm.edit('Saiu cedo');
+        await vm.submit();
+        expect(vm.canSend, isTrue);
+      },
+      expect: () => const [
+        CancelBySalonState.editing(reason: 'Saiu cedo'),
+        CancelBySalonState.sending(reason: 'Saiu cedo'),
+        CancelBySalonState.editing(
+          reason: 'Saiu cedo',
+          failure: ConflictFailure(
+            code: SalonConflictCodes.invalidAppointmentStatus,
+          ),
+        ),
+      ],
     );
 
     blocTest<CancelBySalonViewModel, CancelBySalonState>(

@@ -103,6 +103,27 @@ String salonFailureLine(AppLocalizations l10n, AppFailure failure) =>
       _ => failureLine(l10n, failure),
     };
 
+/// While an action is on its way, back, the scrim and dragging the phone
+/// sheet down do not close the panel until it answers (rule 13). The sheet's
+/// own drag closes it without asking PopScope, so a drag that starts on it is
+/// taken here.
+class _HoldWhileSending extends StatelessWidget {
+  const _HoldWhileSending({required this.sending, required this.child});
+
+  final bool sending;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !sending,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragStart: sending ? (_) {} : null,
+      child: child,
+    ),
+  );
+}
+
 /// The panel of [panel], in the side panel ([wide]) or in a phone sheet.
 class AgendaPanelView extends StatelessWidget {
   const AgendaPanelView({
@@ -856,8 +877,8 @@ class _ConfirmClosePanel extends StatelessWidget {
     final colors = HoreliaColors.of(context);
     final noShow = outcome == CloseOutcome.noShow;
     final sending = state.closing != null;
-    return PopScope(
-      canPop: !sending,
+    return _HoldWhileSending(
+      sending: sending,
       child: HSidePanel(
         title: noShow ? l10n.noShowTitle : l10n.completeTitle,
         closeLabel: l10n.back,
@@ -963,8 +984,8 @@ class _CancelPanelState extends State<_CancelPanel> {
                 : null,
         };
         final otherFailure = fieldError == null ? failure : null;
-        return PopScope(
-          canPop: !sending,
+        return _HoldWhileSending(
+          sending: sending,
           child: HSidePanel(
             title: l10n.cancelTitle,
             closeLabel: l10n.back,
@@ -1105,8 +1126,8 @@ class _BlockPanelState extends State<_BlockPanel> {
         final endError = form.endMinute <= form.startMinute
             ? l10n.blockEndBeforeStart
             : null;
-        return PopScope(
-          canPop: !sending,
+        return _HoldWhileSending(
+          sending: sending,
           child: HSidePanel(
             title: l10n.blockTitle,
             closeLabel: l10n.detailClose,
@@ -1436,8 +1457,8 @@ class _BlockDetailPanel extends StatelessWidget {
           ReleaseIdle(:final failure) => failure,
           _ => null,
         };
-        return PopScope(
-          canPop: !sending,
+        return _HoldWhileSending(
+          sending: sending,
           child: HSidePanel(
             title: l10n.blockDetailTitle,
             closeLabel: l10n.detailClose,

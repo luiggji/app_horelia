@@ -68,32 +68,42 @@ class _EstablishmentsBody extends StatelessWidget {
           ),
           EstablishmentsSuccess() => _List(state: state),
         };
-        return Scaffold(
-          backgroundColor: colors.offWhite,
-          body: SafeArea(
-            child: Column(
-              children: [
-                NegociosTopBar(
-                  compact: !wide,
-                  trailing: _SignOutButton(label: l10n.signOut),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      HoreliaSpacing.s16,
-                      wide ? 48 : HoreliaSpacing.s24,
-                      HoreliaSpacing.s16,
-                      HoreliaSpacing.bottomAction(context),
+        // Accepting an invitation: back and leaving the account wait for
+        // the answer (rule 13).
+        final accepting =
+            state is EstablishmentsSuccess && state.accepting != null;
+        return PopScope(
+          canPop: !accepting,
+          child: Scaffold(
+            backgroundColor: colors.offWhite,
+            body: SafeArea(
+              child: Column(
+                children: [
+                  NegociosTopBar(
+                    compact: !wide,
+                    trailing: _SignOutButton(
+                      label: l10n.signOut,
+                      enabled: !accepting,
                     ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 600),
-                        child: body,
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        HoreliaSpacing.s16,
+                        wide ? 48 : HoreliaSpacing.s24,
+                        HoreliaSpacing.s16,
+                        HoreliaSpacing.bottomAction(context),
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 600),
+                          child: body,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -103,15 +113,18 @@ class _EstablishmentsBody extends StatelessWidget {
 }
 
 class _SignOutButton extends StatelessWidget {
-  const _SignOutButton({required this.label});
+  const _SignOutButton({required this.label, required this.enabled});
 
   final String label;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) => HLink(
     label: label,
     icon: HoreliaIcons.signOut,
-    onPressed: () => context.read<AccountViewModel>().signOut(),
+    onPressed: enabled
+        ? () => context.read<AccountViewModel>().signOut()
+        : null,
   );
 }
 
