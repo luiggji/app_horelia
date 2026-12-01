@@ -439,6 +439,42 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
+-- The reaper of spec 005, recreated with the same body only to correct its
+-- comment (security review, finding 6): deliveries left in 'sending' (the
+-- function died between the claim and the finish) go back to the queue
+-- after 15 minutes, as one attempt; on the sixth attempt they end as
+-- failed. The e-mail is not sent twice (Resend takes the delivery id as the
+-- idempotency key), but Firebase has no such key: a push that did go out
+-- before the function died goes out again. The phone shows it with the
+-- identity of the notice, so it replaces the first one instead of adding a
+-- second (research R7, R18).
+-- ---------------------------------------------------------------------------
+
+create or replace function private.reap_stuck_deliveries(p_now timestamptz default now())
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count int;
+begin
+  update public.notification_deliveries d
+  set attempts = d.attempts + 1,
+    last_error_code = 'stuck_sending',
+    status = case when d.attempts + 1 >= 6 then 'failed'::public.delivery_status else 'queued'::public.delivery_status end,
+    next_attempt_at = p_now
+  where d.status = 'sending' and d.updated_at < p_now - interval '15 minutes';
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
+comment on function private.reap_stuck_deliveries(timestamptz) is
+  'Sends deliveries stuck in sending for 15 minutes back to the queue. Idempotent for e-mail only: '
+  'a push may go out twice (Firebase has no idempotency key); the phone replaces it by the notice id.';
+
+-- ---------------------------------------------------------------------------
 -- Grants (contracts/policies.md)
 -- ---------------------------------------------------------------------------
 
@@ -449,6 +485,7 @@ revoke execute on function private.deliver_notification(uuid, timestamptz) from 
 revoke execute on function private.delivery_skip_reason(public.notifications, public.delivery_channel, timestamptz)
   from public, anon, authenticated, service_role;
 revoke execute on function private.push_quiet_until(public.notifications, timestamptz) from public, anon, authenticated, service_role;
+revoke execute on function private.reap_stuck_deliveries(timestamptz) from public, anon, authenticated, service_role;
 revoke execute on function private.claim_notification_deliveries_at(int, timestamptz) from public, anon, authenticated, service_role;
 revoke execute on function public.claim_notification_deliveries(int) from public, anon, authenticated;
 revoke execute on function public.finish_notification_delivery(uuid, text, text, text) from public, anon, authenticated;
