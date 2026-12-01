@@ -4,9 +4,9 @@
 
 **Created**: 01/12/2026
 
-**Status**: Rascunho para o dono. A spec está escrita com a recomendação de cada pergunta
-aberta (no fim, em [Perguntas para o dono](#perguntas-para-o-dono)); o dono responde "como
-recomendado" ou troca a opção antes do `/speckit-plan`.
+**Status**: aprovada pelo dono em 01/12/2026, com a recomendação de cada uma das 8
+perguntas (todas na opção A, `docs/product/decisions.md`, 6.5). O registro das respostas está
+no fim, em [Respostas do dono](#respostas-do-dono-01122026).
 
 **Input**: User description: "Spec 007: favoritos e avaliações (EP-08). Favoritar de verdade,
 guardado na conta e igual em todos os aparelhos. Avaliar só depois de um atendimento
@@ -72,7 +72,7 @@ Esta spec acrescenta:
 |---|---|---|
 | 004 (catálogo e equipe) | o perfil do lugar, os cartões, a busca e os pesos da relevância; as regras de foto (formato, tamanho, autorização, tirar do ar) | ligar `isFavorite`, `rating` e `reviewCount`; a nota entrar nos pesos e no filtro; as fotos da avaliação seguirem as mesmas regras |
 | 005 (agenda e agendamento) | a situação "concluído" e a correção para "faltou" em 7 dias; o histórico do agendamento; a fila de avisos | quem pode avaliar e quando; o que acontece com a avaliação quando o salão corrige para "faltou"; o aviso "Como foi?" |
-| 006 (push e preferências) | o push no Android e as chaves da CLI-62 | se o aviso "Como foi?" vai também para o celular, e a chave dele (pergunta 1) |
+| 006 (push e preferências) | o push no Android e as chaves da CLI-62 | o aviso "Como foi?" também no celular e a chave "Como foi o atendimento" na CLI-62 (resposta 1) |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -180,7 +180,7 @@ cancelado, com falta e de outra cliente, e conferir cada recusa.
 3. **Dado** a nota escolhida, **Então** os destaques ("Atendimento", "Pontualidade",
    "Resultado", "Ambiente", "Preço justo"), o texto e as fotos são opcionais, e ela pode
    marcar quantos destaques quiser.
-4. **Dado** que ela envia, **Então** a avaliação é publicada (pergunta 3), o cartão em
+4. **Dado** que ela envia, **Então** a avaliação é publicada (resposta 3), o cartão em
    Anteriores mostra "Você avaliou" com a nota, a nota do salão é recalculada e a avaliação
    aparece no topo da aba Avaliações do salão.
 5. **Dado** "Enviar avaliação" em andamento, **Então** o botão mostra o anel de
@@ -195,11 +195,11 @@ cancelado, com falta e de outra cliente, e conferir cada recusa.
    a tela mostra "Não encontramos este atendimento" com saída para Agendamentos, sem mostrar
    nada dele (regra 15).
 9. **Dado** um atendimento já avaliado, **Quando** o link de avaliar é aberto, **Então** a
-   tela mostra a avaliação dela, com "Apagar avaliação" (pergunta 2).
+   tela mostra a avaliação dela, com "Apagar avaliação" (resposta 2).
 10. **Dado** que a Lívia já avaliou o Studio Bela Flor em outubro, **Quando** ela avalia a
     visita de dezembro, **Então** a avaliação nova substitui a de outubro na lista e na nota
-    (pergunta 2).
-11. **Dado** um atendimento concluído há mais de 30 dias (pergunta 1),
+    (resposta 2).
+11. **Dado** um atendimento concluído há mais de 30 dias (resposta 1),
     **Então** o cartão não mostra mais "Avaliar", e o link mostra "O prazo para avaliar este
     atendimento terminou".
 12. **Dado** que o salão corrige o atendimento para "faltou" dentro dos 7 dias (spec 005,
@@ -267,7 +267,7 @@ usar cada filtro, rolar até o fim da lista e conferir os cartões, o mapa e a b
    aba Avaliações, **Então** vê a nota média com uma casa decimal, o número de avaliações,
    as barras de 5 a 1 e a lista, da mais nova para a mais antiga.
 2. **Dado** a lista, **Então** cada avaliação mostra as iniciais e o nome da autora
-   (pergunta 4), a data, os serviços, a nota, os destaques marcados, o texto, as fotos e,
+   (resposta 4), a data, os serviços, a nota, os destaques marcados, o texto, as fotos e,
    quando houver, a "Resposta do Studio Bela Flor" com a borda na cor do salão; nenhuma
    avaliação mostra estrela por profissional nem selo de verificado.
 3. **Dado** os filtros "Todas", "Com fotos" e os nichos do salão (por exemplo, "Cabelo" e
@@ -277,7 +277,7 @@ usar cada filtro, rolar até o fim da lista e conferir os cartões, o mapa e a b
    carregam aos poucos, com o esqueleto de linhas.
 5. **Dado** um lugar sem avaliações, **Então** a aba mostra o estado vazio da CLI-24 ("Ainda
    sem avaliações… Só avalia quem já foi atendida aqui"); **Dado** um lugar com poucas
-   avaliações (menos de 3, pergunta 5), **Então** a lista aparece, mas a nota média e os
+   avaliações (menos de 3, resposta 5), **Então** a lista aparece, mas a nota média e os
    destaques ainda não.
 6. **Dado** os cartões de lugar no Início, no Descobrir, no mapa e nos Favoritos, **Então**
    eles mostram a nota e o número ("4,9 (128)") quando o lugar já tem a nota, e escondem os
@@ -315,7 +315,7 @@ tentar responder pelo salão de outro estabelecimento.
 3. **Dado** uma resposta publicada, **Quando** ela edita ou apaga, **Então** o app mostra a
    versão nova (ou nenhuma) em até 1 minuto, e a mudança fica no histórico do salão.
 4. **Dado** a Bianca, profissional do salão, **Então** ela vê a lista sem o campo de
-   resposta; só a dona e a gerência respondem (pergunta 6).
+   resposta; só a dona e a gerência respondem (resposta 6).
 5. **Dado** uma avaliação, **Então** cada avaliação tem no máximo uma resposta do salão, e o
    salão nunca apaga nem muda a avaliação da cliente.
 6. **Dado** "Publicar resposta" em andamento, **Então** o botão trava, o texto fica, e um
@@ -324,7 +324,7 @@ tentar responder pelo salão de outro estabelecimento.
 7. **Dado** o salão A, **Então** ele não lê os dados internos nem responde às avaliações do
    salão B (princípio I).
 8. **Dado** a resposta publicada, **Então** a autora recebe na lista do app o aviso "O
-   Studio Bela Flor respondeu à sua avaliação" (pergunta 6).
+   Studio Bela Flor respondeu à sua avaliação" (resposta 6).
 
 ---
 
@@ -391,7 +391,7 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
 
 - **Avaliar e o salão corrigir ao mesmo tempo:** se o salão corrige para "faltou" enquanto a
   cliente envia, vence o que o banco gravar primeiro; se a correção vem depois, a avaliação
-  sai do ar (US-072, cenário 11); se vem antes, o envio é recusado com "Este atendimento não
+  sai do ar (US-072, cenário 12); se vem antes, o envio é recusado com "Este atendimento não
   pode mais ser avaliado".
 - **Concluído sozinho:** o atendimento que o sistema concluiu sozinho (spec 005, Q4) pode
   ser avaliado como qualquer outro.
@@ -426,7 +426,7 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
 **Favoritos (US-070 e US-071)**
 
 - **FR-001**: O favorito DEVE ser guardado no servidor, por conta, e valer em todos os
-  aparelhos dela. Nesta fatia, só lugares são favoritados (pergunta 7).
+  aparelhos dela. Nesta fatia, só lugares são favoritados (resposta 7).
 - **FR-002**: O coração do Início, do Descobrir (lista e mapa), do perfil do lugar e da aba
   Favoritos DEVE mostrar a mesma escolha, sem recarregar a tela (o aviso de mudanças da spec
   002, `FavoritesRepository.changes`).
@@ -451,14 +451,14 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
 **Quem pode avaliar (US-072)**
 
 - **FR-010**: Só a dona da conta do agendamento DEVE poder avaliar, e só um atendimento
-  concluído, até 30 dias depois do atendimento, no fuso do salão (pergunta 1). A regra
+  concluído, até 30 dias depois do atendimento, no fuso do salão (resposta 1). A regra
   DEVE ser decidida no banco, por RPC
   (`CLAUDE.md`, seção 7, regra 3); recusas DEVEM vir com código (`review_not_allowed`,
   `review_window_closed`, `review_already_exists`, `account_deleted`).
 - **FR-011**: Cada atendimento DEVE ter no máximo uma avaliação, do lugar, mesmo com vários
   serviços e profissionais. Cada conta DEVE ter no máximo uma avaliação no ar por salão: a
   avaliação de uma visita nova substitui a anterior, que sai do ar e da nota, e o cartão da
-  visita antiga passa a dizer "Substituída pela sua avaliação de 2 de dez." (pergunta 2).
+  visita antiga passa a dizer "Substituída pela sua avaliação de 2 de dez." (resposta 2).
 - **FR-012**: Atendimento futuro, cancelado, com falta ou "a confirmar pelo salão" NÃO DEVE
   mostrar "Avaliar"; aberto por link, DEVE mostrar um estado claro com saída (regra 15).
 - **FR-013**: Quando o salão corrige um atendimento avaliado para "faltou" (spec 005,
@@ -488,7 +488,7 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
   a nota; o tirado do ar DEVE mostrar que saiu do ar, com o motivo.
 - **FR-021**: A cliente DEVE poder apagar a própria avaliação a qualquer momento, com
   confirmação; apagada, ela sai do ar e da nota, e o atendimento volta a mostrar "Avaliar"
-  se ainda estiver no prazo. Mudar a avaliação é avaliar a visita seguinte (pergunta 2).
+  se ainda estiver no prazo. Mudar a avaliação é avaliar a visita seguinte (resposta 2).
   Toda mudança DEVE recalcular a nota do lugar.
 
 **Avaliações no perfil e na busca (US-074)**
@@ -497,7 +497,7 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
   nota média com uma casa decimal, o número de avaliações, as barras de 5 a 1 e a lista, da
   mais nova para a mais antiga, carregando aos poucos.
 - **FR-023**: Cada avaliação DEVE mostrar as iniciais e o nome da autora como "Juliana M."
-  (primeiro nome e inicial do sobrenome, pergunta 4), a
+  (primeiro nome e inicial do sobrenome, resposta 4), a
   data no fuso do salão, os serviços, a nota, os destaques, o texto, as fotos e a resposta
   do salão. NÃO DEVE mostrar estrela por profissional, selo de verificado, e-mail, celular
   nem foto de perfil da autora.
@@ -507,11 +507,11 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
 - **FR-025**: Os filtros DEVEM ser "Todas", "Com fotos" e um por nicho dos serviços
   avaliados; filtro sem resultado DEVE mostrar uma frase curta com "Ver todas".
 - **FR-026**: A nota média e o número DEVEM aparecer no perfil e nos cartões só a partir de
-  3 avaliações no ar (pergunta 5); antes disso, a lista aparece e a nota não.
+  3 avaliações no ar (resposta 5); antes disso, a lista aparece e a nota não.
 - **FR-026a**: A partir de 3 avaliações no ar, a aba Avaliações DEVE mostrar, embaixo da
   nota, os três destaques mais marcados com o número de vezes ("As clientes destacam:
   Pontualidade (32) · Resultado (28) · Atendimento (25)"), contados só nas avaliações no ar
-  (pergunta 8).
+  (resposta 8).
 - **FR-027**: A nota DEVE ser calculada no banco só com as avaliações no ar, e a ordem
   "Melhor avaliados", o filtro de nota mínima (CLI-13) e o termo de nota da relevância (spec
   004, Q10c) DEVEM usá-la. Lugar sem nota DEVE ir para o fim de "Melhor avaliados" e não
@@ -524,14 +524,14 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
 - **FR-029**: O Horélia Negócios DEVE ter a lista de avaliações do salão, as mais novas
   primeiro, com as sem resposta marcadas, e a nota e o número do salão (tela nova, a
   desenhar: NGW-05).
-- **FR-030**: A dona e a gerência (pergunta 6) DEVEM poder publicar, editar e apagar uma
+- **FR-030**: A dona e a gerência (resposta 6) DEVEM poder publicar, editar e apagar uma
   resposta por avaliação, de até 500 caracteres, por RPC; cada mudança DEVE ir para o
   histórico do salão. As profissionais DEVEM ver a lista sem poder responder. O salão NUNCA
   DEVE mudar nem apagar a avaliação.
 - **FR-031**: "Publicar resposta" DEVE seguir a regra 13.
 - **FR-032**: A autora DEVE receber, na lista do app (sem celular nem e-mail), o aviso "O
   Studio Bela Flor respondeu à sua avaliação", que abre a aba Avaliações do salão; uma
-  edição da resposta não gera aviso novo (pergunta 6).
+  edição da resposta não gera aviso novo (resposta 6).
 
 **Análise e tirar do ar (US-076)**
 
@@ -547,8 +547,9 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
 **Aviso "Como foi?"**
 
 - **FR-036**: Depois de um atendimento concluído, a cliente DEVE receber o aviso "Como foi?"
-  na lista do app (CLI-51) e, no Android, pelo push da spec 006, uma vez por atendimento,
-  cerca de 2 horas depois do fim do atendimento, que abre a CLI-44 (pergunta 1). A CLI-62
+  na lista do app (CLI-51), por e-mail (quando o canal estiver ligado, spec 005) e, no
+  Android, pelo push da spec 006, uma vez por atendimento,
+  cerca de 2 horas depois do fim do atendimento, que abre a CLI-44 (resposta 1). A CLI-62
   DEVE ganhar a chave "Como foi o atendimento", ligada por padrão, que desliga o push e o
   e-mail desse aviso e mantém o aviso na lista (como a spec 006, Q4). O aviso NÃO DEVE
   nascer para atendimento já avaliado, com falta ou cancelado, NÃO DEVE sair depois do
@@ -610,7 +611,8 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
   lidas pelo perfil, pelos cartões e pela busca.
 - **Pedido de avaliação na loja**: a última vez que o app chamou o quadro da loja para a
   conta.
-- **Aviso "Como foi?"**: um tipo novo na fila de avisos da spec 005.
+- **Aviso "Como foi?"** e **aviso de resposta do salão**: dois tipos novos na fila de avisos
+  da spec 005; o segundo só na lista do app (resposta 6).
 
 ## Success Criteria *(mandatory)*
 
@@ -645,8 +647,9 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
 2. **Spec 004:** a regra de fotos (formatos, tamanho, autorização, tirar do ar, endereço não
    adivinhável) e o `takedown` da ferramenta de catálogo podem ser reaproveitados para as
    fotos das avaliações; os cartões e o perfil já escondem nota e número quando vêm vazios.
-3. **Spec 006:** o "Como foi?" entra como mais um tipo do push e da CLI-62 (pergunta 1);
-   com a pergunta 1 em B ou C, a spec 007 não depende da 006.
+3. **Spec 006:** o "Como foi?" entra como mais um tipo do push e mais uma chave da CLI-62
+   (resposta 1). Enquanto a 006 não estiver no ar, o aviso sai na lista do app e por e-mail,
+   e o push entra sozinho quando ela chegar, sem mudar esta spec.
 4. **Spec 003:** o convite para entrar e a volta à tela de origem já existem para o coração
    e para avaliar (FR-002, FR-025).
 
@@ -694,15 +697,20 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
 Pontos que o orquestrador ajusta depois da aprovação:
 
 - **CLI-44 (V2):** diz "A avaliação aparece com o seu primeiro nome", e a CLI-24 mostra
-  "Juliana M.". A frase segue a pergunta 4.
+  "Juliana M.". A frase passa a "A avaliação aparece com o seu primeiro nome e a inicial do
+  sobrenome" (resposta 4).
 - **CLI-44 (V2):** não tem a declaração de autorização das fotos; ela entra embaixo das
   fotos, só quando houver foto (FR-017), com os componentes do DS-03.
 - **CLI-64 (V2):** "As suas avaliações continuam no ar, sem o seu nome" ganha o número e a
   frase das fotos (FR-043).
 - **`docs/architecture/ARCHITECTURE.md`:** a tabela `favorites` prevê `target_type` para
-  estabelecimentos, profissionais e serviços. Com a pergunta 7 recomendada, só lugares nesta
-  fatia; o plano decide se a coluna já nasce.
-- **REA, backlog do EP-08:** "Favoritar salão e profissional"; ver a pergunta 7.
+  estabelecimentos, profissionais e serviços. Com a resposta 7, só lugares nesta fatia; o plano
+  decide que a coluna não nasce agora (entra com a fatia que favoritar profissional).
+- **CLI-13 (V2):** a tela de filtros não tem o filtro de nota mínima que o FR-027 e a US-074
+  (cenário 7) citam; ela só tem a ordem "Melhor avaliados". O plano leva a lacuna ao dono
+  (pergunta P1 do plano) antes da tarefa de tela.
+- **REA, backlog do EP-08:** "Favoritar salão e profissional"; pela resposta 7, a
+  profissional fica para depois do beta, se as clientes pedirem.
 - **Contrato da spec 002 (`AppointmentsRepository.review`):** passa a devolver a avaliação e
   a aceitar a declaração das fotos; o `Review` ganha a situação e a ligação com o
   atendimento. O plano descreve a mudança.
@@ -710,9 +718,10 @@ Pontos que o orquestrador ajusta depois da aprovação:
 ## Fora do escopo
 
 - **Estrela por profissional, nota por serviço e selo "Verificado"** (`CLAUDE.md`, seção 8).
-- **Favoritar profissional ou serviço** (pergunta 7).
+- **Favoritar profissional ou serviço** (resposta 7: depois do beta, se as clientes pedirem).
 - **Painel do admin na web** para analisar avaliações: no beta, pela linha de comando.
-- **Filtro automático de palavrões ou de fotos** e análise antes de publicar (pergunta 3).
+- **Filtro automático de palavrões ou de fotos** e análise antes de publicar (resposta 3: a
+  avaliação aparece na hora).
 - **Listas de favoritos com nome** ("Para o casamento") e compartilhar a lista.
 - **Responder pela cliente à resposta do salão** (conversa nas avaliações).
 - **Curtir ou marcar avaliação como útil**, e ordenar por "mais úteis".
@@ -728,8 +737,8 @@ Nenhuma chave entra na spec, no repositório nem no chat.
 1. **Prancha da tela de avaliações do Negócios (NGW-05):** lista, resposta e "Pedir
    análise", no padrão das NGW-01 a 04, aprovada antes da tarefa de tela.
 2. **Ajuste da CLI-44** com a declaração de autorização das fotos e a frase do nome
-   (pergunta 4), e da CLI-24 com a nota escondida para quem tem poucas avaliações (pergunta
-   5).
+   (resposta 4), e da CLI-24 com a nota escondida para quem tem menos de 3 avaliações
+   (resposta 5) e a linha "As clientes destacam" embaixo da nota (resposta 8).
 3. **Regras de conteúdo das avaliações** (o que tira uma avaliação do ar), no mesmo texto
    das regras de foto do salão (spec 004, Q8c), para os termos de uso; validar com o
    advogado junto com os outros pontos de LGPD (`CLAUDE.md`, seção 13).
@@ -743,12 +752,11 @@ Nenhuma chave entra na spec, no repositório nem no chat.
 - **Spec 005 na nuvem e na `main`** (desde 27/11/2026): concluído, correção para "faltou" e
   fila de avisos.
 - **Spec 004 na `main`:** regras de foto e `takedown`.
-- **Spec 006** para o "Como foi?" no celular e a chave nova da CLI-62 (pergunta 1, opção A).
-  Sem a 006 na `main`, o aviso sai só na lista até ela chegar.
-- **Respostas das perguntas** antes do plano, ou o plano segue com as recomendações.
+- **Spec 006** para o "Como foi?" no celular e a chave nova da CLI-62 (resposta 1). Sem a
+  006 no ar, o aviso sai na lista do app e por e-mail até ela chegar.
 - **Dependências novas:** o quadro de avaliação da loja do sistema e a escolha de foto da
-  galeria ou da câmera no app entram com ADR no plano, se o Flutter não tiver isso sem
-  pacote (`CLAUDE.md`, seção 3).
+  galeria ou da câmera no app entram com ADR no plano (rascunho do ADR-0035 em
+  `research.md`), porque o Flutter não tem isso sem pacote (`CLAUDE.md`, seção 3).
 
 ## Decisões técnicas tomadas
 
@@ -782,136 +790,21 @@ Detalhes que não mudam o que a cliente ou o salão decidem, fixados aqui para o
   chamada pelo quadro oficial do sistema; o sistema pode não mostrar, e isso conta como
   feito.
 - **Palavras da nota:** o plano fecha as cinco palavras com a skill de microcopy ("Adorei" no
-  5, como na CLI-44).
+  5, como na CLI-44): ver `plan.md`, "Textos".
 - **Ordem da lista** da mais nova para a mais antiga, em páginas de 20.
 
-## Perguntas para o dono
+## Respostas do dono (01/12/2026)
 
-Cada pergunta traz uma cena do dia a dia, as opções e a minha recomendação. Responda "como
-recomendado" ou diga a letra que prefere (por exemplo, "nome: B"). A spec já está escrita
-com a recomendação de cada uma.
+O dono respondeu "007 como recomendado": as 8 perguntas ficaram na opção A
+(`docs/product/decisions.md`, 6.5). A spec acima já está escrita com estas respostas.
 
-**1. Até quando ela pode avaliar, e a Horélia lembra?**
-
-A Lívia fez as unhas na sexta e esqueceu de avaliar. Na segunda ela abre o app.
-
-- **A.** Ela tem 30 dias para avaliar. Umas duas horas depois do atendimento chega um aviso
-  "Como foi a sua manicure no Studio Bela Flor?", na lista do app e no celular, uma vez só.
-  Nas preferências, uma chave "Como foi o atendimento" deixa desligar o aviso no celular.
-- **B.** Os mesmos 30 dias, mas o aviso fica só na lista do app, sem tocar o celular.
-- **C.** Sem prazo nem aviso: o botão "Avaliar" fica em Anteriores para sempre.
-
-**Recomendo: A.** O aviso logo depois é quando ela lembra de tudo, e o prazo evita nota de
-algo de meses atrás. Custo: meio dia a mais (um tipo de aviso no push da spec 006 e uma
-chave nova).
-
-<sub>Ref.: FR-010, FR-036, US-072 cenário 11.</sub>
-
-**2. Uma avaliação por visita ou uma por salão? E dá para mudar?**
-
-A Juliana faz as unhas no Studio Bela Flor todo mês. Em seis meses, ela foi seis vezes.
-
-- **A.** Uma avaliação por salão: a cada visita nova ela pode avaliar de novo, e a nova
-  substitui a anterior. Ela pode apagar a avaliação quando quiser.
-- **B.** Uma por visita: seis avaliações dela, todas contando na nota. Ela pode apagar
-  qualquer uma, mas não editar.
-- **C.** Uma por visita, mas só a mais recente dela conta na nota; as outras aparecem na
-  lista.
-
-**Recomendo: A.** A nota mostra o que cada cliente pensa hoje, e uma cliente fiel não
-empurra a nota sozinha. Custo: nenhum a mais que as outras; só muda o "Você avaliou" das
-visitas antigas, que passa a dizer que foi substituída.
-
-<sub>Ref.: FR-011, FR-021, US-072 cenários 9 e 10.</sub>
-
-**3. A avaliação aparece na hora ou espera alguém olhar?**
-
-A Lívia envia 2 estrelas com uma foto e o texto "atrasou 40 minutos".
-
-- **A.** Aparece na hora. Se o salão achar que fere as regras, pede análise, e a Horélia
-  decide se tira do ar.
-- **B.** Texto aparece na hora; as fotos só depois que a Horélia aprovar.
-- **C.** Tudo espera a aprovação da Horélia antes de aparecer.
-
-**Recomendo: A.** É justo com a cliente, não cria fila para você no beta, e o salão tem o
-caminho do pedido de análise. Custo: nenhum. B custa uma fila de fotos para você olhar; C
-deixa a avaliação parada e passa a impressão de que a Horélia escolhe o que publicar.
-
-<sub>Ref.: US-076, FR-033, FR-034.</sub>
-
-**4. Como o nome da autora aparece?**
-
-Na lista do Studio Bela Flor, a avaliação da Juliana Martins aparece para qualquer pessoa,
-inclusive para quem não tem conta.
-
-- **A.** "Juliana M.": primeiro nome e a inicial do sobrenome.
-- **B.** "Juliana": só o primeiro nome, como diz hoje a tela de avaliar.
-- **C.** Ela escolhe na hora de enviar: "Juliana M." ou "Cliente da Horélia".
-
-**Recomendo: A.** Diferencia duas Julianas na mesma lista e ainda é discreto numa cidade
-pequena. Custo: nenhum; muda uma frase da tela de avaliar. C custa meio dia e uma escolha a
-mais na tela.
-
-<sub>Ref.: FR-023, CLI-44, CLI-24.</sub>
-
-**5. A partir de quantas avaliações a nota do salão aparece?**
-
-O Ateliê Íris chegou na semana passada e tem uma avaliação de 3 estrelas. No Descobrir,
-o cartão dele mostraria "3,0 (1)" ao lado de salões com "4,8 (86)".
-
-- **A.** A nota aparece a partir de 3 avaliações. Antes disso, o cartão não mostra nota e a
-  aba Avaliações mostra a lista sem a média.
-- **B.** A partir de 5 avaliações.
-- **C.** Desde a primeira.
-
-**Recomendo: A.** Uma ou duas avaliações dizem pouco e podem afundar um salão novo no
-"Melhor avaliados"; três já dão uma ideia. Custo: nenhum a mais.
-
-<sub>Ref.: FR-026, FR-027, US-074 cenário 5.</sub>
-
-**6. Quem do salão responde, e a cliente fica sabendo?**
-
-A Marta (dona) e a Carla (gerente) usam o Horélia Negócios. A Bianca é manicure e também
-tem acesso. A Juliana escreveu uma avaliação sobre a Bianca.
-
-- **A.** Respondem a dona e a gerência. A Bianca vê as avaliações, mas não responde. A
-  Juliana recebe um aviso na lista do app: "O Studio Bela Flor respondeu à sua avaliação".
-- **B.** Igual a A, mas sem aviso: a Juliana só vê a resposta se abrir o perfil do salão.
-- **C.** Qualquer pessoa da equipe responde, com aviso.
-
-**Recomendo: A.** A resposta fala em nome do salão, então fica com quem responde por ele, e
-o aviso fecha a conversa com a cliente. Custo: meio dia (um tipo de aviso só na lista, sem
-celular).
-
-<sub>Ref.: US-075, FR-030, FR-032.</sub>
-
-**7. Dá para favoritar uma profissional, além do salão?**
-
-A Lívia adora a Ana Paula, cabeleireira do Studio Bela Flor, e queria achar a agenda dela
-rápido.
-
-- **A.** Por enquanto, só salões. A Ana Paula aparece na equipe do salão favoritado, e
-  "Agendar de novo" já leva à mesma profissional.
-- **B.** Salões e profissionais: um coração no perfil da profissional, e a aba Favoritos
-  ganha duas partes, "Lugares" e "Profissionais".
-
-**Recomendo: A.** As telas aprovadas só têm favoritos de lugar, e "Agendar de novo" já cobre
-quase todo o caso. Custo: B pede telas novas e 2 a 3 dias a mais; pode entrar depois do beta
-se as clientes pedirem.
-
-<sub>Ref.: FR-001; backlog do REA, EP-08.</sub>
-
-**8. O perfil do salão mostra o que as clientes mais destacam?**
-
-No perfil do Studio Bela Flor, perto da nota 4,9, a cliente nova veria "As clientes
-destacam: Pontualidade (32) · Resultado (28) · Atendimento (25)".
-
-- **A.** Sim: os três destaques mais marcados aparecem na aba Avaliações, embaixo da nota,
-  a partir de 3 avaliações.
-- **B.** Não nesta fatia: os destaques aparecem só dentro de cada avaliação.
-
-**Recomendo: A.** É o que torna a nota útil: duas notas 4,9 viram dois salões diferentes
-("pontual" ou "caprichoso"), uma ideia que é só da Horélia. Custo: meio dia, mais um ajuste
-pequeno na prancha da CLI-24.
-
-<sub>Ref.: FR-026a; "Só da Horélia", item 6 (`06-rea-para-horelia.md`).</sub>
+| # | Pergunta | Resposta | Onde vale |
+|---|---|---|---|
+| 1 | Até quando ela pode avaliar, e a Horélia lembra? | **A.** 30 dias para avaliar, no fuso do salão. Umas duas horas depois do atendimento chega o aviso "Como foi?", uma vez só, na lista do app, por e-mail e no celular (spec 006). A chave "Como foi o atendimento" da CLI-62 desliga o celular e o e-mail; o aviso continua na lista. | FR-010, FR-036; US-072, cenário 11 |
+| 2 | Uma avaliação por visita ou uma por salão? E dá para mudar? | **A.** Uma avaliação no ar por salão. A cada visita nova ela pode avaliar de novo, e a nova fica no lugar da anterior. Ela pode apagar a avaliação quando quiser; não há edição. | FR-011, FR-021; US-072, cenários 9 e 10 |
+| 3 | A avaliação aparece na hora ou espera alguém olhar? | **A.** Aparece na hora. Se o salão achar que fere as regras, pede análise, e a Horélia decide se tira do ar. | US-072, cenário 4; US-076; FR-033, FR-034 |
+| 4 | Como o nome da autora aparece? | **A.** Primeiro nome e a inicial do sobrenome ("Juliana M."). | FR-023; CLI-44 e CLI-24 |
+| 5 | A partir de quantas avaliações a nota do salão aparece? | **A.** A partir de 3 avaliações no ar. Antes disso, o cartão não mostra nota, e a aba Avaliações mostra a lista sem a média. | FR-026, FR-027; US-074, cenário 5 |
+| 6 | Quem do salão responde, e a cliente fica sabendo? | **A.** Respondem a dona e a gerência; a profissional vê e não responde. A autora recebe o aviso "O Studio Bela Flor respondeu à sua avaliação" só na lista do app. | US-075; FR-030, FR-032 |
+| 7 | Dá para favoritar uma profissional, além do salão? | **A.** Por enquanto, só salões. | FR-001; Fora do escopo |
+| 8 | O perfil do salão mostra o que as clientes mais destacam? | **A.** Os três destaques mais marcados aparecem na aba Avaliações, embaixo da nota, a partir de 3 avaliações. | FR-026a |
