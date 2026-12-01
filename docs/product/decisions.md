@@ -236,6 +236,8 @@ dono em uma linha.
 | Frequência do E2E | O `e2e.yml` roda sob demanda e antes de cada release, como a P8 da spec 003, até o dono escolher uma frequência fixa (Q24). | 🟡 |
 | E24 e E25 no Chrome | O Negócios ganha `flutter_driver` e `integration_test` (do próprio Flutter) só para o teste, como a research R24 da spec 005 previa. | ✅ |
 | Plano e data-model da 005 contra o código | Onde divergiam, vale o código, e a arquitetura descreve o código (T137). | ✅ |
+| Testes de imagem fora do Linux | Nos dois apps, os testes com a marca `golden` não rodam no Windows nem no Mac: o texto sai com alguns pixels de diferença e o hook de push travava. Valem no CI e na sessão da nuvem (01/12/2026). | ✅ |
+| Onde roda o orquestrador | **Dono, 01/12/2026:** o orquestrador volta para a conversa da nuvem (Linux, com Docker). A sessão no computador do dono fica como bancada de teste (celular, Chrome, painéis), sem integrar nem fazer push. Substitui a linha "Orquestrador numa sessão local" da 6.2. O método está no `ORQUESTRADOR.md`, seção 1. | ✅ |
 
 ## 7. Perguntas abertas
 

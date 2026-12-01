@@ -1,6 +1,6 @@
 # Passagem de orquestrador
 
-Estado do projeto em **30/11/2026**, para uma sessão nova do Claude Code assumir o papel
+Estado do projeto em **01/12/2026**, para uma sessão nova do Claude Code assumir o papel
 de orquestrador sem depender da conversa anterior. Vale junto com o `CLAUDE.md` (regras) e
 o `WORKFLOW.md`, seção 2.7 (frentes paralelas). Quando o estado mudar, atualize este
 arquivo no mesmo commit.
@@ -22,6 +22,25 @@ arquivo no mesmo commit.
    10); nenhuma feature sem spec e plano aprovados; o Claude nunca aplica migration na
    nuvem, quem aplica é o CI, e só com o "pode enviar" do dono; nenhuma chave no chat nem
    no repositório.
+
+### Onde mora o orquestrador e como ele poupa contexto (dono, 01/12/2026)
+
+- **O orquestrador é a conversa da nuvem** (Linux, com Docker): as checagens rodam em
+  minutos, o banco é testado de verdade e as imagens batem com as do CI. É um só: quando a
+  conversa enche, o app resume e ele continua, relendo este arquivo.
+- **A sessão no computador do dono é só bancada de teste:** celular por USB, Negócios no
+  Chrome e os painéis junto com o dono. Ela não integra nem faz push; entrega a lista do
+  que falhou, com capturas, e o orquestrador abre as frentes de correção.
+- **O estado mora no disco, não na conversa:** este arquivo, as `tasks.md` e o
+  `decisions.md`, atualizados no mesmo commit de cada mudança de estado.
+- **O orquestrador não lê nem escreve código.** Recebe o relatório curto de cada frente e
+  confere pelo resumo do diff (`git diff --stat`, arquivos fora do escopo, migrations e
+  functions) e pelas checagens.
+- **Frente é descartável:** uma tarefa, uma sessão nova com o briefing escrito (escopo,
+  arquivos, o que é "pronto", o que rodar), que não herda a conversa. Integrou, arquiva.
+  Travou, abre outra com o mesmo briefing e o ramo dela.
+- **Quatro a cinco frentes ao mesmo tempo**, sem arquivos em comum (rotas, textos do ARB e
+  DI são os que mais colidem). O gargalo é integrar: um push por vez, esperando o CI.
 
 ### O que uma sessão no computador do dono consegue fazer a mais
 
@@ -94,16 +113,14 @@ Projeto único do Supabase, no papel de staging (ADR-0021). Aplicado pelo CI:
 
 Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-segredos.md`.
 
-0. **Token do CI (urgente: a `main` fica vermelha até resolver).** A etapa
-   `functions-deploy` do `main.yml` falha com 403, "Missing required permission(s):
-   edge_functions_write", mesmo depois de o dono trocar o token em 27/11. As duas funções
-   (`account-cleanup` e `dispatch-notifications`) nunca foram publicadas. Causa (log da
-   execução de `bccd699`): o token é um token com permissões escolhidas, aceito pelas
-   migrations, mas sem **Edge Functions: Read-write**. Gerar um token novo com essa
-   permissão e pôr no segredo `SUPABASE_ACCESS_TOKEN` do **Environment `staging`**
-   (Settings → Environments), que vale sobre o do repositório. Depois, rodar de novo só a etapa que falhou
-   (`gh run rerun <id> --failed`). Enquanto a `main` não tiver uma execução verde, o CI
-   compara cada push com a última verde, que é antiga, e roda todas as áreas a cada push.
+0. **Token do CI: conferir.** O dono avisou em 01/12/2026 que trocou o token no
+   Environment `staging`. A prova é a etapa `functions-deploy` do `main.yml` ficar verde
+   e publicar `account-cleanup` e `dispatch-notifications`, que nunca foram publicadas.
+   Se ainda falhar com 403 (`edge_functions_write`), o token novo continua sem **Edge
+   Functions: Read-write**, ou foi salvo no segredo do repositório e não no do Environment
+   (Settings → Environments → `staging`), que é o que vale. Enquanto a `main` não tiver
+   uma execução verde, o CI compara cada push com a última verde, que é antiga, e roda
+   todas as áreas a cada push.
 1. **Função de limpeza de contas:** `ACCOUNT_CLEANUP_SECRET` em Edge Functions → Secrets
    e os dois valores do Vault (`account_cleanup_secret`, `account_cleanup_url`). O dono
    criou o primeiro do Vault em 27/11; conferir os outros dois.
@@ -121,10 +138,13 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
    advogado (LGPD, menores, análise de uso ligada ou desligada por padrão).
 8. **Chaves do Google Maps** (uma por plataforma) para o mapa do Descobrir.
 9. **Foto final** da tela de entrar do Negócios (hoje usa uma foto do kit).
-10. **`gh auth login`** uma vez no terminal (o `gh` já está instalado).
-11. **Spec 006 (push no Android):** responder Q1 a Q9 da spec. Depois da aprovação:
-    projeto no Firebase com `dev` e `stg`, os `google-services.json`, a chave de envio do
-    push e a chave do Sentry das funções.
+10. **Celular para a validação:** ligar a depuração USB e autorizar o computador, quando
+    for a hora de testar na bancada local.
+11. **Spec 006 (push no Android):** responder Q1 a Q9 da spec. O dono achou as perguntas
+    sem contexto quando vieram numa lista seca (01/12/2026): levar cada uma em linguagem
+    simples, com um exemplo do que a cliente vê. Depois da aprovação: projeto no Firebase
+    com `dev` e `stg`, os `google-services.json`, a chave de envio do push e a chave do
+    Sentry das funções.
 
 ## 5. Decisões abertas, com a recomendação
 
@@ -137,26 +157,24 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 | Próximas specs | ordem em `docs/ROADMAP.md`: notificações com push no Android, favoritos e avaliações, perfil e privacidade |
 | Preço "a partir de" e adicionais no agendamento | já aparecem no cartão do horário; nada a decidir |
 | Frequência do E2E (`decisions.md`, Q24) | sob demanda e antes de cada release até o beta (P8 da spec 003); semanal depois. Toda noite gastaria uns 1.500 dos 2.000 minutos do mês |
-| Spec 006, Q1 a Q9 (push no Android) | as recomendações estão na própria spec, no ramo `claude/docs-006-push-spec-97a331`; com a resposta do dono, a frente D ajusta a spec e ela entra na `main` |
+| Spec 006, Q1 a Q9 (push no Android) | a spec está na `main` como rascunho (`specs/006-push-e-preferencias/spec.md`), com a recomendação de cada pergunta no fim; com a resposta do dono, ajustar a spec e só então fazer o plano |
 
 ## 5a. Frentes em andamento
 
-Sessões aninhadas abertas pelo orquestrador local, cada uma no seu worktree (Opus). Ao
-integrar uma, tire a linha daqui no mesmo commit. As frentes A (T117), B (Patrol e
-`e2e.yml`) e C (documentos da 005, T135 e o gerador) entraram na `main` em 30/11/2026.
+Nenhuma frente aberta em 01/12/2026. Ao abrir uma, ponha uma linha aqui (frente, sessão,
+escopo, ordem de integração) e tire no mesmo commit em que ela entrar na `main`.
 
-| Frente | Sessão | Escopo | Integração |
-|---|---|---|---|
-| D | `frente-d-spec-push` | spec 006 (push no Android), só a `spec.md`, no ramo `claude/docs-006-push-spec-97a331` | espera o dono responder Q1 a Q9; a frente ajusta a spec e ela entra na `main` antes do plano |
+As frentes A (T117), B (Patrol e `e2e.yml`) e C (documentos da 005, T135 e o gerador)
+entraram na `main` em 30/11/2026, e a spec 006 (frente D) em 01/12/2026, como rascunho. Os
+ramos delas ficaram só no computador do dono e não foram para o remoto.
 
-O orquestrador fica com a validação no aparelho (missão 3) e com o painel do Supabase junto
-com o dono (missões 1 e 2).
+A validação no aparelho e os painéis ficam com a bancada local, junto com o dono.
 
 ## 6. Próximas frentes sugeridas
 
 Uma frente por linha, sem arquivos em comum:
 
-1. **Validação no aparelho** (só numa sessão local): login por código, cadastro, exclusão
+1. **Validação no aparelho** (na bancada local, não é frente do orquestrador): login por código, cadastro, exclusão
    de conta, importar um salão de teste, marcar, remarcar e cancelar no celular com o
    Negócios aberto no Chrome; lista do que falhou.
 2. **Primeira execução do `e2e.yml`** pelo `workflow_dispatch` (cerca de 50 minutos),
@@ -169,6 +187,11 @@ Uma frente por linha, sem arquivos em comum:
 7. **Arquitetura, seções 2, 4.1 e 4.5** (T143) e a revisão de segurança da cadeia (T136).
 
 ## 7. Receitas e armadilhas
+
+- **Imagens fora do Linux:** nos dois apps, os testes com a marca `golden` não rodam no
+  Windows nem no Mac (`dart_test.yaml`, `on_os`), porque lá o texto sai com alguns pixels
+  de diferença e 108 imagens de página falhavam. Valem no Linux: no CI e na sessão da
+  nuvem. Imagem nova ou alterada se gera e se confere no Linux.
 
 - **Antes de `dart run melos …` e de todo `git push`:** `flutter pub get` na raiz. Se o
   Melos disser "version solving failed", apague as pastas `.dart_tool` do worktree e rode

@@ -45,7 +45,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 
 ## 2. Estado atual
 
-- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; spec 003 (conta e acesso de verdade: código por e-mail, cadastro, Meus dados, cópia dos dados e exclusão) com o banco na nuvem e o app na `main` desde 26/11/2026, faltando o Google (espera o projeto no Google Cloud) e a Apple; spec 004 (catálogo e equipe) com o banco, a ferramenta de importação e o app na `main` desde 26/11/2026 (falta o mapa de verdade, que espera as chaves do Google Maps); spec 005 (agenda e agendamento) com o banco na nuvem e os dois apps na `main` desde 27/11/2026: agenda da cliente e Horélia Negócios na web, ainda sem validação no aparelho. O estado detalhado, as pendências e as próximas frentes estão em `docs/engineering/ORQUESTRADOR.md`. A abertura oficial já está no app: splash animada desde o primeiro quadro e a tela de entrar escolhida (foto no alto, nome "Horélia" na folha branca), sem as três telas de boas-vindas.
+- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; spec 003 (conta e acesso de verdade: código por e-mail, cadastro, Meus dados, cópia dos dados e exclusão) com o banco na nuvem e o app na `main` desde 26/11/2026, faltando o Google (espera o projeto no Google Cloud) e a Apple; spec 004 (catálogo e equipe) com o banco, a ferramenta de importação e o app na `main` desde 26/11/2026 (falta o mapa de verdade, que espera as chaves do Google Maps); spec 005 (agenda e agendamento) com o banco na nuvem e os dois apps na `main` desde 27/11/2026: agenda da cliente e Horélia Negócios na web, ainda sem validação no aparelho; spec 006 (push no Android e preferências) escrita em 30/11/2026, como rascunho, esperando a aprovação do dono. O estado detalhado, as pendências e as próximas frentes estão em `docs/engineering/ORQUESTRADOR.md`. A abertura oficial já está no app: splash animada desde o primeiro quadro e a tela de entrar escolhida (foto no alto, nome "Horélia" na folha branca), sem as três telas de boas-vindas.
 - **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. As telas do salão na web (NGW-01 a 04) foram aprovadas em 26/11/2026. Fases e próximas specs em `docs/ROADMAP.md`.
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.
@@ -100,7 +100,7 @@ horelia/
 │   ├── horelia_core/          # Result, AppFailure, Money, tempo/fuso, env, logger (Dart puro)
 │   ├── horelia_ui/            # design system: tokens, tema, componentes, ícones
 │   ├── horelia_data/          # bootstrap Supabase, tipos gerados, mapeamento de erros, sinais ao vivo (HoreliaRealtime)
-│   └── horelia_auth/          # conta e sessão (domínio e dados), usada pelo Negócios; o app da cliente migra para ela (T117 da spec 005)
+│   └── horelia_auth/          # conta e sessão (domínio e dados), usada pelos dois apps (T117 da spec 005)
 ├── supabase/
 │   ├── config.toml
 │   ├── migrations/            # única forma de mudar o banco
