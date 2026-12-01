@@ -239,6 +239,23 @@ dono em uma linha.
 | Testes de imagem fora do Linux | Nos dois apps, os testes com a marca `golden` não rodam no Windows nem no Mac: o texto sai com alguns pixels de diferença e o hook de push travava. Valem no CI e na sessão da nuvem (01/12/2026). | ✅ |
 | Onde roda o orquestrador | **Dono, 01/12/2026:** o orquestrador volta para a conversa da nuvem (Linux, com Docker). A sessão no computador do dono fica como bancada de teste (celular, Chrome, painéis), sem integrar nem fazer push. Substitui a linha "Orquestrador numa sessão local" da 6.2. O método está no `ORQUESTRADOR.md`, seção 1. | ✅ |
 
+## 6.4 Respostas de 01/12/2026 (spec 006, notificações no celular)
+
+O dono respondeu "como recomendado" às escolhas da spec 006, levadas como cenas do que a
+cliente vê.
+
+| Tema | Decisão | Status |
+|---|---|---|
+| Quando o celular toca | No lembrete, no cancelamento pelo salão e na vaga da lista de espera. "Horário confirmado" não toca: fica na lista de avisos do app. | ✅ |
+| Quando oferecer as notificações | No cadastro e, para quem disse "Agora não", mais uma única vez depois do primeiro "Horário marcado". Depois, só em Perfil → Notificações. Muda "uma vez" (23/11/2026) para "no máximo duas". | ✅ |
+| O que já vem ligado | Lembretes sempre; vagas da lista de espera, notificação do app e e-mail ligados. | ✅ |
+| Tipo desligado | Não toca nem vai por e-mail, mas continua na lista de avisos do app. | ✅ |
+| "Hora de voltar" e "Novidades e ofertas" | Não aparecem até as specs deles. | ✅ |
+| Silêncio à noite | Fixo, das 21h às 8h no fuso do salão. | ✅ |
+| Texto da notificação | Mostra a hora e o salão, **sem o nome do serviço** ("Lembrete: amanhã às 9:00 na Clínica Rosa"); o serviço aparece ao abrir o app. Substitui a recomendação da spec, que mostrava o texto completo. | ✅ |
+| Botão "Vou, sim" na notificação | Fica para uma fatia seguinte; tocar abre o horário com "Confirmar presença". | ✅ |
+| Projeto do Firebase | Decisão técnica do orquestrador: um projeto agora, com os apps `dev` e `stg`; a produção ganha o dela junto com o Supabase de produção. | ✅ |
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
