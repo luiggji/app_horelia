@@ -259,6 +259,27 @@ cliente vê.
 | Botão "Vou, sim" na notificação | Fica para uma fatia seguinte; tocar abre o horário com "Confirmar presença". | ✅ |
 | Projeto do Firebase | Decisão técnica do orquestrador: um projeto agora, com os apps `dev` e `stg`; a produção ganha o dela junto com o Supabase de produção. | ✅ |
 
+## 6.5 Respostas de 01/12/2026 (spec 007, favoritos e avaliações)
+
+O dono respondeu "007 como recomendado": as 8 escolhas do fim da
+`specs/007-favoritos-e-avaliacoes/spec.md` ficam na opção A. O texto completo de cada
+opção está na spec.
+
+| # | Tema | Decisão | Status |
+|---|---|---|---|
+| 1 | Prazo para avaliar e lembrete | 30 dias para avaliar; umas duas horas depois do atendimento chega um aviso convidando. | ✅ |
+| 2 | Uma por visita ou uma por salão | Uma avaliação por salão; a cada visita nova ela pode avaliar de novo, e a nova fica no lugar da anterior. | ✅ |
+| 3 | Aparece na hora ou espera análise | Aparece na hora; se o salão achar que fere as regras, pede análise, e a Horélia decide. | ✅ |
+| 4 | Nome da autora | Primeiro nome e a inicial do sobrenome ("Juliana M."). | ✅ |
+| 5 | Quando a nota do salão aparece | A partir de 3 avaliações; antes disso o cartão não mostra nota. | ✅ |
+| 6 | Quem do salão responde | Dona e gerência respondem; a profissional vê, mas não responde. | ✅ |
+| 7 | Favoritar profissional | Por enquanto, só salões. | ✅ |
+| 8 | Destaques das clientes | Os três destaques mais marcados aparecem na aba Avaliações, embaixo da nota. | ✅ |
+
+Próximo passo: uma frente ajusta a spec com as respostas e escreve o plano, que o dono
+aprova antes de qualquer código. O banco só sobe depois do "pode enviar" e da revisão de
+segurança.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |

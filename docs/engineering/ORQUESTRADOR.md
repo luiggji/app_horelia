@@ -158,7 +158,7 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 | Próximas specs | ordem em `docs/ROADMAP.md`: notificações com push no Android, favoritos e avaliações, perfil e privacidade |
 | Preço "a partir de" e adicionais no agendamento | já aparecem no cartão do horário; nada a decidir |
 | Frequência do E2E (`decisions.md`, Q24) | sob demanda e antes de cada release até o beta (P8 da spec 003); semanal depois. Toda noite gastaria uns 1.500 dos 2.000 minutos do mês |
-| Spec 007 (favoritos e avaliações) | rascunho na `main`; levar ao dono as 8 escolhas do fim da spec, uma cena por vez, depois das da 006; plano só depois da aprovação. Pedem desenho: a tela de resposta do salão (NGW-05) e ajustes da tela de avaliar |
+| Spec 007 (favoritos e avaliações) | escolhas respondidas em 01/12/2026, todas na opção A (`decisions.md`, 6.5); uma frente ajusta a spec e escreve o plano, que o dono aprova antes de qualquer código. Pedem desenho: a tela de resposta do salão (NGW-05) e ajustes da tela de avaliar |
 | Spec 006 (push no Android) | escolhas respondidas em 01/12/2026 (`decisions.md`, 6.4); a frente F9 ajusta a spec e escreve o plano, que o dono aprova antes de qualquer código |
 
 ## 4a. Conferido no Linux em 01/12/2026 (`4e85445`)
