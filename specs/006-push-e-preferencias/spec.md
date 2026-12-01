@@ -4,9 +4,10 @@
 
 **Created**: 30/11/2026
 
-**Status**: Rascunho para o dono. A spec está escrita com a recomendação de cada pergunta
-aberta (Q1 a Q9, no fim); o dono responde "como recomendado" ou troca pelo número antes do
-`/speckit-plan`.
+**Status**: aprovada pelo dono em 01/12/2026, com a recomendação de cada pergunta (Q1 a Q6,
+Q8 e Q9) e, na Q7, a opção do orquestrador: a notificação mostra a hora e o salão, sem o
+nome do serviço. O registro das respostas está no fim, em
+[Respostas do dono](#respostas-do-dono-01122026).
 
 **Input**: User description: "Spec 006: notificações, primeira fatia (EP-07). Push no
 Android pelo Firebase Cloud Messaging, ligado à fila de avisos da spec 005 (ADR-0030), e
@@ -80,8 +81,8 @@ num celular com Android 14.
 ### User Story 1 - Receber o aviso no celular Android (Priority: P1) · US-060
 
 Com a permissão dada, a Lívia recebe no celular, com o app fechado, o lembrete do horário,
-o aviso de que o salão cancelou e o aviso de vaga da lista de espera, com o mesmo texto que
-aparece na lista do app.
+o aviso de que o salão cancelou e o aviso de vaga da lista de espera. A notificação diz a
+hora e o salão, sem o nome do serviço (Q7); o texto completo está no app.
 
 **Why this priority**: é o motivo da spec. Sem push, o lembrete só aparece para quem abre
 o app (REA L2), e a falta é a dor número um do salão no MVP sem sinal (ADR-0010).
@@ -94,15 +95,17 @@ vaga da lista de espera, conferindo o momento, o texto e o registro de cada envi
 
 1. **Dado** a Lívia com a permissão dada e "Notificação do app" ligada, **Quando** chega a
    hora do lembrete do horário de sexta (regras da spec 005), **Então** o celular mostra a
-   notificação com o título e o texto do aviso da lista (salão, serviços, dia e hora no
-   fuso do salão e, enquanto ela não confirmou presença, "Você vem?"), com o app fechado,
-   em segundo plano ou aberto, e o mesmo aviso aparece na CLI-51.
+   notificação "Lembrete: amanhã às 9:00 no Studio Bela Flor" e, enquanto ela não confirmou
+   presença, "Você vem? Toque para confirmar.", com o app fechado, em segundo plano ou
+   aberto, igual na tela bloqueada e na bandeja; o nome do serviço não aparece (Q7). O
+   mesmo aviso aparece na CLI-51 com o texto completo (serviços, profissional e endereço).
 2. **Dado** que o salão cancela às 22h o horário dela de amanhã, **Então** a notificação
    sai às 8h, junto com o aviso da lista (silêncio da spec 005); **Dado** que cancela às 7h
    o horário de hoje, **Então** sai na hora.
 3. **Dado** uma entrada dela na lista de espera, **Quando** abre um horário que serve,
-   **Então** ela recebe a notificação "Abriu uma vaga", junto com as outras clientes
-   avisadas, e várias vagas abertas juntas viram uma notificação só (spec 005, FR-044).
+   **Então** ela recebe a notificação "Abriu uma vaga: sexta, 5/12, de manhã, no Studio
+   Bela Flor", junto com as outras clientes avisadas, e várias vagas abertas juntas viram
+   uma notificação só (spec 005, FR-044).
 4. **Dado** que ela acabou de marcar um horário no app, **Então** o aviso "Horário
    confirmado" fica na lista (e no e-mail, quando ligado) e não vira notificação no
    celular (Q1).
@@ -216,8 +219,7 @@ vencida.
 
 **Acceptance Scenarios**:
 
-1. **Dado** a notificação do lembrete, do horário confirmado (se Q1 mudar) ou do
-   cancelamento, **Quando** ela toca, **Então** abre o detalhe daquele horário (CLI-41), e o
+1. **Dado** a notificação do lembrete ou do cancelamento, **Quando** ela toca, **Então** abre o detalhe daquele horário (CLI-41), e o
    aviso fica marcado como lido na lista.
 2. **Dado** a notificação "Abriu uma vaga", **Quando** ela toca, **Então** abre o mesmo
    caminho do "Quero a vaga" da CLI-51, com os serviços, a profissional e o dia da entrada.
@@ -355,9 +357,21 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
 - **FR-002**: Nesta fatia, DEVEM ir por push: o lembrete do horário (com "Você vem?"
   enquanto a presença não foi confirmada), o cancelamento pelo salão e a vaga da lista de
   espera. "Horário confirmado" DEVE ficar só na lista e no e-mail (Q1).
-- **FR-003**: A notificação DEVE ter o mesmo título e o mesmo texto do aviso da lista, em
-  pt-BR e com a hora no fuso do salão, e nunca DEVE levar o recado, o motivo interno do
-  salão nem dado de outra cliente (spec 005, FR-049). Na tela bloqueada, DEVE seguir a Q7.
+- **FR-003**: A notificação DEVE dizer o tipo do aviso, o dia, a hora no fuso do salão e o
+  nome do salão, em pt-BR, e NÃO DEVE levar o nome do serviço nem da profissional, o
+  endereço, o recado, o motivo interno do salão ou dado de outra cliente (Q7; spec 005,
+  FR-049). O texto é o mesmo na tela bloqueada e na bandeja. O dia aparece como "hoje",
+  "amanhã" ou dia da semana com a data, e DEVE estar certo no momento em que a notificação
+  aparece. Textos desta fatia:
+
+  | Aviso | Título | Texto |
+  |---|---|---|
+  | lembrete | "Lembrete: amanhã às 9:00 no Studio Bela Flor" | "Você vem? Toque para confirmar." enquanto a presença não foi confirmada; depois, "Toque para ver os detalhes." |
+  | cancelamento pelo salão | "Horário cancelado: amanhã às 9:00 no Studio Bela Flor" | "Toque para escolher outro horário." |
+  | vaga da lista de espera | "Abriu uma vaga: sexta, 5/12, de manhã, no Studio Bela Flor" | "Quem confirmar primeiro fica com ela." |
+
+  O texto completo (serviços, profissional, endereço) DEVE aparecer quando ela abre o app:
+  na tela aberta pelo toque e na CLI-51, que continua com o texto da spec 005.
 - **FR-004**: Uma notificação que chegaria depois do início do horário ou da vaga a que se
   refere NÃO DEVE aparecer.
 - **FR-005**: O envio DEVE conferir o aviso logo antes de mandar e não mandar se ele foi
@@ -517,7 +531,8 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
   texto e sem endereço.
 - **Canal push**: a chave da Horélia que liga o push como um todo, ao lado dos outros canais
   (spec 005, research R18).
-- **Aviso** (da spec 005, sem mudança): o push usa o título e o texto dele.
+- **Aviso** (da spec 005, sem mudança): a lista do app continua com o título e o texto
+  completos; o push usa só o tipo, o dia, a hora e o salão dele (Q7).
 
 ## Success Criteria *(mandatory)*
 
@@ -550,8 +565,9 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
 1. **Um aviso, uma linha** (ADR-0030): o push entra como canal novo da tabela de envios, com
    o mesmo despertar da função de envio, a mesma espera crescente e a mesma guarda de 90
    dias.
-2. **Texto pronto na entrega:** o título e o texto em pt-BR já existem quando o aviso é
-   entregue; o push usa os mesmos.
+2. **Dados prontos na entrega:** o aviso entregue já guarda o salão, o início do horário (ou
+   o dia e o período da vaga) e o fuso; o push usa esses dados para o texto curto da Q7, e
+   a lista do app segue com o texto completo da spec 005.
 3. **Silêncio e "mesmo dia"** já são decididos no momento da entrega; o push não tem regra
    própria de horário.
 4. **Canais ligados pela Horélia** (`private.notification_channels`, research R18): a linha do
@@ -609,17 +625,20 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
 
 ## Diferenças com outros documentos
 
-Pontos em que esta spec segue a decisão mais nova ou a recomendação de uma pergunta e o
+Pontos em que esta spec segue a decisão mais nova ou a resposta do dono a uma pergunta e o
 documento antigo precisa de ajuste (quem ajusta é o orquestrador, depois da aprovação):
 
 - **CLI-62 (V2):** mostra WhatsApp ligado e e-mail desligado por padrão, além de "Hora de
   voltar" e "Novidades e ofertas". Esta spec esconde o que não existe (Q5) e liga o e-mail
   por padrão (Q3), mantendo o que a spec 005 já faz.
-- **`decisions.md`, 6.1 "Pedido de notificações":** "uma vez". Com a Q2 recomendada, quem
+- **`decisions.md`, 6.1 "Pedido de notificações":** "uma vez". Com a Q2, quem
   disse "Agora não" no cadastro vê a oferta mais uma vez, no primeiro "Horário marcado".
-- **ADR-0023:** prevê um projeto do Firebase com três apps Android (um por flavor). Com a Q8
-  recomendada, entram agora só `dev` e `stg`; a produção entra com o projeto de produção do
-  Supabase (Q23 do `decisions.md`).
+- **ADR-0023:** prevê um projeto do Firebase com três apps Android (um por flavor). Com a Q8,
+  entram agora só `dev` e `stg`; a produção entra com o projeto de produção do Supabase (Q23
+  do `decisions.md`).
+- **CLI-06 (V2):** o exemplo de notificação da prancha traz o serviço ("Lembrete: amanhã às
+  14:30. Manicure em gel no Studio Bela Flor"). Com a Q7, o exemplo passa a ser "Lembrete:
+  amanhã às 14:30 no Studio Bela Flor".
 - **`docs/ROADMAP.md`, EP-07:** cita "horário de silêncio" como parte do épico. Nesta fatia
   ele continua fixo (Q6).
 - **Contrato da spec 002 (`NotificationPreferences`):** tem campos de "Hora de voltar",
@@ -675,107 +694,24 @@ Nenhuma chave entra na spec, no repositório nem no chat. O plano diz onde cada 
 - **Spec 003:** conta, sair da conta e exclusão (o resumo e a cópia dos dados ganham itens
   novos).
 - **A função de envio publicada** (item 5 acima).
-- **Respostas de Q1 a Q9** antes do plano, ou o plano segue com as recomendações.
+- **Respostas de Q1 a Q9:** dadas pelo dono em 01/12/2026 (abaixo).
 - **Dependências novas:** o pacote de push do Firebase no app e o envio pela API do serviço
   de push nas funções entram com ADR no plano (`CLAUDE.md`, seção 3); o ADR-0023 já
   escolheu o Firebase só para o push.
 
-## Perguntas para o dono
+## Respostas do dono (01/12/2026)
 
-Responda "como recomendado" ou troque pelo número (por exemplo, "Q3: B"). A spec está
-escrita com a recomendação de cada uma. Trocar depois do plano custa refazer a parte
-afetada.
+O dono respondeu "como recomendado" a todas, menos à Q7, em que aprovou a opção do
+orquestrador. A spec acima já está escrita com estas respostas.
 
-**Q1. Quais avisos viram notificação no celular nesta fatia?**
-
-- **Recomendado (A):** o lembrete, o cancelamento pelo salão e a vaga da lista de espera.
-  "Horário confirmado" fica só na lista (e no e-mail): ela acabou de ver "Horário marcado"
-  na tela, e uma notificação logo depois é ruído. Custo: nenhum a mais.
-- **B, os quatro, com o "Horário confirmado":** serve de comprovante na bandeja. Custo:
-  nenhum a mais, mas uma notificação repetida a cada agendamento.
-- **C, só o lembrete:** o mínimo contra a falta. Custo: menor, mas o cancelamento pelo
-  salão e a vaga, que pedem ação rápida, ficam só na lista.
-
-**Q2. Quando oferecer as notificações?**
-
-- **Recomendado (A):** nos momentos já decididos (CLI-06 no cadastro e "Horário marcado"
-  para quem não respondeu), com o pedido do Android só depois de "Ativar notificações". Quem
-  tocou em "Agora não" no cadastro vê a oferta mais uma vez, no primeiro "Horário marcado",
-  que é a hora em que o lembrete faz sentido. Nunca depois de negar no Android: aí, só pela
-  CLI-62 e pelos ajustes. No iPhone e na web a oferta sai do fluxo até haver push lá.
-  Custo: nenhum a mais; muda a palavra "uma vez" da decisão de 23/11/2026 para "no máximo
-  duas".
-- **B, "uma vez" ao pé da letra:** quem disse "Agora não" no cadastro só liga pela CLI-62.
-  Custo: nenhum, mas perde o momento com mais chance de "sim".
-- **C, só no "Horário marcado":** tira a CLI-06 do cadastro. Custo: meio dia; muda o fluxo
-  de entrada aprovado, e quem não marca nada não recebe vaga da lista de espera pelo
-  celular.
-
-**Q3. Qual o padrão de cada chave para quem nunca escolheu?**
-
-- **Recomendado (A):** "Confirmações e lembretes" sempre ligado (sem chave, como na V2);
-  "Vagas da lista de espera" ligada (ela pediu para entrar na lista); "Notificação do app"
-  ligada; "E-mail" ligado quando a Horélia ligar o e-mail. A V2 mostra o e-mail desligado,
-  mas ligado é o que a spec 005 já faz e é o único canal de fora para quem usa iPhone.
-  Custo: nenhum a mais; o e-mail chega ao teto diário de 80 com uns 25 agendamentos por dia
-  (já previsto na spec 005).
-- **B, como a V2 (e-mail desligado):** menos e-mails. Custo: nenhum, mas quem usa iPhone
-  fica só com a lista do app até o push no iPhone.
-- **C, e-mail só de reserva:** sai por e-mail só para quem não tem notificação no celular
-  ativa (iPhone, permissão negada ou "Notificação do app" desligada). Custo: meio dia a mais
-  e um texto novo na chave; ninguém recebe as duas coisas, e ninguém fica sem canal de fora.
-
-**Q4. O que acontece com um aviso de um tipo desligado?**
-
-- **Recomendado (A):** não vira notificação nem e-mail, mas continua na lista do app, que é
-  o histórico e nunca interrompe ninguém. Custo: nenhum a mais.
-- **B, some de tudo, inclusive da lista:** para a vaga da lista de espera, ela só
-  descobriria uma vaga abrindo o perfil do salão. Custo: meio dia a mais (regra na criação
-  do aviso, na spec 005).
-
-**Q5. "Hora de voltar" e "Novidades e ofertas" aparecem na CLI-62 agora?**
-
-- **Recomendado (A):** não. Ficam escondidos até as specs deles, como o WhatsApp: a tela
-  nunca promete o que não existe (spec 005, research R18). O consentimento de marketing,
-  por canal, entra com o marketing. Custo: nenhum.
-- **B, "Novidades e ofertas" desligado, já guardando a escolha:** junta consentimento antes
-  de existir o envio. Custo: baixo, mas guarda um consentimento sem finalidade em uso, o
-  que a LGPD não recomenda.
-- **C, os dois visíveis com "em breve":** Custo: baixo, mas é um estado sem prancha e uma
-  promessa sem data.
-
-**Q6. Horário de silêncio: fixo ou escolhido pela cliente?**
-
-- **Recomendado (A):** fixo, das 21h às 8h no fuso do salão, igual para todos os canais e
-  com a exceção do mesmo dia, como a spec 005 já faz e a CLI-62 já diz. Custo: nenhum.
-- **B, ela escolhe o início e o fim:** Custo: 1 a 2 dias (controle novo sem prancha, regra
-  por cliente no agendamento dos avisos, testes de fuso).
-
-**Q7. O que a notificação mostra com o celular bloqueado?**
-
-- **Recomendado (A):** o mesmo texto da lista, como no exemplo da CLI-06 ("Lembrete: amanhã
-  às 14:30. Manicure em gel no Studio Bela Flor"). Quem quiser esconder usa a opção do
-  próprio Android de ocultar o conteúdo na tela bloqueada. Custo: nenhum.
-- **B, texto neutro na tela bloqueada** ("Você tem um aviso da Horélia") e o completo depois
-  de desbloquear: mais discreto para serviços como depilação e laser, menos útil de relance.
-  Custo: meio dia.
-
-**Q8. Como organizar o projeto do Firebase?**
-
-- **Recomendado (A):** um projeto agora, com os apps Android `dev` e `stg`, que é o que fala
-  com o único projeto do Supabase (ADR-0021); a produção ganha um projeto do Firebase
-  próprio junto com o projeto de produção do Supabase (Q23 do `decisions.md`). Custo: dois
-  arquivos de configuração agora; a chave de envio da produção nunca fica no ambiente de
-  teste.
-- **B, um projeto com os três apps já agora** (como diz o ADR-0023): Custo: um pouco mais de
-  configuração hoje sem uso (a produção roda com a demonstração), e a mesma chave de envio
-  serve teste e produção.
-- **C, um projeto por flavor:** Custo: três projetos e três chaves para cuidar.
-
-**Q9. A notificação do lembrete tem botão de ação ("Vou, sim")?**
-
-- **Recomendado (A):** não nesta fatia. Tocar abre o detalhe, onde já está "Confirmar
-  presença". Custo: nenhum.
-- **B, botão na própria notificação** que confirma a presença sem abrir o app: Custo: 1 a 2
-  dias (ação com a sessão em segundo plano, sem internet, idempotência e testes no
-  celular). Pode entrar numa fatia seguinte.
+| # | Pergunta | Resposta |
+|---|---|---|
+| Q1 | Quais avisos viram notificação no celular | **A.** O lembrete, o cancelamento pelo salão e a vaga da lista de espera. "Horário confirmado" fica só na lista do app (e no e-mail). |
+| Q2 | Quando oferecer as notificações | **A.** No cadastro (CLI-06) e, para quem disse "Agora não", mais uma vez depois do primeiro "Horário marcado"; o pedido do Android só depois de "Ativar notificações"; nunca depois de negar no Android. A palavra "uma vez" da decisão de 23/11/2026 passa a "no máximo duas". |
+| Q3 | Padrão de cada chave | **A.** Lembretes sempre ligados; vagas da lista de espera, notificação do app e e-mail ligados. |
+| Q4 | Aviso de um tipo desligado | **A.** Não vira notificação nem e-mail, mas fica na lista do app. |
+| Q5 | "Hora de voltar" e "Novidades e ofertas" na CLI-62 | **A.** Escondidos até as specs deles. |
+| Q6 | Horário de silêncio | **A.** Fixo, das 21h às 8h no fuso do salão. |
+| Q7 | O que a notificação mostra | **Opção do orquestrador** (não a recomendação do rascunho): a hora e o salão, sem o nome do serviço ("Lembrete: amanhã às 9:00 na Clínica Rosa"), igual na tela bloqueada e na bandeja; o serviço aparece quando o app abre, e a lista do app guarda o texto completo (FR-003). |
+| Q8 | Projeto do Firebase | **A.** Um projeto agora, com os apps Android `dev` e `stg`; a produção ganha o seu junto com o projeto de produção do Supabase. |
+| Q9 | Botão de ação na notificação | **A.** Nenhum nesta fatia; tocar abre o detalhe. |
