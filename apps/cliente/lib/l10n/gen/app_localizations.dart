@@ -4051,7 +4051,7 @@ abstract class AppLocalizations {
   /// Spec 006 (FR-003, Q7): título da notificação do lembrete no celular, sem serviço nem profissional.
   ///
   /// In pt, this message translates to:
-  /// **'Lembrete: {day} às {time} no {place}'**
+  /// **'Lembrete: {day} às {time} · {place}'**
   String pushReminderTitle(String day, String time, String place);
 
   /// Spec 006 (FR-003): texto do lembrete enquanto a presença não foi confirmada.
@@ -4069,7 +4069,7 @@ abstract class AppLocalizations {
   /// Spec 006 (FR-003): título da notificação do cancelamento pelo salão.
   ///
   /// In pt, this message translates to:
-  /// **'Horário cancelado: {day} às {time} no {place}'**
+  /// **'Horário cancelado: {day} às {time} · {place}'**
   String pushCancelledTitle(String day, String time, String place);
 
   /// Spec 006 (FR-003): texto do cancelamento pelo salão.
@@ -4081,7 +4081,7 @@ abstract class AppLocalizations {
   /// Spec 006 (FR-003): título da notificação da vaga da lista de espera.
   ///
   /// In pt, this message translates to:
-  /// **'Abriu uma vaga: {day}, {period}, no {place}'**
+  /// **'Abriu uma vaga: {day}, {period} · {place}'**
   String pushWaitlistTitle(String day, String period, String place);
 
   /// Spec 006 (FR-003): texto da vaga da lista de espera.

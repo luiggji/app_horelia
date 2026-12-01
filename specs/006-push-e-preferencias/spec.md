@@ -97,7 +97,7 @@ vaga da lista de espera, conferindo o momento, o texto e o registro de cada envi
 
 1. **Dado** a Lívia com a permissão dada e "Notificação do app" ligada, **Quando** chega a
    hora do lembrete do horário de sexta (regras da spec 005), **Então** o celular mostra a
-   notificação "Lembrete: amanhã às 9:00 no Studio Bela Flor" e, enquanto ela não confirmou
+   notificação "Lembrete: amanhã às 09:00 · Studio Bela Flor" e, enquanto ela não confirmou
    presença, "Você vem? Toque para confirmar.", com o app fechado, em segundo plano ou
    aberto, igual na tela bloqueada e na bandeja; o nome do serviço não aparece (Q7). O
    mesmo aviso aparece na CLI-51 com o texto completo (serviços, profissional e endereço).
@@ -105,7 +105,7 @@ vaga da lista de espera, conferindo o momento, o texto e o registro de cada envi
    sai às 8h, junto com o aviso da lista (silêncio da spec 005); **Dado** que cancela às 7h
    o horário de hoje, **Então** sai na hora.
 3. **Dado** uma entrada dela na lista de espera, **Quando** abre um horário que serve,
-   **Então** ela recebe a notificação "Abriu uma vaga: sexta, 5/12, de manhã, no Studio
+   **Então** ela recebe a notificação "Abriu uma vaga: sexta, 5/12, de manhã · Studio
    Bela Flor", junto com as outras clientes avisadas, e várias vagas abertas juntas viram
    uma notificação só (spec 005, FR-044).
 4. **Dado** que ela acabou de marcar um horário no app, **Então** o aviso "Horário
@@ -127,7 +127,7 @@ vaga da lista de espera, conferindo o momento, o texto e o registro de cada envi
 10. **Dado** uma cliente num iPhone ou na prévia web, **Então** nada muda para ela: lista do
     app e, quando ligado, e-mail.
 11. **Dado** o lembrete do horário de hoje às 9:00 ainda na bandeja, **Quando** o salão
-    cancela esse horário, **Então** a notificação "Horário cancelado: hoje às 9:00 no Studio
+    cancela esse horário, **Então** a notificação "Horário cancelado: hoje às 09:00 · Studio
     Bela Flor" toma o lugar do lembrete na bandeja, e só ela fica (P2 do plano).
 12. **Dado** o lembrete das 9:00 na bandeja sem ela tocar, **Quando** chegam as 9:00,
     **Então** a notificação some sozinha da bandeja e o aviso continua na CLI-51; **Dado** a
@@ -389,9 +389,9 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
 
   | Aviso | Título | Texto |
   |---|---|---|
-  | lembrete | "Lembrete: amanhã às 9:00 no Studio Bela Flor" | "Você vem? Toque para confirmar." enquanto a presença não foi confirmada; depois, "Toque para ver os detalhes." |
-  | cancelamento pelo salão | "Horário cancelado: amanhã às 9:00 no Studio Bela Flor" | "Toque para escolher outro horário." |
-  | vaga da lista de espera | "Abriu uma vaga: sexta, 5/12, de manhã, no Studio Bela Flor" | "Quem confirmar primeiro fica com ela." |
+  | lembrete | "Lembrete: amanhã às 09:00 · Studio Bela Flor" | "Você vem? Toque para confirmar." enquanto a presença não foi confirmada; depois, "Toque para ver os detalhes." |
+  | cancelamento pelo salão | "Horário cancelado: amanhã às 09:00 · Studio Bela Flor" | "Toque para escolher outro horário." |
+  | vaga da lista de espera | "Abriu uma vaga: sexta, 5/12, de manhã · Studio Bela Flor" | "Quem confirmar primeiro fica com ela." |
 
   O texto completo (serviços, profissional, endereço) DEVE aparecer quando ela abre o app:
   na tela aberta pelo toque e na CLI-51, que continua com o texto da spec 005.

@@ -3320,7 +3320,7 @@
   "@rescheduleChoiceGoneMessage": {
     "description": "Spec 005: remarcar mantém os mesmos serviços e profissionais; quando um deles saiu, só cancelar e marcar de novo."
   },
-  "pushReminderTitle": "Lembrete: {day} às {time} no {place}",
+  "pushReminderTitle": "Lembrete: {day} às {time} · {place}",
   "@pushReminderTitle": {
     "description": "Spec 006 (FR-003, Q7): título da notificação do lembrete no celular, sem serviço nem profissional.",
     "placeholders": {
@@ -3346,7 +3346,7 @@
   "@pushReminderBody": {
     "description": "Spec 006 (FR-003): texto do lembrete depois de a presença ser confirmada."
   },
-  "pushCancelledTitle": "Horário cancelado: {day} às {time} no {place}",
+  "pushCancelledTitle": "Horário cancelado: {day} às {time} · {place}",
   "@pushCancelledTitle": {
     "description": "Spec 006 (FR-003): título da notificação do cancelamento pelo salão.",
     "placeholders": {
@@ -3368,7 +3368,7 @@
   "@pushCancelledBody": {
     "description": "Spec 006 (FR-003): texto do cancelamento pelo salão."
   },
-  "pushWaitlistTitle": "Abriu uma vaga: {day}, {period}, no {place}",
+  "pushWaitlistTitle": "Abriu uma vaga: {day}, {period} · {place}",
   "@pushWaitlistTitle": {
     "description": "Spec 006 (FR-003): título da notificação da vaga da lista de espera.",
     "placeholders": {

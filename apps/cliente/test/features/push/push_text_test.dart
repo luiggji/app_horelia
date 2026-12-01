@@ -34,19 +34,19 @@ void main() {
 
     test('the reminder of tomorrow asks "Você vem?"', () {
       final text = at(DateTime.utc(2026, 12, 4, 15)).of(reminder());
-      expect(text.title, 'Lembrete: amanhã às 09:00 no Studio Bela Flor');
+      expect(text.title, 'Lembrete: amanhã às 09:00 · Studio Bela Flor');
       expect(text.body, 'Você vem? Toque para confirmar.');
     });
 
     test('a confirmed presence only invites to see the details', () {
       final text = at(DateTime.utc(2026, 12, 5, 10)).of(reminder(ask: false));
-      expect(text.title, 'Lembrete: hoje às 09:00 no Studio Bela Flor');
+      expect(text.title, 'Lembrete: hoje às 09:00 · Studio Bela Flor');
       expect(text.body, 'Toque para ver os detalhes.');
     });
 
     test('further ahead, the weekday with the date', () {
       final text = at(DateTime.utc(2026, 12, 2, 15)).of(reminder());
-      expect(text.title, 'Lembrete: sábado, 5/12 às 09:00 no Studio Bela Flor');
+      expect(text.title, 'Lembrete: sábado, 5/12 às 09:00 · Studio Bela Flor');
     });
 
     test('the cancellation by the place', () {
@@ -54,7 +54,7 @@ void main() {
           .of(reminder(kind: PushKind.appointmentCancelled));
       expect(
         text.title,
-        'Horário cancelado: amanhã às 09:00 no Studio Bela Flor',
+        'Horário cancelado: amanhã às 09:00 · Studio Bela Flor',
       );
       expect(text.body, 'Toque para escolher outro horário.');
     });
@@ -74,7 +74,7 @@ void main() {
       );
       expect(
         text.title,
-        'Abriu uma vaga: sábado, 5/12, de manhã, no Studio Bela Flor',
+        'Abriu uma vaga: sábado, 5/12, de manhã · Studio Bela Flor',
       );
       expect(text.body, 'Quem confirmar primeiro fica com ela.');
     });
@@ -99,7 +99,7 @@ void main() {
         zone: 'America/Manaus',
       );
       final text = at(DateTime.utc(2026, 12, 5, 12)).of(message);
-      expect(text.title, 'Lembrete: hoje às 23:30 no Studio Bela Flor');
+      expect(text.title, 'Lembrete: hoje às 23:30 · Studio Bela Flor');
     });
 
     test('a change of the clock does not move the day (Santiago)', () {
@@ -109,7 +109,7 @@ void main() {
         zone: 'America/Santiago',
       );
       final text = at(DateTime.utc(2026, 9, 6, 12)).of(message);
-      expect(text.title, 'Lembrete: amanhã às 10:00 no Studio Bela Flor');
+      expect(text.title, 'Lembrete: amanhã às 10:00 · Studio Bela Flor');
     });
 
     test('"Você vem?" only with ask_attendance', () {
