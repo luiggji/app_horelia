@@ -241,6 +241,7 @@ dono em uma linha.
 | Lembrete aberto sozinho por link (T142, 01/12/2026) | Vale a regra de fluxo 15: a tela ganha uma saída ("Fechar", que volta para o detalhe do agendamento) quando não há tela embaixo. Entra como tarefa de correção da 005. | 🟡 |
 | Cancelar pelo salão quando o horário já mudou (T142, 01/12/2026) | Ao receber `invalid_appointment_status`, o painel recarrega o agendamento e mostra o aviso conforme a situação real: "já foi cancelado" ou "já começou". Hoje ele sempre diz que já começou e não recarrega. Entra como tarefa de correção da 005. | 🟡 |
 | "Sair" enquanto o convite é aceito (T142, 01/12/2026) | Fica desligado até a resposta, como manda a regra de fluxo 13. | ✅ |
+| Sair da conta sem internet (spec 006, FR-020, 01/12/2026) | O celular para de mostrar avisos da conta na hora. O servidor esquece o aparelho na hora quando há internet; sem internet, esquece quando outra conta registrar o aparelho, no primeiro envio recusado ou em até 90 dias. Não se cria uma chamada sem login só para isso. | ✅ |
 
 ## 6.4 Respostas de 01/12/2026 (spec 006, notificações no celular)
 
@@ -263,6 +264,7 @@ cliente vê.
 | Lembrete e cancelamento do mesmo horário | O cancelamento toma o lugar do lembrete na bandeja do celular. | ✅ |
 | Notificação de horário que já passou | Some sozinha quando o horário começa (a de vaga, quando o dia acaba); o aviso continua na lista do app. | ✅ |
 | Botão "Enviar uma notificação de teste" | Sem botão; o dono confere pelo roteiro de teste. | ✅ |
+| Convite em celular novo: dois detalhes (leitura da frente, avisada ao dono em 01/12/2026) | Se ela entra na conta no meio de outra tela (por exemplo, ao agendar), o convite não interrompe: aparece depois do "Horário marcado". O "Agora não" depois de entrar vale como o do cadastro: no máximo dois convites por celular. | 🟡 |
 
 ## 6.5 Respostas de 01/12/2026 (spec 007, favoritos e avaliações)
 

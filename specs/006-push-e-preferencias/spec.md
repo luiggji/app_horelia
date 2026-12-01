@@ -451,9 +451,11 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
   notificações permitidas no celular. Cada aparelho DEVE pertencer a uma conta por vez:
   entrar com outra conta no mesmo celular DEVE tirá-lo da conta anterior.
 - **FR-020**: "Sair da conta" DEVE parar na hora, mesmo sem internet, as notificações da
-  conta naquele celular, tirar da bandeja do sistema as notificações dela e fazer o
-  servidor esquecer o aparelho assim que houver internet, antes de qualquer outra conta
-  registrar o mesmo aparelho.
+  conta naquele celular e tirar da bandeja do sistema as notificações dela. Com internet,
+  o servidor DEVE esquecer o aparelho na mesma hora. Sem internet, o celular já não mostra
+  nada dessa conta (FR-021), e o servidor esquece o aparelho quando outra conta registrar
+  o mesmo aparelho, no primeiro envio que o serviço de push recusar (FR-022) ou, no
+  máximo, em 90 dias (decisão técnica de 01/12/2026, `decisions.md` 6.3).
 - **FR-021**: O celular DEVE mostrar um aviso só se ele for da conta logada naquele
   momento; um aviso de outra conta, ou com ninguém logado, DEVE ser descartado sem
   aparecer.
