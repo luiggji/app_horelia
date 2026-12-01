@@ -63,7 +63,7 @@ select tests.act_as_postgres();
 create temp table sig on commit drop as select now() as since;
 create temp table ap on commit drop as
 select tests.add_appointment('12900000-0000-4000-8000-000000000006', tests.ref('129a0000-0000-4000-8000-00000000000a', 'ana'),
-  tests.at(tests.agenda_day(2), '10:00'), null, null, 'confirmed', 'Recado com dado de saúde') as id;
+  tests.at(tests.agenda_day(2), '10:00'), null, null, 'confirmed', 'RECADO_ISCA_7f3a') as id;
 select tests.add_busy(tests.ref('129a0000-0000-4000-8000-00000000000b', 'ana'), tests.at(tests.agenda_day(3), '15:00'), tests.at(tests.agenda_day(3), '16:00'));
 select ok(
   exists (select 1 from realtime.messages m where m.topic = 'client:12900000-0000-4000-8000-000000000006'
@@ -89,7 +89,7 @@ select ok(
 select is(
   (select count(*)::int from realtime.messages m
    where (m.topic like 'client:%' or m.topic like 'agenda:%')
-     and (m.payload::text ~* '(maria|souza|saúde|recado|escova|ana paula|\+55)'
+     and (m.payload::text ~* '(maria|souza|recado_isca|escova|ana paula|\+55)'
        or exists (select 1 from jsonb_object_keys(m.payload) as k
                   where k not in ('id', 'appointment_id', 'entry_id', 'dates', 'staff_member_ids')))),
   0,

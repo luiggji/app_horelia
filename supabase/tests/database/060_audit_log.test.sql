@@ -417,7 +417,7 @@ select tests.create_client('cliente@historico.test', 'Cliente Histórico', '+554
 create temp table ap060 on commit drop as
 select tests.add_appointment('20000000-0000-4000-8000-000000000052',
   tests.ref('2a000000-0000-4000-8000-000000000051', 'bianca'), tests.at(tests.agenda_day(4), '09:00'),
-  null, null, 'confirmed', 'Tenho alergia a esmalte') as id;
+  null, null, 'confirmed', 'RECADO_ISCA_7f3a') as id;
 update public.appointments set status = 'attendance_confirmed' where id = (select id from ap060);
 update public.appointments set status = 'confirmed', starts_at = starts_at + interval '2 hours', ends_at = ends_at + interval '2 hours'
 where id = (select id from ap060);
@@ -435,7 +435,7 @@ select is(
 );
 select is(
   (select count(*)::int from public.audit_log
-   where record_id = (select id from ap060) and (coalesce(old_data::text, '') || coalesce(new_data::text, '')) like '%alergia%'),
+   where record_id = (select id from ap060) and (coalesce(old_data::text, '') || coalesce(new_data::text, '')) like '%RECADO_ISCA_7f3a%'),
   0,
   'the note of the client never goes to the log'
 );

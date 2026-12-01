@@ -15,7 +15,11 @@ import { templates } from "./templates/mod.ts";
 
 const SECRET = "test-dispatch-secret-0123456789abcdef";
 const RESEND_KEY = "re_" + "fake".repeat(6);
-const EMAIL = "maria@example.com";
+const EMAIL = "cliente.ficticia@example.com";
+// Neutral decoys: fictional text that must never reach an e-mail or the log.
+const NOTE_DECOY = "RECADO_ISCA_7f3a";
+const REASON_DECOY = "MOTIVO_ISCA_2b9c";
+const CLIENT_NAME_DECOY = "CLIENTE_ISCA_4d1e";
 
 interface Finished {
   deliveryId: string;
@@ -37,8 +41,8 @@ function item(id: string, overrides: Partial<DeliveryItem> = {}): DeliveryItem {
       professionals: "Ana Paula",
       starts_at: "2026-11-27T18:00:00Z",
       // Never in a template, even if a payload brought it.
-      note: "Tenho alergia a tinta",
-      reason: "Motivo interno secreto",
+      note: NOTE_DECOY,
+      reason: REASON_DECOY,
     },
     timezone: "America/Sao_Paulo",
     ...overrides,
@@ -305,7 +309,9 @@ Deno.test("one failure never stops the others", async () => {
 Deno.test("nothing personal reaches the console, even when writing back fails", async () => {
   const { deps } = fakeDeps([item("d1")], { finishFails: true });
   const logged = await captureLog(() => handleDispatch(request(), deps));
-  for (const secret of [EMAIL, "Maria", "alergia", "secreto", "Escova", RESEND_KEY, SECRET]) {
+  for (
+    const secret of [EMAIL, NOTE_DECOY, REASON_DECOY, "Escova", "Ana Paula", RESEND_KEY, SECRET]
+  ) {
     ok(!logged.includes(secret), `the log must not carry ${secret}`);
   }
   ok(logged.includes("dispatch_finish_failed"));
@@ -339,15 +345,19 @@ Deno.test("no template renders the note, the internal reason or a link into the 
       negociosWebUrl: "https://agenda.horelia.test",
     });
     const all = `${email.subject}\n${email.text}\n${email.html}`;
-    ok(!all.includes("alergia"), `${kind} must not carry the note`);
-    ok(!all.includes("secreto"), `${kind} must not carry the internal reason`);
+    ok(!all.includes(NOTE_DECOY), `${kind} must not carry the note`);
+    ok(!all.includes(REASON_DECOY), `${kind} must not carry the internal reason`);
     ok(!all.includes("horelia://"), `${kind} must not link into the app`);
     ok(email.subject.length > 0 && email.text.length > 0, `${kind} has a subject and a text`);
   }
+  const toSalon = templates.establishment_new_appointment({
+    payload: { ...base, client_name: CLIENT_NAME_DECOY },
+    timezone: "America/Sao_Paulo",
+  });
+  ok(toSalon.text.includes("Escova com Ana Paula"), "the e-mail to the salon was rendered");
   ok(
-    !templates.establishment_new_appointment({ payload: base, timezone: "America/Sao_Paulo" }).text
-      .includes("Maria"),
-    "the e-mail to the salon has no name of the client (P9)",
+    !`${toSalon.subject}\n${toSalon.text}\n${toSalon.html}`.includes(CLIENT_NAME_DECOY),
+    "the e-mail to the salon has no name of the client (P9), even if the payload brought it",
   );
   ok(
     templates.appointment_reminder({
@@ -356,4 +366,19 @@ Deno.test("no template renders the note, the internal reason or a link into the 
     }).text
       .includes("Você vem?"),
   );
+});
+
+Deno.test("text from the salon is escaped in the HTML of every template", () => {
+  const hostile = `<script>alert("x")</script> & "Bela"`;
+  const base = { ...item("x").payload, establishment_name: hostile, professionals: hostile };
+  for (const [kind, render] of Object.entries(templates)) {
+    const { html } = render({ payload: base, timezone: "America/Sao_Paulo" });
+    ok(!html.includes("<script>"), `${kind} must escape markup`);
+    ok(!html.includes('"Bela"'), `${kind} must escape quotes`);
+  }
+  const { html } = templates.appointment_confirmed({
+    payload: base,
+    timezone: "America/Sao_Paulo",
+  });
+  ok(html.includes("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &quot;Bela&quot;"));
 });

@@ -23,7 +23,7 @@ create function pg_temp.id(p_label text, p_salon text default '131a0000-0000-400
 -- ---------------------------------------------------------------------------
 create temp table m on commit drop as
 select tests.add_appointment('13100000-0000-4000-8000-000000000004', pg_temp.id('juliana'),
-    tests.at(tests.agenda_day(2), '10:00'), null, null, 'confirmed', 'Tenho uma condição de saúde') as future,
+    tests.at(tests.agenda_day(2), '10:00'), null, null, 'confirmed', 'RECADO_ISCA_7f3a') as future,
   tests.add_appointment('13100000-0000-4000-8000-000000000004', pg_temp.id('bianca'),
     now() - interval '10 minutes', now() + interval '50 minutes', null, 'confirmed', 'Recado do atendimento de agora') as started,
   tests.add_appointment('13100000-0000-4000-8000-000000000004', pg_temp.id('bianca'),
