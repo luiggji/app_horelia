@@ -652,7 +652,7 @@ manda o texto pronto no relatório (T070).
   qualquer permissão fora da lista. Teste com dois manifestos de exemplo em
   `tools/quality/fixtures/` (um que passa, um com `AD_ID` e alarme exato que falha). A lista
   final é conferida contra o build real depois de T039 integrado
-- [ ] T068 Em `.github/workflows/main.yml`: as quatro variáveis `FIREBASE_*` do Environment
+- [x] T068 Em `.github/workflows/main.yml`: as quatro variáveis `FIREBASE_*` do Environment
   `staging` entram no `config/stg.json` (vazias quando faltam, e o APK sai sem push); depois do
   `flutter build apk --flavor stg`, roda `tools/quality/check_android_permissions.sh`; ações
   fixadas pelo hash (ADR-0022) (`ci(ci): add the firebase values and the manifest check to the stg build`)
