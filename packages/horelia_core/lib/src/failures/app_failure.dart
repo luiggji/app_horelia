@@ -125,6 +125,20 @@ abstract final class ConflictCodes {
   /// A filter, an order, a page or a text the public search does not take,
   /// such as a text of more than 100 characters and 8 words (spec 004).
   static const String invalidFilter = 'invalid_filter';
+
+  // Push and notification preferences (spec 006, contracts/rpc-push.md).
+
+  /// The code of the device is empty or longer than allowed.
+  static const String invalidPushToken = 'invalid_push_token';
+
+  /// The build of the app is of a flavor the back end does not know.
+  static const String invalidPushFlavor = 'invalid_push_flavor';
+
+  /// A notification preference the back end does not know.
+  static const String invalidPreferenceKey = 'invalid_preference_key';
+
+  /// A notification preference with no value.
+  static const String invalidPreferenceValue = 'invalid_preference_value';
 }
 
 /// A typed failure returned inside a `Result` instead of throwing.
