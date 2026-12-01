@@ -305,8 +305,9 @@ select vault.update_secret(
 );
 ```
 
-A lista do app (`in_app`) não desliga (`channel_always_on`). WhatsApp e push só ligam com a
-spec de notificações: até lá, ligar esses canais só gera envios `skipped`.
+A lista do app (`in_app`) não desliga (`channel_always_on`). O WhatsApp só liga com a spec
+dele: até lá, ligar esse canal só gera envios `skipped`. O push no Android entra com a spec
+006 (seção "Push no Android", abaixo).
 
 Para acompanhar os envios dos últimos 7 dias (só códigos, nenhum dado pessoal); o Resend
 mostra o volume do dia, e o plano sobe perto de 25 agendamentos por dia:
@@ -328,6 +329,69 @@ errada, revogada ou trocada, ou domínio não confirmado), `resend_conflict`, `r
 minuto seguinte sem gastar tentativa. Trocar a chave do Resend: pôr a nova nos Secrets
 antes de revogar a antiga. Fora de ordem, cada minuto sem chave válida gasta uma
 tentativa de um envio só, e um envio que falhar seis vezes vira `failed`.
+
+### Push no Android (spec 006, ADR-0033)
+
+A partir da spec 006 (migrations e testes `140` a `143` da frente do banco). Regras em
+`specs/006-push-e-preferencias/` (contratos em `contracts/`); o passo a passo completo do
+dono está no `quickstart.md`, seção 7.
+
+- **Aparelhos em `public.push_devices`:** uma linha por instalação com conta logada e
+  notificações permitidas. Sem `establishment_id` (o aparelho é da conta, não do salão), com
+  RLS ligada e **sem política nem GRANT**: o app só registra e desregistra por função
+  (`register_push_device`, `unregister_push_device`), e a function esquece o código que o
+  Firebase diz não existir (`forget_push_device`, só `service_role`).
+- **O `token` é segredo:** é o código que o Firebase dá ao aparelho. Nunca selecione a coluna
+  no SQL Editor, nem para conferir, e nunca copie para log, chat ou planilha.
+- **Envios:** um envio de push por aviso, para todos os aparelhos da conta. Sem aparelho, o
+  envio já nasce `skipped` com `no_device`. O push não tem teto diário (o de 80 é só do
+  e-mail).
+- **Tarefa `push-purge-devices`** (`41 4 * * *`, UTC): apaga aparelhos que não abrem o app há
+  mais de 90 dias. Confira com a consulta das tarefas agendadas, trocando o filtro por
+  `jobname like 'push-%'`.
+
+**Ligar e desligar o canal.** O canal `push` nasce desligado. Antes de ligar, o dono põe a
+chave de envio (`FCM_SERVICE_ACCOUNT`) e, se quiser, o Sentry das functions (`SENTRY_DSN` e
+`SENTRY_ENVIRONMENT`) em **Edge Functions → Secrets** (`docs/engineering/chaves-e-segredos.md`,
+"Spec 006"), e confere num celular que o aparelho entrou. Sem a chave, cada envio termina
+`skipped` com `not_configured`, e nada falha.
+
+```sql
+select private.set_notification_channel('push', true);    -- ligar
+select private.set_notification_channel('push', false);   -- desligar na hora: nenhum envio novo nasce e a function recusa o que está na fila
+select channel, enabled, enabled_at from private.notification_channels where channel = 'push';   -- conferir
+```
+
+**Conferir pelo SQL Editor, sem ler o `token`.** Só as colunas abaixo; nenhuma delas é dado
+pessoal.
+
+```sql
+-- os aparelhos que entraram por último
+select platform, app_flavor, last_seen_at from public.push_devices order by created_at desc limit 5;
+
+-- quantos aparelhos há por app
+select app_flavor, count(*) from public.push_devices group by 1 order by 1;
+
+-- os últimos envios de push
+select status, last_error_code, attempts from public.notification_deliveries
+where channel = 'push' order by created_at desc limit 5;
+```
+
+Os códigos do push: `no_device` (a conta não tem aparelho); `not_configured` (canal ou chave
+faltando); `fcm_unregistered` (o código não existe mais: a function já esqueceu o aparelho, e
+o envio conta como `sent` se outro aparelho recebeu) e `fcm_invalid` são finais;
+`fcm_auth` (chave errada ou vencida, vai ao Sentry), `fcm_429`, `fcm_5xx` e `timeout`
+tentam de novo com a espera crescente.
+
+**Rodar a `dispatch-notifications` na máquina** (pilha local e um celular de verdade):
+
+```bash
+npx supabase functions serve dispatch-notifications --env-file supabase/functions/.env.local
+```
+
+O `supabase/functions/.env.local` fica **fora do git** e leva `NOTIFICATIONS_DISPATCH_SECRET`,
+`FCM_SERVICE_ACCOUNT` e, se quiser, `SENTRY_DSN` e `SENTRY_ENVIRONMENT`. Use uma conta de
+serviço do projeto do Firebase de teste, nunca a de produção.
 
 ### Realtime
 
