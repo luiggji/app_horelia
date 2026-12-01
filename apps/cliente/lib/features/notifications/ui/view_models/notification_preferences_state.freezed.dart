@@ -126,12 +126,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( NotificationPreferences preferences,  AppFailure? saveFailure,  NotificationChannels? channels)?  success,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( NotificationPreferences preferences,  bool showsPush,  bool showsEmail,  bool offOnDevice,  Set<PreferenceKey> saving,  bool savingLead,  AppFailure? saveFailure,  bool settingsFailed,  NotificationChannels activeChannels)?  success,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case NotificationPreferencesInitial() when initial != null:
 return initial();case NotificationPreferencesLoading() when loading != null:
 return loading();case NotificationPreferencesSuccess() when success != null:
-return success(_that.preferences,_that.saveFailure,_that.channels);case NotificationPreferencesFailure() when failure != null:
+return success(_that.preferences,_that.showsPush,_that.showsEmail,_that.offOnDevice,_that.saving,_that.savingLead,_that.saveFailure,_that.settingsFailed,_that.activeChannels);case NotificationPreferencesFailure() when failure != null:
 return failure(_that.failure);case _:
   return orElse();
 
@@ -150,12 +150,12 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( NotificationPreferences preferences,  AppFailure? saveFailure,  NotificationChannels? channels)  success,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( NotificationPreferences preferences,  bool showsPush,  bool showsEmail,  bool offOnDevice,  Set<PreferenceKey> saving,  bool savingLead,  AppFailure? saveFailure,  bool settingsFailed,  NotificationChannels activeChannels)  success,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case NotificationPreferencesInitial():
 return initial();case NotificationPreferencesLoading():
 return loading();case NotificationPreferencesSuccess():
-return success(_that.preferences,_that.saveFailure,_that.channels);case NotificationPreferencesFailure():
+return success(_that.preferences,_that.showsPush,_that.showsEmail,_that.offOnDevice,_that.saving,_that.savingLead,_that.saveFailure,_that.settingsFailed,_that.activeChannels);case NotificationPreferencesFailure():
 return failure(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -170,12 +170,12 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( NotificationPreferences preferences,  AppFailure? saveFailure,  NotificationChannels? channels)?  success,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( NotificationPreferences preferences,  bool showsPush,  bool showsEmail,  bool offOnDevice,  Set<PreferenceKey> saving,  bool savingLead,  AppFailure? saveFailure,  bool settingsFailed,  NotificationChannels activeChannels)?  success,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case NotificationPreferencesInitial() when initial != null:
 return initial();case NotificationPreferencesLoading() when loading != null:
 return loading();case NotificationPreferencesSuccess() when success != null:
-return success(_that.preferences,_that.saveFailure,_that.channels);case NotificationPreferencesFailure() when failure != null:
+return success(_that.preferences,_that.showsPush,_that.showsEmail,_that.offOnDevice,_that.saving,_that.savingLead,_that.saveFailure,_that.settingsFailed,_that.activeChannels);case NotificationPreferencesFailure() when failure != null:
 return failure(_that.failure);case _:
   return null;
 
@@ -252,15 +252,38 @@ String toString() {
 
 
 class NotificationPreferencesSuccess implements NotificationPreferencesState {
-  const NotificationPreferencesSuccess(this.preferences, {this.saveFailure, this.channels});
+  const NotificationPreferencesSuccess(this.preferences, {this.showsPush = false, this.showsEmail = false, this.offOnDevice = false,  Set<PreferenceKey> saving = const <PreferenceKey>{}, this.savingLead = false, this.saveFailure, this.settingsFailed = false, this.activeChannels = const NotificationChannels()}): _saving = saving;
   
 
  final  NotificationPreferences preferences;
+/// "Notificação do app" shows: Android with push in the build and the
+/// channel turned on by Horélia (FR-030, FR-018).
+@JsonKey() final  bool showsPush;
+/// "E-mail" shows: the channel turned on by Horélia.
+@JsonKey() final  bool showsEmail;
+/// The notifications are off on this phone: "Notificação do app" shows
+/// off, with the notice and "Abrir ajustes" (FR-016).
+@JsonKey() final  bool offOnDevice;
+/// The switches being saved now: each one stays locked until its
+/// answer, and the screen does not close (flow rule 13).
+ final  Set<PreferenceKey> _saving;
+/// The switches being saved now: each one stays locked until its
+/// answer, and the screen does not close (flow rule 13).
+@JsonKey() Set<PreferenceKey> get saving {
+  if (_saving is EqualUnmodifiableSetView) return _saving;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_saving);
+}
+
+/// The lead of the reminder is being saved.
+@JsonKey() final  bool savingLead;
+/// Set when the last change could not be saved and went back (FR-034).
  final  AppFailure? saveFailure;
-/// The channels that are on, with the real agenda (spec 005, P8): the
-/// screen shows them in one line in place of the channel switches.
-/// Null keeps the switches of spec 002.
- final  NotificationChannels? channels;
+/// "Abrir ajustes" could not open the settings of the phone.
+@JsonKey() final  bool settingsFailed;
+/// The channels she really gets her notices by now, for the sheet of
+/// the lead of the reminder (FR-037).
+@JsonKey() final  NotificationChannels activeChannels;
 
 /// Create a copy of NotificationPreferencesState
 /// with the given fields replaced by the non-null parameter values.
@@ -272,18 +295,18 @@ $NotificationPreferencesSuccessCopyWith<NotificationPreferencesSuccess> get copy
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPreferencesSuccess&&(identical(other.preferences, preferences) || other.preferences == preferences)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure)&&(identical(other.channels, channels) || other.channels == channels));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPreferencesSuccess&&(identical(other.preferences, preferences) || other.preferences == preferences)&&(identical(other.showsPush, showsPush) || other.showsPush == showsPush)&&(identical(other.showsEmail, showsEmail) || other.showsEmail == showsEmail)&&(identical(other.offOnDevice, offOnDevice) || other.offOnDevice == offOnDevice)&&const DeepCollectionEquality().equals(other.saving, _saving)&&(identical(other.savingLead, savingLead) || other.savingLead == savingLead)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure)&&(identical(other.settingsFailed, settingsFailed) || other.settingsFailed == settingsFailed)&&(identical(other.activeChannels, activeChannels) || other.activeChannels == activeChannels));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,preferences,saveFailure,channels);
+    return Object.hash(runtimeType,preferences,showsPush,showsEmail,offOnDevice,const DeepCollectionEquality().hash(_saving),savingLead,saveFailure,settingsFailed,activeChannels);
 }
 
 @override
 String toString() {
-    return 'NotificationPreferencesState.success(preferences: $preferences, saveFailure: $saveFailure, channels: $channels)';
+    return 'NotificationPreferencesState.success(preferences: $preferences, showsPush: $showsPush, showsEmail: $showsEmail, offOnDevice: $offOnDevice, saving: $saving, savingLead: $savingLead, saveFailure: $saveFailure, settingsFailed: $settingsFailed, activeChannels: $activeChannels)';
 }
 
 
@@ -294,11 +317,11 @@ abstract mixin class $NotificationPreferencesSuccessCopyWith<$Res> implements $N
   factory $NotificationPreferencesSuccessCopyWith(NotificationPreferencesSuccess value, $Res Function(NotificationPreferencesSuccess) _then) = _$NotificationPreferencesSuccessCopyWithImpl;
 @useResult
 $Res call({
- NotificationPreferences preferences, AppFailure? saveFailure, NotificationChannels? channels
+ NotificationPreferences preferences, bool showsPush, bool showsEmail, bool offOnDevice, Set<PreferenceKey> saving, bool savingLead, AppFailure? saveFailure, bool settingsFailed, NotificationChannels activeChannels
 });
 
 
-$NotificationPreferencesCopyWith<$Res> get preferences;$NotificationChannelsCopyWith<$Res>? get channels;
+$NotificationPreferencesCopyWith<$Res> get preferences;$NotificationChannelsCopyWith<$Res> get activeChannels;
 
 }
 /// @nodoc
@@ -311,12 +334,18 @@ class _$NotificationPreferencesSuccessCopyWithImpl<$Res>
 
 /// Create a copy of NotificationPreferencesState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? preferences = null,Object? saveFailure = freezed,Object? channels = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? preferences = null,Object? showsPush = null,Object? showsEmail = null,Object? offOnDevice = null,Object? saving = null,Object? savingLead = null,Object? saveFailure = freezed,Object? settingsFailed = null,Object? activeChannels = null,}) {
   return _then(NotificationPreferencesSuccess(
 null == preferences ? _self.preferences : preferences // ignore: cast_nullable_to_non_nullable
-as NotificationPreferences,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
-as AppFailure?,channels: freezed == channels ? _self.channels : channels // ignore: cast_nullable_to_non_nullable
-as NotificationChannels?,
+as NotificationPreferences,showsPush: null == showsPush ? _self.showsPush : showsPush // ignore: cast_nullable_to_non_nullable
+as bool,showsEmail: null == showsEmail ? _self.showsEmail : showsEmail // ignore: cast_nullable_to_non_nullable
+as bool,offOnDevice: null == offOnDevice ? _self.offOnDevice : offOnDevice // ignore: cast_nullable_to_non_nullable
+as bool,saving: null == saving ? _self._saving : saving // ignore: cast_nullable_to_non_nullable
+as Set<PreferenceKey>,savingLead: null == savingLead ? _self.savingLead : savingLead // ignore: cast_nullable_to_non_nullable
+as bool,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
+as AppFailure?,settingsFailed: null == settingsFailed ? _self.settingsFailed : settingsFailed // ignore: cast_nullable_to_non_nullable
+as bool,activeChannels: null == activeChannels ? _self.activeChannels : activeChannels // ignore: cast_nullable_to_non_nullable
+as NotificationChannels,
   ));
 }
 
@@ -333,13 +362,10 @@ $NotificationPreferencesCopyWith<$Res> get preferences {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$NotificationChannelsCopyWith<$Res>? get channels {
-    if (_self.channels == null) {
-    return null;
-  }
-
-  return $NotificationChannelsCopyWith<$Res>(_self.channels!, (value) {
-    return _then(_self.copyWith(channels: value));
+$NotificationChannelsCopyWith<$Res> get activeChannels {
+  
+  return $NotificationChannelsCopyWith<$Res>(_self.activeChannels, (value) {
+    return _then(_self.copyWith(activeChannels: value));
   });
 }
 }

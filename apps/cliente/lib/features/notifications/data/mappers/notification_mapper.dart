@@ -47,19 +47,27 @@ abstract final class NotificationMapper {
     _ => null,
   };
 
-  /// The preferences she chose. Only the lead of the reminder is saved in
-  /// this spec (research R18, P8); the rest stays as the screen has it.
-  static NotificationPreferences toPreferences(
-    Object? answer, {
-    NotificationPreferences base = const NotificationPreferences(),
-  }) {
+  /// The preferences she chose (`get_notification_preferences`, spec 006):
+  /// `{ "reminder_lead", "waitlist_opening", "push", "email" }`. A field
+  /// that does not come takes the default of Q3.
+  static NotificationPreferences toPreferences(Object? answer) {
     final json = JsonFields.object(answer, 'preferences');
-    return base.copyWith(
+    return NotificationPreferences(
       reminderLead: AppointmentMapper.reminderLead(
         JsonFields.optionalText(json, 'reminder_lead') ?? 'hours_24',
       ),
+      waitlist: JsonFields.flag(json, 'waitlist_opening', fallback: true),
+      push: JsonFields.flag(json, 'push', fallback: true),
+      email: JsonFields.flag(json, 'email', fallback: true),
     );
   }
+
+  /// The key of `set_notification_preference` for [key].
+  static String preferenceKey(PreferenceKey key) => switch (key) {
+    PreferenceKey.waitlist => 'waitlist_opening',
+    PreferenceKey.push => 'push',
+    PreferenceKey.email => 'email',
+  };
 
   /// The channels on today. The list of the app is always on.
   static NotificationChannels toChannels(Object? answer) {

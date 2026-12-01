@@ -32,9 +32,8 @@ void main() {
         (_) async =>
             Success(DataCopyRequest(requestedAt: DateTime.utc(2026, 11, 24))),
       );
-      when(() => notifications.preferences()).thenAnswer(
-        (_) async => const Success(NotificationPreferences(marketing: true)),
-      );
+      when(() => notifications.preferences())
+          .thenAnswer((_) async => const Success(NotificationPreferences()));
     });
 
     PrivacyViewModel build() => PrivacyViewModel(notifications, accounts);
@@ -109,21 +108,21 @@ void main() {
     });
 
     blocTest<PrivacyViewModel, PrivacyState>(
-      'reads whether news and offers are on',
+      'news and offers are off: none are sent in spec 006 (Q5)',
       build: build,
       act: (viewModel) => viewModel.load(),
       expect: () => const [
         PrivacyState.loading(),
-        PrivacyState.success(marketingEnabled: true),
+        PrivacyState.success(marketingEnabled: false),
       ],
     );
 
     blocTest<PrivacyViewModel, PrivacyState>(
       'reads it again quietly once it is on screen',
       build: build,
-      seed: () => const PrivacyState.success(marketingEnabled: false),
+      seed: () => const PrivacyState.success(marketingEnabled: true),
       act: (viewModel) => viewModel.load(),
-      expect: () => const [PrivacyState.success(marketingEnabled: true)],
+      expect: () => const [PrivacyState.success(marketingEnabled: false)],
     );
 
     test('a load asked for after the screen closed does nothing', () async {

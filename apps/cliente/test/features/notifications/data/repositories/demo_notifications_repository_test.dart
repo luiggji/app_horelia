@@ -98,22 +98,26 @@ void main() {
     );
 
     const chosen = NotificationPreferences(
-      marketing: true,
-      whatsapp: false,
+      email: false,
       reminderLead: ReminderLead.hours2,
     );
-    expect(_valueOf(await repository.savePreferences(chosen)), chosen);
+    await repository.setPreference(PreferenceKey.email, value: false);
+    expect(
+      _valueOf(await repository.saveReminderLead(ReminderLead.hours2)),
+      chosen,
+    );
     expect(_valueOf(await repository.preferences()), chosen);
   });
 
-  test('news and offers start off; the reminder comes a day before', () {
+  test('every switch starts on (Q3); the reminder comes a day before', () {
     const preferences = NotificationPreferences();
-    expect(preferences.marketing, isFalse);
-    expect(preferences.email, isFalse);
+    expect(preferences.email, isTrue);
     expect(preferences.waitlist, isTrue);
-    expect(preferences.careReminders, isTrue);
     expect(preferences.push, isTrue);
-    expect(preferences.whatsapp, isTrue);
+    for (final key in PreferenceKey.values) {
+      expect(preferences.valueOf(key), isTrue);
+      expect(preferences.withValue(key, value: false).valueOf(key), isFalse);
+    }
     expect(preferences.reminderLead.duration, const Duration(hours: 24));
     expect(ReminderLead.values.map((lead) => lead.duration.inMinutes), [
       30,
@@ -138,7 +142,11 @@ void main() {
       const Failure<NotificationPreferences>(guest),
     );
     expect(
-      await repository.savePreferences(const NotificationPreferences()),
+      await repository.setPreference(PreferenceKey.push, value: false),
+      const Failure<NotificationPreferences>(guest),
+    );
+    expect(
+      await repository.saveReminderLead(ReminderLead.hours2),
       const Failure<NotificationPreferences>(guest),
     );
     expect(await repository.watchUnreadCount().first, 0);
@@ -160,9 +168,7 @@ void main() {
       );
       expect(await repository.markAllRead(), const Failure<void>(offline));
       expect(
-        await repository.savePreferences(
-          const NotificationPreferences(marketing: true),
-        ),
+        await repository.setPreference(PreferenceKey.waitlist, value: false),
         const Failure<NotificationPreferences>(offline),
       );
 

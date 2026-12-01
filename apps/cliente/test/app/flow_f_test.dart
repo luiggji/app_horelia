@@ -271,7 +271,7 @@ void main() {
     expect(find.text(l10n.homeGreeting('Ana')), findsOneWidget);
   });
 
-  testWidgets('turns news and offers on, and Privacidade says so', (
+  testWidgets('news and offers stay off: no switch in spec 006 (Q5)', (
     tester,
   ) async {
     await openApp(tester, DemoSession.signedIn);
@@ -286,21 +286,7 @@ void main() {
 
     await tap(tester, find.text(l10n.preferencesMarketingTitle));
     expect(find.byType(NotificationPreferencesView), findsOneWidget);
-    await tap(tester, find.text(l10n.preferencesMarketingTitle).last);
-    expect(
-      tester
-          .widget<HSettingsRow>(
-            find.widgetWithText(HSettingsRow, l10n.preferencesMarketingTitle),
-          )
-          .value,
-      isTrue,
-    );
-
-    await back(tester);
-    expect(
-      find.text('Ligadas · você escolhe por onde receber'),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.preferencesMarketingTitle), findsNothing);
   });
 
   testWidgets('excluir a conta deletes it with the code and opens Entrar', (

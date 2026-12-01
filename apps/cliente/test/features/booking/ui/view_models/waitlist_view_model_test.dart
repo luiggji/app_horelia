@@ -62,7 +62,7 @@ void main() {
     places,
     availability,
     booking,
-    notifications: notifications,
+    activeChannels: notifications?.activeChannels,
     slug: belaFlor.slug,
     serviceCodes: codes,
     // Any instant of Saturday, the 14th.

@@ -11,6 +11,7 @@ import 'package:horelia_cliente/features/notifications/domain/entities/notificat
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/waitlist_offer.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../helpers/fake_agenda.dart';
 
@@ -184,30 +185,98 @@ void main() {
   });
 
   group('preferences', () {
-    test('only the lead of the reminder is saved', () async {
-      answer('save_notification_preferences', {'reminder_lead': 'hours_6'});
+    final all = {
+      'reminder_lead': 'hours_6',
+      'waitlist_opening': false,
+      'push': true,
+      'email': false,
+    };
+    const shown = NotificationPreferences(
+      reminderLead: ReminderLead.hours6,
+      waitlist: false,
+      email: false,
+    );
 
-      final saved = await repository.savePreferences(
-        const NotificationPreferences(
-          reminderLead: ReminderLead.hours6,
-          marketing: true,
-        ),
+    test('reads the four choices', () async {
+      answer('get_notification_preferences', all);
+
+      expect((await repository.preferences()).valueOrNull, shown);
+    });
+
+    test('an account that never chose has every switch on (Q3)', () async {
+      answer('get_notification_preferences', <String, Object?>{});
+
+      expect(
+        (await repository.preferences()).valueOrNull,
+        const NotificationPreferences(),
       );
+    });
 
-      expect(saved.valueOrNull!.reminderLead, ReminderLead.hours6);
-      expect(saved.valueOrNull!.marketing, isTrue);
+    test('saves one switch alone, by its key', () async {
+      answer('set_notification_preference', all);
+
+      for (final (key, name) in [
+        (PreferenceKey.waitlist, 'waitlist_opening'),
+        (PreferenceKey.push, 'push'),
+        (PreferenceKey.email, 'email'),
+      ]) {
+        final saved = await repository.setPreference(key, value: false);
+        expect(saved.valueOrNull, shown);
+        expect(paramsOf('set_notification_preference').last, {
+          'p_key': name,
+          'p_value': false,
+        });
+      }
+    });
+
+    test('the refusals of a switch are conflicts', () async {
+      for (final code in [
+        ConflictCodes.invalidPreferenceKey,
+        ConflictCodes.invalidPreferenceValue,
+        ConflictCodes.accountDeleted,
+      ]) {
+        answer(
+          'set_notification_preference',
+          PostgrestException(message: code, code: 'P0001'),
+        );
+        expect(
+          (await repository.setPreference(
+            PreferenceKey.email,
+            value: true,
+          )).failureOrNull,
+          isA<ConflictFailure>().having((f) => f.code, 'code', code),
+        );
+      }
+    });
+
+    test('saves the lead and reads every choice after it', () async {
+      answer('save_notification_preferences', {'reminder_lead': 'hours_6'});
+      answer('get_notification_preferences', all);
+
+      final saved = await repository.saveReminderLead(ReminderLead.hours6);
+
+      expect(saved.valueOrNull, shown);
       expect(
         paramsOf('save_notification_preferences').single['p_reminder_lead'],
         'hours_6',
       );
     });
 
-    test('reads the lead, the default without a line', () async {
-      answer('get_notification_preferences', <String, Object?>{});
+    test('a guest is invited to sign in, nothing is asked', () async {
+      account = null;
 
-      final read = await repository.preferences();
-
-      expect(read.valueOrNull!.reminderLead, ReminderLead.hours24);
+      expect(
+        (await repository.setPreference(
+          PreferenceKey.push,
+          value: true,
+        )).failureOrNull,
+        isA<UnauthenticatedFailure>(),
+      );
+      expect(
+        (await repository.saveReminderLead(ReminderLead.hours2)).failureOrNull,
+        isA<UnauthenticatedFailure>(),
+      );
+      expect(calls, isEmpty);
     });
   });
 

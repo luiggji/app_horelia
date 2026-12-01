@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
@@ -19,36 +22,49 @@ class _MockPreferencesViewModel extends MockCubit<NotificationPreferencesState>
 void main() {
   late _MockPreferencesViewModel viewModel;
   const saved = NotificationPreferences();
+  const withBoth = NotificationPreferencesSuccess(
+    saved,
+    showsPush: true,
+    showsEmail: true,
+    activeChannels: NotificationChannels(push: true, email: true),
+  );
 
-  setUpAll(() => registerFallbackValue(saved));
+  setUpAll(() {
+    registerFallbackValue(PreferenceKey.push);
+    registerFallbackValue(ReminderLead.hours24);
+  });
 
   setUp(() {
     viewModel = _MockPreferencesViewModel();
-    when(() => viewModel.state)
-        .thenReturn(const NotificationPreferencesState.success(saved));
+    when(() => viewModel.state).thenReturn(withBoth);
     when(() => viewModel.load()).thenAnswer((_) async {});
-    when(() => viewModel.change(any())).thenAnswer((_) async {});
+    when(() => viewModel.toggle(any(), value: any(named: 'value')))
+        .thenAnswer((_) async {});
+    when(() => viewModel.changeReminderLead(any())).thenAnswer((_) async {});
+    when(() => viewModel.openSettings()).thenAnswer((_) async {});
     getIt.registerFactory<NotificationPreferencesViewModel>(() => viewModel);
   });
 
   tearDown(getIt.reset);
 
-  Future<void> toggle(WidgetTester tester, String title) async {
+  Future<void> show(WidgetTester tester, NotificationPreferencesState state) {
+    when(() => viewModel.state).thenReturn(state);
+    return tester.pumpRouted(const NotificationPreferencesView());
+  }
+
+  Future<void> tapText(WidgetTester tester, String title) async {
     await tester.ensureVisible(find.text(title));
     await tester.pumpAndSettle();
     await tester.tap(find.text(title));
   }
 
-  bool switchOf(WidgetTester tester, String title) => tester
-      .widget<HSettingsRow>(find.widgetWithText(HSettingsRow, title))
-      .value!;
+  HSettingsRow rowOf(WidgetTester tester, String title) =>
+      tester.widget<HSettingsRow>(find.widgetWithText(HSettingsRow, title));
 
   testWidgets('loads on opening and shows the skeleton meanwhile', (
     tester,
   ) async {
-    when(() => viewModel.state)
-        .thenReturn(const NotificationPreferencesState.loading());
-    await tester.pumpRouted(const NotificationPreferencesView());
+    await show(tester, const NotificationPreferencesState.loading());
 
     verify(() => viewModel.load()).called(1);
     expect(find.byType(HSkeleton), findsWidgets);
@@ -59,20 +75,124 @@ void main() {
   testWidgets('shows what cannot be turned off, with the padlock', (
     tester,
   ) async {
-    await tester.pumpRouted(const NotificationPreferencesView());
+    await show(tester, withBoth);
 
-    expect(find.text(l10n.preferencesSectionAppointments), findsOneWidget);
     expect(find.text(l10n.preferencesAlwaysOnTitle), findsOneWidget);
     expect(find.text(l10n.preferencesAlwaysOnMessage), findsOneWidget);
     expect(find.byIcon(HoreliaIcons.locked), findsOneWidget);
-    expect(find.text(l10n.preferencesReminderLeadTitle), findsOneWidget);
     expect(find.text('24 horas antes'), findsOneWidget);
+    expect(find.text(l10n.preferencesQuietHours), findsOneWidget);
+  });
+
+  testWidgets('only the switches of this slice (Q5, FR-030)', (tester) async {
+    await show(tester, withBoth);
+
+    expect(rowOf(tester, l10n.preferencesWaitlistTitle).value, isTrue);
+    expect(rowOf(tester, l10n.channelPush).value, isTrue);
+    expect(rowOf(tester, l10n.emailLabel).value, isTrue);
+    expect(find.text(l10n.channelWhatsapp), findsNothing);
+    expect(find.text(l10n.preferencesCareTitle), findsNothing);
+    expect(find.text(l10n.preferencesMarketingTitle), findsNothing);
+  });
+
+  testWidgets('without push or e-mail on, no channel switch', (tester) async {
+    await show(tester, const NotificationPreferencesSuccess(saved));
+
+    expect(find.text(l10n.channelPush), findsNothing);
+    expect(find.text(l10n.emailLabel), findsNothing);
+    expect(find.text(l10n.preferencesSectionChannels), findsNothing);
+    expect(find.text(l10n.preferencesWaitlistTitle), findsOneWidget);
+  });
+
+  testWidgets('push alone, or e-mail alone', (tester) async {
+    await show(
+      tester,
+      const NotificationPreferencesSuccess(saved, showsPush: true),
+    );
+    expect(find.text(l10n.channelPush), findsOneWidget);
+    expect(find.text(l10n.emailLabel), findsNothing);
+
+    await show(
+      tester,
+      const NotificationPreferencesSuccess(saved, showsEmail: true),
+    );
+    expect(find.text(l10n.channelPush), findsNothing);
+    expect(find.text(l10n.emailLabel), findsOneWidget);
+  });
+
+  testWidgets('each switch saves its own key', (tester) async {
+    await show(tester, withBoth);
+
+    for (final (title, key) in [
+      (l10n.preferencesWaitlistTitle, PreferenceKey.waitlist),
+      (l10n.channelPush, PreferenceKey.push),
+      (l10n.emailLabel, PreferenceKey.email),
+    ]) {
+      await tapText(tester, title);
+      verify(() => viewModel.toggle(key, value: false)).called(1);
+    }
+  });
+
+  testWidgets('while a switch saves, it is locked and back does nothing', (
+    tester,
+  ) async {
+    await show(tester, withBoth.copyWith(saving: {PreferenceKey.email}));
+
+    expect(rowOf(tester, l10n.emailLabel).onChanged, isNull);
+    expect(rowOf(tester, l10n.channelPush).onChanged, isNotNull);
+    final scope = tester.widget<PopScope>(
+      find.byWidgetPredicate((widget) => widget is PopScope),
+    );
+    expect(scope.canPop, isFalse);
+
+    // As on the entry screens, back is gone until the answer.
+    expect(find.byIcon(HoreliaIcons.back), findsNothing);
+  });
+
+  testWidgets('off on the phone: switch off, notice and "Abrir ajustes"', (
+    tester,
+  ) async {
+    await show(tester, withBoth.copyWith(offOnDevice: true));
+
+    final push = rowOf(tester, l10n.channelPush);
+    expect(push.value, isFalse);
+    expect(push.onChanged, isNull);
+    expect(find.text(l10n.preferencesPushOffDevice), findsOneWidget);
+
+    await tapText(tester, l10n.preferencesOpenSettings);
+    verify(() => viewModel.openSettings()).called(1);
+  });
+
+  testWidgets('says when the settings could not open', (tester) async {
+    await show(
+      tester,
+      withBoth.copyWith(offOnDevice: true, settingsFailed: true),
+    );
+
+    expect(find.text(l10n.preferencesOpenSettingsFailed), findsOneWidget);
+  });
+
+  testWidgets('back from the settings shows the new state', (tester) async {
+    final states = StreamController<NotificationPreferencesState>();
+    addTearDown(states.close);
+    whenListen(
+      viewModel,
+      states.stream,
+      initialState: withBoth.copyWith(offOnDevice: true),
+    );
+    await tester.pumpRouted(const NotificationPreferencesView());
+    expect(find.text(l10n.preferencesPushOffDevice), findsOneWidget);
+
+    states.add(withBoth);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.preferencesPushOffDevice), findsNothing);
+    expect(rowOf(tester, l10n.channelPush).value, isTrue);
   });
 
   testWidgets('the reminder time opens its sheet and saves the choice', (
     tester,
   ) async {
-    await tester.pumpRouted(const NotificationPreferencesView());
+    await show(tester, withBoth);
 
     await tester.tap(find.text(l10n.preferencesReminderLeadTitle));
     await tester.pumpAndSettle();
@@ -80,88 +200,18 @@ void main() {
     await tester.tap(routeShown('reminder-lead'));
     await tester.pumpAndSettle();
 
-    verify(() => viewModel.change(saved.copyWith(reminderLead: leadFromSheet)))
-        .called(1);
+    verify(() => viewModel.changeReminderLead(leadFromSheet)).called(1);
   });
 
-  testWidgets('the same reminder time saves nothing', (tester) async {
-    when(() => viewModel.state).thenReturn(
-      const NotificationPreferencesState.success(
-        NotificationPreferences(reminderLead: leadFromSheet),
-      ),
-    );
-    await tester.pumpRouted(const NotificationPreferencesView());
+  testWidgets('the reminder time is locked while it saves', (tester) async {
+    await show(tester, withBoth.copyWith(savingLead: true));
 
-    await tester.tap(find.text(l10n.preferencesReminderLeadTitle));
-    await tester.pumpAndSettle();
-    await tester.tap(routeShown('reminder-lead'));
-    await tester.pumpAndSettle();
-
-    verifyNever(() => viewModel.change(any()));
-  });
-
-  testWidgets('says the reminder time she chose', (tester) async {
-    for (final (lead, text) in [
-      (ReminderLead.minutes30, '30 minutos antes'),
-      (ReminderLead.hours2, '2 horas antes'),
-      (ReminderLead.hours6, '6 horas antes'),
-    ]) {
-      when(() => viewModel.state).thenReturn(
-        NotificationPreferencesState.success(
-          NotificationPreferences(reminderLead: lead),
-        ),
-      );
-      await tester.pumpRouted(const NotificationPreferencesView());
-
-      expect(find.text(text), findsOneWidget);
-    }
-  });
-
-  testWidgets('news and offers start off; the rest as she left it', (
-    tester,
-  ) async {
-    await tester.pumpRouted(const NotificationPreferencesView());
-
-    expect(switchOf(tester, l10n.preferencesWaitlistTitle), isTrue);
-    expect(switchOf(tester, l10n.preferencesCareTitle), isTrue);
-    expect(switchOf(tester, l10n.preferencesMarketingTitle), isFalse);
-    expect(switchOf(tester, l10n.channelPush), isTrue);
-    expect(switchOf(tester, l10n.channelWhatsapp), isTrue);
-    expect(switchOf(tester, l10n.emailLabel), isFalse);
-    expect(find.text(l10n.preferencesQuietHours), findsOneWidget);
-  });
-
-  testWidgets('each switch saves its own change', (tester) async {
-    await tester.pumpRouted(const NotificationPreferencesView());
-
-    final changes = {
-      l10n.preferencesWaitlistTitle: saved.copyWith(waitlist: false),
-      l10n.preferencesCareTitle: saved.copyWith(careReminders: false),
-      l10n.preferencesMarketingTitle: saved.copyWith(marketing: true),
-      l10n.channelPush: saved.copyWith(push: false),
-      l10n.channelWhatsapp: saved.copyWith(whatsapp: false),
-      l10n.emailLabel: saved.copyWith(email: true),
-    };
-    for (final MapEntry(key: title, value: expected) in changes.entries) {
-      await toggle(tester, title);
-      verify(() => viewModel.change(expected)).called(1);
-    }
+    expect(rowOf(tester, l10n.preferencesReminderLeadTitle).onPressed, isNull);
   });
 
   testWidgets('says when a change could not be saved', (tester) async {
-    when(() => viewModel.state).thenReturn(
-      const NotificationPreferencesState.success(
-        saved,
-        saveFailure: NetworkFailure(),
-      ),
-    );
-    await tester.pumpRouted(const NotificationPreferencesView());
+    await show(tester, withBoth.copyWith(saveFailure: const NetworkFailure()));
 
-    expect(
-      find.text(l10n.preferencesSaveFailedLead, findRichText: true),
-      findsNothing,
-    );
-    expect(find.byType(HAlert), findsOneWidget);
     expect(
       tester.getSemantics(find.byType(HAlert)),
       isSemantics(
@@ -174,19 +224,29 @@ void main() {
   });
 
   testWidgets('offers a retry when it fails to load', (tester) async {
-    when(
-      () => viewModel.state,
-    ).thenReturn(const NotificationPreferencesState.failure(NetworkFailure()));
-    await tester.pumpRouted(const NotificationPreferencesView());
+    await show(
+      tester,
+      const NotificationPreferencesState.failure(NetworkFailure()),
+    );
 
     expect(find.text(l10n.errorOfflineTitle), findsOneWidget);
     await tester.tap(find.text(l10n.tryAgain));
     verify(() => viewModel.load()).called(2);
   });
 
-  testWidgets('back goes to Perfil when there is nothing under it', (
-    tester,
-  ) async {
+  testWidgets('a guest is invited to sign in (flow rule 16)', (tester) async {
+    await show(
+      tester,
+      const NotificationPreferencesState.failure(UnauthenticatedFailure()),
+    );
+
+    expect(find.text(l10n.signInOrCreate), findsOneWidget);
+    await tester.tap(find.text(l10n.signInOrCreate));
+    await tester.pumpAndSettle();
+    expect(routeShown('sign-in'), findsOneWidget);
+  });
+
+  testWidgets('opened by a link alone, back goes to Perfil', (tester) async {
     final router = await tester.pumpRouted(const NotificationPreferencesView());
 
     await tester.tap(find.byIcon(HoreliaIcons.back));
@@ -195,23 +255,21 @@ void main() {
     expect(router.uri.path, '/profile');
   });
 
-  testWidgets('with the real agenda one line says the channels on (P8)', (
-    tester,
-  ) async {
-    when(() => viewModel.state).thenReturn(
-      const NotificationPreferencesState.success(
-        saved,
-        channels: NotificationChannels(email: true),
-      ),
-    );
-    await tester.pumpRouted(const NotificationPreferencesView());
+  testWidgets('works with text at 2.0 and a screen reader', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    await show(tester, withBoth.copyWith(offOnDevice: true));
 
-    final line = l10n.preferencesChannelsOn(
-      'pela lista de notificações do app e por e-mail',
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text(l10n.preferencesOpenSettings));
+    await tester.pumpAndSettle();
+    expect(
+      find.bySemanticsLabel(l10n.preferencesPushOffDevice),
+      findsOneWidget,
     );
-    await tester.scrollUntilVisible(find.text(line), 200);
-    expect(find.text(line), findsOneWidget);
-    expect(find.text(l10n.channelWhatsapp), findsNothing);
-    expect(find.text(l10n.channelPush), findsNothing);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    semantics.dispose();
   });
 }

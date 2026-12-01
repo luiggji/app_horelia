@@ -149,10 +149,7 @@ void main() {
     });
 
     test('reminds as the notification preferences say', () async {
-      final preferences = value(await notifications.preferences());
-      await notifications.savePreferences(
-        preferences.copyWith(reminderLead: ReminderLead.hours2),
-      );
+      await notifications.saveReminderLead(ReminderLead.hours2);
 
       final outcome = value(await booking.book(free));
 

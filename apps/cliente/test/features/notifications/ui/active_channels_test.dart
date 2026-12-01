@@ -8,8 +8,6 @@ import 'package:horelia_cliente/features/notifications/domain/entities/notificat
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:horelia_cliente/features/notifications/ui/channels_text.dart';
-import 'package:horelia_cliente/features/notifications/ui/view_models/notification_preferences_state.dart';
-import 'package:horelia_cliente/features/notifications/ui/view_models/notification_preferences_view_model.dart';
 import 'package:horelia_cliente/features/notifications/ui/widgets/reminder_sheet.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
@@ -68,6 +66,20 @@ void main() {
       );
     });
 
+    test('the notification of the app and e-mail (spec 006)', () {
+      expect(
+        channelsPhrase(
+          l10n,
+          const NotificationChannels(push: true, email: true),
+        ),
+        'pela notificação do app e por e-mail',
+      );
+      expect(
+        channelsPhrase(l10n, const NotificationChannels(push: true)),
+        'pela notificação do app',
+      );
+    });
+
     test('every channel on', () {
       expect(
         channelsPhrase(
@@ -93,7 +105,7 @@ void main() {
         appointments,
         friday.id,
         appointment: friday,
-        notifications: notifications,
+        activeChannels: notifications.activeChannels,
       ),
       act: (viewModel) => viewModel.load(),
       expect: () => [
@@ -115,7 +127,7 @@ void main() {
         appointments,
         friday.id,
         appointment: friday,
-        notifications: notifications,
+        activeChannels: notifications.activeChannels,
       ),
       act: (viewModel) => viewModel.load(),
       verify: (viewModel) => expect(
@@ -125,7 +137,7 @@ void main() {
     );
 
     blocTest<ReminderViewModel, ReminderState>(
-      'without the real agenda nothing is asked',
+      'without the channels nothing is asked',
       build: () =>
           ReminderViewModel(appointments, friday.id, appointment: friday),
       act: (viewModel) => viewModel.load(),
@@ -154,66 +166,6 @@ void main() {
       );
       expect(find.text(l10n.reminderChannels), findsNothing);
     });
-  });
-
-  group('the preferences (CLI-62)', () {
-    blocTest<NotificationPreferencesViewModel, NotificationPreferencesState>(
-      'with the real agenda they carry the channels on',
-      setUp: () => when(() => notifications.activeChannels()).thenAnswer(
-        (_) async => const Success(NotificationChannels(email: true)),
-      ),
-      build: () => NotificationPreferencesViewModel(
-        notifications,
-        showsActiveChannels: true,
-      ),
-      act: (viewModel) => viewModel.load(),
-      expect: () => [
-        const NotificationPreferencesState.loading(),
-        const NotificationPreferencesState.success(
-          NotificationPreferences(),
-          channels: NotificationChannels(email: true),
-        ),
-      ],
-    );
-
-    blocTest<NotificationPreferencesViewModel, NotificationPreferencesState>(
-      'a saved lead keeps the channels on screen',
-      setUp: () {
-        when(() => notifications.activeChannels())
-            .thenAnswer((_) async => const Success(NotificationChannels()));
-        when(() => notifications.savePreferences(any())).thenAnswer(
-          (invocation) async => Success(
-            invocation.positionalArguments.first as NotificationPreferences,
-          ),
-        );
-      },
-      build: () => NotificationPreferencesViewModel(
-        notifications,
-        showsActiveChannels: true,
-      ),
-      act: (viewModel) async {
-        await viewModel.load();
-        await viewModel.change(
-          const NotificationPreferences(reminderLead: ReminderLead.hours2),
-        );
-      },
-      verify: (viewModel) {
-        final state = viewModel.state as NotificationPreferencesSuccess;
-        expect(state.preferences.reminderLead, ReminderLead.hours2);
-        expect(state.channels, const NotificationChannels());
-      },
-    );
-
-    blocTest<NotificationPreferencesViewModel, NotificationPreferencesState>(
-      'with the demonstration the switches of spec 002 stay',
-      build: () => NotificationPreferencesViewModel(notifications),
-      act: (viewModel) => viewModel.load(),
-      expect: () => [
-        const NotificationPreferencesState.loading(),
-        const NotificationPreferencesState.success(NotificationPreferences()),
-      ],
-      verify: (_) => verifyNever(() => notifications.activeChannels()),
-    );
   });
 
   setUpAll(() => registerFallbackValue(const NotificationPreferences()));

@@ -66,7 +66,16 @@ class DemoNotificationsRepository implements NotificationsRepository {
       _withAccount(await _demo.respond(() => _memory.preferences));
 
   @override
-  Future<Result<NotificationPreferences>> savePreferences(
+  Future<Result<NotificationPreferences>> setPreference(
+    PreferenceKey key, {
+    required bool value,
+  }) => _save(_memory.preferences.withValue(key, value: value));
+
+  @override
+  Future<Result<NotificationPreferences>> saveReminderLead(ReminderLead lead) =>
+      _save(_memory.preferences.copyWith(reminderLead: lead));
+
+  Future<Result<NotificationPreferences>> _save(
     NotificationPreferences preferences,
   ) async {
     final answer = _withAccount(await _demo.respond(() => preferences));
@@ -74,12 +83,10 @@ class DemoNotificationsRepository implements NotificationsRepository {
     return answer;
   }
 
-  /// The channels the V2 screens promise: the app and WhatsApp.
+  /// The channels of the demonstration: the notification of the app.
   @override
   Future<Result<NotificationChannels>> activeChannels() async => _withAccount(
-    await _demo.respond(
-      () => const NotificationChannels(push: true, whatsapp: true),
-    ),
+    await _demo.respond(() => const NotificationChannels(push: true)),
   );
 
   /// The demonstration keeps no waitlist offer to read: "Quero a vaga"

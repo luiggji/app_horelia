@@ -17,6 +17,7 @@ import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_vi
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/review_view_model.dart';
 import 'package:horelia_cliente/features/booking/data/services/agenda_service.dart';
+import 'package:horelia_cliente/features/push/domain/use_cases/get_active_channels.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -99,9 +100,8 @@ void registerAppointmentsFeature(GetIt getIt) {
         getIt(),
         id,
         appointment: appointment,
-        // The channels are asked only of the real agenda: the
-        // demonstration keeps the words of spec 002.
-        notifications: usesRealAgenda(getIt) ? getIt() : null,
+        // The channels she really gets her notices by (spec 006, FR-037).
+        activeChannels: getIt<GetActiveChannels>().call,
       ),
     )
     ..registerFactoryParam<RescheduleViewModel, String, void>(

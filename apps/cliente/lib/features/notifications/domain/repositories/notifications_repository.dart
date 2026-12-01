@@ -23,10 +23,17 @@ abstract interface class NotificationsRepository {
   /// What she chose to receive.
   Future<Result<NotificationPreferences>> preferences();
 
-  /// Saves what she chose and answers what was saved.
-  Future<Result<NotificationPreferences>> savePreferences(
-    NotificationPreferences preferences,
-  );
+  /// Saves one switch of CLI-62, alone, and answers every preference as the
+  /// server has it (FR-034): two devices changing different switches never
+  /// undo each other.
+  Future<Result<NotificationPreferences>> setPreference(
+    PreferenceKey key, {
+    required bool value,
+  });
+
+  /// Saves how long before an appointment the reminder comes (CLI-46) and
+  /// answers every preference.
+  Future<Result<NotificationPreferences>> saveReminderLead(ReminderLead lead);
 
   /// The channels the notifications go by today, for the texts of CLI-36,
   /// CLI-46 and CLI-62 (spec 005, research R18).
