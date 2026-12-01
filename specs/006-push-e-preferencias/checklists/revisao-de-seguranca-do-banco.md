@@ -338,6 +338,32 @@ scenario has exactly one winner".
   outra conta, formato do código, guarda de permissão das preferências e os cenários de
   concorrência 08 a 10.
 
+### 6. Segunda reconferência: `b55ebc9..563a5c0`
+
+Um commit (`563a5c0`): a exceção do mesmo dia deixa de valer para o `appointment_reminder`
+em `private.push_quiet_until` (uma condição a mais na linha 269), mais testes em 142 e uma
+guarda em 000. Nada mais mudou no banco.
+
+- **Lembrete segurado e solto uma vez às 8h:** lembrete de um horário às 10h, na fila
+  desde as 20h50 da véspera. O `claim` das 00h30 do mesmo dia não entrega e põe
+  `next_attempt_at` às 8h00, com `attempts` em 0. O das 7h59 não entrega, o das 8h00
+  entrega uma vez e o das 8h01 não entrega mais (sondagem `rem.sql`). O ponto baixo da
+  reconferência anterior está resolvido.
+- **Pulado se o horário já começou ou mudou:** um lembrete de horário às 8h00 segurado às
+  23h é pulado com `expired` no `claim` das 8h00. Um lembrete segurado cujo horário foi
+  cancelado depois é pulado com `stale` às 8h.
+- **Cancelamento do mesmo dia continua saindo na hora:** cancelamento pelo salão às 00h20
+  para um horário às 10h do mesmo dia é entregue no `claim` das 00h30. Cancelamento de
+  outro dia pego às 23h continua segurado até as 8h.
+- **Guarda nova em 000:** prova que `anon`, `authenticated` e `service_role` não executam
+  `private.claim_notification_deliveries_at` e que a `service_role` executa o público. A
+  nota da reconferência anterior está resolvida.
+- Rodado: os 52 arquivos de pgTAP passam (000: 39, 142: 73), com as migrations aplicadas
+  do zero.
+
+**Veredito final: pode enviar.** Nada fica aberto do lado do banco. Os achados 3 e 4
+dependem do filtro por `device_id` no app (FR-021), que esta revisão não cobriu.
+
 ### O que não deu para rodar desta vez
 
 O mesmo de antes: sem a pilha completa do Supabase (Docker Hub limitado, outros registros
