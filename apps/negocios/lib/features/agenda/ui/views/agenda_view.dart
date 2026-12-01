@@ -105,9 +105,16 @@ class _AgendaScreenState extends State<_AgendaScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Coming back to the tab fetches again (ADR-0029).
-    if (state == AppLifecycleState.resumed) {
-      context.read<AgendaViewModel>().resumed();
+    // Coming back to the tab fetches again (ADR-0029); a hidden tab stops
+    // fetching on the clock (T136, finding 4).
+    final viewModel = context.read<AgendaViewModel>();
+    switch (state) {
+      case AppLifecycleState.resumed:
+        viewModel.resumed();
+      case AppLifecycleState.hidden || AppLifecycleState.paused:
+        viewModel.hidden();
+      case AppLifecycleState.inactive || AppLifecycleState.detached:
+        break;
     }
   }
 
@@ -184,8 +191,19 @@ class _AgendaScreenState extends State<_AgendaScreen>
     return BlocConsumer<AgendaViewModel, AgendaState>(
       listenWhen: (previous, current) =>
           previous is! AgendaSuccess && current is AgendaSuccess ||
-          previous is! AgendaEmpty && current is AgendaEmpty,
+          previous is! AgendaEmpty && current is AgendaEmpty ||
+          current is AgendaNoPermission && current.lostWhileOpen,
       listener: (context, state) {
+        if (state is AgendaNoPermission) {
+          // Access went while the agenda was open: nothing of this salon
+          // stays, the sheet included, and she picks another (T136, 4).
+          HToast.show(
+            context,
+            message: AppLocalizations.of(context).agendaAccessLost,
+          );
+          const EstablishmentsRoute(list: true).go(context);
+          return;
+        }
         // A link to a detail on a phone: the sheet opens over the agenda.
         if (!wide && _openedFromLink && _panel != null && !_sheetOpen) {
           final panel = _panel!;

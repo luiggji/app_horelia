@@ -424,6 +424,7 @@
   "agendaNoPermissionTitle": "Sem acesso a este salão",
   "agendaNoPermissionMessage": "A dona pode ter retirado o seu acesso. Fale com ela ou escolha outro salão.",
   "agendaChooseOther": "Escolher outro salão",
+  "agendaAccessLost": "Seu acesso a este salão foi retirado. Escolha outro salão.",
   "agendaOfflineTitle": "Você está sem conexão",
   "agendaOfflineMessage": "Confira o Wi-Fi ou os dados móveis. A agenda aparece assim que a internet voltar.",
   "agendaOfflineSince": "Sem conexão desde {time}.",
