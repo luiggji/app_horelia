@@ -340,8 +340,8 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
 - **Aviso cancelado no meio do envio:** o envio confere o aviso logo antes de mandar; se o
   horário foi cancelado ou a conta excluída, o push não sai. Uma janela de poucos segundos
   entre a conferência e a entrega é aceita e registrada.
-- **Conta excluída durante o envio:** o envio não acha aparelho e termina com o código curto
-  de "sem aparelho", sem erro.
+- **Conta excluída durante o envio:** o envio que já estava na fila termina com o código
+  curto de conta excluída, sem erro e sem push.
 - **Sair sem internet:** o celular para de mostrar os avisos da conta na hora; o servidor só
   esquece o aparelho quando houver internet. Até lá, um push que chegue é descartado pelo
   próprio celular, porque não é da conta logada.

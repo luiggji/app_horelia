@@ -45,7 +45,8 @@ Edge Functions.
 Abordagem técnica (decisões em [research.md](research.md)):
 
 - **Banco decide** (constitution II, ADR-0030): 1 tabela nova (`push_devices`), 3 colunas
-  em `profile_notification_preferences`, 5 funções novas e 6 recriadas, 1 tarefa diária do
+  em `profile_notification_preferences`, 9 funções novas (4 para a API e 5 internas) e 6
+  recriadas, 1 tarefa diária do
   `pg_cron`, em **4 migrations** depois de `20261126121200` ([data-model.md](data-model.md)).
 - **Envio** pela `dispatch-notifications` que já existe: API HTTP v1 do FCM, sem SDK, com
   JWT assinado pela WebCrypto; mensagens só de dados
