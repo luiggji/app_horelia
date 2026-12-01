@@ -1,6 +1,6 @@
 # ADR-0023: Observabilidade do app: Sentry e PostHog sem dado pessoal; Firebase só com o push
 
-- Status: aceito
+- Status: aceito (17/11/2026; a parte do Firebase foi atualizada pelo ADR-0033 em 01/12/2026, ver a nota no fim)
 - Data: 17/11/2026
 - Altera: bloco 10 do Sprint 0 em `docs/ROADMAP.md` (o Firebase sai dele)
 
@@ -72,3 +72,22 @@ cada um.
   sem dado pessoal.
 - Antes do primeiro release: mandar os símbolos de ofuscação ao Sentry e revisar as
   cotas gratuitas.
+
+## Nota de 01/12/2026: o Firebase entrou com a spec 006 (ADR-0033)
+
+O Firebase entrou na spec 006 (push no Android), como este ADR previa, mas de um jeito mais
+simples do que o descrito acima:
+
+- **Dois apps Android agora, não três:** `dev` e `stg`, num projeto só do Firebase (Q8 da
+  spec 006). A produção ganha um projeto próprio do Firebase junto com o projeto de produção
+  do Supabase (ADR-0021).
+- **Sem `google-services.json` no build:** o app liga o Firebase pelo Dart com quatro valores
+  do `config/<flavor>.json` (`FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_PROJECT_ID` e
+  `FIREBASE_MESSAGING_SENDER_ID`), no mesmo padrão das chaves deste ADR: valor vazio desliga.
+  O arquivo de cada app fica fora do git, só como fonte dos valores, e o plugin
+  `google-services` do Gradle não entra. No CI, os valores do `stg` são variáveis do
+  Environment `staging`.
+- **Saída prevista:** se a prova no celular da fase 0 (T003 da spec 006) falhar, o plugin do
+  Gradle entra aplicado só quando o arquivo do flavor existe, e o CI monta o arquivo a partir
+  de um segredo. O resultado fica registrado no ADR-0033.
+- O iPhone (`GoogleService-Info.plist` e APNs) continua para depois.
