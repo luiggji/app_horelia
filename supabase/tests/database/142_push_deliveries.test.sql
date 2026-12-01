@@ -5,7 +5,7 @@
 -- codes of the finish. The clock is fixed through p_now.
 begin;
 
-select plan(66);
+select plan(73);
 
 select tests.create_user('dona@push.test', 'Dona Push', '14200000-0000-4000-8000-000000000001');
 select tests.create_client('maria@push.test', 'Maria Push', '+5543990000161', '14200000-0000-4000-8000-000000000002');
@@ -472,6 +472,55 @@ select is(
      tests.at(tests.agenda_day(1), '07:00'))) as x where x ->> 'channel' = 'push'),
   1,
   'a push about a time of the same day, claimed at 7h, goes at once'
+);
+-- A reminder found inside the quiet hours always waits for 8h, even on the
+-- day of the time (research R15: the reminder never goes in the night).
+insert into k select 'r0030', private.notify('appointment_reminder', '142a0000-0000-4000-8000-00000000000a',
+  '14200000-0000-4000-8000-000000000002', (select a1 from a), null, tests.at(tests.agenda_day(1), '00:10'),
+  private.appointment_payload((select a1 from a)), 't142:quiet:r0030', tests.at(tests.agenda_day(1), '00:10'));
+select is(
+  (select count(*)::int from jsonb_array_elements(pg_temp.claim((select nid from k where label = 'r0030'),
+     tests.at(tests.agenda_day(1), '00:30'))) as x where x ->> 'channel' = 'push'),
+  0,
+  'a reminder of a 10h time claimed at 00h30 of the same day is held'
+);
+select results_eq(
+  $$ select status::text, next_attempt_at from public.notification_deliveries
+     where notification_id = (select nid from k where label = 'r0030') and channel = 'push' $$,
+  $$ values ('queued', tests.at(tests.agenda_day(1), '08:00')) $$,
+  'until 8h of the salon'
+);
+select is(
+  (select count(*)::int from jsonb_array_elements(pg_temp.claim((select nid from k where label = 'r0030'),
+     tests.at(tests.agenda_day(1), '08:01'))) as x where x ->> 'channel' = 'push'),
+  1,
+  'and goes at 8h01'
+);
+select is(
+  (select count(*)::int from jsonb_array_elements(pg_temp.claim((select nid from k where label = 'r0030'),
+     tests.at(tests.agenda_day(1), '08:02'))) as x where x ->> 'channel' = 'push'),
+  0,
+  'only once'
+);
+create temp table early on commit drop as
+select tests.add_appointment('14200000-0000-4000-8000-000000000002', pg_temp.id('juliana'),
+  tests.at(tests.agenda_day(1), '07:30')) as id;
+insert into k select 'r0730', private.notify('appointment_reminder', '142a0000-0000-4000-8000-00000000000a',
+  '14200000-0000-4000-8000-000000000002', (select id from early), null, tests.at(tests.agenda_day(1), '00:10'),
+  private.appointment_payload((select id from early)), 't142:quiet:r0730', tests.at(tests.agenda_day(1), '00:10'));
+select pg_temp.claim((select nid from k where label = 'r0730'), tests.at(tests.agenda_day(1), '00:30'));
+select is(pg_temp.push_of((select nid from k where label = 'r0730')), 'queued',
+  'a reminder of a 7h30 time claimed at 00h30 is held too');
+select pg_temp.claim((select nid from k where label = 'r0730'), tests.at(tests.agenda_day(1), '08:01'));
+select is(pg_temp.push_of((select nid from k where label = 'r0730')), 'skipped:expired',
+  'and at 8h01, with the time already started, it is skipped as expired, never sent');
+insert into k select 'c0030', pg_temp.cancel_at('142a0000-0000-4000-8000-00000000000a', (select a2 from a),
+  tests.at(tests.agenda_day(1), '10:00'), tests.at(tests.agenda_day(1), '00:10'), 'c0030');
+select is(
+  (select count(*)::int from jsonb_array_elements(pg_temp.claim((select nid from k where label = 'c0030'),
+     tests.at(tests.agenda_day(1), '00:30'))) as x where x ->> 'channel' = 'push'),
+  1,
+  'a cancel of a time of the same day, claimed at 00h30, still goes at once'
 );
 -- Another time zone: the quiet hours are those of the salon, not Brasília.
 select tests.create_agenda_salon('14200000-0000-4000-8000-000000000001', '142a0000-0000-4000-8000-00000000000c', 'Studio Manaus', 'America/Manaus');

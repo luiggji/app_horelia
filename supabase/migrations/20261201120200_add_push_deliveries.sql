@@ -238,8 +238,10 @@ $$;
 -- The quiet hours at the claim (FR-036): a push still in the queue inside
 -- 21h to 8h of the salon (a retry, the function stopped, the reaper) waits
 -- until 8h, unless it is about a time of the same local day, as when the
--- notice is born (spec 005, quiet_hours_adjust). Returns when it may go, or
--- null when it may go now.
+-- notice is born (spec 005, quiet_hours_adjust). The reminder has no such
+-- exception (research R15: it never goes in the night); if its time already
+-- started at 8h, the checks of the claim skip it. Returns when it may go,
+-- or null when it may go now.
 create function private.push_quiet_until(p_notification public.notifications, p_now timestamptz)
 returns timestamptz
 language plpgsql
@@ -264,7 +266,7 @@ begin
     when p_notification.payload ? 'starts_at'
       then private.local_date((p_notification.payload ->> 'starts_at')::timestamptz, v_tz)
   end;
-  if v_event_day = v_today then
+  if v_event_day = v_today and p_notification.kind <> 'appointment_reminder' then
     return null;
   end if;
   return private.local_bound(

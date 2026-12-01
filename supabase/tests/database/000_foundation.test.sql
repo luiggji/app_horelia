@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(38);
+select plan(39);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -361,6 +361,16 @@ select ok(
     and not has_function_privilege('authenticated', 'private.notification_preferences_of(uuid)', 'execute')
     and not has_function_privilege('anon', 'private.notification_preferences_of(uuid)', 'execute'),
   'the preference functions are granted to authenticated only, the helper to nobody'
+);
+
+-- Spec 006, M3: the claim with a clock is internal; the service role reaches
+-- it only through public.claim_notification_deliveries.
+select ok(
+  not has_function_privilege('anon', 'private.claim_notification_deliveries_at(int, timestamptz)', 'execute')
+    and not has_function_privilege('authenticated', 'private.claim_notification_deliveries_at(int, timestamptz)', 'execute')
+    and not has_function_privilege('service_role', 'private.claim_notification_deliveries_at(int, timestamptz)', 'execute')
+    and has_function_privilege('service_role', 'public.claim_notification_deliveries(int)', 'execute'),
+  'no API role executes private.claim_notification_deliveries_at; the service role uses the public claim'
 );
 
 select * from finish();
