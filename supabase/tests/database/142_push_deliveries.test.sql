@@ -5,7 +5,7 @@
 -- codes of the finish. The clock is fixed through p_now.
 begin;
 
-select plan(55);
+select plan(65);
 
 select tests.create_user('dona@push.test', 'Dona Push', '14200000-0000-4000-8000-000000000001');
 select tests.create_client('maria@push.test', 'Maria Push', '+5543990000161', '14200000-0000-4000-8000-000000000002');
@@ -61,7 +61,10 @@ create function pg_temp.out(p_notification uuid) returns text[] language sql as 
 create function pg_temp.only(p_notification uuid) returns void language sql as $$
   update public.notification_deliveries set status = 'skipped', last_error_code = 'test_parked'
   where status = 'queued' and notification_id <> p_notification $$;
-create function pg_temp.claim(p_notification uuid, p_now timestamptz default now()) returns jsonb language plpgsql as $$
+-- The claim with the clock at noon of tomorrow in the salon by default: never
+-- inside the quiet hours, whatever the hour the tests run.
+create function pg_temp.claim(p_notification uuid, p_now timestamptz default tests.at(current_date + 1, '12:00'))
+  returns jsonb language plpgsql as $$
   begin
     perform pg_temp.only(p_notification);
     return private.claim_notification_deliveries_at(50, p_now);
@@ -405,6 +408,96 @@ select results_eq(
      where f.code = 'sent' $$,
   $$ values ('sent', 200, 1) $$,
   'sent keeps the name of the message of Firebase, up to 200 characters'
+);
+
+-- ---------------------------------------------------------------------------
+-- The quiet hours at the claim (FR-036; security review, finding 1): a push
+-- still in the queue inside 21h to 8h of the salon waits until 8h, unless it
+-- is about a time of the same local day. The e-mail keeps spec 005.
+-- ---------------------------------------------------------------------------
+create function pg_temp.cancel_at(p_salon uuid, p_appointment uuid, p_starts timestamptz, p_now timestamptz, p_label text)
+  returns uuid language sql as $$
+  select private.notify('appointment_cancelled_by_establishment', p_salon, '14200000-0000-4000-8000-000000000002',
+    p_appointment, null, p_now, jsonb_build_object('establishment_name', 'Studio', 'starts_at', p_starts),
+    't142:quiet:' || p_label, p_now) $$;
+insert into k select 'q2050', pg_temp.cancel_at('142a0000-0000-4000-8000-00000000000a', (select a2 from a),
+  tests.at(tests.agenda_day(1), '10:00'), tests.at(tests.agenda_day(1) - 3, '20:50'), 'q2050');
+select is(
+  (select count(*)::int from jsonb_array_elements(pg_temp.claim((select nid from k where label = 'q2050'),
+     tests.at(tests.agenda_day(1) - 3, '23:40'))) as x where x ->> 'channel' = 'push'),
+  0,
+  'a push delivered at 20h50 and claimed at 23h40 in Brasília is not handed over'
+);
+select results_eq(
+  $$ select status::text, next_attempt_at, attempts::int from public.notification_deliveries
+     where notification_id = (select nid from k where label = 'q2050') and channel = 'push' $$,
+  $$ values ('queued', tests.at(tests.agenda_day(1) - 2, '08:00'), 0) $$,
+  'it stays queued for 8h of the salon, with no attempt spent'
+);
+select is(
+  (select count(*)::int from jsonb_array_elements(pg_temp.claim((select nid from k where label = 'q2050'),
+     tests.at(tests.agenda_day(1) - 2, '07:59'))) as x where x ->> 'channel' = 'push'),
+  0,
+  'at 7h59 it still waits'
+);
+select is(
+  (select count(*)::int from jsonb_array_elements(pg_temp.claim((select nid from k where label = 'q2050'),
+     tests.at(tests.agenda_day(1) - 2, '08:01'))) as x where x ->> 'channel' = 'push'),
+  1,
+  'claimed after 8h it is handed over'
+);
+select is(
+  (select count(*)::int from jsonb_array_elements(pg_temp.claim((select nid from k where label = 'q2050'),
+     tests.at(tests.agenda_day(1) - 2, '08:02'))) as x where x ->> 'channel' = 'push'),
+  0,
+  'only once'
+);
+-- A retry that falls at 21h05 waits for 8h too.
+insert into k select 'qretry', pg_temp.cancel_at('142a0000-0000-4000-8000-00000000000a', (select a2 from a),
+  tests.at(tests.agenda_day(1), '10:00'), tests.at(tests.agenda_day(1) - 3, '20:40'), 'qretry');
+update public.notification_deliveries set attempts = 2, last_error_code = 'fcm_5xx', next_attempt_at = tests.at(tests.agenda_day(1) - 3, '21:05')
+where notification_id = (select nid from k where label = 'qretry') and channel = 'push';
+select pg_temp.claim((select nid from k where label = 'qretry'), tests.at(tests.agenda_day(1) - 3, '21:05'));
+select results_eq(
+  $$ select status::text, next_attempt_at, attempts::int from public.notification_deliveries
+     where notification_id = (select nid from k where label = 'qretry') and channel = 'push' $$,
+  $$ values ('queued', tests.at(tests.agenda_day(1) - 2, '08:00'), 2) $$,
+  'a retry due at 21h05 waits for 8h, keeping its attempts'
+);
+-- About a time of the same local day: at once, as in spec 005.
+insert into k select 'qsame', pg_temp.cancel_at('142a0000-0000-4000-8000-00000000000a', (select a2 from a),
+  tests.at(tests.agenda_day(1), '10:00'), tests.at(tests.agenda_day(1), '06:30'), 'qsame');
+select is(
+  (select count(*)::int from jsonb_array_elements(pg_temp.claim((select nid from k where label = 'qsame'),
+     tests.at(tests.agenda_day(1), '07:00'))) as x where x ->> 'channel' = 'push'),
+  1,
+  'a push about a time of the same day, claimed at 7h, goes at once'
+);
+-- Another time zone: the quiet hours are those of the salon, not Brasília.
+select tests.create_agenda_salon('14200000-0000-4000-8000-000000000001', '142a0000-0000-4000-8000-00000000000c', 'Studio Manaus', 'America/Manaus');
+insert into k select 'qmao', pg_temp.cancel_at('142a0000-0000-4000-8000-00000000000c', null,
+  tests.at(tests.agenda_day(1), '10:00', 'America/Manaus'), tests.at(tests.agenda_day(1) - 3, '20:50', 'America/Manaus'), 'qmao');
+select is(
+  (select count(*)::int from jsonb_array_elements(pg_temp.claim((select nid from k where label = 'qmao'),
+     tests.at(tests.agenda_day(1) - 3, '20:55', 'America/Manaus'))) as x where x ->> 'channel' = 'push'),
+  1,
+  'in Manaus, 20h55 local (21h55 in Brasília) is not quiet: it goes'
+);
+insert into k select 'qmao2', pg_temp.cancel_at('142a0000-0000-4000-8000-00000000000c', null,
+  tests.at(tests.agenda_day(1), '10:00', 'America/Manaus'), tests.at(tests.agenda_day(1) - 3, '20:50', 'America/Manaus'), 'qmao2');
+select pg_temp.claim((select nid from k where label = 'qmao2'), tests.at(tests.agenda_day(1) - 3, '21:30', 'America/Manaus'));
+select results_eq(
+  $$ select status::text, next_attempt_at from public.notification_deliveries
+     where notification_id = (select nid from k where label = 'qmao2') and channel = 'push' $$,
+  $$ values ('queued', tests.at(tests.agenda_day(1) - 2, '08:00', 'America/Manaus')) $$,
+  'in Manaus, 21h30 local waits for 8h of Manaus'
+);
+-- The e-mail keeps spec 005: claimed inside the quiet hours, it goes.
+select is(
+  (select status::text from public.notification_deliveries
+   where notification_id = (select nid from k where label = 'qmao2') and channel = 'email'),
+  'sending',
+  'the e-mail of the same notice was handed over at 21h30 (no quiet check for the e-mail)'
 );
 
 -- ---------------------------------------------------------------------------
