@@ -51,21 +51,36 @@ listado em `../product/decisions.md`.
 
 ```mermaid
 flowchart LR
-  cliente([Cliente]) -->|busca, agenda, paga sinal| appC[App Horélia]
-  dona(["Dona, profissional, recepção"]) -->|agenda, equipe, caixa| appN[App Horélia Negócios]
+  cliente([Cliente]) -->|busca, agenda, avalia| appC[App Horélia]
+  dona(["Dona, profissional, recepção"]) -->|agenda, equipe, caixa| appN["App Horélia Negócios<br/>(web no beta)"]
   equipe([Equipe Horélia]) -->|aprovação, planos, moderação| admin[Painel Admin]
   visitante([Visitante do Instagram]) -->|link da bio| web[Página pública]
 
   appC & appN & admin & web --> supa[(Supabase)]
+  supa -.->|sinais ao vivo| appC & appN
 
   supa -->|push| fcm[Firebase Cloud Messaging]
   supa -->|lembretes| wa[WhatsApp Cloud API]
   supa -->|"e-mail transacional, código de login"| resend[Resend]
-  supa <-->|Pix, cartão, split, assinatura| pay[Gateway de pagamento]
+  supa <-->|assinatura do estabelecimento| pay[Stripe]
   appC & appN -->|mapas, endereço| gmaps[Google Maps / Places]
   appC & appN & supa -->|erros| sentry[Sentry]
   appC & appN -->|eventos, flags| posthog[PostHog]
 ```
+
+O que já existe no código (01/12/2026):
+
+- Os dois apps entram com a **mesma conta** da Horélia, pelo pacote `horelia_auth`
+  (seção 4.1). Hoje só com o código de 6 dígitos por e-mail; o Google e a Apple esperam
+  as fases P2 e P3 da spec 003.
+- O Supabase avisa os dois apps por **sinais ao vivo** sem dado pessoal (ADR-0029); o
+  app busca de novo pelas funções do banco (seções 4.5 e 8.3).
+- A cliente reserva e paga no salão: não há pagamento no app (ADR-0010). O Stripe só
+  cobra a assinatura do estabelecimento (ADR-0009) e ainda não está ligado.
+- Saem do Supabase hoje só os e-mails (Resend). Push (FCM) e WhatsApp entram com a spec
+  de notificações. O Sentry roda nos dois apps quando há chave; o PostHog só no app da
+  cliente (no Negócios web fica desligado). O painel admin e a página pública ainda não
+  existem.
 
 ## 3. Containers
 
@@ -143,22 +158,73 @@ da Q1 da spec 005, nas telas aprovadas NGW-01 a NGW-04:
 ### 4.1 Workspace
 
 ```
-apps/cliente        ─┐
-apps/negocios       ─┼─ dependem de ─▶ packages/horelia_ui ─▶ packages/horelia_core
-admin (opcional)    ─┘                packages/horelia_data ─▶ packages/horelia_core
+apps/cliente   ─┐                 ┌─▶ packages/horelia_auth ─▶ packages/horelia_data ─▶ packages/horelia_core
+apps/negocios  ─┴─ dependem de ───┼─▶ packages/horelia_data
+                                  ├─▶ packages/horelia_core
+                                  └─▶ packages/horelia_ui
+tools/catalog_import   (também no workspace; usa só o pacote `supabase`, sem os pacotes da Horélia)
 ```
+
+O painel admin ainda não existe; quando vier, entra no mesmo workspace.
 
 - `horelia_core` (Dart puro): `Result<T>`, `AppFailure`, `Money`, `Clock`,
   `EstablishmentTimeZone` e `ZonedDateTime` (UTC + fuso IANA do estabelecimento,
   ADR-0016), validadores (nome completo, celular, e-mail, CPF e CNPJ alfanumérico).
   Depois: `Env`, `Logger` e as interfaces de analytics e crash, quando os apps usarem.
 - `horelia_ui`: tokens, `HoreliaTheme`, componentes `H*`, ícones, animações, catálogo
-  no Widgetbook, golden tests.
+  no Widgetbook, golden tests. Não depende de outro pacote da Horélia.
 - `horelia_data` (ADR-0019): `SupabaseConfig` por ambiente (recusa chave secreta),
-  `HoreliaSupabase.initialize` com PKCE e a sessão em armazenamento seguro, e
-  `mapSupabaseError`/`guardSupabase`, que traduzem todo erro do Supabase para
-  `AppFailure`. Regra recusada numa RPC: `RAISE EXCEPTION '<codigo>'` vira
-  `ConflictFailure(code)`. Depois: helpers de RPC e Realtime, quando as features usarem.
+  `HoreliaSupabase.initialize` com PKCE e a sessão em armazenamento seguro
+  (`SecureValueStore`), e `mapSupabaseError`/`guardSupabase`, que traduzem todo erro do
+  Supabase para `AppFailure`. Regra recusada numa RPC: `RAISE EXCEPTION '<codigo>'` vira
+  `ConflictFailure(code)`. E os sinais ao vivo, `HoreliaRealtime` (abaixo).
+- `horelia_auth` (spec 003, T117): a conta e a sessão, que saíram de
+  `apps/cliente/lib/features/auth` pela regra de extração quando o Negócios virou o
+  segundo usuário. Depende de `horelia_core` e `horelia_data`.
+
+**`horelia_auth`: o que fica no pacote e o que fica em cada app**
+
+| Onde | O quê |
+|---|---|
+| `horelia_auth`, domínio (Dart puro) | `AuthRepository` (sessão, código por e-mail, convidada, sair, sessão encerrada pelo servidor, último método), `ProfileRepository` (nome e celular do cadastro), `AuthSession` (`none`, `guest`, `needsProfile`, `signedIn`), `SignInMethod`, `SignInOutcome`, `ClientProfile`, `EmailCodePolicy` (60 s entre códigos, 6 dígitos) |
+| `horelia_auth`, dados | `SupabaseAuthService` (Supabase Auth: código, `signInWithIdToken`, sair neste aparelho), `ProfileService` (a linha da própria conta em `profiles` e as RPCs da conta), `ProfileRowMapper`, `SupabaseAuthRepository`, `SupabaseProfileRepository` e `DeviceEntryStore` (as marcas do aparelho, seção 4.4) |
+| `apps/cliente` | as telas de entrar, código e cadastro (`features/auth/ui`, só a camada `ui`); a conta em Perfil (`AccountRepository` em `features/profile`: Meus dados, resumo e exclusão, cópia dos dados); o aviso de sessão encerrada (`SessionNoticeViewModel`); o registro das três peças em `app/di/account_backend.dart`, com as buscas recentes do Descobrir em `personalDataKeys`, apagadas quando a sessão acaba |
+| `apps/negocios` | as telas de entrar e código (`features/access`); a sessão para o roteador (`SessionListenable`, que deixa entrar também com o cadastro de cliente incompleto: o Negócios não pede nome nem celular); o registro em `app/di/injector.dart`, sem `ProfileRepository` e sem chaves extras no aparelho |
+
+- Os dois apps chamam `DeviceEntryStore.prepareFirstOpening()` antes do Supabase.
+- **Google e Apple** (decisão da 6.3 de `../product/decisions.md`): as janelas nativas
+  (`google_sign_in`, `sign_in_with_apple`, `crypto`) vão ficar no app da cliente, atrás
+  de uma interface do `horelia_auth` que devolve o `idToken` e o nonce; o pacote e o
+  Negócios não carregam os plugins. Hoje essa interface **ainda não existe**:
+  `signInWithGoogle` e `signInWithApple` devolvem `provider_unavailable`, e o pacote só
+  tem a ponta do Supabase pronta (`SupabaseAuthService.signInWithIdToken`). A interface
+  nasce com a fase Google da spec 003 (T079 a T084).
+
+**`HoreliaRealtime`: os sinais ao vivo** (ADR-0029, `horelia_data/lib/src/realtime/`)
+
+- `HoreliaRealtime.watch(tópico)` devolve `Stream<void>`. O banco manda só um sinal
+  ("algo mudou neste tópico"); o app ignora o conteúdo de propósito e busca de novo pela
+  função de leitura, que aplica as regras de acesso.
+- Tópicos, todos privados (`RealtimeChannelConfig(private: true)`): `client:<profile_id>`,
+  `agenda:<establishment_id>` e `agenda:<establishment_id>:<staff_member_id>`. Quem pode
+  ouvir cada um é decidido no banco (seção 8.3). O app escuta todo evento do tópico
+  (`onBroadcast(event: '*')`).
+- O sinal leva só ids e dias: `appointment_id` ou `entry_id` no tópico da cliente, nada
+  em `notifications_changed`, e `dates` e `staff_member_ids` em `agenda_changed`. Nunca
+  nome, serviço, recado nem motivo.
+- **300 ms:** sinais que chegam juntos viram um só. O primeiro sinal abre a janela, e o
+  aviso sai quando ela fecha.
+- **Reconexão:** cada escuta tem o seu canal. Em erro ou demora no `subscribe`, o cliente
+  do Supabase tenta de novo sozinho. Canal fechado pelo servidor é aberto de novo pelo
+  `HoreliaRealtime`, com espera que dobra a partir de 1 s, até 30 s. Ao entrar de novo
+  no tópico ele emite um sinal, porque algo pode ter mudado enquanto caiu; a primeira
+  entrada não, porque a tela acabou de buscar.
+- **Token:** a cada renovação da sessão (`tokenRefreshed`), o token novo vai para o
+  canal (`realtime.setAuth`), e o tópico privado continua autorizado.
+- Cancelar a escuta sai do tópico e remove o canal.
+- O acesso ao Realtime passa por `RealtimeTransport`; o real é
+  `SupabaseRealtimeTransport` e os testes usam um canal falso.
+- O que cada app faz com o sinal está na seção 4.5.
 
 ### 4.2 Camadas por feature (MVVM, ADR-0024)
 
@@ -227,20 +293,47 @@ Sessão (spec 003, research R15 e R16):
 
 ### 4.5 Features do app Cliente (MVP)
 
+Como está em `apps/cliente/lib/features` hoje (01/12/2026):
+
 | Feature | Conteúdo |
 |---|---|
-| `onboarding` | splash animada, boas-vindas, permissões (localização, notificações) |
-| `auth` | Google, Apple (só no iPhone), código por e-mail, convidada, formas de entrar (ADR-0011) |
-| `home` | saudação, busca, nichos, próximos agendamentos, agendar de novo, lembrete de manutenção, destaques por perto |
-| `discover` | busca por serviço, local e disponibilidade; filtros; lista e mapa |
-| `establishment` | perfil público, serviços, equipe, avaliações, políticas, WhatsApp |
-| `booking` | serviço(s) → variação → profissional ou "sem preferência" → data → horário → revisão + política → confirmação ou sinal |
-| `appointments` | próximos e anteriores, detalhes, remarcar, cancelar, confirmar presença, "estou chegando", agendar de novo |
-| `payments` | Pix (QR e copia e cola), cartão, comprovante, estorno |
-| `favorites` | estabelecimentos, profissionais, serviços |
-| `reviews` | avaliar após atendimento concluído, com fotos |
-| `notifications` | central de notificações, preferências, horário de silêncio |
-| `profile` | dados, perfil de beleza (P1), consentimentos, exclusão de conta |
+| `splash` | splash animada e o destino da abertura (`GetStartDestination`: Início, entrar ou cadastro) |
+| `permissions` | o pedido de permissão (localização, notificações) |
+| `auth` | só telas: entrar (Google, Apple só no iPhone, código por e-mail, convidada, "Último acesso"), código e cadastro. Os botões do Google e da Apple já aparecem, mas respondem `provider_unavailable` até as fases P2 e P3. Domínio e dados ficam no `horelia_auth` (4.1) |
+| `home` | saudação, busca, nichos, próximos agendamentos e o contador de avisos |
+| `discover` | busca por serviço, local e disponibilidade; filtros; lista (o mapa espera as chaves do Google Maps) |
+| `establishment` | perfil público, serviço, profissional, foto do portfólio |
+| `booking` | serviço(s) → profissional ou "sem preferência" → data → horário → revisão + política → confirmação; lista de espera |
+| `appointments` | próximos e anteriores, detalhe, remarcar, cancelar, confirmar presença, antecedência do lembrete, pôr no calendário do aparelho, avaliar |
+| `notifications` | central de avisos, preferências, antecedência do lembrete, oferta da lista de espera |
+| `favorites` | estabelecimentos favoritos |
+| `profile` | Meus dados, privacidade, cópia dos dados e exclusão de conta (`AccountRepository`) |
+
+Ainda fora: pagamento no app (ADR-0010), perfil de beleza (P1), "estou chegando" e
+favoritar profissionais e serviços.
+
+**Ao vivo no app da cliente.** `HoreliaRealtime` é registrado uma vez
+(`appointments_di.dart`) e entra nos repositórios como `signals`:
+
+- `SupabaseAppointmentsRepository.watchChanges()` junta três fontes: o tópico
+  `client:<profile_id>` da conta, a volta ao primeiro plano (`appResumes()`) e o que o
+  próprio repositório acabou de mudar. Escutam o Início (próximos), Agendamentos e o
+  detalhe do agendamento, que buscam de novo a cada sinal.
+- `SupabaseNotificationsRepository.watchUnreadCount()` usa as mesmas fontes (o tópico,
+  a volta e o que ela leu) e busca de novo o contador do Início e da central de avisos.
+- Convidada não tem conta: só a volta ao primeiro plano e as mudanças locais valem.
+
+**Ao vivo no Negócios.** `RealtimeAgendaSignals` embrulha `HoreliaRealtime`
+(`features/agenda/data/services/agenda_signals.dart`):
+
+- A agenda escuta `agenda:<salão>` quando a pessoa vê a equipe toda (dona e gerência) e
+  `agenda:<salão>:<profissional>` quando vê uma profissional só. Troca de tópico quando a
+  escolha muda.
+- Cada sinal, e a volta ao primeiro plano, marcam uma nova busca 300 ms depois, mantendo
+  a agenda na tela.
+- O detalhe do horário escuta `agenda:<salão>` e lê o agendamento de novo a cada sinal.
+  A profissional não pode ouvir esse tópico (o banco recusa): para ela o detalhe só
+  atualiza ao abrir e depois de uma ação.
 
 ---
 
