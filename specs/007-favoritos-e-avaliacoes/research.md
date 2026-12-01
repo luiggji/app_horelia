@@ -1,8 +1,8 @@
 # Research: favoritos e avaliações
 
 Decisões técnicas do plano, cada uma com o porquê e o que foi descartado. As decisões de
-produto estão na spec (respostas do dono de 01/12/2026) e nas perguntas P1 a P3 do
-[plan.md](plan.md#perguntas-para-o-dono).
+produto estão na spec (respostas do dono de 01/12/2026) e nas respostas P1 a P3 ao plano, todas
+na opção A ([plan.md](plan.md#respostas-do-dono-ao-plano-01122026)).
 
 ## R1. Favoritos: uma tabela da conta e um `set`, não um `toggle`
 
@@ -67,7 +67,8 @@ produto estão na spec (respostas do dono de 01/12/2026) e nas perguntas P1 a P3
   Tudo na mesma transação da correção (FR-013).
 - **Rationale**: a spec 005 permite as duas correções por 7 dias (`completed>no_show` e
   `no_show>completed` na guarda de transições). A spec 007 só fala da primeira; sem a segunda,
-  uma correção por engano apagaria a avaliação de vez. A recomendação está na pergunta P3.
+  uma correção por engano apagaria a avaliação de vez. O dono decidiu assim na resposta P3
+  (01/12/2026): a avaliação volta sozinha ao ar e à nota.
 - **Alternatives considered**: não devolver (perde a avaliação por um clique errado do salão);
   apagar a avaliação na falta (não teria volta e some do histórico).
 
@@ -100,8 +101,9 @@ produto estão na spec (respostas do dono de 01/12/2026) e nas perguntas P1 a P3
 - **Alternatives considered**: nota zero para quem não tem (afunda salão novo, contra a
   resposta 5); média bayesiana (mais difícil de explicar ao dono e ao salão no beta).
 
-O filtro de nota mínima não existe na CLI-13 aprovada: o banco aceita o parâmetro (custo
-quase nulo), e a tela depende da pergunta P1.
+O filtro de nota mínima entra na CLI-13 como uma linha "Nota" com os chips "4 ou mais"
+(`p_min_rating = 4.0`) e "4,5 ou mais" (`4.5`), ao lado de "Melhor avaliados" (resposta P1 do
+dono, 01/12/2026); a prancha da CLI-13 ganha o ajuste antes da tarefa de tela.
 
 ## R8. Leituras públicas e do salão por função, sem GRANT nas tabelas
 
@@ -181,7 +183,9 @@ quase nulo), e a tela depende da pergunta P1.
   fica em `private.in_app_only_kinds()`. A chave nova `review_invitation` vai em
   `profile_notification_preferences`. Detalhe em [avisos.md](contracts/avisos.md).
 - **Rationale**: FR-036 e FR-032 sem regra nova na fila (ADR-0030). Agendar na conclusão, e
-  não na marcação, garante que o convite só sai para atendimento concluído (FR-012).
+  não na marcação, garante que o convite só sai para atendimento concluído (FR-012). O dono
+  confirmou na resposta P2 (01/12/2026): se o salão esquece de marcar, o convite sai quando o
+  sistema conclui sozinho, com o silêncio, e nunca leva a uma tela que não deixa avaliar.
 - **Alternatives considered**: agendar na marcação e cancelar depois (convite sairia para
   atendimento ainda "a confirmar pelo salão"); um tipo de aviso para "avaliação tirada do ar"
   (não foi aprovado; o cartão de Anteriores basta).

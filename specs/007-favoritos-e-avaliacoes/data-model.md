@@ -119,7 +119,7 @@ Transições de `status`:
 | `published` → `replaced` | `submit_review` | a mesma conta avalia outra visita no mesmo salão (resposta 2) |
 | `published` → `cancelled_no_show` | gatilho da correção | o salão corrige o atendimento para "faltou" (FR-013) |
 | `taken_down` → `cancelled_no_show` | gatilho da correção | idem, com a avaliação já tirada do ar |
-| `cancelled_no_show` → `published` | gatilho da correção | o salão volta o atendimento para "concluído" e ela não tem outra no ar no salão (pergunta P3 do plano, recomendação A) |
+| `cancelled_no_show` → `published` | gatilho da correção | o salão volta o atendimento para "concluído" e ela não tem outra no ar no salão (resposta P3 do dono ao plano, 01/12/2026) |
 | `cancelled_no_show` → `replaced` | gatilho da correção | idem, mas ela já tem outra no ar |
 | `published` → `taken_down` | `admin_take_down_review` | decisão do admin (FR-034) |
 | `taken_down` → `published` | `admin_restore_review` | o admin devolve; se ela já tiver outra no ar, vai para `replaced` |
@@ -330,7 +330,7 @@ público já serve a leitura pelo endereço; o arquivo esquecido sai pela limpez
 
 | Gatilho | Tabela | Quando | Faz |
 |---|---|---|---|
-| `appointments_review_effects` | `appointments` | after update de `status` | `completed → no_show`: avaliação vai para `cancelled_no_show`, convite cancelado (FR-013); `no_show → completed`: avaliação volta (P3) e o convite é agendado de novo se ainda houver prazo; `* → completed`: agenda o convite (R13) |
+| `appointments_review_effects` | `appointments` | after update de `status` | `completed → no_show`: avaliação vai para `cancelled_no_show`, convite cancelado (FR-013); `no_show → completed`: avaliação volta (resposta P3) e o convite é agendado de novo se ainda houver prazo; `* → completed`: agenda o convite (R13) |
 | `profiles_erase_reviews` | `profiles` | after update de `deleted_at` (de nulo para preenchido) | `private.erase_reviews_of_profile()` na mesma transação da exclusão (FR-043) |
 
 ## Tarefas do `pg_cron`

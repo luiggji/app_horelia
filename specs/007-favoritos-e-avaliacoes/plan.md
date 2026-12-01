@@ -5,8 +5,9 @@
 **Input**: Feature specification from `specs/007-favoritos-e-avaliacoes/spec.md` (aprovada pelo
 dono em 01/12/2026, as 8 respostas na opção A)
 
-**Status**: rascunho para o dono. O plano segue a recomendação de cada pergunta (P1 a P3, no
-fim) até a resposta.
+**Status**: aprovado pelo dono em 01/12/2026, "como recomendado": as três perguntas (P1 a P3)
+ficaram na opção A. O registro está no fim, em [Respostas do dono ao plano](#respostas-do-dono-ao-plano-01122026),
+e as tarefas em [tasks.md](tasks.md).
 
 ## Resumo para o dono
 
@@ -33,7 +34,9 @@ fim) até a resposta.
 - **Seu trabalho fora do código:** três pranchas (NGW-05 e os ajustes da CLI-44 e da CLI-24),
   o texto das regras de conteúdo, quem analisa os pedidos e o app no teste interno do Play.
   Nenhuma chave nova.
-- **Tamanho:** cerca de 3 semanas, em fases. Três perguntas, todas com recomendação.
+- **Tamanho:** cerca de 3 semanas, em fases. As três perguntas foram respondidas em 01/12/2026
+  (todas na opção A): a linha "Nota" nos filtros, o "Como foi?" só depois de concluído e a
+  avaliação que volta ao ar quando a falta é corrigida.
 
 ## Summary
 
@@ -96,8 +99,8 @@ avaliações por mês, fotos no plano gratuito do Storage); 8 migrations, 10 arq
 e 5 ampliados; 2 functions ampliadas; 2 features novas e 1 de verdade; 9 telas tocadas na
 cliente e 1 nova no Negócios.
 
-Nada ficou como NEEDS CLARIFICATION: as decisões técnicas estão em [research.md](research.md)
-e as lacunas de produto viraram as perguntas P1 a P3.
+Nada ficou como NEEDS CLARIFICATION: as decisões técnicas estão em [research.md](research.md),
+e as três lacunas de produto (P1 a P3) foram respondidas pelo dono em 01/12/2026.
 
 ## Constitution Check
 
@@ -108,7 +111,7 @@ e as lacunas de produto viraram as perguntas P1 a P3.
 | I. Isolamento | Toda tabela de negócio nova tem `establishment_id` com FK composta; favoritos e o pedido da loja são da conta, sem `establishment_id` (FR-040). Tudo sem GRANT para a API; o salão só lê pelas funções que conferem o papel; id de outro salão responde `not_found`. pgTAP de isolamento em `150`, `154`, `156`, `157` e no `070` ampliado ([policies.md](contracts/policies.md)). | ok |
 | II. Regra crítica no banco | Quem avalia e até quando, uma por atendimento e uma no ar por salão, substituição, nota, correção para "faltou", quem responde, quem pede análise, o convite e o pedido da loja: tudo em funções e gatilhos do banco. O app mostra o `state` e o `can_review` que o banco devolve (regra 17). | ok |
 | III. Teste junto | Cada migration com o seu pgTAP no mesmo commit; respostas de exemplo para os mappers; `deno test` dos dois passos; ViewModel, widget e E2E nos dois apps; os casos do WORKFLOW 4.5 por ação ([research.md](research.md#casos-de-borda-de-fluxo-workflow-45-por-ação)). | ok |
-| IV. Spec antes do código | Spec aprovada em 01/12/2026; este plano espera a aprovação; as lacunas são P1 a P3; as diferenças com outros documentos estão listadas. | ok |
+| IV. Spec antes do código | Spec aprovada em 01/12/2026; plano aprovado em 01/12/2026 com P1 a P3 na opção A; as diferenças com outros documentos estão listadas. | ok |
 | V. Dinheiro, tempo e idioma | Instantes em UTC; prazo para avaliar e data da avaliação no fuso do salão, com o relógio de teste e o horário de verão no pgTAP; textos no ARB; código em inglês. | ok |
 | VI. Experiência completa e acessível | Telas da spec 002 sem redesenho; carregando, vazio e erro em todas; estrelas com o nome da nota, destaques com estado, fotos com descrição; fonte 2,0; toque de 48; regras 13 a 17 em cada ação. | ok |
 | VII. Segurança e privacidade | Leitura pública sem o id da autora e sem e-mail ou celular; nome congelado "Juliana M."; endereço da foto sem id; declaração guardada sem mudança; exclusão tira o nome e as fotos na mesma transação e os arquivos em até 24 h; eventos sem texto; `/security-review` e `supabase-security` antes da `main`. | ok |
@@ -134,7 +137,7 @@ specs/007-favoritos-e-avaliacoes/
 │   ├── avisos.md                 # "Como foi?" e "O salão respondeu" na fila e no push
 │   ├── policies.md               # RLS, GRANT, Storage e o que o pgTAP prova
 │   └── app.md                    # features, telas, textos, medição e testes dos dois apps
-└── tasks.md                      # /speckit-tasks, depois da aprovação deste plano
+└── tasks.md                      # /speckit-tasks (plano aprovado em 01/12/2026)
 ```
 
 ### Source Code (repository root)
@@ -254,10 +257,11 @@ um designer) antes das tarefas de tela. O código não inventa layout.
 | **NGW-05 Avaliações do salão** (nova, no padrão das NGW-01 a 04) | nota e número do salão com a frase "As clientes veem a nota a partir de 3 avaliações"; filtro "Todas" e "Sem resposta" com o número; cartão com iniciais, "Juliana M.", data, serviços, estrelas, destaques, texto, fotos pequenas, marca "Sem resposta"; resposta embaixo com "Editar" e "Apagar"; folha "Responder" com contador de 500; diálogo "Pedir análise" com os seis motivos e a nota em "Outro"; o pedido aberto e a decisão no cartão; avaliação tirada do ar com o motivo; visão da profissional sem os botões; carregando, vazio e erro | fase 5 |
 | **CLI-44 ajustada** | a frase "A avaliação aparece com o seu primeiro nome e a inicial do sobrenome"; as fotos com progresso, "Tentar de novo" e "Tirar"; a declaração "Tenho autorização de quem aparece nestas fotos" embaixo das fotos, só com foto, com o motivo do botão desligado; o estado "Você já avaliou" com "Apagar avaliação"; os estados por link ("Você poderá avaliar depois do atendimento", "O prazo para avaliar este atendimento terminou", "Não encontramos este atendimento") | fase 4 |
 | **CLI-24 ajustada** | a linha "As clientes destacam: Pontualidade (32) · Resultado (28) · Atendimento (25)" embaixo da nota; a aba com 1 ou 2 avaliações (lista sem média, sem barras e sem destaques); o filtro sem resultado com "Ver todas" | fase 4 |
+| **CLI-13 ajustada** (resposta P1) | a linha "Nota" com os chips "4 ou mais" e "4,5 ou mais", junto da ordem "Melhor avaliados" | só a tarefa da tela de filtros, na fase 4 |
 
 Ajustes pequenos que o orquestrador leva às pranchas sem bloquear: a chave "Como foi o
 atendimento" na CLI-62, os dois tipos novos na CLI-51, os cartões de Anteriores "Substituída…"
-e "Tirada do ar" na CLI-40, a frase da CLI-64 e, se a P1 ficar em A, a seção "Nota" na CLI-13.
+e "Tirada do ar" na CLI-40 e a frase da CLI-64.
 
 ## Testes
 
@@ -305,7 +309,7 @@ Decididas pelo plano, sem pergunta ao dono (o porquê e as alternativas em
    estado ao banco e se vira sozinha por link (R3).
 4. **Nome congelado** "Juliana M." no envio; "Cliente da Horélia" na exclusão (R4).
 5. **Falta e volta**: a falta tira a avaliação do ar e da nota na mesma transação; a volta
-   para "concluído" a devolve (P3) (R5).
+   para "concluído" a devolve sozinha (resposta P3) (R5).
 6. **Nota** numa tabela própria, recontada por gatilho; regra das 3 num lugar só; barras e
    destaques também escondidos abaixo de 3 (R6).
 7. **Busca**: "Melhor avaliados" pela média (sem nota no fim), nota mínima no banco,
@@ -317,8 +321,8 @@ Decididas pelo plano, sem pergunta ao dono (o porquê e as alternativas em
 11. **Fotos** reduzidas no celular, em bucket público com nome sorteado sem id; o banco confere
     o dono do arquivo no envio (R11).
 12. **Limpeza de arquivos** por fila e um passo na `account-cleanup` (R12).
-13. **Convite** agendado quando o atendimento fica concluído, e conferido na entrega e no envio;
-    resposta só na lista (R13).
+13. **Convite** agendado só quando o atendimento fica concluído (resposta P2), com o silêncio, e
+    conferido na entrega e no envio; resposta só na lista (R13).
 14. **Quadro da loja** decidido e marcado no banco, chamado com `in_app_review` só no Android
     com a loja ligada no config (R14).
 15. **Exclusão** por gatilho próprio, com resumo e cópia recriados (R15).
@@ -330,9 +334,9 @@ Decididas pelo plano, sem pergunta ao dono (o porquê e as alternativas em
 
 Nenhuma chave entra no plano, no repositório nem no chat. Nenhuma chave nova é necessária.
 
-1. **Aprovar este plano** e responder P1 a P3 (ou seguir com as recomendações).
-2. **Pranchas** NGW-05, CLI-44 e CLI-24 ajustadas ([Dependências de design](#dependências-de-design)),
-   aprovadas antes das fases 4 e 5.
+1. ~~Aprovar este plano e responder P1 a P3~~: feito em 01/12/2026 ("como recomendado").
+2. **Pranchas** NGW-05, CLI-44, CLI-24 e CLI-13 ajustadas ([Dependências de design](#dependências-de-design)),
+   aprovadas antes das tarefas de tela das fases 4 e 5.
 3. **Regras de conteúdo das avaliações** (o que tira uma avaliação do ar), no mesmo texto das
    regras de foto do salão, para os termos de uso; validar com o advogado junto com os outros
    pontos de LGPD. A ferramenta usa os seis motivos da US-076.
@@ -342,62 +346,25 @@ Nenhuma chave entra no plano, no repositório nem no chat. Nenhuma chave nova é
    fica ligado só no `stg` até o app estar publicado.
 6. **Celular de teste** com câmera, para o roteiro de 6 passos.
 
-## Perguntas para o dono
+## Respostas do dono ao plano (01/12/2026)
 
-O plano segue com a recomendação de cada uma até você responder. Responda "como recomendado"
-ou troque pela letra (por exemplo, "P2: B").
+O dono respondeu "plano 007 aprovado, como recomendado": as três perguntas ficaram na opção A.
+O plano, a spec, o research e os contratos já estão escritos com estas respostas.
 
-**P1. O filtro "nota mínima" que não está na tela de filtros.**
-A spec aprovada diz que, na tela de filtros (CLI-13), a Lívia pode pedir "só lugares com nota
-4,5 ou mais". Mas a CLI-13 desenhada só tem a ordem "Melhor avaliados"; não há nenhum lugar
-para escolher uma nota mínima.
-
-- **A.** Acrescentar à CLI-13 uma linha "Nota" com dois chips, "4 ou mais" e "4,5 ou mais".
-  Lugar ainda sem nota não aparece quando ela escolhe um deles.
-- **B.** Deixar só "Melhor avaliados" nesta fatia. O banco já aceita a nota mínima, e o chip
-  entra quando você quiser.
-
-Recomendo: **A**, porque já foi aprovado na spec e, com a nota de verdade, é o filtro que a
-cliente nova procura. Custo: meio dia e um ajuste pequeno na prancha da CLI-13. B não custa
-nada agora, mas a spec ganha uma linha a menos.
-
-**P2. O "Como foi?" quando o salão não marca "concluído".**
-A Lívia fez as unhas na sexta às 14h. O Studio Bela Flor esqueceu de marcar o atendimento como
-concluído. Pela spec 005, o sistema conclui sozinho no fim do dia seguinte, e só a partir daí
-ela pode avaliar.
-
-- **A.** O convite sai quando o atendimento fica concluído: duas horas depois do fim, se o
-  salão marcar na hora; senão, no sábado à noite, quando o sistema conclui (respeitando o
-  silêncio das 21h às 8h, então no domingo às 8h).
-- **B.** O convite sai sempre duas horas depois do fim. Se o salão ainda não concluiu, a tela
-  diz "O salão ainda vai confirmar o seu atendimento. Volte aqui depois para avaliar." e ela
-  precisa lembrar de voltar.
-
-Recomendo: **A**, porque o convite nunca leva a uma tela que não deixa avaliar. Custo:
-nenhum. B custa um estado a mais na CLI-44 e convida a cliente para algo que ela ainda não
-pode fazer.
-
-**P3. O salão volta atrás na falta.**
-A Marta marcou por engano que a Lívia faltou, e a avaliação de 5 estrelas da Lívia saiu do
-ar, como a spec manda. No dia seguinte, a Marta corrige de "faltou" para "concluído" (a spec
-005 deixa corrigir por 7 dias).
-
-- **A.** A avaliação volta ao ar e à nota sozinha (se a Lívia não tiver avaliado outra visita
-  no salão nesse meio-tempo).
-- **B.** A avaliação continua fora do ar; a Lívia pode avaliar de novo, porque o atendimento
-  voltou a "concluído".
-
-Recomendo: **A**, porque o erro foi do salão e a Lívia não deveria ter que escrever tudo de
-novo. Custo: nenhum (a mesma transação da correção).
+| # | Pergunta | Resposta | Onde vale |
+|---|---|---|---|
+| P1 | O filtro de nota mínima não estava na tela de filtros (CLI-13) | **A.** A CLI-13 ganha uma linha "Nota" com os chips "4 ou mais" e "4,5 ou mais", ao lado de "Melhor avaliados". Lugar ainda sem nota não aparece quando um deles está escolhido. A prancha da CLI-13 ganha esse ajuste. | spec FR-027 e US-074, cenário 7; R7; migration 5 (`p_min_rating`); [app.md](contracts/app.md) (CLI-13) |
+| P2 | O "Como foi?" quando o salão não marca "concluído" | **A.** O convite só sai quando o atendimento fica concluído: duas horas depois do fim, se o salão marcar a tempo; senão, quando o sistema conclui sozinho (spec 005, Q4), sempre respeitando o silêncio das 21h às 8h. O convite nunca leva a uma tela que não deixa avaliar. | spec FR-036; R13; migration 7 (`schedule_review_invitation`); [avisos.md](contracts/avisos.md) |
+| P3 | O salão corrige uma falta marcada por engano | **A.** Quando o salão corrige de "faltou" para "concluído", a avaliação que saiu do ar volta sozinha ao ar e à nota; se nesse meio-tempo ela já tiver outra avaliação no ar no mesmo salão, a que volta fica como substituída. | spec FR-013 e US-072, cenário 15; R5; migration 4 (`appointments_review_effects`); `152` |
 
 ## Contradições e ajustes
 
-Pontos em que o plano segue a decisão mais nova; quem ajusta os documentos é o orquestrador,
-depois da aprovação.
+Pontos em que o plano segue a decisão mais nova; quem ajusta os documentos de fora desta pasta
+é o orquestrador (plano aprovado em 01/12/2026).
 
 | Documento | O que diz | O que o plano faz |
 |---|---|---|
-| CLI-13 (V2) | sem filtro de nota mínima | P1 |
+| CLI-13 (V2) | sem filtro de nota mínima | linha "Nota" com "4 ou mais" e "4,5 ou mais" (resposta P1; prancha ajustada) |
 | CLI-44 (V2) | "A avaliação aparece com o seu primeiro nome"; sem declaração das fotos | frase da resposta 4 e a declaração (prancha ajustada) |
 | CLI-24 (V2) | nota e barras sempre; sem "As clientes destacam" | regra das 3 e a linha de destaques (respostas 5 e 8) |
 | CLI-64 (V2) | "As suas avaliações continuam no ar, sem o seu nome" | ganha o número e a frase das fotos (FR-043) |
@@ -419,7 +386,7 @@ Não fazem parte deste plano, mas mudam com ele (princípio IV):
 - `docs/engineering/chaves-e-segredos.md`: `STORE_REVIEW_ENABLED` no `config/<flavor>.json`
   (não é segredo).
 - Pedidos ao orquestrador (arquivos dele): `CLAUDE.md` (seções 2 e 5),
-  `docs/ROADMAP.md`, `docs/product/decisions.md` (respostas de P1 a P3),
+  `docs/ROADMAP.md`, `docs/product/decisions.md` (respostas P1 a P3 do plano, todas na opção A),
   `docs/architecture/ARCHITECTURE.md`, as notas nas specs 002, 004, 005 e 006 e as pranchas da
   tabela acima.
 
@@ -431,7 +398,7 @@ Não fazem parte deste plano, mas mudam com ele (princípio IV):
 | FR-007, FR-008 | `PendingFavorite` e o fluxo de entrada da spec 003; `profile_incomplete` em `set_favorite` |
 | FR-009 | migration 2 (sem GRANT; nenhuma leitura do salão junta `favorites`); `150` |
 | FR-010 a FR-012 | migration 3 (`review_eligibility`, `get_review_context`, `submit_review`); `appointment_json` (migration 4); CLI-40, CLI-44 |
-| FR-013 | migration 4 (`appointments_review_effects`); `152` |
+| FR-013 | migration 4 (`appointments_review_effects`, com a volta da resposta P3); `152` |
 | FR-014 | migration 3 (aceita em salão suspenso); migration 5 (leitura só de salão público) |
 | FR-015, FR-016 | migration 3 (`submit_review`); `ReviewViewModel`, CLI-44 |
 | FR-017 a FR-019 | migration 3 (buckets, política, `review_photos`, declaração); `ReviewPhotoService`, `SubmitReview` |
@@ -439,7 +406,7 @@ Não fazem parte deste plano, mas mudam com ele (princípio IV):
 | FR-021 | migration 3 (`delete_my_review`); gatilho da nota |
 | FR-022 a FR-025 | migration 5 (`get_public_place_reviews`); `ReviewsViewModel`, CLI-24 |
 | FR-026, FR-026a | migration 3 (`establishment_ratings`); migration 5 (`public_rating`); cartões e CLI-24 |
-| FR-027 | migration 5 (busca, `place_summary`); CLI-13 (P1) |
+| FR-027 | migration 5 (busca, `place_summary`); CLI-13 com a linha "Nota" (resposta P1) |
 | FR-028 | gatilho da nota na mesma transação; leitura nova ao abrir (R17) |
 | FR-029 a FR-031 | migration 6 (`list_salon_reviews`, `save_review_reply`, `delete_review_reply`); Negócios `reviews`, NGW-05 |
 | FR-032 | migrations 6 e 7 (`review_replied`, `in_app_only_kinds`); CLI-51 |
