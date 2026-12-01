@@ -173,11 +173,15 @@ conferido: o `e2e.yml`, que nunca rodou, e nada em aparelho de verdade.
 
 Ao abrir uma frente, ponha uma linha aqui (frente, sessão, escopo, ordem de integração) e
 tire no mesmo commit em que ela entrar na `main`. Abertas em 01/12/2026, cada uma numa
-sessão da nuvem, a partir do `d01d66d` (a F10, do `043af7b`):
+sessão da nuvem. As frentes F12 a F15 partem do ramo `base/006-impl` (a `main` no `0412ed7` mais as tarefas da 006, `b297892`); ordem de integração: ADRs (F15), funções (F13), app (F14), resto dos documentos (F15); o banco (F12) por último, com a revisão e o ok do dono:
 
 | Frente | Ramo | Escopo | Sessão |
 |---|---|---|---|
 | F6 | `ci/e2e-first-green` | primeira execução verde do `e2e.yml`, com até 5 disparos no ramo dela | `session_0184huJNjVdh22AqNuNk9rPz` |
+| F12 | `feat/006-db-push` | spec 006, banco (T005 a T024): 4 migrations, pgTAP e respostas de exemplo. **Não entra na `main`** antes da revisão de segurança independente e do "pode enviar" do dono | `session_0184huJQWCzUNr3eF5iGn1NN` |
+| F13 | `feat/006-functions-push` | spec 006, funções (T025 a T033): canal de push na função de avisos e Sentry nas funções | `session_0184huJS4opRVvo39NfQsktY` |
+| F14 | `feat/006-cliente-push` | spec 006, app da cliente (T034 a T060): tudo o que não precisa dos pacotes do Firebase nem do aparelho; o resto espera o teste no celular (T001 a T003) | `session_0184huJTKRRx41s7sqXBCsQe` |
+| F15 | `docs/006-adrs-ci` | spec 006, ADR-0033 e ADR-0034 primeiro, depois documentos e a checagem de permissões do Android no CI (T061 a T070) | `session_0184huJSmtMkC7bcx6wkMtH2` |
 
 Entraram na `main` em 01/12/2026: F2 (arquitetura, T143), F4 (rascunho da spec 007,
 `specs/007-favoritos-e-avaliacoes/spec.md`, com 8 escolhas para o dono no fim) e F5 (no
@@ -200,7 +204,8 @@ de verdade ainda não foi visto). A F1 (T142) entrou em 01/12/2026: testes dos c
 8 correções de fluxo que os testes acharam (voltar e controles presos durante a ação);
 cliente 2.181 testes, Negócios 240. Sobraram duas correções pequenas da 005, anotadas no
 `decisions.md` 6.3: saída na tela de lembrete aberta por link e o aviso certo ao cancelar
-pelo salão um horário que já mudou. A
+pelo salão um horário que já mudou; abrir a frente delas quando uma das atuais terminar
+(mexe em `apps/cliente` e `apps/negocios`, sem texto novo no ARB da cliente). A
 primeira execução do `e2e.yml` (46744544614, 01/12/2026) parou aos 8 minutos por falta de
 disco na máquina do GitHub, no passo que compila o app e os testes; a F6 corrige. Enquanto o token do CI não for corrigido, cada push roda todas as
 áreas: juntar as integrações num push só.
