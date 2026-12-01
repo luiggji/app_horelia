@@ -182,6 +182,14 @@ flutter run -d chrome -t lib/main_dev.dart --dart-define-from-file=config/dev.js
 flutter build web -t lib/main_dev.dart --dart-define-from-file=config/dev.json       # build da web
 ```
 
+Testes de ponta a ponta (Patrol; precisam de Docker, emulador Android e `patrol_cli` 4.10.0; passo a passo em `apps/cliente/integration_test/README.md`):
+
+```bash
+dart run tools/e2e/bridge.dart       # servidor auxiliar do E2E: SQL e Mailpit só da pilha local
+cd apps/cliente && patrol test --flavor dev --dart-define-from-file=config/e2e.json --target integration_test/e1_guest_test.dart
+bash tools/e2e/run.sh                # todos os cenários, como o CI
+```
+
 Contrato entre banco e apps, e disputa de horário (pilha local):
 
 ```bash
@@ -374,8 +382,8 @@ GitHub Actions (especificação completa em `docs/engineering/WORKFLOW.md`):
 - **PR:** commitlint no título, gitleaks, path filters → Flutter (format, analyze, test, cobertura, golden), Supabase (`db reset`, pgTAP, `db lint`), Functions (`deno fmt/lint/test`).
 - **Push na `main`:** tudo acima + build Android `stg` + migrations e functions em **staging** + distribuição interna.
 - **Release (tag do release-please):** build `prod` Android/iOS → Play (teste interno) e TestFlight; migrations em **produção** com aprovação manual (GitHub Environment).
-- **Noturno:** E2E Patrol em emulador.
-- Hoje existem `checks.yml`, `pr.yml`, `main.yml` e `release-please.yml`. Cada área só roda quando os arquivos dela mudam (repositório privado, cerca de 2.000 minutos por mês) e as ações são fixadas pelo hash do commit (ADR-0022). Onde vai cada chave: `docs/engineering/chaves-e-segredos.md`.
+- **E2E (`e2e.yml`):** Patrol no emulador Android e o Negócios no Chrome, contra a pilha local do Supabase no runner; manual, sob demanda e antes de cada release (cerca de 50 minutos por execução).
+- Hoje existem `checks.yml`, `pr.yml`, `main.yml`, `release-please.yml` e `e2e.yml`. Cada área só roda quando os arquivos dela mudam (repositório privado, cerca de 2.000 minutos por mês) e as ações são fixadas pelo hash do commit (ADR-0022). Onde vai cada chave: `docs/engineering/chaves-e-segredos.md`.
 
 Ambientes: `local` → `staging` → `production`, cada um com seu projeto Supabase. Até o beta, há um só projeto na nuvem, no papel de staging; a produção ganha o seu antes de receber salões reais (ADR-0021, Q23).
 

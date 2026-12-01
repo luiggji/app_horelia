@@ -8,9 +8,9 @@
 # (tools/e2e/bridge.dart) refuses any database but the local one.
 #
 # Cost: about 50 minutes a run, before any cache (private repository, about
-# 2,000 minutes a month in all). Nightly, as CLAUDE.md asks, that is about
-# 1,500 minutes a month; weekly, about 220. The owner picks the frequency in
-# the cron below.
+# 2,000 minutes a month in all). Nightly that would be about 1,500 minutes a
+# month; weekly, about 220. Until the owner picks a schedule, it runs on demand
+# and before each release (spec 003, P8).
 name: e2e
 
 on:
@@ -21,9 +21,6 @@ on:
         type: choice
         options: [paired, solo]
         default: paired
-  schedule:
-    # Every night at 06:00 UTC (03:00 in Brasília). Weekly: "0 6 * * 1".
-    - cron: "0 6 * * *"
 
 permissions:
   contents: read

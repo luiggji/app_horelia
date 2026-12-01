@@ -2,7 +2,7 @@
 
 Os cenários das specs 003 (E1 a E11) e 005 (E20 a E25), no emulador Android, contra a
 pilha local do Supabase com o seed. Rodam no CI pelo `.github/workflows/e2e.yml` (manual,
-pela aba Actions, e no horário do `schedule`). A web do Negócios (E24 e E25) fica em
+pela aba Actions, sob demanda e antes de cada release). A web do Negócios (E24 e E25) fica em
 `apps/negocios/integration_test/`.
 
 | Arquivo | Cenário |

@@ -270,7 +270,7 @@ Convenções da spec:
 ### 4.1 Pirâmide
 
 ```
-            E2E Patrol (fluxos críticos)          poucos, lentos, noturnos
+            E2E Patrol (fluxos críticos)          poucos, lentos, sob demanda
          Widget + golden (telas e componentes)
       ViewModel (bloc_test) + pgTAP (banco) + deno test
    Unitário (repositórios, use cases, mappers, core)  muitos, rápidos, em todo PR
@@ -360,7 +360,7 @@ só fica pronto com um teste para cada caso abaixo que se aplica a ele (regras 1
 | `release-please.yml` | push na `main` | abre ou atualiza o PR de release |
 | `release.yml` | tag `cliente-v*` / `negocios-v*` | build `prod` Android (AAB) e iOS (IPA) → Play teste interno e TestFlight; enquanto o Negócios estiver só na web, `negocios-v*` publica a versão web (ADR-0013). **Ainda não existe.** |
 | `db-release.yml` | tag `supabase-v*` | migrations e functions em produção, com aprovação manual (Environment `production`). **Espera o projeto de produção.** |
-| `nightly.yml` | agendado | E2E Patrol no emulador Android contra staging; `supabase-security`. **Espera os testes E2E.** |
+| `e2e.yml` | manual (`workflow_dispatch`), sob demanda e antes de cada release (spec 003, P8) | E2E Patrol no emulador Android (E1 a E11, E20 a E23) e, ao mesmo tempo, o Negócios no Chrome com `flutter drive` (E24, E25), contra a pilha local do Supabase no próprio runner, nunca contra a nuvem; cerca de 50 minutos por execução. A escolha `solo` roda cada lado do E24/E25 sozinho (research R24). Frequência fixa: decisão aberta do dono. |
 
 Até o beta, "staging" é o único projeto do Supabase na nuvem e não há deploy de
 produção: o projeto de produção vem antes do beta aberto (ADR-0021).
