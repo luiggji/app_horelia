@@ -5,7 +5,8 @@
 // function claims what is due, sends it and writes back the outcome. E-mail
 // goes by the HTTP API of Resend, with the delivery id as idempotency key,
 // so a retry never sends two e-mails. WhatsApp and push are not configured
-// in this spec: skipped. Each
+// in this spec: skipped. Without the Resend secrets nothing is claimed, so
+// the deliveries wait in the queue until the channel is configured. Each
 // delivery is claimed only after the one before it was sent, so an error
 // of the whole provider (a wrong key, a limit, an outage) stops the run
 // after one attempt instead of spending one of every delivery in the queue.
@@ -107,6 +108,14 @@ export async function handleDispatch(req: Request, deps: DispatchDeps): Promise<
     return errorResponse(400, "invalid_request");
   }
 
+  // Without the Resend secrets, claiming would end every e-mail as skipped
+  // (final). Nothing is claimed: the deliveries stay queued, and the log of
+  // every run says why, until the secrets are set.
+  if (!deps.config.resend) {
+    logEvent("dispatch_email_not_configured");
+    return errorResponse(503, "email_not_configured");
+  }
+
   const limit = parsed.data.limit ?? 20;
   const counts = { sent: 0, failed: 0, skipped: 0 };
   let stopped: string | undefined;
@@ -180,7 +189,8 @@ async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
   }
   const resend = deps.config.resend;
   if (!resend) {
-    return { status: "skipped", errorCode: "not_configured" };
+    // Not reached: the run claims nothing without the secrets.
+    return { status: "failed", errorCode: "email_not_configured" };
   }
   const template = templates[item.kind];
   if (!template) {

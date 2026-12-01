@@ -260,7 +260,7 @@ Deno.test("a refusal of one e-mail (409, 422) does not stop the others", async (
   }
 });
 
-Deno.test("whatsapp and push are skipped as not configured, and so is e-mail without the key", async () => {
+Deno.test("whatsapp and push are skipped as not configured", async () => {
   const { deps, finished, calls } = fakeDeps([
     item("w", { channel: "whatsapp" }),
     item("p", { channel: "push" }),
@@ -271,9 +271,23 @@ Deno.test("whatsapp and push are skipped as not configured, and so is e-mail wit
     "not_configured",
   ]]);
   strictEqual(calls.length, 0);
-  const noKey = fakeDeps([item("e")], { config: { dispatchSecret: SECRET } });
-  await handleDispatch(request(), noKey.deps);
-  deepStrictEqual(noKey.finished.map((f) => f.errorCode), ["not_configured"]);
+});
+
+Deno.test("without the Resend secrets nothing is claimed: the deliveries stay queued", async () => {
+  const { deps, finished, calls, claims, queue } = fakeDeps([item("e")], {
+    config: { dispatchSecret: SECRET },
+  });
+  let response: Response | undefined;
+  const logged = await captureLog(async () => {
+    response = await handleDispatch(request(), deps);
+  });
+  strictEqual(response?.status, 503);
+  deepStrictEqual(await response?.json(), { code: "email_not_configured" });
+  strictEqual(claims.length, 0);
+  strictEqual(finished.length, 0);
+  strictEqual(calls.length, 0);
+  strictEqual(queue.length, 1);
+  ok(logged.includes("dispatch_email_not_configured"), "the log of the run says why");
 });
 
 Deno.test("one failure never stops the others", async () => {

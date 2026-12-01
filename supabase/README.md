@@ -271,6 +271,10 @@ nada e também aparece como `succeeded`; `failed` traz o erro em `return_message
 Sem nada disso, os avisos chegam só na lista do app, e nada falha. Depois que o `main.yml`
 publicar a function e o domínio estiver confirmado no Resend, o dono faz, uma vez:
 
+A ordem importa pouco: se o canal for ligado antes das chaves do Resend, a function
+responde 503 `email_not_configured` sem pegar nenhum envio, e os avisos esperam na fila
+até as chaves entrarem (o log de cada minuto mostra `dispatch_email_not_configured`).
+
 1. em **Edge Functions → Secrets**: `RESEND_API_KEY`, `NOTIFICATIONS_FROM` e
    `NOTIFICATIONS_DISPATCH_SECRET` (valor aleatório de pelo menos 32 caracteres, gerado com
    `openssl rand -base64 32`) e, quando a web do Negócios existir, `NEGOCIOS_WEB_URL`. O que
