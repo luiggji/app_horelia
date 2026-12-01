@@ -641,7 +641,7 @@ manda o texto pronto no relatório (T070).
   (`private.set_notification_channel('push', true|false)`), conferir aparelhos e envios pelo
   SQL Editor sem ler o `token` (as consultas do quickstart, 7.5), e rodar a
   `dispatch-notifications` local com o `.env.local` fora do git
-- [ ] T066 [P] Atualizar `docs/architecture/ARCHITECTURE.md`, seção 8 e modelo de dados: push no
+- [x] T066 [P] Atualizar `docs/architecture/ARCHITECTURE.md`, seção 8 e modelo de dados: push no
   Android como canal ligado da fila de avisos (mensagem só de dados, mostrada pelo app),
   `push_devices` sem `establishment_id` e sem acesso direto, Sentry nas functions
 - [ ] T067 [P] Criar `tools/quality/check_android_permissions.sh` (research R16, SC-008): lê o
