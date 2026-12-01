@@ -37,6 +37,21 @@ jobs:
       E2E_CROSS: ${{ inputs.cross || 'paired' }}
       E2E_LOGS: ${{ github.workspace }}/build/e2e
     steps:
+      # The first run (01/12/2026) ran out of disk in the Gradle build: the
+      # runner starts with about 14 GB free, and the Supabase images, Gradle,
+      # the system image and the emulator need more. Drop the toolchains this
+      # job never uses (kept: Android SDK, Chrome and chromedriver, Java, Docker).
+      - name: Free disk space on the runner
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
+            /usr/local/share/boost /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/PyPy \
+            /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/go /usr/local/share/powershell \
+            /opt/az /usr/share/miniconda /usr/local/julia* /opt/microsoft/powershell \
+            /usr/local/aws-cli /usr/local/aws-sam-cli /usr/local/share/vcpkg || true
+          docker image prune --all --force || true
+          sudo apt-get clean
+          df -h /
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -73,9 +88,10 @@ jobs:
           sed -i -E 's/^(email_sent|sign_in_sign_ups|token_verifications) = [0-9]+/\1 = 1000/' supabase/config.toml
           grep -E '^(email_sent|sign_in_sign_ups|token_verifications) =' supabase/config.toml
       # Migrations and seed (supabase/seed.sql), with Auth, the Data API,
-      # Realtime, Storage and Mailpit; without what the tests do not use.
+      # Realtime, Storage and Mailpit; without what the tests do not use
+      # (Studio and its postgres-meta, image resizing, logs, pooler, functions).
       - name: Start the local stack with the seed
-        run: npx --no -- supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime
+        run: npx --no -- supabase start -x studio,postgres-meta,imgproxy,logflare,vector,supavisor,edge-runtime
       - name: Write config/e2e.json of both apps
         run: |
           status="$(npx --no -- supabase status -o json)"
@@ -110,12 +126,15 @@ jobs:
       # shows on its own and the emulator step only runs tests.
       - name: Build the app and the Patrol tests
         working-directory: apps/cliente
-        run: patrol build android --flavor dev --dart-define-from-file=config/e2e.json
+        run: |
+          df -h /
+          patrol build android --flavor dev --dart-define-from-file=config/e2e.json
       - name: Let the emulator use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          df -h /
       - name: Run the suites on the emulator
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
