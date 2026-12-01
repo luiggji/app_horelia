@@ -76,7 +76,8 @@ sequenceDiagram
 - `sent`: grava `sent_at` e o id do Resend.
 - `failed`: soma a tentativa; volta para `queued` com a espera seguinte (1, 2, 4, 8, 16
   min); na sexta, fica `failed`.
-- O `p_error_code` é curto e sem dado pessoal (`resend_429`, `resend_5xx`, `timeout`).
+- O `p_error_code` é curto e sem dado pessoal (`resend_auth`, `resend_conflict`,
+  `resend_429`, `resend_5xx`, `resend_network`, `resend_4xx`).
 
 ## Edge Function `dispatch-notifications`
 
@@ -88,14 +89,22 @@ das functions, `verify_jwt = false` com segredo próprio, `deno test` espionando
 - **Autenticação**: cabeçalho `x-horelia-dispatch-secret` igual a
   `NOTIFICATIONS_DISPATCH_SECRET`, comparado em tempo constante; sem ou errado: 401.
 - **Corpo**: `{ "limit"?: 1 a 50 }`, padrão 20.
-- **Faz**, para cada envio de `claim_notification_deliveries`:
+- **Faz**, pegando um envio por vez de `claim_notification_deliveries` (até o `limit`):
   - `email`: monta o modelo do `kind` (pt-BR, hora no fuso do salão) e chama
     `POST https://api.resend.com/emails` com `Idempotency-Key` igual ao `delivery_id`; 2xx
-    vira `sent`; 429 e 5xx viram `failed` com o código; 4xx de endereço vira `failed`
-    final (`resend_4xx`);
+    vira `sent`; os outros viram `failed` com um código que o banco tenta de novo:
+    401 e 403 (chave errada, revogada ou trocada; domínio não confirmado) viram
+    `resend_auth`, 409 (choque da chave de idempotência) vira `resend_conflict`, 429 vira
+    `resend_429`, 5xx vira `resend_5xx` e falha de rede vira `resend_network`. Só a recusa
+    do próprio e-mail (400, 422 e os demais 4xx) vira `failed` final (`resend_4xx`)
+    (revisão T136, achado 2);
+  - erro do provedor inteiro (`resend_auth`, `resend_429`, `resend_5xx`,
+    `resend_network`): a execução para ali e não pega o próximo envio, para uma chave
+    errada gastar uma tentativa de um envio só, e não de todos os da fila;
   - `whatsapp` e `push`: não são criados enquanto o canal estiver desligado; se chegarem,
     `skipped` com `not_configured`.
-- **Devolve**: `{ "sent": n, "failed": m, "skipped": k }`. Uma falha não derruba as outras.
+- **Devolve**: `{ "sent": n, "failed": m, "skipped": k }` e, quando parou por erro do
+  provedor, `"stopped": "<código>"`. A recusa de um e-mail não derruba os outros.
 - **Segredos**:
 
   | Segredo | Para quê | Quando |

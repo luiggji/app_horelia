@@ -5,7 +5,10 @@
 // function claims what is due, sends it and writes back the outcome. E-mail
 // goes by the HTTP API of Resend, with the delivery id as idempotency key,
 // so a retry never sends two e-mails. WhatsApp and push are not configured
-// in this spec: skipped.
+// in this spec: skipped. Each
+// delivery is claimed only after the one before it was sent, so an error
+// of the whole provider (a wrong key, a limit, an outage) stops the run
+// after one attempt instead of spending one of every delivery in the queue.
 import { z } from "zod";
 import { errorResponse, jsonResponse } from "../_shared/http.ts";
 import { logEvent } from "../_shared/log.ts";
@@ -63,6 +66,18 @@ interface Outcome {
   errorCode?: string;
 }
 
+/**
+ * Codes of an error of the provider itself, not of one delivery: the same
+ * answer would come for every other one, so the run stops after it. All of
+ * them are retried by the database (only resend_4xx is final).
+ */
+export const PROVIDER_WIDE_CODES: ReadonlySet<string> = new Set([
+  "resend_auth",
+  "resend_429",
+  "resend_5xx",
+  "resend_network",
+]);
+
 export async function handleDispatch(req: Request, deps: DispatchDeps): Promise<Response> {
   if (req.method !== "POST") {
     return errorResponse(405, "method_not_allowed");
@@ -92,43 +107,71 @@ export async function handleDispatch(req: Request, deps: DispatchDeps): Promise<
     return errorResponse(400, "invalid_request");
   }
 
-  let items: DeliveryItem[];
-  try {
-    items = await deps.store.claim(parsed.data.limit ?? 20);
-  } catch {
-    logEvent("dispatch_claim_failed");
-    return errorResponse(500, "claim_failed");
-  }
-
+  const limit = parsed.data.limit ?? 20;
   const counts = { sent: 0, failed: 0, skipped: 0 };
-  for (const item of items) {
-    // One failure never stops the others.
-    let outcome: Outcome;
+  let stopped: string | undefined;
+  let claimed = 0;
+  while (claimed < limit) {
+    let items: DeliveryItem[];
     try {
-      outcome = await send(item, deps);
+      // One at a time: a delivery not claimed keeps its attempts.
+      items = await deps.store.claim(1);
     } catch {
-      outcome = { status: "failed", errorCode: "unexpected" };
+      logEvent("dispatch_claim_failed");
+      if (claimed === 0) {
+        return errorResponse(500, "claim_failed");
+      }
+      break;
     }
-    try {
-      await deps.store.finish(
-        item.delivery_id,
-        outcome.status,
-        outcome.providerId,
-        outcome.errorCode,
-      );
-    } catch {
-      logEvent("dispatch_finish_failed", { deliveryId: item.delivery_id });
-      counts.failed++;
-      continue;
+    if (items.length === 0) {
+      break;
     }
-    counts[outcome.status]++;
-    if (outcome.status !== "sent") {
-      logEvent("dispatch_not_sent", { deliveryId: item.delivery_id, code: outcome.errorCode });
+    claimed += items.length;
+    for (const item of items) {
+      const outcome = await deliver(item, deps, counts);
+      if (outcome.errorCode && PROVIDER_WIDE_CODES.has(outcome.errorCode)) {
+        stopped = outcome.errorCode;
+      }
+    }
+    if (stopped) {
+      logEvent("dispatch_stopped", { code: stopped });
+      break;
     }
   }
 
   logEvent("dispatch_finished", counts);
-  return jsonResponse(200, counts);
+  return jsonResponse(200, stopped ? { ...counts, stopped } : counts);
+}
+
+/** Sends one delivery and writes back its outcome; a refused e-mail never stops the others. */
+async function deliver(
+  item: DeliveryItem,
+  deps: DispatchDeps,
+  counts: Record<FinishStatus, number>,
+): Promise<Outcome> {
+  let outcome: Outcome;
+  try {
+    outcome = await send(item, deps);
+  } catch {
+    outcome = { status: "failed", errorCode: "unexpected" };
+  }
+  try {
+    await deps.store.finish(
+      item.delivery_id,
+      outcome.status,
+      outcome.providerId,
+      outcome.errorCode,
+    );
+  } catch {
+    logEvent("dispatch_finish_failed", { deliveryId: item.delivery_id });
+    counts.failed++;
+    return outcome;
+  }
+  counts[outcome.status]++;
+  if (outcome.status !== "sent") {
+    logEvent("dispatch_not_sent", { deliveryId: item.delivery_id, code: outcome.errorCode });
+  }
+  return outcome;
 }
 
 async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
@@ -186,12 +229,28 @@ async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
     return { status: "sent", providerId };
   }
   await response.body?.cancel();
-  if (response.status === 429) {
-    return { status: "failed", errorCode: "resend_429" };
+  return { status: "failed", errorCode: resendErrorCode(response.status) };
+}
+
+/**
+ * The code of a refused send. Only a refusal of this e-mail itself (400,
+ * 422 and the other 4xx: an invalid address or request) is resend_4xx, the
+ * one the database does not retry. A wrong, revoked or rotated key, or a
+ * domain not yet verified (401, 403), and a clash of the idempotency key
+ * (409) are retried within the attempts the database allows.
+ */
+export function resendErrorCode(status: number): string {
+  if (status === 401 || status === 403) {
+    return "resend_auth";
   }
-  if (response.status >= 500) {
-    return { status: "failed", errorCode: "resend_5xx" };
+  if (status === 409) {
+    return "resend_conflict";
   }
-  // A refused address or request: final (the database does not retry it).
-  return { status: "failed", errorCode: "resend_4xx" };
+  if (status === 429) {
+    return "resend_429";
+  }
+  if (status >= 500) {
+    return "resend_5xx";
+  }
+  return "resend_4xx";
 }
