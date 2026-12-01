@@ -48,6 +48,10 @@ abstract class AccountDeletionSummary with _$AccountDeletionSummary {
     /// The drafts of establishments where she is the only owner, closed with
     /// the account (P1).
     @Default(<String>[]) List<String> draftsToClose,
+
+    /// How many of her devices get notifications today: they stop on all of
+    /// them with the account (spec 006, FR-040).
+    @Default(0) int pushDevices,
   }) = _AccountDeletionSummary;
 }
 

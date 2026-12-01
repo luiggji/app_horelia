@@ -72,6 +72,7 @@ void main() {
         'upcoming_appointments': 2,
         'blocking_establishments': [' Studio Bela ', '', 3],
         'drafts_to_close': ['Rascunho'],
+        'push_devices': 2,
       };
       const expected = AccountDeletionSummary(
         firstName: 'Ana',
@@ -79,6 +80,7 @@ void main() {
         email: fakeEmail,
         blockingEstablishments: ['Studio Bela'],
         draftsToClose: ['Rascunho'],
+        pushDevices: 2,
       );
 
       expect(AccountMapper.deletionSummaryOf(json, email: fakeEmail), expected);
@@ -98,6 +100,15 @@ void main() {
         () => AccountMapper.deletionSummaryOf(null, email: fakeEmail),
         throwsFormatException,
       );
+      // Spec 006: a count that is not a positive number is none.
+      for (final count in [null, -1, 'dois']) {
+        expect(
+          AccountMapper.deletionSummaryOf({
+            'push_devices': count,
+          }, email: fakeEmail).pushDevices,
+          0,
+        );
+      }
     });
 
     test('reads the copy request in UTC, as an object or a row', () {

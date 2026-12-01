@@ -200,6 +200,8 @@ class _DeleteAccountContentState extends State<DeleteAccountContent> {
                 ),
               ),
               item(HoreliaIcons.userRemoved, l10n.deleteAccountData),
+              if (state.summary.pushDevices > 0)
+                item(HoreliaIcons.notification, l10n.deleteAccountPushDevices),
               item(HoreliaIcons.review, l10n.deleteAccountReviews),
               item(HoreliaIcons.document, l10n.deleteAccountRecords),
             ],

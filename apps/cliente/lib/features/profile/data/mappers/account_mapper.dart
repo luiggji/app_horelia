@@ -77,6 +77,10 @@ abstract final class AccountMapper {
       email: email,
       blockingEstablishments: names('blocking_establishments'),
       draftsToClose: names('drafts_to_close'),
+      pushDevices: switch (row['push_devices']) {
+        final num count when count > 0 => count.toInt(),
+        _ => 0,
+      },
     );
   }
 }

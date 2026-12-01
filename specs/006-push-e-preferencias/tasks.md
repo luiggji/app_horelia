@@ -576,7 +576,7 @@ fase 0.
   (`cliente/notifications/ui/channels_text.dart`, `cliente/booking/ui/views/waitlist_view.dart`,
   `cliente/notifications/ui/views/reminder_lead_view.dart`), com as frases do ARB por
   combinação (FR-037). Widget tests de cada combinação
-- [ ] T056 [P] [US3] CLI-64 (`cliente/profile/ui/views/delete_account_view.dart` e o DTO do
+- [x] T056 [P] [US3] CLI-64 (`cliente/profile/ui/views/delete_account_view.dart` e o DTO do
   resumo): a linha "As notificações param em todos os seus aparelhos" quando
   `push_devices > 0`. Widget tests com zero e com aparelhos
 
