@@ -2,8 +2,8 @@
 
 Versão 0.1 · 12/11/2026 · status: **rascunho para aprovação**
 
-Atualizado em 30/11/2026 com o que a spec 005 (agenda e agendamento) construiu: seções 3,
-5, 6, 7 e 8.
+Atualizado em 01/12/2026 com o que a spec 005 (agenda e agendamento) construiu: seções 2,
+3, 4.1, 4.5, 5, 6, 7 e 8.
 
 Este documento descreve como a Horélia é construída. As decisões com trade-off estão
 em `adr/`. O que ainda depende do dono do produto está marcado **(provisório)** e
@@ -133,7 +133,7 @@ da Q1 da spec 005, nas telas aprovadas NGW-01 a NGW-04:
 - **Duas features:** `access` (entrar e escolher o salão) e `agenda` (agenda e detalhe),
   no mesmo MVVM do app da cliente (seção 4.2).
 - **Conta:** a conta e a sessão da spec 003 saíram para `packages/horelia_auth` (regra de
-  extração). O Negócios já usa o pacote; o app da cliente ainda usa a cópia dele (T117).
+  extração). Os dois apps usam o pacote desde a T117 (seção 4.1).
 - **Ao vivo:** `HoreliaRealtime` (`packages/horelia_data`) escuta os tópicos `agenda:` do
   salão e busca de novo o que está na tela (seção 8.3).
 - **Quem vê o quê:** decidido no banco. A profissional vê só a agenda dela (o banco
