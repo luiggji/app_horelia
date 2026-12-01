@@ -244,6 +244,7 @@ dono em uma linha.
 | Sair da conta sem internet (spec 006, FR-020, 01/12/2026) | O celular para de mostrar avisos da conta na hora. O servidor esquece o aparelho na hora quando há internet; sem internet, esquece quando outra conta registrar o aparelho, no primeiro envio recusado ou em até 90 dias. Não se cria uma chamada sem login só para isso. | ✅ |
 | Idade mínima de pacote nas funções (spec 006, 01/12/2026) | Pacote novo das Edge Functions entra com versão exata e publicada há pelo menos 14 dias: a função roda com a chave de serviço no ambiente, e versão do mesmo dia é risco de cadeia de suprimentos. Primeira aplicação: o pacote do Sentry (ADR-0034). | ✅ |
 | Função de avisos, canal de push (spec 006, 01/12/2026) | Erro geral do serviço de push (chave recusada, limite, queda) para os envios de push daquela rodada sem gastar tentativa dos demais; os e-mails seguem. Sem os segredos do Resend a função continua parando antes de reservar qualquer aviso, então o push também espera. | ✅ |
+| Permissões de biometria no Android (01/12/2026) | A checagem nova do CI achou `USE_BIOMETRIC` e `USE_FINGERPRINT` no app compilado. Vêm do pacote que guarda a sessão (`flutter_secure_storage`), não pedem nada à cliente e o app não usa biometria: entram na lista de permitidas com o motivo anotado no script. Tirá-las do manifesto fica para avaliar com teste no aparelho. | ✅ |
 
 ## 6.4 Respostas de 01/12/2026 (spec 006, notificações no celular)
 
