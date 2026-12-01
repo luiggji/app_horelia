@@ -613,6 +613,7 @@
   "cancelConfirm": "Cancelar horário",
   "cancelKeep": "Manter horário",
   "cancelAlreadyStarted": "Esse horário já começou e não pode mais ser cancelado. Use Concluir ou Marcar falta.",
+  "cancelAlreadyCancelled": "Esse horário já tinha sido cancelado.",
   "cancelDone": "Horário cancelado. A cliente recebeu o aviso.",
   "textCounter": "{count}/{max}",
   "@textCounter": {

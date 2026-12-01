@@ -5,6 +5,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_appointment.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
 import 'package:horelia_negocios/features/agenda/ui/view_models/salon_appointment_state.dart';
 
@@ -55,6 +56,18 @@ class SalonAppointmentViewModel extends Cubit<SalonAppointmentState> {
         : _repository
               .watchChanges(establishmentId, staffMemberId: staff)
               .listen((_) => unawaited(_reload()));
+  }
+
+  /// Shows [appointment], already read again by another action of this
+  /// panel (a refused cancellation), without fetching it once more.
+  void show(SalonAppointment appointment) {
+    if (isClosed) return;
+    if (state case SalonAppointmentSuccess(closing: _?)) return;
+    if (appointment.establishmentId.isNotEmpty &&
+        appointment.establishmentId != establishmentId) {
+      return;
+    }
+    emit(SalonAppointmentState.success(appointment: appointment));
   }
 
   Future<void> _reload() async {

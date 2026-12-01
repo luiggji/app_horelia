@@ -7,6 +7,7 @@ import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/features/agenda/data/mappers/salon_appointment_mapper.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_appointment.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
@@ -161,6 +162,112 @@ void main() {
         expect(find.text('Ana Paula saiu cedo'), findsOneWidget);
         expect(off(tester, l10n.cancelKeep), isFalse);
         verify(() => repository.cancelBySalon(apptId, any())).called(1);
+      });
+
+      group('refused with invalid_appointment_status, the panel reads the '
+          'appointment again (T142)', () {
+        const refused = Failure<void>(
+          ConflictFailure(code: SalonConflictCodes.invalidAppointmentStatus),
+        );
+
+        /// Opens the cancel sheet, types the reason and sends it; the
+        /// appointment then reads as [after] (null: the reading fails).
+        Future<void> refuse(
+          WidgetTester tester, {
+          required Result<SalonAppointment> after,
+        }) async {
+          await withRepository();
+          when(() => repository.cancelBySalon(apptId, any()))
+              .thenAnswer((_) async => refused);
+          useScreen(tester, screen);
+          await openAgenda(tester, openAppointmentId: apptId);
+          await tester.tap(find.text(l10n.detailCancel));
+          await tester.settle();
+          await tester.enterText(find.byType(TextField), 'Ana Paula saiu cedo');
+          clearInteractions(repository);
+          when(() => repository.appointment(apptId))
+              .thenAnswer((_) async => after);
+          await tester.tap(button(l10n.cancelConfirm));
+          await tester.settle();
+          verify(() => repository.cancelBySalon(apptId, any())).called(1);
+        }
+
+        int agendaReadsSinceSend() => verify(
+          () => repository.agenda(
+            establishmentId: any(named: 'establishmentId'),
+            from: any(named: 'from'),
+            view: any(named: 'view'),
+            staffMemberId: any(named: 'staffMemberId'),
+          ),
+        ).callCount;
+
+        testWidgets('cancelled first by someone else: back on the detail, '
+            'cancelled, with "already cancelled"; the agenda is read again', (
+          tester,
+        ) async {
+          await refuse(
+            tester,
+            after: Success(
+              SalonAppointmentMapper.fromJson(
+                appointmentJson(
+                  status: 'cancelled_by_client',
+                  actions: const {},
+                ),
+              )!,
+            ),
+          );
+          expect(find.text(l10n.cancelAlreadyCancelled), findsOneWidget);
+          expect(find.text(l10n.cancelAlreadyStarted), findsNothing);
+          expect(find.text(l10n.cancelNotice), findsNothing);
+          expect(find.text(l10n.statusCancelledByClient), findsWidgets);
+          expect(find.text(l10n.detailCancel), findsNothing);
+          expect(agendaReadsSinceSend(), 1);
+        });
+
+        testWidgets('started meanwhile: "already started" on the sheet with '
+            'the reason; the detail behind is the fresh one', (tester) async {
+          await refuse(
+            tester,
+            after: Success(
+              SalonAppointmentMapper.fromJson(
+                appointmentJson(
+                  actions: const {
+                    'can_cancel': false,
+                    'can_complete': true,
+                    'can_mark_no_show': true,
+                    'can_correct': false,
+                  },
+                ),
+              )!,
+            ),
+          );
+          expect(find.text(l10n.cancelAlreadyStarted), findsOneWidget);
+          expect(find.text(l10n.cancelAlreadyCancelled), findsNothing);
+          expect(find.text('Ana Paula saiu cedo'), findsOneWidget);
+          expect(agendaReadsSinceSend(), 1);
+
+          await tester.tap(button(l10n.cancelKeep));
+          await tester.settle();
+          expect(find.text(l10n.detailComplete), findsOneWidget);
+          expect(find.text(l10n.detailCancel), findsNothing);
+        });
+
+        testWidgets('the reading fails: "already started", as before, with '
+            'the reason', (tester) async {
+          await refuse(tester, after: const Failure(NetworkFailure()));
+          expect(find.text(l10n.cancelAlreadyStarted), findsOneWidget);
+          expect(find.text(l10n.cancelAlreadyCancelled), findsNothing);
+          expect(find.text('Ana Paula saiu cedo'), findsOneWidget);
+          expect(off(tester, l10n.cancelConfirm), isFalse);
+          verifyNever(
+            () => repository.agenda(
+              establishmentId: any(named: 'establishmentId'),
+              from: any(named: 'from'),
+              view: any(named: 'view'),
+              staffMemberId: any(named: 'staffMemberId'),
+            ),
+          );
+        });
       });
 
       for (final (outcome, open, title, confirm, code) in [

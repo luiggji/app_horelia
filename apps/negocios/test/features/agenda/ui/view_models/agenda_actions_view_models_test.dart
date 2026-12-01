@@ -145,6 +145,31 @@ void main() {
       ],
     );
 
+    blocTest<SalonAppointmentViewModel, SalonAppointmentState>(
+      'shows a fresh reading from a refused cancellation without fetching '
+      'again; one of another salon is ignored',
+      setUp: () =>
+          when(() => repository.appointment(apptId))
+              .thenAnswer((_) async => Success(appointment)),
+      build: build,
+      act: (vm) async {
+        await vm.load();
+        vm
+          ..show(cancelled)
+          ..show(
+            SalonAppointmentMapper.fromJson(
+              appointmentJson(establishmentId: 'other-salon'),
+            )!,
+          );
+      },
+      expect: () => [
+        const SalonAppointmentState.loading(),
+        SalonAppointmentState.success(appointment: appointment),
+        SalonAppointmentState.success(appointment: cancelled),
+      ],
+      verify: (_) => verify(() => repository.appointment(apptId)).called(1),
+    );
+
     group('the agenda topic it follows', () {
       setUp(
         () =>
@@ -374,34 +399,128 @@ void main() {
           verify(() => repository.cancelBySalon(apptId, 'Saiu cedo')).called(1),
     );
 
-    blocTest<CancelBySalonViewModel, CancelBySalonState>(
-      'refused because someone of the salon acted first, it keeps the '
-      'reason and lets her try again (T142)',
-      setUp: () => when(() => repository.cancelBySalon(apptId, 'Saiu cedo'))
-          .thenAnswer(
-            (_) async => const Failure(
-              ConflictFailure(
-                code: SalonConflictCodes.invalidAppointmentStatus,
+    group('refused with invalid_appointment_status, the appointment is read '
+        'again to tell why (T142)', () {
+      const refused = Failure<void>(
+        ConflictFailure(code: SalonConflictCodes.invalidAppointmentStatus),
+      );
+      const failure = ConflictFailure(
+        code: SalonConflictCodes.invalidAppointmentStatus,
+      );
+      final started = SalonAppointmentMapper.fromJson(
+        appointmentJson(
+          actions: const {
+            'can_cancel': false,
+            'can_complete': true,
+            'can_mark_no_show': true,
+            'can_correct': false,
+          },
+        ),
+      )!;
+
+      blocTest<CancelBySalonViewModel, CancelBySalonState>(
+        'cancelled meanwhile: already cancelled, with the fresh reading; '
+        'the reason stays and a double tap sends once',
+        setUp: () {
+          when(() => repository.cancelBySalon(apptId, 'Saiu cedo'))
+              .thenAnswer((_) async => refused);
+          when(() => repository.appointment(apptId))
+              .thenAnswer((_) async => Success(cancelled));
+        },
+        build: build,
+        act: (vm) async {
+          vm.edit('Saiu cedo');
+          await Future.wait([vm.submit(), vm.submit()]);
+          expect(vm.reason, 'Saiu cedo');
+        },
+        expect: () => [
+          const CancelBySalonState.editing(reason: 'Saiu cedo'),
+          const CancelBySalonState.sending(reason: 'Saiu cedo'),
+          CancelBySalonState.editing(
+            reason: 'Saiu cedo',
+            failure: failure,
+            refusal: CancelRefusal.alreadyCancelled,
+            current: cancelled,
+          ),
+        ],
+        verify: (_) {
+          verify(() => repository.cancelBySalon(apptId, 'Saiu cedo')).called(1);
+          verify(() => repository.appointment(apptId)).called(1);
+        },
+      );
+
+      blocTest<CancelBySalonViewModel, CancelBySalonState>(
+        'started meanwhile: already started, with the fresh reading; the '
+        'reason stays',
+        setUp: () {
+          when(() => repository.cancelBySalon(apptId, 'Saiu cedo'))
+              .thenAnswer((_) async => refused);
+          when(() => repository.appointment(apptId))
+              .thenAnswer((_) async => Success(started));
+        },
+        build: build,
+        act: (vm) async {
+          vm.edit('Saiu cedo');
+          await vm.submit();
+          expect(vm.reason, 'Saiu cedo');
+          expect(vm.canSend, isTrue);
+        },
+        expect: () => [
+          const CancelBySalonState.editing(reason: 'Saiu cedo'),
+          const CancelBySalonState.sending(reason: 'Saiu cedo'),
+          CancelBySalonState.editing(
+            reason: 'Saiu cedo',
+            failure: failure,
+            refusal: CancelRefusal.alreadyStarted,
+            current: started,
+          ),
+        ],
+      );
+
+      blocTest<CancelBySalonViewModel, CancelBySalonState>(
+        'the reading fails: the refusal alone, as before, with the reason',
+        setUp: () {
+          when(() => repository.cancelBySalon(apptId, 'Saiu cedo'))
+              .thenAnswer((_) async => refused);
+          when(() => repository.appointment(apptId))
+              .thenAnswer((_) async => const Failure(NetworkFailure()));
+        },
+        build: build,
+        act: (vm) async {
+          vm.edit('Saiu cedo');
+          await vm.submit();
+          expect(vm.canSend, isTrue);
+        },
+        expect: () => const [
+          CancelBySalonState.editing(reason: 'Saiu cedo'),
+          CancelBySalonState.sending(reason: 'Saiu cedo'),
+          CancelBySalonState.editing(reason: 'Saiu cedo', failure: failure),
+        ],
+      );
+
+      blocTest<CancelBySalonViewModel, CancelBySalonState>(
+        'other refusals are not read again',
+        setUp: () => when(() => repository.cancelBySalon(apptId, 'Saiu cedo'))
+            .thenAnswer(
+              (_) async => const Failure(
+                ConflictFailure(code: SalonConflictCodes.reasonTooLong),
               ),
             ),
+        build: build,
+        act: (vm) async {
+          vm.edit('Saiu cedo');
+          await vm.submit();
+        },
+        skip: 2,
+        expect: () => const [
+          CancelBySalonState.editing(
+            reason: 'Saiu cedo',
+            failure: ConflictFailure(code: SalonConflictCodes.reasonTooLong),
           ),
-      build: build,
-      act: (vm) async {
-        vm.edit('Saiu cedo');
-        await vm.submit();
-        expect(vm.canSend, isTrue);
-      },
-      expect: () => const [
-        CancelBySalonState.editing(reason: 'Saiu cedo'),
-        CancelBySalonState.sending(reason: 'Saiu cedo'),
-        CancelBySalonState.editing(
-          reason: 'Saiu cedo',
-          failure: ConflictFailure(
-            code: SalonConflictCodes.invalidAppointmentStatus,
-          ),
-        ),
-      ],
-    );
+        ],
+        verify: (_) => verifyNever(() => repository.appointment(any())),
+      );
+    });
 
     blocTest<CancelBySalonViewModel, CancelBySalonState>(
       'too long a reason is not sent; a good one finishes',

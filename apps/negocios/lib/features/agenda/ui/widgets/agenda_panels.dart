@@ -184,6 +184,8 @@ class AgendaPanelView extends StatelessWidget {
             actionsOff: actionsOff,
             onClose: onClose,
             onDone: done,
+            onChanged: () =>
+                unawaited(context.read<AgendaViewModel>().refresh()),
           ),
         ),
       ),
@@ -236,6 +238,7 @@ class _AppointmentPanel extends StatefulWidget {
     required this.actionsOff,
     required this.onClose,
     required this.onDone,
+    required this.onChanged,
   });
 
   final String appointmentId;
@@ -244,12 +247,39 @@ class _AppointmentPanel extends StatefulWidget {
   final VoidCallback onClose;
   final VoidCallback onDone;
 
+  /// The appointment changed without this panel closing: the agenda behind
+  /// is read again.
+  final VoidCallback onChanged;
+
   @override
   State<_AppointmentPanel> createState() => _AppointmentPanelState();
 }
 
 class _AppointmentPanelState extends State<_AppointmentPanel> {
   _Mode _mode = _Mode.detail;
+
+  /// Back on the detail because the cancellation was refused: someone had
+  /// cancelled it first.
+  bool _alreadyCancelled = false;
+
+  void _setMode(_Mode mode) => setState(() {
+    _mode = mode;
+    _alreadyCancelled = false;
+  });
+
+  /// A refused cancellation, explained by [current]: the detail and the
+  /// agenda show it; already cancelled, the panel goes back to the detail,
+  /// which is how a cancelled appointment is shown.
+  void _refused(CancelRefusal refusal, SalonAppointment current) {
+    context.read<SalonAppointmentViewModel>().show(current);
+    widget.onChanged();
+    if (refusal == CancelRefusal.alreadyCancelled) {
+      setState(() {
+        _mode = _Mode.detail;
+        _alreadyCancelled = true;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -301,9 +331,10 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
               appointment: state.appointment,
               wide: widget.wide,
               actionsOff: widget.actionsOff,
-              onBack: () => setState(() => _mode = _Mode.detail),
+              onBack: () => _setMode(_Mode.detail),
               onClose: widget.onClose,
               onDone: widget.onDone,
+              onRefused: _refused,
             ),
           ),
           _Mode.confirmComplete || _Mode.confirmNoShow => _ConfirmClosePanel(
@@ -313,7 +344,7 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
                 : CloseOutcome.completed,
             wide: widget.wide,
             actionsOff: widget.actionsOff,
-            onBack: () => setState(() => _mode = _Mode.detail),
+            onBack: () => _setMode(_Mode.detail),
             onDone: widget.onDone,
           ),
         };
@@ -328,6 +359,10 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
     final off = widget.actionsOff;
     final busy = state.closing != null;
     final footer = <Widget>[
+      if (_alreadyCancelled) ...[
+        HAlert(message: l10n.cancelAlreadyCancelled, announce: true),
+        const SizedBox(height: HoreliaSpacing.s12),
+      ],
       if (state.closeFailure case final AppFailure failure) ...[
         HAlert(
           message: salonFailureLine(l10n, failure),
@@ -363,7 +398,7 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
                   label: l10n.detailNoShow,
                   onPressed: off || busy
                       ? null
-                      : () => setState(() => _mode = _Mode.confirmNoShow),
+                      : () => _setMode(_Mode.confirmNoShow),
                 ),
               ),
             if (actions.canComplete)
@@ -372,7 +407,7 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
                   label: l10n.detailComplete,
                   onPressed: off || busy
                       ? null
-                      : () => setState(() => _mode = _Mode.confirmComplete),
+                      : () => _setMode(_Mode.confirmComplete),
                 ),
               ),
           ],
@@ -384,8 +419,8 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
               : l10n.detailCorrectNoShow,
           onPressed: off || busy
               ? null
-              : () => setState(
-                  () => _mode = appointment.status == AppointmentStatus.noShow
+              : () => _setMode(
+                  appointment.status == AppointmentStatus.noShow
                       ? _Mode.confirmComplete
                       : _Mode.confirmNoShow,
                 ),
@@ -394,9 +429,7 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
         HButton.outline(
           label: l10n.detailCancel,
           danger: true,
-          onPressed: off || busy
-              ? null
-              : () => setState(() => _mode = _Mode.cancel),
+          onPressed: off || busy ? null : () => _setMode(_Mode.cancel),
         ),
         const SizedBox(height: HoreliaSpacing.s8),
         Text(
@@ -936,6 +969,7 @@ class _CancelPanel extends StatefulWidget {
     required this.onBack,
     required this.onClose,
     required this.onDone,
+    required this.onRefused,
   });
 
   final SalonAppointment appointment;
@@ -944,6 +978,8 @@ class _CancelPanel extends StatefulWidget {
   final VoidCallback onBack;
   final VoidCallback onClose;
   final VoidCallback onDone;
+  final void Function(CancelRefusal refusal, SalonAppointment current)
+  onRefused;
 
   @override
   State<_CancelPanel> createState() => _CancelPanelState();
@@ -964,7 +1000,13 @@ class _CancelPanelState extends State<_CancelPanel> {
     final colors = HoreliaColors.of(context);
     return BlocConsumer<CancelBySalonViewModel, CancelBySalonState>(
       listener: (context, state) {
-        if (state is CancelDone) widget.onDone();
+        switch (state) {
+          case CancelDone():
+            widget.onDone();
+          case CancelEditing(:final refusal?, :final current?):
+            widget.onRefused(refusal, current);
+          case _:
+        }
       },
       builder: (context, state) {
         final viewModel = context.read<CancelBySalonViewModel>();
