@@ -177,7 +177,6 @@ sessão da nuvem, a partir do `d01d66d` (a F10, do `043af7b`):
 
 | Frente | Ramo | Escopo | Sessão |
 |---|---|---|---|
-| F7 | `fix/005-negocios-web-hardening` | Negócios na web: regra de segurança da página (CSP) e sessão; achados 1, 4, 5 e 10 da revisão | `session_0184huJReQsjXUES9Z4bv3L7` |
 | F6 | `ci/e2e-first-green` | primeira execução verde do `e2e.yml`, com até 5 disparos no ramo dela | `session_0184huJNjVdh22AqNuNk9rPz` |
 | F11 | `docs/006-tasks` | spec 006: as 4 respostas do plano, o `tasks.md` e a conferência de consistência; parte do ramo `docs/006-plan`, integrar só os commits dela | `session_0184huJRf7Ygesey17zxP7UD` |
 
@@ -191,8 +190,11 @@ vazamento entre salões; 10 achados, nenhum pede migration agora). As frentes F7
 partiram do ramo do relatório: integrar só os commits delas. Achados da revisão ainda sem
 frente: 6 (o app da cliente mantém o canal antigo depois de a sessão cair), 7 (e-mail do
 salão vai para um contato não conferido) e 8 (sem teto de agendamentos por conta entre
-salões; pede migration, fica para antes do beta aberto). A T136 fecha quando a F7
-entrar (a F8 entrou em 01/12/2026: a função de avisos não perde mais aviso quando o
+salões; pede migration, fica para antes do beta aberto). A T136 fechou em 01/12/2026 com a F7 (Negócios na web: a regra de segurança da página
+deixa passar os estilos do Flutter e ganhou mais quatro travas; a agenda confere o acesso
+a cada 5 minutos e ao voltar para a aba; sair numa aba sai em todas; 266 testes no
+Negócios; não foi visto com sessão de verdade em duas abas nem com os cabeçalhos servidos
+pelo Cloudflare) e a F8 (entrou em 01/12/2026: a função de avisos não perde mais aviso quando o
 Resend recusa a chave ou não está configurado, sem migration; 33 testes Deno, conferidos
 pela frente e pelo CI, não nesta sessão, que não tem Deno; o comportamento com o Resend
 de verdade ainda não foi visto). A F1 (T142) entrou em 01/12/2026: testes dos casos de borda nos dois apps e
