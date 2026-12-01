@@ -153,7 +153,7 @@ a fase 0 nem as outras frentes.
 
 ### M1 `20261201120000_add_push_devices.sql`
 
-- [ ] T005 [US3] Criar `supabase/migrations/20261201120000_add_push_devices.sql`: `public.push_devices`
+- [x] T005 [US3] Criar `supabase/migrations/20261201120000_add_push_devices.sql`: `public.push_devices`
   com as colunas de [data-model.md](data-model.md#publicpush_devices): `id uuid` PK
   `gen_random_uuid()`; `profile_id uuid not null` → `profiles(id)`; `token text not null`,
   **único**, "1 a 4096 caracteres"; `platform text not null`, `check (platform = 'android')`;
@@ -163,7 +163,7 @@ a fase 0 nem as outras frentes.
   `push_devices_token_key` (único), `push_devices_profile_idx (profile_id)` e
   `push_devices_last_seen_idx (last_seen_at)`; RLS ligada, **nenhuma política, nenhum GRANT**
   para `anon` e `authenticated`
-- [ ] T006 [US3] No mesmo arquivo, as funções de [contracts/rpc-push.md](contracts/rpc-push.md):
+- [x] T006 [US3] No mesmo arquivo, as funções de [contracts/rpc-push.md](contracts/rpc-push.md):
   `public.register_push_device(p_token text, p_flavor text, p_app_version text default null) returns jsonb`
   (`private.require_signed_in()`; `private.assert_profile_active` → `account_deleted`;
   `invalid_push_token` para vazio ou mais de 4096; `invalid_push_flavor` fora de `dev`, `stg`,
@@ -175,7 +175,7 @@ a fase 0 nem as outras frentes.
   `public.forget_push_device(p_device_id uuid)` (só `service_role`); e
   `private.purge_stale_push_devices(p_now timestamptz) returns int` (apaga `last_seen_at` há
   mais de 90 dias). `revoke` e `grant` da tabela de funções do policies.md
-- [ ] T007 [P] [US3] Criar `db-tests/140_push_devices.test.sql`: registrar; o mesmo código de
+- [x] T007 [P] [US3] Criar `db-tests/140_push_devices.test.sql`: registrar; o mesmo código de
   novo na mesma conta mantém o `id` e atualiza `last_seen_at`; o mesmo código por outra conta
   vira uma linha só, com `profile_id` dela e `id` novo; o 11.º aparelho apaga o mais antigo;
   `invalid_push_token` (vazio e 4097 caracteres) e `invalid_push_flavor`; a conta B não apaga
@@ -183,11 +183,11 @@ a fase 0 nem as outras frentes.
   existe); conta excluída recebe `account_deleted` no registro e consegue desregistrar;
   `anon` e `authenticated` não leem `push_devices` (nem `token`, nem contagem);
   `forget_push_device` recusado para `authenticated`; a resposta do registro não traz o código
-- [ ] T008 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M1): `push_devices` na guarda
+- [x] T008 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M1): `push_devices` na guarda
   de RLS, com a exceção documentada de "RLS sem política" igual à de
   `notification_deliveries`; nenhum GRANT para `anon`; `search_path = ''` nas funções novas;
   `private.purge_stale_push_devices` fora do alcance da API
-- [ ] T009 Validar e fazer o commit de M1 (`feat(db): add push devices`; Refs: US-062, FR-019,
+- [x] T009 Validar e fazer o commit de M1 (`feat(db): add push devices`; Refs: US-062, FR-019,
   FR-022, FR-023, FR-024, FR-046)
 
 ### M2 `20261201120100_extend_notification_preferences.sql`

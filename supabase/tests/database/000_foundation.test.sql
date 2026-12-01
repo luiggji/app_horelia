@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(32);
+select plan(37);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -302,6 +302,51 @@ select ok(
     and not has_function_privilege('anon', 'public.claim_notification_deliveries(int)', 'execute')
     and not has_function_privilege('anon', 'public.finish_notification_delivery(uuid, text, text, text)', 'execute'),
   'only the service role claims and finishes the deliveries of the notices'
+);
+
+-- Spec 006, M1: the devices that receive push are reached only by functions,
+-- like the deliveries: RLS on, no policy and no privilege for the API roles
+-- (contracts/policies.md); the functions of the app are for signed-in people,
+-- forget_push_device for the service role, the purge for nobody.
+select results_eq(
+  $$ select c.relname::text collate "C", c.relrowsecurity,
+            (select count(*)::int from pg_catalog.pg_policy p where p.polrelid = c.oid)
+     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relname in ('notification_deliveries', 'push_devices')
+     order by c.relname $$,
+  $$ values ('notification_deliveries' collate "C", true, 0), ('push_devices', true, 0) $$,
+  'push_devices has RLS and no policy, the same exception as notification_deliveries'
+);
+select ok(
+  not has_table_privilege('anon', 'public.push_devices', 'select, insert, update, delete, truncate, references, trigger')
+    and not has_any_column_privilege('anon', 'public.push_devices', 'select, insert, update, references')
+    and not has_table_privilege('authenticated', 'public.push_devices', 'select, insert, update, delete, truncate, references, trigger')
+    and not has_any_column_privilege('authenticated', 'public.push_devices', 'select, insert, update, references'),
+  'no API role reads or writes push_devices directly'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.register_push_device(text, text, text)', 'execute')
+    and has_function_privilege('authenticated', 'public.unregister_push_device(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.register_push_device(text, text, text)', 'execute')
+    and not has_function_privilege('anon', 'public.unregister_push_device(uuid)', 'execute')
+    and not has_function_privilege('service_role', 'public.register_push_device(text, text, text)', 'execute')
+    and has_function_privilege('service_role', 'public.forget_push_device(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'public.forget_push_device(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.forget_push_device(uuid)', 'execute'),
+  'the device functions: the app for signed-in people, forget_push_device for the service role'
+);
+select ok(
+  not has_function_privilege('anon', 'private.purge_stale_push_devices(timestamptz)', 'execute')
+    and not has_function_privilege('authenticated', 'private.purge_stale_push_devices(timestamptz)', 'execute')
+    and not has_function_privilege('service_role', 'private.purge_stale_push_devices(timestamptz)', 'execute'),
+  'the purge of stale devices is out of reach of the API'
+);
+select is_empty(
+  $$ select p.proname from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+     where n.nspname in ('public', 'private')
+       and p.proname in ('register_push_device', 'unregister_push_device', 'forget_push_device', 'purge_stale_push_devices')
+       and not (p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false)) $$,
+  'the device functions are security definer with an empty search_path'
 );
 
 select * from finish();
