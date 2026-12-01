@@ -272,6 +272,7 @@ cliente vê.
 | Botão "Enviar uma notificação de teste" | Sem botão; o dono confere pelo roteiro de teste. | ✅ |
 | Convite em celular novo: dois detalhes (leitura da frente, avisada ao dono em 01/12/2026) | Se ela entra na conta no meio de outra tela (por exemplo, ao agendar), o convite não interrompe: aparece depois do "Horário marcado". O "Agora não" depois de entrar vale como o do cadastro: no máximo dois convites por celular. | 🟡 |
 | Preposição antes do nome do salão na notificação (levada ao dono em 01/12/2026) | Hoje sai "amanhã às 09:00 no Clínica Rosa", que erra em nome feminino. Opções: A) "amanhã às 09:00 · Clínica Rosa" (recomendada); B) "em Clínica Rosa"; C) o salão escolhe o artigo (campo novo). Aguardando o dono. | 🟡 |
+| Banco da spec 006 | **"Pode enviar o banco da 006", dono, 01/12/2026**, depois da revisão de segurança independente (veredito final "pode enviar") e da pilha completa rodada pelo orquestrador no `563a5c0` (52 arquivos, 1.810 testes). O envio para o celular nasce desligado. | ✅ |
 
 ## 6.5 Respostas de 01/12/2026 (spec 007, favoritos e avaliações)
 
@@ -293,6 +294,18 @@ opção está na spec.
 Próximo passo: uma frente ajusta a spec com as respostas e escreve o plano, que o dono
 aprova antes de qualquer código. O banco só sobe depois do "pode enviar" e da revisão de
 segurança.
+
+**Plano da spec 007: aprovado pelo dono em 01/12/2026**, "como recomendado" nas três
+escolhas que o plano trouxe (`specs/007-favoritos-e-avaliacoes/plan.md`):
+
+| Tema | Decisão | Status |
+|---|---|---|
+| Filtro por nota | Os filtros ganham a linha "Nota", com "4 ou mais" e "4,5 ou mais", além de "Melhor avaliados" (pede ajuste na prancha da CLI-13). | ✅ |
+| Quando sai o "Como foi?" se o salão esquece de concluir | O convite para avaliar sai só quando o atendimento fica concluído, respeitando o silêncio; nunca leva a uma tela que não deixa avaliar. | ✅ |
+| Falta marcada por engano e corrigida | A avaliação que saiu do ar volta sozinha quando o salão corrige para "concluído". | ✅ |
+
+Próximo passo: uma frente aplica as três respostas e gera as tarefas; o banco da 007 só
+sobe depois da revisão de segurança independente e do "pode enviar" do dono.
 
 ## 7. Perguntas abertas
 
