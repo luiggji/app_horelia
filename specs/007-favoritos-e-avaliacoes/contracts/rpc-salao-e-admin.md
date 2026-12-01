@@ -1,0 +1,136 @@
+# Contrato: funções do banco para o salão (Horélia Negócios) e para o admin
+
+Mesmas regras de [rpc-cliente.md](rpc-cliente.md): `security definer`, `search_path = ''`,
+GRANT explícito, recusas por código. Quem é do salão é conferido por
+`private.require_salon_member` (spec 005), que responde `forbidden` para quem não tem o papel;
+um id de avaliação de outro salão responde `not_found`, igual a um id que não existe, para não
+deixar sondar (princípio I).
+
+## Salão
+
+### `public.list_salon_reviews(p_establishment_id uuid, p_filter text default 'all', p_cursor text default null, p_limit int default 20) → jsonb`
+
+`authenticated`; dona, gerência e profissional (US-075, cenário 4). As avaliações do salão,
+as mais novas primeiro (FR-029).
+
+| Parâmetro | Valores |
+|---|---|
+| `p_filter` | `all` ou `unanswered` (no ar e sem resposta) |
+| `p_cursor`, `p_limit` | como em `get_public_place_reviews` |
+
+Mostra `published` e `taken_down` (com a decisão). Não mostra `replaced` nem
+`cancelled_no_show` (fora da nota e da conversa).
+
+Resposta (`list_salon_reviews.json`, `list_salon_reviews.professional.json`):
+
+```json
+{
+  "role": "owner",
+  "can_reply": true,
+  "summary": { "average": 4.9, "count": 128, "unanswered": 3, "public_threshold": 3 },
+  "reviews": [
+    {
+      "id": "…",
+      "author_name": "Juliana M.",
+      "initials": "JM",
+      "published_at": "…",
+      "service_names": ["Manicure em gel"],
+      "rating": 5,
+      "highlights": ["punctuality"],
+      "body": "…",
+      "photos": [ { "id": "…", "small_url": "…", "url": "…", "taken_down": false } ],
+      "status": "published",
+      "taken_down_reason": null,
+      "reply": { "body": "…", "updated_at": "…", "edited": false },
+      "report": { "id": "…", "status": "open", "reason": "offensive", "decision_reason": null, "decided_at": null }
+    }
+  ],
+  "next_cursor": null
+}
+```
+
+- `can_reply` é verdadeiro só para dona e gerência (resposta 6). A profissional recebe a lista
+  sem `report` (o pedido é assunto da dona e da gerência).
+- `summary.average` segue a regra das 3 avaliações; `count` e `unanswered` vêm sempre, para a
+  dona entender por que a nota ainda não aparece para as clientes.
+- Nunca traz `author_profile_id`, e-mail ou celular da autora (FR-009 vale para favoritos; aqui
+  vale o mesmo cuidado do FR-023).
+
+Recusas: `forbidden` (sem papel no salão), `invalid_filter`.
+
+### `public.save_review_reply(p_review_id uuid, p_body text) → jsonb`
+
+`authenticated`; dona e gerência (FR-030). Publica ou edita a resposta (uma por avaliação).
+Idempotente: o mesmo texto de novo não muda nada (toque duplo, regra 13).
+
+| Passo | Regra | Recusa |
+|---|---|---|
+| 1 | a avaliação existe e é do salão em que ela é dona ou gerente | `not_found`, `forbidden` |
+| 2 | a avaliação está `published` | `review_not_published` |
+| 3 | texto de 1 a 500 depois do `btrim` | `invalid_request` |
+| 4 | `insert … on conflict (review_id) do update` com `written_by` | — |
+| 5 | primeira publicação e autora com conta: aviso `review_replied` com `dedupe_key = 'review_replied:<review_id>'` (uma vez por avaliação; edição não avisa de novo, FR-032) | — |
+
+Resposta (`save_review_reply.json`, `save_review_reply.refusal.review_not_published.json`): a
+avaliação no formato do salão.
+
+### `public.delete_review_reply(p_review_id uuid) → jsonb`
+
+`authenticated`; dona e gerência. Apaga a resposta; o `audit_log` guarda (US-075, cenário 3).
+Sem resposta, não faz nada e responde igual. Recusas: `not_found`, `forbidden`.
+Resposta (`delete_review_reply.json`).
+
+### `public.request_review_analysis(p_review_id uuid, p_reason public.review_report_reason, p_note text default null) → jsonb`
+
+`authenticated`; dona e gerência (FR-033). Cria o pedido; com um aberto, devolve o aberto
+(US-076, cenário 5). A avaliação continua no ar.
+
+| Passo | Regra | Recusa |
+|---|---|---|
+| 1 | a avaliação existe e é do salão | `not_found`, `forbidden` |
+| 2 | a avaliação está `published` | `review_not_published` |
+| 3 | `other` pede `p_note` de 10 a 300 caracteres; nos outros, nota opcional até 300 | `invalid_request` |
+| 4 | pedido aberto já existe | devolve o aberto, sem erro |
+
+Resposta (`request_review_analysis.json`): `{ "report": { "id", "status", "reason", "created_at" } }`.
+
+O salão vê a decisão pelo campo `report` de `list_salon_reviews` (US-076, cenários 2 e 4).
+
+## Admin (linha de comando no beta)
+
+`authenticated` com `private.is_platform_admin()`, como os `admin_*` da spec 004; recusa
+`forbidden` para os outros. Chamadas pela ferramenta `tools/catalog_import` (spec 004), que
+entra com código por e-mail e a chave publicável, nunca com chave secreta. Todo motivo passa
+por `private.moderation_reason` (10 a 300 caracteres, spec 004).
+
+| Função | Faz |
+|---|---|
+| `admin_list_review_reports(p_status public.review_report_status default 'open')` | pedidos com o salão, o motivo, a nota, a avaliação (texto e fotos) e a data |
+| `admin_take_down_review(p_review_id uuid, p_reason text)` | `published → taken_down`; fecha o pedido aberto como `upheld` com o mesmo motivo; nota recalculada |
+| `admin_restore_review(p_review_id uuid)` | `taken_down → published` (ou `replaced`, se ela já tiver outra no ar); a decisão do pedido fica |
+| `admin_take_down_review_photo(p_photo_id uuid, p_reason text)` | marca a foto; fecha o pedido aberto como `upheld`; a ferramenta move as duas versões para `review-held` |
+| `admin_restore_review_photo(p_photo_id uuid)` | desmarca; a ferramenta move de volta |
+| `admin_dismiss_review_report(p_report_id uuid, p_reason text)` | pedido `open → dismissed`; a avaliação fica no ar (US-076, cenário 4) |
+
+Comandos novos da ferramenta (README da `tools/catalog_import`):
+
+```bash
+fvm dart run bin/catalog.dart reviews --env <env> [--status open|upheld|dismissed]
+fvm dart run bin/catalog.dart takedown --env <env> --review <id> --reason "<texto>"
+fvm dart run bin/catalog.dart takedown --env <env> --review-photo <id> --reason "<texto>"
+fvm dart run bin/catalog.dart restore --env <env> (--review <id> | --review-photo <id>)
+fvm dart run bin/catalog.dart dismiss --env <env> --report <id> --reason "<texto>"
+```
+
+A autora vê o motivo no cartão de Anteriores (FR-020); a ferramenta não manda aviso: o cartão
+basta nesta fatia (nenhum tipo de aviso novo para isso foi aprovado).
+
+## Funções só para a `service_role` (Edge Function `account-cleanup`)
+
+| Função | Faz |
+|---|---|
+| `public.claim_review_media_purges(p_limit int default 50) → table (purge_id uuid, bucket text, name text)` | pega os arquivos vencidos da fila, `for update skip locked`, soma uma tentativa e empurra `next_attempt_at` |
+| `public.finish_review_media_purge(p_purge_id uuid, p_ok boolean, p_error_code text default null)` | `done_at` quando apagou (arquivo que já não existe conta como apagado); senão guarda o código curto |
+
+`revoke` de `public`, `anon` e `authenticated`; `grant execute` só para `service_role`, como
+`claim_account_cleanups` da spec 003.
