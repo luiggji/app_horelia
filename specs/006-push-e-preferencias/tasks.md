@@ -632,7 +632,7 @@ manda o texto pronto no relatório (T070).
 - [x] T063 [P] Nota em `docs/architecture/adr/0023-*.md` apontando para o ADR-0033: dois apps
   agora (`dev` e `stg`, Q8), valores no `config/<flavor>.json`, sem o plugin do Gradle (R1 ou
   a saída de T003)
-- [ ] T064 [P] Atualizar `docs/engineering/chaves-e-segredos.md`: a linha do Firebase vira os
+- [x] T064 [P] Atualizar `docs/engineering/chaves-e-segredos.md`: a linha do Firebase vira os
   quatro valores no `config/<flavor>.json` e as quatro variáveis do Environment `staging`, com
   o `google-services.json` fora do git (no gerenciador de senhas do dono); `FCM_SERVICE_ACCOUNT`,
   `SENTRY_DSN` e `SENTRY_ENVIRONMENT` nos segredos das Edge Functions; o token do CI com "Edge
