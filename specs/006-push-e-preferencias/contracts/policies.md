@@ -8,7 +8,7 @@ da conta, não de um salão: não há `establishment_id` e o teste de isolamento
 
 | Tabela | RLS | Políticas | GRANT | Por quê |
 |---|---|---|---|---|
-| `public.push_devices` | ligada na mesma migration | **nenhuma** | **nenhum** para `anon` e `authenticated`; `service_role` pela regra do Supabase | o código do aparelho é segredo: nem a própria conta lê depois de registrar (FR-023); tudo passa por `register_push_device`, `unregister_push_device` e `claim_notification_deliveries` |
+| `public.push_devices` | ligada na mesma migration | **nenhuma** | **nenhum** para `anon`, `authenticated` nem `service_role` (a migration `require_explicit_grants` tira o acesso automático); o código só sai pelo `claim_notification_deliveries` | o código do aparelho é segredo: nem a própria conta lê depois de registrar (FR-023); tudo passa por `register_push_device`, `unregister_push_device` e `claim_notification_deliveries` |
 | `public.profile_notification_preferences` | já ligada | `notification_preferences_select_own` (já existe) | `select` para `authenticated` (já existe); nenhuma escrita direta | as colunas novas seguem a mesma regra; escrita só por função |
 | `public.notification_deliveries` | já ligada | nenhuma | nenhum | sem mudança; agora com linhas de push |
 

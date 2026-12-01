@@ -5,7 +5,7 @@
 -- codes of the finish. The clock is fixed through p_now.
 begin;
 
-select plan(65);
+select plan(66);
 
 select tests.create_user('dona@push.test', 'Dona Push', '14200000-0000-4000-8000-000000000001');
 select tests.create_client('maria@push.test', 'Maria Push', '+5543990000161', '14200000-0000-4000-8000-000000000002');
@@ -498,6 +498,14 @@ select is(
    where notification_id = (select nid from k where label = 'qmao2') and channel = 'email'),
   'sending',
   'the e-mail of the same notice was handed over at 21h30 (no quiet check for the e-mail)'
+);
+
+-- The reaper says what it guarantees: idempotent for e-mail, not for push
+-- (security review, finding 6).
+select matches(
+  obj_description('private.reap_stuck_deliveries(timestamptz)'::regprocedure, 'pg_proc'),
+  'push may go out twice',
+  'the comment of the reaper does not promise idempotency for push'
 );
 
 -- ---------------------------------------------------------------------------
