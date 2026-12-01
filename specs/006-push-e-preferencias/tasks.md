@@ -404,7 +404,7 @@ fase 0.
   `invalidPreferenceKey` (`invalid_preference_key`) e `invalidPreferenceValue`
   (`invalid_preference_value`), com teste em `packages/horelia_core/test/src/failures/app_failure_test.dart`
   (`feat(core): add the push and preference codes`)
-- [ ] T035 [P] Criar com `tools/create_feature.sh cliente push` o esqueleto de `cliente/push/`
+- [x] T035 [P] Criar com `tools/create_feature.sh cliente push` o esqueleto de `cliente/push/`
   ([contracts/app.md](contracts/app.md#feature-nova-push-libfeaturespush)) e o domínio em Dart
   puro: `PushPermission` (`granted`, `denied`, `notAsked`, `unsupported`), `PushMessage`
   (`notificationId`, `kind`, `deviceId`, `establishmentName`, `timezone`, `startsAt?`,
