@@ -1,0 +1,33 @@
+[
+    {
+        "to": null,
+        "kind": "appointment_reminder",
+        "push": {
+            "kind": "appointment_reminder",
+            "timezone": "America/Sao_Paulo",
+            "starts_at": "2026-12-09T12:00:00Z",
+            "expires_at": "2026-12-09T12:00:00Z",
+            "appointment_id": "0c20665f-08b7-47ba-8695-8db45dc878a2",
+            "ask_attendance": true,
+            "notification_id": "15d2a452-ba9f-406a-929c-339a4794232f",
+            "establishment_name": "Studio Bela Flor"
+        },
+        "title": null,
+        "channel": "push",
+        "devices": [
+            {
+                "token": "falso-1",
+                "device_id": "8cfd78f8-fe64-451a-9b38-d803e5242756"
+            },
+            {
+                "token": "falso-2",
+                "device_id": "a74e5a05-c4b7-4d98-8879-3a421e984ca3"
+            }
+        ],
+        "payload": null,
+        "attempts": 0,
+        "audience": "client",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "246cbe52-04b7-4ed1-9996-5bca7ebac142"
+    }
+]

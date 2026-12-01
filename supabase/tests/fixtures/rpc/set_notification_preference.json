@@ -1,0 +1,6 @@
+{
+    "push": true,
+    "email": true,
+    "reminder_lead": "hours_2",
+    "waitlist_opening": false
+}

@@ -334,4 +334,41 @@ select jsonb_pretty(public.get_attendance_metrics(pg_temp.v('salon')::uuid,
 select jsonb_pretty(public.cancel_appointment_by_establishment(pg_temp.v('appointment_soon')::uuid, 'Imprevisto no salão'));
 \o
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- Spec 006: devices and preferences (the client), the summary of the
+-- deletion, and a push item of the claim (the service role). The device
+-- codes are fake. get_notification_preferences.json above already has the
+-- new shape (the function changed).
+-- ---------------------------------------------------------------------------
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
+\o :out/register_push_device.json
+select jsonb_pretty(public.register_push_device('falso-1', 'dev', '0.1.0+1'));
+\o :out/register_push_device.refusal.invalid_push_token.json
+select jsonb_pretty(pg_temp.refusal($$ select public.register_push_device('', 'dev') $$));
+\o :out/set_notification_preference.json
+select jsonb_pretty(public.set_notification_preference('waitlist_opening', false));
+\o :out/set_notification_preference.refusal.invalid_preference_key.json
+select jsonb_pretty(pg_temp.refusal($$ select public.set_notification_preference('marketing', true) $$));
+select public.register_push_device('falso-2', 'dev', '0.1.0+1') \g /dev/null
+\o :out/get_account_deletion_summary.json
+select jsonb_pretty(public.get_account_deletion_summary());
+\o
+reset role;
+-- A reminder of a time of hers still to come, delivered now with the push
+-- channel on; every other queued delivery is parked so the claim hands over
+-- only this one.
+select private.set_notification_channel('push', true) \g /dev/null
+update public.notification_deliveries set status = 'skipped', last_error_code = 'fixture_parked' where status = 'queued';
+insert into fx select 'push_appointment', a.id::text from public.appointments a
+  where a.client_profile_id = pg_temp.v('client')::uuid and a.status in ('confirmed', 'attendance_confirmed') and a.starts_at > now()
+  order by a.starts_at limit 1;
+select private.notify('appointment_reminder', a.establishment_id, a.client_profile_id, a.id, null, now(),
+  private.appointment_payload(a.id) || jsonb_build_object('address_line', 'Endereço de teste'), 'fixture:push:' || a.id, now())
+from public.appointments a where a.id = pg_temp.v('push_appointment')::uuid \g /dev/null
+select set_config('role', 'service_role', true) \g /dev/null
+\o :out/claim_notification_deliveries.push.json
+select jsonb_pretty(jsonb_path_query_array(public.claim_notification_deliveries(20), '$[*] ? (@.channel == "push")'));
+\o
+reset role;
 rollback;
