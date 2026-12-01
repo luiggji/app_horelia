@@ -644,7 +644,7 @@ manda o texto pronto no relatório (T070).
 - [x] T066 [P] Atualizar `docs/architecture/ARCHITECTURE.md`, seção 8 e modelo de dados: push no
   Android como canal ligado da fila de avisos (mensagem só de dados, mostrada pelo app),
   `push_devices` sem `establishment_id` e sem acesso direto, Sentry nas functions
-- [ ] T067 [P] Criar `tools/quality/check_android_permissions.sh` (research R16, SC-008): lê o
+- [x] T067 [P] Criar `tools/quality/check_android_permissions.sh` (research R16, SC-008): lê o
   manifesto final do build `stg` (o que o Gradle junta em `apps/cliente/build/app/intermediates/merged_manifests/`),
   compara com uma lista do que pode haver (as permissões de hoje, a localização da spec 004,
   `POST_NOTIFICATIONS` e as permissões normais que o Firebase soma) e falha em
