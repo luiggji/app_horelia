@@ -145,15 +145,25 @@ class AgendaPanelView extends StatelessWidget {
             param1: establishmentId,
             param2: appointmentId,
           );
-          unawaited(viewModel.load());
+          unawaited(viewModel.load(viewer: agenda?.viewer));
           return viewModel;
         },
-        child: _AppointmentPanel(
-          appointmentId: appointmentId,
-          wide: wide,
-          actionsOff: actionsOff,
-          onClose: onClose,
-          onDone: done,
+        // Opened by a link, the agenda (and so the viewer) may come later.
+        child: BlocListener<AgendaViewModel, AgendaState>(
+          listener: (context, state) {
+            if (state
+                case AgendaSuccess(:final agenda) ||
+                    AgendaEmpty(:final agenda)) {
+              context.read<SalonAppointmentViewModel>().follow(agenda.viewer);
+            }
+          },
+          child: _AppointmentPanel(
+            appointmentId: appointmentId,
+            wide: wide,
+            actionsOff: actionsOff,
+            onClose: onClose,
+            onDone: done,
+          ),
         ),
       ),
       BlockPanelRequest(:final date, :final staffMemberId)
