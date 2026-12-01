@@ -293,7 +293,7 @@ a fase 0 nem as outras frentes.
 
 ### Respostas de exemplo (contrato entre banco, função e app)
 
-- [ ] T024 Ampliar `supabase/tests/fixtures/generate.psql` (bloco da spec 006) e rodar
+- [x] T024 Ampliar `supabase/tests/fixtures/generate.psql` (bloco da spec 006) e rodar
   `supabase/tests/fixtures/generate.sh` depois do `db reset`: `register_push_device.json`,
   `register_push_device.refusal.invalid_push_token.json`, `get_notification_preferences.json`
   (forma nova), `set_notification_preference.json`,

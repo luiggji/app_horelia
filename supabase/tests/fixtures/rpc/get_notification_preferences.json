@@ -1,3 +1,6 @@
 {
-    "reminder_lead": "hours_24"
+    "push": true,
+    "email": true,
+    "reminder_lead": "hours_24",
+    "waitlist_opening": true
 }
