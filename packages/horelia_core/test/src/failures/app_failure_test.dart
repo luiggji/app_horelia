@@ -89,6 +89,10 @@ void main() {
       );
       expect(ConflictCodes.soleOwner, 'sole_owner');
       expect(ConflictCodes.providerUnavailable, 'provider_unavailable');
+      expect(ConflictCodes.invalidPushToken, 'invalid_push_token');
+      expect(ConflictCodes.invalidPushFlavor, 'invalid_push_flavor');
+      expect(ConflictCodes.invalidPreferenceKey, 'invalid_preference_key');
+      expect(ConflictCodes.invalidPreferenceValue, 'invalid_preference_value');
       expect(ConflictCodes.locationRequired, 'location_required');
       expect(ConflictCodes.invalidFilter, 'invalid_filter');
       expect(ValidationReason.invalidCode.name, 'invalidCode');

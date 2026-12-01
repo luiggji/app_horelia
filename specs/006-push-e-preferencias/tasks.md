@@ -399,7 +399,7 @@ fase 0.
 
 ### Base
 
-- [ ] T034 [P] Somar a `ConflictCodes` em `packages/horelia_core/lib/src/failures/app_failure.dart`:
+- [x] T034 [P] Somar a `ConflictCodes` em `packages/horelia_core/lib/src/failures/app_failure.dart`:
   `invalidPushToken` (`invalid_push_token`), `invalidPushFlavor` (`invalid_push_flavor`),
   `invalidPreferenceKey` (`invalid_preference_key`) e `invalidPreferenceValue`
   (`invalid_preference_value`), com teste em `packages/horelia_core/test/src/failures/app_failure_test.dart`
