@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Example of a merged stg manifest that must fail check_android_permissions.sh:
+     the advertising id and exact alarms slipped in through a library update. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="br.com.horelia.cliente.stg" >
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <uses-permission
+        android:maxSdkVersion="32"
+        android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <application android:label="Horélia Stg" />
+
+</manifest>
