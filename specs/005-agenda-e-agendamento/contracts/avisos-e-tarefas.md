@@ -89,6 +89,9 @@ das functions, `verify_jwt = false` com segredo próprio, `deno test` espionando
 - **Autenticação**: cabeçalho `x-horelia-dispatch-secret` igual a
   `NOTIFICATIONS_DISPATCH_SECRET`, comparado em tempo constante; sem ou errado: 401.
 - **Corpo**: `{ "limit"?: 1 a 50 }`, padrão 20.
+- **Sem `RESEND_API_KEY` ou `NOTIFICATIONS_FROM`**: responde 503 `email_not_configured`
+  sem pegar nenhum envio, e o log de cada execução diz por quê. Os envios ficam `queued`,
+  sem gastar tentativa, até as chaves entrarem (revisão T136, achado 3).
 - **Faz**, pegando um envio por vez de `claim_notification_deliveries` (até o `limit`):
   - `email`: monta o modelo do `kind` (pt-BR, hora no fuso do salão) e chama
     `POST https://api.resend.com/emails` com `Idempotency-Key` igual ao `delivery_id`; 2xx
