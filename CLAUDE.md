@@ -45,7 +45,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 
 ## 2. Estado atual
 
-- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; spec 003 (conta e acesso de verdade: código por e-mail, cadastro, Meus dados, cópia dos dados e exclusão) com o banco na nuvem e o app na `main` desde 26/11/2026, faltando o Google (espera o projeto no Google Cloud) e a Apple; spec 004 (catálogo e equipe) com o banco, a ferramenta de importação e o app na `main` desde 26/11/2026 (falta o mapa de verdade, que espera as chaves do Google Maps); spec 005 (agenda e agendamento) com o banco na nuvem e os dois apps na `main` desde 27/11/2026: agenda da cliente e Horélia Negócios na web, ainda sem validação no aparelho; spec 006 (push no Android e preferências) escrita em 30/11/2026, como rascunho, esperando a aprovação do dono. O estado detalhado, as pendências e as próximas frentes estão em `docs/engineering/ORQUESTRADOR.md`. A abertura oficial já está no app: splash animada desde o primeiro quadro e a tela de entrar escolhida (foto no alto, nome "Horélia" na folha branca), sem as três telas de boas-vindas.
+- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; spec 003 (conta e acesso de verdade: código por e-mail, cadastro, Meus dados, cópia dos dados e exclusão) com o banco na nuvem e o app na `main` desde 26/11/2026, faltando o Google (espera o projeto no Google Cloud) e a Apple; spec 004 (catálogo e equipe) com o banco, a ferramenta de importação e o app na `main` desde 26/11/2026 (falta o mapa de verdade, que espera as chaves do Google Maps); spec 005 (agenda e agendamento) com o banco na nuvem e os dois apps na `main` desde 27/11/2026: agenda da cliente e Horélia Negócios na web, ainda sem validação no aparelho; spec 006 (push no Android e preferências; spec, plano e tarefas aprovados em 01/12/2026) com o banco, as funções e o app integrados na `main`: o canal push fica desligado até as chaves do Firebase e a prova no celular do dono (ADR-0033), e o Sentry das functions espera o DSN (ADR-0034). O estado detalhado, as pendências e as próximas frentes estão em `docs/engineering/ORQUESTRADOR.md`. A abertura oficial já está no app: splash animada desde o primeiro quadro e a tela de entrar escolhida (foto no alto, nome "Horélia" na folha branca), sem as três telas de boas-vindas.
 - **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. As telas do salão na web (NGW-01 a 04) foram aprovadas em 26/11/2026. Fases e próximas specs em `docs/ROADMAP.md`.
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.
@@ -69,8 +69,8 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 | Negócios no beta | Flutter Web, o mesmo código do app, instalável na tela inicial; Android e iOS depois do beta (ADR-0013) | decidido |
 | Web pública (Next.js) | página do estabelecimento para o link da bio, **depois do MVP** | decidido |
 | Monorepo | Dart pub workspaces + Melos | decidido |
-| Push | Firebase Cloud Messaging (só push) | decidido |
-| Erros | Sentry (app; nas functions a partir da spec de notificações, decisão de 26/11/2026) | decidido |
+| Push | Firebase Cloud Messaging (só push, sem Analytics), mensagens só de dados mostradas pelo app com `flutter_local_notifications`; Android desde a spec 006, iPhone depois (ADR-0033) | decidido |
+| Erros | Sentry no app e, a partir da spec 006, nas Edge Functions (`@sentry/deno`, lista branca de campos, projeto próprio; ADR-0034) | decidido |
 | Analytics e flags | PostHog | decidido |
 | Mapas | Google Maps + Places; distância com PostGIS | decidido |
 | Busca | Postgres FTS (`unaccent`, `pg_trgm`) + PostGIS | decidido |
@@ -115,7 +115,7 @@ horelia/
 │   ├── engineering/           # WORKFLOW.md (git, CI/CD, QA)
 │   ├── research/              # engenharia reversa e benchmarks
 │   └── references/            # logo, mockups, paleta (arquivos do dono)
-├── tools/                     # create_feature.sh, hooks/, quality/ (limite de cobertura), design/ e catalog_import/ (importação do catálogo pelo admin)
+├── tools/                     # create_feature.sh, hooks/, quality/ (limite de cobertura e permissões do manifesto Android), design/ e catalog_import/ (importação do catálogo pelo admin)
 ├── pubspec.yaml               # raiz do workspace: lista de pacotes e scripts do Melos
 ├── analysis_options.yaml      # very_good_analysis para todo o workspace (ADR-0015)
 ├── .fvmrc                     # versão do Flutter (3.47.9)
@@ -187,7 +187,14 @@ Testes de ponta a ponta (Patrol; precisam de Docker, emulador Android e `patrol_
 ```bash
 dart run tools/e2e/bridge.dart       # servidor auxiliar do E2E: SQL e Mailpit só da pilha local
 cd apps/cliente && patrol test --flavor dev --dart-define-from-file=config/e2e.json --target integration_test/e1_guest_test.dart
-bash tools/e2e/run.sh                # todos os cenários, como o CI
+bash tools/e2e/run.sh                # todos os cenários, como o CI (inclui o push e as preferências, E30 a E33, da spec 006)
+```
+
+Checagem das permissões do Android (spec 006, ADR-0033; o `main.yml` roda depois do build `stg`):
+
+```bash
+bash tools/quality/check_android_permissions_test.sh   # testes da checagem, com os manifestos de exemplo
+bash tools/quality/check_android_permissions.sh        # lê o manifesto final do último build stg (ou o caminho passado)
 ```
 
 Contrato entre banco e apps, e disputa de horário (pilha local):
@@ -380,7 +387,7 @@ Pirâmide (detalhes em `docs/engineering/WORKFLOW.md`):
 GitHub Actions (especificação completa em `docs/engineering/WORKFLOW.md`):
 
 - **PR:** commitlint no título, gitleaks, path filters → Flutter (format, analyze, test, cobertura, golden), Supabase (`db reset`, pgTAP, `db lint`), Functions (`deno fmt/lint/test`).
-- **Push na `main`:** tudo acima + build Android `stg` + migrations e functions em **staging** + distribuição interna.
+- **Push na `main`:** tudo acima + build Android `stg` (com a checagem das permissões do manifesto final, `tools/quality/check_android_permissions.sh`, desde a spec 006) + migrations e functions em **staging** + distribuição interna.
 - **Release (tag do release-please):** build `prod` Android/iOS → Play (teste interno) e TestFlight; migrations em **produção** com aprovação manual (GitHub Environment).
 - **E2E (`e2e.yml`):** Patrol no emulador Android e o Negócios no Chrome, contra a pilha local do Supabase no runner; manual, sob demanda e antes de cada release (cerca de 50 minutos por execução).
 - Hoje existem `checks.yml`, `pr.yml`, `main.yml`, `release-please.yml` e `e2e.yml`. Cada área só roda quando os arquivos dela mudam (repositório privado, cerca de 2.000 minutos por mês) e as ações são fixadas pelo hash do commit (ADR-0022). Onde vai cada chave: `docs/engineering/chaves-e-segredos.md`.

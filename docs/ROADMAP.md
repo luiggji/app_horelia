@@ -133,7 +133,7 @@ Specs de banco que todo o resto usa:
 | EP-04 Perfil do estabelecimento | fotos, serviços, equipe, avaliações, políticas, link discreto de WhatsApp | P0 |
 | EP-05 Agendar | serviço → profissional → data → horário; multi-serviço; política; confirmação | P0 |
 | EP-06 Meus agendamentos | próximos e anteriores, remarcar, cancelar, confirmar presença, lista de espera | P0 |
-| EP-07 Notificações | push, central, lembretes, preferências, horário de silêncio | P0 |
+| EP-07 Notificações | push, central, lembretes, preferências, horário de silêncio. **Spec 006 (primeira fatia):** push no Android (lembrete, cancelamento pelo salão e vaga da lista de espera) e preferências de verdade na CLI-62; o silêncio continua fixo, das 21h às 8h no fuso do salão (Q6). Push no iPhone e WhatsApp ficam para as próximas fatias | P0 |
 | EP-08 Favoritos e avaliações | favoritar, avaliar com fotos | P0 |
 | EP-09 Sinal e pagamento | fora do MVP (ADR-0010); volta para a fila se as faltas ficarem altas no beta | depois do MVP |
 | EP-10 Perfil e privacidade | dados, consentimentos, perfil de beleza (P1) | P0 |

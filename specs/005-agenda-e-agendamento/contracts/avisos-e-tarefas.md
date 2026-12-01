@@ -12,7 +12,7 @@ para a fila `pgmq` e quais sinais o Realtime manda. Decisões em
 | 1 | lista do app (CLI-51) | sempre, desde a primeira migration | nada |
 | 2 | e-mail | quando o dono liga, depois do domínio confirmado no Resend | domínio, chave de envio nos segredos das functions, segredo no Vault |
 | 3 | WhatsApp | antes de abrir o beta para muitos salões | conta da Meta, modelos aprovados, franquia (Q14); spec de notificações |
-| 4 | push | spec de notificações (EP-07) | Firebase; no iPhone, a conta da Apple |
+| 4 | push | spec de notificações (EP-07); no Android, a spec 006 (nota abaixo) | Firebase; no iPhone, a conta da Apple |
 
 Os canais 3 e 4 já existem no tipo `delivery_channel` e em `private.notification_channels`,
 desligados: entrar com eles não muda a agenda.
@@ -105,7 +105,9 @@ das functions, `verify_jwt = false` com segredo próprio, `deno test` espionando
     `resend_network`): a execução para ali e não pega o próximo envio, para uma chave
     errada gastar uma tentativa de um envio só, e não de todos os da fila;
   - `whatsapp` e `push`: não são criados enquanto o canal estiver desligado; se chegarem,
-    `skipped` com `not_configured`.
+    `skipped` com `not_configured`. **Nota (spec 006, 01/12/2026):** o push no Android vira
+    canal de verdade; o comportamento acima vale só para o WhatsApp (e para o push enquanto
+    o canal ou a chave `FCM_SERVICE_ACCOUNT` faltarem). Ver a nota no fim deste contrato.
 - **Devolve**: `{ "sent": n, "failed": m, "skipped": k }` e, quando parou por erro do
   provedor, `"stopped": "<código>"`. A recusa de um e-mail não derruba os outros.
 - **Segredos**:
@@ -175,3 +177,26 @@ sem sinal (FR-033).
   discreto do e-mail de cancelamento pelo salão.
 - A chave de deduplicação do lembrete é `reminder:<agendamento>:<início>:<hora de saída>`; a
   da vaga leva a hora da rodada.
+
+## Nota da spec 006 (push no Android, 01/12/2026)
+
+A spec 006 liga o canal 4 no Android, sem mudar quando um aviso nasce nem quando sai.
+Contratos completos em `specs/006-push-e-preferencias/contracts/` (`rpc-push.md` e
+`envio-push-e-sentry.md`) e no ADR-0033.
+
+- **Quais avisos vão por push:** lembrete, cancelamento pelo salão e vaga da lista de espera
+  (`private.push_kinds()`); um envio por aviso, para todos os aparelhos da conta. Sem
+  aparelho, o envio nasce `skipped` com `no_device`.
+- **`claim_notification_deliveries`** (mesma assinatura) devolve também `attempts`, os
+  aparelhos (`devices`) e os dados curtos do push (`push`, sem serviço, profissional,
+  endereço nem recado) e confere, antes de devolver, canal, conta excluída, preferência,
+  situação do horário ou da vaga e prazo (`not_configured`, `account_deleted`,
+  `preference_off`, `stale`, `expired`, `no_device`). O e-mail ganha só as conferências de
+  preferência e de conta excluída.
+- **Códigos novos em `finish_notification_delivery`:** `fcm_unregistered` e `fcm_invalid`
+  são finais; `fcm_auth`, `fcm_429`, `fcm_5xx` e `timeout` tentam de novo com a espera
+  crescente deste contrato.
+- **Segredos novos da `dispatch-notifications`:** `FCM_SERVICE_ACCOUNT` e, para o Sentry das
+  functions (ADR-0034), `SENTRY_DSN` e `SENTRY_ENVIRONMENT`
+  (`docs/engineering/chaves-e-segredos.md`, "Spec 006").
+- O teto de 80 por dia continua só do e-mail; o push não tem teto.
