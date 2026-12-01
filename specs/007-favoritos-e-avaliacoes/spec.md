@@ -6,7 +6,9 @@
 
 **Status**: aprovada pelo dono em 01/12/2026, com a recomendação de cada uma das 8
 perguntas (todas na opção A, `docs/product/decisions.md`, 6.5). O registro das respostas está
-no fim, em [Respostas do dono](#respostas-do-dono-01122026).
+no fim, em [Respostas do dono](#respostas-do-dono-01122026). O plano foi aprovado em 01/12/2026,
+"como recomendado", com as três perguntas dele (P1 a P3) na opção A; o que elas decidiram está
+nesta spec e em [Respostas do dono ao plano](#respostas-do-dono-ao-plano-01122026).
 
 **Input**: User description: "Spec 007: favoritos e avaliações (EP-08). Favoritar de verdade,
 guardado na conta e igual em todos os aparelhos. Avaliar só depois de um atendimento
@@ -211,6 +213,10 @@ cancelado, com falta e de outra cliente, e conferir cada recusa.
 14. **Dado** um salão suspenso depois do atendimento, **Então** ela ainda pode avaliar
     dentro do prazo, e a avaliação aparece quando o salão voltar; num salão encerrado,
     "Avaliar" some.
+15. **Dado** que o salão marcou a falta por engano e, dentro dos 7 dias, corrige de "faltou"
+    para "concluído", **Então** a avaliação que saiu do ar volta sozinha ao ar e à nota, e o
+    cartão volta a mostrar "Você avaliou"; se nesse meio-tempo ela avaliou outra visita no
+    mesmo salão, a avaliação que volta fica como substituída (resposta P3 ao plano).
 
 ---
 
@@ -282,7 +288,8 @@ usar cada filtro, rolar até o fim da lista e conferir os cartões, o mapa e a b
 6. **Dado** os cartões de lugar no Início, no Descobrir, no mapa e nos Favoritos, **Então**
    eles mostram a nota e o número ("4,9 (128)") quando o lugar já tem a nota, e escondem os
    dois quando ainda não tem.
-7. **Dado** a busca com "Melhor avaliados" ou com o filtro de nota mínima, **Então** a ordem
+7. **Dado** a busca com "Melhor avaliados" ou com o filtro de nota mínima (a linha "Nota" da
+   tela de filtros, com "4 ou mais" e "4,5 ou mais", resposta P1 ao plano), **Então** a ordem
    e o filtro usam a nota de verdade; lugares ainda sem nota vão para o fim em "Melhor
    avaliados" e não passam no filtro de nota mínima.
 8. **Dado** uma avaliação tirada do ar (US-076) ou cancelada pela correção para "faltou",
@@ -462,7 +469,10 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
 - **FR-012**: Atendimento futuro, cancelado, com falta ou "a confirmar pelo salão" NÃO DEVE
   mostrar "Avaliar"; aberto por link, DEVE mostrar um estado claro com saída (regra 15).
 - **FR-013**: Quando o salão corrige um atendimento avaliado para "faltou" (spec 005,
-  US-050), a avaliação DEVE sair do ar e da nota na mesma transação, com registro.
+  US-050), a avaliação DEVE sair do ar e da nota na mesma transação, com registro. Quando o
+  salão corrige de volta para "concluído", a avaliação DEVE voltar sozinha ao ar e à nota na
+  mesma transação, ou ficar como substituída se a conta já tiver outra avaliação no ar no
+  salão (resposta P3 ao plano).
 - **FR-014**: Em salão encerrado, "Avaliar" DEVE sumir; em salão suspenso, a avaliação DEVE
   ser aceita e ficar fora do ar até ele voltar.
 
@@ -513,8 +523,9 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
   Pontualidade (32) · Resultado (28) · Atendimento (25)"), contados só nas avaliações no ar
   (resposta 8).
 - **FR-027**: A nota DEVE ser calculada no banco só com as avaliações no ar, e a ordem
-  "Melhor avaliados", o filtro de nota mínima (CLI-13) e o termo de nota da relevância (spec
-  004, Q10c) DEVEM usá-la. Lugar sem nota DEVE ir para o fim de "Melhor avaliados" e não
+  "Melhor avaliados", o filtro de nota mínima (a linha "Nota" da CLI-13, com "4 ou mais" e
+  "4,5 ou mais", resposta P1 ao plano) e o termo de nota da relevância (spec 004, Q10c) DEVEM
+  usá-la. Lugar sem nota DEVE ir para o fim de "Melhor avaliados" e não
   passar no filtro de nota mínima. Plano pago NUNCA DEVE mudar a nota nem a ordem.
 - **FR-028**: Avaliação publicada, mudada, tirada do ar ou devolvida DEVE refletir na lista e
   na nota em até 1 minuto.
@@ -551,9 +562,12 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
   Android, pelo push da spec 006, uma vez por atendimento,
   cerca de 2 horas depois do fim do atendimento, que abre a CLI-44 (resposta 1). A CLI-62
   DEVE ganhar a chave "Como foi o atendimento", ligada por padrão, que desliga o push e o
-  e-mail desse aviso e mantém o aviso na lista (como a spec 006, Q4). O aviso NÃO DEVE
-  nascer para atendimento já avaliado, com falta ou cancelado, NÃO DEVE sair depois do
-  prazo para avaliar, e DEVE seguir o silêncio das 21h às 8h (spec 005).
+  e-mail desse aviso e mantém o aviso na lista (como a spec 006, Q4). O aviso DEVE nascer só
+  quando o atendimento fica concluído: se o salão não marca "concluído" a tempo, ele sai
+  quando o sistema conclui sozinho (spec 005, Q4), e nunca leva a uma tela que não deixa
+  avaliar (resposta P2 ao plano). O aviso NÃO DEVE nascer para atendimento já avaliado, com
+  falta ou cancelado, NÃO DEVE sair depois do prazo para avaliar, e DEVE seguir o silêncio
+  das 21h às 8h (spec 005).
 
 **Pedido de avaliação na loja (US-077)**
 
@@ -707,8 +721,9 @@ Pontos que o orquestrador ajusta depois da aprovação:
   estabelecimentos, profissionais e serviços. Com a resposta 7, só lugares nesta fatia; o plano
   decide que a coluna não nasce agora (entra com a fatia que favoritar profissional).
 - **CLI-13 (V2):** a tela de filtros não tem o filtro de nota mínima que o FR-027 e a US-074
-  (cenário 7) citam; ela só tem a ordem "Melhor avaliados". O plano leva a lacuna ao dono
-  (pergunta P1 do plano) antes da tarefa de tela.
+  (cenário 7) citam; ela só tem a ordem "Melhor avaliados". Decidido na resposta P1 ao plano:
+  a CLI-13 ganha uma linha "Nota" com "4 ou mais" e "4,5 ou mais"; a prancha ganha o ajuste
+  antes da tarefa de tela.
 - **REA, backlog do EP-08:** "Favoritar salão e profissional"; pela resposta 7, a
   profissional fica para depois do beta, se as clientes pedirem.
 - **Contrato da spec 002 (`AppointmentsRepository.review`):** passa a devolver a avaliação e
@@ -737,8 +752,9 @@ Nenhuma chave entra na spec, no repositório nem no chat.
 1. **Prancha da tela de avaliações do Negócios (NGW-05):** lista, resposta e "Pedir
    análise", no padrão das NGW-01 a 04, aprovada antes da tarefa de tela.
 2. **Ajuste da CLI-44** com a declaração de autorização das fotos e a frase do nome
-   (resposta 4), e da CLI-24 com a nota escondida para quem tem menos de 3 avaliações
-   (resposta 5) e a linha "As clientes destacam" embaixo da nota (resposta 8).
+   (resposta 4), da CLI-24 com a nota escondida para quem tem menos de 3 avaliações
+   (resposta 5) e a linha "As clientes destacam" embaixo da nota (resposta 8), e da CLI-13 com
+   a linha "Nota" (resposta P1 ao plano).
 3. **Regras de conteúdo das avaliações** (o que tira uma avaliação do ar), no mesmo texto
    das regras de foto do salão (spec 004, Q8c), para os termos de uso; validar com o
    advogado junto com os outros pontos de LGPD (`CLAUDE.md`, seção 13).
@@ -808,3 +824,14 @@ O dono respondeu "007 como recomendado": as 8 perguntas ficaram na opção A
 | 6 | Quem do salão responde, e a cliente fica sabendo? | **A.** Respondem a dona e a gerência; a profissional vê e não responde. A autora recebe o aviso "O Studio Bela Flor respondeu à sua avaliação" só na lista do app. | US-075; FR-030, FR-032 |
 | 7 | Dá para favoritar uma profissional, além do salão? | **A.** Por enquanto, só salões. | FR-001; Fora do escopo |
 | 8 | O perfil do salão mostra o que as clientes mais destacam? | **A.** Os três destaques mais marcados aparecem na aba Avaliações, embaixo da nota, a partir de 3 avaliações. | FR-026a |
+
+## Respostas do dono ao plano (01/12/2026)
+
+O dono respondeu "plano 007 aprovado, como recomendado": as três perguntas do plano ficaram na
+opção A. A spec acima já está escrita com elas.
+
+| # | Pergunta | Resposta | Onde vale |
+|---|---|---|---|
+| P1 | O filtro de nota mínima, que não estava na tela de filtros | **A.** A CLI-13 ganha a linha "Nota" com "4 ou mais" e "4,5 ou mais", ao lado de "Melhor avaliados"; lugar sem nota não passa. A prancha ganha o ajuste. | FR-027; US-074, cenário 7 |
+| P2 | O "Como foi?" quando o salão esquece de marcar "concluído" | **A.** O convite só sai quando o atendimento fica concluído (pelo salão ou pelo sistema, no fim do dia seguinte), respeitando o silêncio das 21h às 8h; nunca leva a uma tela que não deixa avaliar. | FR-036 |
+| P3 | A falta marcada por engano e corrigida | **A.** A avaliação que saiu do ar volta sozinha quando o salão corrige para "concluído" (ou fica como substituída, se ela já tiver outra no ar no salão). | FR-013; US-072, cenário 15 |

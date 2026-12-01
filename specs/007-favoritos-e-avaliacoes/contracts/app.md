@@ -84,7 +84,7 @@ liberar e a avaliação continua sem foto (US-073, cenário 7).
 | CLI-40 Anteriores (`appointments_view.dart`) e detalhe | `AppointmentsViewModel` | "Avaliar" por `can_review`; "Você avaliou" com a nota; "Substituída pela sua avaliação de …"; "A sua avaliação foi tirada do ar" com o motivo |
 | CLI-24 aba Avaliações (`establishment/ui/widgets/reviews_tab.dart`) | `ReviewsViewModel` (passa a paginar) | média, número, barras e "As clientes destacam" só com 3 ou mais; filtros "Todas", "Com fotos" e nichos; vazio de filtro com "Ver todas"; esqueleto de linhas ao carregar mais; resposta do salão com a borda na cor do salão (`accentColor` pelos tokens do DS-02, escurecida quando falta contraste); fotos em tela cheia com descrição |
 | Cartões de lugar (Início, Descobrir, mapa, Favoritos) | os atuais | "4,9 (128)" quando há nota; nada quando não há (FR-026) |
-| CLI-13 Filtros | `FiltersViewModel` | "Melhor avaliados" de verdade; o filtro de nota mínima depende da pergunta P1 |
+| CLI-13 Filtros | `FiltersViewModel` | "Melhor avaliados" de verdade; a linha "Nota" com os chips "4 ou mais" (`minRating: 4.0`) e "4,5 ou mais" (`4.5`), um de cada vez, que vira `p_min_rating` da busca (resposta P1; lugar sem nota não passa) |
 | CLI-51 Notificações | `NotificationsViewModel` | os dois tipos novos, com o ícone e a rota de cada um ([avisos.md](avisos.md)) |
 | CLI-62 Preferências | `NotificationPreferencesViewModel` (spec 006) | a chave "Como foi o atendimento" |
 | CLI-64 Excluir conta | `DeleteAccountViewModel` | "As suas N avaliações continuam no ar, sem o seu nome. As fotos delas são apagadas." |
@@ -98,6 +98,7 @@ liberar e a avaliação continua sem foto (US-073, cenário 7).
 | `PlaceReviews` | vira `PlaceReviewsPage` com `summary` (`RatingSummary?` nulo abaixo de 3), `filters`, `reviews`, `nextCursor`, `totalLive` |
 | `ReviewPraise` | vira `ReviewHighlight` em `reviews/domain`, mesma ordem e valores |
 | `NotificationPreferences` (spec 006) | `reviewInvitation` |
+| `SearchFilters` (spec 004) | `minRating` (`null`, `4.0` ou `4.5`; resposta P1) |
 | `AppointmentsRepository.review` | sai; a escrita é do `ReviewsRepository` |
 | `PlaceRepository.getReviews` | sai; a leitura é do `ReviewsRepository.placeReviews` |
 
@@ -134,6 +135,7 @@ recarrega ao voltar (regra 16).
 | `favoritesCount` | "{count, plural, =1{1 lugar} other{{count} lugares}}" |
 | `favoriteRemoved` | "Lugar tirado dos favoritos" + "Desfazer" |
 | `favoritesLimitReached` | "Você chegou ao limite de 500 favoritos." |
+| `filtersRatingTitle`, `filtersRating4`, `filtersRating45` | "Nota", "4 ou mais", "4,5 ou mais" (CLI-13, resposta P1) |
 | `notificationPrefReviewInvitation` | "Como foi o atendimento" |
 | `pushReviewInvitation` | "Como foi o seu atendimento no {place}?" |
 

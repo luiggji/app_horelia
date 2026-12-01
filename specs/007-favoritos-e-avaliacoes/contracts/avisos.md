@@ -30,9 +30,10 @@ fechamento automático da spec 005 conclui, ou o salão volta de "faltou" para "
 | 3 | `deliver_at` depois do fim do prazo: não nasce |
 | 4 | `private.notify('review_invitation', …, dedupe_key = 'review_invitation:<appointment_id>')`: um por atendimento, mesmo que o atendimento vá e volte de "faltou" |
 
-Consequência que o dono decide na pergunta P2 do plano: se o salão não marca "concluído", o
-fechamento automático acontece no fim do dia seguinte (spec 005, Q4) e o convite sai nessa
-hora, não duas horas depois do fim.
+Decidido pelo dono na resposta P2 ao plano (01/12/2026): o convite só nasce quando o
+atendimento fica concluído. Se o salão não marca "concluído", o fechamento automático acontece
+no fim do dia seguinte (spec 005, Q4) e o convite sai nessa hora (ajustado ao silêncio), não
+duas horas depois do fim. O convite nunca leva a uma tela que não deixa avaliar.
 
 O convite agendado é **cancelado** (`status = 'cancelled'`) quando: ela envia a avaliação
 (`submit_review`), o salão corrige para "faltou", ou a conta é excluída (a spec 005 já apaga os
