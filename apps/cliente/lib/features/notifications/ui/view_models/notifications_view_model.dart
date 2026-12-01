@@ -104,6 +104,31 @@ class NotificationsViewModel extends Cubit<NotificationsState> {
     }
   }
 
+  /// "Quero a vaga" of the notice [id], from a tap on its notification
+  /// (spec 006): one that is not on the list (gone after 90 days, or not
+  /// hers) is no longer hers, as on the list (flow rule 15).
+  Future<WaitlistOfferOpen?> takeOfferById(String id) async {
+    final current = state;
+    if (current is NotificationsEmpty) {
+      emit(
+        const NotificationsState.success(
+          <NotificationItem>[],
+          offerExpired: true,
+        ),
+      );
+      return null;
+    }
+    if (current is! NotificationsSuccess) return null;
+    final item = current.items.where((item) => item.id == id).firstOrNull;
+    if (item == null ||
+        item.kind != NotificationKind.waitlistOpening ||
+        !item.hasOffer) {
+      emit(current.copyWith(offerExpired: true));
+      return null;
+    }
+    return await takeOffer(item);
+  }
+
   /// Marks one notification as read, when she opens or answers it. The dot
   /// leaves at once and comes back if it could not be saved.
   Future<void> markRead(String id) =>

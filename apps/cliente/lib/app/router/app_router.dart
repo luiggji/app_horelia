@@ -402,22 +402,33 @@ class BookingDoneRoute extends GoRouteData with $BookingDoneRoute {
       BookingDoneView(id: id);
 }
 
-/// Notificações (CLI-51), over the tabs.
+/// Notificações (CLI-51), over the tabs. [offer] is the notice of a time
+/// that opened, whose "Quero a vaga" runs as the list opens (a tap on its
+/// notification, spec 006, FR-025): `/notifications?offer=<id>&from=push`.
 @TypedGoRoute<NotificationsRoute>(path: '/notifications')
 class NotificationsRoute extends GoRouteData with $NotificationsRoute {
-  const NotificationsRoute();
+  const NotificationsRoute({this.offer, this.from});
+
+  final String? offer;
+
+  /// Where it was opened from: `push` for a notification.
+  final String? from;
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const NotificationsView();
+      NotificationsView(offerId: offer);
 }
 
-/// One appointment (CLI-41): `/appointments/<id>`, over the tabs.
+/// One appointment (CLI-41): `/appointments/<id>`, over the tabs; with
+/// `?from=push` when a notification opened it (spec 006, FR-025).
 @TypedGoRoute<AppointmentRoute>(path: '/appointments/:id')
 class AppointmentRoute extends GoRouteData with $AppointmentRoute {
-  const AppointmentRoute({required this.id});
+  const AppointmentRoute({required this.id, this.from});
 
   final String id;
+
+  /// Where it was opened from: `push` for a notification.
+  final String? from;
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
