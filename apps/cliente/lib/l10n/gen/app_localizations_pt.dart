@@ -2682,7 +2682,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String pushReminderTitle(String day, String time, String place) {
-    return 'Lembrete: $day às $time no $place';
+    return 'Lembrete: $day às $time · $place';
   }
 
   @override
@@ -2693,7 +2693,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String pushCancelledTitle(String day, String time, String place) {
-    return 'Horário cancelado: $day às $time no $place';
+    return 'Horário cancelado: $day às $time · $place';
   }
 
   @override
@@ -2701,7 +2701,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String pushWaitlistTitle(String day, String period, String place) {
-    return 'Abriu uma vaga: $day, $period, no $place';
+    return 'Abriu uma vaga: $day, $period · $place';
   }
 
   @override

@@ -166,6 +166,11 @@ Os títulos e textos da Q7 (spec, FR-003), as palavras do dia ("hoje", "amanhã"
 semana com a data), os nomes das duas categorias, o aviso de "desligadas no celular", o
 botão "Abrir ajustes" e as frases de canais da CLI-36 e da CLI-46 por combinação.
 
+Nos títulos, o nome do salão vem depois de um ponto no meio, sem preposição (decisão do
+dono em 01/12/2026), e a hora sai como no resto do app: "Lembrete: amanhã às 09:00 ·
+Studio Bela Flor", "Horário cancelado: hoje às 09:00 · Studio Bela Flor" e "Abriu uma
+vaga: sexta, 5/12, de manhã · Studio Bela Flor".
+
 ## Medição (FR-044, ADR-0023)
 
 | Evento | Propriedades |

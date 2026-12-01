@@ -54,7 +54,7 @@ void main() {
     expect(await handlerAt(now).handle(reminderData()), PushOutcome.shown);
 
     final display = shown.single;
-    expect(display.title, 'Lembrete: amanhã às 09:00 no Studio Bela Flor');
+    expect(display.title, 'Lembrete: amanhã às 09:00 · Studio Bela Flor');
     expect(display.body, 'Você vem? Toque para confirmar.');
     expect(display.category, PushCategory.appointments);
     expect(display.tag, 'appointment:a-1');
