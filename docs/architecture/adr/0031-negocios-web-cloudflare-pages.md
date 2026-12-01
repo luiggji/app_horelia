@@ -56,6 +56,14 @@ Acréscimos registrados:
   embutido que segura o risco da sessão no `localStorage` (achado 5). Provado com
   `flutter build web --no-web-resources-cdn` servido com o `_headers` e aberto no Chromium:
   nenhuma recusa no console e o campo aparece uma vez só.
+- `object-src 'none'`, `base-uri 'self'` e `form-action 'none'` (T136, achado 10).
+  `default-src` não cobre `base-uri` nem `form-action`. O Flutter não usa `<object>` nem
+  envia formulário (o Enter no campo é tratado pelo app, conferido no Chromium), e a única
+  `<base>` é a do `index.html`.
+- `Strict-Transport-Security: max-age=31536000` (T136, achado 10). No `*.pages.dev` não
+  muda nada, porque todo `.dev` já está na lista de pré-carga de HSTS dos navegadores; vale
+  para o domínio próprio quando ele entrar. Sem `includeSubDomains` e sem `preload`: isso
+  prenderia outros subdomínios da Horélia e fica para quando o domínio estiver decidido.
 - O build de publicação é sempre `--no-web-resources-cdn`. O padrão busca o CanvasKit em
   `https://www.gstatic.com/flutter-canvaskit`, que `script-src 'self'` recusa. O endereço
   continua escrito no `flutter_bootstrap.js` mesmo com a opção; o que prova o modo é
