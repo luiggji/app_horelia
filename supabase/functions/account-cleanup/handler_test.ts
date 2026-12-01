@@ -11,6 +11,8 @@ import {
   handleCleanup,
   MIN_SECRET_LENGTH,
 } from "./handler.ts";
+import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
+import { createReporter, type Reporter } from "../_shared/sentry.ts";
 
 const SECRET = "test-cleanup-secret-0123456789abcdef";
 const POSTHOG_KEY = "phx_test_personal_key_0123456789";
@@ -40,7 +42,7 @@ type Route = (url: URL, init?: RequestInit) => Response;
 
 function fakeDeps(
   rows: CleanupRow[],
-  options: { config?: CleanupConfig; route?: Route } = {},
+  options: { config?: CleanupConfig; route?: Route; reporter?: Reporter } = {},
 ) {
   const finished: Finished[] = [];
   const calls: Array<{ method: string; url: string }> = [];
@@ -66,6 +68,7 @@ function fakeDeps(
       const route = options.route ?? personFound;
       return Promise.resolve(route(url, init));
     },
+    reporter: options.reporter,
   };
   return { deps, finished, calls, claims: () => claims };
 }
@@ -316,4 +319,68 @@ Deno.test("no e-mail, token, key, secret or account id reaches the console", asy
     ok(!output.includes(forbidden), `the log must not contain ${forbidden.slice(0, 6)}…`);
   }
   ok(output.includes("d1") && output.includes("d2"), "only the deletion ids identify a row");
+});
+
+// -------------------------------------------------------------- sentry --
+
+const DSN = "https://publickey@o0.ingest.sentry.test/1";
+
+Deno.test("sentry: a failed step goes with the deletion id, once per code, never the account id", async () => {
+  const sentry = fakeSentryFetch();
+  const reporter = createReporter({ dsn: DSN, environment: "staging", fetch: sentry.fetch });
+  const fake = fakeDeps(
+    [
+      row("d1", PROFILE_A),
+      row("d2", PROFILE_B),
+      row("d3", PROFILE_A, { analytics_pending: false, apple_pending: true }),
+    ],
+    { route: () => new Response("{}", { status: 500 }), reporter },
+  );
+  await handleCleanup(request(), fake.deps);
+  const tags = sentry.events.map((e) => e.tags);
+  deepStrictEqual(tags, [
+    { fn: "account-cleanup", step: "analytics", code: "posthog_500", deletionId: "d1" },
+  ]);
+  deepStrictEqual(sentry.events[0].fingerprint, ["account-cleanup", "analytics", "posthog_500"]);
+  const all = sentry.raw.join("\n");
+  for (const secret of [PROFILE_A, PROFILE_B, POSTHOG_KEY, SECRET]) {
+    ok(!all.includes(secret), `Sentry must not get ${secret}`);
+  }
+});
+
+Deno.test("sentry: steps that end well send nothing", async () => {
+  const sentry = fakeSentryFetch();
+  const reporter = createReporter({ dsn: DSN, fetch: sentry.fetch });
+  const fake = fakeDeps([row("d1", PROFILE_A)], { reporter });
+  await handleCleanup(request(), fake.deps);
+  strictEqual(sentry.events.length, 0);
+});
+
+Deno.test("sentry: an unexpected exception answers 500 and goes with a clean message", async () => {
+  const sentry = fakeSentryFetch();
+  const reporter = createReporter({ dsn: DSN, fetch: sentry.fetch });
+  const fake = fakeDeps([row("d1", PROFILE_A)], { reporter });
+  // A request whose body cannot be read throws inside the handler.
+  const req = request();
+  Object.defineProperty(req, "text", {
+    value: () => Promise.reject(new RangeError(`profile ${PROFILE_A} broke`)),
+  });
+  const response = await handleCleanup(req, fake.deps);
+  strictEqual(response.status, 500);
+  deepStrictEqual(await response.json(), { code: "unexpected" });
+  deepStrictEqual(sentry.events.map((e) => e.tags), [
+    { fn: "account-cleanup", step: "run", code: "RangeError" },
+  ]);
+  ok(!sentry.raw.join("\n").includes(PROFILE_A));
+});
+
+Deno.test("sentry: without SENTRY_DSN nothing goes", async () => {
+  const sentry = fakeSentryFetch();
+  const reporter = createReporter({ dsn: "", fetch: sentry.fetch });
+  const fake = fakeDeps([row("d1", PROFILE_A)], {
+    route: () => new Response("{}", { status: 500 }),
+    reporter,
+  });
+  await handleCleanup(request(), fake.deps);
+  strictEqual(sentry.raw.length, 0);
 });

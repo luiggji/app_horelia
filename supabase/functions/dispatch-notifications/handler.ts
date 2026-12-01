@@ -20,6 +20,7 @@ import { z } from "zod";
 import { errorResponse, jsonResponse } from "../_shared/http.ts";
 import { logEvent } from "../_shared/log.ts";
 import { safeEqual } from "../_shared/secret.ts";
+import { noopReporter, type Reporter } from "../_shared/sentry.ts";
 import { FCM_RETRY_CODES, type FcmResult, type PushSender } from "./push/fcm.ts";
 import { buildMessage } from "./push/message.ts";
 import { templates } from "./templates/mod.ts";
@@ -73,6 +74,8 @@ export interface DispatchDeps {
   push?: PushSender;
   /** Milliseconds since the epoch; a fake clock in the tests. */
   now?: () => number;
+  /** Sentry for this run (off without SENTRY_DSN). */
+  reporter?: Reporter;
 }
 
 /** A shorter shared secret is refused: the function fails closed. */
@@ -115,7 +118,34 @@ export const PROVIDER_WIDE_CODES: ReadonlySet<string> = new Set([
   "resend_network",
 ]);
 
+/** The database fails a delivery for good on its sixth attempt (spec 005). */
+export const MAX_ATTEMPTS = 6;
+
+/** Codes the database does not retry. */
+export const FINAL_CODES: ReadonlySet<string> = new Set([
+  "resend_4xx",
+  "fcm_invalid",
+  "fcm_unregistered",
+]);
+
+const FN = "dispatch-notifications";
+
 export async function handleDispatch(req: Request, deps: DispatchDeps): Promise<Response> {
+  const reporter = deps.reporter ?? noopReporter;
+  let response: Response;
+  try {
+    response = await dispatch(req, deps, reporter);
+  } catch (error) {
+    reporter.reportException(error, { fn: FN, step: "run" });
+    logEvent("dispatch_unexpected");
+    response = errorResponse(500, "unexpected");
+  }
+  // The runtime may stop right after the answer.
+  await reporter.flush();
+  return response;
+}
+
+async function dispatch(req: Request, deps: DispatchDeps, reporter: Reporter): Promise<Response> {
   if (req.method !== "POST") {
     return errorResponse(405, "method_not_allowed");
   }
@@ -174,7 +204,7 @@ export async function handleDispatch(req: Request, deps: DispatchDeps): Promise<
     }
     claimed += items.length;
     for (const item of items) {
-      const outcome = await deliver(item, deps, counts, run);
+      const outcome = await deliver(item, deps, counts, run, reporter);
       if (outcome.errorCode && PROVIDER_WIDE_CODES.has(outcome.errorCode)) {
         stopped = outcome.errorCode;
       }
@@ -205,12 +235,22 @@ async function deliver(
   deps: DispatchDeps,
   counts: Record<FinishStatus, number>,
   run: RunState,
+  reporter: Reporter,
 ): Promise<Outcome> {
   let outcome: Outcome;
   try {
     outcome = item.channel === "push" ? await sendPush(item, deps, run) : await send(item, deps);
-  } catch {
+  } catch (error) {
+    reporter.reportException(error, { fn: FN, step: item.channel, deliveryId: item.delivery_id });
     outcome = { status: "failed", errorCode: "unexpected" };
+  }
+  if (outcome.status === "failed" && outcome.errorCode && shouldReport(item, outcome.errorCode)) {
+    reporter.reportFailure({
+      fn: FN,
+      step: item.channel,
+      code: outcome.errorCode,
+      deliveryId: item.delivery_id,
+    });
   }
   try {
     await deps.store.finish(
@@ -289,6 +329,22 @@ async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
   }
   await response.body?.cancel();
   return { status: "failed", errorCode: resendErrorCode(response.status) };
+}
+
+/**
+ * What goes to Sentry (contracts/envio-push-e-sentry.md): the last attempt,
+ * a final code that is not a gone device, and fcm_auth at any attempt. A
+ * gone device is the normal life of a token, not an error; an unexpected
+ * exception goes by reportException.
+ */
+function shouldReport(item: DeliveryItem, code: string): boolean {
+  if (code === "fcm_unregistered" || code === "unexpected") {
+    return false;
+  }
+  if (code === "fcm_auth" || code === "invalid_item" || FINAL_CODES.has(code)) {
+    return true;
+  }
+  return (item.attempts ?? 0) + 1 >= MAX_ATTEMPTS;
 }
 
 /**
