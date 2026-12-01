@@ -9,4 +9,8 @@ abstract interface class NotificationOfferRepository {
 
   /// Keeps [offer] as the answer of the account on this phone.
   Future<Result<void>> save(NotificationOffer offer);
+
+  /// Forgets the answers kept on this phone, as the account is deleted
+  /// (spec 006, "O que a exclusão da conta faz"); no session is needed.
+  Future<Result<void>> forget();
 }

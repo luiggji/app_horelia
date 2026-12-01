@@ -520,7 +520,7 @@ fase 0.
 
 ### US2 · permitir as notificações
 
-- [ ] T049 [US2] `LocalNotificationOfferRepository` (`push.offer.<conta>` no
+- [x] T049 [US2] `LocalNotificationOfferRepository` (`push.offer.<conta>` no
   `shared_preferences`; a chave antiga da spec 002 é trocada e as respostas antigas não
   valem) e o caso de uso `ShouldOfferNotifications(moment)` (research R9): Android 13 ou mais
   novo, Firebase no build, canal push ligado, permissão `notAsked`; em `signUp` e `signIn`
