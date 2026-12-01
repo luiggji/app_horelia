@@ -374,7 +374,7 @@ o teste de contrato espera a frente A.
 - [ ] T032 [US1] **Espera T024.** Teste de contrato em `fn/dispatch-notifications/handler_test.ts`:
   o esquema do item de push aceita `supabase/tests/fixtures/rpc/claim_notification_deliveries.push.json`
   e recusa o mesmo objeto sem `devices`
-- [ ] T033 Validar (`deno fmt --check && deno lint`, `deno check --frozen */index.ts`,
+- [x] T033 Validar (`deno fmt --check && deno lint`, `deno check --frozen */index.ts`,
   `deno test --frozen --allow-env`) e fazer os commits por peça
   (`feat(functions): send push notifications through fcm`,
   `feat(functions): report function errors to sentry`; Refs: US-060, US-065, FR-006,
