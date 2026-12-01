@@ -596,10 +596,21 @@ RouteBase get $notificationsRoute => GoRouteData.$route(
 
 mixin $NotificationsRoute on GoRouteData {
   static NotificationsRoute _fromState(GoRouterState state) =>
-      const NotificationsRoute();
+      NotificationsRoute(
+        offer: state.uri.queryParameters['offer'],
+        from: state.uri.queryParameters['from'],
+      );
+
+  NotificationsRoute get _self => this as NotificationsRoute;
 
   @override
-  String get location => GoRouteData.$location('/notifications');
+  String get location => GoRouteData.$location(
+    '/notifications',
+    queryParams: {
+      if (_self.offer != null) 'offer': _self.offer,
+      if (_self.from != null) 'from': _self.from,
+    },
+  );
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -622,14 +633,18 @@ RouteBase get $appointmentRoute => GoRouteData.$route(
 );
 
 mixin $AppointmentRoute on GoRouteData {
-  static AppointmentRoute _fromState(GoRouterState state) =>
-      AppointmentRoute(id: state.pathParameters['id']!);
+  static AppointmentRoute _fromState(GoRouterState state) => AppointmentRoute(
+    id: state.pathParameters['id']!,
+    from: state.uri.queryParameters['from'],
+  );
 
   AppointmentRoute get _self => this as AppointmentRoute;
 
   @override
-  String get location =>
-      GoRouteData.$location('/appointments/${Uri.encodeComponent(_self.id)}');
+  String get location => GoRouteData.$location(
+    '/appointments/${Uri.encodeComponent(_self.id)}',
+    queryParams: {if (_self.from != null) 'from': _self.from},
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

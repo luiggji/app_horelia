@@ -198,6 +198,48 @@ void main() {
     }
 
     blocTest<NotificationsViewModel, NotificationsState>(
+      'by id, from a tap on its notification (spec 006)',
+      setUp: () =>
+          when(() => repository.waitlistOffer(offer.id))
+              .thenAnswer((_) async => Success(open)),
+      build: build,
+      seed: () => shown,
+      act: (viewModel) async =>
+          expect(await viewModel.takeOfferById(offer.id), open),
+      expect: () => [
+        NotificationsState.success([offer], openingId: offer.id),
+        shown,
+      ],
+    );
+
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'by id: one not on the list, or with no time, is no longer hers',
+      build: build,
+      seed: () => NotificationsState.success([offer, notifications[0]]),
+      act: (viewModel) async {
+        expect(await viewModel.takeOfferById('gone'), isNull);
+        expect(await viewModel.takeOfferById(notifications[0].id), isNull);
+      },
+      expect: () => [
+        NotificationsState.success([
+          offer,
+          notifications[0],
+        ], offerExpired: true),
+      ],
+      verify: (_) => verifyNever(() => repository.waitlistOffer(any())),
+    );
+
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'by id on an empty list, or before loading',
+      build: build,
+      seed: () => const NotificationsState.empty(),
+      act: (viewModel) async {
+        expect(await viewModel.takeOfferById(offer.id), isNull);
+      },
+      expect: () => const [NotificationsState.success([], offerExpired: true)],
+    );
+
+    blocTest<NotificationsViewModel, NotificationsState>(
       'without connection it says why',
       setUp: () =>
           when(() => repository.waitlistOffer(offer.id))

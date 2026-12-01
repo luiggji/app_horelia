@@ -19,7 +19,11 @@ import 'package:horelia_ui/horelia_ui.dart';
 /// Notificações (CLI-51): what the places and the app told the client,
 /// grouped by when it came.
 class NotificationsView extends StatelessWidget {
-  const NotificationsView({super.key});
+  const NotificationsView({this.offerId, super.key});
+
+  /// The notice of a time that opened, whose "Quero a vaga" runs as the
+  /// list opens (a tap on its notification, spec 006).
+  final String? offerId;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -28,20 +32,56 @@ class NotificationsView extends StatelessWidget {
       unawaited(viewModel.load());
       return viewModel;
     },
-    child: NotificationsContent(clock: getIt<Clock>()),
+    child: NotificationsContent(clock: getIt<Clock>(), offerId: offerId),
   );
 }
 
-class NotificationsContent extends StatelessWidget {
-  const NotificationsContent({required this.clock, super.key});
+class NotificationsContent extends StatefulWidget {
+  const NotificationsContent({required this.clock, this.offerId, super.key});
 
   /// "Now", for "Há 10 min" and for the groups by day.
   final Clock clock;
 
+  /// The notice whose "Quero a vaga" runs once the list is on screen.
+  final String? offerId;
+
+  @override
+  State<NotificationsContent> createState() => _NotificationsContentState();
+}
+
+class _NotificationsContentState extends State<NotificationsContent> {
+  bool _offerTaken = false;
+
+  Clock get clock => widget.clock;
+
+  /// The time of the notification that opened the list: the booking on its
+  /// day, over the list; a time no longer hers says so on the list (CLI-37,
+  /// FR-026).
+  Future<void> _takeOffer(BuildContext context, String id) async {
+    _offerTaken = true;
+    final offer = await context.read<NotificationsViewModel>().takeOfferById(
+      id,
+    );
+    if (offer == null || !context.mounted) return;
+    unawaited(
+      BookingRoute(
+        slug: offer.slug,
+        services: offer.serviceCodes,
+        professional: offer.professionalId,
+        day: offer.day.utc.toIso8601String(),
+      ).push<void>(context),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<NotificationsViewModel, NotificationsState>(
+    return BlocConsumer<NotificationsViewModel, NotificationsState>(
+      listenWhen: (_, state) =>
+          !_offerTaken &&
+          widget.offerId != null &&
+          (state is NotificationsSuccess || state is NotificationsEmpty),
+      listener: (context, _) => unawaited(_takeOffer(context, widget.offerId!)),
       builder: (context, state) {
         final viewModel = context.read<NotificationsViewModel>();
         // Reading the time of "Quero a vaga": nothing closes the screen
