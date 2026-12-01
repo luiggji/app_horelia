@@ -98,12 +98,11 @@ Projeto único do Supabase, no papel de staging (ADR-0021). Aplicado pelo CI:
   `apps/cliente/integration_test/`); T053 a T078 viram feitas na primeira execução verde
   do `e2e.yml`.
 - **005:** publicar o Negócios na web (T132; espera a conta do Cloudflare), primeira
-  execução verde do E2E (T133, T134, já escritos), revisão de segurança da cadeia (T136),
+  execução verde do E2E (T133, T134, já escritos; frente F6), revisão de segurança da cadeia (T136; frente F3),
   tirar a demonstração da agenda quando o real estiver validado (T139), quickstart (T140),
   pedidos de documentos ao orquestrador (T141), testes dos buracos da tabela 4.5 (T142,
-  lista em `specs/005-agenda-e-agendamento/checklists/casos-de-borda-T135.md`) e as seções
-  2, 4.1 e 4.5 da arquitetura (T143). T117, T135, T137 e T138 ficaram prontas em
-  30/11/2026.
+  lista em `specs/005-agenda-e-agendamento/checklists/casos-de-borda-T135.md`; frente F1).
+  T117, T135, T137 e T138 ficaram prontas em 30/11/2026 e a T143 em 01/12/2026.
 - **Gerador de exemplos:** feito em 01/12/2026. O `generate.sh` rodou no Linux no fim do
   dia do salão e `suggest_public_search.json` veio com a lista de "livres hoje" preenchida;
   o teste de contrato do app da cliente voltou a exigir a lista (30 testes de contrato na
@@ -159,6 +158,7 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 | Próximas specs | ordem em `docs/ROADMAP.md`: notificações com push no Android, favoritos e avaliações, perfil e privacidade |
 | Preço "a partir de" e adicionais no agendamento | já aparecem no cartão do horário; nada a decidir |
 | Frequência do E2E (`decisions.md`, Q24) | sob demanda e antes de cada release até o beta (P8 da spec 003); semanal depois. Toda noite gastaria uns 1.500 dos 2.000 minutos do mês |
+| Spec 007 (favoritos e avaliações) | rascunho na `main`; levar ao dono as 8 escolhas do fim da spec, uma cena por vez, depois das da 006; plano só depois da aprovação. Pedem desenho: a tela de resposta do salão (NGW-05) e ajustes da tela de avaliar |
 | Spec 006, Q1 a Q9 (push no Android) | a spec está na `main` como rascunho (`specs/006-push-e-preferencias/spec.md`), com a recomendação de cada pergunta no fim; com a resposta do dono, ajustar a spec e só então fazer o plano |
 
 ## 4a. Conferido no Linux em 01/12/2026 (`4e85445`)
@@ -178,14 +178,14 @@ sessão da nuvem, a partir do `d01d66d`:
 | Frente | Ramo | Escopo | Sessão |
 |---|---|---|---|
 | F1 | `test/005-t142-edge-cases` | testes dos buracos da tabela 4.5 da 005 (T142); só `apps/*/test` | `session_0184huJSw6FKNfXWVbYr74px` |
-| F2 | `docs/005-t143-architecture` | arquitetura, seções 2, 4.1 e 4.5 (T143) | `session_0184huJRsC4sWwr617YickAC` |
 | F3 | `docs/005-t136-security-review` | revisão de segurança da cadeia da 005 (T136); só relatório | `session_0184huJTMrmhGThwe28JQGYR` |
-| F4 | `docs/007-spec-favoritos-avaliacoes` | rascunho da spec 007 (favoritos e avaliações) | `session_0184huJT3LYmFmcWWr8SkVWQ` |
-| F5 | `fix/005-negocios-detail-topic` | no detalhe do Negócios, a profissional escuta o canal dela (achado da F2) | `session_0184huJQPxTFou6S6B61kM2C` |
 | F6 | `ci/e2e-first-green` | primeira execução verde do `e2e.yml`, com até 5 disparos no ramo dela | `session_0184huJNjVdh22AqNuNk9rPz` |
 
-Ordem de integração: F2 e F4 (só documentos) juntas, depois F1; a F3 entrega relatório, e
-cada achado vira frente de correção. A F2 terminou (`7104cea`) e espera a integração. A
+Entraram na `main` em 01/12/2026: F2 (arquitetura, T143), F4 (rascunho da spec 007,
+`specs/007-favoritos-e-avaliacoes/spec.md`, com 8 escolhas para o dono no fim) e F5 (no
+detalhe do Negócios, a profissional passa a escutar o canal dela; 230 testes no Negócios;
+falta conferir com uma conta de profissional na bancada). Falta integrar a F1; a F3
+entrega relatório, e cada achado vira frente de correção. A
 primeira execução do `e2e.yml` (46744544614, 01/12/2026) parou aos 8 minutos por falta de
 disco na máquina do GitHub, no passo que compila o app e os testes; a F6 corrige. Enquanto o token do CI não for corrigido, cada push roda todas as
 áreas: juntar as integrações num push só.
