@@ -245,6 +245,9 @@ dono em uma linha.
 | Idade mínima de pacote nas funções (spec 006, 01/12/2026) | Pacote novo das Edge Functions entra com versão exata e publicada há pelo menos 14 dias: a função roda com a chave de serviço no ambiente, e versão do mesmo dia é risco de cadeia de suprimentos. Primeira aplicação: o pacote do Sentry (ADR-0034). | ✅ |
 | Função de avisos, canal de push (spec 006, 01/12/2026) | Erro geral do serviço de push (chave recusada, limite, queda) para os envios de push daquela rodada sem gastar tentativa dos demais; os e-mails seguem. Sem os segredos do Resend a função continua parando antes de reservar qualquer aviso, então o push também espera. | ✅ |
 | Permissões de biometria no Android (01/12/2026) | A checagem nova do CI achou `USE_BIOMETRIC` e `USE_FINGERPRINT` no app compilado. Vêm do pacote que guarda a sessão (`flutter_secure_storage`), não pedem nada à cliente e o app não usa biometria: entram na lista de permitidas com o motivo anotado no script. Tirá-las do manifesto fica para avaliar com teste no aparelho. | ✅ |
+| Hora no texto da notificação (spec 006, 01/12/2026) | Sai "09:00", no formato do resto do app, e não "9:00" como no exemplo da spec. | ✅ |
+| "Novidades e ofertas" em Privacidade (spec 006, 01/12/2026) | A linha sai da tela de Privacidade (CLI-63): o dono já decidiu que esse tipo só aparece quando existir a spec dele (6.4). Entra na próxima rodada do app. | 🟡 |
+| Lembrete atrasado no silêncio (spec 006, 01/12/2026) | A exceção do "mesmo dia" ao silêncio das 21h às 8h vale para cancelamento e afins, nunca para o lembrete: lembrete preso na fila espera as 8h do salão e é descartado se o horário já começou. | ✅ |
 
 ## 6.4 Respostas de 01/12/2026 (spec 006, notificações no celular)
 
@@ -268,6 +271,7 @@ cliente vê.
 | Notificação de horário que já passou | Some sozinha quando o horário começa (a de vaga, quando o dia acaba); o aviso continua na lista do app. | ✅ |
 | Botão "Enviar uma notificação de teste" | Sem botão; o dono confere pelo roteiro de teste. | ✅ |
 | Convite em celular novo: dois detalhes (leitura da frente, avisada ao dono em 01/12/2026) | Se ela entra na conta no meio de outra tela (por exemplo, ao agendar), o convite não interrompe: aparece depois do "Horário marcado". O "Agora não" depois de entrar vale como o do cadastro: no máximo dois convites por celular. | 🟡 |
+| Preposição antes do nome do salão na notificação (levada ao dono em 01/12/2026) | Hoje sai "amanhã às 09:00 no Clínica Rosa", que erra em nome feminino. Opções: A) "amanhã às 09:00 · Clínica Rosa" (recomendada); B) "em Clínica Rosa"; C) o salão escolhe o artigo (campo novo). Aguardando o dono. | 🟡 |
 
 ## 6.5 Respostas de 01/12/2026 (spec 007, favoritos e avaliações)
 
