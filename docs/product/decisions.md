@@ -225,6 +225,18 @@ salão e do cruzamento da pesquisa do AppBarber com as specs
 | Refinamento de UX | O dono vai passar uma lista de ajustes pontuais nas telas do Horélia Negócios e, na hora certa, do app da cliente; viram uma rodada própria de refinamento (27/11/2026). | 🟡 |
 | Orquestrador numa sessão local | O dono quer o orquestrador numa sessão no computador dele, para testar no aparelho e fazer QA; o estado e as pendências ficam em `docs/engineering/ORQUESTRADOR.md` (27/11/2026). | ✅ |
 
+## 6.3 Decisões técnicas do orquestrador (30/11/2026)
+
+Detalhes técnicos dentro das specs aprovadas, decididos pelo orquestrador e avisados ao
+dono em uma linha.
+
+| Tema | Decisão | Status |
+|---|---|---|
+| Login com Google e Apple depois da T117 | As janelas nativas (`google_sign_in`, `sign_in_with_apple`, `crypto`) ficam no app da cliente, atrás de uma interface do `horelia_auth` que devolve o `idToken` e o nonce; o pacote e o Negócios não carregam os plugins (spec 003, T079 a T084). | ✅ |
+| Frequência do E2E | O `e2e.yml` roda sob demanda e antes de cada release, como a P8 da spec 003, até o dono escolher uma frequência fixa (Q24). | 🟡 |
+| E24 e E25 no Chrome | O Negócios ganha `flutter_driver` e `integration_test` (do próprio Flutter) só para o teste, como a research R24 da spec 005 previa. | ✅ |
+| Plano e data-model da 005 contra o código | Onde divergiam, vale o código, e a arquitetura descreve o código (T137). | ✅ |
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
@@ -237,6 +249,7 @@ salão e do cruzamento da pesquisa do AppBarber com as specs
 | Q19 | Login com Facebook ou outra rede (Instagram, TikTok, Pinterest): só se as clientes pedirem no beta. Não são provedores prontos do Supabase, exceto o Facebook. | depois do beta |
 | Q21 | Quando o pedido de "Confirmar presença" aparece para a cliente e o que acontece se ela não responder. (A outra metade foi decidida: cancelamento tardio e falta não têm punição no MVP; ver 6.1.) | spec de agendamento |
 | Q23 | Projeto de produção do Supabase: antes de abrir para salões reais, criar um projeto novo para a produção (no Pro, com backup) e deixar o atual como staging, ou o contrário? Hoje há um só projeto, em São Paulo, no plano gratuito (ADR-0021). Recomendação: o atual vira staging, porque já terá dados de teste. | beta com salões reais |
+| Q24 | Frequência dos testes de ponta a ponta (`e2e.yml`, cerca de 50 minutos por execução): sob demanda e antes de cada release (P8 da spec 003), semanal (cerca de 220 minutos por mês) ou toda noite (cerca de 1.500 dos 2.000 minutos do mês). Recomendação: sob demanda até o beta, semanal depois. | custo do CI |
 | Q22 | Conta da cliente: as avaliações continuam no ar sem o nome depois da exclusão da conta? A troca de e-mail é feita pela ajuda ou dentro do app? Como ela recebe a cópia dos dados (LGPD)? As telas mostram uma proposta para cada item. | spec de conta e validação com advogado |
 
 Respondidas em 13/11/2026 (ver 6.1): Q16 (contato com o salão), Q17 (métodos de login) e Q18 (splash).

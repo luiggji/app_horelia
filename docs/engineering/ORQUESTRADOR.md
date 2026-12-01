@@ -1,6 +1,6 @@
 # Passagem de orquestrador
 
-Estado do projeto em **27/11/2026**, para uma sessão nova do Claude Code assumir o papel
+Estado do projeto em **30/11/2026**, para uma sessão nova do Claude Code assumir o papel
 de orquestrador sem depender da conversa anterior. Vale junto com o `CLAUDE.md` (regras) e
 o `WORKFLOW.md`, seção 2.7 (frentes paralelas). Quando o estado mudar, atualize este
 arquivo no mesmo commit.
@@ -36,8 +36,9 @@ A sessão da nuvem não alcança o computador do dono. Numa sessão local dá pa
 
 ### Como está a máquina do dono (conferido em 27/11/2026)
 
-- **`gh` não está instalado.** Até instalar (`winget install --id GitHub.cli` e
-  `gh auth login`), o CI se confere pela página de Actions do repositório.
+- **`gh` 2.106.0 instalado em 30/11/2026** (`C:\Program Files\GitHub CLI`), ainda sem
+  login: falta o dono rodar `gh auth login` uma vez. Até lá, o CI se confere pela API do
+  GitHub com o login guardado do git.
 - **Docker Desktop está instalado, mas desligado.** Com ele aberto, o banco local
   (`npx supabase db start`, pgTAP) talvez rode aqui; ainda não testado. Até lá vale a regra
   do ADR-0021: banco pelo CI ou por uma sessão da nuvem.
@@ -74,14 +75,20 @@ Projeto único do Supabase, no papel de staging (ADR-0021). Aplicado pelo CI:
   beta (T105) e a nota do `pg_net` (T099).
 - **004:** mapa de verdade no Descobrir (T079; espera as chaves do Google Maps), o teste
   das 30 buscas pelo app (T078), `/speckit-converge` (T088).
-- **005:** trocar o app da cliente para o pacote `horelia_auth` e apagar as cópias (T117;
-  a cópia do pacote ainda não apaga as buscas recentes, que o app apaga em
-  `DeviceEntryStore.clearPersonalData`), publicar o Negócios na web (T132; espera a conta
-  do Cloudflare), testes de ponta a ponta (T133, T134), documentos (T137, T138), tirar a
-  demonstração da agenda quando o real estiver validado (T139), quickstart (T140).
-- **Gerador de exemplos:** `suggest_public_search.json` sai com a lista de "livres hoje"
-  vazia quando o gerador roda no fim do dia do salão. Ajuste pendente: garantir um
-  horário livre hoje dentro da transação do gerador.
+- **003, ponta a ponta:** os cenários E1 a E11 estão escritos (Patrol, em
+  `apps/cliente/integration_test/`); T053 a T078 viram feitas na primeira execução verde
+  do `e2e.yml`.
+- **005:** publicar o Negócios na web (T132; espera a conta do Cloudflare), primeira
+  execução verde do E2E (T133, T134, já escritos), revisão de segurança da cadeia (T136),
+  tirar a demonstração da agenda quando o real estiver validado (T139), quickstart (T140),
+  pedidos de documentos ao orquestrador (T141), testes dos buracos da tabela 4.5 (T142,
+  lista em `specs/005-agenda-e-agendamento/checklists/casos-de-borda-T135.md`) e as seções
+  2, 4.1 e 4.5 da arquitetura (T143). T117, T135, T137 e T138 ficaram prontas em
+  30/11/2026.
+- **Gerador de exemplos:** o ajuste do horário livre hoje entrou (`generate.psql`), mas não
+  rodou (sem Docker). Na primeira sessão com Docker: `generate.sh`, conferir que
+  `suggest_public_search.json` traz a lista preenchida e apertar o teste de contrato do
+  `7c28b94`, que hoje aceita a lista vazia.
 
 ## 4. O que depende do dono
 
@@ -114,6 +121,10 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
    advogado (LGPD, menores, análise de uso ligada ou desligada por padrão).
 8. **Chaves do Google Maps** (uma por plataforma) para o mapa do Descobrir.
 9. **Foto final** da tela de entrar do Negócios (hoje usa uma foto do kit).
+10. **`gh auth login`** uma vez no terminal (o `gh` já está instalado).
+11. **Spec 006 (push no Android):** responder Q1 a Q9 da spec. Depois da aprovação:
+    projeto no Firebase com `dev` e `stg`, os `google-services.json`, a chave de envio do
+    push e a chave do Sentry das funções.
 
 ## 5. Decisões abertas, com a recomendação
 
@@ -125,19 +136,18 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 | Limite da lista de espera | 31 entradas por salão e 60 no total, por conta |
 | Próximas specs | ordem em `docs/ROADMAP.md`: notificações com push no Android, favoritos e avaliações, perfil e privacidade |
 | Preço "a partir de" e adicionais no agendamento | já aparecem no cartão do horário; nada a decidir |
+| Frequência do E2E (`decisions.md`, Q24) | sob demanda e antes de cada release até o beta (P8 da spec 003); semanal depois. Toda noite gastaria uns 1.500 dos 2.000 minutos do mês |
+| Spec 006, Q1 a Q9 (push no Android) | as recomendações estão na própria spec, no ramo `claude/docs-006-push-spec-97a331`; com a resposta do dono, a frente D ajusta a spec e ela entra na `main` |
 
 ## 5a. Frentes em andamento
 
-Sessões aninhadas abertas pelo orquestrador local em 30/11/2026, cada uma no seu worktree
-(Opus), partindo da `main` local em `add7096`. Ao integrar uma, tire a linha daqui no
-mesmo commit.
+Sessões aninhadas abertas pelo orquestrador local, cada uma no seu worktree (Opus). Ao
+integrar uma, tire a linha daqui no mesmo commit. As frentes A (T117), B (Patrol e
+`e2e.yml`) e C (documentos da 005, T135 e o gerador) entraram na `main` em 30/11/2026.
 
 | Frente | Sessão | Escopo | Integração |
 |---|---|---|---|
-| A | `frente-a-auth` | T117: app da cliente no `horelia_auth` | primeiro (as outras não dependem dela, mas a B usa as mesmas telas) |
-| B | `frente-b-e2e` | Patrol da 003 (E1 a E11) e da 005 (E20 a E25) e o `e2e.yml` | depois da A; a primeira execução real é no CI |
-| C | `frente-c-docs` | T137, T138, T135 (conferência da 4.5) e o gerador de exemplos | qualquer ordem; o gerador fica "não rodado" até haver Docker |
-| D | `frente-d-spec-push` | spec 006 (push no Android), só a `spec.md` | vai para o dono aprovar antes do plano |
+| D | `frente-d-spec-push` | spec 006 (push no Android), só a `spec.md`, no ramo `claude/docs-006-push-spec-97a331` | espera o dono responder Q1 a Q9; a frente ajusta a spec e ela entra na `main` antes do plano |
 
 O orquestrador fica com a validação no aparelho (missão 3) e com o painel do Supabase junto
 com o dono (missões 1 e 2).
@@ -149,13 +159,14 @@ Uma frente por linha, sem arquivos em comum:
 1. **Validação no aparelho** (só numa sessão local): login por código, cadastro, exclusão
    de conta, importar um salão de teste, marcar, remarcar e cancelar no celular com o
    Negócios aberto no Chrome; lista do que falhou.
-2. **Testes de ponta a ponta** com Patrol (specs 003 e 005) e o `e2e.yml`.
-3. **`horelia_auth` no app da cliente** (T117).
-4. **Spec de notificações, primeira fatia:** `/speckit-specify` do push no Android e das
-   preferências; o dono aprova a spec e o plano antes do código.
-5. **Spec de favoritos e avaliações:** idem.
+2. **Primeira execução do `e2e.yml`** pelo `workflow_dispatch` (cerca de 50 minutos),
+   depois de a `main` ficar verde; o que falhar vira correção numa frente.
+3. **Testes dos buracos da tabela 4.5 da 005** (T142).
+4. **Plano da spec 006**, depois de o dono aprovar a spec.
+5. **Spec de favoritos e avaliações:** `/speckit-specify`; o dono aprova a spec e o plano
+   antes do código.
 6. **Refinamento de UX** do Negócios, com a lista do dono.
-7. **Documentos da 005** (T137, T138) e o gerador de exemplos.
+7. **Arquitetura, seções 2, 4.1 e 4.5** (T143) e a revisão de segurança da cadeia (T136).
 
 ## 7. Receitas e armadilhas
 

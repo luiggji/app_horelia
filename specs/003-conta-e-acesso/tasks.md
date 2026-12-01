@@ -186,7 +186,7 @@ cada ponto que exige conta; nenhuma linha nova em `auth.users` (E1).
 
 - [x] T051 [US1] `continueAsGuest()` no `SupabaseAuthRepository` grava `horelia.entry_choice = guest` sem servidor, e reabrir abre no Início de convidada (FR-001), com teste de repositório
 - [x] T052 [P] [US1] Testes de widget de "Convidada e conta" nas telas que exigem conta (coração, confirmar agendamento, avaliar, Agendamentos, Favoritos, sino, "Entrar" no Perfil) e nas abertas por link (Meus dados, Privacidade, Excluir conta, detalhe de agendamento) mostrando o convite (FR-002), em `apps/cliente/test/app/router/` ou junto de cada tela
-- [ ] T053 [US1] E2E E1 em `apps/cliente/integration_test/e1_guest_test.dart` (Patrol): Entrar → convidada → Início; reabrir; convites; nenhuma conta criada
+- [ ] T053 [US1] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E1 em `apps/cliente/integration_test/e1_guest_test.dart` (Patrol): Entrar → convidada → Início; reabrir; convites; nenhuma conta criada
 
 ---
 
@@ -203,7 +203,7 @@ completo entra direto (E2, E7).
 - [x] T057 [US2] Links dos Termos e da Política no Entrar (`apps/cliente/lib/features/auth/ui/widgets/legal_text.dart`) com `url_launcher` no navegador do app; sem endereço, abre o "Em breve" de hoje (FR-007, R20); teste de widget
 - [x] T058 [P] [US2] Testes de widget de `sign_in_view_test.dart`, `email_sign_in_view_test.dart` e `code_view_test.dart` em `apps/cliente/test/features/auth/ui/views/`: carregando, sem conexão (e-mail e dígitos mantidos), erro, sucesso; voltar e gesto travados durante a conferência; campos e "Trocar e-mail" desligados durante a ação; "Trocar e-mail" volta com o e-mail para corrigir; código aberto por link sem e-mail volta ao Entrar; Entrar aberto com conta vai ao Início
 - [x] T059 [US2] Textos novos no `apps/cliente/lib/l10n/app_pt.arb`, num bloco só (código não enviado, Google indisponível, sessão terminada, exclusão recusada, rascunho encerrado, folha final, código vencido na folha, pedido de cópia recebido), e `melos run gen`
-- [ ] T060 [US2] E2E E2 e E7 em `apps/cliente/integration_test/` com o código lido da API do Mailpit (porta 54324) pelo destinatário `e2e-<aleatório>@example.test`
+- [ ] T060 [US2] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E2 e E7 em `apps/cliente/integration_test/` com o código lido da API do Mailpit (porta 54324) pelo destinatário `e2e-<aleatório>@example.test` (`e2_new_account_test.dart`, `e7_resend_code_test.dart`)
 
 ---
 
@@ -218,7 +218,7 @@ reabrir antes de concluir volta ao cadastro (E2, E3).
 - [x] T062 [US3] `SignUpViewModel` (`apps/cliente/lib/features/auth/ui/view_models/sign_up_view_model.dart`): rascunho com o nome do provedor; voltar chama `abandonSignUp()` (FR-019); depois de concluir, primeira abertura vai às permissões e ao Início, entrada no meio do caminho volta à origem sem as permissões (FR-021); evento `sign_up_completed`; `bloc_test` em todos os estados
 - [x] T063 [P] [US3] Teste de widget em `apps/cliente/test/features/auth/ui/views/sign_up_view_test.dart`: voltar, gesto e "Concluir" travados ao salvar; nome e celular mantidos na falha; sem CPF, idade nem novidades; cadastro aberto sem sessão vai ao Entrar; já completo vai ao destino
 - [x] T064 [US3] Reabrir o app com conta sem cadastro completo abre o cadastro (FR-019), pela marca do armazenamento seguro ou pela leitura do perfil, com teste do `entry_flow.dart` em `apps/cliente/test/app/router/`
-- [ ] T065 [US3] E2E E3 em `apps/cliente/integration_test/e3_abandon_sign_up_test.dart`: conta nova → cadastro → voltar → Entrar sem sessão; reabrir → Entrar
+- [ ] T065 [US3] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E3 em `apps/cliente/integration_test/e3_abandon_sign_up_test.dart`: conta nova → cadastro → voltar → Entrar sem sessão; reabrir → Entrar
 
 **Checkpoint**: primeira entrega usável no Android (US1 a US3).
 
@@ -234,7 +234,7 @@ vira convidada com um aviso.
 - [x] T066 [US5] Restauração da sessão na abertura (`apps/cliente/lib/app/bootstrap.dart` e `SupabaseAuthRepository.currentSession()`): com a marca "cadastro completo" daquela conta, Início com conta sem internet; erro de rede nunca encerra a sessão (FR-022, FR-023); testes
 - [x] T067 [US5] `SessionNoticeViewModel` (novo) em `apps/cliente/lib/app/shell/` ouve `sessionEnded()` e mostra uma vez "A sua sessão terminou. Entre de novo para continuar." com o aviso do DS-06 (FR-024); `bloc_test` e teste de widget da casca
 - [x] T068 [P] [US5] Testes de widget da volta ao ponto de origem (revisão do agendamento, coração, aba Agendamentos): depois de entrar, a mesma tela recarrega com conta e voltar não mostra tela de entrada (FR-025, SC-004)
-- [ ] T069 [US5] E2E E4, E5 e E10 em `apps/cliente/integration_test/` (E10: a conta é excluída por SQL na pilha local e a próxima ação mostra o aviso uma vez)
+- [ ] T069 [US5] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E4, E5 e E10 em `apps/cliente/integration_test/` (E10: a conta é excluída por SQL na pilha local e a próxima ação mostra o aviso uma vez) (`e4_saved_session_test.dart`, `e5_back_to_origin_test.dart`, `e10_session_ended_test.dart`)
 
 ---
 
@@ -245,7 +245,7 @@ vira convidada com um aviso.
 **Independent Test**: E6.
 
 - [x] T070 [US6] "Sair da conta" real no `ProfileViewModel` (`apps/cliente/lib/features/profile/ui/view_models/profile_view_model.dart`): `signOut()` local, limpa o aparelho pela tabela do R16 (o selo "Último acesso" fica), `Analytics.reset()`, evento `signed_out`, `SignInRoute().go`; toque duplo faz uma saída só; `bloc_test` e teste de widget, também sem internet (FR-027)
-- [ ] T071 [US6] E2E E6 em `apps/cliente/integration_test/e6_sign_out_test.dart`
+- [ ] T071 [US6] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E6 em `apps/cliente/integration_test/e6_sign_out_test.dart`
 
 ---
 
@@ -260,7 +260,7 @@ isolamento).
 - [x] T072 [US7] `deletionSummary()`, `requestDeletionCode()` (`shouldCreateUser: false`) e `deleteAccount(code)` (confere o código, chama `delete_my_account`, sai neste aparelho e limpa tudo; sai `AccountDeletion.simulated`) no `SupabaseAccountRepository`, com testes de `sole_owner`, `reauthentication_required`, código errado, `NetworkFailure` e sucesso
 - [x] T073 [US7] `DeleteAccountViewModel` e `DeleteConfirmationViewModel` (`apps/cliente/lib/features/profile/ui/view_models/`): resumo com `blockingEstablishments` mostra a recusa com os nomes sem pedir código; `draftsToClose` mostra o aviso do rascunho; estados `codeSending`, `codeSent(secondsToResend)`, `wrongCode`, `deleting`, `refused`, `failure`, `deleted`; `sole_owner` recarrega o resumo; `reauthentication_required` mostra "O código venceu. Peça outro."; `bloc_test` em todos os estados
 - [x] T074 [P] [US7] Testes de widget de `apps/cliente/lib/features/profile/ui/widgets/delete_confirmation_sheet.dart` e da tela Excluir conta: "Sim, excluir" desligado até 6 dígitos; "Manter minha conta" principal; folha travada (voltar, gesto, botões) enquanto exclui; falha mantém a folha aberta com o código e mostra "Não deu para excluir a sua conta. Nada foi apagado."; sucesso vai a `SignInRoute().go` (Entrar) sem nada da conta na pilha; convidada vê o convite
-- [ ] T075 [US7] E2E E8 e E9 em `apps/cliente/integration_test/` (no banco, perfil anônimo e nenhuma linha em `auth.users`; entrar de novo com o mesmo e-mail dá cadastro vazio)
+- [ ] T075 [US7] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E8 e E9 em `apps/cliente/integration_test/` (no banco, perfil anônimo e nenhuma linha em `auth.users`; entrar de novo com o mesmo e-mail dá cadastro vazio) (`e8_delete_account_test.dart`, `e9_delete_offline_test.dart`)
 
 ---
 
@@ -272,7 +272,7 @@ isolamento).
 
 - [x] T076 [US8] `getAccount()` e `updateAccount()` reais (nome e celular do perfil; e-mail e formas de entrar de `identities`), atualizando a memória que o Início e o Perfil leem; `AccountViewModel` com "Dados salvos" e "Não deu para salvar os seus dados. Nada mudou."; `bloc_test` e teste de widget com o que digitou mantido na falha (FR-036)
 - [x] T077 [US8] `requestDataCopy()` → `DataCopyRequest` e `PrivacyViewModel` com "Pedido recebido. A cópia chega no e-mail da sua conta em até 15 dias."; toque duplo faz um pedido só; `bloc_test` e teste de widget (FR-037)
-- [ ] T078 [US8] E2E E11 em `apps/cliente/integration_test/e11_data_copy_test.dart`
+- [ ] T078 [US8] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E11 em `apps/cliente/integration_test/e11_data_copy_test.dart`
 
 ---
 
@@ -282,6 +282,14 @@ isolamento).
 
 **Independent Test**: roteiro do dono no Android (quickstart, seção 6, item 2); o E2E não
 usa Google.
+
+Desde a T117 da spec 005 (30/11/2026), o domínio e os dados da conta ficam em
+`packages/horelia_auth`. Decisão do orquestrador: as janelas nativas do Google e da Apple
+(`google_sign_in`, `sign_in_with_apple`, `crypto`) ficam no app da cliente, atrás de uma
+interface do pacote que devolve o `idToken` e o nonce; o `SupabaseAuthRepository` do pacote
+ganha `signInWithGoogle()` e `signInWithApple()` sobre essa interface. Assim o pacote e o
+Negócios não carregam os plugins nativos. Onde as tarefas abaixo citam
+`apps/cliente/lib/features/auth/data/...` para o repositório, leia `packages/horelia_auth`.
 
 - [ ] T079 [US4] `apps/cliente/lib/features/auth/data/services/google_sign_in_service.dart`: inicializa com o `serverClientId` (`GOOGLE_WEB_CLIENT_ID`) e um nonce (SHA-256 com `crypto`), abre a janela e devolve o `idToken`; cancelar vira `cancelled`; sem os serviços do Google, `ConflictFailure(provider_unavailable)`; testes com o pacote falso
 - [ ] T080 [US4] `signInWithGoogle()` → `SignInOutcome` no `SupabaseAuthRepository` (`signInWithIdToken(provider: google)`, nome do Google no cadastro, `last_sign_in_method = google`) e o `SignInViewModel` com "Entrar com Google não está disponível neste aparelho" e cancelar sem mensagem; botão escondido na prévia web; `bloc_test` e widget com a janela aberta travando voltar
