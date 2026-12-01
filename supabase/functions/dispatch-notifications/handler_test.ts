@@ -49,13 +49,16 @@ function fakeDeps(
   items: DeliveryItem[],
   options: {
     config?: DispatchConfig;
-    respond?: (init?: RequestInit) => Response;
+    respond?: (init?: RequestInit) => Response | Promise<Response>;
     finishFails?: boolean;
+    claimFailsAt?: number;
   } = {},
 ) {
   const finished: Finished[] = [];
   const calls: Array<{ url: string; init?: RequestInit }> = [];
-  let claimedLimit = 0;
+  const claims: number[] = [];
+  // The queue of the fake database: a claimed item leaves it.
+  const queue = [...items];
   const deps: DispatchDeps = {
     config: options.config ??
       {
@@ -64,8 +67,11 @@ function fakeDeps(
       },
     store: {
       claim(limit: number) {
-        claimedLimit = limit;
-        return Promise.resolve(items);
+        claims.push(limit);
+        if (options.claimFailsAt === claims.length) {
+          return Promise.reject(new Error("db down"));
+        }
+        return Promise.resolve(queue.splice(0, limit));
       },
       finish(deliveryId, status, providerId, errorCode) {
         if (options.finishFails) {
@@ -84,7 +90,7 @@ function fakeDeps(
       );
     }) as typeof fetch,
   };
-  return { deps, finished, calls, claimed: () => claimedLimit };
+  return { deps, finished, calls, claims, queue };
 }
 
 function request(body: unknown = {}, secret: string | null = SECRET, method = "POST"): Request {
@@ -113,13 +119,13 @@ async function captureLog(fn: () => Promise<unknown>): Promise<string> {
 }
 
 Deno.test("without the secret, or with a wrong one, answers 401 and claims nothing", async () => {
-  const { deps, claimed } = fakeDeps([item("d1")]);
+  const { deps, claims } = fakeDeps([item("d1")]);
   strictEqual((await handleDispatch(request({}, null), deps)).status, 401);
   strictEqual(
     (await handleDispatch(request({}, "wrong-secret-0123456789abcdef0123456"), deps)).status,
     401,
   );
-  strictEqual(claimed(), 0);
+  strictEqual(claims.length, 0);
 });
 
 Deno.test("a missing or short secret in the project fails closed", async () => {
@@ -128,14 +134,43 @@ Deno.test("a missing or short secret in the project fails closed", async () => {
 });
 
 Deno.test("the body is checked by zod: limit from 1 to 50, nothing else", async () => {
-  const { deps, claimed } = fakeDeps([]);
+  const { deps, claims } = fakeDeps([]);
   strictEqual((await handleDispatch(request({ limit: 0 }), deps)).status, 400);
   strictEqual((await handleDispatch(request({ limit: 51 }), deps)).status, 400);
   strictEqual((await handleDispatch(request({ other: 1 }), deps)).status, 400);
   strictEqual((await handleDispatch(request("not json"), deps)).status, 400);
+  strictEqual(claims.length, 0, "an invalid body claims nothing");
   strictEqual((await handleDispatch(request({}), deps)).status, 200);
-  strictEqual(claimed(), 20);
   strictEqual((await handleDispatch(request({}, SECRET, "GET"), deps)).status, 405);
+});
+
+Deno.test("deliveries are claimed one at a time, up to the limit (20 by default)", async () => {
+  const many = Array.from({ length: 25 }, (_, i) => item(`d${i}`));
+  const byDefault = fakeDeps(many);
+  deepStrictEqual(await (await handleDispatch(request(), byDefault.deps)).json(), {
+    sent: 20,
+    failed: 0,
+    skipped: 0,
+  });
+  deepStrictEqual(byDefault.claims, Array(20).fill(1));
+  strictEqual(byDefault.queue.length, 5, "the rest stays in the queue");
+
+  const limited = fakeDeps(many);
+  await handleDispatch(request({ limit: 3 }), limited.deps);
+  deepStrictEqual(limited.finished.map((f) => f.deliveryId), ["d0", "d1", "d2"]);
+
+  const short = fakeDeps([item("a"), item("b")]);
+  await handleDispatch(request(), short.deps);
+  deepStrictEqual(short.claims, [1, 1, 1], "an empty claim ends the run");
+});
+
+Deno.test("a claim that fails answers 500 at first, and later ends the run with what was done", async () => {
+  const first = fakeDeps([item("a")], { claimFailsAt: 1 });
+  strictEqual((await handleDispatch(request(), first.deps)).status, 500);
+  const later = fakeDeps([item("a"), item("b")], { claimFailsAt: 2 });
+  const response = await handleDispatch(request(), later.deps);
+  strictEqual(response.status, 200);
+  deepStrictEqual(await response.json(), { sent: 1, failed: 0, skipped: 0 });
 });
 
 Deno.test("an e-mail goes to Resend with the delivery id as the idempotency key", async () => {
@@ -159,10 +194,18 @@ Deno.test("an e-mail goes to Resend with the delivery id as the idempotency key"
   }]);
 });
 
-Deno.test("429 and 5xx fail with their code, to be retried; 4xx is final", async () => {
-  for (
-    const [status, code] of [[429, "resend_429"], [503, "resend_5xx"], [422, "resend_4xx"]] as const
-  ) {
+Deno.test("each refusal of Resend gets its own code; only 400 and 422 are final", async () => {
+  const cases = [
+    [401, "resend_auth"],
+    [403, "resend_auth"],
+    [409, "resend_conflict"],
+    [429, "resend_429"],
+    [500, "resend_5xx"],
+    [503, "resend_5xx"],
+    [400, "resend_4xx"],
+    [422, "resend_4xx"],
+  ] as const;
+  for (const [status, code] of cases) {
     const { deps, finished } = fakeDeps([item("d1")], {
       respond: () => new Response("{}", { status }),
     });
@@ -172,7 +215,48 @@ Deno.test("429 and 5xx fail with their code, to be retried; 4xx is final", async
       status: "failed",
       providerId: undefined,
       errorCode: code,
-    }]);
+    }], `HTTP ${status}`);
+  }
+});
+
+Deno.test("an error of the provider stops the run: the next deliveries are not claimed", async () => {
+  const wide: Array<[string, () => Promise<Response>]> = [
+    ["resend_auth", () => Promise.resolve(new Response("{}", { status: 401 }))],
+    ["resend_auth", () => Promise.resolve(new Response("{}", { status: 403 }))],
+    ["resend_429", () => Promise.resolve(new Response("{}", { status: 429 }))],
+    ["resend_5xx", () => Promise.resolve(new Response("{}", { status: 502 }))],
+    ["resend_network", () => Promise.reject(new TypeError("connection refused"))],
+  ];
+  for (const [code, respond] of wide) {
+    const { deps, finished, calls, claims, queue } = fakeDeps(
+      [item("a"), item("b"), item("c")],
+      { respond },
+    );
+    const response = await handleDispatch(request(), deps);
+    strictEqual(response.status, 200);
+    deepStrictEqual(await response.json(), { sent: 0, failed: 1, skipped: 0, stopped: code });
+    strictEqual(calls.length, 1, `${code}: one call to Resend`);
+    deepStrictEqual(claims, [1], `${code}: one claim`);
+    deepStrictEqual(finished.map((f) => [f.deliveryId, f.errorCode]), [["a", code]]);
+    deepStrictEqual(
+      queue.map((q) => q.delivery_id),
+      ["b", "c"],
+      `${code}: the others keep their attempts`,
+    );
+  }
+});
+
+Deno.test("a refusal of one e-mail (409, 422) does not stop the others", async () => {
+  for (const status of [409, 422]) {
+    let n = 0;
+    const { deps, finished } = fakeDeps([item("a"), item("b")], {
+      respond: () => (++n === 1
+        ? new Response("{}", { status })
+        : new Response('{"id":"x"}', { status: 200 })),
+    });
+    const body = await (await handleDispatch(request(), deps)).json();
+    deepStrictEqual(body, { sent: 1, failed: 1, skipped: 0 }, `HTTP ${status}`);
+    deepStrictEqual(finished.map((f) => f.status), ["failed", "sent"]);
   }
 });
 
@@ -196,7 +280,7 @@ Deno.test("one failure never stops the others", async () => {
   let n = 0;
   const { deps, finished } = fakeDeps([item("a"), item("b"), item("c")], {
     respond: () => (++n === 2
-      ? new Response("{}", { status: 500 })
+      ? new Response("{}", { status: 422 })
       : new Response('{"id":"x"}', { status: 200 })),
   });
   const response = await handleDispatch(request(), deps);

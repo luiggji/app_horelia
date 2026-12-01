@@ -316,8 +316,14 @@ order by 1, 2, 3;
 ```
 
 `daily_cap` é o teto do dia; `no_address`, conta sem e-mail confirmado ou salão sem e-mail
-de contato; `resend_4xx`, endereço recusado; `resend_429`, `resend_5xx` e `resend_network`
-tentam de novo depois de 1, 2, 4, 8 e 16 minutos e viram `failed` na sexta vez.
+de contato; `resend_4xx`, endereço ou pedido recusado (final); `resend_auth` (chave
+errada, revogada ou trocada, ou domínio não confirmado), `resend_conflict`, `resend_429`,
+`resend_5xx` e `resend_network` tentam de novo depois de 1, 2, 4, 8 e 16 minutos e viram
+`failed` na sexta vez. Num erro do provedor inteiro (`resend_auth`, `resend_429`,
+`resend_5xx`, `resend_network`) a execução para no primeiro envio, e os outros esperam o
+minuto seguinte sem gastar tentativa. Trocar a chave do Resend: pôr a nova nos Secrets
+antes de revogar a antiga. Fora de ordem, cada minuto sem chave válida gasta uma
+tentativa de um envio só, e um envio que falhar seis vezes vira `failed`.
 
 ### Realtime
 
