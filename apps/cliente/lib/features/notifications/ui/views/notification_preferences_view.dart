@@ -7,16 +7,15 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
-import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
-import 'package:horelia_cliente/features/notifications/ui/channels_text.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notification_preferences_state.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notification_preferences_view_model.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
-/// Preferências de notificação (CLI-62): what the client wants to receive
-/// and by which channel. Each switch saves on its own.
+/// Preferências de notificação (CLI-62, spec 006): what the client wants to
+/// receive and by which channel. Each switch saves on its own; the channels
+/// show only when Horélia turned them on (FR-030).
 class NotificationPreferencesView extends StatelessWidget {
   const NotificationPreferencesView({super.key});
 
@@ -43,36 +42,36 @@ class NotificationPreferencesContent extends StatelessWidget {
     >(
       builder: (context, state) {
         final viewModel = context.read<NotificationPreferencesViewModel>();
-        return Scaffold(
-          appBar: HTopBar.inner(
-            title: l10n.notificationsLabel,
-            onBack: () => context.canPop()
-                ? context.pop()
-                : const ProfileRoute().go(context),
-          ),
-          body: switch (state) {
-            NotificationPreferencesInitial() ||
-            NotificationPreferencesLoading() => RowsSkeleton(
-              label: l10n.loading,
+        final saving = state.isSaving;
+        // While a switch saves, the screen stays (flow rule 13).
+        return PopScope(
+          canPop: !saving,
+          child: Scaffold(
+            appBar: HTopBar.inner(
+              title: l10n.notificationsLabel,
+              onBack: saving
+                  ? null
+                  : () => context.canPop()
+                        ? context.pop()
+                        : const ProfileRoute().go(context),
             ),
-            NotificationPreferencesSuccess(
-              :final preferences,
-              :final saveFailure,
-              :final channels,
-            ) =>
-              _preferences(
+            body: switch (state) {
+              NotificationPreferencesInitial() ||
+              NotificationPreferencesLoading() => RowsSkeleton(
+                label: l10n.loading,
+              ),
+              final NotificationPreferencesSuccess success => _preferences(
                 context,
                 l10n,
-                preferences,
+                success,
                 viewModel,
-                failed: saveFailure != null,
-                channels: channels,
               ),
-            NotificationPreferencesFailure(:final failure) => FailureView(
-              failure: failure,
-              onRetry: viewModel.load,
-            ),
-          },
+              NotificationPreferencesFailure(:final failure) => FailureView(
+                failure: failure,
+                onRetry: viewModel.load,
+              ),
+            },
+          ),
         );
       },
     );
@@ -81,14 +80,14 @@ class NotificationPreferencesContent extends StatelessWidget {
   Widget _preferences(
     BuildContext context,
     AppLocalizations l10n,
-    NotificationPreferences preferences,
-    NotificationPreferencesViewModel viewModel, {
-    required bool failed,
-    NotificationChannels? channels,
-  }) {
+    NotificationPreferencesSuccess state,
+    NotificationPreferencesViewModel viewModel,
+  ) {
     final colors = HoreliaColors.of(context);
-    void change(NotificationPreferences next) =>
-        unawaited(viewModel.change(next));
+    final preferences = state.preferences;
+    ValueChanged<bool>? toggle(PreferenceKey key) => state.saving.contains(key)
+        ? null
+        : (value) => unawaited(viewModel.toggle(key, value: value));
     Widget section(String label, {bool first = false}) => Padding(
       padding: EdgeInsets.fromLTRB(
         HoreliaSpacing.s4,
@@ -109,7 +108,7 @@ class NotificationPreferencesContent extends StatelessWidget {
         HoreliaSpacing.s24 + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
-        if (failed)
+        if (state.saveFailure != null)
           Padding(
             padding: const EdgeInsets.only(
               top: HoreliaSpacing.s4,
@@ -136,14 +135,19 @@ class NotificationPreferencesContent extends StatelessWidget {
             HSettingsRow(
               title: l10n.preferencesReminderLeadTitle,
               subtitle: l10n.reminderLead(preferences.reminderLead.name),
-              onPressed: () async {
-                final lead = await ReminderLeadRoute(
-                  $extra: (lead: preferences.reminderLead, channels: channels),
-                ).push<ReminderLead>(context);
-                if (lead != null && lead != preferences.reminderLead) {
-                  change(preferences.copyWith(reminderLead: lead));
-                }
-              },
+              onPressed: state.savingLead
+                  ? null
+                  : () async {
+                      final lead = await ReminderLeadRoute(
+                        $extra: (
+                          lead: preferences.reminderLead,
+                          channels: state.activeChannels,
+                        ),
+                      ).push<ReminderLead>(context);
+                      if (lead != null) {
+                        unawaited(viewModel.changeReminderLead(lead));
+                      }
+                    },
             ),
           ],
         ),
@@ -154,87 +158,59 @@ class NotificationPreferencesContent extends StatelessWidget {
               title: l10n.preferencesWaitlistTitle,
               subtitle: l10n.preferencesWaitlistMessage,
               value: preferences.waitlist,
-              onChanged: (value) =>
-                  change(preferences.copyWith(waitlist: value)),
-            ),
-            HSettingsRow.toggle(
-              title: l10n.preferencesCareTitle,
-              subtitle: l10n.preferencesCareMessage,
-              value: preferences.careReminders,
-              onChanged: (value) =>
-                  change(preferences.copyWith(careReminders: value)),
-            ),
-            HSettingsRow.toggle(
-              title: l10n.preferencesMarketingTitle,
-              subtitle: l10n.preferencesMarketingMessage,
-              value: preferences.marketing,
-              onChanged: (value) =>
-                  change(preferences.copyWith(marketing: value)),
+              onChanged: toggle(PreferenceKey.waitlist),
             ),
           ],
         ),
-        section(l10n.preferencesSectionChannels),
-        if (channels case final on?)
-          // With the real agenda the channels are not chosen yet (P8): one
-          // sentence, whole on any text size, says the ones that are on.
+        if (state.showsPush || state.showsEmail) ...[
+          section(l10n.preferencesSectionChannels),
           HListGroup(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(HoreliaSpacing.s16),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: HoreliaSpacing.s12,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: HoreliaSpacing.onFirstLine(
-                          HoreliaSizes.iconSm,
-                          HoreliaTextStyles.body,
-                        ),
-                      ),
-                      child: ExcludeSemantics(
-                        child: Icon(
-                          HoreliaIcons.notification,
-                          size: HoreliaSizes.iconSm,
-                          color: colors.muted,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        l10n.preferencesChannelsOn(channelsPhrase(l10n, on)),
-                        style: HoreliaTextStyles.body.copyWith(
-                          color: colors.ink,
-                        ),
-                      ),
-                    ),
-                  ],
+              if (state.showsPush)
+                HSettingsRow.toggle(
+                  title: l10n.channelPush,
+                  // Off on the phone, it shows off and waits for the
+                  // settings (FR-016).
+                  value: preferences.push && !state.offOnDevice,
+                  onChanged: state.offOnDevice
+                      ? null
+                      : toggle(PreferenceKey.push),
                 ),
-              ),
-            ],
-          )
-        else
-          HListGroup(
-            children: [
-              HSettingsRow.toggle(
-                title: l10n.channelPush,
-                value: preferences.push,
-                onChanged: (value) => change(preferences.copyWith(push: value)),
-              ),
-              HSettingsRow.toggle(
-                title: l10n.channelWhatsapp,
-                value: preferences.whatsapp,
-                onChanged: (value) =>
-                    change(preferences.copyWith(whatsapp: value)),
-              ),
-              HSettingsRow.toggle(
-                title: l10n.emailLabel,
-                value: preferences.email,
-                onChanged: (value) =>
-                    change(preferences.copyWith(email: value)),
-              ),
+              if (state.showsEmail)
+                HSettingsRow.toggle(
+                  title: l10n.emailLabel,
+                  value: preferences.email,
+                  onChanged: toggle(PreferenceKey.email),
+                ),
             ],
           ),
+          if (state.showsPush && state.offOnDevice)
+            Padding(
+              padding: const EdgeInsets.only(top: HoreliaSpacing.s8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  HAlert(
+                    tone: HAlertTone.warning,
+                    message: l10n.preferencesPushOffDevice,
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: HButton.text(
+                      label: l10n.preferencesOpenSettings,
+                      onPressed: () => unawaited(viewModel.openSettings()),
+                    ),
+                  ),
+                  if (state.settingsFailed)
+                    HAlert(
+                      tone: HAlertTone.error,
+                      message: l10n.preferencesOpenSettingsFailed,
+                      announce: true,
+                    ),
+                ],
+              ),
+            ),
+        ],
         Padding(
           padding: const EdgeInsets.fromLTRB(
             HoreliaSpacing.s4,

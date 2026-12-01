@@ -20,6 +20,7 @@ import 'package:horelia_cliente/features/home/home_di.dart';
 import 'package:horelia_cliente/features/notifications/notifications_di.dart';
 import 'package:horelia_cliente/features/permissions/permissions_di.dart';
 import 'package:horelia_cliente/features/profile/profile_di.dart';
+import 'package:horelia_cliente/features/push/push_di.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -106,4 +107,6 @@ void configureDependencies({
   registerBookingFeature(locator);
   registerPermissionsFeature(locator);
   registerSplashFeature(locator);
+  // Spec 006: the notifications of the phone.
+  registerPushFeature(locator);
 }

@@ -47,9 +47,9 @@ class PrivacyViewModel extends Cubit<PrivacyState> {
     final result = await _notifications.preferences();
     if (isClosed) return;
     emit(switch (result) {
-      Success(:final value) => PrivacyState.success(
-        marketingEnabled: value.marketing,
-      ),
+      // News and offers are not sent in this slice (spec 006, Q5): the
+      // consent of marketing comes back with its own spec.
+      Success() => const PrivacyState.success(marketingEnabled: false),
       Failure(:final failure) => PrivacyState.failure(failure),
     });
   }

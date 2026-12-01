@@ -3,8 +3,8 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_state.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
+import 'package:horelia_cliente/features/push/domain/use_cases/get_active_channels.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
-import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// When the client is reminded of an appointment (CLI-46).
@@ -13,15 +13,15 @@ class ReminderViewModel extends Cubit<ReminderState> {
     this._appointments,
     this._id, {
     Appointment? appointment,
-    this._notifications,
+    this._activeChannels,
   }) : _known = appointment,
        super(const ReminderState.initial());
 
   final AppointmentsRepository _appointments;
 
-  /// Where the channels that are on come from; without it the sheet keeps
-  /// the words of spec 002.
-  final NotificationsRepository? _notifications;
+  /// The channels she really gets her notices by (`GetActiveChannels`,
+  /// spec 006, FR-037); without it the sheet keeps the words of spec 002.
+  final ActiveChannels? _activeChannels;
   final String _id;
   final Appointment? _known;
 
@@ -51,9 +51,9 @@ class ReminderViewModel extends Cubit<ReminderState> {
   /// The channels that are on, once the choices are on screen. When they
   /// do not load, only the list of the app, which is always on.
   Future<void> _loadChannels() async {
-    final notifications = _notifications;
-    if (notifications == null || state is! ReminderSuccess) return;
-    final result = await notifications.activeChannels();
+    final activeChannels = _activeChannels;
+    if (activeChannels == null || state is! ReminderSuccess) return;
+    final result = await activeChannels();
     if (isClosed) return;
     final current = state;
     if (current is! ReminderSuccess) return;

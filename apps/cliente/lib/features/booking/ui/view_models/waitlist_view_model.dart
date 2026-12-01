@@ -11,7 +11,7 @@ import 'package:horelia_cliente/features/establishment/domain/entities/professio
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_channels.dart';
-import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:horelia_cliente/features/push/domain/use_cases/get_active_channels.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// Joining the waitlist of a day with no free time (CLI-36): the same
@@ -25,16 +25,16 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
     required this.serviceCodes,
     required this.dayUtc,
     this.professionalId,
-    this._notifications,
+    this._activeChannels,
   }) : super(const WaitlistState.initial());
 
   final PlaceRepository _places;
   final AvailabilityRepository _availability;
   final BookingRepository _booking;
 
-  /// Where the channels that are on come from; without it the screen keeps
-  /// the words of spec 002.
-  final NotificationsRepository? _notifications;
+  /// The channels she really gets her notices by (`GetActiveChannels`,
+  /// spec 006, FR-037); without it the screen keeps the words of spec 002.
+  final ActiveChannels? _activeChannels;
 
   /// The place, as in `/places/<slug>`.
   final String slug;
@@ -157,9 +157,9 @@ class WaitlistViewModel extends Cubit<WaitlistState> {
   /// The channels that are on. When they do not load, only the list of the
   /// app, which is always on: the screen never promises another one.
   Future<NotificationChannels?> _channels() async {
-    final notifications = _notifications;
-    if (notifications == null) return null;
-    return switch (await notifications.activeChannels()) {
+    final activeChannels = _activeChannels;
+    if (activeChannels == null) return null;
+    return switch (await activeChannels()) {
       Success(:final value) => value,
       Failure() => const NotificationChannels(),
     };

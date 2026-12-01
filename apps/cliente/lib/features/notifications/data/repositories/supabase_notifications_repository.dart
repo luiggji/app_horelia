@@ -32,10 +32,6 @@ class SupabaseNotificationsRepository implements NotificationsRepository {
   final Stream<void> Function() _resumes;
   final StreamController<void> _reads = StreamController<void>.broadcast();
 
-  /// What she chose to receive, as the screen last had it: only the lead of
-  /// the reminder is saved (P8), so the rest is kept here.
-  NotificationPreferences _shown = const NotificationPreferences();
-
   /// Releases the signals of what was read here.
   Future<void> dispose() => _reads.close();
 
@@ -107,29 +103,39 @@ class SupabaseNotificationsRepository implements NotificationsRepository {
 
   @override
   Future<Result<NotificationPreferences>> preferences() => _signedIn(
-    () => guardAgenda(() async {
-      final saved = NotificationMapper.toPreferences(
-        await _service.preferences(),
-        base: _shown,
-      );
-      return _shown = saved;
-    }),
+    () => guardAgenda(
+      () async =>
+          NotificationMapper.toPreferences(await _service.preferences()),
+    ),
   );
 
   @override
-  Future<Result<NotificationPreferences>> savePreferences(
-    NotificationPreferences preferences,
-  ) => _signedIn(
-    () => guardAgenda(() async {
-      final saved = NotificationMapper.toPreferences(
-        await _service.savePreferences(
-          AppointmentMapper.reminderLeadParam(preferences.reminderLead),
+  Future<Result<NotificationPreferences>> setPreference(
+    PreferenceKey key, {
+    required bool value,
+  }) => _signedIn(
+    () => guardAgenda(
+      () async => NotificationMapper.toPreferences(
+        await _service.setPreference(
+          NotificationMapper.preferenceKey(key),
+          value: value,
         ),
-        base: preferences,
-      );
-      return _shown = saved;
-    }),
+      ),
+    ),
   );
+
+  /// `save_notification_preferences` answers only the lead (spec 005), so
+  /// the rest is read again after it.
+  @override
+  Future<Result<NotificationPreferences>> saveReminderLead(ReminderLead lead) =>
+      _signedIn(
+        () => guardAgenda(() async {
+          await _service.savePreferences(
+            AppointmentMapper.reminderLeadParam(lead),
+          );
+          return NotificationMapper.toPreferences(await _service.preferences());
+        }),
+      );
 
   @override
   Future<Result<NotificationChannels>> activeChannels() => _signedIn(

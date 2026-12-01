@@ -22,11 +22,24 @@ enum ReminderLead {
   final Duration duration;
 }
 
-/// What the client chose to receive and by which channel (CLI-62).
+/// One switch of CLI-62 that the client turns on and off (spec 006, FR-030).
+enum PreferenceKey {
+  /// "Vagas da lista de espera".
+  waitlist,
+
+  /// "Notificação do app".
+  push,
+
+  /// "E-mail".
+  email,
+}
+
+/// What the client chose to receive and by which channel (CLI-62, spec 006,
+/// research R8). Kept on the server, by account, for every device.
 ///
 /// Confirmations and reminders of an appointment are not here: they are
-/// part of booking and cannot be turned off. News and offers start off and
-/// are a consent of their own (`CLAUDE.md`, section 13).
+/// part of booking and cannot be turned off (FR-032). The defaults of an
+/// account that never chose are all on (Q3).
 @freezed
 abstract class NotificationPreferences with _$NotificationPreferences {
   const factory NotificationPreferences({
@@ -36,19 +49,27 @@ abstract class NotificationPreferences with _$NotificationPreferences {
     /// A time that opened for her on a waiting list.
     @Default(true) bool waitlist,
 
-    /// The reminder that a service is due again.
-    @Default(true) bool careReminders,
-
-    /// News and offers.
-    @Default(false) bool marketing,
-
     /// By a notification of the app.
     @Default(true) bool push,
 
-    /// By WhatsApp.
-    @Default(true) bool whatsapp,
-
     /// By e-mail.
-    @Default(false) bool email,
+    @Default(true) bool email,
   }) = _NotificationPreferences;
+
+  const NotificationPreferences._();
+
+  /// The value of [key].
+  bool valueOf(PreferenceKey key) => switch (key) {
+    PreferenceKey.waitlist => waitlist,
+    PreferenceKey.push => push,
+    PreferenceKey.email => email,
+  };
+
+  /// These preferences with [key] set to [value].
+  NotificationPreferences withValue(PreferenceKey key, {required bool value}) =>
+      switch (key) {
+        PreferenceKey.waitlist => copyWith(waitlist: value),
+        PreferenceKey.push => copyWith(push: value),
+        PreferenceKey.email => copyWith(email: value),
+      };
 }

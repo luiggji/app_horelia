@@ -170,7 +170,12 @@ void main() {
       page: () => _provide<NotificationPreferencesViewModel>(
         _showing(
           _Preferences(),
-          const NotificationPreferencesState.success(NotificationPreferences()),
+          // Spec 006: push and e-mail turned on by Horélia, allowed here.
+          const NotificationPreferencesState.success(
+            NotificationPreferences(),
+            showsPush: true,
+            showsEmail: true,
+          ),
         ),
         const NotificationPreferencesContent(),
       ),

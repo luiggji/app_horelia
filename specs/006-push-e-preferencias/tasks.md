@@ -548,7 +548,7 @@ fase 0.
 
 ### US5 · preferências de verdade
 
-- [ ] T052 [US5] Em `cliente/notifications/domain/entities/notification_preferences.dart`,
+- [x] T052 [US5] Em `cliente/notifications/domain/entities/notification_preferences.dart`,
   ficam `reminderLead`, `waitlist`, `push` e `email` (padrão `true`, Q3); saem
   `careReminders`, `marketing` e `whatsapp` (research R8); DTO e mapeador acompanham;
   `NotificationsRepository.savePreferences` vira `setPreference(key, value)` chamando
@@ -558,21 +558,21 @@ fase 0.
   preferências e com a permissão deste celular; e-mail se ligado pela Horélia e nas
   preferências). Testes do repositório (cada chave, recusas, `account_deleted`) e do caso de
   uso (cada combinação)
-- [ ] T053 [US5] ViewModel da CLI-62 (`notification_preferences_view_model.dart` e o estado):
+- [x] T053 [US5] ViewModel da CLI-62 (`notification_preferences_view_model.dart` e o estado):
   carrega preferências, canais e permissão; cada chave salva sozinha, travada enquanto salva,
   uma mudança só por toque duplo, volta ao valor anterior com o aviso de erro do DS-06 se
   falhar (FR-034); permissão `denied` → aviso e "Abrir ajustes"; relê a permissão ao voltar
   ao primeiro plano (FR-016); convidada → convite e recarga depois de entrar (regra 16);
   carregando e erro com "Tentar de novo"; evento `push_preference_changed` (`key`, `value`).
   `bloc_test` em todos os estados
-- [ ] T054 [US5] View da CLI-62 (`notification_preferences_view.dart`): "Confirmações e
+- [x] T054 [US5] View da CLI-62 (`notification_preferences_view.dart`): "Confirmações e
   lembretes" com o cadeado, a antecedência, "Vagas da lista de espera", "Notificação do app"
   só no Android com o canal ligado e o Firebase no build, "E-mail" só com o e-mail ligado, a
   frase do silêncio; somem WhatsApp, "Hora de voltar" e "Novidades e ofertas" (Q5, FR-030).
   Widget tests: com e sem push, com e sem e-mail, permissão negada, volta dos ajustes,
   carregando (esqueleto), erro, convidada, aberta por link sozinha (saída, regra 15), fonte
   2,0, leitor de tela e área de toque 48
-- [ ] T055 [P] [US5] CLI-36 e CLI-46: o texto dos canais vem de `GetActiveChannels`
+- [x] T055 [P] [US5] CLI-36 e CLI-46: o texto dos canais vem de `GetActiveChannels`
   (`cliente/notifications/ui/channels_text.dart`, `cliente/booking/ui/views/waitlist_view.dart`,
   `cliente/notifications/ui/views/reminder_lead_view.dart`), com as frases do ARB por
   combinação (FR-037). Widget tests de cada combinação

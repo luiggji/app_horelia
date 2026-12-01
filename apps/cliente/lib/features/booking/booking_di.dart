@@ -13,6 +13,7 @@ import 'package:horelia_cliente/features/booking/domain/repositories/booking_rep
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/waitlist_view_model.dart';
 import 'package:horelia_cliente/features/establishment/establishment_di.dart';
+import 'package:horelia_cliente/features/push/domain/use_cases/get_active_channels.dart';
 
 /// What a booking link carries: the place, the services and who she already
 /// chose.
@@ -89,9 +90,8 @@ void registerBookingFeature(GetIt getIt) {
         serviceCodes: args.serviceCodes,
         dayUtc: args.dayUtc,
         professionalId: args.professionalId,
-        // The channels are asked only of the real agenda: the
-        // demonstration keeps the words of spec 002.
-        notifications: usesRealAgenda(getIt) ? getIt() : null,
+        // The channels she really gets her notices by (spec 006, FR-037).
+        activeChannels: getIt<GetActiveChannels>().call,
       ),
     );
 }
