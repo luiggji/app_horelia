@@ -77,8 +77,9 @@ O que já existe no código (01/12/2026):
   app busca de novo pelas funções do banco (seções 4.5 e 8.3).
 - A cliente reserva e paga no salão: não há pagamento no app (ADR-0010). O Stripe só
   cobra a assinatura do estabelecimento (ADR-0009) e ainda não está ligado.
-- Saem do Supabase hoje só os e-mails (Resend). Push (FCM) e WhatsApp entram com a spec
-  de notificações. O Sentry roda nos dois apps quando há chave; o PostHog só no app da
+- Saem do Supabase hoje só os e-mails (Resend). O push no Android (FCM) entra com a spec
+  006 (seção 8.6, ADR-0033); o WhatsApp, com a spec dele. O Sentry roda nos dois apps quando
+  há chave e, a partir da spec 006, também nas Edge Functions (ADR-0034); o PostHog só no app da
   cliente (no Negócios web fica desligado). O painel admin e a página pública ainda não
   existem.
 
@@ -114,7 +115,7 @@ flowchart TB
 | Admin Horélia | aprovação de estabelecimentos, planos, nichos, moderação, métricas | MVP mínimo, em Flutter Web no mesmo workspace |
 | Página pública | perfil do estabelecimento para o link da bio, SEO, link para o app | depois do MVP (Next.js) |
 | Postgres | dados, regras críticas, RLS, agenda, busca | MVP |
-| Edge Functions | gateway, WhatsApp, e-mail, push, tarefas agendadas | MVP. Hoje: `account-cleanup` (spec 003) e `dispatch-notifications` (avisos por e-mail, spec 005) |
+| Edge Functions | gateway, WhatsApp, e-mail, push, tarefas agendadas | MVP. Hoje: `account-cleanup` (spec 003) e `dispatch-notifications` (avisos por e-mail, spec 005; push no Android a partir da spec 006) |
 | API NestJS | só se surgir carga ou integração que não cabe em Edge Function | fora do MVP (ADR-0004) |
 
 ### 3.1 Horélia Negócios na web (spec 005)
@@ -271,8 +272,9 @@ Mesmo esquema para `negocios`, que no beta também gera a versão web (ADR-0013)
    voltam ao ponto de origem depois.
 
 Hoje (blocos 7 e 10, ADR-0020 e ADR-0023): Sentry (se houver chave), Supabase, PostHog (se houver chave), get_it e o app; a splash (CLI-01) fica pelo menos
-1,5 s e vai para o Início. O Firebase (push) entra com a spec de notificações e o passo
-3 com a spec de onboarding. O iPhone ainda roda sem esquema por ambiente.
+1,5 s e vai para o Início. O Firebase (só o push) entra com a spec 006, ligado pelo Dart
+com os quatro valores `FIREBASE_*` do `config/<flavor>.json` (vazio desliga, ADR-0033); o
+passo 3, com a spec de onboarding. O iPhone ainda roda sem esquema por ambiente.
 
 Sessão (spec 003, research R15 e R16):
 
@@ -526,9 +528,10 @@ erDiagram
 | `reviews` | notas do estabelecimento e da profissional, texto, fotos, resposta | só após `completed` |
 | `favorites` | `target_type`, `target_id` | |
 | `waitlist_entries` | `client_profile_id`, `local_date` (o dia, no fuso do salão), `periods` (manhã, tarde, noite), `lines` (o pedido no formato de `p_lines`), `status` (active, booked, left, removed), `last_offered_at`, `last_offered_slots` | AG11, spec 005. Uma entrada ativa por cliente, salão e dia; "vencida" é calculada pelo dia. No máximo 31 entradas ativas por salão e 60 no total, por conta. Apagada 90 dias depois do dia |
-| `profile_notification_preferences` | `profile_id` (PK), `reminder_lead` (padrão 24 h) | da conta, sem `establishment_id`; os canais e as outras preferências da CLI-62 ficam para a spec de notificações |
+| `profile_notification_preferences` | `profile_id` (PK), `reminder_lead` (padrão 24 h); a partir da spec 006, `waitlist_opening`, `push_enabled` e `email_enabled` (padrão ligadas) | da conta, sem `establishment_id`; conta sem linha usa os padrões; "Confirmações e lembretes" não desligam. Uma chave por chamada (`set_notification_preference`) |
+| `push_devices` (spec 006) | `profile_id`, `token` (único, segredo), `platform` (só `android`), `app_flavor` (dev, stg, prod), `app_version`, `last_seen_at` | um por instalação com conta e notificações permitidas; da conta, **sem `establishment_id`**; RLS ligada **sem política nem GRANT** (tudo por função, seção 8.6); esquecer é apagar (sem `deleted_at`); até 10 por conta; apagado na exclusão da conta e depois de 90 dias sem abrir o app |
 | `notifications` | `establishment_id`, `audience` (client, establishment), `recipient_profile_id`, `kind`, `appointment_id`, `waitlist_entry_id`, `deliver_at`, `status` (scheduled, delivered, cancelled), `delivered_at`, `read_at`, `title`, `body`, `payload`, `dedupe_key` (único) | cada aviso uma vez, seja qual for o canal (seção 8). A cliente lê só os dela já entregues; os do salão não têm leitura pela API |
-| `notification_deliveries` | `notification_id`, `channel` (email, whatsapp, push), `status` (queued, sending, sent, failed, skipped), `attempts`, `next_attempt_at`, `provider_message_id`, `last_error_code`, `sent_at` | cada envio por canal de fora; sem endereço, texto nem nome; nenhum papel da API lê; apagado em 90 dias |
+| `notification_deliveries` | `notification_id`, `channel` (email, whatsapp, push), `status` (queued, sending, sent, failed, skipped), `attempts`, `next_attempt_at`, `provider_message_id`, `last_error_code`, `sent_at` | cada envio por canal de fora; sem endereço, texto nem nome; nenhum papel da API lê; apagado em 90 dias. No push, um envio por aviso para todos os aparelhos da conta (spec 006) |
 | `private.notification_channels` | `channel` (in_app, email, whatsapp, push), `enabled`, `daily_cap`, `enabled_at` | quais canais estão ligados; só a lista do app começa ligada; o e-mail tem teto de 80 por dia |
 | `plans` | `code` (botao, flor, buque, jardim), `name`, `max_active_staff` (nulo = ilimitado), `position`, `active` (spec 004); `price_cents`, `whatsapp_monthly_quota`, `features jsonb` e `stripe_price_id` entram com a spec de assinatura | preços e limites editáveis no admin |
 | `subscriptions` | `plan_id`, `assigned_by` (spec 004); `status` (trialing, active, past_due, suspended, canceled), `trial_ends_at`, `current_period_end`, `activation` (manual, stripe) e `stripe_subscription_id` entram com a spec de assinatura | um por estabelecimento; sem linha vale o Botão |
@@ -765,9 +768,11 @@ para cada canal de fora que estiver ligado. A cliente lê só os avisos dela já
 **Canais** (`private.notification_channels`, Q2): a lista do app está sempre ligada. O
 e-mail começa desligado e o dono liga com `private.set_notification_channel('email', true,
 80)` depois do domínio confirmado no Resend (`supabase/README.md`); o teto é de 80 e-mails
-por dia (passou, o envio fica `skipped` com `daily_cap`). WhatsApp e push ficam para a spec
-de notificações. Enquanto isso, a CLI-62 mostra só uma linha com os canais ligados
-(`get_notification_channels`, P8), e a única preferência gravada é a antecedência.
+por dia (passou, o envio fica `skipped` com `daily_cap`). O push no Android é o canal da
+spec 006 (seção 8.6), também desligado no começo; o WhatsApp fica para a spec dele. Na spec
+005, a CLI-62 mostra só uma linha com os canais ligados (`get_notification_channels`, P8), e a
+única preferência gravada é a antecedência; a spec 006 soma as chaves "Vagas da lista de
+espera", "Notificação do app" e "E-mail".
 
 **E-mail pela Edge Function `dispatch-notifications`.** A tarefa do minuto acorda a função
 por `pg_net` só quando há envio pendente, com o endereço e o segredo guardados no Vault
@@ -788,8 +793,9 @@ por `pg_net` só quando há envio pendente, com o endereço e o segredo guardado
    min volta à fila como uma tentativa.
 
 O envio não guarda endereço, texto nem nome; o log da função só leva códigos e ids. Sem os
-segredos, só a lista do app funciona, e nada falha. Sentry nas functions fica para a spec
-de notificações (P11): cada falha fica no `last_error_code` do envio.
+segredos, só a lista do app funciona, e nada falha. Cada falha fica no `last_error_code` do
+envio; a partir da spec 006, a falha final de um passo de fora também vai ao Sentry (seção
+12, ADR-0034).
 
 **Guarda:** envios apagados em 90 dias; avisos lidos, cancelados e os do salão, 90 dias
 depois; aviso da cliente ainda não lido fica.
@@ -840,6 +846,7 @@ regras de acesso.
 | `agenda-waitlist-openings` | todo minuto | a rodada da lista de espera (8.2) |
 | `agenda-auto-close` | minuto 7 de cada hora | o fechamento automático (Q4) e, nos salões em que são 21h, o aviso do que ficou sem fechar |
 | `agenda-purge-deliveries` | 04:23 | apaga envios e avisos antigos (8.1) e entradas da lista de espera 90 dias depois do dia |
+| `push-purge-devices` (spec 006) | 04:41 | apaga aparelhos do push sem abrir o app há mais de 90 dias (8.6) |
 
 Cada tarefa passa por `private.run_agenda_job`, que pega um `pg_try_advisory_xact_lock`
 próprio e sai se outra execução ainda está rodando. Nos testes, as funções são chamadas
@@ -847,8 +854,9 @@ direto, com `p_now` fixo.
 
 ### 8.5 Outros canais e login
 
-- WhatsApp (Meta Cloud API, modelos aprovados com variáveis) e push (FCM) entram com a
-  spec de notificações, como canais novos em `notification_deliveries`. Botões de
+- WhatsApp (Meta Cloud API, modelos aprovados com variáveis) entra com a spec dele, como
+  canal novo em `notification_deliveries`. O push no Android está na seção 8.6; o do iPhone
+  (APNs) vem depois, pela mesma função. Botões de
   resposta (Confirmar, Remarcar, Cancelar) chegarão por webhook e virarão RPC.
 - Login não usa SMS nem WhatsApp na primeira versão (ADR-0011). O código de login vai por
   e-mail, com o Resend como SMTP do Supabase Auth.
@@ -857,6 +865,50 @@ direto, com `p_now` fixo.
   `pg_cron` com a extensão `pg_net` e o endereço e o segredo guardados no Vault (spec
   003, ADR-0027). Conferir o celular por WhatsApp fica
   para depois (seria pelo Send SMS Hook do Supabase Auth apontando para uma Edge Function).
+
+### 8.6 Push no Android (spec 006, ADR-0033)
+
+A partir da spec 006, o push é um canal ligado da fila de avisos (8.1), ao lado do e-mail.
+Nenhuma regra de quando avisar muda: o push só leva para fora do app o que já entra na lista.
+
+- **Quais avisos:** lembrete, cancelamento pelo salão e vaga da lista de espera
+  (`private.push_kinds()`, Q1). "Horário confirmado" fica só na lista e no e-mail. Os avisos
+  do salão não vão por push.
+- **Quando nasce o envio:** canal `push` ligado, aviso de cliente de um tipo do push, chave
+  "Notificação do app" ligada (e "Vagas da lista de espera", no aviso de vaga). Conta sem
+  aparelho: o envio nasce `skipped` com `no_device`. O push não tem teto diário.
+- **Aparelhos em `push_devices`** (seção 6), sem `establishment_id` e sem acesso direto pela
+  API: o app registra a cada abertura (`register_push_device`, que também atualiza
+  `last_seen_at` e move o código que troca de conta) e desregistra ao sair
+  (`unregister_push_device`); a função esquece o código que o Firebase diz não existir
+  (`forget_push_device`, só `service_role`).
+- **Conferência antes de mandar:** `claim_notification_deliveries` olha de novo, na hora de
+  pegar, o canal, a conta excluída, a preferência, a situação do horário ou da vaga e o
+  prazo, e marca `skipped` com `not_configured`, `account_deleted`, `preference_off`, `stale`,
+  `expired` ou `no_device`.
+- **Mensagem só de dados, mostrada pelo app.** O banco monta os dados curtos
+  (`private.push_data`: tipo, salão, fuso, início em UTC ou dia e período da vaga, ids e
+  `expires_at`), sem serviço, profissional, endereço nem recado (Q7). A
+  `dispatch-notifications` manda pela API HTTP v1 do FCM, sem SDK (JWT RS256 pela WebCrypto
+  com a conta de serviço `FCM_SERVICE_ACCOUNT`), sem o bloco `notification`, com prioridade
+  alta, `ttl` até o início do horário e o `device_id` de cada aparelho. O app confere se o
+  `device_id` é o da conta logada, monta o título e o texto com o ARB (o "hoje" e o "amanhã"
+  no fuso do salão, na hora em que aparece) e mostra com o `flutter_local_notifications`, em
+  duas categorias do Android.
+- **Bandeja:** o cancelamento toma o lugar do lembrete do mesmo horário, e toda notificação
+  some sozinha no `expires_at` (`timeoutAfter`), sem alarme no celular (research R18).
+- **Respostas do Firebase:** `fcm_unregistered` (esquece o aparelho; o envio conta como
+  `sent` se outro recebeu) e `fcm_invalid` são finais; `fcm_auth`, `fcm_429`, `fcm_5xx` e
+  `timeout` tentam de novo com a espera crescente da 8.1.
+- **Desligado pela Horélia:** o canal nasce desligado e o dono liga com
+  `private.set_notification_channel('push', true)` (`supabase/README.md`). Build sem os
+  valores do Firebase ou canal desligado: o app esconde a oferta e a chave do push.
+- **Exclusão da conta:** o trigger `profiles_erase_push_devices` apaga os aparelhos; o resumo
+  da exclusão conta quantos há, e a cópia dos dados leva os aparelhos sem o código (regra 12
+  da seção 7 do `CLAUDE.md`).
+- **Manifesto:** `POST_NOTIFICATIONS` declarada, `AD_ID` removida, nenhuma permissão de
+  alarme exato; o CI confere o manifesto final do build `stg`
+  (`tools/quality/check_android_permissions.sh`).
 
 ## 9. Pagamentos
 
@@ -924,6 +976,11 @@ autorização em toda foto publicada (ADR-0028; decisão do dono em 26/11/2026).
 - PostHog: funil de agendamento, retenção, flags de recurso. A pessoa é identificada só
   pelo id da conta depois de entrar e esquecida ao sair, excluir ou quando a sessão
   termina; o funil de entrada leva só o método (spec 003, FR-041).
+- Sentry nas Edge Functions a partir da spec 006 (ADR-0034): `@sentry/deno` num módulo só
+  (`_shared/sentry.ts`), ligado pelo `SENTRY_DSN` (vazio desliga), projeto próprio
+  ("horelia-functions"). Vai só a falha final de um passo de fora e a exceção não esperada,
+  agrupadas por função, passo e código; uma lista branca de campos garante que nenhum dado
+  pessoal sai (nem nome, e-mail, celular, código do aparelho ou texto do aviso).
 - Logs estruturados nas functions, sem dado pessoal.
 - Alertas: taxa de erro, falha de webhook, fila de notificações parada, backup.
 
