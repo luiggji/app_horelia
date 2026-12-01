@@ -23,7 +23,12 @@ Negócios, em `apps/negocios/test/`: NR=app/router_test.dart;
 NAV/NAVM=features/access/ui/{views/access_views_test,view_models/access_view_models_test}.dart;
 NGV/NGVM=features/agenda/ui/{views/agenda_view_test,view_models/agenda_view_model_test}.dart;
 NACT=features/agenda/ui/view_models/agenda_actions_view_models_test.dart;
-NSD=features/agenda/domain/salon_date_test.dart.
+NSD=features/agenda/domain/salon_date_test.dart;
+NHOLD=features/agenda/ui/views/agenda_actions_hold_test.dart (T142; cada teste roda no celular,
+com a folha arrastada para baixo também, e na tela larga).
+
+T142 (01/12/2026, ramo `test/005-t142-edge-cases`) fechou os buracos abaixo; cada linha cita o
+teste novo. "(corrigido)" marca onde o teste achou um defeito de verdade e o código mudou.
 
 ## Marcar (CLI-33)
 - Voltar: BV "holds the screen and the choices while it books"; BVM "holds back, "Trocar" and the note while the booking is on its way"
@@ -42,41 +47,41 @@ NSD=features/agenda/domain/salon_date_test.dart.
 - Toque duplo: WVM "keeps the choices as they were while it joins and after a failure"
 - Controles: WV "holds the screen and the choices while she joins"
 - Falha: WVM "shows why joining did not work"
-- Trocar: BURACO (provável erro da matriz: nenhuma escolha depende de outra, nota 2)
+- Trocar: n/a (nota 2): a tela só marca dias e partes do dia, uma independente da outra; serviço e profissional vêm do link e não mudam aqui. A tabela 4.5 do plano ainda diz "sim" nesta célula
 - Por link: BRV "goes back to the place when opened by a link"
 - Parâmetro ruim: WVM grupo "a link that does not fit"; OBL "a day that is gone leads to the calendar instead"
-- Convidada: PARCIAL — BRV "sends a guest to sign in over the list", WVM "tells the screen to sign a guest in and keeps the choices"; falta a volta logada com as mesmas escolhas
+- Convidada: BRV "sends a guest to sign in over the list", WVM "tells the screen to sign a guest in and keeps the choices"; FD "a guest signs in at the waitlist and comes back to her choices" (volta logada, mesmas escolhas, e entra)
 - Disputa: n/a (nota 1)
 - Fuso: OBL "reads $day as the 25th in the zone of the place"; "takes a day with no zone as no day: the booking opens"
 
 ## Cancelar (CLI-42)
 - Voltar: CV "holds the sheet while it cancels"; "stays while it cancels"
-- Toque duplo: BURACO
-- Controles: PARCIAL — CV "shows the ring while it cancels and why it failed" só prova "Prefiro remarcar"; chips de motivo e "Manter" não conferidos
-- Falha: PARCIAL — CVM "keeps the sheet and says why it failed" falha sem motivo escolhido
+- Toque duplo: CVM "cancels once when Cancelar is tapped twice"
+- Controles: CV "shows the ring while it cancels and why it failed" ("Prefiro remarcar"); CV "holds the reasons and "Manter" while it cancels" (corrigido: os chips de motivo ficavam ligados)
+- Falha: CVM "keeps the sheet and says why it failed"; CVM "holds the reason meanwhile and keeps it after a failure"
 - Trocar: n/a (nota 2)
 - Por link: CV "the main action keeps the appointment"; "offers a retry, or to keep the appointment, when it fails"
 - Parâmetro ruim: CV "one that started cannot be cancelled anymore", "one that is not hers is not found"; OBL "$name of a visit already done opens the visit itself"
-- Convidada: PARCIAL — OBL "the sheet of $name invites her to sign in" não confere que a folha voltou
+- Convidada: OBL "the sheet of $name invites her to sign in"; OBL "$name comes back to itself once she signs in (rule 16)"
 - Disputa: ARV "the place cancelled first: the sheet shows what became of it"; CV "cancelled by the place first opens the appointment"
 - Fuso: CVM "warns when the notice the place asks for is over"
 
 ## Remarcar (CLI-43)
 - Voltar: RV "holds the screen while it moves"
-- Toque duplo: BURACO
-- Controles: BURACO
+- Toque duplo: RVM "moves once when Confirmar is tapped twice"
+- Controles: RVM "holds the day, the time and the month until it answers"
 - Falha: RVM "keeps the choices and says why it failed"
 - Trocar: RVM "another day forgets the time of the first", "drops the times of a day she already left"
 - Por link: RV "back goes to the appointment when there is nothing behind"
 - Parâmetro ruim: RV "an appointment that cannot move leads back to the list"; RVM "has nothing to move for a visit that is done or cancelled"
-- Convidada: PARCIAL — OBL "$name invites her to sign in, with no useless retry" não confere a tela de destino
+- Convidada: OBL "$name invites her to sign in, with no useless retry"; OBL "$name comes back to itself once she signs in (rule 16)"
 - Disputa: RVM "shows what is still free when someone takes the time first"; ARV "a time taken stays on the old one and loads what is free"
 - Fuso: RVM "says it is the one time she can move it"
 
 ## Presença (CLI-41)
-- Voltar: BURACO
-- Toque duplo: PARCIAL — AVM "keeps the card marked while she looks at the other tab" só no cartão; no detalhe não há
-- Controles: BURACO
+- Voltar: ADV "back, the gesture and the top arrow stay" (corrigido: a tela não segurava o voltar)
+- Toque duplo: AVM "keeps the card marked while she looks at the other tab" (cartão); ADVM "confirms once when "Confirmar" is tapped twice (rule 13)" (detalhe)
+- Controles: ADV "cancel, reschedule and the reminder are off" (corrigido: ficavam ligados)
 - Falha: ADVM "says why confirming failed and lets her try again"
 - Trocar: n/a (nota 2)
 - Por link: ADV "back goes to the list when there is nothing behind"
@@ -86,37 +91,40 @@ NSD=features/agenda/domain/salon_date_test.dart.
 - Fuso: ADVM "says when the notice to cancel is over"
 
 ## Lembrete (CLI-46)
-- Voltar: BURACO; Toque duplo: BURACO
-- Controles: LV "shows the ring while it saves and why it failed"
+- Voltar: LV "holds the sheet while it saves (rule 13)", "dragged down, as the sheet of its route stays while it saves" (corrigido: a folha fechava no voltar e no arrasto)
+- Toque duplo: LVM "saves once when Salvar is tapped twice (rule 13)"
+- Controles: LV "shows the ring while it saves and why it failed"; LVM "saves once when Salvar is tapped twice (rule 13)"
 - Falha: LVM "keeps the choice and says why saving failed"
 - Trocar: n/a (nota 2)
-- Por link: PARCIAL — LV "once saved, goes back to the appointment"; falta fechar sem salvar
+- Por link: LV "once saved, goes back to the appointment"; LV "back without saving closes it and saves nothing" (sobre outra tela). Aberta sozinha por link, a folha não tem botão de fechar: a saída é "Salvar", que vale sem mudar nada (pergunta ao dono, abaixo)
 - Parâmetro ruim: LVM "shows why the appointment could not load", "one that is over or was cancelled has no reminder (rule 15)"
-- Convidada: PARCIAL (mesmo limite do OBL)
+- Convidada: OBL "the sheet of $name invites her to sign in"; OBL "$name comes back to itself once she signs in (rule 16)"
 - Disputa: n/a (nota 1)
-- Fuso: PARCIAL — o ReminderViewModel não recebe Clock
+- Fuso: LV "says the day and the time in the zone of the place" (23:30 de sexta no salão, já sábado em UTC). Clock: n/a, o ViewModel não decide nada pelo "agora" (vale a situação do agendamento; o banco recusa o resto, regra 17)
 
 ## Sair da lista (CLI-40)
-- Voltar, Toque duplo, Controles: BURACO
+- Voltar: AV "back does not leave the screen" (corrigido: não havia estado de "saindo")
+- Toque duplo: AVM "holds the list and leaves once on a double tap (rule 13)" (corrigido)
+- Controles: AV ""Sair da lista" does not ask again" (corrigido)
 - Falha: AVM "answers with the failure and keeps the list"; AV "says when leaving the waitlist did not work"
 - Trocar: n/a (nota 2); Por link e Parâmetro ruim: n/a (nota 4)
 - Convidada: FE "a guest is invited to sign in, and sees hers after it"
 - Disputa: n/a (nota 1); Fuso: n/a (nota 5)
 
 ## "Quero a vaga" (CLI-51)
-- Voltar: BURACO
+- Voltar: NV "back, the gesture and the top arrow stay" (corrigido)
 - Toque duplo: NVM "answers the time and holds a second tap meanwhile"
-- Controles: BURACO
+- Controles: NV ""Quero a vaga" and the other rows are off" (corrigido: as outras linhas abriam outra tela por cima)
 - Falha: NVM "without connection it says why"; NV "a time that did not load says so"
 - Trocar: n/a (nota 2)
 - Por link: NV "back goes to Início when there is nothing under it"; BDR "a day in UTC opens the calendar on it"
 - Parâmetro ruim: NVM "a time $name says it is no longer hers"; BDR "\"$day\" opens the booking with no day"; BVR "a day the agenda says is closed opens with no day"
-- Convidada: PARCIAL — NV "a guest is invited to sign in"; falta a volta logada
+- Convidada: NV "a guest is invited to sign in"; NV "back signed in, the guest gets the list again (rule 16)" (corrigido: a tela ficava no convite ao voltar logada)
 - Disputa: NVM "a time $name says it is no longer hers" (vencida) + disputa de BVM
 - Fuso: NV "\"Quero a vaga\" opens the booking on the day of the time"
 
 ## Entrar no Negócios (NEG-01)
-- Voltar: BURACO
+- Voltar: NAV "back waits while the code is on its way (rule 13)"; NAV "back and the arrow wait while the code is checked (rule 13)"
 - Toque duplo: NAVM "sends the code once, even with a double tap"; "ignores anything but six digits, checks once and succeeds"
 - Controles e Falha: NAV "on a phone only the form; sending locks the field"
 - Trocar: n/a (nota 2)
@@ -125,9 +133,9 @@ NSD=features/agenda/domain/salon_date_test.dart.
 - Convidada: n/a (nota 7); Disputa: n/a (nota 1); Fuso: n/a (nota 5)
 
 ## Escolher o salão e aceitar convite (NEG-02)
-- Voltar: BURACO
+- Voltar: NAV "accepting locks back, the salons, the other invitation and leaving the account (rule 13)" (corrigido: não havia PopScope)
 - Toque duplo: NAVM "accepting locks the list, then opens the salon joined"
-- Controles: PARCIAL — só o estado `accepting` no ViewModel; nenhum teste de tela
+- Controles: NAV "accepting locks back, the salons, the other invitation and leaving the account (rule 13)" (corrigido: "Sair" ficava ligado)
 - Falha: NAVM "a failure to accept keeps the list with the reason"
 - Trocar: n/a (nota 2)
 - Por link: NAV "accepting the invitation opens the salon joined"
@@ -145,7 +153,7 @@ NSD=features/agenda/domain/salon_date_test.dart.
 - Fuso: NGVM "opens today in the salon zone, with the skeleton first"; NSD "the day of an instant is the salon day, not the UTC one"
 
 ## Bloquear e liberar (NEG-03)
-- Voltar: BURACO; Controles: BURACO
+- Voltar e Controles: NHOLD "blocking holds back and every field of the form"; "releasing a block holds back and the button" (corrigido: no celular, arrastar a folha a fechava durante o envio); "on a phone, with nothing on its way, dragging the sheet down still closes it"
 - Toque duplo: NACT "sends the wall times of the salon in UTC, once"; "releases once"
 - Falha: NACT "another refusal keeps the form with the reason"; "a failure lets her try again" (o recado não vem preenchido)
 - Trocar: NACT "a conflict shows the list and keeps the form; changing it clears it"
@@ -156,34 +164,41 @@ NSD=features/agenda/domain/salon_date_test.dart.
 - Fuso: NACT "sends the wall times of the salon in UTC, once"
 
 ## Cancelar pelo salão (NEG-04)
-- Voltar: BURACO; Controles: BURACO
+- Voltar e Controles: NHOLD "cancelling by the salon holds back, the reason and "Manter"; a refusal because someone acted first keeps the reason" (corrigido: arrasto no celular)
 - Toque duplo e Falha: NACT "sends once and keeps the reason after a failure (rule 13)"
 - Trocar: n/a (nota 2)
 - Por link: NGV "cancelling needs the reason and goes to the client"; NR "a detail opened alone closes to the agenda of that day"
 - Parâmetro ruim: PARCIAL — NACT "another salon, not found or out of reach is \"não encontrado\""; falta o já cancelado ou concluído
 - Sem sessão: genérico (NR)
-- Disputa: PARCIAL — NACT "someone else of the salon acting first reloads the detail"; falta a recusa `invalid_appointment_status`
-- Fuso: PARCIAL — só NR; o ViewModel não tem Clock
+- Disputa: NACT "someone else of the salon acting first reloads the detail"; NACT "refused because someone of the salon acted first, it keeps the reason and lets her try again (T142)"; NHOLD (o mesmo teste de Voltar)
+- Fuso: NR; Clock: n/a, o ViewModel não lê o "agora": os botões vêm das `actions` do servidor e os prazos (cancelar depois do início) são do RPC com `p_now` (regra 17)
 
 ## Concluir e faltou (NEG-04)
-- Voltar: BURACO; Controles: BURACO
+- Voltar e Controles: NHOLD ""Concluir" holds back and "Voltar"; "invalid_status_transition" because someone acted first stays on the panel with why"; o mesmo para "Marcar falta" com `invalid_appointment_status` (corrigido: arrasto no celular)
 - Toque duplo: NACT "closes once, then reads the detail again"
 - Falha: NACT "a refusal to close stays on the panel with the reason"
 - Trocar: n/a (nota 2)
 - Por link: NGV "a link to a detail on a phone opens the sheet over the agenda, and closing goes to the agenda of that day"
 - Parâmetro ruim: NACT "another salon, not found…" + no_show_too_early
 - Sem sessão: genérico (NR)
-- Disputa: PARCIAL — só o recarregamento pelo sinal; falta a recusa `invalid_status_transition`
-- Fuso: PARCIAL — nenhum teste com Clock ou fuso na ação
+- Disputa: NACT "someone of the salon acting first while it closes: the signal waits for the answer, the refusal says why, and the next signal reads the detail again (T142)"; NHOLD (os testes de Voltar). Quem agiu antes devolve `invalid_appointment_status` (cancelou antes); `invalid_status_transition` só vem de resultado nulo ou do gatilho de remarcar; as duas mostram `closeInvalid`
+- Fuso: Clock: n/a, o ViewModel não lê o "agora": `no_show_too_early`, `appointment_not_started` e `correction_window_passed` são do RPC com `p_now` (regra 17); a forma de mostrar essas recusas já tem teste (NACT)
 
 ## Buracos e parciais (resumo)
-- Voltar durante: presença, lembrete, sair da lista, "Quero a vaga", NEG-01, NEG-02, bloquear, cancelar pelo salão, concluir/faltou. Nenhum no Negócios.
-- Toque duplo: cancelar, remarcar, lembrete, sair da lista; parcial em presença (detalhe).
-- Controles: remarcar, presença, sair da lista, "Quero a vaga", bloquear, cancelar pelo salão, concluir/faltou; parcial em cancelar e NEG-02.
-- Falha: cancelar não prova que o motivo continua.
-- Trocar: entrar na lista (provável erro da matriz; nota 2).
-- Por link: parcial em lembrete e bloquear.
-- Parâmetro ruim: parcial em cancelar pelo salão; convite vencido e liberar bloqueio inexistente sem teste.
-- Convidada: parcial em entrar na lista e "Quero a vaga" (sem a volta logada); em cancelar, remarcar e lembrete o OBL não confere a tela de destino.
-- Disputa: parcial em cancelar pelo salão e concluir/faltou (falta a recusa por outra pessoa ter agido antes).
-- Fuso: parcial em lembrete, cancelar pelo salão e concluir/faltou; quase nenhum caso de fronteira de meia-noite nos ViewModels (só NSD).
+Fechados pela T142 (01/12/2026): voltar durante, toque duplo e controles em todas as ações da
+lista; a falha de cancelar com o motivo; a convidada que volta logada (lista de espera, "Quero a
+vaga", cancelar, remarcar e lembrete); a recusa por outra pessoa do salão; o Clock do lembrete e
+do NEG-04 (n/a, com o motivo); a linha "trocar" de entrar na lista (n/a²).
+
+Ficam fora da T142 (não estavam na lista dela):
+- Parâmetro ruim: cancelar pelo salão um horário já cancelado ou concluído; convite vencido;
+  liberar bloqueio que não existe.
+- Por link: bloquear (nada fecha a folha sem enviar, aberta por link).
+- Fuso: casos de meia-noite nos outros ViewModels (só NSD e o novo do lembrete).
+
+Perguntas ao dono (T142):
+- Lembrete aberto sozinho por link: só "Salvar" sai da folha. Basta, ou entra um "Fechar"?
+- NEG-04: `invalid_appointment_status` ao cancelar vale para "já começou" e para "outra pessoa
+  cancelou antes", e o painel sempre mostra `cancelAlreadyStarted` sem recarregar o detalhe.
+  Precisa de texto novo ou de regra.
+- NEG-02: "Sair" desligado enquanto aceita o convite (leitura da regra 13).
