@@ -30,6 +30,13 @@ if [ "${1:-}" = "--build" ]; then
   exec patrol build android --flavor dev --dart-define-from-file=config/e2e.json --target "$suite"
 fi
 
+# The whole logcat of the run goes to the artifact; the errors of the app
+# (Flutter and the Dart side) are printed at the end, so a failure that the
+# screen alone does not explain can be read in the job log.
+adb logcat -c 2>/dev/null || true
+adb logcat -v time >"$LOGS/logcat.txt" 2>&1 &
+logcat=$!
+
 echo "e2e: Patrol suite: $suite"
 patrol test --flavor dev --dart-define-from-file=config/e2e.json --target "$suite" || status=1
 
@@ -54,5 +61,10 @@ fi
 echo "e2e: web side (last lines; the whole log is in the artifact):"
 tail -n 40 "$LOGS/negocios-web.log"
 kill "$driver" 2>/dev/null || true
+kill "$logcat" 2>/dev/null || true
+
+echo "e2e: errors in the logcat of the app (last 200; the whole logcat is in the artifact):"
+grep -E ' [EW]/flutter|AppFailure|Exception|PostgrestException|AuthException' "$LOGS/logcat.txt" |
+  grep -vE 'WaitUntilVisibleTimeoutException|patrol_finders|flutter_test/src' | tail -n 200 || true
 
 exit "$status"
