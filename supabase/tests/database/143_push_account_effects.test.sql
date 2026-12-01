@@ -90,7 +90,7 @@ select is((select count(*)::int from public.push_devices where profile_id = '143
 select is((select count(*)::int from public.notification_deliveries where notification_id = (select nid from q)), 0,
   'her queued push goes with her notices');
 select is(
-  (select count(*)::int from jsonb_array_elements(private.claim_notification_deliveries_at(50, now())) as i
+  (select count(*)::int from jsonb_array_elements(private.claim_notification_deliveries_at(50, tests.at(current_date + 1, '12:00'))) as i
    where i::text like '%codigo-falso-143-maria%'),
   0,
   'and no push to her is handed to the sending function'

@@ -5,7 +5,8 @@
 -- hands the sending function the devices and the short data of the push,
 -- never the full text (Q7). The e-mail respects the new preferences (Q4).
 -- US-060, US-064; FR-001 to FR-006, FR-010, FR-028, FR-032, FR-033, FR-035,
--- FR-036; research R6, R15.
+-- FR-036; research R6, R15. The claim holds a push inside the quiet hours
+-- until 8h (security review, finding 1).
 
 -- ---------------------------------------------------------------------------
 -- What goes by push (Q1): the reminder, the cancel by the salon and the
@@ -234,6 +235,45 @@ begin
 end;
 $$;
 
+-- The quiet hours at the claim (FR-036): a push still in the queue inside
+-- 21h to 8h of the salon (a retry, the function stopped, the reaper) waits
+-- until 8h, unless it is about a time of the same local day, as when the
+-- notice is born (spec 005, quiet_hours_adjust). Returns when it may go, or
+-- null when it may go now.
+create function private.push_quiet_until(p_notification public.notifications, p_now timestamptz)
+returns timestamptz
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_tz text;
+  v_local time;
+  v_today date;
+  v_event_day date;
+begin
+  select e.timezone into v_tz from public.establishments e where e.id = p_notification.establishment_id;
+  v_local := (p_now at time zone v_tz)::time;
+  if v_local < (private.agenda_limits()).quiet_starts and v_local >= (private.agenda_limits()).quiet_ends then
+    return null;
+  end if;
+  v_today := private.local_date(p_now, v_tz);
+  v_event_day := case
+    when p_notification.kind = 'waitlist_opening' then (p_notification.payload ->> 'local_date')::date
+    when p_notification.payload ? 'starts_at'
+      then private.local_date((p_notification.payload ->> 'starts_at')::timestamptz, v_tz)
+  end;
+  if v_event_day = v_today then
+    return null;
+  end if;
+  return private.local_bound(
+    v_today + case when v_local >= (private.agenda_limits()).quiet_starts then 1 else 0 end,
+    (private.agenda_limits()).quiet_ends, v_tz
+  );
+end;
+$$;
+
 create function private.claim_notification_deliveries_at(p_limit int, p_now timestamptz)
 returns jsonb
 language plpgsql
@@ -247,6 +287,7 @@ declare
   v_used int;
   v_address text;
   v_reason text;
+  v_hold timestamptz;
   v_out jsonb := '[]'::jsonb;
 begin
   for v_item in
@@ -264,6 +305,16 @@ begin
     if v_reason is not null then
       update public.notification_deliveries set status = 'skipped', last_error_code = v_reason where id = v_item.id;
       continue;
+    end if;
+
+    -- A push inside the quiet hours goes back to the queue for 8h, with no
+    -- attempt spent. The e-mail keeps spec 005.
+    if v_item.channel = 'push' then
+      v_hold := private.push_quiet_until(v_notification, p_now);
+      if v_hold is not null then
+        update public.notification_deliveries set next_attempt_at = v_hold where id = v_item.id;
+        continue;
+      end if;
     end if;
 
     -- The daily cap of a channel (e-mail: 80), counted per channel.
@@ -397,6 +448,7 @@ revoke execute on function private.push_data(public.notifications) from public, 
 revoke execute on function private.deliver_notification(uuid, timestamptz) from public, anon, authenticated, service_role;
 revoke execute on function private.delivery_skip_reason(public.notifications, public.delivery_channel, timestamptz)
   from public, anon, authenticated, service_role;
+revoke execute on function private.push_quiet_until(public.notifications, timestamptz) from public, anon, authenticated, service_role;
 revoke execute on function private.claim_notification_deliveries_at(int, timestamptz) from public, anon, authenticated, service_role;
 revoke execute on function public.claim_notification_deliveries(int) from public, anon, authenticated;
 revoke execute on function public.finish_notification_delivery(uuid, text, text, text) from public, anon, authenticated;

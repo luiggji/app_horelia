@@ -366,9 +366,12 @@ insert into fx select 'push_appointment', a.id::text from public.appointments a
 select private.notify('appointment_reminder', a.establishment_id, a.client_profile_id, a.id, null, now(),
   private.appointment_payload(a.id) || jsonb_build_object('address_line', 'Endereço de teste'), 'fixture:push:' || a.id, now())
 from public.appointments a where a.id = pg_temp.v('push_appointment')::uuid \g /dev/null
-select set_config('role', 'service_role', true) \g /dev/null
+-- The claim behind public.claim_notification_deliveries (the service role),
+-- with the clock at noon of tomorrow in the salon, so a run at night does
+-- not hold the push for the quiet hours. The same answer, item by item.
 \o :out/claim_notification_deliveries.push.json
-select jsonb_pretty(jsonb_path_query_array(public.claim_notification_deliveries(20), '$[*] ? (@.channel == "push")'));
+select jsonb_pretty(jsonb_path_query_array(
+  private.claim_notification_deliveries_at(20, private.local_bound(current_date + 1, '12:00', 'America/Sao_Paulo')),
+  '$[*] ? (@.channel == "push")'));
 \o
-reset role;
 rollback;
