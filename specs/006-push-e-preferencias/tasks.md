@@ -215,7 +215,7 @@ a fase 0 nem as outras frentes.
 
 ### M3 `20261201120200_add_push_deliveries.sql`
 
-- [ ] T013 [US1] Criar `supabase/migrations/20261201120200_add_push_deliveries.sql`:
+- [x] T013 [US1] Criar `supabase/migrations/20261201120200_add_push_deliveries.sql`:
   `private.push_kinds()` (`appointment_reminder`, `appointment_cancelled_by_establishment`,
   `waitlist_opening`; "Horário confirmado" fora, Q1) e `private.push_data(p_notification public.notifications)`
   com os campos da tabela [Dados curtos do push](data-model.md#dados-curtos-do-push-privatepush_data)
@@ -224,7 +224,7 @@ a fase 0 nem as outras frentes.
   `period_label` na vaga, `expires_at` = início do horário ou, na vaga, o fim do dia dela no
   fuso do salão), todos os instantes em UTC e **sem** serviço, profissional, endereço ou
   recado (Q7, FR-003, FR-028)
-- [ ] T014 [US1] No mesmo arquivo, `private.deliver_notification` recriada com a tabela
+- [x] T014 [US1] No mesmo arquivo, `private.deliver_notification` recriada com a tabela
   [Que envios nascem](data-model.md#que-envios-nascem-quando-um-aviso-é-entregue): `email`
   quando o canal está ligado e (aviso do salão ou (`email_enabled` e o tipo ligado)); `push`
   quando o canal está ligado, o aviso é de cliente, o tipo está em `push_kinds()`,
@@ -232,7 +232,7 @@ a fase 0 nem as outras frentes.
   sem aparelho, o envio push nasce `skipped` com `no_device`; `whatsapp` nunca. O aviso
   continua entregue na lista com o título e o texto completos da spec 005, no mesmo momento
   (silêncio e "mesmo dia" da spec 005, FR-036)
-- [ ] T015 [US1] No mesmo arquivo, `public.claim_notification_deliveries(p_limit int default 20)`
+- [x] T015 [US1] No mesmo arquivo, `public.claim_notification_deliveries(p_limit int default 20)`
   recriada (mesma assinatura e mesma ordem com `for update skip locked`): para o push, as
   conferências na ordem de [data-model.md](data-model.md#o-que-o-envio-confere-antes-de-mandar)
   (canal desligado → `not_configured`; conta excluída → `account_deleted`; preferência
@@ -243,11 +243,11 @@ a fase 0 nem as outras frentes.
   `attempts`, `timezone`, `devices` (`device_id` e `token`) e `push` (dados curtos), com `to`,
   `payload` e `title` nulos; item de e-mail como hoje, mais `attempts` e as conferências de
   conta excluída e de preferência
-- [ ] T016 [US1] No mesmo arquivo, `public.finish_notification_delivery` recriada (mesma
+- [x] T016 [US1] No mesmo arquivo, `public.finish_notification_delivery` recriada (mesma
   assinatura): `fcm_unregistered` e `fcm_invalid` finais na hora, como `resend_4xx`;
   `fcm_auth`, `fcm_429`, `fcm_5xx` e `timeout` repetem com a espera crescente da spec 005 até
   `failed`; no push, `p_provider_message_id` até 200 caracteres
-- [ ] T017 [P] [US1] Criar `db-tests/142_push_deliveries.test.sql`: cada linha da tabela de
+- [x] T017 [P] [US1] Criar `db-tests/142_push_deliveries.test.sql`: cada linha da tabela de
   envios (canal ligado e desligado, aviso de cliente e de salão, os três tipos e "Horário
   confirmado", cada combinação de `push_enabled`, `email_enabled` e `waitlist_opening`);
   `no_device` ao nascer; cada conferência do `claim` com o seu código, inclusive a
@@ -258,10 +258,10 @@ a fase 0 nem as outras frentes.
   fuso do salão, com a virada do horário de verão (`America/Santiago`) e o fim do dia da
   vaga; cancelamento pelo salão às 22h nasce às 8h e às 7h do mesmo dia nasce na hora, com o
   relógio de teste (`p_now`); `claim` e `finish` recusados para `authenticated`
-- [ ] T018 [P] [US5] Ampliar `db-tests/128_notifications.test.sql` (bloco da M3): o e-mail respeita
+- [x] T018 [P] [US5] Ampliar `db-tests/128_notifications.test.sql` (bloco da M3): o e-mail respeita
   `email_enabled` e o tipo desligado (Q4: o aviso fica na lista); `preference_off` no e-mail;
   `attempts` no item de e-mail; o teto de 80 e-mails por dia não conta push
-- [ ] T019 Validar e fazer o commit de M3 (`feat(db): add the push channel to notification deliveries`;
+- [x] T019 Validar e fazer o commit de M3 (`feat(db): add the push channel to notification deliveries`;
   Refs: US-060, US-064, FR-001 a FR-006, FR-010, FR-028, FR-032, FR-033, FR-035, FR-036)
 
 ### M4 `20261201120300_add_push_account_effects_and_jobs.sql`
