@@ -660,7 +660,7 @@ manda o texto pronto no relatório (T070).
   `apps/cliente/android/app/src/stg/google-services.json` a partir do segredo do Environment
   `staging` (o nome fica no `chaves-e-segredos.md`, T064); sem o segredo, o build segue sem
   push
-- [ ] T070 Texto pronto para o orquestrador aplicar nos arquivos dele (no relatório da frente):
+- [x] T070 Texto pronto para o orquestrador aplicar nos arquivos dele (no relatório da frente):
   `CLAUDE.md` (seção 2, estado; seção 3, `flutter_local_notifications` ao lado do FCM e Sentry
   nas functions; seção 5, a checagem do manifesto e os cenários E30 a E33; seção 12, a
   checagem no `main.yml`); `docs/engineering/WORKFLOW.md` 5.1 (a checagem no build `stg`);

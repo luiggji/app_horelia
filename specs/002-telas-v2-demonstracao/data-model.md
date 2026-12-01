@@ -41,7 +41,7 @@ tempo em UTC com o fuso do salão (`EstablishmentTimeZone`).
 | `Account` | `name`, `phone`, `email`, `photoRef?`, `signInMethods` | a conta nas telas do perfil (CLI-60, CLI-61); o e-mail não muda no app |
 | `AccountDeletionSummary` | `firstName`, `upcomingAppointments` | o que a CLI-64 diz antes da confirmação |
 | `NotificationItem` | `id`, `kind` (confirmado, vaga da lista de espera, lembrete, avaliar, hora de voltar), `title`, `body`, `sentAt`, `read`, `placeSlug?`, `appointmentId?` | CLI-51; os textos vêm prontos do servidor |
-| `NotificationPreferences` | `reminderLead`, `waitlist`, `careReminders`, `marketing`, `push`, `whatsapp`, `email` | CLI-62; confirmações e lembretes não desligam; novidades começam desligadas |
+| `NotificationPreferences` | `reminderLead`, `waitlist`, `careReminders`, `marketing`, `push`, `whatsapp`, `email` | CLI-62; confirmações e lembretes não desligam; novidades começam desligadas. **Nota (spec 006, 01/12/2026):** com as preferências de verdade, `careReminders` ("Hora de voltar"), `marketing` (novidades) e `whatsapp` saem da entidade (research R8 da spec 006) e voltam com as specs deles; ficam `reminderLead`, `waitlist`, `push` e `email` |
 | `FavoriteChange` | `placeId`, `isFavorite` | cada lugar guardado ou tirado; a lista da CLI-50 usa o `PlaceSummary` |
 
 ## Demonstração (só `lib/demo/` e `app/`)
