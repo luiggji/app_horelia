@@ -178,14 +178,22 @@ sessão da nuvem, a partir do `d01d66d`:
 | Frente | Ramo | Escopo | Sessão |
 |---|---|---|---|
 | F1 | `test/005-t142-edge-cases` | testes dos buracos da tabela 4.5 da 005 (T142); só `apps/*/test` | `session_0184huJSw6FKNfXWVbYr74px` |
-| F3 | `docs/005-t136-security-review` | revisão de segurança da cadeia da 005 (T136); só relatório | `session_0184huJTMrmhGThwe28JQGYR` |
+| F7 | `fix/005-negocios-web-hardening` | Negócios na web: regra de segurança da página (CSP) e sessão; achados 1, 4, 5 e 10 da revisão | `session_0184huJReQsjXUES9Z4bv3L7` |
+| F8 | `fix/005-dispatch-notifications-retry` | função de avisos: erro do envio não perde aviso; achados 2, 3 e 9 | `session_0184huJPr3JoAMtqLpKqUXjn` |
 | F6 | `ci/e2e-first-green` | primeira execução verde do `e2e.yml`, com até 5 disparos no ramo dela | `session_0184huJNjVdh22AqNuNk9rPz` |
 
 Entraram na `main` em 01/12/2026: F2 (arquitetura, T143), F4 (rascunho da spec 007,
 `specs/007-favoritos-e-avaliacoes/spec.md`, com 8 escolhas para o dono no fim) e F5 (no
 detalhe do Negócios, a profissional passa a escutar o canal dela; 230 testes no Negócios;
-falta conferir com uma conta de profissional na bancada). Falta integrar a F1; a F3
-entrega relatório, e cada achado vira frente de correção. A
+falta conferir com uma conta de profissional na bancada) e F3 (relatório da revisão de
+segurança da cadeia da 005, T136, em
+`specs/005-agenda-e-agendamento/checklists/revisao-de-seguranca-T136.md`: nenhum
+vazamento entre salões; 10 achados, nenhum pede migration agora). As frentes F7 e F8
+partiram do ramo do relatório: integrar só os commits delas. Achados da revisão ainda sem
+frente: 6 (o app da cliente mantém o canal antigo depois de a sessão cair), 7 (e-mail do
+salão vai para um contato não conferido) e 8 (sem teto de agendamentos por conta entre
+salões; pede migration, fica para antes do beta aberto). A T136 fecha quando F7 e F8
+entrarem. Falta integrar a F1. A
 primeira execução do `e2e.yml` (46744544614, 01/12/2026) parou aos 8 minutos por falta de
 disco na máquina do GitHub, no passo que compila o app e os testes; a F6 corrige. Enquanto o token do CI não for corrigido, cada push roda todas as
 áreas: juntar as integrações num push só.
