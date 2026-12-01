@@ -13,6 +13,8 @@
  *   apps/cliente/web                 splash symbol and favicon of the web preview
  *   apps/cliente/branding            sources of the launcher icon and the blank image of the
  *                                    system splash
+ *   apps/cliente/android/.../res     ic_stat_horelia, the small icon of the notifications
+ *                                    (spec 006): the silhouette of the symbol in one colour
  *
  * After it, in apps/cliente (see its README): flutter_launcher_icons and
  * flutter_native_splash, then this script again with --favicon-only, because
@@ -21,7 +23,7 @@
  * The launcher icon is the symbol on ICON_BACKGROUND. To try another
  * background, change that constant and run everything again.
  *
- * Usage: node tools/design/build_brand.cjs [--favicon-only]
+ * Usage: node tools/design/build_brand.cjs [--favicon-only | --notification-icon-only]
  *
  * Requires the `playwright` package and its Chromium browser (tools/design).
  */
@@ -73,6 +75,11 @@ const ICON_SYMBOL_SHARE = 0.82;
 // A soft shadow lifts the symbol from the background (offset, blur and color;
 // the lengths are shares of the tile).
 const ICON_SHADOW = { dy: 0.012, blur: 0.03, color: 'rgba(40,10,30,.28)' };
+
+// Small icon of the notifications on Android (spec 006): 24 dp, white on
+// transparent (Android reads only its alpha), at each density.
+const NOTIFICATION_ICON_DENSITIES = [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], ['xxxhdpi', 4]];
+const NOTIFICATION_ICON_DIR = 'apps/cliente/android/app/src/main/res';
 
 // Android adaptive icon: the launcher shows the middle 72 of a 108 dp canvas.
 const ADAPTIVE_VISIBLE = 72 / 108;
@@ -142,6 +149,7 @@ function withoutHands(svg) {
 
 async function main() {
   const faviconOnly = process.argv.includes('--favicon-only');
+  const notificationIconOnly = process.argv.includes('--notification-icon-only');
   const symbol = read(SYMBOL);
   const full = framed(symbol);
   const flower = framed(withoutHands(symbol));
@@ -208,6 +216,44 @@ async function main() {
     const side = ((canvas - 2 * margin) * FRAME.size) / drawn.height;
     return [(canvas - side) / 2, (canvas - side) / 2, side];
   };
+  // Small icon of the notifications: the petals and the hands in white;
+  // the light outlines between the petals and the dial stay clear, so the
+  // flower and the clock still read at 24 dp. Android uses only the alpha.
+  for (const [density, scale] of NOTIFICATION_ICON_DENSITIES) {
+    const file = `${NOTIFICATION_ICON_DIR}/drawable-${density}/ic_stat_horelia.png`;
+    await shot(file, full, { width: 24, scale, box: tight(24, 1) });
+    const page = await pageAt(scale);
+    const target = path.join(ROOT, file);
+    const white = await page.evaluate(async (png) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${png}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext('2d');
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      const data = pixels.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const light = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+        // Clear from 0.92 up, solid below 0.84, a soft edge between.
+        const keep = Math.min(1, Math.max(0, (0.92 - light) / 0.08));
+        data[i] = 255;
+        data[i + 1] = 255;
+        data[i + 2] = 255;
+        data[i + 3] = Math.round(data[i + 3] * keep);
+      }
+      context.putImageData(pixels, 0, 0);
+      return canvas.toDataURL('image/png').split(',')[1];
+    }, fs.readFileSync(target).toString('base64'));
+    fs.writeFileSync(target, Buffer.from(white, 'base64'));
+  }
+  if (notificationIconOnly) {
+    await browser.close();
+    return;
+  }
+
   await shot('apps/cliente/web/favicon.png', full, { width: 64, box: tight(64, 1) });
   if (faviconOnly) {
     await browser.close();

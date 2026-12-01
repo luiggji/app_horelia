@@ -1,10 +1,20 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Supabase, maps and push. Debug builds get it from the debug manifest. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Places near the client (spec 004, ADR-0028): only while the app is
          in use; the approximate location is enough. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Notifications of the appointments and the waiting list (spec 006,
+         FR-012): the only new permission the client is asked for. No exact
+         alarm and no reminder scheduled on the phone. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- No advertising id, even if a library of the push service asks for it
+         (FR-012, ADR-0023). -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
 
     <!-- No backup: the session stays on this phone (ADR-0019, ADR-0020). -->
     <application
