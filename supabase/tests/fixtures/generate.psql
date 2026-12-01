@@ -343,14 +343,14 @@ reset role;
 -- ---------------------------------------------------------------------------
 select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
 \o :out/register_push_device.json
-select jsonb_pretty(public.register_push_device('falso-1', 'dev', '0.1.0+1'));
+select jsonb_pretty(public.register_push_device('falso-falso-falso-01', 'dev', '0.1.0+1'));
 \o :out/register_push_device.refusal.invalid_push_token.json
 select jsonb_pretty(pg_temp.refusal($$ select public.register_push_device('', 'dev') $$));
 \o :out/set_notification_preference.json
 select jsonb_pretty(public.set_notification_preference('waitlist_opening', false));
 \o :out/set_notification_preference.refusal.invalid_preference_key.json
 select jsonb_pretty(pg_temp.refusal($$ select public.set_notification_preference('marketing', true) $$));
-select public.register_push_device('falso-2', 'dev', '0.1.0+1') \g /dev/null
+select public.register_push_device('falso-falso-falso-02', 'dev', '0.1.0+1') \g /dev/null
 \o :out/get_account_deletion_summary.json
 select jsonb_pretty(public.get_account_deletion_summary());
 \o

@@ -24,10 +24,11 @@ create table public.push_devices (
   updated_at timestamptz not null default now(),
   last_seen_at timestamptz not null default now(),
   constraint push_devices_token_key unique (token),
-  constraint push_devices_token_length check (char_length(token) between 1 and 4096),
+  -- The format of a Firebase registration code (security review, finding 2).
+  constraint push_devices_token_format check (token ~ '^[A-Za-z0-9_:-]+$' and char_length(token) between 20 and 4096),
   constraint push_devices_platform check (platform = 'android'),
   constraint push_devices_app_flavor check (app_flavor in ('dev', 'stg', 'prod')),
-  constraint push_devices_app_version_length check (char_length(app_version) <= 32)
+  constraint push_devices_app_version_format check (app_version ~ '^[0-9A-Za-z.+-]{1,32}$')
 );
 
 comment on table public.push_devices is
@@ -55,7 +56,9 @@ alter table public.push_devices enable row level security;
 -- same code with the same account keeps its id; the same code with another
 -- account moves to her with a new id, in the same statement. Up to 10
 -- devices per account: the one not seen for longest goes. Never returns the
--- code.
+-- code. A code outside the Firebase format (letters, digits, '_', '-' and
+-- ':', 20 to 4096 characters) is refused; an app version outside
+-- '0.1.0+1'-like text (up to 32 characters) is kept as null.
 create function public.register_push_device(p_token text, p_flavor text, p_app_version text default null)
 returns jsonb
 language plpgsql
@@ -64,11 +67,11 @@ set search_path = ''
 as $$
 declare
   v_uid uuid := private.require_signed_in();
-  v_version text := left(nullif(btrim(p_app_version), ''), 32);
+  v_version text := case when p_app_version ~ '^[0-9A-Za-z.+-]{1,32}$' then p_app_version end;
   v_id uuid;
 begin
   perform private.assert_profile_active(v_uid);
-  if p_token is null or btrim(p_token) = '' or char_length(p_token) > 4096 then
+  if p_token is null or p_token !~ '^[A-Za-z0-9_:-]+$' or char_length(p_token) not between 20 and 4096 then
     raise exception 'invalid_push_token';
   end if;
   if p_flavor is null or p_flavor not in ('dev', 'stg', 'prod') then
