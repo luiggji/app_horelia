@@ -303,7 +303,7 @@ void main() {
         final answer = Completer<Result<void>>();
         when(() => repository.close(apptId, any()))
             .thenAnswer((_) => answer.future);
-        await vm.load();
+        await vm.load(viewer: professional);
         final closing = vm.finish(CloseOutcome.completed);
         signals.add(null);
         await Future<void>.delayed(Duration.zero);
