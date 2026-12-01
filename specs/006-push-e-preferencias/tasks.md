@@ -637,7 +637,7 @@ manda o texto pronto no relatório (T070).
   o `google-services.json` fora do git (no gerenciador de senhas do dono); `FCM_SERVICE_ACCOUNT`,
   `SENTRY_DSN` e `SENTRY_ENVIRONMENT` nos segredos das Edge Functions; o token do CI com "Edge
   Functions: Read-write"; o segredo do arquivo do `stg` só se T003 escolher a saída
-- [ ] T065 [P] Atualizar `supabase/README.md`: ligar e desligar o canal push
+- [x] T065 [P] Atualizar `supabase/README.md`: ligar e desligar o canal push
   (`private.set_notification_channel('push', true|false)`), conferir aparelhos e envios pelo
   SQL Editor sem ler o `token` (as consultas do quickstart, 7.5), e rodar a
   `dispatch-notifications` local com o `.env.local` fora do git
