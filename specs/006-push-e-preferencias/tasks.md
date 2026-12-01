@@ -451,7 +451,7 @@ fase 0.
   abertura), `PushDevicesService` (`register_push_device` e `unregister_push_device` pelo
   `guardSupabase`) e `SystemSettingsService` (o canal `br.com.horelia/settings`); o
   `push.device_id` e o `push.pending_token_delete` no `shared_preferences`
-- [ ] T042 [US3] `FirebasePushRepository` e `DisabledPushRepository` em `cliente/push/data/repositories/`:
+- [x] T042 [US3] `FirebasePushRepository` e `DisabledPushRepository` em `cliente/push/data/repositories/`:
   `permission()`; `requestPermission()` com uma chamada em andamento por vez; `syncDevice()`
   (com conta e permissão: código → `register_push_device` → guarda o `device_id`; sem
   permissão: `unregister_push_device` e apaga o `device_id`; código trocado pelo Firebase:
