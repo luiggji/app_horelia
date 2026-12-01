@@ -318,7 +318,7 @@ o teste de contrato espera a frente A.
 
 **Mexe só em**: `supabase/functions/` (inclusive `deno.json` e `deno.lock`).
 
-- [ ] T025 [US6] **Espera T062** (ADR-0034 integrado ou no mesmo lote). Somar `@sentry/deno` ao
+- [x] T025 [US6] **Espera T062** (ADR-0034 integrado ou no mesmo lote). Somar `@sentry/deno` ao
   `fn/deno.json` (versão exata, a estável mais nova que roda no Deno 2 do CI) e ao
   `fn/deno.lock`; `deno check --frozen */index.ts` verde (`build(deps): add sentry to the edge functions`;
   Refs: ADR-0034)
