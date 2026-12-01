@@ -35,8 +35,8 @@ values ('14200000-0000-4000-8000-0000000000e1', '142a0000-0000-4000-8000-0000000
 
 -- Maria has two phones; Joana has none.
 select tests.act_as('14200000-0000-4000-8000-000000000002');
-select public.register_push_device('codigo-falso-142-a', 'stg');
-select public.register_push_device('codigo-falso-142-b', 'stg');
+select public.register_push_device('codigo-falso-000000-142-a', 'stg');
+select public.register_push_device('codigo-falso-000000-142-b', 'stg');
 select tests.act_as_postgres();
 
 -- A notice delivered now, and what it gave to the outside channels.
@@ -150,7 +150,7 @@ select results_eq(
 );
 select is(
   (select array_agg(d ->> 'token' order by d ->> 'token') from c1, jsonb_array_elements(item -> 'devices') as d),
-  array['codigo-falso-142-a', 'codigo-falso-142-b'],
+  array['codigo-falso-000000-142-a', 'codigo-falso-000000-142-b'],
   'with every device of the account'
 );
 select is(
