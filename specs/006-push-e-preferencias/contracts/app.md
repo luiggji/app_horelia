@@ -51,7 +51,7 @@ e do build sem as chaves do Firebase (FR-011, FR-018).
 
 | Caso de uso | Regra |
 |---|---|
-| `ShouldOfferNotifications(moment)` | decide se a CLI-06 aparece no cadastro ou no "Horário marcado": Android 13+, Firebase no build, canal push ligado, permissão `notAsked`, e o estado da oferta (Q2: no cadastro se `never`; no "Horário marcado" se `never` ou `laterAtSignUp`; com a P1 do plano em A, também logo depois de entrar, se `never`) |
+| `ShouldOfferNotifications(moment)` | decide se a CLI-06 aparece no cadastro (`signUp`), logo depois de entrar numa conta antiga (`signIn`, P1) ou no "Horário marcado" (`booked`): Android 13+, Firebase no build, canal push ligado, permissão `notAsked`, fluxo de entrada sem tela embaixo (em `signUp` e `signIn`), e o estado da oferta (Q2 e P1: em `signUp` e `signIn` se `never`; em `booked` se `never` ou `laterAtSignUp`). "Agora não" em `signUp` ou `signIn` grava `laterAtSignUp`; em `booked`, `laterTwice` (research R9) |
 | `SignOutAndForgetDevice` | o "Sair da conta" do perfil passa a chamar este caso de uso em vez do `AuthRepository` direto |
 | `GetActiveChannels` | os canais por onde ela recebe de verdade (FR-037): lista do app sempre; push se ligado pela Horélia, `push` nas preferências e permissão dada neste celular; e-mail se ligado pela Horélia e `email` nas preferências |
 
@@ -83,9 +83,11 @@ apaga os aparelhos na exclusão.
 4. mostra com `flutter_local_notifications`:
    - categoria "Seus horários" (lembrete e cancelamento) ou "Vagas da lista de espera"
      (FR-009), importância alta;
-   - identidade da notificação = um número tirado do id do aviso (repetição troca, não
-     soma); a "etiqueta" depende da pergunta P2 do plano;
-   - `timeoutAfter` conforme a pergunta P3 do plano;
+   - identidade da notificação (`tag` e `id`) tirada do `appointment_id` nos avisos de
+     horário e do `notification_id` na vaga: a repetição troca, não soma, e o cancelamento
+     toma o lugar do lembrete do mesmo horário (P2, research R18);
+   - `timeoutAfter` = o tempo até o `expires_at`: a notificação some sozinha quando o
+     horário começa (a de vaga, no fim do dia dela) (P3, research R18);
    - ícone pequeno da marca em uma cor (gerado por `tools/design/build_brand.cjs`) e a cor
      de destaque do token `raspberry`;
    - visibilidade privada: segue o ajuste do Android de esconder conteúdo na tela bloqueada;
@@ -116,7 +118,7 @@ sinal da spec 005 (FR-007).
 
 | Tela | Muda |
 |---|---|
-| CLI-06 (permissão) | "Ativar notificações" chama `requestPermission`; trava a tela até a resposta (regra 13); "Agora não" grava `laterAtSignUp`; aparece só quando `ShouldOfferNotifications` diz sim |
+| CLI-06 (permissão) | "Ativar notificações" chama `requestPermission`; trava a tela até a resposta (regra 13); "Agora não" grava `laterAtSignUp`; aparece só quando `ShouldOfferNotifications` diz sim: no fim do fluxo de entrada de uma conta nova e, com a P1, no fim do fluxo de entrada de uma conta antiga (os dois só quando o fluxo foi aberto sem tela embaixo) |
 | CLI-35 ("Horário marcado") | a oferta das notificações segue `ShouldOfferNotifications`, com o mesmo componente |
 | CLI-62 (preferências) | chaves de verdade: "Vagas da lista de espera", "Notificação do app" (só se suportado), "E-mail" (só se ligado pela Horélia); cada chave salva sozinha, travada enquanto salva, volta e mostra o aviso se falhar (FR-034); aviso "As notificações estão desligadas no celular" com "Abrir ajustes" quando a permissão é `denied`; ao voltar ao primeiro plano, relê a permissão (FR-016); somem WhatsApp, "Hora de voltar" e "Novidades e ofertas" (Q5) |
 | CLI-36, CLI-46 | o texto dos canais vem de `GetActiveChannels` (FR-037) |
@@ -168,7 +170,7 @@ botão "Abrir ajustes" e as frases de canais da CLI-36 e da CLI-46 por combinaç
 
 | Evento | Propriedades |
 |---|---|
-| `notification_permission_answered` | `moment`: `sign_up`, `booked`; `answer`: `granted`, `denied`, `later` |
+| `notification_permission_answered` | `moment`: `sign_up`, `sign_in`, `booked`; `answer`: `granted`, `denied`, `later` |
 | `push_opened` | `kind` |
 | `push_preference_changed` | `key`, `value` |
 
@@ -178,7 +180,7 @@ Sem id do aviso, do aparelho, do salão ou da conta nas propriedades.
 
 | Nível | O que prova |
 |---|---|
-| unitário | `ShouldOfferNotifications` (cada linha da Q2, Android 12, permissão já dada, iPhone), `SignOutAndForgetDevice` (ordem dos passos, sem internet, pendência), `GetActiveChannels`, mapeador da mensagem, texto curto (hoje, amanhã, dia da semana, virada da meia-noite, outro fuso no celular, horário de verão), descarte por conta e por prazo |
+| unitário | `ShouldOfferNotifications` (cada linha da Q2 e da P1, fluxo aberto sobre outra tela, Android 12, permissão já dada, iPhone), `SignOutAndForgetDevice` (ordem dos passos, sem internet, pendência), `GetActiveChannels`, mapeador da mensagem, texto curto (hoje, amanhã, dia da semana, virada da meia-noite, outro fuso no celular, horário de verão), descarte por conta e por prazo, identidade na bandeja (cancelamento troca o lembrete do mesmo horário; vaga com a do aviso) e `timeoutAfter` até o `expires_at` |
 | ViewModel | CLI-06 (pedido único, travado, resposta), CLI-62 (cada chave: salvando, sucesso, falha volta; permissão negada; volta dos ajustes), CLI-35 com e sem oferta |
 | widget | CLI-62 com e sem push, com e sem e-mail, permissão negada, carregando, erro, convidada, fonte 2,0 e leitor de tela; CLI-06 travada; CLI-64 com aparelhos |
 | E2E (Patrol) | permissão no cadastro e no "Horário marcado"; toque em notificação com o app fechado (lembrete e vaga); sair da conta e outra conta no mesmo emulador ([quickstart.md](../quickstart.md#6-ponta-a-ponta)) |

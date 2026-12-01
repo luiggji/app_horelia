@@ -1,7 +1,9 @@
 # Research: push no Android e preferências
 
 Decisões técnicas do plano da spec 006, cada uma com o porquê e as alternativas. As de
-produto que sobraram estão no [plan.md](plan.md#perguntas-para-o-dono) (P1 a P4).
+produto que sobraram (P1 a P4) foram respondidas pelo dono em 01/12/2026, todas na opção A
+([plan.md](plan.md#respostas-do-dono-01122026)); as que mudam uma decisão técnica estão em R9
+(P1) e R18 (P2 e P3).
 
 ## R1. Firebase ligado pelo Dart, sem o arquivo `google-services.json` no build
 
@@ -162,6 +164,14 @@ servidor faria o segundo celular herdar um "Agora não" que nunca foi dito ali. 
 Android" não precisa ser descoberto pelo sistema: o app só pede uma vez por oferta e grava
 `deniedBySystem` quando a resposta é não.
 
+**Momentos (Q2 e P1).** `signUp` (fluxo de entrada de uma conta nova), `signIn` (logo depois
+de entrar pelo Entrar numa conta que já existe) e `booked` (CLI-35). Em `signUp` e `signIn`,
+a oferta aparece se o estado é `never`; em `booked`, se é `never` ou `laterAtSignUp`. "Agora
+não" em `signUp` ou `signIn` grava `laterAtSignUp`; em `booked`, `laterTwice`. Um celular novo
+começa sem estado para a conta (`never`), por isso a P1 cabe sem estado novo. O fluxo de
+entrada aberto sobre outra tela (regra 16) não mostra a oferta, como já não mostra as telas de
+permissão da conta criada no meio do caminho (`entry_flow.dart`).
+
 ## R10. Toque na notificação: rotas tipadas com a origem
 
 **Decisão.** O toque vira uma rota tipada com `from=push`. A saída sem tela embaixo vai para
@@ -255,6 +265,24 @@ final sem aviso numa atualização; a checagem pega isso no CI.
 | E2E | Patrol, cenários E30 a E33 | [quickstart.md](quickstart.md#6-ponta-a-ponta) |
 | aparelho | roteiro do dono | [quickstart.md](quickstart.md#5-no-celular-android) |
 
+## R18. A bandeja do Android: cancelamento no lugar do lembrete e notificação que vence (P2 e P3)
+
+**Decisão.** A identidade da notificação no `flutter_local_notifications` (o par `tag` e
+`id`) sai do `appointment_id` nos avisos de horário (lembrete e cancelamento) e do
+`notification_id` na vaga. Assim, o cancelamento de um horário troca o lembrete dele na
+bandeja (P2), e a repetição de um mesmo aviso troca a primeira, sem somar (R7). Toda
+notificação é mostrada com `timeoutAfter` igual ao tempo até o `expires_at` (o início do
+horário; para a vaga, o fim do dia dela no fuso do salão), e o Android a tira sozinho, mesmo
+sem internet (P3). O `collapse_key` no Firebase continua sendo o id do aviso.
+
+**Por quê.** As duas respostas do dono são só da bandeja de cada celular: nada muda no banco
+nem na função. O `timeoutAfter` é do próprio Android (a partir do 8, o `minSdk` atual) e não
+precisa de alarme exato nem de tarefa agendada no celular (FR-012).
+
+**Alternativas.** Apagar o lembrete com `cancel(id)` ao receber o cancelamento: o mesmo
+efeito com duas chamadas e uma corrida quando os dois chegam juntos. Tarefa agendada no
+celular para tirar a notificação vencida: precisaria de alarme, contra o FR-012.
+
 ## Casos de borda de fluxo (WORKFLOW 4.5), por ação
 
 "sim" = tem teste; "n/a" = não se aplica (motivo na nota).
@@ -290,7 +318,7 @@ dependência nova para o envio (API HTTP v1 com WebCrypto, R7) nem para abrir os
 
 ## Rascunho do ADR-0033: Push no Android pelo Firebase, mostrado pelo app
 
-- Status: proposto (vira aceito com o plano aprovado)
+- Status: aceito (plano aprovado pelo dono em 01/12/2026); escrito na implementação
 - Origem: plano da spec 006; atualiza o ADR-0023 (projeto do Firebase e flavors)
 
 **Contexto.** O lembrete só protege contra a falta se chegar com o app fechado (REA L2). No
@@ -321,7 +349,7 @@ CI vigia as permissões do manifesto final.
 
 ## Rascunho do ADR-0034: Sentry nas Edge Functions
 
-- Status: proposto (vira aceito com o plano aprovado)
+- Status: aceito (plano aprovado pelo dono em 01/12/2026); escrito na implementação
 - Origem: decisão do dono de 26/11/2026 (`decisions.md`, 6.2 "Sentry nas funções do
   servidor"); plano da spec 006, R12
 
