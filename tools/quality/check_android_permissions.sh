@@ -37,6 +37,10 @@ allowed=(
   # Normal permissions firebase_messaging adds to receive a message.
   android.permission.WAKE_LOCK
   com.google.android.c2dm.permission.RECEIVE
+  # Declared by androidx.biometric through flutter_secure_storage (session
+  # storage). Normal-level, no prompt; the app does not use biometrics.
+  android.permission.USE_BIOMETRIC
+  android.permission.USE_FINGERPRINT
 )
 
 manifest="${1:-}"

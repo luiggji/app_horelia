@@ -41,7 +41,7 @@ expect() {
 }
 
 expect "manifesto permitido passa" 0 "$fixtures/android_manifest_ok.xml" \
-  "Permissões do Android em ordem (8)"
+  "Permissões do Android em ordem (10)"
 
 expect "AD_ID e alarme exato falham" 1 "$fixtures/android_manifest_bad.xml" \
   "com.google.android.gms.permission.AD_ID" \
