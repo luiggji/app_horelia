@@ -213,7 +213,7 @@ void main() {
 
   for (final (state, route) in [
     (const SignInState.success(needsProfile: true), 'sign-up'),
-    (const SignInState.success(needsProfile: false), 'home'),
+    (const SignInState.success(needsProfile: false), 'notifications'),
     (const SignInState.guest(), 'home'),
   ]) {
     testWidgets('$state goes to $route', (tester) async {

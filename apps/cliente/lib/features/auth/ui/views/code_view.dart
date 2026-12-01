@@ -52,7 +52,7 @@ class _CodeContentState extends State<CodeContent> {
       case CodeSuccess(needsProfile: true):
         const SignUpRoute().pushReplacement(context);
       case CodeSuccess(needsProfile: false):
-        goAfterEntry(context);
+        goAfterSignIn(context);
       default:
     }
   }

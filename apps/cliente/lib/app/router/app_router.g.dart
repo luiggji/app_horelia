@@ -180,6 +180,13 @@ RouteBase get $permissionRoute => GoRouteData.$route(
 mixin $PermissionRoute on GoRouteData {
   static PermissionRoute _fromState(GoRouterState state) => PermissionRoute(
     kind: _$PermissionKindEnumMap._$fromName(state.pathParameters['kind']!)!,
+    moment:
+        _$convertMapValue(
+          'moment',
+          state.uri.queryParameters,
+          _$OfferMomentEnumMap._$fromName,
+        ) ??
+        OfferMoment.signUp,
   );
 
   PermissionRoute get _self => this as PermissionRoute;
@@ -187,6 +194,10 @@ mixin $PermissionRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/permissions/${Uri.encodeComponent(_$PermissionKindEnumMap[_self.kind]!)}',
+    queryParams: {
+      if (_self.moment != OfferMoment.signUp)
+        'moment': _$OfferMomentEnumMap[_self.moment],
+    },
   );
 
   @override
@@ -207,6 +218,21 @@ const _$PermissionKindEnumMap = {
   PermissionKind.location: 'location',
   PermissionKind.notifications: 'notifications',
 };
+
+const _$OfferMomentEnumMap = {
+  OfferMoment.signUp: 'sign-up',
+  OfferMoment.signIn: 'sign-in',
+  OfferMoment.booked: 'booked',
+};
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
+}
 
 extension<T extends Enum> on Map<T, String> {
   T? _$fromName(String? value) =>
@@ -327,15 +353,6 @@ const _$PlaceTabEnumMap = {
   PlaceTab.reviews: 'reviews',
   PlaceTab.about: 'about',
 };
-
-T? _$convertMapValue<T>(
-  String key,
-  Map<String, String> map,
-  T? Function(String) converter,
-) {
-  final value = map[key];
-  return value == null ? null : converter(value);
-}
 
 RouteBase get $serviceRoute => GoRouteData.$route(
   path: '/places/:slug/services/:serviceId',

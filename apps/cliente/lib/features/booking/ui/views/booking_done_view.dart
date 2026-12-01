@@ -17,6 +17,7 @@ import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart'
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
 import 'package:horelia_cliente/features/permissions/ui/widgets/notifications_ask.dart';
+import 'package:horelia_cliente/features/push/domain/entities/notification_offer.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -39,14 +40,15 @@ class BookingDoneView extends StatelessWidget {
           return viewModel;
         },
       ),
-      // A new account skipped the permission screens: notifications are
-      // asked here, once.
+      // The offer of notifications, when it should show here (spec 006,
+      // FR-013): she never answered it, or said "Agora não" once.
       BlocProvider(
         create: (_) {
           final viewModel = getIt<PermissionViewModel>(
             param1: PermissionKind.notifications,
+            param2: OfferMoment.booked,
           );
-          unawaited(viewModel.offerOnce());
+          unawaited(viewModel.check());
           return viewModel;
         },
       ),

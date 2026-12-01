@@ -1,10 +1,12 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_state.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
 import 'package:horelia_cliente/features/permissions/ui/views/permission_view.dart';
+import 'package:horelia_cliente/features/push/domain/entities/notification_offer.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -17,16 +19,21 @@ class _MockPermissionViewModel extends MockCubit<PermissionState>
 void main() {
   late _MockPermissionViewModel viewModel;
   PermissionKind? asked;
+  OfferMoment? askedMoment;
 
   setUp(() {
     viewModel = _MockPermissionViewModel();
     when(() => viewModel.state).thenReturn(const PermissionState.initial());
     when(() => viewModel.allow()).thenAnswer((_) async {});
-    getIt.registerFactoryParam<PermissionViewModel, PermissionKind, void>((
-      kind,
-      _,
-    ) {
+    when(() => viewModel.check(entryHasCaller: any(named: 'entryHasCaller')))
+        .thenAnswer((_) async {});
+    getIt.registerFactoryParam<
+      PermissionViewModel,
+      PermissionKind,
+      OfferMoment?
+    >((kind, moment) {
       asked = kind;
+      askedMoment = moment;
       return viewModel;
     });
   });
@@ -96,4 +103,70 @@ void main() {
       expect(router.uri.path, next);
     });
   }
+
+  testWidgets('asks whether to offer, alone in the entry flow', (tester) async {
+    await tester.pumpRouted(
+      const PermissionView(kind: PermissionKind.notifications),
+    );
+
+    verify(() => viewModel.check()).called(1);
+    expect(askedMoment, OfferMoment.signUp);
+  });
+
+  testWidgets('while it finds out, only the background shows', (tester) async {
+    when(() => viewModel.state).thenReturn(const PermissionState.checking());
+    await tester.pumpRouted(
+      const PermissionView(kind: PermissionKind.notifications),
+    );
+
+    expect(find.text(l10n.notificationsTitle), findsNothing);
+    expect(find.text(l10n.notificationsAllow), findsNothing);
+  });
+
+  testWidgets('right after signing in, no steps (P1)', (tester) async {
+    await tester.pumpRouted(
+      const PermissionView(
+        kind: PermissionKind.notifications,
+        moment: OfferMoment.signIn,
+      ),
+    );
+
+    expect(askedMoment, OfferMoment.signIn);
+    expect(find.text(l10n.notificationsTitle), findsOneWidget);
+    expect(find.byType(HStepDots), findsNothing);
+  });
+
+  testWidgets('while the phone asks, the screen stays (FR-017)', (
+    tester,
+  ) async {
+    when(() => viewModel.state).thenReturn(const PermissionState.loading());
+    await tester.pumpRouted(
+      const PermissionView(kind: PermissionKind.notifications),
+    );
+
+    final scope = tester.widget<PopScope>(
+      find.byWidgetPredicate((widget) => widget is PopScope),
+    );
+    expect(scope.canPop, isFalse);
+    await tester.tap(find.text(l10n.notificationsAllow), warnIfMissed: false);
+    verifyNever(() => viewModel.allow());
+  });
+
+  testWidgets('works with text at 2.0 and a screen reader', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    await tester.pumpRouted(
+      const PermissionView(kind: PermissionKind.notifications),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.bySemanticsLabel(l10n.notificationsIllustration),
+      findsOneWidget,
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    semantics.dispose();
+  });
 }

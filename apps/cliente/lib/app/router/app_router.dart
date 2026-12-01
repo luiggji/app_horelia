@@ -42,6 +42,7 @@ import 'package:horelia_cliente/features/profile/ui/views/delete_account_view.da
 import 'package:horelia_cliente/features/profile/ui/views/privacy_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_topic_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_view.dart';
+import 'package:horelia_cliente/features/push/domain/entities/notification_offer.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -70,7 +71,12 @@ const String _nowhere = '/endereco-desconhecido';
 /// kind of permission, the topic of the profile) with something else there.
 /// The generated routes would break on it instead of showing a page.
 bool _hasUnknownChoice(Uri uri) => switch (uri.pathSegments) {
-  ['permissions', final kind] => !_$PermissionKindEnumMap.containsValue(kind),
+  ['permissions', final kind] =>
+    !_$PermissionKindEnumMap.containsValue(kind) ||
+        switch (uri.queryParameters['moment']) {
+          null => false,
+          final moment => !_$OfferMomentEnumMap.containsValue(moment),
+        },
   ['profile', 'topics', final topic] => !_$ProfileTopicEnumMap.containsValue(
     topic,
   ),
@@ -166,17 +172,21 @@ class SignUpRoute extends GoRouteData with $SignUpRoute {
 }
 
 /// `/permissions/location` and `/permissions/notifications` (CLI-06).
+/// [moment] says where the offer of notifications comes from: the sign-up
+/// (`/permissions/notifications`) or right after signing in to an account
+/// that already exists (`?moment=signIn`, spec 006, P1).
 @TypedGoRoute<PermissionRoute>(path: '/permissions/:kind')
 class PermissionRoute extends GoRouteData with $PermissionRoute {
-  const PermissionRoute({required this.kind});
+  const PermissionRoute({required this.kind, this.moment = OfferMoment.signUp});
 
   final PermissionKind kind;
+  final OfferMoment moment;
 
   /// Keyed by [kind], so going from location to notifications starts a new
   /// screen instead of reusing the answered one.
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      PermissionView(key: ValueKey(kind), kind: kind);
+      PermissionView(key: ValueKey(kind), kind: kind, moment: moment);
 }
 
 /// Buscar (CLI-14), over the tabs: `/discover/search?q=`.

@@ -16,6 +16,7 @@ import 'package:horelia_cliente/features/booking/ui/views/waitlist_view.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_state.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
+import 'package:horelia_cliente/features/push/domain/entities/notification_offer.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -50,6 +51,7 @@ void main() {
     late _Detail viewModel;
     late _Permission permission;
     late PermissionKind? askedKind;
+    late OfferMoment? askedMoment;
     final booked = appointmentAt(november(13, 15), id: 'novo');
 
     void show(AppointmentDetailState state) =>
@@ -59,23 +61,27 @@ void main() {
       viewModel = _Detail();
       permission = _Permission();
       askedKind = null;
+      askedMoment = null;
       show(AppointmentDetailState.success(appointment: booked));
       when(() => viewModel.load()).thenAnswer((_) async {});
       when(() => viewModel.addToCalendar(any()))
           .thenAnswer((_) async => CalendarAdd.opened);
       // She answered the notifications before: nothing is asked.
       when(() => permission.state).thenReturn(const PermissionState.success());
-      when(() => permission.offerOnce()).thenAnswer((_) async {});
+      when(() => permission.check(entryHasCaller: any(named: 'entryHasCaller')))
+          .thenAnswer((_) async {});
       when(() => permission.allow()).thenAnswer((_) async {});
       getIt
         ..registerFactoryParam<AppointmentDetailViewModel, String, void>(
           (_, _) => viewModel,
         )
-        ..registerFactoryParam<PermissionViewModel, PermissionKind, void>((
-          kind,
-          _,
-        ) {
+        ..registerFactoryParam<
+          PermissionViewModel,
+          PermissionKind,
+          OfferMoment?
+        >((kind, moment) {
           askedKind = kind;
+          askedMoment = moment;
           return permission;
         });
     });
@@ -217,8 +223,9 @@ void main() {
       when(() => permission.state).thenReturn(const PermissionState.initial());
       await open(tester);
 
-      verify(() => permission.offerOnce()).called(1);
+      verify(() => permission.check()).called(1);
       expect(askedKind, PermissionKind.notifications);
+      expect(askedMoment, OfferMoment.booked);
       expect(find.text(l10n.bookingDoneTitle), findsOneWidget);
       expect(find.text(l10n.notificationsTitle), findsOneWidget);
       expect(find.byType(HNotificationsIllustration), findsOneWidget);

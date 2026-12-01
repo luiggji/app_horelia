@@ -530,7 +530,7 @@ fase 0.
   `cliente-test/push/should_offer_notifications_test.dart`: cada linha da Q2 e da P1, fluxo
   aberto sobre outra tela, Android 12, permissão já dada (por outra conta), iPhone e web,
   canal desligado, build sem Firebase, `deniedBySystem` nunca oferece de novo
-- [ ] T050 [US2] CLI-06 em `cliente/permissions/` (`permission_view.dart`,
+- [x] T050 [US2] CLI-06 em `cliente/permissions/` (`permission_view.dart`,
   `permission_view_model.dart`, `notifications_ask.dart`): "Ativar notificações" chama
   `requestPermission`, trava a tela até a resposta (`PopScope`, botão desligado) e faz um
   pedido só; "Agora não" grava o estado sem chamar o sistema (FR-014); negado → `deniedBySystem`;
@@ -541,7 +541,7 @@ fase 0.
   `sign_in`, `answer`). `bloc_test` em todos os estados e widget tests: voltar durante, toque
   duplo, controles, falha do registro (a permissão fica, nota ¹ da tabela 4.5), fonte 2,0,
   leitor de tela, área de toque 48
-- [ ] T051 [US2] CLI-35 em `cliente/booking/ui/views/booking_done_view.dart` (e o ViewModel dele):
+- [x] T051 [US2] CLI-35 em `cliente/booking/ui/views/booking_done_view.dart` (e o ViewModel dele):
   a oferta segue `ShouldOfferNotifications(booked)`, com o mesmo componente da CLI-06; evento
   com `moment` `booked`. Widget tests com e sem oferta, depois de "Agora não" no cadastro e
   depois de negar no Android

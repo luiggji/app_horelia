@@ -9,6 +9,7 @@ import 'package:horelia_cliente/features/permissions/domain/entities/permission_
 import 'package:horelia_cliente/features/permissions/domain/repositories/location_repository.dart';
 import 'package:horelia_cliente/features/permissions/domain/repositories/permissions_repository.dart';
 import 'package:horelia_cliente/features/permissions/ui/view_models/permission_view_model.dart';
+import 'package:horelia_cliente/features/push/domain/entities/notification_offer.dart';
 
 /// Registers the permissions feature.
 void registerPermissionsFeature(GetIt getIt) {
@@ -36,7 +37,14 @@ void registerPermissionsFeature(GetIt getIt) {
           ? getIt<DeviceLocationRepository>()
           : const UnknownLocationRepository(),
     )
-    ..registerFactoryParam<PermissionViewModel, PermissionKind, void>(
-      (kind, _) => PermissionViewModel(getIt(), kind: kind),
+    ..registerFactoryParam<PermissionViewModel, PermissionKind, OfferMoment?>(
+      (kind, moment) => PermissionViewModel(
+        getIt(),
+        kind: kind,
+        moment: moment ?? OfferMoment.signUp,
+        shouldOffer: getIt(),
+        answer: getIt(),
+        analytics: getIt(),
+      ),
     );
 }

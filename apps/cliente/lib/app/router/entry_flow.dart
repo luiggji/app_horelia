@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
+import 'package:horelia_cliente/features/permissions/domain/entities/permission_kind.dart';
+import 'package:horelia_cliente/features/push/domain/entities/notification_offer.dart';
 
 /// How the entry flow (the entry screen, its e-mail step, the code, the
 /// sign-up and the permissions) moves on and ends, for whoever opened it.
@@ -45,6 +47,19 @@ void goToEntryStep(BuildContext context, String location) =>
     entryHasCaller(context)
     ? context.pushReplacement(location)
     : context.go(location);
+
+/// Ends the entry flow of an account that already exists: with nothing under
+/// the flow, through the offer of notifications, which shows only when it
+/// should (spec 006, P1); over another screen, straight back to it.
+void goAfterSignIn(BuildContext context) => entryHasCaller(context)
+    ? goAfterEntry(context)
+    : goToEntryStep(
+        context,
+        const PermissionRoute(
+          kind: PermissionKind.notifications,
+          moment: OfferMoment.signIn,
+        ).location,
+      );
 
 /// Ends the entry flow: back to the screen that opened it, Início when the
 /// app itself did.
