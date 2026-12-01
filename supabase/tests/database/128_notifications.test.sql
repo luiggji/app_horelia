@@ -3,7 +3,7 @@
 -- and the functions (M6) add their cases below.
 begin;
 
-select plan(45);
+select plan(53);
 
 select tests.create_user('dona@avisos.test', 'Dona Avisos', '12800000-0000-4000-8000-000000000001');
 select tests.create_client('maria@avisos.test', 'Maria Avisos', '+5543990000031', '12800000-0000-4000-8000-000000000002');
@@ -320,6 +320,80 @@ select throws_ok(
   'only the service role claims'
 );
 select tests.act_as_postgres();
+
+-- ---------------------------------------------------------------------------
+-- Spec 006, M3: the e-mail respects the preferences of the client (Q4), the
+-- claim checks them again, hands over the attempts, and the daily cap of
+-- the e-mail never counts push.
+-- ---------------------------------------------------------------------------
+update private.notification_channels set daily_cap = 80 where channel = 'email';
+create function pg_temp.notice128(p_kind public.notification_kind, p_label text) returns uuid language sql as $$
+  select private.notify(p_kind, '128a0000-0000-4000-8000-00000000000a', '12800000-0000-4000-8000-000000000002', null, null,
+    now(), jsonb_build_object('establishment_name', 'Studio Bela Flor', 'local_date', current_date + 1, 'period_label', 'manhã',
+      'starts_at', now() + interval '1 day'), 'spec006:128:' || p_label, now()) $$;
+create function pg_temp.email128(p_notification uuid) returns text language sql as $$
+  select coalesce((select d.status::text || coalesce(':' || d.last_error_code, '') from public.notification_deliveries d
+    where d.notification_id = p_notification and d.channel = 'email'), 'none') $$;
+create function pg_temp.claim128(p_notification uuid) returns jsonb language plpgsql as $$
+  begin
+    update public.notification_deliveries set status = 'skipped', last_error_code = 'test_parked'
+    where status = 'queued' and notification_id <> p_notification;
+    return private.claim_notification_deliveries_at(50, now());
+  end $$;
+create temp table e128 (label text primary key, nid uuid) on commit drop;
+
+select tests.act_as('12800000-0000-4000-8000-000000000002');
+select public.set_notification_preference('email', false);
+select tests.act_as_postgres();
+insert into e128 select 'off', pg_temp.notice128('appointment_confirmed', 'off');
+select is(pg_temp.email128((select nid from e128 where label = 'off')), 'none', 'her e-mail off: no e-mail is born');
+select results_eq(
+  $$ select status::text, title from public.notifications where id = (select nid from e128 where label = 'off') $$,
+  $$ values ('delivered', 'Horário confirmado') $$,
+  'and the notice is still in the list of the app'
+);
+select tests.act_as('12800000-0000-4000-8000-000000000002');
+select public.set_notification_preference('email', true);
+select public.set_notification_preference('waitlist_opening', false);
+select tests.act_as_postgres();
+insert into e128 select 'type', pg_temp.notice128('waitlist_opening', 'type');
+select is(pg_temp.email128((select nid from e128 where label = 'type')), 'none', 'the type of the opening off: no e-mail');
+select is((select status::text from public.notifications where id = (select nid from e128 where label = 'type')), 'delivered',
+  'and the opening is still in the list of the app (Q4)');
+select tests.act_as('12800000-0000-4000-8000-000000000002');
+select public.set_notification_preference('waitlist_opening', true);
+select tests.act_as_postgres();
+
+insert into e128 select 'later', pg_temp.notice128('appointment_confirmed', 'later');
+select is(pg_temp.email128((select nid from e128 where label = 'later')), 'queued', 'with her e-mail on, the e-mail is born');
+select tests.act_as('12800000-0000-4000-8000-000000000002');
+select public.set_notification_preference('email', false);
+select tests.act_as_postgres();
+select pg_temp.claim128((select nid from e128 where label = 'later'));
+select tests.act_as('12800000-0000-4000-8000-000000000002');
+select public.set_notification_preference('email', true);
+select tests.act_as_postgres();
+select is(pg_temp.email128((select nid from e128 where label = 'later')), 'skipped:preference_off',
+  'her e-mail switched off before the claim: preference_off');
+
+-- Two pushes already sent today, and an e-mail cap of 1.
+update private.notification_channels set daily_cap = 1 where channel = 'email';
+update public.notification_deliveries set status = 'skipped' where channel = 'email' and status in ('sending', 'sent');
+insert into public.notification_deliveries (notification_id, establishment_id, channel, status, sent_at)
+select n.id, n.establishment_id, 'push', 'sent', now() from public.notifications n
+where n.status = 'delivered' and n.audience = 'client'
+  and not exists (select 1 from public.notification_deliveries d where d.notification_id = n.id and d.channel = 'push')
+limit 2;
+insert into e128 select 'cap', pg_temp.notice128('appointment_confirmed', 'cap');
+create temp table c128 on commit drop as
+select x as item from jsonb_array_elements(pg_temp.claim128((select nid from e128 where label = 'cap'))) as x;
+select is((select count(*)::int from c128 where item ->> 'channel' = 'email'), 1,
+  'the pushes sent today do not count in the daily cap of the e-mail');
+select results_eq(
+  $$ select (item ->> 'attempts')::int, item ->> 'to', item ? 'devices' from c128 where item ->> 'channel' = 'email' $$,
+  $$ values (0, 'maria@avisos.test', false) $$,
+  'the e-mail item carries the attempts, the address read at the moment, and no devices'
+);
 
 select * from finish();
 rollback;
