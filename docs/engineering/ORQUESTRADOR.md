@@ -171,8 +171,24 @@ conferido: o `e2e.yml`, que nunca rodou, e nada em aparelho de verdade.
 
 ## 5a. Frentes em andamento
 
-Nenhuma frente aberta em 01/12/2026. Ao abrir uma, ponha uma linha aqui (frente, sessão,
-escopo, ordem de integração) e tire no mesmo commit em que ela entrar na `main`.
+Ao abrir uma frente, ponha uma linha aqui (frente, sessão, escopo, ordem de integração) e
+tire no mesmo commit em que ela entrar na `main`. Abertas em 01/12/2026, cada uma numa
+sessão da nuvem, a partir do `d01d66d`:
+
+| Frente | Ramo | Escopo | Sessão |
+|---|---|---|---|
+| F1 | `test/005-t142-edge-cases` | testes dos buracos da tabela 4.5 da 005 (T142); só `apps/*/test` | `session_0184huJSw6FKNfXWVbYr74px` |
+| F2 | `docs/005-t143-architecture` | arquitetura, seções 2, 4.1 e 4.5 (T143) | `session_0184huJRsC4sWwr617YickAC` |
+| F3 | `docs/005-t136-security-review` | revisão de segurança da cadeia da 005 (T136); só relatório | `session_0184huJTMrmhGThwe28JQGYR` |
+| F4 | `docs/007-spec-favoritos-avaliacoes` | rascunho da spec 007 (favoritos e avaliações) | `session_0184huJT3LYmFmcWWr8SkVWQ` |
+| F5 | `fix/005-negocios-detail-topic` | no detalhe do Negócios, a profissional escuta o canal dela (achado da F2) | `session_0184huJQPxTFou6S6B61kM2C` |
+| F6 | `ci/e2e-first-green` | primeira execução verde do `e2e.yml`, com até 5 disparos no ramo dela | `session_0184huJNjVdh22AqNuNk9rPz` |
+
+Ordem de integração: F2 e F4 (só documentos) juntas, depois F1; a F3 entrega relatório, e
+cada achado vira frente de correção. A F2 terminou (`7104cea`) e espera a integração. A
+primeira execução do `e2e.yml` (46744544614, 01/12/2026) parou aos 8 minutos por falta de
+disco na máquina do GitHub, no passo que compila o app e os testes; a F6 corrige. Enquanto o token do CI não for corrigido, cada push roda todas as
+áreas: juntar as integrações num push só.
 
 As frentes A (T117), B (Patrol e `e2e.yml`) e C (documentos da 005, T135 e o gerador)
 entraram na `main` em 30/11/2026, e a spec 006 (frente D) em 01/12/2026, como rascunho. Os
