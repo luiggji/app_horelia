@@ -482,7 +482,7 @@ fase 0.
 
 ### US1 · receber no celular (mostrar)
 
-- [ ] T045 [P] [US1] `PushMessageDto` (freezed) em `cliente/push/data/models/` e `PushMessageMapper`
+- [x] T045 [P] [US1] `PushMessageDto` (freezed) em `cliente/push/data/models/` e `PushMessageMapper`
   em `cliente/push/data/mappers/`: os valores em texto da mensagem viram a entidade; `v`
   diferente de `1` ou tipo desconhecido → descarta. Testes do mapeador com a mensagem do
   contrato
