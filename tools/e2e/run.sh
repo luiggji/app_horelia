@@ -21,6 +21,15 @@ status=0
 
 cd "$ROOT/apps/cliente"
 suite="$(find integration_test -name '*_test.dart' ! -name 'e24_e25_cross_test.dart' | sort | paste -sd, -)"
+
+# `run.sh --build`: only build the app and the test bundle of the suite
+# below, before the emulator boots (e2e.yml), so `patrol test` then finds
+# the Gradle build up to date instead of building it again.
+if [ "${1:-}" = "--build" ]; then
+  echo "e2e: building the Patrol suite: $suite"
+  exec patrol build android --flavor dev --dart-define-from-file=config/e2e.json --target "$suite"
+fi
+
 echo "e2e: Patrol suite: $suite"
 patrol test --flavor dev --dart-define-from-file=config/e2e.json --target "$suite" || status=1
 
