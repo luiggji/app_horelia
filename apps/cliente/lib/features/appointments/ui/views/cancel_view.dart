@@ -251,7 +251,9 @@ class CancelContent extends StatelessWidget {
               HChip(
                 label: l10n.cancelReason(reason.name),
                 selected: state.reason == reason,
-                onPressed: () => viewModel.selectReason(reason),
+                onPressed: state.submitting
+                    ? null
+                    : () => viewModel.selectReason(reason),
               ),
           ],
         ),

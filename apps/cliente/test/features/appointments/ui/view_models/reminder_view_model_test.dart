@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
@@ -145,4 +147,32 @@ void main() {
     },
     verify: (viewModel) => expect(viewModel.state, isA<ReminderFailure>()),
   );
+  test('saves once when Salvar is tapped twice (rule 13)', () async {
+    final saving = Completer<Result<Appointment>>();
+    when(() => appointments.setReminder(friday.id, ReminderLead.hours2))
+        .thenAnswer((_) => saving.future);
+    final viewModel = build(known: friday);
+    addTearDown(viewModel.close);
+    await viewModel.load();
+    viewModel.select(ReminderLead.hours2);
+
+    unawaited(viewModel.save());
+    await viewModel.save();
+    // The choices are held meanwhile.
+    viewModel.select(ReminderLead.minutes30);
+    expect(
+      viewModel.state,
+      ReminderState.success(
+        appointment: friday,
+        lead: ReminderLead.hours2,
+        submitting: true,
+      ),
+    );
+    saving.complete(Success(twoHours));
+    await pumpEventQueue();
+
+    verify(() => appointments.setReminder(friday.id, ReminderLead.hours2))
+        .called(1);
+    expect(viewModel.state, ReminderState.done(appointment: twoHours));
+  });
 }

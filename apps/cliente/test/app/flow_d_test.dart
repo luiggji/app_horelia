@@ -9,6 +9,7 @@ import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
@@ -230,6 +231,44 @@ void main() {
     expect(memory().waitlist, hasLength(before + 1));
     expect(memory().waitlist.last.serviceName, 'Escova modelada');
     expect(memory().waitlist.last.day.day, 14);
+  });
+
+  testWidgets('a guest signs in at the waitlist and comes back to her '
+      'choices', (tester) async {
+    await openApp(tester, DemoSession.guest, '/places/studio-bela-flor');
+    final before = memory().waitlist.length;
+
+    await tap(
+      tester,
+      find.bySemanticsLabel(l10n.serviceAdd('Escova modelada')),
+    );
+    await tap(tester, find.text(l10n.placeContinue));
+    await tap(tester, find.text(l10n.bookingContinue));
+    await tap(tester, day(14));
+    await tap(tester, find.text(l10n.bookingJoinWaitlistOf('sábado')));
+    expect(find.byType(WaitlistView), findsOneWidget);
+    // She also takes the evening, then joins as a guest.
+    await tap(tester, find.text(l10n.periodTitle('evening')));
+    await tap(tester, find.widgetWithText(HButton, l10n.waitlistJoin));
+    await createAccount(tester);
+
+    // Back on the same list, with nothing of the sign-in under it and the
+    // choices as she left them; joining now works.
+    expect(find.byType(SignInView, skipOffstage: false), findsNothing);
+    expect(find.byType(SignUpView, skipOffstage: false), findsNothing);
+    expect(find.byType(WaitlistView), findsOneWidget);
+    expect(demo().session.value, DemoSession.signedIn);
+    expect(memory().waitlist, hasLength(before));
+
+    await tap(tester, find.widgetWithText(HButton, l10n.waitlistJoin));
+    expect(find.byType(AppointmentsView), findsOneWidget);
+    expect(memory().waitlist, hasLength(before + 1));
+    expect(memory().waitlist.last.day.day, 14);
+    expect(memory().waitlist.last.periods, [
+      DayPart.morning,
+      DayPart.afternoon,
+      DayPart.evening,
+    ]);
   });
 
   testWidgets('confirms at once at every place, with no approval', (

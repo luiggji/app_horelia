@@ -58,43 +58,60 @@ class ReminderContent extends StatelessWidget {
       listener: (context, state) {
         if (state is ReminderDone) _close(context);
       },
-      builder: (context, state) => switch (state) {
-        ReminderInitial() ||
-        ReminderLoading() ||
-        ReminderDone() => HBottomSheet(
-          children: [
-            SizedBox(
-              height: HoreliaSkeletonSizes.sheet,
-              child: ContentSkeleton(
-                label: l10n.loading,
-                padding: const EdgeInsets.only(top: HoreliaSpacing.s12),
-                blocks: const [
-                  SkeletonLine(
-                    widthFactor: 0.6,
-                    height: HoreliaSkeletonSizes.title,
-                  ),
-                  SizedBox(height: HoreliaSpacing.s12),
-                  SkeletonLine(widthFactor: 0.8),
-                  SizedBox(height: HoreliaSpacing.s20),
-                  HSkeleton(
-                    height: HoreliaSizes.listRow,
-                    borderRadius: HoreliaRadii.cardRadius,
-                  ),
-                  SizedBox(height: HoreliaSpacing.s8),
-                  HSkeleton(
-                    height: HoreliaSizes.listRow,
-                    borderRadius: HoreliaRadii.cardRadius,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        ReminderFailure(:final failure) => _failure(context, l10n, failure),
-        ReminderSuccess() => _choices(context, l10n, state),
+      // Saving: back, the scrim and dragging it down do not close the sheet
+      // until it answers (flow rule 13). The sheet's own drag closes it
+      // without asking PopScope, so a drag that starts on it is taken here.
+      builder: (context, state) {
+        final saving = state is ReminderSuccess && state.submitting;
+        return PopScope(
+          canPop: !saving,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragStart: saving ? (_) {} : null,
+            child: _sheet(context, l10n, state),
+          ),
+        );
       },
     );
   }
+
+  Widget _sheet(
+    BuildContext context,
+    AppLocalizations l10n,
+    ReminderState state,
+  ) => switch (state) {
+    ReminderInitial() || ReminderLoading() || ReminderDone() => HBottomSheet(
+      children: [
+        SizedBox(
+          height: HoreliaSkeletonSizes.sheet,
+          child: ContentSkeleton(
+            label: l10n.loading,
+            padding: const EdgeInsets.only(top: HoreliaSpacing.s12),
+            blocks: const [
+              SkeletonLine(
+                widthFactor: 0.6,
+                height: HoreliaSkeletonSizes.title,
+              ),
+              SizedBox(height: HoreliaSpacing.s12),
+              SkeletonLine(widthFactor: 0.8),
+              SizedBox(height: HoreliaSpacing.s20),
+              HSkeleton(
+                height: HoreliaSizes.listRow,
+                borderRadius: HoreliaRadii.cardRadius,
+              ),
+              SizedBox(height: HoreliaSpacing.s8),
+              HSkeleton(
+                height: HoreliaSizes.listRow,
+                borderRadius: HoreliaRadii.cardRadius,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+    ReminderFailure(:final failure) => _failure(context, l10n, failure),
+    ReminderSuccess() => _choices(context, l10n, state),
+  };
 
   Widget _failure(
     BuildContext context,

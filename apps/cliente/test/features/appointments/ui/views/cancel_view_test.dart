@@ -177,6 +177,28 @@ void main() {
     });
   });
 
+  testWidgets('holds the reasons and "Manter" while it cancels', (
+    tester,
+  ) async {
+    show(
+      CancelState.success(
+        appointment: friday,
+        late: false,
+        reason: CancelReason.unforeseen,
+        submitting: true,
+      ),
+    );
+    final router = await openOverHome(tester);
+
+    await tester.tap(find.text(l10n.cancelReason('other')));
+    await tester.tap(find.text(l10n.cancelKeep));
+    await tester.pumpAndSettle();
+
+    verifyNever(() => viewModel.selectReason(any()));
+    expect(find.text(l10n.cancelConfirming), findsOneWidget);
+    expect(router.canPop(), isTrue);
+  });
+
   testWidgets('holds the sheet while it cancels', (tester) async {
     show(
       CancelState.success(appointment: friday, late: false, submitting: true),

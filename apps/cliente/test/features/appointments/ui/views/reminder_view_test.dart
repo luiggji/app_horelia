@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
@@ -133,5 +136,114 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(router.uri.path, '/appointments/friday');
+  });
+
+  /// The sheet over another screen, as the appointment opens it.
+  Future<GoRouter> openOverHome(WidgetTester tester) async {
+    final router = await open(tester);
+    router.go('/home');
+    await tester.pumpAndSettle();
+    unawaited(router.push<void>('/start'));
+    await tester.pumpAndSettle();
+    return router;
+  }
+
+  testWidgets('holds the sheet while it saves (rule 13)', (tester) async {
+    show(
+      ReminderState.success(
+        appointment: friday,
+        lead: ReminderLead.hours2,
+        submitting: true,
+      ),
+    );
+    final router = await openOverHome(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.saving), findsOneWidget);
+    expect(routeShown('home'), findsNothing);
+    expect(router.canPop(), isTrue);
+  });
+
+  testWidgets('back without saving closes it and saves nothing', (
+    tester,
+  ) async {
+    await openOverHome(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(routeShown('home'), findsOneWidget);
+    verifyNever(() => viewModel.save());
+  });
+
+  group('dragged down, as the sheet of its route', () {
+    Future<void> openSheet(WidgetTester tester) async {
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => BlocProvider<ReminderViewModel>.value(
+                  value: viewModel,
+                  child: ReminderContent(id: friday.id),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('stays while it saves', (tester) async {
+      show(
+        ReminderState.success(
+          appointment: friday,
+          lead: ReminderLead.hours2,
+          submitting: true,
+        ),
+      );
+      await openSheet(tester);
+
+      await tester.drag(find.text(l10n.reminderTitle), const Offset(0, 600));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.saving), findsOneWidget);
+    });
+
+    testWidgets('closes otherwise', (tester) async {
+      await openSheet(tester);
+
+      await tester.drag(find.text(l10n.reminderTitle), const Offset(0, 600));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.reminderTitle), findsNothing);
+    });
+  });
+
+  testWidgets('says the day and the time in the zone of the place', (
+    tester,
+  ) async {
+    // 23:30 of Friday in São Paulo is already Saturday in UTC.
+    final lateFriday = appointmentAt(november(13, 23, 30));
+    expect(lateFriday.start.utc.weekday, DateTime.saturday);
+    show(
+      ReminderState.success(
+        appointment: lateFriday,
+        lead: ReminderLead.hours24,
+      ),
+    );
+    await open(tester);
+
+    expect(
+      find.text(l10n.reminderFor('sexta, 13 de novembro', '23:30')),
+      findsOneWidget,
+    );
   });
 }

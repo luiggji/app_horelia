@@ -168,12 +168,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AppointmentsTab tab)?  initial,TResult Function( AppointmentsTab tab)?  loading,TResult Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  AppFailure? actionFailure)?  success,TResult Function( AppointmentsTab tab)?  empty,TResult Function( AppointmentsTab tab)?  guest,TResult Function( AppointmentsTab tab,  AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AppointmentsTab tab)?  initial,TResult Function( AppointmentsTab tab)?  loading,TResult Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  String? leavingId,  AppFailure? actionFailure)?  success,TResult Function( AppointmentsTab tab)?  empty,TResult Function( AppointmentsTab tab)?  guest,TResult Function( AppointmentsTab tab,  AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AppointmentsInitial() when initial != null:
 return initial(_that.tab);case AppointmentsLoading() when loading != null:
 return loading(_that.tab);case AppointmentsSuccess() when success != null:
-return success(_that.tab,_that.upcoming,_that.past,_that.confirmingId,_that.actionFailure);case AppointmentsEmpty() when empty != null:
+return success(_that.tab,_that.upcoming,_that.past,_that.confirmingId,_that.leavingId,_that.actionFailure);case AppointmentsEmpty() when empty != null:
 return empty(_that.tab);case AppointmentsGuest() when guest != null:
 return guest(_that.tab);case AppointmentsFailure() when failure != null:
 return failure(_that.tab,_that.failure);case _:
@@ -194,12 +194,12 @@ return failure(_that.tab,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AppointmentsTab tab)  initial,required TResult Function( AppointmentsTab tab)  loading,required TResult Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  AppFailure? actionFailure)  success,required TResult Function( AppointmentsTab tab)  empty,required TResult Function( AppointmentsTab tab)  guest,required TResult Function( AppointmentsTab tab,  AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AppointmentsTab tab)  initial,required TResult Function( AppointmentsTab tab)  loading,required TResult Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  String? leavingId,  AppFailure? actionFailure)  success,required TResult Function( AppointmentsTab tab)  empty,required TResult Function( AppointmentsTab tab)  guest,required TResult Function( AppointmentsTab tab,  AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case AppointmentsInitial():
 return initial(_that.tab);case AppointmentsLoading():
 return loading(_that.tab);case AppointmentsSuccess():
-return success(_that.tab,_that.upcoming,_that.past,_that.confirmingId,_that.actionFailure);case AppointmentsEmpty():
+return success(_that.tab,_that.upcoming,_that.past,_that.confirmingId,_that.leavingId,_that.actionFailure);case AppointmentsEmpty():
 return empty(_that.tab);case AppointmentsGuest():
 return guest(_that.tab);case AppointmentsFailure():
 return failure(_that.tab,_that.failure);}
@@ -216,12 +216,12 @@ return failure(_that.tab,_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AppointmentsTab tab)?  initial,TResult? Function( AppointmentsTab tab)?  loading,TResult? Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  AppFailure? actionFailure)?  success,TResult? Function( AppointmentsTab tab)?  empty,TResult? Function( AppointmentsTab tab)?  guest,TResult? Function( AppointmentsTab tab,  AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AppointmentsTab tab)?  initial,TResult? Function( AppointmentsTab tab)?  loading,TResult? Function( AppointmentsTab tab,  UpcomingAppointments upcoming,  List<Appointment> past,  String? confirmingId,  String? leavingId,  AppFailure? actionFailure)?  success,TResult? Function( AppointmentsTab tab)?  empty,TResult? Function( AppointmentsTab tab)?  guest,TResult? Function( AppointmentsTab tab,  AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case AppointmentsInitial() when initial != null:
 return initial(_that.tab);case AppointmentsLoading() when loading != null:
 return loading(_that.tab);case AppointmentsSuccess() when success != null:
-return success(_that.tab,_that.upcoming,_that.past,_that.confirmingId,_that.actionFailure);case AppointmentsEmpty() when empty != null:
+return success(_that.tab,_that.upcoming,_that.past,_that.confirmingId,_that.leavingId,_that.actionFailure);case AppointmentsEmpty() when empty != null:
 return empty(_that.tab);case AppointmentsGuest() when guest != null:
 return guest(_that.tab);case AppointmentsFailure() when failure != null:
 return failure(_that.tab,_that.failure);case _:
@@ -372,7 +372,7 @@ as AppointmentsTab,
 
 
 class AppointmentsSuccess implements AppointmentsState {
-  const AppointmentsSuccess({required this.tab, this.upcoming = const UpcomingAppointments(),  List<Appointment> past = const <Appointment>[], this.confirmingId, this.actionFailure}): _past = past;
+  const AppointmentsSuccess({required this.tab, this.upcoming = const UpcomingAppointments(),  List<Appointment> past = const <Appointment>[], this.confirmingId, this.leavingId, this.actionFailure}): _past = past;
   
 
 @override final  AppointmentsTab tab;
@@ -386,6 +386,8 @@ class AppointmentsSuccess implements AppointmentsState {
 
 /// The appointment whose presence is being confirmed.
  final  String? confirmingId;
+/// The waitlist entry she is leaving; the list holds until it answers.
+ final  String? leavingId;
 /// Why the last action on the list did not work.
  final  AppFailure? actionFailure;
 
@@ -399,18 +401,18 @@ $AppointmentsSuccessCopyWith<AppointmentsSuccess> get copyWith => _$Appointments
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppointmentsSuccess&&(identical(other.tab, tab) || other.tab == tab)&&(identical(other.upcoming, upcoming) || other.upcoming == upcoming)&&const DeepCollectionEquality().equals(other.past, _past)&&(identical(other.confirmingId, confirmingId) || other.confirmingId == confirmingId)&&(identical(other.actionFailure, actionFailure) || other.actionFailure == actionFailure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppointmentsSuccess&&(identical(other.tab, tab) || other.tab == tab)&&(identical(other.upcoming, upcoming) || other.upcoming == upcoming)&&const DeepCollectionEquality().equals(other.past, _past)&&(identical(other.confirmingId, confirmingId) || other.confirmingId == confirmingId)&&(identical(other.leavingId, leavingId) || other.leavingId == leavingId)&&(identical(other.actionFailure, actionFailure) || other.actionFailure == actionFailure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,tab,upcoming,const DeepCollectionEquality().hash(_past),confirmingId,actionFailure);
+    return Object.hash(runtimeType,tab,upcoming,const DeepCollectionEquality().hash(_past),confirmingId,leavingId,actionFailure);
 }
 
 @override
 String toString() {
-    return 'AppointmentsState.success(tab: $tab, upcoming: $upcoming, past: $past, confirmingId: $confirmingId, actionFailure: $actionFailure)';
+    return 'AppointmentsState.success(tab: $tab, upcoming: $upcoming, past: $past, confirmingId: $confirmingId, leavingId: $leavingId, actionFailure: $actionFailure)';
 }
 
 
@@ -421,7 +423,7 @@ abstract mixin class $AppointmentsSuccessCopyWith<$Res> implements $Appointments
   factory $AppointmentsSuccessCopyWith(AppointmentsSuccess value, $Res Function(AppointmentsSuccess) _then) = _$AppointmentsSuccessCopyWithImpl;
 @override @useResult
 $Res call({
- AppointmentsTab tab, UpcomingAppointments upcoming, List<Appointment> past, String? confirmingId, AppFailure? actionFailure
+ AppointmentsTab tab, UpcomingAppointments upcoming, List<Appointment> past, String? confirmingId, String? leavingId, AppFailure? actionFailure
 });
 
 
@@ -438,12 +440,13 @@ class _$AppointmentsSuccessCopyWithImpl<$Res>
 
 /// Create a copy of AppointmentsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? tab = null,Object? upcoming = null,Object? past = null,Object? confirmingId = freezed,Object? actionFailure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? tab = null,Object? upcoming = null,Object? past = null,Object? confirmingId = freezed,Object? leavingId = freezed,Object? actionFailure = freezed,}) {
   return _then(AppointmentsSuccess(
 tab: null == tab ? _self.tab : tab // ignore: cast_nullable_to_non_nullable
 as AppointmentsTab,upcoming: null == upcoming ? _self.upcoming : upcoming // ignore: cast_nullable_to_non_nullable
 as UpcomingAppointments,past: null == past ? _self._past : past // ignore: cast_nullable_to_non_nullable
 as List<Appointment>,confirmingId: freezed == confirmingId ? _self.confirmingId : confirmingId // ignore: cast_nullable_to_non_nullable
+as String?,leavingId: freezed == leavingId ? _self.leavingId : leavingId // ignore: cast_nullable_to_non_nullable
 as String?,actionFailure: freezed == actionFailure ? _self.actionFailure : actionFailure // ignore: cast_nullable_to_non_nullable
 as AppFailure?,
   ));

@@ -44,56 +44,69 @@ class NotificationsContent extends StatelessWidget {
     return BlocBuilder<NotificationsViewModel, NotificationsState>(
       builder: (context, state) {
         final viewModel = context.read<NotificationsViewModel>();
-        return Scaffold(
-          appBar: HTopBar.inner(
-            title: l10n.notificationsLabel,
-            onBack: () => context.canPop()
-                ? context.pop()
-                : const HomeRoute().go(context),
-            actions: [
-              if (state.hasUnread)
-                HLink(
-                  label: l10n.notificationsMarkAllRead,
-                  onPressed: () => unawaited(viewModel.markAllRead()),
+        // Reading the time of "Quero a vaga": nothing closes the screen
+        // until it answers (flow rule 13).
+        final opening =
+            state is NotificationsSuccess && state.openingId != null;
+        return PopScope(
+          canPop: !opening,
+          child: Scaffold(
+            appBar: HTopBar.inner(
+              title: l10n.notificationsLabel,
+              onBack: () {
+                if (opening) return;
+                context.canPop()
+                    ? context.pop()
+                    : const HomeRoute().go(context);
+              },
+              actions: [
+                if (state.hasUnread)
+                  HLink(
+                    label: l10n.notificationsMarkAllRead,
+                    onPressed: () => unawaited(viewModel.markAllRead()),
+                  ),
+              ],
+            ),
+            body: switch (state) {
+              NotificationsInitial() || NotificationsLoading() => RowsSkeleton(
+                label: l10n.loading,
+                groups: const [2, 3],
+                withIcon: true,
+              ),
+              NotificationsSuccess(:final items) => _list(
+                context,
+                l10n,
+                items,
+                notice: _offerNotice(l10n, state),
+                holds: opening,
+              ),
+              NotificationsEmpty() => _state(
+                HStateView(
+                  icon: HoreliaIcons.notification,
+                  title: l10n.notificationsEmptyTitle,
+                  message: l10n.notificationsEmptyMessage,
+                  secondaryLabel: l10n.notificationsEmptyAction,
+                  onSecondary: () => unawaited(
+                    const NotificationPreferencesRoute().push<void>(context),
+                  ),
                 ),
-            ],
+              ),
+              NotificationsGuest() => _state(
+                AccountOnlyView(
+                  icon: HoreliaIcons.notification,
+                  title: l10n.notificationsGuestTitle,
+                  message: l10n.notificationsGuestMessage,
+                  // Back signed in, the list loads (flow rule 16).
+                  onReturn: viewModel.load,
+                ),
+              ),
+              NotificationsFailure(:final failure) => _failure(
+                l10n,
+                failure,
+                viewModel,
+              ),
+            },
           ),
-          body: switch (state) {
-            NotificationsInitial() || NotificationsLoading() => RowsSkeleton(
-              label: l10n.loading,
-              groups: const [2, 3],
-              withIcon: true,
-            ),
-            NotificationsSuccess(:final items) => _list(
-              context,
-              l10n,
-              items,
-              notice: _offerNotice(l10n, state),
-            ),
-            NotificationsEmpty() => _state(
-              HStateView(
-                icon: HoreliaIcons.notification,
-                title: l10n.notificationsEmptyTitle,
-                message: l10n.notificationsEmptyMessage,
-                secondaryLabel: l10n.notificationsEmptyAction,
-                onSecondary: () => unawaited(
-                  const NotificationPreferencesRoute().push<void>(context),
-                ),
-              ),
-            ),
-            NotificationsGuest() => _state(
-              AccountOnlyView(
-                icon: HoreliaIcons.notification,
-                title: l10n.notificationsGuestTitle,
-                message: l10n.notificationsGuestMessage,
-              ),
-            ),
-            NotificationsFailure(:final failure) => _failure(
-              l10n,
-              failure,
-              viewModel,
-            ),
-          },
         );
       },
     );
@@ -135,6 +148,7 @@ class NotificationsContent extends StatelessWidget {
     AppLocalizations l10n,
     List<NotificationItem> items, {
     Widget? notice,
+    bool holds = false,
   }) {
     final colors = HoreliaColors.of(context);
     final nowUtc = clock.nowUtc();
@@ -184,7 +198,8 @@ class NotificationsContent extends StatelessWidget {
             ),
             HListGroup(
               children: [
-                for (final item in group) _row(context, l10n, item, nowUtc),
+                for (final item in group)
+                  _row(context, l10n, item, nowUtc, holds: holds),
               ],
             ),
           ],
@@ -196,8 +211,9 @@ class NotificationsContent extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     NotificationItem item,
-    DateTime nowUtc,
-  ) {
+    DateTime nowUtc, {
+    required bool holds,
+  }) {
     final viewModel = context.read<NotificationsViewModel>();
     void open() {
       unawaited(viewModel.markRead(item.id));
@@ -222,8 +238,9 @@ class NotificationsContent extends StatelessWidget {
       unread: !item.read,
       unreadLabel: l10n.notificationUnread,
       actionLabel: answers ? l10n.notificationWaitlistAction : null,
-      onAction: answers ? open : null,
-      onPressed: open,
+      // While a time is read, no row opens anything else.
+      onAction: answers && !holds ? open : null,
+      onPressed: holds ? null : open,
     );
   }
 

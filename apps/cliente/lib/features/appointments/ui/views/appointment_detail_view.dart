@@ -53,25 +53,33 @@ class AppointmentDetailContent extends StatelessWidget {
         final tag = appointment == null
             ? null
             : appointmentStatusTag(l10n, appointment.status);
-        return Scaffold(
-          appBar: HTopBar.inner(
-            title: l10n.appointmentDetailTitle,
-            onBack: () => _back(context),
-            actions: [?tag],
-          ),
-          body: switch (state) {
-            AppointmentDetailInitial() ||
-            AppointmentDetailLoading() => _Skeleton(label: l10n.loading),
-            AppointmentDetailFailure(:final failure) => _failure(
-              context,
-              l10n,
-              failure,
+        // Confirming her presence: nothing closes the screen until it
+        // answers (flow rule 13).
+        final confirming = success?.confirming ?? false;
+        return PopScope(
+          canPop: !confirming,
+          child: Scaffold(
+            appBar: HTopBar.inner(
+              title: l10n.appointmentDetailTitle,
+              onBack: () {
+                if (!confirming) _back(context);
+              },
+              actions: [?tag],
             ),
-            AppointmentDetailSuccess() => _Body(state: state),
-          },
-          bottomNavigationBar: success == null
-              ? null
-              : _actions(context, l10n, success),
+            body: switch (state) {
+              AppointmentDetailInitial() ||
+              AppointmentDetailLoading() => _Skeleton(label: l10n.loading),
+              AppointmentDetailFailure(:final failure) => _failure(
+                context,
+                l10n,
+                failure,
+              ),
+              AppointmentDetailSuccess() => _Body(state: state),
+            },
+            bottomNavigationBar: success == null
+                ? null
+                : _actions(context, l10n, success),
+          ),
         );
       },
     );
@@ -121,12 +129,14 @@ class AppointmentDetailContent extends StatelessWidget {
       danger: true,
       size: HButtonSize.regular,
       expand: true,
-      onPressed: () => unawaited(
-        CancelRoute(
-          id: appointment.id,
-          $extra: appointment,
-        ).push<void>(context),
-      ),
+      onPressed: state.confirming
+          ? null
+          : () => unawaited(
+              CancelRoute(
+                id: appointment.id,
+                $extra: appointment,
+              ).push<void>(context),
+            ),
     );
     // Moved once after the notice already: only cancelling is left.
     if (!state.canReschedule) {
@@ -134,8 +144,11 @@ class AppointmentDetailContent extends StatelessWidget {
     }
     final reschedule = HButton.outline(
       label: l10n.appointmentReschedule,
-      onPressed: () =>
-          unawaited(RescheduleRoute(id: appointment.id).push<void>(context)),
+      onPressed: state.confirming
+          ? null
+          : () => unawaited(
+              RescheduleRoute(id: appointment.id).push<void>(context),
+            ),
     );
     return HActionBar(
       children: HoreliaTextScale.isLarge(context)
@@ -280,12 +293,14 @@ class _Body extends StatelessWidget {
                 semanticLabel: l10n.appointmentReminderLabel(
                   l10n.reminderLeadShort(appointment.reminder.name),
                 ),
-                onPressed: () => unawaited(
-                  ReminderRoute(
-                    id: appointment.id,
-                    $extra: appointment,
-                  ).push<void>(context),
-                ),
+                onPressed: state.confirming
+                    ? null
+                    : () => unawaited(
+                        ReminderRoute(
+                          id: appointment.id,
+                          $extra: appointment,
+                        ).push<void>(context),
+                      ),
               ),
               if (state.canAddToCalendar)
                 HSettingsRow(

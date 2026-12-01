@@ -358,6 +358,35 @@ void main() {
         expectLoadedSignedIn();
       });
     }
+    for (final (name, location, shown) in [
+      (
+        'Cancelar',
+        const CancelRoute(id: DemoAppointments.blowDryId).location,
+        l10n.cancelKeep,
+      ),
+      (
+        'Remarcar',
+        const RescheduleRoute(id: DemoAppointments.blowDryId).location,
+        l10n.rescheduleConfirm,
+      ),
+      (
+        'Lembrete',
+        const ReminderRoute(id: DemoAppointments.blowDryId).location,
+        l10n.reminderTitle,
+      ),
+    ]) {
+      testWidgets('$name comes back to itself once she signs in (rule 16)', (
+        tester,
+      ) async {
+        await openAt(tester, location, session: DemoSession.guest);
+
+        await tap(tester, find.text(l10n.signInOrCreate));
+        await signIn(tester);
+
+        expectLoadedSignedIn();
+        expect(find.text(shown), findsOneWidget);
+      });
+    }
   });
 
   testWidgets('back on a screen that is not built yet goes to Início', (

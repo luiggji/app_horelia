@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
@@ -238,4 +240,59 @@ void main() {
     act: (viewModel) => viewModel.cancel(),
     expect: () => const <CancelState>[],
   );
+  group('while it cancels (rule 13)', () {
+    late Completer<Result<Appointment>> cancelling;
+
+    setUp(() {
+      cancelling = Completer<Result<Appointment>>();
+      when(
+        () => appointments.cancel(friday.id, reason: CancelReason.changedMind),
+      ).thenAnswer((_) => cancelling.future);
+    });
+
+    Future<CancelViewModel> cancellingWithReason() async {
+      final viewModel = build(friday);
+      await viewModel.load();
+      viewModel.selectReason(CancelReason.changedMind);
+      unawaited(viewModel.cancel());
+      return viewModel;
+    }
+
+    test('cancels once when Cancelar is tapped twice', () async {
+      final viewModel = await cancellingWithReason();
+      addTearDown(viewModel.close);
+
+      await viewModel.cancel();
+      cancelling.complete(Success(gone));
+      await pumpEventQueue();
+
+      verify(
+        () => appointments.cancel(friday.id, reason: CancelReason.changedMind),
+      ).called(1);
+      expect(viewModel.state, CancelState.done(appointment: gone));
+    });
+
+    test('holds the reason meanwhile and keeps it after a failure', () async {
+      final viewModel = await cancellingWithReason();
+      addTearDown(viewModel.close);
+      final held = viewModel.state;
+
+      viewModel
+        ..selectReason(CancelReason.other)
+        ..selectReason(CancelReason.changedMind);
+      expect(viewModel.state, held);
+
+      cancelling.complete(const Failure(NetworkFailure()));
+      await pumpEventQueue();
+      expect(
+        viewModel.state,
+        CancelState.success(
+          appointment: friday,
+          late: false,
+          reason: CancelReason.changedMind,
+          failure: const NetworkFailure(),
+        ),
+      );
+    });
+  });
 }
