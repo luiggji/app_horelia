@@ -629,7 +629,7 @@ manda o texto pronto no relatório (T070).
   (`docs(adr): add adr-0033 for android push through firebase`)
 - [x] T062 [P] Escrever `docs/architecture/adr/0034-sentry-nas-edge-functions.md` a partir do
   rascunho do research, com status "aceito" (`docs(adr): add adr-0034 for sentry in edge functions`)
-- [ ] T063 [P] Nota em `docs/architecture/adr/0023-*.md` apontando para o ADR-0033: dois apps
+- [x] T063 [P] Nota em `docs/architecture/adr/0023-*.md` apontando para o ADR-0033: dois apps
   agora (`dev` e `stg`, Q8), valores no `config/<flavor>.json`, sem o plugin do Gradle (R1 ou
   a saída de T003)
 - [ ] T064 [P] Atualizar `docs/engineering/chaves-e-segredos.md`: a linha do Firebase vira os
