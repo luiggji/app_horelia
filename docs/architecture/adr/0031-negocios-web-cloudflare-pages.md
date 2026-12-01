@@ -69,6 +69,17 @@ Acréscimos registrados:
   continua escrito no `flutter_bootstrap.js` mesmo com a opção; o que prova o modo é
   `"useLocalCanvasKit":true` no `buildConfig` (T132).
 
+**Risco aceito: a sessão do Negócios fica no `localStorage`** (T136, achado 5, 01/12/2026).
+Na web, o `flutter_secure_storage` grava a sessão no `localStorage`, com a chave de cifra ao
+lado: contra um script injetado, é o mesmo que texto puro, e a sessão sobrevive ao fechar a
+aba. Aceito no beta porque: a CSP não deixa rodar script embutido nem de outro site (e
+nunca vai deixar); o app não mostra HTML vindo do banco; o acesso a cada dado é conferido
+no banco a cada chamada; e o token de acesso dura uma hora. Sair numa aba agora encerra as
+outras abas do mesmo navegador: o app ouve o evento `storage` do navegador e, quando a
+sessão some do `localStorage`, sai também (`apps/negocios/lib/app/session/`, com o
+`dart:js_interop` do próprio SDK, sem pacote novo). Rever se o
+Negócios passar a mostrar conteúdo vindo de fora ou ganhar dado sensível (anamnese).
+
 **Instalável na tela inicial** com o `manifest.json` e os ícones gerados pelo
 `tools/design/build_brand.cjs`.
 

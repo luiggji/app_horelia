@@ -1,11 +1,14 @@
 import 'package:get_it/get_it.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/flavor.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/app/observability/analytics_identity_binder.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
+import 'package:horelia_negocios/app/session/cross_tab_sign_out.dart';
+import 'package:horelia_negocios/app/session/other_tab_storage.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/features/access/access_di.dart';
 import 'package:horelia_negocios/features/agenda/agenda_di.dart';
@@ -75,6 +78,16 @@ void configureDependencies({
         analytics: locator<Analytics>(),
       )..start(),
       dispose: (binder) => binder.dispose(),
+    )
+    // Signing out in another tab of the browser signs out this one too
+    // (T136, finding 5). Off the web, no other tab ever speaks.
+    ..registerSingleton<CrossTabSignOut>(
+      CrossTabSignOut(
+        auth: locator<AuthRepository>(),
+        storageChanges: otherTabStorageChanges(),
+        sessionStored: SecureSessionStorage().hasAccessToken,
+      )..start(),
+      dispose: (signOut) => signOut.dispose(),
     )
     ..registerFactory<AccountViewModel>(
       () => AccountViewModel(
