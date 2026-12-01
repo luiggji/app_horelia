@@ -627,7 +627,7 @@ manda o texto pronto no relatório (T070).
   se ainda não saiu, o ADR entra com a decisão do R1 e a saída descrita, e ganha a nota do
   resultado depois), a bandeja do research R18 (P2 e P3) e os três pacotes do app
   (`docs(adr): add adr-0033 for android push through firebase`)
-- [ ] T062 [P] Escrever `docs/architecture/adr/0034-sentry-nas-edge-functions.md` a partir do
+- [x] T062 [P] Escrever `docs/architecture/adr/0034-sentry-nas-edge-functions.md` a partir do
   rascunho do research, com status "aceito" (`docs(adr): add adr-0034 for sentry in edge functions`)
 - [ ] T063 [P] Nota em `docs/architecture/adr/0023-*.md` apontando para o ADR-0033: dois apps
   agora (`dev` e `stg`, Q8), valores no `config/<flavor>.json`, sem o plugin do Gradle (R1 ou
