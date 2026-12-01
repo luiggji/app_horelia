@@ -104,21 +104,23 @@ Projeto único do Supabase, no papel de staging (ADR-0021). Aplicado pelo CI:
   lista em `specs/005-agenda-e-agendamento/checklists/casos-de-borda-T135.md`) e as seções
   2, 4.1 e 4.5 da arquitetura (T143). T117, T135, T137 e T138 ficaram prontas em
   30/11/2026.
-- **Gerador de exemplos:** o ajuste do horário livre hoje entrou (`generate.psql`), mas não
-  rodou (sem Docker). Na primeira sessão com Docker: `generate.sh`, conferir que
-  `suggest_public_search.json` traz a lista preenchida e apertar o teste de contrato do
-  `7c28b94`, que hoje aceita a lista vazia.
+- **Gerador de exemplos:** feito em 01/12/2026. O `generate.sh` rodou no Linux no fim do
+  dia do salão e `suggest_public_search.json` veio com a lista de "livres hoje" preenchida;
+  o teste de contrato do app da cliente voltou a exigir a lista (30 testes de contrato na
+  cliente, 7 no Negócios).
 
 ## 4. O que depende do dono
 
 Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-segredos.md`.
 
-0. **Token do CI: conferir.** O dono avisou em 01/12/2026 que trocou o token no
-   Environment `staging`. A prova é a etapa `functions-deploy` do `main.yml` ficar verde
-   e publicar `account-cleanup` e `dispatch-notifications`, que nunca foram publicadas.
-   Se ainda falhar com 403 (`edge_functions_write`), o token novo continua sem **Edge
-   Functions: Read-write**, ou foi salvo no segredo do repositório e não no do Environment
-   (Settings → Environments → `staging`), que é o que vale. Enquanto a `main` não tiver
+0. **Token do CI: ainda falha (conferido em 01/12/2026).** Na execução do `4e85445`, tudo
+   passou (testes, migrations, Android), menos a etapa `functions-deploy`, que parou de
+   novo no 403, "Missing required permission(s): edge_functions_write". As funções
+   `account-cleanup` e `dispatch-notifications` continuam sem publicar. O token que o CI
+   lê continua sem **Edge Functions: Read-write**, ou o token novo foi salvo no segredo do
+   repositório e não no do Environment (Settings → Environments → `staging`), que é o que
+   vale. Daqui não dá para ver os segredos: o dono confere a data de "Updated" do
+   `SUPABASE_ACCESS_TOKEN` no Environment `staging`. Enquanto a `main` não tiver
    uma execução verde, o CI compara cada push com a última verde, que é antiga, e roda
    todas as áreas a cada push.
 1. **Função de limpeza de contas:** `ACCOUNT_CLEANUP_SECRET` em Edge Functions → Secrets
@@ -158,6 +160,14 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 | Preço "a partir de" e adicionais no agendamento | já aparecem no cartão do horário; nada a decidir |
 | Frequência do E2E (`decisions.md`, Q24) | sob demanda e antes de cada release até o beta (P8 da spec 003); semanal depois. Toda noite gastaria uns 1.500 dos 2.000 minutos do mês |
 | Spec 006, Q1 a Q9 (push no Android) | a spec está na `main` como rascunho (`specs/006-push-e-preferencias/spec.md`), com a recomendação de cada pergunta no fim; com a resposta do dono, ajustar a spec e só então fazer o plano |
+
+## 4a. Conferido no Linux em 01/12/2026 (`4e85445`)
+
+`gen:check`, `analyze` e `format:check` limpos; testes: cliente 2.157 (com as imagens de
+página), Negócios 224, `horelia_ui` 293, `horelia_core` 82, `horelia_data` 52,
+`horelia_auth` 53, `catalog_import` 57; banco: `db reset`, pgTAP com 48 arquivos e 1.639
+testes, `db lint` sem erro e o roteiro de disputa com um vencedor por cenário. Não
+conferido: o `e2e.yml`, que nunca rodou, e nada em aparelho de verdade.
 
 ## 5a. Frentes em andamento
 
