@@ -456,6 +456,25 @@ void main() {
       expect(find.text(l10n.deleteAccountAction), findsOneWidget);
     });
 
+    testWidgets('with devices, says the notifications stop on all of them', (
+      tester,
+    ) async {
+      when(() => viewModel.state).thenReturn(
+        DeleteAccountState.ready(marinaDeletion.copyWith(pushDevices: 2)),
+      );
+      await tester.pumpRouted(const DeleteAccountView());
+
+      expect(find.text(l10n.deleteAccountPushDevices), findsOneWidget);
+    });
+
+    testWidgets('with no device, nothing about notifications', (tester) async {
+      when(() => viewModel.state)
+          .thenReturn(const DeleteAccountState.ready(marinaDeletion));
+      await tester.pumpRouted(const DeleteAccountView());
+
+      expect(find.text(l10n.deleteAccountPushDevices), findsNothing);
+    });
+
     test('names are joined in Portuguese', () {
       expect(joinNames(const []), '');
       expect(joinNames(const ['A']), 'A');
