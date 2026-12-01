@@ -159,7 +159,7 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 | Preço "a partir de" e adicionais no agendamento | já aparecem no cartão do horário; nada a decidir |
 | Frequência do E2E (`decisions.md`, Q24) | sob demanda e antes de cada release até o beta (P8 da spec 003); semanal depois. Toda noite gastaria uns 1.500 dos 2.000 minutos do mês |
 | Spec 007 (favoritos e avaliações) | escolhas respondidas em 01/12/2026, todas na opção A (`decisions.md`, 6.5); a F10 ajusta a spec e escreve o plano, que o dono aprova antes de qualquer código. Pedem desenho: a tela de resposta do salão (NGW-05) e ajustes da tela de avaliar |
-| Spec 006 (push no Android) | spec aprovada e plano escrito (F9, na `main` em 01/12/2026, `specs/006-push-e-preferencias/plan.md`). Falta o dono aprovar o plano e responder 4 escolhas pequenas levadas a ele em 01/12/2026: convite de notificação em celular novo, cancelamento no lugar do lembrete, notificação que some quando o horário passa e botão de teste (recomendação: A em todas). Depois: tarefas (`/speckit-tasks`) e código; o banco (4 migrations `20261201120000` a `120300`) só sobe com o "pode enviar" e a revisão de segurança. |
+| Spec 006 (push no Android) | spec e **plano aprovados pelo dono em 01/12/2026**, com as 4 escolhas do plano na opção A (`decisions.md`, 6.4). A frente F11 aplica as 4 respostas na spec, gera o `tasks.md` e confere a consistência; depois vêm as frentes de código (banco, função, app). O banco (4 migrations `20261201120000` a `120300`) só sobe com o "pode enviar" e a revisão de segurança. Com o dono, quando o código chegar: projeto no Firebase (apps `dev` e `stg`), chave do Firebase no Supabase e projeto do Sentry para as funções. |
 
 ## 4a. Conferido no Linux em 01/12/2026 (`4e85445`)
 
@@ -180,6 +180,7 @@ sessão da nuvem, a partir do `d01d66d` (a F10, do `043af7b`):
 | F7 | `fix/005-negocios-web-hardening` | Negócios na web: regra de segurança da página (CSP) e sessão; achados 1, 4, 5 e 10 da revisão | `session_0184huJReQsjXUES9Z4bv3L7` |
 | F6 | `ci/e2e-first-green` | primeira execução verde do `e2e.yml`, com até 5 disparos no ramo dela | `session_0184huJNjVdh22AqNuNk9rPz` |
 | F10 | `docs/007-plan` | spec 007 com as respostas do dono (todas A) e o plano; o plano vai para o dono aprovar | `session_0184huJS42CC49dE9AZsbEjA` |
+| F11 | `docs/006-tasks` | spec 006: as 4 respostas do plano, o `tasks.md` e a conferência de consistência; parte do ramo `docs/006-plan`, integrar só os commits dela | `session_0184huJRf7Ygesey17zxP7UD` |
 
 Entraram na `main` em 01/12/2026: F2 (arquitetura, T143), F4 (rascunho da spec 007,
 `specs/007-favoritos-e-avaliacoes/spec.md`, com 8 escolhas para o dono no fim) e F5 (no

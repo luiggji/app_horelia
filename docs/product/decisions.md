@@ -258,6 +258,11 @@ cliente vê.
 | Texto da notificação | Mostra a hora e o salão, **sem o nome do serviço** ("Lembrete: amanhã às 9:00 na Clínica Rosa"); o serviço aparece ao abrir o app. Substitui a recomendação da spec, que mostrava o texto completo. | ✅ |
 | Botão "Vou, sim" na notificação | Fica para uma fatia seguinte; tocar abre o horário com "Confirmar presença". | ✅ |
 | Projeto do Firebase | Decisão técnica do orquestrador: um projeto agora, com os apps `dev` e `stg`; a produção ganha o dela junto com o Supabase de produção. | ✅ |
+| Plano da spec 006 | **Aprovado pelo dono em 01/12/2026** (`specs/006-push-e-preferencias/plan.md`). O Firebase entra só para a entrega da notificação ao Android (FCM); banco, login e funções continuam no Supabase. | ✅ |
+| Celular novo, conta antiga | O convite para ligar as notificações aparece uma vez logo depois de entrar num celular que ainda não respondeu (além do cadastro e do primeiro "Horário marcado"). | ✅ |
+| Lembrete e cancelamento do mesmo horário | O cancelamento toma o lugar do lembrete na bandeja do celular. | ✅ |
+| Notificação de horário que já passou | Some sozinha quando o horário começa (a de vaga, quando o dia acaba); o aviso continua na lista do app. | ✅ |
+| Botão "Enviar uma notificação de teste" | Sem botão; o dono confere pelo roteiro de teste. | ✅ |
 
 ## 6.5 Respostas de 01/12/2026 (spec 007, favoritos e avaliações)
 
