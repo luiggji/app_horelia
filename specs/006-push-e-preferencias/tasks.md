@@ -192,7 +192,7 @@ a fase 0 nem as outras frentes.
 
 ### M2 `20261201120100_extend_notification_preferences.sql`
 
-- [ ] T010 [US5] Criar `supabase/migrations/20261201120100_extend_notification_preferences.sql`:
+- [x] T010 [US5] Criar `supabase/migrations/20261201120100_extend_notification_preferences.sql`:
   em `profile_notification_preferences`, `waitlist_opening`, `push_enabled` e `email_enabled`
   `boolean not null default true` (padrões da Q3); `private.notification_preferences_of(p_profile_id)`
   (as quatro escolhas, com `coalesce` para conta sem linha); `public.get_notification_preferences()`
@@ -204,13 +204,13 @@ a fase 0 nem as outras frentes.
   `insert ... on conflict (profile_id) do update` só da coluna da chave; devolve o mesmo
   objeto de `get_notification_preferences`; o mesmo valor duas vezes dá o mesmo resultado).
   `save_notification_preferences` (antecedência) não muda. `revoke` e `grant` do policies.md
-- [ ] T011 [P] [US5] Criar `db-tests/141_notification_preferences.test.sql`: padrões da Q3 em
+- [x] T011 [P] [US5] Criar `db-tests/141_notification_preferences.test.sql`: padrões da Q3 em
   conta sem linha e em conta com a linha antiga da spec 005; uma chave por chamada não muda as
   outras (duas sessões mudando chaves diferentes não apagam a escolha uma da outra); chave e
   valor errados recusados com os códigos; toque duplo idempotente; conta excluída recebe
   `account_deleted`; a conta A não lê nem muda as preferências da B (política e funções);
   `anon` sem acesso; nenhuma escrita direta na tabela
-- [ ] T012 Validar e fazer o commit de M2 (`feat(db): extend notification preferences with type and channel keys`;
+- [x] T012 Validar e fazer o commit de M2 (`feat(db): extend notification preferences with type and channel keys`;
   Refs: US-064, FR-029, FR-031, FR-032, FR-033, FR-034)
 
 ### M3 `20261201120200_add_push_deliveries.sql`
