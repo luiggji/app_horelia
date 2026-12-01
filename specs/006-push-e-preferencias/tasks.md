@@ -334,7 +334,7 @@ o teste de contrato espera a frente A.
   nada quebra; com um `fetch` falso, o evento só tem os campos da lista; uma exceção com
   e-mail e um código de aparelho na mensagem chega limpa; o segundo evento igual na mesma
   execução não sai
-- [ ] T027 [P] [US1] Criar `fn/dispatch-notifications/push/fcm.ts` (research R7): lê e valida com
+- [x] T027 [P] [US1] Criar `fn/dispatch-notifications/push/fcm.ts` (research R7): lê e valida com
   `zod` o `FCM_SERVICE_ACCOUNT` (`project_id`, `client_email`, `private_key`); JWT RS256 pela
   WebCrypto com o escopo `https://www.googleapis.com/auth/firebase.messaging`; token de
   acesso guardado em memória por 55 minutos; `POST .../v1/projects/<project_id>/messages:send`
@@ -345,7 +345,7 @@ o teste de contrato espera a frente A.
   `fn/dispatch-notifications/push/fcm_test.ts`: os campos do JWT, assinado com uma chave de
   teste gerada no próprio teste; token guardado e renovado depois de 55 minutos (relógio
   falso); cada linha da tabela de respostas
-- [ ] T028 [P] [US1] Criar `fn/dispatch-notifications/push/message.ts`: a mensagem de
+- [x] T028 [P] [US1] Criar `fn/dispatch-notifications/push/message.ts`: a mensagem de
   [contracts/envio-push-e-sentry.md](contracts/envio-push-e-sentry.md) a partir do item do
   `claim` e do `device_id` de cada aparelho: **só `data`** (sem bloco `notification`), `v: "1"`,
   valores em texto, campos vazios fora; `android.priority = HIGH` nos três tipos (FR-008);
@@ -353,7 +353,7 @@ o teste de contrato espera a frente A.
   Testes em `fn/dispatch-notifications/push/message_test.ts`: forma exata; nenhum campo de
   serviço, profissional, endereço ou recado (Q7); `ttl` certo perto do limite; `ttl` 0 não
   monta mensagem
-- [ ] T029 [US1] Em `fn/dispatch-notifications/handler.ts`, o canal push: esquema `zod` do item
+- [x] T029 [US1] Em `fn/dispatch-notifications/handler.ts`, o canal push: esquema `zod` do item
   de push (`attempts`, `devices`, `push`, `timezone`); sem `FCM_SERVICE_ACCOUNT`, `skipped` com
   `not_configured` (FR-011); `ttl` 0 → `skipped` com `expired`, sem mandar; uma mensagem por
   aparelho; `forget_push_device(device_id)` para cada `fcm_unregistered`; resultado da linha:
