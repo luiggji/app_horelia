@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
@@ -205,4 +206,24 @@ void main() {
     expect: () => const <AppointmentDetailState>[],
     verify: (_) => verifyNever(() => appointments.get(any())),
   );
+  test('confirms once when "Confirmar" is tapped twice (rule 13)', () async {
+    final confirming = Completer<Result<Appointment>>();
+    when(() => appointments.confirmAttendance(friday.id))
+        .thenAnswer((_) => confirming.future);
+    final viewModel = build();
+    addTearDown(viewModel.close);
+    await viewModel.load();
+
+    unawaited(viewModel.confirmAttendance());
+    await viewModel.confirmAttendance();
+    expect((viewModel.state as AppointmentDetailSuccess).confirming, isTrue);
+    confirming.complete(Success(confirmed));
+    await pumpEventQueue();
+
+    verify(() => appointments.confirmAttendance(friday.id)).called(1);
+    expect(
+      (viewModel.state as AppointmentDetailSuccess).appointment,
+      confirmed,
+    );
+  });
 }

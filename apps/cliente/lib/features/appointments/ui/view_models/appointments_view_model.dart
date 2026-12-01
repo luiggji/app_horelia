@@ -44,6 +44,9 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
   // while the confirmation is on its way does not lose it.
   String? _confirmingId;
 
+  // The waitlist entry she is leaving, kept for the same reason.
+  String? _leavingId;
+
   @override
   Future<void> close() async {
     await _session.cancel();
@@ -89,26 +92,35 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
     }
   }
 
-  /// Takes her off the waitlist of [itemId]. Null when it worked.
+  /// Takes her off the waitlist of [itemId]. Null when it worked, or when
+  /// another one is still leaving (a second tap does not repeat it).
   Future<AppFailure?> leaveWaitlist(String itemId) async {
+    final before = state;
+    if (before is! AppointmentsSuccess || _leavingId != null) return null;
+    _leavingId = itemId;
+    emit(before.copyWith(leavingId: itemId));
     final result = await _appointments.leaveWaitlist(itemId);
+    _leavingId = null;
     if (isClosed) return null;
-    switch (result) {
-      case Success():
-        final upcoming = _upcoming;
-        if (upcoming != null) {
-          _upcoming = upcoming.copyWith(
-            waitlist: [
-              for (final item in upcoming.waitlist)
-                if (item.id != itemId) item,
-            ],
-          );
-          emit(_showing(state.tab));
-        }
-        return null;
-      case Failure(:final failure):
-        return failure;
+    if (result is Success) {
+      final upcoming = _upcoming;
+      if (upcoming != null) {
+        _upcoming = upcoming.copyWith(
+          waitlist: [
+            for (final item in upcoming.waitlist)
+              if (item.id != itemId) item,
+          ],
+        );
+      }
     }
+    final current = state;
+    if (current is AppointmentsSuccess || current is AppointmentsEmpty) {
+      emit(_showing(current.tab));
+    }
+    return switch (result) {
+      Success() => null,
+      Failure(:final failure) => failure,
+    };
   }
 
   Future<void> _load(AppointmentsTab tab) async {
@@ -180,6 +192,7 @@ class AppointmentsViewModel extends Cubit<AppointmentsState> {
             upcoming: upcoming,
             past: past,
             confirmingId: _confirmingId,
+            leavingId: _leavingId,
           );
   }
 

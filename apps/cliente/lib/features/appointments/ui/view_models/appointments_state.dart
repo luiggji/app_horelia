@@ -35,6 +35,9 @@ sealed class AppointmentsState with _$AppointmentsState {
     /// The appointment whose presence is being confirmed.
     String? confirmingId,
 
+    /// The waitlist entry she is leaving; the list holds until it answers.
+    String? leavingId,
+
     /// Why the last action on the list did not work.
     AppFailure? actionFailure,
   }) = AppointmentsSuccess;

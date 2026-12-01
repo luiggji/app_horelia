@@ -303,6 +303,7 @@ void main() {
       },
       skip: 2,
       expect: () => [
+        showingUpcoming.copyWith(leavingId: saturday.id),
         AppointmentsState.success(
           tab: upcoming,
           upcoming: upcomingList.copyWith(waitlist: const []),
@@ -324,8 +325,35 @@ void main() {
         );
       },
       skip: 2,
-      expect: () => const <AppointmentsState>[],
+      expect: () => [
+        showingUpcoming.copyWith(leavingId: saturday.id),
+        showingUpcoming,
+      ],
     );
+
+    test('holds the list and leaves once on a double tap (rule 13)', () async {
+      final leaving = Completer<Result<void>>();
+      when(() => appointments.leaveWaitlist(saturday.id))
+          .thenAnswer((_) => leaving.future);
+      final viewModel = build();
+      addTearDown(viewModel.close);
+      await viewModel.load();
+
+      final first = viewModel.leaveWaitlist(saturday.id);
+      expect(await viewModel.leaveWaitlist(saturday.id), isNull);
+      expect(viewModel.state, showingUpcoming.copyWith(leavingId: saturday.id));
+      leaving.complete(const Success(null));
+      expect(await first, isNull);
+
+      verify(() => appointments.leaveWaitlist(saturday.id)).called(1);
+      expect(
+        viewModel.state,
+        AppointmentsState.success(
+          tab: upcoming,
+          upcoming: upcomingList.copyWith(waitlist: const []),
+        ),
+      );
+    });
   });
 
   blocTest<AppointmentsViewModel, AppointmentsState>(

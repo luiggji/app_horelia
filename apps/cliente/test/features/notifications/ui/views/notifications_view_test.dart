@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
@@ -221,6 +223,21 @@ void main() {
     expect(routeShown('sign-in'), findsOneWidget);
   });
 
+  testWidgets('back signed in, the guest gets the list again (rule 16)', (
+    tester,
+  ) async {
+    when(() => viewModel.state).thenReturn(const NotificationsState.guest());
+    final router = await tester.pumpRouted(const NotificationsView());
+    await tapText(tester, l10n.signInOrCreate);
+    verify(() => viewModel.load()).called(1);
+
+    router.pop();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationsView), findsOneWidget);
+    verify(() => viewModel.load()).called(1);
+  });
+
   testWidgets('offers a retry when it fails', (tester) async {
     when(() => viewModel.state)
         .thenReturn(const NotificationsState.failure(ServerFailure()));
@@ -313,6 +330,46 @@ void main() {
       verify(() => viewModel.markRead(offer.id)).called(1);
       final day = Uri.encodeQueryComponent('2026-11-21T03:00:00.000Z');
       expect(routeShown('book services=escova&day=$day'), findsOneWidget);
+    });
+
+    group('while the time is read (rule 13)', () {
+      setUp(() {
+        registerFallbackValue(offer);
+        when(() => viewModel.state).thenReturn(
+          NotificationsState.success([
+            notifications.first,
+            offer,
+          ], openingId: offer.id),
+        );
+      });
+
+      testWidgets('back, the gesture and the top arrow stay', (tester) async {
+        final router = await tester.pumpRouted(const NotificationsView());
+        router.go('/home');
+        await tester.pumpAndSettle();
+        unawaited(router.push<void>('/start'));
+        await tester.pumpAndSettle();
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(HoreliaIcons.back));
+        await tester.pumpAndSettle();
+
+        expect(routeShown('home'), findsNothing);
+        expect(find.byType(NotificationsView), findsOneWidget);
+      });
+
+      testWidgets('"Quero a vaga" and the other rows are off', (tester) async {
+        await tester.pumpRouted(const NotificationsView());
+
+        await tapText(tester, l10n.notificationWaitlistAction);
+        await tapText(tester, 'Horário confirmado');
+
+        verifyNever(() => viewModel.takeOffer(any()));
+        verifyNever(() => viewModel.markRead(any()));
+        expect(routeShown('appointment a1'), findsNothing);
+        expect(find.byType(NotificationsView), findsOneWidget);
+      });
     });
 
     testWidgets('a time that is no longer hers stays with why', (tester) async {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -150,6 +152,50 @@ void main() {
       expect(find.text(l10n.appointmentConfirmingAttendance), findsOneWidget);
       // Without a connection the notice says so.
       expect(find.textContaining(l10n.errorOfflineMessage), findsOneWidget);
+    });
+
+    group('while it confirms (rule 13)', () {
+      setUp(
+        () => show(
+          AppointmentDetailState.success(appointment: friday, confirming: true),
+        ),
+      );
+
+      testWidgets('back, the gesture and the top arrow stay', (tester) async {
+        final router = await open(tester);
+        router.go('/home');
+        await tester.pumpAndSettle();
+        unawaited(router.push<void>('/start'));
+        await tester.pumpAndSettle();
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.bySemanticsLabel(
+            MaterialLocalizations.of(
+              tester.element(find.byType(AppointmentDetailContent)),
+            ).backButtonTooltip,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(routeShown('home'), findsNothing);
+        expect(find.text(l10n.appointmentConfirmingAttendance), findsOneWidget);
+        expect(router.canPop(), isTrue);
+      });
+
+      testWidgets('cancel, reschedule and the reminder are off', (
+        tester,
+      ) async {
+        final router = await open(tester);
+
+        await tapText(tester, l10n.appointmentCancel);
+        await tapText(tester, l10n.appointmentReschedule);
+        await tapText(tester, l10n.appointmentReminderChange);
+
+        expect(router.uri.path, '/start');
+        expect(find.text(l10n.appointmentConfirmingAttendance), findsOneWidget);
+      });
     });
 
     testWidgets('once confirmed, the notice takes the place of the question', (

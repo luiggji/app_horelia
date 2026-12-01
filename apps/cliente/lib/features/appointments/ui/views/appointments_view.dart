@@ -127,65 +127,73 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
     return BlocBuilder<AppointmentsViewModel, AppointmentsState>(
-      builder: (context, state) => ColoredBox(
-        color: colors.offWhite,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            HTopBar.tab(title: l10n.tabAppointments),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                HoreliaSpacing.listMargin,
-                HoreliaSpacing.s4,
-                HoreliaSpacing.listMargin,
-                0,
-              ),
-              child: HSegmentedControl<AppointmentsTab>(
-                semanticLabel: l10n.appointmentsTabsLabel,
-                expand: true,
-                value: state.tab,
-                onChanged: widget.onTabSelected,
-                segments: [
-                  HSegment(
-                    value: AppointmentsTab.upcoming,
-                    label: l10n.appointmentsUpcoming,
-                  ),
-                  HSegment(
-                    value: AppointmentsTab.past,
-                    label: l10n.appointmentsPast,
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: switch (state) {
-                AppointmentsInitial() ||
-                AppointmentsLoading() => _Skeleton(label: l10n.loading),
-                AppointmentsGuest() => _centered(
-                  AccountOnlyView(
-                    icon: HoreliaIcons.calendar,
-                    title: l10n.appointmentsGuestTitle,
-                    message: l10n.appointmentsGuestMessage,
-                  ),
+      // Leaving a waitlist: back does not leave the screen until it answers
+      // (flow rule 13).
+      builder: (context, state) => PopScope(
+        canPop: !(state is AppointmentsSuccess && state.leavingId != null),
+        child: ColoredBox(
+          color: colors.offWhite,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              HTopBar.tab(title: l10n.tabAppointments),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  HoreliaSpacing.listMargin,
+                  HoreliaSpacing.s4,
+                  HoreliaSpacing.listMargin,
+                  0,
                 ),
-                AppointmentsFailure(:final failure) => _failure(l10n, failure),
-                AppointmentsEmpty(:final tab) => _centered(
-                  HStateView(
-                    icon: HoreliaIcons.calendar,
-                    title: tab == AppointmentsTab.upcoming
-                        ? l10n.appointmentsEmptyTitle
-                        : l10n.appointmentsPastEmptyTitle,
-                    message: tab == AppointmentsTab.upcoming
-                        ? l10n.appointmentsEmptyMessage
-                        : l10n.appointmentsPastEmptyMessage,
-                    actionLabel: l10n.appointmentsEmptyAction,
-                    onAction: _discover,
-                  ),
+                child: HSegmentedControl<AppointmentsTab>(
+                  semanticLabel: l10n.appointmentsTabsLabel,
+                  expand: true,
+                  value: state.tab,
+                  onChanged: widget.onTabSelected,
+                  segments: [
+                    HSegment(
+                      value: AppointmentsTab.upcoming,
+                      label: l10n.appointmentsUpcoming,
+                    ),
+                    HSegment(
+                      value: AppointmentsTab.past,
+                      label: l10n.appointmentsPast,
+                    ),
+                  ],
                 ),
-                AppointmentsSuccess() => _list(l10n, colors, state),
-              },
-            ),
-          ],
+              ),
+              Expanded(
+                child: switch (state) {
+                  AppointmentsInitial() ||
+                  AppointmentsLoading() => _Skeleton(label: l10n.loading),
+                  AppointmentsGuest() => _centered(
+                    AccountOnlyView(
+                      icon: HoreliaIcons.calendar,
+                      title: l10n.appointmentsGuestTitle,
+                      message: l10n.appointmentsGuestMessage,
+                    ),
+                  ),
+                  AppointmentsFailure(:final failure) => _failure(
+                    l10n,
+                    failure,
+                  ),
+                  AppointmentsEmpty(:final tab) => _centered(
+                    HStateView(
+                      icon: HoreliaIcons.calendar,
+                      title: tab == AppointmentsTab.upcoming
+                          ? l10n.appointmentsEmptyTitle
+                          : l10n.appointmentsPastEmptyTitle,
+                      message: tab == AppointmentsTab.upcoming
+                          ? l10n.appointmentsEmptyMessage
+                          : l10n.appointmentsPastEmptyMessage,
+                      actionLabel: l10n.appointmentsEmptyAction,
+                      onAction: _discover,
+                    ),
+                  ),
+                  AppointmentsSuccess() => _list(l10n, colors, state),
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -246,7 +254,7 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
             ),
             for (final item in state.upcoming.waitlist) ...[
               const SizedBox(height: HoreliaSpacing.s8),
-              _waitlistCard(l10n, item),
+              _waitlistCard(l10n, item, holds: state.leavingId != null),
             ],
           ],
         ],
@@ -367,7 +375,11 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
     );
   }
 
-  Widget _waitlistCard(AppLocalizations l10n, WaitlistItem item) {
+  Widget _waitlistCard(
+    AppLocalizations l10n,
+    WaitlistItem item, {
+    required bool holds,
+  }) {
     final day = capitalize(formatWeekdayDate(l10n, item.day));
     final periods = formatList([
       for (final period in item.periods) l10n.periodName(period.name),
@@ -381,7 +393,7 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
           : l10n.waitlistItemWhenWith(day, periods, professional),
       actionLabel: l10n.waitlistLeave,
       actionSemanticLabel: l10n.waitlistLeaveLabel(item.placeName),
-      onAction: () => unawaited(_leaveWaitlist(item)),
+      onAction: holds ? null : () => unawaited(_leaveWaitlist(item)),
     );
   }
 }

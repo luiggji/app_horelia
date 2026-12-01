@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -238,6 +240,44 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining(l10n.waitlistLeaveFailedLead), findsOneWidget);
+    });
+  });
+
+  group('while it leaves the waitlist (rule 13)', () {
+    setUp(
+      () => show(
+        AppointmentsState.success(
+          tab: upcoming,
+          upcoming: upcomingList,
+          leavingId: saturday.id,
+        ),
+      ),
+    );
+
+    testWidgets('"Sair da lista" does not ask again', (tester) async {
+      await tester.pumpRouted(const AppointmentsView());
+
+      await tester.tap(
+        find.bySemanticsLabel(l10n.waitlistLeaveLabel('Espaço Dália')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.waitlistLeaveTitle), findsNothing);
+      verifyNever(() => viewModel.leaveWaitlist(any()));
+    });
+
+    testWidgets('back does not leave the screen', (tester) async {
+      final router = await tester.pumpRouted(const AppointmentsView());
+      router.go('/home');
+      await tester.pumpAndSettle();
+      unawaited(router.push<void>('/start'));
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(routeShown('home'), findsNothing);
+      expect(find.text(l10n.tabAppointments), findsOneWidget);
     });
   });
 

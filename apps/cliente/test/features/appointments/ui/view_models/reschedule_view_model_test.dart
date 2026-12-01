@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
@@ -389,4 +390,69 @@ void main() {
     },
     expect: () => const <RescheduleState>[],
   );
+  group('while it moves (rule 13)', () {
+    late Completer<Result<Appointment>> moving;
+
+    setUp(() {
+      moving = Completer<Result<Appointment>>();
+      when(
+        () => appointments.reschedule(
+          friday.id,
+          tenThirty,
+          acceptLate: any(named: 'acceptLate'),
+        ),
+      ).thenAnswer((_) => moving.future);
+    });
+
+    Future<RescheduleViewModel> confirming() async {
+      final viewModel = build();
+      await viewModel.load();
+      await viewModel.selectDay(monday);
+      viewModel.selectSlot(tenThirty);
+      unawaited(viewModel.confirm());
+      return viewModel;
+    }
+
+    test('moves once when Confirmar is tapped twice', () async {
+      final viewModel = await confirming();
+      addTearDown(viewModel.close);
+
+      await viewModel.confirm();
+      moving.complete(Success(friday.copyWith(start: tenThirty)));
+      await pumpEventQueue();
+
+      verify(
+        () => appointments.reschedule(
+          friday.id,
+          tenThirty,
+          acceptLate: any(named: 'acceptLate'),
+        ),
+      ).called(1);
+      expect(viewModel.state, isA<RescheduleDone>());
+    });
+
+    test('holds the day, the time and the month until it answers', () async {
+      final viewModel = await confirming();
+      addTearDown(viewModel.close);
+      final held = viewModel.state;
+      expect(held, onMonday.copyWith(slot: tenThirty, submitting: true));
+
+      await viewModel.selectDay(november(19));
+      viewModel.selectSlot(november(16, 14));
+      await viewModel.showNextMonth();
+      await viewModel.showPreviousMonth();
+
+      expect(viewModel.state, held);
+      verifyNever(() => appointments.rescheduleSlots(friday.id, november(19)));
+      verifyNever(
+        () => appointments.rescheduleDays(friday.id, year: 2026, month: 12),
+      );
+      moving.complete(const Failure(NetworkFailure()));
+      await pumpEventQueue();
+      expect(
+        viewModel.state,
+        onMonday.copyWith(slot: tenThirty, failure: const NetworkFailure()),
+      );
+    });
+  });
 }
