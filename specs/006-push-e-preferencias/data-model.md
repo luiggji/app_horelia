@@ -81,6 +81,7 @@ mais (FR-004, FR-005, FR-035):
 
 | Conferência | Código |
 |---|---|
+| o canal push foi desligado pela Horélia depois da entrega (research R15) | `not_configured` |
 | a conta foi excluída (`profiles.deleted_at`) | `account_deleted` |
 | `push_enabled` ou o tipo foi desligado depois da entrega | `preference_off` |
 | lembrete de um horário que não está mais `confirmed` nem `attendance_confirmed` | `stale` |
