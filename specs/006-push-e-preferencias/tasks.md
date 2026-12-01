@@ -266,7 +266,7 @@ a fase 0 nem as outras frentes.
 
 ### M4 `20261201120300_add_push_account_effects_and_jobs.sql`
 
-- [ ] T020 [US3] Criar `supabase/migrations/20261201120300_add_push_account_effects_and_jobs.sql`
+- [x] T020 [US3] Criar `supabase/migrations/20261201120300_add_push_account_effects_and_jobs.sql`
   (regra 12 da seção 7): trigger `profiles_erase_push_devices` em `profiles`
   (`private.erase_push_devices_of_profile()`), no mesmo momento do `profiles_erase_agenda` da
   spec 005, de modo que `private.erase_account` apague os aparelhos **na mesma transação**;
@@ -277,7 +277,7 @@ a fase 0 nem as outras frentes.
   `last_seen_at`, **sem** `token` e sem `id`; tarefa `push-purge-devices` do `pg_cron` em
   `41 4 * * *` (UTC) chamando `private.purge_stale_push_devices(now())`. `revoke` e `grant` do
   policies.md
-- [ ] T021 [P] [US3] Criar `db-tests/143_push_account_effects.test.sql`: `private.erase_account`
+- [x] T021 [P] [US3] Criar `db-tests/143_push_account_effects.test.sql`: `private.erase_account`
   apaga todos os aparelhos da conta e só os dela; com a exclusão desfeita (falha no meio), os
   aparelhos continuam (tudo ou nada, spec 003, FR-029); depois da exclusão, o envio que
   estava na fila termina `skipped` com `account_deleted` e nenhum push sai; o resumo conta só
@@ -286,9 +286,9 @@ a fase 0 nem as outras frentes.
   a tarefa existe com a agenda certa; `purge_stale_push_devices` com `p_now` apaga 91 dias e
   guarda 89; a rotina de 90 dias da spec 005 apaga os envios de push junto com os avisos
   (FR-039)
-- [ ] T022 [P] Ampliar `db-tests/131_account_and_closing.test.sql` (bloco da M4): a cópia com
+- [x] T022 [P] Ampliar `db-tests/131_account_and_closing.test.sql` (bloco da M4): a cópia com
   `notification_preferences` no lugar de `reminder_lead`; o resumo com `push_devices`
-- [ ] T023 Validar e fazer o commit de M4 (`feat(db): forget push devices on account deletion and after 90 days`;
+- [x] T023 Validar e fazer o commit de M4 (`feat(db): forget push devices on account deletion and after 90 days`;
   Refs: US-062, FR-022, FR-039, FR-040, FR-045, SC-007)
 
 ### Respostas de exemplo (contrato entre banco, função e app)
