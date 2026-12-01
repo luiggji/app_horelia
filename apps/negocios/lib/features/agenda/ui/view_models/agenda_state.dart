@@ -47,8 +47,11 @@ sealed class AgendaState with _$AgendaState {
     DateTime? offlineSince,
   }) = AgendaSuccess;
 
-  /// She has no access to this salon anymore.
-  const factory AgendaState.noPermission() = AgendaNoPermission;
+  /// She has no access to this salon anymore. [lostWhileOpen]: the access
+  /// went while the agenda was on screen (a refresh was refused), so the
+  /// screen leaves for the salon picker (T136, finding 4).
+  const factory AgendaState.noPermission({@Default(false) bool lostWhileOpen}) =
+      AgendaNoPermission;
 
   /// A salon she has no link to.
   const factory AgendaState.notFound() = AgendaNotFound;

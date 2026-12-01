@@ -945,6 +945,12 @@ abstract class AppLocalizations {
   /// **'Escolher outro salão'**
   String get agendaChooseOther;
 
+  /// No description provided for @agendaAccessLost.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu acesso a este salão foi retirado. Escolha outro salão.'**
+  String get agendaAccessLost;
+
   /// No description provided for @agendaOfflineTitle.
   ///
   /// In pt, this message translates to:

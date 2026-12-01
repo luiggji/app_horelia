@@ -405,14 +405,14 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( AgendaQuery query)?  loading,TResult Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)?  empty,TResult Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)?  success,TResult Function()?  noPermission,TResult Function()?  notFound,TResult Function( AgendaQuery query,  AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( AgendaQuery query)?  loading,TResult Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)?  empty,TResult Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)?  success,TResult Function( bool lostWhileOpen)?  noPermission,TResult Function()?  notFound,TResult Function( AgendaQuery query,  AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AgendaInitial() when initial != null:
 return initial();case AgendaLoading() when loading != null:
 return loading(_that.query);case AgendaEmpty() when empty != null:
 return empty(_that.query,_that.agenda,_that.now,_that.offlineSince);case AgendaSuccess() when success != null:
 return success(_that.query,_that.agenda,_that.now,_that.offlineSince);case AgendaNoPermission() when noPermission != null:
-return noPermission();case AgendaNotFound() when notFound != null:
+return noPermission(_that.lostWhileOpen);case AgendaNotFound() when notFound != null:
 return notFound();case AgendaFailure() when failure != null:
 return failure(_that.query,_that.failure);case _:
   return orElse();
@@ -432,14 +432,14 @@ return failure(_that.query,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( AgendaQuery query)  loading,required TResult Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)  empty,required TResult Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)  success,required TResult Function()  noPermission,required TResult Function()  notFound,required TResult Function( AgendaQuery query,  AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( AgendaQuery query)  loading,required TResult Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)  empty,required TResult Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)  success,required TResult Function( bool lostWhileOpen)  noPermission,required TResult Function()  notFound,required TResult Function( AgendaQuery query,  AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case AgendaInitial():
 return initial();case AgendaLoading():
 return loading(_that.query);case AgendaEmpty():
 return empty(_that.query,_that.agenda,_that.now,_that.offlineSince);case AgendaSuccess():
 return success(_that.query,_that.agenda,_that.now,_that.offlineSince);case AgendaNoPermission():
-return noPermission();case AgendaNotFound():
+return noPermission(_that.lostWhileOpen);case AgendaNotFound():
 return notFound();case AgendaFailure():
 return failure(_that.query,_that.failure);}
 }
@@ -455,14 +455,14 @@ return failure(_that.query,_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( AgendaQuery query)?  loading,TResult? Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)?  empty,TResult? Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)?  success,TResult? Function()?  noPermission,TResult? Function()?  notFound,TResult? Function( AgendaQuery query,  AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( AgendaQuery query)?  loading,TResult? Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)?  empty,TResult? Function( AgendaQuery query,  SalonAgenda agenda,  DateTime now,  DateTime? offlineSince)?  success,TResult? Function( bool lostWhileOpen)?  noPermission,TResult? Function()?  notFound,TResult? Function( AgendaQuery query,  AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case AgendaInitial() when initial != null:
 return initial();case AgendaLoading() when loading != null:
 return loading(_that.query);case AgendaEmpty() when empty != null:
 return empty(_that.query,_that.agenda,_that.now,_that.offlineSince);case AgendaSuccess() when success != null:
 return success(_that.query,_that.agenda,_that.now,_that.offlineSince);case AgendaNoPermission() when noPermission != null:
-return noPermission();case AgendaNotFound() when notFound != null:
+return noPermission(_that.lostWhileOpen);case AgendaNotFound() when notFound != null:
 return notFound();case AgendaFailure() when failure != null:
 return failure(_that.query,_that.failure);case _:
   return null;
@@ -751,33 +751,69 @@ $AgendaQueryCopyWith<$Res> get query {
 
 
 class AgendaNoPermission implements AgendaState {
-  const AgendaNoPermission();
+  const AgendaNoPermission({this.lostWhileOpen = false});
   
 
+@JsonKey() final  bool lostWhileOpen;
 
-
+/// Create a copy of AgendaState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AgendaNoPermissionCopyWith<AgendaNoPermission> get copyWith => _$AgendaNoPermissionCopyWithImpl<AgendaNoPermission>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgendaNoPermission);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgendaNoPermission&&(identical(other.lostWhileOpen, lostWhileOpen) || other.lostWhileOpen == lostWhileOpen));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,lostWhileOpen);
+}
 
 @override
 String toString() {
-    return 'AgendaState.noPermission()';
+    return 'AgendaState.noPermission(lostWhileOpen: $lostWhileOpen)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $AgendaNoPermissionCopyWith<$Res> implements $AgendaStateCopyWith<$Res> {
+  factory $AgendaNoPermissionCopyWith(AgendaNoPermission value, $Res Function(AgendaNoPermission) _then) = _$AgendaNoPermissionCopyWithImpl;
+@useResult
+$Res call({
+ bool lostWhileOpen
+});
 
 
+
+
+}
+/// @nodoc
+class _$AgendaNoPermissionCopyWithImpl<$Res>
+    implements $AgendaNoPermissionCopyWith<$Res> {
+  _$AgendaNoPermissionCopyWithImpl(this._self, this._then);
+
+  final AgendaNoPermission _self;
+  final $Res Function(AgendaNoPermission) _then;
+
+/// Create a copy of AgendaState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? lostWhileOpen = null,}) {
+  return _then(AgendaNoPermission(
+lostWhileOpen: null == lostWhileOpen ? _self.lostWhileOpen : lostWhileOpen // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 

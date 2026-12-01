@@ -14,6 +14,11 @@ import 'package:horelia_negocios/features/agenda/ui/view_models/block_time_state
 ///   answer for a choice that was already left is dropped (rule 14).
 /// - A signal of the agenda topic, coming back to the tab and the link
 ///   coming back fetch again after [debounce] (ADR-0029).
+/// - While the tab is visible, the agenda is fetched again every
+///   [recheckEvery], so a person taken off the salon stops seeing it even
+///   without a signal (T136, finding 4). Access refused on a refresh clears
+///   the agenda and says so ([AgendaNoPermission.lostWhileOpen]); a session
+///   the server refused clears it too.
 /// - A fetch that fails for lack of connection keeps the agenda on screen
 ///   with the time of the last data, and the actions go off.
 /// - "Today" is the day of the salon's clock and zone, never the device's.
@@ -23,6 +28,7 @@ class AgendaViewModel extends Cubit<AgendaState> {
     required this.establishmentId,
     this._clock = const SystemClock(),
     this.debounce = const Duration(milliseconds: 300),
+    this.recheckEvery = const Duration(minutes: 5),
   }) : super(const AgendaState.initial());
 
   final SalonAgendaRepository _repository;
@@ -33,11 +39,16 @@ class AgendaViewModel extends Cubit<AgendaState> {
   /// The wait before fetching again after a signal.
   final Duration debounce;
 
+  /// How often a visible tab fetches again without a signal.
+  final Duration recheckEvery;
+
   EstablishmentTimeZone _zone = EstablishmentTimeZone.saoPaulo;
   int _generation = 0;
   StreamSubscription<void>? _signals;
   String? _watching;
   Timer? _debounceTimer;
+  Timer? _recheckTimer;
+  bool _visible = true;
   DateTime? _lastData;
 
   /// Today, in the salon's zone.
@@ -134,8 +145,30 @@ class AgendaViewModel extends Cubit<AgendaState> {
     return query == null ? open() : _load(query);
   }
 
-  /// The tab came back to the front: fetch again.
-  void resumed() => _scheduleRefresh();
+  /// The tab came back to the front: fetch again, and again every
+  /// [recheckEvery] while it stays visible.
+  void resumed() {
+    _visible = true;
+    _scheduleRefresh();
+    _armRecheck();
+  }
+
+  /// The tab went to the background: no fetching on the clock until it
+  /// comes back ([resumed]).
+  void hidden() {
+    _visible = false;
+    _stopRecheck();
+  }
+
+  void _armRecheck() {
+    if (!_visible || _recheckTimer != null || isClosed) return;
+    _recheckTimer = Timer.periodic(recheckEvery, (_) => unawaited(refresh()));
+  }
+
+  void _stopRecheck() {
+    _recheckTimer?.cancel();
+    _recheckTimer = null;
+  }
 
   Future<void> _change(AgendaQuery Function(AgendaQuery) change) {
     final query = _query;
@@ -182,6 +215,7 @@ class AgendaViewModel extends Cubit<AgendaState> {
               : AgendaState.success(query: own, agenda: value, now: now),
         );
         _watch(value.viewer);
+        _armRecheck();
       case Failure(failure: PermissionFailure())
           when query.staffMemberId != null && !keepOnScreen:
         // The professional opened a link to a colleague: hers instead.
@@ -191,9 +225,18 @@ class AgendaViewModel extends Cubit<AgendaState> {
           keepOnScreen: false,
         );
       case Failure(failure: PermissionFailure()):
-        emit(const AgendaState.noPermission());
+        _stopRecheck();
+        // On a refresh, the agenda was on screen: access was taken away
+        // while the tab was open.
+        emit(AgendaState.noPermission(lostWhileOpen: keepOnScreen));
       case Failure(failure: NotFoundFailure()):
+        _stopRecheck();
         emit(const AgendaState.notFound());
+      case Failure(:final UnauthenticatedFailure failure) when keepOnScreen:
+        // The server refused the session: nothing stays on screen. The
+        // session ends and the router goes to the sign-in (rule 16).
+        _stopRecheck();
+        emit(AgendaState.failure(query: query, failure: failure));
       case Failure(failure: NetworkFailure())
           when keepOnScreen && _agenda != null:
         _markOffline();
@@ -248,6 +291,7 @@ class AgendaViewModel extends Cubit<AgendaState> {
   @override
   Future<void> close() async {
     _debounceTimer?.cancel();
+    _stopRecheck();
     await _signals?.cancel();
     await super.close();
   }

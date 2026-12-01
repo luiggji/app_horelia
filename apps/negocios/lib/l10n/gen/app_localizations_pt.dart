@@ -571,6 +571,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get agendaChooseOther => 'Escolher outro salão';
 
   @override
+  String get agendaAccessLost =>
+      'Seu acesso a este salão foi retirado. Escolha outro salão.';
+
+  @override
   String get agendaOfflineTitle => 'Você está sem conexão';
 
   @override
