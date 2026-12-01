@@ -322,7 +322,7 @@ o teste de contrato espera a frente A.
   `fn/deno.json` (versão exata, a estável mais nova que roda no Deno 2 do CI) e ao
   `fn/deno.lock`; `deno check --frozen */index.ts` verde (`build(deps): add sentry to the edge functions`;
   Refs: ADR-0034)
-- [ ] T026 [US6] Criar `fn/_shared/sentry.ts` (research R12): liga só com `SENTRY_DSN`;
+- [x] T026 [US6] Criar `fn/_shared/sentry.ts` (research R12): liga só com `SENTRY_DSN`;
   `defaultIntegrations: false`, `sendDefaultPii: false`, `tracesSampleRate: 0`, `environment`
   do `SENTRY_ENVIRONMENT`, sem `release`; `reportFailure({ fn, step, code, deliveryId? })` e
   `reportException(error, { fn, step })`; `beforeSend` com a **lista branca** (`fn`, `step`,
