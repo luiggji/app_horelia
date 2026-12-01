@@ -4,13 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
 import 'package:horelia_negocios/features/agenda/ui/view_models/salon_appointment_state.dart';
 
 /// NGW-04: the detail, the history and only the actions the server allows
 /// now (`AppointmentActions`, rule 17), with "Concluir" and "Marcar falta".
 /// Someone else of the salon acting first shows up through the agenda
-/// signal: the detail is read again.
+/// signal: the detail is read again. The signal follows the topic the
+/// viewer may listen to (policies.md): the whole salon for dona and
+/// gerência, only her own agenda for a professional.
 class SalonAppointmentViewModel extends Cubit<SalonAppointmentState> {
   SalonAppointmentViewModel(
     this._repository, {
@@ -25,14 +28,33 @@ class SalonAppointmentViewModel extends Cubit<SalonAppointmentState> {
   final String appointmentId;
 
   StreamSubscription<void>? _signals;
+  String? _watching;
 
-  /// Reads the detail and follows the changes of the agenda.
-  Future<void> load() async {
-    _signals ??= _repository
-        .watchChanges(establishmentId)
-        .listen((_) => unawaited(_reload()));
+  /// Reads the detail and, once [viewer] is known, follows the changes of
+  /// the agenda (see [follow]).
+  Future<void> load({AgendaViewer? viewer}) async {
+    if (viewer != null) follow(viewer);
     emit(const SalonAppointmentState.loading());
     await _reload();
+  }
+
+  /// Follows the agenda topic [viewer] may listen to: `agenda:<salão>` for
+  /// dona and gerência, `agenda:<salão>:<profissional>` for a professional.
+  /// A professional without her record listens to nothing, since the
+  /// salon topic would be refused. Calling again with the same viewer does
+  /// nothing.
+  void follow(AgendaViewer viewer) {
+    if (isClosed) return;
+    final staff = viewer.seesEveryone ? null : viewer.staffMemberId;
+    final key = viewer.seesEveryone ? '*' : (staff ?? '');
+    if (_watching == key) return;
+    _watching = key;
+    unawaited(_signals?.cancel());
+    _signals = !viewer.seesEveryone && staff == null
+        ? null
+        : _repository
+              .watchChanges(establishmentId, staffMemberId: staff)
+              .listen((_) => unawaited(_reload()));
   }
 
   Future<void> _reload() async {

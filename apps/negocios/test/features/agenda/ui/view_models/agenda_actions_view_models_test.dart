@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/agenda/data/mappers/salon_appointment_mapper.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_appointment.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/agenda_preferences_repository.dart';
@@ -52,6 +54,13 @@ void main() {
   tearDown(() => signals.close());
 
   group('SalonAppointmentViewModel', () {
+    const owner = AgendaViewer(role: MembershipRole.owner);
+    const manager = AgendaViewer(role: MembershipRole.manager);
+    const professional = AgendaViewer(
+      role: MembershipRole.professional,
+      staffMemberId: 'staff-ana',
+    );
+
     SalonAppointmentViewModel build() => SalonAppointmentViewModel(
       repository,
       establishmentId: salonId,
@@ -125,7 +134,7 @@ void main() {
       },
       build: build,
       act: (vm) async {
-        await vm.load();
+        await vm.load(viewer: owner);
         signals.add(null);
         await Future<void>.delayed(Duration.zero);
       },
@@ -135,6 +144,102 @@ void main() {
         SalonAppointmentState.success(appointment: cancelled),
       ],
     );
+
+    group('the agenda topic it follows', () {
+      setUp(
+        () =>
+            when(() => repository.appointment(apptId))
+                .thenAnswer((_) async => Success(appointment)),
+      );
+
+      test('dona and gerência follow the whole salon', () async {
+        for (final viewer in [owner, manager]) {
+          final vm = build();
+          await vm.load(viewer: viewer);
+          await vm.close();
+        }
+        verify(() => repository.watchChanges(salonId)).called(2);
+      });
+
+      test('a professional follows only her own agenda', () async {
+        final vm = build();
+        await vm.load(viewer: professional);
+        verify(
+          () => repository.watchChanges(salonId, staffMemberId: 'staff-ana'),
+        ).called(1);
+        verifyNever(() => repository.watchChanges(salonId));
+        await vm.close();
+      });
+
+      test('a professional without her record follows nothing', () async {
+        final vm = build();
+        await vm.load(
+          viewer: const AgendaViewer(role: MembershipRole.professional),
+        );
+        verifyNever(
+          () => repository.watchChanges(
+            any(),
+            staffMemberId: any(named: 'staffMemberId'),
+          ),
+        );
+        await vm.close();
+      });
+
+      test('nothing is followed until the viewer is known', () async {
+        final vm = build();
+        await vm.load();
+        verifyNever(
+          () => repository.watchChanges(
+            any(),
+            staffMemberId: any(named: 'staffMemberId'),
+          ),
+        );
+        vm.follow(professional);
+        verify(
+          () => repository.watchChanges(salonId, staffMemberId: 'staff-ana'),
+        ).called(1);
+        await vm.close();
+      });
+
+      test('the same viewer again does not subscribe twice', () async {
+        final vm = build();
+        await vm.load(viewer: professional);
+        vm
+          ..follow(professional)
+          ..follow(professional);
+        await vm.load(viewer: professional);
+        verify(
+          () => repository.watchChanges(
+            any(),
+            staffMemberId: any(named: 'staffMemberId'),
+          ),
+        ).called(1);
+        expect(signals.hasListener, isTrue);
+        await vm.close();
+        expect(signals.hasListener, isFalse);
+      });
+
+      blocTest<SalonAppointmentViewModel, SalonAppointmentState>(
+        'a signal of her own topic reloads the detail of a professional',
+        setUp: () {
+          var call = 0;
+          when(() => repository.appointment(apptId)).thenAnswer(
+            (_) async => Success(call++ == 0 ? appointment : cancelled),
+          );
+        },
+        build: build,
+        act: (vm) async {
+          await vm.load(viewer: professional);
+          signals.add(null);
+          await Future<void>.delayed(Duration.zero);
+        },
+        expect: () => [
+          const SalonAppointmentState.loading(),
+          SalonAppointmentState.success(appointment: appointment),
+          SalonAppointmentState.success(appointment: cancelled),
+        ],
+      );
+    });
 
     blocTest<SalonAppointmentViewModel, SalonAppointmentState>(
       'closes once, then reads the detail again',
