@@ -44,16 +44,21 @@ jobs:
       - name: Free disk space on the runner
         run: |
           df -h /
+          # Android SDK: only the NDK of Flutter 3.47 (flutter.ndkVersion) stays.
+          find /usr/local/lib/android/sdk/ndk -mindepth 1 -maxdepth 1 ! -name 28.2.13676358 \
+            -exec sudo rm -rf {} + || true
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
             /usr/local/share/boost /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/PyPy \
             /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/go /usr/local/share/powershell \
             /opt/az /usr/share/miniconda /usr/local/julia* /opt/microsoft/powershell \
-            /usr/local/aws-cli /usr/local/aws-sam-cli /usr/local/share/vcpkg || true
+            /usr/local/aws-cli /usr/local/aws-sam-cli /usr/local/share/vcpkg \
+            /usr/lib/google-cloud-sdk /usr/lib/mono /usr/lib/firefox /opt/pipx \
+            /opt/mssql-tools || true
           docker image prune --all --force || true
           sudo apt-get clean
           df -h /
       # The second run was killed for lack of memory while Gradle built inside
-      # the emulator step: the runner has 16 GB, and the 8 GB Gradle heap of
+      # the emulator step: the runner has about 7.7 GB, and the 8 GB Gradle heap of
       # android/gradle.properties, the Kotlin daemon, the emulator and the
       # stack do not fit together. Only on this runner: a smaller Gradle heap
       # (~/.gradle/gradle.properties wins over the project's), Kotlin compiled
@@ -64,11 +69,13 @@ jobs:
           printf '%s\n' \
             'org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError' \
             'kotlin.compiler.execution.strategy=in-process' > ~/.gradle/gradle.properties
-          sudo fallocate -l 8G /mnt/e2e.swap || sudo dd if=/dev/zero of=/mnt/e2e.swap bs=1M count=8192
+          # 4 GB more swap: the file sits on the same disk as the build and the emulator.
+          sudo fallocate -l 4G /mnt/e2e.swap || sudo dd if=/dev/zero of=/mnt/e2e.swap bs=1M count=4096
           sudo chmod 600 /mnt/e2e.swap
           sudo mkswap /mnt/e2e.swap
           sudo swapon /mnt/e2e.swap
           free -h
+          df -h / /mnt
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -140,15 +147,15 @@ jobs:
           exit 1
 
       # Gradle and the test bundle before the emulator, so a build error
-      # shows on its own and the emulator step only runs tests.
+      # shows on its own and the emulator step only runs tests (the same
+      # targets as run.sh, so the build there is up to date).
       - name: Build the app and the Patrol tests
-        working-directory: apps/cliente
         run: |
           df -h /
-          patrol build android --flavor dev --dart-define-from-file=config/e2e.json
+          bash tools/e2e/run.sh --build
           # Free the memory of the build daemons before the emulator boots.
           # (Flutter writes android/gradlew during the build.)
-          (cd android && ./gradlew --stop) || true
+          (cd apps/cliente/android && ./gradlew --stop) || true
           pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
           free -h
       - name: Let the emulator use KVM
@@ -164,7 +171,10 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          ram-size: 3072M
+          # The runner has about 7.7 GB of memory and 14 GB of free disk at
+          # most; the default 6 GB data partition of pixel_6 does not fit.
+          ram-size: 2048M
+          disk-size: 3072M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash tools/e2e/run.sh
