@@ -27,8 +27,8 @@ void main() {
       try {
         await $(HCodeField).enterText(code);
         await $(l10n.deleteConfirmAction).tap();
-        await $(l10n.deleteAccountFailedLead).waitUntilVisible();
-        await $(l10n.deleteAccountFailedMessage).waitUntilVisible();
+        await $(alertPart(l10n.deleteAccountFailedLead)).waitUntilVisible();
+        await $(alertPart(l10n.deleteAccountFailedMessage)).waitUntilVisible();
         // The sheet stays open, with the code, to try again.
         expect(codeFieldText($), code);
       } finally {

@@ -28,7 +28,7 @@ void main() {
       await goOffline($);
       try {
         await $(l10n.bookingConfirm).tap();
-        await $(l10n.bookingFailedLead).waitUntilVisible();
+        await $(alertPart(l10n.bookingFailedLead)).waitUntilVisible();
         // Still the review, with the same choices.
         expect($(l10n.bookingReviewTitle), findsOneWidget);
         expect(find.textContaining(haircutName), findsWidgets);
