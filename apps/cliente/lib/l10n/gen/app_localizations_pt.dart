@@ -2679,4 +2679,57 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get rescheduleChoiceGoneMessage =>
       'Seu horário continua marcado. Para outro horário, cancele e marque de novo.';
+
+  @override
+  String pushReminderTitle(String day, String time, String place) {
+    return 'Lembrete: $day às $time no $place';
+  }
+
+  @override
+  String get pushReminderAskBody => 'Você vem? Toque para confirmar.';
+
+  @override
+  String get pushReminderBody => 'Toque para ver os detalhes.';
+
+  @override
+  String pushCancelledTitle(String day, String time, String place) {
+    return 'Horário cancelado: $day às $time no $place';
+  }
+
+  @override
+  String get pushCancelledBody => 'Toque para escolher outro horário.';
+
+  @override
+  String pushWaitlistTitle(String day, String period, String place) {
+    return 'Abriu uma vaga: $day, $period, no $place';
+  }
+
+  @override
+  String get pushWaitlistBody => 'Quem confirmar primeiro fica com ela.';
+
+  @override
+  String pushWeekdayDate(String weekday, int day, int month) {
+    return '$weekday, $day/$month';
+  }
+
+  @override
+  String get pushCategoryAppointments => 'Seus horários';
+
+  @override
+  String get pushCategoryWaitlist => 'Vagas da lista de espera';
+
+  @override
+  String get preferencesPushOffDevice =>
+      'As notificações estão desligadas no celular.';
+
+  @override
+  String get preferencesOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get preferencesOpenSettingsFailed =>
+      'Não deu para abrir os ajustes. Procure a Horélia nos ajustes do celular.';
+
+  @override
+  String get deleteAccountPushDevices =>
+      'As notificações param em todos os seus aparelhos.';
 }

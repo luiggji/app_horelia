@@ -3319,5 +3319,117 @@
   "rescheduleChoiceGoneMessage": "Seu horário continua marcado. Para outro horário, cancele e marque de novo.",
   "@rescheduleChoiceGoneMessage": {
     "description": "Spec 005: remarcar mantém os mesmos serviços e profissionais; quando um deles saiu, só cancelar e marcar de novo."
+  },
+  "pushReminderTitle": "Lembrete: {day} às {time} no {place}",
+  "@pushReminderTitle": {
+    "description": "Spec 006 (FR-003, Q7): título da notificação do lembrete no celular, sem serviço nem profissional.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "amanhã"
+      },
+      "time": {
+        "type": "String",
+        "example": "09:00"
+      },
+      "place": {
+        "type": "String",
+        "example": "Studio Bela Flor"
+      }
+    }
+  },
+  "pushReminderAskBody": "Você vem? Toque para confirmar.",
+  "@pushReminderAskBody": {
+    "description": "Spec 006 (FR-003): texto do lembrete enquanto a presença não foi confirmada."
+  },
+  "pushReminderBody": "Toque para ver os detalhes.",
+  "@pushReminderBody": {
+    "description": "Spec 006 (FR-003): texto do lembrete depois de a presença ser confirmada."
+  },
+  "pushCancelledTitle": "Horário cancelado: {day} às {time} no {place}",
+  "@pushCancelledTitle": {
+    "description": "Spec 006 (FR-003): título da notificação do cancelamento pelo salão.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "amanhã"
+      },
+      "time": {
+        "type": "String",
+        "example": "09:00"
+      },
+      "place": {
+        "type": "String",
+        "example": "Studio Bela Flor"
+      }
+    }
+  },
+  "pushCancelledBody": "Toque para escolher outro horário.",
+  "@pushCancelledBody": {
+    "description": "Spec 006 (FR-003): texto do cancelamento pelo salão."
+  },
+  "pushWaitlistTitle": "Abriu uma vaga: {day}, {period}, no {place}",
+  "@pushWaitlistTitle": {
+    "description": "Spec 006 (FR-003): título da notificação da vaga da lista de espera.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "sexta, 5/12"
+      },
+      "period": {
+        "type": "String",
+        "example": "de manhã"
+      },
+      "place": {
+        "type": "String",
+        "example": "Studio Bela Flor"
+      }
+    }
+  },
+  "pushWaitlistBody": "Quem confirmar primeiro fica com ela.",
+  "@pushWaitlistBody": {
+    "description": "Spec 006 (FR-003): texto da vaga da lista de espera."
+  },
+  "pushWeekdayDate": "{weekday}, {day}/{month}",
+  "@pushWeekdayDate": {
+    "description": "Spec 006 (FR-003): o dia de uma notificação que não é hoje nem amanhã, como \"sexta, 5/12\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String",
+        "example": "sexta"
+      },
+      "day": {
+        "type": "int",
+        "example": "5"
+      },
+      "month": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "pushCategoryAppointments": "Seus horários",
+  "@pushCategoryAppointments": {
+    "description": "Spec 006 (FR-009): nome da categoria das notificações de lembrete e cancelamento nos ajustes do Android."
+  },
+  "pushCategoryWaitlist": "Vagas da lista de espera",
+  "@pushCategoryWaitlist": {
+    "description": "Spec 006 (FR-009): nome da categoria das notificações de vaga nos ajustes do Android."
+  },
+  "preferencesPushOffDevice": "As notificações estão desligadas no celular.",
+  "@preferencesPushOffDevice": {
+    "description": "Spec 006 (FR-016): aviso da CLI-62 quando a permissão foi negada no Android."
+  },
+  "preferencesOpenSettings": "Abrir ajustes",
+  "@preferencesOpenSettings": {
+    "description": "Spec 006 (FR-016): botão da CLI-62 que abre os ajustes de notificação da Horélia no Android."
+  },
+  "preferencesOpenSettingsFailed": "Não deu para abrir os ajustes. Procure a Horélia nos ajustes do celular.",
+  "@preferencesOpenSettingsFailed": {
+    "description": "Spec 006: \"Abrir ajustes\" falhou (aviso de erro do DS-06)."
+  },
+  "deleteAccountPushDevices": "As notificações param em todos os seus aparelhos.",
+  "@deleteAccountPushDevices": {
+    "description": "Spec 006 (FR-040): linha do resumo da exclusão (CLI-64) quando algum aparelho recebe notificações."
   }
 }

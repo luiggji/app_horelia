@@ -412,7 +412,7 @@ fase 0.
   `NotificationOffer` (`never`, `laterAtSignUp`, `laterTwice`, `granted`, `deniedBySystem`),
   `OfferMoment` (`signUp`, `signIn`, `booked`), `PushTap`, e os repositórios abstratos
   `PushRepository` e `NotificationOfferRepository` com os métodos do contrato
-- [ ] T036 [P] Bloco de textos da frente em `apps/cliente/lib/l10n/app_pt.arb`: os títulos e
+- [x] T036 [P] Bloco de textos da frente em `apps/cliente/lib/l10n/app_pt.arb`: os títulos e
   textos da tabela do FR-003 (lembrete com e sem "Você vem?", cancelamento, vaga), as
   palavras do dia ("hoje", "amanhã", dia da semana com a data), os nomes das categorias
   "Seus horários" e "Vagas da lista de espera", o aviso "As notificações estão desligadas no

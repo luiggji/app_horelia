@@ -4047,6 +4047,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Seu horário continua marcado. Para outro horário, cancele e marque de novo.'**
   String get rescheduleChoiceGoneMessage;
+
+  /// Spec 006 (FR-003, Q7): título da notificação do lembrete no celular, sem serviço nem profissional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete: {day} às {time} no {place}'**
+  String pushReminderTitle(String day, String time, String place);
+
+  /// Spec 006 (FR-003): texto do lembrete enquanto a presença não foi confirmada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você vem? Toque para confirmar.'**
+  String get pushReminderAskBody;
+
+  /// Spec 006 (FR-003): texto do lembrete depois de a presença ser confirmada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque para ver os detalhes.'**
+  String get pushReminderBody;
+
+  /// Spec 006 (FR-003): título da notificação do cancelamento pelo salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário cancelado: {day} às {time} no {place}'**
+  String pushCancelledTitle(String day, String time, String place);
+
+  /// Spec 006 (FR-003): texto do cancelamento pelo salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque para escolher outro horário.'**
+  String get pushCancelledBody;
+
+  /// Spec 006 (FR-003): título da notificação da vaga da lista de espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abriu uma vaga: {day}, {period}, no {place}'**
+  String pushWaitlistTitle(String day, String period, String place);
+
+  /// Spec 006 (FR-003): texto da vaga da lista de espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem confirmar primeiro fica com ela.'**
+  String get pushWaitlistBody;
+
+  /// Spec 006 (FR-003): o dia de uma notificação que não é hoje nem amanhã, como "sexta, 5/12".
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}, {day}/{month}'**
+  String pushWeekdayDate(String weekday, int day, int month);
+
+  /// Spec 006 (FR-009): nome da categoria das notificações de lembrete e cancelamento nos ajustes do Android.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus horários'**
+  String get pushCategoryAppointments;
+
+  /// Spec 006 (FR-009): nome da categoria das notificações de vaga nos ajustes do Android.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vagas da lista de espera'**
+  String get pushCategoryWaitlist;
+
+  /// Spec 006 (FR-016): aviso da CLI-62 quando a permissão foi negada no Android.
+  ///
+  /// In pt, this message translates to:
+  /// **'As notificações estão desligadas no celular.'**
+  String get preferencesPushOffDevice;
+
+  /// Spec 006 (FR-016): botão da CLI-62 que abre os ajustes de notificação da Horélia no Android.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir ajustes'**
+  String get preferencesOpenSettings;
+
+  /// Spec 006: "Abrir ajustes" falhou (aviso de erro do DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir os ajustes. Procure a Horélia nos ajustes do celular.'**
+  String get preferencesOpenSettingsFailed;
+
+  /// Spec 006 (FR-040): linha do resumo da exclusão (CLI-64) quando algum aparelho recebe notificações.
+  ///
+  /// In pt, this message translates to:
+  /// **'As notificações param em todos os seus aparelhos.'**
+  String get deleteAccountPushDevices;
 }
 
 class _AppLocalizationsDelegate
