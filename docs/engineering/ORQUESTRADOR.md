@@ -158,8 +158,8 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 | Próximas specs | ordem em `docs/ROADMAP.md`: notificações com push no Android, favoritos e avaliações, perfil e privacidade |
 | Preço "a partir de" e adicionais no agendamento | já aparecem no cartão do horário; nada a decidir |
 | Frequência do E2E (`decisions.md`, Q24) | sob demanda e antes de cada release até o beta (P8 da spec 003); semanal depois. Toda noite gastaria uns 1.500 dos 2.000 minutos do mês |
-| Spec 007 (favoritos e avaliações) | escolhas respondidas em 01/12/2026, todas na opção A (`decisions.md`, 6.5); uma frente ajusta a spec e escreve o plano, que o dono aprova antes de qualquer código. Pedem desenho: a tela de resposta do salão (NGW-05) e ajustes da tela de avaliar |
-| Spec 006 (push no Android) | escolhas respondidas em 01/12/2026 (`decisions.md`, 6.4); a frente F9 ajusta a spec e escreve o plano, que o dono aprova antes de qualquer código |
+| Spec 007 (favoritos e avaliações) | escolhas respondidas em 01/12/2026, todas na opção A (`decisions.md`, 6.5); a F10 ajusta a spec e escreve o plano, que o dono aprova antes de qualquer código. Pedem desenho: a tela de resposta do salão (NGW-05) e ajustes da tela de avaliar |
+| Spec 006 (push no Android) | spec aprovada e plano escrito (F9, na `main` em 01/12/2026, `specs/006-push-e-preferencias/plan.md`). Falta o dono aprovar o plano e responder 4 escolhas pequenas levadas a ele em 01/12/2026: convite de notificação em celular novo, cancelamento no lugar do lembrete, notificação que some quando o horário passa e botão de teste (recomendação: A em todas). Depois: tarefas (`/speckit-tasks`) e código; o banco (4 migrations `20261201120000` a `120300`) só sobe com o "pode enviar" e a revisão de segurança. |
 
 ## 4a. Conferido no Linux em 01/12/2026 (`4e85445`)
 
@@ -173,13 +173,13 @@ conferido: o `e2e.yml`, que nunca rodou, e nada em aparelho de verdade.
 
 Ao abrir uma frente, ponha uma linha aqui (frente, sessão, escopo, ordem de integração) e
 tire no mesmo commit em que ela entrar na `main`. Abertas em 01/12/2026, cada uma numa
-sessão da nuvem, a partir do `d01d66d`:
+sessão da nuvem, a partir do `d01d66d` (a F10, do `043af7b`):
 
 | Frente | Ramo | Escopo | Sessão |
 |---|---|---|---|
 | F7 | `fix/005-negocios-web-hardening` | Negócios na web: regra de segurança da página (CSP) e sessão; achados 1, 4, 5 e 10 da revisão | `session_0184huJReQsjXUES9Z4bv3L7` |
 | F6 | `ci/e2e-first-green` | primeira execução verde do `e2e.yml`, com até 5 disparos no ramo dela | `session_0184huJNjVdh22AqNuNk9rPz` |
-| F9 | `docs/006-plan` | spec 006 com as respostas do dono e o plano; o plano vai para o dono aprovar | `session_0184huJS2kJAcNkLYH3JvpLf` |
+| F10 | `docs/007-plan` | spec 007 com as respostas do dono (todas A) e o plano; o plano vai para o dono aprovar | `session_0184huJS42CC49dE9AZsbEjA` |
 
 Entraram na `main` em 01/12/2026: F2 (arquitetura, T143), F4 (rascunho da spec 007,
 `specs/007-favoritos-e-avaliacoes/spec.md`, com 8 escolhas para o dono no fim) e F5 (no
