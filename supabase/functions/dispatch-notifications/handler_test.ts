@@ -1,6 +1,7 @@
-// deno test for dispatch-notifications (contracts/avisos-e-tarefas.md). The
-// database and fetch are fakes; the console is spied on so no e-mail, name,
-// note or key ever reaches the log.
+// deno test for dispatch-notifications (contracts/avisos-e-tarefas.md and
+// envio-push-e-sentry.md). The database, Resend and Google are fakes; the
+// console is spied on so no e-mail, name, note, key or device token ever
+// reaches the log.
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import {
   type DeliveryItem,
@@ -11,6 +12,8 @@ import {
   MIN_SECRET_LENGTH,
   RESEND_URL,
 } from "./handler.ts";
+import { FcmClient, type PushSender } from "./push/fcm.ts";
+import { fakeGoogle, testServiceAccount } from "./push/fake_fcm.ts";
 import { templates } from "./templates/mod.ts";
 
 const SECRET = "test-dispatch-secret-0123456789abcdef";
@@ -56,9 +59,13 @@ function fakeDeps(
     respond?: (init?: RequestInit) => Response | Promise<Response>;
     finishFails?: boolean;
     claimFailsAt?: number;
+    push?: PushSender;
+    now?: () => number;
+    forgetFails?: boolean;
   } = {},
 ) {
   const finished: Finished[] = [];
+  const forgotten: string[] = [];
   const calls: Array<{ url: string; init?: RequestInit }> = [];
   const claims: number[] = [];
   // The queue of the fake database: a claimed item leaves it.
@@ -84,7 +91,16 @@ function fakeDeps(
         finished.push({ deliveryId, status, providerId, errorCode });
         return Promise.resolve();
       },
+      forgetDevice(deviceId) {
+        if (options.forgetFails) {
+          return Promise.reject(new Error("db down"));
+        }
+        forgotten.push(deviceId);
+        return Promise.resolve();
+      },
     },
+    push: options.push,
+    now: options.now,
     fetch: ((input: string | URL | Request, init?: RequestInit) => {
       calls.push({ url: String(input), init });
       return Promise.resolve(
@@ -94,7 +110,7 @@ function fakeDeps(
       );
     }) as typeof fetch,
   };
-  return { deps, finished, calls, claims, queue };
+  return { deps, finished, calls, claims, queue, forgotten };
 }
 
 function request(body: unknown = {}, secret: string | null = SECRET, method = "POST"): Request {
@@ -381,4 +397,222 @@ Deno.test("text from the salon is escaped in the HTML of every template", () => 
     timezone: "America/Sao_Paulo",
   });
   ok(html.includes("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &quot;Bela&quot;"));
+});
+
+// ---------------------------------------------------------------- push --
+
+const NOW = Date.UTC(2026, 12 - 1, 4, 12, 0, 0);
+const TOKEN_A = "fake-device-token-A-" + "x".repeat(40);
+const TOKEN_B = "fake-device-token-B-" + "y".repeat(40);
+const SALON_DECOY = "SALAO_ISCA_9e8d";
+
+function pushItem(id: string, overrides: Partial<DeliveryItem> = {}): DeliveryItem {
+  return {
+    delivery_id: id,
+    channel: "push",
+    kind: "appointment_reminder",
+    audience: "client",
+    to: null,
+    payload: null as unknown as Record<string, unknown>,
+    timezone: "America/Sao_Paulo",
+    attempts: 0,
+    devices: [
+      { device_id: "dev-a", token: TOKEN_A },
+      { device_id: "dev-b", token: TOKEN_B },
+    ],
+    push: {
+      notification_id: `n-${id}`,
+      kind: "appointment_reminder",
+      establishment_name: SALON_DECOY,
+      timezone: "America/Sao_Paulo",
+      starts_at: "2026-12-05T12:00:00Z",
+      appointment_id: "a-1",
+      ask_attendance: true,
+      expires_at: "2026-12-05T12:00:00Z",
+    },
+    ...overrides,
+  };
+}
+
+const unregistered = () =>
+  Response.json({
+    error: { code: 404, status: "NOT_FOUND", details: [{ errorCode: "UNREGISTERED" }] },
+  }, { status: 404 });
+
+/** A real FcmClient against a fake Google, answering per device token. */
+async function pushVia(answer: (token: string) => Response | Promise<Response>) {
+  const account = await testServiceAccount();
+  const google = fakeGoogle({ send: (body) => answer(body.message.token) });
+  const client = new FcmClient({
+    serviceAccount: account.json,
+    fetch: google.fetch,
+    now: () => NOW,
+  });
+  return { client, google };
+}
+
+Deno.test("push: one device receives and the other is gone: sent, and only the gone one is forgotten", async () => {
+  const { client, google } = await pushVia((token) =>
+    token === TOKEN_A ? unregistered() : Response.json({ name: "projects/p/messages/m-b" })
+  );
+  const { deps, finished, forgotten } = fakeDeps([pushItem("p1")], {
+    push: client,
+    now: () => NOW,
+  });
+  const body = await (await handleDispatch(request(), deps)).json();
+  deepStrictEqual(body, { sent: 1, failed: 0, skipped: 0 });
+  deepStrictEqual(finished, [{
+    deliveryId: "p1",
+    status: "sent",
+    providerId: "projects/p/messages/m-b",
+    errorCode: undefined,
+  }]);
+  deepStrictEqual(forgotten, ["dev-a"]);
+  strictEqual(google.sends.length, 2, "one message per device");
+  deepStrictEqual(google.sends.map((s) => s.body.message.data.device_id), ["dev-a", "dev-b"]);
+});
+
+Deno.test("push: the first device that received gives the provider id", async () => {
+  let n = 0;
+  const { client } = await pushVia(() => Response.json({ name: `m${++n}` }));
+  const { deps, finished, forgotten } = fakeDeps([pushItem("p1")], {
+    push: client,
+    now: () => NOW,
+  });
+  await handleDispatch(request(), deps);
+  strictEqual(finished[0].providerId, "m1");
+  deepStrictEqual(forgotten, []);
+});
+
+Deno.test("push: every device gone: failed with fcm_unregistered, all forgotten", async () => {
+  const { client } = await pushVia(() => unregistered());
+  const { deps, finished, forgotten } = fakeDeps([pushItem("p1")], {
+    push: client,
+    now: () => NOW,
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => [f.status, f.errorCode]), [["failed", "fcm_unregistered"]]);
+  deepStrictEqual(forgotten, ["dev-a", "dev-b"]);
+});
+
+Deno.test("push: a 5xx with a gone device fails with the retried code and forgets the gone one", async () => {
+  const { client } = await pushVia((token) =>
+    token === TOKEN_A ? unregistered() : new Response("{}", { status: 503 })
+  );
+  const { deps, finished, forgotten } = fakeDeps([pushItem("p1")], {
+    push: client,
+    now: () => NOW,
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => [f.status, f.errorCode]), [["failed", "fcm_5xx"]]);
+  deepStrictEqual(forgotten, ["dev-a"]);
+});
+
+Deno.test("push: a final refusal on every device fails with the first final code", async () => {
+  const { client } = await pushVia((token) =>
+    token === TOKEN_A
+      ? Response.json({ error: { details: [{ fieldViolations: [{ field: "message.data" }] }] } }, {
+        status: 400,
+      })
+      : unregistered()
+  );
+  const { deps, finished, forgotten } = fakeDeps([pushItem("p1")], {
+    push: client,
+    now: () => NOW,
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => [f.status, f.errorCode]), [["failed", "fcm_invalid"]]);
+  deepStrictEqual(forgotten, ["dev-b"]);
+});
+
+Deno.test("push: an error of the whole push provider never holds the e-mails of the run", async () => {
+  const { client, google } = await pushVia(() => new Response("{}", { status: 500 }));
+  const { deps, finished, calls } = fakeDeps(
+    [pushItem("p1"), item("e1"), pushItem("p2"), item("e2")],
+    { push: client, now: () => NOW },
+  );
+  const body = await (await handleDispatch(request(), deps)).json();
+  deepStrictEqual(body, { sent: 2, failed: 2, skipped: 0, push_stopped: "fcm_5xx" });
+  deepStrictEqual(finished.map((f) => [f.deliveryId, f.status, f.errorCode]), [
+    ["p1", "failed", "fcm_5xx"],
+    ["e1", "sent", undefined],
+    ["p2", "failed", "fcm_5xx"],
+    ["e2", "sent", undefined],
+  ]);
+  strictEqual(google.sends.length, 2, "the second push is not sent again to a failing provider");
+  strictEqual(calls.length, 2, "both e-mails went to Resend");
+});
+
+Deno.test("push: without access to FCM the other devices are not tried", async () => {
+  const account = await testServiceAccount();
+  const google = fakeGoogle({ token: () => new Response("{}", { status: 400 }) });
+  const client = new FcmClient({ serviceAccount: account.json, fetch: google.fetch });
+  const { deps, finished } = fakeDeps([pushItem("p1")], { push: client, now: () => NOW });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => [f.status, f.errorCode]), [["failed", "fcm_auth"]]);
+  strictEqual(google.tokenCalls.length, 1);
+  strictEqual(google.sends.length, 0);
+});
+
+Deno.test("push: without FCM_SERVICE_ACCOUNT it is skipped as not configured, and e-mail goes", async () => {
+  const { deps, finished, calls } = fakeDeps([pushItem("p1"), item("e1")], { now: () => NOW });
+  const body = await (await handleDispatch(request(), deps)).json();
+  deepStrictEqual(body, { sent: 1, failed: 0, skipped: 1 });
+  deepStrictEqual(finished.map((f) => [f.deliveryId, f.status, f.errorCode]), [
+    ["p1", "skipped", "not_configured"],
+    ["e1", "sent", undefined],
+  ]);
+  strictEqual(calls.length, 1);
+});
+
+Deno.test("push: a ttl of 0 is skipped as expired and nothing is sent", async () => {
+  const { client, google } = await pushVia(() => Response.json({ name: "m" }));
+  const late = pushItem("p1");
+  late.push = { ...late.push, expires_at: "2026-12-04T12:00:00Z" };
+  const { deps, finished } = fakeDeps([late], { push: client, now: () => NOW });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => [f.status, f.errorCode]), [["skipped", "expired"]]);
+  strictEqual(google.sends.length, 0);
+});
+
+Deno.test("push: no device is skipped; a malformed item fails as invalid_item", async () => {
+  const { client, google } = await pushVia(() => Response.json({ name: "m" }));
+  const noDevice = pushItem("p1", { devices: [] });
+  const malformed = pushItem("p2", { devices: undefined });
+  const { deps, finished } = fakeDeps([noDevice, malformed], { push: client, now: () => NOW });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => [f.deliveryId, f.status, f.errorCode]), [
+    ["p1", "skipped", "no_device"],
+    ["p2", "failed", "invalid_item"],
+  ]);
+  strictEqual(google.sends.length, 0);
+});
+
+Deno.test("push: a failure to forget a device does not change the outcome", async () => {
+  const { client } = await pushVia((token) =>
+    token === TOKEN_A ? unregistered() : Response.json({ name: "m" })
+  );
+  const { deps, finished } = fakeDeps([pushItem("p1")], {
+    push: client,
+    now: () => NOW,
+    forgetFails: true,
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => f.status), ["sent"]);
+});
+
+Deno.test("push: the console never gets a device token, the text of a notice or an e-mail", async () => {
+  const { client } = await pushVia((token) =>
+    token === TOKEN_A ? unregistered() : new Response("{}", { status: 500 })
+  );
+  const { deps } = fakeDeps([pushItem("p1"), item("e1")], {
+    push: client,
+    now: () => NOW,
+    forgetFails: true,
+  });
+  const logged = await captureLog(() => handleDispatch(request(), deps));
+  for (const secret of [TOKEN_A, TOKEN_B, SALON_DECOY, EMAIL, "ya29.", "dev-a", "dev-b"]) {
+    ok(!logged.includes(secret), `the log must not carry ${secret}`);
+  }
+  ok(logged.includes("dispatch_forget_failed"));
 });

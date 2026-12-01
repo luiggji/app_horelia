@@ -1,19 +1,27 @@
 // dispatch-notifications: sends the notices of the agenda by the outside
-// channels (spec 005, FR-049, FR-050; contracts/avisos-e-tarefas.md;
-// ADR-0030). Called only by the pg_cron job of the minute, through pg_net,
-// with a shared secret. The database keeps every state and retry: this
-// function claims what is due, sends it and writes back the outcome. E-mail
-// goes by the HTTP API of Resend, with the delivery id as idempotency key,
-// so a retry never sends two e-mails. WhatsApp and push are not configured
-// in this spec: skipped. Without the Resend secrets nothing is claimed, so
-// the deliveries wait in the queue until the channel is configured. Each
-// delivery is claimed only after the one before it was sent, so an error
-// of the whole provider (a wrong key, a limit, an outage) stops the run
-// after one attempt instead of spending one of every delivery in the queue.
+// channels (spec 005, FR-049, FR-050; spec 006, FR-006, FR-022;
+// contracts/avisos-e-tarefas.md and envio-push-e-sentry.md; ADR-0030).
+// Called only by the pg_cron job of the minute, through pg_net, with a
+// shared secret. The database keeps every state and retry: this function
+// claims what is due, sends it and writes back the outcome. E-mail goes by
+// the HTTP API of Resend, with the delivery id as idempotency key, so a
+// retry never sends two e-mails. Push goes by the HTTP v1 API of Firebase
+// Cloud Messaging, one data-only message per device; a device the push
+// service says is gone is forgotten at once. WhatsApp is not configured:
+// skipped. Without the Resend secrets nothing is claimed, so the deliveries
+// wait in the queue until the channel is configured; without the push
+// secret, a push is skipped as not configured. Each delivery is claimed
+// only after the one before it was sent, so an error of the whole e-mail
+// provider (a wrong key, a limit, an outage) stops the run after one
+// attempt instead of spending one of every delivery in the queue. An error
+// of the whole push provider never holds the e-mails: the next pushes of
+// the run end with the same code without calling it again.
 import { z } from "zod";
 import { errorResponse, jsonResponse } from "../_shared/http.ts";
 import { logEvent } from "../_shared/log.ts";
 import { safeEqual } from "../_shared/secret.ts";
+import { FCM_RETRY_CODES, type FcmResult, type PushSender } from "./push/fcm.ts";
+import { buildMessage } from "./push/message.ts";
 import { templates } from "./templates/mod.ts";
 
 /** One item of public.claim_notification_deliveries. */
@@ -25,6 +33,12 @@ export interface DeliveryItem {
   to: string | null;
   payload: Record<string, unknown>;
   timezone: string;
+  /** Attempts already made before this one (spec 006, research R6). */
+  attempts?: number;
+  /** Push only: the devices of the account, each with its token. */
+  devices?: Array<{ device_id: string; token: string }>;
+  /** Push only: the short data of private.push_data. */
+  push?: Record<string, unknown>;
 }
 
 export type FinishStatus = "sent" | "failed" | "skipped";
@@ -38,6 +52,8 @@ export interface DispatchStore {
     providerId?: string,
     errorCode?: string,
   ): Promise<void>;
+  /** public.forget_push_device: the push service said the device is gone. */
+  forgetDevice(deviceId: string): Promise<void>;
 }
 
 export interface DispatchConfig {
@@ -53,6 +69,10 @@ export interface DispatchDeps {
   store: DispatchStore;
   config: DispatchConfig;
   fetch: typeof fetch;
+  /** The FCM client, present only with FCM_SERVICE_ACCOUNT. */
+  push?: PushSender;
+  /** Milliseconds since the epoch; a fake clock in the tests. */
+  now?: () => number;
 }
 
 /** A shorter shared secret is refused: the function fails closed. */
@@ -61,6 +81,22 @@ export const RESEND_URL = "https://api.resend.com/emails";
 
 const bodySchema = z.object({ limit: z.number().int().min(1).max(50).optional() }).strict();
 
+/** One push item of public.claim_notification_deliveries (contracts/rpc-push.md). */
+export const pushItemSchema = z.object({
+  delivery_id: z.string().min(1),
+  channel: z.literal("push"),
+  kind: z.string().min(1),
+  audience: z.string().min(1),
+  attempts: z.number().int().min(0),
+  timezone: z.string().min(1),
+  devices: z.array(z.object({ device_id: z.string().min(1), token: z.string().min(1) })),
+  push: z.object({
+    notification_id: z.string().min(1),
+    kind: z.string().min(1),
+    expires_at: z.string().min(1),
+  }).passthrough(),
+}).passthrough();
+
 interface Outcome {
   status: FinishStatus;
   providerId?: string;
@@ -68,9 +104,9 @@ interface Outcome {
 }
 
 /**
- * Codes of an error of the provider itself, not of one delivery: the same
- * answer would come for every other one, so the run stops after it. All of
- * them are retried by the database (only resend_4xx is final).
+ * Codes of an error of the e-mail provider itself, not of one delivery: the
+ * same answer would come for every other one, so the run stops after it.
+ * All of them are retried by the database (only resend_4xx is final).
  */
 export const PROVIDER_WIDE_CODES: ReadonlySet<string> = new Set([
   "resend_auth",
@@ -118,6 +154,7 @@ export async function handleDispatch(req: Request, deps: DispatchDeps): Promise<
 
   const limit = parsed.data.limit ?? 20;
   const counts = { sent: 0, failed: 0, skipped: 0 };
+  const run: RunState = {};
   let stopped: string | undefined;
   let claimed = 0;
   while (claimed < limit) {
@@ -137,7 +174,7 @@ export async function handleDispatch(req: Request, deps: DispatchDeps): Promise<
     }
     claimed += items.length;
     for (const item of items) {
-      const outcome = await deliver(item, deps, counts);
+      const outcome = await deliver(item, deps, counts, run);
       if (outcome.errorCode && PROVIDER_WIDE_CODES.has(outcome.errorCode)) {
         stopped = outcome.errorCode;
       }
@@ -149,7 +186,17 @@ export async function handleDispatch(req: Request, deps: DispatchDeps): Promise<
   }
 
   logEvent("dispatch_finished", counts);
-  return jsonResponse(200, stopped ? { ...counts, stopped } : counts);
+  return jsonResponse(200, {
+    ...counts,
+    ...(stopped ? { stopped } : {}),
+    ...(run.pushStopped ? { push_stopped: run.pushStopped } : {}),
+  });
+}
+
+/** What one run learned about the providers. */
+interface RunState {
+  /** An error of the whole push provider: the next pushes end with it, without a call. */
+  pushStopped?: string;
 }
 
 /** Sends one delivery and writes back its outcome; a refused e-mail never stops the others. */
@@ -157,10 +204,11 @@ async function deliver(
   item: DeliveryItem,
   deps: DispatchDeps,
   counts: Record<FinishStatus, number>,
+  run: RunState,
 ): Promise<Outcome> {
   let outcome: Outcome;
   try {
-    outcome = await send(item, deps);
+    outcome = item.channel === "push" ? await sendPush(item, deps, run) : await send(item, deps);
   } catch {
     outcome = { status: "failed", errorCode: "unexpected" };
   }
@@ -185,6 +233,7 @@ async function deliver(
 
 async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
   if (item.channel !== "email") {
+    // WhatsApp has no provider yet.
     return { status: "skipped", errorCode: "not_configured" };
   }
   const resend = deps.config.resend;
@@ -240,6 +289,70 @@ async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
   }
   await response.body?.cancel();
   return { status: "failed", errorCode: resendErrorCode(response.status) };
+}
+
+/**
+ * Sends one push to every device of the account. The delivery is sent when
+ * at least one device received it; failed with a retried code when none did
+ * and one of them may work on the next try (the retry sends to all again,
+ * and the app replaces a repeated notice instead of adding one); failed
+ * with the first final code when every refusal is final. A device the push
+ * service says is gone is forgotten, whatever happened to the others.
+ */
+async function sendPush(item: DeliveryItem, deps: DispatchDeps, run: RunState): Promise<Outcome> {
+  const sender = deps.push;
+  if (!sender) {
+    return { status: "skipped", errorCode: "not_configured" };
+  }
+  const parsed = pushItemSchema.safeParse(item);
+  if (!parsed.success) {
+    return { status: "failed", errorCode: "invalid_item" };
+  }
+  const { devices, push, timezone } = parsed.data;
+  if (devices.length === 0) {
+    return { status: "skipped", errorCode: "no_device" };
+  }
+  const now = (deps.now ?? Date.now)();
+  const messages = devices.map((device) => buildMessage(push, device, now, timezone));
+  if (messages.some((message) => message === null)) {
+    return { status: "skipped", errorCode: "expired" };
+  }
+  if (run.pushStopped) {
+    return { status: "failed", errorCode: run.pushStopped };
+  }
+
+  const results: Array<{ deviceId: string; result: FcmResult }> = [];
+  for (let i = 0; i < devices.length; i++) {
+    const result = await sender.send(messages[i]!);
+    results.push({ deviceId: devices[i].device_id, result });
+    if (!result.ok && result.code === "fcm_auth") {
+      // Without access, every other device would get the same answer.
+      break;
+    }
+  }
+
+  for (const { deviceId, result } of results) {
+    if (!result.ok && result.code === "fcm_unregistered") {
+      try {
+        await deps.store.forgetDevice(deviceId);
+        logEvent("dispatch_push_device_forgotten", { deliveryId: item.delivery_id });
+      } catch {
+        logEvent("dispatch_forget_failed", { deliveryId: item.delivery_id });
+      }
+    }
+  }
+
+  const received = results.find((r) => r.result.ok);
+  if (received && received.result.ok) {
+    return { status: "sent", providerId: received.result.name };
+  }
+  const codes = results.map((r) => (r.result.ok ? "" : r.result.code));
+  const retried = codes.find((code) => FCM_RETRY_CODES.has(code));
+  if (retried) {
+    run.pushStopped = retried;
+    return { status: "failed", errorCode: retried };
+  }
+  return { status: "failed", errorCode: codes[0] || "unexpected" };
 }
 
 /**

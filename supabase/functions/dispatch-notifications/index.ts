@@ -8,6 +8,7 @@ import {
   type FinishStatus,
   handleDispatch,
 } from "./handler.ts";
+import { FcmClient } from "./push/fcm.ts";
 
 function config(): DispatchConfig {
   const apiKey = Deno.env.get("RESEND_API_KEY");
@@ -45,7 +46,30 @@ function store(): DispatchStore {
         throw new Error("finish_failed");
       }
     },
+    async forgetDevice(deviceId: string) {
+      const { error } = await client.rpc("forget_push_device", { p_device_id: deviceId });
+      if (error) {
+        throw new Error("forget_failed");
+      }
+    },
   };
 }
 
-Deno.serve((req) => handleDispatch(req, { store: store(), config: config(), fetch }));
+// One FCM client per isolate, so the access token is kept between runs. A
+// new secret (a rotated key) makes a new client.
+let fcm: { secret: string; client: FcmClient } | undefined;
+
+function pushSender(): FcmClient | undefined {
+  const secret = Deno.env.get("FCM_SERVICE_ACCOUNT");
+  if (!secret || secret.trim() === "") {
+    return undefined;
+  }
+  if (fcm?.secret !== secret) {
+    fcm = { secret, client: new FcmClient({ serviceAccount: secret, fetch }) };
+  }
+  return fcm.client;
+}
+
+Deno.serve((req) =>
+  handleDispatch(req, { store: store(), config: config(), fetch, push: pushSender() })
+);
