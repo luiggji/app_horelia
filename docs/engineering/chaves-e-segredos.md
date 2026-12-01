@@ -56,6 +56,7 @@ se não aparecer, crie com esse nome). Os valores são usados pelo `main.yml` (A
 | `SUPABASE_URL` | o endereço do projeto |
 | `SUPABASE_PUBLISHABLE_KEY` | a chave publicável |
 | `SENTRY_DSN`, `POSTHOG_KEY`, `POSTHOG_HOST` | opcionais: os mesmos do `dev.json`, se quiser erros e eventos no APK de teste |
+| `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID` | a partir da spec 006, opcionais: os quatro valores do app `stg` no Firebase (seção "Spec 006", abaixo); vazios, o APK sai sem push |
 
 Sem esses valores o CI continua verde: as migrations não são aplicadas e o APK é gerado
 com a configuração de exemplo, com um aviso no log.
@@ -122,12 +123,64 @@ quadro muda junto.
   trocados na publicação pelos mesmos valores: não são segredo.
 - O endereço publicado é o que vai em `NEGOCIOS_WEB_URL`, acima.
 
+## Spec 006: push no Android e preferências
+
+A ordem de cada passo está no `specs/006-push-e-preferencias/quickstart.md`, seção 7 (o
+passo a passo do dono), e no `supabase/README.md` ("Push no Android"). Nada disso é preciso
+para o app funcionar: sem os valores do Firebase, o build roda sem push; sem a chave de
+envio, cada envio por push termina `skipped` com `not_configured`; sem o DSN, as funções não
+mandam nada ao Sentry (ADR-0033, ADR-0034).
+
+### Firebase no app (ADR-0033)
+
+Um projeto do Firebase agora, com dois apps Android: `br.com.horelia.cliente.dev` e
+`br.com.horelia.cliente.stg`. A produção ganha um projeto próprio depois, junto com o
+projeto de produção do Supabase.
+
+| Chave | Onde | É segredo? |
+|---|---|---|
+| `FIREBASE_API_KEY` | `config/<flavor>.json` e variável do Environment `staging`. No `google-services.json` do app: `client.api_key.current_key` | não, vai dentro do app |
+| `FIREBASE_APP_ID` | idem. `client.client_info.mobilesdk_app_id` | não |
+| `FIREBASE_PROJECT_ID` | idem. `project_info.project_id` | não |
+| `FIREBASE_MESSAGING_SENDER_ID` | idem. `project_info.project_number` | não |
+
+- O `google-services.json` de cada app só serve de fonte dos quatro valores: fica fora do
+  git (o `.gitignore` já ignora), guardado no gerenciador de senhas do dono. O plugin
+  `google-services` do Gradle não entra no build.
+- Valor vazio desliga o push: o app esconde a oferta e a chave das notificações. No CI, as
+  quatro variáveis do Environment `staging` entram no `config/stg.json`; sem elas, o APK sai
+  sem push e o CI continua verde.
+- **Só se a prova da fase 0 (T003) escolher a saída** (o plugin do Gradle aplicado quando o
+  arquivo existe): o conteúdo do `google-services.json` do `stg` vira o segredo
+  `FIREBASE_STG_GOOGLE_SERVICES_JSON` do Environment `staging`, e o CI monta o arquivo a
+  partir dele (T069). Sem o segredo, o build segue sem push. Enquanto o ADR-0033 não
+  registrar a saída, este segredo não existe.
+
+### Envio e erros nas Edge Functions
+
+| Chave | Onde | É segredo? |
+|---|---|---|
+| `FCM_SERVICE_ACCOUNT` | segredos das Edge Functions (Edge Functions → Secrets). No Firebase: Configurações do projeto → Contas de serviço → Gerar nova chave privada; cole o conteúdo inteiro do arquivo e apague o arquivo baixado | sim |
+| `SENTRY_DSN` | segredos das Edge Functions. O DSN do projeto "horelia-functions" (sentry.io → Settings → Projects → horelia-functions → Client Keys), separado do DSN do app | não, mas fica junto |
+| `SENTRY_ENVIRONMENT` | segredos das Edge Functions. `staging` até haver produção | não |
+
+- A chave de envio dá acesso de envio ao projeto inteiro do Firebase: nunca no app, no
+  Environment do GitHub nem no chat.
+- Para rodar a `dispatch-notifications` na máquina, os mesmos nomes vão no
+  `supabase/functions/.env.local`, fora do git (`supabase/README.md`).
+- Para as funções chegarem à nuvem, o `SUPABASE_ACCESS_TOKEN` do Environment `staging`
+  precisa da permissão **Edge Functions: Read-write** (seção 2, acima). Sem ela, o CI aplica
+  as migrations, mas a publicação das funções falha, e nenhum push sai da nuvem.
+- Depois das chaves, o push ainda fica desligado até o dono ligar o canal no SQL Editor
+  (`supabase/README.md`).
+
 ## Depois (cada um no seu bloco ou spec)
 
 | Chave | Quando | Onde guardar |
 |---|---|---|
 | Token de upload de símbolos do Sentry | primeiro release (`prod` ofuscado) | segredo do Environment `production` |
-| Firebase (`google-services.json`, `GoogleService-Info.plist`), só para push | spec de notificações (ADR-0023) | arquivos por flavor, fora do git; no CI, como segredo do Environment |
+| Firebase do iPhone (`GoogleService-Info.plist`) e chave do APNs | spec do push no iPhone (o Android entrou na spec 006, ADR-0033) | a definir com o ADR dessa spec |
+| Projeto do Firebase de produção | junto com o projeto de produção do Supabase (ADR-0021) | os mesmos nomes da spec 006, no Environment `production` e nos segredos das functions de produção |
 | Google Maps API key | spec do Descobrir | `config/<env>.json` e manifesto, com restrição por app no Google Cloud |
 | Stripe (assinatura do salão) | spec de assinatura | Supabase Secrets (Edge Functions) |
 | WhatsApp Cloud API | spec de notificações | Supabase Secrets (Edge Functions) |
