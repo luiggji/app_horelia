@@ -12,8 +12,10 @@ class ProfileViewModel extends Cubit<ProfileState> {
   ProfileViewModel(
     this._accounts,
     this._auth, {
+    Future<Result<void>> Function()? signOut,
     this._analytics = const DisabledAnalytics(),
-  }) : super(const ProfileState.initial()) {
+  }) : _signOut = signOut ?? _auth.signOut,
+       super(const ProfileState.initial()) {
     // A guest sees the invitation; an account, its data.
     _session = _auth.watchSession().listen((_) {
       if (state is! ProfileSignedOut) unawaited(load());
@@ -23,6 +25,10 @@ class ProfileViewModel extends Cubit<ProfileState> {
   final AccountRepository _accounts;
   final AuthRepository _auth;
   final Analytics _analytics;
+
+  /// "Sair da conta" with the notifications of this phone
+  /// (`SignOutAndForgetDevice`, spec 006, FR-020).
+  final Future<Result<void>> Function() _signOut;
   late final StreamSubscription<AuthSession> _session;
 
   @override
@@ -54,12 +60,13 @@ class ProfileViewModel extends Cubit<ProfileState> {
   }
 
   /// "Sair da conta": on this device, right away, also without a connection
-  /// (FR-027). A second tap does nothing.
+  /// (FR-027), with its notifications (spec 006, FR-020). A second tap does
+  /// nothing.
   Future<void> signOut() async {
     final before = state;
     if (before is! ProfileSuccess || before.signingOut) return;
     emit(ProfileState.success(before.account, signingOut: true));
-    final result = await _auth.signOut();
+    final result = await _signOut();
     if (isClosed) return;
     if (result is Success) unawaited(_analytics.track('signed_out'));
     emit(switch (result) {

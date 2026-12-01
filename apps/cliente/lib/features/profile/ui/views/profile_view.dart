@@ -58,29 +58,38 @@ class ProfileContent extends StatelessWidget {
           HToast.show(context, message: l10n.profileSignOutFailed);
         }
       },
-      builder: (context, state) => HGlowBackground(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            HTopBar.tab(title: l10n.tabProfile),
-            Expanded(
-              child: switch (state) {
-                ProfileInitial() || ProfileLoading() || ProfileSignedOut() =>
-                  RowsSkeleton(label: l10n.loading, groups: const [1, 3, 3]),
-                ProfileSuccess(:final account, :final signingOut) => _account(
-                  context,
-                  l10n,
-                  account,
-                  signingOut: signingOut,
-                ),
-                ProfileGuest() => _guest(context, l10n),
-                ProfileFailure(:final failure) => FailureView(
-                  failure: failure,
-                  onRetry: context.read<ProfileViewModel>().load,
-                ),
-              },
-            ),
-          ],
+      // While "Sair da conta" is on its way, the screen stays and nothing
+      // else on it can be tapped (flow rule 13).
+      builder: (context, state) => PopScope(
+        canPop: state is! ProfileSuccess || !state.signingOut,
+        child: HGlowBackground(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              HTopBar.tab(title: l10n.tabProfile),
+              Expanded(
+                child: switch (state) {
+                  ProfileInitial() || ProfileLoading() || ProfileSignedOut() =>
+                    RowsSkeleton(label: l10n.loading, groups: const [1, 3, 3]),
+                  ProfileSuccess(:final account, :final signingOut) =>
+                    AbsorbPointer(
+                      absorbing: signingOut,
+                      child: _account(
+                        context,
+                        l10n,
+                        account,
+                        signingOut: signingOut,
+                      ),
+                    ),
+                  ProfileGuest() => _guest(context, l10n),
+                  ProfileFailure(:final failure) => FailureView(
+                    failure: failure,
+                    onRetry: context.read<ProfileViewModel>().load,
+                  ),
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

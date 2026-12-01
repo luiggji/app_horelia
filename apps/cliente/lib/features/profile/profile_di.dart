@@ -4,6 +4,7 @@ import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_v
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmation_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/privacy_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/profile_view_model.dart';
+import 'package:horelia_cliente/features/push/domain/use_cases/sign_out_and_forget_device.dart';
 
 /// Registers the profile feature: a new ViewModel for each screen. The
 /// account, the session and the notification preferences are registered
@@ -11,7 +12,12 @@ import 'package:horelia_cliente/features/profile/ui/view_models/profile_view_mod
 void registerProfileFeature(GetIt getIt) {
   getIt
     ..registerFactory<ProfileViewModel>(
-      () => ProfileViewModel(getIt(), getIt(), analytics: getIt()),
+      () => ProfileViewModel(
+        getIt(),
+        getIt(),
+        signOut: getIt<SignOutAndForgetDevice>().call,
+        analytics: getIt(),
+      ),
     )
     ..registerFactory<AccountViewModel>(() => AccountViewModel(getIt()))
     ..registerFactory<PrivacyViewModel>(
@@ -21,6 +27,7 @@ void registerProfileFeature(GetIt getIt) {
       () => DeleteAccountViewModel(getIt()),
     )
     ..registerFactory<DeleteConfirmationViewModel>(
-      () => DeleteConfirmationViewModel(getIt()),
+      () =>
+          DeleteConfirmationViewModel(getIt(), push: getIt(), offers: getIt()),
     );
 }
