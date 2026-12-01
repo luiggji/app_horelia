@@ -7,7 +7,9 @@
 **Status**: aprovada pelo dono em 01/12/2026, com a recomendação de cada pergunta (Q1 a Q6,
 Q8 e Q9) e, na Q7, a opção do orquestrador: a notificação mostra a hora e o salão, sem o
 nome do serviço. O registro das respostas está no fim, em
-[Respostas do dono](#respostas-do-dono-01122026).
+[Respostas do dono](#respostas-do-dono-01122026). Atualizada em 01/12/2026 com as respostas
+do dono às perguntas do plano (P1 a P4, todas com a recomendação), registradas em
+[Respostas do dono ao plano](#respostas-do-dono-ao-plano-01122026).
 
 **Input**: User description: "Spec 006: notificações, primeira fatia (EP-07). Push no
 Android pelo Firebase Cloud Messaging, ligado à fila de avisos da spec 005 (ADR-0030), e
@@ -124,6 +126,13 @@ vaga da lista de espera, conferindo o momento, o texto e o registro de cada envi
    na lista, e o registro do envio diz por quê.
 10. **Dado** uma cliente num iPhone ou na prévia web, **Então** nada muda para ela: lista do
     app e, quando ligado, e-mail.
+11. **Dado** o lembrete do horário de hoje às 9:00 ainda na bandeja, **Quando** o salão
+    cancela esse horário, **Então** a notificação "Horário cancelado: hoje às 9:00 no Studio
+    Bela Flor" toma o lugar do lembrete na bandeja, e só ela fica (P2 do plano).
+12. **Dado** o lembrete das 9:00 na bandeja sem ela tocar, **Quando** chegam as 9:00,
+    **Então** a notificação some sozinha da bandeja e o aviso continua na CLI-51; **Dado** a
+    notificação de uma vaga, **Então** ela some quando o dia da vaga acaba, no fuso do salão
+    (P3 do plano).
 
 ---
 
@@ -139,7 +148,9 @@ ajustes. Pedir na hora errada custa a permissão para sempre.
 
 **Independent Test**: num celular Android 13 ou mais novo, criar uma conta pelo Entrar,
 passar pela CLI-06 com "Agora não", marcar um horário, permitir na CLI-35 e conferir que o
-celular passa a receber; repetir negando no pedido do sistema e ligando pelos ajustes.
+celular passa a receber; repetir negando no pedido do sistema e ligando pelos ajustes;
+entrar com uma conta antiga num celular que ainda não respondeu e conferir a oferta logo
+depois de entrar.
 
 **Acceptance Scenarios**:
 
@@ -166,6 +177,13 @@ celular passa a receber; repetir negando no pedido do sistema e ligando pelos aj
    fecha até a resposta (regra 13).
 9. **Dado** que ela tira a permissão nos ajustes depois, **Então** as notificações param, e
    a CLI-62 mostra o estado da próxima vez que for aberta.
+10. **Dado** que a Lívia troca de celular e entra pelo Entrar na conta dela, que já existe,
+    num celular que ainda não respondeu à oferta para essa conta, **Então** a CLI-06
+    aparece uma vez, logo depois de entrar, antes do Início; "Agora não" ali conta como o
+    "Agora não" do cadastro, e a oferta volta só mais uma vez, no primeiro "Horário marcado"
+    (P1 do plano). **Dado** que ela entra no meio de outra tela (o convite para entrar da
+    regra 16), **Então** a oferta não interrompe a volta: espera o "Horário marcado", como a
+    conta criada no meio do caminho (decisão de 23/11/2026).
 
 ---
 
@@ -311,6 +329,11 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
 
 - **Notificação atrasada:** uma notificação que chegaria depois do início do horário (ou da
   vaga) a que se refere não aparece mais; o aviso fica na lista.
+- **Notificação vencida na bandeja:** some sozinha quando o horário começa (a de vaga, quando
+  o dia dela acaba), mesmo com o celular sem internet; o aviso fica na lista (P3 do plano).
+- **Lembrete e cancelamento do mesmo horário:** o cancelamento toma o lugar do lembrete na
+  bandeja; se os dois chegam juntos depois de o celular voltar a ter internet, fica só o
+  cancelamento (P2 do plano).
 - **Economia de bateria:** os avisos de horário vão com prioridade alta, para chegar com o
   celular parado. Fabricantes que fecham apps à força podem atrasar a entrega; o roteiro
   de QA usa pelo menos duas marcas (`WORKFLOW.md` 4.3).
@@ -373,7 +396,10 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
   O texto completo (serviços, profissional, endereço) DEVE aparecer quando ela abre o app:
   na tela aberta pelo toque e na CLI-51, que continua com o texto da spec 005.
 - **FR-004**: Uma notificação que chegaria depois do início do horário ou da vaga a que se
-  refere NÃO DEVE aparecer.
+  refere NÃO DEVE aparecer. Uma notificação que já está na bandeja DEVE sumir sozinha quando o
+  horário começa (a de vaga, quando o dia dela acaba, no fuso do salão), e o aviso DEVE
+  continuar na lista do app (P3 do plano). O aviso de cancelamento de um horário DEVE tomar o
+  lugar, na bandeja, do lembrete daquele mesmo horário (P2 do plano).
 - **FR-005**: O envio DEVE conferir o aviso logo antes de mandar e não mandar se ele foi
   cancelado ou se a conta foi excluída.
 - **FR-006**: Uma falha do serviço de push DEVE ser tentada de novo com a espera crescente
@@ -399,10 +425,13 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
 **Permissão (US-061)**
 
 - **FR-013**: A oferta das notificações (CLI-06) DEVE aparecer só nos momentos decididos:
-  no fluxo de entrada de uma conta nova criada pelo Entrar e no "Horário marcado" (CLI-35)
-  de quem ainda não respondeu; quem tocou em "Agora não" no cadastro DEVE ver a oferta uma
-  única vez mais, no primeiro "Horário marcado" (Q2). Nunca DEVE aparecer depois de ela
-  negar no pedido do Android.
+  no fluxo de entrada de uma conta nova criada pelo Entrar; logo depois de entrar pelo
+  Entrar numa conta que já existe, num celular que ainda não respondeu à oferta para essa
+  conta (P1 do plano); e no "Horário marcado" (CLI-35) de quem ainda não respondeu. Quem
+  tocou em "Agora não" no cadastro ou logo depois de entrar DEVE ver a oferta uma única vez
+  mais, no primeiro "Horário marcado" (Q2): no máximo duas vezes por conta em cada celular.
+  Entrar no meio de outra tela (regra 16) não mostra a oferta: ela espera o "Horário
+  marcado". Nunca DEVE aparecer depois de ela negar no pedido do Android.
 - **FR-014**: O pedido do Android DEVE aparecer só depois de "Ativar notificações"; "Agora
   não" NÃO DEVE chamar o pedido do sistema.
 - **FR-015**: No Android 12 ou mais antigo, e quando a permissão já foi dada no celular, a
@@ -508,7 +537,8 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
 **Medição e privacidade**
 
 - **FR-044**: O app DEVE registrar, sem dado pessoal e seguindo o ADR-0023, os eventos da
-  resposta à oferta (onde apareceu e se ela permitiu, negou ou deixou para depois) e da
+  resposta à oferta (onde apareceu: cadastro, depois de entrar ou "Horário marcado"; e se ela
+  permitiu, negou ou deixou para depois) e da
   notificação aberta (tipo do aviso), para medir o SC-005.
 - **FR-045**: O código do aparelho DEVE ser tratado como dado da conta: nunca em logs, no
   Sentry, nos eventos de uso nem na cópia dos dados.
@@ -586,7 +616,9 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
   aviso dentro da tela além do ponto no sino.
 - **Som e vibração:** os do sistema, sem som próprio.
 - **Bandeja:** tocar numa notificação tira ela da bandeja daquele celular; sair da conta
-  limpa a bandeja das notificações da conta; a bandeja não é sincronizada entre aparelhos.
+  limpa a bandeja das notificações da conta; a notificação some quando o horário começa (a de
+  vaga, no fim do dia dela) e o cancelamento toma o lugar do lembrete do mesmo horário (P2 e
+  P3 do plano); a bandeja não é sincronizada entre aparelhos.
 - **Aparelho esquecido depois de 90 dias sem abrir o app:** mais longo que o horizonte de 60
   dias da agenda, para que um horário marcado com antecedência ainda receba o lembrete.
 - **Cópia dos dados sem o código do aparelho:** o código é um identificador técnico, sem uso
@@ -632,7 +664,9 @@ documento antigo precisa de ajuste (quem ajusta é o orquestrador, depois da apr
   voltar" e "Novidades e ofertas". Esta spec esconde o que não existe (Q5) e liga o e-mail
   por padrão (Q3), mantendo o que a spec 005 já faz.
 - **`decisions.md`, 6.1 "Pedido de notificações":** "uma vez". Com a Q2, quem
-  disse "Agora não" no cadastro vê a oferta mais uma vez, no primeiro "Horário marcado".
+  disse "Agora não" no cadastro vê a oferta mais uma vez, no primeiro "Horário marcado"; com
+  a P1 do plano, a oferta também aparece logo depois de entrar numa conta antiga, num
+  celular que ainda não respondeu.
 - **ADR-0023:** prevê um projeto do Firebase com três apps Android (um por flavor). Com a Q8,
   entram agora só `dev` e `stg`; a produção entra com o projeto de produção do Supabase (Q23
   do `decisions.md`).
@@ -663,6 +697,8 @@ documento antigo precisa de ajuste (quem ajusta é o orquestrador, depois da apr
 - **Pedido de avaliação por notificação** (EP-08).
 - **"Sair de todos os aparelhos"** (spec 003).
 - **Selo de pendência na aba Agendamentos** (REA, L7).
+- **Botão "Enviar uma notificação de teste"** na CLI-62 (P4 do plano): o envio é conferido
+  pelo roteiro de teste do dono.
 
 ## O que o dono configura fora do código
 
@@ -694,7 +730,7 @@ Nenhuma chave entra na spec, no repositório nem no chat. O plano diz onde cada 
 - **Spec 003:** conta, sair da conta e exclusão (o resumo e a cópia dos dados ganham itens
   novos).
 - **A função de envio publicada** (item 5 acima).
-- **Respostas de Q1 a Q9:** dadas pelo dono em 01/12/2026 (abaixo).
+- **Respostas de Q1 a Q9 e de P1 a P4 (do plano):** dadas pelo dono em 01/12/2026 (abaixo).
 - **Dependências novas:** o pacote de push do Firebase no app e o envio pela API do serviço
   de push nas funções entram com ADR no plano (`CLAUDE.md`, seção 3); o ADR-0023 já
   escolheu o Firebase só para o push.
@@ -715,3 +751,15 @@ orquestrador. A spec acima já está escrita com estas respostas.
 | Q7 | O que a notificação mostra | **Opção do orquestrador** (não a recomendação do rascunho): a hora e o salão, sem o nome do serviço ("Lembrete: amanhã às 9:00 na Clínica Rosa"), igual na tela bloqueada e na bandeja; o serviço aparece quando o app abre, e a lista do app guarda o texto completo (FR-003). |
 | Q8 | Projeto do Firebase | **A.** Um projeto agora, com os apps Android `dev` e `stg`; a produção ganha o seu junto com o projeto de produção do Supabase. |
 | Q9 | Botão de ação na notificação | **A.** Nenhum nesta fatia; tocar abre o detalhe. |
+
+## Respostas do dono ao plano (01/12/2026)
+
+O dono aprovou o plano "como recomendado". As quatro perguntas do plano ficaram na opção A,
+e os requisitos e cenários acima já estão escritos com elas.
+
+| # | Pergunta | Resposta | Onde entrou |
+|---|---|---|---|
+| P1 | Celular novo, conta antiga | **A.** A oferta aparece uma vez logo depois de entrar, num celular que ainda não respondeu para essa conta (além do cadastro e do primeiro "Horário marcado"). | FR-013, FR-044; US-061, cenário 10 |
+| P2 | Lembrete e cancelamento do mesmo horário | **A.** O cancelamento toma o lugar do lembrete daquele horário na bandeja. | FR-004; US-060, cenário 11; casos de borda |
+| P3 | Notificação de um horário que já passou | **A.** Some sozinha quando o horário começa (a de vaga, quando o dia dela acaba); o aviso continua na lista do app. | FR-004; US-060, cenário 12; casos de borda |
+| P4 | Botão "Enviar uma notificação de teste" | **A.** Sem botão; o dono confere pelo roteiro de teste. | Fora do escopo |

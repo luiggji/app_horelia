@@ -61,7 +61,7 @@ Sem as chaves do Firebase no `config/dev.json`, o app roda sem push e sem a ofer
 
 ## 5. No celular Android
 
-Roteiro do dono, depois da seção 7. Celulares: um com Android 13 ou mais novo e, se
+Roteiro do dono, depois da seção 7 (12 passos). Celulares: um com Android 13 ou mais novo e, se
 possível, um com Android 12 ou mais antigo, de outra marca (`WORKFLOW.md` 4.3). Use o
 `stg` instalado pelo link do CI, ou o `dev` pelo cabo.
 
@@ -76,6 +76,8 @@ possível, um com Android 12 ou mais antigo, de outra marca (`WORKFLOW.md` 4.3).
    aviso aparece lido na lista; voltar leva a Agendamentos.
 4. **Cancelamento pelo salão.** Marque outro horário e cancele pelo Horélia Negócios (fora
    do silêncio das 21h às 8h). Esperado: "Horário cancelado: … no …" em menos de 2 minutos.
+   Se o lembrete desse horário ainda estava na bandeja, o cancelamento toma o lugar dele, e
+   só uma notificação fica (P2).
 5. **Vaga.** Entre na lista de espera de um dia cheio e libere um horário pelo Negócios.
    Esperado: "Abriu uma vaga: …"; o toque abre o "Quero a vaga".
 6. **Preferências.** Na CLI-62, desligue "Vagas da lista de espera" e repita o passo 5:
@@ -95,6 +97,14 @@ possível, um com Android 12 ou mais antigo, de outra marca (`WORKFLOW.md` 4.3).
     Negócios. Esperado (no SQL Editor): o envio fica `failed` com `fcm_unregistered`, e o
     aparelho some de `push_devices`.
 
+11. **Notificação vencida.** Deixe o lembrete do passo 2 na bandeja, sem tocar. Esperado:
+    ele some sozinho na hora do início do horário, mesmo em modo avião; o aviso continua na
+    lista do app (P3).
+12. **Celular novo, conta antiga.** Num celular que ainda não usou a conta A (ou depois de
+    limpar os dados do app), entre pelo Entrar na conta A. Esperado: a "Nunca perca um
+    horário" aparece uma vez antes do Início; "Agora não" e um novo "Horário marcado" trazem
+    a oferta uma última vez (P1).
+
 Anote o tempo entre a hora prevista e a notificação em cada passo (SC-001: 95% em até
 2 minutos).
 
@@ -106,7 +116,7 @@ da spec 003 ganha um comando para pedir uma rodada de envio):
 | Cenário | Prova |
 |---|---|
 | E30 | conta nova: CLI-06, permitir, aparelho registrado (pelo SQL do bridge) |
-| E31 | "Agora não" no cadastro; oferta de novo no primeiro "Horário marcado"; negar; nenhuma oferta depois |
+| E31 | "Agora não" no cadastro; oferta de novo no primeiro "Horário marcado"; negar; nenhuma oferta depois; conta antiga entrando com os dados do app limpos vê a oferta logo depois de entrar (P1) |
 | E32 | com o app fechado, toque no lembrete abre o detalhe; toque na vaga abre o "Quero a vaga" |
 | E33 | sair da conta e entrar com outra: o aparelho muda de conta e o push da primeira é descartado |
 

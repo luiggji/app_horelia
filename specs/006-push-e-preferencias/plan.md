@@ -5,8 +5,10 @@
 **Input**: Feature specification from `specs/006-push-e-preferencias/spec.md` (aprovada pelo
 dono em 01/12/2026)
 
-**Status**: rascunho para o dono. O plano segue a recomendação de cada pergunta (P1 a P4, no
-fim) até a resposta.
+**Status**: aprovado pelo dono em 01/12/2026 ("plano 006 aprovado, como recomendado"). As
+quatro perguntas (P1 a P4) ficaram na opção A; o registro está em
+[Respostas do dono](#respostas-do-dono-01122026), e a spec já traz os requisitos que elas
+mudam (FR-004, FR-013, FR-044 e "Fora do escopo").
 
 ## Resumo para o dono
 
@@ -29,8 +31,9 @@ fim) até a resposta.
   guardar a chave de envio no Supabase, criar o projeto do Sentry das funções e trocar o
   token do CI que não publica funções (passo a passo na seção
   [O que o dono faz fora do código](#o-que-o-dono-faz-fora-do-código)).
-- **Tamanho:** cerca de 2,5 a 3 semanas, em fases. Quatro perguntas, todas com
-  recomendação.
+- **Tamanho:** cerca de 2,5 a 3 semanas, em fases. As quatro perguntas foram respondidas
+  com a recomendação: oferta logo depois de entrar num celular novo, cancelamento no lugar do
+  lembrete, notificação que some quando o horário começa e nenhum botão de teste.
 
 ## Summary
 
@@ -93,7 +96,7 @@ módulo compartilhado; 1 feature nova e 6 telas tocadas no app.
 
 Nada ficou como NEEDS CLARIFICATION: as decisões técnicas estão em
 [Decisões técnicas tomadas](#decisões-técnicas-tomadas) e as de produto viraram as perguntas
-P1 a P4.
+P1 a P4, respondidas pelo dono em 01/12/2026.
 
 ## Constitution Check
 
@@ -104,7 +107,7 @@ P1 a P4.
 | I. Isolamento | As tabelas novas e ampliadas são da conta, sem `establishment_id` (FR-046). `push_devices` nasce com RLS ligada, sem política e sem GRANT na mesma migration; o pgTAP prova que uma conta não lê nem muda os aparelhos e as preferências de outra e que nenhum papel da API lê o código ([policies.md](contracts/policies.md)). | ok |
 | II. Regra crítica no banco | Quais avisos vão por push, as preferências, o prazo e a conferência antes de mandar são decididos no banco (`deliver_notification`, `claim_notification_deliveries`). A função só envia; o app só mostra o que chegou para a conta logada. | ok |
 | III. Teste junto | Cada migration com o seu pgTAP no mesmo commit; `deno test` para o envio e o Sentry; ViewModel, widget e E2E no app; casos do WORKFLOW 4.5 por ação ([research.md](research.md#casos-de-borda-de-fluxo-workflow-45-por-ação)). | ok |
-| IV. Spec antes do código | Spec aprovada em 01/12/2026; este plano espera a aprovação; as lacunas de produto são P1 a P4; as diferenças com outros documentos estão listadas. | ok |
+| IV. Spec antes do código | Spec e plano aprovados em 01/12/2026; as lacunas de produto (P1 a P4) foram respondidas e entraram na spec; as diferenças com outros documentos estão listadas. | ok |
 | V. Dinheiro, tempo e idioma | Instantes em UTC no banco e no push (FR-028); dia e hora no fuso do salão, montados no celular com o fuso do salão, nunca o do aparelho; textos no ARB; código em inglês. | ok |
 | VI. Experiência completa e acessível | Telas sem redesenho; estados de carregando, erro e convidada na CLI-62; aviso do DS-06 para "desligadas no celular"; fonte 2,0 e leitor de tela nos testes de widget; área de toque 48. | ok |
 | VII. Segurança e privacidade | Nenhum segredo no app (os valores do Firebase são públicos por natureza); chave de envio só nos segredos das functions; código do aparelho fora de log, Sentry, análise e cópia dos dados; push sem serviço, profissional ou recado; exclusão apaga os aparelhos na mesma transação; `/security-review` e `supabase-security` antes da `main`. | ok |
@@ -121,7 +124,7 @@ Reavaliado depois do desenho: continua tudo ok. Nada a justificar em Complexity 
 specs/006-push-e-preferencias/
 ├── spec.md
 ├── plan.md                    # este arquivo
-├── research.md                # decisões R1 a R17, casos de borda, dependências e rascunhos dos ADRs 0033 e 0034
+├── research.md                # decisões R1 a R18, casos de borda, dependências e rascunhos dos ADRs 0033 e 0034
 ├── data-model.md              # tabela, colunas, envios, conferências, tarefa e exclusão
 ├── quickstart.md              # como provar no banco, nas functions, no app, no celular e na nuvem
 ├── contracts/
@@ -131,7 +134,7 @@ specs/006-push-e-preferencias/
 │   └── app.md                 # feature push, telas tocadas, Android e testes do app
 ├── checklists/
 │   └── requirements.md
-└── tasks.md                   # /speckit-tasks, depois da aprovação deste plano
+└── tasks.md                   # /speckit-tasks, com as fases, as frentes e a cobertura
 ```
 
 ### Source Code (repository root)
@@ -237,7 +240,7 @@ em [research.md](research.md#casos-de-borda-de-fluxo-workflow-45-por-ação).
 | unitário | oferta (Q2 e P1), sair da conta (ordem e sem internet), canais ativos, texto curto (hoje, amanhã, dia da semana, meia-noite, fuso do celular diferente do salão), descarte por conta e por prazo |
 | ViewModel e widget | CLI-06, CLI-35, CLI-62 (cada chave em cada estado, permissão negada, volta dos ajustes, convidada, erro, fonte 2,0, leitor de tela), CLI-64 |
 | E2E | E30 a E33 ([quickstart.md](quickstart.md#6-ponta-a-ponta)) |
-| celular de verdade | o roteiro de 10 passos em dois aparelhos ([quickstart.md](quickstart.md#5-no-celular-android)) |
+| celular de verdade | o roteiro de 12 passos em dois aparelhos ([quickstart.md](quickstart.md#5-no-celular-android)) |
 | CI | checagem das permissões do manifesto final (SC-008) |
 
 Cobertura mínima de 80% em `domain` e `ui` e nas regras do banco.
@@ -246,7 +249,7 @@ Cobertura mínima de 80% em `domain` e `ui` e nas regras do banco.
 
 | Fase | Entrega | Depende de | Estimativa |
 |---|---|---|---|
-| 0 | ADR-0033 e ADR-0034 dos rascunhos; prova curta do Firebase ligado só pelo Dart num celular (R1); códigos novos no `horelia_core` | aprovação deste plano; projeto no Firebase (passo 1 do dono) | 1 dia |
+| 0 | ADR-0033 e ADR-0034 dos rascunhos; prova curta do Firebase ligado só pelo Dart num celular (R1); códigos novos no `horelia_core` | plano aprovado (01/12/2026); projeto no Firebase (passo 2 do dono) | 1 dia |
 | 1 | migrations 1 a 4 com pgTAP | fase 0 | 2 a 3 dias |
 | 2 | `dispatch-notifications` com o push e o Sentry; Sentry no `account-cleanup`; `deno test` | fase 1 | 2 dias |
 | 3 | app: feature `push`, bootstrap, manifesto, ícone, handler, sair da conta, toque | fase 1 | 3 a 4 dias; **primeira entrega usável: lembrete no celular do dono** |
@@ -272,6 +275,9 @@ Decididas pelo plano, sem pergunta ao dono (o porquê e as alternativas em
 5. **O `device_id` vai no push** e o celular só mostra se for o da conta logada; sair da
    conta apaga o `device_id` na hora, limpa a bandeja, desregistra com até 2 s de espera e
    apaga o código no Firebase (ou deixa pendente para a próxima abertura) (R5).
+   Na bandeja, os avisos de horário usam a identidade do horário (`appointment_id`), para o
+   cancelamento tomar o lugar do lembrete (P2), e toda notificação some sozinha no
+   `expires_at` (`timeoutAfter`, P3); a de vaga usa a identidade do aviso.
 6. **Uma linha de envio por aviso**, para todos os aparelhos da conta; `sent` se um recebeu;
    sem aparelho, o envio já nasce `skipped` com `no_device`; o banco confere conta,
    preferência, situação do horário, vaga e prazo antes de devolver (R6).
@@ -279,8 +285,9 @@ Decididas pelo plano, sem pergunta ao dono (o porquê e as alternativas em
    `ttl` até o início do horário; prioridade alta; a repetição não duplica na tela (R7).
 8. **Preferências em três colunas**, uma chave por chamada (`set_notification_preference`);
    `careReminders`, `marketing` e `whatsapp` saem da entidade do app (R8).
-9. **Estado da oferta no celular**, por conta; respostas antigas da spec 002 descartadas
-   (R9).
+9. **Estado da oferta no celular**, por conta; respostas antigas da spec 002 descartadas;
+   três momentos (cadastro, logo depois de entrar numa conta antiga e "Horário marcado"),
+   no máximo duas ofertas por conta em cada celular (R9, Q2 e P1).
 10. **Toque por rotas tipadas** com `from=push`; com o app fechado, pelo
     `getNotificationAppLaunchDetails` (R10).
 11. **Ajustes do Android por um canal de plataforma** de um método, sem pacote (R11).
@@ -302,7 +309,7 @@ Decididas pelo plano, sem pergunta ao dono (o porquê e as alternativas em
 Nenhuma chave entra no plano, no repositório nem no chat. O passo a passo com cada clique
 está no [quickstart.md](quickstart.md#7-na-nuvem-passo-a-passo-do-dono); aqui, a lista.
 
-1. **Aprovar este plano** e responder P1 a P4 (ou seguir com as recomendações).
+1. ~~Aprovar este plano e responder P1 a P4~~: feito em 01/12/2026, com as recomendações.
 2. **Projeto no Firebase** "horelia-staging", sem Google Analytics, com dois apps Android:
    `br.com.horelia.cliente.dev` e `br.com.horelia.cliente.stg`. Baixar o
    `google-services.json` de cada um, guardar fora do repositório, copiar os quatro valores
@@ -322,14 +329,14 @@ está no [quickstart.md](quickstart.md#7-na-nuvem-passo-a-passo-do-dono); aqui, 
    aparelho no SQL Editor e rodar `select private.set_notification_channel('push', true);`.
    Depois, o teste do Sentry (quickstart, 7.6).
 7. **Celulares de teste**: o seu, com Android 13 ou mais novo, e, se der, um com Android 12
-   ou mais antigo de outra marca, para o roteiro de 10 passos.
+   ou mais antigo de outra marca, para o roteiro de 12 passos.
 8. **Quando o app for para a loja**: declarar no formulário de segurança de dados do Google
    Play o identificador do aparelho para notificações.
 
-## Perguntas para o dono
+## Respostas do dono (01/12/2026)
 
-O plano segue com a recomendação de cada uma até você responder. Responda "como
-recomendado" ou troque pela letra (por exemplo, "P2: B").
+O dono respondeu "plano 006 aprovado, como recomendado": as quatro ficaram na opção **A**.
+O texto de cada pergunta fica abaixo como registro; o que vale está na linha **Decidido**.
 
 **P1. Celular novo, conta antiga.**
 A Lívia troca de celular. Instala a Horélia no aparelho novo e entra na conta dela, que já
@@ -344,6 +351,12 @@ novo, o lembrete de sábado não toca, a não ser que ela vá sozinha nas prefer
 Recomendo: **A**, porque quem troca de celular quase sempre já tem horário marcado, e o
 lembrete é o que evita a falta. Custo: quase nenhum (a mesma tela, num momento a mais).
 
+**Decidido: A.** A CLI-06 aparece uma vez logo depois de entrar pelo Entrar numa conta antiga,
+num celular que ainda não respondeu para essa conta; "Agora não" ali vale como o do cadastro
+(mais uma oferta, no primeiro "Horário marcado"). Quem entra no meio de outra tela (regra 16)
+segue a regra da conta criada no meio do caminho: a oferta espera o "Horário marcado"
+(spec, FR-013; US-061, cenário 10).
+
 **P2. Lembrete e cancelamento do mesmo horário.**
 Ontem à noite a Lívia recebeu o lembrete do horário de hoje às 9:00. Hoje cedo o salão
 cancelou esse horário. Na bandeja do celular podem ficar as duas notificações, uma em cima da
@@ -353,6 +366,8 @@ outra ("Lembrete…" e "Horário cancelado…"), ou só a última.
 - **B.** As duas ficam na bandeja.
 
 Recomendo: **A**, para ela não ler o lembrete antigo e ir ao salão à toa. Custo: nenhum.
+
+**Decidido: A** (spec, FR-004; US-060, cenário 11).
 
 **P3. Notificação de um horário que já passou.**
 A Lívia não tocou no lembrete das 9:00. Já são 15:00, o horário passou e a notificação
@@ -365,6 +380,8 @@ continua na bandeja do celular.
 Recomendo: **A**, porque depois do início ela não serve para mais nada e só confunde.
 Custo: nenhum.
 
+**Decidido: A** (spec, FR-004; US-060, cenário 12).
+
 **P4. Botão "Enviar uma notificação de teste".**
 A Lívia ligou as notificações, mas não tem certeza se estão funcionando. Na tela de
 preferências, ela poderia tocar em "Enviar uma notificação de teste" e ver uma chegar na
@@ -375,6 +392,8 @@ hora.
 
 Recomendo: **A**, porque a tela aprovada não tem esse botão e o roteiro já prova o envio.
 Custo de B: meio dia, um texto novo e um ajuste na prancha.
+
+**Decidido: A** (spec, "Fora do escopo").
 
 ## Contradições e ajustes
 
@@ -388,8 +407,8 @@ orquestrador, depois da aprovação.
 | `CLAUDE.md`, seção 3 (Push) | "Firebase Cloud Messaging (só push)" | sem mudança; soma `flutter_local_notifications` para mostrar (ADR-0033) |
 | spec 005, `contracts/avisos-e-tarefas.md` | push "`skipped` com `not_configured`" | o push vira canal de verdade; `claim` devolve `attempts`, aparelhos e dados curtos; códigos `fcm_*` |
 | spec 002 (`NotificationPreferences`) | campos de "Hora de voltar", novidades e WhatsApp | saem da entidade (R8); voltam com as specs deles |
-| spec 006, FR-013 | a oferta só no cadastro e no "Horário marcado" | com a P1 em A, soma "logo depois de entrar num celular que nunca respondeu"; a spec ganha a linha depois da resposta |
-| `decisions.md`, 6.1 "Pedido de notificações" | "uma vez" | "no máximo duas" (Q2); com a P1 em A, também no celular novo |
+| spec 006, FR-013 | a oferta só no cadastro e no "Horário marcado" | com a P1 em A, soma "logo depois de entrar num celular que ainda não respondeu"; a spec já tem a linha (FR-013, 01/12/2026) |
+| `decisions.md`, 6.1 "Pedido de notificações" | "uma vez" | "no máximo duas" (Q2); com a P1, também logo depois de entrar num celular novo (P1 a P4 entram no `decisions.md` pelo orquestrador) |
 | `docs/architecture/ARCHITECTURE.md`, seção 8 | canais dos avisos | push no Android como canal 4 ligado; Sentry nas functions |
 | `docs/engineering/WORKFLOW.md`, 5.1 | job Flutter sem checagem de manifesto | soma `tools/quality/check_android_permissions.sh` no build `stg` |
 
@@ -414,7 +433,7 @@ Não fazem parte deste plano, mas mudam com ele (princípio IV):
 |---|---|
 | FR-001, FR-002 | migration 3 (`deliver_notification`, `push_kinds`); `dispatch-notifications` |
 | FR-003 | migration 3 (`push_data`); app (`push_text.dart`, ARB) |
-| FR-004, FR-005 | migration 3 (conferências do `claim`, `expires_at`); `ttl` na função; descarte no app |
+| FR-004, FR-005 | migration 3 (conferências do `claim`, `expires_at`); `ttl` na função; descarte no app; `timeoutAfter` e identidade do horário na bandeja (P2, P3) |
 | FR-006 | migration 3 (`finish`, `attempts`); `dispatch-notifications` (códigos `fcm_*`) |
 | FR-007 a FR-009 | app (handler, `onMessage`, categorias, prioridade alta na mensagem) |
 | FR-010, FR-011 | canal em `private.notification_channels`; `DisabledPushRepository`; `config/<flavor>.json` |
