@@ -1,3 +1,11 @@
 # Tags used by the tests. "golden" marks the image tests (alchemist).
 tags:
   golden:
+
+# The page goldens are drawn on Linux (the CI). Windows and macOS draw the same
+# text a few pixels apart, so there the image tests are left to the CI.
+on_os:
+  windows:
+    exclude_tags: golden
+  mac-os:
+    exclude_tags: golden
