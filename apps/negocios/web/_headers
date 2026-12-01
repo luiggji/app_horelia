@@ -1,8 +1,11 @@
 # Cabeçalhos do Cloudflare Pages (ADR-0031). Troque <projeto> pelo id do projeto
 # Supabase do ambiente e <host-de-ingestao-do-sentry> pelo host do SENTRY_DSN na
 # publicação (job negocios-web do main.yml, T132; ADR-0031, acréscimos registrados).
+# O build sai com --no-web-resources-cdn: o CanvasKit vem do próprio site, e
+# script-src 'self' basta. style-src 'unsafe-inline' é só para os <style> que o
+# motor do Flutter injeta (ADR-0031); script-src nunca ganha 'unsafe-inline'.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://<projeto>.supabase.co wss://<projeto>.supabase.co https://<host-de-ingestao-do-sentry>; img-src 'self' https://<projeto>.supabase.co; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://<projeto>.supabase.co wss://<projeto>.supabase.co https://<host-de-ingestao-do-sentry>; img-src 'self' https://<projeto>.supabase.co; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
