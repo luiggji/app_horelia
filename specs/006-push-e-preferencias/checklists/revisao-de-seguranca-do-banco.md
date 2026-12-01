@@ -18,6 +18,10 @@ então um push que ficou na fila (nova tentativa, função parada) pode sair de 
 Como o canal push nasce desligado (`private.notification_channels`), dá para corrigir numa
 migration nova antes de ligar o push, sem segurar este envio. O resto é baixo ou nota.
 
+> **Atualização de 01/12/2026:** os achados 1, 2, 5, 6 e 7 foram corrigidos em
+> `feat/006-db-push` (`b55ebc9`) e reconferidos; o veredito continua **pode enviar**. Ver a
+> seção [Reconferência de 01/12/2026](#reconferência-de-01122026) no fim.
+
 ## Achados (do mais grave ao menos grave)
 
 | # | Severidade | O que | Bloqueia o envio? |
@@ -243,3 +247,99 @@ antigos), `supabase db lint --schema public,private --fail-on error` não acha e
 - **Skills:** `anthropic-skills:supabase-security` precisa de token de acesso a um projeto
   na nuvem, o que esta revisão não pode usar; segui o roteiro dela à mão. Não usei
   `/security-review`.
+
+## Reconferência de 01/12/2026
+
+Reconferência só de `git diff dd5c7bf..origin/feat/006-db-push` (quatro commits, head
+`b55ebc9`), com a mesma independência e no mesmo ambiente (imagem do Postgres com
+`auth`, `storage` e `realtime` simulados). As duas migrations mudadas (`20261201120000` e
+`20261201120200`) são desta spec e ainda não foram aplicadas na nuvem; nenhuma migration
+já aplicada foi tocada.
+
+**Veredito: continua "pode enviar".** Os achados 1, 2, 5, 6 e 7 estão corrigidos; o 3 e o
+4 ficaram aceitos como desenho. Sobrou um ponto baixo novo (a exceção do mesmo dia no
+lembrete, abaixo) e uma nota de teste, nenhum bloqueia.
+
+Rodado: os 52 arquivos de pgTAP passam (000: 38, 140: 39, 141: 22, 142: 66, 143: 19, e os
+antigos); `db lint --schema public,private --fail-on error` sem erro;
+`supabase/tests/concurrency/run.sh` com os cenários novos 08, 09 e 10 termina com "every
+scenario has exactly one winner".
+
+### 1. Silêncio no `claim` (achado 1): corrigido
+
+- `private.push_quiet_until` + o laço do `claim` (`20261201120200`, linhas 238 a 275 e 310
+  a 318): o push na fila dentro do silêncio volta à fila com `next_attempt_at` às 8h do
+  salão, **sem gastar tentativa** e sem mudar a situação. O e-mail não passa por aí.
+- Sondagem `quiet2.sql`, salão em São Paulo, aviso para três dias depois:
+  20h59 entregue; 21h00 segurado até 04/12 08:00; 7h59 segurado até 08:00; 8h00 entregue.
+  Segurado às 22h, os `claim` das 3h e das 7h59 não devolvem nada, o das 8h00 devolve uma
+  vez, o das 8h01 nada; `attempts` continua 0. O e-mail saiu nos quatro horários, como na
+  spec 005.
+- Outros fusos: Manaus 21h30 local segura (e 20h30 local, que é 21h30 em Brasília, sai,
+  então vale o fuso do salão); Nova York na volta do horário de verão (31/10, 21h30) solta
+  em 01/11 08:00 local; na ida (13/03/2027, 23h) solta em 14/03 08:00 local; Santiago na
+  véspera da mudança (05/09, 22h) solta em 06/09 08:00 local. `local_bound` acerta a hora
+  local nos três casos.
+- Abuso e fila presa: ninguém da API mexe no relógio do `claim` nem em `next_attempt_at`;
+  o envio segurado sai da seleção até as 8h, então não volta a ocupar vagas do `claim`
+  (só ocupa uma vaga no `claim` em que foi segurado). As conferências de pular (conta
+  excluída, preferência, `stale`, `expired`) rodam antes de segurar e de novo às 8h.
+- **A exceção do mesmo dia está na spec** (FR-036: "com a exceção dos avisos do mesmo dia,
+  como na spec 005"; spec 005, FR-044: "menos os do mesmo dia"). Mas, no `claim`, ela vale
+  também para o lembrete, e o lembrete na spec 005 não tem essa exceção (research R15: no
+  silêncio, vai às 8h se ainda faltam 30 minutos, senão às 20h da véspera). Sondagem: um
+  push de horário às 10h00, ainda na fila (nova tentativa ou função parada) e pego às
+  00h30 do mesmo dia, **sai às 00h30**. Só acontece com fila atrasada que atravessa a
+  meia-noite. **Baixo, não bloqueia.** Correção sugerida: no `push_quiet_until`, não
+  aplicar a exceção do mesmo dia ao `appointment_reminder` (segurar até as 8h; se às 8h já
+  tiver passado o início, o `expired` pula). Teste: lembrete de horário às 10h pego às
+  00h30 do mesmo dia volta à fila para as 8h.
+
+### 2. Testes com o relógio fixo: certo
+
+- `public.claim_notification_deliveries(p_limit)` continua sendo só
+  `select private.claim_notification_deliveries_at(p_limit, now())`.
+- ACL real: o público só `service_role`; `private.claim_notification_deliveries_at` e
+  `private.push_quiet_until` só `postgres`. O 000 guarda as permissões do público e o 142
+  prova que conta logada e visitante recebem `42501` e que a `service_role` chama o
+  público.
+- Nota: nenhum teste prova que `authenticated` não executa
+  `private.claim_notification_deliveries_at` (a guarda geral do 000 só cobre `anon`).
+  Hoje está fechado; vale uma linha a mais no 000 para não abrir sem querer.
+
+### 3. Formato do código e da versão (achado 2): corrigido
+
+- Função e `CHECK` da tabela usam a mesma regra: `^[A-Za-z0-9_:-]+$` com 20 a 4096
+  caracteres (`push_devices_token_format`). A versão só fica se casar com
+  `^[0-9A-Za-z.+-]{1,32}$`; senão é guardada como nula, e o `CHECK`
+  `push_devices_app_version_format` aceita nulo.
+- Sondagens: um código no formato do Firebase (`…:APA91b…`, com `:`, `_` e `-`, 136
+  caracteres) entra; 20 e 4096 caracteres entram; 19, 4097, e `.`, `/`, `=`, `+`, espaço,
+  quebra de linha, caractere de controle e marcação são recusados com `invalid_push_token`.
+  Versão `E'1.0\n<b>'` fica nula e não volta em lugar nenhum (o `register` só devolve
+  `device_id`). `insert` direto que fure o formato é barrado pelo `CHECK`.
+- Os códigos legítimos do Firebase usam só letras, números, `:`, `_` e `-`, e têm bem mais
+  que 20 caracteres: nada legítimo deve ser recusado.
+
+### 4. `reap_stuck_deliveries` recriada (achado 6): certo
+
+- Corpo idêntico ao de `20261126121000_add_agenda_jobs.sql` (`diff` sem diferença), com
+  `security definer` e `search_path` vazio; ACL continua só `postgres`, como antes, e
+  agora o `revoke` é explícito. A tarefa do `pg_cron` que a chama não mudou. Só o
+  comentário e o `comment on function` são novos.
+
+### 5. Nada reaberto: certo
+
+- `push_devices` com RLS e ACL só `postgres`; ACL de todas as funções criadas ou recriadas
+  igual à da primeira revisão (comparada linha a linha); cópia dos dados, resumo e
+  exclusão passam nos testes 090, 091 e 143.
+- O achado 7 (texto do `contracts/policies.md`) foi corrigido como sugerido. Os testes que
+  faltavam (achado 5) entraram: `forget` com o `id` antigo, conta excluída com código de
+  outra conta, formato do código, guarda de permissão das preferências e os cenários de
+  concorrência 08 a 10.
+
+### O que não deu para rodar desta vez
+
+O mesmo de antes: sem a pilha completa do Supabase (Docker Hub limitado, outros registros
+bloqueados), sem Data API por HTTP, pgTAP pelo `psql` e não pelo `supabase test db`, nuvem
+não tocada.
