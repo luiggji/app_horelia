@@ -182,7 +182,6 @@ sessão da nuvem. As frentes F12 a F15 partem do ramo `base/006-impl` (a `main` 
 | F17 | `docs/006-db-security-review` | revisão de segurança independente do banco da 006 (parte do ramo `feat/006-db-push`); entrega só o relatório `specs/006-push-e-preferencias/checklists/revisao-de-seguranca-do-banco.md`, com o veredito | `session_0184huJSFSJ12rZrRjvETnMr` |
 | F14 | `feat/006-cliente-push` | spec 006, app da cliente (T034 a T060): tudo o que não precisa dos pacotes do Firebase nem do aparelho; o resto espera o teste no celular (T001 a T003) | `session_0184huJTKRRx41s7sqXBCsQe` |
 | F15 | `docs/006-adrs-ci` | spec 006, documentos e CI: tudo integrado, **menos o commit `28d6f1a`** (T070: `CLAUDE.md`, `WORKFLOW.md`, `ROADMAP.md` e notas das specs 002 e 005, que dizem a 006 integrada), que entra por último, depois da F14. A sessão já encerrou; o ramo fica no remoto. Os textos propostos para `decisions.md` e este arquivo estão em `specs/006-push-e-preferencias/checklists/textos-para-o-orquestrador.md` (no `28d6f1a`). A lista de permissões do Android não foi conferida contra um manifesto de verdade: olhar a linha "Permissões do Android em ordem" no primeiro CI. | encerrada |
-| F16 | `fix/005-negocios-cancel-refusal` | Negócios: ao cancelar pelo salão um horário que já mudou, recarrega e mostra o aviso certo (`decisions.md` 6.3); só `apps/negocios`. A outra correção da 005 (o "Fechar" no lembrete aberto por link, em `apps/cliente`) espera a F14 terminar | `session_0184huJSnHRanipuAzmQXudg` |
 
 Entraram na `main` em 01/12/2026: F2 (arquitetura, T143), F4 (rascunho da spec 007,
 `specs/007-favoritos-e-avaliacoes/spec.md`, com 8 escolhas para o dono no fim) e F5 (no
@@ -205,8 +204,9 @@ de verdade ainda não foi visto). A F1 (T142) entrou em 01/12/2026: testes dos c
 8 correções de fluxo que os testes acharam (voltar e controles presos durante a ação);
 cliente 2.181 testes, Negócios 240. Sobraram duas correções pequenas da 005, anotadas no
 `decisions.md` 6.3: saída na tela de lembrete aberta por link e o aviso certo ao cancelar
-pelo salão um horário que já mudou; abrir a frente delas quando uma das atuais terminar
-(mexe em `apps/cliente` e `apps/negocios`, sem texto novo no ARB da cliente). A
+pelo salão um horário que já mudou. A segunda entrou em 01/12/2026 (F16; 276 testes no
+Negócios; não foi vista num navegador de verdade). Falta a primeira, em `apps/cliente`:
+abrir a frente dela depois que a F14 terminar, sem texto novo no ARB da cliente. A
 primeira execução do `e2e.yml` (46744544614, 01/12/2026) parou aos 8 minutos por falta de
 disco na máquina do GitHub, no passo que compila o app e os testes; a F6 corrige. Enquanto o token do CI não for corrigido, cada push roda todas as
 áreas: juntar as integrações num push só.
