@@ -424,7 +424,7 @@ fase 0.
   uma que roda no Flutter 3.47.9, os dois do Firebase da mesma família) e ao `pubspec.lock`;
   conferir o `minSdk` exigido contra o de `apps/cliente/android/app/build.gradle.kts`
   (`build(deps): add firebase messaging and local notifications`; Refs: ADR-0033)
-- [ ] T038 [P] Quatro chaves vazias (`FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_PROJECT_ID`,
+- [x] T038 [P] Quatro chaves vazias (`FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_PROJECT_ID`,
   `FIREBASE_MESSAGING_SENDER_ID`) em `apps/cliente/config/dev.example.json`,
   `stg.example.json` e `prod.example.json`, lidas pela configuração do app em
   `apps/cliente/lib/app/config/`; teste: qualquer uma vazia → push desligado no build
