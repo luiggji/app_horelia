@@ -486,7 +486,7 @@ fase 0.
   em `cliente/push/data/mappers/`: os valores em texto da mensagem viram a entidade; `v`
   diferente de `1` ou tipo desconhecido → descarta. Testes do mapeador com a mensagem do
   contrato
-- [ ] T046 [P] [US1] `cliente/push/data/push_text.dart`: título e texto da tabela do FR-003
+- [x] T046 [P] [US1] `cliente/push/data/push_text.dart`: título e texto da tabela do FR-003
   pelo ARB (`lookupAppLocalizations` em pt-BR, mesmo com o celular em outro idioma); o dia em
   relação a hoje e a hora no fuso do salão, com o `Clock` injetado e o `horelia_core`
   (ADR-0016); a vaga como "sexta, 5/12, de manhã". Testes: hoje, amanhã, dia da semana com a
