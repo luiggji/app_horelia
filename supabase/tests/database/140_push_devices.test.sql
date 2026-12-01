@@ -4,7 +4,7 @@
 -- devices of another one. Isolation is between accounts (no establishment).
 begin;
 
-select plan(36);
+select plan(39);
 
 select tests.create_client('maria@aparelhos.test', 'Maria Aparelhos', '+5543990000141', '14000000-0000-4000-8000-000000000001');
 select tests.create_client('joana@aparelhos.test', 'Joana Aparelhos', '+5543990000142', '14000000-0000-4000-8000-000000000002');
@@ -53,6 +53,18 @@ select isnt((select device_id from r where label = 'b1'), (select device_id from
   'with a new id, so a push of the first account no longer matches the phone');
 select is((select count(*)::int from public.push_devices where profile_id = '14000000-0000-4000-8000-000000000001'), 0,
   'the first account has no device left');
+
+-- Forgetting by the old id (a late answer of Firebase about the first
+-- account) never touches the row that moved to the new account.
+grant select on r to service_role;
+set local role service_role;
+select public.forget_push_device((select device_id from r where label = 'a1'));
+reset role;
+select is(
+  (select profile_id from public.push_devices where token = 'codigo-falso-000000-a1'),
+  '14000000-0000-4000-8000-000000000002'::uuid,
+  'forget_push_device with the old id keeps the row of the new account'
+);
 
 -- ---------------------------------------------------------------------------
 -- Refusals
@@ -180,7 +192,11 @@ select lives_ok(
   format('select public.unregister_push_device(%L)', (select device_id from r where label = 'b2')),
   'but may unregister one'
 );
+select throws_ok($$ select public.register_push_device('codigo-falso-000000-ver2', 'stg') $$, 'P0001', 'account_deleted',
+  'a deleted account registering a code of another account is refused');
 select tests.act_as_postgres();
+select is((select profile_id from public.push_devices where token = 'codigo-falso-000000-ver2'),
+  '14000000-0000-4000-8000-000000000001'::uuid, 'and the code stays with its account (nothing moves)');
 
 select * from finish();
 rollback;
