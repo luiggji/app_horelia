@@ -47,6 +47,19 @@ Acréscimos registrados:
   Frente 39, 26/11/2026). Sem o `SENTRY_DSN` o Sentry fica desligado e o host pode sair.
 - O PostHog continua desligado na web: ligar exige o script dele no `index.html` e o
   host dele em `script-src` e `connect-src`, o que é uma decisão nova, não feita aqui.
+- `style-src 'self' 'unsafe-inline'` (revisão de segurança T136, achado 1, 01/12/2026). O
+  motor do Flutter web injeta elementos `<style>` (um deles esconde o campo nativo usado
+  para digitar). Sem `style-src`, valia `default-src 'self'`, o navegador recusava os dois e
+  o texto de exemplo do campo de e-mail aparecia dobrado. Hash não serve: o conteúdo dos
+  blocos muda com a versão do motor, e o hash teria de ser trocado a cada Flutter novo.
+  Só estilo: `script-src` **nunca** ganha `'unsafe-inline'`, porque é a CSP sem script
+  embutido que segura o risco da sessão no `localStorage` (achado 5). Provado com
+  `flutter build web --no-web-resources-cdn` servido com o `_headers` e aberto no Chromium:
+  nenhuma recusa no console e o campo aparece uma vez só.
+- O build de publicação é sempre `--no-web-resources-cdn`. O padrão busca o CanvasKit em
+  `https://www.gstatic.com/flutter-canvaskit`, que `script-src 'self'` recusa. O endereço
+  continua escrito no `flutter_bootstrap.js` mesmo com a opção; o que prova o modo é
+  `"useLocalCanvasKit":true` no `buildConfig` (T132).
 
 **Instalável na tela inicial** com o `manifest.json` e os ícones gerados pelo
 `tools/design/build_brand.cjs`.
