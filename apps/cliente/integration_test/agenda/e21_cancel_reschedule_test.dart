@@ -64,7 +64,7 @@ void main() {
       await $(l10n.appointmentReschedule).scrollTo();
       await $(l10n.appointmentReschedule).tap();
       await $(l10n.rescheduleHeading).waitUntilVisible();
-      expect($(l10n.lateRescheduleLead(24)), findsNothing);
+      expect($(alertPart(l10n.lateRescheduleLead(24))), findsNothing);
       await pickDay($, days.last);
       await pickFirstTime($);
       await $(l10n.rescheduleConfirm).tap();
@@ -79,7 +79,7 @@ void main() {
       // Inside the deadline: cancel with no warning.
       await $(l10n.appointmentCancel).scrollTo();
       await $(l10n.appointmentCancel).tap();
-      await $(l10n.cancelWithinLead).waitUntilVisible();
+      await $(alertPart(l10n.cancelWithinLead)).waitUntilVisible();
       await $(l10n.cancelConfirm).tap();
       await $(l10n.appointmentStatusCancelledByYou).waitUntilVisible();
       final cancelled = await latestAppointment(person.email);
@@ -93,7 +93,7 @@ void main() {
       await $(l10n.appointmentNoticePassed(24)).waitUntilVisible();
       await $(l10n.appointmentReschedule).scrollTo();
       await $(l10n.appointmentReschedule).tap();
-      await $(l10n.lateRescheduleLead(24)).waitUntilVisible();
+      await $(alertPart(l10n.lateRescheduleLead(24))).waitUntilVisible();
       await tapBack($);
 
       await $(l10n.appointmentCancel).scrollTo();

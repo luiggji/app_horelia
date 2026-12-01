@@ -57,6 +57,10 @@ Future<void> openTab(PatrolIntegrationTester $, String label) async {
   ).tap();
 }
 
+/// A part of an alert ([HAlert]): its lead, message and closing are one
+/// [Text.rich], so the lead alone is found inside the whole text.
+Finder alertPart(String text) => find.textContaining(text);
+
 /// Whether [finder] shows anything right now, without waiting.
 bool isShown(Finder finder) => finder.evaluate().isNotEmpty;
 
