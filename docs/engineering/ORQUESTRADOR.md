@@ -177,10 +177,10 @@ sessão da nuvem, a partir do `d01d66d`:
 
 | Frente | Ramo | Escopo | Sessão |
 |---|---|---|---|
-| F1 | `test/005-t142-edge-cases` | testes dos buracos da tabela 4.5 da 005 (T142); só `apps/*/test` | `session_0184huJSw6FKNfXWVbYr74px` |
 | F7 | `fix/005-negocios-web-hardening` | Negócios na web: regra de segurança da página (CSP) e sessão; achados 1, 4, 5 e 10 da revisão | `session_0184huJReQsjXUES9Z4bv3L7` |
 | F8 | `fix/005-dispatch-notifications-retry` | função de avisos: erro do envio não perde aviso; achados 2, 3 e 9 | `session_0184huJPr3JoAMtqLpKqUXjn` |
 | F6 | `ci/e2e-first-green` | primeira execução verde do `e2e.yml`, com até 5 disparos no ramo dela | `session_0184huJNjVdh22AqNuNk9rPz` |
+| F9 | `docs/006-plan` | spec 006 com as respostas do dono e o plano; o plano vai para o dono aprovar | `session_0184huJS2kJAcNkLYH3JvpLf` |
 
 Entraram na `main` em 01/12/2026: F2 (arquitetura, T143), F4 (rascunho da spec 007,
 `specs/007-favoritos-e-avaliacoes/spec.md`, com 8 escolhas para o dono no fim) e F5 (no
@@ -193,7 +193,11 @@ partiram do ramo do relatório: integrar só os commits delas. Achados da revis�
 frente: 6 (o app da cliente mantém o canal antigo depois de a sessão cair), 7 (e-mail do
 salão vai para um contato não conferido) e 8 (sem teto de agendamentos por conta entre
 salões; pede migration, fica para antes do beta aberto). A T136 fecha quando F7 e F8
-entrarem. Falta integrar a F1. A
+entrarem. A F1 (T142) entrou em 01/12/2026: testes dos casos de borda nos dois apps e
+8 correções de fluxo que os testes acharam (voltar e controles presos durante a ação);
+cliente 2.181 testes, Negócios 240. Sobraram duas correções pequenas da 005, anotadas no
+`decisions.md` 6.3: saída na tela de lembrete aberta por link e o aviso certo ao cancelar
+pelo salão um horário que já mudou. A
 primeira execução do `e2e.yml` (46744544614, 01/12/2026) parou aos 8 minutos por falta de
 disco na máquina do GitHub, no passo que compila o app e os testes; a F6 corrige. Enquanto o token do CI não for corrigido, cada push roda todas as
 áreas: juntar as integrações num push só.

@@ -238,6 +238,9 @@ dono em uma linha.
 | Plano e data-model da 005 contra o código | Onde divergiam, vale o código, e a arquitetura descreve o código (T137). | ✅ |
 | Testes de imagem fora do Linux | Nos dois apps, os testes com a marca `golden` não rodam no Windows nem no Mac: o texto sai com alguns pixels de diferença e o hook de push travava. Valem no CI e na sessão da nuvem (01/12/2026). | ✅ |
 | Onde roda o orquestrador | **Dono, 01/12/2026:** o orquestrador volta para a conversa da nuvem (Linux, com Docker). A sessão no computador do dono fica como bancada de teste (celular, Chrome, painéis), sem integrar nem fazer push. Substitui a linha "Orquestrador numa sessão local" da 6.2. O método está no `ORQUESTRADOR.md`, seção 1. | ✅ |
+| Lembrete aberto sozinho por link (T142, 01/12/2026) | Vale a regra de fluxo 15: a tela ganha uma saída ("Fechar", que volta para o detalhe do agendamento) quando não há tela embaixo. Entra como tarefa de correção da 005. | 🟡 |
+| Cancelar pelo salão quando o horário já mudou (T142, 01/12/2026) | Ao receber `invalid_appointment_status`, o painel recarrega o agendamento e mostra o aviso conforme a situação real: "já foi cancelado" ou "já começou". Hoje ele sempre diz que já começou e não recarrega. Entra como tarefa de correção da 005. | 🟡 |
+| "Sair" enquanto o convite é aceito (T142, 01/12/2026) | Fica desligado até a resposta, como manda a regra de fluxo 13. | ✅ |
 
 ## 6.4 Respostas de 01/12/2026 (spec 006, notificações no celular)
 
