@@ -142,6 +142,22 @@ void main() {
       verifyNever(() => viewModel.signOut());
     });
 
+    testWidgets('while signing out, the screen stays and nothing else opens', (
+      tester,
+    ) async {
+      when(() => viewModel.state)
+          .thenReturn(ProfileState.success(marina, signingOut: true));
+      await tester.pumpRouted(_page);
+
+      final scope = tester.widget<PopScope>(
+        find.byWidgetPredicate((widget) => widget is PopScope),
+      );
+      expect(scope.canPop, isFalse);
+      await tester.tap(find.text(l10n.profileMyData), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(routeShown('account'), findsNothing);
+    });
+
     testWidgets('signed out, goes to the sign-in', (tester) async {
       whenListen(
         viewModel,

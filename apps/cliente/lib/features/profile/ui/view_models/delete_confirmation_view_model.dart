@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmation_state.dart';
+import 'package:horelia_cliente/features/push/domain/repositories/notification_offer_repository.dart';
+import 'package:horelia_cliente/features/push/domain/repositories/push_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// The final sheet of "Excluir a sua conta?" (FR-028): sends a code to the
@@ -13,12 +15,22 @@ class DeleteConfirmationViewModel extends Cubit<DeleteConfirmationState> {
   DeleteConfirmationViewModel(
     this._accounts, {
     this.resendAfter = EmailCodePolicy.resendInterval,
+    this._push,
+    this._offers,
   }) : super(const DeleteConfirmationState.sending());
 
   /// How many digits the code has.
   static const int codeLength = EmailCodePolicy.length;
 
   final AccountRepository _accounts;
+
+  /// The notifications of this phone: with the account deleted, its device
+  /// id, the tray and the code go here too (spec 006, contracts/app.md,
+  /// steps 1, 2 and 5; the server forgets the devices with the account).
+  final PushRepository? _push;
+
+  /// The answer to the offer of notifications, which goes with the account.
+  final NotificationOfferRepository? _offers;
 
   /// Wait before a new code can be asked.
   final Duration resendAfter;
@@ -156,6 +168,15 @@ class DeleteConfirmationViewModel extends Cubit<DeleteConfirmationState> {
     if (state is DeleteConfirmationDone || state is DeleteConfirmationRefused) {
       _countdown?.cancel();
     }
+    if (state is DeleteConfirmationDone) await _forgetThisPhone();
+  }
+
+  Future<void> _forgetThisPhone() async {
+    final push = _push;
+    await _offers?.forget();
+    if (push == null) return;
+    await push.forgetDevice();
+    await push.releaseToken();
   }
 
   @override

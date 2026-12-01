@@ -461,7 +461,7 @@ fase 0.
   `cliente-test/push/push_repository_test.dart`: cada caminho do `syncDevice`, troca de código,
   falha do registro mantém a permissão e tenta na próxima abertura, nenhuma chamada no
   `Disabled`
-- [ ] T043 [US3] Caso de uso `SignOutAndForgetDevice` em `cliente/push/domain/use_cases/`, na
+- [x] T043 [US3] Caso de uso `SignOutAndForgetDevice` em `cliente/push/domain/use_cases/`, na
   ordem de [contracts/app.md](contracts/app.md#sair-da-conta-fr-020-research-r5) (apaga o
   `device_id`; `cancelAll`; `unregister_push_device` com até 2 s; sai do Supabase;
   `deleteToken` ou a pendência); o "Sair da conta" do perfil (`cliente/profile/ui/view_models/`)

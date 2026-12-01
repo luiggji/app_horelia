@@ -122,6 +122,25 @@ void main() {
 
   group('signing out', () {
     blocTest<ProfileViewModel, ProfileState>(
+      'goes through the sign-out with the notifications (spec 006)',
+      build: () => ProfileViewModel(
+        accounts,
+        auth,
+        signOut: () async => const Success(null),
+      ),
+      seed: () => ProfileState.success(marina),
+      act: (viewModel) async {
+        await viewModel.signOut();
+        await viewModel.signOut();
+      },
+      expect: () => [
+        ProfileState.success(marina, signingOut: true),
+        const ProfileState.signedOut(),
+      ],
+      verify: (_) => verifyNever(() => auth.signOut()),
+    );
+
+    blocTest<ProfileViewModel, ProfileState>(
       'ends on the entry screens',
       setUp: () => when(() => auth.signOut()).thenAnswer((_) async {
         // The session changes before the answer comes back.

@@ -7,10 +7,16 @@ import 'package:horelia_cliente/features/profile/domain/entities/account.dart';
 import 'package:horelia_cliente/features/profile/domain/repositories/account_repository.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmation_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_confirmation_view_model.dart';
+import 'package:horelia_cliente/features/push/domain/repositories/notification_offer_repository.dart';
+import 'package:horelia_cliente/features/push/domain/repositories/push_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAccountRepository extends Mock implements AccountRepository;
+
+class _MockPush extends Mock implements PushRepository;
+
+class _MockOffers extends Mock implements NotificationOfferRepository;
 
 const _wrongCode = ValidationFailure(
   field: 'code',
@@ -406,5 +412,58 @@ void main() {
 
       await expectLater(sending, completes);
     });
+  });
+
+  group('the notifications of this phone (spec 006)', () {
+    late _MockPush push;
+    late _MockOffers offers;
+    late List<String> steps;
+
+    setUp(() {
+      push = _MockPush();
+      offers = _MockOffers();
+      steps = [];
+      when(() => push.forgetDevice()).thenAnswer((_) async {
+        steps.add('forget');
+        return const Success('device-1');
+      });
+      when(() => push.releaseToken()).thenAnswer((_) async {
+        steps.add('release');
+        return const Success(null);
+      });
+      when(() => offers.forget()).thenAnswer((_) async {
+        steps.add('offer');
+        return const Success(null);
+      });
+    });
+
+    DeleteConfirmationViewModel withPush() =>
+        DeleteConfirmationViewModel(accounts, push: push, offers: offers);
+
+    blocTest<DeleteConfirmationViewModel, DeleteConfirmationState>(
+      'deleted: the device id, the tray, the code and the answer go',
+      build: withPush,
+      act: (viewModel) async {
+        await viewModel.start();
+        await viewModel.confirm('123456');
+      },
+      verify: (_) {
+        expect(steps, ['offer', 'forget', 'release']);
+        verifyNever(() => push.unregisterDevice(any()));
+      },
+    );
+
+    blocTest<DeleteConfirmationViewModel, DeleteConfirmationState>(
+      'not deleted: nothing of the phone changes',
+      setUp: () =>
+          when(() => accounts.deleteAccount(code: any(named: 'code')))
+              .thenAnswer((_) async => const Failure(NetworkFailure())),
+      build: withPush,
+      act: (viewModel) async {
+        await viewModel.start();
+        await viewModel.confirm('123456');
+      },
+      verify: (_) => expect(steps, isEmpty),
+    );
   });
 }
