@@ -621,7 +621,7 @@ as primeiras tarefas porque as frentes B e C esperam por eles para somar os paco
 `docs/product/decisions.md`, `docs/ROADMAP.md` e os `tasks.md` são do orquestrador: a frente
 manda o texto pronto no relatório (T070).
 
-- [ ] T061 [P] Escrever `docs/architecture/adr/0033-push-android-firebase.md` a partir do
+- [x] T061 [P] Escrever `docs/architecture/adr/0033-push-android-firebase.md` a partir do
   rascunho do [research.md](research.md#rascunho-do-adr-0033-push-no-android-pelo-firebase-mostrado-pelo-app),
   com status "aceito" (plano aprovado em 01/12/2026), o resultado da prova da fase 0 (T003;
   se ainda não saiu, o ADR entra com a decisão do R1 e a saída descrita, e ganha a nota do
