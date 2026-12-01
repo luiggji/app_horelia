@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_auth/horelia_auth.dart';
@@ -19,6 +21,24 @@ import '../../../../helpers/test_app.dart';
 class _MockEstablishments extends Mock implements EstablishmentsRepository;
 
 final EmailAddress _email = EmailAddress.parse('marina@bela.com').valueOrNull!;
+
+/// [page] pushed over a first page, so that back has somewhere to go.
+Future<void> _openOverHome(WidgetTester tester, Widget page) async {
+  await tester.pumpApp(
+    Builder(
+      builder: (context) => Scaffold(
+        body: TextButton(
+          onPressed: () =>
+              Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => page)),
+          child: const Text('home'),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('home'));
+  await tester.settle();
+}
 
 void main() {
   setUpAll(() => registerFallbackValue(_email));
@@ -63,6 +83,30 @@ void main() {
       expect(find.text(l10n.errorOfflineMessage), findsOneWidget);
     });
 
+    testWidgets('back waits while the code is on its way (rule 13)', (
+      tester,
+    ) async {
+      final auth = await setUpApp();
+      final answer = Completer<Result<void>>();
+      when(() => auth.requestEmailCode(any())).thenAnswer((_) => answer.future);
+      useScreen(tester, phoneScreen);
+      await _openOverHome(tester, const SignInView());
+      await tester.enterText(find.byType(TextField), 'marina@bela.com');
+      await tester.tap(find.text(l10n.signInSubmit));
+      await tester.pump();
+
+      await tester.binding.handlePopRoute();
+      await tester.settle();
+      expect(find.text(l10n.signInTitle), findsOneWidget);
+      expect(find.text('home'), findsNothing);
+
+      answer.complete(const Failure(NetworkFailure()));
+      await tester.settle();
+      await tester.binding.handlePopRoute();
+      await tester.settle();
+      expect(find.text('home'), findsOneWidget);
+    });
+
     testWidgets('with large text nothing overflows', (tester) async {
       await setUpApp();
       useScreen(tester, phoneScreen);
@@ -105,6 +149,39 @@ void main() {
       await tester.enterText(find.byType(EditableText), '123456');
       await tester.pump();
       expect(find.byType(HRing), findsOneWidget);
+    });
+
+    testWidgets('back and the arrow wait while the code is checked (rule 13)', (
+      tester,
+    ) async {
+      final auth = await setUpApp();
+      final answer = Completer<Result<SignInOutcome>>();
+      when(() => auth.verifyEmailCode(any(), any()))
+          .thenAnswer((_) => answer.future);
+      useScreen(tester, phoneScreen);
+      await _openOverHome(tester, CodeView(email: _email));
+      await tester.enterText(find.byType(EditableText), '123456');
+      await tester.pump();
+
+      await tester.binding.handlePopRoute();
+      await tester.settle();
+      expect(find.text(l10n.codeTitle), findsOneWidget);
+      expect(find.text('home'), findsNothing);
+      expect(
+        tester
+            .widget<HIconButton>(
+              find.widgetWithIcon(HIconButton, HoreliaIcons.back),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      answer.complete(const Failure(NetworkFailure()));
+      await tester.settle();
+      expect(find.text(l10n.errorOfflineMessage), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.settle();
+      expect(find.text('home'), findsOneWidget);
     });
   });
 
@@ -161,6 +238,83 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.path,
         '/e/${DemoIds.irisInvitation}/agenda',
       );
+    });
+
+    testWidgets('accepting locks back, the salons, the other invitation and '
+        'leaving the account (rule 13)', (tester) async {
+      await setUpWith(
+        () async => Success(
+          MyEstablishments(
+            establishments: const [
+              MyEstablishment(
+                id: 'salon-1',
+                name: 'Studio Bela Flor',
+                status: EstablishmentStatus.approved,
+                role: MembershipRole.owner,
+              ),
+            ],
+            invitations: [
+              PendingInvitation(
+                id: 'inv-1',
+                establishmentName: 'Espaço Íris',
+                role: MembershipRole.professional,
+                expiresAt: DateTime.utc(2026, 12, 4),
+              ),
+              PendingInvitation(
+                id: 'inv-2',
+                establishmentName: 'Casa Dália',
+                role: MembershipRole.manager,
+                expiresAt: DateTime.utc(2026, 12, 4),
+              ),
+            ],
+          ),
+        ),
+      );
+      final answer = Completer<Result<String>>();
+      when(() => repository.acceptInvitation('inv-1'))
+          .thenAnswer((_) => answer.future);
+      useScreen(tester, wideScreen);
+      await _openOverHome(tester, const EstablishmentsView(autoOpen: false));
+      await tester.tap(find.text(l10n.invitationAccept).first);
+      await tester.pump();
+
+      await tester.binding.handlePopRoute();
+      await tester.settle();
+      expect(find.text(l10n.invitationsTitle), findsOneWidget);
+      expect(find.text('home'), findsNothing);
+      expect(
+        tester
+            .widget<HPressable>(
+              find.ancestor(
+                of: find.text('Studio Bela Flor'),
+                matching: find.byType(HPressable),
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
+      for (final accept in tester.widgetList<HButton>(
+        find.widgetWithText(HButton, l10n.invitationAccept),
+      )) {
+        expect(accept.onPressed, isNull);
+      }
+      expect(
+        tester
+            .widget<HLink>(find.widgetWithText(HLink, l10n.signOut))
+            .onPressed,
+        isNull,
+      );
+
+      answer.complete(const Failure(ServerFailure(code: '500')));
+      await tester.settle();
+      expect(find.text(l10n.invitationFailed), findsOneWidget);
+      expect(
+        tester
+            .widget<HLink>(find.widgetWithText(HLink, l10n.signOut))
+            .onPressed,
+        isNotNull,
+      );
+      verify(() => repository.acceptInvitation('inv-1')).called(1);
     });
 
     testWidgets('loading shows the skeleton', (tester) async {
