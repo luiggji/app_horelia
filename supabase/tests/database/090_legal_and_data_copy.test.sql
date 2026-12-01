@@ -147,12 +147,15 @@ select is(
   1,
   'and the requests'
 );
--- Spec 005 (M12) replaced the stub: the agenda part has its four keys,
--- empty for a person with no agenda (the cases with data are in 131).
+-- Spec 005 (M12) replaced the stub; spec 006 (M4) turned reminder_lead into
+-- notification_preferences (the defaults when nothing was chosen) and added
+-- push_devices. Empty for a person with no agenda (the cases with data are
+-- in 131 and 143).
 select is(
   private.account_data_export('90000000-0000-4000-8000-000000000001') -> 'agenda',
-  '{"appointments": [], "waitlist": [], "notifications": [], "reminder_lead": null}'::jsonb,
-  'the agenda part of the copy has the keys of spec 005, empty with no agenda'
+  '{"appointments": [], "waitlist": [], "notifications": [], "push_devices": [],
+    "notification_preferences": {"reminder_lead": "hours_24", "waitlist_opening": true, "push": true, "email": true}}'::jsonb,
+  'the agenda part of the copy has the keys of specs 005 and 006, empty with no agenda'
 );
 select ok(
   not has_function_privilege('authenticated', 'private.export_agenda_data(uuid)', 'execute')

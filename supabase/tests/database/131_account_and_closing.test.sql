@@ -3,7 +3,7 @@
 -- rule 12). The deletion runs private.erase_account of spec 003.
 begin;
 
-select plan(31);
+select plan(34);
 
 select tests.create_user('dona@efeitos.test', 'Dona Efeitos', '13100000-0000-4000-8000-000000000001');
 select tests.create_user('dona@fecha.test', 'Dona Fecha', '13100000-0000-4000-8000-000000000002');
@@ -40,7 +40,7 @@ select tests.act_as('13100000-0000-4000-8000-000000000004');
 select is((public.get_account_deletion_summary() ->> 'upcoming_appointments')::int, 1, 'and so does the function of spec 003');
 select tests.act_as_postgres();
 select results_eq(
-  $$ select jsonb_array_length(x -> 'appointments'), jsonb_array_length(x -> 'waitlist'), x ->> 'reminder_lead'
+  $$ select jsonb_array_length(x -> 'appointments'), jsonb_array_length(x -> 'waitlist'), x -> 'notification_preferences' ->> 'reminder_lead'
      from private.export_agenda_data('13100000-0000-4000-8000-000000000004') as x $$,
   $$ values (3, 1, 'hours_6') $$,
   'the copy of her data has her appointments, waitlist and lead'
@@ -190,6 +190,23 @@ select ok(
     and not has_function_privilege('authenticated', 'private.attendance_metrics_all(int, int)', 'execute'),
   'the reports are for the owner of Horélia only, in the SQL Editor'
 );
+
+-- ---------------------------------------------------------------------------
+-- Spec 006, M4: the copy has the four choices in place of reminder_lead, and
+-- the summary counts the devices that receive push.
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select is(
+  (select array_agg(k order by k) from jsonb_object_keys(
+    private.export_agenda_data('13100000-0000-4000-8000-000000000005') -> 'notification_preferences') as k),
+  array['email', 'push', 'reminder_lead', 'waitlist_opening'],
+  'the copy has notification_preferences with the four choices'
+);
+select ok(not (private.export_agenda_data('13100000-0000-4000-8000-000000000005') ? 'reminder_lead'),
+  'and no longer the key reminder_lead');
+select tests.act_as('13100000-0000-4000-8000-000000000005');
+select is(public.get_account_deletion_summary() -> 'push_devices', '0'::jsonb, 'the summary has push_devices, zero with no device');
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;
