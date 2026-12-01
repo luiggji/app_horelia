@@ -3,10 +3,13 @@
 // ADR-0027). Called only by the pg_cron job, through pg_net, with a shared
 // secret. Each step's outcome goes back to the database, which keeps the
 // state and the retries: running twice never repeats a step already done.
+// A step that ended failed and an unexpected exception go to Sentry (spec
+// 006, FR-041), with the deletion id and never the account id.
 import { z } from "zod";
 import { errorResponse, jsonResponse } from "../_shared/http.ts";
 import { logEvent } from "../_shared/log.ts";
 import { safeEqual } from "../_shared/secret.ts";
+import { noopReporter, type Reporter } from "../_shared/sentry.ts";
 
 /** One row of public.claim_account_cleanups. */
 export interface CleanupRow {
@@ -52,6 +55,8 @@ export interface CleanupDeps {
   store: CleanupStore;
   config: CleanupConfig;
   fetch: typeof fetch;
+  /** Sentry for this run (off without SENTRY_DSN). */
+  reporter?: Reporter;
 }
 
 /** A shorter shared secret is refused: the function fails closed. */
@@ -64,7 +69,24 @@ interface StepResult {
   errorCode?: string;
 }
 
+const FN = "account-cleanup";
+
 export async function handleCleanup(req: Request, deps: CleanupDeps): Promise<Response> {
+  const reporter = deps.reporter ?? noopReporter;
+  let response: Response;
+  try {
+    response = await cleanup(req, deps, reporter);
+  } catch (error) {
+    reporter.reportException(error, { fn: FN, step: "run" });
+    logEvent("account_cleanup_unexpected");
+    response = errorResponse(500, "unexpected");
+  }
+  // The runtime may stop right after the answer.
+  await reporter.flush();
+  return response;
+}
+
+async function cleanup(req: Request, deps: CleanupDeps, reporter: Reporter): Promise<Response> {
   if (req.method !== "POST") {
     return errorResponse(405, "method_not_allowed");
   }
@@ -114,11 +136,13 @@ export async function handleCleanup(req: Request, deps: CleanupDeps): Promise<Re
     let rowFailed = false;
     if (row.analytics_pending) {
       const result = await deletePosthogPerson(row.profile_id, deps);
-      rowFailed = !(await record(deps.store, row.deletion_id, "analytics", result)) || rowFailed;
+      rowFailed = !(await record(deps.store, reporter, row.deletion_id, "analytics", result)) ||
+        rowFailed;
     }
     if (row.apple_pending) {
       const result = revokeApple(row);
-      rowFailed = !(await record(deps.store, row.deletion_id, "apple", result)) || rowFailed;
+      rowFailed = !(await record(deps.store, reporter, row.deletion_id, "apple", result)) ||
+        rowFailed;
     }
     if (rowFailed) {
       failed++;
@@ -132,6 +156,7 @@ export async function handleCleanup(req: Request, deps: CleanupDeps): Promise<Re
 /** Writes the outcome of a step. True when the step ended well. */
 async function record(
   store: CleanupStore,
+  reporter: Reporter,
   deletionId: string,
   step: CleanupStep,
   result: StepResult,
@@ -144,6 +169,7 @@ async function record(
   }
   if (result.outcome === "failed") {
     logEvent("account_cleanup_step_failed", { deletionId, step, code: result.errorCode });
+    reporter.reportFailure({ fn: FN, step, code: result.errorCode ?? "unknown", deletionId });
     return false;
   }
   logEvent("account_cleanup_step_finished", { deletionId, step, code: result.outcome });

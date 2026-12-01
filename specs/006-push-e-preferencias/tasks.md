@@ -363,12 +363,12 @@ o teste de contrato espera a frente A.
   `fn/dispatch-notifications/handler_test.ts`: um aparelho recebe e outro some; todos somem;
   um 5xx; sem segredo; `forget_push_device` chamado só para quem sumiu; o console espionado
   nunca recebe código de aparelho, texto do aviso ou e-mail
-- [ ] T030 [US6] Em `fn/dispatch-notifications/handler.ts`, o Sentry: `reportFailure` na última
+- [x] T030 [US6] Em `fn/dispatch-notifications/handler.ts`, o Sentry: `reportFailure` na última
   tentativa (pelo `attempts` do `claim`), em código final que não é `fcm_unregistered` e em
   `fcm_auth` em qualquer tentativa; `reportException` nas exceções não esperadas; `flush`
   antes de responder. Testes no mesmo `handler_test.ts` com o `fetch` do Sentry falso: o que
   vai e o que não vai, e nada sem `SENTRY_DSN`
-- [ ] T031 [P] [US6] Em `fn/account-cleanup/handler.ts`, o Sentry: `reportFailure` no passo que
+- [x] T031 [P] [US6] Em `fn/account-cleanup/handler.ts`, o Sentry: `reportFailure` no passo que
   ficou `failed` (com `deletionId`) e `reportException`; `flush` antes de responder. Testes
   em `fn/account-cleanup/handler_test.ts`
 - [ ] T032 [US1] **Espera T024.** Teste de contrato em `fn/dispatch-notifications/handler_test.ts`:

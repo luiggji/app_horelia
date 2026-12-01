@@ -1,6 +1,7 @@
 // Entry point of dispatch-notifications (see handler.ts). The secrets come
 // only from the Edge Function secrets of the project (Deno.env).
 import { serviceClient } from "../_shared/db.ts";
+import { createReporter } from "../_shared/sentry.ts";
 import {
   type DeliveryItem,
   type DispatchConfig,
@@ -71,5 +72,14 @@ function pushSender(): FcmClient | undefined {
 }
 
 Deno.serve((req) =>
-  handleDispatch(req, { store: store(), config: config(), fetch, push: pushSender() })
+  handleDispatch(req, {
+    store: store(),
+    config: config(),
+    fetch,
+    push: pushSender(),
+    reporter: createReporter({
+      dsn: Deno.env.get("SENTRY_DSN"),
+      environment: Deno.env.get("SENTRY_ENVIRONMENT"),
+    }),
+  })
 );

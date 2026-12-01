@@ -1,6 +1,7 @@
 // Entry point of account-cleanup (see handler.ts). The secrets come only
 // from the Edge Function secrets of the project (Deno.env).
 import { serviceClient } from "../_shared/db.ts";
+import { createReporter } from "../_shared/sentry.ts";
 import {
   type CleanupConfig,
   type CleanupOutcome,
@@ -49,4 +50,14 @@ function store(): CleanupStore {
   };
 }
 
-Deno.serve((req) => handleCleanup(req, { store: store(), config: config(), fetch }));
+Deno.serve((req) =>
+  handleCleanup(req, {
+    store: store(),
+    config: config(),
+    fetch,
+    reporter: createReporter({
+      dsn: Deno.env.get("SENTRY_DSN"),
+      environment: Deno.env.get("SENTRY_ENVIRONMENT"),
+    }),
+  })
+);

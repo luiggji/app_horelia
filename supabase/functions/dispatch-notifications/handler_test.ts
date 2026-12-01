@@ -12,6 +12,8 @@ import {
   MIN_SECRET_LENGTH,
   RESEND_URL,
 } from "./handler.ts";
+import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
+import { createReporter, type Reporter } from "../_shared/sentry.ts";
 import { FcmClient, type PushSender } from "./push/fcm.ts";
 import { fakeGoogle, testServiceAccount } from "./push/fake_fcm.ts";
 import { templates } from "./templates/mod.ts";
@@ -62,6 +64,7 @@ function fakeDeps(
     push?: PushSender;
     now?: () => number;
     forgetFails?: boolean;
+    reporter?: Reporter;
   } = {},
 ) {
   const finished: Finished[] = [];
@@ -101,6 +104,7 @@ function fakeDeps(
     },
     push: options.push,
     now: options.now,
+    reporter: options.reporter,
     fetch: ((input: string | URL | Request, init?: RequestInit) => {
       calls.push({ url: String(input), init });
       return Promise.resolve(
@@ -615,4 +619,160 @@ Deno.test("push: the console never gets a device token, the text of a notice or 
     ok(!logged.includes(secret), `the log must not carry ${secret}`);
   }
   ok(logged.includes("dispatch_forget_failed"));
+});
+
+// -------------------------------------------------------------- sentry --
+
+const DSN = "https://publickey@o0.ingest.sentry.test/1";
+
+function sentryOn() {
+  const sentry = fakeSentryFetch();
+  return {
+    sentry,
+    reporter: createReporter({ dsn: DSN, environment: "staging", fetch: sentry.fetch }),
+  };
+}
+
+function codes(events: Array<Record<string, unknown>>): string[] {
+  return events.map((e) => {
+    const tags = e.tags as Record<string, string>;
+    return `${tags.step}:${tags.code}`;
+  });
+}
+
+Deno.test("sentry: fcm_auth goes at any attempt, with the delivery id and nothing personal", async () => {
+  const { sentry, reporter } = sentryOn();
+  const account = await testServiceAccount();
+  const google = fakeGoogle({ token: () => new Response("{}", { status: 401 }) });
+  const client = new FcmClient({ serviceAccount: account.json, fetch: google.fetch });
+  const { deps } = fakeDeps([pushItem("p1"), pushItem("p2")], {
+    push: client,
+    now: () => NOW,
+    reporter,
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(codes(sentry.events), ["push:fcm_auth"], "once per (fn, step, code) in a run");
+  deepStrictEqual(sentry.events[0].tags, {
+    fn: "dispatch-notifications",
+    step: "push",
+    code: "fcm_auth",
+    deliveryId: "p1",
+  });
+  const all = sentry.raw.join("\n");
+  for (const secret of [TOKEN_A, TOKEN_B, SALON_DECOY, EMAIL, "dev-a"]) {
+    ok(!all.includes(secret), `Sentry must not get ${secret}`);
+  }
+});
+
+Deno.test("sentry: a retried code goes only at the last attempt", async () => {
+  for (const [attempts, expected] of [[0, []], [4, []], [5, ["push:fcm_5xx"]]] as const) {
+    const { sentry, reporter } = sentryOn();
+    const { client } = await pushVia(() => new Response("{}", { status: 503 }));
+    const { deps } = fakeDeps([pushItem("p1", { attempts })], {
+      push: client,
+      now: () => NOW,
+      reporter,
+    });
+    await handleDispatch(request(), deps);
+    deepStrictEqual(codes(sentry.events), expected, `attempts ${attempts}`);
+  }
+  const { sentry, reporter } = sentryOn();
+  const { deps } = fakeDeps([item("e1", { attempts: 5 })], {
+    respond: () => new Response("{}", { status: 500 }),
+    reporter,
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(codes(sentry.events), ["email:resend_5xx"]);
+});
+
+Deno.test("sentry: a final code goes at once, but a gone device never does", async () => {
+  const invalid = sentryOn();
+  const { client } = await pushVia(() =>
+    Response.json({ error: { details: [{ fieldViolations: [{ field: "message.data" }] }] } }, {
+      status: 400,
+    })
+  );
+  await handleDispatch(
+    request(),
+    fakeDeps([pushItem("p1")], { push: client, now: () => NOW, reporter: invalid.reporter }).deps,
+  );
+  deepStrictEqual(codes(invalid.sentry.events), ["push:fcm_invalid"]);
+
+  const gone = sentryOn();
+  const goneClient = (await pushVia(() => unregistered())).client;
+  await handleDispatch(
+    request(),
+    fakeDeps([pushItem("p1", { attempts: 5 })], {
+      push: goneClient,
+      now: () => NOW,
+      reporter: gone.reporter,
+    }).deps,
+  );
+  strictEqual(gone.sentry.events.length, 0);
+
+  const refused = sentryOn();
+  await handleDispatch(
+    request(),
+    fakeDeps([item("e1")], {
+      respond: () => new Response("{}", { status: 422 }),
+      reporter: refused.reporter,
+    }).deps,
+  );
+  deepStrictEqual(codes(refused.sentry.events), ["email:resend_4xx"]);
+});
+
+Deno.test("sentry: what works, skips or is retried early sends nothing", async () => {
+  const { sentry, reporter } = sentryOn();
+  const { client } = await pushVia(() => Response.json({ name: "m" }));
+  const late = pushItem("p2");
+  late.push = { ...late.push, expires_at: "2026-12-01T00:00:00Z" };
+  const { deps } = fakeDeps(
+    [pushItem("p1"), late, item("e1"), item("w1", { channel: "whatsapp" })],
+    { push: client, now: () => NOW, reporter },
+  );
+  await handleDispatch(request(), deps);
+  strictEqual(sentry.events.length, 0);
+});
+
+Deno.test("sentry: an unexpected exception goes with its type and a clean message", async () => {
+  const { sentry, reporter } = sentryOn();
+  const throwing: PushSender = {
+    send: () => Promise.reject(new RangeError(`bad token ${TOKEN_A} for ${EMAIL}`)),
+  };
+  const { deps, finished } = fakeDeps([pushItem("p1")], {
+    push: throwing,
+    now: () => NOW,
+    reporter,
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => [f.status, f.errorCode]), [["failed", "unexpected"]]);
+  deepStrictEqual(codes(sentry.events), ["push:RangeError"]);
+  const all = sentry.raw.join("\n");
+  ok(!all.includes(TOKEN_A) && !all.includes(EMAIL));
+});
+
+Deno.test("sentry: an exception outside a delivery answers 500 and is reported", async () => {
+  const { sentry, reporter } = sentryOn();
+  const { deps } = fakeDeps([], { reporter });
+  // A request whose body cannot be read throws inside the handler.
+  const req = request();
+  Object.defineProperty(req, "text", { value: () => Promise.reject(new TypeError("stream")) });
+  const response = await handleDispatch(req, deps);
+  strictEqual(response.status, 500);
+  deepStrictEqual(await response.json(), { code: "unexpected" });
+  deepStrictEqual(codes(sentry.events), ["run:TypeError"]);
+});
+
+Deno.test("sentry: without SENTRY_DSN nothing goes, whatever fails", async () => {
+  const sentry = fakeSentryFetch();
+  const reporter = createReporter({ dsn: undefined, fetch: sentry.fetch });
+  const { client } = await pushVia(() => new Response("{}", { status: 401 }));
+  const { deps } = fakeDeps([pushItem("p1", { attempts: 5 }), item("e1")], {
+    push: client,
+    now: () => NOW,
+    reporter,
+    respond: () => new Response("{}", { status: 422 }),
+  });
+  await handleDispatch(request(), deps);
+  strictEqual(sentry.raw.length, 0);
 });
