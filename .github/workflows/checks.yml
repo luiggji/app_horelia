@@ -118,6 +118,8 @@ jobs:
               - 'packages/**'
               - 'pubspec.lock'
               - '.fvmrc'
+              - 'tools/quality/check_android_permissions*.sh'
+              - 'tools/quality/fixtures/**'
               - '.github/workflows/main.yml'
             migrations:
               - 'supabase/migrations/**'
