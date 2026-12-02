@@ -326,7 +326,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
 
 ### M5 `20261202120400_add_public_review_reads.sql`
 
-- [ ] T030 [US5] Criar `supabase/migrations/20261202120400_add_public_review_reads.sql`:
+- [x] T030 [US5] Criar `supabase/migrations/20261202120400_add_public_review_reads.sql`:
   `private.public_rating` (só com `live_count >= 3`: `average`, `star_counts`,
   `top_highlights` com os três mais marcados, desempate pela ordem do tipo, só com pelo menos 1
   marca; abaixo de 3, nulos e `count` 0, resposta 5, FR-026a); `review_json` com o formato
@@ -335,14 +335,14 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   (`anon` e `authenticated`; só `published` de salão público, senão `not_found`; filtros
   `all`, `photos` e nicho; cursor `<published_at µs>.<id>`; 1 a 50; `filters` só com nichos
   que têm avaliação; `total_live` sempre; `accent_color` e `timezone`)
-- [ ] T031 [US5] No mesmo arquivo, `private.place_summary`, `private.place_summary_without_agenda`
+- [x] T031 [US5] No mesmo arquivo, `private.place_summary`, `private.place_summary_without_agenda`
   e `public.get_public_place` com `rating` e `review_count` de `public_rating`; `drop` e
   `create` de `public.search_public_places` (e `private.search_places_without_agenda`) com
   `p_min_rating numeric default null` (aceita `4.0` e `4.5`; sem nota não passa), `best_rated`
   pela média (sem nota no fim, depois número de avaliações, depois distância) e a relevância
   `0,5 × texto + 0,3 × distância + 0,2 × nota` com 0,5 para quem não tem nota (R7); GRANT de
   novo; o app de hoje, que não manda o parâmetro, segue funcionando
-- [ ] T032 [P] [US5] Criar `db-tests/154_public_reviews.test.sql`: só `published` de salões
+- [x] T032 [P] [US5] Criar `db-tests/154_public_reviews.test.sql`: só `published` de salões
   públicos (suspenso, encerrado, não aprovado → `not_found`); **busca recursiva nas chaves e
   nos valores de cada resposta pública (`get_public_place_reviews`, `get_public_place`,
   `search_public_places`, `list_my_favorites`) pelo uuid da autora: nenhuma ocorrência**
@@ -351,11 +351,11 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   repetir nem pular com avaliação nova no meio; foto tirada do ar fora; resposta do salão com o
   nome; avaliação tirada do ar ou cancelada pela falta some da lista e da nota na mesma
   transação (FR-028, SC-006)
-- [ ] T033 [P] [US5] Criar `db-tests/155_search_rating.test.sql`: `best_rated` com e sem nota
+- [x] T033 [P] [US5] Criar `db-tests/155_search_rating.test.sql`: `best_rated` com e sem nota
   (sem nota no fim); `p_min_rating` 4,0 e 4,5 (sem nota não passa; 4,0 exato passa); termo de
   nota na relevância (salão sem nota no meio da escala); **plano pago não muda a nota nem a
   ordem** (FR-027); chamada sem o parâmetro novo responde como antes
-- [ ] T034 Validar e fazer o commit de M5 (`feat(db): show the real rating in public reads
+- [x] T034 Validar e fazer o commit de M5 (`feat(db): show the real rating in public reads
   and search`; Refs: US-074, FR-022 a FR-028, FR-026a, FR-039)
 
 ### M6 `20261202120500_add_review_replies_and_reports.sql`
