@@ -16,6 +16,11 @@ import 'package:horelia_core/horelia_core.dart';
 /// Listens to the live signals of a private topic (`HoreliaRealtime.watch`).
 typedef TopicSignals = Stream<void> Function(String topic);
 
+/// Hands a failure to the session, which ends it when the server refused it
+/// (`account_deleted`, a session not valid anymore; spec 003, FR-024):
+/// `SupabaseAuthRepository.endIfRefused`. True when it ended.
+typedef SessionRefusal = Future<bool> Function(AppFailure failure);
+
 /// [AppointmentsRepository] on the agenda of the database (spec 005,
 /// contracts/rpc-cliente.md and contracts/app.md). Every rule (the notice,
 /// the status that allows each action, the late move once) is the
@@ -25,16 +30,24 @@ typedef TopicSignals = Stream<void> Function(String topic);
 /// account (the database says something changed, never what), the app back
 /// in the foreground, and what this repository just changed. The topic
 /// also signals once when it reconnects (`HoreliaRealtime`).
+///
+/// A refusal of the server (an account deleted elsewhere) goes to
+/// [_onRefused], so the session ends here and the app tells her once
+/// (spec 003, FR-024).
 class SupabaseAppointmentsRepository implements AppointmentsRepository {
   SupabaseAppointmentsRepository(
     this._agenda, {
     required this._signals,
     required this._resumes,
+    this._onRefused = _keepSession,
   });
 
   final AgendaService _agenda;
   final TopicSignals _signals;
   final Stream<void> Function() _resumes;
+  final SessionRefusal _onRefused;
+
+  static Future<bool> _keepSession(AppFailure _) async => false;
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
   /// The zone of each appointment read, for the free times of a move, whose
@@ -258,11 +271,13 @@ class SupabaseAppointmentsRepository implements AppointmentsRepository {
   });
 
   /// Without an account, nothing is asked: the screen invites her to sign
-  /// in (flow rule 16).
+  /// in (flow rule 16). A refusal of the server ends the session (FR-024).
   Future<Result<T>> _signedIn<T>(Future<Result<T>> Function() body) async {
     if (_agenda.accountId == null) {
       return const Failure(UnauthenticatedFailure());
     }
-    return await body();
+    final result = await body();
+    if (result case Failure(:final failure)) await _onRefused(failure);
+    return result;
   }
 }
