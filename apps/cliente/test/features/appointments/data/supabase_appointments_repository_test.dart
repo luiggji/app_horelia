@@ -8,6 +8,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_data/horelia_data.dart';
 
 import '../../../helpers/fake_agenda.dart';
 
@@ -125,32 +126,26 @@ void main() {
 
   group('a session the server refused (spec 003, FR-024)', () {
     late List<AppFailure> handed;
-    late SupabaseAppointmentsRepository withSession;
+
+    Future<bool> session(AppFailure failure) async {
+      handed.add(failure);
+      return true;
+    }
 
     setUp(() {
       handed = [];
-      withSession = SupabaseAppointmentsRepository(
-        agenda.service,
-        signals: (_) => topic.stream,
-        resumes: () => resumes.stream,
-        onRefused: (failure) async {
-          handed.add(failure);
-          return true;
-        },
-      );
+      AccountRefusals.register(session);
     });
 
-    tearDown(() => withSession.dispose());
+    tearDown(() => AccountRefusals.unregister(session));
 
     test('an account deleted elsewhere goes to the session', () async {
       agenda.refuse('list_my_appointments', 'account_deleted');
 
-      final result = await withSession.upcoming();
+      final result = await repository.upcoming();
 
-      expect(
-        result.failureOrNull,
-        const ConflictFailure(code: ConflictCodes.accountDeleted),
-      );
+      // The screen reads it as a guest and shows the invitation.
+      expect(result.failureOrNull, isA<UnauthenticatedFailure>());
       expect(handed, [
         const ConflictFailure(code: ConflictCodes.accountDeleted),
       ]);
@@ -159,15 +154,18 @@ void main() {
     test('the refusal of an action goes to the session too', () async {
       agenda.refuse('cancel_appointment', 'account_deleted');
 
-      await withSession.cancel('a1');
+      await repository.cancel('a1');
 
       expect(handed.single, isA<ConflictFailure>());
     });
 
-    test('an answer is not handed to the session', () async {
-      agenda.answer('list_my_appointments', upcomingJson());
+    test('an answer or another refusal is not handed over', () async {
+      agenda
+        ..answer('list_my_appointments', upcomingJson())
+        ..refuse('cancel_appointment', 'invalid_appointment_status');
 
-      await withSession.upcoming();
+      await repository.upcoming();
+      await repository.cancel('a1');
 
       expect(handed, isEmpty);
     });

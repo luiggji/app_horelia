@@ -11,6 +11,7 @@ import 'package:horelia_cliente/features/push/domain/entities/push_permission.da
 import 'package:horelia_cliente/features/push/domain/entities/push_tap.dart';
 import 'package:horelia_cliente/features/push/domain/repositories/push_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_data/horelia_data.dart';
 
 /// [PushRepository] on Android with the push service in the build (spec
 /// 006, contracts/app.md, research R5 and R9).
@@ -109,9 +110,8 @@ class FirebasePushRepository implements PushRepository {
       case Success(:final value):
         await _store.saveDeviceId(value);
         return const Success(null);
-      case Failure(
-        failure: ConflictFailure(code: ConflictCodes.accountDeleted),
-      ):
+      case Failure(:final failure) when AccountRefusals.refuses(failure):
+        // The account was deleted elsewhere (the session ended with it).
         await _store.clearDeviceId();
         return registered.map((_) {});
       case Failure():
