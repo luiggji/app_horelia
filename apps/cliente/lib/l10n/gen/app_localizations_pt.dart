@@ -2804,7 +2804,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String pushReviewInvitation(String place) {
-    return 'Como foi o seu atendimento no $place?';
+    return '$place: como foi o seu atendimento?';
   }
 
   @override
