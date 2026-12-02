@@ -13,7 +13,7 @@ import '../support/entry.dart';
 void main() {
   patrolTest('E20: a guest books a time', config: e2eConfig, ($) async {
     final person = TestPerson(email: newEmail(), name: 'Carla Vinte Teste');
-    final day = (await freeDays(count: 1)).single;
+    final day = (await freeDays(fromDays: AgendaWindow.e20, count: 1)).single;
 
     await startApp($);
     await continueAsGuest($);
