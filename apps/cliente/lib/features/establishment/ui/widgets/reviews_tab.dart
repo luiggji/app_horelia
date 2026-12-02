@@ -212,8 +212,8 @@ class _ReviewsTabState extends State<ReviewsTab> {
   }
 }
 
-/// Below 3 reviews: how many there are, without average, bars or
-/// highlights (CLI-24 poucas).
+/// Below 3 reviews: how many there are and when the rating shows, without
+/// average, bars or highlights (CLI-24 poucas).
 class _FewReviews extends StatelessWidget {
   const _FewReviews({required this.count});
 
@@ -221,13 +221,24 @@ class _FewReviews extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
-    return Semantics(
-      header: true,
-      child: Text(
-        AppLocalizations.of(context).reviewsCount(count),
-        style: HoreliaTextStyles.label.copyWith(color: colors.plum),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: HoreliaSpacing.s4,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.reviewsCount(count),
+            style: HoreliaTextStyles.label.copyWith(color: colors.plum),
+          ),
+        ),
+        Text(
+          l10n.reviewsFewNote,
+          style: HoreliaTextStyles.body.copyWith(color: colors.muted),
+        ),
+      ],
     );
   }
 }
