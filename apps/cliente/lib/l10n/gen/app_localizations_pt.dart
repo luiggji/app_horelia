@@ -312,11 +312,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Exemplo de avisos: um lembrete de horário e uma vaga que abriu';
 
   @override
-  String get notificationsSampleReminderTitle => 'Lembrete: amanhã às 14:30';
+  String get notificationsSampleReminderTitle =>
+      'Lembrete: amanhã às 14:30 · Studio Bela Flor';
 
   @override
   String get notificationsSampleReminderBody =>
-      'Manicure em gel no Studio Bela Flor';
+      'Você vem? Toque para confirmar.';
 
   @override
   String get notificationsSampleReminderTime => 'agora';

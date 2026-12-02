@@ -131,8 +131,8 @@ void main() {
           const HNotificationsIllustration(
             appName: 'Horélia',
             front: HNotificationSample(
-              title: 'Lembrete: amanhã às 14:30',
-              body: 'Manicure em gel no Studio Bela Flor',
+              title: 'Lembrete: amanhã às 14:30 · Studio Bela Flor',
+              body: 'Você vem? Toque para confirmar.',
               time: 'agora',
             ),
             back: HNotificationSample(

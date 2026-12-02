@@ -206,10 +206,10 @@ class HNotificationSample {
     required this.time,
   });
 
-  /// Such as "Lembrete: amanhã às 14:30".
+  /// Such as "Lembrete: amanhã às 14:30 · Studio Bela Flor".
   final String title;
 
-  /// Such as "Manicure em gel no Studio Bela Flor".
+  /// Such as "Você vem? Toque para confirmar.".
   final String body;
 
   /// Such as "agora".

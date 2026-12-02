@@ -106,8 +106,8 @@ void main() {
                 icon: HoreliaIcons.success,
                 title: 'Horário confirmado',
                 message:
-                    'O Studio Bela Flor confirmou sexta, 13 de novembro, '
-                    'às 15:00.',
+                    'Manicure em gel, sexta-feira, 13 de novembro, às 15:00 · '
+                    'Studio Bela Flor.',
                 time: 'Há 10 min',
                 unread: true,
                 unreadLabel: 'Não lida',
@@ -117,8 +117,8 @@ void main() {
                 icon: HoreliaIcons.waitlist,
                 title: 'Abriu uma vaga',
                 message:
-                    'O Espaço Dália tem horário sábado, às 10:00. Quem '
-                    'confirmar primeiro fica com ele.',
+                    'Abriu uma vaga: sábado, às 10:00 · Espaço Dália. Quem '
+                    'confirmar primeiro fica com ela.',
                 time: 'Há 1 h',
                 unread: true,
                 unreadLabel: 'Não lida',
@@ -128,7 +128,7 @@ void main() {
               HNotificationRow(
                 icon: HoreliaIcons.review,
                 title: 'Como foi?',
-                message: 'Conte como foi a sua manicure no Studio Bela Flor.',
+                message: 'Conte como foi: manicure · Studio Bela Flor.',
                 time: 'Terça, 18:30',
                 onPressed: _noop,
               ),
@@ -418,7 +418,7 @@ void main() {
           HNotificationRow(
             icon: HoreliaIcons.success,
             title: 'Horário confirmado',
-            message: 'O Studio Bela Flor confirmou.',
+            message: 'Manicure em gel, sexta, às 15:00 · Studio Bela Flor.',
             time: 'Há 10 min',
             unread: true,
             unreadLabel: 'Não lida',
@@ -434,7 +434,8 @@ void main() {
         tester.getSemantics(find.byType(HNotificationRow)),
         isSemantics(
           label:
-              'Horário confirmado\nO Studio Bela Flor confirmou.\n'
+              'Horário confirmado\n'
+              'Manicure em gel, sexta, às 15:00 · Studio Bela Flor.\n'
               'Há 10 min\nNão lida',
           isButton: true,
           hasTapAction: true,
@@ -452,7 +453,7 @@ void main() {
           HNotificationRow(
             icon: HoreliaIcons.waitlist,
             title: 'Abriu uma vaga',
-            message: 'O Espaço Dália tem horário sábado, às 10:00.',
+            message: 'Abriu uma vaga: sábado, às 10:00 · Espaço Dália.',
             time: 'Há 1 h',
             actionLabel: 'Quero a vaga',
             onPressed: () => opened++,
