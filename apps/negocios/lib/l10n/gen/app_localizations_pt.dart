@@ -1468,4 +1468,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get reviewsChooseSalon => 'Escolher outro salão';
+
+  @override
+  String get reviewsTopHighlights => 'As clientes destacam:';
+
+  @override
+  String reviewsHighlightCount(String highlight, int count) {
+    return '$highlight ($count)';
+  }
+
+  @override
+  String reviewsFilterCountLabel(String label, int count) {
+    return '$label, $count';
+  }
 }

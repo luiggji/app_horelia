@@ -139,6 +139,44 @@ class DemoSalonReviewsService implements SalonReviewsService {
     return {'report': created};
   }
 
+  /// The public read: only salons open to the clients have one (the Salão
+  /// Primavera is closed and answers `not_found`, as the real function).
+  @override
+  Future<Object?> getPublicPlaceReviews(String establishmentId) async {
+    if (establishmentId != DemoIds.belaFlor &&
+        establishmentId != DemoIds.dalia) {
+      throw const PostgrestException(message: 'not_found', code: 'P0002');
+    }
+    final published = _reviews.where((r) => r['status'] == 'published');
+    final stars = [
+      for (var star = 5; star >= 1; star--)
+        published.where((r) => r['rating'] == star).length,
+    ];
+    final highlights = <String, int>{};
+    for (final review in published) {
+      for (final code in review['highlights']! as List<String>) {
+        highlights[code] = (highlights[code] ?? 0) + 1;
+      }
+    }
+    final top = highlights.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final enough = published.length >= _publicThreshold;
+    return {
+      'summary': {
+        'count': enough ? published.length : 0,
+        'total_live': published.length,
+        'star_counts': enough ? stars : null,
+        'top_highlights': enough
+            ? [
+                for (final entry in top.take(3))
+                  {'code': entry.key, 'count': entry.value},
+              ]
+            : null,
+      },
+      'timezone': 'America/Sao_Paulo',
+    };
+  }
+
   /// The demonstration has no files: the cards show the neutral image.
   @override
   ReviewPhotoRequest? photo(String path) => null;

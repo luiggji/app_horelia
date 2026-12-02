@@ -124,6 +124,21 @@ void main() {
     );
   });
 
+  test(
+    'the public numbers of the open salons; the closed one has none',
+    () async {
+      final stats = (await repository.publicStats(DemoIds.belaFlor))
+          .valueOrNull;
+      expect(stats?.starCounts, hasLength(5));
+      expect(stats?.topHighlights, isNotEmpty);
+      expect(stats?.zone?.name, 'America/Sao_Paulo');
+      expect(
+        (await repository.publicStats(DemoIds.primavera)).failureOrNull,
+        isA<NotFoundFailure>(),
+      );
+    },
+  );
+
   test('the demonstration has no photo files', () {
     expect(repository.photo('demo.jpg'), isNull);
   });

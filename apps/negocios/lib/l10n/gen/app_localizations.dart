@@ -2186,6 +2186,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Escolher outro salão'**
   String get reviewsChooseSalon;
+
+  /// No description provided for @reviewsTopHighlights.
+  ///
+  /// In pt, this message translates to:
+  /// **'As clientes destacam:'**
+  String get reviewsTopHighlights;
+
+  /// "Pontualidade (32)".
+  ///
+  /// In pt, this message translates to:
+  /// **'{highlight} ({count})'**
+  String reviewsHighlightCount(String highlight, int count);
+
+  /// Leitor de tela do filtro com o número: "Sem resposta, 3".
+  ///
+  /// In pt, this message translates to:
+  /// **'{label}, {count}'**
+  String reviewsFilterCountLabel(String label, int count);
 }
 
 class _AppLocalizationsDelegate

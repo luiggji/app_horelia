@@ -164,3 +164,31 @@ abstract class SalonReviewsPageDto with _$SalonReviewsPageDto {
     );
   }
 }
+
+/// The summary and the zone of `get_public_place_reviews` (rpc-cliente.md).
+@freezed
+abstract class PlaceReviewStatsDto with _$PlaceReviewStatsDto {
+  const factory PlaceReviewStatsDto({
+    List<int>? starCounts,
+    @Default(<(String, int)>[]) List<(String, int)> topHighlights,
+    String? timezone,
+  }) = _PlaceReviewStatsDto;
+
+  factory PlaceReviewStatsDto.fromJson(Object? json) {
+    final map = JsonReader.map(json);
+    final summary = JsonReader.map(map['summary']);
+    final stars = summary['star_counts'];
+    return PlaceReviewStatsDto(
+      starCounts: stars is List
+          ? [for (final count in stars) JsonReader.integer(count)]
+          : null,
+      topHighlights: [
+        for (final item in JsonReader.list(summary['top_highlights']))
+          if (JsonReader.string(JsonReader.map(item)['code'])
+              case final String code)
+            (code, JsonReader.integer(JsonReader.map(item)['count'])),
+      ],
+      timezone: JsonReader.string(map['timezone']),
+    );
+  }
+}

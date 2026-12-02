@@ -1141,5 +1141,30 @@
   "reviewsLoading": "Carregando as avaliações",
   "reviewsLoadingMore": "Carregando mais avaliações",
   "reviewsMoreFailed": "Não deu para carregar mais avaliações.",
-  "reviewsChooseSalon": "Escolher outro salão"
+  "reviewsChooseSalon": "Escolher outro salão",
+  "reviewsTopHighlights": "As clientes destacam:",
+  "reviewsHighlightCount": "{highlight} ({count})",
+  "@reviewsHighlightCount": {
+    "description": "\"Pontualidade (32)\".",
+    "placeholders": {
+      "highlight": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsFilterCountLabel": "{label}, {count}",
+  "@reviewsFilterCountLabel": {
+    "description": "Leitor de tela do filtro com o número: \"Sem resposta, 3\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

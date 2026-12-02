@@ -4,6 +4,7 @@ import 'package:horelia_negocios/features/agenda/data/mappers/json_reader.dart';
 import 'package:horelia_negocios/features/reviews/data/mappers/salon_reviews_mapper.dart';
 import 'package:horelia_negocios/features/reviews/data/models/salon_reviews_dto.dart';
 import 'package:horelia_negocios/features/reviews/data/services/salon_reviews_service.dart';
+import 'package:horelia_negocios/features/reviews/domain/entities/place_review_stats.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/review_photo_request.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_review.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_reviews_page.dart';
@@ -67,6 +68,16 @@ class SupabaseSalonReviewsRepository implements SalonReviewsRepository {
       Failure(:final failure) => Failure(failure),
     };
   }
+
+  @override
+  Future<Result<PlaceReviewStats>> publicStats(String establishmentId) =>
+      guardSupabase(
+        () async => SalonReviewsMapper.stats(
+          PlaceReviewStatsDto.fromJson(
+            await _service.getPublicPlaceReviews(establishmentId),
+          ),
+        ),
+      );
 
   @override
   ReviewPhotoRequest? photo(String path) => _service.photo(path);

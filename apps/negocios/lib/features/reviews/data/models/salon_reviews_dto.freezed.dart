@@ -1779,4 +1779,288 @@ $SalonReviewsSummaryDtoCopyWith<$Res> get summary {
 }
 }
 
+/// @nodoc
+mixin _$PlaceReviewStatsDto {
+
+ List<int>? get starCounts; List<(String, int,)> get topHighlights; String? get timezone;
+/// Create a copy of PlaceReviewStatsDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PlaceReviewStatsDtoCopyWith<PlaceReviewStatsDto> get copyWith => _$PlaceReviewStatsDtoCopyWithImpl<PlaceReviewStatsDto>(this as PlaceReviewStatsDto, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as PlaceReviewStatsDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaceReviewStatsDto&&const DeepCollectionEquality().equals(other.starCounts, _this.starCounts)&&const DeepCollectionEquality().equals(other.topHighlights, _this.topHighlights)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as PlaceReviewStatsDto;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.starCounts),const DeepCollectionEquality().hash(_this.topHighlights),_this.timezone);
+}
+
+@override
+String toString() {
+  final _this = this as PlaceReviewStatsDto;
+  return 'PlaceReviewStatsDto(starCounts: ${_this.starCounts}, topHighlights: ${_this.topHighlights}, timezone: ${_this.timezone})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PlaceReviewStatsDtoCopyWith<$Res>  {
+  factory $PlaceReviewStatsDtoCopyWith(PlaceReviewStatsDto value, $Res Function(PlaceReviewStatsDto) _then) = _$PlaceReviewStatsDtoCopyWithImpl;
+@useResult
+$Res call({
+ List<int>? starCounts, List<(String, int,)> topHighlights, String? timezone
+});
+
+
+
+
+}
+/// @nodoc
+class _$PlaceReviewStatsDtoCopyWithImpl<$Res>
+    implements $PlaceReviewStatsDtoCopyWith<$Res> {
+  _$PlaceReviewStatsDtoCopyWithImpl(this._self, this._then);
+
+  final PlaceReviewStatsDto _self;
+  final $Res Function(PlaceReviewStatsDto) _then;
+
+/// Create a copy of PlaceReviewStatsDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? starCounts = freezed,Object? topHighlights = null,Object? timezone = freezed,}) {
+  return _then(PlaceReviewStatsDto(
+starCounts: freezed == starCounts ? _self.starCounts : starCounts // ignore: cast_nullable_to_non_nullable
+as List<int>?,topHighlights: null == topHighlights ? _self.topHighlights : topHighlights // ignore: cast_nullable_to_non_nullable
+as List<(String, int,)>,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [PlaceReviewStatsDto].
+extension PlaceReviewStatsDtoPatterns on PlaceReviewStatsDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PlaceReviewStatsDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PlaceReviewStatsDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PlaceReviewStatsDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _PlaceReviewStatsDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PlaceReviewStatsDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PlaceReviewStatsDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<int>? starCounts,  List<(String, int,)> topHighlights,  String? timezone)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PlaceReviewStatsDto() when $default != null:
+return $default(_that.starCounts,_that.topHighlights,_that.timezone);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<int>? starCounts,  List<(String, int,)> topHighlights,  String? timezone)  $default,) {final _that = this;
+switch (_that) {
+case _PlaceReviewStatsDto():
+return $default(_that.starCounts,_that.topHighlights,_that.timezone);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<int>? starCounts,  List<(String, int,)> topHighlights,  String? timezone)?  $default,) {final _that = this;
+switch (_that) {
+case _PlaceReviewStatsDto() when $default != null:
+return $default(_that.starCounts,_that.topHighlights,_that.timezone);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _PlaceReviewStatsDto implements PlaceReviewStatsDto {
+  const _PlaceReviewStatsDto({ List<int>? starCounts,  List<(String, int,)> topHighlights = const <(String, int)>[], this.timezone}): _starCounts = starCounts,_topHighlights = topHighlights;
+  
+
+ final  List<int>? _starCounts;
+@override List<int>? get starCounts {
+  final value = _starCounts;
+  if (value == null) return null;
+  if (_starCounts is EqualUnmodifiableListView) return _starCounts;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+ final  List<(String, int,)> _topHighlights;
+@override@JsonKey() List<(String, int,)> get topHighlights {
+  if (_topHighlights is EqualUnmodifiableListView) return _topHighlights;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_topHighlights);
+}
+
+@override final  String? timezone;
+
+/// Create a copy of PlaceReviewStatsDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PlaceReviewStatsDtoCopyWith<_PlaceReviewStatsDto> get copyWith => __$PlaceReviewStatsDtoCopyWithImpl<_PlaceReviewStatsDto>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaceReviewStatsDto&&const DeepCollectionEquality().equals(other.starCounts, _starCounts)&&const DeepCollectionEquality().equals(other.topHighlights, _topHighlights)&&(identical(other.timezone, timezone) || other.timezone == timezone));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_starCounts),const DeepCollectionEquality().hash(_topHighlights),timezone);
+}
+
+@override
+String toString() {
+    return 'PlaceReviewStatsDto(starCounts: $starCounts, topHighlights: $topHighlights, timezone: $timezone)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PlaceReviewStatsDtoCopyWith<$Res> implements $PlaceReviewStatsDtoCopyWith<$Res> {
+  factory _$PlaceReviewStatsDtoCopyWith(_PlaceReviewStatsDto value, $Res Function(_PlaceReviewStatsDto) _then) = __$PlaceReviewStatsDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ List<int>? starCounts, List<(String, int,)> topHighlights, String? timezone
+});
+
+
+
+
+}
+/// @nodoc
+class __$PlaceReviewStatsDtoCopyWithImpl<$Res>
+    implements _$PlaceReviewStatsDtoCopyWith<$Res> {
+  __$PlaceReviewStatsDtoCopyWithImpl(this._self, this._then);
+
+  final _PlaceReviewStatsDto _self;
+  final $Res Function(_PlaceReviewStatsDto) _then;
+
+/// Create a copy of PlaceReviewStatsDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? starCounts = freezed,Object? topHighlights = null,Object? timezone = freezed,}) {
+  return _then(_PlaceReviewStatsDto(
+starCounts: freezed == starCounts ? _self._starCounts : starCounts // ignore: cast_nullable_to_non_nullable
+as List<int>?,topHighlights: null == topHighlights ? _self._topHighlights : topHighlights // ignore: cast_nullable_to_non_nullable
+as List<(String, int,)>,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
 // dart format on

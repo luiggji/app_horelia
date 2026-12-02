@@ -21,6 +21,10 @@ abstract interface class SalonReviewsService {
     String? note,
   );
 
+  /// The public read of the place's reviews, with one review only: the
+  /// summary is what matters here.
+  Future<Object?> getPublicPlaceReviews(String establishmentId);
+
   /// How to read [path] of `review-media`; null without a session.
   ReviewPhotoRequest? photo(String path);
 }
@@ -70,6 +74,13 @@ class SupabaseSalonReviewsService implements SalonReviewsService {
     'request_review_analysis',
     params: {'p_review_id': reviewId, 'p_reason': reason, 'p_note': note},
   );
+
+  @override
+  Future<Object?> getPublicPlaceReviews(String establishmentId) =>
+      _client.rpc<Object?>(
+        'get_public_place_reviews',
+        params: {'p_establishment_id': establishmentId, 'p_limit': 1},
+      );
 
   // The bucket is private: the file opens at the "authenticated" address
   // with the publishable key and the session of who is signed in, and only
