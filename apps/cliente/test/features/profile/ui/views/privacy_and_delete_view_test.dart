@@ -249,10 +249,8 @@ void main() {
         find.text(l10n.deleteAccountData, findRichText: true),
         findsOneWidget,
       );
-      expect(
-        find.text(l10n.deleteAccountReviews, findRichText: true),
-        findsOneWidget,
-      );
+      // Without reviews, nothing about them (spec 007).
+      expect(find.textContaining('avaliaç', findRichText: true), findsNothing);
       expect(
         find.text(l10n.deleteAccountRecords, findRichText: true),
         findsOneWidget,
@@ -436,6 +434,35 @@ void main() {
       await tester.pumpRouted(const DeleteAccountView());
 
       expect(find.text(l10n.deleteAccountPushDevices), findsOneWidget);
+    });
+
+    testWidgets('her reviews stay without her name; photos go (spec 007)', (
+      tester,
+    ) async {
+      for (final (reviews, photos, text) in [
+        (2, 0, 'As suas 2 avaliações continuam no ar, sem o seu nome.'),
+        (
+          2,
+          3,
+          'As suas 2 avaliações continuam no ar, sem o seu nome. '
+              'As fotos delas são apagadas.',
+        ),
+        (
+          1,
+          1,
+          'A sua avaliação continua no ar, sem o seu nome. '
+              'As fotos dela são apagadas.',
+        ),
+      ]) {
+        when(() => viewModel.state).thenReturn(
+          DeleteAccountState.ready(
+            marinaDeletion.copyWith(liveReviews: reviews, reviewPhotos: photos),
+          ),
+        );
+        await tester.pumpRouted(const DeleteAccountView());
+
+        expect(find.text(text, findRichText: true), findsOneWidget);
+      }
     });
 
     testWidgets('with no device, nothing about notifications', (tester) async {

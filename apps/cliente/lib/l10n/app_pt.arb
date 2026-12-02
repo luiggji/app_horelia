@@ -2811,10 +2811,6 @@
   "@deleteAccountData": {
     "description": "CLI-64."
   },
-  "deleteAccountReviews": "As suas avaliações continuam no ar, sem o seu nome.",
-  "@deleteAccountReviews": {
-    "description": "CLI-64."
-  },
   "deleteAccountRecords": "O registro dos atendimentos já feitos fica guardado pelo prazo que a lei pede, sem os seus dados de contato.",
   "@deleteAccountRecords": {
     "description": "CLI-64."
@@ -3682,5 +3678,23 @@
   "notificationPrefReviewInvitationMessage": "Um convite para avaliar, depois de cada atendimento.",
   "@notificationPrefReviewInvitationMessage": {
     "description": "Spec 007, CLI-62: explicação da chave \"Como foi o atendimento\"."
+  },
+  "deleteAccountReviewsLive": "{count, plural, =1{A sua avaliação continua no ar, sem o seu nome.} other{As suas {count} avaliações continuam no ar, sem o seu nome.}}",
+  "@deleteAccountReviewsLive": {
+    "description": "Spec 007, CLI-64: as avaliações no ar ficam, sem o nome dela. Só com 1 ou mais.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountReviewPhotos": "{count, plural, =1{As fotos dela são apagadas.} other{As fotos delas são apagadas.}}",
+  "@deleteAccountReviewPhotos": {
+    "description": "Spec 007, CLI-64: depois da frase das avaliações, só quando elas têm foto. O número é o das avaliações.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
