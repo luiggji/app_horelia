@@ -8,7 +8,7 @@
 -- who, when and why.
 begin;
 
-select plan(36);
+select plan(54);
 
 select tests.create_user('dona@moderacao.test', 'Dona Moderacao', '15700000-0000-4000-8000-000000000001');
 select tests.create_user('gerente@moderacao.test', 'Gerente Moderacao', '15700000-0000-4000-8000-000000000002');
@@ -19,6 +19,7 @@ select tests.add_platform_role('15700000-0000-4000-8000-000000000005', 'admin');
 select tests.create_client('rita@moderacao.test', 'Rita Souza', '+5543990000211', '15700000-0000-4000-8000-000000000006');
 select tests.create_client('sara@moderacao.test', 'Sara Lima', '+5543990000212', '15700000-0000-4000-8000-000000000007');
 select tests.create_client('tais@moderacao.test', 'Tais Melo', '+5543990000213', '15700000-0000-4000-8000-000000000008');
+select tests.create_client('ursula@moderacao.test', 'Ursula Nunes', '+5543990000214', '15700000-0000-4000-8000-000000000009');
 select tests.create_agenda_salon('15700000-0000-4000-8000-000000000001', '157a0000-0000-4000-8000-00000000000a', 'Studio Moderado');
 select tests.create_agenda_salon('15700000-0000-4000-8000-000000000004', '157a0000-0000-4000-8000-00000000000b', 'Ateliê Vizinho');
 select tests.add_member('157a0000-0000-4000-8000-00000000000a', '15700000-0000-4000-8000-000000000002', 'manager');
@@ -195,6 +196,115 @@ select is(
    and actor_id = '15700000-0000-4000-8000-000000000005' and reason is not null),
   3, 'the history keeps each decision of the admin with who, when and why (FR-035)'
 );
+
+-- ---------------------------------------------------------------------------
+-- "Faltou" after a published review (decision of the owner, 02/12/2026,
+-- finding 7, option A): the review leaves the public view as before, and an
+-- entry of the system opens in the list of the admin (reason
+-- no_show_after_review, no note, no author in the salon), without a notice
+-- and without anything for the client or another salon; the correction back
+-- closes it with a decision of the system.
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+create function tests.ap157(p_label text) returns uuid language sql stable security definer set search_path = ''
+  as $$ select r.appointment_id from public.reviews r where r.id = (select id from rv where label = p_label) $$;
+grant execute on function tests.ap157(text) to authenticated;
+create function tests.system157(p_label text) returns setof public.review_reports language sql stable
+  as $$ select * from public.review_reports x where x.review_id = (select id from rv where label = p_label)
+          and x.reason = 'no_show_after_review' order by x.created_at, x.id $$;
+select tests.send157('ursula', '15700000-0000-4000-8000-000000000009', '157a0000-0000-4000-8000-00000000000a', 1, 1);
+create temp table notices_before on commit drop as select count(*)::int as n from public.notifications;
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select public.close_appointment(tests.ap157('ursula'), 'no_show');
+select tests.act_as_postgres();
+select is((select status::text from public.reviews where id = tests.r157('ursula')), 'cancelled_no_show',
+  'the salon marks "faltou" after the review: it leaves the public view, as before');
+select results_eq(
+  $$ select status::text, note, requested_by, decided_at from tests.system157('ursula') $$,
+  $$ values ('open'::text, null::text, null::uuid, null::timestamptz) $$,
+  'an entry of the system opens: no note, no member of the salon as its author'
+);
+select is((select count(*)::int from public.notifications), (select n from notices_before), 'and nobody is told');
+select tests.act_as('15700000-0000-4000-8000-000000000005');
+select is(
+  (select x - 'id' - 'created_at' - 'review' || jsonb_build_object('review_id', x -> 'review' ->> 'id', 'review_status', x -> 'review' ->> 'status')
+   from jsonb_array_elements(public.admin_list_review_reports()) as x where x ->> 'reason' = 'no_show_after_review'),
+  jsonb_build_object('establishment', jsonb_build_object('id', '157a0000-0000-4000-8000-00000000000a', 'slug',
+      (select slug from public.establishments where id = '157a0000-0000-4000-8000-00000000000a'), 'name', 'Studio Moderado'),
+    'reason', 'no_show_after_review', 'source', 'system', 'note', null, 'status', 'open', 'decided_at', null,
+    'decision_reason', null, 'review_id', tests.r157('ursula')::text, 'review_status', 'cancelled_no_show'),
+  'the admin sees it in the list of requests, with the review and the salon, marked as of the system'
+);
+select is(
+  (select array_agg(distinct x ->> 'source' order by x ->> 'source') from jsonb_array_elements(public.admin_list_review_reports('dismissed')) as x),
+  array['salon'], 'the requests of the salons are marked as of the salon');
+select tests.act_as('15700000-0000-4000-8000-000000000009');
+select is(position('no_show_after_review' in public.list_my_appointments('past')::text), 0, 'the client sees nothing of it');
+select tests.act_as('15700000-0000-4000-8000-000000000004');
+select is(position('no_show_after_review' in public.list_salon_reviews('157a0000-0000-4000-8000-00000000000b')::text), 0,
+  'nor another salon');
+select throws_ok($$ select public.admin_list_review_reports() $$, '42501', null, 'which cannot read the list of the admin');
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select throws_ok(format($$ select public.request_review_analysis(%L, 'no_show_after_review') $$, tests.r157('sara')), 'P0001',
+  'invalid_request', 'a salon cannot choose the reason of the system');
+
+-- A photo taken down meanwhile does not decide the entry of the system.
+select tests.act_as_postgres();
+create temp table ursula_photo on commit drop as
+select p.id from public.review_photos p where p.review_id = tests.r157('ursula');
+grant select on ursula_photo to authenticated;
+select tests.act_as('15700000-0000-4000-8000-000000000005');
+select public.admin_take_down_review_photo((select id from ursula_photo), 'Foto com dados pessoais da cliente');
+select tests.act_as_postgres();
+select is((select status::text from tests.system157('ursula')), 'open', 'a photo taken down does not close the entry of the system');
+
+-- The correction back closes it with a decision of the system.
+select tests.act_as('15700000-0000-4000-8000-000000000002');
+select public.close_appointment(tests.ap157('ursula'), 'completed');
+select tests.act_as_postgres();
+select is((select status::text from public.reviews where id = tests.r157('ursula')), 'published', 'the salon corrects: the review comes back');
+select ok(
+  (select status = 'dismissed' and decided_by is null and decided_at is not null and decision_reason is not null from tests.system157('ursula')),
+  'and the entry closes by itself with a decision of the system');
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select is(
+  (select r -> 'report' from jsonb_array_elements(public.list_salon_reviews('157a0000-0000-4000-8000-00000000000a') -> 'reviews') as r
+   where r ->> 'id' = tests.r157('ursula')::text),
+  'null'::jsonb, 'the salon never sees the entry of the system');
+
+-- "Faltou" again, while the salon has a request open about another review.
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select public.request_review_analysis(tests.r157('sara'), 'advertising');
+select public.close_appointment(tests.ap157('sara'), 'no_show');
+select public.close_appointment(tests.ap157('ursula'), 'no_show');
+select tests.act_as_postgres();
+select is((select count(*)::int from tests.system157('ursula')), 2, '"faltou" again opens a new entry');
+select is(
+  (select array_agg(reason::text order by reason::text) from public.review_reports where review_id = tests.r157('sara') and status = 'open'),
+  array['advertising', 'no_show_after_review'], 'the entry of the system and an open request of the salon live side by side');
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select public.close_appointment(tests.ap157('sara'), 'completed');
+select tests.act_as_postgres();
+select is(
+  (select array_agg(reason::text || ':' || status::text order by reason::text) from public.review_reports
+   where review_id = tests.r157('sara') and reason in ('advertising', 'no_show_after_review')),
+  array['advertising:open', 'no_show_after_review:dismissed'], 'the correction closes only the entry of the system');
+create temp table ursula_open on commit drop as select id from tests.system157('ursula') where status = 'open';
+grant select on ursula_open to authenticated;
+select tests.act_as('15700000-0000-4000-8000-000000000005');
+select is(public.admin_dismiss_review_report((select id from ursula_open), 'A falta foi confirmada pelo salão')
+  -> 'report' ->> 'status', 'dismissed', 'the admin can decide the entry of the system');
+
+-- A review already taken down when "faltou" is marked opens nothing.
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select public.close_appointment(tests.ap157('ursula'), 'completed');
+select tests.act_as('15700000-0000-4000-8000-000000000005');
+select public.admin_take_down_review(tests.r157('ursula'), 'Texto ofensivo contra a equipe');
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select public.close_appointment(tests.ap157('ursula'), 'no_show');
+select tests.act_as_postgres();
+select is((select count(*)::int from tests.system157('ursula') where status = 'open'), 0,
+  'a review taken down before "faltou" opens no entry (it was not public)');
 
 select * from finish();
 rollback;
