@@ -105,6 +105,15 @@ void main() {
       ]);
     });
 
+    test('keeps only the places rated at least the chosen rating', () async {
+      const any = SearchFilters();
+      // Every demonstration place has 4.7 or more.
+      expect(await names('', any.copyWith(minRating: 4.5)), hasLength(3));
+      expect(await names('', any.copyWith(minRating: 4.85)), [
+        'Studio Bela Flor',
+      ]);
+    });
+
     test('late in the day, nothing is free today', () async {
       final late = DemoController(
         latency: Duration.zero,

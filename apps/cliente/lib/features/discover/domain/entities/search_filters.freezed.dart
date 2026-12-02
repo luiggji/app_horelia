@@ -292,7 +292,9 @@ mixin _$SearchFilters {
  bool get homeService;/// Only places a wheelchair gets into.
  bool get wheelchairAccessible;/// Only places open at this moment.
  bool get openNow;/// Only places in this part of the map (the real map, US-030).
- SearchArea? get area;
+ SearchArea? get area;/// Only places with at least this rating: null, 4.0 or 4.5 (spec 007,
+/// answer P1). A place without a rating never passes.
+ double? get minRating;
 /// Create a copy of SearchFilters
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -304,20 +306,20 @@ $SearchFiltersCopyWith<SearchFilters> get copyWith => _$SearchFiltersCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SearchFilters;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchFilters&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&(identical(other.when, _this.when) || other.when == _this.when)&&(identical(other.maxDistanceKm, _this.maxDistanceKm) || other.maxDistanceKm == _this.maxDistanceKm)&&(identical(other.minPrice, _this.minPrice) || other.minPrice == _this.minPrice)&&(identical(other.maxPrice, _this.maxPrice) || other.maxPrice == _this.maxPrice)&&(identical(other.homeService, _this.homeService) || other.homeService == _this.homeService)&&(identical(other.wheelchairAccessible, _this.wheelchairAccessible) || other.wheelchairAccessible == _this.wheelchairAccessible)&&(identical(other.openNow, _this.openNow) || other.openNow == _this.openNow)&&(identical(other.area, _this.area) || other.area == _this.area));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchFilters&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&(identical(other.when, _this.when) || other.when == _this.when)&&(identical(other.maxDistanceKm, _this.maxDistanceKm) || other.maxDistanceKm == _this.maxDistanceKm)&&(identical(other.minPrice, _this.minPrice) || other.minPrice == _this.minPrice)&&(identical(other.maxPrice, _this.maxPrice) || other.maxPrice == _this.maxPrice)&&(identical(other.homeService, _this.homeService) || other.homeService == _this.homeService)&&(identical(other.wheelchairAccessible, _this.wheelchairAccessible) || other.wheelchairAccessible == _this.wheelchairAccessible)&&(identical(other.openNow, _this.openNow) || other.openNow == _this.openNow)&&(identical(other.area, _this.area) || other.area == _this.area)&&(identical(other.minRating, _this.minRating) || other.minRating == _this.minRating));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SearchFilters;
-  return Object.hash(runtimeType,_this.sort,_this.when,_this.maxDistanceKm,_this.minPrice,_this.maxPrice,_this.homeService,_this.wheelchairAccessible,_this.openNow,_this.area);
+  return Object.hash(runtimeType,_this.sort,_this.when,_this.maxDistanceKm,_this.minPrice,_this.maxPrice,_this.homeService,_this.wheelchairAccessible,_this.openNow,_this.area,_this.minRating);
 }
 
 @override
 String toString() {
   final _this = this as SearchFilters;
-  return 'SearchFilters(sort: ${_this.sort}, when: ${_this.when}, maxDistanceKm: ${_this.maxDistanceKm}, minPrice: ${_this.minPrice}, maxPrice: ${_this.maxPrice}, homeService: ${_this.homeService}, wheelchairAccessible: ${_this.wheelchairAccessible}, openNow: ${_this.openNow}, area: ${_this.area})';
+  return 'SearchFilters(sort: ${_this.sort}, when: ${_this.when}, maxDistanceKm: ${_this.maxDistanceKm}, minPrice: ${_this.minPrice}, maxPrice: ${_this.maxPrice}, homeService: ${_this.homeService}, wheelchairAccessible: ${_this.wheelchairAccessible}, openNow: ${_this.openNow}, area: ${_this.area}, minRating: ${_this.minRating})';
 }
 
 
@@ -328,7 +330,7 @@ abstract mixin class $SearchFiltersCopyWith<$Res>  {
   factory $SearchFiltersCopyWith(SearchFilters value, $Res Function(SearchFilters) _then) = _$SearchFiltersCopyWithImpl;
 @useResult
 $Res call({
- SearchSort sort, SearchWhen when, int? maxDistanceKm, Money? minPrice, Money? maxPrice, bool homeService, bool wheelchairAccessible, bool openNow, SearchArea? area
+ SearchSort sort, SearchWhen when, int? maxDistanceKm, Money? minPrice, Money? maxPrice, bool homeService, bool wheelchairAccessible, bool openNow, SearchArea? area, double? minRating
 });
 
 
@@ -345,7 +347,7 @@ class _$SearchFiltersCopyWithImpl<$Res>
 
 /// Create a copy of SearchFilters
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sort = null,Object? when = null,Object? maxDistanceKm = freezed,Object? minPrice = freezed,Object? maxPrice = freezed,Object? homeService = null,Object? wheelchairAccessible = null,Object? openNow = null,Object? area = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? sort = null,Object? when = null,Object? maxDistanceKm = freezed,Object? minPrice = freezed,Object? maxPrice = freezed,Object? homeService = null,Object? wheelchairAccessible = null,Object? openNow = null,Object? area = freezed,Object? minRating = freezed,}) {
   return _then(SearchFilters(
 sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as SearchSort,when: null == when ? _self.when : when // ignore: cast_nullable_to_non_nullable
@@ -356,7 +358,8 @@ as Money?,homeService: null == homeService ? _self.homeService : homeService // 
 as bool,wheelchairAccessible: null == wheelchairAccessible ? _self.wheelchairAccessible : wheelchairAccessible // ignore: cast_nullable_to_non_nullable
 as bool,openNow: null == openNow ? _self.openNow : openNow // ignore: cast_nullable_to_non_nullable
 as bool,area: freezed == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
-as SearchArea?,
+as SearchArea?,minRating: freezed == minRating ? _self.minRating : minRating // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 /// Create a copy of SearchFilters
@@ -453,10 +456,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SearchSort sort,  SearchWhen when,  int? maxDistanceKm,  Money? minPrice,  Money? maxPrice,  bool homeService,  bool wheelchairAccessible,  bool openNow,  SearchArea? area)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SearchSort sort,  SearchWhen when,  int? maxDistanceKm,  Money? minPrice,  Money? maxPrice,  bool homeService,  bool wheelchairAccessible,  bool openNow,  SearchArea? area,  double? minRating)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SearchFilters() when $default != null:
-return $default(_that.sort,_that.when,_that.maxDistanceKm,_that.minPrice,_that.maxPrice,_that.homeService,_that.wheelchairAccessible,_that.openNow,_that.area);case _:
+return $default(_that.sort,_that.when,_that.maxDistanceKm,_that.minPrice,_that.maxPrice,_that.homeService,_that.wheelchairAccessible,_that.openNow,_that.area,_that.minRating);case _:
   return orElse();
 
 }
@@ -474,10 +477,10 @@ return $default(_that.sort,_that.when,_that.maxDistanceKm,_that.minPrice,_that.m
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SearchSort sort,  SearchWhen when,  int? maxDistanceKm,  Money? minPrice,  Money? maxPrice,  bool homeService,  bool wheelchairAccessible,  bool openNow,  SearchArea? area)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SearchSort sort,  SearchWhen when,  int? maxDistanceKm,  Money? minPrice,  Money? maxPrice,  bool homeService,  bool wheelchairAccessible,  bool openNow,  SearchArea? area,  double? minRating)  $default,) {final _that = this;
 switch (_that) {
 case _SearchFilters():
-return $default(_that.sort,_that.when,_that.maxDistanceKm,_that.minPrice,_that.maxPrice,_that.homeService,_that.wheelchairAccessible,_that.openNow,_that.area);case _:
+return $default(_that.sort,_that.when,_that.maxDistanceKm,_that.minPrice,_that.maxPrice,_that.homeService,_that.wheelchairAccessible,_that.openNow,_that.area,_that.minRating);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -494,10 +497,10 @@ return $default(_that.sort,_that.when,_that.maxDistanceKm,_that.minPrice,_that.m
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SearchSort sort,  SearchWhen when,  int? maxDistanceKm,  Money? minPrice,  Money? maxPrice,  bool homeService,  bool wheelchairAccessible,  bool openNow,  SearchArea? area)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SearchSort sort,  SearchWhen when,  int? maxDistanceKm,  Money? minPrice,  Money? maxPrice,  bool homeService,  bool wheelchairAccessible,  bool openNow,  SearchArea? area,  double? minRating)?  $default,) {final _that = this;
 switch (_that) {
 case _SearchFilters() when $default != null:
-return $default(_that.sort,_that.when,_that.maxDistanceKm,_that.minPrice,_that.maxPrice,_that.homeService,_that.wheelchairAccessible,_that.openNow,_that.area);case _:
+return $default(_that.sort,_that.when,_that.maxDistanceKm,_that.minPrice,_that.maxPrice,_that.homeService,_that.wheelchairAccessible,_that.openNow,_that.area,_that.minRating);case _:
   return null;
 
 }
@@ -509,7 +512,7 @@ return $default(_that.sort,_that.when,_that.maxDistanceKm,_that.minPrice,_that.m
 
 
 class _SearchFilters extends SearchFilters {
-  const _SearchFilters({this.sort = SearchSort.relevance, this.when = SearchWhen.any, this.maxDistanceKm, this.minPrice, this.maxPrice, this.homeService = false, this.wheelchairAccessible = false, this.openNow = false, this.area}): super._();
+  const _SearchFilters({this.sort = SearchSort.relevance, this.when = SearchWhen.any, this.maxDistanceKm, this.minPrice, this.maxPrice, this.homeService = false, this.wheelchairAccessible = false, this.openNow = false, this.area, this.minRating}): super._();
   
 
 @override@JsonKey() final  SearchSort sort;
@@ -528,6 +531,9 @@ class _SearchFilters extends SearchFilters {
 @override@JsonKey() final  bool openNow;
 /// Only places in this part of the map (the real map, US-030).
 @override final  SearchArea? area;
+/// Only places with at least this rating: null, 4.0 or 4.5 (spec 007,
+/// answer P1). A place without a rating never passes.
+@override final  double? minRating;
 
 /// Create a copy of SearchFilters
 /// with the given fields replaced by the non-null parameter values.
@@ -539,18 +545,18 @@ _$SearchFiltersCopyWith<_SearchFilters> get copyWith => __$SearchFiltersCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SearchFilters&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.when, when) || other.when == when)&&(identical(other.maxDistanceKm, maxDistanceKm) || other.maxDistanceKm == maxDistanceKm)&&(identical(other.minPrice, minPrice) || other.minPrice == minPrice)&&(identical(other.maxPrice, maxPrice) || other.maxPrice == maxPrice)&&(identical(other.homeService, homeService) || other.homeService == homeService)&&(identical(other.wheelchairAccessible, wheelchairAccessible) || other.wheelchairAccessible == wheelchairAccessible)&&(identical(other.openNow, openNow) || other.openNow == openNow)&&(identical(other.area, area) || other.area == area));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SearchFilters&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.when, when) || other.when == when)&&(identical(other.maxDistanceKm, maxDistanceKm) || other.maxDistanceKm == maxDistanceKm)&&(identical(other.minPrice, minPrice) || other.minPrice == minPrice)&&(identical(other.maxPrice, maxPrice) || other.maxPrice == maxPrice)&&(identical(other.homeService, homeService) || other.homeService == homeService)&&(identical(other.wheelchairAccessible, wheelchairAccessible) || other.wheelchairAccessible == wheelchairAccessible)&&(identical(other.openNow, openNow) || other.openNow == openNow)&&(identical(other.area, area) || other.area == area)&&(identical(other.minRating, minRating) || other.minRating == minRating));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,sort,when,maxDistanceKm,minPrice,maxPrice,homeService,wheelchairAccessible,openNow,area);
+    return Object.hash(runtimeType,sort,when,maxDistanceKm,minPrice,maxPrice,homeService,wheelchairAccessible,openNow,area,minRating);
 }
 
 @override
 String toString() {
-    return 'SearchFilters(sort: $sort, when: $when, maxDistanceKm: $maxDistanceKm, minPrice: $minPrice, maxPrice: $maxPrice, homeService: $homeService, wheelchairAccessible: $wheelchairAccessible, openNow: $openNow, area: $area)';
+    return 'SearchFilters(sort: $sort, when: $when, maxDistanceKm: $maxDistanceKm, minPrice: $minPrice, maxPrice: $maxPrice, homeService: $homeService, wheelchairAccessible: $wheelchairAccessible, openNow: $openNow, area: $area, minRating: $minRating)';
 }
 
 
@@ -561,7 +567,7 @@ abstract mixin class _$SearchFiltersCopyWith<$Res> implements $SearchFiltersCopy
   factory _$SearchFiltersCopyWith(_SearchFilters value, $Res Function(_SearchFilters) _then) = __$SearchFiltersCopyWithImpl;
 @override @useResult
 $Res call({
- SearchSort sort, SearchWhen when, int? maxDistanceKm, Money? minPrice, Money? maxPrice, bool homeService, bool wheelchairAccessible, bool openNow, SearchArea? area
+ SearchSort sort, SearchWhen when, int? maxDistanceKm, Money? minPrice, Money? maxPrice, bool homeService, bool wheelchairAccessible, bool openNow, SearchArea? area, double? minRating
 });
 
 
@@ -578,7 +584,7 @@ class __$SearchFiltersCopyWithImpl<$Res>
 
 /// Create a copy of SearchFilters
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sort = null,Object? when = null,Object? maxDistanceKm = freezed,Object? minPrice = freezed,Object? maxPrice = freezed,Object? homeService = null,Object? wheelchairAccessible = null,Object? openNow = null,Object? area = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? sort = null,Object? when = null,Object? maxDistanceKm = freezed,Object? minPrice = freezed,Object? maxPrice = freezed,Object? homeService = null,Object? wheelchairAccessible = null,Object? openNow = null,Object? area = freezed,Object? minRating = freezed,}) {
   return _then(_SearchFilters(
 sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as SearchSort,when: null == when ? _self.when : when // ignore: cast_nullable_to_non_nullable
@@ -589,7 +595,8 @@ as Money?,homeService: null == homeService ? _self.homeService : homeService // 
 as bool,wheelchairAccessible: null == wheelchairAccessible ? _self.wheelchairAccessible : wheelchairAccessible // ignore: cast_nullable_to_non_nullable
 as bool,openNow: null == openNow ? _self.openNow : openNow // ignore: cast_nullable_to_non_nullable
 as bool,area: freezed == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
-as SearchArea?,
+as SearchArea?,minRating: freezed == minRating ? _self.minRating : minRating // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

@@ -99,7 +99,10 @@ class DemoSearchRepository implements SearchRepository {
               place.fromPrice.compareTo(filters.maxPrice!) <= 0) &&
           (!filters.homeService || place.homeService) &&
           (!filters.wheelchairAccessible || place.wheelchairAccessible) &&
-          (!filters.openNow || place.openNow);
+          (!filters.openNow || place.openNow) &&
+          // A place without a rating (fewer than 3 reviews) never passes.
+          (filters.minRating == null ||
+              (place.reviewCount >= 3 && place.rating >= filters.minRating!));
     }
 
     final found = _empty ? <DemoPlace>[] : DemoPlaces.all.where(matches);
