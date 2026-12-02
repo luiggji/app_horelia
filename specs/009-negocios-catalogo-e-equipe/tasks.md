@@ -1037,8 +1037,9 @@ Cada FR e cada SC da spec tem pelo menos uma tarefa.
 ## Achados do analyze
 
 Saída do `/speckit-analyze` sobre spec, plano, research, data-model, contratos e tarefas
-(02/12/2026). O que cabia dentro de `tasks.md` já foi corrigido; o que muda a spec, o plano
-ou os contratos além de número ou referência **não** foi mexido e vai ao orquestrador.
+(02/12/2026). O que cabia dentro de `tasks.md` foi corrigido na primeira passada; A1 a A5 foram corrigidos
+também no plano, no research, no data-model e no rpc.md depois da decisão do orquestrador
+(02/12/2026). A spec não foi mexida.
 Cobertura: os 54 FR e os 10 SC têm pelo menos uma tarefa (100%); toda tarefa serve a uma
 história, a uma regra da constitution ou a um portão do dono; nenhum marcador pendente;
 nenhum conflito com a constitution que fique sem tarefa. O ADR novo do plano foi renumerado
@@ -1046,11 +1047,11 @@ de 0036 para **0037** no `plan.md` e no `research.md` (o 0036 é `0036-ci-base-p
 
 | ID | Gravidade | Onde | Achado | Como ficou | O que muda fora daqui |
 |---|---|---|---|---|---|
-| A1 | alta | data-model §1 e rpc.md §1 (identidade por `update` direto com `logo_path` e `cover_path`) contra a constitution VII e o FR-038 | a constitution e o FR-038 pedem a declaração em logo e capa; o banco da 004 já trata logo e capa como `catalog_photos` (`photo_kind` `logo` e `cover`, pelo `add_photo` com a declaração, e um gatilho mantém as colunas). Os contratos dão a entender que a tela grava os caminhos direto, sem declaração | T074 e T076 mandam logo e capa pelo `add_photo` com a declaração; o `update` direto fica só para texto e cor | o orquestrador corrige o data-model §1 e o rpc.md §1 (tirar `logo_path` e `cover_path` do `update` direto da tela) |
-| A2 | média | research R11 e plano (Technical Context): "as mesmas versões, já no lockfile do workspace" | só o `image` 4.13.1 está no `pubspec.lock` (transitivo); o `image_picker` ainda não entrou (o app da cliente espera a prova no celular) | T072 avisa que o Negócios pode ser o primeiro a trazê-lo; o ADR-0037 (T089) cita a conferência do ADR-0035 | corrigir a frase no research e no plano |
-| A3 | baixa | research R13 ("Cinco features") e R17 ("as dez telas") contra o plano e o app.md (seis features, doze telas) | contagem desatualizada; a sexta feature é `salon_changes` | as tarefas seguem o plano (seis features, NGW-06 a NGW-17) | acertar o research |
-| A4 | baixa | plano, "Documentos a atualizar" (ARCHITECTURE como pedido ao orquestrador) contra a tabela de frentes (`docs/**` com a frente de documentos) | dono do arquivo ambíguo | T090 deixa com a frente D, como a 007 (T104 de lá) | o orquestrador confirma ou pega para si |
-| A5 | baixa | rpc.md (`get_salon_services` e `get_salon_team` com segundo parâmetro opcional) contra o data-model §3 (um parâmetro só) | assinatura diferente entre os dois documentos | T010 segue o rpc.md (o formulário precisa do serviço completo) | acertar o data-model |
+| A1 | alta | data-model §1 e rpc.md §1 (identidade por `update` direto com `logo_path` e `cover_path`) contra a constitution VII e o FR-038 | a constitution e o FR-038 pedem a declaração em logo e capa; o banco da 004 já trata logo e capa como `catalog_photos` (`photo_kind` `logo` e `cover`, pelo `add_photo` com a declaração, e um gatilho mantém as colunas). Os contratos dão a entender que a tela grava os caminhos direto, sem declaração | T074 e T076 mandam logo e capa pelo `add_photo` com a declaração; o `update` direto fica só para texto e cor | corrigido no data-model §1 e no rpc.md §1 (decisão do orquestrador, 02/12/2026) |
+| A2 | média | research R11 e plano (Technical Context): "as mesmas versões, já no lockfile do workspace" | só o `image` 4.13.1 está no `pubspec.lock` (transitivo); o `image_picker` ainda não entrou (o app da cliente espera a prova no celular) | T072 avisa que o Negócios pode ser o primeiro a trazê-lo; o ADR-0037 (T089) cita a conferência do ADR-0035 | corrigido no research e no plano |
+| A3 | baixa | research R13 ("Cinco features") e R17 ("as dez telas") contra o plano e o app.md (seis features, doze telas) | contagem desatualizada; a sexta feature é `salon_changes` | as tarefas seguem o plano (seis features, NGW-06 a NGW-17) | corrigido no research |
+| A4 | baixa | plano, "Documentos a atualizar" (ARCHITECTURE como pedido ao orquestrador) contra a tabela de frentes (`docs/**` com a frente de documentos) | dono do arquivo ambíguo | T090 deixa com a frente D, como a 007 (T104 de lá) | confirmado pelo orquestrador: frente D |
+| A5 | baixa | rpc.md (`get_salon_services` e `get_salon_team` com segundo parâmetro opcional) contra o data-model §3 (um parâmetro só) | assinatura diferente entre os dois documentos | T010 segue o rpc.md (o formulário precisa do serviço completo) | corrigido no data-model |
 | A6 | info | constitution I ("políticas e GRANT na mesma migration") contra `private.salon_catalog_edits` e `appointment_flag_reviews` "sem política e sem GRANT" | padrão da casa desde a 006 e a 007 (só funções `security definer` leem), com a exceção documentada na guarda do `000_foundation` | T029 e T037 somam as tabelas à exceção; `appointment_flag_reviews` tem `establishment_id` e isolamento no `070` | nenhum |
 | A7 | info | plano, fase 0 (`WallClockTime`, códigos e seed na fase 0) | para cada pasta ter uma frente só, códigos e `WallClockTime` ficam na frente B (T043, T044) e o seed na A (T009), como a 007 (achado A7 de lá) | já no arquivo | nenhum |
 | A8 | info | spec, "O que já existe", "O que o dono providencia" (item 2) e Dependências | a F30 aparece esperando o "pode enviar"; ela está na nuvem desde 02/12/2026 | nenhuma tarefa espera a F30; T092 leva o texto ao orquestrador | o orquestrador atualiza as três linhas da spec |

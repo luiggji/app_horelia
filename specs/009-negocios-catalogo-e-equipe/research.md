@@ -300,8 +300,10 @@ as recusas são os da 004.
 
 Pacotes, no `apps/negocios`: `image_picker` **1.2.4** (com `image_picker_for_web` 3.1.1, que
 abre o seletor de arquivos do navegador e já reduz pelo `maxWidth`) e `image` **4.13.1** para
-a versão pequena. São as mesmas versões aprovadas no ADR-0035 e já no lockfile do workspace;
-nenhuma versão nova. Por ser pacote novo **neste app**, o plano pede o **ADR-0037** ("Fotos
+a versão pequena. São as versões conferidas no ADR-0035. Em 02/12/2026, só o `image` 4.13.1 está no lockfile do
+workspace (transitivo); o `image_picker` ainda não entrou (o app da cliente espera a prova no
+celular), e o Negócios pode ser o primeiro a trazê-lo. Pacote novo segue a regra de versão
+exata, publicada há pelo menos 14 dias, com ADR. Por ser pacote novo **neste app**, o plano pede o **ADR-0037** ("Fotos
 do catálogo pelo Negócios na web"), que só cita a conferência de idade e de mantenedor do
 ADR-0035 e registra o ponto da web: sem isolate no navegador, a redução da versão pequena roda
 na linha principal, com o carregamento do DS-01 no botão.
@@ -328,7 +330,7 @@ No app, a View esconde o que o papel não permite (FR-008): cada leitura devolve
 
 ## R13. Organização do Negócios
 
-**Decisão.** Cinco features novas em `apps/negocios/lib/features/`, no padrão MVVM do ADR-0024,
+**Decisão.** Seis features novas em `apps/negocios/lib/features/`, no padrão MVVM do ADR-0024,
 sem pacote compartilhado (só o Negócios usa estas telas; regra de extração do `CLAUDE.md`,
 seção 4):
 
@@ -339,10 +341,11 @@ seção 4):
 | `schedule` | NGW-11, NGW-12 | `SalonScheduleRepository` |
 | `booking_rules` | NGW-13 | `BookingRulesRepository` |
 | `identity` | NGW-14, NGW-15 | `SalonIdentityRepository`, `CatalogPhotoService` |
+| `salon_changes` | NGW-16 (prévia), NGW-17 (Para decidir, P1-B) | `ChangePreviewRepository` |
 
 E duas peças comuns dentro do app, em `lib/app/`: a casca de navegação do salão (NGW-06, com
 o modo só leitura e o aviso de salão suspenso ou encerrado) e a folha de prévia (NGW-16, um
-widget e um `ChangePreviewRepository` usados pelas cinco features). A prévia fica em
+widget e um `ChangePreviewRepository` usados pelas outras cinco features). A prévia fica em
 `lib/features/salon_changes/` porque tem domínio próprio (o resultado da prévia).
 
 **Navegação.** O menu do salão, que hoje tem Agenda e Avaliações (NGW-03 e NGW-05), passa a
@@ -392,7 +395,7 @@ testes de ViewModel rodam com o relógio de teste e o fuso do navegador trocado 
 | contrato | uma resposta de exemplo por função nova e por recusa nova em `supabase/tests/fixtures/rpc` |
 | concorrência | cenários 16 a 18 (R16) |
 | unitário | mappers, a prévia (texto do resumo por `kind`), cor escurecida mostrada, validações de formulário que só antecipam a recusa |
-| ViewModel e widget | as dez telas, todos os estados, regras 13 a 17, fonte 2,0, leitor de tela, teclado, zoom de 200% |
+| ViewModel e widget | as doze telas (NGW-06 a NGW-17), todos os estados, regras 13 a 17, fonte 2,0, leitor de tela, teclado, zoom de 200% |
 | golden | a folha de prévia e o cartão de serviço, se entrarem no `horelia_ui` (só se a prancha pedir componente novo) |
 | E2E no Chrome | E50 a E53 ([quickstart.md](quickstart.md#5-ponta-a-ponta-no-chrome)) |
 | ferramenta | a recusa da trava, a confirmação e o resumo novo |
