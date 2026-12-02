@@ -40,9 +40,9 @@ que se aplicam ([tabela no fim](#casos-da-workflow-45-por-ação)); cada molde n
 `deno test`.
 
 **Numeração dos testes** (para não colidir com as specs 009 e 010, escritas no mesmo dia):
-pgTAP **170 a 178** (a 009 usa 160 a 169 e a 010, 180 a 189); cenários de disputa **19 a 28**
-(a 009 usa 16 a 18); ponta a ponta **E60 a E63** (a 009 e a 010 usam E50 a E55). A faixa é
-confirmada pelo orquestrador em T010.
+faixas fixas por spec, decididas pelo orquestrador em 02/12/2026: pgTAP 160-169 (009), **170-179
+(008, usa 170 a 178)**, 180-189 (010); disputa 16-18 (009), **19-28 (008)**, 29 em diante (010);
+ponta a ponta E50-E59 (009), **E60-E69 (008, usa E60 a E63)**, E70-E79 (010).
 
 **Organização**: a fase 0 junta o que é do dono e do orquestrador antes do código, e a frente
 curta de contratos. As fases 1 a 6 são as **seis frentes de implementação**, que correm ao
@@ -189,7 +189,7 @@ tarefas listadas nele.
   da `main`; senão, o orquestrador cria `base/008-impl` = `main` + o banco da 009 já revisado
   (cherry-pick do ramo do banco da 009), e a frente A parte dela. Nada desse ramo vai para a
   `main` antes do "pode enviar" do banco da 009
-- [ ] T010 Orquestrador: confirmar a numeração desta spec contra a 009 e a 010 (pgTAP 170 a
+- [x] T010 Orquestrador: confirmar a numeração desta spec contra a 009 e a 010 (pgTAP 170 a
   178, cenários 19 a 28, E60 a E63) e os códigos de tela (NGW-20 a 27 depois das NGW-06 a 17
   da 009; a 010 começa em NGW-30). Se mudar, trocar neste arquivo e nos documentos desta pasta
   antes de abrir as frentes
@@ -546,7 +546,7 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   `horelia.salon_action` e `horelia.client_merge`, os cenários 19 a 28 e o arquivo de medição
 - [ ] T051 Validação completa da frente (`db reset`, `test db`, `db lint`, `generate.sh` sem
   diferença, `concurrency/run.sh`, medição) e relatório com o resumo para a revisão de
-  segurança (T114) e o ponto aberto do plano (a marcação pelo app lê o salão sem trava, R8)
+  segurança (T114)
 
 **Checkpoint (frente A pronta)**: M1 a M9 com pgTAP verdes no local, respostas de exemplo,
 disputa e medição; fica na branch até T114 e T115.
@@ -606,7 +606,8 @@ nas rotas, no menu e no DI raiz).
   embaixo (a agenda ou a lista de clientes); seção **"Clientes"** no menu para os três papéis
   (**Espera a 009: `SalonShell` (NGW-06) em `apps/negocios/lib/app/`**; até lá, em
   `apps/negocios/lib/app/widgets/negocios_top_bar.dart`, e o orquestrador resolve o conflito
-  por rebase); DI em `negocios/clients/clients_di.dart`, `negocios/salon_booking/salon_booking_di.dart`
+  por rebase; o texto da Navegação no `contracts/app.md` muda para a `SalonShell` quando a 009
+  for aprovada, decisão do orquestrador de 02/12/2026); DI em `negocios/clients/clients_di.dart`, `negocios/salon_booking/salon_booking_di.dart`
   e no `apps/negocios/lib/app/di/injector.dart`; testes de rota
 - [ ] T059 [P] Eventos de [contracts/app.md](contracts/app.md#medição-posthog-adr-0023) em
   `apps/negocios/lib/app/observability/analytics.dart` (`salon_booking_started`,
@@ -860,7 +861,6 @@ de T001; não espera código.
   (seção 2, estado da 008; seção 5, cenários 19 a 28 e `measure_clients.psql`),
   `docs/ROADMAP.md` (Fase 4: encaixe e ficha apontam para a 008), `docs/engineering/WORKFLOW.md`
   4.5 (os casos da 008, do [R20](research.md#r20-testes-e-casos-de-borda-de-fluxo-workflow-45-por-ação))
-  e o ponto aberto da marcação pelo app sem trava do salão (R8)
 
 **Checkpoint (frente F pronta)**: specs e documentos de fora da pasta em dia; texto do
 orquestrador entregue.
@@ -1155,18 +1155,18 @@ conflito com a constitution (princípios I a IX conferidos); nenhum marcador pen
 
 | ID | Gravidade | Onde | Achado | Como ficou | O que muda fora daqui |
 |---|---|---|---|---|---|
-| A1 | alta | plano, quickstart, research e contratos contra os planos da 009 e da 010 | a 008 usava pgTAP `160` a `168`, cenários `16` a `25` e E50 a E53; a 009 usa `160` a `169`, `16` a `18` e E50 a E53, e a 010 usa `180` a `189` e E50 a E55: arquivos com o mesmo número | renumerado nesta pasta: pgTAP **170 a 178**, cenários **19 a 28**, ponta a ponta **E60 a E63**; T010 confirma | a 009 e a 010 ainda colidem entre si nos E50 a E53; o orquestrador dá a faixa de cada uma |
-| A2 | média | plano (Status: "o texto segue a recomendação de cada uma, marcada resposta P1") | nenhuma passada do plano, do data-model ou dos contratos traz a marca "resposta P1"; conferido na 005 (`20261126120500`): o limite do app conta os horários futuros da conta sem olhar a origem, então P1A já vale sem mudar código | T030 prova P1A e diz o que mudaria com P1B | o orquestrador acrescenta ao plano uma linha "resposta P1: nenhuma mudança; o limite da 005 já conta o que o salão marca" |
+| A1 | alta | plano, quickstart, research e contratos contra os planos da 009 e da 010 | a 008 usava pgTAP `160` a `168`, cenários `16` a `25` e E50 a E53; a 009 usa `160` a `169`, `16` a `18` e E50 a E53, e a 010 usa `180` a `189` e E50 a E55: arquivos com o mesmo número | renumerado nesta pasta: pgTAP **170 a 178**, cenários **19 a 28**, ponta a ponta **E60 a E63** | resolvido pelo orquestrador (02/12/2026): faixas fixas por spec (T010) |
+| A2 | média | plano (Status: "o texto segue a recomendação de cada uma, marcada resposta P1") | nenhuma passada do plano, do data-model ou dos contratos traz a marca "resposta P1"; conferido na 005 (`20261126120500`): o limite do app conta os horários futuros da conta sem olhar a origem, então P1A já vale sem mudar código | T030 prova P1A e diz o que mudaria com P1B; linha 20 em "Decisões técnicas tomadas" do plano | nenhum |
 | A3 | média | plano, frentes C e E, e Project Structure | o plano punha o E2E na frente E (`apps/cliente/integration_test/`), mas E60, E61 e o lado do salão de E62 e E63 rodam no Negócios, cujos testes ficam em `apps/negocios/integration_test/` (como `e24_e25_agenda_live_test.dart`), pasta da frente C; e o `supabase/README.md` estava na frente E, mas é pasta da frente A | corrigido no plano (só caminho e dono): Negócios na frente C (T083, T084), lado da cliente na E (T100 a T102), README na A (T050) | nenhum |
-| A4 | média | `contracts/app.md` (Navegação) contra o plano da 009 | a 008 põe "Clientes" na `NegociosTopBar`; a 009 cria a casca `SalonShell` (NGW-06) com o menu, e diz que a 008 acrescenta "Clientes" nela | T058 espera a `SalonShell` e, sem ela, usa a barra de hoje | quando a 009 estiver aprovada, trocar o texto da Navegação no `contracts/app.md` para a `SalonShell` (não é só referência: depende do desenho da 009) |
-| A5 | média | spec, FR-030 | "juntar e apagar DEVEM aparecer ... em até 5 s", mas o plano e o data-model não dizem que a junção e o apagamento mandam o sinal ao vivo | T039, T040 e T043 passam a exigir e provar o sinal para cada agendamento movido ou cancelado | o orquestrador pode acrescentar a linha ao data-model (M8 e M9) |
+| A4 | média | `contracts/app.md` (Navegação) contra o plano da 009 | a 008 põe "Clientes" na `NegociosTopBar`; a 009 cria a casca `SalonShell` (NGW-06) com o menu, e diz que a 008 acrescenta "Clientes" nela | T058 espera a `SalonShell` e, sem ela, usa a barra de hoje (nota na T058) | o texto do `contracts/app.md` muda quando a 009 for aprovada (orquestrador) |
+| A5 | média | spec, FR-030 | "juntar e apagar DEVEM aparecer ... em até 5 s", mas o plano e o data-model não dizem que a junção e o apagamento mandam o sinal ao vivo | T039, T040 e T043 passam a exigir e provar o sinal; linhas no data-model (M8 e M9) | nenhum |
 | A6 | média | plano ("O que é compartilhado") contra as migrations 3 e 6 da 009 | a 009 recria `private.appointment_flags` e `private.account_data_export` (e `get_account_deletion_summary`); a 008 recria as duas primeiras depois | T020 e T042 partem do corpo da 009 (Espera a 009); T111 confere na integração | nenhum |
 | A7 | baixa | spec, Edge Cases ("Muitas fichas") | citava SC-004 para a busca com 5.000 fichas; a meta da busca é o SC-003 | corrigido na spec (só referência) | nenhum |
 | A8 | baixa | spec FR-036 e research R19 | o bloqueio por atraso do plano ainda não existe no banco (é da spec de assinatura); a 008 cobre suspenso e encerrado pela mesma porta | T029, T030 e T033 cobrem `establishment_unavailable`; o atraso entra com a spec de assinatura sem mudar a 008 | nenhum agora |
 | A9 | baixa | plano, frente 0 | a frente 0 escreve à mão em `supabase/tests/fixtures/rpc/`, pasta da frente A | sequencial: a frente 0 é integrada antes, e a frente A substitui os arquivos em T046; os mappers se ajustam em T082 e T098 | nenhum |
 | A10 | baixa | FR-013 e FR-027 | cancelar, fechar e lembrete do que o salão marcou só apareciam de forma indireta | T030 e T037 passam a provar os dois | nenhum |
 | A11 | info | plano, linha 10 ("Sem `tasks.md` até a aprovação") | este arquivo existe antes da aprovação | é rascunho, como diz o topo; vale só depois de T001 | o orquestrador atualiza a linha quando o dono aprovar |
-| A12 | info | plano ("Outros documentos que mudam", última linha) | a marcação pelo app (005, `book_appointment_at`) lê o salão sem trava, a mesma brecha que o R8 fecha para o salão | fora do escopo da 008; T051 e T108 levam o ponto ao orquestrador | decidir se vira tarefa de correção da 005 |
+| A12 | info | plano ("Outros documentos que mudam", última linha) | a marcação pelo app (005, `book_appointment_at`) lê o salão sem trava, a mesma brecha que o R8 fecha para o salão | fora do escopo da 008 | já está no lote de ajustes do banco `20261202140100_lock_salon_when_booking`, esperando o "pode enviar" do dono |
 
 Não conferido nesta passada: nada foi rodado (só documentos). O corpo exato das funções que a
 009 recria, os nomes finais da `SalonShell` e das leituras do catálogo e a forma do

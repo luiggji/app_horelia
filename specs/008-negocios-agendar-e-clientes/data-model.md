@@ -141,6 +141,10 @@ Estado mostrado (`private.merge_request_state(row, now)`): `pending` (antes de `
 `expired` (`pending` depois), `accepted`, `declined`, `cancelled`. O próximo pedido do mesmo par
 pode sair em `greatest(responded_at, expires_at) + 30 dias` depois de `declined` ou `expired`.
 
+Sinal ao vivo (FR-030): o aceite manda, para cada agendamento movido, o sinal da agenda do salão
+e o da conta (`private.signal_appointment`, recriada na M3), para o horário aparecer em
+Próximos e sair da ficha antiga em até 5 s.
+
 ## Contextos de transação
 
 Como o `horelia.erasure` da spec 003, valores locais à transação, ligados e desligados só
@@ -189,7 +193,8 @@ ganha `salon_records` ([contracts/rpc-cliente.md](contracts/rpc-cliente.md#cópi
 `erase_salon_client` (dona, ficha sem conta): cancela os
 futuros pelo salão com o motivo `client_data_erased` (libera os blocos; sem aviso, porque não
 há conta), apaga `staff_note` dos agendamentos da ficha, apaga `client_notes`, cancela o pedido
-de junção aberto, e marca `erased_at`, `erased_by` com `full_name` e `phone_e164` nulos.
+de junção aberto, e marca `erased_at`, `erased_by` com `full_name` e `phone_e164` nulos. Cada
+futuro cancelado manda o sinal da agenda do salão (FR-030), como qualquer cancelamento.
 
 ## Volume e desempenho
 
