@@ -381,18 +381,20 @@ class _InvitationRow extends StatelessWidget {
         ),
       ],
     );
+    final accept = enabled
+        ? () => context.read<EstablishmentsViewModel>().accept(invitation.id)
+        : null;
     final button = Semantics(
       label: l10n.invitationAcceptSemantic(invitation.establishmentName),
       excludeSemantics: true,
       button: true,
+      enabled: enabled,
+      onTap: accept,
       child: HButton.primary(
         label: l10n.invitationAccept,
         size: HButtonSize.compact,
         loading: accepting,
-        onPressed: enabled
-            ? () =>
-                  context.read<EstablishmentsViewModel>().accept(invitation.id)
-            : null,
+        onPressed: accept,
       ),
     );
     return Padding(

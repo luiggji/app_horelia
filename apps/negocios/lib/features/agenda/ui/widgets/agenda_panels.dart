@@ -559,15 +559,11 @@ class AppointmentDetailContent extends StatelessWidget {
                       label: l10n.detailWhatsappSemantic(name),
                       button: true,
                       excludeSemantics: true,
+                      onTap: () => _openWhatsapp(whatsapp),
                       child: HLink(
                         label: l10n.detailWhatsapp,
                         icon: HoreliaIcons.chat,
-                        onPressed: () => launchUrl(
-                          Uri.parse(
-                            'https://wa.me/${whatsapp.replaceAll(RegExp(r'\D'), '')}',
-                          ),
-                          mode: LaunchMode.externalApplication,
-                        ),
+                        onPressed: () => _openWhatsapp(whatsapp),
                       ),
                     ),
                 ],
@@ -1416,7 +1412,7 @@ class _Box extends StatelessWidget {
   }
 }
 
-class _PickerField<T> extends StatelessWidget {
+class _PickerField<T> extends StatefulWidget {
   const _PickerField({
     required this.label,
     required this.icon,
@@ -1434,6 +1430,22 @@ class _PickerField<T> extends StatelessWidget {
   final bool enabled;
 
   @override
+  State<_PickerField<T>> createState() => _PickerFieldState<T>();
+}
+
+class _PickerFieldState<T> extends State<_PickerField<T>> {
+  // The screen reader opens the same menu as a tap (its own label hides
+  // the menu button's action).
+  final GlobalKey<PopupMenuButtonState<T>> _menu = GlobalKey();
+
+  String get label => widget.label;
+  IconData get icon => widget.icon;
+  String get text => widget.text;
+  List<(T, String)> get options => widget.options;
+  ValueChanged<T> get onSelected => widget.onSelected;
+  bool get enabled => widget.enabled;
+
+  @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
     return Semantics(
@@ -1441,7 +1453,9 @@ class _PickerField<T> extends StatelessWidget {
       enabled: enabled,
       label: '$label: $text',
       excludeSemantics: true,
+      onTap: enabled ? () => _menu.currentState?.showButtonMenu() : null,
       child: PopupMenuButton<T>(
+        key: _menu,
         enabled: enabled,
         tooltip: label,
         position: PopupMenuPosition.under,
@@ -1588,3 +1602,11 @@ String _conflictLine(
     _ => l10n.blockConflictBusy(start, end),
   };
 }
+
+/// Opens the conversation with [whatsapp] in WhatsApp, outside the app.
+void _openWhatsapp(String whatsapp) => unawaited(
+  launchUrl(
+    Uri.parse('https://wa.me/${whatsapp.replaceAll(RegExp(r'\D'), '')}'),
+    mode: LaunchMode.externalApplication,
+  ),
+);

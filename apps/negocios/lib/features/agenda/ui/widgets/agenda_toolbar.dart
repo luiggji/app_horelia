@@ -11,9 +11,15 @@ import 'package:horelia_ui/horelia_ui.dart';
 
 /// The salon in the top bar, with the way back to the list of salons.
 class SalonSwitcher extends StatelessWidget {
-  const SalonSwitcher({required this.name, super.key});
+  const SalonSwitcher({required this.name, this.enabled = true, super.key});
 
   final String name;
+
+  /// Off while an action of the screen is being sent (rule 13).
+  final bool enabled;
+
+  void _switch(BuildContext context) =>
+      const EstablishmentsRoute(list: true).go(context);
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +29,11 @@ class SalonSwitcher extends StatelessWidget {
       button: true,
       label: '$name. ${l10n.switchSalon}',
       excludeSemantics: true,
+      enabled: enabled,
+      onTap: enabled ? () => _switch(context) : null,
       child: InkWell(
         borderRadius: HoreliaRadii.pillRadius,
-        onTap: () => const EstablishmentsRoute(list: true).go(context),
+        onTap: enabled ? () => _switch(context) : null,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: HoreliaSizes.touchTarget,
@@ -179,6 +187,7 @@ class AgendaToolbar extends StatelessWidget {
                     '${l10n.unclosedChip(agenda.unclosed.length)}. '
                     '${l10n.unclosedBannerAction}',
                 excludeSemantics: true,
+                onTap: onOpenUnclosed,
                 child: InkWell(
                   onTap: onOpenUnclosed,
                   borderRadius: HoreliaRadii.pillRadius,
