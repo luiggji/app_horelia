@@ -48,6 +48,27 @@ void main() {
     });
   });
 
+  test('an accepted code stops the countdown: the success comes once', () {
+    fakeAsync((async) {
+      when(() => auth.verifyEmailCode(email, '123456'))
+          .thenAnswer((_) async => const Success(SignInOutcome.needsProfile));
+      final viewModel = build()..start();
+      final states = <CodeState>[];
+      viewModel.stream.listen(states.add);
+      unawaited(viewModel.verify('123456'));
+      async
+        ..flushMicrotasks()
+        ..elapse(const Duration(seconds: 5));
+
+      expect(states, const [
+        CodeState.loading(secondsToResend: 3),
+        CodeState.success(needsProfile: true, secondsToResend: 3),
+      ]);
+      unawaited(viewModel.close());
+      async.flushMicrotasks();
+    });
+  });
+
   test('the countdown keeps the state it is in', () {
     fakeAsync((async) {
       when(() => auth.verifyEmailCode(email, '111111'))

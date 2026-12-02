@@ -74,6 +74,9 @@ class CodeViewModel extends Cubit<CodeState> {
     if (isClosed) return;
     final left = state.secondsToResend;
     _track(result);
+    // Accepted, the screen leaves: the countdown stops, so no tick emits
+    // the success again and moves on a second time over the next step.
+    if (result is Success) _countdown?.cancel();
     emit(switch (result) {
       Success(:final value) => CodeState.success(
         needsProfile: value == SignInOutcome.needsProfile,
