@@ -672,6 +672,10 @@ Deno.test("contract: the example answer of claim_review_media_purges keeps its s
   for (const row of purgeFixture) {
     deepStrictEqual(Object.keys(row).sort(), ["bucket", "name", "purge_id"]);
     ok(purgeRowSchema.safeParse(row).success, `the parser accepts ${row.purge_id}`);
+    for (const key of ["purge_id", "bucket", "name"] as const) {
+      const { [key]: _removed, ...rest } = row;
+      ok(!purgeRowSchema.safeParse(rest).success, `without ${key} it is refused`);
+    }
   }
 });
 

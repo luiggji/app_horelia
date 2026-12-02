@@ -993,6 +993,15 @@ Deno.test("contract: the push of the review invitation keeps its shape", () => {
     "timezone",
   ]);
   ok(pushItemSchema.safeParse(fixture).success, "the parser accepts the example answer");
+  const item = fixture as Record<string, unknown>;
+  for (const key of ["delivery_id", "channel", "kind", "attempts", "devices", "push"]) {
+    const { [key]: _removed, ...rest } = item;
+    ok(!pushItemSchema.safeParse(rest).success, `without ${key} it is refused`);
+  }
+  for (const key of ["notification_id", "kind", "expires_at"]) {
+    const { [key]: _removed, ...rest } = fixture.push as Record<string, unknown>;
+    ok(!pushItemSchema.safeParse({ ...item, push: rest }).success, `without push.${key}`);
+  }
 });
 
 Deno.test("contract: the handler sends the example invitation as data only", async () => {
