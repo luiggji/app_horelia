@@ -7,14 +7,17 @@ import 'package:horelia_cliente/features/reviews/data/mappers/review_mapper.dart
 import 'package:horelia_cliente/features/reviews/data/repositories/demo_reviews_repository.dart';
 import 'package:horelia_cliente/features/reviews/data/repositories/routed_reviews_repository.dart';
 import 'package:horelia_cliente/features/reviews/data/repositories/supabase_reviews_repository.dart';
+import 'package:horelia_cliente/features/reviews/data/services/review_images.dart';
 import 'package:horelia_cliente/features/reviews/data/services/reviews_service.dart';
 import 'package:horelia_cliente/features/reviews/domain/repositories/reviews_repository.dart';
+import 'package:horelia_cliente/features/reviews/domain/use_cases/submit_review.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Registers the reviews feature (spec 007): with the real agenda, the
 /// reviews of the database and, for the demonstration places and
 /// appointments, the ones in memory (T090); without it, all demonstration.
-/// It reads the demonstration appointments, registered before it.
+/// And the use case that sends a review. It reads the demonstration
+/// appointments, registered before it.
 void registerReviewsFeature(GetIt getIt) {
   getIt.registerLazySingleton<DemoReviewsRepository>(
     () => DemoReviewsRepository(
@@ -40,6 +43,9 @@ void registerReviewsFeature(GetIt getIt) {
           ),
         );
       })
+      ..registerLazySingleton<ReviewImages>(
+        () => ReviewImages.supabase(getIt<SupabaseClient>()),
+      )
       ..registerLazySingleton<ReviewsRepository>(
         () => RoutedReviewsRepository(
           real: getIt<SupabaseReviewsRepository>(),
@@ -47,8 +53,13 @@ void registerReviewsFeature(GetIt getIt) {
         ),
       );
   } else {
-    getIt.registerLazySingleton<ReviewsRepository>(
-      () => getIt<DemoReviewsRepository>(),
-    );
+    getIt
+      ..registerLazySingleton<ReviewImages>(() => ReviewImages.plain)
+      ..registerLazySingleton<ReviewsRepository>(
+        () => getIt<DemoReviewsRepository>(),
+      );
   }
+  getIt.registerLazySingleton<SubmitReview>(
+    () => SubmitReview(getIt<ReviewsRepository>()),
+  );
 }

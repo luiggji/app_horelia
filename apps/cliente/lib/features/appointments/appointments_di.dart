@@ -15,8 +15,10 @@ import 'package:horelia_cliente/features/appointments/ui/view_models/appointment
 import 'package:horelia_cliente/features/appointments/ui/view_models/cancel_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reminder_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/reschedule_view_model.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/review_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/review_view_model.dart';
 import 'package:horelia_cliente/features/booking/data/services/agenda_service.dart';
+import 'package:horelia_cliente/features/booking/data/services/request_ids.dart';
 import 'package:horelia_cliente/features/push/domain/use_cases/get_active_channels.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -107,8 +109,16 @@ void registerAppointmentsFeature(GetIt getIt) {
     ..registerFactoryParam<RescheduleViewModel, String, void>(
       (id, _) => RescheduleViewModel(getIt(), getIt(), id),
     )
-    ..registerFactoryParam<ReviewViewModel, String, Appointment?>(
-      (id, appointment) =>
-          ReviewViewModel(getIt(), id, appointment: appointment),
+    // The second parameter says where she came from, for the measure.
+    ..registerFactoryParam<ReviewViewModel, String, ReviewOrigin?>(
+      (id, origin) => ReviewViewModel(
+        getIt(),
+        getIt(),
+        id,
+        newRequestId: randomRequestId,
+        auth: getIt(),
+        analytics: getIt(),
+        origin: origin ?? ReviewOrigin.link,
+      ),
     );
 }

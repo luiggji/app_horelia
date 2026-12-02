@@ -700,6 +700,7 @@ RouteBase get $reviewRoute => GoRouteData.$route(
 mixin $ReviewRoute on GoRouteData {
   static ReviewRoute _fromState(GoRouterState state) => ReviewRoute(
     id: state.pathParameters['id']!,
+    from: state.uri.queryParameters['from'],
     $extra: state.extra as Appointment?,
   );
 
@@ -708,6 +709,7 @@ mixin $ReviewRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/appointments/${Uri.encodeComponent(_self.id)}/review',
+    queryParams: {if (_self.from != null) 'from': _self.from},
   );
 
   @override
