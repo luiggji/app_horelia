@@ -3,6 +3,7 @@
 import { serviceClient } from "../_shared/db.ts";
 import { createReporter } from "../_shared/sentry.ts";
 import {
+  DeliveryGoneError,
   type DeliveryItem,
   type DispatchConfig,
   type DispatchStore,
@@ -44,6 +45,10 @@ function store(): DispatchStore {
         p_error_code: errorCode ?? null,
       });
       if (error) {
+        // `raise exception 'not_found' using errcode = 'P0002'` in the database.
+        if (error.code === "P0002" || error.message === "not_found") {
+          throw new DeliveryGoneError();
+        }
         throw new Error("finish_failed");
       }
     },

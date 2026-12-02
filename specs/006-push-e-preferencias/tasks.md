@@ -371,7 +371,7 @@ o teste de contrato espera a frente A.
 - [x] T031 [P] [US6] Em `fn/account-cleanup/handler.ts`, o Sentry: `reportFailure` no passo que
   ficou `failed` (com `deletionId`) e `reportException`; `flush` antes de responder. Testes
   em `fn/account-cleanup/handler_test.ts`
-- [ ] T032 [US1] **Espera T024.** Teste de contrato em `fn/dispatch-notifications/handler_test.ts`:
+- [x] T032 [US1] **Espera T024.** Teste de contrato em `fn/dispatch-notifications/handler_test.ts`:
   o esquema do item de push aceita `supabase/tests/fixtures/rpc/claim_notification_deliveries.push.json`
   e recusa o mesmo objeto sem `devices`
 - [x] T033 Validar (`deno fmt --check && deno lint`, `deno check --frozen */index.ts`,

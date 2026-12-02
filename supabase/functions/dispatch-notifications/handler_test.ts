@@ -4,14 +4,19 @@
 // reaches the log.
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import {
+  DeliveryGoneError,
   type DeliveryItem,
   type DispatchConfig,
   type DispatchDeps,
   type FinishStatus,
   handleDispatch,
   MIN_SECRET_LENGTH,
+  pushItemSchema,
   RESEND_URL,
 } from "./handler.ts";
+import pushFixture from "../../tests/fixtures/rpc/claim_notification_deliveries.push.json" with {
+  type: "json",
+};
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
 import { createReporter, type Reporter } from "../_shared/sentry.ts";
 import { FcmClient, type PushSender } from "./push/fcm.ts";
@@ -60,6 +65,8 @@ function fakeDeps(
     config?: DispatchConfig;
     respond?: (init?: RequestInit) => Response | Promise<Response>;
     finishFails?: boolean;
+    /** Ids the fake database no longer has: finish answers not_found. */
+    finishGone?: string[];
     claimFailsAt?: number;
     push?: PushSender;
     now?: () => number;
@@ -90,6 +97,9 @@ function fakeDeps(
       finish(deliveryId, status, providerId, errorCode) {
         if (options.finishFails) {
           return Promise.reject(new Error("db down"));
+        }
+        if (options.finishGone?.includes(deliveryId)) {
+          return Promise.reject(new DeliveryGoneError());
         }
         finished.push({ deliveryId, status, providerId, errorCode });
         return Promise.resolve();
@@ -775,4 +785,106 @@ Deno.test("sentry: without SENTRY_DSN nothing goes, whatever fails", async () =>
   });
   await handleDispatch(request(), deps);
   strictEqual(sentry.raw.length, 0);
+});
+
+// ------------------------------------------------- contract (006 T032) --
+
+/** The keys of a push item in the example answer of the 006 database. */
+const PUSH_ITEM_KEYS = [
+  "attempts",
+  "audience",
+  "channel",
+  "delivery_id",
+  "devices",
+  "kind",
+  "payload",
+  "push",
+  "timezone",
+  "title",
+  "to",
+];
+
+Deno.test("contract: the push item of claim_notification_deliveries keeps its shape", () => {
+  strictEqual(pushFixture.length, 1);
+  const fixture = pushFixture[0];
+  deepStrictEqual(Object.keys(fixture).sort(), PUSH_ITEM_KEYS);
+  deepStrictEqual(Object.keys(fixture.devices[0]).sort(), ["device_id", "token"]);
+  deepStrictEqual(Object.keys(fixture.push).sort(), [
+    "appointment_id",
+    "ask_attendance",
+    "establishment_name",
+    "expires_at",
+    "kind",
+    "notification_id",
+    "starts_at",
+    "timezone",
+  ]);
+  ok(pushItemSchema.safeParse(fixture).success, "the parser accepts the example answer");
+});
+
+Deno.test("contract: the parser refuses the example answer without a required field", () => {
+  const fixture = pushFixture[0] as Record<string, unknown>;
+  for (const key of ["delivery_id", "channel", "kind", "attempts", "devices", "push"]) {
+    const { [key]: _removed, ...rest } = fixture;
+    ok(!pushItemSchema.safeParse(rest).success, `without ${key} it is refused`);
+  }
+  const push = fixture.push as Record<string, unknown>;
+  for (const key of ["notification_id", "kind", "expires_at"]) {
+    const { [key]: _removed, ...rest } = push;
+    ok(!pushItemSchema.safeParse({ ...fixture, push: rest }).success, `without push.${key}`);
+  }
+  const noToken = { ...fixture, devices: [{ device_id: "d" }] };
+  ok(!pushItemSchema.safeParse(noToken).success, "a device without its token is refused");
+});
+
+Deno.test("contract: the handler sends the example answer to every device", async () => {
+  const { client, google } = await pushVia(() => Response.json({ name: "projects/p/messages/m" }));
+  const fixture = pushFixture[0] as unknown as DeliveryItem;
+  const { deps, finished, forgotten } = fakeDeps([fixture], { push: client, now: () => NOW });
+  const body = await (await handleDispatch(request(), deps)).json();
+  deepStrictEqual(body, { sent: 1, failed: 0, skipped: 0 });
+  deepStrictEqual(finished.map((f) => [f.deliveryId, f.status]), [[fixture.delivery_id, "sent"]]);
+  deepStrictEqual(forgotten, []);
+  deepStrictEqual(
+    google.sends.map((s) => s.body.message.token),
+    fixture.devices!.map((d) => d.token),
+  );
+  const data = google.sends[0].body.message.data;
+  strictEqual(data.notification_id, pushFixture[0].push.notification_id);
+  strictEqual(data.appointment_id, pushFixture[0].push.appointment_id);
+  strictEqual(data.device_id, fixture.devices![0].device_id);
+});
+
+Deno.test("a delivery that no longer exists when writing back is nothing to do", async () => {
+  const { sentry, reporter } = sentryOn();
+  // A retried code at the last attempt would go to Sentry if the delivery still existed.
+  const { client } = await pushVia(() => new Response("{}", { status: 503 }));
+  const { deps, finished } = fakeDeps([pushItem("p1", { attempts: 5 }), item("e1")], {
+    push: client,
+    now: () => NOW,
+    reporter,
+    finishGone: ["p1"],
+  });
+  let response: Response | undefined;
+  const logged = await captureLog(async () => {
+    response = await handleDispatch(request(), deps);
+  });
+  strictEqual(response!.status, 200);
+  deepStrictEqual(await response!.json(), {
+    sent: 1,
+    failed: 0,
+    skipped: 0,
+    push_stopped: "fcm_5xx",
+  });
+  deepStrictEqual(finished.map((f) => f.deliveryId), ["e1"], "the run goes on");
+  deepStrictEqual(sentry.events, [], "nothing goes to Sentry");
+  ok(logged.includes("dispatch_delivery_gone"));
+  ok(!logged.includes("dispatch_finish_failed"));
+
+  const sent = fakeDeps([item("e2")], { finishGone: ["e2"] });
+  deepStrictEqual(await (await handleDispatch(request(), sent.deps)).json(), {
+    sent: 0,
+    failed: 0,
+    skipped: 0,
+  });
 });
