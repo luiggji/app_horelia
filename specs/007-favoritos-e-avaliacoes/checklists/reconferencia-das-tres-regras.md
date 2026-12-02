@@ -228,3 +228,74 @@ consegui rodar com o relógio à noite.
 - O app: nenhum código de app lê `source`, `reply.public` nem `report_already_decided`
   ainda, então não há o que conferir lá.
 - Nada foi aplicado nem lido na nuvem.
+
+## Reconferência do achado 1
+
+Feita em 02/12/2026 sobre `0770857..5ed5895` de `feat/007-db-reviews`: `a3a06d2` (correção
+em `private.review_reports_audit` e no texto do fechamento automático, mais 8 testes no 157)
+e `5ed5895` (documentos). **Commit revisado: `5ed5895`.**
+
+**Veredito: pode enviar.** O achado 1 está corrigido, o achado 2 e a nota 4 também, e nada
+mais abriu.
+
+### O que mudou
+
+- `private.review_reports_audit` (M6): linhas com `requested_by` nulo vão para o
+  `audit_log` com `establishment_id` nulo. Criação e fechamento automático saem como
+  `system` sem `actor_id`, e a recusa do admin sai como `platform_admin` com o id dele. Os
+  pedidos do salão seguem pelo caminho antigo, sem nenhuma mudança.
+- O fechamento automático agora diz como a avaliação voltou ("ao ar", "como substituída por
+  outra mais nova" ou "como tirada do ar").
+- Nenhum grant, política, função pública ou formato mudou. O diff de migration é só esse
+  trecho da M6.
+
+### Provas (pilha local, sonda P6)
+
+Ciclo completo de uma entrada do sistema: aberta, fechada pela correção, reaberta, recusada
+pelo admin, reaberta de novo e fechada porque a autora apagou a avaliação. Em cada passo, com
+o token de cada pessoa, contei as linhas de `audit_log` com `table_name = 'review_reports'` e
+qualquer linha cujo texto cite `no_show_after_review`, o motivo automático ou o motivo do
+admin:
+
+| Passo | Dona | Gerente | Profissional | Dona de outro salão | Admin |
+|---|---|---|---|---|---|
+| aberta | 0 | 0 | 0 | 0 | 1 |
+| fechada pela correção | 0 | 0 | 0 | 0 | 2 |
+| reaberta | 0 | 0 | 0 | 0 | 3 |
+| recusada pelo admin | 0 | 0 | 0 | 0 | 4 |
+| reaberta de novo | 0 | 0 | 0 | 0 | 5 |
+| apagada pela autora | 0 | 0 | 0 | 0 | 6 |
+
+As seis linhas que o admin lê estão todas sem `establishment_id`: cinco como `system`
+(três aberturas, "O salão desfez a falta e a avaliação voltou ao ar" e "A autora apagou a
+avaliação") e uma como `platform_admin` (a recusa). Um pedido do salão feito em seguida pela
+gerente é gravado como antes (`manager`, com o `establishment_id` do salão, só o motivo e o
+id da avaliação), e a dona o vê como antes.
+
+Pelas funções, a entrada também continua invisível para o salão (`list_salon_reviews`,
+`request_review_analysis`) e para a cliente, como já estava provado na revisão anterior e
+coberto pelos testes do 157. O que o salão ainda vê no próprio histórico é a troca de
+situação da avaliação (`review.status_changed` para `cancelled_no_show`), que é ação dele
+mesmo e não mostra a entrada.
+
+### Testes
+
+- Na cabeça `5ed5895`: `npx supabase test db` com 62 arquivos e 2.270 testes, todos passam.
+  `db lint --schema public,private --fail-on error` sem erro.
+- O 157 novo contra o banco do `0770857` falha em 3 dos 8 testes novos: 60 (a dona não lê
+  nenhuma linha), 64 (o admin lê todas, sem salão) e 66 (texto do fechamento). Os outros 5
+  (gerente, profissional, outro salão, três entradas abertas, pedidos do salão como antes)
+  já passavam antes e ficam como guarda, o que é esperado.
+- Documentos (`5ed5895`): `spec.md`, `data-model.md`, `contracts/rpc-salao-e-admin.md` e
+  `contracts/policies.md` agora descrevem as três regras como o banco faz: resposta fora do
+  ar com a conta, `reply.public`/`not_public_reason`, `source`, `report_already_decided`,
+  `requested_by` nulo, o índice novo e o histórico da entrada só para o admin. Resolve o
+  achado 2.
+
+### O que não foi verificado
+
+- Não rodei de novo a concorrência nem os fusos forçados nesta reconferência. O diff não toca
+  trava, horário nem transição, e na rodada anterior tudo passou.
+- A pilha subiu com as imagens já baixadas na sessão (o Docker Hub recusou novos downloads
+  com 429). As versões são as mesmas da rodada anterior.
+- Nada foi feito na nuvem.
