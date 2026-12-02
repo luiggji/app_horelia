@@ -171,15 +171,18 @@ conferido: o `e2e.yml`, que nunca rodou, e nada em aparelho de verdade.
 
 ## 5a. Frentes em andamento
 
+Encerradas e arquivadas em 01 e 02/12/2026: F1 a F20 (o que cada uma deixou está nas linhas da seção 5 e no parágrafo abaixo da tabela). Faltam, sem frente aberta: o app e o Negócios da 007 (T062 a T100), que esperam o dono aprovar as pranchas; a segunda rodada do app da 006, que espera o projeto no Firebase.
+
 Ao abrir uma frente, ponha uma linha aqui (frente, sessão, escopo, ordem de integração) e
 tire no mesmo commit em que ela entrar na `main`. Abertas em 01/12/2026, cada uma numa
 sessão da nuvem. As frentes F12 a F15 partem do ramo `base/006-impl` (a `main` no `0412ed7` mais as tarefas da 006, `b297892`); ordem de integração: ADRs (F15), funções (F13), app (F14), resto dos documentos (F15); o banco (F12) por último, com a revisão e o ok do dono:
 
 | Frente | Ramo | Escopo | Sessão |
 |---|---|---|---|
-| F6 | `ci/e2e-first-green` | teste de ponta a ponta: **5 disparos gastos, nenhum verde; commits integrados em 02/12/2026** (disco e memória da máquina do GitHub resolvidos, logcat no log, localizadores de alerta). Passam 7 de 16 roteiros (E1, E2, E3, E6, E7, E8, E11). Falham por causa do teste: E20/E21 (fotos do seed não abrem como imagem), E22 (roteiros disputam o mesmo horário), E4 (trava depois de reiniciar o app; falta tempo limite por roteiro). Possíveis defeitos do app, por confirmar: E10 (sessão de conta apagada por fora não é percebida), E23 (erro ao agendar sem internet não aparece), E24/E25 (Negócios na web: "Horário marcado!" não aparece), E5 (favorito depois de entrar; entra na spec 007). Cada rodada custa 60 a 75 minutos do GitHub: **não disparar às cegas**; a próxima frente corrige e investiga lendo o código e só então gasta uma rodada | encerrada |
-| F12 | `feat/006-db-push`, `fix/db-night-tests` | spec 006, banco: **na nuvem desde 02/12/2026** (CI do `6230276`, etapa `migrations` com as 4 migrations `20261201120000` a `120300` aplicadas), com o "pode enviar" do dono e a revisão independente. Essas quatro agora são imutáveis. O primeiro push (`8d506cf`) não aplicou porque três testes da spec 005 dependiam da hora (falhavam entre 21h e 8h de Brasília); os testes estavam errados, as funções certas, correção só em `supabase/tests`. A sessão pode ser arquivada | encerrada |
-| F14 | `feat/006-cliente-push` | spec 006, app da cliente: **primeira rodada integrada** em 01/12/2026 (16 commits; cliente 2.316 testes aqui). Feitas: T034 a T036, T038, T042, T043, T045, T046, T049 a T056. Parciais: T039, T041, T047, T048. Esperam o teste no aparelho (T001 a T003): T037, T040, T044 e o resto das parciais. Esperam o banco na nuvem ou local: T057 a T059. O Kotlin e o manifesto não foram compilados pela frente: o primeiro CI é quem compila. Abrir frente nova para a segunda rodada quando o teste no aparelho e o banco estiverem prontos; ela também tira a linha "Novidades e ofertas" da CLI-63 e aplica a escolha do dono sobre a preposição no texto | encerrada |
+| F21 | `feat/007-db-reviews` | spec 007, banco (T009 a T056): 8 migrations `20261202120000` a `120700`, pgTAP, respostas de exemplo. **Não entra na `main`** antes da revisão de segurança independente e do "pode enviar" do dono | `session_0184huJQz3Yt4EZpY43EnnZV` |
+| F22 | `feat/007-functions-reviews` | funções: primeiro commit é a T032 da 006 (teste de contrato com a resposta de exemplo; integrar logo); depois T057 a T061 da 007, que ficam no ramo até o banco da 007 estar na nuvem | `session_0184huJPmNH9p8YqAr5WjA63` |
+| F23 | `feat/007-docs-and-catalog-tool` | spec 007: ADR-0035 primeiro (integrar logo), documentos T104 a T108, ferramenta do admin T101 e T102 (fica no ramo até o banco da 007 na nuvem) e o commit final da T109 (por último) | `session_0184huJP1Pc55UWW1nwodGEf` |
+| F24 | `fix/e2e-scenarios` | teste de ponta a ponta: tempo limite por roteiro, fotos, isolamento dos roteiros e veredito (app ou roteiro) para E4, E10, E23, E24 e E25, **sem disparar rodada**; ao fim, o orquestrador decide gastar uma | `session_0184huJSdDxxBQRciyE14c9o` |
 
 Entraram na `main` em 01/12/2026: F2 (arquitetura, T143), F4 (rascunho da spec 007,
 `specs/007-favoritos-e-avaliacoes/spec.md`, com 8 escolhas para o dono no fim) e F5 (no
