@@ -13,6 +13,10 @@
 --    (Q5: a deactivated record keeps its appointments). Activated again, the
 --    record receives blocks again.
 --
+--    The same for a salon being closed: the INSERT locks the salon row
+--    (FOR SHARE) and is refused with establishment_closed once the closing
+--    commits; a closing sent during a block waits and then releases it.
+--
 -- 2. When the release runs (salon closed, record deactivated), what has
 --    already started is cut at the present instead of being taken out whole:
 --    a time off gets ends_at = now() (and all_day = false, since it no longer
@@ -52,6 +56,17 @@ begin
 
   -- A deactivated record takes no new block nor time off (its appointments
   -- keep their rules).
+  -- A closed salon takes no new block nor time off. guard_establishment_open
+  -- reads the status without a lock; FOR SHARE here waits for a closing
+  -- being committed (and is then refused), and makes a closing wait for this
+  -- block, which it then releases: never an active block ahead in a closed
+  -- salon. The salon first, then the record (the order every road takes).
+  if tg_op = 'INSERT' and new.kind in ('block', 'time_off') and not exists (
+    select 1 from public.establishments e where e.id = new.establishment_id and e.status <> 'closed' for share
+  ) then
+    raise exception 'establishment_closed';
+  end if;
+
   -- FOR SHARE waits for a deactivation being committed (and is then
   -- refused), and makes a deactivation wait for this block, which it then
   -- releases: never an active block on an inactive record.

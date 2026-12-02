@@ -11,9 +11,12 @@ select tests.create_user('dona-b-' || :'run' || '@corrida.test', 'Dona B', pg_te
 select tests.create_user('ana-' || :'run' || '@corrida.test', 'Ana Paula', pg_temp.r('ana'));
 select tests.create_agenda_salon(pg_temp.r('owner:a'), pg_temp.r('salon:a'), 'Corrida A ' || :'run');
 select tests.create_agenda_salon(pg_temp.r('owner:b'), pg_temp.r('salon:b'), 'Corrida B ' || :'run');
+-- Salon C, only for the closings of scenario 11.
+select tests.create_user('dona-c-' || :'run' || '@corrida.test', 'Dona C', pg_temp.r('owner:c'));
+select tests.create_agenda_salon(pg_temp.r('owner:c'), pg_temp.r('salon:c'), 'Corrida C ' || :'run');
 -- Open on every holiday, so the days of the scenarios never close.
 insert into public.establishment_holiday_openings (establishment_id, holiday_id)
-select e.id, h.id from public.holidays h cross join (values (pg_temp.r('salon:a')), (pg_temp.r('salon:b'))) as e (id);
+select e.id, h.id from public.holidays h cross join (values (pg_temp.r('salon:a')), (pg_temp.r('salon:b')), (pg_temp.r('salon:c'))) as e (id);
 select tests.link_staff_login(tests.ref(pg_temp.r('salon:a'), 'ana'), pg_temp.r('ana'));
 select tests.link_staff_login(tests.ref(pg_temp.r('salon:b'), 'ana'), pg_temp.r('ana'));
 -- Short names the scenarios use: escova:a, ana:a...
