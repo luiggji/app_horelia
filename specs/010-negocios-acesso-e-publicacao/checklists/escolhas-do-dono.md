@@ -6,6 +6,9 @@ organiza a agenda de todas), a **Carla** (manicure, vai usar o Negócios) e a **
 (cabeleireira, não quer usar o Negócios). A spec já está escrita com a minha recomendação em
 cada uma; basta dizer "como recomendado" ou trocar a letra de alguma. São 8.
 
+**Respondido pelo dono em 02/12/2026: as oito escolhas na opção A** ("008, 009 e 010 como
+recomendado"). A spec já está escrita com essas respostas.
+
 ---
 
 ## Escolha 1. Como um salão do beta nasce no Negócios

@@ -116,7 +116,7 @@ registrando cada passo.
 **Acceptance Scenarios**:
 
 1. **Dado** que a Horélia criou o rascunho do Studio Bela Flor com o e-mail da Marta como dona
-   (a confirmar com o dono: escolha 1), **Quando** o convite é criado, **Então** a Marta recebe
+   (decidido pelo dono em 02/12/2026: escolha 1, opção A), **Quando** o convite é criado, **Então** a Marta recebe
    um e-mail da Horélia com o nome do salão, quem convidou ("Horélia"), a validade e um botão
    para abrir o Negócios, sem nenhum dado de cliente.
 2. **Dado** o e-mail do convite, **Quando** a Marta abre o botão num navegador sem sessão,
@@ -288,8 +288,7 @@ verificação, é recusado.
 
 **Acceptance Scenarios**:
 
-1. **Dado** a Marta (dona) ou a Júlia (gerência e recepção) sem segundo fator (a confirmar com
-   o dono: escolha 3), **Quando** tentam abrir o salão, **Então** o Negócios pede que criem o
+1. **Dado** a Marta (dona) ou a Júlia (gerência e recepção) sem segundo fator (decidido pelo dono em 02/12/2026: escolha 3, opção A), **Quando** tentam abrir o salão, **Então** o Negócios pede que criem o
    segundo fator com um app autenticador no celular (o código de 6 números que muda a cada 30
    segundos) e mostra uma vez os códigos de recuperação, para guardar.
 2. **Dado** a Marta com segundo fator, **Quando** entra num navegador novo, **Então** depois
@@ -302,7 +301,7 @@ verificação, é recusado.
    sem nenhum código, ela pede ajuda à Horélia, que confere a identidade e zera o segundo
    fator, com registro no histórico e aviso por e-mail à Marta.
 5. **Dado** o computador da recepção, **Quando** a Júlia entra marcando "Este é o computador do
-   salão" (a confirmar com o dono: escolha 4), **Então** a sessão termina ao fechar o
+   salão" (decidido pelo dono em 02/12/2026: escolha 4, opção A), **Então** a sessão termina ao fechar o
    navegador e depois de 8 horas, e nada do salão fica guardado no navegador depois de sair.
 6. **Dado** a Júlia num computador do salão, **Quando** a Marta vai usar o mesmo computador,
    **Então** "Trocar de pessoa" encerra a sessão da Júlia e abre a entrada, sem misturar
@@ -334,7 +333,7 @@ profissional não veem o resumo.
 
 **Acceptance Scenarios**:
 
-1. **Dado** o Studio Bela Flor aprovado em 01/12 (a confirmar com o dono: escolha 5), **Quando**
+1. **Dado** o Studio Bela Flor aprovado em 01/12 (decidido pelo dono em 02/12/2026: escolha 5, opção A), **Quando**
    a Marta abre o resumo em 11/12, **Então** vê "Teste grátis: faltam 20 dias (até 31/12)" e
    que nenhum cartão foi pedido.
 2. **Dado** que a Horélia ativou o plano Flor à mão, **Quando** a Marta abre o resumo, **Então**
@@ -345,8 +344,7 @@ profissional não veem o resumo.
    Horélia recebe o mesmo aviso.
 4. **Dado** o teste acabado sem plano ativado, **Quando** a Marta abre o Negócios, **Então** o
    salão segue funcionando normalmente, ela vê "O seu teste acabou. A Horélia vai falar com
-   você para ativar o plano." e as clientes não percebem nada (a confirmar com o dono:
-   escolha 5).
+   você para ativar o plano." e as clientes não percebem nada (decidido pelo dono em 02/12/2026: escolha 5, opção A).
 5. **Dado** dezembro, **Quando** a Marta escolhe o mês, **Então** vê os números do mês no fuso
    do salão, a taxa de faltas sobre os atendimentos que terminaram (concluídos e faltas) e,
    sem nenhum atendimento terminado, "ainda sem atendimentos neste mês" no lugar da taxa.
@@ -387,7 +385,7 @@ em andamento se perde.
 5. **Dado** o painel instalado, **Quando** a Marta o abre pela tela inicial, **Então** ele abre
    em tela própria, com o nome "Horélia Negócios" e o ícone da Horélia, sem a barra do
    navegador, e cai na última tela que ela usava ou na agenda.
-6. **Dado** uma versão nova publicada com a agenda aberta (a confirmar com o dono: escolha 8),
+6. **Dado** uma versão nova publicada com a agenda aberta (decidido pelo dono em 02/12/2026: escolha 8, opção A),
    **Quando** o painel percebe a versão nova, **Então** mostra "Nova versão do Horélia Negócios ·
    Atualizar" sem recarregar sozinho; com algo em andamento (envio, texto digitado), nunca
    recarrega até terminar.
@@ -419,7 +417,7 @@ aberto em segundo plano; um agendamento com outra profissional não gera aviso p
    de entrar, **Então** vê um convite explicando os avisos ("Saiba na hora quando uma cliente
    marcar ou cancelar") com "Ligar" e "Agora não"; o pedido do navegador só aparece depois do
    "Ligar".
-2. **Dado** os avisos ligados (a confirmar com o dono: escolha 7), **Quando** uma cliente marca
+2. **Dado** os avisos ligados (decidido pelo dono em 02/12/2026: escolha 7, opção A), **Quando** uma cliente marca
    pelo app com a Carla, **Então** a Carla, a Marta e a Júlia recebem "Novo horário · terça
    10/12, 14:30 · Escova"; tocar no aviso abre o detalhe do horário no Negócios.
 3. **Dado** os avisos ligados, **Quando** uma cliente cancela, **Então** chega "Horário cancelado
@@ -593,7 +591,7 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
 
 - **FR-001**: No beta fechado, só a Horélia DEVE poder abrir um salão novo: ela cria o rascunho
   com o nome, o tipo e o e-mail da dona, e o sistema manda o convite de dona para esse e-mail
-  (a confirmar com o dono: escolha 1). Uma pessoa sem esse convite que entra no Negócios vê
+  (decidido pelo dono em 02/12/2026: escolha 1, opção A). Uma pessoa sem esse convite que entra no Negócios vê
   que o beta é por convite e o contato da Horélia.
 - **FR-002**: O convite de dona DEVE valer 7 dias, ser de uso único, só aceito por quem entra
   com aquele e-mail, e poder ser cancelado e mandado de novo pela Horélia. Ao aceitar, a pessoa
@@ -652,8 +650,7 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
 - **FR-015**: O convite de profissional DEVE poder apontar para um cadastro de profissional já
   existente (spec 004, FR-016), para ligar a agenda dele à conta da pessoa sem duplicar; uma
   conta liga a no máximo um cadastro por salão.
-- **FR-016**: Os papéis DEVEM ser os três de hoje, com "gerência e recepção" num papel só (a
-  confirmar com o dono: escolha 2). O que cada um vê no Negócios:
+- **FR-016**: Os papéis DEVEM ser os três de hoje, com "gerência e recepção" num papel só (decidido pelo dono em 02/12/2026: escolha 2, opção A). O que cada um vê no Negócios:
 
   | O quê | Profissional | Gerência e recepção | Dona |
   |---|---|---|---|
@@ -723,7 +720,7 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
 **Segurança do painel** (US-104)
 
 - **FR-023**: Quem é dona ou gerência e recepção em um salão DEVE ter segundo fator para abrir
-  aquele salão (a confirmar com o dono: escolha 3); o banco DEVE recusar as leituras e ações do
+  aquele salão (decidido pelo dono em 02/12/2026: escolha 3, opção A); o banco DEVE recusar as leituras e ações do
   salão de uma sessão sem o segundo passo feito, e não só a tela.
 - **FR-024**: O segundo fator DEVE ser um código de app autenticador no celular, com 10 códigos
   de recuperação de uso único, mostrados uma vez. A profissional DEVE poder ligar o segundo
@@ -737,8 +734,7 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
 - **FR-027**: As ações de admin (aprovar, devolver, suspender, ativar plano, importar, zerar
   segundo fator) DEVEM exigir o segundo fator do admin, também na ferramenta de linha de
   comando.
-- **FR-028**: Na entrada, a pessoa DEVE poder marcar "Este é o computador do salão" (a confirmar
-  com o dono: escolha 4). Nessa sessão: ela termina ao fechar o navegador e em até 8 horas; ao
+- **FR-028**: Na entrada, a pessoa DEVE poder marcar "Este é o computador do salão" (decidido pelo dono em 02/12/2026: escolha 4, opção A). Nessa sessão: ela termina ao fechar o navegador e em até 8 horas; ao
   sair, nada da sessão ou do salão fica guardado no navegador; e "Trocar de pessoa" fica à mão
   no topo.
 - **FR-029**: A pessoa DEVE poder "Sair de todos os lugares", o que termina todas as sessões
@@ -751,7 +747,7 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
 **Resumo do salão** (US-105)
 
 - **FR-031**: O teste grátis de 30 dias DEVE começar no dia em que a Horélia aprova o salão e
-  acabar 30 dias depois, no fuso do salão (a confirmar com o dono: escolha 5); a data de início
+  acabar 30 dias depois, no fuso do salão (decidido pelo dono em 02/12/2026: escolha 5, opção A); a data de início
   e de fim DEVE ficar guardada no salão e no histórico, e a Horélia DEVE poder estender o teste
   à mão, com motivo.
 - **FR-032**: A dona DEVE ver no resumo: o plano (ou "teste grátis") com os dias que faltam e a
@@ -760,7 +756,7 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
 - **FR-033**: Com 7 dias ou menos de teste, a dona DEVE ver um aviso discreto no Negócios, e a
   Horélia DEVE ser avisada por e-mail. Com o teste acabado sem plano ativado, o salão DEVE
   continuar funcionando para a equipe e para as clientes, com o aviso para a dona, até a
-  Horélia ativar o plano (a confirmar com o dono: escolha 5).
+  Horélia ativar o plano (decidido pelo dono em 02/12/2026: escolha 5, opção A).
 - **FR-034**: A dona DEVE ver os números de comparecimento de um mês escolhido, no fuso do salão:
   agendados, concluídos, faltas, cancelados pela cliente (e quantos em cima da hora),
   cancelados pelo salão, taxa de faltas (faltas sobre concluídos e faltas) e taxa de
@@ -784,8 +780,7 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
   o nome "Horélia Negócios" e o ícone da Horélia. A sugestão de instalar DEVE aparecer uma vez,
   com "Agora não", e no iPhone com o passo a passo.
 - **FR-040**: Quando sai uma versão nova com a página aberta, o painel DEVE mostrar "Nova versão
-  · Atualizar" e NÃO DEVE recarregar sozinho com algo em andamento ou digitado (a confirmar com
-  o dono: escolha 8). Se a versão aberta não funcionar mais com o servidor, o painel DEVE
+  · Atualizar" e NÃO DEVE recarregar sozinho com algo em andamento ou digitado (decidido pelo dono em 02/12/2026: escolha 8, opção A). Se a versão aberta não funcionar mais com o servidor, o painel DEVE
   atualizar antes da próxima ação, explicando e sem perder o que foi digitado.
 - **FR-041**: Sem internet, o painel DEVE dizer que está sem internet, com "Tentar de novo", e
   NÃO DEVE mostrar uma agenda guardada como se fosse a de agora.
@@ -797,7 +792,7 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
   pedido, o Negócios DEVE explicar como reativar e NÃO DEVE pedir de novo sozinho.
 - **FR-043**: Os avisos DEVEM sair para um novo agendamento e um cancelamento feitos pela
   cliente: a profissional recebe os dos horários dela; a dona e a gerência e recepção recebem os
-  do salão todo (a confirmar com o dono: escolha 7). O que o próprio salão faz não avisa quem
+  do salão todo (decidido pelo dono em 02/12/2026: escolha 7, opção A). O que o próprio salão faz não avisa quem
   fez.
 - **FR-044**: O aviso DEVE trazer o tipo (novo ou cancelado), o dia, a hora e o serviço, e NÃO
   DEVE trazer o nome, o telefone nem o recado da cliente.
@@ -822,7 +817,7 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
 
 - **FR-049**: O e-mail de quem foi convidada e não entrou DEVE ser apagado 30 dias depois de o
   convite vencer, ser cancelado ou recusado; o histórico DEVE guardar só o e-mail com parte
-  escondida (a confirmar com o dono: escolha 6).
+  escondida (decidido pelo dono em 02/12/2026: escolha 6, opção A).
 - **FR-050**: A exclusão da conta (spec 003, `CLAUDE.md` 7.12) DEVE, para os dados novos desta
   spec: apagar o segundo fator e os códigos de recuperação; apagar os registros de avisos no
   navegador; manter o aceite dos termos do estabelecimento ligado só ao perfil anônimo (prova
