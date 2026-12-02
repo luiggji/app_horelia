@@ -289,6 +289,7 @@ Uma frente por linha, sem arquivos em comum:
 
 ## 7. Receitas e armadilhas
 
+- **Commit a mais de uma frente já integrada** (02/12/2026): traga pelo hash exato (`git cherry-pick <hash>`), não por uma faixa. A ordem do `git log` engana, a faixa pode repetir um commit já trazido, e o cherry-pick para no meio com a sequência aberta; confira com `git status` antes de qualquer commit.
 - **Cópia de segurança sem gastar CI** (02/12/2026): commits que esperam um envio ficam só nesta máquina, que é temporária. `git push origin HEAD:refs/heads/wip/orchestrator-main` guarda tudo num ramo à parte; ramo que não é a `main` não dispara o `main.yml`. Depois que a `main` receber os commits, o ramo pode ser apagado pelo dono.
 - **Rodar os testes do roteiro do CI** (`cd tools/ci && python3 -m unittest discover -p "*test*.py"`) cria `__pycache__`; a pasta está no `.gitignore` desde 02/12/2026.
 
