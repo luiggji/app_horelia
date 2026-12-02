@@ -10,17 +10,36 @@
 #      E2E_CROSS=solo in config/e2e.json each side runs alone (research R24,
 #      plan B), still side by side.
 #
+# One scenario that hangs cannot take the run: a watchdog gives each one
+# E2E_SCENARIO_MINUTES (8 by default) from the moment Patrol starts it. When
+# it runs out, the log says "e2e: TIMEOUT in <scenario>", the run stops, and
+# the scenarios that had not started run again (one more build). The build
+# before the first scenario gets E2E_BUILD_MINUTES (20).
+#
 # Every suite runs even when one before failed; the exit code says whether
-# all passed. Run from the repository root: bash tools/e2e/run.sh
+# all passed. Run from the repository root:
+#
+#   bash tools/e2e/run.sh                      # everything, as the CI
+#   bash tools/e2e/run.sh e4_saved_session     # only the files that match
+#
+# (a filter runs only Patrol scenarios whose file name contains it, and
+# skips E24 and E25 unless it matches e24_e25.)
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 LOGS="${E2E_LOGS:-$ROOT/build/e2e}"
+SCENARIO_SECONDS=$((${E2E_SCENARIO_MINUTES:-8} * 60))
+BUILD_SECONDS=$((${E2E_BUILD_MINUTES:-20} * 60))
+APP_ID="br.com.horelia.cliente.dev"
 mkdir -p "$LOGS"
 status=0
 
 cd "$ROOT/apps/cliente"
-suite="$(find integration_test -name '*_test.dart' ! -name 'e24_e25_cross_test.dart' | sort | paste -sd, -)"
+filter=""
+if [ "${1:-}" != "--build" ]; then filter="${1:-}"; fi
+all="$(find integration_test -name '*_test.dart' ! -name 'e24_e25_cross_test.dart' | sort)"
+if [ -n "$filter" ]; then all="$(grep -- "$filter" <<<"$all" || true)"; fi
+suite="$(paste -sd, - <<<"$all")"
 
 # `run.sh --build`: only build the app and the test bundle of the suite
 # below, before the emulator boots (e2e.yml), so `patrol test` then finds
@@ -30,38 +49,121 @@ if [ "${1:-}" = "--build" ]; then
   exec patrol build android --flavor dev --dart-define-from-file=config/e2e.json --target "$suite"
 fi
 
+# The name Patrol prints for a test file ("🧪 agenda.e20_book_test E20: …").
+patrol_name() {
+  local path="${1#integration_test/}"
+  path="${path%.dart}"
+  echo "${path//\//.}"
+}
+
+# Stops a Patrol run and what it left on the emulator.
+stop_patrol() {
+  kill -TERM -- "-$1" 2>/dev/null || true
+  sleep 5
+  kill -KILL -- "-$1" 2>/dev/null || true
+  adb shell am force-stop "$APP_ID" >/dev/null 2>&1 || true
+  adb shell am force-stop "$APP_ID.test" >/dev/null 2>&1 || true
+  adb shell am force-stop androidx.test.orchestrator >/dev/null 2>&1 || true
+}
+
+# Runs `patrol test` on the comma list $1 under the watchdog, appending the
+# output to $2. Returns 0 when Patrol passed, 1 when it failed, 2 when a
+# scenario ran out of time (its file is then in $LOGS/timed_out).
+watch_patrol() {
+  local targets="$1" out="$2" started=0 seen=0 count last pid code
+  : >"$LOGS/attempt.log"
+  setsid patrol test --flavor dev --dart-define-from-file=config/e2e.json \
+    --target "$targets" >"$LOGS/attempt.log" 2>&1 &
+  pid=$!
+  tail -n +1 -f "$LOGS/attempt.log" --pid="$pid" &
+  started=$(date +%s)
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 10
+    count=$(grep -c '^🧪 ' "$LOGS/attempt.log" || true)
+    if [ "$count" != "$seen" ]; then
+      seen=$count
+      started=$(date +%s)
+    fi
+    local budget=$SCENARIO_SECONDS
+    if [ "$seen" = 0 ]; then budget=$BUILD_SECONDS; fi
+    if [ $(($(date +%s) - started)) -gt "$budget" ]; then
+      last="$(grep '^🧪 ' "$LOGS/attempt.log" | tail -n 1 | cut -d' ' -f2-)"
+      echo "e2e: TIMEOUT in ${last:-the build} after $((budget / 60)) minutes; stopping Patrol"
+      echo "::error::e2e: TIMEOUT in ${last:-the build}"
+      stop_patrol "$pid"
+      wait "$pid" 2>/dev/null
+      cat "$LOGS/attempt.log" >>"$out"
+      echo "${last:-build}" >>"$LOGS/timed_out"
+      return 2
+    fi
+  done
+  wait "$pid"
+  code=$?
+  cat "$LOGS/attempt.log" >>"$out"
+  [ "$code" = 0 ] && return 0
+  return 1
+}
+
 # The whole logcat of the run goes to the artifact; the errors of the app
 # (Flutter and the Dart side) are printed at the end, so a failure that the
 # screen alone does not explain can be read in the job log.
 adb logcat -c 2>/dev/null || true
 adb logcat -v time >"$LOGS/logcat.txt" 2>&1 &
 logcat=$!
+: >"$LOGS/timed_out"
+: >"$LOGS/patrol.log"
 
-echo "e2e: Patrol suite: $suite"
-patrol test --flavor dev --dart-define-from-file=config/e2e.json --target "$suite" || status=1
-
-echo "e2e: E24 and E25 (Chrome and the emulator)"
-chromedriver="${CHROMEWEBDRIVER:+$CHROMEWEBDRIVER/}chromedriver"
-"$chromedriver" --port=4444 >"$LOGS/chromedriver.log" 2>&1 &
-driver=$!
-(
-  cd "$ROOT/apps/negocios" &&
-    flutter drive --no-pub \
-      --driver=test_driver/integration_test.dart \
-      --target=integration_test/e24_e25_agenda_live_test.dart \
-      -d web-server --browser-name=chrome \
-      --dart-define-from-file=config/e2e.json
-) >"$LOGS/negocios-web.log" 2>&1 &
-web=$!
-patrol test --flavor dev --dart-define-from-file=config/e2e.json \
-  --target integration_test/agenda/e24_e25_cross_test.dart || status=1
-if ! wait "$web"; then
+# The suite, again without what already ran each time a scenario hangs.
+remaining="$suite"
+while [ -n "$remaining" ]; do
+  echo "e2e: Patrol suite: $remaining"
+  watch_patrol "$remaining" "$LOGS/patrol.log"
+  result=$?
+  [ "$result" = 0 ] && break
   status=1
+  [ "$result" = 1 ] && break
+  next=""
+  for file in ${remaining//,/ }; do
+    if ! grep -q "^🧪 $(patrol_name "$file") " "$LOGS/attempt.log"; then
+      next="${next:+$next,}$file"
+    fi
+  done
+  if [ "$next" = "$remaining" ]; then break; fi
+  remaining="$next"
+done
+
+if [ -z "$filter" ] || grep -q -- "$filter" <<<"e24_e25"; then
+  echo "e2e: E24 and E25 (Chrome and the emulator)"
+  chromedriver="${CHROMEWEBDRIVER:+$CHROMEWEBDRIVER/}chromedriver"
+  "$chromedriver" --port=4444 >"$LOGS/chromedriver.log" 2>&1 &
+  driver=$!
+  # The web build takes a few minutes; the test itself waits at most 10
+  # minutes for each signal of the other side.
+  (
+    cd "$ROOT/apps/negocios" &&
+      timeout --kill-after=30s 30m flutter drive --no-pub \
+        --driver=test_driver/integration_test.dart \
+        --target=integration_test/e24_e25_agenda_live_test.dart \
+        -d web-server --browser-name=chrome \
+        --dart-define-from-file=config/e2e.json
+  ) >"$LOGS/negocios-web.log" 2>&1 &
+  web=$!
+  watch_patrol integration_test/agenda/e24_e25_cross_test.dart "$LOGS/patrol.log" || status=1
+  if ! wait "$web"; then
+    status=1
+  fi
+  echo "e2e: web side (last lines; the whole log is in the artifact):"
+  tail -n 60 "$LOGS/negocios-web.log"
+  kill "$driver" 2>/dev/null || true
 fi
-echo "e2e: web side (last lines; the whole log is in the artifact):"
-tail -n 40 "$LOGS/negocios-web.log"
-kill "$driver" 2>/dev/null || true
 kill "$logcat" 2>/dev/null || true
+
+if [ -s "$LOGS/timed_out" ]; then
+  echo "e2e: scenarios that ran out of time:"
+  sed 's/^/  - /' "$LOGS/timed_out"
+fi
+echo "e2e: summary of the Patrol runs:"
+grep -E '^(✅|❌|⏩) ' "$LOGS/patrol.log" || true
 
 echo "e2e: errors in the logcat of the app (last 200; the whole logcat is in the artifact):"
 grep -E ' [EW]/flutter|AppFailure|Exception|PostgrestException|AuthException' "$LOGS/logcat.txt" |
