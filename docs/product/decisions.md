@@ -349,6 +349,10 @@ banco da 007):
 Decisão técnica do orquestrador (02/12/2026): se o cadastro for reativado, as folgas e os
 bloqueios que foram liberados não voltam sozinhos.
 
+Reconferência do banco da spec 007 (02/12/2026): a entrada do sistema "falta marcada depois
+da avaliação" aparecia para a dona do salão no registro de auditoria. Como o dono decidiu que
+o salão nunca vê essa entrada, a correção entra antes do envio, sem nova pergunta.
+
 Decisões técnicas do orquestrador depois da revisão independente (02/12/2026):
 
 - a folga ou o bloqueio que já começou é cortado no momento da liberação, em vez de ser
