@@ -5,6 +5,7 @@ import 'package:horelia_cliente/features/appointments/data/models/appointment_dt
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/upcoming_appointments.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointment_changes.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/booking/data/mappers/agenda_failure_mapper.dart';
 import 'package:horelia_cliente/features/booking/data/mappers/availability_mapper.dart';
@@ -29,7 +30,8 @@ typedef TopicSignals = Stream<void> Function(String topic);
 ///
 /// A refusal of the server (an account deleted elsewhere) ends the session
 /// in `guardSupabase` itself (`AccountRefusals`, spec 003, FR-024).
-class SupabaseAppointmentsRepository implements AppointmentsRepository {
+class SupabaseAppointmentsRepository
+    implements AppointmentsRepository, AppointmentChanges {
   SupabaseAppointmentsRepository(
     this._agenda, {
     required this._signals,
@@ -54,6 +56,11 @@ class SupabaseAppointmentsRepository implements AppointmentsRepository {
 
   /// Releases the signals of what this repository changed.
   Future<void> dispose() => _changes.close();
+
+  @override
+  void appointmentChanged(String appointmentId) {
+    if (!_changes.isClosed) _changes.add(null);
+  }
 
   @override
   Stream<void> watchChanges() {

@@ -1,3 +1,4 @@
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointment_changes.dart';
 import 'package:horelia_cliente/features/reviews/data/mappers/review_mapper.dart';
 import 'package:horelia_cliente/features/reviews/data/models/review_models.dart';
 import 'package:horelia_cliente/features/reviews/data/services/reviews_service.dart';
@@ -16,10 +17,18 @@ import 'package:horelia_data/horelia_data.dart';
 /// refusals of the functions come as failures through `guardSupabase`:
 /// `not_found` as `NotFoundFailure`, every rule as `ConflictFailure(code)`.
 class SupabaseReviewsRepository implements ReviewsRepository {
-  SupabaseReviewsRepository({required this._service, required this._mapper});
+  SupabaseReviewsRepository({
+    required this._service,
+    required this._mapper,
+    this._appointments,
+  });
 
   final ReviewsService _service;
   final ReviewMapper _mapper;
+
+  /// Told after a review is sent or deleted: no live signal comes for it,
+  /// and "Anteriores" and the detail must show it at once (rule 17).
+  final AppointmentChanges? _appointments;
 
   /// How many reviews of a place a page brings.
   static const int pageSize = 20;
@@ -89,7 +98,7 @@ class SupabaseReviewsRepository implements ReviewsRepository {
         'byte_size': uploaded.byteSize,
       });
     }
-    return await guardSupabase(() async {
+    final result = await guardSupabase(() async {
       final answer = await _service.submit(
         appointmentId: draft.appointmentId,
         rating: draft.rating,
@@ -107,14 +116,22 @@ class SupabaseReviewsRepository implements ReviewsRepository {
         _zones[draft.appointmentId] ?? EstablishmentTimeZone.saoPaulo,
       );
     });
+    if (result case Success(:final value)) {
+      _appointments?.appointmentChanged(value.appointmentId);
+    }
+    return result;
   }
 
   @override
   Future<Result<void>> delete(String reviewId) async {
     if (_service.accountId == null) return _guest;
-    return await guardSupabase(() async {
-      DeletedReviewDto.read(await _service.delete(reviewId));
-    });
+    final result = await guardSupabase(
+      () async => DeletedReviewDto.read(await _service.delete(reviewId)),
+    );
+    if (result case Success(:final value)) {
+      _appointments?.appointmentChanged(value.appointmentId);
+    }
+    return result.map((_) {});
   }
 
   @override
