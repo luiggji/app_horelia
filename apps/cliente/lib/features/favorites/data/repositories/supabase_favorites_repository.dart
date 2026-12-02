@@ -16,7 +16,8 @@ import 'package:horelia_data/horelia_data.dart';
 ///
 /// Taps on the same place within [window] of each other go as one call,
 /// with the last choice. The change goes out on [changes] at once; when the
-/// call fails, the state before the first of those taps goes out too and
+/// call fails, the last state the database confirmed (before the first of
+/// those taps, or the answer of an earlier call of them) goes out too and
 /// every one of them gets the failure (FR-003). Calls of one place never
 /// overlap: a tap that comes while one is on its way waits for it, so the
 /// last tap always wins, whatever the order the answers come in.
@@ -77,6 +78,8 @@ class SupabaseFavoritesRepository implements FavoritesRepository {
       );
     });
     pending.sending = false;
+    // What the database confirmed is what a later failure goes back to.
+    if (result case Success(:final value)) pending.before = value;
     // A tap came meanwhile: its own timer sends it, or this sends it now.
     if (pending.timer != null) return;
     if (result is Success<bool> && pending.choice != sent) {
@@ -146,8 +149,9 @@ class SupabaseFavoritesRepository implements FavoritesRepository {
 class _Pending {
   _Pending({required this.before}) : choice = !before;
 
-  /// The state before the first of them, to go back to on failure.
-  final bool before;
+  /// What a failure goes back to: the state before the first of them, then
+  /// each answer the database gives while more of them are sent.
+  bool before;
 
   /// The last choice.
   bool choice;
