@@ -76,5 +76,17 @@ Future<Duration> waitFor(
     await $.pump(const Duration(milliseconds: 200));
     if (isShown(finder)) return watch.elapsed;
   }
-  throw TestFailure('Not shown within $timeout: $finder');
+  throw TestFailure(
+    'Not shown within $timeout: $finder; on screen: ${screenTexts()}',
+  );
 }
+
+/// Every text on screen now, in order, for the failure messages.
+List<String> screenTexts() => [
+  for (final element in find.byType(Text).evaluate())
+    switch (element.widget) {
+      Text(:final data?) => data,
+      Text(:final textSpan?) => textSpan.toPlainText(),
+      _ => '',
+    },
+];

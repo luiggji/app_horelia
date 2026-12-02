@@ -165,16 +165,6 @@ Future<bool> _gone(
   return true;
 }
 
-/// Every text on screen now, in order, for the failure messages.
-List<String> screenTexts() => [
-  for (final element in find.byType(Text).evaluate())
-    switch (element.widget) {
-      Text(:final data?) => data,
-      Text(:final textSpan?) => textSpan.toPlainText(),
-      _ => '',
-    },
-];
-
 /// The permission screens of a new account, each with "Agora não"
 /// (location would ask the phone; the agenda tests do not need it).
 ///
