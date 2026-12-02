@@ -641,10 +641,23 @@ $$;
 
 -- Upload by the client (insert policy): the name, an active account with the
 -- complete sign-up, a name no photo row ever used (nobody swaps a photo at
--- its address), and a brake against abuse, not a rule of the product: at most
--- 18 files of the account without a review in 24 hours (3 photos, 2
--- versions, 3 tries). Volatile, so it reads the uploads committed meanwhile;
--- the lock serializes the checks of one account.
+-- its address; finding 2), and a brake against abuse, not a rule of the
+-- product: at most 18 files of the account without a review in 24 hours (3
+-- photos, 2 versions, 3 tries). The profile is locked for share, so the
+-- deletion of the account and an upload go one after the other, and the
+-- per-account lock serializes the checks; both hold until the end of the
+-- transaction that writes the object (security review, findings 4 and 9).
+--
+-- What the database cannot close (security review, findings 4 and 5): the
+-- Storage API runs this check inside a savepoint it rolls back and writes
+-- the object afterwards, so the locks above end with the savepoint, and
+-- uploads in parallel through the API can pass the brake by the number in
+-- flight (20 of 25 in the review). The bucket keeps the type (image/jpeg
+-- only) and the size (5 MB); the content of the file is not read here: a
+-- file declared image/jpeg is served as image/jpeg. Left to the app (it
+-- encodes the JPEG itself) and, if abuse shows up, to the clean-up function
+-- (check the first bytes FF D8 FF) and the CDN (X-Content-Type-Options:
+-- nosniff).
 create function private.can_upload_review_media(p_object_name text, p_metadata jsonb default null)
 returns boolean
 language plpgsql
@@ -663,10 +676,10 @@ begin
   if coalesce(p_metadata ->> 'mimetype', 'image/jpeg') <> 'image/jpeg' then
     return false;
   end if;
-  if not exists (
-    select 1 from public.profiles p
-    where p.id = v_uid and p.deleted_at is null and p.full_name is not null and p.phone_e164 is not null
-  ) then
+  perform 1 from public.profiles p
+  where p.id = v_uid and p.deleted_at is null and p.full_name is not null and p.phone_e164 is not null
+  for share;
+  if not found then
     return false;
   end if;
   if private.review_media_name_taken(p_object_name) then
