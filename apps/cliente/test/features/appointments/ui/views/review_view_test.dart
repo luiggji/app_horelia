@@ -335,6 +335,35 @@ void main() {
       expect(find.byType(Divider), findsOneWidget);
     });
 
+    testWidgets('the form that opens again shows its own draft', (
+      tester,
+    ) async {
+      final states = StreamController<ReviewState>();
+      addTearDown(states.close);
+      whenListen(viewModel, states.stream, initialState: form(rating: 5));
+      await open(tester);
+      await tester.enterText(find.byType(TextField), 'O que ela tinha escrito');
+
+      // Sent, "already reviewed", deleted: the form again, empty.
+      states.add(ReviewState.reviewed(context: reviewed, review: myReview));
+      await tester.pumpAndSettle();
+      states.add(form());
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        isEmpty,
+      );
+
+      // While the form stays, what she types is kept.
+      await tester.enterText(find.byType(TextField), 'Novo');
+      states.add(form(rating: 4));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        'Novo',
+      );
+    });
+
     testWidgets('once sent, it closes', (tester) async {
       whenListen(
         viewModel,
