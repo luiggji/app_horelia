@@ -1,4 +1,5 @@
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_place_details.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
@@ -27,9 +28,6 @@ class DemoReviewsRepository implements ReviewsRepository {
 
   /// How many reviews of a place a page brings.
   static const int pageSize = 20;
-
-  /// How long after the visit it can be reviewed, in days (FR-010).
-  static const int windowDays = 30;
 
   _DemoReviews get _memory => _demo.memory(_DemoReviews.new);
 
@@ -80,15 +78,8 @@ class DemoReviewsRepository implements ReviewsRepository {
   }
 
   /// The end of the 30th day after the visit, in the zone of the place.
-  static ZonedDateTime deadlineOf(Appointment appointment) {
-    final start = appointment.start;
-    return ZonedDateTime.local(
-      start.zone,
-      start.year,
-      start.month,
-      start.day + windowDays + 1,
-    );
-  }
+  static ZonedDateTime deadlineOf(Appointment appointment) =>
+      DemoAppointments.reviewDeadline(appointment);
 
   /// Her review of [appointment]: the one she wrote here or, for the visits
   /// the demonstration brings already rated, one made from that rating.
@@ -200,7 +191,7 @@ class DemoReviewsRepository implements ReviewsRepository {
       ..reviews[appointment.id] = review
       ..byRequest[draft.requestId] = review
       ..deleted.remove(appointment.id);
-    _appointments.applyReview(appointment.id, rating: review.rating);
+    _appointments.applyReview(appointment.id, review: _summary(review));
     return Success(review);
   }
 
@@ -218,7 +209,7 @@ class DemoReviewsRepository implements ReviewsRepository {
         ..reviews.remove(appointment.id)
         ..deleted.add(appointment.id)
         ..byRequest.removeWhere((_, kept) => kept.id == reviewId);
-      _appointments.applyReview(appointment.id, rating: null);
+      _appointments.applyReview(appointment.id, review: null);
       return const Success(null);
     }
     return const Failure(NotFoundFailure());
@@ -307,6 +298,13 @@ class DemoReviewsRepository implements ReviewsRepository {
           Failure(:final failure) => Failure(failure),
         },
       );
+
+  static MyReviewSummary _summary(MyReview review) => MyReviewSummary(
+    id: review.id,
+    status: review.status,
+    rating: review.rating,
+    publishedAt: review.publishedAt,
+  );
 
   PublicReview _public(MyReview review) => PublicReview(
     id: review.id,

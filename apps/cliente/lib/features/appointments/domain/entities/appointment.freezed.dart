@@ -634,9 +634,13 @@ mixin _$Appointment {
  Money get total;/// How long before the start she is reminded: the same choice as in the
 /// notification preferences (CLI-62).
  ReminderLead get reminder;/// The place asked her to say whether she is coming.
- bool get attendanceRequested;/// The rating she gave to the place, from 1 to 5; null while she has not
-/// reviewed the visit.
- int? get rating;/// Whether she can still move it once after the notice is over. The
+ bool get attendanceRequested;/// The rating of her review on the profile of the place, from 1 to 5;
+/// null while there is none published (spec 007).
+ int? get rating;/// Whether she can review the visit now: done, within the 30 days and
+/// with no review. Decided by the back end (rule 17).
+ bool get canReview;/// Until when the visit can be reviewed, in the time zone of the place.
+ ZonedDateTime? get reviewDeadline;/// Her review of the visit, in whatever situation; null when none.
+ MyReviewSummary? get review;/// Whether she can still move it once after the notice is over. The
 /// back end turns it off when she does (decision of 23/11/2026: once
 /// per appointment).
  bool get lateRescheduleAvailable;/// Whether the place still takes bookings. A place that was suspended or
@@ -655,20 +659,20 @@ $AppointmentCopyWith<Appointment> get copyWith => _$AppointmentCopyWithImpl<Appo
 @override
 bool operator ==(Object other) {
   final _this = this as Appointment;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Appointment&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.place, _this.place) || other.place == _this.place)&&const DeepCollectionEquality().equals(other.services, _this.services)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.freeCancelUntil, _this.freeCancelUntil) || other.freeCancelUntil == _this.freeCancelUntil)&&(identical(other.cancelNoticeHours, _this.cancelNoticeHours) || other.cancelNoticeHours == _this.cancelNoticeHours)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.reminder, _this.reminder) || other.reminder == _this.reminder)&&(identical(other.attendanceRequested, _this.attendanceRequested) || other.attendanceRequested == _this.attendanceRequested)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.lateRescheduleAvailable, _this.lateRescheduleAvailable) || other.lateRescheduleAvailable == _this.lateRescheduleAvailable)&&(identical(other.placeAcceptsBookings, _this.placeAcceptsBookings) || other.placeAcceptsBookings == _this.placeAcceptsBookings)&&(identical(other.note, _this.note) || other.note == _this.note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Appointment&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.place, _this.place) || other.place == _this.place)&&const DeepCollectionEquality().equals(other.services, _this.services)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.freeCancelUntil, _this.freeCancelUntil) || other.freeCancelUntil == _this.freeCancelUntil)&&(identical(other.cancelNoticeHours, _this.cancelNoticeHours) || other.cancelNoticeHours == _this.cancelNoticeHours)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.reminder, _this.reminder) || other.reminder == _this.reminder)&&(identical(other.attendanceRequested, _this.attendanceRequested) || other.attendanceRequested == _this.attendanceRequested)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.canReview, _this.canReview) || other.canReview == _this.canReview)&&(identical(other.reviewDeadline, _this.reviewDeadline) || other.reviewDeadline == _this.reviewDeadline)&&(identical(other.review, _this.review) || other.review == _this.review)&&(identical(other.lateRescheduleAvailable, _this.lateRescheduleAvailable) || other.lateRescheduleAvailable == _this.lateRescheduleAvailable)&&(identical(other.placeAcceptsBookings, _this.placeAcceptsBookings) || other.placeAcceptsBookings == _this.placeAcceptsBookings)&&(identical(other.note, _this.note) || other.note == _this.note));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Appointment;
-  return Object.hash(runtimeType,_this.id,_this.place,const DeepCollectionEquality().hash(_this.services),_this.start,_this.end,_this.status,_this.freeCancelUntil,_this.cancelNoticeHours,_this.total,_this.reminder,_this.attendanceRequested,_this.rating,_this.lateRescheduleAvailable,_this.placeAcceptsBookings,_this.note);
+  return Object.hash(runtimeType,_this.id,_this.place,const DeepCollectionEquality().hash(_this.services),_this.start,_this.end,_this.status,_this.freeCancelUntil,_this.cancelNoticeHours,_this.total,_this.reminder,_this.attendanceRequested,_this.rating,_this.canReview,_this.reviewDeadline,_this.review,_this.lateRescheduleAvailable,_this.placeAcceptsBookings,_this.note);
 }
 
 @override
 String toString() {
   final _this = this as Appointment;
-  return 'Appointment(id: ${_this.id}, place: ${_this.place}, services: ${_this.services}, start: ${_this.start}, end: ${_this.end}, status: ${_this.status}, freeCancelUntil: ${_this.freeCancelUntil}, cancelNoticeHours: ${_this.cancelNoticeHours}, total: ${_this.total}, reminder: ${_this.reminder}, attendanceRequested: ${_this.attendanceRequested}, rating: ${_this.rating}, lateRescheduleAvailable: ${_this.lateRescheduleAvailable}, placeAcceptsBookings: ${_this.placeAcceptsBookings}, note: ${_this.note})';
+  return 'Appointment(id: ${_this.id}, place: ${_this.place}, services: ${_this.services}, start: ${_this.start}, end: ${_this.end}, status: ${_this.status}, freeCancelUntil: ${_this.freeCancelUntil}, cancelNoticeHours: ${_this.cancelNoticeHours}, total: ${_this.total}, reminder: ${_this.reminder}, attendanceRequested: ${_this.attendanceRequested}, rating: ${_this.rating}, canReview: ${_this.canReview}, reviewDeadline: ${_this.reviewDeadline}, review: ${_this.review}, lateRescheduleAvailable: ${_this.lateRescheduleAvailable}, placeAcceptsBookings: ${_this.placeAcceptsBookings}, note: ${_this.note})';
 }
 
 
@@ -679,11 +683,11 @@ abstract mixin class $AppointmentCopyWith<$Res>  {
   factory $AppointmentCopyWith(Appointment value, $Res Function(Appointment) _then) = _$AppointmentCopyWithImpl;
 @useResult
 $Res call({
- String id, AppointmentPlace place, List<AppointmentService> services, ZonedDateTime start, ZonedDateTime end, AppointmentStatus status, ZonedDateTime freeCancelUntil, int cancelNoticeHours, Money total, ReminderLead reminder, bool attendanceRequested, int? rating, bool lateRescheduleAvailable, bool placeAcceptsBookings, String? note
+ String id, AppointmentPlace place, List<AppointmentService> services, ZonedDateTime start, ZonedDateTime end, AppointmentStatus status, ZonedDateTime freeCancelUntil, int cancelNoticeHours, Money total, ReminderLead reminder, bool attendanceRequested, int? rating, bool canReview, ZonedDateTime? reviewDeadline, MyReviewSummary? review, bool lateRescheduleAvailable, bool placeAcceptsBookings, String? note
 });
 
 
-$AppointmentPlaceCopyWith<$Res> get place;
+$AppointmentPlaceCopyWith<$Res> get place;$MyReviewSummaryCopyWith<$Res>? get review;
 
 }
 /// @nodoc
@@ -696,7 +700,7 @@ class _$AppointmentCopyWithImpl<$Res>
 
 /// Create a copy of Appointment
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? place = null,Object? services = null,Object? start = null,Object? end = null,Object? status = null,Object? freeCancelUntil = null,Object? cancelNoticeHours = null,Object? total = null,Object? reminder = null,Object? attendanceRequested = null,Object? rating = freezed,Object? lateRescheduleAvailable = null,Object? placeAcceptsBookings = null,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? place = null,Object? services = null,Object? start = null,Object? end = null,Object? status = null,Object? freeCancelUntil = null,Object? cancelNoticeHours = null,Object? total = null,Object? reminder = null,Object? attendanceRequested = null,Object? rating = freezed,Object? canReview = null,Object? reviewDeadline = freezed,Object? review = freezed,Object? lateRescheduleAvailable = null,Object? placeAcceptsBookings = null,Object? note = freezed,}) {
   return _then(Appointment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,place: null == place ? _self.place : place // ignore: cast_nullable_to_non_nullable
@@ -710,7 +714,10 @@ as int,total: null == total ? _self.total : total // ignore: cast_nullable_to_no
 as Money,reminder: null == reminder ? _self.reminder : reminder // ignore: cast_nullable_to_non_nullable
 as ReminderLead,attendanceRequested: null == attendanceRequested ? _self.attendanceRequested : attendanceRequested // ignore: cast_nullable_to_non_nullable
 as bool,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
-as int?,lateRescheduleAvailable: null == lateRescheduleAvailable ? _self.lateRescheduleAvailable : lateRescheduleAvailable // ignore: cast_nullable_to_non_nullable
+as int?,canReview: null == canReview ? _self.canReview : canReview // ignore: cast_nullable_to_non_nullable
+as bool,reviewDeadline: freezed == reviewDeadline ? _self.reviewDeadline : reviewDeadline // ignore: cast_nullable_to_non_nullable
+as ZonedDateTime?,review: freezed == review ? _self.review : review // ignore: cast_nullable_to_non_nullable
+as MyReviewSummary?,lateRescheduleAvailable: null == lateRescheduleAvailable ? _self.lateRescheduleAvailable : lateRescheduleAvailable // ignore: cast_nullable_to_non_nullable
 as bool,placeAcceptsBookings: null == placeAcceptsBookings ? _self.placeAcceptsBookings : placeAcceptsBookings // ignore: cast_nullable_to_non_nullable
 as bool,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -724,6 +731,18 @@ $AppointmentPlaceCopyWith<$Res> get place {
   
   return $AppointmentPlaceCopyWith<$Res>(_self.place, (value) {
     return _then(_self.copyWith(place: value));
+  });
+}/// Create a copy of Appointment
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$MyReviewSummaryCopyWith<$Res>? get review {
+    if (_self.review == null) {
+    return null;
+  }
+
+  return $MyReviewSummaryCopyWith<$Res>(_self.review!, (value) {
+    return _then(_self.copyWith(review: value));
   });
 }
 }
@@ -807,10 +826,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AppointmentPlace place,  List<AppointmentService> services,  ZonedDateTime start,  ZonedDateTime end,  AppointmentStatus status,  ZonedDateTime freeCancelUntil,  int cancelNoticeHours,  Money total,  ReminderLead reminder,  bool attendanceRequested,  int? rating,  bool lateRescheduleAvailable,  bool placeAcceptsBookings,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AppointmentPlace place,  List<AppointmentService> services,  ZonedDateTime start,  ZonedDateTime end,  AppointmentStatus status,  ZonedDateTime freeCancelUntil,  int cancelNoticeHours,  Money total,  ReminderLead reminder,  bool attendanceRequested,  int? rating,  bool canReview,  ZonedDateTime? reviewDeadline,  MyReviewSummary? review,  bool lateRescheduleAvailable,  bool placeAcceptsBookings,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Appointment() when $default != null:
-return $default(_that.id,_that.place,_that.services,_that.start,_that.end,_that.status,_that.freeCancelUntil,_that.cancelNoticeHours,_that.total,_that.reminder,_that.attendanceRequested,_that.rating,_that.lateRescheduleAvailable,_that.placeAcceptsBookings,_that.note);case _:
+return $default(_that.id,_that.place,_that.services,_that.start,_that.end,_that.status,_that.freeCancelUntil,_that.cancelNoticeHours,_that.total,_that.reminder,_that.attendanceRequested,_that.rating,_that.canReview,_that.reviewDeadline,_that.review,_that.lateRescheduleAvailable,_that.placeAcceptsBookings,_that.note);case _:
   return orElse();
 
 }
@@ -828,10 +847,10 @@ return $default(_that.id,_that.place,_that.services,_that.start,_that.end,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AppointmentPlace place,  List<AppointmentService> services,  ZonedDateTime start,  ZonedDateTime end,  AppointmentStatus status,  ZonedDateTime freeCancelUntil,  int cancelNoticeHours,  Money total,  ReminderLead reminder,  bool attendanceRequested,  int? rating,  bool lateRescheduleAvailable,  bool placeAcceptsBookings,  String? note)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AppointmentPlace place,  List<AppointmentService> services,  ZonedDateTime start,  ZonedDateTime end,  AppointmentStatus status,  ZonedDateTime freeCancelUntil,  int cancelNoticeHours,  Money total,  ReminderLead reminder,  bool attendanceRequested,  int? rating,  bool canReview,  ZonedDateTime? reviewDeadline,  MyReviewSummary? review,  bool lateRescheduleAvailable,  bool placeAcceptsBookings,  String? note)  $default,) {final _that = this;
 switch (_that) {
 case _Appointment():
-return $default(_that.id,_that.place,_that.services,_that.start,_that.end,_that.status,_that.freeCancelUntil,_that.cancelNoticeHours,_that.total,_that.reminder,_that.attendanceRequested,_that.rating,_that.lateRescheduleAvailable,_that.placeAcceptsBookings,_that.note);case _:
+return $default(_that.id,_that.place,_that.services,_that.start,_that.end,_that.status,_that.freeCancelUntil,_that.cancelNoticeHours,_that.total,_that.reminder,_that.attendanceRequested,_that.rating,_that.canReview,_that.reviewDeadline,_that.review,_that.lateRescheduleAvailable,_that.placeAcceptsBookings,_that.note);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -848,10 +867,10 @@ return $default(_that.id,_that.place,_that.services,_that.start,_that.end,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AppointmentPlace place,  List<AppointmentService> services,  ZonedDateTime start,  ZonedDateTime end,  AppointmentStatus status,  ZonedDateTime freeCancelUntil,  int cancelNoticeHours,  Money total,  ReminderLead reminder,  bool attendanceRequested,  int? rating,  bool lateRescheduleAvailable,  bool placeAcceptsBookings,  String? note)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AppointmentPlace place,  List<AppointmentService> services,  ZonedDateTime start,  ZonedDateTime end,  AppointmentStatus status,  ZonedDateTime freeCancelUntil,  int cancelNoticeHours,  Money total,  ReminderLead reminder,  bool attendanceRequested,  int? rating,  bool canReview,  ZonedDateTime? reviewDeadline,  MyReviewSummary? review,  bool lateRescheduleAvailable,  bool placeAcceptsBookings,  String? note)?  $default,) {final _that = this;
 switch (_that) {
 case _Appointment() when $default != null:
-return $default(_that.id,_that.place,_that.services,_that.start,_that.end,_that.status,_that.freeCancelUntil,_that.cancelNoticeHours,_that.total,_that.reminder,_that.attendanceRequested,_that.rating,_that.lateRescheduleAvailable,_that.placeAcceptsBookings,_that.note);case _:
+return $default(_that.id,_that.place,_that.services,_that.start,_that.end,_that.status,_that.freeCancelUntil,_that.cancelNoticeHours,_that.total,_that.reminder,_that.attendanceRequested,_that.rating,_that.canReview,_that.reviewDeadline,_that.review,_that.lateRescheduleAvailable,_that.placeAcceptsBookings,_that.note);case _:
   return null;
 
 }
@@ -863,7 +882,7 @@ return $default(_that.id,_that.place,_that.services,_that.start,_that.end,_that.
 
 
 class _Appointment extends Appointment {
-  const _Appointment({required this.id, required this.place, required  List<AppointmentService> services, required this.start, required this.end, required this.status, required this.freeCancelUntil, required this.cancelNoticeHours, required this.total, this.reminder = ReminderLead.hours24, this.attendanceRequested = false, this.rating, this.lateRescheduleAvailable = true, this.placeAcceptsBookings = true, this.note}): _services = services,super._();
+  const _Appointment({required this.id, required this.place, required  List<AppointmentService> services, required this.start, required this.end, required this.status, required this.freeCancelUntil, required this.cancelNoticeHours, required this.total, this.reminder = ReminderLead.hours24, this.attendanceRequested = false, this.rating, this.canReview = false, this.reviewDeadline, this.review, this.lateRescheduleAvailable = true, this.placeAcceptsBookings = true, this.note}): _services = services,super._();
   
 
 @override final  String id;
@@ -893,9 +912,16 @@ class _Appointment extends Appointment {
 @override@JsonKey() final  ReminderLead reminder;
 /// The place asked her to say whether she is coming.
 @override@JsonKey() final  bool attendanceRequested;
-/// The rating she gave to the place, from 1 to 5; null while she has not
-/// reviewed the visit.
+/// The rating of her review on the profile of the place, from 1 to 5;
+/// null while there is none published (spec 007).
 @override final  int? rating;
+/// Whether she can review the visit now: done, within the 30 days and
+/// with no review. Decided by the back end (rule 17).
+@override@JsonKey() final  bool canReview;
+/// Until when the visit can be reviewed, in the time zone of the place.
+@override final  ZonedDateTime? reviewDeadline;
+/// Her review of the visit, in whatever situation; null when none.
+@override final  MyReviewSummary? review;
 /// Whether she can still move it once after the notice is over. The
 /// back end turns it off when she does (decision of 23/11/2026: once
 /// per appointment).
@@ -917,18 +943,18 @@ _$AppointmentCopyWith<_Appointment> get copyWith => __$AppointmentCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Appointment&&(identical(other.id, id) || other.id == id)&&(identical(other.place, place) || other.place == place)&&const DeepCollectionEquality().equals(other.services, _services)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.status, status) || other.status == status)&&(identical(other.freeCancelUntil, freeCancelUntil) || other.freeCancelUntil == freeCancelUntil)&&(identical(other.cancelNoticeHours, cancelNoticeHours) || other.cancelNoticeHours == cancelNoticeHours)&&(identical(other.total, total) || other.total == total)&&(identical(other.reminder, reminder) || other.reminder == reminder)&&(identical(other.attendanceRequested, attendanceRequested) || other.attendanceRequested == attendanceRequested)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.lateRescheduleAvailable, lateRescheduleAvailable) || other.lateRescheduleAvailable == lateRescheduleAvailable)&&(identical(other.placeAcceptsBookings, placeAcceptsBookings) || other.placeAcceptsBookings == placeAcceptsBookings)&&(identical(other.note, note) || other.note == note));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Appointment&&(identical(other.id, id) || other.id == id)&&(identical(other.place, place) || other.place == place)&&const DeepCollectionEquality().equals(other.services, _services)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.status, status) || other.status == status)&&(identical(other.freeCancelUntil, freeCancelUntil) || other.freeCancelUntil == freeCancelUntil)&&(identical(other.cancelNoticeHours, cancelNoticeHours) || other.cancelNoticeHours == cancelNoticeHours)&&(identical(other.total, total) || other.total == total)&&(identical(other.reminder, reminder) || other.reminder == reminder)&&(identical(other.attendanceRequested, attendanceRequested) || other.attendanceRequested == attendanceRequested)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.canReview, canReview) || other.canReview == canReview)&&(identical(other.reviewDeadline, reviewDeadline) || other.reviewDeadline == reviewDeadline)&&(identical(other.review, review) || other.review == review)&&(identical(other.lateRescheduleAvailable, lateRescheduleAvailable) || other.lateRescheduleAvailable == lateRescheduleAvailable)&&(identical(other.placeAcceptsBookings, placeAcceptsBookings) || other.placeAcceptsBookings == placeAcceptsBookings)&&(identical(other.note, note) || other.note == note));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,place,const DeepCollectionEquality().hash(_services),start,end,status,freeCancelUntil,cancelNoticeHours,total,reminder,attendanceRequested,rating,lateRescheduleAvailable,placeAcceptsBookings,note);
+    return Object.hash(runtimeType,id,place,const DeepCollectionEquality().hash(_services),start,end,status,freeCancelUntil,cancelNoticeHours,total,reminder,attendanceRequested,rating,canReview,reviewDeadline,review,lateRescheduleAvailable,placeAcceptsBookings,note);
 }
 
 @override
 String toString() {
-    return 'Appointment(id: $id, place: $place, services: $services, start: $start, end: $end, status: $status, freeCancelUntil: $freeCancelUntil, cancelNoticeHours: $cancelNoticeHours, total: $total, reminder: $reminder, attendanceRequested: $attendanceRequested, rating: $rating, lateRescheduleAvailable: $lateRescheduleAvailable, placeAcceptsBookings: $placeAcceptsBookings, note: $note)';
+    return 'Appointment(id: $id, place: $place, services: $services, start: $start, end: $end, status: $status, freeCancelUntil: $freeCancelUntil, cancelNoticeHours: $cancelNoticeHours, total: $total, reminder: $reminder, attendanceRequested: $attendanceRequested, rating: $rating, canReview: $canReview, reviewDeadline: $reviewDeadline, review: $review, lateRescheduleAvailable: $lateRescheduleAvailable, placeAcceptsBookings: $placeAcceptsBookings, note: $note)';
 }
 
 
@@ -939,11 +965,11 @@ abstract mixin class _$AppointmentCopyWith<$Res> implements $AppointmentCopyWith
   factory _$AppointmentCopyWith(_Appointment value, $Res Function(_Appointment) _then) = __$AppointmentCopyWithImpl;
 @override @useResult
 $Res call({
- String id, AppointmentPlace place, List<AppointmentService> services, ZonedDateTime start, ZonedDateTime end, AppointmentStatus status, ZonedDateTime freeCancelUntil, int cancelNoticeHours, Money total, ReminderLead reminder, bool attendanceRequested, int? rating, bool lateRescheduleAvailable, bool placeAcceptsBookings, String? note
+ String id, AppointmentPlace place, List<AppointmentService> services, ZonedDateTime start, ZonedDateTime end, AppointmentStatus status, ZonedDateTime freeCancelUntil, int cancelNoticeHours, Money total, ReminderLead reminder, bool attendanceRequested, int? rating, bool canReview, ZonedDateTime? reviewDeadline, MyReviewSummary? review, bool lateRescheduleAvailable, bool placeAcceptsBookings, String? note
 });
 
 
-@override $AppointmentPlaceCopyWith<$Res> get place;
+@override $AppointmentPlaceCopyWith<$Res> get place;@override $MyReviewSummaryCopyWith<$Res>? get review;
 
 }
 /// @nodoc
@@ -956,7 +982,7 @@ class __$AppointmentCopyWithImpl<$Res>
 
 /// Create a copy of Appointment
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? place = null,Object? services = null,Object? start = null,Object? end = null,Object? status = null,Object? freeCancelUntil = null,Object? cancelNoticeHours = null,Object? total = null,Object? reminder = null,Object? attendanceRequested = null,Object? rating = freezed,Object? lateRescheduleAvailable = null,Object? placeAcceptsBookings = null,Object? note = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? place = null,Object? services = null,Object? start = null,Object? end = null,Object? status = null,Object? freeCancelUntil = null,Object? cancelNoticeHours = null,Object? total = null,Object? reminder = null,Object? attendanceRequested = null,Object? rating = freezed,Object? canReview = null,Object? reviewDeadline = freezed,Object? review = freezed,Object? lateRescheduleAvailable = null,Object? placeAcceptsBookings = null,Object? note = freezed,}) {
   return _then(_Appointment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,place: null == place ? _self.place : place // ignore: cast_nullable_to_non_nullable
@@ -970,7 +996,10 @@ as int,total: null == total ? _self.total : total // ignore: cast_nullable_to_no
 as Money,reminder: null == reminder ? _self.reminder : reminder // ignore: cast_nullable_to_non_nullable
 as ReminderLead,attendanceRequested: null == attendanceRequested ? _self.attendanceRequested : attendanceRequested // ignore: cast_nullable_to_non_nullable
 as bool,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
-as int?,lateRescheduleAvailable: null == lateRescheduleAvailable ? _self.lateRescheduleAvailable : lateRescheduleAvailable // ignore: cast_nullable_to_non_nullable
+as int?,canReview: null == canReview ? _self.canReview : canReview // ignore: cast_nullable_to_non_nullable
+as bool,reviewDeadline: freezed == reviewDeadline ? _self.reviewDeadline : reviewDeadline // ignore: cast_nullable_to_non_nullable
+as ZonedDateTime?,review: freezed == review ? _self.review : review // ignore: cast_nullable_to_non_nullable
+as MyReviewSummary?,lateRescheduleAvailable: null == lateRescheduleAvailable ? _self.lateRescheduleAvailable : lateRescheduleAvailable // ignore: cast_nullable_to_non_nullable
 as bool,placeAcceptsBookings: null == placeAcceptsBookings ? _self.placeAcceptsBookings : placeAcceptsBookings // ignore: cast_nullable_to_non_nullable
 as bool,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -985,6 +1014,18 @@ $AppointmentPlaceCopyWith<$Res> get place {
   
   return $AppointmentPlaceCopyWith<$Res>(_self.place, (value) {
     return _then(_self.copyWith(place: value));
+  });
+}/// Create a copy of Appointment
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$MyReviewSummaryCopyWith<$Res>? get review {
+    if (_self.review == null) {
+    return null;
+  }
+
+  return $MyReviewSummaryCopyWith<$Res>(_self.review!, (value) {
+    return _then(_self.copyWith(review: value));
   });
 }
 }

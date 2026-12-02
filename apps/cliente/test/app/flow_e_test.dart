@@ -203,7 +203,7 @@ void main() {
     // The manicure of last week still waits for her stars.
     expect(find.text(l10n.appointmentReview), findsOneWidget);
     // The blow-dry, the lashes, the straightening and the brows.
-    expect(find.text(l10n.appointmentReviewed), findsNWidgets(4));
+    expect(find.text(l10n.reviewYouRated), findsNWidgets(4));
   });
 
   testWidgets('prefers to reschedule from the cancel sheet, and loses the '

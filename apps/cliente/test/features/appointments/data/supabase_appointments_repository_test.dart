@@ -350,16 +350,6 @@ void main() {
       expect(result, isA<Success<void>>());
       expect(agenda.paramsOf('leave_waitlist').single['p_entry_id'], 'w1');
     });
-
-    test('a review is "Em breve", and nothing is sent', () async {
-      final result = await repository.review('a1', rating: 5);
-
-      expect(
-        (result.failureOrNull! as ConflictFailure).code,
-        AppointmentConflicts.reviewsUnavailable,
-      );
-      expect(agenda.calls, isEmpty);
-    });
   });
 
   group('rescheduling free times', () {

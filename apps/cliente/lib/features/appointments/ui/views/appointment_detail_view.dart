@@ -250,6 +250,11 @@ class _Body extends StatelessWidget {
           totalLabel: l10n.appointmentTotalLabel,
           total: formatAppointmentTotal(l10n, appointment),
         ),
+        if (appointmentReviewNote(l10n, colors, appointment, compact: false)
+            case final note?) ...[
+          const SizedBox(height: HoreliaSpacing.s12),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [note]),
+        ],
         if (appointment.asksAttendance) ...[
           const SizedBox(height: HoreliaSpacing.s12),
           _AttendancePrompt(confirming: state.confirming),

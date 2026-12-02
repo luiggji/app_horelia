@@ -317,7 +317,6 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
   ) {
     final professionals = appointment.professionalNames;
     final total = formatAppointmentTotal(l10n, appointment);
-    final rating = appointment.rating;
     final services = appointment.serviceNames.join(' · ');
     return HPastAppointmentCard(
       placeName: appointment.place.name,
@@ -343,35 +342,7 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
           $extra: appointment,
         ).push<void>(context),
       ),
-      note: rating == null
-          ? null
-          : Semantics(
-              container: true,
-              label: l10n.appointmentReviewedLabel(rating),
-              excludeSemantics: true,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: HoreliaSpacing.s6,
-                children: [
-                  Text(
-                    l10n.appointmentReviewed,
-                    style: HoreliaTextStyles.body.copyWith(color: colors.muted),
-                  ),
-                  Icon(
-                    HoreliaIcons.rating,
-                    size: HoreliaSizes.iconSm,
-                    color: colors.raspberry,
-                  ),
-                  Text(
-                    '$rating',
-                    style: HoreliaTextStyles.body.copyWith(
-                      color: colors.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+      note: appointmentReviewNote(l10n, colors, appointment),
     );
   }
 
