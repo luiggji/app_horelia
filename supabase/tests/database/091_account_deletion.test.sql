@@ -299,9 +299,9 @@ select ok(
 select tests.act_as('91000000-0000-4000-8000-000000000005', tests.email_code_amr(0));
 select is(
   public.get_account_deletion_summary(),
-  -- push_devices: spec 006, M4.
+  -- push_devices: spec 006, M4; live_reviews and review_photos: spec 007, M8.
   '{"first_name": "Paula", "upcoming_appointments": 0, "blocking_establishments": [], "drafts_to_close": ["Rascunho Paula"],
-    "push_devices": 0}'::jsonb,
+    "push_devices": 0, "live_reviews": 0, "review_photos": 0}'::jsonb,
   'the summary lists the draft to close and nothing that blocks'
 );
 

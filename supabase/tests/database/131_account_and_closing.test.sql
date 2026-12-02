@@ -3,7 +3,7 @@
 -- rule 12). The deletion runs private.erase_account of spec 003.
 begin;
 
-select plan(34);
+select plan(37);
 
 select tests.create_user('dona@efeitos.test', 'Dona Efeitos', '13100000-0000-4000-8000-000000000001');
 select tests.create_user('dona@fecha.test', 'Dona Fecha', '13100000-0000-4000-8000-000000000002');
@@ -208,6 +208,29 @@ select ok(not (private.export_agenda_data('13100000-0000-4000-8000-000000000005'
 select tests.act_as('13100000-0000-4000-8000-000000000005');
 select is(public.get_account_deletion_summary() -> 'push_devices', '0'::jsonb, 'the summary has push_devices, zero with no device');
 select tests.act_as_postgres();
+
+-- ---------------------------------------------------------------------------
+-- Spec 007, M8: the summary gains live_reviews and review_photos, and the
+-- copy the parts favorites and reviews, with every key of 003, 005 and 006
+-- still there.
+-- ---------------------------------------------------------------------------
+select tests.act_as('13100000-0000-4000-8000-000000000005');
+select is(
+  (select array_agg(k order by k) from jsonb_object_keys(public.get_account_deletion_summary()) as k),
+  array['blocking_establishments', 'drafts_to_close', 'first_name', 'live_reviews', 'push_devices', 'review_photos', 'upcoming_appointments'],
+  'the summary keeps the keys of 003, 005 and 006 and gains live_reviews and review_photos'
+);
+select tests.act_as_postgres();
+select is(
+  (select array_agg(k order by k) from jsonb_object_keys(private.account_data_export('13100000-0000-4000-8000-000000000005')) as k),
+  array['account', 'agenda', 'data_copy_requests', 'favorites', 'generated_at', 'memberships', 'platform_roles', 'profile', 'reviews'],
+  'the copy keeps its parts and gains favorites and reviews'
+);
+select is(
+  (select array_agg(k order by k) from jsonb_object_keys(private.account_data_export('13100000-0000-4000-8000-000000000005') -> 'agenda') as k),
+  array['appointments', 'notification_preferences', 'notifications', 'push_devices', 'waitlist'],
+  'the agenda part of the copy is the one of 005 and 006'
+);
 
 select * from finish();
 rollback;
