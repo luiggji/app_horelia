@@ -195,7 +195,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
 
 ### M2 `20261202120100_add_favorites.sql`
 
-- [ ] T012 [US1] Criar `supabase/migrations/20261202120100_add_favorites.sql`: `public.favorites`
+- [x] T012 [US1] Criar `supabase/migrations/20261202120100_add_favorites.sql`: `public.favorites`
   ([data-model.md](data-model.md#publicfavorites-migration-2)): PK `(profile_id,
   establishment_id)`, `created_at`, `updated_at` com `private.set_updated_at`, índice
   `favorites_profile_created_idx`, sem `deleted_at`, sem `target_type`, RLS ligada, **sem
@@ -207,12 +207,12 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   p_longitude, p_limit, p_offset)` (só públicos, o mais recente primeiro, `total` dos públicos,
   cada lugar por `private.place_summary`; `invalid_filter` fora de 1 a 50 ou deslocamento
   negativo; localização só para a consulta, como na spec 004)
-- [ ] T013 [US1] No mesmo arquivo, recriar a partir da versão da 005 `private.place_summary`,
+- [x] T013 [US1] No mesmo arquivo, recriar a partir da versão da 005 `private.place_summary`,
   `private.place_summary_without_agenda`, `public.get_public_place`,
   `public.suggest_public_search` e `public.search_public_places` só com `is_favorite`
   (verdadeiro para a conta logada que guardou o lugar; falso para convidada), sem outra
   mudança de forma; GRANT de novo em cada uma
-- [ ] T014 [P] [US1] Criar `db-tests/150_favorites.test.sql` ([policies.md](contracts/policies.md#o-que-o-pgtap-prova)):
+- [x] T014 [P] [US1] Criar `db-tests/150_favorites.test.sql` ([policies.md](contracts/policies.md#o-que-o-pgtap-prova)):
   guardar, tirar, guardar de novo (idempotência), toque repetido termina no último estado,
   limite de 500 (o 501.º recusado, tirar no limite funciona), lugar suspenso, encerrado e não
   aprovado some de `list_my_favorites` e do `total` e volta quando o salão volta (FR-006),
@@ -221,10 +221,10 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   `authenticated` não leem `favorites` direto; nenhuma leitura pública ou do salão diz quem
   favoritou** (FR-009, FR-040); `is_favorite` certo na busca, no perfil e na sugestão, falso
   para `anon`
-- [ ] T015 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M2): `favorites` na guarda
+- [x] T015 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M2): `favorites` na guarda
   de RLS com a exceção documentada "RLS sem política" (como `push_devices` da 006); nenhum
   GRANT de tabela; `search_path = ''` e `revoke` nas funções novas e recriadas
-- [ ] T016 Validar e fazer o commit de M2 (`feat(db): keep favorites in the account`; Refs:
+- [x] T016 Validar e fazer o commit de M2 (`feat(db): keep favorites in the account`; Refs:
   US-070, FR-001 a FR-009, FR-040)
 
 ### M3 `20261202120200_add_reviews_and_photos.sql`
