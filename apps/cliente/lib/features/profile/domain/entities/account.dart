@@ -52,6 +52,13 @@ abstract class AccountDeletionSummary with _$AccountDeletionSummary {
     /// How many of her devices get notifications today: they stop on all of
     /// them with the account (spec 006, FR-040).
     @Default(0) int pushDevices,
+
+    /// Her reviews on the air: they stay, without her name (spec 007,
+    /// rule 12).
+    @Default(0) int liveReviews,
+
+    /// The photos of those reviews: they are deleted.
+    @Default(0) int reviewPhotos,
   }) = _AccountDeletionSummary;
 }
 

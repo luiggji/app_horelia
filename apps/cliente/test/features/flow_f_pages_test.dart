@@ -13,6 +13,7 @@ import 'package:horelia_cliente/features/notifications/ui/view_models/notificati
 import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_view_model.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notification_preferences_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notifications_view.dart';
+import 'package:horelia_cliente/features/profile/domain/entities/account.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/account_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/account_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/delete_account_state.dart';
@@ -93,6 +94,15 @@ Widget _tab(AppTab tab, Widget child) => Scaffold(
 /// The pages of flow F (CLI-50, CLI-51 and CLI-60 to CLI-64), compared side
 /// by side with `node tools/design/render_v2.cjs V2-CLI-5` and `V2-CLI-6`
 /// (spec 002, T045).
+/// Spec 007: with reviews on the air, some with photos.
+const AccountDeletionSummary _marinaWithReviews = AccountDeletionSummary(
+  firstName: 'Marina',
+  upcomingAppointments: 2,
+  email: 'marina@email.com',
+  liveReviews: 3,
+  reviewPhotos: 2,
+);
+
 void main() {
   Widget favorites(FavoritesState state) => _tab(
     AppTab.favorites,
@@ -196,7 +206,7 @@ void main() {
       page: () => _provide<DeleteAccountViewModel>(
         _showing(
           _DeleteAccount(),
-          const DeleteAccountState.ready(marinaDeletion),
+          const DeleteAccountState.ready(_marinaWithReviews),
         ),
         const DeleteAccountContent(understood: true),
       ),
@@ -264,7 +274,7 @@ void main() {
       page: () => _provide<DeleteAccountViewModel>(
         _showing(
           _DeleteAccount(),
-          const DeleteAccountState.ready(marinaDeletion),
+          const DeleteAccountState.ready(_marinaWithReviews),
         ),
         const DeleteAccountContent(understood: true),
       ),
@@ -276,7 +286,7 @@ void main() {
       page: () => _provide<DeleteAccountViewModel>(
         _showing(
           _DeleteAccount(),
-          const DeleteAccountState.ready(marinaDeletion),
+          const DeleteAccountState.ready(_marinaWithReviews),
         ),
         const DeleteAccountContent(understood: true),
       ),
@@ -288,7 +298,7 @@ void main() {
       page: () => _provide<DeleteAccountViewModel>(
         _showing(
           _DeleteAccount(),
-          const DeleteAccountState.ready(marinaDeletion),
+          const DeleteAccountState.ready(_marinaWithReviews),
         ),
         const DeleteAccountContent(understood: true),
       ),

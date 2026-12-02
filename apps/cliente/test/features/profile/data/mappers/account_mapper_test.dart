@@ -73,6 +73,8 @@ void main() {
         'blocking_establishments': [' Studio Bela ', '', 3],
         'drafts_to_close': ['Rascunho'],
         'push_devices': 2,
+        'live_reviews': 3,
+        'review_photos': 1,
       };
       const expected = AccountDeletionSummary(
         firstName: 'Ana',
@@ -81,6 +83,8 @@ void main() {
         blockingEstablishments: ['Studio Bela'],
         draftsToClose: ['Rascunho'],
         pushDevices: 2,
+        liveReviews: 3,
+        reviewPhotos: 1,
       );
 
       expect(AccountMapper.deletionSummaryOf(json, email: fakeEmail), expected);
@@ -108,6 +112,12 @@ void main() {
           }, email: fakeEmail).pushDevices,
           0,
         );
+        // Spec 007: and so are the counts of the reviews.
+        final summary = AccountMapper.deletionSummaryOf({
+          'live_reviews': count,
+          'review_photos': count,
+        }, email: fakeEmail);
+        expect((summary.liveReviews, summary.reviewPhotos), (0, 0));
       }
     });
 
