@@ -433,6 +433,18 @@ Decisões técnicas do orquestrador depois da revisão independente (02/12/2026)
 - o aviso "as folgas futuras dela deixam de valer" ao desativar um cadastro entra na
   próxima rodada do Horélia Negócios.
 
+Decisões técnicas do orquestrador nas specs do Horélia Negócios (02/12/2026):
+
+- enquanto o dono não aprova os três planos, as listas de tarefas da 009 e da 008 e as
+  pranchas da 009 são preparadas como **rascunho**, partindo das escolhas recomendadas;
+  nenhum código antes da aprovação;
+- spec 009: o logo e a capa do salão passam pelo mesmo caminho das outras fotos
+  (`add_photo`, com a declaração de autorização), e não por gravação direta em
+  `establishments` (constitution VII, FR-038);
+- números de ADR: o 0036 ficou com o CI; a 009 usa o **ADR-0037**, a 010 fica com 0038 a
+  0040 e a 008, se precisar, começa no 0041;
+- o `ARCHITECTURE.md` da 009 é atualizado pela frente de documentos da spec, como na 007.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
