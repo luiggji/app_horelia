@@ -250,7 +250,7 @@ dono em uma linha.
 | Lembrete atrasado no silêncio (spec 006, 01/12/2026) | A exceção do "mesmo dia" ao silêncio das 21h às 8h vale para cancelamento e afins, nunca para o lembrete: lembrete preso na fila espera as 8h do salão e é descartado se o horário já começou. | ✅ |
 | Testes do banco que dependiam da hora (02/12/2026) | Três testes da spec 005 montavam "ontem" e "hoje" pela data do servidor e falhavam entre 21h e 8h de Brasília; as funções estavam certas. Regra para todo teste de banco: datas no fuso do salão ou relógio fixo, nunca `current_date` da sessão. | ✅ |
 | Teste de ponta a ponta e minutos do GitHub (02/12/2026) | Cada rodada custa 60 a 75 minutos dos 2.000 do mês. Não se dispara rodada às cegas: corrige-se e investiga-se lendo o código e com testes locais, e só então uma rodada. | ✅ |
-| Horários livres ignoravam bloqueios e folgas (02/12/2026) | Defeito da spec 005 achado pelo teste de ponta a ponta: a função dos horários livres ignorava bloqueios do salão e folgas, e a cliente só era recusada ao confirmar (nenhum horário chegou a ser marcado em dobro). Correção numa migration nova, que muda só a comparação, com teste. Sobe depois da revisão independente e do "pode enviar" do dono. | 🟡 |
+| Horários livres ignoravam bloqueios e folgas (02/12/2026) | Defeito da spec 005 achado pelo teste de ponta a ponta: a função dos horários livres ignorava bloqueios do salão e folgas, e a cliente só era recusada ao confirmar (nenhum horário chegou a ser marcado em dobro). Correção numa migration nova, que muda só a comparação, com teste. Na nuvem desde 02/12/2026. | ✅ |
 | Recusa de conta excluída em qualquer tela (02/12/2026) | Feito uma vez na camada compartilhada: qualquer leitura ou escrita recusada com `account_deleted` encerra a sessão. No app da cliente ela vê "A sua sessão terminou…" e continua como convidada. No Horélia Negócios, decisão do orquestrador pela mesma regra: a tela de entrar mostra uma vez "A sua sessão terminou. Entre de novo para continuar." (avisado ao dono). | ✅ |
 | Fotos de avaliação que sai do ar (spec 007, FR-018, 02/12/2026) | A pasta das fotos das avaliações passa a ser **privada**: uma regra do banco só deixa ler a foto de uma avaliação que está no ar naquele instante (e a autora, o salão e o admin, cada um o que pode). Quando a avaliação ou a foto sai do ar por qualquer motivo, a leitura fecha na hora, sem depender de mover arquivo nem de ferramenta. Recomendação da revisão de segurança, testada na pilha local. Custo: cerca de meio dia no banco e meio dia no app (o app carrega a foto com a chave pública ou com endereço assinado de poucos minutos); perde-se o cache público. A fila de limpeza continua só para apagar de verdade. Os apps carregam a foto com a chave pública e **não usam endereço assinado**: um endereço assinado emitido com a foto no ar continuaria valendo depois da retirada, pelo prazo que quem pediu escolher. | ✅ |
 | Frases de aviso nos e-mails e exemplos (02/12/2026) | A decisão do dono sobre a preposição vale também para os e-mails e os exemplos: "Horário confirmado · Studio Bela Flor", "Lembrete: seu horário · Studio Bela Flor", "Studio Bela Flor cancelou o seu horário", "Abriu uma vaga · Studio Bela Flor"; o exemplo da tela de permissão é igual ao aviso de verdade ("Lembrete: amanhã às 14:30 · Studio Bela Flor", "Você vem? Toque para confirmar."). O texto do convite para avaliar e o da resposta do salão são neutros quanto ao gênero do serviço e sem artigo antes do salão. | ✅ |
@@ -333,12 +333,21 @@ banco da 007):
 
 | Tema | Decisão | Status |
 |---|---|---|
-| Correção dos bloqueios (`private.compute_slots`) | **"Pode enviar".** Revisão independente com veredito "pode enviar"; pilha completa rodada pelo orquestrador (53 arquivos, 1.850 testes). Sobe num push próprio. | ✅ |
+| Correção dos bloqueios (`private.compute_slots`) | **"Pode enviar".** Revisão independente com veredito "pode enviar"; pilha completa rodada pelo orquestrador (53 arquivos, 1.850 testes). Sobe num push próprio. **Aplicada na nuvem pelo CI em 02/12/2026** (`c764768`). | ✅ |
 | Banco da spec 007 | **"Pode enviar".** Revisão independente e reconferência com veredito "pode enviar" sobre o `29f7eef`. Antes de subir entram as três regras que o dono acabou de decidir (resposta do salão, "faltou", pedir análise de novo), ainda dentro das migrations não aplicadas, com reconferência independente só desses commits; se aparecer algo fora do combinado, o envio para e o dono é avisado. | ✅ |
 | Pranchas da spec 007 (NGW-05, CLI-44, CLI-24, CLI-13) | **Aprovadas**, com as cinco escolhas na opção recomendada: abas "Agenda" e "Avaliações" no topo do Negócios, com o número das sem resposta; salão com menos de 3 avaliações mostra "A nota do lugar aparece a partir de 3 avaliações"; a profissional vê o filtro "Sem resposta" mesmo sem poder responder; não se pede análise de novo depois de uma recusa; o prazo da análise fica fora do texto da tela. | ✅ |
 | Regras de conteúdo das avaliações | Seis motivos tiram uma avaliação do ar: ofensa ou discriminação, dado pessoal de alguém, propaganda, assunto que não é a visita, foto sem autorização ou imprópria, e avaliação falsa. Nota baixa sozinha nunca é motivo. Vai para os termos de uso, a validar com o advogado. | ✅ |
 | Quem analisa no beta | O dono, em até 2 dias úteis; a avaliação fica no ar enquanto isso. | ✅ |
 | Aviso de sessão terminada no Horélia Negócios | Confirmado: a tela de entrar mostra uma vez "A sua sessão terminou. Entre de novo para continuar." | ✅ |
+
+**Levado ao dono em 02/12/2026, esperando resposta:**
+
+| Tema | Opções | Status |
+|---|---|---|
+| Folga ou bloqueio novo em cadastro desativado | A dona do Studio C desativa o cadastro da Bianca e as folgas de lá deixam de valer. Depois, sem reparar, lança uma folga nova no cadastro desativado, que volta a esconder os horários da Bianca no outro salão. A) recusar folga e bloqueio em cadastro desativado, com aviso no app (recomendada); B) deixar como está. | 🟡 |
+
+Decisão técnica do orquestrador (02/12/2026): se o cadastro for reativado, as folgas e os
+bloqueios que foram liberados não voltam sozinhos.
 
 ## 7. Perguntas abertas
 
