@@ -115,9 +115,9 @@ auditoria e o teste de isolamento), início da Fase 2.
 Specs de banco que todo o resto usa:
 
 - [x] Tenancy: `establishments`, `memberships`, `has_role`, papéis da plataforma, `audit_log` (spec 001, 23/11/2026: 9 migrations, 387 testes pgTAP, revisão de segurança feita)
-- [ ] Catálogo: nichos, tipos, serviços, variações, adicionais, preço por profissional
-- [ ] Equipe: profissionais, jornadas, folgas
-- [ ] Agenda: `agenda_blocks` + exclusion, `get_available_slots`, `create_appointment`,
+- [x] Catálogo: nichos, tipos, serviços, variações, adicionais, preço por profissional
+- [x] Equipe: profissionais, jornadas, folgas
+- [x] Agenda: `agenda_blocks` + exclusion, `get_available_slots`, `create_appointment`,
       transições de status, políticas congeladas
 - [ ] Seed com estabelecimentos fictícios de Santo Antônio da Platina para desenvolver o app Cliente
 

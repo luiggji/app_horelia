@@ -88,25 +88,31 @@ Projeto único do Supabase, no papel de staging (ADR-0021). Aplicado pelo CI:
 
 ## 3. O que falta em cada spec
 
-- **003:** Google (T079 a T081; espera o projeto no Google Cloud e a chave fixa do `stg`),
-  Apple (T082 a T084; espera a conta de desenvolvedor), testes de ponta a ponta (T053,
-  T060, T065, T069, T071, T075, T078), o roteiro do quickstart (T088), CAPTCHA antes do
-  beta (T105) e a nota do `pg_net` (T099).
-- **004:** mapa de verdade no Descobrir (T079; espera as chaves do Google Maps), o teste
-  das 30 buscas pelo app (T078), `/speckit-converge` (T088).
-- **003, ponta a ponta:** os cenários E1 a E11 estão escritos (Patrol, em
-  `apps/cliente/integration_test/`); T053 a T078 viram feitas na primeira execução verde
-  do `e2e.yml`.
-- **005:** publicar o Negócios na web (T132; espera a conta do Cloudflare), primeira
-  execução verde do E2E (T133, T134, já escritos; frente F6), revisão de segurança da cadeia (T136; frente F3),
-  tirar a demonstração da agenda quando o real estiver validado (T139), quickstart (T140),
-  pedidos de documentos ao orquestrador (T141), testes dos buracos da tabela 4.5 (T142,
-  lista em `specs/005-agenda-e-agendamento/checklists/casos-de-borda-T135.md`; frente F1).
-  T117, T135, T137 e T138 ficaram prontas em 30/11/2026 e a T143 em 01/12/2026.
-- **Gerador de exemplos:** feito em 01/12/2026. O `generate.sh` rodou no Linux no fim do
-  dia do salão e `suggest_public_search.json` veio com a lista de "livres hoje" preenchida;
-  o teste de contrato do app da cliente voltou a exigir a lista (30 testes de contrato na
-  cliente, 7 no Negócios).
+Conferido pela F55 em 02/12/2026 (leitura do código, do git e do CI; cada `tasks.md` diz o
+motivo do que continua aberto).
+
+- **001:** T063 (resposta única para quem não tem papel no salão; pergunta para o dono).
+- **002:** T053 (horário de sobrancelhas da demonstração dentro do expediente).
+- **003:** Google (T079 a T081), Apple (T082 a T084), CAPTCHA (T105), `pg_net` no painel
+  (T099) e o E5 (T069, com a F54). Os demais testes de ponta a ponta, o quickstart e a
+  revisão estão fechados.
+- **004:** mapa (T079), testes do Descobrir (T078), pedidos de documentos (T086) e as
+  quatro lacunas do converge (T092 a T095: foto tirada do ar, serviço de outro salão pelo
+  endereço, abrir WhatsApp e mapas com dados reais, goldens de página).
+- **005:** T132 (publicar o Negócios; Cloudflare), T139 (tirar a demonstração depois da
+  prova no aparelho), T140, T141 e as dez do converge (T146 a T155).
+- **006:** segunda rodada do app e os pacotes do Firebase (esperam o projeto no Firebase e
+  a prova no celular); publicar as funções (token do CI); DSN do Sentry.
+- **007:** fotos (T064, T078 a T080) e pedido na loja (T088), que esperam a prova no
+  celular; T087 (espera a 006); T091 e os comandos novos da ferramenta (esperam o lote do
+  banco); ponta a ponta E40 a E44 (F54); validação com o dono (T116 a T118);
+  `/speckit-converge`.
+- **008, 009 e 010:** planos esperando o dono; tarefas em rascunho (009: 104; 008: 122;
+  010: F59); pranchas da 009 com a F56. Faixas de numeração: ponta a ponta 009 = E50 a
+  E59, 008 = E60 a E69, 010 = E70 a E79; pgTAP 160 a 169, 170 a 179, 180 a 189; disputa
+  16 a 18, 19 a 28, 010 a partir do 29.
+- **IDs repetidos** nos `tasks.md`: a 004 tem T087 e T089 duas vezes e a 005 tem duas
+  T142. Não renumerar: as referências antigas apontam para eles.
 
 ## 4. O que depende do dono
 
@@ -221,10 +227,10 @@ sessão da nuvem. As frentes F12 a F15 partem do ramo `base/006-impl` (a `main` 
 | F52 | `ci/cheaper-main-runs` | CI mais barato (ADR-0036): cada área (Flutter, banco, funções, Android, migrations, publicação) compara com a última execução em que **ela** passou, por um roteiro próprio (`tools/ci/changes.py`, 35 testes), sem esconder a falha da publicação; erro inesperado faz rodar tudo; um passo só conta como prova se o comando de verdade teve sucesso. **Na `main` local desde 02/12/2026 (`bef8b72`, quatro commits), com "pode integrar" da revisão independente (F53) depois de corrigido um achado alto** (testes do app e da ferramenta leem respostas de exemplo e migrations da pasta do banco: essas pastas agora contam para a área do Flutter). Nos últimos 10 envios, 382 minutos virariam 228; envio só de documentação, 5 a 6. O primeiro envio depois da mudança roda tudo (mexe no próprio CI) e é o teste de verdade; desfazer é reverter o commit `ci(ci)`. Quando o dono corrigir o token, o primeiro envio publica sozinho as funções pendentes das specs 003 a 007. Como o ADR-0036 fica com esta frente, os ADRs propostos nos planos 009 e 010 sobem de número ao gerar as tarefas. Arquivar depois do primeiro CI | `session_0184huJR6racRBYhEvdrmoBr` |
 | F53 | `docs/ci-cheaper-runs-review` | revisão independente da mudança do CI: achado alto na primeira passada, **"pode integrar" na reconferência (`f20a3dd`, 02/12/2026)**. Relatório em `docs/engineering/revisoes/revisao-do-ci-mais-barato.md`, na `main` local. Nota que sobra, sem impedir: se a busca do histórico do git falhar, a publicação das funções pode ser pulada (as checagens rodam do mesmo jeito) | encerrada |
 | F54 | `test/007-e2e-reviews` | spec 007, ponta a ponta (T092, T093, T100): cenários E40 a E44 das avaliações no app da cliente e o lado do Negócios do E44; o que depende de foto ou do pedido na loja fica pulado com o motivo. Não mexe em código de produção. Pede ao orquestrador a rodada do `e2e.yml` no ramo (orçamento: duas). Aberta em 02/12/2026, partindo do `8578c3a` | `session_0184huJNpmtRRyaov6xd65rY` |
-| F55 | `docs/open-tasks-audit` | conferência das 34 tarefas abertas das specs 001 a 005: marca o que o repositório e o CI já provam, atualiza o motivo do que continua aberto, roda o `/speckit-converge` da 004 e da 005. Só `specs/00[1-5]-*/tasks.md`; devolve a lista do que falta em três grupos (dono, celular ou chave, dá para fazer agora). Aberta em 02/12/2026 | `session_0184huJRnpQCuaQEanEbt3DB` |
+| F55 | `docs/open-tasks-audit` | conferência das 34 tarefas abertas das specs 001 a 005: **na `main` local** (`cd0c962`, cinco commits, 02/12/2026). Fechou 16 com evidência (ponta a ponta pela rodada `46962246641`, quickstart da 003 pelo CI `46973827018`, revisões de segurança da 003 e da 004); o `/speckit-converge` acrescentou 4 tarefas na 004 (T092 a T095) e 10 na 005 (T146 a T155). O que falta está na seção 3. Não rodou testes: só leitura. Falta devolver as perguntas do dono em linguagem simples (001 T063, 005 T150, T153, T154); arquivar depois | `session_0184huJRnpQCuaQEanEbt3DB` |
 | F56 | `design/009-negocios-boards` | pranchas da spec 009 (NGW-06 a NGW-17), no padrão das NGW-01 a 05, com a escolha P1 recomendada (B) desenhada; arquivo de aprovação das pranchas na pasta da spec, com a linha do dono em branco. Aberta em 02/12/2026 | `session_0184huJPS4fge7tDgoqbJASi` |
 | F57 | `docs/009-tasks` | `tasks.md` da spec 009 como **rascunho** (vale quando o dono aprovar o plano; parte das escolhas recomendadas: P1-B e a prova curta da foto dando certo): **104 tarefas, na `main` local** (`0a52356`, dois commits, 02/12/2026); os 54 FR e os 10 SC cobertos. Frentes: A banco (T009 a T042), B Negócios e `horelia_core` (T043 a T086, atrás de `SALON_SETTINGS_ENABLED`), C ferramenta (T087, T088), D documentos e CI (T089 a T092), fase 5 de integração (T093 a T104). A análise corrigiu o plano: logo e capa pelo `add_photo` com a declaração; `image_picker` não está no lockfile (pacote novo, com ADR); ADR da 009 passa a ser o **ADR-0037**. Pranchas em 4 rodadas (NGW-06 e 16; 07 a 10; 11 a 13; 14, 15 e 17) | arquivada em 02/12/2026 |
-| F58 | `docs/008-tasks` | `tasks.md` da spec 008 como **rascunho**, nas mesmas condições da F57; o que depende da 009 entra como "Espera a 009". ADR novo, se houver, a partir do **ADR-0041** (a 010 fica com 0038 a 0040). Só a pasta da spec. Aberta em 02/12/2026 | `session_0184huJRXm2bJ83eh5vV38nJ` |
+| F58 | `docs/008-tasks` | `tasks.md` da spec 008 como **rascunho** (parte das escolhas P1A, P2A e P3A): **122 tarefas, na `main` local** (`16dd3aa`, dois commits, 02/12/2026); os 42 FR e os 10 SC cobertos; nenhum ADR novo. Frentes: 0 contratos, A banco (M1 a M9, pgTAP 170 a 178, disputa 19 a 28), B funções, C Negócios (E60, E61 e o lado do salão de E62 e E63), D app da cliente (CLI-47), E ponta a ponta da cliente, F documentos; ordem 0, F, A, B, C, D, E. Depende da 009: `SalonShell`, `get_salon_services`, `get_salon_team`. Falta um commit pequeno (linha da P1A no plano, sinal ao vivo no data-model); arquivar depois | `session_0184huJRXm2bJ83eh5vV38nJ` |
 | F59 | `docs/010-tasks` | `tasks.md` da spec 010 como **rascunho**, nas mesmas condições da F57 e da F58; o que depende do dono (Cloudflare, domínio, Resend, Turnstile, termos) entra como "Espera o dono"; diz em qual tarefa a chave `SALON_SETTINGS_ENABLED` da 009 é ligada. ADRs novos da 010: **0038, 0039 e 0040**. Só a pasta da spec. Aberta em 02/12/2026, partindo do `47daa7f` | `session_0184huJShKXz7igjy8Lvh9x5` |
 | F32 | `docs/007-db-security-recheck` | reconferência independente das três regras do dono no banco da 007. Primeira passada (`29f7eef..0770857`): um achado médio que impedia (a dona lia no `audit_log` a entrada do sistema `no_show_after_review`). **Segunda passada (`0770857..5ed5895`), 02/12/2026: "pode enviar"**: com o token da dona, da gerente, da profissional e de outro salão, 0 linhas em cada passo do ciclo; o admin lê as 6; o pedido do salão segue gravado como antes; nenhum grant, política ou formato mudou. Relatório completo na `main` (`specs/007-favoritos-e-avaliacoes/checklists/reconferencia-das-tres-regras.md`). | encerrada |
 
