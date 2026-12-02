@@ -61,22 +61,38 @@ mesma conferência na hora de mandar: já avaliado, falta ou fora do prazo vira 
 
 ## Textos
 
-Gravados no aviso em pt-BR por `private.notification_text` (como na spec 005). A palavra do
-serviço vem do primeiro serviço do atendimento, em minúsculas; com mais de um, "o seu
-atendimento".
+Gravados no aviso em pt-BR por `private.notification_text` (como na spec 005). A frase é
+neutra quanto ao gênero do serviço e começa pelo nome do salão, sem preposição antes dele
+(dono, 01/12/2026). A palavra do serviço vem do único serviço do atendimento, em minúsculas;
+com mais de um, ou nenhum, "o seu atendimento". Sem o nome do salão, "o salão".
 
 | Tipo | Título | Texto (lista e e-mail) |
 |---|---|---|
-| `review_invitation` | "Como foi?" | "Como foi a sua manicure em gel no Studio Bela Flor? Conte em poucos toques." |
-| `review_invitation` (vários serviços) | "Como foi?" | "Como foi o seu atendimento no Studio Bela Flor? Conte em poucos toques." |
-| `review_replied` | "Resposta do salão" | "O Studio Bela Flor respondeu à sua avaliação." |
+| `review_invitation` (um serviço) | "Como foi?" | "Studio Bela Flor: como foi o seu atendimento de manicure em gel? Conte em poucos toques." |
+| `review_invitation` (vários serviços ou nenhum) | "Como foi?" | "Studio Bela Flor: como foi o seu atendimento? Conte em poucos toques." |
+| `review_replied` | "Resposta do salão" | "Studio Bela Flor respondeu à sua avaliação." |
 
-No push (spec 006, Q7: hora e salão, sem o nome do serviço), o celular monta pelo ARB:
-"Como foi o seu atendimento no Studio Bela Flor?".
+No push (spec 006, Q7: hora e salão, sem o nome do serviço), o celular monta pelo ARB a mesma
+frase neutra, sem o serviço: "Studio Bela Flor: como foi o seu atendimento?".
 
-O e-mail do convite tem um molde novo em
+O e-mail do convite tem um molde em
 `supabase/functions/dispatch-notifications/templates/review_invitation.ts`, no padrão dos
-outros, com o botão "Avaliar" que abre o link `/appointments/<id>/review` (a rota da CLI-44 que já existe).
+outros: título "Como foi?", a frase da tabela acima e "Você pode avaliar até <dia>.", em que
+`<dia>` é o último dia em que ainda dá para avaliar, no fuso do salão (`review_deadline` é o
+começo do primeiro dia fora do prazo, então o molde mostra o dia anterior a ele). O botão
+"Avaliar", que abre `<CLIENTE_APP_URL>/appointments/<id>/review` (a rota da CLI-44 que já
+existe), só aparece quando o segredo opcional `CLIENTE_APP_URL` está definido com um endereço
+`https`; sem ele, o e-mail diz onde achar: 'Abra o app Horélia e toque em "Avaliar" em
+Agendamentos, Anteriores.' O e-mail nunca leva profissional, recado nem dado de outra pessoa.
+
+## Fotos das avaliações que saem do Storage
+
+As fotos ficam só no bucket privado `review-media` (não existe bucket `review-held`: foto
+tirada do ar continua no lugar e a política de leitura a fecha). A Edge Function
+`account-cleanup` apaga da fila (`claim_review_media_purges` → API do Storage com a
+`service_role` → `finish_review_media_purge`) só arquivos desse bucket; uma linha que cite
+outro bucket ou um caminho que sobe de pasta termina como `invalid_item`, sem chamar o
+Storage. Detalhes em [rpc-salao-e-admin.md](rpc-salao-e-admin.md).
 
 ## Dados do aviso
 
