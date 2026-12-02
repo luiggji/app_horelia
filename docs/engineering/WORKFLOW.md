@@ -354,7 +354,7 @@ só fica pronto com um teste para cada caso abaixo que se aplica a ele (regras 1
 
 | Workflow | Gatilho | Jobs |
 |---|---|---|
-| `checks.yml` | chamado pelos dois abaixo | detecção de mudanças, gitleaks, Flutter, Supabase |
+| `checks.yml` | chamado pelos dois abaixo | detecção de mudanças (`tools/ci/changes.py`), gitleaks, Flutter, Supabase, Functions (Deno) |
 | `pr.yml` | pull request | título no padrão (commitlint) + `checks.yml` |
 | `main.yml` | push na `main` ou manual | commits do push (commitlint) + `checks.yml` + APK Android `stg` (com os valores `FIREBASE_*` do Environment `staging`, vazios sem push, e a checagem das permissões do manifesto final, `tools/quality/check_android_permissions.sh`, que falha em alarme exato, `AD_ID` ou permissão fora da lista; spec 006, ADR-0033) + migrations e functions no projeto da nuvem |
 | `release-please.yml` | push na `main` | abre ou atualiza o PR de release |
@@ -366,11 +366,22 @@ Até o beta, "staging" é o único projeto do Supabase na nuvem e não há deplo
 produção: o projeto de produção vem antes do beta aberto (ADR-0021).
 
 Cada área só roda quando os arquivos dela mudam (ADR-0022): o repositório é privado e
-a conta gratuita tem cerca de 2.000 minutos por mês. No PR, a comparação é com a base do
-PR; na `main`, com o commit da última execução verde do `main.yml`, para que uma execução
-descartada na fila (o GitHub guarda só a pendente mais nova) ou que falhou seja conferida e
-aplicada no push seguinte. Sem execução verde, roda tudo. Um job pulado aparece como
-"skipped", e isso não é falha. As ações de terceiros são fixadas pelo hash do commit.
+a conta gratuita tem cerca de 2.000 minutos por mês. No PR, a comparação é com os arquivos
+do PR. Na `main`, cada área tem a sua base (ADR-0036): o commit mais novo em que o job
+dela passou, ou foi pulado sem nada a fazer. Assim, uma execução descartada na fila (o
+GitHub guarda só a pendente mais nova) ou um job que falhou é conferido e aplicado no push
+seguinte, e a falha de um job não faz as outras áreas rodarem de novo. Sem base nas
+últimas 30 execuções, a área roda. Markdown fora de `supabase/functions` não faz rodar
+Flutter, Supabase nem APK, e testes não fazem rodar o APK; um push só de documentação
+roda só `commits`, `changes` e gitleaks. Os filtros ficam no `FILTERS` do `checks.yml`.
+Um job pulado aparece como "skipped", e isso não é falha. As ações de terceiros são
+fixadas pelo hash do commit.
+
+A publicação das funções (`functions-deploy`) roda quando uma função mudou desde a última
+publicação que deu certo, com os testes das funções na mesma execução. Enquanto falhar (por
+exemplo, token sem `edge_functions_write`), ela roda e falha em todo push, à vista; a
+primeira execução depois da correção publica tudo o que está na `main`. Para publicar na
+hora: "Re-run failed jobs" na última execução da `main`, ou o `main.yml` à mão.
 
 ### 5.2 Job Flutter
 
@@ -383,7 +394,8 @@ imagens da diferença ficam como artefato (`golden-failures`).
 
 Em `checks.yml`, com a CLI do `package.json`: `supabase db start` (aplica migrations e
 seed), `supabase test db` (pgTAP) e `supabase db lint --schema public,private --fail-on error`.
-No `main.yml`, quando há migration nova desde a última execução verde, `supabase db push`
+No `main.yml`, quando há migration nova desde a última execução em que o job `migrations`
+passou, `supabase db push`
 aplica no projeto da nuvem, sempre depois do `db start` e do pgTAP da mesma execução, com
 as credenciais do Environment `staging` (sem elas, só avisa).
 
