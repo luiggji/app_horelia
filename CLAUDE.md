@@ -187,7 +187,7 @@ Testes de ponta a ponta (Patrol; precisam de Docker, emulador Android e `patrol_
 ```bash
 dart run tools/e2e/bridge.dart       # servidor auxiliar do E2E: SQL e Mailpit só da pilha local
 cd apps/cliente && patrol test --flavor dev --dart-define-from-file=config/e2e.json --target integration_test/e1_guest_test.dart
-bash tools/e2e/run.sh                # todos os cenários, como o CI (inclui o push e as preferências, E30 a E33, da spec 006)
+bash tools/e2e/run.sh                # todos os cenários, como o CI; `bash tools/e2e/run.sh <filtro>` roda um só (os E30 a E33 da spec 006 entram com a segunda rodada do app)
 ```
 
 Checagem das permissões do Android (spec 006, ADR-0033; o `main.yml` roda depois do build `stg`):

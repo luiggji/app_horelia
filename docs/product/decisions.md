@@ -250,6 +250,8 @@ dono em uma linha.
 | Lembrete atrasado no silêncio (spec 006, 01/12/2026) | A exceção do "mesmo dia" ao silêncio das 21h às 8h vale para cancelamento e afins, nunca para o lembrete: lembrete preso na fila espera as 8h do salão e é descartado se o horário já começou. | ✅ |
 | Testes do banco que dependiam da hora (02/12/2026) | Três testes da spec 005 montavam "ontem" e "hoje" pela data do servidor e falhavam entre 21h e 8h de Brasília; as funções estavam certas. Regra para todo teste de banco: datas no fuso do salão ou relógio fixo, nunca `current_date` da sessão. | ✅ |
 | Teste de ponta a ponta e minutos do GitHub (02/12/2026) | Cada rodada custa 60 a 75 minutos dos 2.000 do mês. Não se dispara rodada às cegas: corrige-se e investiga-se lendo o código e com testes locais, e só então uma rodada. | ✅ |
+| Horários livres ignoravam bloqueios e folgas (02/12/2026) | Defeito da spec 005 achado pelo teste de ponta a ponta: a função dos horários livres ignorava bloqueios do salão e folgas, e a cliente só era recusada ao confirmar (nenhum horário chegou a ser marcado em dobro). Correção numa migration nova, que muda só a comparação, com teste. Sobe depois da revisão independente e do "pode enviar" do dono. | 🟡 |
+| Recusa de conta excluída nas demais leituras (02/12/2026) | A tela de Agendamentos já encerra a sessão quando o servidor recusa com `account_deleted`. Falta o mesmo em agendar, avisos e catálogo: fazer uma vez no `horelia_data`, numa próxima frente. | 🟡 |
 
 ## 6.4 Respostas de 01/12/2026 (spec 006, notificações no celular)
 
