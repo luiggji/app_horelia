@@ -91,6 +91,7 @@ abstract class SalonReviewDto with _$SalonReviewDto {
     String? takenDownReason,
     ReviewReplyDto? reply,
     ReviewReportDto? report,
+    @Default(false) bool authorAccountDeleted,
   }) = _SalonReviewDto;
 
   factory SalonReviewDto.fromJson(Object? json) {
@@ -115,6 +116,8 @@ abstract class SalonReviewDto with _$SalonReviewDto {
       takenDownReason: JsonReader.string(map['taken_down_reason']),
       reply: reply is Map ? ReviewReplyDto.fromJson(reply) : null,
       report: report is Map ? ReviewReportDto.fromJson(report) : null,
+      // Added later to the answer: a missing field means false.
+      authorAccountDeleted: JsonReader.boolean(map['author_account_deleted']),
     );
   }
 }

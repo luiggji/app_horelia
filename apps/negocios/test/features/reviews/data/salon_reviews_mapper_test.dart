@@ -130,6 +130,22 @@ void main() {
       expect(read(row({'id': null})), isNull);
     });
 
+    test('author_account_deleted: absent is false, as before the field', () {
+      expect(read(row())?.authorAccountDeleted, isFalse);
+      expect(
+        read(row({'author_account_deleted': false}))?.authorAccountDeleted,
+        isFalse,
+      );
+      expect(
+        read(row({'author_account_deleted': true}))?.authorAccountDeleted,
+        isTrue,
+      );
+      expect(
+        read(row({'author_account_deleted': 'yes'}))?.authorAccountDeleted,
+        isFalse,
+      );
+    });
+
     test('the entry the system opens never reaches the salon', () {
       final review = read(
         row({

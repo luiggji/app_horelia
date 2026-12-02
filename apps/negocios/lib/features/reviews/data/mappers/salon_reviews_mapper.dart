@@ -82,6 +82,7 @@ abstract final class SalonReviewsMapper {
           : null,
       reply: dto.reply == null ? null : _reply(dto.reply!),
       report: dto.report == null ? null : report(dto.report!),
+      authorAccountDeleted: dto.authorAccountDeleted,
     );
   }
 

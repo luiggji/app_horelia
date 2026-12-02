@@ -69,6 +69,10 @@ abstract class SalonReview with _$SalonReview {
 
     /// Only for the owner and the manager; the professional never gets it.
     ReviewReport? report,
+
+    /// The author deleted her account: a reply never reaches her nor any
+    /// public reading (FR-043). Absent in the answer reads as false.
+    @Default(false) bool authorAccountDeleted,
   }) = _SalonReview;
 
   const SalonReview._();

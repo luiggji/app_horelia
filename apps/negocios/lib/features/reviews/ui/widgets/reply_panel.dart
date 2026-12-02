@@ -245,13 +245,22 @@ class _ReplyPanelState extends State<ReplyPanel> {
                   ],
                 ),
                 const SizedBox(height: HoreliaSpacing.s20),
-                HAlert(
-                  message: editing
-                      ? l10n.reviewsEditNotice
-                      : l10n.reviewsReplyNotice(
-                          firstNameOf(widget.review.authorName),
-                        ),
-                ),
+                // No promise of a notice to an author who deleted her
+                // account: the reply stays here and never goes public.
+                if (widget.review.authorAccountDeleted)
+                  HAlert(
+                    tone: HAlertTone.warning,
+                    icon: HoreliaIcons.userRemoved,
+                    message: l10n.reviewsReplyNotPublicDeleted,
+                  )
+                else
+                  HAlert(
+                    message: editing
+                        ? l10n.reviewsEditNotice
+                        : l10n.reviewsReplyNotice(
+                            firstNameOf(widget.review.authorName),
+                          ),
+                  ),
               ],
             ),
           ),
