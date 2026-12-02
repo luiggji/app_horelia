@@ -26,6 +26,11 @@ insert into fx select 'appointment_soon', a.id::text from public.appointments a
   where a.client_profile_id = '5eed0005-0000-4000-8000-000000000001' order by a.starts_at limit 1;
 insert into fx select 'offer', n.id::text from public.notifications n
   where n.recipient_profile_id = '5eed0005-0000-4000-8000-000000000001' and n.kind = 'waitlist_opening' limit 1;
+-- Between 21h and 8h in the salon the seed's offer waits for 8h (quiet
+-- hours, FR-044): deliver it at its time, so the fixtures read the same at
+-- any hour. Nothing changes when it was already delivered.
+select private.deliver_notification(n.id, n.deliver_at) from public.notifications n
+  where n.id = (select v from fx where k = 'offer')::uuid and n.status = 'scheduled' \g /dev/null
 insert into fx select 'day', private.local_date((select starts_at from public.appointments where id = (select v from fx where k = 'appointment')::uuid), 'America/Sao_Paulo')::text;
 insert into fx select 'starts', starts_at::text from public.appointments where id = (select v from fx where k = 'appointment')::uuid;
 insert into fx select 'soon_starts', starts_at::text from public.appointments where id = (select v from fx where k = 'appointment_soon')::uuid;
