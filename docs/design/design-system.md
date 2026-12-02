@@ -69,6 +69,16 @@ Fora da paleta, só com valor fixo: fundo que escurece a tela atrás da folha (T
 46%), esqueleto (`#EBDDDC` com brilho `#F6EEED`) e as cores oficiais dos símbolos do
 Google e da Apple. A cor de cada salão vem do cadastro dele (regras na folha DS-02).
 
+Transparência de controle travado (spec 007, pranchas da CLI-44 enviando), só para o
+que não pode ser usado naquele momento:
+
+| Token | Valor | Uso |
+|---|---|---|
+| `HoreliaColors.lockedOpacity` | 0,48 | desenho de um controle travado, como as estrelas para dar nota |
+| `HoreliaColors.lockedIconOpacity` | 0,38 | ícone de um botão travado, como o fechar do topo |
+
+Texto nunca usa essas transparências: continua numa cor de token com contraste AA.
+
 ### Texto
 
 Playfair Display 600 só na marca e nos títulos de destaque; Montserrat em todo o resto.
@@ -158,11 +168,12 @@ Ameixa é `rgba(107,59,82)`, tinta é `rgba(69,36,58)`, framboesa é `rgba(182,5
 | Botão redondo | sobre foto (40), favoritar (36), filtros (52), adicionar e escolhido (36) | DS-03 |
 | Campo de texto | vazio, em foco, preenchido, com erro, travado, com prefixo | DS-03 |
 | Texto longo, busca, código de 6 dígitos | busca em pílula; código com estado de erro | DS-03 |
-| Chip de filtro e de horário | repouso e escolhido | DS-03 |
+| Chip de filtro e de horário | repouso, escolhido e travado (seção 5g) | DS-03 |
 | Etiqueta | situação (verde, âmbar, neutra) e neutra em rosa bebê | DS-03, DS-06 |
 | Alternador, abas, passos | duas visões; seções do perfil; "Passo X de 3" | DS-03 |
 | Chave, caixa de marcar, opção | ligado e desligado | DS-03 |
-| Estrelas | para dar nota (5 de 38, as que faltam em taupe) e nota do lugar (1 estrela e o número) | DS-03 |
+| Estrelas | para dar nota (5 de 38, as que faltam em taupe; travadas na seção 5g) e nota do lugar (1 estrela e o número) | DS-03 |
+| Botão de ícone | 48 × 48, ícone de 24 (20 dentro de campo), com ponto de novidade; repouso e travado (seção 5g) | DS-05 |
 | Cartão de lugar | foto, nome, nota, tipos, distância, próximo horário | DS-04 |
 | Cartão de serviço | repouso e escolhido; "a partir de" quando o preço varia | DS-04 |
 | Cartão de profissional | repouso e escolhida; "Sem preferência" | DS-04 |
@@ -382,6 +393,30 @@ as telas de erro e de convidada usam `FailureView` e `AccountOnlyView`. Entre se
 preferências de notificação o espaço é 20 (`s20`).
 Entrou `HCheckMark`, a marca de "feito" das caixas e opções. Hora ("09:00"), data curta ("2
 de mai.") e situação do agendamento são escritas do mesmo jeito em todas as telas.
+
+## 5g. Spec 007: controle travado (CLI-44 enviando)
+
+Enquanto a avaliação é enviada, as pranchas mostram as estrelas, os chips e o fechar
+esmaecidos. `HChip`, `HRatingInput` e `HIconButton` ganharam o estado travado
+(`disabled: true`), opcional: quem não o usa fica como antes, com as mesmas goldens.
+
+| Peça | Travado |
+|---|---|
+| Chip escolhido | fundo e borda `babyPink`, texto `plum` (6,7:1), sem sombra |
+| Chip não escolhido | fundo `surface`, borda `line`, texto e ícone `muted` (6,0:1) |
+| Estrelas para dar nota | as dadas em framboesa e as que faltam em taupe, ambas a `lockedOpacity` (0,48); a palavra da nota embaixo não muda |
+| Botão de ícone | o ícone (e o ponto de novidade) a `lockedIconOpacity` (0,38) |
+
+Regras:
+
+- **O texto de um chip continua legível (AA).** Por isso o chip troca de cor em vez de
+  esmaecer a 0,48 como na prancha, onde o branco sobre o framboesa claro não passaria de AA.
+- Estrelas e botão de ícone esmaecem pela transparência: são desenho, e a informação segue
+  na palavra da nota e no nome lido pelo leitor de tela.
+- Travado não recebe toque nem foco do teclado, qualquer que seja a ação passada. O leitor de
+  tela anuncia o controle como desligado, sem ação de tocar, e mantém o nome e o estado
+  (escolhido, nota marcada).
+- Campo de texto e caixa de marcar seguem com o travado que já tinham.
 
 ## 6. Falta definir
 
