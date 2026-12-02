@@ -186,3 +186,136 @@ O canal compartilhado (`horelia_realtime.dart`) está certo:
 - Folha do celular travada durante a publicação.
 - Saída pelo menu durante a publicação.
 - 5.4: id malformado.
+
+## Segunda passada: avaliações no app da cliente
+
+Escopo: `origin/main...origin/feat/007-app-reviews-all`, com cabeça em `c0b14cf` e 23 commits. Cobre o `apps/cliente` e as peças novas do `packages/horelia_ui`. Tudo foi lido no código; não há Flutter nesta sessão.
+
+### Veredito por parte
+
+| Parte | Veredito |
+|---|---|
+| (a) Avaliar uma visita (CLI-44, CLI-62, CLI-64) | corrigir antes (achado A1) |
+| (b) Ler as avaliações de um lugar (CLI-24, CLI-13, avisos) | pode seguir |
+| (c) Carregador único das fotos privadas | pode seguir |
+| (d) Aparência `disabled` de HChip, HRatingInput e HIconButton | pode seguir |
+
+Tarefas ainda abertas no `tasks.md` que a liberação para as clientes precisa:
+
+- T078 e T079: escolher a foto e conferir tamanho e tipo.
+- T080: foto em tela cheia, exigida pelo US-073, cenário 5. Hoje a foto no cartão não abre.
+- T088: pedido de avaliação da loja. O `StoreReviewConfig` existe, mas ainda não liga nada.
+
+Isso é trabalho por fazer, não defeito.
+
+### Achados
+
+**A1 MÉDIO, confirmado, bloqueia (regra 17).** Depois de enviar ou apagar uma avaliação de verdade, "Anteriores" e o detalhe do agendamento ficam com o estado antigo.
+
+- Evidência: a lista só recarrega com o sinal `client:<id>`. Esse sinal só sai do gatilho de `appointments` (`20261126120900_add_agenda_realtime.sql:128`, o único `private.signal(` das migrations). Nenhuma migration da 007 sinaliza quando entra ou sai uma avaliação, e `supabase_reviews_repository.dart` não avisa o repositório dos agendamentos. Só a demonstração chama `applyReview`.
+- O botão "Avaliar" continua no cartão até a cliente voltar ao app ou recarregar.
+- Correção: depois do envio ou da exclusão darem certo, emitir uma mudança no repositório dos agendamentos. A outra saída é sinalizar `client:<id>` num gatilho de `reviews`, numa migration nova. Acrescentar um teste.
+
+**A2 MÉDIO, confirmado, latente até a T079.** `routed_reviews_repository.dart:28-29` manda `uploadPhoto` sempre para o repositório real, enquanto `submit` escolhe pelo id do agendamento.
+
+- Com dado real ligado, a foto de um agendamento de demonstração iria para o bucket `review-media` de verdade, sobraria lá e apareceria quebrada.
+- Correção: escolher o repositório pelo agendamento também no envio da foto. Acrescentar um teste do repositório que escolhe.
+
+**A3 BAIXO, confirmado.** `notifications_view.dart:315` abre a CLI-44 sem `from`. O evento `review_opened` registra `link` em vez de `notification`, o que torce a medição do contrato.
+
+- Correção: `ReviewRoute(id: ..., from: 'notification')`, com teste.
+
+**A4 BAIXO, confirmado (CLI-64).** O resumo da exclusão conta as fotos de todas as avaliações, em qualquer situação (migration `...120700`, l.352-355). O app só fala das fotos quando há avaliação no ar (`delete_account_view.dart:205-212`).
+
+- Com uma avaliação no ar sem foto e uma substituída com foto, o texto dá a entender que a avaliação no ar tem fotos.
+- Com avaliações só fora do perfil, nada é dito.
+- Correção: contar só as fotos das avaliações publicadas, ou escrever uma frase que não dependa disso.
+
+**A5 BAIXO, confirmado, raro.** No caminho envio → `review_already_exists` → apagar → formulário de novo, o campo mantém o texto antigo, que não vai no rascunho. O `_syncBody` (`review_view.dart:82-88`) só preenche o campo quando ele está vazio.
+
+- Correção: limpar o campo quando chega um rascunho vazio depois de um estado que não era o formulário.
+
+**A6 NOTA.** Sessão vencida, `account_deleted` e `profile_incomplete` no envio caem no aviso genérico de falha, e o rascunho fica (`review_view_model.dart:209-216`). Aceitável. Falta teste.
+
+**A7 NOTA.** Uma foto recusada com `review_photo_invalid` fica marcada como enviada. "Tentar de novo" não resolve até existir o remover da T079.
+
+**B1 BAIXO, confirmado (regra 1 e 5 da seção 6).** As telas importam `ReviewImages` direto de `data/services`, e esse arquivo importa `supabase_flutter`.
+
+- Onde: `review_view.dart:15`, `place_review_card.dart:3`, `reviews_tab.dart:12`. O `reviews_tab.dart:39-43` ainda chama o `getIt` de dentro do widget.
+- Correção: uma interface de abrir imagem fora de `data/`, com a versão Supabase em `data/`, injetada pela DI.
+
+**B2 BAIXO, confirmado.** Quando a resposta nova não oferece mais o filtro escolhido, o chip mostra o código cru, por exemplo "tranca" (`reviews_tab.dart:141-150`). O teste afirma isso.
+
+- Correção: guardar o nome da opção escolhida no estado.
+
+**B3 BAIXO, confirmado (acessibilidade).** `reviews_summary_card.dart:37-81` põe o bloco inteiro sob `ExcludeSemantics`, e as barras de 5 a 1 estrela (FR-022) nunca são lidas. A linha 121 usa `TextScaler.noScaling`, que ignora a fonte dinâmica.
+
+- Correção: pôr as contagens no rótulo e tirar o `noScaling`.
+
+**B4 NOTA.** O cartão não esconde sozinho uma foto `takenDown` (`place_review_card.dart:106`). Hoje o SQL público já filtra. Correção barata: um `where` antes de desenhar.
+
+**B5 NOTA.** O mapeador do push (`push_message_mapper.dart:58-62`, fora deste diff) não tem `review_invitation`. Esse push seria descartado quando o canal for ligado.
+
+**B6 NOTA, documento desatualizado.** `contracts/rpc-cliente.md` mostra `url` e `small_url` nas fotos. O exemplo de resposta e o DTO usam `path` e `small_path`, e o código segue o exemplo.
+
+**B7 NOTA.** A ordem "Melhor avaliados" da demonstração não põe por último os lugares com menos de 3 avaliações (FR-027). Afeta só a demonstração.
+
+**C1 NOTA.** `reviews_di.dart:41-43` monta o endereço colando o caminho que veio do banco, sem codificar nem recusar `..`.
+
+- O host não muda, mas o token poderia ir a outro endpoint do mesmo host do Supabase.
+- As regras do banco já limitam os nomes. É defesa em profundidade, como o Negócios já faz.
+
+**C2 NOTA.** `reviews_di.dart:50` lê o define cru da chave publicável, não o valor conferido e aparado do `SupabaseConfig`. Uma chave com espaços quebraria as fotos.
+
+**D1 NOTA.** O HIconButton ficou com duas aparências de desligado (`icon_button.dart:78-80`): `onPressed == null` deixa o ícone apagado, e `disabled: true` usa plum a 0,38. Escolher uma.
+
+**D2 NOTA (contraste calculado).** O texto do chip desligado passa AA: plum sobre babyPink dá 6,7:1 e muted sobre surface dá 5,9:1. O ícone apagado (~1,9:1) e as estrelas apagadas (~2,1:1 e ~1,4:1) ficam abaixo de 3:1. A WCAG isenta controles desligados. O chip escolhido travado se distingue do não escolhido quase só pelo peso da fonte. Vale o dono olhar o golden.
+
+### O que foi verificado
+
+**(c) Carregador das fotos:**
+
+- A chave e o token só vão para um endereço que começa com `<storage>/object/authenticated/review-media/`. Esse prefixo inclui o host, então nenhum outro host os recebe.
+- Qualquer outro endereço vai sem cabeçalho, e as fotos da demonstração são assets.
+- Com conta, vai a sessão atual; a convidada vai só com a chave.
+- Nunca endereço assinado nem service role.
+- O `apikey` agora vai junto, e há testes.
+
+**(a) Avaliar uma visita:**
+
+- O envio trava a tela: `submitting` sai antes do `await`, o `PopScope` impede a saída e os controles ficam desligados.
+- O toque duplo é ignorado, e o `requestId` vai como `p_request_id`.
+- O rascunho e as marcas das fotos já enviadas sobrevivem à falha.
+- Os códigos de recusa seguem o contrato.
+- A tela abre por link pelo `get_review_context`, tem saída em todo estado, e a convidada é convidada a entrar e volta.
+- O `Appointment` lê do banco se ela pode avaliar.
+- A CLI-62 está ligada.
+- Os eventos não levam texto, id nem nome.
+
+**(b) Ler as avaliações:**
+
+- A troca de filtro e de página descarta respostas velhas (regra 14).
+- Todos os estados estão tratados.
+- O cartão mostra só o nome e as iniciais da autora.
+- A cor do salão aparece só na borda da resposta.
+- A nota fica escondida com menos de 3 avaliações.
+- Os avisos novos levam ao lugar certo.
+
+**(d) Aparência desligada:** o toque é ignorado e o leitor de tela recebe `enabled: false`. Há teste e golden.
+
+### O que não foi verificado
+
+- Testes Dart e Flutter e `melos analyze`: não há Flutter nesta sessão.
+- O comportamento real no aparelho e no leitor de tela.
+- E2E.
+
+### Testes que faltam
+
+- A1: a lista atualiza depois de enviar ou apagar.
+- A2: o repositório que escolhe entre real e demonstração.
+- A3: `from=notification`.
+- A4: CLI-64 com fotos em avaliação fora do perfil.
+- A6: sessão vencida e conta excluída no envio.
+- B3: semântica do resumo.
+- Autora excluída ("Cliente da Horélia") passando pelo mapeador e pelo cartão.
+- Chips "Nota" com fonte em 2,0.
