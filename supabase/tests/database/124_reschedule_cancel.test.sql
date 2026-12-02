@@ -205,8 +205,8 @@ select ok(
 );
 select is(
   (select count(*)::int from jsonb_array_elements(
-     private.reschedule_month_at(pg_temp.v('r')::uuid, extract(year from pg_temp.at('09:00', 2))::int,
-       extract(month from pg_temp.at('09:00', 2))::int, pg_temp.at('08:00', -5)) -> 'days') as d
+     private.reschedule_month_at(pg_temp.v('r')::uuid, extract(year from pg_temp.v('day')::date + 2)::int,
+       extract(month from pg_temp.v('day')::date + 2)::int, pg_temp.at('08:00', -5)) -> 'days') as d
    where d ->> 'date' = (pg_temp.v('day')::date + 2)::text and d ->> 'level' in ('available', 'few')),
   1,
   'and the month too'
@@ -228,16 +228,22 @@ select throws_ok(
 -- booking (FR-037), in the month, the slots and the action.
 select tests.act_as_postgres();
 insert into t values ('stale', pg_temp.ap('juliana', date_trunc('hour', now()) + interval '8 days')::text);
+-- The month and the day of the move in the time zone of the salon, never
+-- the session's: computed here, where private.local_date can be read.
+insert into t values
+  ('stale_year', extract(year from private.local_date(now() + interval '8 days', 'America/Sao_Paulo'))::text),
+  ('stale_month', extract(month from private.local_date(now() + interval '8 days', 'America/Sao_Paulo'))::text),
+  ('stale_slot_day', private.local_date(now() + interval '9 days', 'America/Sao_Paulo')::text);
 update public.services set status = 'paused'
 where id = (select service_id from public.appointment_items where appointment_id = pg_temp.v('stale')::uuid limit 1);
 select tests.act_as(pg_temp.v('maria')::uuid);
 select throws_ok(
   format('select public.get_reschedule_month(%L, %s, %s)', pg_temp.v('stale'),
-    extract(year from now() + interval '8 days')::int, extract(month from now() + interval '8 days')::int),
+    pg_temp.v('stale_year'), pg_temp.v('stale_month')),
   'P0001', 'service_unavailable', 'a paused service: no month to reschedule'
 );
 select throws_ok(
-  format('select public.get_reschedule_slots(%L, %L)', pg_temp.v('stale'), (now() + interval '9 days')::date),
+  format('select public.get_reschedule_slots(%L, %L)', pg_temp.v('stale'), pg_temp.v('stale_slot_day')),
   'P0001', 'service_unavailable', 'nor slots'
 );
 select throws_ok(
@@ -251,11 +257,11 @@ update public.staff_members set active = false where id = pg_temp.id('juliana');
 select tests.act_as(pg_temp.v('maria')::uuid);
 select throws_ok(
   format('select public.get_reschedule_month(%L, %s, %s)', pg_temp.v('stale'),
-    extract(year from now() + interval '8 days')::int, extract(month from now() + interval '8 days')::int),
+    pg_temp.v('stale_year'), pg_temp.v('stale_month')),
   'P0001', 'professional_unavailable', 'an inactive professional: no month to reschedule'
 );
 select throws_ok(
-  format('select public.get_reschedule_slots(%L, %L)', pg_temp.v('stale'), (now() + interval '9 days')::date),
+  format('select public.get_reschedule_slots(%L, %L)', pg_temp.v('stale'), pg_temp.v('stale_slot_day')),
   'P0001', 'professional_unavailable', 'nor slots'
 );
 select throws_ok(

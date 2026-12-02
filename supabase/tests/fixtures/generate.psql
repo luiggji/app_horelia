@@ -334,7 +334,7 @@ select jsonb_pretty(pg_temp.refusal(format('select public.block_agenda_time(%L, 
 select jsonb_pretty(public.update_booking_rules(pg_temp.v('salon')::uuid, '{"horizon_days": 60}'));
 \o :out/get_attendance_metrics.json
 select jsonb_pretty(public.get_attendance_metrics(pg_temp.v('salon')::uuid,
-  extract(year from current_date)::int, extract(month from current_date)::int));
+  extract(year from pg_temp.v('day')::date)::int, extract(month from pg_temp.v('day')::date)::int));
 \o :out/cancel_appointment_by_establishment.json
 select jsonb_pretty(public.cancel_appointment_by_establishment(pg_temp.v('appointment_soon')::uuid, 'Imprevisto no salão'));
 \o

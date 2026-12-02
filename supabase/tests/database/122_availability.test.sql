@@ -6,7 +6,7 @@
 -- below.
 begin;
 
-select plan(53);
+select plan(54);
 
 select tests.create_user('dona@livres.test', 'Dona Livres', '12200000-0000-4000-8000-000000000001');
 select tests.create_user('dona@dalia.test', 'Dona Dália', '12200000-0000-4000-8000-000000000002');
@@ -183,22 +183,22 @@ select tests.add_busy(pg_temp.id('bianca'), pg_temp.at('09:00', 7), pg_temp.at('
 select tests.add_busy(pg_temp.id('bianca'), pg_temp.at('13:00', 7), pg_temp.at('18:00', 7));
 select tests.add_busy(pg_temp.id('bianca'), pg_temp.at('09:00', 8), pg_temp.at('12:00', 8));
 select tests.add_busy(pg_temp.id('bianca'), pg_temp.at('13:00', 8), pg_temp.at('16:30', 8));
-create temp table month on commit drop as
-select * from private.day_levels(pg_temp.v('a')::uuid, pg_temp.resolved(jsonb_build_array(pg_temp.line('manicure', 'bianca'))),
-  extract(year from pg_temp.day(7))::int, extract(month from pg_temp.day(7))::int, pg_temp.now0());
-create temp table month2 on commit drop as
-select * from private.day_levels(pg_temp.v('a')::uuid, pg_temp.resolved(jsonb_build_array(pg_temp.line('manicure', 'bianca'))),
-  extract(year from pg_temp.day(8))::int, extract(month from pg_temp.day(8))::int, pg_temp.now0());
-select is((select level from month where day = pg_temp.day(7)), 'full', 'a day with no free time is full');
-select is((select level from month2 where day = pg_temp.day(8)), 'few', 'a day with 1 or 2 free times is few (Q8)');
-select is((select level from month where day = pg_temp.day(9) union all select level from month2 where day = pg_temp.day(9) limit 1),
-  'available', 'a day with 3 or more is available');
-select is((select level from month where extract(isodow from day) = 7 limit 1), 'closed', 'a day the salon does not open is closed');
-select is((select level from month where day < pg_temp.now0()::date order by day limit 1), 'closed', 'a past day is closed');
+-- The level of one local day, read from the month of that day: the days of
+-- a scenario may fall in two months or two years (31 December, 1 January).
+create function pg_temp.level(p_day date) returns text language sql as $$
+  select l.level from private.day_levels(pg_temp.v('a')::uuid, pg_temp.resolved(jsonb_build_array(pg_temp.line('manicure', 'bianca'))),
+    extract(year from p_day)::int, extract(month from p_day)::int, pg_temp.now0()) as l
+  where l.day = p_day $$;
+select is(pg_temp.level(pg_temp.day(7)), 'full', 'a day with no free time is full');
+select is(pg_temp.level(pg_temp.day(8)), 'few', 'a day with 1 or 2 free times is few (Q8)');
+select is(pg_temp.level(pg_temp.day(9)), 'available', 'a day with 3 or more is available');
+-- day() is a Wednesday (agenda_day), so day(4) is the Sunday after it.
+select is(extract(isodow from pg_temp.day(4))::int, 7, 'day(4) is a Sunday');
+select is(pg_temp.level(pg_temp.day(4)), 'closed', 'a day the salon does not open is closed');
+select is(pg_temp.level(private.local_date(pg_temp.now0(), 'America/Sao_Paulo') - 1), 'closed', 'a past day is closed');
 delete from public.work_schedules where staff_member_id = pg_temp.id('bianca') and weekday = extract(isodow from pg_temp.day(9));
 select is(
-  (select level from private.day_levels(pg_temp.v('a')::uuid, pg_temp.resolved(jsonb_build_array(pg_temp.line('manicure', 'bianca'))),
-     extract(year from pg_temp.day(9))::int, extract(month from pg_temp.day(9))::int, pg_temp.now0()) as l where l.day = pg_temp.day(9)),
+  pg_temp.level(pg_temp.day(9)),
   'closed',
   'a day with no schedule of whoever does the service is closed'
 );
@@ -436,7 +436,7 @@ select is(
   'closed for the next 61 days: no next free time on the card, even with a horizon of 120'
 );
 update public.establishment_closures set ends_on = private.local_date(now(), 'America/Sao_Paulo') + 40
-where establishment_id = pg_temp.v('a')::uuid;
+where establishment_id = pg_temp.v('a')::uuid and starts_on = private.local_date(now(), 'America/Sao_Paulo');
 select ok(
   private.next_free_slot_for_establishment(pg_temp.v('a')::uuid, now()) is not null,
   'closed for 41 days: the first free time after it'

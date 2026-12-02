@@ -608,14 +608,15 @@ as $$
 $$;
 
 -- A future local day of the given ISO weekday, at least p_weeks weeks from
--- today and never a national holiday.
+-- today in São Paulo (never the session's current_date) and never a
+-- national holiday.
 create or replace function tests.agenda_day(p_weeks int default 1, p_isodow int default 3)
 returns date
 language plpgsql
 stable
 as $$
 declare
-  v_day date := current_date + 7 * p_weeks;
+  v_day date := private.local_date(now(), 'America/Sao_Paulo') + 7 * p_weeks;
 begin
   v_day := v_day + ((p_isodow - extract(isodow from v_day)::int + 7) % 7);
   while exists (select 1 from public.holidays h where h.holiday_date = v_day and h.active) loop
