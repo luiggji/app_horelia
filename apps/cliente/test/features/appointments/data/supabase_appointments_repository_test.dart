@@ -483,6 +483,42 @@ void main() {
       await subscription.cancel();
     });
 
+    test(
+      'follows the account of the session, and signals when it changes',
+      () async {
+        final sessions = StreamController<void>.broadcast();
+        final following = SupabaseAppointmentsRepository(
+          agenda.service,
+          signals: (name) {
+            topics.add(name);
+            return topic.stream;
+          },
+          resumes: () => resumes.stream,
+          accountChanges: () => sessions.stream,
+        );
+        final signals = <void>[];
+        final subscription = following.watchChanges().listen(signals.add);
+        await pumpEventQueue();
+
+        sessions.add(null);
+        await pumpEventQueue();
+        expect(signals, isEmpty, reason: 'the same account changes nothing');
+
+        agenda.accountId = null;
+        sessions.add(null);
+        await pumpEventQueue();
+        agenda.accountId = 'other';
+        sessions.add(null);
+        await pumpEventQueue();
+
+        expect(topics, ['client:$agendaAccountId', 'client:other']);
+        expect(signals, hasLength(2));
+        await subscription.cancel();
+        await following.dispose();
+        await sessions.close();
+      },
+    );
+
     test('fires when the app comes back to the foreground', () async {
       final signals = <void>[];
       final subscription = repository.watchChanges().listen(signals.add);

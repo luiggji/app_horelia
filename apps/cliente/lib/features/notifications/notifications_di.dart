@@ -24,6 +24,7 @@ void registerNotificationsFeature(GetIt getIt) {
         NotificationsService.supabase(getIt<SupabaseClient>()),
         signals: getIt<HoreliaRealtime>().watch,
         resumes: appResumes,
+        accountChanges: () => getIt<SupabaseClient>().auth.onAuthStateChange,
       ),
       dispose: (repository) {
         if (repository is SupabaseNotificationsRepository) {
