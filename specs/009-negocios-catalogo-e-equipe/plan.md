@@ -52,7 +52,7 @@ Abordagem técnica (decisões em [research.md](research.md)):
   a P1-B ([data-model.md](data-model.md)).
 - **Horélia Negócios**: seis features novas no padrão do ADR-0024 e a casca de navegação do
   salão, com as telas NGW-06 a NGW-17 ([contracts/app.md](contracts/app.md)); fotos pelo
-  navegador com `image_picker` e `image`, nas versões do ADR-0035, registradas no ADR-0036
+  navegador com `image_picker` e `image`, nas versões do ADR-0035, registradas no ADR-0037
   (R11).
 - **Ferramenta do admin**: a trava, a opção `--replace-salon-edits` e o resumo novo.
 
@@ -63,7 +63,7 @@ Abordagem técnica (decisões em [research.md](research.md)):
 
 **Primary Dependencies**: Supabase (Postgres, Auth, Storage), já em uso. Novas **no
 `apps/negocios`**, sem versão nova no workspace: `image_picker` 1.2.4 (com
-`image_picker_for_web` 3.1.1) e `image` 4.13.1, as mesmas do ADR-0035; ADR-0036 a escrever na
+`image_picker_for_web` 3.1.1) e `image` 4.13.1, as mesmas do ADR-0035; ADR-0037 a escrever na
 fase 0 ([research.md](research.md#r11-fotos-pelo-negócios-na-web)). Nenhuma nas functions e no
 app da cliente.
 
@@ -110,7 +110,7 @@ a única lacuna de produto é a P1.
 | V. Dinheiro, tempo e idioma | Preço em centavos; horas do salão como hora local no fuso IANA do salão; instantes em UTC; nada pelo fuso do navegador; textos no ARB; código em inglês. | ok |
 | VI. Experiência completa e acessível | Toda tela com carregando, vazio, sem internet e erro; ordem mudável pelo teclado e pelo leitor; zoom de 200%; toque de 48; contraste AA; a cor com o código; pranchas antes do código. | ok |
 | VII. Segurança e privacidade | Nenhum segredo; apagar dados de quem saiu sem deixar texto no banco nem no histórico; a cópia dos dados e o resumo da exclusão ganham o perfil de profissional (regra 7.12); foto só com declaração; eventos sem nome; `/security-review` e `supabase-security` antes da `main`. | ok |
-| VIII. Mudança controlada | Migrations novas, nenhuma aplicada editada; a importação da 004 não é recriada; ADR-0036 para os pacotes no Negócios; telas incompletas atrás do item de menu desligado no config até a fase 7. | ok |
+| VIII. Mudança controlada | Migrations novas, nenhuma aplicada editada; a importação da 004 não é recriada; ADR-0037 para os pacotes no Negócios; telas incompletas atrás do item de menu desligado no config até a fase 7. | ok |
 | IX. Simplicidade | Uma prévia só; nenhuma Edge Function nova; limpeza de arquivos pelo `reconcile` que existe; sem sinal ao vivo; sem rascunho de catálogo (escolha 4A). | ok |
 
 Reavaliado depois do desenho: continua tudo ok. Nada a justificar em Complexity Tracking.
@@ -159,13 +159,13 @@ apps/negocios/
 ├── lib/features/agenda/                # texto da marca staff_service_removed
 ├── lib/app/                            # SalonShell (NGW-06), UnsavedChangesGuard, rotas, DI, menu
 ├── lib/l10n/                           # textos
-├── pubspec.yaml                        # image_picker 1.2.4, image 4.13.1 (ADR-0036)
+├── pubspec.yaml                        # image_picker 1.2.4, image 4.13.1 (ADR-0037)
 └── integration_test/                   # E50 a E53
 
 packages/horelia_core/                  # 4 códigos de recusa; WallClockTime
 tools/catalog_import/                   # admin_import_salon_catalog, --replace-salon-edits, resumo, check
 tools/e2e/, .github/workflows/e2e.yml   # E50 a E53 no lado do Chrome
-docs/architecture/adr/0036-*.md         # fotos do catálogo pelo Negócios na web
+docs/architecture/adr/0037-*.md         # fotos do catálogo pelo Negócios na web
 ```
 
 **Structure Decision**: as telas nascem no `apps/negocios`, sem pacote compartilhado (só o
@@ -233,7 +233,7 @@ API.
 | **Banco** | `supabase/**` (migrations, pgTAP, fixtures, concorrência, seed) | grande: 6 migrations (+1), ~5 dias | plano aprovado (não espera prancha) |
 | **Horélia Negócios** | `apps/negocios/**` (incluindo `integration_test/`), `packages/horelia_core/**` | muito grande: 6 features, 12 telas, ~9 a 10 dias | domain e data com o banco da fase 1 no local; telas com as pranchas aprovadas |
 | **Ferramenta do admin** | `tools/catalog_import/**` | pequena: ~1 dia | migration 5 no local |
-| **Documentos e CI** | `docs/**` (ADR-0036, READMEs de fora das pastas acima), `tools/e2e/**`, `.github/workflows/e2e.yml` | pequena: ~1 dia | fase 0 (ADR) e fase 6 (E2E) |
+| **Documentos e CI** | `docs/**` (ADR-0037, READMEs de fora das pastas acima), `tools/e2e/**`, `.github/workflows/e2e.yml` | pequena: ~1 dia | fase 0 (ADR) e fase 6 (E2E) |
 | **App da cliente** | nenhum | nenhuma mudança: só confere nos E2E e no roteiro | n/a |
 
 Os textos novos de recusa entram no `horelia_core` pela frente do Negócios (o único app que os
@@ -284,7 +284,7 @@ Cobertura mínima de 80% em `domain` e `ui` e nas regras do banco.
 
 | Fase | Entrega | Depende de | Estimativa |
 |---|---|---|---|
-| 0 | ADR-0036; prova curta da foto no Chrome (R11); `WallClockTime` e os códigos no `horelia_core`; o seed dos salões de teste | aprovação deste plano e da P1 | 1 dia |
+| 0 | ADR-0037; prova curta da foto no Chrome (R11); `WallClockTime` e os códigos no `horelia_core`; o seed dos salões de teste | aprovação deste plano e da P1 | 1 dia |
 | 1 | migrations 1 e 2 com pgTAP (leituras e ações da equipe) | fase 0 | 2 dias |
 | 2 | migrations 3 e 4 com pgTAP (prévia, marca nova, ajuste das jornadas); respostas de exemplo; cenários 16 a 18 | fase 1 | 2 dias |
 | 3 | migrations 5, 6 (e 7 com P1-B) com pgTAP (trava, conta, matriz de papéis); ferramenta do admin | fase 2 | 1,5 dia + 1 dia da ferramenta, em paralelo |
@@ -345,7 +345,7 @@ Decididas pelo plano, sem pergunta ao dono (o porquê e as alternativas em
    `catalog_imports`, com uma função curta para a confirmação; a importação da 004 não é
    recriada (R9).
 9. **Folgas perdidas no resumo** por contador da transação (R10).
-10. **Fotos na web** com `image_picker` 1.2.4 e `image` 4.13.1, ADR-0036 (R11).
+10. **Fotos na web** com `image_picker` 1.2.4 e `image` 4.13.1, ADR-0037 (R11).
 11. **Situações e papéis** sem mudança no banco; escolha 7A já está lá (R12).
 12. **Seis features** e duas peças comuns no Negócios (R13); guarda de formulário mudado sem
     pacote (R14); fuso do salão sempre escrito (R15); disputas provadas (R16).
@@ -377,13 +377,13 @@ Pontos em que o plano segue a decisão mais nova; quem ajusta os documentos de f
 | spec 008 (divisa) | regras da agenda "com a 009 ou a 010" | ficam com a 009 (NGW-13) |
 | spec 010 (divisa, US-109, FR-016) | o convite da profissional "cria o cadastro no mesmo passo" | reusa o formulário da NGW-10; a tabela de papéis do FR-016 tem de bater com a escolha 1A |
 | `docs/architecture/ARCHITECTURE.md` | importação como único caminho de entrada do catálogo no beta | o salão edita pelo Negócios; a importação vira primeira carga e recarga combinada |
-| ADR-0035 | `image_picker` e `image` só no app da cliente | ADR-0036 estende ao Negócios, nas mesmas versões |
+| ADR-0035 | `image_picker` e `image` só no app da cliente | ADR-0037 estende ao Negócios, nas mesmas versões |
 
 ## Documentos a atualizar na implementação
 
 Não fazem parte deste plano, mas mudam com ele (princípio IV):
 
-- ADR-0036 a partir de [research.md](research.md#r11-fotos-pelo-negócios-na-web).
+- ADR-0037 a partir de [research.md](research.md#r11-fotos-pelo-negócios-na-web).
 - `supabase/README.md`: a marca de edição e a trava.
 - `tools/catalog_import/README.md`: `--replace-salon-edits` e o resumo novo.
 - `apps/negocios/integration_test/` (README ou cabeçalho): E50 a E53.
