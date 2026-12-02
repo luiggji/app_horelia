@@ -4,8 +4,23 @@ import 'dart:io';
 /// The example answer [name] the database generates for the apps
 /// (`supabase/tests/fixtures/rpc/<name>.json`, refreshed by
 /// `supabase/tests/fixtures/generate.sh`).
-Object? rpcFixture(String name) =>
-    _read('../../supabase/tests/fixtures/rpc/$name.json');
+///
+/// `HORELIA_RPC_FIXTURES` points at another folder of examples, to run the
+/// suite against a database branch that is not on main yet.
+Object? rpcFixture(String name) => _read(_rpcPath(name));
+
+/// The example the database generates for the admin function [name], or
+/// null while the generator does not cover it (it does from the review
+/// follow-ups of spec 007 on).
+Object? generatedRpcFixture(String name) {
+  final file = File(_rpcPath(name));
+  return file.existsSync() ? jsonDecode(file.readAsStringSync()) : null;
+}
+
+String _rpcPath(String name) =>
+    '${Platform.environment['HORELIA_RPC_FIXTURES'] ?? _rpcFolder}/$name.json';
+
+const String _rpcFolder = '../../supabase/tests/fixtures/rpc';
 
 /// The example answer [name] of an admin function of spec 007
 /// (`test/fixtures/rpc_admin/<name>.json`), in the shape of the migration
