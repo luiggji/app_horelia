@@ -167,4 +167,73 @@ void main() {
       );
     });
   });
+
+  group('the admin examples the database generates', () {
+    // Generated from the review follow-ups of spec 007 on; until those are
+    // on main, each test is skipped and the hand-written examples above
+    // stand in.
+    String? skip(String name) => generatedRpcFixture(name) == null
+        ? 'supabase/tests/fixtures/rpc/$name.json not generated yet'
+        : null;
+
+    test('admin_list_review_reports', () {
+      final list = generatedRpcFixture('admin_list_review_reports')! as List;
+      expect(list, isNotEmpty);
+      for (final item in list.cast<Map<String, dynamic>>()) {
+        final report = ReviewReport.fromJson(item);
+        expect(report.id, item['id']);
+        expect(report.bySystem, item['source'] == 'system');
+        final review = item['review'] as Map?;
+        expect(report.review?.id, review?['id']);
+        expect(
+          report.review?.photos.length,
+          (review?['photos'] as List?)?.length,
+        );
+      }
+    }, skip: skip('admin_list_review_reports'));
+
+    for (final name in ['admin_take_down_review', 'admin_restore_review']) {
+      test(name, () {
+        final json = generatedRpcFixture(name)! as Map<String, dynamic>;
+        final decision = ReviewDecision.fromJson(json);
+        expect(decision.id, json['id']);
+        expect(decision.status, json['status']);
+        expect(decision.reportId, (json['report'] as Map?)?['id']);
+        if (name == 'admin_take_down_review') {
+          expect(decision.status, 'taken_down');
+          expect(decision.takenDownReason, json['taken_down_reason']);
+        }
+      }, skip: skip(name));
+    }
+
+    for (final name in [
+      'admin_take_down_review_photo',
+      'admin_restore_review_photo',
+    ]) {
+      test(name, () {
+        final json = generatedRpcFixture(name)! as Map<String, dynamic>;
+        final photo = ReviewPhoto.fromJson(json);
+        expect(photo.id, json['id']);
+        expect(photo.path, json['path']);
+        expect(photo.smallPath, json['small_path']);
+        expect(photo.takenDown, json['taken_down']);
+      }, skip: skip(name));
+    }
+
+    test('admin_dismiss_review_report', () {
+      final json =
+          generatedRpcFixture('admin_dismiss_review_report')!
+              as Map<String, dynamic>;
+      final dismissed = DismissedReport.fromJson(json);
+      expect(dismissed.id, (json['report'] as Map)['id']);
+      expect(dismissed.status, 'dismissed');
+    }, skip: skip('admin_dismiss_review_report'));
+
+    test('the refusal reason_too_long has a message', () {
+      final json =
+          generatedRpcFixture('admin_take_down_review.refusal.reason_too_long')!
+              as Map;
+      expect(reviewRefusals, contains(json['message']));
+    }, skip: skip('admin_take_down_review.refusal.reason_too_long'));
+  });
 }
