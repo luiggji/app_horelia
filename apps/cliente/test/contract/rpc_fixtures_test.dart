@@ -28,6 +28,12 @@ import 'package:horelia_cliente/features/notifications/data/models/notification_
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/waitlist_offer.dart';
+import 'package:horelia_cliente/features/profile/data/mappers/account_mapper.dart';
+import 'package:horelia_cliente/features/reviews/data/mappers/review_mapper.dart';
+import 'package:horelia_cliente/features/reviews/data/models/review_models.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/review_context.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -515,6 +521,122 @@ void main() {
         _fixture('get_public_place')! as Map,
       )..['is_favorite'] = true;
       expect(PublicPlaceDto.fromJson(saved).isFavorite, isTrue);
+    });
+  });
+
+  group('reviews (spec 007)', () {
+    const reviews = ReviewMapper(
+      catalogMediaUrl: _media,
+      reviewMediaUrl: _media,
+    );
+
+    Future<AppFailure> refusal(String name) async {
+      final json = _fixture(name)! as Map<String, dynamic>;
+      final result = await guardSupabase<void>(
+        () => throw PostgrestException(
+          message: json['message'] as String,
+          code: json['code'] as String?,
+        ),
+      );
+      return result.failureOrNull!;
+    }
+
+    test('get_review_context, can review and reviewed', () {
+      final open = reviews.context(
+        ReviewContextDto.read(_fixture('get_review_context')),
+      );
+      expect(open.state, ReviewContextState.canReview);
+      expect(open.deadline, isNotNull);
+      expect(open.services, isNotEmpty);
+      expect(open.review, isNull);
+
+      final done = reviews.context(
+        ReviewContextDto.read(_fixture('get_review_context.reviewed')),
+      );
+      expect(done.state, ReviewContextState.reviewed);
+      expect(done.review!.status, MyReviewStatus.published);
+      expect(done.review!.photos, isNotEmpty);
+    });
+
+    test('get_review_context of a visit that is not hers', () async {
+      expect(
+        await refusal('get_review_context.refusal.not_found'),
+        isA<NotFoundFailure>(),
+      );
+    });
+
+    test('submit_review and each refusal', () async {
+      final review = reviews.myReview(
+        AuthorReviewDto.read(_fixture('submit_review')),
+        _elsewhere,
+      );
+      expect(review.status, MyReviewStatus.published);
+      expect(review.storePromptEligible, isTrue);
+      for (final code in [
+        ConflictCodes.reviewWindowClosed,
+        ConflictCodes.reviewAlreadyExists,
+        ConflictCodes.photoAuthorizationRequired,
+        ConflictCodes.reviewNotAllowed,
+      ]) {
+        expect(
+          await refusal('submit_review.refusal.$code'),
+          ConflictFailure(code: code),
+        );
+      }
+    });
+
+    test('delete_my_review', () {
+      final deleted = DeletedReviewDto.read(_fixture('delete_my_review'));
+      expect(deleted.appointmentId, isNotEmpty);
+      expect(deleted.canReview, isTrue);
+    });
+
+    test('get_public_place_reviews with none, 2 and many', () {
+      PlaceReviewsPage read(String name) =>
+          reviews.placeReviews(PlaceReviewsDto.read(_fixture(name)));
+      final none = read('get_public_place_reviews.empty');
+      expect(none.isEmpty, isTrue);
+      expect(none.summary, isNull);
+      final few = read('get_public_place_reviews.few');
+      expect(few.totalLive, 2);
+      expect(few.summary, isNull);
+      expect(few.reviews, hasLength(2));
+      final many = read('get_public_place_reviews');
+      expect(many.summary!.count, many.totalLive);
+      expect(many.summary!.starCounts, hasLength(5));
+      expect(many.reviews.any((review) => review.reply != null), isTrue);
+      expect(many.reviews.any((review) => review.photos.isNotEmpty), isTrue);
+      // Never who wrote it beyond the name, nor the professional.
+      final raw =
+          (_fixture('get_public_place_reviews')! as Map)['reviews']
+              as List<dynamic>;
+      for (final item in raw) {
+        expect(
+          (item as Map).keys,
+          isNot(anyOf(contains('author_profile_id'), contains('staff_id'))),
+        );
+      }
+    });
+
+    test('the appointments bring whether they can be reviewed', () {
+      final appointment = _appointment('get_my_appointment');
+      expect(appointment.canReview, isFalse);
+      expect(appointment.reviewDeadline, isNotNull);
+      expect(appointment.review, isNull);
+    });
+
+    test('the summary of the deletion counts her reviews', () {
+      final summary = AccountMapper.deletionSummaryOf(
+        _fixture('get_account_deletion_summary'),
+        email: 'cliente@email.com',
+      );
+      expect(summary.liveReviews, 0);
+      expect(summary.reviewPhotos, 0);
+    });
+
+    test('claim_store_review_prompt answers yes or no', () {
+      expect(_fixture('claim_store_review_prompt'), isTrue);
+      expect(_fixture('claim_store_review_prompt.false'), isFalse);
     });
   });
 }
