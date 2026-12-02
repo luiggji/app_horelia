@@ -290,16 +290,18 @@ void main() {
       tester,
     ) async {
       shows(
-        loaded(
+        (loaded(
           boardPage,
           filter: const ReviewFilter('tranca'),
           keepReviews: false,
-        ),
+        ) as ReviewsSuccess).copyWith(filterName: 'Tranças'),
       );
       await pump(tester);
 
-      final chip = tester.widget<HChip>(find.widgetWithText(HChip, 'tranca'));
+      // With the name it had when she chose it, never the raw code.
+      final chip = tester.widget<HChip>(find.widgetWithText(HChip, 'Tranças'));
       expect(chip.selected, isTrue);
+      expect(find.widgetWithText(HChip, 'tranca'), findsNothing);
     });
   });
 

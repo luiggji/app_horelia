@@ -142,12 +142,14 @@ void main() {
           page: boardPage,
           reviews: const [],
           filter: _unhas,
+          filterName: 'Unhas',
           status: ReviewsListStatus.filtering,
         ),
         ReviewsState.success(
           page: fewPage.copyWith(reviews: [juliana]),
           reviews: [juliana],
           filter: _unhas,
+          filterName: 'Unhas',
         ),
       ],
     );
@@ -210,6 +212,7 @@ void main() {
           page: boardPage,
           reviews: const [],
           filter: _unhas,
+          filterName: 'Unhas',
           listFailure: const ServerFailure(),
         ),
         isA<ReviewsSuccess>().having(
@@ -221,6 +224,7 @@ void main() {
           page: fewPage,
           reviews: fewPage.reviews,
           filter: _unhas,
+          filterName: 'Unhas',
         ),
       ],
     );

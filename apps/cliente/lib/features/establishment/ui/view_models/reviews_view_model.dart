@@ -46,9 +46,16 @@ class ReviewsViewModel extends Cubit<ReviewsState> {
       return;
     }
     final request = ++_request;
+    String? offeredName;
+    for (final option in current.page.filters) {
+      if (option.filter == filter) offeredName = option.name;
+    }
     emit(
       current.copyWith(
         filter: filter,
+        filterName: current.filter == filter
+            ? offeredName ?? current.filterName
+            : offeredName,
         reviews: const [],
         status: ReviewsListStatus.filtering,
         listFailure: null,
