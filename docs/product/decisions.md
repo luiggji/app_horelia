@@ -274,7 +274,7 @@ cliente vê.
 | Botão "Enviar uma notificação de teste" | Sem botão; o dono confere pelo roteiro de teste. | ✅ |
 | Convite em celular novo: dois detalhes (leitura da frente, avisada ao dono em 01/12/2026) | Se ela entra na conta no meio de outra tela (por exemplo, ao agendar), o convite não interrompe: aparece depois do "Horário marcado". O "Agora não" depois de entrar vale como o do cadastro: no máximo dois convites por celular. | 🟡 |
 | Preposição antes do nome do salão na notificação | **Dono, 01/12/2026: opção A.** O texto fica sem preposição, com um ponto no meio: "Lembrete: amanhã às 09:00 · Clínica Rosa". Vale para todos os avisos que mostram hora e salão. | ✅ |
-| Banco da spec 006 | **"Pode enviar o banco da 006", dono, 01/12/2026**, depois da revisão de segurança independente (veredito final "pode enviar") e da pilha completa rodada pelo orquestrador no `563a5c0` (52 arquivos, 1.810 testes). O envio para o celular nasce desligado. | ✅ |
+| Banco da spec 006 | **"Pode enviar o banco da 006", dono, 01/12/2026**, depois da revisão de segurança independente (veredito final "pode enviar") e da pilha completa rodada pelo orquestrador no `563a5c0` (52 arquivos, 1.810 testes). O envio para o celular nasce desligado. **Aplicado na nuvem pelo CI em 02/12/2026** (`6230276`). | ✅ |
 
 ## 6.5 Respostas de 01/12/2026 (spec 007, favoritos e avaliações)
 
