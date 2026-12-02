@@ -9,6 +9,7 @@ import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_vi
 import 'package:horelia_cliente/features/establishment/ui/widgets/place_review_card.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/reviews_summary_card.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/reviews_tab.dart';
+import 'package:horelia_cliente/features/reviews/data/services/review_images.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/review_filter.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -26,23 +27,17 @@ class _MockReviewsViewModel extends MockCubit<ReviewsState>
 /// boards.
 void main() {
   late _MockReviewsViewModel viewModel;
-  final headersAsked = <String>[];
 
   setUpAll(() => registerFallbackValue(ReviewFilter.all));
 
   setUp(() {
     viewModel = _MockReviewsViewModel();
-    headersAsked.clear();
     when(() => viewModel.load()).thenAnswer((_) async {});
     when(() => viewModel.retry()).thenAnswer((_) async {});
     when(() => viewModel.selectFilter(any())).thenAnswer((_) async {});
     when(() => viewModel.showAll()).thenAnswer((_) async {});
     when(() => viewModel.loadMore()).thenAnswer((_) async {});
     when(() => viewModel.retryMore()).thenAnswer((_) async {});
-    when(() => viewModel.photoHeaders(any())).thenAnswer((call) {
-      headersAsked.add(call.positionalArguments.single as String);
-      return const {'apikey': 'publishable'};
-    });
   });
 
   void shows(ReviewsState state) =>
@@ -78,7 +73,14 @@ void main() {
             body: SingleChildScrollView(
               child: BlocProvider<ReviewsViewModel>.value(
                 value: viewModel,
-                child: ReviewsTab(place: belaFlor),
+                child: ReviewsTab(
+                  place: belaFlor,
+                  images: ReviewImages(
+                    storageUrl: 'https://storage.test',
+                    publishableKey: 'publishable',
+                    accessToken: () => null,
+                  ),
+                ),
               ),
             ),
           ),
@@ -156,8 +158,10 @@ void main() {
         juliana.photos[0].smallUrl,
         juliana.photos[1].smallUrl,
       ]);
-      expect(images.first.headers, {'apikey': 'publishable'});
-      expect(headersAsked, contains(juliana.photos.first.smallUrl));
+      expect(images.first.headers, {
+        'apikey': 'publishable',
+        'Authorization': 'Bearer publishable',
+      });
       final size = tester.getSize(find.byType(Image).first);
       expect(size, const Size.square(PlaceReviewCard.photoSize));
     });

@@ -11,6 +11,7 @@ import 'package:horelia_cliente/features/reviews/data/services/review_images.dar
 import 'package:horelia_cliente/features/reviews/data/services/reviews_service.dart';
 import 'package:horelia_cliente/features/reviews/domain/repositories/reviews_repository.dart';
 import 'package:horelia_cliente/features/reviews/domain/use_cases/submit_review.dart';
+import 'package:horelia_data/horelia_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Registers the reviews feature (spec 007): with the real agenda, the
@@ -44,7 +45,12 @@ void registerReviewsFeature(GetIt getIt) {
         );
       })
       ..registerLazySingleton<ReviewImages>(
-        () => ReviewImages.supabase(getIt<SupabaseClient>()),
+        () => ReviewImages.supabase(
+          getIt<SupabaseClient>(),
+          publishableKey: const String.fromEnvironment(
+            SupabaseConfig.publishableKeyKey,
+          ),
+        ),
       )
       ..registerLazySingleton<ReviewsRepository>(
         () => RoutedReviewsRepository(

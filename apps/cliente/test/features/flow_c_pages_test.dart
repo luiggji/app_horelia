@@ -41,9 +41,6 @@ class _Team extends MockCubit<TeamState> implements TeamViewModel;
 
 class _Reviews extends MockCubit<ReviewsState> implements ReviewsViewModel {
   @override
-  Map<String, String> photoHeaders(String url) => const {};
-
-  @override
   Future<void> loadMore() async {}
 }
 
