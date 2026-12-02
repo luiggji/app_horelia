@@ -111,6 +111,7 @@ class PhoneAgenda extends StatelessWidget {
                 '${l10n.unclosedBanner(agenda.unclosed.length)} '
                 '${l10n.unclosedBannerAction}',
             excludeSemantics: true,
+            onTap: () => onOpenAppointment(agenda.unclosed.first.appointmentId),
             child: InkWell(
               borderRadius: HoreliaRadii.cardRadius,
               onTap: () =>
@@ -174,6 +175,7 @@ class _WeekStrip extends StatelessWidget {
                   selected: chosen,
                   label: formatLongDay(l10n, date),
                   excludeSemantics: true,
+                  onTap: () => context.read<AgendaViewModel>().goTo(date),
                   child: InkWell(
                     borderRadius: HoreliaRadii.pillRadius,
                     onTap: () => context.read<AgendaViewModel>().goTo(date),

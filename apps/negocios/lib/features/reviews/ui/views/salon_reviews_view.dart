@@ -276,11 +276,14 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
         final summary = page?.summary ?? _summary;
         final topBar = NegociosTopBar(
           compact: !wide,
-          center: salon == null ? null : SalonSwitcher(name: salon.name),
+          center: salon == null
+              ? null
+              : SalonSwitcher(name: salon.name, enabled: !_locked),
           nav: NegociosNav(
             establishmentId: widget.establishmentId,
             current: NegociosSection.reviews,
             unanswered: summary?.unanswered,
+            enabled: !_locked,
           ),
           roleLabel: page == null ? null : roleLabel(l10n, page.role),
         );
@@ -317,6 +320,7 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
                   NegociosTabs(
                     establishmentId: widget.establishmentId,
                     current: NegociosSection.reviews,
+                    enabled: !_locked,
                   ),
                 Expanded(
                   child: Row(

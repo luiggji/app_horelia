@@ -472,16 +472,20 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    Widget named(String label, Widget child) => Semantics(
+    // The label says whose review; the tap stays, so a screen reader can
+    // press it (its own label hides the action of the child).
+    Widget named(String label, VoidCallback? onTap, Widget child) => Semantics(
       label: l10n.reviewsActionFor(label, author),
       excludeSemantics: true,
       button: true,
+      onTap: onTap,
       child: child,
     );
     final start = <Widget>[
       if (actions.onReply != null)
         named(
           l10n.reviewsReply,
+          actions.onReply,
           HButton.primary(
             label: l10n.reviewsReply,
             leadingIcon: HoreliaIcons.reply,
@@ -493,6 +497,7 @@ class _Actions extends StatelessWidget {
       if (actions.onEdit != null)
         named(
           l10n.reviewsEditReply,
+          actions.onEdit,
           HLink(
             label: l10n.reviewsEditReply,
             icon: HoreliaIcons.edit,
@@ -502,6 +507,7 @@ class _Actions extends StatelessWidget {
       if (actions.onDelete != null)
         named(
           l10n.reviewsDeleteReply,
+          actions.onDelete,
           HLink(
             label: l10n.reviewsDeleteReply,
             icon: HoreliaIcons.delete,
@@ -514,6 +520,7 @@ class _Actions extends StatelessWidget {
         ? null
         : named(
             l10n.reviewsRequestAnalysis,
+            actions.onReport,
             HLink(
               label: l10n.reviewsRequestAnalysis,
               icon: HoreliaIcons.report,

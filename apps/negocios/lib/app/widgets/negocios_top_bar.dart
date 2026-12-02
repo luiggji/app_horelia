@@ -231,11 +231,15 @@ class NegociosNav extends StatelessWidget {
     required this.establishmentId,
     required this.current,
     this.unanswered,
+    this.enabled = true,
     super.key,
   });
 
   final String establishmentId;
   final NegociosSection current;
+
+  /// Off while an action of the screen is being sent (rule 13).
+  final bool enabled;
 
   /// Reviews on the air without a reply; null or zero shows no number.
   final int? unanswered;
@@ -253,12 +257,14 @@ class NegociosNav extends StatelessWidget {
         children: [
           _NavItem(
             label: l10n.navAgenda,
+            enabled: enabled,
             selected: current == NegociosSection.agenda,
             onPressed: () =>
                 _goTo(context, establishmentId, NegociosSection.agenda),
           ),
           _NavItem(
             label: l10n.navReviews,
+            enabled: enabled,
             count: unanswered,
             semanticLabel: (unanswered ?? 0) > 0
                 ? l10n.navReviewsUnanswered(unanswered!)
@@ -278,6 +284,7 @@ class _NavItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onPressed,
+    required this.enabled,
     this.count,
     this.semanticLabel,
   });
@@ -285,6 +292,7 @@ class _NavItem extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onPressed;
+  final bool enabled;
   final int? count;
   final String? semanticLabel;
 
@@ -292,13 +300,16 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
     final shown = count != null && count! > 0;
+    final tap = selected || !enabled ? null : onPressed;
     return Semantics(
       button: true,
       selected: selected,
+      enabled: enabled,
       label: semanticLabel ?? label,
       excludeSemantics: true,
+      onTap: tap,
       child: InkWell(
-        onTap: selected ? null : onPressed,
+        onTap: tap,
         child: Container(
           constraints: const BoxConstraints(
             minHeight: HoreliaSizes.topBar,
@@ -358,11 +369,15 @@ class NegociosTabs extends StatelessWidget {
   const NegociosTabs({
     required this.establishmentId,
     required this.current,
+    this.enabled = true,
     super.key,
   });
 
   final String establishmentId;
   final NegociosSection current;
+
+  /// Off while an action of the screen is being sent (rule 13).
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -381,7 +396,7 @@ class NegociosTabs extends StatelessWidget {
           semanticLabel: l10n.navMenu,
           onSelected: (index) {
             final to = NegociosSection.values[index];
-            if (to != current) _goTo(context, establishmentId, to);
+            if (enabled && to != current) _goTo(context, establishmentId, to);
           },
         ),
       ),
