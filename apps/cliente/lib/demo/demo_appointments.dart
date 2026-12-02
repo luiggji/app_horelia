@@ -3,6 +3,7 @@ import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// The appointments of the demonstration client, kept in memory (spec 002,
@@ -208,7 +209,49 @@ class DemoAppointments {
     );
   }
 
-  static List<Appointment> _appointments(DateTime nowUtc) {
+  /// How long after the visit it can be reviewed, in days (spec 007,
+  /// FR-010).
+  static const int reviewWindowDays = 30;
+
+  /// The end of the 30th day after the visit, in the zone of the place.
+  static ZonedDateTime reviewDeadline(Appointment appointment) {
+    final start = appointment.start;
+    return ZonedDateTime.local(
+      start.zone,
+      start.year,
+      start.month,
+      start.day + reviewWindowDays + 1,
+    );
+  }
+
+  /// Whether [appointment] could be reviewed at [nowUtc], with no review
+  /// yet: done and within the 30 days.
+  static bool reviewable(Appointment appointment, DateTime nowUtc) =>
+      appointment.status == AppointmentStatus.completed &&
+      nowUtc.isBefore(reviewDeadline(appointment).utc);
+
+  /// What the database says of the review of each visit (spec 007): the
+  /// rated ones have a published review, the rest can be reviewed while
+  /// within the 30 days.
+  static List<Appointment> _appointments(DateTime nowUtc) => [
+    for (final appointment in _plain(nowUtc))
+      appointment.copyWith(
+        reviewDeadline: reviewDeadline(appointment),
+        canReview:
+            appointment.rating == null && reviewable(appointment, nowUtc),
+        review: switch (appointment.rating) {
+          final rating? => MyReviewSummary(
+            id: 'demo-review-${appointment.id}',
+            status: MyReviewStatus.published,
+            rating: rating,
+            publishedAt: appointment.end.add(const Duration(hours: 2)),
+          ),
+          null => null,
+        },
+      ),
+  ];
+
+  static List<Appointment> _plain(DateTime nowUtc) {
     // As Início: today at 16:00 while it is still ahead; otherwise tomorrow.
     final today16 = _at(nowUtc, 0, 16);
     final next = nowUtc.isBefore(today16.utc) ? today16 : today16.plusDays(1);

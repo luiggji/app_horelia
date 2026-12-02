@@ -9,6 +9,8 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
+import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -371,12 +373,22 @@ void main() {
       AppointmentsState.success(
         tab: past,
         past: [
-          done.copyWith(id: 'p1', status: AppointmentStatus.noShow),
+          // The database says none of them can be reviewed.
+          done.copyWith(
+            id: 'p1',
+            status: AppointmentStatus.noShow,
+            canReview: false,
+          ),
           done.copyWith(
             id: 'p2',
             status: AppointmentStatus.cancelledByEstablishment,
+            canReview: false,
           ),
-          done.copyWith(id: 'p3', status: AppointmentStatus.awaitingClose),
+          done.copyWith(
+            id: 'p3',
+            status: AppointmentStatus.awaitingClose,
+            canReview: false,
+          ),
         ],
       ),
     );
@@ -391,5 +403,70 @@ void main() {
     expect(find.text(l10n.appointmentStatusAwaitingClose), findsOneWidget);
     // None of them can be rated.
     expect(find.text(l10n.appointmentReview), findsNothing);
+  });
+
+  testWidgets('the past shows her review in each situation (spec 007)', (
+    tester,
+  ) async {
+    MyReviewSummary summary(MyReviewStatus status) => MyReviewSummary(
+      id: 'r-${status.name}',
+      status: status,
+      rating: 3,
+      publishedAt: november(3, 10),
+      takenDownReason: 'Tinha o telefone de outra pessoa.',
+      replacedByPublishedAt: november(9, 10),
+    );
+    show(
+      AppointmentsState.success(
+        tab: past,
+        past: [
+          done,
+          done.copyWith(
+            id: 'p1',
+            canReview: false,
+            rating: 3,
+            review: summary(MyReviewStatus.published),
+          ),
+          done.copyWith(
+            id: 'p2',
+            canReview: false,
+            review: summary(MyReviewStatus.replaced),
+          ),
+          done.copyWith(
+            id: 'p3',
+            canReview: false,
+            review: summary(MyReviewStatus.takenDown),
+          ),
+          done.copyWith(
+            id: 'p4',
+            status: AppointmentStatus.noShow,
+            canReview: false,
+            review: summary(MyReviewStatus.cancelledNoShow),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpRouted(const AppointmentsView(tab: past));
+
+    // Only the first can be reviewed, as the database says.
+    expect(find.text(l10n.appointmentReview), findsOneWidget);
+    expect(find.bySemanticsLabel(l10n.appointmentReviewedLabel(3)), findsOne);
+    for (final text in [
+      l10n.reviewReplaced('9 de nov.'),
+      l10n.reviewTakenDown('Tinha o telefone de outra pessoa.'),
+      l10n.appointmentStatusNoShow,
+    ]) {
+      await tester.scrollUntilVisible(find.text(text), 200);
+      expect(find.text(text), findsOneWidget);
+    }
+    // A missed visit says nothing of the review.
+    expect(
+      appointmentReviewNote(
+        l10n,
+        HoreliaColors.light,
+        done.copyWith(review: summary(MyReviewStatus.cancelledNoShow)),
+      ),
+      isNull,
+    );
   });
 }

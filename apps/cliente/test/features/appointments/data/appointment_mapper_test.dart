@@ -6,6 +6,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 import '../../../helpers/fake_agenda.dart';
@@ -39,6 +40,39 @@ void main() {
     expect(appointment.services.single.name, 'Escova · Longo');
     expect(appointment.services.single.professionalId, 's1');
     expect(appointment.services.single.price, const Money.fromCents(8000));
+  });
+
+  test('reads her review and whether it can be reviewed (spec 007)', () {
+    final plain = read(appointmentJson());
+    expect(plain.canReview, isFalse);
+    expect(plain.review, isNull);
+    expect(plain.reviewDeadline, isNull);
+
+    final reviewed = read({
+      ...appointmentJson(),
+      'rating': null,
+      'can_review': false,
+      'review_deadline': '2026-12-14T03:00:00+00:00',
+      'review': {
+        'id': 'r1',
+        'status': 'replaced',
+        'rating': 4,
+        'published_at': '2026-11-14T13:00:00Z',
+        'taken_down_reason': null,
+        'replaced_by_published_at': '2026-12-02T23:30:00Z',
+      },
+    });
+    expect(reviewed.reviewDeadline!.day, 14);
+    expect(reviewed.reviewDeadline!.hour, 0);
+    final review = reviewed.review!;
+    expect(review.status, MyReviewStatus.replaced);
+    expect(review.rating, 4);
+    expect(review.publishedAt.hour, 10);
+    // 23:30 UTC of 2 December is still the 2nd in São Paulo.
+    expect(review.replacedByPublishedAt!.day, 2);
+
+    final reviewable = read({...appointmentJson(), 'can_review': true});
+    expect(reviewable.canReview, isTrue);
   });
 
   test('reads every situation of the client', () {

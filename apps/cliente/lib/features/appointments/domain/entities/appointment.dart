@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 part 'appointment.freezed.dart';
@@ -19,24 +20,6 @@ enum CancelReason {
 
   /// "Outro".
   other,
-}
-
-/// What the client liked most about a visit (CLI-44).
-enum ReviewPraise {
-  /// "Atendimento".
-  service,
-
-  /// "Pontualidade".
-  punctuality,
-
-  /// "Resultado".
-  result,
-
-  /// "Ambiente".
-  ambience,
-
-  /// "Preço justo".
-  fairPrice,
 }
 
 /// The place of an appointment, with what its card shows.
@@ -130,9 +113,19 @@ abstract class Appointment with _$Appointment {
     /// The place asked her to say whether she is coming.
     @Default(false) bool attendanceRequested,
 
-    /// The rating she gave to the place, from 1 to 5; null while she has not
-    /// reviewed the visit.
+    /// The rating of her review on the profile of the place, from 1 to 5;
+    /// null while there is none published (spec 007).
     int? rating,
+
+    /// Whether she can review the visit now: done, within the 30 days and
+    /// with no review. Decided by the back end (rule 17).
+    @Default(false) bool canReview,
+
+    /// Until when the visit can be reviewed, in the time zone of the place.
+    ZonedDateTime? reviewDeadline,
+
+    /// Her review of the visit, in whatever situation; null when none.
+    MyReviewSummary? review,
 
     /// Whether she can still move it once after the notice is over. The
     /// back end turns it off when she does (decision of 23/11/2026: once
@@ -169,9 +162,6 @@ abstract class Appointment with _$Appointment {
   /// The place is waiting for her to say whether she is coming.
   bool get asksAttendance =>
       status == AppointmentStatus.confirmed && attendanceRequested;
-
-  /// The visit happened and she has not rated it yet.
-  bool get canReview => status == AppointmentStatus.completed && rating == null;
 
   /// Whether, at [nowUtc], there is still the notice the place asks for to
   /// cancel or reschedule.

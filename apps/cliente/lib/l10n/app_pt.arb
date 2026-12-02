@@ -686,10 +686,6 @@
   "@appointmentReview": {
     "description": "CLI-40, Anteriores."
   },
-  "appointmentReviewed": "Você avaliou",
-  "@appointmentReviewed": {
-    "description": "CLI-40, Anteriores, antes da estrela e da nota."
-  },
   "appointmentReviewedLabel": "{rating, plural, =1{Você avaliou com 1 estrela} other{Você avaliou com {rating} estrelas}}",
   "@appointmentReviewedLabel": {
     "description": "CLI-40, a nota dada, para o leitor de tela.",

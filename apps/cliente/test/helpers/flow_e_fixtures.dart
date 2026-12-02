@@ -3,6 +3,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/upcoming_appointments.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// Data for the tests of Agendamentos, independent of the demonstration
@@ -92,19 +93,31 @@ final Appointment tuesday = appointmentAt(
 );
 
 /// Done on the 2nd, not rated yet.
-final Appointment done = appointmentAt(
-  november(2, 14),
-  id: 'done',
-  status: AppointmentStatus.completed,
-);
+final Appointment done =
+    appointmentAt(
+      november(2, 14),
+      id: 'done',
+      status: AppointmentStatus.completed,
+    ).copyWith(
+      canReview: true,
+      reviewDeadline: november(3).add(const Duration(days: 30)),
+    );
 
 /// Done in October and rated with five stars.
-final Appointment rated = appointmentAt(
-  ZonedDateTime.local(zone, 2026, 10, 19, 10),
-  id: 'rated',
-  status: AppointmentStatus.completed,
-  rating: 5,
-);
+final Appointment rated =
+    appointmentAt(
+      ZonedDateTime.local(zone, 2026, 10, 19, 10),
+      id: 'rated',
+      status: AppointmentStatus.completed,
+      rating: 5,
+    ).copyWith(
+      review: MyReviewSummary(
+        id: 'review-rated',
+        status: MyReviewStatus.published,
+        rating: 5,
+        publishedAt: ZonedDateTime.local(zone, 2026, 10, 19, 18),
+      ),
+    );
 
 /// Cancelled by her in October.
 final Appointment cancelled = appointmentAt(

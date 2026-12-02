@@ -5,6 +5,8 @@ import 'package:horelia_cliente/features/appointments/domain/entities/upcoming_a
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/reviews/data/mappers/review_mapper.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// Turns the appointments of the agenda functions into entities
@@ -64,6 +66,25 @@ abstract final class AppointmentMapper {
       reminder: reminderLead(dto.reminderLead),
       attendanceRequested: dto.attendanceRequested,
       rating: dto.rating,
+      canReview: dto.canReview,
+      reviewDeadline: switch (dto.reviewDeadline) {
+        final deadline? => at(deadline),
+        null => null,
+      },
+      review: switch (dto.review) {
+        final review? => MyReviewSummary(
+          id: review.id,
+          status: ReviewMapper.status(review.status),
+          rating: review.rating,
+          publishedAt: at(review.publishedAt),
+          takenDownReason: review.takenDownReason,
+          replacedByPublishedAt: switch (review.replacedByPublishedAt) {
+            final replaced? => at(replaced),
+            null => null,
+          },
+        ),
+        null => null,
+      },
       lateRescheduleAvailable: dto.lateRescheduleAvailable,
       placeAcceptsBookings: place.acceptsBookings,
       note: dto.note,

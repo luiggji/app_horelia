@@ -10,6 +10,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/upcoming_a
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// [AppointmentsRepository] of the demonstration: the appointments of the V2
@@ -61,12 +62,21 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
   }
 
   /// Shows on [id] the review the demonstration just kept or deleted
-  /// (spec 007): its [rating], or none, and tells the screens.
-  void applyReview(String id, {required int? rating}) {
+  /// (spec 007): its summary, or none, and whether it can be reviewed again,
+  /// as the database decides it; then tells the screens.
+  void applyReview(String id, {required MyReviewSummary? review}) {
     final list = _data.appointments;
     final index = list.indexWhere((item) => item.id == id);
     if (index < 0) return;
-    list[index] = list[index].copyWith(rating: rating);
+    final appointment = list[index];
+    list[index] = appointment.copyWith(
+      review: review,
+      rating: review?.status == MyReviewStatus.published
+          ? review?.rating
+          : null,
+      canReview:
+          review == null && DemoAppointments.reviewable(appointment, _now),
+    );
     _changes.add(null);
   }
 
@@ -189,26 +199,6 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
         lateRescheduleAvailable: appointment.lateRescheduleAvailable && !late,
       ),
     );
-  });
-
-  @override
-  Future<Result<Appointment>> review(
-    String id, {
-    required int rating,
-    List<ReviewPraise> praises = const [],
-    String? text,
-    List<String> photoRefs = const [],
-  }) => _withAppointment(id, (appointment) {
-    if (rating < 1 || rating > 5) {
-      return const Failure(
-        ValidationFailure(
-          field: 'rating',
-          reason: ValidationReason.invalidFormat,
-        ),
-      );
-    }
-    if (!appointment.canReview) return _invalidStatus;
-    return _save(appointment.copyWith(rating: rating));
   });
 
   @override

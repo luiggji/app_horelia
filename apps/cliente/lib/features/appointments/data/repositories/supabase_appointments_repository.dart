@@ -188,17 +188,6 @@ class SupabaseAppointmentsRepository implements AppointmentsRepository {
   /// Reviews arrive with their own spec: "Avaliar" says "Em breve" until
   /// then, and nothing is sent (research R21).
   @override
-  Future<Result<Appointment>> review(
-    String id, {
-    required int rating,
-    List<ReviewPraise> praises = const [],
-    String? text,
-    List<String> photoRefs = const [],
-  }) async => const Failure(
-    ConflictFailure(code: AppointmentConflicts.reviewsUnavailable),
-  );
-
-  @override
   Future<Result<Appointment>> setReminder(String id, ReminderLead lead) => _act(
     id,
     () => _agenda.setAppointmentReminder(

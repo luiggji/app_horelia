@@ -3,6 +3,7 @@ import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -99,4 +100,74 @@ String? appointmentServiceDetail(
       l10n.appointmentAddOns(formatList(service.addOnNames, l10n.listAnd)),
   ];
   return parts.isEmpty ? null : parts.join(' · ');
+}
+
+/// What the card of a past visit says of her review (CLI-40; spec 007,
+/// FR-020): "Você avaliou" with the rating, the review that replaced it, or
+/// why it was taken down. Nothing without a review, and nothing for a visit
+/// the place marked as missed. [compact] (the card) keeps the reason of a
+/// review taken down to 3 lines; the detail shows it whole, in a row.
+Widget? appointmentReviewNote(
+  AppLocalizations l10n,
+  HoreliaColors colors,
+  Appointment appointment, {
+  bool compact = true,
+}) {
+  final review = appointment.review;
+  final muted = HoreliaTextStyles.body.copyWith(color: colors.muted);
+  switch (review?.status) {
+    // The longer notes share the footer of the card with "Agendar de
+    // novo", so they wrap; the card keeps the reason to 3 lines.
+    case MyReviewStatus.replaced:
+      return Flexible(
+        child: Text(
+          l10n.reviewReplaced(switch (review!.replacedByPublishedAt) {
+            final at? => formatShortDate(l10n, at),
+            null => '',
+          }),
+          style: muted,
+          textAlign: compact ? TextAlign.end : TextAlign.center,
+        ),
+      );
+    case MyReviewStatus.takenDown:
+      return Flexible(
+        child: Text(
+          l10n.reviewTakenDown(review!.takenDownReason ?? ''),
+          style: muted,
+          textAlign: compact ? TextAlign.end : TextAlign.center,
+          maxLines: compact ? 3 : null,
+          overflow: compact ? TextOverflow.ellipsis : null,
+        ),
+      );
+    case MyReviewStatus.cancelledNoShow:
+      return null;
+    case MyReviewStatus.published:
+    case null:
+      final rating = review?.rating ?? appointment.rating;
+      if (rating == null) return null;
+      return Semantics(
+        container: true,
+        label: l10n.appointmentReviewedLabel(rating),
+        excludeSemantics: true,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: HoreliaSpacing.s6,
+          children: [
+            Text(l10n.reviewYouRated, style: muted),
+            Icon(
+              HoreliaIcons.rating,
+              size: HoreliaSizes.iconSm,
+              color: colors.raspberry,
+            ),
+            Text(
+              '$rating',
+              style: HoreliaTextStyles.body.copyWith(
+                color: colors.ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+  }
 }
