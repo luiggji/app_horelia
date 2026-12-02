@@ -437,6 +437,98 @@ void main() {
       },
     );
 
+    group('refusals of any guarded call (AccountRefusals)', () {
+      setUp(() => repository.handleAccountRefusals());
+
+      Future<Result<int>> refusedCall() => guardSupabase<int>(
+        () => throw const PostgrestException(
+          message: 'account_deleted',
+          code: 'P0001',
+        ),
+      );
+
+      test('one refusal ends the session before the call returns', () async {
+        signedIn();
+        final ended = <void>[];
+        repository.sessionEnded().listen(ended.add);
+
+        final result = await refusedCall();
+
+        expect(result.failureOrNull, isA<UnauthenticatedFailure>());
+        expect(AccountRefusals.refuses(result.failureOrNull!), isTrue);
+        expect(repository.session, AuthSession.guest);
+        expect(device.isGuest, isTrue);
+        await pumpEventQueue();
+        expect(ended, hasLength(1));
+      });
+
+      test('several refusals at once end it once', () async {
+        signedIn();
+        // The device signs out a little later, while the others arrive.
+        when(() => auth.signOutHere()).thenAnswer((_) async {
+          await Future<void>.delayed(Duration.zero);
+          currentSession = null;
+        });
+        final ended = <void>[];
+        final sessions = <AuthSession>[];
+        repository.sessionEnded().listen(ended.add);
+        repository.watchSession().listen(sessions.add);
+
+        await Future.wait([refusedCall(), refusedCall(), refusedCall()]);
+        await refusedCall();
+        await pumpEventQueue();
+
+        expect(ended, hasLength(1));
+        expect(sessions, [AuthSession.guest]);
+        verify(() => auth.signOutHere()).called(1);
+      });
+
+      test('another refusal keeps the session', () async {
+        signedIn();
+        final ended = <void>[];
+        repository.sessionEnded().listen(ended.add);
+
+        await guardSupabase<int>(
+          () => throw const PostgrestException(
+            message: 'slot_unavailable',
+            code: 'P0001',
+          ),
+        );
+        await guardSupabase<int>(
+          () =>
+              throw const PostgrestException(message: 'jwt', code: 'PGRST301'),
+        );
+        await pumpEventQueue();
+
+        expect(ended, isEmpty);
+        expect(currentSession, isNotNull);
+      });
+
+      test('a guest is never touched', () async {
+        await repository.continueAsGuest();
+        final ended = <void>[];
+        repository.sessionEnded().listen(ended.add);
+
+        await refusedCall();
+        await pumpEventQueue();
+
+        expect(ended, isEmpty);
+        expect(repository.session, AuthSession.guest);
+        verifyNever(() => auth.signOutHere());
+      });
+
+      test('dispose stops handing refusals to it', () async {
+        await repository.dispose();
+        repository = SupabaseAuthRepository(
+          auth: auth,
+          profiles: profiles,
+          device: device,
+        );
+
+        expect(AccountRefusals.hasHandler, isFalse);
+      });
+    });
+
     test('a refused session with the device signed in ends it', () async {
       signedIn();
 
