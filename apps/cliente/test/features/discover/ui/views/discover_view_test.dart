@@ -8,7 +8,7 @@ import 'package:horelia_cliente/features/discover/ui/view_models/discover_state.
 import 'package:horelia_cliente/features/discover/ui/view_models/discover_view_model.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/discover/ui/widgets/discover_map.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -58,8 +58,10 @@ void main() {
     when(() => viewModel.toggleQuick(any())).thenAnswer((_) async {});
     when(() => viewModel.clearFilters()).thenAnswer((_) async {});
     when(() => viewModel.showNextDays()).thenAnswer((_) async {});
-    when(() => viewModel.toggleFavorite(any()))
-        .thenAnswer((_) async => FavoriteToggle.done);
+    when(() => viewModel.tapFavorite(any()))
+        .thenAnswer((_) async => FavoriteTap.done);
+    when(() => viewModel.resumeFavorite())
+        .thenAnswer((_) async => FavoriteTap.done);
     getIt
       ..registerFactory<DiscoverViewModel>(() => viewModel)
       ..registerSingleton<Clock>(fixedClock);
@@ -168,15 +170,37 @@ void main() {
     testWidgets('a heart asks the view model; a guest goes to the sign-in', (
       tester,
     ) async {
-      when(() => viewModel.toggleFavorite('studio'))
-          .thenAnswer((_) async => FavoriteToggle.needsSignIn);
-      await tester.pumpRouted(const DiscoverView());
+      when(() => viewModel.tapFavorite('studio'))
+          .thenAnswer((_) async => FavoriteTap.needsSignIn);
+      final router = await tester.pumpRouted(const DiscoverView());
 
       await tester.tap(find.bySemanticsLabel(l10n.favoriteAdd(studio.name)));
       await tester.pumpAndSettle();
 
-      verify(() => viewModel.toggleFavorite('studio')).called(1);
+      verify(() => viewModel.tapFavorite('studio')).called(1);
       expect(routeShown('sign-in'), findsOneWidget);
+
+      // Back from the entry flow, on the same results (rule 16).
+      router.pop();
+      await tester.pumpAndSettle();
+      verify(() => viewModel.resumeFavorite()).called(1);
+    });
+
+    testWidgets('a heart that could not be saved says so (FR-003)', (
+      tester,
+    ) async {
+      when(() => viewModel.tapFavorite('studio'))
+          .thenAnswer((_) async => FavoriteTap.failed);
+      await tester.pumpRouted(
+        // In the app, the shell gives the Scaffold the notice rises in.
+        const Scaffold(body: DiscoverView()),
+      );
+
+      await tester.tap(find.bySemanticsLabel(l10n.favoriteAdd(studio.name)));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.favoriteSaveFailed), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
     });
   });
 
@@ -414,7 +438,7 @@ void main() {
       verify(() => viewModel.selectPlace('studio')).called(1);
 
       await tester.tap(find.bySemanticsLabel(l10n.favoriteRemove(dalia.name)));
-      verify(() => viewModel.toggleFavorite('dalia')).called(1);
+      verify(() => viewModel.tapFavorite('dalia')).called(1);
     });
   });
 

@@ -22,7 +22,9 @@ void main() {
 
   setUp(() {
     viewModel = _MockFavoritesViewModel();
-    when(() => viewModel.state).thenReturn(FavoritesState.success(savedPlaces));
+    when(() => viewModel.state)
+        .thenReturn(FavoritesState.success(places: savedPlaces, total: 3));
+    when(() => viewModel.loadMore()).thenAnswer((_) async {});
     when(() => viewModel.load()).thenAnswer((_) async {});
     when(() => viewModel.remove(any())).thenAnswer((_) async => true);
     when(() => viewModel.undoRemove()).thenAnswer((_) async {});
@@ -52,7 +54,7 @@ void main() {
   ) async {
     await tester.pumpRouted(const FavoritesView());
 
-    expect(find.text(l10n.placesCount(3)), findsOneWidget);
+    expect(find.text(l10n.favoritesCount(3)), findsOneWidget);
     expect(find.byType(HPlaceCard), findsNWidgets(3));
     expect(find.text('Cabelo · Unhas · Sobrancelhas'), findsOneWidget);
     expect(find.text('Hoje às 16:30', findRichText: true), findsOneWidget);
@@ -72,15 +74,51 @@ void main() {
     tester,
   ) async {
     when(() => viewModel.state).thenReturn(
-      FavoritesState.success([
-        savedPlaces.first.copyWith(rating: null, nextFreeSlot: null),
-      ]),
+      FavoritesState.success(
+        places: [savedPlaces.first.copyWith(rating: null, nextFreeSlot: null)],
+        total: 1,
+      ),
     );
     await tester.pumpRouted(const FavoritesView());
 
-    expect(find.text(l10n.placesCount(1)), findsOneWidget);
+    expect(find.text(l10n.favoritesCount(1)), findsOneWidget);
     expect(find.byIcon(HoreliaIcons.rating), findsNothing);
     expect(find.byIcon(HoreliaIcons.time), findsNothing);
+  });
+
+  testWidgets('the title counts every saved place, not only the loaded', (
+    tester,
+  ) async {
+    when(() => viewModel.state)
+        .thenReturn(FavoritesState.success(places: savedPlaces, total: 25));
+    await tester.pumpRouted(const FavoritesView());
+
+    expect(find.text(l10n.favoritesCount(25)), findsOneWidget);
+  });
+
+  testWidgets('scrolling to the end brings the next page', (tester) async {
+    when(() => viewModel.state)
+        .thenReturn(FavoritesState.success(places: savedPlaces, total: 4));
+    await tester.pumpRouted(const FavoritesView());
+
+    await tester.scrollUntilVisible(find.byType(HRing), 200);
+    await tester.pump();
+    verify(() => viewModel.loadMore()).called(greaterThanOrEqualTo(1));
+    expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+
+    // At the end again after a page that failed, it asks again.
+    clearInteractions(viewModel);
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    verify(() => viewModel.loadMore()).called(greaterThanOrEqualTo(1));
+  });
+
+  testWidgets('with all of them on screen, it asks for nothing more', (
+    tester,
+  ) async {
+    await tester.pumpRouted(const FavoritesView());
+    expect(find.byType(HRing), findsNothing);
+    verifyNever(() => viewModel.loadMore());
   });
 
   testWidgets('a card opens the place', (tester) async {
@@ -133,7 +171,7 @@ void main() {
 
     expect(find.text(l10n.favoritesEmptyTitle), findsOneWidget);
     expect(find.text(l10n.favoritesEmptyMessage), findsOneWidget);
-    expect(find.text(l10n.placesCount(0)), findsNothing);
+    expect(find.text(l10n.favoritesCount(0)), findsNothing);
 
     await tester.tap(find.text(l10n.favoritesEmptyAction));
     await tester.pumpAndSettle();

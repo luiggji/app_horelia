@@ -11,7 +11,7 @@ import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/place_summary_card.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
+import 'package:horelia_cliente/features/favorites/ui/widgets/favorite_tap_outcome.dart';
 import 'package:horelia_cliente/features/home/domain/entities/home_feed.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_state.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_view_model.dart';
@@ -69,10 +69,14 @@ class _HomeContentState extends State<HomeContent> {
   }
 
   Future<void> _toggleFavorite(String placeId) async {
-    final outcome = await context.read<HomeViewModel>().toggleFavorite(placeId);
-    if (outcome == FavoriteToggle.needsSignIn && mounted) {
-      unawaited(const SignInRoute().push<void>(context));
-    }
+    final viewModel = context.read<HomeViewModel>();
+    final outcome = await viewModel.tapFavorite(placeId);
+    if (!mounted) return;
+    await showFavoriteTapOutcome(
+      context,
+      outcome,
+      resume: viewModel.resumeFavorite,
+    );
   }
 
   @override

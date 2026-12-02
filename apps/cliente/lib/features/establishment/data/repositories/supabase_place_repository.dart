@@ -10,9 +10,10 @@ import 'package:horelia_cliente/features/permissions/domain/repositories/locatio
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 
-/// Whether the client saved a place (the favorites stay in memory until
-/// their spec, P3 of the plan of spec 004).
-typedef IsSavedPlace = bool Function(String placeId);
+/// What the client just chose for the heart of a place, while it is still on
+/// its way to her account (spec 007, research R1); null to show what the
+/// database answered (`is_favorite`).
+typedef IsSavedPlace = bool? Function(String placeId);
 
 /// Whether [value] is a UUID, the shape of every id of the real catalog. A
 /// link with anything else is not found here, without asking the database.
@@ -40,7 +41,7 @@ class SupabasePlaceRepository implements PlaceRepository {
   final LocationRepository _location;
   final IsSavedPlace _isSaved;
 
-  static bool _nothingSaved(String _) => false;
+  static bool? _nothingSaved(String _) => null;
 
   Future<GeoPoint?> _near() async {
     final position = await _location.currentPosition();
@@ -88,7 +89,8 @@ class SupabasePlaceRepository implements PlaceRepository {
     final answer = await _one(
       () => _catalog.getPlace(slug, near: near),
       PublicPlaceDto.fromJson,
-      (dto) => _mapper.place(dto, isFavorite: _isSaved(dto.id)),
+      (dto) =>
+          _mapper.place(dto, isFavorite: _isSaved(dto.id) ?? dto.isFavorite),
     );
     // A link with an address too long to be one is not found, like any
     // other address that is not there (rule 15).

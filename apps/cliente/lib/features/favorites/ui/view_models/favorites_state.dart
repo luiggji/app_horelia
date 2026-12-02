@@ -12,9 +12,14 @@ sealed class FavoritesState with _$FavoritesState {
   /// Loading the saved places.
   const factory FavoritesState.loading() = FavoritesLoading;
 
-  /// The saved places, nearest first.
-  const factory FavoritesState.success(List<PlaceSummary> places) =
-      FavoritesSuccess;
+  /// The saved places loaded so far, the most recently saved first, and how
+  /// many there are in all ([total], for the title). [loadingMore] while the
+  /// next page comes.
+  const factory FavoritesState.success({
+    required List<PlaceSummary> places,
+    required int total,
+    @Default(false) bool loadingMore,
+  }) = FavoritesSuccess;
 
   /// Nothing saved yet.
   const factory FavoritesState.empty() = FavoritesEmpty;
@@ -24,4 +29,9 @@ sealed class FavoritesState with _$FavoritesState {
 
   /// The list could not load.
   const factory FavoritesState.failure(AppFailure failure) = FavoritesFailure;
+}
+
+/// Whether more saved places come after the ones loaded.
+extension FavoritesSuccessMore on FavoritesSuccess {
+  bool get hasMore => places.length < total;
 }

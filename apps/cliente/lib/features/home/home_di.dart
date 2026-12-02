@@ -2,7 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/establishment/establishment_di.dart';
-import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/favorites_di.dart';
 import 'package:horelia_cliente/features/home/data/repositories/catalog_home_repository.dart';
 import 'package:horelia_cliente/features/home/data/repositories/demo_home_repository.dart';
 import 'package:horelia_cliente/features/home/domain/repositories/home_repository.dart';
@@ -23,8 +23,7 @@ void registerHomeFeature(GetIt getIt) {
               catalog: getIt(),
               mapper: getIt(),
               location: getIt(),
-              isSaved: (placeId) =>
-                  isDemoSaved(getIt<DemoController>(), placeId),
+              isSaved: localFavoriteChoice(getIt),
             )
           : DemoHomeRepository(getIt<DemoController>()),
     )

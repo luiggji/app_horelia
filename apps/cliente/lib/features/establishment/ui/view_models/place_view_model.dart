@@ -6,8 +6,8 @@ import 'package:horelia_cliente/features/establishment/domain/entities/service.d
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/place_state.dart';
 import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// What a tap on the round button of a service did.
@@ -30,10 +30,12 @@ enum ServiceToggle {
 class PlaceViewModel extends Cubit<PlaceState> {
   PlaceViewModel(
     this._places,
-    this._favorites,
+    FavoritesRepository favorites,
     AuthRepository auth, {
     required this._slug,
-  }) : super(const PlaceState.initial()) {
+    FavoriteHearts? hearts,
+  }) : _hearts = hearts ?? FavoriteHearts(favorites, auth),
+       super(const PlaceState.initial()) {
     // The heart depends on who is using the app: ask again when it changes,
     // keeping what was chosen.
     _session = auth.watchSession().listen((_) {
@@ -41,7 +43,7 @@ class PlaceViewModel extends Cubit<PlaceState> {
     });
     // A heart tapped on another screen (Favoritos, Início, Descobrir) shows
     // here too.
-    _favoriteChanges = _favorites.changes().listen((change) {
+    _favoriteChanges = favorites.changes().listen((change) {
       final current = state;
       if (current is PlaceSuccess && current.place.id == change.placeId) {
         _mark(favorite: change.isFavorite);
@@ -50,7 +52,9 @@ class PlaceViewModel extends Cubit<PlaceState> {
   }
 
   final PlaceRepository _places;
-  final FavoritesRepository _favorites;
+
+  /// The heart of the place, and the place a guest wanted to save.
+  final FavoriteHearts _hearts;
   final String _slug;
   late final StreamSubscription<AuthSession> _session;
   late final StreamSubscription<FavoriteChange> _favoriteChanges;
@@ -83,26 +87,24 @@ class PlaceViewModel extends Cubit<PlaceState> {
     }
   }
 
-  /// Saves or removes the place. The heart changes at once and goes back if
-  /// it could not be saved.
-  Future<FavoriteToggle> toggleFavorite() async {
-    final before = state;
-    if (before is! PlaceSuccess) return FavoriteToggle.failed;
-    final wasFavorite = before.place.isFavorite;
-    _mark(favorite: !wasFavorite);
-    final result = await _favorites.toggle(before.place.id);
-    if (isClosed) return FavoriteToggle.failed;
-    switch (result) {
-      case Success(:final value):
-        _mark(favorite: value);
-        return FavoriteToggle.done;
-      case Failure(:final failure):
-        _mark(favorite: wasFavorite);
-        return failure is UnauthenticatedFailure
-            ? FavoriteToggle.needsSignIn
-            : FavoriteToggle.failed;
-    }
+  /// The heart of the place was tapped. It changes at once, here and on
+  /// every screen, and goes back if the place could not be saved (FR-002,
+  /// FR-003). A guest is invited to sign in, and the place is saved when
+  /// she comes back ([resumeFavorite]).
+  Future<FavoriteTap> tapFavorite() async {
+    final current = state;
+    if (current is! PlaceSuccess) return FavoriteTap.ignored;
+    return await _hearts.tap(
+      current.place.id,
+      isFavorite: current.place.isFavorite,
+      screen: FavoriteScreen.place,
+    );
   }
+
+  /// Back from the entry flow opened by the heart: saves the place when she
+  /// signed in, forgets it when she closed the invitation (FR-007).
+  Future<FavoriteTap> resumeFavorite() =>
+      _hearts.resume(screen: FavoriteScreen.place);
 
   void _mark({required bool favorite}) {
     if (state case final PlaceSuccess current

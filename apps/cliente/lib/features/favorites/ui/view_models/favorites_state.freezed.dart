@@ -132,12 +132,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<PlaceSummary> places)?  success,TResult Function()?  empty,TResult Function()?  guest,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<PlaceSummary> places,  int total,  bool loadingMore)?  success,TResult Function()?  empty,TResult Function()?  guest,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FavoritesInitial() when initial != null:
 return initial();case FavoritesLoading() when loading != null:
 return loading();case FavoritesSuccess() when success != null:
-return success(_that.places);case FavoritesEmpty() when empty != null:
+return success(_that.places,_that.total,_that.loadingMore);case FavoritesEmpty() when empty != null:
 return empty();case FavoritesGuest() when guest != null:
 return guest();case FavoritesFailure() when failure != null:
 return failure(_that.failure);case _:
@@ -158,12 +158,12 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<PlaceSummary> places)  success,required TResult Function()  empty,required TResult Function()  guest,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<PlaceSummary> places,  int total,  bool loadingMore)  success,required TResult Function()  empty,required TResult Function()  guest,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case FavoritesInitial():
 return initial();case FavoritesLoading():
 return loading();case FavoritesSuccess():
-return success(_that.places);case FavoritesEmpty():
+return success(_that.places,_that.total,_that.loadingMore);case FavoritesEmpty():
 return empty();case FavoritesGuest():
 return guest();case FavoritesFailure():
 return failure(_that.failure);}
@@ -180,12 +180,12 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<PlaceSummary> places)?  success,TResult? Function()?  empty,TResult? Function()?  guest,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<PlaceSummary> places,  int total,  bool loadingMore)?  success,TResult? Function()?  empty,TResult? Function()?  guest,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case FavoritesInitial() when initial != null:
 return initial();case FavoritesLoading() when loading != null:
 return loading();case FavoritesSuccess() when success != null:
-return success(_that.places);case FavoritesEmpty() when empty != null:
+return success(_that.places,_that.total,_that.loadingMore);case FavoritesEmpty() when empty != null:
 return empty();case FavoritesGuest() when guest != null:
 return guest();case FavoritesFailure() when failure != null:
 return failure(_that.failure);case _:
@@ -264,7 +264,7 @@ String toString() {
 
 
 class FavoritesSuccess implements FavoritesState {
-  const FavoritesSuccess( List<PlaceSummary> places): _places = places;
+  const FavoritesSuccess({required  List<PlaceSummary> places, required this.total, this.loadingMore = false}): _places = places;
   
 
  final  List<PlaceSummary> _places;
@@ -274,6 +274,8 @@ class FavoritesSuccess implements FavoritesState {
   return EqualUnmodifiableListView(_places);
 }
 
+ final  int total;
+@JsonKey() final  bool loadingMore;
 
 /// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
@@ -285,18 +287,18 @@ $FavoritesSuccessCopyWith<FavoritesSuccess> get copyWith => _$FavoritesSuccessCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritesSuccess&&const DeepCollectionEquality().equals(other.places, _places));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritesSuccess&&const DeepCollectionEquality().equals(other.places, _places)&&(identical(other.total, total) || other.total == total)&&(identical(other.loadingMore, loadingMore) || other.loadingMore == loadingMore));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_places));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_places),total,loadingMore);
 }
 
 @override
 String toString() {
-    return 'FavoritesState.success(places: $places)';
+    return 'FavoritesState.success(places: $places, total: $total, loadingMore: $loadingMore)';
 }
 
 
@@ -307,7 +309,7 @@ abstract mixin class $FavoritesSuccessCopyWith<$Res> implements $FavoritesStateC
   factory $FavoritesSuccessCopyWith(FavoritesSuccess value, $Res Function(FavoritesSuccess) _then) = _$FavoritesSuccessCopyWithImpl;
 @useResult
 $Res call({
- List<PlaceSummary> places
+ List<PlaceSummary> places, int total, bool loadingMore
 });
 
 
@@ -324,10 +326,12 @@ class _$FavoritesSuccessCopyWithImpl<$Res>
 
 /// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? places = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? places = null,Object? total = null,Object? loadingMore = null,}) {
   return _then(FavoritesSuccess(
-null == places ? _self._places : places // ignore: cast_nullable_to_non_nullable
-as List<PlaceSummary>,
+places: null == places ? _self._places : places // ignore: cast_nullable_to_non_nullable
+as List<PlaceSummary>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as int,loadingMore: null == loadingMore ? _self.loadingMore : loadingMore // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

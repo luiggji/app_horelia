@@ -11,6 +11,7 @@ import 'package:horelia_cliente/app/shell/not_found_view.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
 import 'package:horelia_cliente/demo/demo_data.dart';
+import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointment_detail_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
@@ -24,6 +25,8 @@ import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart'
 import 'package:horelia_cliente/features/establishment/ui/views/portfolio_photo_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/professional_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/service_detail_view.dart';
+import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/ui/views/favorites_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notification_preferences_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/reminder_lead_view.dart';
@@ -387,6 +390,83 @@ void main() {
         expect(find.text(shown), findsOneWidget);
       });
     }
+
+    testWidgets('Favoritos invites her, and lists hers once she signs in', (
+      tester,
+    ) async {
+      await openAt(
+        tester,
+        const FavoritesRoute().location,
+        session: DemoSession.guest,
+      );
+      expect(find.text(l10n.favoritesGuestTitle), findsOneWidget);
+      // A tab of the app: the bar is the way out.
+      expect(find.text(l10n.tabHome), findsOneWidget);
+
+      await tap(tester, find.text(l10n.signInOrCreate));
+      await signIn(tester);
+
+      expectLoadedSignedIn();
+      expect(find.byType(FavoritesView), findsOneWidget);
+      expect(find.byType(HPlaceCard), findsWidgets);
+    });
+
+    testWidgets('a heart tapped on a place by a guest is saved once she '
+        'signs in, back on the place (rule 16)', (tester) async {
+      await openAt(
+        tester,
+        const PlaceRoute(slug: 'studio-bela-flor').location,
+        session: DemoSession.guest,
+      );
+      await tap(
+        tester,
+        find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
+      );
+      expect(find.byType(SignInView), findsOneWidget);
+      expect(
+        demo().memory(DemoFavorites.new).placeIds,
+        isNot(contains(DemoPlaces.studioBelaFlor.id)),
+      );
+
+      await signIn(tester);
+
+      expectLoadedSignedIn();
+      expect(find.byType(SignUpView, skipOffstage: false), findsNothing);
+      expect(find.byType(PlaceView), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(l10n.favoriteRemove('Studio Bela Flor')),
+        findsOneWidget,
+      );
+      expect(
+        demo().memory(DemoFavorites.new).placeIds,
+        contains(DemoPlaces.studioBelaFlor.id),
+      );
+    });
+
+    testWidgets('closing the invitation keeps the heart of the place empty', (
+      tester,
+    ) async {
+      await openAt(
+        tester,
+        const PlaceRoute(slug: 'studio-bela-flor').location,
+        session: DemoSession.guest,
+      );
+      await tap(
+        tester,
+        find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
+      );
+      await tap(tester, find.bySemanticsLabel(l10n.back));
+
+      expect(find.byType(PlaceView), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
+        findsOneWidget,
+      );
+      expect(
+        demo().memory(DemoFavorites.new).placeIds,
+        isNot(contains(DemoPlaces.studioBelaFlor.id)),
+      );
+    });
   });
 
   testWidgets('back on a screen that is not built yet goes to Início', (

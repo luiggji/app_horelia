@@ -4,12 +4,14 @@ import 'package:horelia_cliente/app/app.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
+import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/auth/ui/views/sign_in_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
 import 'package:horelia_cliente/features/discover/ui/views/search_view.dart';
 import 'package:horelia_cliente/features/discover/ui/widgets/discover_map.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
+import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notifications_view.dart';
 import 'package:horelia_cliente/features/splash/ui/view_models/splash_view_model.dart';
@@ -168,7 +170,17 @@ void main() {
     // Início is now the one of an account (it was scrolled to the places).
     expect(find.text(l10n.appointmentBookAgain), findsOneWidget);
     expect(find.text(l10n.homeGuestTitle), findsNothing);
+    // Back signed in, the place she tapped is saved (spec 007, FR-007).
+    expect(
+      find.bySemanticsLabel(l10n.favoriteRemove('Studio Bela Flor')),
+      findsOneWidget,
+    );
 
+    // An account takes it out and saves it again in one tap each.
+    await tap(
+      tester,
+      find.bySemanticsLabel(l10n.favoriteRemove('Studio Bela Flor')),
+    );
     await tap(
       tester,
       find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
@@ -176,6 +188,30 @@ void main() {
     expect(
       find.bySemanticsLabel(l10n.favoriteRemove('Studio Bela Flor')),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('a guest who closes the invitation saves nothing', (
+    tester,
+  ) async {
+    await openApp(tester, DemoSession.guest);
+
+    await tap(
+      tester,
+      find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
+    );
+    expect(find.byType(SignInView), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(l10n.back));
+    await settle(tester);
+
+    expect(find.byType(HomeView), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(l10n.favoriteAdd('Studio Bela Flor')),
+      findsOneWidget,
+    );
+    expect(
+      demo().memory(DemoFavorites.new).placeIds,
+      isNot(contains(DemoPlaces.studioBelaFlor.id)),
     );
   });
 

@@ -61,8 +61,8 @@ class FavoritesContent extends StatelessWidget {
         appBar: HTopBar.tab(
           title: l10n.tabFavorites,
           trailing: switch (state) {
-            FavoritesSuccess(:final places) => Text(
-              l10n.placesCount(places.length),
+            FavoritesSuccess(:final total) => Text(
+              l10n.favoritesCount(total),
               style: HoreliaTextStyles.body.copyWith(color: colors.muted),
             ),
             _ => null,
@@ -71,7 +71,7 @@ class FavoritesContent extends StatelessWidget {
         body: switch (state) {
           FavoritesInitial() ||
           FavoritesLoading() => _FavoritesSkeleton(label: l10n.loading),
-          FavoritesSuccess(:final places) => _list(context, places),
+          final FavoritesSuccess success => _list(context, success),
           FavoritesEmpty() => _state(
             HStateView(
               icon: HoreliaIcons.favorite,
@@ -108,13 +108,35 @@ class FavoritesContent extends StatelessWidget {
     );
   }
 
-  Widget _list(BuildContext context, List<PlaceSummary> places) {
+  Widget _list(BuildContext context, FavoritesSuccess state) {
     final nowUtc = clock.nowUtc();
+    final viewModel = context.read<FavoritesViewModel>();
+    return NotificationListener<ScrollEndNotification>(
+      // Scrolling to the end again asks again, after a page that failed.
+      onNotification: (notification) {
+        if (notification.metrics.extentAfter == 0) {
+          unawaited(viewModel.loadMore());
+        }
+        return false;
+      },
+      child: _cards(context, state, nowUtc),
+    );
+  }
+
+  Widget _cards(BuildContext context, FavoritesSuccess state, DateTime nowUtc) {
+    final places = state.places;
     return ListView.separated(
       padding: _listPadding,
-      itemCount: places.length,
+      // One more row while more places are saved: reaching it brings them.
+      itemCount: places.length + (state.hasMore ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: HoreliaSpacing.s12),
       itemBuilder: (context, index) {
+        if (index == places.length) {
+          return _MoreRow(
+            onShown: context.read<FavoritesViewModel>().loadMore,
+            label: AppLocalizations.of(context).loading,
+          );
+        }
         final place = places[index];
         return FavoritePlaceCard(
           key: ValueKey(place.id),
@@ -200,4 +222,36 @@ class _FavoritesSkeleton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The row under the last card while more places are saved: it asks for
+/// the next page as it comes into view, and shows the ring meanwhile.
+class _MoreRow extends StatefulWidget {
+  const _MoreRow({required this.onShown, required this.label});
+
+  final Future<void> Function() onShown;
+  final String label;
+
+  @override
+  State<_MoreRow> createState() => _MoreRowState();
+}
+
+class _MoreRowState extends State<_MoreRow> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(widget.onShown());
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: widget.label,
+    liveRegion: true,
+    child: const Center(
+      child: Padding(
+        padding: EdgeInsets.all(HoreliaSpacing.s12),
+        child: HRing(),
+      ),
+    ),
+  );
 }

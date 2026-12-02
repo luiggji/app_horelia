@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_cliente/features/home/domain/repositories/home_repository.dart';
 import 'package:horelia_cliente/features/home/domain/use_cases/get_home_feed.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_state.dart';
@@ -15,6 +15,7 @@ import 'package:horelia_cliente/features/notifications/domain/repositories/notif
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_favorites.dart';
 import '../../../../helpers/flow_b_fixtures.dart';
 import '../../../../helpers/flow_e_fixtures.dart';
 
@@ -195,47 +196,46 @@ void main() {
   );
 
   group('the heart', () {
+    late FakeFavoritesRepository repository;
+
+    setUp(() {
+      repository = FakeFavoritesRepository();
+      when(() => auth.currentSession())
+          .thenAnswer((_) async => const Success(AuthSession.signedIn));
+    });
+
+    tearDown(() async {
+      await repository.dispose();
+    });
+
+    HomeViewModel withHearts() =>
+        HomeViewModel(home, repository, auth, notifications, appointments);
+
     blocTest<HomeViewModel, HomeState>(
-      'saves a place, changing at once',
-      setUp: () =>
-          when(() => favorites.toggle('studio'))
-              .thenAnswer((_) async => const Success(true)),
-      build: build,
+      'saves a place, the heart changing before the answer',
+      build: withHearts,
       seed: () => HomeState.success(guestFeed),
       act: (viewModel) async {
-        expect(await viewModel.toggleFavorite('studio'), FavoriteToggle.done);
+        repository.gate = Completer<void>();
+        final tap = viewModel.tapFavorite('studio');
+        await pumpEventQueue();
+        expect(viewModel.state, marked(studioFavorite: true));
+        repository.gate!.complete();
+        expect(await tap, FavoriteTap.done);
       },
       expect: () => [marked(studioFavorite: true)],
+      verify: (_) =>
+          expect(repository.calls, [(placeId: 'studio', favorite: true)]),
     );
 
     blocTest<HomeViewModel, HomeState>(
-      'asks a guest to sign in and goes back',
-      setUp: () =>
-          when(() => favorites.toggle('studio'))
-              .thenAnswer((_) async => const Failure(UnauthenticatedFailure())),
-      build: build,
+      'goes back when the place could not be saved (FR-003)',
+      build: withHearts,
       seed: () => HomeState.success(guestFeed),
       act: (viewModel) async {
-        expect(
-          await viewModel.toggleFavorite('studio'),
-          FavoriteToggle.needsSignIn,
-        );
-      },
-      expect: () => [
-        marked(studioFavorite: true),
-        marked(studioFavorite: false),
-      ],
-    );
-
-    blocTest<HomeViewModel, HomeState>(
-      'goes back when the place could not be saved',
-      setUp: () =>
-          when(() => favorites.toggle('dalia'))
-              .thenAnswer((_) async => const Failure(NetworkFailure())),
-      build: build,
-      seed: () => HomeState.success(guestFeed),
-      act: (viewModel) async {
-        expect(await viewModel.toggleFavorite('dalia'), FavoriteToggle.failed);
+        repository.answer = (_, _) => const Failure(NetworkFailure());
+        expect(await viewModel.tapFavorite('dalia'), FavoriteTap.failed);
+        await pumpEventQueue();
       },
       expect: () => [
         HomeState.success(
@@ -245,16 +245,104 @@ void main() {
         ),
         HomeState.success(guestFeed),
       ],
+      verify: (_) =>
+          expect(repository.calls, [(placeId: 'dalia', favorite: false)]),
+    );
+
+    blocTest<HomeViewModel, HomeState>(
+      'two taps end on the last one',
+      build: withHearts,
+      seed: () => HomeState.success(guestFeed),
+      act: (viewModel) async {
+        await viewModel.tapFavorite('studio');
+        await pumpEventQueue();
+        await viewModel.tapFavorite('studio');
+        await pumpEventQueue();
+      },
+      expect: () => [
+        marked(studioFavorite: true),
+        marked(studioFavorite: false),
+      ],
+      verify: (_) => expect(repository.calls, [
+        (placeId: 'studio', favorite: true),
+        (placeId: 'studio', favorite: false),
+      ]),
+    );
+
+    blocTest<HomeViewModel, HomeState>(
+      'a guest is invited to sign in, with nothing saved yet (FR-007)',
+      setUp: () =>
+          when(() => auth.currentSession())
+              .thenAnswer((_) async => const Success(AuthSession.guest)),
+      build: withHearts,
+      seed: () => HomeState.success(guestFeed),
+      act: (viewModel) async {
+        expect(await viewModel.tapFavorite('studio'), FavoriteTap.needsSignIn);
+      },
+      expect: () => const <HomeState>[],
+      verify: (_) => expect(repository.calls, isEmpty),
+    );
+
+    blocTest<HomeViewModel, HomeState>(
+      'back signed in, the place she wanted is saved',
+      setUp: () =>
+          when(() => auth.currentSession())
+              .thenAnswer((_) async => const Success(AuthSession.guest)),
+      build: withHearts,
+      seed: () => HomeState.success(guestFeed),
+      act: (viewModel) async {
+        await viewModel.tapFavorite('studio');
+        when(() => auth.currentSession())
+            .thenAnswer((_) async => const Success(AuthSession.signedIn));
+        expect(await viewModel.resumeFavorite(), FavoriteTap.done);
+        await pumpEventQueue();
+      },
+      expect: () => [marked(studioFavorite: true)],
+      verify: (_) =>
+          expect(repository.calls, [(placeId: 'studio', favorite: true)]),
+    );
+
+    blocTest<HomeViewModel, HomeState>(
+      'closing the invitation saves nothing',
+      setUp: () =>
+          when(() => auth.currentSession())
+              .thenAnswer((_) async => const Success(AuthSession.guest)),
+      build: withHearts,
+      seed: () => HomeState.success(guestFeed),
+      act: (viewModel) async {
+        await viewModel.tapFavorite('studio');
+        expect(await viewModel.resumeFavorite(), FavoriteTap.ignored);
+      },
+      expect: () => const <HomeState>[],
+      verify: (_) => expect(repository.calls, isEmpty),
+    );
+
+    blocTest<HomeViewModel, HomeState>(
+      'an account with the sign-up open finishes it first (FR-008)',
+      setUp: () =>
+          when(() => auth.currentSession())
+              .thenAnswer((_) async => const Success(AuthSession.needsProfile)),
+      build: withHearts,
+      seed: () => HomeState.success(guestFeed),
+      act: (viewModel) async {
+        expect(await viewModel.tapFavorite('studio'), FavoriteTap.needsProfile);
+        when(() => auth.currentSession())
+            .thenAnswer((_) async => const Success(AuthSession.signedIn));
+        expect(await viewModel.resumeFavorite(), FavoriteTap.done);
+        await pumpEventQueue();
+      },
+      expect: () => [marked(studioFavorite: true)],
     );
 
     blocTest<HomeViewModel, HomeState>(
       'does nothing before Início loads',
-      build: build,
+      build: withHearts,
       act: (viewModel) async {
-        expect(await viewModel.toggleFavorite('studio'), FavoriteToggle.failed);
+        expect(await viewModel.tapFavorite('studio'), FavoriteTap.ignored);
+        expect(await viewModel.tapFavorite('nowhere'), FavoriteTap.ignored);
       },
       expect: () => const <HomeState>[],
-      verify: (_) => verifyNever(() => favorites.toggle(any())),
+      verify: (_) => expect(repository.calls, isEmpty),
     );
 
     blocTest<HomeViewModel, HomeState>(
