@@ -15,8 +15,13 @@ enum NotificationKind {
   /// The reminder of an appointment that is coming.
   appointmentReminder,
 
-  /// An invitation to review an appointment that was attended.
+  /// "Como foi?": the invitation to review an appointment that was
+  /// attended (`review_invitation`, spec 007); it opens the review.
   reviewRequest,
+
+  /// The salon answered her review (`review_replied`, spec 007); it opens
+  /// the reviews of the place.
+  reviewReplied,
 
   /// A service is due again ("Hora de cuidar dos cílios").
   careReminder,

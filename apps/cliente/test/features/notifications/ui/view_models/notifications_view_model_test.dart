@@ -35,6 +35,46 @@ void main() {
           if (read.contains(item.id)) item.copyWith(read: true) else item,
       ]);
 
+  group('the notices of spec 007', () {
+    final invitation = notifications.first.copyWith(
+      id: 'invitation',
+      kind: NotificationKind.reviewRequest,
+      appointmentId: 'a0',
+    );
+    final replied = notifications.first.copyWith(
+      id: 'replied',
+      kind: NotificationKind.reviewReplied,
+      placeSlug: 'studio-bela-flor',
+    );
+
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'are listed and counted unread like the others',
+      setUp: () =>
+          when(() => repository.list())
+              .thenAnswer((_) async => Success([invitation, replied])),
+      build: build,
+      act: (viewModel) => viewModel.load(),
+      expect: () => [
+        const NotificationsState.loading(),
+        NotificationsState.success([invitation, replied]),
+      ],
+      verify: (viewModel) => expect(viewModel.state.hasUnread, isTrue),
+    );
+
+    blocTest<NotificationsViewModel, NotificationsState>(
+      'neither is a time to answer',
+      build: build,
+      seed: () => NotificationsState.success([invitation, replied]),
+      act: (viewModel) async {
+        expect(await viewModel.takeOfferById('replied'), isNull);
+      },
+      expect: () => [
+        NotificationsState.success([invitation, replied], offerExpired: true),
+      ],
+      verify: (_) => verifyNever(() => repository.waitlistOffer(any())),
+    );
+  });
+
   test('starts before the first load, with nothing unread', () {
     final viewModel = build();
     addTearDown(viewModel.close);
