@@ -67,7 +67,11 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           # `!` drops a path from the area. Markdown changes nothing that the
           # Flutter, Supabase or Android jobs check (deno fmt does format it, so
-          # functions keeps it), and the tests are not part of the APK.
+          # functions keeps it), and the tests are not part of the APK. Tests of
+          # one area that read another area's files list them too: the contract
+          # tests of the apps and of tools/catalog_import read the RPC fixtures
+          # and migrations, the deno tests read the RPC fixtures.
+          # tools/ci/*.py, checks.yml and main.yml belong to every area (the script adds them).
           FILTERS: |
             flutter:
               - 'apps/**'
@@ -78,37 +82,35 @@ jobs:
               - '.fvmrc'
               - 'tools/quality/**'
               - 'tools/catalog_import/**'
-              - '.github/workflows/checks.yml'
+              - 'supabase/tests/fixtures/rpc/**'
+              - 'supabase/migrations/**'
               - '!**/*.md'
             supabase:
               - 'supabase/**'
               - 'package.json'
               - 'package-lock.json'
-              - '.github/workflows/checks.yml'
               - '!**/*.md'
             android:
               - 'apps/cliente/**'
               - 'packages/**'
+              - 'pubspec.yaml'
               - 'pubspec.lock'
               - '.fvmrc'
               - 'tools/quality/check_android_permissions*.sh'
               - 'tools/quality/fixtures/**'
-              - '.github/workflows/main.yml'
               - '!apps/cliente/test/**'
               - '!apps/cliente/integration_test/**'
               - '!packages/*/test/**'
               - '!**/*.md'
             migrations:
               - 'supabase/migrations/**'
-              - '.github/workflows/main.yml'
             functions:
               - 'supabase/functions/**'
-              - '.github/workflows/checks.yml'
-              - '.github/workflows/main.yml'
+              - 'supabase/tests/fixtures/rpc/**'
+              - 'supabase/config.toml'
             deploy:
               - 'supabase/functions/**'
-              - '.github/workflows/checks.yml'
-              - '.github/workflows/main.yml'
+              - 'supabase/config.toml'
         run: python3 tools/ci/changes.py
 
   gitleaks:
