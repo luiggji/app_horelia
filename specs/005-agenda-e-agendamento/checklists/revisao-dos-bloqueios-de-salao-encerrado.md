@@ -91,3 +91,34 @@ mudança e pode ir numa migration seguinte, quando o dono decidir.
 - O que a liberação única faz na nuvem (vale a consulta de contagem da primeira rodada, agora também para o que já começou).
 - A suíte em outra hora do dia; a API de verdade (só o Postgres estava de pé).
 - Por causa dos meus testes de disputa, ficaram dados gravados no banco local e duas contagens de auditoria do `060_audit_log` falharam. Refiz a pilha do zero antes das rodadas que valem (as duas com PASS acima).
+
+## Reconferência de R1 e R2
+
+- **Objeto:** `751c3d3..a3fd2f7` em `origin/fix/005-release-stale-blocks`: `3f696e2` (`for share`
+  na checagem de `staff_inactive` + cenário `supabase/tests/concurrency/scenarios/11_deactivate_vs_block.sh`)
+  e `a3fd2f7` (a chamada única de `release_stale_agenda()` passa do fim de `20261202130000` para o
+  fim de `20261202130100`, mais um caso no 135 e o `data-model.md`). Data: 02/12/2026.
+- **Veredito: pode enviar depois de corrigir R3.** R1 e R2 estão resolvidos como pedido. Mas o
+  cenário novo de concorrência, que veio na própria branch, **falha em 2 de 6 execuções**. A causa
+  é uma disputa real do mesmo tipo que a R1, agora com o **encerramento**: um bloqueio gravado
+  durante o encerramento fica ativo, no futuro, num salão encerrado, onde ninguém mais consegue
+  tirá-lo.
+
+### Achado da reconferência
+
+| # | Gravidade | Achado | Evidência | Quem explora e como | Correção sugerida | Teste que deveria existir | Bloqueia? |
+|---|---|---|---|---|---|---|---|
+| R3 | **médio** | O `for share` trava só o cadastro (`staff_members`), e o encerramento não mexe no cadastro: ele trava e atualiza só `establishments`. A guarda `guard_establishment_open` lê o status do salão **sem trava**. Por isso um bloqueio gravado enquanto o encerramento ainda não confirmou passa nas duas checagens (cadastro ativo, salão ainda `approved` na foto que ele vê) e não é liberado (a liberação do encerramento já rodou e não vê a linha nova). Depois dos dois commits, o salão está encerrado e tem um bloqueio ativo e futuro. Como o salão encerrado é só leitura, **ninguém pelo app consegue tirá-lo** (`release_agenda_block` → `establishment_closed`), e ele esconde para sempre os horários da mesma conta no outro salão. É o problema original de volta, por uma disputa. | **Cenário da branch:** `run.sh` rodado 6 vezes sobre base + 007 (`b286a4b`) + os cinco commits: 2 falhas em `not ok - booking, block, deactivation and closing at once: nothing ahead of B counts (got 1, want 0)`; nas outras 4, PASS. **Sonda determinística, duas sessões:** sessão 1 `close_establishment(A)` e espera 4 s antes do commit; sessão 2 `block_agenda_time(A, Bia, …)` nesse meio-tempo → `t`. Depois: `closed \| block \| active = t \| futuro`; `release_agenda_block` pela dona → `establishment_closed`; horários de Bia no salão B que cruzam o bloqueio: **0**. | A dona (ou gerente) que encerra o salão e, ao mesmo tempo, lança um bloqueio (duas abas, dois toques, um script). Por acaso é raro (a janela é a transação do encerramento), mas de propósito é possível, e o efeito não tem volta pelo app. | Na mesma checagem de `agenda_blocks_prepare`, no `INSERT` de `block`/`time_off`, travar também o salão: `if not exists (select 1 from public.establishments e where e.id = new.establishment_id and e.status <> 'closed' for share) then raise exception 'establishment_closed'; end if;`. O `FOR SHARE` conflita com o `FOR UPDATE`/`UPDATE` de `close_establishment`: o bloqueio espera e, depois do commit, vê `closed` e é recusado; na ordem inversa, o encerramento espera o bloqueio e então o libera. **Testei localmente** (só no banco local, sem mexer em arquivo): a sonda acima passou a esperar cerca de 3 s e recusar `establishment_closed`, com 0 blocos vivos no salão encerrado; `run.sh` 3 de 3 vezes PASS; pgTAP completo PASS (65 arquivos, 2.433 testes). | O cenário 11 já cobre (é ele que falha). Vale um caso determinístico nele, como o 1 e o 2: encerramento segurando o commit, depois o bloqueio → recusado. | **Sim:** o próprio teste novo da branch falha às vezes, e o efeito é permanente |
+
+### O que conferi e achei correto
+
+1. **R1 (cadastro).** A única mudança em `agenda_blocks_prepare` é o `for share` na subconsulta, igual ao que testei na rodada anterior; nada mais mudou na função. Dono `postgres`, `SECURITY DEFINER`, `search_path=""` e ACL `{postgres=X/postgres}` continuam iguais em `agenda_blocks_prepare`, `release_future_agenda` e `release_stale_agenda` (consultado em `pg_proc`). No cenário 11 passam os casos 1, 2 e 3: desativação segurando o commit → bloqueio e folga esperam e são recusados com `staff_inactive`; bloqueio segurando o commit → a desativação espera e o libera.
+2. **R2 (liberação única).** `20261202130000` não chama mais `release_stale_agenda()`; `20261202130100` chama no fim, já com a função nova. Aplicando as duas em ordem, a saída aparece uma vez só (`{"blocks": 0, "time_off": 0}` no seed). **Sonda:** salão já encerrado (gatilho desligado só para montar o dado, numa transação desfeita depois) com férias de dia inteiro começadas ontem e uma folga daqui a 3 dias; `release_stale_agenda()` → `{"blocks": 0, "time_off": 2}`; as férias foram **cortadas** (`ends_at = now()`, `all_day = f`, sem `deleted_at`, bloco `time_off` ativo terminando agora) e a folga futura foi cancelada (bloco inativo). O `data-model.md` está coerente.
+3. **Pilha inteira:** `db reset --version 20261201130000`, depois as 8 migrations de `origin/feat/007-db-reviews` em `b286a4b` (uma delas mudou desde a rodada anterior), `20261202130000` e `20261202130100` da branch, cada uma numa transação: tudo aplicado. pgTAP com os testes da 007 e o 135 novo: **65 arquivos, 2.433 testes, PASS**. `db lint`: sem erros.
+4. **Deadlock:** nenhum em 9 execuções do `run.sh` (6 com a branch como está, 3 com a correção da R3), incluindo o caso 4 do cenário 11 (agendamento, bloqueio, desativação e encerramento ao mesmo tempo, duas vezes cada). Os gatilhos da 007 não tocam em `agenda_blocks`, `staff_members` nem `establishments`. Agendamento não passa pelas travas novas (só `block` e `time_off` travam).
+
+### O que não consegui verificar
+
+- A correção da R3 só foi testada no banco local, recriando a função à mão; não está em nenhum arquivo.
+- A taxa de falha do cenário 11 (2 em 6) depende da máquina; no CI ela pode ser outra. O resultado da sonda determinística não depende disso.
+- O que a liberação única faz na nuvem: continua valendo a consulta de contagem da primeira rodada.
