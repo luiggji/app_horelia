@@ -144,8 +144,9 @@ void main() {
 
   group('takedown and restore of a review', () {
     test('takedown calls the function and shows the upheld request', () async {
-      gateway.functions['admin_take_down_review'] = (_) =>
-          takenDownReview(_reason);
+      final answer = takenDownReview(_reason);
+      final reportId = (answer['report'] as Map)['id'];
+      gateway.functions['admin_take_down_review'] = (_) => answer;
       expect(
         await runner.run([
           'takedown',
@@ -164,7 +165,7 @@ void main() {
       });
       expect(terminal.lines, [
         'avaliação v1: tirada do ar.',
-        '  pedido do salão db0edcd9-0bae-4e4b-bf80-81c716761c61: upheld.',
+        '  pedido do salão $reportId: upheld.',
       ]);
     });
 
