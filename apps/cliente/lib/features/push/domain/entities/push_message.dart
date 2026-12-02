@@ -11,7 +11,11 @@ enum PushKind {
   appointmentCancelled,
 
   /// A time that opened on the waiting list.
-  waitlistOpening;
+  waitlistOpening,
+
+  /// "Como foi?": the invitation to review a visit (spec 007), known by
+  /// its appointment, with no time of its own.
+  reviewInvitation;
 
   /// Whether the notice is about one appointment.
   bool get isAboutAppointment => this != waitlistOpening;

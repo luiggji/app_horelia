@@ -4276,6 +4276,12 @@ abstract class AppLocalizations {
   /// **'Como foi o atendimento'**
   String get notificationPrefReviewInvitation;
 
+  /// Spec 007 (push): título do convite para avaliar, como na lista de avisos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como foi?'**
+  String get pushReviewInvitationTitle;
+
   /// Spec 007 (push, Q7 da spec 006): convite para avaliar, sem o nome do serviço.
   ///
   /// In pt, this message translates to:

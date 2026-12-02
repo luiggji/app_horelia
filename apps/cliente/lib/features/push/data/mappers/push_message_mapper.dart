@@ -30,11 +30,14 @@ abstract final class PushMessageMapper {
     final appointmentId = dto.appointmentId;
     final localDate = _date(dto.localDate);
     final period = dto.periodLabel;
-    if (kind.isAboutAppointment) {
-      if (startsAt == null || appointmentId == null) return null;
-    } else if (localDate == null || period == null) {
-      return null;
-    }
+    final complete = switch (kind) {
+      PushKind.appointmentReminder || PushKind.appointmentCancelled =>
+        startsAt != null && appointmentId != null,
+      // Hour and place only (Q7): the visit to review, never the service.
+      PushKind.reviewInvitation => appointmentId != null,
+      PushKind.waitlistOpening => localDate != null && period != null,
+    };
+    if (!complete) return null;
     return PushMessage(
       notificationId: notificationId,
       kind: kind,
@@ -59,6 +62,7 @@ abstract final class PushMessageMapper {
     'appointment_reminder' => PushKind.appointmentReminder,
     'appointment_cancelled_by_establishment' => PushKind.appointmentCancelled,
     'waitlist_opening' => PushKind.waitlistOpening,
+    'review_invitation' => PushKind.reviewInvitation,
     _ => null,
   };
 
@@ -67,6 +71,7 @@ abstract final class PushMessageMapper {
     PushKind.appointmentReminder => 'appointment_reminder',
     PushKind.appointmentCancelled => 'appointment_cancelled_by_establishment',
     PushKind.waitlistOpening => 'waitlist_opening',
+    PushKind.reviewInvitation => 'review_invitation',
   };
 
   /// An instant with its zone (`Z` or an offset), read in UTC. One with no

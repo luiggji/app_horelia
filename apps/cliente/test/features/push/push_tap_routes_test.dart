@@ -77,6 +77,35 @@ void main() {
       ]);
     });
 
+    test('the invitation to review opens the review, from a push', () {
+      expect(
+        opener.locationOf(
+          const PushTap(
+            kind: PushKind.reviewInvitation,
+            notificationId: 'n-3',
+            forThisAccount: true,
+            appointmentId: 'a-1',
+          ),
+        ),
+        '/appointments/a-1/review?from=push',
+      );
+      clock.now = clock.now.add(const Duration(minutes: 1));
+      expect(
+        opener.locationOf(
+          const PushTap(
+            kind: PushKind.reviewInvitation,
+            notificationId: 'n-4',
+            forThisAccount: true,
+          ),
+        ),
+        '/appointments?past=true',
+      );
+      expect(
+        analytics.described.first,
+        'push_opened {kind: review_invitation}',
+      );
+    });
+
     test('an open time opens its "Quero a vaga"', () {
       expect(
         opener.locationOf(

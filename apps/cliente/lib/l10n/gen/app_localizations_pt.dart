@@ -2818,6 +2818,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notificationPrefReviewInvitation => 'Como foi o atendimento';
 
   @override
+  String get pushReviewInvitationTitle => 'Como foi?';
+
+  @override
   String pushReviewInvitation(String place) {
     return '$place: como foi o seu atendimento?';
   }
