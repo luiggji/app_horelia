@@ -313,21 +313,32 @@ escolhas que o plano trouxe (`specs/007-favoritos-e-avaliacoes/plan.md`):
 Próximo passo: uma frente aplica as três respostas e gera as tarefas; o banco da 007 só
 sobe depois da revisão de segurança independente e do "pode enviar" do dono.
 
-**Levado ao dono em 02/12/2026, esperando resposta** (achado da revisão da correção dos
+**Levado ao dono em 02/12/2026 e respondido no mesmo dia** (achado da revisão da correção dos
 bloqueios; já existia antes dela):
 
 | Tema | Opções | Status |
 |---|---|---|
-| Bloqueios e folgas de um salão encerrado ou de um cadastro desativado | A Ana atende em dois salões com a mesma conta. O salão A encerra (ou desativa o cadastro dela), mas as folgas e bloqueios futuros que ela tinha lá continuam escondendo os horários dela no salão B, e ninguém consegue liberar. A) ao encerrar o salão ou desativar o cadastro, os bloqueios e folgas futuros de lá deixam de valer (recomendada); B) continuam valendo até alguém apagar. Pede uma migration nova, com revisão e "pode enviar". | 🟡 |
+| Bloqueios e folgas de um salão encerrado ou de um cadastro desativado | **Dono, 02/12/2026: opção A.** Ao encerrar o salão ou desativar o cadastro da profissional, os bloqueios e folgas futuros de lá deixam de valer e não escondem mais os horários dela em outro salão. Pede uma migration nova, com revisão independente e "pode enviar". | ✅ |
 
-**Levado ao dono em 02/12/2026, esperando resposta** (achados da revisão de segurança do
+**Levado ao dono em 02/12/2026 e respondido no mesmo dia** (achados da revisão de segurança do
 banco da 007):
 
 | Tema | Opções | Status |
 |---|---|---|
-| Resposta do salão com o nome da cliente depois de a conta ser excluída | A Juliana exclui a conta. A avaliação dela fica como "Cliente da Horélia", mas a resposta do salão ao lado diz "Obrigada pelo carinho, Juliana!". A) a resposta do salão sai do ar junto, quando a conta é excluída (recomendada); B) a resposta fica; C) a avaliação inteira e a resposta saem. | 🟡 |
-| Salão que tira avaliação ruim do ar marcando "faltou" | Pela regra aprovada, marcar "faltou" tira a avaliação do ar. Um salão pode usar isso contra uma nota baixa, nos 7 dias em que ainda pode mudar a situação. A) quando a falta é marcada depois de a avaliação já estar publicada, a Horélia é avisada para olhar (recomendada); B) deixar como está. | 🟡 |
-| Pedir análise de novo depois de uma recusa | Ligada à escolha 4 das pranchas: A) não pode pedir de novo sobre a mesma avaliação no beta (recomendada); B) pode. | 🟡 |
+| Resposta do salão com o nome da cliente depois de a conta ser excluída | **Dono, 02/12/2026: opção A.** Quando a conta é excluída, a resposta do salão às avaliações dela sai do ar junto; a avaliação fica como "Cliente da Horélia". | ✅ |
+| Salão que tira avaliação ruim do ar marcando "faltou" | **Dono, 02/12/2026: opção A.** Quando a falta é marcada depois de a avaliação já estar publicada, a Horélia é avisada para olhar (entra na lista de pedidos de análise do admin). | ✅ |
+| Pedir análise de novo depois de uma recusa | **Dono, 02/12/2026: opção A.** No beta, o salão não pode pedir análise de novo sobre a mesma avaliação depois de uma recusa. | ✅ |
+
+**Dono, 02/12/2026: "pode enviar os bloqueios e o banco da 007, resto como recomendado".**
+
+| Tema | Decisão | Status |
+|---|---|---|
+| Correção dos bloqueios (`private.compute_slots`) | **"Pode enviar".** Revisão independente com veredito "pode enviar"; pilha completa rodada pelo orquestrador (53 arquivos, 1.850 testes). Sobe num push próprio. | ✅ |
+| Banco da spec 007 | **"Pode enviar".** Revisão independente e reconferência com veredito "pode enviar" sobre o `29f7eef`. Antes de subir entram as três regras que o dono acabou de decidir (resposta do salão, "faltou", pedir análise de novo), ainda dentro das migrations não aplicadas, com reconferência independente só desses commits; se aparecer algo fora do combinado, o envio para e o dono é avisado. | ✅ |
+| Pranchas da spec 007 (NGW-05, CLI-44, CLI-24, CLI-13) | **Aprovadas**, com as cinco escolhas na opção recomendada: abas "Agenda" e "Avaliações" no topo do Negócios, com o número das sem resposta; salão com menos de 3 avaliações mostra "A nota do lugar aparece a partir de 3 avaliações"; a profissional vê o filtro "Sem resposta" mesmo sem poder responder; não se pede análise de novo depois de uma recusa; o prazo da análise fica fora do texto da tela. | ✅ |
+| Regras de conteúdo das avaliações | Seis motivos tiram uma avaliação do ar: ofensa ou discriminação, dado pessoal de alguém, propaganda, assunto que não é a visita, foto sem autorização ou imprópria, e avaliação falsa. Nota baixa sozinha nunca é motivo. Vai para os termos de uso, a validar com o advogado. | ✅ |
+| Quem analisa no beta | O dono, em até 2 dias úteis; a avaliação fica no ar enquanto isso. | ✅ |
+| Aviso de sessão terminada no Horélia Negócios | Confirmado: a tela de entrar mostra uma vez "A sua sessão terminou. Entre de novo para continuar." | ✅ |
 
 ## 7. Perguntas abertas
 
