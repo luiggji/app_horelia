@@ -455,6 +455,48 @@ abstract final class HoreliaIcons {
     fontPackage: _package,
   ); // shield-warning
 
+  /// Responder: the salon answers a review (NGW-05).
+  static const IconData reply = IconData(
+    0xe024,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // arrow-bend-up-left
+
+  /// Editar: change something already written, such as a reply (NGW-05).
+  static const IconData edit = IconData(
+    0xe3b4,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // pencil-simple
+
+  /// Apagar: remove something for good, such as a reply (NGW-05).
+  static const IconData delete = IconData(
+    0xe4a6,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // trash
+
+  /// Pedir análise: ask Horélia to look at a review (NGW-05).
+  static const IconData report = IconData(
+    0xe244,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // flag
+
+  /// Mantida: Horélia looked and kept it within the rules (NGW-05).
+  static const IconData kept = IconData(
+    0xe40c,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // shield-check
+
+  /// Foto tirada do ar: a photo that is no longer shown (NGW-05).
+  static const IconData imageRemoved = IconData(
+    0xe7a8,
+    fontFamily: _regular,
+    fontPackage: _package,
+  ); // image-broken
+
   /// Every icon with its name on the DS-00 sheet, in the order of the sheet.
   static const Map<String, IconData> all = {
     'Início': home,
