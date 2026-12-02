@@ -501,6 +501,13 @@ create policy review_media_insert on storage.objects
   for insert to authenticated
   with check (bucket_id = 'review-media' and private.can_upload_review_media(name, metadata));
 
+-- The admin puts back the two versions of a photo she restores (moved to
+-- review-held by the tool while taken down), under the name the photo row
+-- keeps, which the policy of the client refuses on purpose.
+create policy review_media_insert_admin on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'review-media' and (select private.is_platform_admin()));
+
 create policy review_media_select on storage.objects
   for select to authenticated
   using (bucket_id = 'review-media' and (select private.is_platform_admin()));

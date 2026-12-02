@@ -6,7 +6,7 @@
 -- that takes both versions out of the storage when a photo goes.
 begin;
 
-select plan(39);
+select plan(40);
 
 select tests.create_user('dona@fotos.test', 'Dona Fotos', '15300000-0000-4000-8000-000000000001');
 select tests.create_client('maria@fotos.test', 'Maria Fotos', '+5543990000171', '15300000-0000-4000-8000-000000000002');
@@ -196,6 +196,11 @@ select throws_ok(
 );
 select throws_ok($$ select tests.upload153('review-media', 'aaaaaaaa-0000-4000-8000-000000000001.jpg') $$, '42501', null,
   'and its name cannot be uploaded again, even after the file goes');
+select tests.act_as('15300000-0000-4000-8000-000000000006');
+select tests.affected($$ delete from storage.objects where bucket_id = 'review-media' and name = 'aaaaaaaa-0000-4000-8000-000000000001.sm.jpg' $$);
+select is(tests.upload153('review-media', 'aaaaaaaa-0000-4000-8000-000000000001.sm.jpg'), 1,
+  'only the admin puts a file back under the name of a photo (the tool restoring it)');
+select tests.act_as('15300000-0000-4000-8000-000000000002');
 
 -- ---------------------------------------------------------------------------
 -- The queue: replacing and deleting put both versions in it, in both buckets

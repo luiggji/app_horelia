@@ -478,7 +478,8 @@ select results_eq(
   $$ select p.policyname::text collate "C", p.cmd::text from pg_catalog.pg_policies p
      where p.schemaname = 'storage' and p.tablename = 'objects' and p.policyname like 'review\_%' order by 1 $$,
   $$ values ('review_held_delete' collate "C", 'DELETE'), ('review_held_insert', 'INSERT'), ('review_held_select', 'SELECT'),
-            ('review_media_delete', 'DELETE'), ('review_media_insert', 'INSERT'), ('review_media_select', 'SELECT') $$,
+            ('review_media_delete', 'DELETE'), ('review_media_insert', 'INSERT'), ('review_media_insert_admin', 'INSERT'),
+            ('review_media_select', 'SELECT') $$,
   'the buckets of the reviews have insert, select and delete policies and no update'
 );
 select results_eq(
