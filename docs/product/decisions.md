@@ -352,6 +352,8 @@ bloqueios que foram liberados não voltam sozinhos.
 Reconferência do banco da spec 007 (02/12/2026): a entrada do sistema "falta marcada depois
 da avaliação" aparecia para a dona do salão no registro de auditoria. Como o dono decidiu que
 o salão nunca vê essa entrada, a correção entra antes do envio, sem nova pergunta.
+Corrigida, reconferida ("pode enviar") e enviada para a `main` no mesmo dia, junto com o
+resto do banco da 007.
 
 Decisões técnicas do orquestrador depois da revisão independente (02/12/2026):
 
