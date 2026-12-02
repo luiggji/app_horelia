@@ -340,11 +340,14 @@ banco da 007):
 | Quem analisa no beta | O dono, em até 2 dias úteis; a avaliação fica no ar enquanto isso. | ✅ |
 | Aviso de sessão terminada no Horélia Negócios | Confirmado: a tela de entrar mostra uma vez "A sua sessão terminou. Entre de novo para continuar." | ✅ |
 
-**Levado ao dono em 02/12/2026, esperando resposta:**
+**Dono, 02/12/2026: "pode enviar os bloqueios de salão encerrado, recusar como recomendado".**
+Vale para as duas migrations (`20261202130000` e `20261202130100`), que sobem juntas, depois
+de duas passadas de revisão independente com "pode enviar" e da pilha completa rodada pelo
+orquestrador.
 
 | Tema | Opções | Status |
 |---|---|---|
-| Folga ou bloqueio novo em cadastro desativado | A dona do Studio C desativa o cadastro da Bianca e as folgas de lá deixam de valer. Depois, sem reparar, lança uma folga nova no cadastro desativado, que volta a esconder os horários da Bianca no outro salão. A) recusar folga e bloqueio em cadastro desativado, com aviso no app (recomendada); B) deixar como está. | 🟡 |
+| Folga ou bloqueio novo em cadastro desativado | A dona do Studio C desativa o cadastro da Bianca e as folgas de lá deixam de valer. Depois, sem reparar, lança uma folga nova no cadastro desativado, que volta a esconder os horários da Bianca no outro salão. A) recusar folga e bloqueio em cadastro desativado, com aviso no app (recomendada); B) deixar como está. **Resposta: A, recusar.** | ✅ |
 
 Decisão técnica do orquestrador (02/12/2026): se o cadastro for reativado, as folgas e os
 bloqueios que foram liberados não voltam sozinhos.
