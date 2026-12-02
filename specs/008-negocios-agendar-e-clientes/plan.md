@@ -352,6 +352,10 @@ Decididas pelo plano, sem pergunta ao dono (o porquê e as alternativas no [rese
 17. **Duas features novas no Negócios**, sem pacote compartilhado (R17).
 18. **Nenhuma dependência nova** (R18).
 19. **Plano em atraso** entra pela mesma porta da 005 quando a spec de assinatura existir (R19).
+20. **Resposta P1 (A) sem mudança de código**: o limite de horários futuros que a cliente marca
+    pelo app (`book_appointment_at`, em `20261126120500_add_client_booking_rpcs.sql`, spec 005) já
+    conta os horários da conta naquele salão sem olhar a origem, então o que o salão marca entra
+    na conta; a prova fica no pgTAP `173` (T030).
 
 ## O que esta spec divide com as specs 009 e 010
 
