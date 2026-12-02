@@ -12,6 +12,7 @@ List<RouteBase> get $appRoutes => [
   $establishmentsRoute,
   $agendaRoute,
   $appointmentRoute,
+  $reviewsRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -197,6 +198,37 @@ mixin $AppointmentRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/e/${Uri.encodeComponent(_self.establishmentId)}/appointments/${Uri.encodeComponent(_self.appointmentId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $reviewsRoute => GoRouteData.$route(
+  path: '/e/:establishmentId/reviews',
+  hasOverriddenOnExit: false,
+  factory: $ReviewsRoute._fromState,
+);
+
+mixin $ReviewsRoute on GoRouteData {
+  static ReviewsRoute _fromState(GoRouterState state) =>
+      ReviewsRoute(establishmentId: state.pathParameters['establishmentId']!);
+
+  ReviewsRoute get _self => this as ReviewsRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/e/${Uri.encodeComponent(_self.establishmentId)}/reviews',
   );
 
   @override

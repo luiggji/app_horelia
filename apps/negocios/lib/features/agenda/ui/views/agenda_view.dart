@@ -262,6 +262,10 @@ class _AgendaScreenState extends State<_AgendaScreen>
           center: agenda == null
               ? null
               : SalonSwitcher(name: agenda.establishment.name),
+          nav: NegociosNav(
+            establishmentId: widget.establishmentId,
+            current: NegociosSection.agenda,
+          ),
           trailing: agenda == null
               ? null
               : LiveIndicator(live: offline == null, compact: !wide),
@@ -292,6 +296,11 @@ class _AgendaScreenState extends State<_AgendaScreen>
             child: Column(
               children: [
                 topBar,
+                if (!wide)
+                  NegociosTabs(
+                    establishmentId: widget.establishmentId,
+                    current: NegociosSection.agenda,
+                  ),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
