@@ -446,7 +446,7 @@ function storageRoute(answer: (name: string) => Response) {
 Deno.test("photos: each queued file is deleted from its bucket with the service role", async () => {
   const fake = fakeDeps([], {
     config: withStorage,
-    purges: [purge(PURGE_1, FILE_A), purge(PURGE_2, FILE_B, "review-held")],
+    purges: [purge(PURGE_1, FILE_A), purge(PURGE_2, FILE_B)],
   });
   const storage = storageRoute(() => Response.json([{ name: "x" }]));
   fake.deps.fetch = storage.fetch;
@@ -455,7 +455,7 @@ Deno.test("photos: each queued file is deleted from its bucket with the service 
   deepStrictEqual(await response.json(), { processed: 0, failed: 0, purged: 2, purge_failed: 0 });
   deepStrictEqual(storage.deletes.map((d) => d.url), [
     `${STORAGE_URL}/storage/v1/object/review-media/${FILE_A}`,
-    `${STORAGE_URL}/storage/v1/object/review-held/${FILE_B}`,
+    `${STORAGE_URL}/storage/v1/object/review-media/${FILE_B}`,
   ]);
   ok(storage.deletes.every((d) => d.auth === `Bearer ${SERVICE_KEY}` && d.apikey === SERVICE_KEY));
   deepStrictEqual(fake.purged, [
@@ -578,10 +578,12 @@ Deno.test("photos: a row with an unknown bucket or a path that climbs fails as i
       purge(PURGE_1, FILE_A, "catalog-media"),
       purge(PURGE_2, "../catalog-media/x.jpg"),
       purge(PURGE_3, "/abs.jpg"),
+      // The bucket of an earlier draft of the spec: gone, never touched.
+      purge("44444444-4444-4444-8444-444444444444", FILE_B, "review-held"),
     ],
   });
   const response = await handleCleanup(request(), fake.deps);
-  deepStrictEqual(await response.json(), { processed: 0, failed: 0, purged: 0, purge_failed: 3 });
+  deepStrictEqual(await response.json(), { processed: 0, failed: 0, purged: 0, purge_failed: 4 });
   strictEqual(fake.calls.length, 0, "Storage is never called");
   ok(fake.purged.every((p) => !p.ok && p.errorCode === "invalid_item"));
 });
