@@ -198,6 +198,7 @@ Caminhos relativos à raiz do repositório. `app/` = `apps/cliente/lib/app/`, `f
 - [x] T052 Barra de abas com fonte muito grande: hoje os nomes aparecem cortados ("In…", "Agenda…"). Decidir entre mostrar só os ícones (com o nome no leitor de tela e ao segurar o dedo) ou outra saída.
   - Feito em 23/11/2026: com fonte muito grande, só os ícones (nome no leitor de tela e ao segurar o dedo), com um traço framboesa sob a aba escolhida para não depender só da cor. Junto: o app passou a desenhar até a borda da tela, sem a faixa preta embaixo no Android, e a exclusão de conta ganhou a confirmação final com o código de 6 dígitos.
 - [ ] T053 Demonstração: o próximo horário de Sobrancelhas no Ateliê Íris está às 09:30 e pode cair numa segunda, mas o Ateliê abre às 13:00 e fecha domingo e segunda. Ajustar para um horário em que ele atende.
+  - Dá para fazer agora (conferido em 02/12/2026): continua errado. O agendamento de sobrancelhas no Ateliê Íris (`browsId` em `apps/cliente/lib/demo/demo_appointments.dart`) usa `_atOpenDay(nowUtc, 6, 9, 30)`, que só pula o domingo. Trocar para um horário a partir das 13:00, num dia em que o Ateliê abre (pular domingo e segunda), com um teste. Tamanho P.
 
 ## Dependencies & Execution Order
 
