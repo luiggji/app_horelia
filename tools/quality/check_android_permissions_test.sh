@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests for check_android_permissions.sh with the example manifests in
-# fixtures/ (spec 006, T067). Runs in a second, with no Android SDK:
+# fixtures/ (spec 006, T067; spec 007, T107). Runs in a second, with no
+# Android SDK:
 #   tools/quality/check_android_permissions_test.sh
 set -uo pipefail
 
@@ -47,6 +48,15 @@ expect "AD_ID e alarme exato falham" 1 "$fixtures/android_manifest_bad.xml" \
   "com.google.android.gms.permission.AD_ID" \
   "android.permission.SCHEDULE_EXACT_ALARM" \
   "android.permission.USE_EXACT_ALARM"
+
+expect "manifesto com a câmera das avaliações passa" 0 \
+  "$fixtures/android_manifest_camera.xml" \
+  "Permissões do Android em ordem (11)" "android.permission.CAMERA"
+
+sed 's#android.permission.CAMERA#android.permission.READ_MEDIA_IMAGES#' \
+  "$fixtures/android_manifest_camera.xml" > "$tmp/media.xml"
+expect "leitura de fotos do aparelho falha" 1 "$tmp/media.xml" \
+  "Permissão fora da lista: android.permission.READ_MEDIA_IMAGES"
 
 sed 's#android.permission.WAKE_LOCK#android.permission.READ_CONTACTS#' \
   "$fixtures/android_manifest_ok.xml" > "$tmp/unknown.xml"

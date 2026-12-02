@@ -41,6 +41,9 @@ allowed=(
   # storage). Normal-level, no prompt; the app does not use biometrics.
   android.permission.USE_BIOMETRIC
   android.permission.USE_FINGERPRINT
+  # Taking a review photo, asked only on the "Tirar foto" tap (spec 007,
+  # ADR-0035). The system photo picker needs no storage permission.
+  android.permission.CAMERA
 )
 
 manifest="${1:-}"
