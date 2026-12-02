@@ -134,7 +134,7 @@ Resposta (`submit_review.json` e um arquivo por recusa:
   "body": "Amei o resultado!",
   "author_name": "Lívia S.",
   "service_names": ["Manicure em gel"],
-  "photos": [ { "id": "…", "url": "https://…/review-media/<uuid>.jpg", "small_url": "https://…/review-media/<uuid>.sm.jpg", "width": 1536, "height": 2048, "taken_down": false } ],
+  "photos": [ { "id": "…", "path": "<uuid>.jpg", "small_path": "<uuid>.sm.jpg", "width": 1536, "height": 2048, "taken_down": false } ],
   "published_at": "2026-12-02T16:10:00Z",
   "replaced_review_id": "…",
   "taken_down_reason": null,
@@ -143,6 +143,11 @@ Resposta (`submit_review.json` e um arquivo por recusa:
   "store_prompt_eligible": true
 }
 ```
+
+As fotos vêm como caminho no bucket `review-media` (`path` e `small_path`), nunca como
+endereço. O app monta o endereço autenticado, `<storage>/object/authenticated/review-media/<path>`,
+e abre a foto com a chave publicável e a sessão (contracts/app.md). O mesmo vale para
+`get_review_context` e `get_public_place_reviews`.
 
 `store_prompt_eligible` é verdadeiro quando a nota é 4 ou 5 (o app ainda chama
 `claim_store_review_prompt`, que decide o prazo de 3 meses).
@@ -209,7 +214,7 @@ avaliações, `get_public_place_reviews.empty.json`):
       "rating": 5,
       "highlights": ["punctuality", "result"],
       "body": "…",
-      "photos": [ { "url": "…", "small_url": "…", "width": 1536, "height": 2048 } ],
+      "photos": [ { "path": "<uuid>.jpg", "small_path": "<uuid>.sm.jpg", "width": 1536, "height": 2048 } ],
       "reply": { "establishment_name": "Studio Bela Flor", "body": "Obrigada pelo carinho, Juliana!", "updated_at": "…", "edited": false }
     }
   ],
