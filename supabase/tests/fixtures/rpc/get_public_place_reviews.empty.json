@@ -1,0 +1,24 @@
+{
+    "filters": [
+        {
+            "code": "all",
+            "count": 0
+        },
+        {
+            "code": "photos",
+            "count": 0
+        }
+    ],
+    "reviews": [
+    ],
+    "summary": {
+        "count": 0,
+        "average": null,
+        "total_live": 0,
+        "star_counts": null,
+        "top_highlights": null
+    },
+    "timezone": "America/Sao_Paulo",
+    "next_cursor": null,
+    "accent_color": "#6B3B52"
+}

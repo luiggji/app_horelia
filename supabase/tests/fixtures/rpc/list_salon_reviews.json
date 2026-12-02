@@ -1,0 +1,166 @@
+{
+    "role": "owner",
+    "reviews": [
+        {
+            "id": "bd603970-d49b-4d3b-a72f-983244b2a62e",
+            "body": "Amei o resultado!",
+            "reply": {
+                "body": "Obrigada pelo carinho! Volte sempre.",
+                "edited": false,
+                "updated_at": "2026-12-02T02:14:40.377047+00:00"
+            },
+            "photos": [
+                {
+                    "id": "949d37cc-b1e5-45b6-938a-e964c7e339c8",
+                    "path": "5eed0007-0000-4000-8000-0000000000a1.jpg",
+                    "width": 1536,
+                    "height": 2048,
+                    "small_path": "5eed0007-0000-4000-8000-0000000000a1.sm.jpg",
+                    "taken_down": false
+                }
+            ],
+            "rating": 5,
+            "report": {
+                "id": "1e36c04c-6489-4186-94e9-a213f89df6e9",
+                "reason": "other",
+                "status": "open",
+                "decided_at": null,
+                "decision_reason": null
+            },
+            "status": "published",
+            "initials": "CA",
+            "highlights": [
+                "result",
+                "punctuality"
+            ],
+            "author_name": "Cliente A.",
+            "published_at": "2026-12-02T02:14:40.377047+00:00",
+            "service_names": [
+                "Esmaltação em gel"
+            ],
+            "taken_down_reason": null
+        },
+        {
+            "id": "178e759f-c4e8-4bf2-a191-1b411e338023",
+            "body": "Esmaltação impecável e no horário certinho.",
+            "reply": {
+                "body": "Obrigada pelo carinho, Juliana!",
+                "edited": false,
+                "updated_at": "2026-12-02T02:12:04.995928+00:00"
+            },
+            "photos": [
+                {
+                    "id": "5c320a2d-ad9b-4c95-b001-b1ac4da13577",
+                    "path": "5eed0007-0000-4000-8000-0000000000f1.jpg",
+                    "width": 1536,
+                    "height": 2048,
+                    "small_path": "5eed0007-0000-4000-8000-0000000000f1.sm.jpg",
+                    "taken_down": false
+                }
+            ],
+            "rating": 5,
+            "report": null,
+            "status": "published",
+            "initials": "JM",
+            "highlights": [
+                "punctuality",
+                "result"
+            ],
+            "author_name": "Juliana M.",
+            "published_at": "2026-11-28T18:00:00+00:00",
+            "service_names": [
+                "Esmaltação em gel"
+            ],
+            "taken_down_reason": null
+        },
+        {
+            "id": "84c841c2-d6db-462d-997d-f7ec01ea075b",
+            "body": "Corte lindo, ambiente acolhedor.",
+            "reply": null,
+            "photos": [
+            ],
+            "rating": 5,
+            "report": null,
+            "status": "published",
+            "initials": "LS",
+            "highlights": [
+                "service",
+                "ambience"
+            ],
+            "author_name": "Lívia S.",
+            "published_at": "2026-11-26T18:00:00+00:00",
+            "service_names": [
+                "Corte feminino"
+            ],
+            "taken_down_reason": null
+        },
+        {
+            "id": "2ff9dd5d-0a32-49ba-8f78-11523d6eb2eb",
+            "body": null,
+            "reply": null,
+            "photos": [
+            ],
+            "rating": 4,
+            "report": null,
+            "status": "published",
+            "initials": "PG",
+            "highlights": [
+                "result"
+            ],
+            "author_name": "Patrícia G.",
+            "published_at": "2026-11-25T18:00:00+00:00",
+            "service_names": [
+                "Escova modelada"
+            ],
+            "taken_down_reason": null
+        },
+        {
+            "id": "9bf1b39f-8fc2-4712-a6d1-16d206350926",
+            "body": "Rápida e caprichosa.",
+            "reply": null,
+            "photos": [
+            ],
+            "rating": 4,
+            "report": null,
+            "status": "published",
+            "initials": "RD",
+            "highlights": [
+                "punctuality",
+                "fair_price"
+            ],
+            "author_name": "Renata D.",
+            "published_at": "2026-11-23T23:00:00+00:00",
+            "service_names": [
+                "Manicure"
+            ],
+            "taken_down_reason": null
+        },
+        {
+            "id": "ad1c36a9-b347-4726-8e8b-0e9129f9c0f5",
+            "body": "Gostei, mas atrasou um pouco.",
+            "reply": null,
+            "photos": [
+            ],
+            "rating": 3,
+            "report": null,
+            "status": "taken_down",
+            "initials": "B",
+            "highlights": [
+            ],
+            "author_name": "Bruna",
+            "published_at": "2026-11-21T23:00:00+00:00",
+            "service_names": [
+                "Corte feminino"
+            ],
+            "taken_down_reason": "Texto fora das regras de conteúdo"
+        }
+    ],
+    "summary": {
+        "count": 5,
+        "average": 4.6,
+        "unanswered": 3,
+        "public_threshold": 3
+    },
+    "can_reply": true,
+    "next_cursor": null
+}

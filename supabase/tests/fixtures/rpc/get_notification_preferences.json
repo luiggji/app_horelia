@@ -2,5 +2,6 @@
     "push": true,
     "email": true,
     "reminder_lead": "hours_24",
-    "waitlist_opening": true
+    "waitlist_opening": true,
+    "review_invitation": true
 }

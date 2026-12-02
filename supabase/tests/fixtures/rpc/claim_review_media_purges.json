@@ -1,0 +1,22 @@
+[
+    {
+        "name": "5eed0007-0000-4000-8000-0000000000a1.jpg",
+        "bucket": "review-held",
+        "purge_id": "fd5619db-1904-447b-acfb-6048c2c51ace"
+    },
+    {
+        "name": "5eed0007-0000-4000-8000-0000000000a1.sm.jpg",
+        "bucket": "review-held",
+        "purge_id": "7a9f5e11-9cf9-4994-a815-ae24b85f30a6"
+    },
+    {
+        "name": "5eed0007-0000-4000-8000-0000000000a1.jpg",
+        "bucket": "review-media",
+        "purge_id": "f68d26b6-d73f-4c3d-a358-314e6e666403"
+    },
+    {
+        "name": "5eed0007-0000-4000-8000-0000000000a1.sm.jpg",
+        "bucket": "review-media",
+        "purge_id": "655de389-8ddf-48f3-8928-f57332ed7096"
+    }
+]

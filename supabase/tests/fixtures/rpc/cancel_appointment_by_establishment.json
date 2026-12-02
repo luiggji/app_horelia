@@ -1,7 +1,7 @@
 {
     "items": [
         {
-            "id": "011d2190-bcb8-44b7-a8a7-edbc8a1bb10e",
+            "id": "6cd79cbe-8e1d-4287-a8fb-c2d5ca95d6bc",
             "ends_at": "2026-12-02T14:00:00+00:00",
             "starts_at": "2026-12-02T13:00:00+00:00",
             "addon_names": [
@@ -21,7 +21,7 @@
     },
     "history": [
         {
-            "at": "2026-12-01T20:57:55.775631+00:00",
+            "at": "2026-12-02T02:12:04.995928+00:00",
             "late": false,
             "action": "appointment.booked",
             "reason": null,
@@ -31,17 +31,7 @@
             "from_status": null
         },
         {
-            "at": "2026-12-01T20:57:56.710096+00:00",
-            "late": false,
-            "action": "appointment.attendance_confirmed",
-            "reason": null,
-            "to_status": "attendance_confirmed",
-            "actor_name": null,
-            "actor_role": "client",
-            "from_status": "confirmed"
-        },
-        {
-            "at": "2026-12-01T20:57:56.710096+00:00",
+            "at": "2026-12-02T02:14:40.377047+00:00",
             "late": false,
             "action": "appointment.cancelled_by_establishment",
             "reason": "Imprevisto no salão",
@@ -49,10 +39,20 @@
             "actor_name": "Marina Alves",
             "actor_role": "owner",
             "from_status": "attendance_confirmed"
+        },
+        {
+            "at": "2026-12-02T02:14:40.377047+00:00",
+            "late": false,
+            "action": "appointment.attendance_confirmed",
+            "reason": null,
+            "to_status": "attendance_confirmed",
+            "actor_name": null,
+            "actor_role": "client",
+            "from_status": "confirmed"
         }
     ],
     "appointment": {
-        "id": "2c22982f-8279-4192-8148-04ad5b0e74f5",
+        "id": "e6fa4aaa-1f8f-4331-8403-3a79ff23b3a1",
         "note": "Recado de teste",
         "flags": [
         ],

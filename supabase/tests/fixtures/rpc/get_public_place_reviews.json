@@ -1,0 +1,159 @@
+{
+    "filters": [
+        {
+            "code": "all",
+            "count": 5
+        },
+        {
+            "code": "photos",
+            "count": 2
+        },
+        {
+            "code": "cabelo",
+            "name": "Cabelo",
+            "count": 2
+        },
+        {
+            "code": "unhas",
+            "name": "Unhas",
+            "count": 3
+        }
+    ],
+    "reviews": [
+        {
+            "id": "bd603970-d49b-4d3b-a72f-983244b2a62e",
+            "body": "Amei o resultado!",
+            "reply": null,
+            "photos": [
+                {
+                    "path": "5eed0007-0000-4000-8000-0000000000a1.jpg",
+                    "width": 1536,
+                    "height": 2048,
+                    "small_path": "5eed0007-0000-4000-8000-0000000000a1.sm.jpg"
+                }
+            ],
+            "rating": 5,
+            "initials": "CA",
+            "highlights": [
+                "result",
+                "punctuality"
+            ],
+            "author_name": "Cliente A.",
+            "published_at": "2026-12-02T02:14:40.377047+00:00",
+            "service_names": [
+                "Esmaltação em gel"
+            ]
+        },
+        {
+            "id": "178e759f-c4e8-4bf2-a191-1b411e338023",
+            "body": "Esmaltação impecável e no horário certinho.",
+            "reply": {
+                "body": "Obrigada pelo carinho, Juliana!",
+                "edited": false,
+                "updated_at": "2026-12-02T02:12:04.995928+00:00",
+                "establishment_name": "Studio Bela Flor"
+            },
+            "photos": [
+                {
+                    "path": "5eed0007-0000-4000-8000-0000000000f1.jpg",
+                    "width": 1536,
+                    "height": 2048,
+                    "small_path": "5eed0007-0000-4000-8000-0000000000f1.sm.jpg"
+                }
+            ],
+            "rating": 5,
+            "initials": "JM",
+            "highlights": [
+                "punctuality",
+                "result"
+            ],
+            "author_name": "Juliana M.",
+            "published_at": "2026-11-28T18:00:00+00:00",
+            "service_names": [
+                "Esmaltação em gel"
+            ]
+        },
+        {
+            "id": "84c841c2-d6db-462d-997d-f7ec01ea075b",
+            "body": "Corte lindo, ambiente acolhedor.",
+            "reply": null,
+            "photos": [
+            ],
+            "rating": 5,
+            "initials": "LS",
+            "highlights": [
+                "service",
+                "ambience"
+            ],
+            "author_name": "Lívia S.",
+            "published_at": "2026-11-26T18:00:00+00:00",
+            "service_names": [
+                "Corte feminino"
+            ]
+        },
+        {
+            "id": "2ff9dd5d-0a32-49ba-8f78-11523d6eb2eb",
+            "body": null,
+            "reply": null,
+            "photos": [
+            ],
+            "rating": 4,
+            "initials": "PG",
+            "highlights": [
+                "result"
+            ],
+            "author_name": "Patrícia G.",
+            "published_at": "2026-11-25T18:00:00+00:00",
+            "service_names": [
+                "Escova modelada"
+            ]
+        },
+        {
+            "id": "9bf1b39f-8fc2-4712-a6d1-16d206350926",
+            "body": "Rápida e caprichosa.",
+            "reply": null,
+            "photos": [
+            ],
+            "rating": 4,
+            "initials": "RD",
+            "highlights": [
+                "punctuality",
+                "fair_price"
+            ],
+            "author_name": "Renata D.",
+            "published_at": "2026-11-23T23:00:00+00:00",
+            "service_names": [
+                "Manicure"
+            ]
+        }
+    ],
+    "summary": {
+        "count": 5,
+        "average": 4.6,
+        "total_live": 5,
+        "star_counts": [
+            3,
+            2,
+            0,
+            0,
+            0
+        ],
+        "top_highlights": [
+            {
+                "code": "punctuality",
+                "count": 3
+            },
+            {
+                "code": "result",
+                "count": 3
+            },
+            {
+                "code": "service",
+                "count": 1
+            }
+        ]
+    },
+    "timezone": "America/Sao_Paulo",
+    "next_cursor": null,
+    "accent_color": "#B63B64"
+}

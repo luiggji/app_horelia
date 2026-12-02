@@ -1,5 +1,5 @@
 {
-    "id": "8479c597-c9a3-45d5-ac9d-ff01c29b9bfa",
+    "id": "814755c6-f499-4ade-84f6-cef85adb6824",
     "note": "Recado de teste",
     "place": {
         "id": "5eed0000-0000-4000-8000-0000000000e1",
@@ -13,6 +13,7 @@
         "accepts_bookings": true
     },
     "rating": null,
+    "review": null,
     "ends_at": "2026-12-09T13:00:00+00:00",
     "services": [
         {
@@ -31,9 +32,11 @@
     ],
     "timezone": "America/Sao_Paulo",
     "starts_at": "2026-12-09T12:00:00+00:00",
+    "can_review": false,
     "total_cents": 9000,
     "reminder_lead": "hours_24",
     "display_status": "confirmed",
+    "review_deadline": "2027-01-09T03:00:00+00:00",
     "free_cancel_until": "2026-12-08T12:00:00+00:00",
     "cancel_notice_hours": 24,
     "attendance_requested": false,

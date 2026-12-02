@@ -379,4 +379,157 @@ select jsonb_pretty(jsonb_path_query_array(
   private.claim_notification_deliveries_at(20, private.local_bound(current_date + 1, '12:00', 'America/Sao_Paulo')),
   '$[*] ? (@.channel == "push")'));
 \o
+
+-- ---------------------------------------------------------------------------
+-- Spec 007: favorites, reviews, the reviews of a place, the reply and the
+-- request of the salon, the store prompt, the invitation in the claim and
+-- the queue of files. The client is the review client of the seed
+-- (cliente.avaliacao@horelia.test); the photo files are rows written here,
+-- as the Storage API would leave them after the upload.
+-- ---------------------------------------------------------------------------
+insert into fx values
+  ('rclient', '5eed0007-0000-4000-8000-0000000000c1'),
+  ('iris', '5eed0000-0000-4000-8000-0000000000e3'),
+  ('dalia', '5eed0000-0000-4000-8000-0000000000e2'),
+  ('photo', '5eed0007-0000-4000-8000-0000000000a1.jpg');
+insert into fx select 'r_recent', a.id::text from public.appointments a
+  where a.client_profile_id = pg_temp.v('rclient')::uuid and a.status = 'completed' order by a.starts_at desc limit 1;
+insert into fx select 'r_old', a.id::text from public.appointments a
+  where a.client_profile_id = pg_temp.v('rclient')::uuid and a.status = 'completed' order by a.starts_at limit 1;
+insert into fx select 'r_no_show', a.id::text from public.appointments a
+  where a.client_profile_id = pg_temp.v('rclient')::uuid and a.status = 'no_show' limit 1;
+insert into storage.objects (bucket_id, name, owner_id, metadata)
+select 'review-media', x, pg_temp.v('rclient'), '{"mimetype": "image/jpeg", "size": 812345}'
+from unnest(array[pg_temp.v('photo'), replace(pg_temp.v('photo'), '.jpg', '.sm.jpg')]) as x;
+create function pg_temp.photos() returns jsonb language sql as $$
+  select jsonb_build_array(jsonb_build_object('path', pg_temp.v('photo'), 'width', 1536, 'height', 2048, 'byte_size', 812345)) $$;
+grant execute on function pg_temp.photos() to authenticated;
+
+select pg_temp.act(pg_temp.v('rclient')::uuid) \g /dev/null
+\o :out/set_favorite.json
+select jsonb_pretty(public.set_favorite(pg_temp.v('salon')::uuid, true));
+select public.set_favorite(pg_temp.v('dalia')::uuid, true) \g /dev/null
+\o :out/list_my_favorites.json
+select jsonb_pretty(public.list_my_favorites(-23.2930, -50.0795));
+\o :out/get_review_context.json
+select jsonb_pretty(public.get_review_context(pg_temp.v('r_recent')::uuid));
+\o :out/get_review_context.refusal.not_found.json
+select jsonb_pretty(pg_temp.refusal(format('select public.get_review_context(%L)', gen_random_uuid())));
+\o :out/submit_review.refusal.review_window_closed.json
+select jsonb_pretty(pg_temp.refusal(format('select public.submit_review(%L, 5)', pg_temp.v('r_old'))));
+\o :out/submit_review.refusal.review_not_allowed.json
+select jsonb_pretty(pg_temp.refusal(format('select public.submit_review(%L, 5)', pg_temp.v('r_no_show'))));
+\o :out/submit_review.refusal.photo_authorization_required.json
+select jsonb_pretty(pg_temp.refusal(format('select public.submit_review(%L, 5, %L, null, pg_temp.photos())',
+  pg_temp.v('r_recent'), '{result}')));
+\o :out/submit_review.json
+select jsonb_pretty(public.submit_review(pg_temp.v('r_recent')::uuid, 5, array['result', 'punctuality'], 'Amei o resultado!',
+  pg_temp.photos(), true, '5eed0007-0000-4000-8000-0000000000d1'));
+\o :out/submit_review.refusal.review_already_exists.json
+select jsonb_pretty(pg_temp.refusal(format('select public.submit_review(%L, 4, %L, null, %L, false, %L)',
+  pg_temp.v('r_recent'), '{}', '[]', gen_random_uuid())));
+\o :out/get_review_context.reviewed.json
+select jsonb_pretty(public.get_review_context(pg_temp.v('r_recent')::uuid));
+\o
+reset role;
+insert into fx select 'r_review', r.id::text from public.reviews r where r.appointment_id = pg_temp.v('r_recent')::uuid;
+select pg_temp.act(pg_temp.v('rclient')::uuid) \g /dev/null
+\o :out/claim_store_review_prompt.json
+select to_jsonb(public.claim_store_review_prompt(pg_temp.v('r_review')::uuid));
+\o :out/claim_store_review_prompt.false.json
+select to_jsonb(public.claim_store_review_prompt(pg_temp.v('r_review')::uuid));
+\o
+reset role;
+
+-- The salon: the owner, and a professional with a login (Carla, linked
+-- here only).
+update public.reviews set status = 'taken_down', taken_down_reason = 'Texto fora das regras de conteúdo'
+where id = (select r.id from public.reviews r where r.establishment_id = pg_temp.v('salon')::uuid and r.status = 'published'
+            and r.author_profile_id <> pg_temp.v('rclient')::uuid order by r.published_at limit 1);
+insert into fx select 'r_down', r.id::text from public.reviews r
+  where r.establishment_id = pg_temp.v('salon')::uuid and r.status = 'taken_down' limit 1;
+insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values ('5eed0007-0000-4000-8000-0000000000b1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+  'profissional.fixture@horelia.test', now(), '{"provider": "email", "providers": ["email"]}', '{"full_name": "Carla Fixture"}', now(), now());
+insert into public.memberships (establishment_id, profile_id, role)
+values (pg_temp.v('salon')::uuid, '5eed0007-0000-4000-8000-0000000000b1', 'professional');
+update public.staff_members set profile_id = '5eed0007-0000-4000-8000-0000000000b1' where id = '5eed0004-0000-4000-8000-00000000f102';
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/save_review_reply.json
+select jsonb_pretty(public.save_review_reply(pg_temp.v('r_review')::uuid, 'Obrigada pelo carinho! Volte sempre.'));
+\o :out/save_review_reply.refusal.review_not_published.json
+select jsonb_pretty(pg_temp.refusal(format('select public.save_review_reply(%L, %L)', pg_temp.v('r_down'), 'Resposta')));
+\o :out/request_review_analysis.json
+select jsonb_pretty(public.request_review_analysis(pg_temp.v('r_review')::uuid, 'other', 'A cliente não esteve no salão neste dia.'));
+\o :out/list_salon_reviews.json
+select jsonb_pretty(public.list_salon_reviews(pg_temp.v('salon')::uuid));
+\o :out/delete_review_reply.json
+select jsonb_pretty(public.delete_review_reply(pg_temp.v('r_review')::uuid));
+\o
+reset role;
+select pg_temp.act('5eed0007-0000-4000-8000-0000000000b1'::uuid) \g /dev/null
+\o :out/list_salon_reviews.professional.json
+select jsonb_pretty(public.list_salon_reviews(pg_temp.v('salon')::uuid));
+\o
+reset role;
+
+-- The reviews of a place, as a visitor: Bela Flor (rating and reviews),
+-- Ateliê Íris (2 reviews, below the rule of 3) and Espaço Dália (none).
+select set_config('role', 'anon', true) \g /dev/null
+\o :out/get_public_place_reviews.json
+select jsonb_pretty(public.get_public_place_reviews(pg_temp.v('salon')::uuid));
+\o :out/get_public_place_reviews.few.json
+select jsonb_pretty(public.get_public_place_reviews(pg_temp.v('iris')::uuid));
+\o :out/get_public_place_reviews.empty.json
+select jsonb_pretty(public.get_public_place_reviews(pg_temp.v('dalia')::uuid));
+\o
+reset role;
+
+-- "Como foi?" in the claim (push channel on, a fake device), for the visit
+-- the client has not reviewed: a second completed visit of hers, born here.
+select pg_temp.act(pg_temp.v('rclient')::uuid) \g /dev/null
+select public.register_push_device('falso-falso-falso-07', 'dev', '0.1.0+1') \g /dev/null
+\o :out/delete_my_review.json
+select jsonb_pretty(public.delete_my_review(pg_temp.v('r_review')::uuid));
+\o
+reset role;
+update public.notification_deliveries set status = 'skipped', last_error_code = 'fixture_parked' where status = 'queued';
+select private.schedule_review_invitation(a.id, a.ends_at + interval '2 hours')
+from public.appointments a where a.id = pg_temp.v('r_recent')::uuid \g /dev/null
+\o :out/claim_notification_deliveries.review_invitation.json
+select jsonb_pretty(jsonb_path_query_array(
+  private.claim_notification_deliveries_at(20, private.local_bound(current_date + 1, '12:00', 'America/Sao_Paulo')),
+  '$[*] ? (@.kind == "review_invitation")'));
+\o
+
+-- The queue of files (the service role): the photo of the review she
+-- deleted, both versions in both buckets.
+set local role service_role;
+\o :out/claim_review_media_purges.json
+select jsonb_pretty(coalesce(jsonb_agg(to_jsonb(c) order by c.bucket, c.name), '[]'::jsonb)) from public.claim_review_media_purges(50) as c;
+\o
+reset role;
+
+-- The limit of 500 favorites, with places written here only.
+insert into public.organizations (id, name, owner_profile_id)
+values ('5eed0007-0000-4000-8000-0000000000aa', 'Rede de Lugares', pg_temp.v('owner')::uuid);
+insert into public.establishments (id, organization_id, slug, name, kind)
+select gen_random_uuid(), '5eed0007-0000-4000-8000-0000000000aa', 'lugar-fixture-' || n, 'Lugar ' || n, 'salon'
+from generate_series(1, 498) as n;
+insert into public.favorites (profile_id, establishment_id)
+select pg_temp.v('rclient')::uuid, e.id from public.establishments e where e.organization_id = '5eed0007-0000-4000-8000-0000000000aa';
+-- 498 places and Bela Flor make 499 with Espaço Dália out; one more place
+-- written here fills the 500, and keeping Espaço Dália again is refused.
+select pg_temp.act(pg_temp.v('rclient')::uuid) \g /dev/null
+select public.set_favorite(pg_temp.v('dalia')::uuid, false) \g /dev/null
+reset role;
+insert into public.establishments (id, organization_id, slug, name, kind)
+values ('5eed0007-0000-4000-8000-0000000000ab', '5eed0007-0000-4000-8000-0000000000aa', 'lugar-fixture-499', 'Lugar 499', 'salon');
+insert into public.favorites (profile_id, establishment_id) values (pg_temp.v('rclient')::uuid, '5eed0007-0000-4000-8000-0000000000ab');
+select pg_temp.act(pg_temp.v('rclient')::uuid) \g /dev/null
+\o :out/set_favorite.refusal.favorites_limit_reached.json
+select jsonb_pretty(pg_temp.refusal(format('select public.set_favorite(%L, true)', pg_temp.v('dalia'))));
+\o
+reset role;
+
 rollback;
