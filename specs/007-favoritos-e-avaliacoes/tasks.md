@@ -873,7 +873,7 @@ relatório (T109).
   fluxos): `favorites` só de lugares e **sem** `target_type` (resposta 7), as tabelas de
   avaliação sem GRANT, a nota em `establishment_ratings`, os buckets `review-media` e
   `review-held`, os dois tipos de aviso
-- [ ] T105 [P] Atualizar `supabase/README.md`: conferir a fila de fotos
+- [x] T105 [P] Atualizar `supabase/README.md`: conferir a fila de fotos
   (`private.review_media_purges`) e os pedidos de análise abertos pelo SQL Editor, sem ler
   texto de avaliação; as consultas do [quickstart.md](quickstart.md#7-na-nuvem)
 - [ ] T106 [P] Atualizar `docs/engineering/chaves-e-segredos.md`: `STORE_REVIEW_ENABLED` no
