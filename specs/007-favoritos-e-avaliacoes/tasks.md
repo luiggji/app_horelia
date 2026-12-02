@@ -511,13 +511,13 @@ espera a frente A.
 
 **Mexe só em**: `supabase/functions/` (sem pacote novo: `deno.json` e `deno.lock` não mudam).
 
-- [ ] T057 [P] [US3] Criar `fn/dispatch-notifications/templates/review_invitation.ts` no padrão
+- [x] T057 [P] [US3] Criar `fn/dispatch-notifications/templates/review_invitation.ts` no padrão
   dos outros (`common.ts`): assunto e texto de [avisos.md](contracts/avisos.md#textos), botão
   "Avaliar" para `/appointments/<id>/review`, sem recado nem profissional; registrar em
   `fn/dispatch-notifications/templates/mod.ts`. Testes em
   `fn/dispatch-notifications/templates/review_invitation_test.ts` (ou no teste dos moldes que
   já existe): um serviço e vários, link certo, nenhum dado de outra pessoa
-- [ ] T058 [P] [US6] Em `fn/dispatch-notifications/handler_test.ts` (e, só se o teste mostrar
+- [x] T058 [P] [US6] Em `fn/dispatch-notifications/handler_test.ts` (e, só se o teste mostrar
   que precisa, em `handler.ts`): um item de e-mail de tipo sem molde (`review_replied`) vira
   `skipped` sem envio; um item de push `review_invitation` monta a mensagem só de dados com
   `appointment_id` e `expires_at` pelo `fn/dispatch-notifications/push/message.ts` da 006, sem
