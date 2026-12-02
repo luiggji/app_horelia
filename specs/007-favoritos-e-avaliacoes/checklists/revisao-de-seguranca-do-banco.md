@@ -418,3 +418,127 @@ aplicadas, o mais barato é mudar já na M3, antes do envio, em vez de virar o b
 - **O Storage da nuvem.** Testei o Storage local; cabeçalhos como `nosniff` e o cache da CDN
   da nuvem não foram conferidos.
 - **O app.** Não li nem rodei o código Flutter da spec 007.
+
+## Reconferência de 02/12/2026
+
+**Commit revisado: `29f7eef`** (cabeça final de `feat/007-db-reviews`). Reconferi só o que
+entrou depois de `07b5cba`, na pilha local completa, com a mesma independência. Em `29f7eef`:
+`db reset` limpo, `supabase test db` com 62 arquivos e 2.231 testes, todos passando,
+`db lint` sem erros, e `concurrency/run.sh` com todos os cenários passando (incluindo os
+novos 13, do freio, e 14, da avaliação contra a exclusão da conta).
+
+### Resultado por ponto
+
+| Commit | O que confere | Resultado |
+|---|---|---|
+| `ce2e9d2` | frases da spec 005 no `notification_text` | ok: só texto (sem preposição ou artigo antes do salão, ponto no meio). Nenhuma chave, destinatário ou dado novo. O fixture `list_my_notifications` muda só o `body` |
+| `1a9cb74` | fila de reter e soltar, substituída por `29f7eef` | ok: não sobra nada. Sem coluna `held`, sem gatilho de sincronia, sem ação `hold` ou `release`, sem bucket `review-held` (só `review-media`, com `public = false`). A fila aceita só `bucket = 'review-media'` |
+| `3fca8e2` | achado 2, nome nunca reaproveitado | **corrigido.** Apagada a avaliação, reenviar o mesmo caminho dá `review_photo_name_used`. Depois de a limpeza apagar os arquivos (pela API com a `service_role`), subir de novo no mesmo nome é recusado para a autora e para outra conta (403). O nome vai para `private.review_media_retired_names` (RLS ligado, sem grant) |
+| `be834aa`, `e730eed` | achados 4, 5 e 9: trava do perfil, freio e corridas | ok, com resíduo aceitável (abaixo). O cenário 14 (cinco rodadas de envio contra exclusão da conta) termina consistente. O conteúdo do arquivo continua sem conferência, mas o bucket privado tira o abuso de hospedagem: um arquivo que não está numa avaliação no ar só abre para quem subiu e para o admin |
+| `5cb16a3` | achados 6 e 8, nota 10 | **corrigido.** As linhas de `reviews` escritas pela autora ou pela exclusão saem sem `actor_id` (`self` ou `system`) e sem `appointment_id`. A do admin e a do salão mantêm quem fez. `review_report.requested` sem a nota livre (0 linhas com `note`). `require_review_member` confere quem chama antes de travar |
+| `29f7eef` | achado 1 e nota 12: bucket privado | **corrigido**, com um resíduo nos endereços assinados (abaixo). A política de upload do admin e o `review-held` saíram |
+
+### O freio de 18 (residual)
+
+Pela API do Storage: 25 envios em paralelo de uma conta nova passaram 20 vezes (em duas
+contas). 40 envios de 3 MB passaram 21 vezes. 100 envios passaram 18 vezes. O excesso fica
+em poucos arquivos por rajada e não cresce com o paralelismo. O que dá para abusar: cerca de
+20 arquivos de até 5 MB por conta completa por dia (uns 100 MB), legíveis só por quem subiu
+e apagados pela limpeza do órfão em até cerca de 48 h. Para encher a cota de 1 GB do plano
+gratuito, seriam umas dez contas com cadastro completo (código por e-mail) no mesmo dia.
+**Aceitável para o beta.** Se precisar de número exato, a saída é uma reserva de nome por
+RPC (transação de verdade, contada com trava) que a política de upload exige. Sugiro
+acompanhar o tamanho do bucket.
+
+### O bucket privado, atacado
+
+Matriz pela API do Storage, com uma foto real enviada pela autora e publicada. "Abre" é 200
+em `/storage/v1/object/authenticated/review-media/<nome>`; "não" é 400.
+
+| Situação | anon | outra cliente | autora | dona | profissional | membro inativo | dona de outro salão | admin |
+|---|---|---|---|---|---|---|---|---|
+| subida, sem avaliação | não | não | abre | não | não | não | não | abre |
+| publicada (as duas versões) | abre | abre | abre | abre | abre | abre | abre | abre |
+| avaliação tirada do ar | não | não | abre | abre | abre | não | não | abre |
+| devolvida | abre | abre | abre | abre | abre | abre | abre | abre |
+| foto tirada do ar sozinha | não | não | abre | abre | abre | não | não | abre |
+| foto devolvida | abre | (todos) | | | | | | |
+| falta | não | não | abre | não | não | não | não | abre |
+| volta da falta | abre | (todos) | | | | | | |
+| salão suspenso | não | não | abre | abre | abre | não | não | abre |
+| salão de volta | abre | (todos) | | | | | | |
+| apagada pela autora | não | não | abre (até a limpeza) | não | não | não | não | abre |
+
+- Toda saída do ar fecha **na hora** para `anon` e para as outras contas, e reabre quando o
+  estado volta. Sem job e sem arquivo para mover.
+- `/object/public/review-media/...` dá 400 em todos os casos.
+- Ninguém sobrescreve (`x-upsert` 400 até para a autora) nem apaga (cliente e admin 400). Só a
+  `service_role` apaga, pela fila.
+- **Endereço assinado:** só é emitido para quem pode ler agora (`anon` numa foto fora do ar
+  recebe 404). Mas um endereço emitido **antes** continua valendo até o prazo que quem pediu
+  escolheu, enquanto o arquivo existir. Prova: `anon` pediu um endereço com
+  `expiresIn = 315360000` (10 anos) com a foto no ar. Ele continuou respondendo 200 depois
+  da retirada da avaliação, da retirada da foto e da falta, e só caiu (400) quando a limpeza
+  apagou o arquivo. Nos casos que guardam o arquivo (tirada do ar, falta por até 7 dias,
+  salão suspenso ou encerrado), a janela é **o prazo escolhido por quem pediu, sem limite no
+  servidor**. Ver achado 13.
+- **`can_read_review_media` como oráculo:** para `anon`, responde só "este nome exato abre
+  agora" (verdadeiro para foto no ar, falso para um uuid sorteado). Para uma conta logada, o
+  `p_owner_id` vem de quem chama, então passar o próprio id dá verdadeiro para qualquer nome:
+  não ensina nada, e o Storage usa o `owner_id` real da linha. Não revela situação de foto
+  de outro salão nem se uma foto fora do ar existe. Os nomes têm 122 bits sorteados.
+- **Leitura do salão:** só membros ativos do salão da avaliação, e só enquanto ela está
+  publicada ou tirada do ar. Membro inativo e dona de outro salão leem só o que é público. A
+  profissional lê a tirada do ar, como a NGW-05 mostra a ela.
+- **Leitura da autora:** abre sempre o que ela subiu, até depois da retirada (é conteúdo
+  dela). Depois da exclusão da conta, as linhas das fotos somem na hora (`anon` não lê), e
+  os arquivos esperam a limpeza. Só o token dela, ainda válido até expirar, leria o próprio
+  arquivo nesse intervalo.
+- **Listagem:** `POST /object/list/review-media` como `anon` lista os nomes de **todas** as
+  fotos públicas agora, de todos os salões, com `id`, datas, `eTag` e tamanho. Não traz dono,
+  avaliação nem salão. A cliente logada vê também os próprios envios. Não vaza nada que as
+  leituras públicas não deem, mas facilita copiar tudo de uma vez. Ver nota 14.
+
+### Achados novos
+
+| # | Severidade | O que | Bloqueia o envio? |
+|---|---|---|---|
+| 13 | Médio | endereço assinado emitido com a foto no ar continua valendo depois da retirada, pelo prazo que quem pediu escolher (testado com 10 anos), enquanto o arquivo existir | não |
+| 14 | Nota | a listagem do bucket entrega a `anon` os nomes de todas as fotos públicas | não |
+
+**13. Correção sugerida:** o app nunca pede endereço assinado, só usa o `authenticated` (que
+fecha na hora). Para fechar também o endereço que um terceiro pediu de propósito, há duas
+saídas. (a) Quando a foto sai do ar guardando o arquivo (tirada do ar, falta, suspensão), a
+`account-cleanup` move o arquivo para um nome novo e atualiza `review_photos.path` (o nome
+antigo vai para os aposentados), e o endereço antigo morre. (b) Aceitar e documentar: quem
+pediu o endereço com a foto no ar também podia baixar o arquivo, então o ganho real dele é
+só continuar servindo a cópia pelo Storage da Horélia. Recomendo (b) no beta, com o app sem
+endereço assinado, e (a) se aparecer abuso. Pela régua do orquestrador, é médio: a foto de
+uma pessoa continua alcançável depois de sair do ar, e a janela não tem limite. Mas exige
+ação deliberada enquanto a foto estava no ar, então não segura o envio.
+**Teste:** nenhum pgTAP alcança (é do Storage). Um cenário E2E ou de script que emite o
+endereço, tira do ar e confere a política documentada.
+
+**14.** Aceitável. Se incomodar, as fotos públicas podem ser servidas por uma função em vez
+do `select` do Storage, o que tira também a listagem. Mas isso volta o custo da troca.
+
+### Achados que esperam o dono (3, 7 e o limite do novo pedido)
+
+Não implementados, de propósito. Nenhum deles segura o envio do banco: nenhuma avaliação,
+foto ou resposta de cliente existe na nuvem até o app da spec 007 ir para as lojas, e as
+três correções propostas mexem só em leitura (3), num relatório do admin (7) e numa regra
+de `request_review_analysis` (limite). Cabem numa migration seguinte sem mudar dado já
+gravado. Com a nota fora do histórico (`5cb16a3`), o achado 6 vira só "pedido sem limite
+depois de cada recusa", que enche a fila do admin e não expõe a cliente. **O 3 deve estar
+decidido antes de o app publicar avaliações**: é o único que expõe uma pessoa ao público.
+
+### Veredito final
+
+**Pode enviar** (`29f7eef`). Os achados 1, 2, 4, 5, 6 (a nota), 8, 9 e as notas 10 e 12
+foram corrigidos e reconferidos. Fica aberto: o 13 (médio, sem bloqueio: o app não deve usar
+endereço assinado), a nota 14, o 3 e o 7 (decisão do dono) e o limite do novo pedido de
+análise. Continua de pé a condição de ordem: a T059 (`account-cleanup` esvaziando a fila)
+vai para a nuvem antes de o app liberar fotos.
+
+**Não rodei:** o Storage e a CDN da nuvem (só o local); a `account-cleanup` de verdade
+apagando arquivos (simulei com a `service_role` pela API); a suíte em outra hora do relógio.
