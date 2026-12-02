@@ -342,3 +342,122 @@ begin
     jsonb_build_array(jsonb_build_object('service_id', v_service.id, 'staff_member_id', v_staff)));
 end;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Spec 007 (favorites and reviews): the client of spec 005 with a visit
+-- completed 2 days ago at Bela Flor (she can review it), one 40 days ago
+-- (the window is over) and a no show; five reviews at Bela Flor with
+-- highlights, one with an example photo and one with the reply of the salon;
+-- two at Ateliê Íris (below the rule of 3, so no rating shows). Authors are
+-- fictional accounts that never sign in. Written as postgres, relative to
+-- the day of the reset; the rating is recounted by the trigger. The example
+-- photo has a row and no file in the local storage.
+-- ---------------------------------------------------------------------------
+
+insert into auth.users (
+  id, instance_id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current,
+  phone_change, phone_change_token, reauthentication_token
+)
+select x.id::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', x.email, now(),
+  '{"provider": "email", "providers": ["email"]}', jsonb_build_object('full_name', x.name), now(), now(),
+  '', '', '', '', '', '', '', ''
+from (values
+  ('5eed0007-0000-4000-8000-000000000001', 'autora.um@example.com', 'Juliana Martins'),
+  ('5eed0007-0000-4000-8000-000000000002', 'autora.dois@example.com', 'Lívia Souza'),
+  ('5eed0007-0000-4000-8000-000000000003', 'autora.tres@example.com', 'Patrícia Gomes'),
+  ('5eed0007-0000-4000-8000-000000000004', 'autora.quatro@example.com', 'Renata Dias'),
+  ('5eed0007-0000-4000-8000-000000000005', 'autora.cinco@example.com', 'Bruna')
+) as x (id, email, name);
+update public.profiles p set full_name = u.raw_user_meta_data ->> 'full_name',
+  phone_e164 = '+55439000001' || right(p.id::text, 2)
+from auth.users u
+where u.id = p.id and p.id::text like '5eed0007-%';
+
+do $$
+declare
+  v_today date := private.local_date(now(), 'America/Sao_Paulo');
+  v_row record;
+  v_client uuid;
+  v_service public.services;
+  v_starts timestamptz;
+  v_appointment uuid;
+  v_review uuid;
+begin
+  for v_row in
+    select * from (values
+      -- label, salon, staff, service, author, days ago, hour, status, rating, highlights, text, photo, reply
+      ('local_recent', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f102',
+        '5eed0004-0000-4000-8000-000000000106', '5eed0005-0000-4000-8000-000000000001', 2, time '14:00', 'completed',
+        null::int, null::text[], null::text, false, null::text),
+      ('local_old', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f102',
+        '5eed0004-0000-4000-8000-000000000105', '5eed0005-0000-4000-8000-000000000001', 40, time '14:00', 'completed',
+        null, null, null, false, null),
+      ('local_no_show', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f102',
+        '5eed0004-0000-4000-8000-000000000105', '5eed0005-0000-4000-8000-000000000001', 4, time '16:00', 'no_show',
+        null, null, null, false, null),
+      ('flor_1', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f102',
+        '5eed0004-0000-4000-8000-000000000106', '5eed0007-0000-4000-8000-000000000001', 3, time '10:00', 'completed',
+        5, array['punctuality', 'result'], 'Esmaltação impecável e no horário certinho.', true, 'Obrigada pelo carinho, Juliana!'),
+      ('flor_2', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f101',
+        '5eed0004-0000-4000-8000-000000000101', '5eed0007-0000-4000-8000-000000000002', 5, time '10:00', 'completed',
+        5, array['service', 'ambience'], 'Corte lindo, ambiente acolhedor.', false, null),
+      ('flor_3', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f103',
+        '5eed0004-0000-4000-8000-000000000102', '5eed0007-0000-4000-8000-000000000003', 6, time '10:00', 'completed',
+        4, array['result'], null, false, null),
+      ('flor_4', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f102',
+        '5eed0004-0000-4000-8000-000000000105', '5eed0007-0000-4000-8000-000000000004', 8, time '15:00', 'completed',
+        4, array['punctuality', 'fair_price'], 'Rápida e caprichosa.', false, null),
+      ('flor_5', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f101',
+        '5eed0004-0000-4000-8000-000000000101', '5eed0007-0000-4000-8000-000000000005', 10, time '15:00', 'completed',
+        3, '{}'::text[], 'Gostei, mas atrasou um pouco.', false, null),
+      ('iris_1', '5eed0000-0000-4000-8000-0000000000e3', '5eed0004-0000-4000-8000-00000000f301',
+        '5eed0004-0000-4000-8000-000000000301', '5eed0007-0000-4000-8000-000000000001', 7, time '10:00', 'completed',
+        5, array['result', 'service'], 'Pele renovada!', false, null),
+      ('iris_2', '5eed0000-0000-4000-8000-0000000000e3', '5eed0004-0000-4000-8000-00000000f302',
+        '5eed0004-0000-4000-8000-000000000303', '5eed0007-0000-4000-8000-000000000002', 9, time '10:00', 'completed',
+        4, array['ambience'], null, false, null)
+    ) as x (label, salon, staff, service, author, days_ago, at_time, status, rating, highlights, body, photo, reply)
+  loop
+    select * into v_service from public.services where id = v_row.service::uuid;
+    insert into public.clients (establishment_id, profile_id) values (v_row.salon::uuid, v_row.author::uuid)
+    on conflict (establishment_id, profile_id) do nothing;
+    select c.id into v_client from public.clients c where c.establishment_id = v_row.salon::uuid and c.profile_id = v_row.author::uuid;
+    v_starts := private.local_instant(v_today - v_row.days_ago, v_row.at_time, 'America/Sao_Paulo');
+    v_appointment := gen_random_uuid();
+    -- Written already completed (or no show): no notice is born for the past.
+    insert into public.appointments (id, establishment_id, client_id, client_profile_id, status, starts_at, ends_at,
+      total_cents, cancel_notice_hours, late_tolerance_minutes, request_id, closed_at)
+    values (v_appointment, v_row.salon::uuid, v_client, v_row.author::uuid, v_row.status::public.appointment_status, v_starts,
+      v_starts + make_interval(mins => coalesce(v_service.duration_minutes, 60)), coalesce(v_service.price_cents, 0),
+      24, 15, gen_random_uuid(), v_starts + make_interval(mins => coalesce(v_service.duration_minutes, 60)));
+    insert into public.appointment_items (establishment_id, appointment_id, position, service_id, service_name,
+      price_mode, price_cents, duration_minutes, buffer_after_minutes, staff_member_id, starts_at, ends_at)
+    values (v_row.salon::uuid, v_appointment, 1, v_service.id, v_service.name, v_service.price_mode, v_service.price_cents,
+      coalesce(v_service.duration_minutes, 60), v_service.buffer_after_minutes, v_row.staff::uuid, v_starts,
+      v_starts + make_interval(mins => coalesce(v_service.duration_minutes, 60)));
+    perform private.write_appointment_blocks(v_appointment);
+
+    if v_row.rating is not null then
+      v_review := gen_random_uuid();
+      insert into public.reviews (id, establishment_id, appointment_id, author_profile_id, author_name, rating, highlights, body,
+        service_names, niche_codes, published_at)
+      values (v_review, v_row.salon::uuid, v_appointment, v_row.author::uuid, private.review_author_name(v_row.author::uuid),
+        v_row.rating, v_row.highlights::public.review_highlight[], v_row.body, array[v_service.name],
+        array[(select n.code from public.niches n where n.id = v_service.niche_id)],
+        v_starts + interval '5 hours');
+      if v_row.photo then
+        insert into public.review_photos (establishment_id, review_id, position, path, width, height, byte_size)
+        values (v_row.salon::uuid, v_review, 1, '5eed0007-0000-4000-8000-0000000000f1.jpg', 1536, 2048, 800000);
+        insert into public.review_photo_authorizations (establishment_id, review_id, declared_by, statement_version, photo_count)
+        values (v_row.salon::uuid, v_review, v_row.author::uuid, 'review-photos-1', 1);
+      end if;
+      if v_row.reply is not null then
+        insert into public.review_replies (review_id, establishment_id, body, written_by)
+        values (v_review, v_row.salon::uuid, v_row.reply, '5eed0000-0000-4000-8000-000000000001');
+      end if;
+    end if;
+  end loop;
+end;
+$$;
