@@ -240,6 +240,10 @@ void main() {
       await pump(tester);
 
       expect(find.text('2 avaliações'), findsOneWidget);
+      expect(
+        find.text('A nota do lugar aparece a partir de 3 avaliações.'),
+        findsOneWidget,
+      );
       expect(find.byType(ReviewsSummaryCard), findsNothing);
       expect(find.textContaining('As clientes destacam'), findsNothing);
       expect(find.text('Juliana M.'), findsOneWidget);
