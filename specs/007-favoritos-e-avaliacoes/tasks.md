@@ -617,30 +617,30 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
 
 ### US3 · avaliar um atendimento concluído
 
-- [ ] T071 [US3] Criar com `tools/create_feature.sh cliente reviews` o esqueleto de
+- [x] T071 [US3] Criar com `tools/create_feature.sh cliente reviews` o esqueleto de
   `cliente/reviews/` ([app.md](contracts/app.md#feature-reviews-nova)) e o domínio em Dart
   puro: `ReviewContext` (com o `state`), `MyReview`, `ReviewDraft` (com o `requestId` gerado
   uma vez), `ReviewPhotoDraft`, `PlaceReviewsPage`, `RatingSummary`, `PublicReview`,
   `ReviewReply`, `ReviewHighlight` (troca o `ReviewPraise` da spec 002, mesma ordem e valores),
   `ReviewFilter`; os repositórios abstratos `ReviewsRepository` e `StoreReviewRepository`;
   testes das entidades (nome e iniciais)
-- [ ] T072 [US3] DTOs freezed em `cliente/reviews/data/models/` e
+- [x] T072 [US3] DTOs freezed em `cliente/reviews/data/models/` e
   `cliente/reviews/data/mappers/review_mapper.dart` (datas no fuso do salão). Testes com as
   respostas de exemplo (`get_review_context*.json`, `submit_review*.json`,
   `get_public_place_reviews*.json`, `delete_my_review.json`); até T054 chegar, com cópias
   locais do formato do contrato, trocadas pelos arquivos gerados em T091
-- [ ] T073 [US3] `cliente/reviews/data/services/reviews_service.dart` e
+- [x] T073 [US3] `cliente/reviews/data/services/reviews_service.dart` e
   `cliente/reviews/data/repositories/supabase_reviews_repository.dart` (`context`, `submit`,
   `delete`, `placeReviews`, com as falhas da tabela do contrato) e
   `demo_reviews_repository.dart` (modo demonstração com as avaliações fictícias da spec 002);
   `cliente/reviews/reviews_di.dart` e o bloco no DI raiz (`apps/cliente/lib/app/di/injector.dart`).
   Testes do repositório: cada recusa vira o `ConflictFailure` certo, `not_found`, rede
-- [ ] T074 [US3] Caso de uso `cliente/reviews/domain/use_cases/submit_review.dart`: sobe as
+- [x] T074 [US3] Caso de uso `cliente/reviews/domain/use_cases/submit_review.dart`: sobe as
   fotos que faltam, uma por uma, com o progresso de cada uma; só com todas no ar chama `submit`
   com o `requestId` do rascunho; uma foto que falha deixa o rascunho como está (FR-019). Testes:
   ordem, falha de uma foto, nova tentativa não sobe de novo o que já subiu, toque duplo cai na
   mesma avaliação
-- [ ] T075 [US3] `cliente/appointments/ui/view_models/review_view_model.dart` e o estado
+- [x] T075 [US3] `cliente/appointments/ui/view_models/review_view_model.dart` e o estado
   (trocam os atuais): abre por `context` e trata cada `state` (`can_review`, `reviewed` com
   "Apagar avaliação" e confirmação, `not_yet`, `not_allowed`, `window_closed`, `not_found`);
   convidada vê o convite e recarrega ao voltar logada (US-071, cenário 5); nota com a palavra;
@@ -650,13 +650,13 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
   não pode mais ser avaliado"; eventos `review_opened` (`from`), `review_submitted` (`rating`,
   `highlight_count`, `has_text`, `photo_count`), `review_failed` (`code`) e `review_deleted`,
   sem texto (FR-042). `bloc_test` em todos os estados
-- [ ] T076 [US3] **Espera T002.** `cliente/appointments/ui/views/review_view.dart` (CLI-44)
+- [x] T076 [US3] **Espera T002.** `cliente/appointments/ui/views/review_view.dart` (CLI-44)
   pela prancha ajustada: estrelas com o nome da nota para o leitor de tela, destaques com o
   estado, contador, a frase do nome, cada estado por link com saída (Anteriores ou
   Agendamentos, regra 15), `PopScope(canPop: false)` durante o envio, anel no botão. Widget
   tests: carregando, cada estado, erro, envio travado, falha, fonte 2,0, leitor de tela, área
   de toque 48
-- [ ] T077 [US3] `Appointment` em `cliente/appointments/domain/entities/appointment.dart` com
+- [x] T077 [US3] `Appointment` em `cliente/appointments/domain/entities/appointment.dart` com
   `review` (`MyReviewSummary?`), `canReview` e `reviewDeadline` vindos do servidor (sai o
   getter calculado no app, regra 17); DTO e mapeador; sai `AppointmentsRepository.review` (e
   das implementações Supabase e demo); CLI-40 em
@@ -718,7 +718,7 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
   os dados do aviso de [avisos.md](contracts/avisos.md#para-onde-o-toque-leva); aviso de tipo
   desconhecido segue ignorado. Testes do mapeador e do ViewModel; teste de rota: convite aberto
   por convidada mostra o convite para entrar e volta (regra 16)
-- [ ] T086 [US3] CLI-62: `NotificationPreferences.reviewInvitation` em
+- [x] T086 [US3] CLI-62: `NotificationPreferences.reviewInvitation` em
   `cliente/notifications/domain/entities/notification_preferences.dart` (DTO e mapeador),
   `setPreference('review_invitation', …)`, a chave "Como foi o atendimento" em
   `notification_preferences_view.dart` com o comportamento das outras chaves da 006 (salva
@@ -743,14 +743,14 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
 
 ### Exclusão da conta (regra 12)
 
-- [ ] T089 [US3] CLI-64 (`cliente/profile/ui/views/delete_account_view.dart` e o DTO do resumo
+- [x] T089 [US3] CLI-64 (`cliente/profile/ui/views/delete_account_view.dart` e o DTO do resumo
   em `cliente/profile/data/`): "As suas N avaliações continuam no ar, sem o seu nome. As fotos
   delas são apagadas." quando `live_reviews > 0` (a frase das fotos só com `review_photos >
   0`). Widget tests com zero, com avaliações sem foto e com fotos
 
 ### Demonstração, contrato e ponta a ponta
 
-- [ ] T090 [P] Modo demonstração (`apps/cliente/lib/app/demo/`): os salões fictícios seguem
+- [x] T090 [P] Modo demonstração (`apps/cliente/lib/app/demo/`): os salões fictícios seguem
   com as avaliações deles pelo `DemoReviewsRepository`, os favoritos pelo
   `DemoFavoritesRepository`, e nenhuma tela de demonstração chama o Supabase. Teste em
   `apps/cliente/test/demo/`
