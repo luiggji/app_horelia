@@ -151,14 +151,31 @@ basta nesta fatia (nenhum tipo de aviso novo para isso foi aprovado).
 
 | Função | Faz |
 |---|---|
-| `public.claim_review_media_purges(p_limit int default 50) → table (purge_id uuid, bucket text, name text)` | pega os arquivos vencidos da fila, `for update skip locked`, soma uma tentativa e empurra `next_attempt_at`; nunca entrega linha desistida (`failed_at`) nem linha que já gastou as 20 tentativas: essa ele marca como desistida, com `attempts_exhausted` se não tinha código |
-| `public.finish_review_media_purge(p_purge_id uuid, p_ok boolean, p_error_code text default null)` | `done_at` quando apagou (arquivo que já não existe conta como apagado, também depois de desistida); senão guarda o código curto e segue esperando, menos com `invalid_item` ou na 20ª tentativa, que marcam `failed_at` |
+| `public.claim_review_media_purges(p_limit int default 50) → table (purge_id uuid, bucket text, name text)` | pega os arquivos vencidos da fila, `for update skip locked`, soma uma tentativa e empurra `next_attempt_at`; nunca entrega linha desistida (`failed_at`) |
+| `public.finish_review_media_purge(p_purge_id uuid, p_ok boolean, p_error_code text default null)` | `done_at` quando apagou (arquivo que já não existe conta como apagado, também depois de desistida); senão guarda o código curto e segue esperando. Falha do próprio arquivo (`invalid_item`, `storage_4xx` menos 401, 403, 404 e 429) soma em `file_failures`; `invalid_item` ou a 20ª falha do arquivo marcam `failed_at`. Falha geral do Storage e código desconhecido não contam |
 
-A fila tem fim (migration `20261202140000`, nota 1.2 da revisão da segunda leva): a Edge
-Function continua mandando o que já manda (`p_ok: false, p_error_code: "invalid_item"` para
-o item que não passa na validação); o banco toma `invalid_item` como definitivo. Nenhum
-parâmetro novo. Linha desistida não acorda a função, não sai na limpeza de 30 dias e fica para
-o admin.
+A fila tem fim (migration `20261202140000`; nota 1.2 da revisão da segunda leva e achado 3
+da revisão do lote de ajustes). A Edge Function continua mandando o que já manda, sem
+parâmetro novo:
+
+| O que aconteceu (Edge Function `account-cleanup`, `handler.ts`) | `p_error_code` | Conta para desistir? |
+|---|---|---|
+| a linha não passa na validação (zod) | `invalid_item` | desiste na hora |
+| Storage recusou o arquivo (4xx, ou 400 com outro `statusCode` no corpo) | `storage_400`, `storage_<4xx>` | sim, até 20 |
+| chave errada ou vencida (401, 403, também dentro de um 400) | `storage_auth` | não |
+| limite de pedidos (429, também dentro de um 400) | `storage_429` | não |
+| Storage fora do ar (5xx, também dentro de um 400) | `storage_5xx` | não |
+| rede ou tempo esgotado | `storage_network` | não |
+| o `finish` não chegou ao banco | (nada chega) | não: só a tentativa do `claim` |
+
+Linha desistida não acorda a função e não sai na limpeza de 30 dias. O admin vê e devolve:
+
+| Função (admin, `authenticated` com `private.is_platform_admin()`) | Faz | Recusas |
+|---|---|---|
+| `admin_list_failed_review_media_purges() → jsonb` | as linhas desistidas, das mais antigas: `id`, `bucket`, `name` (o nome aleatório do bucket), `reason`, `attempts`, `file_failures`, `last_error_code`, `failed_at`, `created_at` | `forbidden` |
+| `admin_requeue_review_media_purge(p_purge_id uuid, p_reason text) → jsonb` | devolve à fila, vencida agora, com `file_failures = 0` (as tentativas ficam, para a espera); histórico `review_media_purge.requeued` com o motivo e o código que tinha | `forbidden`, `reason_required`, `reason_too_short`, `reason_too_long`, `not_found`, `purge_not_failed` |
+
+Resposta de `admin_requeue_review_media_purge`: `{ "id", "name", "failed": false, "next_attempt_at" }`.
 
 `revoke` de `public`, `anon` e `authenticated`; `grant execute` só para `service_role`, como
 `claim_account_cleanups` da spec 003.

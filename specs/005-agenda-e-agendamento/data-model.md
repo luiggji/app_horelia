@@ -112,14 +112,31 @@ Regras:
   novo: `staff_inactive`, por qualquer caminho (`block_agenda_time`, `create_time_off` e
   escrita direta na ausência, pelo espelho). `appointment` e `buffer` seguem as regras
   deles (Q5). Reativado, volta a receber.
-- **Agendar trava o salão** (FR-060; migration `20261202140100`): `book_appointment` lê o
-  salão com `FOR SHARE` (`private.lock_bookable_establishment`) logo depois da trava da conta,
-  na mesma ordem do `insert` de `block` e `time_off` (salão, depois o cadastro). O
-  encerramento trava o salão (`FOR UPDATE`) antes dos agendamentos; a desativação de um
-  cadastro não trava a linha do salão. Remarcar fica de fora: já trava a linha do agendamento,
-  que o encerramento cancela antes, e travar o salão depois dela inverteria a ordem do
-  encerramento. As leituras de horários seguem com `private.assert_bookable_establishment`,
-  que não trava nada.
+- **Ordem das travas: o salão, depois o agendamento** (FR-060; migration `20261202140100`).
+  O encerramento trava o salão (`FOR UPDATE`) e depois os agendamentos. Todo caminho que
+  trava um agendamento trava antes o salão com `FOR SHARE`:
+  - `book_appointment` e `join_waitlist`: `private.lock_bookable_establishment` (confere que
+    o salão está aprovado) logo depois da trava da conta, como o `insert` de `block` e
+    `time_off` (salão, depois o cadastro). Encerramento em andamento: esperam e recusam com
+    `establishment_unavailable`.
+  - `cancel_appointment`, `reschedule_appointment`, `confirm_attendance` e
+    `set_appointment_reminder` (pelo `private.my_appointment` com trava): `private.lock_salon_share`,
+    sem conferir a situação (cancelar segue valendo em salão suspenso); remarcar confere o
+    salão aprovado depois, já com a trava. Encerramento em andamento: esperam e acham o
+    agendamento já cancelado (`invalid_appointment_status`).
+  - `cancel_appointment_by_establishment` e `close_appointment` (concluído, falta e a
+    correção): `private.lock_salon_share` antes do agendamento.
+  - a tarefa `auto_close_appointments`: o salão `FOR SHARE SKIP LOCKED` junto de cada
+    agendamento (salão sendo encerrado ou editado fica para a próxima rodada).
+  - a exclusão da conta (`erase_agenda_of_profile`): os salões dos horários futuros dela,
+    em ordem de id, antes dos agendamentos.
+
+  Antes, esses caminhos travavam o agendamento e só depois a chave estrangeira de uma
+  escrita (`audit_log`, `agenda_blocks`) pedia `KEY SHARE` no salão: com um encerramento no
+  meio, `40P01` (revisão do lote de ajustes, achado 1). Avaliar e apagar a avaliação travam um
+  atendimento concluído, que o encerramento não trava: sem inversão. As leituras de horários
+  seguem com `private.assert_bookable_establishment`, que não trava nada. Cenário
+  `16_book_vs_closing.sh`.
 - **Bloqueios e folgas que deixam de valer** (FR-058, FR-060; `private.release_future_agenda`):
   ao encerrar o salão (gatilho `before update of status` em `establishments`, antes de virar
   `closed`) ou ao desativar um cadastro (gatilho `after update of active` em
