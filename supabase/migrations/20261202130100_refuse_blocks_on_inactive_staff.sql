@@ -21,6 +21,11 @@
 --    salon's lists; nothing ahead counts any more. What has not started is
 --    released as before (time off cancelled, block inactive).
 --
+-- 3. The one-off release of the salons already closed and the records
+--    already inactive (private.release_stale_agenda of 20261202130000) runs
+--    here, at the end, so it already cuts what has started instead of
+--    cancelling it whole.
+--
 -- Both functions are recreated with `create or replace`, which keeps their
 -- owner, signature, SECURITY DEFINER, empty search_path and grants
 -- (135_refuse_blocks_on_inactive_staff checks them).
@@ -47,8 +52,11 @@ begin
 
   -- A deactivated record takes no new block nor time off (its appointments
   -- keep their rules).
+  -- FOR SHARE waits for a deactivation being committed (and is then
+  -- refused), and makes a deactivation wait for this block, which it then
+  -- releases: never an active block on an inactive record.
   if tg_op = 'INSERT' and new.kind in ('block', 'time_off') and not exists (
-    select 1 from public.staff_members s where s.id = new.staff_member_id and s.active
+    select 1 from public.staff_members s where s.id = new.staff_member_id and s.active for share
   ) then
     raise exception 'staff_inactive';
   end if;
@@ -179,3 +187,10 @@ begin
   return jsonb_build_object('time_off', v_time_off, 'blocks', v_blocks);
 end;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- 3. What already exists, released once with the rules above (moved here
+--    from the end of 20261202130000). Idempotent.
+-- ---------------------------------------------------------------------------
+
+select private.release_stale_agenda();
