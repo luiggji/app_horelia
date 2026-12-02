@@ -14,38 +14,65 @@ com o app de hoje; anote o que apareceu, sem tratar como defeito até o orquestr
 
 ## 1. Antes de começar (10 min)
 
-### 1.1 O que precisa existir
+### 1.1 Duas formas de rodar
 
-- **Celular Android** com a depuração USB ligada (Configurações → Sobre o telefone →
+O roteiro roda de dois jeitos. Comece hoje pelo primeiro e passe para o segundo quando o
+que ele pede estiver pronto.
+
+| | Com dados de demonstração | Com dados de verdade |
+|---|---|---|
+| O que é | o app usa os salões fictícios (Studio Bela Flor, Espaço Dália e Ateliê Íris), sem rede para os dados; fechar o app volta tudo ao começo | o app e o Negócios falam com o projeto da nuvem |
+| `HORELIA_REAL_DATA` no `config/dev.json` | `false` | `true` |
+| Código para entrar | sempre `123456`, nenhum e-mail sai | o código chega no e-mail do dono |
+| Precisa de conta ou salão na nuvem | não | sim (checklist 1.3) |
+| O que roda | partes 2, 4 e 5, com os passos da lista abaixo | todas as partes |
+
+**Com dados de demonstração, rodam:** C1 a C7; C8 e C10 (sem o e-mail: digite `123456`);
+C12 e C13; C16 a C18 e C20 a C33 (com um salão da demonstração no lugar do salão de
+teste); C34 a C40 e C42 a C46 (o dia lotado e a lista de espera já vêm na demonstração; a
+manicure de hoje às 16:00 é o exemplo de horário fora do prazo); C48 a C55. **Não rodam:**
+C9, C11, C14, C15, C19, C41 e C43 (precisam do e-mail ou do Negócios); C47 a C47c (nada
+fica guardado ao fechar, e o coração da convidada só vale com a conta de verdade); C56 e a
+parte 3 inteira (o Negócios na demonstração não fala com o celular). No C13, a
+demonstração pode mostrar a tela de notificações **(conferir)**. Na demonstração, Google e Apple entram direto: não conte como passou.
+
+### 1.2 Checklist: com dados de demonstração
+
+- [ ] **Celular Android** com a depuração USB ligada (Configurações → Sobre o telefone →
   tocar 7 vezes em "Número da versão"; depois Opções do desenvolvedor → Depuração USB).
   Ligue no cabo e aceite "Permitir depuração" no celular.
-- **`adb`** em `%LOCALAPPDATA%\Android\Sdk\platform-tools` (fora do PATH nesta máquina).
-  `adb devices` precisa listar o celular como `device`, não `unauthorized`.
-- **Flutter** do `.fvmrc` (`fvm install`) e `melos bootstrap` na raiz.
-- **`apps/cliente/config/dev.json`**, copiado de `dev.example.json` e preenchido pelo
-  dono com o endereço do projeto e a chave **publicável**
-  (`docs/engineering/chaves-e-segredos.md`, seção 1). `HORELIA_REAL_DATA` em `true`.
-- **`apps/negocios/config/dev.json`**, copiado de `dev.example.json`, com os mesmos dois
+- [ ] **`adb`** em `%LOCALAPPDATA%\Android\Sdk\platform-tools` (fora do PATH nesta
+  máquina). `adb devices` lista o celular como `device`, não `unauthorized`.
+- [ ] **Flutter** do `.fvmrc` (`fvm install`) e `melos bootstrap` na raiz.
+- [ ] **`apps/cliente/config/dev.json`**, copiado de `dev.example.json`, com
+  `HORELIA_REAL_DATA` em `false`. O endereço e a chave podem ficar como estão.
+
+### 1.3 Checklist: com dados de verdade
+
+Tudo da 1.2, mais:
+
+- [ ] **Login por código** no painel do Supabase: Authentication → Email com o código de 6
+  dígitos, validade 600, os dois modelos com `supabase/templates/access-code.html`, SMTP do
+  Resend, telefone desligado (`specs/003-conta-e-acesso/contracts/auth-config.md`). Sem
+  isso, nenhum código chega.
+- [ ] **Um salão de teste na nuvem**, importado com `tools/catalog_import` (`--env stg`,
+  passo a passo no README da ferramenta): a conta do dono como admin, a planilha com o
+  e-mail do dono como dona, ao menos duas profissionais e três serviços, depois `approve`
+  e `publish`. Sem salão aprovado e publicado, o Descobrir fica vazio.
+- [ ] **`apps/cliente/config/dev.json`** preenchido pelo dono com o endereço do projeto e
+  a chave **publicável** (`docs/engineering/chaves-e-segredos.md`, seção 1) e
+  `HORELIA_REAL_DATA` em `true`.
+- [ ] **`apps/negocios/config/dev.json`**, copiado de `dev.example.json`, com os mesmos dois
   valores e `HORELIA_REAL_DATA` trocado para `true` (no exemplo do Negócios ele vem
   `false`, e assim a agenda roda com a demonstração).
-- Nenhuma chave no chat nem no repositório. A bancada nunca imprime o conteúdo desses
+- [ ] Nenhuma chave no chat nem no repositório. A bancada nunca imprime o conteúdo desses
   arquivos; só confere que existem.
 
-### 1.2 O que o dono prepara no painel antes (uma vez)
+Até existir o domínio no Resend, o código só chega ao e-mail do dono. Por isso a mesma
+conta faz a cliente no celular e a dona no Chrome. **(conferir)** se o banco aceita a dona
+marcar horário no próprio salão; se recusar, anote e pule a parte 3.
 
-1. **Login por código:** Authentication → Email com o código de 6 dígitos, validade 600,
-   os dois modelos com `supabase/templates/access-code.html`, SMTP do Resend, telefone
-   desligado (`specs/003-conta-e-acesso/contracts/auth-config.md`). Sem isso, nenhum
-   código chega.
-2. **Um salão de teste na nuvem**, importado com `tools/catalog_import` (`--env stg`,
-   passo a passo no README da ferramenta): a conta do dono como admin, a planilha com o
-   e-mail do dono como dona, ao menos duas profissionais e três serviços, depois
-   `approve` e `publish`. Sem salão aprovado e publicado, o Descobrir fica vazio.
-3. **Até existir o domínio no Resend, o código só chega ao e-mail do dono.** Por isso a
-   mesma conta faz a cliente no celular e a dona no Chrome. **(conferir)** se o banco
-   aceita a dona marcar horário no próprio salão; se recusar, anote e pule a parte 3.
-
-### 1.3 Pôr o app da cliente no celular
+### 1.4 Pôr o app da cliente no celular
 
 Em `apps/cliente`:
 
@@ -57,7 +84,9 @@ fvm flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=config
 Com mais de um aparelho, acrescente `-d <id do celular>`. O app instalado é o
 `br.com.horelia.cliente.dev`.
 
-### 1.4 Abrir o Horélia Negócios no Chrome
+### 1.5 Abrir o Horélia Negócios no Chrome
+
+Só com dados de verdade.
 
 Em `apps/negocios`:
 
@@ -65,18 +94,20 @@ Em `apps/negocios`:
 fvm flutter run -d chrome -t lib/main_dev.dart --dart-define-from-file=config/dev.json
 ```
 
-### 1.5 Como saber que está na nuvem
+### 1.6 Como saber que está na nuvem
 
 - O canto da tela mostra o selo do ambiente (`dev`).
-- O Descobrir mostra o salão de teste importado no passo 1.2, com o nome da planilha.
+- O Descobrir mostra o salão de teste importado (checklist 1.3), com o nome da planilha.
   Se aparecerem só Studio Bela Flor, Espaço Dália e Ateliê Íris com os dados de sempre, o
   app está na demonstração: confira `HORELIA_REAL_DATA`.
 - Depois do cadastro (parte 2.3), a conta aparece no painel do Supabase em
   Authentication → Users.
-- O botão redondo do painel de demonstração continua por cima das telas no `dev`. Não use
-  esse painel na bancada: ele troca os estados das telas e mascara o que é real.
+- O botão redondo do painel de demonstração continua por cima das telas no `dev`. Com
+  dados de verdade, não use esse painel: ele troca os estados das telas e mascara o que é
+  real. Com dados de demonstração, ele pode servir para ver os estados de carregando,
+  vazio e erro da parte 5.
 
-### 1.6 O que ainda NÃO funciona (não é defeito)
+### 1.7 O que ainda NÃO funciona (não é defeito)
 
 | O que | Por quê |
 |---|---|
@@ -84,8 +115,7 @@ fvm flutter run -d chrome -t lib/main_dev.dart --dart-define-from-file=config/de
 | Mapa de verdade no Descobrir | espera as chaves do Google Maps; a aba Mapa mostra "O mapa chega em breve" |
 | Notificação no celular (push) e a tela "Nunca perca um horário" | espera o projeto do Firebase do dono (spec 006); com o push desligado, a oferta não aparece |
 | E-mails de aviso (confirmação, lembrete, cancelamento) e o e-mail da cópia dos dados | as Edge Functions não estão publicadas (token do CI) e o domínio do Resend não existe; os avisos aparecem só na lista do app |
-| Favoritos guardados na conta | chegam com a spec 007; hoje o coração fica só na memória e some ao fechar o app |
-| Avaliar um atendimento | chega com a spec 007 |
+| Avaliar um atendimento | chega na próxima fatia da spec 007 (parte 4.3) |
 | Atalhos que saem do app (WhatsApp, Instagram, compartilhar) | podem só mostrar um aviso **(conferir)** |
 
 ---
@@ -109,7 +139,7 @@ Faça na ordem. Cada linha tem um código (C1, C2...) para a tabela da parte 6.
 | C4 | Toque em "Continuar como convidada" | Início de convidada, sem dados de conta |
 | C5 | Feche e abra o app | volta direto ao Início, sem passar pela tela de entrar |
 | C6 | Toque em Agendamentos, Favoritos, o sino e o Perfil | cada um mostra o convite para entrar; o Perfil diz "Você está como convidada" |
-| C7 | No perfil do salão de teste, toque no coração | convite para entrar, sem erro |
+| C7 | No perfil do salão de teste, toque no coração | abre o fluxo de entrar (a convidada entra antes de guardar); feche sem entrar: volta ao perfil com o coração vazio |
 
 ### 2.3 Entrar com o código e se cadastrar
 
@@ -118,9 +148,9 @@ Faça na ordem. Cada linha tem um código (C1, C2...) para a tabela da parte 6.
 | C8 | Perfil → Entrar → "Continuar com e-mail" → o e-mail do dono com uma letra maiúscula e um espaço no fim → "Receber código" | tela "Digite o código" com o e-mail certo e a contagem de 60 s para reenviar |
 | C9 | Confira a caixa de entrada | e-mail em português, com o código e sem link |
 | C10 | Digite um código errado | "Código incorreto ou vencido…" e os dígitos continuam no campo |
-| C11 | Espere os 60 s e toque em "Enviar um código novo"; tente o código antigo e depois o novo | o antigo é recusado; o novo entra |
+| C11 | Espere os 60 s e toque em "Enviar um código novo"; tente o código antigo e depois o novo | o antigo é recusado; o novo entra e a contagem para |
 | C12 | Na primeira vez: tela "Vamos nos conhecer"; toque em voltar | volta para Entrar, sem sessão. C12 a C14 só valem se a conta do dono ainda não existe na nuvem; se já existe, o código leva direto ao Início: anote "pulado" **(conferir)** |
-| C13 | Preencha nome e sobrenome e um celular de teste no formato `(43) 99999-0000`; "Concluir" | pedido de localização; sem a tela de notificações (push desligado); Início com o primeiro nome |
+| C13 | Preencha nome e sobrenome e um celular de teste no formato `(43) 99999-0000`, devagar, esperando alguns segundos entre os campos; "Concluir" | o que foi digitado nunca se apaga nem volta ao começo enquanto você digita; depois, pedido de localização; sem a tela de notificações (push desligado); Início com o primeiro nome |
 | C14 | Meça do toque em "Receber código" até o Início | menos de 2 minutos |
 | C15 | Feche e abra o app | Início com a conta, sem pedir código |
 
@@ -183,11 +213,17 @@ salão (o "até X h antes" do C29).
 
 ### 2.9 Favoritos
 
+Com dados de verdade, os favoritos ficam guardados na conta (spec 007). Na demonstração,
+ficam só na memória.
+
 | # | Faça | Deve acontecer |
 |---|---|---|
-| C45 | Coração no perfil do salão; aba Favoritos | o salão aparece |
-| C46 | Tire o salão na aba Favoritos | sai com "Desfazer"; "Desfazer" devolve |
-| C47 | Feche e abra o app | hoje o favorito some (fica só na memória). Esperado até a spec 007 chegar ao app; depois disso, vale a parte 4.3 |
+| C45 | Com a conta, coração no perfil do salão; aba Favoritos | o coração fica cheio na hora; o salão aparece na aba, com o total no título ("1 lugar") |
+| C46 | Tire o salão na aba Favoritos | "Lugar tirado dos favoritos" com "Desfazer" por alguns segundos; "Desfazer" devolve |
+| C47 | Favorite de novo, feche o app de vez e abra | o salão continua na aba e o coração continua cheio no perfil, no Descobrir e no Início |
+| C47a | Saia da conta (Perfil → "Sair da conta"), toque em "Continuar como convidada" e no coração do salão; entre com o código | volta ao perfil do salão com o coração cheio; voltar não passa pelas telas de entrar |
+| C47b | Como convidada, abra a aba Favoritos | "Entre para guardar seus lugares", com o convite para entrar |
+| C47c | Com a conta e nenhum favorito, abra a aba | "Seus lugares preferidos ficam aqui" e "Descobrir lugares" |
 
 ### 2.10 Central de notificações e preferências
 
@@ -204,7 +240,7 @@ salão (o "até X h antes" do C29).
 |---|---|---|
 | C52 | Perfil → Meus dados → troque o celular → salve | "Dados salvos"; o e-mail não se edita ("Para trocar, fale com a ajuda") |
 | C53 | Com o modo avião, salve outra mudança | "Não deu para salvar os seus dados. Nada mudou." e o que você digitou continua |
-| C54 | Privacidade → "Baixar uma cópia dos meus dados" | aviso dos 15 dias; tocar de novo mostra o mesmo pedido, sem duplicar. O e-mail com a cópia não chega hoje (parte 1.6) |
+| C54 | Privacidade → "Baixar uma cópia dos meus dados" | aviso dos 15 dias; tocar de novo mostra o mesmo pedido, sem duplicar. O e-mail com a cópia não chega hoje (parte 1.7) |
 | C55 | Perfil → "Sair da conta" | tela de entrar; nenhum dado da conta nas telas |
 | C56 | Entre de novo; Privacidade → "Excluir minha conta" | como a conta é a única dona do salão de teste: "Você é a única dona de …" e nada é apagado. É o esperado nesta conta |
 
@@ -224,7 +260,7 @@ cada passo com o relógio do celular.
 |---|---|---|
 | N1 | No Chrome, entre com o código no e-mail do dono, escolha o salão de teste e abra o dia | agenda do dia por profissional |
 | N2 | No celular, marque um horário para hoje ou amanhã | aparece na agenda do Chrome em até 5 s, sem recarregar |
-| N3 | No Chrome, abra o horário e "Cancelar horário" com um motivo | no celular, "Cancelado pelo salão" em até 5 s; o aviso na lista do sino |
+| N3 | No celular, deixe aberto o detalhe desse horário (Agendamentos → o horário). No Chrome, abra o horário e "Cancelar horário" com um motivo | o detalhe aberto no celular muda sozinho para "Cancelado pelo salão" em até 5 s, sem sair e voltar; a lista de Agendamentos também; o aviso na lista do sino |
 | N4 | No Chrome, "Bloquear horário" numa faixa de uma profissional | no celular, os horários dessa faixa somem para essa profissional |
 | N5 | No Chrome, abra o bloqueio e libere | os horários voltam no celular |
 | N6 | Uma folga da profissional no dia (pela planilha da importação ou pelo que o Negócios oferecer) | no celular, o dia não oferece horário com ela; no Chrome, "Folga" na coluna **(conferir)**: o Negócios mostra folgas, mas pode não ter onde criar |
@@ -342,14 +378,14 @@ Em cada tela do roteiro, de passagem. Anote só o que estiver errado.
 
 ## 6. Como devolver o resultado
 
-A bancada preenche esta tabela, uma linha por passo (C1 a C56, N1 a N8 e, quando rodar,
+A bancada preenche esta tabela (o modo é "demonstração" ou "verdade"), uma linha por passo (C1 a C56 com C47a a C47c, N1 a N8 e, quando rodar,
 as letras da parte 4 e A1 a A6). Passo que não deu para fazer entra como "pulado", com o
 motivo.
 
-| Passo | Passou ou falhou | O que apareceu | Celular e Android | Captura |
-|---|---|---|---|---|
-| C1 | passou | | modelo, Android 14 | |
-| C30 | falhou | "Algo deu errado" em vez do aviso sem internet; o horário ficou marcado | modelo, Android 14 | c30-sem-internet.png |
+| Passo | Modo | Passou ou falhou | O que apareceu | Celular e Android | Captura |
+|---|---|---|---|---|---|
+| C1 | demonstração | passou | | modelo, Android 14 | |
+| C30 | verdade | falhou | "Algo deu errado" em vez do aviso sem internet; o horário ficou marcado | modelo, Android 14 | c30-sem-internet.png |
 
 E, separada, a lista **Anotações de design**, nas palavras do dono, uma por linha, com a
 tela e a captura quando houver. Por exemplo: "Perfil do salão: a frase da capa fica
