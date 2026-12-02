@@ -69,7 +69,7 @@ void main() {
     'id': id,
     'kind': kind,
     'title': 'Horário cancelado',
-    'body': 'O Studio Bela Flor cancelou o seu horário de sexta.',
+    'body': 'Studio Bela Flor cancelou o seu horário de sexta.',
     'delivered_at': deliveredAt,
     'timezone': 'America/Sao_Paulo',
     'read': false,

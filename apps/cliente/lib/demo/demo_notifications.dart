@@ -60,8 +60,8 @@ abstract final class DemoNotifications {
         kind: NotificationKind.appointmentConfirmed,
         title: 'Horário confirmado',
         body:
-            'O ${studio.name} confirmou a sua manicure em gel de '
-            '${appointmentToday ? 'hoje' : 'amanhã'}, às 16:00.',
+            'Manicure em gel, ${appointmentToday ? 'hoje' : 'amanhã'}, '
+            'às 16:00 · ${studio.name}.',
         sentAt: today.add(const Duration(minutes: -10)),
         appointmentId: DemoAppointments.nextId,
         placeSlug: studio.slug,
@@ -71,8 +71,8 @@ abstract final class DemoNotifications {
         kind: NotificationKind.waitlistOpening,
         title: 'Abriu uma vaga',
         body:
-            'O ${dalia.name} tem horário amanhã, às 10:00. Quem confirmar '
-            'primeiro fica com ele.',
+            'Abriu uma vaga: amanhã, às 10:00 · ${dalia.name}. Quem '
+            'confirmar primeiro fica com ela.',
         sentAt: today.add(const Duration(hours: -1)),
         placeSlug: dalia.slug,
       ),
@@ -80,7 +80,7 @@ abstract final class DemoNotifications {
         id: review,
         kind: NotificationKind.reviewRequest,
         title: 'Como foi?',
-        body: 'Conte como foi a sua escova modelada no ${dalia.name}.',
+        body: 'Conte como foi: escova modelada · ${dalia.name}.',
         sentAt: blowDry.add(const Duration(hours: 2, minutes: 30)),
         placeSlug: dalia.slug,
       ),
@@ -88,7 +88,7 @@ abstract final class DemoNotifications {
         id: reminder,
         kind: NotificationKind.appointmentReminder,
         title: 'Lembrete do seu horário',
-        body: 'Amanhã, às 16:00: Escova modelada no ${dalia.name}.',
+        body: 'Escova modelada, amanhã, às 16:00 · ${dalia.name}.',
         sentAt: blowDry.plusDays(-1),
         placeSlug: dalia.slug,
       ),
@@ -97,7 +97,7 @@ abstract final class DemoNotifications {
         kind: NotificationKind.careReminder,
         title: 'Hora de cuidar dos cílios',
         body:
-            'Faz $lashesDays dias. O ${iris.name} indica a manutenção a '
+            'Faz $lashesDays dias. ${iris.name} indica a manutenção a '
             'cada 21.',
         sentAt: careSent,
         placeSlug: iris.slug,

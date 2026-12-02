@@ -74,7 +74,9 @@ final List<NotificationItem> notifications = [
     id: 'confirmed',
     kind: NotificationKind.appointmentConfirmed,
     title: 'Horário confirmado',
-    body: 'O Studio Bela Flor confirmou sexta, 20 de novembro, às 15:00.',
+    body:
+        'Manicure em gel, sexta-feira, 20 de novembro, às 15:00 · '
+        'Studio Bela Flor.',
     sentAt: _at(20, 9, 50),
     appointmentId: 'a1',
     placeSlug: 'studio-bela-flor',
@@ -84,8 +86,8 @@ final List<NotificationItem> notifications = [
     kind: NotificationKind.waitlistOpening,
     title: 'Abriu uma vaga',
     body:
-        'O Espaço Dália tem horário sábado, às 10:00. Quem confirmar '
-        'primeiro fica com ele.',
+        'Abriu uma vaga: sábado, às 10:00 · Espaço Dália. Quem confirmar '
+        'primeiro fica com ela.',
     sentAt: _at(20, 9),
     placeSlug: 'espaco-dalia',
   ),
@@ -93,7 +95,7 @@ final List<NotificationItem> notifications = [
     id: 'reminder',
     kind: NotificationKind.appointmentReminder,
     title: 'Lembrete do seu horário',
-    body: 'Amanhã, às 16:00: Manicure em gel no Studio Bela Flor.',
+    body: 'Manicure em gel, amanhã, às 16:00 · Studio Bela Flor.',
     sentAt: _at(16, 16),
     read: true,
     appointmentId: 'a0',
@@ -102,7 +104,7 @@ final List<NotificationItem> notifications = [
     id: 'review',
     kind: NotificationKind.reviewRequest,
     title: 'Como foi?',
-    body: 'Conte como foi a sua manicure no Studio Bela Flor.',
+    body: 'Conte como foi: manicure · Studio Bela Flor.',
     sentAt: _at(17, 18, 30),
     read: true,
     appointmentId: 'a0',
@@ -111,7 +113,7 @@ final List<NotificationItem> notifications = [
     id: 'care',
     kind: NotificationKind.careReminder,
     title: 'Hora de cuidar dos cílios',
-    body: 'Faz 18 dias. O Ateliê Íris indica a manutenção a cada 21.',
+    body: 'Faz 18 dias. Ateliê Íris indica a manutenção a cada 21.',
     sentAt: _at(15, 10),
     read: true,
     placeSlug: 'atelie-iris',

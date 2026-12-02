@@ -49,7 +49,7 @@ void main() {
       items.first.sentAt.utc,
       morning.subtract(const Duration(minutes: 10)),
     );
-    expect(items.first.body, contains('de hoje, às 16:00'));
+    expect(items.first.body, contains('Manicure em gel, hoje, às 16:00 · '));
     expect(items.first.appointmentId, isNotNull);
     expect(items.last.placeSlug, 'atelie-iris');
   });
@@ -59,7 +59,7 @@ void main() {
 
     final items = _valueOf(await repository.list());
 
-    expect(items.first.body, contains('de amanhã, às 16:00'));
+    expect(items.first.body, contains('Manicure em gel, amanhã, às 16:00 · '));
   });
 
   test('marks one as read, then all of them', () async {
