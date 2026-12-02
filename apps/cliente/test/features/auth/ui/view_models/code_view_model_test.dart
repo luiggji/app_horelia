@@ -69,6 +69,19 @@ void main() {
     });
   });
 
+  test('no new code once the code was accepted', () async {
+    when(() => auth.verifyEmailCode(email, '123456'))
+        .thenAnswer((_) async => const Success(SignInOutcome.needsProfile));
+    final viewModel = build();
+    addTearDown(viewModel.close);
+    await viewModel.verify('123456');
+
+    await viewModel.resend();
+
+    verifyNever(() => auth.requestEmailCode(email));
+    expect(viewModel.state, isA<CodeSuccess>());
+  });
+
   test('the countdown keeps the state it is in', () {
     fakeAsync((async) {
       when(() => auth.verifyEmailCode(email, '111111'))

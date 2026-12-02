@@ -121,7 +121,8 @@ class CodeViewModel extends Cubit<CodeState> {
   /// Sends a new code and restarts the countdown. A second tap while it is
   /// on its way does nothing; a failure keeps the countdown where it was.
   Future<void> resend() async {
-    if (_resending || state is CodeLoading) return;
+    // Once the code went through the screen is leaving: no new code.
+    if (_resending || state is CodeLoading || state is CodeSuccess) return;
     _resending = true;
     final result = await _auth.requestEmailCode(email);
     _resending = false;
