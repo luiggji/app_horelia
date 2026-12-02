@@ -2,14 +2,26 @@ import 'dart:async';
 
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/src/errors/socket_error.dart';
+import 'package:horelia_data/src/session/account_refusals.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Runs a Supabase call and returns its value, or the [AppFailure] of the
 /// error it threw. Repositories use this so nothing reaches the use cases as
 /// an exception (CLAUDE.md, section 6).
-Future<Result<T>> guardSupabase<T>(FutureOr<T> Function() body) =>
-    Result.guard(body, onError: mapSupabaseError);
+///
+/// A call refused with `account_deleted` first goes to the session through
+/// [AccountRefusals], which ends it once and tells the app (spec 003,
+/// FR-024). Only then does it return, as [UnauthenticatedFailure]: the
+/// screen gets the failure with the session already ended and shows its
+/// invitation where the account is needed.
+Future<Result<T>> guardSupabase<T>(FutureOr<T> Function() body) async {
+  final result = await Result.guard(body, onError: mapSupabaseError);
+  return switch (result) {
+    Failure(:final failure) => Failure(await AccountRefusals.report(failure)),
+    Success() => result,
+  };
+}
 
 /// Translates an error of the Supabase clients (or of the network under them)
 /// into an [AppFailure], keeping the original error and stack trace for

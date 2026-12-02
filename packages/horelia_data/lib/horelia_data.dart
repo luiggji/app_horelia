@@ -12,4 +12,5 @@ export 'src/errors/supabase_failure_mapper.dart';
 export 'src/realtime/horelia_realtime.dart';
 export 'src/realtime/realtime_transport.dart';
 export 'src/realtime/supabase_realtime_transport.dart';
+export 'src/session/account_refusals.dart';
 export 'src/session/secure_storage.dart';
