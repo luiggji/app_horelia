@@ -486,6 +486,7 @@ Plano completo: `docs/research/rea-appbarber-cliente.md`.
 | `docs/engineering/WORKFLOW.md` | git, commits, PR, SDD, testes, QA, CI/CD, release |
 | `docs/engineering/chaves-e-segredos.md` | onde vai cada chave: config do app, GitHub Environments, Supabase |
 | `docs/engineering/ORQUESTRADOR.md` | passagem de orquestrador: estado, pendências do dono, decisões abertas, próximas frentes e receitas |
+| `docs/engineering/bancada-no-celular.md` | roteiro único da bancada: app no celular, Negócios no Chrome, provas no aparelho e a tabela do resultado |
 | `docs/research/rea-appbarber-cliente.md` | plano de engenharia reversa do app de referência |
 | `docs/research/appbarber/` | o que já foi observado no AppBarber e o feature map para a Horélia |
 | `docs/design/` | processo, kit, curadoria, direção visual, padrões de UX, design system (tokens e componentes) e fontes das telas (v1 e v2) |
