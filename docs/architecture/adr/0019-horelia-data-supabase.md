@@ -71,3 +71,35 @@ Os códigos conhecidos do app ficam em `ConflictCodes`, no `horelia_core`.
 - Na web (Negócios no beta), o armazenamento seguro usa a criptografia do navegador e é
   mais fraco que o do celular (ADR-0013); o 2FA do painel compensa em parte.
 - A chave secreta nunca entra num build do app; se alguém colocar, o app não sobe.
+
+## Adendo de 02/12/2026: conta recusada pelo servidor (spec 003, FR-024)
+
+**O que muda.** O `guardSupabase` passa a entregar à sessão toda chamada recusada com
+`account_deleted` (a conta foi excluída em outro aparelho ou pelo servidor, e o token
+ainda vale). A ponte é o `AccountRefusals`, no `horelia_data`: na inicialização, cada app
+registra a sessão do `horelia_auth` como o tratador
+(`SupabaseAuthRepository.handleAccountRefusals()`), e o `dispose` da sessão desfaz o
+registro. O guard espera a sessão terminar e só então devolve a falha, já como
+`UnauthenticatedFailure`, com a recusa original como causa. Assim toda tela trata a
+recusa como trata uma convidada: mostra o convite onde a conta é exigida, sem tela de
+erro e sem perder o que ela digitou (regras 13 e 16).
+
+**Uma vez só.** O fim da sessão é único mesmo com várias recusas ao mesmo tempo: uma
+saída no aparelho e um aviso. Uma convidada nunca é afetada. Quem precisa reconhecer a
+recusa depois disso (por exemplo, o push, que esquece o aparelho) usa
+`AccountRefusals.refuses`, que aceita as duas formas.
+
+**Repositório não repassa recusa.** Nenhum repositório chama a sessão por conta própria
+para `account_deleted`: o guard já faz isso, e um repositório novo fica coberto sem
+lembrar de nada. O repasse que a agenda da cliente fazia saiu.
+
+**O que fica fora do guard, de propósito.** Uma sessão recusada sem esse código
+(`UnauthenticatedFailure` com o aparelho ainda logado) não passa pelo `AccountRefusals`.
+O mesmo `UnauthenticatedFailure` também aparece em situações que não encerram nada: o
+`otp_disabled` de um código pedido para um e-mail sem conta e o `42501` de uma convidada
+nas funções da agenda. Encerrar a sessão por ele em qualquer chamada derrubaria a conta
+por engano. Esse caso continua com quem sabe o contexto: a renovação do token pelo Auth
+(o evento de saída) e os repositórios da conta (`endIfRefused`).
+
+**No Horélia Negócios**, a sessão encerrada assim leva a pessoa para a tela de entrar, que
+mostra uma vez "A sua sessão terminou. Entre de novo para continuar."
