@@ -15,6 +15,8 @@ import '../../../../helpers/review_fixtures.dart';
 
 class _MockRepository extends Mock implements SalonReviewsRepository;
 
+const salonId = '7b1e0c62-4f0a-4c39-9a51-0000000000e1';
+
 void main() {
   late _MockRepository repository;
   final patricia = salonReview('r1');
@@ -33,7 +35,7 @@ void main() {
   }) {
     when(
       () => repository.list(
-        'e1',
+        salonId,
         filter: filter ?? any(named: 'filter'),
         cursor: cursor ?? any(named: 'cursor'),
       ),
@@ -41,7 +43,7 @@ void main() {
   }
 
   SalonReviewsViewModel build() =>
-      SalonReviewsViewModel(repository, establishmentId: 'e1');
+      SalonReviewsViewModel(repository, establishmentId: salonId);
 
   test('starts empty-handed', () {
     final viewModel = build();
@@ -111,14 +113,14 @@ void main() {
       SalonReviewsState.empty(filter: ReviewFilter.unanswered, page: empty),
     ],
     verify: (_) =>
-        verify(() => repository.list('e1', filter: ReviewFilter.unanswered))
+        verify(() => repository.list(salonId, filter: ReviewFilter.unanswered))
             .called(1),
   );
 
   test('a filter changed meanwhile drops the older answer (rule 14)', () async {
     final slow = Completer<Result<SalonReviewsPage>>();
-    when(() => repository.list('e1')).thenAnswer((_) => slow.future);
-    when(() => repository.list('e1', filter: ReviewFilter.unanswered))
+    when(() => repository.list(salonId)).thenAnswer((_) => slow.future);
+    when(() => repository.list(salonId, filter: ReviewFilter.unanswered))
         .thenAnswer((_) async => Success(reviewsPage([patricia])));
     final viewModel = build();
     final opening = viewModel.open();
@@ -135,7 +137,7 @@ void main() {
     setUp: () {
       answer(Success(page));
       final next = reviewsPage([juliana, salonReview('r3')]);
-      when(() => repository.list('e1', cursor: 'c1'))
+      when(() => repository.list(salonId, cursor: 'c1'))
           .thenAnswer((_) async => Success(next));
     },
     build: build,
@@ -167,7 +169,7 @@ void main() {
     'a failed next page keeps the list and says so',
     setUp: () {
       answer(Success(page));
-      when(() => repository.list('e1', cursor: 'c1'))
+      when(() => repository.list(salonId, cursor: 'c1'))
           .thenAnswer((_) async => const Failure(NetworkFailure()));
     },
     build: build,
@@ -247,6 +249,26 @@ void main() {
       await viewModel.loadMore();
     },
     expect: () => <SalonReviewsState>[],
+  );
+
+  blocTest<SalonReviewsViewModel, SalonReviewsState>(
+    'a link with an id that is not a salon is not found, without asking '
+    '(rule 15)',
+    build: () => SalonReviewsViewModel(repository, establishmentId: 'abc'),
+    act: (viewModel) => viewModel.open(),
+    expect: () => [
+      const SalonReviewsState.failure(
+        filter: ReviewFilter.all,
+        failure: NotFoundFailure(),
+      ),
+    ],
+    verify: (_) => verifyNever(
+      () => repository.list(
+        any(),
+        filter: any(named: 'filter'),
+        cursor: any(named: 'cursor'),
+      ),
+    ),
   );
 
   test('the photo address comes from the repository', () {

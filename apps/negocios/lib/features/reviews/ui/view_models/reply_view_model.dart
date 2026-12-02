@@ -28,17 +28,26 @@ class ReplyViewModel extends Cubit<ReplyState> {
   /// Sending or removing: nothing changes the request until the answer.
   bool get busy => state is ReplySending || state is ReplyDeleting;
 
-  /// Whether "Publicar resposta" can be sent: 1 to 500 characters.
+  /// The refusal that ended the sheet, if any (rule 17: the review left
+  /// the air or is gone); it stays while she keeps typing.
+  AppFailure? get _finalRefusal => switch (state) {
+    ReplyEditing(:final failure) when isFinalRefusal(failure) => failure,
+    _ => null,
+  };
+
+  /// Whether "Publicar resposta" can be sent: 1 to 500 characters, and the
+  /// review still takes a reply.
   bool get canSend {
     final clean = text.trim();
     return state is ReplyEditing &&
+        _finalRefusal == null &&
         clean.isNotEmpty &&
         clean.length <= maxLength;
   }
 
   void edit(String value) {
     if (state is! ReplyEditing) return;
-    emit(ReplyState.editing(text: value));
+    emit(ReplyState.editing(text: value, failure: _finalRefusal));
   }
 
   /// Publishes once; a second tap while sending does nothing.
@@ -62,7 +71,7 @@ class ReplyViewModel extends Cubit<ReplyState> {
 
   /// Removes the reply once; the review stays as the client wrote it.
   Future<void> delete() async {
-    if (state is! ReplyEditing) return;
+    if (state is! ReplyEditing || _finalRefusal != null) return;
     final typed = text;
     emit(ReplyState.deleting(text: typed));
     final result = await _repository.deleteReply(reviewId);

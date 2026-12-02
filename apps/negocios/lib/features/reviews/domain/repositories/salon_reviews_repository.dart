@@ -44,6 +44,26 @@ abstract interface class SalonReviewsRepository {
   ReviewPhotoRequest? photo(String path);
 }
 
+/// Whether [id] has the shape of a salon id (a UUID). A link with anything
+/// else is not a salon: the screen says so without asking the server
+/// (rule 15).
+bool isSalonId(String id) => _uuid.hasMatch(id);
+
+final RegExp _uuid = RegExp(
+  '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-'
+  r'[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+);
+
+/// Whether [failure] means the review can no longer take this action (it
+/// left the air, it is gone, or Horélia already decided): trying again
+/// cannot work, so the sheet keeps the refusal and only closing is left.
+bool isFinalRefusal(AppFailure? failure) => switch (failure) {
+  ConflictFailure(code: SalonReviewCodes.reviewNotPublished) ||
+  ConflictFailure(code: SalonReviewCodes.reportAlreadyDecided) ||
+  NotFoundFailure() => true,
+  _ => false,
+};
+
 /// The codes the review functions refuse with (rpc-salao-e-admin.md) and
 /// the limits of what the salon writes.
 abstract final class SalonReviewCodes {

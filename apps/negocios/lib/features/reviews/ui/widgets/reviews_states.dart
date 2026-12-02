@@ -161,6 +161,18 @@ class ReviewsFailureView extends StatelessWidget {
         ),
       );
     }
+    void chooseSalon() => const EstablishmentsRoute(list: true).go(context);
+    if (failure is NotFoundFailure) {
+      return _StateCard(
+        child: HStateView(
+          icon: HoreliaIcons.search,
+          title: l10n.notFoundTitle,
+          message: l10n.reviewsNotFoundMessage,
+          actionLabel: l10n.reviewsChooseSalon,
+          onAction: chooseSalon,
+        ),
+      );
+    }
     final message = failure is NetworkFailure
         ? (
             icon: HoreliaIcons.offline,
@@ -175,6 +187,10 @@ class ReviewsFailureView extends StatelessWidget {
         message: message.message,
         actionLabel: l10n.retry,
         onAction: onRetry,
+        // Trying again may never help (a link to a salon that is gone):
+        // there is always another way out.
+        secondaryLabel: l10n.reviewsChooseSalon,
+        onSecondary: chooseSalon,
       ),
     );
   }

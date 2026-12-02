@@ -264,7 +264,9 @@ class _ReportDialogState extends State<ReportDialog> {
                   onChanged: sending
                       ? null
                       : (value) {
-                          if (value != null) viewModel.choose(value);
+                          if (value == null) return;
+                          if (!value.needsNote) _note.clear();
+                          viewModel.choose(value);
                         },
                   options: [
                     for (final value in ReviewReportReason.values)

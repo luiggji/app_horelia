@@ -177,7 +177,11 @@ class _ReplyPanelState extends State<ReplyPanel> {
                       ? l10n.reviewsPublishing
                       : l10n.reviewsPublishReply,
                   loading: sending,
-                  onPressed: viewModel.canSend ? viewModel.publish : null,
+                  // After a refusal that makes the list stale, publishing
+                  // again cannot work: only closing is left.
+                  onPressed: viewModel.canSend && !reviewIsStale(failure)
+                      ? viewModel.publish
+                      : null,
                 ),
                 HButton.text(
                   label: l10n.reviewsCancel,

@@ -1481,4 +1481,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String reviewsFilterCountLabel(String label, int count) {
     return '$label, $count';
   }
+
+  @override
+  String get reviewsNotFoundMessage =>
+      'O endereço pode estar errado ou o salão não existe mais.';
 }

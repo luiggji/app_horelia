@@ -147,6 +147,37 @@ void main() {
     );
   });
 
+  group('ReplyViewModel after a final refusal', () {
+    blocTest<ReplyViewModel, ReplyState>(
+      'a review that left the air keeps the refusal: typing does not '
+      'turn publishing back on',
+      setUp: () => when(() => repository.saveReply(any(), any())).thenAnswer(
+        (_) async => const Failure(
+          ConflictFailure(code: SalonReviewCodes.reviewNotPublished),
+        ),
+      ),
+      build: () => ReplyViewModel(repository, reviewId: 'r1', current: 'Oi'),
+      act: (viewModel) async {
+        await viewModel.publish();
+        viewModel.edit('Oi de novo');
+        await viewModel.publish();
+        await viewModel.delete();
+      },
+      skip: 2,
+      expect: () => [
+        const ReplyState.editing(
+          text: 'Oi de novo',
+          failure: ConflictFailure(code: SalonReviewCodes.reviewNotPublished),
+        ),
+      ],
+      verify: (viewModel) {
+        expect(viewModel.canSend, isFalse);
+        verify(() => repository.saveReply(any(), any())).called(1);
+        verifyNever(() => repository.deleteReply(any()));
+      },
+    );
+  });
+
   group('ReportViewModel', () {
     ReportViewModel build() => ReportViewModel(repository, reviewId: 'r1');
     final open = reviewReport(ReviewReportStatus.open);

@@ -2204,6 +2204,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{label}, {count}'**
   String reviewsFilterCountLabel(String label, int count);
+
+  /// No description provided for @reviewsNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço pode estar errado ou o salão não existe mais.'**
+  String get reviewsNotFoundMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -67,9 +67,4 @@ String reviewFailureLine(AppLocalizations l10n, AppFailure failure) =>
 
 /// Whether [failure] means the list behind is no longer true and has to be
 /// read again when the sheet closes (rule 17).
-bool reviewIsStale(AppFailure? failure) => switch (failure) {
-  ConflictFailure(code: SalonReviewCodes.reviewNotPublished) ||
-  ConflictFailure(code: SalonReviewCodes.reportAlreadyDecided) ||
-  NotFoundFailure() => true,
-  _ => false,
-};
+bool reviewIsStale(AppFailure? failure) => isFinalRefusal(failure);
