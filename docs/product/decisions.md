@@ -378,6 +378,36 @@ O que o orquestrador fez com isso (a aprovar pelo dono em cada spec):
 - um roteiro único para a bancada no celular (`docs/engineering/bancada-no-celular.md`), e a
   rodada de design no app de verdade logo depois dela.
 
+**Dono, 02/12/2026: "008, 009 e 010 como recomendado".** As três specs do Horélia Negócios
+estão aprovadas, com todas as escolhas na opção recomendada:
+
+- **Spec 008** (marcar para a cliente e ficha da cliente), escolhas 1 a 8, todas A: encaixe
+  em qualquer minuto livre, com confirmação e marca "fora da jornada" fora do horário, nunca
+  por cima de outra cliente; ficha de quem não usa o app com nome e celular, uma por celular
+  em cada salão; juntar ficha e conta quando o salão pede e a cliente aceita no app; dona e
+  gerente veem todas as fichas, a profissional só as das clientes dela; busca só entre as
+  fichas do próprio salão, sem revelar quem tem conta; o horário marcado pelo salão aparece
+  direto para a cliente, com "Marcado pelo salão" e um aviso; o salão remarca dia, horário e
+  profissional, não os serviços; a anotação do salão entra na cópia dos dados da cliente, com
+  aviso ao salão (ponto para o advogado).
+- **Spec 009** (serviços, equipe e horários pelo salão), 1A, 2A, 3B, 4A, 5A, 6B, 7A, 8A: só a
+  dona muda preços, equipe e regras; sem preço por profissional; ao diminuir o horário do
+  salão, as jornadas são ajustadas junto depois de uma confirmação; a mudança vale na hora;
+  identidade e fotos aparecem e a Horélia modera depois; a dona pode apagar os dados de quem
+  saiu da equipe, depois de desativar o cadastro; salão suspenso pode editar, e nada aparece
+  até voltar; a importação do admin depois que o salão editou é recusada, a menos que o admin
+  confirme.
+- **Spec 010** (primeiros passos, acesso da equipe e publicação na web), escolhas 1 a 8, todas
+  A: a Horélia cria o rascunho do salão e convida a dona; recepção não vira papel separado;
+  segundo passo na entrada para dona e gerência, opcional para a profissional; "computador
+  compartilhado" termina a sessão ao fechar o navegador ou em 8 horas; o teste de 30 dias
+  começa na aprovação e nada trava no fim; o e-mail de quem não aceitou o convite é apagado 30
+  dias depois de o convite vencer; aviso no navegador: a profissional recebe os dela, dona e
+  gerência os do salão; versão nova mostra um aviso e nunca recarrega no meio de uma ação.
+
+Próximo passo de cada uma: o plano, para o dono aprovar antes de qualquer código. Ordem
+recomendada para construir: 009, 008, 010.
+
 Decisões técnicas do orquestrador na segunda leva da spec 007 (02/12/2026):
 
 - a tela de avaliações do Horélia Negócios fica em `/e/:id/reviews`, no padrão da agenda;
