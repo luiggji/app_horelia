@@ -174,6 +174,27 @@ projeto de produção do Supabase.
 - Depois das chaves, o push ainda fica desligado até o dono ligar o canal no SQL Editor
   (`supabase/README.md`).
 
+## Spec 007: favoritos e avaliações
+
+**Nenhuma chave nova.** As fotos das avaliações usam o Storage do projeto que já existe, e a
+limpeza dos arquivos roda na `account-cleanup` com os segredos da spec 003 (ADR-0035,
+`supabase/README.md`, "Favoritos e avaliações").
+
+A partir da spec 007, o app da cliente ganha uma chave de configuração, que **não é
+segredo**:
+
+| Campo | Onde | É segredo? |
+|---|---|---|
+| `STORE_REVIEW_ENABLED` | `apps/cliente/config/<flavor>.json` (`true` ou `false`). No CI, o `main.yml` escreve `true` no `config/stg.json` | não |
+
+- Ligada, o app pode pedir o quadro de avaliação da loja depois de uma avaliação com nota 4
+  ou 5, só no Android e no máximo uma vez a cada 3 meses por conta (quem decide é o banco).
+  Desligada ou ausente, o app nunca chama o quadro.
+- Fica **ligada só no `stg`** até o app estar publicado: é o build que vai para o teste
+  interno do Google Play, o único lugar onde o quadro aparece. No `dev` fica `false` (o app
+  instalado por fora não mostra o quadro). No `prod`, liga quando o app estiver na loja.
+- O Horélia Negócios não usa esta chave.
+
 ## Depois (cada um no seu bloco ou spec)
 
 | Chave | Quando | Onde guardar |

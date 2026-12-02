@@ -876,7 +876,7 @@ relatório (T109).
 - [x] T105 [P] Atualizar `supabase/README.md`: conferir a fila de fotos
   (`private.review_media_purges`) e os pedidos de análise abertos pelo SQL Editor, sem ler
   texto de avaliação; as consultas do [quickstart.md](quickstart.md#7-na-nuvem)
-- [ ] T106 [P] Atualizar `docs/engineering/chaves-e-segredos.md`: `STORE_REVIEW_ENABLED` no
+- [x] T106 [P] Atualizar `docs/engineering/chaves-e-segredos.md`: `STORE_REVIEW_ENABLED` no
   `config/<flavor>.json` (não é segredo; ligado só no `stg` até o app estar publicado);
   nenhuma chave nova
 - [ ] T107 [P] Em `tools/quality/check_android_permissions.sh` (da 006), somar `CAMERA` à lista
