@@ -34,11 +34,13 @@ AccountRegistrar supabaseAccount({
     )
     ..registerLazySingleton<ProfileService>(() => ProfileService(supabase))
     ..registerLazySingleton<SupabaseAuthRepository>(
+      // Every guarded call refused with account_deleted ends the session
+      // here, from any screen (spec 003, FR-024).
       () => SupabaseAuthRepository(
         auth: getIt(),
         profiles: getIt(),
         device: getIt(),
-      ),
+      )..handleAccountRefusals(),
       dispose: (repository) => repository.dispose(),
     )
     ..registerLazySingleton<AuthRepository>(getIt.call<SupabaseAuthRepository>);
