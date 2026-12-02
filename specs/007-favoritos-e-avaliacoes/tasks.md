@@ -302,18 +302,18 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
 
 ### M4 `20261202120300_add_review_lifecycle.sql`
 
-- [ ] T026 [US3] Criar `supabase/migrations/20261202120300_add_review_lifecycle.sql`: gatilho
+- [x] T026 [US3] Criar `supabase/migrations/20261202120300_add_review_lifecycle.sql`: gatilho
   `appointments_review_effects` (after update de `status` em `appointments`):
   `completed → no_show` passa a avaliação (`published` ou `taken_down`) para
   `cancelled_no_show` e cancela o `review_invitation` ainda não entregue (FR-013);
   `no_show → completed` devolve a avaliação a `published`, ou a `replaced` com
   `replaced_by_review_id` se ela já tiver outra no ar no salão (resposta P3); tudo na mesma
   transação da correção, com `audit_log`. O agendamento do convite **não** entra aqui (é da M7)
-- [ ] T027 [US3] No mesmo arquivo, recriar `private.appointment_json` (a partir da versão da
+- [x] T027 [US3] No mesmo arquivo, recriar `private.appointment_json` (a partir da versão da
   005) com `rating` (só em `published`), `can_review`, `review_deadline` e o objeto `review`
   de [rpc-cliente.md](contracts/rpc-cliente.md#cartões-de-anteriores-cli-40)
   (`replaced_by_published_at` para a frase "Substituída…", `taken_down_reason`)
-- [ ] T028 [P] [US3] Criar `db-tests/152_review_lifecycle.test.sql`: substituição pela visita
+- [x] T028 [P] [US3] Criar `db-tests/152_review_lifecycle.test.sql`: substituição pela visita
   nova (a anterior `replaced`, a nota conta só a nova, o cartão antigo traz a data da nova);
   apagar pela autora (cascata em fotos, declaração e resposta; "Avaliar" volta no prazo e não
   volta fora dele); correção para "faltou" (sai da nota, cartão sem avaliação) e volta para
@@ -321,7 +321,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   disputando a trava (quem grava primeiro vence; o envio depois da falta recebe
   `review_not_allowed`); colunas congeladas e transições fora da tabela recusadas;
   `appointment_json` em cada `review.status`
-- [ ] T029 Validar e fazer o commit de M4 (`feat(db): follow the review when a visit is
+- [x] T029 Validar e fazer o commit de M4 (`feat(db): follow the review when a visit is
   corrected`; Refs: US-072, FR-013, FR-020, FR-021)
 
 ### M5 `20261202120400_add_public_review_reads.sql`
