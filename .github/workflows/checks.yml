@@ -1,7 +1,8 @@
-# Checks shared by pr.yml and main.yml (docs/engineering/WORKFLOW.md, section 5; ADR-0022).
-# Each part runs only when its files changed, to save the Actions minutes of the
-# private repository. A manual run (workflow_dispatch) runs everything. On main,
-# "changed" means since the last green run of main.yml, not only in this push.
+# Checks shared by pr.yml and main.yml (docs/engineering/WORKFLOW.md, section 5;
+# ADR-0022, ADR-0036). Each part runs only when its files changed, to save the
+# Actions minutes of the private repository. A manual run (workflow_dispatch) runs
+# everything. On main, "changed" means since the newest commit where that part
+# passed (tools/ci/changes.py), not only in this push.
 name: checks
 
 on:
@@ -13,9 +14,9 @@ on:
       migrations:
         description: Whether the migrations should be pushed to the cloud project.
         value: ${{ jobs.changes.outputs.migrations }}
-      functions:
+      deploy:
         description: Whether the Edge Functions should be deployed to the cloud project.
-        value: ${{ jobs.changes.outputs.functions }}
+        value: ${{ jobs.changes.outputs.deploy }}
 
 permissions:
   contents: read
@@ -25,79 +26,49 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # actions: read lets a push to main list the runs of main.yml (private repository).
+    # actions: read lets a push to main list the runs of main.yml and their jobs
+    # (private repository).
     permissions:
       contents: read
       pull-requests: read
       actions: read
     outputs:
-      flutter: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.flutter == 'true' }}
-      # Pending migrations always bring the Supabase checks along: the migrations
-      # job of main.yml needs this whole workflow to pass, so nothing reaches the
-      # cloud project without db start and pgTAP in the same run.
-      supabase: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.supabase == 'true' || steps.filter.outputs.migrations == 'true' }}
-      android: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.android == 'true' }}
-      migrations: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.migrations == 'true' }}
-      functions: ${{ steps.base.outputs.all == 'true' || steps.filter.outputs.functions == 'true' }}
+      flutter: ${{ steps.areas.outputs.flutter }}
+      # Pending migrations always bring the Supabase checks along (the script
+      # forces it): the migrations job of main.yml needs this whole workflow to
+      # pass, so nothing reaches the cloud project without db start and pgTAP in
+      # the same run. Likewise a pending deploy brings the deno checks along.
+      supabase: ${{ steps.areas.outputs.supabase }}
+      functions: ${{ steps.areas.outputs.functions }}
+      android: ${{ steps.areas.outputs.android }}
+      migrations: ${{ steps.areas.outputs.migrations }}
+      deploy: ${{ steps.areas.outputs.deploy }}
     steps:
+      # The whole history: the script diffs each area against its own base.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # A push to main is compared with the head of the last green run of main.yml.
-      # main.yml runs one at a time, and GitHub keeps only the newest pending run,
-      # so a run can be dropped before it starts; comparing with the push's own
-      # `before` would then forget its changes (a migration, say). A run that
-      # failed is covered again by the next push. Pull requests keep their diff.
-      - name: Choose what to compare with
-        id: base
-        if: github.event_name != 'pull_request'
+        with:
+          fetch-depth: 0
+      - name: Self-test of the change detection
+        run: python3 -m unittest discover -s tools/ci -p '*_test.py'
+      # Pull request: its own files. Manual run: everything. Push to main: each
+      # area is compared with the newest commit of main where that area's job
+      # passed (or was skipped with nothing to do), so a failed job of another
+      # area, such as functions-deploy, does not make every area run again
+      # (ADR-0036). A run dropped from the queue or a failed job is still covered
+      # by the next push. No such commit, or the API down: the area runs.
+      - name: Choose the areas that run
+        id: areas
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           REPO: ${{ github.repository }}
           HEAD_SHA: ${{ github.sha }}
-        run: |
-          if [ "$EVENT" = workflow_dispatch ]; then
-            echo "Manual run: everything runs."
-            echo "all=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ "$EVENT" != push ] || [ "$REF" != refs/heads/main ]; then
-            exit 0
-          fi
-          if ! last=$(gh api "repos/$REPO/actions/workflows/main.yml/runs?branch=main&status=success&per_page=1" \
-            --jq '.workflow_runs[0].head_sha // ""'); then
-            echo "::warning::Could not list the runs of main.yml; everything runs."
-            echo "all=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ -z "$last" ]; then
-            echo "::notice::No green run of main.yml on main yet; everything runs."
-            echo "all=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          status=$(gh api "repos/$REPO/compare/$last...$HEAD_SHA?per_page=1" --jq .status) || status=unknown
-          case "$status" in
-            ahead)
-              echo "Changes since $last, the head of the last green run of main."
-              echo "sha=$last" >> "$GITHUB_OUTPUT"
-              ;;
-            identical|behind)
-              # A green run already covers this commit (a re-run of an older run,
-              # say): keep the push's own diff, as before.
-              echo "The last green run of main ($last) already covers $HEAD_SHA; comparing with the push's own before."
-              ;;
-            *)
-              echo "::notice::Could not place the last green run of main ($last) before $HEAD_SHA (compare: $status); everything runs."
-              echo "all=true" >> "$GITHUB_OUTPUT"
-              ;;
-          esac
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        id: filter
-        if: steps.base.outputs.all != 'true'
-        with:
-          # Empty: the push's own before, or the pull request diff.
-          base: ${{ steps.base.outputs.sha }}
-          filters: |
+          RUN_ID: ${{ github.run_id }}
+          # `!` drops a path from the area. Markdown changes nothing that the
+          # Flutter, Supabase or Android jobs check (deno fmt does format it, so
+          # functions keeps it), and the tests are not part of the APK.
+          FILTERS: |
             flutter:
               - 'apps/**'
               - 'packages/**'
@@ -108,11 +79,13 @@ jobs:
               - 'tools/quality/**'
               - 'tools/catalog_import/**'
               - '.github/workflows/checks.yml'
+              - '!**/*.md'
             supabase:
               - 'supabase/**'
               - 'package.json'
               - 'package-lock.json'
               - '.github/workflows/checks.yml'
+              - '!**/*.md'
             android:
               - 'apps/cliente/**'
               - 'packages/**'
@@ -121,6 +94,10 @@ jobs:
               - 'tools/quality/check_android_permissions*.sh'
               - 'tools/quality/fixtures/**'
               - '.github/workflows/main.yml'
+              - '!apps/cliente/test/**'
+              - '!apps/cliente/integration_test/**'
+              - '!packages/*/test/**'
+              - '!**/*.md'
             migrations:
               - 'supabase/migrations/**'
               - '.github/workflows/main.yml'
@@ -128,6 +105,11 @@ jobs:
               - 'supabase/functions/**'
               - '.github/workflows/checks.yml'
               - '.github/workflows/main.yml'
+            deploy:
+              - 'supabase/functions/**'
+              - '.github/workflows/checks.yml'
+              - '.github/workflows/main.yml'
+        run: python3 tools/ci/changes.py
 
   gitleaks:
     runs-on: ubuntu-latest
