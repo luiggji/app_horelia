@@ -1,0 +1,37 @@
+{
+    "id": "aeb8bcd4-19e0-4734-9993-cc2c1e13390b",
+    "body": "Amei o resultado!",
+    "reply": null,
+    "photos": [
+        {
+            "id": "5103a0ed-9a80-4902-aeeb-09920a0c90c1",
+            "path": "5eed0007-0000-4000-8000-0000000000a1.jpg",
+            "width": 1536,
+            "height": 2048,
+            "small_path": "5eed0007-0000-4000-8000-0000000000a1.sm.jpg",
+            "taken_down": false
+        }
+    ],
+    "rating": 5,
+    "report": {
+        "id": "b4175d9e-69f7-4919-8fc9-bffc4fad8da1",
+        "reason": "other",
+        "status": "dismissed",
+        "created_at": "2026-12-02T21:26:10.947238+00:00",
+        "decided_at": "2026-12-02T21:26:10.947238+00:00",
+        "decision_reason": "A avaliação segue as regras de conteúdo."
+    },
+    "status": "taken_down",
+    "initials": "CA",
+    "highlights": [
+        "result",
+        "punctuality"
+    ],
+    "author_name": "Cliente A.",
+    "published_at": "2026-12-02T21:26:10.947238+00:00",
+    "service_names": [
+        "Esmaltação em gel"
+    ],
+    "taken_down_reason": "Texto fora das regras de conteúdo.",
+    "author_account_deleted": false
+}

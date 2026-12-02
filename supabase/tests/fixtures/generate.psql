@@ -382,8 +382,8 @@ select jsonb_pretty(jsonb_path_query_array(
 
 -- ---------------------------------------------------------------------------
 -- Spec 007: favorites, reviews, the reviews of a place, the reply and the
--- request of the salon, the store prompt, the invitation in the claim and
--- the queue of files. The client is the review client of the seed
+-- request of the salon, the decisions of the admin, the store prompt, the
+-- invitation in the claim (push and e-mail) and the queue of files. The client is the review client of the seed
 -- (cliente.avaliacao@horelia.test); the photo files are rows written here,
 -- as the Storage API would leave them after the upload.
 -- ---------------------------------------------------------------------------
@@ -473,6 +473,36 @@ select jsonb_pretty(public.list_salon_reviews(pg_temp.v('salon')::uuid));
 \o
 reset role;
 
+-- The admin of Horélia (the catalog tool, spec 007): the list of requests,
+-- the dismissal of the request of the salon, a photo and the review taken
+-- down and restored (the review and its photo end live again, as the
+-- answers below expect), and the refusal of a long reason. The admin is a
+-- person written here only.
+insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values ('5eed0007-0000-4000-8000-0000000000b2', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+  'admin.fixture@horelia.test', now(), '{"provider": "email", "providers": ["email"]}', '{"full_name": "Admin Fixture"}', now(), now());
+insert into public.platform_roles (profile_id, role) values ('5eed0007-0000-4000-8000-0000000000b2', 'admin');
+insert into fx select 'r_photo', p.id::text from public.review_photos p where p.review_id = pg_temp.v('r_review')::uuid limit 1;
+insert into fx select 'r_report', x.id::text from public.review_reports x
+  where x.review_id = pg_temp.v('r_review')::uuid and x.status = 'open' and x.requested_by is not null;
+select pg_temp.act('5eed0007-0000-4000-8000-0000000000b2'::uuid) \g /dev/null
+\o :out/admin_list_review_reports.json
+select jsonb_pretty(public.admin_list_review_reports());
+\o :out/admin_dismiss_review_report.json
+select jsonb_pretty(public.admin_dismiss_review_report(pg_temp.v('r_report')::uuid, 'A avaliação segue as regras de conteúdo.'));
+\o :out/admin_take_down_review_photo.json
+select jsonb_pretty(public.admin_take_down_review_photo(pg_temp.v('r_photo')::uuid, 'Foto com dado pessoal de outra pessoa.'));
+\o :out/admin_restore_review_photo.json
+select jsonb_pretty(public.admin_restore_review_photo(pg_temp.v('r_photo')::uuid));
+\o :out/admin_take_down_review.refusal.reason_too_long.json
+select jsonb_pretty(pg_temp.refusal(format('select public.admin_take_down_review(%L, %L)', pg_temp.v('r_review'), repeat('a', 301))));
+\o :out/admin_take_down_review.json
+select jsonb_pretty(public.admin_take_down_review(pg_temp.v('r_review')::uuid, 'Texto fora das regras de conteúdo.'));
+\o :out/admin_restore_review.json
+select jsonb_pretty(public.admin_restore_review(pg_temp.v('r_review')::uuid));
+\o
+reset role;
+
 -- The reviews of a place, as a visitor: Bela Flor (rating and reviews),
 -- Ateliê Íris (2 reviews, below the rule of 3) and Espaço Dália (none).
 select set_config('role', 'anon', true) \g /dev/null
@@ -493,13 +523,18 @@ select public.register_push_device('falso-falso-falso-07', 'dev', '0.1.0+1') \g 
 select jsonb_pretty(public.delete_my_review(pg_temp.v('r_review')::uuid));
 \o
 reset role;
+-- The e-mail channel on too, so the claim also hands over the e-mail item
+-- of the invitation, as the Edge Function dispatch-notifications receives it.
+select private.set_notification_channel('email', true) \g /dev/null
 update public.notification_deliveries set status = 'skipped', last_error_code = 'fixture_parked' where status = 'queued';
 select private.schedule_review_invitation(a.id, a.ends_at + interval '2 hours')
 from public.appointments a where a.id = pg_temp.v('r_recent')::uuid \g /dev/null
+create temp table claim7 as
+select private.claim_notification_deliveries_at(20, private.local_bound(current_date + 1, '12:00', 'America/Sao_Paulo')) as j;
 \o :out/claim_notification_deliveries.review_invitation.json
-select jsonb_pretty(jsonb_path_query_array(
-  private.claim_notification_deliveries_at(20, private.local_bound(current_date + 1, '12:00', 'America/Sao_Paulo')),
-  '$[*] ? (@.kind == "review_invitation")'));
+select jsonb_pretty(jsonb_path_query_array(j, '$[*] ? (@.kind == "review_invitation" && @.channel == "push")')) from claim7;
+\o :out/claim_notification_deliveries.review_invitation.email.json
+select jsonb_pretty(jsonb_path_query_array(j, '$[*] ? (@.kind == "review_invitation" && @.channel == "email")')) from claim7;
 \o
 
 -- The queue of files (the service role): the photo of the review she
