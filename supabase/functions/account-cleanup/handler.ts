@@ -307,7 +307,7 @@ async function purgeOne(
  * DELETE /storage/v1/object/<bucket>/<name> with the service role. Undefined
  * when the file is gone, now or before: Storage answers 404, or 400 with a
  * body whose statusCode is "404" (older versions). The body is read only for
- * that and never logged.
+ * that and for the status it carries, and never logged.
  */
 async function deleteObject(
   bucket: string,
@@ -343,22 +343,31 @@ async function deleteObject(
     } catch {
       body = {};
     }
-    if (String(body.statusCode) === "404" || body.error === "not_found") {
+    const inner = String(body.statusCode);
+    if (inner === "404" || body.error === "not_found") {
       return undefined;
     }
-    return "storage_400";
+    // Storage renders most errors as HTTP 400 with the real status in the
+    // body (a bad or expired key is 400 with statusCode "403"): those are
+    // errors of Storage itself, not of this file.
+    return storageWideCode(Number(inner)) ?? "storage_400";
   }
   await response.body?.cancel();
-  if (response.status === 401 || response.status === 403) {
+  return storageWideCode(response.status) ?? `storage_${response.status}`;
+}
+
+/** The code of a status that means Storage itself failed (STORAGE_WIDE_CODES). */
+function storageWideCode(status: number): string | undefined {
+  if (status === 401 || status === 403) {
     return "storage_auth";
   }
-  if (response.status === 429) {
+  if (status === 429) {
     return "storage_429";
   }
-  if (response.status >= 500) {
+  if (status >= 500 && status <= 599) {
     return "storage_5xx";
   }
-  return `storage_${response.status}`;
+  return undefined;
 }
 
 /** Writes the outcome of a step. True when the step ended well. */
