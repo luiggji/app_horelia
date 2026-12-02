@@ -69,6 +69,10 @@ class _SignInBodyState extends State<_SignInBody> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (state case SignInInitial(sessionEnded: true)) ...[
+                  HAlert(message: l10n.sessionEndedNotice, announce: true),
+                  const SizedBox(height: HoreliaSpacing.s24),
+                ],
                 Semantics(
                   header: true,
                   child: Text(

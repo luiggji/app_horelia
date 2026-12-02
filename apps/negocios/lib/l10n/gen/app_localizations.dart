@@ -184,6 +184,12 @@ abstract class AppLocalizations {
   /// **'Ainda não tem acesso? Peça o convite à dona do salão.'**
   String get signInNoAccess;
 
+  /// Spec 003 (FR-024): aviso único na tela de entrar quando o servidor encerra a sessão de quem estava conectada (conta recusada).
+  ///
+  /// In pt, this message translates to:
+  /// **'A sua sessão terminou. Entre de novo para continuar.'**
+  String get sessionEndedNotice;
+
   /// No description provided for @codeTitle.
   ///
   /// In pt, this message translates to:

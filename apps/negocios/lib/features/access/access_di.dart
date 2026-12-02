@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/session/ended_session_notice.dart';
 import 'package:horelia_negocios/features/access/data/repositories/establishments_repository_impl.dart';
 import 'package:horelia_negocios/features/access/data/services/demo_establishments_service.dart';
 import 'package:horelia_negocios/features/access/data/services/establishments_service.dart';
@@ -23,7 +24,13 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
       () => EstablishmentsRepositoryImpl(getIt()),
     )
     ..registerFactory<SignInViewModel>(
-      () => SignInViewModel(getIt<AuthRepository>(), analytics: getIt()),
+      () => SignInViewModel(
+        getIt<AuthRepository>(),
+        analytics: getIt(),
+        notice: getIt.isRegistered<EndedSessionNotice>()
+            ? getIt<EndedSessionNotice>()
+            : null,
+      ),
     )
     ..registerFactoryParam<CodeViewModel, EmailAddress, void>(
       (email, _) => CodeViewModel(

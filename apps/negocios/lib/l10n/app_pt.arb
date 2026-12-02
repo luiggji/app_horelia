@@ -18,6 +18,10 @@
   "signInEmailInvalid": "Confira o e-mail. Ele precisa ter um @ e o endereço completo.",
   "signInSubmit": "Receber código",
   "signInNoAccess": "Ainda não tem acesso? Peça o convite à dona do salão.",
+  "sessionEndedNotice": "A sua sessão terminou. Entre de novo para continuar.",
+  "@sessionEndedNotice": {
+    "description": "Spec 003 (FR-024): aviso único na tela de entrar quando o servidor encerra a sessão de quem estava conectada (conta recusada)."
+  },
   "codeTitle": "Digite o código",
   "codeMessage": "Enviamos um código de 6 dígitos para {email}. Ele vale por alguns minutos.",
   "@codeMessage": {
