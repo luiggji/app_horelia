@@ -21,12 +21,15 @@ import 'package:horelia_cliente/features/booking/domain/entities/other_appointme
 import 'package:horelia_cliente/features/establishment/data/mappers/public_catalog_mapper.dart';
 import 'package:horelia_cliente/features/establishment/data/models/public_catalog_models.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
+import 'package:horelia_cliente/features/favorites/data/mappers/favorites_mapper.dart';
+import 'package:horelia_cliente/features/favorites/data/models/favorites_models.dart';
 import 'package:horelia_cliente/features/notifications/data/mappers/notification_mapper.dart';
 import 'package:horelia_cliente/features/notifications/data/models/notification_dto.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/waitlist_offer.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_data/horelia_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../helpers/catalog_fixtures.dart';
@@ -431,6 +434,87 @@ void main() {
             .zone,
         _elsewhere,
       );
+    });
+  });
+
+  group('favorites (spec 007)', () {
+    final mapper = FavoritesMapper(testCatalogMapper());
+
+    test('list_my_favorites', () {
+      final json = _fixture('list_my_favorites')! as Map<String, dynamic>;
+      final page = mapper.page(FavoritesAnswerDto.fromJson(json));
+      final raw = json['places'] as List<dynamic>;
+      expect(page.total, json['total']);
+      expect(page.places, hasLength(raw.length));
+      for (final (index, place) in page.places.indexed) {
+        final item = raw[index] as Map<String, dynamic>;
+        expect(place.id, item['id']);
+        expect(place.slug, item['slug']);
+        expect(place.isFavorite, isTrue);
+        // The rating only with the rule of the three reviews (FR-026).
+        expect(place.rating, item['rating']);
+        expect(place.reviewCount, item['review_count']);
+        if (item['next_free_slot'] != null) {
+          expect(place.nextFreeSlot!.zone.name, item['timezone']);
+          expect(
+            place.nextFreeSlot!.utc,
+            DateTime.parse(item['next_free_slot'] as String),
+          );
+        }
+      }
+    });
+
+    test('set_favorite', () {
+      final json = _fixture('set_favorite')! as Map<String, dynamic>;
+      final dto = FavoriteSetDto.fromJson(json);
+      expect(dto.establishmentId, json['establishment_id']);
+      expect(dto.favoritedAt, isNotNull);
+      expect(mapper.chosen(dto), isTrue);
+    });
+
+    test('the limit of favorites, through the shared failure mapper', () async {
+      final json =
+          _fixture('set_favorite.refusal.favorites_limit_reached')!
+              as Map<String, dynamic>;
+      final result = await guardSupabase<void>(
+        () => throw PostgrestException(
+          message: json['message'] as String,
+          code: json['code'] as String?,
+          details: json['detail'],
+        ),
+      );
+      expect(
+        result.failureOrNull,
+        const ConflictFailure(code: ConflictCodes.favoritesLimitReached),
+      );
+    });
+
+    test('the public reads bring the heart of the account', () {
+      final search = SearchAnswerDto.fromJson(
+        _fixture('search_public_places')! as Map<String, dynamic>,
+      );
+      final place = PublicPlaceDto.fromJson(
+        _fixture('get_public_place')! as Map<String, dynamic>,
+      );
+      final suggest =
+          _fixture('suggest_public_search')! as Map<String, dynamic>;
+      // The fixtures are read by a guest: never saved.
+      expect(
+        search.places.map((place) => place.isFavorite),
+        everyElement(false),
+      );
+      expect(place.isFavorite, isFalse);
+      for (final item in suggest['places'] as List<dynamic>) {
+        expect(
+          PublicPlaceDto.fromJson(item as Map<String, dynamic>).isFavorite,
+          isFalse,
+        );
+      }
+      // And a saved one shows the heart full.
+      final saved = Map<String, dynamic>.from(
+        _fixture('get_public_place')! as Map,
+      )..['is_favorite'] = true;
+      expect(PublicPlaceDto.fromJson(saved).isFavorite, isTrue);
     });
   });
 }
