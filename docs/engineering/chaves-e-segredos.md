@@ -195,6 +195,18 @@ segredo**:
   instalado por fora não mostra o quadro). No `prod`, liga quando o app estiver na loja.
 - O Horélia Negócios não usa esta chave.
 
+A partir da spec 007, a Edge Function `dispatch-notifications` ganha uma variável
+**opcional**, que **não é segredo**, só configuração:
+
+| Chave | Onde | É segredo? |
+|---|---|---|
+| `CLIENTE_APP_URL` | segredos das Edge Functions do projeto da nuvem (staging; Edge Functions → Secrets). Um endereço `https://` do app da cliente | não |
+
+- Com ela, o e-mail do convite "Como foi?" leva o botão "Avaliar", que abre a avaliação do
+  atendimento nesse endereço.
+- Sem ela, o e-mail sai sem link e diz para a cliente tocar em "Avaliar" em Agendamentos,
+  Anteriores (sem domínio, nenhum link para o app, research R17 da spec 005). Nada falha.
+
 ## Depois (cada um no seu bloco ou spec)
 
 | Chave | Quando | Onde guardar |

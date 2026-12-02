@@ -116,7 +116,8 @@ Vale para `dispatch-notifications` e `account-cleanup` (FR-041). Um módulo só,
   viram um problema só, com a contagem.
 - **Lista do que pode sair** (`beforeSend` aplica uma lista branca, não uma lista negra):
   `fn`, `step`, `code`, `deliveryId`, `deletionId`, `environment`, o tipo da
-  exceção e a pilha. Tudo o mais é apagado: `request`, `user`, `extra`, `contexts`,
+  exceção e a pilha; a partir da spec 007, também `purgeId` (o id de uma linha da fila de
+  limpeza das fotos das avaliações, nunca o caminho nem o nome do arquivo). Tudo o mais é apagado: `request`, `user`, `extra`, `contexts`,
   `breadcrumbs` e a mensagem da exceção, que passa por um filtro que troca e-mail, números
   longos e textos entre aspas por `[removido]`. Nunca vão nome, e-mail, celular, código do
   aparelho, texto do aviso, IP nem a resposta inteira do provedor (FR-041, FR-045).
