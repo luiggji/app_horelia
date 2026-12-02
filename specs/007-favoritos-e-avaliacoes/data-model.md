@@ -25,7 +25,7 @@ em toda tabela (trigger `private.set_updated_at`), tempo em `timestamptz`.
 | `private.review_media_purges` | nova | não | arquivos de foto que precisam sair do armazenamento |
 | `public.profile_notification_preferences` | 1 coluna nova | não | a chave "Como foi o atendimento" (CLI-62) |
 | `public.notification_kind` | 2 valores novos | — | `review_invitation` e `review_replied` |
-| buckets `review-media` e `review-held` | novos | — | as fotos publicadas e as tiradas do ar |
+| bucket `review-media` | novo, privado | — | as fotos das avaliações; a leitura fecha sozinha quando a avaliação ou a foto sai do ar |
 | `private.place_summary`, `public.get_public_place`, busca | recriadas | — | coração, nota e número de verdade |
 | `private.appointment_json` | recriada | — | a avaliação dela no cartão de Anteriores (CLI-40) |
 | funções de aviso da spec 005 e 006 | recriadas | — | os dois tipos novos |
@@ -272,7 +272,7 @@ substituir); as funções da `service_role` que a esvaziam, a tarefa diária e o
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `uuid` PK | |
-| `bucket` | `text` not null, `check in ('review-media', 'review-held')` | |
+| `bucket` | `text` not null, `check (bucket = 'review-media')` | |
 | `name` | `text` not null | caminho do arquivo; único `(bucket, name)` |
 | `reason` | `text` not null, `check in ('deleted', 'replaced', 'account_deleted', 'orphan', 'no_show_expired')` | sem dado pessoal |
 | `attempts` | `smallint` not null default 0 | |
@@ -296,8 +296,7 @@ A coluna entra depois das três da spec 006 (`waitlist_opening`, `push_enabled`,
 
 | Bucket | Público | Limite | Tipos | Quem escreve | Quem lê |
 |---|---|---|---|---|---|
-| `review-media` | sim (nome não adivinhável) | 5 MB | `image/jpeg` | a cliente, na própria conta (política abaixo) | qualquer pessoa com o endereço, que só sai das leituras enquanto a avaliação está no ar |
-| `review-held` | não | 5 MB | `image/jpeg` | admin (ferramenta de catálogo) | admin |
+| `review-media` | não (privado; nome não adivinhável) | 5 MB | `image/jpeg` | a cliente, na própria conta (política abaixo) | pela política de leitura abaixo, decidida na hora por `public.can_read_review_media` |
 
 Política de envio em `storage.objects` (`insert`, `authenticated`), por
 `private.can_upload_review_media(name, metadata)`:
@@ -307,11 +306,23 @@ Política de envio em `storage.objects` (`insert`, `authenticated`), por
 - no máximo 18 arquivos da conta (`owner_id`) sem avaliação nas últimas 24 horas (3 fotos ×
   2 versões × 3 tentativas): freio de abuso, não regra de produto.
 
-No `review-media`, `select` e `delete` só para `is_platform_admin()` (a ferramenta de catálogo
-move as duas versões da foto tirada do ar para o `review-held` e de volta, research R10); para
-a cliente, nenhuma política de `select`, `update` ou `delete` (o bucket público já serve a
-leitura pelo endereço; o arquivo esquecido sai pela limpeza). No `review-held`, todas as
-operações só para `is_platform_admin()`, como o `catalog-held`.
+Política de leitura em `storage.objects` (`select`, `anon` e `authenticated`), por
+`public.can_read_review_media(name, owner_id)` (em `public` porque `anon` não usa `private`;
+responde só sim ou não sobre um nome), decisão do dono de 02/12/2026:
+
+- qualquer pessoa, enquanto o arquivo (ou a versão pequena) é de uma avaliação pública agora:
+  `published`, de salão aprovado, de conta não excluída e a foto não tirada do ar (a regra de
+  `get_public_place_reviews`);
+- a conta que enviou (envio em andamento e as avaliações dela);
+- quem é ativo no salão da avaliação, enquanto ela está na lista do salão (`published` ou
+  `taken_down`);
+- o admin.
+
+Quando a avaliação ou a foto sai do ar por qualquer motivo, a leitura fecha na hora: nada se
+move e não existe outro bucket. Os apps leem a foto com a chave pública e não usam endereço
+assinado (um endereço assinado emitido com a foto no ar valeria depois da retirada). Não há
+política de `update` nem de `delete`: apagar de verdade é da fila `private.review_media_purges`,
+esvaziada pela `service_role` (`claim_review_media_purges` e `finish_review_media_purge`).
 
 ## Funções internas novas
 
