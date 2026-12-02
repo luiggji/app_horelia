@@ -237,11 +237,14 @@ void main() {
         'decided_at',
       ], 'report');
     }
-    expect(
-      SalonReviewsMapper.review(SalonReviewDto.fromJson(review)),
-      isNotNull,
-      reason: 'unknown review $review',
-    );
+    final read = SalonReviewsMapper.review(SalonReviewDto.fromJson(review));
+    expect(read, isNotNull, reason: 'unknown review $review');
+    // Optional since the database follow-ups: when it comes, a boolean the
+    // app reads as it is.
+    if (review.containsKey('author_account_deleted')) {
+      expect(review['author_account_deleted'], isA<bool>());
+      expect(read?.authorAccountDeleted, review['author_account_deleted']);
+    }
   }
 
   for (final (name, owner) in [

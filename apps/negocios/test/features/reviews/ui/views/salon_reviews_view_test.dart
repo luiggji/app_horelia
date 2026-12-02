@@ -359,6 +359,41 @@ void main() {
       expect(find.bySemanticsLabel('Sem resposta, 2'), findsOneWidget);
     });
 
+    testWidgets('an author who deleted her account is not promised a notice', (
+      tester,
+    ) async {
+      final deleted = salonReview(
+        'r9',
+        author: 'Cliente da Horélia',
+      ).copyWith(authorAccountDeleted: true);
+      await withRepository(Success(reviewsPage([deleted, patricia])));
+      useScreen(tester, wideScreen);
+      await tester.pumpApp(owner);
+      await tester.settle();
+      await tester.tap(find.text('Responder').first);
+      await tester.settle();
+      expect(
+        find.textContaining('recebe um aviso', findRichText: true),
+        findsNothing,
+      );
+      expect(
+        find.textContaining(
+          'A cliente excluiu a conta: esta resposta não aparece mais no app.',
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancelar'));
+      await tester.settle();
+      // With her account, the notice is promised as before.
+      await tester.tap(find.text('Responder').last);
+      await tester.settle();
+      expect(
+        find.textContaining('A Patrícia recebe um aviso', findRichText: true),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a failure keeps the text to try again', (tester) async {
       await withRepository();
       when(() => repository.saveReply(any(), any()))

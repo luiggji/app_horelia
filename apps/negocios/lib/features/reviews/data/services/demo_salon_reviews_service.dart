@@ -217,6 +217,7 @@ class DemoSalonReviewsService implements SalonReviewsService {
       String? takenDownReason,
       Map<String, Object?>? reply,
       Map<String, Object?>? report,
+      bool authorAccountDeleted = false,
     }) => {
       'id': 'demo-review-$id',
       'author_name': author,
@@ -231,6 +232,7 @@ class DemoSalonReviewsService implements SalonReviewsService {
       'taken_down_reason': takenDownReason,
       'reply': reply,
       'report': report,
+      'author_account_deleted': authorAccountDeleted,
     };
     return [
       review(
@@ -353,6 +355,7 @@ class DemoSalonReviewsService implements SalonReviewsService {
       review(
         'cliente',
         author: 'Cliente da Horélia',
+        authorAccountDeleted: true,
         initials: 'CH',
         age: 20,
         service: 'Corte feminino',

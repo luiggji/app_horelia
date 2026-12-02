@@ -843,7 +843,7 @@ as String?,
 /// @nodoc
 mixin _$SalonReviewDto {
 
- String? get id; String? get authorName; String? get initials; String? get publishedAt; List<String> get serviceNames; int? get rating; List<String> get highlights; String? get body; List<ReviewPhotoDto> get photos; String? get status; String? get takenDownReason; ReviewReplyDto? get reply; ReviewReportDto? get report;
+ String? get id; String? get authorName; String? get initials; String? get publishedAt; List<String> get serviceNames; int? get rating; List<String> get highlights; String? get body; List<ReviewPhotoDto> get photos; String? get status; String? get takenDownReason; ReviewReplyDto? get reply; ReviewReportDto? get report; bool get authorAccountDeleted;
 /// Create a copy of SalonReviewDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -855,20 +855,20 @@ $SalonReviewDtoCopyWith<SalonReviewDto> get copyWith => _$SalonReviewDtoCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as SalonReviewDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SalonReviewDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.authorName, _this.authorName) || other.authorName == _this.authorName)&&(identical(other.initials, _this.initials) || other.initials == _this.initials)&&(identical(other.publishedAt, _this.publishedAt) || other.publishedAt == _this.publishedAt)&&const DeepCollectionEquality().equals(other.serviceNames, _this.serviceNames)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&const DeepCollectionEquality().equals(other.highlights, _this.highlights)&&(identical(other.body, _this.body) || other.body == _this.body)&&const DeepCollectionEquality().equals(other.photos, _this.photos)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.takenDownReason, _this.takenDownReason) || other.takenDownReason == _this.takenDownReason)&&(identical(other.reply, _this.reply) || other.reply == _this.reply)&&(identical(other.report, _this.report) || other.report == _this.report));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SalonReviewDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.authorName, _this.authorName) || other.authorName == _this.authorName)&&(identical(other.initials, _this.initials) || other.initials == _this.initials)&&(identical(other.publishedAt, _this.publishedAt) || other.publishedAt == _this.publishedAt)&&const DeepCollectionEquality().equals(other.serviceNames, _this.serviceNames)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&const DeepCollectionEquality().equals(other.highlights, _this.highlights)&&(identical(other.body, _this.body) || other.body == _this.body)&&const DeepCollectionEquality().equals(other.photos, _this.photos)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.takenDownReason, _this.takenDownReason) || other.takenDownReason == _this.takenDownReason)&&(identical(other.reply, _this.reply) || other.reply == _this.reply)&&(identical(other.report, _this.report) || other.report == _this.report)&&(identical(other.authorAccountDeleted, _this.authorAccountDeleted) || other.authorAccountDeleted == _this.authorAccountDeleted));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SalonReviewDto;
-  return Object.hash(runtimeType,_this.id,_this.authorName,_this.initials,_this.publishedAt,const DeepCollectionEquality().hash(_this.serviceNames),_this.rating,const DeepCollectionEquality().hash(_this.highlights),_this.body,const DeepCollectionEquality().hash(_this.photos),_this.status,_this.takenDownReason,_this.reply,_this.report);
+  return Object.hash(runtimeType,_this.id,_this.authorName,_this.initials,_this.publishedAt,const DeepCollectionEquality().hash(_this.serviceNames),_this.rating,const DeepCollectionEquality().hash(_this.highlights),_this.body,const DeepCollectionEquality().hash(_this.photos),_this.status,_this.takenDownReason,_this.reply,_this.report,_this.authorAccountDeleted);
 }
 
 @override
 String toString() {
   final _this = this as SalonReviewDto;
-  return 'SalonReviewDto(id: ${_this.id}, authorName: ${_this.authorName}, initials: ${_this.initials}, publishedAt: ${_this.publishedAt}, serviceNames: ${_this.serviceNames}, rating: ${_this.rating}, highlights: ${_this.highlights}, body: ${_this.body}, photos: ${_this.photos}, status: ${_this.status}, takenDownReason: ${_this.takenDownReason}, reply: ${_this.reply}, report: ${_this.report})';
+  return 'SalonReviewDto(id: ${_this.id}, authorName: ${_this.authorName}, initials: ${_this.initials}, publishedAt: ${_this.publishedAt}, serviceNames: ${_this.serviceNames}, rating: ${_this.rating}, highlights: ${_this.highlights}, body: ${_this.body}, photos: ${_this.photos}, status: ${_this.status}, takenDownReason: ${_this.takenDownReason}, reply: ${_this.reply}, report: ${_this.report}, authorAccountDeleted: ${_this.authorAccountDeleted})';
 }
 
 
@@ -879,7 +879,7 @@ abstract mixin class $SalonReviewDtoCopyWith<$Res>  {
   factory $SalonReviewDtoCopyWith(SalonReviewDto value, $Res Function(SalonReviewDto) _then) = _$SalonReviewDtoCopyWithImpl;
 @useResult
 $Res call({
- String? id, String? authorName, String? initials, String? publishedAt, List<String> serviceNames, int? rating, List<String> highlights, String? body, List<ReviewPhotoDto> photos, String? status, String? takenDownReason, ReviewReplyDto? reply, ReviewReportDto? report
+ String? id, String? authorName, String? initials, String? publishedAt, List<String> serviceNames, int? rating, List<String> highlights, String? body, List<ReviewPhotoDto> photos, String? status, String? takenDownReason, ReviewReplyDto? reply, ReviewReportDto? report, bool authorAccountDeleted
 });
 
 
@@ -896,7 +896,7 @@ class _$SalonReviewDtoCopyWithImpl<$Res>
 
 /// Create a copy of SalonReviewDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? authorName = freezed,Object? initials = freezed,Object? publishedAt = freezed,Object? serviceNames = null,Object? rating = freezed,Object? highlights = null,Object? body = freezed,Object? photos = null,Object? status = freezed,Object? takenDownReason = freezed,Object? reply = freezed,Object? report = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? authorName = freezed,Object? initials = freezed,Object? publishedAt = freezed,Object? serviceNames = null,Object? rating = freezed,Object? highlights = null,Object? body = freezed,Object? photos = null,Object? status = freezed,Object? takenDownReason = freezed,Object? reply = freezed,Object? report = freezed,Object? authorAccountDeleted = null,}) {
   return _then(SalonReviewDto(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,authorName: freezed == authorName ? _self.authorName : authorName // ignore: cast_nullable_to_non_nullable
@@ -911,7 +911,8 @@ as List<ReviewPhotoDto>,status: freezed == status ? _self.status : status // ign
 as String?,takenDownReason: freezed == takenDownReason ? _self.takenDownReason : takenDownReason // ignore: cast_nullable_to_non_nullable
 as String?,reply: freezed == reply ? _self.reply : reply // ignore: cast_nullable_to_non_nullable
 as ReviewReplyDto?,report: freezed == report ? _self.report : report // ignore: cast_nullable_to_non_nullable
-as ReviewReportDto?,
+as ReviewReportDto?,authorAccountDeleted: null == authorAccountDeleted ? _self.authorAccountDeleted : authorAccountDeleted // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of SalonReviewDto
@@ -1020,10 +1021,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  String? authorName,  String? initials,  String? publishedAt,  List<String> serviceNames,  int? rating,  List<String> highlights,  String? body,  List<ReviewPhotoDto> photos,  String? status,  String? takenDownReason,  ReviewReplyDto? reply,  ReviewReportDto? report)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  String? authorName,  String? initials,  String? publishedAt,  List<String> serviceNames,  int? rating,  List<String> highlights,  String? body,  List<ReviewPhotoDto> photos,  String? status,  String? takenDownReason,  ReviewReplyDto? reply,  ReviewReportDto? report,  bool authorAccountDeleted)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SalonReviewDto() when $default != null:
-return $default(_that.id,_that.authorName,_that.initials,_that.publishedAt,_that.serviceNames,_that.rating,_that.highlights,_that.body,_that.photos,_that.status,_that.takenDownReason,_that.reply,_that.report);case _:
+return $default(_that.id,_that.authorName,_that.initials,_that.publishedAt,_that.serviceNames,_that.rating,_that.highlights,_that.body,_that.photos,_that.status,_that.takenDownReason,_that.reply,_that.report,_that.authorAccountDeleted);case _:
   return orElse();
 
 }
@@ -1041,10 +1042,10 @@ return $default(_that.id,_that.authorName,_that.initials,_that.publishedAt,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  String? authorName,  String? initials,  String? publishedAt,  List<String> serviceNames,  int? rating,  List<String> highlights,  String? body,  List<ReviewPhotoDto> photos,  String? status,  String? takenDownReason,  ReviewReplyDto? reply,  ReviewReportDto? report)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  String? authorName,  String? initials,  String? publishedAt,  List<String> serviceNames,  int? rating,  List<String> highlights,  String? body,  List<ReviewPhotoDto> photos,  String? status,  String? takenDownReason,  ReviewReplyDto? reply,  ReviewReportDto? report,  bool authorAccountDeleted)  $default,) {final _that = this;
 switch (_that) {
 case _SalonReviewDto():
-return $default(_that.id,_that.authorName,_that.initials,_that.publishedAt,_that.serviceNames,_that.rating,_that.highlights,_that.body,_that.photos,_that.status,_that.takenDownReason,_that.reply,_that.report);case _:
+return $default(_that.id,_that.authorName,_that.initials,_that.publishedAt,_that.serviceNames,_that.rating,_that.highlights,_that.body,_that.photos,_that.status,_that.takenDownReason,_that.reply,_that.report,_that.authorAccountDeleted);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1061,10 +1062,10 @@ return $default(_that.id,_that.authorName,_that.initials,_that.publishedAt,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  String? authorName,  String? initials,  String? publishedAt,  List<String> serviceNames,  int? rating,  List<String> highlights,  String? body,  List<ReviewPhotoDto> photos,  String? status,  String? takenDownReason,  ReviewReplyDto? reply,  ReviewReportDto? report)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  String? authorName,  String? initials,  String? publishedAt,  List<String> serviceNames,  int? rating,  List<String> highlights,  String? body,  List<ReviewPhotoDto> photos,  String? status,  String? takenDownReason,  ReviewReplyDto? reply,  ReviewReportDto? report,  bool authorAccountDeleted)?  $default,) {final _that = this;
 switch (_that) {
 case _SalonReviewDto() when $default != null:
-return $default(_that.id,_that.authorName,_that.initials,_that.publishedAt,_that.serviceNames,_that.rating,_that.highlights,_that.body,_that.photos,_that.status,_that.takenDownReason,_that.reply,_that.report);case _:
+return $default(_that.id,_that.authorName,_that.initials,_that.publishedAt,_that.serviceNames,_that.rating,_that.highlights,_that.body,_that.photos,_that.status,_that.takenDownReason,_that.reply,_that.report,_that.authorAccountDeleted);case _:
   return null;
 
 }
@@ -1076,7 +1077,7 @@ return $default(_that.id,_that.authorName,_that.initials,_that.publishedAt,_that
 
 
 class _SalonReviewDto implements SalonReviewDto {
-  const _SalonReviewDto({this.id, this.authorName, this.initials, this.publishedAt,  List<String> serviceNames = const <String>[], this.rating,  List<String> highlights = const <String>[], this.body,  List<ReviewPhotoDto> photos = const <ReviewPhotoDto>[], this.status, this.takenDownReason, this.reply, this.report}): _serviceNames = serviceNames,_highlights = highlights,_photos = photos;
+  const _SalonReviewDto({this.id, this.authorName, this.initials, this.publishedAt,  List<String> serviceNames = const <String>[], this.rating,  List<String> highlights = const <String>[], this.body,  List<ReviewPhotoDto> photos = const <ReviewPhotoDto>[], this.status, this.takenDownReason, this.reply, this.report, this.authorAccountDeleted = false}): _serviceNames = serviceNames,_highlights = highlights,_photos = photos;
   
 
 @override final  String? id;
@@ -1110,6 +1111,7 @@ class _SalonReviewDto implements SalonReviewDto {
 @override final  String? takenDownReason;
 @override final  ReviewReplyDto? reply;
 @override final  ReviewReportDto? report;
+@override@JsonKey() final  bool authorAccountDeleted;
 
 /// Create a copy of SalonReviewDto
 /// with the given fields replaced by the non-null parameter values.
@@ -1121,18 +1123,18 @@ _$SalonReviewDtoCopyWith<_SalonReviewDto> get copyWith => __$SalonReviewDtoCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SalonReviewDto&&(identical(other.id, id) || other.id == id)&&(identical(other.authorName, authorName) || other.authorName == authorName)&&(identical(other.initials, initials) || other.initials == initials)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other.serviceNames, _serviceNames)&&(identical(other.rating, rating) || other.rating == rating)&&const DeepCollectionEquality().equals(other.highlights, _highlights)&&(identical(other.body, body) || other.body == body)&&const DeepCollectionEquality().equals(other.photos, _photos)&&(identical(other.status, status) || other.status == status)&&(identical(other.takenDownReason, takenDownReason) || other.takenDownReason == takenDownReason)&&(identical(other.reply, reply) || other.reply == reply)&&(identical(other.report, report) || other.report == report));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SalonReviewDto&&(identical(other.id, id) || other.id == id)&&(identical(other.authorName, authorName) || other.authorName == authorName)&&(identical(other.initials, initials) || other.initials == initials)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other.serviceNames, _serviceNames)&&(identical(other.rating, rating) || other.rating == rating)&&const DeepCollectionEquality().equals(other.highlights, _highlights)&&(identical(other.body, body) || other.body == body)&&const DeepCollectionEquality().equals(other.photos, _photos)&&(identical(other.status, status) || other.status == status)&&(identical(other.takenDownReason, takenDownReason) || other.takenDownReason == takenDownReason)&&(identical(other.reply, reply) || other.reply == reply)&&(identical(other.report, report) || other.report == report)&&(identical(other.authorAccountDeleted, authorAccountDeleted) || other.authorAccountDeleted == authorAccountDeleted));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,authorName,initials,publishedAt,const DeepCollectionEquality().hash(_serviceNames),rating,const DeepCollectionEquality().hash(_highlights),body,const DeepCollectionEquality().hash(_photos),status,takenDownReason,reply,report);
+    return Object.hash(runtimeType,id,authorName,initials,publishedAt,const DeepCollectionEquality().hash(_serviceNames),rating,const DeepCollectionEquality().hash(_highlights),body,const DeepCollectionEquality().hash(_photos),status,takenDownReason,reply,report,authorAccountDeleted);
 }
 
 @override
 String toString() {
-    return 'SalonReviewDto(id: $id, authorName: $authorName, initials: $initials, publishedAt: $publishedAt, serviceNames: $serviceNames, rating: $rating, highlights: $highlights, body: $body, photos: $photos, status: $status, takenDownReason: $takenDownReason, reply: $reply, report: $report)';
+    return 'SalonReviewDto(id: $id, authorName: $authorName, initials: $initials, publishedAt: $publishedAt, serviceNames: $serviceNames, rating: $rating, highlights: $highlights, body: $body, photos: $photos, status: $status, takenDownReason: $takenDownReason, reply: $reply, report: $report, authorAccountDeleted: $authorAccountDeleted)';
 }
 
 
@@ -1143,7 +1145,7 @@ abstract mixin class _$SalonReviewDtoCopyWith<$Res> implements $SalonReviewDtoCo
   factory _$SalonReviewDtoCopyWith(_SalonReviewDto value, $Res Function(_SalonReviewDto) _then) = __$SalonReviewDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String? id, String? authorName, String? initials, String? publishedAt, List<String> serviceNames, int? rating, List<String> highlights, String? body, List<ReviewPhotoDto> photos, String? status, String? takenDownReason, ReviewReplyDto? reply, ReviewReportDto? report
+ String? id, String? authorName, String? initials, String? publishedAt, List<String> serviceNames, int? rating, List<String> highlights, String? body, List<ReviewPhotoDto> photos, String? status, String? takenDownReason, ReviewReplyDto? reply, ReviewReportDto? report, bool authorAccountDeleted
 });
 
 
@@ -1160,7 +1162,7 @@ class __$SalonReviewDtoCopyWithImpl<$Res>
 
 /// Create a copy of SalonReviewDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? authorName = freezed,Object? initials = freezed,Object? publishedAt = freezed,Object? serviceNames = null,Object? rating = freezed,Object? highlights = null,Object? body = freezed,Object? photos = null,Object? status = freezed,Object? takenDownReason = freezed,Object? reply = freezed,Object? report = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? authorName = freezed,Object? initials = freezed,Object? publishedAt = freezed,Object? serviceNames = null,Object? rating = freezed,Object? highlights = null,Object? body = freezed,Object? photos = null,Object? status = freezed,Object? takenDownReason = freezed,Object? reply = freezed,Object? report = freezed,Object? authorAccountDeleted = null,}) {
   return _then(_SalonReviewDto(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,authorName: freezed == authorName ? _self.authorName : authorName // ignore: cast_nullable_to_non_nullable
@@ -1175,7 +1177,8 @@ as List<ReviewPhotoDto>,status: freezed == status ? _self.status : status // ign
 as String?,takenDownReason: freezed == takenDownReason ? _self.takenDownReason : takenDownReason // ignore: cast_nullable_to_non_nullable
 as String?,reply: freezed == reply ? _self.reply : reply // ignore: cast_nullable_to_non_nullable
 as ReviewReplyDto?,report: freezed == report ? _self.report : report // ignore: cast_nullable_to_non_nullable
-as ReviewReportDto?,
+as ReviewReportDto?,authorAccountDeleted: null == authorAccountDeleted ? _self.authorAccountDeleted : authorAccountDeleted // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
