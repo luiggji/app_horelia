@@ -223,6 +223,28 @@ void main() {
       );
     });
 
+    test('a reason the database finds too long is explained', () async {
+      gateway.functions['admin_take_down_review'] = (_) =>
+          const RemoteError('reason_too_long', sqlState: 'P0001');
+      expect(
+        await runner.run([
+          'takedown',
+          '--env',
+          'local',
+          '--review',
+          'v1',
+          '--reason',
+          _reason,
+        ]),
+        1,
+      );
+      expect(
+        terminal.warnings.single,
+        'Erro do banco: o motivo pode ter no máximo 300 caracteres '
+        '(reason_too_long).',
+      );
+    });
+
     test('a short reason is refused before signing in', () async {
       expect(
         await runner.run([

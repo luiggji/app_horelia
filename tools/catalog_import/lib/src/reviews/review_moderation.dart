@@ -37,6 +37,7 @@ const Map<String, String> reviewRefusals = {
   'report_not_open': 'o pedido já foi decidido',
   'reason_required': 'falta o motivo',
   'reason_too_short': 'o motivo precisa ter 10 caracteres ou mais',
+  'reason_too_long': 'o motivo pode ter no máximo 300 caracteres',
   'report_already_decided':
       'o salão já teve um pedido recusado sobre esta avaliação e não pede '
       'de novo',
@@ -60,11 +61,14 @@ class ReasonError implements Exception {
 
 /// The reason of a decision, trimmed: 10 to 300 characters, the rule of
 /// `private.moderation_reason` (spec 004) and of the reason columns of
-/// spec 007. The author reads it on her card (FR-020).
+/// spec 007. The author reads it on her card (FR-020). Characters are
+/// counted as `char_length` does in the database (code points): an emoji
+/// is one character, not the two UTF-16 units of `String.length`.
 String checkDecisionReason(String reason) {
   final trimmed = reason.trim();
-  if (trimmed.length < 10) throw const ReasonError('reason_too_short');
-  if (trimmed.length > 300) throw const ReasonError('reason_too_long');
+  final characters = trimmed.runes.length;
+  if (characters < 10) throw const ReasonError('reason_too_short');
+  if (characters > 300) throw const ReasonError('reason_too_long');
   return trimmed;
 }
 
