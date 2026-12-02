@@ -34,6 +34,7 @@ void registerHomeFeature(GetIt getIt) {
         getIt(),
         getIt(),
         getIt(),
+        hearts: favoriteHeartsOf(getIt),
         // With the real agenda the next appointment and "Agendar de novo"
         // are hers (spec 005); otherwise the demonstration of the feed.
         feed: GetHomeFeed(

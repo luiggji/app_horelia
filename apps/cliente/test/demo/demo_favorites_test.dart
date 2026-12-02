@@ -7,21 +7,28 @@ import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/features.dart';
 import 'package:horelia_cliente/app/flavor.dart';
+import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
 import 'package:horelia_cliente/features/favorites/data/repositories/routed_favorites_repository.dart';
 import 'package:horelia_cliente/features/favorites/data/repositories/supabase_favorites_repository.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:horelia_cliente/features/favorites/favorites_di.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../helpers/catalog_fixtures.dart';
 import '../helpers/fake_account.dart';
 import '../helpers/fake_supabase.dart';
+import '../helpers/recording_analytics.dart';
 
 void main() {
-  GetIt configure({required bool realData, SupabaseClient? supabase}) {
+  GetIt configure({
+    required bool realData,
+    SupabaseClient? supabase,
+    Analytics analytics = const DisabledAnalytics(),
+  }) {
     final container = GetIt.asNewInstance();
     addTearDown(container.reset);
     configureDependencies(
@@ -31,6 +38,7 @@ void main() {
       supabase: supabase,
       catalog: FakeCatalogRpc().source,
       container: container,
+      analytics: analytics,
     );
     return container;
   }
@@ -70,5 +78,23 @@ void main() {
     );
     expect(server.requests, isEmpty);
     expect(localFavoriteChoice(container)(place), isNull);
+  });
+
+  test('the hearts of every screen tell favorite_set (FR-042)', () async {
+    final analytics = RecordingAnalytics();
+    final container = configure(realData: false, analytics: analytics);
+    container<DemoController>().session.value = DemoSession.signedIn;
+
+    final hearts = favoriteHeartsOf(container);
+    expect(
+      await hearts.tap(
+        DemoPlaces.studioBelaFlor.id,
+        isFavorite: false,
+        screen: FavoriteScreen.map,
+      ),
+      FavoriteTap.done,
+    );
+
+    expect(analytics.described, ['favorite_set {favorite: true, screen: map}']);
   });
 }
