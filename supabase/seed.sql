@@ -344,7 +344,9 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Spec 007 (favorites and reviews): the client of spec 005 with a visit
+-- Spec 007 (favorites and reviews): a client who signs in with the e-mail
+-- code (cliente.avaliacao@horelia.test, in Mailpit; the client of spec 005
+-- keeps her visits, which the contract fixtures read) with a visit
 -- completed 2 days ago at Bela Flor (she can review it), one 40 days ago
 -- (the window is over) and a no show; five reviews at Bela Flor with
 -- highlights, one with an example photo and one with the reply of the salon;
@@ -368,12 +370,15 @@ from (values
   ('5eed0007-0000-4000-8000-000000000002', 'autora.dois@example.com', 'Lívia Souza'),
   ('5eed0007-0000-4000-8000-000000000003', 'autora.tres@example.com', 'Patrícia Gomes'),
   ('5eed0007-0000-4000-8000-000000000004', 'autora.quatro@example.com', 'Renata Dias'),
-  ('5eed0007-0000-4000-8000-000000000005', 'autora.cinco@example.com', 'Bruna')
+  ('5eed0007-0000-4000-8000-000000000005', 'autora.cinco@example.com', 'Bruna'),
+  ('5eed0007-0000-4000-8000-0000000000c1', 'cliente.avaliacao@horelia.test', 'Cliente Avaliação')
 ) as x (id, email, name);
 update public.profiles p set full_name = u.raw_user_meta_data ->> 'full_name',
   phone_e164 = '+55439000001' || right(p.id::text, 2)
 from auth.users u
-where u.id = p.id and p.id::text like '5eed0007-%';
+where u.id = p.id and p.id::text like '5eed0007-0000-4000-8000-00000000000%';
+update public.profiles set full_name = 'Cliente Avaliação', phone_e164 = '+5543900000098'
+where id = '5eed0007-0000-4000-8000-0000000000c1';
 
 do $$
 declare
@@ -389,13 +394,13 @@ begin
     select * from (values
       -- label, salon, staff, service, author, days ago, hour, status, rating, highlights, text, photo, reply
       ('local_recent', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f102',
-        '5eed0004-0000-4000-8000-000000000106', '5eed0005-0000-4000-8000-000000000001', 2, time '14:00', 'completed',
+        '5eed0004-0000-4000-8000-000000000106', '5eed0007-0000-4000-8000-0000000000c1', 2, time '14:00', 'completed',
         null::int, null::text[], null::text, false, null::text),
       ('local_old', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f102',
-        '5eed0004-0000-4000-8000-000000000105', '5eed0005-0000-4000-8000-000000000001', 40, time '14:00', 'completed',
+        '5eed0004-0000-4000-8000-000000000105', '5eed0007-0000-4000-8000-0000000000c1', 40, time '14:00', 'completed',
         null, null, null, false, null),
       ('local_no_show', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f102',
-        '5eed0004-0000-4000-8000-000000000105', '5eed0005-0000-4000-8000-000000000001', 4, time '16:00', 'no_show',
+        '5eed0004-0000-4000-8000-000000000105', '5eed0007-0000-4000-8000-0000000000c1', 4, time '16:00', 'no_show',
         null, null, null, false, null),
       ('flor_1', '5eed0000-0000-4000-8000-0000000000e1', '5eed0004-0000-4000-8000-00000000f102',
         '5eed0004-0000-4000-8000-000000000106', '5eed0007-0000-4000-8000-000000000001', 3, time '10:00', 'completed',
