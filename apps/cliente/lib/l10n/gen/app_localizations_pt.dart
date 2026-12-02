@@ -2920,8 +2920,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'As fotos delas são apagadas.',
-      one: 'As fotos dela são apagadas.',
+      other: 'As $count fotos das suas avaliações são apagadas.',
+      one: 'A foto das suas avaliações é apagada.',
     );
     return '$_temp0';
   }

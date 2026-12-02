@@ -445,14 +445,16 @@ void main() {
           2,
           3,
           'As suas 2 avaliações continuam no ar, sem o seu nome. '
-              'As fotos delas são apagadas.',
+              'As 3 fotos das suas avaliações são apagadas.',
         ),
         (
           1,
           1,
           'A sua avaliação continua no ar, sem o seu nome. '
-              'As fotos dela são apagadas.',
+              'A foto das suas avaliações é apagada.',
         ),
+        // The photos of a review off the air are erased too.
+        (0, 2, 'As 2 fotos das suas avaliações são apagadas.'),
       ]) {
         when(() => viewModel.state).thenReturn(
           DeleteAccountState.ready(

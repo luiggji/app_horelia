@@ -4432,10 +4432,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{A sua avaliação continua no ar, sem o seu nome.} other{As suas {count} avaliações continuam no ar, sem o seu nome.}}'**
   String deleteAccountReviewsLive(int count);
 
-  /// Spec 007, CLI-64: depois da frase das avaliações, só quando elas têm foto. O número é o das avaliações.
+  /// Spec 007, CLI-64: as fotos de todas as avaliações dela são apagadas, no ar ou não. Só com 1 ou mais. O número é o das fotos.
   ///
   /// In pt, this message translates to:
-  /// **'{count, plural, =1{As fotos dela são apagadas.} other{As fotos delas são apagadas.}}'**
+  /// **'{count, plural, =1{A foto das suas avaliações é apagada.} other{As {count} fotos das suas avaliações são apagadas.}}'**
   String deleteAccountReviewPhotos(int count);
 }
 
