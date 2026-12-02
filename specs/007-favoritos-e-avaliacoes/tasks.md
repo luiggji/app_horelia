@@ -490,7 +490,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   `claim_notification_deliveries.review_invitation.json` e `claim_review_media_purges.json`;
   conferir que nenhum arquivo traz o uuid de uma autora em leitura pública (`test(db): add the
   rpc fixtures of spec 007`)
-- [ ] T055 [P] Criar o cenário em `supabase/tests/concurrency/scenarios/` (no padrão dos que
+- [x] T055 [P] Criar o cenário em `supabase/tests/concurrency/scenarios/` (no padrão dos que
   existem) e somar a `supabase/tests/concurrency/run.sh`: 10 sessões enviando a avaliação do
   mesmo atendimento com `request_id` diferente → exatamente uma avaliação; envio contra a
   correção para "faltou" → um resultado consistente (avaliação `cancelled_no_show` ou envio
