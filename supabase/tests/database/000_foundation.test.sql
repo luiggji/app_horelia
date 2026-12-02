@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(54);
+select plan(56);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -81,7 +81,9 @@ select is_empty(
         'list_public_taxonomy', 'search_public_places', 'suggest_public_search', 'get_public_place',
         'list_public_services', 'get_public_service', 'list_public_team', 'get_public_staff_member',
         -- Spec 005: the free times (FR-010).
-        'get_availability_month', 'get_available_slots', 'get_nearest_slots'
+        'get_availability_month', 'get_available_slots', 'get_nearest_slots',
+        -- Spec 007: the reviews of a place (FR-022).
+        'get_public_place_reviews'
       )
   $$,
   'anon executes no function in public or private but the public reads and the request guard'
@@ -483,6 +485,26 @@ select results_eq(
   $$ select id, public, file_size_limit::bigint, allowed_mime_types from storage.buckets where id in ('review-media', 'review-held') order by id $$,
   $$ values ('review-held'::text, false, 5242880::bigint, array['image/jpeg']), ('review-media', true, 5242880, array['image/jpeg']) $$,
   'review-media is public and review-held private, JPEG up to 5 MB'
+);
+
+-- Spec 007, M5: the reviews of a place are open to visitors and clients;
+-- the search has one signature, with p_min_rating, open to both; the public
+-- rating is internal.
+select ok(
+  has_function_privilege('anon', 'public.get_public_place_reviews(uuid, text, text, int)', 'execute')
+    and has_function_privilege('authenticated', 'public.get_public_place_reviews(uuid, text, text, int)', 'execute')
+    and not has_function_privilege('service_role', 'public.get_public_place_reviews(uuid, text, text, int)', 'execute')
+    and has_function_privilege('anon', 'public.search_public_places(text, double precision, double precision, int, bigint, bigint, boolean, boolean, boolean, text, text, double precision, double precision, int, uuid[], int, int, numeric)', 'execute')
+    and has_function_privilege('authenticated', 'public.search_public_places(text, double precision, double precision, int, bigint, bigint, boolean, boolean, boolean, text, text, double precision, double precision, int, uuid[], int, int, numeric)', 'execute')
+    and not has_function_privilege('anon', 'private.public_rating(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'private.public_rating(uuid)', 'execute')
+    and not has_function_privilege('anon', 'private.search_places_without_agenda(text, double precision, double precision, int, bigint, bigint, boolean, boolean, boolean, text, text, double precision, double precision, int, uuid[], int, int, numeric)', 'execute'),
+  'the reviews of a place and the search are open to visitors and clients; the rating helper to nobody'
+);
+select is(
+  (select count(*)::int from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname = 'search_public_places'),
+  1, 'the search has a single signature'
 );
 
 select * from finish();
