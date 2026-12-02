@@ -5,10 +5,13 @@
 -- row held FOR SHARE by this transaction; the reads of free times keep the STABLE
 -- private.assert_bookable_establishment, which locks nothing. The race with
 -- a closing is in supabase/tests/concurrency/scenarios/16_book_vs_closing.sh.
--- The day is built in the time zone of the salon (tests.agenda_day).
+-- The roads that lock an appointment (the client's, the salon's, the job and
+-- the deletion of the account) take the salon before it, and join_waitlist
+-- takes the bookable lock. The day is built in the time zone of the salon
+-- (tests.agenda_day).
 begin;
 
-select plan(12);
+select plan(22);
 
 select tests.create_user('dona@a136.test', 'Dona A', '13600000-0000-4000-8000-00000000000a');
 select tests.create_client('cliente@a136.test', 'Cliente Trava', '+5543990001360', '13600000-0000-4000-8000-000000000001');
@@ -93,6 +96,59 @@ select ok(
   and position('assert_bookable_establishment' in
     pg_get_functiondef('private.book_appointment_at(uuid, jsonb, timestamptz, uuid, text, uuid, timestamptz)'::regprocedure)) = 0,
   'book_appointment_at checks the salon with the lock, not with the read-only assert'
+);
+
+-- ---------------------------------------------------------------------------
+-- The roads that lock an appointment take the salon first (review of the
+-- batch, findings 1 and 2)
+-- ---------------------------------------------------------------------------
+select tests.create_agenda_salon('13600000-0000-4000-8000-00000000000a', '136a0000-0000-4000-8000-00000000000d', 'Studio Ordem');
+create temp table d_appt on commit drop as
+select tests.add_appointment('13600000-0000-4000-8000-000000000001', tests.ref('136a0000-0000-4000-8000-00000000000d', 'juliana'),
+  tests.at(tests.agenda_day(3), '10:00')) as id;
+grant select on d_appt to authenticated;
+create function pg_temp.modes_d() returns text[] language sql as $$
+  select coalesce((select l.modes::text[] from extensions.pgrowlocks('public.establishments') as l
+    where l.locked_row = (select e.ctid from public.establishments e where e.id = '136a0000-0000-4000-8000-00000000000d')), '{}') $$;
+select ok(not 'For Share' = any (pg_temp.modes_d()), 'before: the other salon is not held FOR SHARE');
+select tests.claims_as('13600000-0000-4000-8000-000000000001');
+select is((private.my_appointment((select id from d_appt), true)).id, (select id from d_appt),
+  'my_appointment with the lock still answers her appointment');
+select tests.act_as_postgres();
+select ok('For Share' = any (pg_temp.modes_d()), 'and holds her salon FOR SHARE (cancel, reschedule, confirm, reminder)');
+
+-- In each road, the salon is locked before the appointment row.
+create function pg_temp.salon_first(p_fn regprocedure, p_salon text, p_appointment text) returns boolean language sql as $$
+  select position(p_salon in pg_get_functiondef(p_fn)) between 1 and position(p_appointment in pg_get_functiondef(p_fn)) - 1 $$;
+select ok(pg_temp.salon_first('private.my_appointment(uuid, boolean)', 'lock_salon_share', 'for update'),
+  'my_appointment: the salon before the appointment');
+select ok(pg_temp.salon_first('private.cancel_by_establishment_at(uuid, text, timestamptz)', 'lock_salon_share', 'for update'),
+  'cancel by the salon: the salon before the appointment');
+select ok(pg_temp.salon_first('private.close_appointment_at(uuid, public.close_outcome, timestamptz)', 'lock_salon_share', 'for update'),
+  'completed or no show: the salon before the appointment');
+select ok(pg_temp.salon_first('private.auto_close_appointments(timestamptz)', 'for share of e skip locked', 'for update of a skip locked'),
+  'the job: the salon (skip locked) with each appointment');
+select ok(pg_temp.salon_first('private.erase_agenda_of_profile()', 'for share of e', 'for update'),
+  'the deletion of the account: her salons before her appointments');
+select ok(pg_temp.salon_first('private.join_waitlist_at(uuid, jsonb, date[], public.day_period[], timestamptz)', 'lock_client(v_uid)', 'lock_bookable_establishment'),
+  'join_waitlist: the bookable lock right after the lock of the account');
+select is(
+  (select array_agg(row(p.oid::regprocedure::text, p.proowner::regrole::text, p.prosecdef, p.proconfig::text, p.proacl::text)::text
+     order by p.oid::regprocedure::text collate "C")
+   from pg_proc p where p.oid in ('private.lock_salon_share(uuid)'::regprocedure, 'private.my_appointment(uuid, boolean)'::regprocedure,
+     'private.cancel_by_establishment_at(uuid, text, timestamptz)'::regprocedure,
+     'private.close_appointment_at(uuid, public.close_outcome, timestamptz)'::regprocedure,
+     'private.auto_close_appointments(timestamptz)'::regprocedure, 'private.erase_agenda_of_profile()'::regprocedure,
+     'private.join_waitlist_at(uuid, jsonb, date[], public.day_period[], timestamptz)'::regprocedure)),
+  array(select row(x, 'postgres', true, '{"search_path=\"\""}', '{postgres=X/postgres}')::text from unnest(array[
+    'private.auto_close_appointments(timestamp with time zone)',
+    'private.cancel_by_establishment_at(uuid,text,timestamp with time zone)',
+    'private.close_appointment_at(uuid,close_outcome,timestamp with time zone)',
+    'private.erase_agenda_of_profile()',
+    'private.join_waitlist_at(uuid,jsonb,date[],day_period[],timestamp with time zone)',
+    'private.lock_salon_share(uuid)',
+    'private.my_appointment(uuid,boolean)']) as x order by x collate "C"),
+  'the recreated roads and lock_salon_share: owner, security definer, empty search_path, only postgres'
 );
 
 select * from finish();
