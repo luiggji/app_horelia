@@ -9,15 +9,19 @@ import {
   type CleanupStep,
   type CleanupStore,
   handleCleanup,
+  type PurgeRow,
 } from "./handler.ts";
 
 function config(): CleanupConfig {
   const apiKey = Deno.env.get("POSTHOG_PERSONAL_API_KEY");
   const projectId = Deno.env.get("POSTHOG_PROJECT_ID");
   const apiHost = Deno.env.get("POSTHOG_API_HOST");
+  const url = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   return {
     cleanupSecret: Deno.env.get("ACCOUNT_CLEANUP_SECRET"),
     posthog: apiKey && projectId && apiHost ? { apiKey, projectId, apiHost } : undefined,
+    storage: url && serviceRoleKey ? { url, serviceRoleKey } : undefined,
   };
 }
 
@@ -41,6 +45,23 @@ function store(): CleanupStore {
         p_deletion_id: deletionId,
         p_step: step,
         p_outcome: outcome,
+        p_error_code: errorCode ?? null,
+      });
+      if (error) {
+        throw new Error("finish_failed");
+      }
+    },
+    async claimPurges(limit: number): Promise<PurgeRow[]> {
+      const { data, error } = await client.rpc("claim_review_media_purges", { p_limit: limit });
+      if (error) {
+        throw new Error("claim_failed");
+      }
+      return (data ?? []) as PurgeRow[];
+    },
+    async finishPurge(purgeId: string, ok: boolean, errorCode?: string): Promise<void> {
+      const { error } = await client.rpc("finish_review_media_purge", {
+        p_purge_id: purgeId,
+        p_ok: ok,
         p_error_code: errorCode ?? null,
       });
       if (error) {

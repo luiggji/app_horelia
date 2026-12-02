@@ -17,6 +17,8 @@ export interface FailureReport {
   code: string;
   deliveryId?: string;
   deletionId?: string;
+  /** The id of a row of private.review_media_purges (spec 007). */
+  purgeId?: string;
 }
 
 export interface ExceptionContext {
@@ -130,7 +132,7 @@ type StackFrame = NonNullable<
   ]
 >[number];
 
-const ALLOWED_TAGS = ["fn", "step", "code", "deliveryId", "deletionId"] as const;
+const ALLOWED_TAGS = ["fn", "step", "code", "deliveryId", "deletionId", "purgeId"] as const;
 
 /**
  * Rebuilds the event from the allowlist alone: the fields of the report,

@@ -522,7 +522,7 @@ espera a frente A.
   `skipped` sem envio; um item de push `review_invitation` monta a mensagem só de dados com
   `appointment_id` e `expires_at` pelo `fn/dispatch-notifications/push/message.ts` da 006, sem
   campo de serviço (spec 006, Q7)
-- [ ] T059 Em `fn/account-cleanup/handler.ts`, o passo das fotos (R12): `claim_review_media_purges`
+- [x] T059 Em `fn/account-cleanup/handler.ts`, o passo das fotos (R12): `claim_review_media_purges`
   → apaga as duas versões em cada bucket pela API do Storage com a `service_role` → 
   `finish_review_media_purge`; "não existe" conta como apagado; falha guarda o código curto e
   o `reportFailure` do `_shared/sentry.ts` da 006 com o id da fila; nenhum caminho de arquivo
@@ -532,7 +532,7 @@ espera a frente A.
 - [ ] T060 **Espera T054 e 006-T024.** Teste de contrato: os esquemas `zod` aceitam
   `supabase/tests/fixtures/rpc/claim_notification_deliveries.review_invitation.json` e
   `claim_review_media_purges.json` e recusam o mesmo objeto sem o campo obrigatório
-- [ ] T061 Validar (`deno fmt --check && deno lint`, `deno check --frozen */index.ts`,
+- [x] T061 Validar (`deno fmt --check && deno lint`, `deno check --frozen */index.ts`,
   `deno test --frozen --allow-env`) e fazer os commits por peça
   (`feat(functions): add the review invitation e-mail`,
   `feat(functions): purge review photos from storage`; Refs: FR-036, FR-043)
