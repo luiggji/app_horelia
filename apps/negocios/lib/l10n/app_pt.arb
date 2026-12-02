@@ -1166,5 +1166,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "reviewsNotFoundMessage": "O endereço pode estar errado ou o salão não existe mais."
 }

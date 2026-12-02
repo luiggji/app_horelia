@@ -26,6 +26,9 @@ class LoadSalonContext {
   final Clock _clock;
 
   Future<SalonContext> call(String establishmentId) async {
+    if (!isSalonId(establishmentId)) {
+      return SalonContext(zone: fallbackSalonZone);
+    }
     final (salons, stats) = await (
       _establishments.list(),
       _reviews.publicStats(establishmentId),

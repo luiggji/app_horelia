@@ -48,6 +48,15 @@ class SalonReviewsViewModel extends Cubit<SalonReviewsState> {
 
   Future<void> _load(ReviewFilter value) async {
     final request = ++_request;
+    if (!isSalonId(establishmentId)) {
+      emit(
+        SalonReviewsState.failure(
+          filter: value,
+          failure: const NotFoundFailure(),
+        ),
+      );
+      return;
+    }
     emit(SalonReviewsState.loading(filter: value));
     final result = await _repository.list(establishmentId, filter: value);
     if (isClosed || request != _request) return;

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
@@ -319,6 +320,20 @@ void main() {
       await tester.pump();
       expect(find.byType(HSidePanel), findsOneWidget);
       expect(popped, isTrue);
+      // The menu and the salon switcher are off too: going away would
+      // lose the answer (rule 13).
+      await tester.tap(find.text('Agenda'), warnIfMissed: false);
+      await tester.tap(find.text('Studio Bela Flor'), warnIfMissed: false);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(HSidePanel), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.bySemanticsLabel('Agenda'))
+            .getSemanticsData()
+            .hasAction(SemanticsAction.tap),
+        isFalse,
+      );
 
       pending.complete(
         Success(
@@ -391,6 +406,18 @@ void main() {
           findRichText: true,
         ),
         findsOneWidget,
+      );
+      final publish = tester.widget<HButton>(
+        find.widgetWithText(HButton, 'Publicar resposta'),
+      );
+      expect(publish.onPressed, isNull, reason: 'trying again cannot work');
+      await tester.enterText(find.byType(TextField), 'Obrigada de novo!');
+      await tester.pump();
+      expect(
+        tester
+            .widget<HButton>(find.widgetWithText(HButton, 'Publicar resposta'))
+            .onPressed,
+        isNull,
       );
       await tester.tap(find.text('Cancelar'));
       await tester.settle();
@@ -594,12 +621,60 @@ void main() {
       useScreen(tester, wideScreen);
       final router = createRouter(
         session: getIt<SessionListenable>(),
-        initialLocation: const ReviewsRoute(establishmentId: 'outro').location,
+        initialLocation: const ReviewsRoute(
+          establishmentId: '7b1e0c62-4f0a-4c39-9a51-00000000ffff',
+        ).location,
       );
       addTearDown(router.dispose);
       await tester.pumpRouter(router);
       await tester.settle();
       expect(find.text('Sem acesso a este salão'), findsOneWidget);
+      await tester.tap(find.text('Escolher outro salão'));
+      await tester.settle();
+      expect(find.byType(EstablishmentsView), findsOneWidget);
+    });
+
+    testWidgets('a link with an id that is not a salon says not found and '
+        'offers another salon (rule 15)', (tester) async {
+      await withRepository();
+      await getIt<SessionListenable>().start();
+      useScreen(tester, wideScreen);
+      final router = createRouter(
+        session: getIt<SessionListenable>(),
+        initialLocation: const ReviewsRoute(establishmentId: 'abc').location,
+      );
+      addTearDown(router.dispose);
+      await tester.pumpRouter(router);
+      await tester.settle();
+      expect(find.text('Não encontramos esta página'), findsOneWidget);
+      expect(find.text('Tentar de novo'), findsNothing);
+      verifyNever(
+        () => repository.list(
+          any(),
+          filter: any(named: 'filter'),
+          cursor: any(named: 'cursor'),
+        ),
+      );
+      await tester.tap(find.text('Escolher outro salão'));
+      await tester.settle();
+      expect(find.byType(EstablishmentsView), findsOneWidget);
+    });
+
+    testWidgets('an error that trying again may not fix still has a way out', (
+      tester,
+    ) async {
+      await withRepository(const Failure(ServerFailure()));
+      await getIt<SessionListenable>().start();
+      useScreen(tester, wideScreen);
+      final router = createRouter(
+        session: getIt<SessionListenable>(),
+        initialLocation: const ReviewsRoute(establishmentId: DemoIds.belaFlor)
+            .location,
+      );
+      addTearDown(router.dispose);
+      await tester.pumpRouter(router);
+      await tester.settle();
+      expect(find.text('Tentar de novo'), findsOneWidget);
       await tester.tap(find.text('Escolher outro salão'));
       await tester.settle();
       expect(find.byType(EstablishmentsView), findsOneWidget);

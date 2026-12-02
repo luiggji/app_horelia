@@ -30,15 +30,31 @@ class ReportViewModel extends Cubit<ReportState> {
     ReportSent() => '',
   };
 
+  /// The refusal that ended the dialog, if any; it stays while she keeps
+  /// choosing.
+  AppFailure? get _finalRefusal => switch (state) {
+    ReportEditing(:final failure) when isFinalRefusal(failure) => failure,
+    _ => null,
+  };
+
   void choose(ReviewReportReason value) {
     final current = state;
     if (current is! ReportEditing) return;
-    emit(ReportState.editing(reason: value, note: current.note));
+    if (_finalRefusal != null) return;
+    // The note belongs to "Outro motivo" only: a reason without it never
+    // sends a note the screen no longer shows.
+    emit(
+      ReportState.editing(
+        reason: value,
+        note: value.needsNote ? current.note : '',
+      ),
+    );
   }
 
   void editNote(String value) {
     final current = state;
     if (current is! ReportEditing) return;
+    if (_finalRefusal != null) return;
     emit(
       ReportState.editing(
         reason: current.reason,
@@ -55,13 +71,13 @@ class ReportViewModel extends Cubit<ReportState> {
     final current = state;
     if (current is! ReportEditing) return;
     final chosen = current.reason;
-    if (chosen == null) return;
+    if (chosen == null || _finalRefusal != null) return;
     final error = chosen.needsNote ? _noteError(current.note) : null;
     if (error != null) {
       emit(current.copyWith(noteError: error, failure: null));
       return;
     }
-    final typed = current.note;
+    final typed = chosen.needsNote ? current.note : '';
     emit(ReportState.sending(reason: chosen, note: typed));
     final result = await _repository.requestAnalysis(
       reviewId,
