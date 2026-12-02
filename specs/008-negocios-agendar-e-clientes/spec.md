@@ -87,6 +87,34 @@ app; a importação por planilha fica para a spec seguinte (ver [Fora do escopo]
 | 009 (serviços, equipe e horários pelo salão, escrita em paralelo) | o salão editar serviços, equipe, jornadas, folgas e (se a 009 levar) as regras da agenda | usa o que a 009 entregar como entrada; não edita nada disso |
 | 010 (primeiros passos, acesso da equipe e publicação na web) | convidar a equipe, dar e tirar papéis, a publicação do Negócios na web (HTTPS, instalação, aviso no navegador), o segundo fator da dona e da gerência | usa os papéis que existem hoje (dona, gerência, profissional) |
 
+## Clarifications
+
+### Session 2026-12-02
+
+Respostas do dono às 8 escolhas (todas "como recomendado", opção A), já escritas no texto. A
+passada do `/speckit-clarify` foi feita sem perguntas novas ao dono: o que ainda era aberto
+virou decisão técnica no `research.md` ou escolha do plano em
+[`checklists/escolhas-do-plano.md`](checklists/escolhas-do-plano.md), nunca regra nova aqui.
+
+- Q: Até onde vai o encaixe? → A: qualquer minuto livre, sem passo, antecedência, horizonte
+  nem limite por cliente; fora da jornada ou em dia fechado, com confirmação a mais e a marca
+  "fora da jornada"; recusado no passado, com profissional desativada ou que não faz o
+  serviço, serviço fora do ar ou a cliente com outro horário no mesmo salão (escolha 1).
+- Q: O que é preciso para criar a ficha de quem não usa o app? → A: nome e celular
+  obrigatórios; um celular só em uma ficha sem conta por salão (escolha 2).
+- Q: Como a ficha sem conta passa a ser da conta? → A: o salão pede, a cliente aceita no app;
+  7 dias para responder, novo pedido só depois de 30 dias (escolha 3).
+- Q: Quem vê e mexe na ficha? → A: dona e gerência, todas; profissional, só as das clientes
+  dela, com o histórico dela, lendo e editando a observação (escolha 4). A spec 010 confirmou
+  em 02/12/2026 que não há papel de recepção separado: a recepção usa o papel de gerência.
+- Q: Como o salão acha uma cliente com conta? → A: só entre as fichas que já tem; o Negócios
+  nunca diz se alguém tem conta (escolha 5).
+- Q: O que a cliente com conta vê quando o salão marca? → A: o horário direto em Próximos, com
+  "Marcado pelo salão", e o aviso em "Confirmações e lembretes" (escolha 6).
+- Q: O que o salão muda ao remarcar? → A: dia, hora e profissional de cada serviço; os
+  serviços ficam (escolha 7).
+- Q: A observação entra na cópia dos dados? → A: sim, com o aviso no Negócios (escolha 8).
+
 ## User Scenarios & Testing *(mandatory)*
 
 As histórias valem para o Horélia Negócios na web (telas novas, sem prancha ainda: ver
