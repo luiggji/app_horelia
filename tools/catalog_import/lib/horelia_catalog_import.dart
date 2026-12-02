@@ -1,6 +1,7 @@
 /// The catalog import tool of the beta (spec 004, US-025; ADR-0028): the
-/// sheet of the owner, its photos, the document of `admin_import_catalog`
-/// and the reconcile of the Storage.
+/// sheet of the owner, its photos, the document of `admin_import_catalog`,
+/// the reconcile of the Storage and, from spec 007, the admin decisions on
+/// reviews (US-076).
 library;
 
 export 'src/cli/commands.dart';
@@ -14,6 +15,7 @@ export 'src/photos/random_name.dart';
 export 'src/reconcile/reconciler.dart';
 export 'src/remote/gateway.dart';
 export 'src/remote/project_config.dart';
+export 'src/reviews/review_moderation.dart';
 export 'src/sheet/catalog_sheet.dart';
 export 'src/sheet/layout.dart';
 export 'src/sheet/sheet_reader.dart';
