@@ -8,6 +8,7 @@ import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/app/observability/analytics_identity_binder.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
 import 'package:horelia_negocios/app/session/cross_tab_sign_out.dart';
+import 'package:horelia_negocios/app/session/ended_session_notice.dart';
 import 'package:horelia_negocios/app/session/other_tab_storage.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/features/access/access_di.dart';
@@ -71,6 +72,11 @@ void configureDependencies({
     ..registerSingleton<SessionListenable>(
       SessionListenable(locator<AuthRepository>()),
       dispose: (session) => session.dispose(),
+    )
+    // The sign-in tells once a session the server ended (spec 003, FR-024).
+    ..registerSingleton<EndedSessionNotice>(
+      EndedSessionNotice(locator<AuthRepository>()),
+      dispose: (notice) => notice.dispose(),
     )
     // PostHog knows the account by its id only, and forgets it when the
     // session ends (spec 003, R19).

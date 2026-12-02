@@ -59,6 +59,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ainda não tem acesso? Peça o convite à dona do salão.';
 
   @override
+  String get sessionEndedNotice =>
+      'A sua sessão terminou. Entre de novo para continuar.';
+
+  @override
   String get codeTitle => 'Digite o código';
 
   @override

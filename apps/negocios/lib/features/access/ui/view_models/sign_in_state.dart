@@ -6,8 +6,11 @@ part 'sign_in_state.freezed.dart';
 /// The e-mail step of NGW-01.
 @freezed
 sealed class SignInState with _$SignInState {
-  /// Typing the e-mail.
-  const factory SignInState.initial() = SignInInitial;
+  /// Typing the e-mail. [sessionEnded]: the server ended her session (her
+  /// account was refused), told once until she starts signing in
+  /// (spec 003, FR-024).
+  const factory SignInState.initial({@Default(false) bool sessionEnded}) =
+      SignInInitial;
 
   /// The e-mail is not valid (stays in the field).
   const factory SignInState.invalidEmail() = SignInInvalidEmail;

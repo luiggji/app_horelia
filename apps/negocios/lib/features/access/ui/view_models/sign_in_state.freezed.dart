@@ -129,10 +129,10 @@ return sent(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  invalidEmail,TResult Function()?  sending,TResult Function( AppFailure failure)?  failure,TResult Function( EmailAddress email)?  sent,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool sessionEnded)?  initial,TResult Function()?  invalidEmail,TResult Function()?  sending,TResult Function( AppFailure failure)?  failure,TResult Function( EmailAddress email)?  sent,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SignInInitial() when initial != null:
-return initial();case SignInInvalidEmail() when invalidEmail != null:
+return initial(_that.sessionEnded);case SignInInvalidEmail() when invalidEmail != null:
 return invalidEmail();case SignInSending() when sending != null:
 return sending();case SignInFailure() when failure != null:
 return failure(_that.failure);case SignInSent() when sent != null:
@@ -154,10 +154,10 @@ return sent(_that.email);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  invalidEmail,required TResult Function()  sending,required TResult Function( AppFailure failure)  failure,required TResult Function( EmailAddress email)  sent,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool sessionEnded)  initial,required TResult Function()  invalidEmail,required TResult Function()  sending,required TResult Function( AppFailure failure)  failure,required TResult Function( EmailAddress email)  sent,}) {final _that = this;
 switch (_that) {
 case SignInInitial():
-return initial();case SignInInvalidEmail():
+return initial(_that.sessionEnded);case SignInInvalidEmail():
 return invalidEmail();case SignInSending():
 return sending();case SignInFailure():
 return failure(_that.failure);case SignInSent():
@@ -175,10 +175,10 @@ return sent(_that.email);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  invalidEmail,TResult? Function()?  sending,TResult? Function( AppFailure failure)?  failure,TResult? Function( EmailAddress email)?  sent,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool sessionEnded)?  initial,TResult? Function()?  invalidEmail,TResult? Function()?  sending,TResult? Function( AppFailure failure)?  failure,TResult? Function( EmailAddress email)?  sent,}) {final _that = this;
 switch (_that) {
 case SignInInitial() when initial != null:
-return initial();case SignInInvalidEmail() when invalidEmail != null:
+return initial(_that.sessionEnded);case SignInInvalidEmail() when invalidEmail != null:
 return invalidEmail();case SignInSending() when sending != null:
 return sending();case SignInFailure() when failure != null:
 return failure(_that.failure);case SignInSent() when sent != null:
@@ -194,33 +194,69 @@ return sent(_that.email);case _:
 
 
 class SignInInitial implements SignInState {
-  const SignInInitial();
+  const SignInInitial({this.sessionEnded = false});
   
 
+@JsonKey() final  bool sessionEnded;
 
-
+/// Create a copy of SignInState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SignInInitialCopyWith<SignInInitial> get copyWith => _$SignInInitialCopyWithImpl<SignInInitial>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignInInitial);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignInInitial&&(identical(other.sessionEnded, sessionEnded) || other.sessionEnded == sessionEnded));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,sessionEnded);
+}
 
 @override
 String toString() {
-    return 'SignInState.initial()';
+    return 'SignInState.initial(sessionEnded: $sessionEnded)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $SignInInitialCopyWith<$Res> implements $SignInStateCopyWith<$Res> {
+  factory $SignInInitialCopyWith(SignInInitial value, $Res Function(SignInInitial) _then) = _$SignInInitialCopyWithImpl;
+@useResult
+$Res call({
+ bool sessionEnded
+});
 
 
+
+
+}
+/// @nodoc
+class _$SignInInitialCopyWithImpl<$Res>
+    implements $SignInInitialCopyWith<$Res> {
+  _$SignInInitialCopyWithImpl(this._self, this._then);
+
+  final SignInInitial _self;
+  final $Res Function(SignInInitial) _then;
+
+/// Create a copy of SignInState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? sessionEnded = null,}) {
+  return _then(SignInInitial(
+sessionEnded: null == sessionEnded ? _self.sessionEnded : sessionEnded // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 

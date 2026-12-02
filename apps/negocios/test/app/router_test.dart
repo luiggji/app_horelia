@@ -82,6 +82,7 @@ void main() {
     ) async {
       final auth = MockAuthRepository();
       when(auth.watchSession).thenAnswer((_) => const Stream.empty());
+      when(auth.sessionEnded).thenAnswer((_) => const Stream.empty());
       when(auth.currentSession)
           .thenAnswer((_) async => const Success(AuthSession.none));
       await setUpApp(auth: auth);
@@ -106,6 +107,7 @@ void main() {
     ) async {
       final auth = MockAuthRepository();
       when(auth.watchSession).thenAnswer((_) => const Stream.empty());
+      when(auth.sessionEnded).thenAnswer((_) => const Stream.empty());
       when(auth.currentSession)
           .thenAnswer((_) async => const Success(AuthSession.none));
       await setUpApp(auth: auth);
