@@ -9,6 +9,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/day_availa
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/home/data/repositories/demo_home_repository.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 import '../../../../helpers/flow_e_fixtures.dart';
@@ -507,51 +508,63 @@ void main() {
     });
   });
 
-  group('rating', () {
-    test('keeps the rating of a visit that happened, once', () async {
-      final reviewed = _value(
-        await repository.review(
-          DemoAppointments.pastManicureId,
-          rating: 4,
-          praises: const [ReviewPraise.result],
-          text: 'Gostei muito.',
-        ),
+  group('reviews (spec 007)', () {
+    test('the rated visits come with their review', () async {
+      final lashes = _value(
+        await repository.get(DemoAppointments.pastLashesId),
       );
-
-      expect(reviewed.rating, 4);
-      expect(reviewed.canReview, isFalse);
-      expect(
-        _failure(
-          await repository.review(DemoAppointments.pastManicureId, rating: 5),
-        ),
-        _invalidStatus,
-      );
+      expect(lashes.review!.status, MyReviewStatus.published);
+      expect(lashes.review!.rating, 5);
+      expect(lashes.canReview, isFalse);
+      expect(lashes.reviewDeadline, isNotNull);
     });
 
-    test('is refused for a visit that did not happen', () async {
-      expect(
-        _failure(
-          await repository.review(DemoAppointments.blowDryId, rating: 5),
-        ),
-        _invalidStatus,
+    test('a review kept or deleted shows on the visit', () async {
+      final changes = <void>[];
+      final subscription = repository.watchChanges().listen(changes.add);
+      final summary = MyReviewSummary(
+        id: 'r1',
+        status: MyReviewStatus.published,
+        rating: 4,
+        publishedAt: november(11, 10),
       );
+      repository.applyReview(DemoAppointments.pastManicureId, review: summary);
+      var manicure = _value(
+        await repository.get(DemoAppointments.pastManicureId),
+      );
+      expect(manicure.rating, 4);
+      expect(manicure.review, summary);
+      expect(manicure.canReview, isFalse);
+
+      repository.applyReview(DemoAppointments.pastManicureId, review: null);
+      manicure = _value(await repository.get(DemoAppointments.pastManicureId));
+      expect(manicure.rating, isNull);
+      expect(manicure.canReview, isTrue);
+      await pumpEventQueue();
+      expect(changes, hasLength(2));
+      await subscription.cancel();
     });
 
-    test('takes from 1 to 5 stars', () async {
-      for (final rating in [0, 6]) {
-        expect(
-          _failure(
-            await repository.review(
-              DemoAppointments.pastManicureId,
-              rating: rating,
-            ),
-          ),
-          const ValidationFailure(
-            field: 'rating',
-            reason: ValidationReason.invalidFormat,
-          ),
-        );
-      }
+    test('a review off the profile shows no rating', () async {
+      repository.applyReview(
+        DemoAppointments.pastManicureId,
+        review: MyReviewSummary(
+          id: 'r1',
+          status: MyReviewStatus.takenDown,
+          rating: 2,
+          publishedAt: november(11, 10),
+          takenDownReason: 'Dado pessoal no texto.',
+        ),
+      );
+      final manicure = _value(
+        await repository.get(DemoAppointments.pastManicureId),
+      );
+      expect(manicure.rating, isNull);
+      expect(manicure.canReview, isFalse);
+    });
+
+    test('an unknown visit changes nothing', () {
+      repository.applyReview('nope', review: null);
     });
   });
 

@@ -1192,12 +1192,6 @@ abstract class AppLocalizations {
   /// **'Avaliar'**
   String get appointmentReview;
 
-  /// CLI-40, Anteriores, antes da estrela e da nota.
-  ///
-  /// In pt, this message translates to:
-  /// **'Você avaliou'**
-  String get appointmentReviewed;
-
   /// CLI-40, a nota dada, para o leitor de tela.
   ///
   /// In pt, this message translates to:

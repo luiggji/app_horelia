@@ -12,7 +12,7 @@ abstract final class AppointmentConflicts {
   static const String cancelNoticePassed = 'cancel_notice_passed';
 
   /// The appointment is not in a status that allows the action, such as
-  /// rating a visit that did not happen.
+  /// cancelling a visit that already happened.
   static const String invalidStatus = 'invalid_appointment_status';
 
   /// The notice is over and she already moved the appointment once after
@@ -26,10 +26,6 @@ abstract final class AppointmentConflicts {
   /// Presence was asked for before the place opened the request (24 h
   /// before the start).
   static const String attendanceNotOpen = 'attendance_not_open';
-
-  /// Reviews arrive with their own spec; until then "Avaliar" says "Em
-  /// breve" (spec 005, research R21).
-  static const String reviewsUnavailable = 'reviews_unavailable';
 
   /// The appointment does not exist or is not hers, as some functions say
   /// it with a rule code instead of `P0002`.
@@ -95,15 +91,6 @@ abstract interface class AppointmentsRepository {
     String id,
     ZonedDateTime start, {
     bool acceptLate = false,
-  });
-
-  /// Rates a visit that happened, once. The rating is of the place.
-  Future<Result<Appointment>> review(
-    String id, {
-    required int rating,
-    List<ReviewPraise> praises = const [],
-    String? text,
-    List<String> photoRefs = const [],
   });
 
   /// Changes when she is reminded.

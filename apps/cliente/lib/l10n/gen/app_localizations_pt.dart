@@ -726,9 +726,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appointmentReview => 'Avaliar';
 
   @override
-  String get appointmentReviewed => 'Você avaliou';
-
-  @override
   String appointmentReviewedLabel(int rating) {
     String _temp0 = intl.Intl.pluralLogic(
       rating,

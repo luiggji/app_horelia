@@ -101,6 +101,11 @@ abstract class AppointmentDto with _$AppointmentDto {
     required bool lateRescheduleAvailable,
     String? note,
     int? rating,
+
+    /// Spec 007: decided by the database (rule 17).
+    @Default(false) bool canReview,
+    DateTime? reviewDeadline,
+    AppointmentReviewDto? review,
   }) = _AppointmentDto;
 
   factory AppointmentDto.read(Object? answer) {
@@ -135,8 +140,42 @@ abstract class AppointmentDto with _$AppointmentDto {
       ),
       note: JsonFields.optionalText(json, 'note'),
       rating: JsonFields.optionalInteger(json, 'rating'),
+      canReview: JsonFields.flag(json, 'can_review', fallback: false),
+      reviewDeadline: JsonFields.optionalInstant(json, 'review_deadline'),
+      review: json['review'] == null
+          ? null
+          : AppointmentReviewDto.read(JsonFields.object(json['review'])),
     );
   }
+}
+
+/// Her review of an appointment, as `appointment_json` sends it (spec 007,
+/// contracts/rpc-cliente.md, "Cartões de Anteriores").
+@freezed
+abstract class AppointmentReviewDto with _$AppointmentReviewDto {
+  const factory AppointmentReviewDto({
+    required String id,
+
+    /// `published`, `replaced`, `cancelled_no_show` or `taken_down`.
+    required String status,
+    required int rating,
+    required DateTime publishedAt,
+    String? takenDownReason,
+    DateTime? replacedByPublishedAt,
+  }) = _AppointmentReviewDto;
+
+  factory AppointmentReviewDto.read(Map<String, Object?> json) =>
+      AppointmentReviewDto(
+        id: JsonFields.text(json, 'id'),
+        status: JsonFields.text(json, 'status'),
+        rating: JsonFields.integer(json, 'rating'),
+        publishedAt: JsonFields.instant(json, 'published_at'),
+        takenDownReason: JsonFields.optionalText(json, 'taken_down_reason'),
+        replacedByPublishedAt: JsonFields.optionalInstant(
+          json,
+          'replaced_by_published_at',
+        ),
+      );
 }
 
 /// A day she is on the waitlist for.

@@ -188,14 +188,20 @@ void main() {
         AppointmentsState.success(
           tab: AppointmentsTab.past,
           past: [
-            past.first.copyWith(status: AppointmentStatus.awaitingClose),
+            // None of them can be reviewed, as the database says.
+            past.first.copyWith(
+              status: AppointmentStatus.awaitingClose,
+              canReview: false,
+            ),
             past.first.copyWith(
               id: 'no-show',
               status: AppointmentStatus.noShow,
+              canReview: false,
             ),
             past.first.copyWith(
               id: 'by-place',
               status: AppointmentStatus.cancelledByEstablishment,
+              canReview: false,
             ),
           ],
         ),

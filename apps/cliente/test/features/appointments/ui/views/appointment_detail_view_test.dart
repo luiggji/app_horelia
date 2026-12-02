@@ -11,6 +11,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointment_detail_view.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -103,6 +104,29 @@ void main() {
 
       verify(() => viewModel.load()).called(2);
     });
+  });
+
+  testWidgets('a past visit shows her review (spec 007)', (tester) async {
+    showAppointment(
+      rated.copyWith(
+        review: rated.review!.copyWith(
+          status: MyReviewStatus.takenDown,
+          takenDownReason: 'Tinha o telefone de outra pessoa.',
+        ),
+        rating: null,
+      ),
+    );
+    await open(tester);
+
+    expect(
+      find.text(l10n.reviewTakenDown('Tinha o telefone de outra pessoa.')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.appointmentReview), findsNothing);
+
+    showAppointment(rated);
+    await open(tester);
+    expect(find.bySemanticsLabel(l10n.appointmentReviewedLabel(5)), findsOne);
   });
 
   testWidgets('shows the ticket: place, day, time, route and total', (

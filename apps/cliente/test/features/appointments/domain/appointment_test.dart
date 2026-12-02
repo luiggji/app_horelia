@@ -3,6 +3,7 @@ import 'package:horelia_cliente/features/appointments/domain/entities/appointmen
 import 'package:horelia_cliente/features/appointments/domain/entities/day_availability.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/upcoming_appointments.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_item.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/my_review.dart';
 
 import '../../../helpers/flow_e_fixtures.dart';
 
@@ -67,11 +68,14 @@ void main() {
       );
     });
 
-    test('can be reviewed once, after the visit', () {
+    test('can be reviewed only when the back end says so (rule 17)', () {
       expect(done.canReview, isTrue);
       expect(rated.canReview, isFalse);
+      expect(rated.review!.status, MyReviewStatus.published);
+      // Not decided here: a visit with no word from the back end cannot.
       expect(friday.canReview, isFalse);
       expect(cancelled.canReview, isFalse);
+      expect(done.copyWith(canReview: false).canReview, isFalse);
     });
 
     test('is within the notice until the deadline of the place', () {
