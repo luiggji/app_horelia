@@ -4,9 +4,10 @@ import 'package:horelia_negocios/features/reviews/data/repositories/supabase_sal
 import 'package:horelia_negocios/features/reviews/data/services/demo_salon_reviews_service.dart';
 import 'package:horelia_negocios/features/reviews/data/services/salon_reviews_service.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
+import 'package:horelia_negocios/features/reviews/domain/use_cases/load_salon_context.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/reply_view_model.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/report_view_model.dart';
-import 'package:horelia_negocios/features/reviews/ui/view_models/salon_identity_view_model.dart';
+import 'package:horelia_negocios/features/reviews/ui/view_models/salon_context_view_model.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/salon_reviews_view_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -29,9 +30,17 @@ void registerReviewsFeature(GetIt getIt, {SupabaseClient? supabase}) {
       (establishmentId, _) =>
           SalonReviewsViewModel(getIt(), establishmentId: establishmentId),
     )
-    ..registerFactoryParam<SalonIdentityViewModel, String, void>(
+    ..registerFactory<LoadSalonContext>(
+      () => LoadSalonContext(
+        establishments: getIt(),
+        reviews: getIt(),
+        agenda: getIt(),
+        clock: getIt<Clock>(),
+      ),
+    )
+    ..registerFactoryParam<SalonContextViewModel, String, void>(
       (establishmentId, _) =>
-          SalonIdentityViewModel(getIt(), establishmentId: establishmentId),
+          SalonContextViewModel(getIt(), establishmentId: establishmentId),
     )
     ..registerFactoryParam<ReplyViewModel, ReplyArgs, void>(
       (args, _) => ReplyViewModel(

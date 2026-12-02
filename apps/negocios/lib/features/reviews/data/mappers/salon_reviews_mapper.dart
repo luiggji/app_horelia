@@ -1,6 +1,8 @@
+import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/access/data/mappers/establishments_mapper.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/reviews/data/models/salon_reviews_dto.dart';
+import 'package:horelia_negocios/features/reviews/domain/entities/place_review_stats.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_review.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_reviews_page.dart';
 
@@ -23,6 +25,24 @@ abstract final class SalonReviewsMapper {
     ],
     nextCursor: dto.nextCursor,
   );
+
+  /// The public numbers; counts of another size than five and unknown
+  /// highlights or zones are left out.
+  static PlaceReviewStats stats(PlaceReviewStatsDto dto) {
+    final counts = dto.starCounts;
+    final zone = dto.timezone == null
+        ? null
+        : EstablishmentTimeZone.parse(dto.timezone!).valueOrNull;
+    return PlaceReviewStats(
+      starCounts: counts != null && counts.length == 5 ? counts : null,
+      topHighlights: [
+        for (final (code, count) in dto.topHighlights)
+          if (highlightOf(code) case final ReviewHighlight highlight)
+            HighlightCount(highlight: highlight, count: count),
+      ],
+      zone: zone,
+    );
+  }
 
   /// The review, or null when a field the screen needs is missing or has a
   /// value this version does not know (a status the salon never sees).

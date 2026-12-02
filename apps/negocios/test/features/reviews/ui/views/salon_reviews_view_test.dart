@@ -84,6 +84,8 @@ void main() {
     await setUpApp();
     repository = _MockRepository();
     when(() => repository.photo(any())).thenReturn(null);
+    when(() => repository.publicStats(any()))
+        .thenAnswer((_) async => const Failure(NotFoundFailure()));
     when(
       () => repository.list(
         any(),
@@ -151,7 +153,7 @@ void main() {
       useScreen(tester, wideScreen);
       await tester.pumpApp(owner);
       await tester.settle();
-      await tester.tap(find.textContaining('Sem resposta 3'));
+      await tester.tap(find.bySemanticsLabel('Sem resposta, 3'));
       await tester.settle();
       expect(find.text('Tudo respondido'), findsOneWidget);
       await tester.tap(find.text('Ver todas'));
@@ -202,7 +204,8 @@ void main() {
       await tester.settle();
       expect(find.text('Nota do salão'), findsOneWidget);
       expect(find.text('4,6'), findsOneWidget);
-      expect(find.text('Sem resposta'), findsNWidgets(3));
+      // Three marks on the cards and the filter itself.
+      expect(find.text('Sem resposta'), findsNWidgets(4));
       expect(find.text('Análise pedida'), findsOneWidget);
       expect(find.text('Análise: mantida'), findsOneWidget);
       expect(find.text('Tirada do ar'), findsOneWidget);
@@ -338,7 +341,7 @@ void main() {
         findsNothing,
         reason: 'the card leaves "Sem resposta"',
       );
-      expect(find.textContaining('Sem resposta 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Sem resposta, 2'), findsOneWidget);
     });
 
     testWidgets('a failure keeps the text to try again', (tester) async {

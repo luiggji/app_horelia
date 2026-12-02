@@ -6,31 +6,39 @@ import 'package:horelia_negocios/features/reviews/domain/repositories/salon_revi
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 
 /// How NGW-05 writes the pieces of a review. Days are in the salon's time
-/// zone, never the device's (CLAUDE.md, section 6, rule 7). The review
-/// functions do not bring the zone; every salon of the beta is in São
-/// Paulo time, the zone `horelia_core` gives to every launch city.
-final EstablishmentTimeZone reviewsZone = EstablishmentTimeZone.saoPaulo;
+/// zone, never the device's (CLAUDE.md, section 6, rule 7).
 
-/// "26 de nov.".
-String reviewDate(AppLocalizations l10n, DateTime instant) {
-  final date = SalonDate.of(instant, reviewsZone);
+/// "26 de nov." for [instant] in [zone].
+String reviewDate(
+  AppLocalizations l10n,
+  DateTime instant,
+  EstablishmentTimeZone zone,
+) {
+  final date = SalonDate.of(instant, zone);
   return l10n.reviewsDate(date.day, l10n.monthShort('m${date.month}'));
 }
 
 /// "26 de nov. · Coloração".
-String reviewMeta(AppLocalizations l10n, SalonReview review) {
-  final date = reviewDate(l10n, review.publishedAt);
+String reviewMeta(
+  AppLocalizations l10n,
+  SalonReview review,
+  EstablishmentTimeZone zone,
+) {
+  final date = reviewDate(l10n, review.publishedAt, zone);
   if (review.serviceNames.isEmpty) return date;
   return l10n.reviewsMeta(date, review.serviceNames.join(', '));
 }
 
 /// "26 de nov. · Coloração · 3 estrelas", on top of the sheets.
-String reviewMetaWithStars(AppLocalizations l10n, SalonReview review) =>
-    l10n.reviewsMetaStars(
-      reviewDate(l10n, review.publishedAt),
-      review.serviceNames.join(', '),
-      l10n.reviewsStars(review.rating),
-    );
+String reviewMetaWithStars(
+  AppLocalizations l10n,
+  SalonReview review,
+  EstablishmentTimeZone zone,
+) => l10n.reviewsMetaStars(
+  reviewDate(l10n, review.publishedAt, zone),
+  review.serviceNames.join(', '),
+  l10n.reviewsStars(review.rating),
+);
 
 /// "Patrícia", for "A Patrícia recebe um aviso".
 String firstNameOf(String author) {

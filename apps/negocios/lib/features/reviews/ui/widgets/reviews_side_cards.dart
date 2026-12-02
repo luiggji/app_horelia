@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:horelia_negocios/features/reviews/domain/entities/place_review_stats.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_reviews_page.dart';
+import 'package:horelia_negocios/features/reviews/ui/review_texts.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
 String _average(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
 
-/// "Nota do salão" (NGW-05): the average, the stars and the count; below
-/// the threshold, the count and "As clientes veem a nota a partir de 3
-/// avaliações".
+/// "Nota do salão" (NGW-05): the average, the stars and the count, the bar
+/// of each number of stars and "As clientes destacam" from the public read
+/// of the place; below the threshold, the count and "As clientes veem a
+/// nota a partir de 3 avaliações".
 class SalonRatingCard extends StatelessWidget {
-  const SalonRatingCard({required this.summary, super.key});
+  const SalonRatingCard({required this.summary, this.stats, super.key});
 
   final SalonReviewsSummary summary;
+
+  /// The public numbers; without them, no bars and no highlights.
+  final PlaceReviewStats? stats;
 
   @override
   Widget build(BuildContext context) {
@@ -19,60 +25,149 @@ class SalonRatingCard extends StatelessWidget {
     final colors = HoreliaColors.of(context);
     final count = l10n.reviewsCount(summary.count);
     final average = summary.average;
+    if (summary.belowThreshold || average == null) {
+      return _SideCard(
+        title: l10n.reviewsSummaryTitle,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: HoreliaSpacing.s2,
+          children: [
+            Text(
+              count,
+              style: HoreliaTextStyles.body.copyWith(
+                color: colors.ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              l10n.reviewsThreshold(summary.publicThreshold),
+              style: HoreliaTextStyles.body.copyWith(color: colors.muted),
+            ),
+          ],
+        ),
+      );
+    }
+    final shares = stats?.shares;
+    final highlights = stats?.topHighlights ?? const <HighlightCount>[];
+    final head = Semantics(
+      label: l10n.reviewsAverageSemantic(_average(average), count),
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: HoreliaSpacing.s4,
+        children: [
+          Text(
+            _average(average),
+            style: HoreliaTextStyles.displayLg.copyWith(color: colors.plum),
+          ),
+          HStars(
+            rating: average.round(),
+            semanticLabel: '',
+            size: HoreliaSizes.iconSm,
+          ),
+          Text(
+            count,
+            style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
+          ),
+        ],
+      ),
+    );
     return _SideCard(
       title: l10n.reviewsSummaryTitle,
-      child: summary.belowThreshold || average == null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: HoreliaSpacing.s2,
-              children: [
-                Text(
-                  count,
-                  style: HoreliaTextStyles.body.copyWith(
-                    color: colors.ink,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  l10n.reviewsThreshold(summary.publicThreshold),
-                  style: HoreliaTextStyles.body.copyWith(color: colors.muted),
-                ),
-              ],
-            )
-          : Semantics(
-              label: l10n.reviewsAverageSemantic(_average(average), count),
-              excludeSemantics: true,
-              child: Row(
-                spacing: HoreliaSpacing.s16,
-                children: [
-                  Text(
-                    _average(average),
-                    style: HoreliaTextStyles.displayLg.copyWith(
-                      color: colors.plum,
-                    ),
-                  ),
-                  Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            spacing: HoreliaSpacing.s20,
+            children: [
+              head,
+              if (shares != null)
+                Expanded(
+                  child: ExcludeSemantics(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: HoreliaSpacing.s4,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: HoreliaSpacing.s6,
                       children: [
-                        HStars(
-                          rating: average.round(),
-                          semanticLabel: '',
-                          size: HoreliaSizes.iconSm,
-                        ),
-                        Text(
-                          count,
-                          style: HoreliaTextStyles.caption.copyWith(
-                            color: colors.muted,
-                          ),
-                        ),
+                        for (final (index, share) in shares.indexed)
+                          _StarBar(stars: 5 - index, share: share),
                       ],
                     ),
                   ),
+                ),
+            ],
+          ),
+          if (highlights.isNotEmpty) ...[
+            const SizedBox(height: HoreliaSpacing.s16),
+            Divider(height: HoreliaSizes.strokeHairline, color: colors.line),
+            const SizedBox(height: HoreliaSpacing.s14),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${l10n.reviewsTopHighlights} ',
+                    style: TextStyle(
+                      color: colors.plum,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  TextSpan(
+                    text: [
+                      for (final item in highlights)
+                        l10n.reviewsHighlightCount(
+                          highlightLabel(l10n, item.highlight),
+                          item.count,
+                        ),
+                    ].join(' · '),
+                  ),
                 ],
               ),
+              style: HoreliaTextStyles.body.copyWith(color: colors.ink),
             ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One bar of the stars: the number, then the share in raspberry over the
+/// line color.
+class _StarBar extends StatelessWidget {
+  const _StarBar({required this.stars, required this.share});
+
+  final int stars;
+  final double share;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return Row(
+      spacing: HoreliaSpacing.s10,
+      children: [
+        Text(
+          '$stars',
+          style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
+        ),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: HoreliaRadii.pillRadius,
+            child: Container(
+              height: HoreliaSpacing.s6,
+              color: colors.line,
+              alignment: AlignmentDirectional.centerStart,
+              child: share <= 0
+                  ? null
+                  : FractionallySizedBox(
+                      widthFactor: share.clamp(0, 1).toDouble(),
+                      child: ColoredBox(
+                        color: colors.raspberry,
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -91,9 +91,14 @@ class ReviewDialogFrame extends StatelessWidget {
 /// server has it after the reply left, or [ReviewsStale] when it closes
 /// after a refusal that means the list is no longer true.
 class DeleteReplyDialog extends StatelessWidget {
-  const DeleteReplyDialog({required this.review, super.key});
+  const DeleteReplyDialog({
+    required this.review,
+    required this.zone,
+    super.key,
+  });
 
   final SalonReview review;
+  final EstablishmentTimeZone zone;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +127,7 @@ class DeleteReplyDialog extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ReviewSummaryBox(review: review),
+                ReviewSummaryBox(review: review, zone: zone),
                 const SizedBox(height: HoreliaSpacing.s16),
                 Text(
                   l10n.reviewsDeleteMessage,
@@ -181,9 +186,10 @@ final class ReviewsStale extends ReportOutcome {
 /// "Pedir análise" (`V2-NGW-05-Pedir-analise`): the six reasons, the note
 /// required for "Outro motivo", "Enviar pedido" with rule 13.
 class ReportDialog extends StatefulWidget {
-  const ReportDialog({required this.review, super.key});
+  const ReportDialog({required this.review, required this.zone, super.key});
 
   final SalonReview review;
+  final EstablishmentTimeZone zone;
 
   @override
   State<ReportDialog> createState() => _ReportDialogState();
@@ -243,7 +249,7 @@ class _ReportDialogState extends State<ReportDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ReviewSummaryBox(review: widget.review),
+                ReviewSummaryBox(review: widget.review, zone: widget.zone),
                 const SizedBox(height: HoreliaSpacing.s20),
                 Text(
                   l10n.reviewsReportReasonLabel,

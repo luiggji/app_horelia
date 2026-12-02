@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_review.dart';
 import 'package:horelia_negocios/features/reviews/ui/review_texts.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/reply_state.dart';
@@ -32,11 +33,13 @@ class HoldWhileBusy extends StatelessWidget {
 class ReviewSummaryBox extends StatelessWidget {
   const ReviewSummaryBox({
     required this.review,
+    required this.zone,
     this.withBody = false,
     super.key,
   });
 
   final SalonReview review;
+  final EstablishmentTimeZone zone;
   final bool withBody;
 
   @override
@@ -71,8 +74,8 @@ class ReviewSummaryBox extends StatelessWidget {
                     ),
                     Text(
                       withBody
-                          ? reviewMeta(l10n, review)
-                          : reviewMetaWithStars(l10n, review),
+                          ? reviewMeta(l10n, review, zone)
+                          : reviewMetaWithStars(l10n, review, zone),
                       style: HoreliaTextStyles.caption.copyWith(
                         color: colors.muted,
                       ),
@@ -105,6 +108,7 @@ class ReviewSummaryBox extends StatelessWidget {
 class ReplyPanel extends StatefulWidget {
   const ReplyPanel({
     required this.review,
+    required this.zone,
     required this.wide,
     required this.onClose,
     required this.onDone,
@@ -112,6 +116,7 @@ class ReplyPanel extends StatefulWidget {
   });
 
   final SalonReview review;
+  final EstablishmentTimeZone zone;
   final bool wide;
   final VoidCallback onClose;
 
@@ -183,7 +188,11 @@ class _ReplyPanelState extends State<ReplyPanel> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ReviewSummaryBox(review: widget.review, withBody: widget.wide),
+                ReviewSummaryBox(
+                  review: widget.review,
+                  zone: widget.zone,
+                  withBody: widget.wide,
+                ),
                 if (failure != null) ...[
                   const SizedBox(height: HoreliaSpacing.s16),
                   HAlert(

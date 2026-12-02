@@ -300,4 +300,25 @@ void main() {
     expect(refusal['code'], 'P0001');
     expect(refusal['message'], SalonReviewCodes.reviewNotPublished);
   });
+
+  for (final name in [
+    'get_public_place_reviews',
+    'get_public_place_reviews.few',
+    'get_public_place_reviews.empty',
+  ]) {
+    test('$name gives the salon its public numbers and zone', () {
+      final json = JsonReader.map(_fixture(name));
+      _expectKeys(json, ['summary', 'timezone'], name);
+      _expectKeys(JsonReader.map(json['summary']), [
+        'star_counts',
+        'top_highlights',
+      ], 'summary');
+      final stats = SalonReviewsMapper.stats(
+        PlaceReviewStatsDto.fromJson(json),
+      );
+      expect(stats.zone, isNotNull, reason: 'unknown zone ${json['timezone']}');
+      final stars = JsonReader.map(json['summary'])['star_counts'];
+      if (stars != null) expect(stats.starCounts, stars);
+    });
+  }
 }

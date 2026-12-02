@@ -3,22 +3,17 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
-import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
-import 'package:horelia_negocios/features/access/domain/repositories/establishments_repository.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_review.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/reply_state.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/reply_view_model.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/report_state.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/report_view_model.dart';
-import 'package:horelia_negocios/features/reviews/ui/view_models/salon_identity_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/review_fixtures.dart';
 
 class _MockRepository extends Mock implements SalonReviewsRepository;
-
-class _MockEstablishments extends Mock implements EstablishmentsRepository;
 
 void main() {
   late _MockRepository repository;
@@ -289,41 +284,6 @@ void main() {
         ).called(1);
         await viewModel.close();
       },
-    );
-  });
-
-  group('SalonIdentityViewModel', () {
-    late _MockEstablishments establishments;
-    const salon = MyEstablishment(
-      id: 'e1',
-      name: 'Studio Bela Flor',
-      status: EstablishmentStatus.approved,
-      role: MembershipRole.owner,
-      accentColor: 0xFF5B7F68,
-    );
-
-    setUp(() => establishments = _MockEstablishments());
-
-    blocTest<SalonIdentityViewModel, MyEstablishment?>(
-      'finds the salon among hers',
-      setUp: () => when(establishments.list).thenAnswer(
-        (_) async => const Success(MyEstablishments(establishments: [salon])),
-      ),
-      build: () =>
-          SalonIdentityViewModel(establishments, establishmentId: 'e1'),
-      act: (viewModel) => viewModel.load(),
-      expect: () => [salon],
-    );
-
-    blocTest<SalonIdentityViewModel, MyEstablishment?>(
-      'a failure leaves the neutral salon',
-      setUp: () =>
-          when(establishments.list)
-              .thenAnswer((_) async => const Failure(NetworkFailure())),
-      build: () =>
-          SalonIdentityViewModel(establishments, establishmentId: 'e1'),
-      act: (viewModel) => viewModel.load(),
-      expect: () => <MyEstablishment?>[],
     );
   });
 }

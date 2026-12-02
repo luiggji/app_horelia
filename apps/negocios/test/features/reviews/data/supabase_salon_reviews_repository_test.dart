@@ -157,6 +157,20 @@ void main() {
     });
   });
 
+  test('publicStats reads the summary of the public read', () async {
+    when(() => service.getPublicPlaceReviews('e1'))
+        .thenAnswer((_) async => _fixture('get_public_place_reviews'));
+    final result = await repository.publicStats('e1');
+    expect(result.valueOrNull?.starCounts, [3, 2, 0, 0, 0]);
+  });
+
+  test('a salon without a public place reads as not found', () async {
+    when(() => service.getPublicPlaceReviews(any()))
+        .thenThrow(_refusal('not_found', 'P0002'));
+    final result = await repository.publicStats('e1');
+    expect(result.failureOrNull, isA<NotFoundFailure>());
+  });
+
   test('photo comes from the service', () {
     final request = ReviewPhotoRequest(
       url: Uri.parse('https://x/a.jpg'),

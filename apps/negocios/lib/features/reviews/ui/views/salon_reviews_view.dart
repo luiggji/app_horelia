@@ -2,18 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_toolbar.dart';
+import 'package:horelia_negocios/features/reviews/domain/entities/place_review_stats.dart';
+import 'package:horelia_negocios/features/reviews/domain/entities/salon_context.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_review.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_reviews_page.dart';
 import 'package:horelia_negocios/features/reviews/ui/review_texts.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/reply_state.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/reply_view_model.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/report_view_model.dart';
-import 'package:horelia_negocios/features/reviews/ui/view_models/salon_identity_view_model.dart';
+import 'package:horelia_negocios/features/reviews/ui/view_models/salon_context_view_model.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/salon_reviews_state.dart';
 import 'package:horelia_negocios/features/reviews/ui/view_models/salon_reviews_view_model.dart';
 import 'package:horelia_negocios/features/reviews/ui/widgets/reply_panel.dart';
@@ -46,7 +49,7 @@ class SalonReviewsView extends StatelessWidget {
       ),
       BlocProvider(
         create: (_) {
-          final viewModel = getIt<SalonIdentityViewModel>(
+          final viewModel = getIt<SalonContextViewModel>(
             param1: establishmentId,
           );
           unawaited(viewModel.load());
@@ -85,6 +88,10 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
   }
 
   SalonReviewsViewModel get _list => context.read<SalonReviewsViewModel>();
+
+  /// The salon's zone, or São Paulo time until it is known.
+  EstablishmentTimeZone get _zone =>
+      context.read<SalonContextViewModel>().state?.zone ?? fallbackSalonZone;
 
   /// Publishing a reply: the list, its filter and its buttons wait (rule
   /// 13).
@@ -126,6 +133,7 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
         value: viewModel,
         child: ReplyPanel(
           review: review,
+          zone: _zone,
           wide: false,
           onClose: () => Navigator.of(sheetContext).pop(),
           onDone: (saved) => Navigator.of(sheetContext).pop(saved),
@@ -183,7 +191,7 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
       barrierColor: HoreliaColors.of(context).scrim,
       builder: (_) => BlocProvider.value(
         value: viewModel,
-        child: DeleteReplyDialog(review: review),
+        child: DeleteReplyDialog(review: review, zone: _zone),
       ),
     );
     await viewModel.close();
@@ -210,7 +218,7 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
       barrierColor: HoreliaColors.of(context).scrim,
       builder: (_) => BlocProvider.value(
         value: viewModel,
-        child: ReportDialog(review: review),
+        child: ReportDialog(review: review, zone: _zone),
       ),
     );
     await viewModel.close();
@@ -248,7 +256,9 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
     final wide = HAgendaScale.isWide(context);
     final colors = HoreliaColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final salon = context.watch<SalonIdentityViewModel>().state;
+    final salonContext = context.watch<SalonContextViewModel>().state;
+    final salon = salonContext?.salon;
+    final zone = salonContext?.zone ?? fallbackSalonZone;
     return BlocConsumer<SalonReviewsViewModel, SalonReviewsState>(
       listener: (context, state) {
         if (state
@@ -282,6 +292,8 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
                 state: state,
                 summary: summary,
                 salon: salon,
+                zone: zone,
+                stats: salonContext?.stats,
                 showSide: !showPanel,
                 selectedId: showPanel ? replying.id : null,
                 locked: _locked,
@@ -291,6 +303,7 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
                 state: state,
                 summary: summary,
                 salon: salon,
+                zone: zone,
                 locked: _locked,
                 actionsFor: _actionsFor,
               );
@@ -316,6 +329,7 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
                           child: ReplyPanel(
                             key: ValueKey('reply-${replying.id}'),
                             review: replying,
+                            zone: zone,
                             wide: true,
                             onClose: _closePanel,
                             onDone: _replied,
@@ -390,13 +404,24 @@ class _Filter extends StatelessWidget {
         ),
       );
     }
+    HSegment<ReviewFilter> segment(ReviewFilter value, String text, int? n) =>
+        HSegment(
+          value: value,
+          label: text,
+          count: n,
+          countLabel: n == null ? null : l10n.reviewsFilterCountLabel(text, n),
+        );
     return HSegmentedControl<ReviewFilter>(
       semanticLabel: l10n.reviewsFilterLabel,
       value: filter,
       onChanged: choose,
       segments: [
-        HSegment(value: ReviewFilter.all, label: all),
-        HSegment(value: ReviewFilter.unanswered, label: unanswered),
+        segment(ReviewFilter.all, l10n.reviewsFilterAll, summary?.count),
+        segment(
+          ReviewFilter.unanswered,
+          l10n.reviewsFilterUnanswered,
+          summary?.unanswered,
+        ),
       ],
     );
   }
@@ -408,6 +433,7 @@ class _ReviewsList extends StatelessWidget {
   const _ReviewsList({
     required this.state,
     required this.salon,
+    required this.zone,
     required this.selectedId,
     required this.actionsFor,
     required this.locked,
@@ -417,6 +443,7 @@ class _ReviewsList extends StatelessWidget {
 
   final SalonReviewsState state;
   final MyEstablishment? salon;
+  final EstablishmentTimeZone zone;
   final String? selectedId;
   final _ActionsFor actionsFor;
   final bool locked;
@@ -452,6 +479,7 @@ class _ReviewsList extends StatelessWidget {
               SalonReviewCard(
                 key: ValueKey(review.id),
                 review: review,
+                zone: zone,
                 photo: viewModel.photo,
                 salonName: salon?.name,
                 accent: accent == null ? null : Color(accent),
@@ -502,6 +530,8 @@ class _WideReviews extends StatelessWidget {
     required this.state,
     required this.summary,
     required this.salon,
+    required this.zone,
+    required this.stats,
     required this.showSide,
     required this.selectedId,
     required this.locked,
@@ -511,6 +541,8 @@ class _WideReviews extends StatelessWidget {
   final SalonReviewsState state;
   final SalonReviewsSummary? summary;
   final MyEstablishment? salon;
+  final EstablishmentTimeZone zone;
+  final PlaceReviewStats? stats;
   final bool showSide;
   final String? selectedId;
   final bool locked;
@@ -568,6 +600,7 @@ class _WideReviews extends StatelessWidget {
                   child: _ReviewsList(
                     state: state,
                     salon: salon,
+                    zone: zone,
                     selectedId: selectedId,
                     actionsFor: actionsFor,
                     locked: locked,
@@ -594,7 +627,7 @@ class _WideReviews extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: HoreliaSpacing.s16,
                   children: [
-                    SalonRatingCard(summary: summary!),
+                    SalonRatingCard(summary: summary!, stats: stats),
                     const ReviewsHowItWorksCard(),
                   ],
                 ),
@@ -612,6 +645,7 @@ class _PhoneReviews extends StatelessWidget {
     required this.state,
     required this.summary,
     required this.salon,
+    required this.zone,
     required this.locked,
     required this.actionsFor,
   });
@@ -619,6 +653,7 @@ class _PhoneReviews extends StatelessWidget {
   final SalonReviewsState state;
   final SalonReviewsSummary? summary;
   final MyEstablishment? salon;
+  final EstablishmentTimeZone zone;
   final bool locked;
   final _ActionsFor actionsFor;
 
@@ -632,6 +667,7 @@ class _PhoneReviews extends StatelessWidget {
     return _ReviewsList(
       state: state,
       salon: salon,
+      zone: zone,
       selectedId: null,
       actionsFor: actionsFor,
       locked: locked,

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/reviews/data/mappers/salon_reviews_mapper.dart';
 import 'package:horelia_negocios/features/reviews/data/models/salon_reviews_dto.dart';
+import 'package:horelia_negocios/features/reviews/domain/entities/place_review_stats.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_review.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_reviews_page.dart';
 
@@ -244,5 +245,49 @@ void main() {
       ReviewHighlight.ambience,
     );
     expect(SalonReviewsMapper.highlightOf('service'), ReviewHighlight.service);
+  });
+
+  group('get_public_place_reviews (the public numbers)', () {
+    PlaceReviewStats read(String name) =>
+        SalonReviewsMapper.stats(PlaceReviewStatsDto.fromJson(_fixture(name)));
+
+    test('reads the stars, the highlights and the zone', () {
+      final stats = read('get_public_place_reviews');
+      expect(stats.starCounts, [3, 2, 0, 0, 0]);
+      expect(stats.topHighlights, const [
+        HighlightCount(highlight: ReviewHighlight.punctuality, count: 3),
+        HighlightCount(highlight: ReviewHighlight.result, count: 3),
+        HighlightCount(highlight: ReviewHighlight.service, count: 1),
+      ]);
+      expect(stats.zone?.name, 'America/Sao_Paulo');
+    });
+
+    test('below the threshold there are no numbers, only the zone', () {
+      for (final name in [
+        'get_public_place_reviews.few',
+        'get_public_place_reviews.empty',
+      ]) {
+        final stats = read(name);
+        expect(stats.starCounts, isNull);
+        expect(stats.topHighlights, isEmpty);
+        expect(stats.zone, isNotNull);
+      }
+    });
+
+    test('odd counts, highlights and zones are left out', () {
+      final stats = SalonReviewsMapper.stats(
+        PlaceReviewStatsDto.fromJson({
+          'summary': {
+            'star_counts': [1, 2],
+            'top_highlights': [
+              {'code': 'glitter', 'count': 9},
+              {'count': 2},
+            ],
+          },
+          'timezone': 'Mars/Olympus',
+        }),
+      );
+      expect(stats, const PlaceReviewStats());
+    });
   });
 }

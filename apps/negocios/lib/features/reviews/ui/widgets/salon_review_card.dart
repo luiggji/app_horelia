@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/review_photo_request.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_review.dart';
 import 'package:horelia_negocios/features/reviews/ui/review_texts.dart';
@@ -33,6 +34,7 @@ class SalonReviewCard extends StatelessWidget {
   const SalonReviewCard({
     required this.review,
     required this.photo,
+    required this.zone,
     this.salonName,
     this.accent,
     this.actions = const ReviewCardActions(),
@@ -41,6 +43,9 @@ class SalonReviewCard extends StatelessWidget {
   });
 
   final SalonReview review;
+
+  /// The salon's time zone, for the days.
+  final EstablishmentTimeZone zone;
 
   /// How to load a photo file; null shows the neutral image.
   final ReviewPhotoRequest? Function(String path) photo;
@@ -62,7 +67,7 @@ class SalonReviewCard extends StatelessWidget {
     final takenDown = !review.isPublished;
     final report = review.report;
     final content = <Widget>[
-      _Header(review: review, faded: takenDown),
+      _Header(review: review, faded: takenDown, zone: zone),
       if (review.highlights.isNotEmpty && !takenDown) ...[
         const SizedBox(height: HoreliaSpacing.s12),
         Wrap(
@@ -102,11 +107,11 @@ class SalonReviewCard extends StatelessWidget {
       ],
       if (review.reply case final ReviewReply reply) ...[
         const SizedBox(height: HoreliaSpacing.s12),
-        _Reply(reply: reply, salonName: salonName, accent: accent),
+        _Reply(reply: reply, salonName: salonName, accent: accent, zone: zone),
       ],
       if (takenDown) ...[
         const SizedBox(height: HoreliaSpacing.s12),
-        _TakenDownNotice(review: review),
+        _TakenDownNotice(review: review, zone: zone),
       ] else if (review.hasPhotoTakenDown) ...[
         const SizedBox(height: HoreliaSpacing.s12),
         _PhotoTakenDownNotice(review: review),
@@ -121,13 +126,13 @@ class SalonReviewCard extends StatelessWidget {
                       reasonShort(l10n, report.reason),
                     )
                   : l10n.reviewsReportOpenNoticeDated(
-                      reviewDate(l10n, report.createdAt!),
+                      reviewDate(l10n, report.createdAt!, zone),
                       reasonShort(l10n, report.reason),
                     ),
             ),
           ),
           ReviewReportStatus.dismissed => _Notice(
-            child: _KeptNotice(decidedAt: report.decidedAt),
+            child: _KeptNotice(decidedAt: report.decidedAt, zone: zone),
           ),
           // Upheld: the review or a photo left the air; said above.
           ReviewReportStatus.upheld => const SizedBox.shrink(),
@@ -176,10 +181,15 @@ class _Notice extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.review, required this.faded});
+  const _Header({
+    required this.review,
+    required this.faded,
+    required this.zone,
+  });
 
   final SalonReview review;
   final bool faded;
+  final EstablishmentTimeZone zone;
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +203,7 @@ class _Header extends StatelessWidget {
         if (review.unanswered)
           HTag(label: l10n.reviewsUnansweredTag, tone: HTagTone.warning),
         if (report?.status == ReviewReportStatus.open)
-          HTag(label: l10n.reviewsReportOpenTag),
+          HTag(label: l10n.reviewsReportOpenTag, icon: HoreliaIcons.report),
         if (report?.status == ReviewReportStatus.dismissed)
           HTag(label: l10n.reviewsReportDismissedTag, tone: HTagTone.neutral),
       ],
@@ -225,7 +235,7 @@ class _Header extends StatelessWidget {
                   children: [name, ...tags],
                 ),
                 Text(
-                  reviewMeta(l10n, review),
+                  reviewMeta(l10n, review, zone),
                   style: HoreliaTextStyles.caption.copyWith(
                     color: colors.muted,
                   ),
@@ -247,9 +257,15 @@ class _Header extends StatelessWidget {
 }
 
 class _Reply extends StatelessWidget {
-  const _Reply({required this.reply, this.salonName, this.accent});
+  const _Reply({
+    required this.reply,
+    required this.zone,
+    this.salonName,
+    this.accent,
+  });
 
   final ReviewReply reply;
+  final EstablishmentTimeZone zone;
   final String? salonName;
   final Color? accent;
 
@@ -260,7 +276,7 @@ class _Reply extends StatelessWidget {
     final title = salonName == null
         ? l10n.reviewsReplyFromSalon
         : l10n.reviewsReplyFrom(salonName!);
-    final date = reviewDate(l10n, reply.updatedAt);
+    final date = reviewDate(l10n, reply.updatedAt, zone);
     final when = reply.edited ? '$date · ${l10n.reviewsReplyEdited}' : date;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -343,9 +359,10 @@ class _Reply extends StatelessWidget {
 }
 
 class _TakenDownNotice extends StatelessWidget {
-  const _TakenDownNotice({required this.review});
+  const _TakenDownNotice({required this.review, required this.zone});
 
   final SalonReview review;
+  final EstablishmentTimeZone zone;
 
   @override
   Widget build(BuildContext context) {
@@ -358,7 +375,7 @@ class _TakenDownNotice extends StatelessWidget {
       tone: HAlertTone.error,
       lead: decidedAt == null
           ? l10n.reviewsTakenDownLead
-          : l10n.reviewsTakenDownLeadDated(reviewDate(l10n, decidedAt)),
+          : l10n.reviewsTakenDownLeadDated(reviewDate(l10n, decidedAt, zone)),
       message: reason == null
           ? l10n.reviewsTakenDownMessagePlain
           : l10n.reviewsTakenDownMessage(_lower(reason)),
@@ -380,7 +397,7 @@ class _PhotoTakenDownNotice extends StatelessWidget {
         : null;
     return HAlert(
       tone: HAlertTone.warning,
-      icon: HoreliaIcons.image,
+      icon: HoreliaIcons.imageRemoved,
       lead: reason == null
           ? l10n.reviewsPhotoTakenDownLeadPlain
           : l10n.reviewsPhotoTakenDownLead,
@@ -397,9 +414,10 @@ String _lower(String text) => text.isEmpty
     : text[0].toLowerCase() + text.substring(1).replaceAll(RegExp(r'\.$'), '');
 
 class _KeptNotice extends StatelessWidget {
-  const _KeptNotice({required this.decidedAt});
+  const _KeptNotice({required this.decidedAt, required this.zone});
 
   final DateTime? decidedAt;
+  final EstablishmentTimeZone zone;
 
   @override
   Widget build(BuildContext context) {
@@ -423,7 +441,7 @@ class _KeptNotice extends StatelessWidget {
           children: [
             ExcludeSemantics(
               child: Icon(
-                HoreliaIcons.privacy,
+                HoreliaIcons.kept,
                 size: HoreliaSizes.iconMd,
                 color: colors.plum,
               ),
@@ -433,7 +451,7 @@ class _KeptNotice extends StatelessWidget {
                 decidedAt == null
                     ? l10n.reviewsReportDismissedNotice
                     : l10n.reviewsReportDismissedNoticeDated(
-                        reviewDate(l10n, decidedAt!),
+                        reviewDate(l10n, decidedAt!, zone),
                       ),
                 style: HoreliaTextStyles.body.copyWith(color: colors.ink),
               ),
@@ -474,21 +492,18 @@ class _Actions extends StatelessWidget {
       if (actions.onEdit != null)
         named(
           l10n.reviewsEditReply,
-          HButton.text(
+          HLink(
             label: l10n.reviewsEditReply,
-            size: HButtonSize.compact,
-            expand: false,
+            icon: HoreliaIcons.edit,
             onPressed: actions.onEdit,
           ),
         ),
       if (actions.onDelete != null)
         named(
           l10n.reviewsDeleteReply,
-          HButton.text(
+          HLink(
             label: l10n.reviewsDeleteReply,
-            size: HButtonSize.compact,
-            expand: false,
-            danger: true,
+            icon: HoreliaIcons.delete,
             onPressed: actions.onDelete,
           ),
         ),
@@ -497,10 +512,9 @@ class _Actions extends StatelessWidget {
         ? null
         : named(
             l10n.reviewsRequestAnalysis,
-            HButton.text(
+            HLink(
               label: l10n.reviewsRequestAnalysis,
-              size: HButtonSize.compact,
-              expand: false,
+              icon: HoreliaIcons.report,
               onPressed: actions.onReport,
             ),
           );
@@ -549,7 +563,7 @@ class ReviewPhotoThumb extends StatelessWidget {
       color: takenDown ? colors.line : colors.babyPink,
       alignment: Alignment.center,
       child: Icon(
-        HoreliaIcons.image,
+        takenDown ? HoreliaIcons.imageRemoved : HoreliaIcons.image,
         size: HoreliaSizes.iconMd,
         color: takenDown ? colors.muted : colors.plum,
       ),

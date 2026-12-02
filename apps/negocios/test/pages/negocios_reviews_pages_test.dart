@@ -65,7 +65,7 @@ void main() {
       wide: true,
       page: () => owner,
       before: (tester) async {
-        await tester.tap(find.textContaining('Sem resposta ').first);
+        await tester.tap(find.text('Sem resposta').first);
       },
     );
     negociosPageGolden('ngw_05_professional_phone', page: () => professional);
@@ -82,6 +82,8 @@ void main() {
         await setUpApp();
         final repository = _MockReviews();
         when(() => repository.photo(any())).thenReturn(null);
+        when(() => repository.publicStats(any()))
+            .thenAnswer((_) async => const Failure(NotFoundFailure()));
         const summary = SalonReviewsSummary(
           count: 0,
           unanswered: 0,
@@ -133,7 +135,7 @@ void main() {
         page: () => owner,
         before: answer == 'unanswered'
             ? (tester) async {
-                await tester.tap(find.textContaining('Sem resposta').first);
+                await tester.tap(find.text('Sem resposta').first);
               }
             : null,
       );

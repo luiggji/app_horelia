@@ -1,4 +1,5 @@
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/features/reviews/domain/entities/place_review_stats.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/review_photo_request.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_review.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/salon_reviews_page.dart';
@@ -31,6 +32,11 @@ abstract interface class SalonReviewsRepository {
     ReviewReportReason reason, {
     String? note,
   });
+
+  /// What the clients see of the salon's rating (the public read of its
+  /// place): the reviews for each number of stars, the highlights and the
+  /// salon's zone. `NotFoundFailure` when the salon has no public place.
+  Future<Result<PlaceReviewStats>> publicStats(String establishmentId);
 
   /// How to load the file [path] of `review-media` with the signed-in
   /// session; null when it cannot be loaded (no session, the
