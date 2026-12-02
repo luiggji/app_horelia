@@ -33,6 +33,10 @@ sealed class ReviewsState with _$ReviewsState {
     required PlaceReviewsPage page,
     required List<PublicReview> reviews,
     @Default(ReviewFilter.all) ReviewFilter filter,
+
+    /// The name of the chosen niche ("Tranças") as it was offered, so its
+    /// chip keeps it when a new answer no longer offers that filter.
+    String? filterName,
     @Default(ReviewsListStatus.ready) ReviewsListStatus status,
 
     /// The first page of the chosen filter could not be read: the list

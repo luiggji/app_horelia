@@ -129,12 +129,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( PlaceReviewsPage page,  List<PublicReview> reviews,  ReviewFilter filter,  ReviewsListStatus status,  AppFailure? listFailure,  AppFailure? moreFailure)?  success,TResult Function()?  empty,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( PlaceReviewsPage page,  List<PublicReview> reviews,  ReviewFilter filter,  String? filterName,  ReviewsListStatus status,  AppFailure? listFailure,  AppFailure? moreFailure)?  success,TResult Function()?  empty,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ReviewsInitial() when initial != null:
 return initial();case ReviewsLoading() when loading != null:
 return loading();case ReviewsSuccess() when success != null:
-return success(_that.page,_that.reviews,_that.filter,_that.status,_that.listFailure,_that.moreFailure);case ReviewsEmpty() when empty != null:
+return success(_that.page,_that.reviews,_that.filter,_that.filterName,_that.status,_that.listFailure,_that.moreFailure);case ReviewsEmpty() when empty != null:
 return empty();case ReviewsFailure() when failure != null:
 return failure(_that.failure);case _:
   return orElse();
@@ -154,12 +154,12 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( PlaceReviewsPage page,  List<PublicReview> reviews,  ReviewFilter filter,  ReviewsListStatus status,  AppFailure? listFailure,  AppFailure? moreFailure)  success,required TResult Function()  empty,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( PlaceReviewsPage page,  List<PublicReview> reviews,  ReviewFilter filter,  String? filterName,  ReviewsListStatus status,  AppFailure? listFailure,  AppFailure? moreFailure)  success,required TResult Function()  empty,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case ReviewsInitial():
 return initial();case ReviewsLoading():
 return loading();case ReviewsSuccess():
-return success(_that.page,_that.reviews,_that.filter,_that.status,_that.listFailure,_that.moreFailure);case ReviewsEmpty():
+return success(_that.page,_that.reviews,_that.filter,_that.filterName,_that.status,_that.listFailure,_that.moreFailure);case ReviewsEmpty():
 return empty();case ReviewsFailure():
 return failure(_that.failure);}
 }
@@ -175,12 +175,12 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( PlaceReviewsPage page,  List<PublicReview> reviews,  ReviewFilter filter,  ReviewsListStatus status,  AppFailure? listFailure,  AppFailure? moreFailure)?  success,TResult? Function()?  empty,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( PlaceReviewsPage page,  List<PublicReview> reviews,  ReviewFilter filter,  String? filterName,  ReviewsListStatus status,  AppFailure? listFailure,  AppFailure? moreFailure)?  success,TResult? Function()?  empty,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case ReviewsInitial() when initial != null:
 return initial();case ReviewsLoading() when loading != null:
 return loading();case ReviewsSuccess() when success != null:
-return success(_that.page,_that.reviews,_that.filter,_that.status,_that.listFailure,_that.moreFailure);case ReviewsEmpty() when empty != null:
+return success(_that.page,_that.reviews,_that.filter,_that.filterName,_that.status,_that.listFailure,_that.moreFailure);case ReviewsEmpty() when empty != null:
 return empty();case ReviewsFailure() when failure != null:
 return failure(_that.failure);case _:
   return null;
@@ -258,7 +258,7 @@ String toString() {
 
 
 class ReviewsSuccess implements ReviewsState {
-  const ReviewsSuccess({required this.page, required  List<PublicReview> reviews, this.filter = ReviewFilter.all, this.status = ReviewsListStatus.ready, this.listFailure, this.moreFailure}): _reviews = reviews;
+  const ReviewsSuccess({required this.page, required  List<PublicReview> reviews, this.filter = ReviewFilter.all, this.filterName, this.status = ReviewsListStatus.ready, this.listFailure, this.moreFailure}): _reviews = reviews;
   
 
  final  PlaceReviewsPage page;
@@ -270,6 +270,9 @@ class ReviewsSuccess implements ReviewsState {
 }
 
 @JsonKey() final  ReviewFilter filter;
+/// The name of the chosen niche ("Tranças") as it was offered, so its
+/// chip keeps it when a new answer no longer offers that filter.
+ final  String? filterName;
 @JsonKey() final  ReviewsListStatus status;
 /// The first page of the chosen filter could not be read: the list
 /// shows the failure with "Tentar de novo" under the filters.
@@ -288,18 +291,18 @@ $ReviewsSuccessCopyWith<ReviewsSuccess> get copyWith => _$ReviewsSuccessCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReviewsSuccess&&(identical(other.page, page) || other.page == page)&&const DeepCollectionEquality().equals(other.reviews, _reviews)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.status, status) || other.status == status)&&(identical(other.listFailure, listFailure) || other.listFailure == listFailure)&&(identical(other.moreFailure, moreFailure) || other.moreFailure == moreFailure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReviewsSuccess&&(identical(other.page, page) || other.page == page)&&const DeepCollectionEquality().equals(other.reviews, _reviews)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.filterName, filterName) || other.filterName == filterName)&&(identical(other.status, status) || other.status == status)&&(identical(other.listFailure, listFailure) || other.listFailure == listFailure)&&(identical(other.moreFailure, moreFailure) || other.moreFailure == moreFailure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,page,const DeepCollectionEquality().hash(_reviews),filter,status,listFailure,moreFailure);
+    return Object.hash(runtimeType,page,const DeepCollectionEquality().hash(_reviews),filter,filterName,status,listFailure,moreFailure);
 }
 
 @override
 String toString() {
-    return 'ReviewsState.success(page: $page, reviews: $reviews, filter: $filter, status: $status, listFailure: $listFailure, moreFailure: $moreFailure)';
+    return 'ReviewsState.success(page: $page, reviews: $reviews, filter: $filter, filterName: $filterName, status: $status, listFailure: $listFailure, moreFailure: $moreFailure)';
 }
 
 
@@ -310,7 +313,7 @@ abstract mixin class $ReviewsSuccessCopyWith<$Res> implements $ReviewsStateCopyW
   factory $ReviewsSuccessCopyWith(ReviewsSuccess value, $Res Function(ReviewsSuccess) _then) = _$ReviewsSuccessCopyWithImpl;
 @useResult
 $Res call({
- PlaceReviewsPage page, List<PublicReview> reviews, ReviewFilter filter, ReviewsListStatus status, AppFailure? listFailure, AppFailure? moreFailure
+ PlaceReviewsPage page, List<PublicReview> reviews, ReviewFilter filter, String? filterName, ReviewsListStatus status, AppFailure? listFailure, AppFailure? moreFailure
 });
 
 
@@ -327,12 +330,13 @@ class _$ReviewsSuccessCopyWithImpl<$Res>
 
 /// Create a copy of ReviewsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? page = null,Object? reviews = null,Object? filter = null,Object? status = null,Object? listFailure = freezed,Object? moreFailure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? page = null,Object? reviews = null,Object? filter = null,Object? filterName = freezed,Object? status = null,Object? listFailure = freezed,Object? moreFailure = freezed,}) {
   return _then(ReviewsSuccess(
 page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as PlaceReviewsPage,reviews: null == reviews ? _self._reviews : reviews // ignore: cast_nullable_to_non_nullable
 as List<PublicReview>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
-as ReviewFilter,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as ReviewFilter,filterName: freezed == filterName ? _self.filterName : filterName // ignore: cast_nullable_to_non_nullable
+as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as ReviewsListStatus,listFailure: freezed == listFailure ? _self.listFailure : listFailure // ignore: cast_nullable_to_non_nullable
 as AppFailure?,moreFailure: freezed == moreFailure ? _self.moreFailure : moreFailure // ignore: cast_nullable_to_non_nullable
 as AppFailure?,

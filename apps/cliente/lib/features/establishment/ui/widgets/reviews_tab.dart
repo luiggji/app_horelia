@@ -142,7 +142,11 @@ class _ReviewsTabState extends State<ReviewsTab> {
       if (filter == ReviewFilter.all) return l10n.reviewsAll;
       if (filter == ReviewFilter.photos) return l10n.reviewsWithPhotos;
       for (final option in state.page.filters) {
-        if (option.filter == filter) return option.name ?? filter.code;
+        if (option.filter == filter && option.name != null) return option.name!;
+      }
+      // No longer offered: the name it had when she chose it.
+      if (filter == state.filter && state.filterName != null) {
+        return state.filterName!;
       }
       return filter.code;
     }
