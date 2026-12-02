@@ -512,6 +512,21 @@ Deno.test("photos: an error of Storage itself stops the step without claiming th
     [() => new Response("{}", { status: 429 }), "storage_429"],
     [() => new Response("{}", { status: 503 }), "storage_5xx"],
     [() => Promise.reject(new TypeError("network")), "storage_network"],
+    // Storage answers a bad or expired key with HTTP 400 and the real status
+    // in the body (its error handler; finding 1.1 of the second-wave review).
+    [
+      () => Response.json({ statusCode: "403", error: "Unauthorized" }, { status: 400 }),
+      "storage_auth",
+    ],
+    [
+      () => Response.json({ statusCode: "401", error: "Unauthorized" }, { status: 400 }),
+      "storage_auth",
+    ],
+    [() => Response.json({ statusCode: 429, error: "too_many" }, { status: 400 }), "storage_429"],
+    [
+      () => Response.json({ statusCode: "502", error: "bad_gateway" }, { status: 400 }),
+      "storage_5xx",
+    ],
   ];
   for (const [answer, code] of cases) {
     const fake = fakeDeps([], {
