@@ -8,6 +8,8 @@ import 'package:horelia_ui/src/tokens/horelia_sizes.dart';
 /// A 48 × 48 button with only an icon, as the back button of the top bar.
 ///
 /// An icon without text always has a name for screen readers ([label]).
+/// [disabled] draws it locked, as the close button of CLI-44 while the
+/// review is sent: faded and not tappable.
 class HIconButton extends StatelessWidget {
   /// Creates an icon button.
   const HIconButton({
@@ -17,6 +19,7 @@ class HIconButton extends StatelessWidget {
     this.color,
     this.badge = false,
     this.small = false,
+    this.disabled = false,
     super.key,
   });
 
@@ -28,6 +31,9 @@ class HIconButton extends StatelessWidget {
 
   /// Called on tap. Null disables it.
   final VoidCallback? onPressed;
+
+  /// Shows it locked: faded and not tappable, whatever [onPressed] is.
+  final bool disabled;
 
   /// The icon color; plum by default.
   final Color? color;
@@ -44,7 +50,7 @@ class HIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
     return HPressable(
-      onPressed: onPressed,
+      onPressed: disabled ? null : onPressed,
       semanticLabel: label,
       builder: (context, states) {
         final pressed = states.contains(WidgetState.pressed);
@@ -62,34 +68,37 @@ class HIconButton extends StatelessWidget {
                   ? HoreliaShadows.focusRing
                   : null,
             ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: small ? HoreliaSizes.iconMd : HoreliaSizes.iconLg,
-                  color: onPressed == null
-                      ? colors.muted
-                      : color ?? colors.plum,
-                ),
-                if (badge)
-                  PositionedDirectional(
-                    top: 11,
-                    end: 12,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: colors.raspberry,
-                        border: Border.all(
-                          color: colors.offWhite,
-                          width: HoreliaSizes.strokeRing,
+            child: Opacity(
+              opacity: disabled ? HoreliaColors.lockedIconOpacity : 1,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: small ? HoreliaSizes.iconMd : HoreliaSizes.iconLg,
+                    color: onPressed == null && !disabled
+                        ? colors.muted
+                        : color ?? colors.plum,
+                  ),
+                  if (badge)
+                    PositionedDirectional(
+                      top: 11,
+                      end: 12,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: colors.raspberry,
+                          border: Border.all(
+                            color: colors.offWhite,
+                            width: HoreliaSizes.strokeRing,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         );

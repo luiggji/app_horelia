@@ -11,6 +11,9 @@ import 'package:horelia_ui/src/tokens/horelia_spacing.dart';
 /// a touch area of 48. The ones up to the rating are raspberry; the ones
 /// that are missing are taupe. The rating is of the place, never of a
 /// professional.
+///
+/// [disabled] draws them locked, as on CLI-44 while the review is sent:
+/// faded and not tappable. The word of the rating beside them stays.
 class HRatingInput extends StatelessWidget {
   /// Creates the stars.
   const HRatingInput({
@@ -18,6 +21,7 @@ class HRatingInput extends StatelessWidget {
     required this.onChanged,
     required this.starLabel,
     required this.semanticLabel,
+    this.disabled = false,
     super.key,
   });
 
@@ -33,6 +37,9 @@ class HRatingInput extends StatelessWidget {
   /// What is being rated: "Nota de 1 a 5 para o lugar".
   final String semanticLabel;
 
+  /// Shows them locked: faded and not tappable, whatever [onChanged] is.
+  final bool disabled;
+
   /// How many stars there are.
   static const int stars = 5;
 
@@ -44,6 +51,7 @@ class HRatingInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
+    final onChanged = disabled ? null : this.onChanged;
     return Semantics(
       container: true,
       label: semanticLabel,
@@ -56,7 +64,7 @@ class HRatingInput extends StatelessWidget {
               isButton: false,
               checked: star == value,
               semanticLabel: starLabel(star),
-              onPressed: onChanged == null ? null : () => onChanged!(star),
+              onPressed: onChanged == null ? null : () => onChanged(star),
               builder: (context, states) => AnimatedContainer(
                 duration: HoreliaMotion.of(context, HoreliaMotion.tap),
                 width: HoreliaSizes.touchTarget,
@@ -73,7 +81,10 @@ class HRatingInput extends StatelessWidget {
                 child: Icon(
                   HoreliaIcons.rating,
                   size: starSize,
-                  color: star <= value ? colors.raspberry : colors.taupe,
+                  color: (star <= value ? colors.raspberry : colors.taupe)
+                      .withValues(
+                        alpha: disabled ? HoreliaColors.lockedOpacity : 1,
+                      ),
                 ),
               ),
             ),

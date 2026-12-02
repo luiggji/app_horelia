@@ -88,6 +88,16 @@ class HoreliaColors extends ThemeExtension<HoreliaColors> {
   /// Apoio: supporting text, captions and secondary icons.
   final Color muted;
 
+  /// How much of an icon shows while a control is locked, as the close
+  /// button of CLI-44 while the review is sent (`opacity: .38`). Only for
+  /// a control that cannot be used then: its text keeps a token color.
+  static const double lockedIconOpacity = 0.38;
+
+  /// How much of a picture shows while a control is locked, as the stars of
+  /// CLI-44 while the review is sent (`opacity: .48`). Only for a control
+  /// that cannot be used then: its text keeps a token color.
+  static const double lockedOpacity = 0.48;
+
   /// The veil over a row, card or chip while it is pressed (DS-03,
   /// "tocado"): ink at 4%.
   Color get pressed => ink.withValues(alpha: 0.04);
