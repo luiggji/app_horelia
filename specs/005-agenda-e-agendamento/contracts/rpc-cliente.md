@@ -99,7 +99,11 @@ Os códigos novos entram em `ConflictCodes` (`horelia_core`) ou em `AppointmentC
   encerramento ou uma suspensão em andamento faz o agendamento esperar e então recusar com
   `establishment_unavailable`; um agendamento em andamento faz o encerramento esperar, que
   depois o cancela como todo agendamento futuro. Antes, nessa disputa, a recusa vinha de uma
-  guarda posterior, com `establishment_closed`. Cenário `16_book_vs_closing.sh`.
+  guarda posterior, com `establishment_closed`. Cenário `16_book_vs_closing.sh`. O mesmo vale
+  para `join_waitlist`; `cancel_appointment`, `reschedule_appointment`, `confirm_attendance`
+  e `set_appointment_reminder` travam o salão (`FOR SHARE`, sem conferir a situação) antes do
+  agendamento e, com um encerramento no meio, respondem `invalid_appointment_status` em vez
+  de um erro cru de deadlock (ordem completa no `data-model.md`).
 - **Retorno**: o agendamento no formato de `get_my_appointment`.
 - **Histórico**: `appointment.created` (condição `client`).
 - **Depois, por trigger**: aviso "Horário confirmado", lembrete agendado, aviso ao salão,

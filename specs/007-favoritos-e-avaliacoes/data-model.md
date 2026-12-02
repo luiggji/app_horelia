@@ -280,14 +280,17 @@ substituir); as funções da `service_role` que a esvaziam, a tarefa diária e o
 | `attempts` | `smallint` not null default 0 | |
 | `next_attempt_at` | `timestamptz` not null default `now()` | espera de `private.cleanup_backoff` (spec 003) |
 | `done_at` | `timestamptz` | apagado do armazenamento |
-| `failed_at` | `timestamptz` | desistida (migration `20261202140000`): a Edge Function disse `invalid_item`, ou a 20ª tentativa falhou (`private.review_media_purge_max_attempts`, cerca de 16 dias de espera). `check (done_at is null or failed_at is null)` |
-| `last_error_code` | `text`, `^[a-z0-9_]{1,40}$` | o último código; `attempts_exhausted` quando a linha gastou as tentativas sem resposta |
+| `failed_at` | `timestamptz` | desistida (migration `20261202140000`): a Edge Function disse `invalid_item`, ou o próprio arquivo falhou 20 vezes (`private.review_media_purge_max_file_failures`, cerca de 16 dias de espera). `check (done_at is null or failed_at is null)` |
+| `file_failures` | `smallint` not null default 0 | falhas do próprio arquivo: `invalid_item` e `storage_4xx` (menos 401, 403, 404 e 429). Falha geral do Storage (`storage_auth`, `storage_429`, `storage_5xx`, `storage_network`), tentativa sem resposta e código desconhecido não contam |
+| `last_error_code` | `text`, `^[a-z0-9_]{1,40}$` | o último código |
 | `created_at`, `updated_at` | `timestamptz` | |
 
 Linhas feitas há mais de 30 dias saem na tarefa diária. Linha desistida nunca sai: não volta
-a ser pega, não acorda a Edge Function, o nome segue ocupado e ela fica na tabela para o admin
-olhar (nota 1.2 da revisão da segunda leva). Um "apagou" que chega depois ainda a marca como
-feita.
+a ser pega, não acorda a Edge Function, o nome segue ocupado e o admin a vê e a devolve à fila
+(`admin_list_failed_review_media_purges`, `admin_requeue_review_media_purge`, com motivo e
+histórico; nota 1.2 da revisão da segunda leva e achado 3 da revisão do lote de ajustes). Um
+"apagou" que chega depois ainda a marca como feita. Como a falha geral do Storage não conta, a
+foto de uma conta excluída nunca é abandonada porque o Storage ou a função ficou fora do ar.
 
 ## Coluna nova em `public.profile_notification_preferences` (migration 7)
 
