@@ -184,7 +184,8 @@ class _ReviewContentState extends State<ReviewContent> {
                         closeLabel: locked
                             ? l10n.reviewCloseLocked
                             : l10n.portfolioClose,
-                        onClose: locked ? null : _close,
+                        onClose: _close,
+                        locked: locked,
                       ),
                       if (showBarTitle) Divider(height: 1, color: colors.line),
                       Expanded(child: _content(l10n, state)),
@@ -343,7 +344,8 @@ class _ReviewContentState extends State<ReviewContent> {
           child: HRatingInput(
             semanticLabel: l10n.reviewStarsLabel,
             value: draft.rating,
-            onChanged: locked ? null : viewModel.setRating,
+            onChanged: viewModel.setRating,
+            disabled: locked,
             starLabel: l10n.reviewStarSemantics,
           ),
         ),
@@ -371,9 +373,8 @@ class _ReviewContentState extends State<ReviewContent> {
               HChip(
                 label: highlightLabel(l10n, highlight),
                 selected: draft.highlights.contains(highlight),
-                onPressed: locked
-                    ? null
-                    : () => viewModel.toggleHighlight(highlight),
+                disabled: locked,
+                onPressed: () => viewModel.toggleHighlight(highlight),
               ),
           ],
         ),
@@ -622,11 +623,19 @@ class _ReviewContentState extends State<ReviewContent> {
 
 /// The close button and, once the big title scrolled away, the title.
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.closeLabel, required this.onClose, this.title});
+  const _TopBar({
+    required this.closeLabel,
+    required this.onClose,
+    required this.locked,
+    this.title,
+  });
 
   final String? title;
   final String closeLabel;
-  final VoidCallback? onClose;
+  final VoidCallback onClose;
+
+  /// Sending or deleting: the close button fades and does not leave.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -643,6 +652,7 @@ class _TopBar extends StatelessWidget {
             icon: HoreliaIcons.close,
             label: closeLabel,
             onPressed: onClose,
+            disabled: locked,
           ),
           Expanded(
             child: title == null
