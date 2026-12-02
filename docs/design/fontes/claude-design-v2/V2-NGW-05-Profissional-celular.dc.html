@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>NGW-05 Avaliações · profissional, celular · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64;text-decoration:none}
+button,input,textarea{font:inherit}
+@keyframes hz-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@keyframes hz-pulse{0%{box-shadow:0 0 0 0 rgba(47,107,79,.35)}70%{box-shadow:0 0 0 6px rgba(47,107,79,0)}100%{box-shadow:0 0 0 0 rgba(47,107,79,0)}}
+@keyframes hz-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.scr{position:relative;overflow:hidden;background:#F8F5F2;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px;display:flex;flex-direction:column}
+.desk{width:1280px;height:800px}
+.phone{width:390px;height:844px}
+.pf{font-family:'Playfair Display',Georgia,serif;font-weight:600;color:#6B3B52;font-variant-numeric:lining-nums;margin:0}
+.t28{font-size:28px;line-height:36px}.t22{font-size:22px;line-height:28px}.t18{font-size:18px;line-height:24px}
+.hl{font-size:18px;line-height:24px;font-weight:600;color:#6B3B52;margin:0}
+.lbl{font-size:16px;line-height:22px;font-weight:600;color:#45243A}
+.b16{font-size:16px;line-height:24px}
+.b14{font-size:14px;line-height:20px}
+.cap{font-size:12px;line-height:16px}
+.mut{color:#7A5A67}
+.sb{font-weight:600}
+.ovl{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#7A5A67}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.bar{height:56px;flex:none;display:flex;align-items:center;gap:16px;padding:0 16px 0 24px;background:#FFFDFB;border-bottom:1px solid #EBDDDC;position:relative;z-index:2}
+.wm{height:24px;width:auto;display:block;flex:none}
+.prod{display:inline-flex;align-items:center;height:20px;border-radius:10px;padding:0 8px;font-size:12px;line-height:16px;font-weight:600;background:#FAD8E2;color:#6B3B52;flex:none}
+.sep{width:1px;height:24px;background:#EBDDDC;flex:none}
+.salon{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px 0 6px;border-radius:24px;color:#45243A}
+.logo{border-radius:50%;background:#FFFFFF;border:2px solid #5E7A64;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-weight:600;color:#5E7A64;flex:none}
+.live{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;font-weight:600;color:#2F6B4F;white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#2F6B4F;display:block;animation:hz-pulse 2.4s infinite}
+.me{display:flex;align-items:center;gap:8px;height:48px;padding:0 8px;border-radius:24px;color:#45243A}
+.ini{border-radius:50%;background:#FAD8E2;color:#6B3B52;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.btn{height:52px;border-radius:26px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 24px;font-size:16px;line-height:24px;font-weight:600;white-space:nowrap;border:0;flex:none;text-decoration:none}
+.btn.sm{height:44px;border-radius:22px;padding:0 18px;font-size:14px;line-height:20px}
+.btn svg{width:20px;height:20px}
+.pri{background:#B63B64;color:#FFFFFF;box-shadow:0 8px 20px rgba(182,59,100,.24)}
+.out{background:#FFFDFB;color:#B63B64;border:1.5px solid #B63B64}
+.txt{background:transparent;color:#B63B64}
+.dng{background:#A3262E;color:#FFFFFF}
+.dngo{background:#FFFDFB;color:#A3262E;border:1.5px solid #A3262E}
+.rnd{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#6B3B52;background:#FFFDFB;border:1px solid #EBDDDC;flex:none}
+.rnd svg{width:20px;height:20px}
+.icb{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#6B3B52;flex:none}
+.icb svg{width:24px;height:24px}
+.seg{display:flex;height:44px;padding:4px;border-radius:22px;background:#FFFDFB;border:1px solid #EBDDDC;flex:none}
+.seg span{height:34px;min-width:84px;padding:0 16px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px;font-weight:600;color:#6B3B52}
+.seg .on{background:#B63B64;color:#FFFFFF}
+.pick{height:44px;border-radius:22px;border:1px solid #EBDDDC;background:#FFFDFB;display:flex;align-items:center;gap:10px;padding:0 14px 0 8px;font-size:14px;line-height:20px;font-weight:600;color:#45243A;flex:none}
+.pick svg{width:18px;height:18px;color:#6B3B52}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;border-radius:12px;padding:0 10px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex:none}
+.tag svg{width:14px;height:14px}
+.ok{background:#E4F0E8;color:#2F6B4F}.warn{background:#FBF0DC;color:#8A5A0B}.mute{background:#EBDDDC;color:#6B3B52}.pink{background:#FAD8E2;color:#6B3B52}.err{background:#FBE9E7;color:#A3262E}
+.note{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:16px;font-size:14px;line-height:20px}
+.note svg{width:20px;height:20px;margin-top:0}
+.note>div{flex:1;min-width:0}
+.note strong{font-weight:600}
+.n-info{background:#FAD8E2;color:#45243A}.n-info svg{color:#6B3B52}
+.n-warn{background:#FBF0DC;color:#45243A}.n-warn svg,.n-warn strong{color:#8A5A0B}
+.n-err{background:#FBE9E7;color:#45243A}.n-err svg,.n-err strong{color:#A3262E}
+.fl{display:flex;flex-direction:column;gap:8px}
+.fl>label,.fl>.lb{font-size:14px;line-height:20px;font-weight:600;color:#45243A}
+.inp{height:52px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:16px;line-height:24px;color:#45243A}
+.inp svg{width:20px;height:20px;color:#6B3B52}
+.inp.focus{border:1.5px solid #B63B64;box-shadow:0 0 0 4px rgba(182,59,100,.12)}
+.inp.bad{border:1.5px solid #A3262E}
+.area{border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;padding:14px 16px;font-size:16px;line-height:24px;color:#45243A;min-height:104px}
+.area.focus{border:1.5px solid #B63B64;box-shadow:0 0 0 4px rgba(182,59,100,.12)}
+.hint{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:16px;color:#7A5A67}
+.caret{display:inline-block;width:2px;height:22px;border-radius:1px;background:#B63B64;vertical-align:-5px;margin-left:1px;animation:hz-blink 1.1s steps(1) infinite}
+.card{background:#FFFDFB;border-radius:20px;box-shadow:0 8px 24px rgba(107,59,82,.08)}
+.grp{background:#FFFDFB;border-radius:16px;box-shadow:0 8px 24px rgba(107,59,82,.08);overflow:hidden}
+.li{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px 12px 20px;color:#45243A}
+.li+.li{border-top:1px solid #EBDDDC}
+.li>svg{width:20px;height:20px;color:#6B3B52}
+.ph{border-radius:50%;object-fit:cover;display:block;flex:none;background:#EBDDDC}
+.ring{box-shadow:0 0 0 2px #FFFDFB,0 0 0 4px #5E7A64}
+.focusring{box-shadow:0 0 0 2px #FFFDFB,0 0 0 4px #B63B64,0 0 0 8px rgba(182,59,100,.12)!important}
+.focusin{box-shadow:inset 0 0 0 2px #B63B64,inset 0 0 0 6px rgba(182,59,100,.12)!important}
+.focusin{box-shadow:inset 0 0 0 2px #B63B64,inset 0 0 0 6px rgba(182,59,100,.12)!important}
+.focusin{box-shadow:inset 0 0 0 2px #B63B64,inset 0 0 0 6px rgba(182,59,100,.12)!important}
+.focusin{box-shadow:inset 0 0 0 2px #B63B64,inset 0 0 0 6px rgba(182,59,100,.12)!important}
+.focusin{box-shadow:inset 0 0 0 2px #B63B64,inset 0 0 0 6px rgba(182,59,100,.12)!important}
+.focusin{box-shadow:inset 0 0 0 2px #B63B64,inset 0 0 0 6px rgba(182,59,100,.12)!important}
+.focusin{box-shadow:inset 0 0 0 2px #B63B64,inset 0 0 0 6px rgba(182,59,100,.12)!important}
+.sk{border-radius:8px;background:linear-gradient(90deg,#EBDDDC 25%,#F6EEED 50%,#EBDDDC 75%);background-size:200% 100%;animation:hz-shimmer 1.6s linear infinite;display:block}
+.hz-st{display:flex;flex-direction:column;align-items:center;text-align:center}
+.hz-st h3{margin:16px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52;text-wrap:balance}
+.hz-st p{margin:8px 0 0;font-size:16px;line-height:24px;text-wrap:pretty}
+.hz-ill{position:relative;width:120px;height:120px;flex:none}
+.hz-ill>i{position:absolute;display:block;border-radius:50%}
+.hz-ill>.h{left:0;top:0;width:120px;height:120px;background:radial-gradient(closest-side,#FAD8E2 0%,rgba(250,216,226,.55) 64%,rgba(250,216,226,0) 100%)}
+.hz-ill>.c{left:24px;top:24px;width:72px;height:72px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.12);display:flex;align-items:center;justify-content:center;color:#6B3B52}
+.hz-ill>.c svg{width:34px;height:34px}
+.hz-ill>.d1{left:10px;top:20px;width:10px;height:10px;background:#C9A1D9}
+.hz-ill>.d2{right:14px;top:10px;width:6px;height:6px;background:#B63B64}
+.hz-ill>.d3{right:6px;bottom:28px;width:8px;height:8px;background:#C9A7A3}
+.dim{position:absolute;inset:0;background:rgba(69,36,58,.46);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#FFFDFB;border-radius:28px 28px 0 0;box-shadow:0 -12px 40px rgba(69,36,58,.2);z-index:6;display:flex;flex-direction:column}
+.handle{width:40px;height:4px;border-radius:2px;background:#C9A7A3;margin:10px auto 0;flex:none}
+/* avaliações (NGW-05) */
+.nav{display:flex;align-items:stretch;gap:24px;height:56px;margin-left:4px}
+.nv{height:56px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:500;color:#7A5A67;position:relative;white-space:nowrap}
+.nv.on{font-weight:600;color:#6B3B52}
+.nv.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:#B63B64}
+.cnt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;border-radius:10px;padding:0 7px;font-size:12px;line-height:16px;font-weight:600;background:#FAD8E2;color:#6B3B52}
+.seg .on .cnt{background:#FFFDFB;color:#B63B64}
+.seg span{gap:8px}
+.seg span.cnt{height:20px;min-width:22px;padding:0 7px;border-radius:10px;font-size:12px;line-height:16px}
+.rv{background:#FFFDFB;border-radius:20px;box-shadow:0 8px 24px rgba(107,59,82,.08);padding:18px 20px;display:flex;flex-direction:column}
+.rv-h{display:flex;align-items:flex-start;gap:12px}
+.rv-tags{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.rv-tags li{display:inline-flex;align-items:center;height:24px;border-radius:12px;padding:0 10px;font-size:12px;line-height:16px;font-weight:600;background:#FAD8E2;color:#6B3B52;white-space:nowrap}
+.rv p.tx{margin:10px 0 0;font-size:14px;line-height:20px}
+.rv-ph{display:flex;gap:8px;margin-top:10px}
+.rv-ph img,.rv-ph .off{width:56px;height:56px;border-radius:12px;object-fit:cover;display:block;flex:none}
+.rv-ph .off{background:#EBDDDC;display:flex;align-items:center;justify-content:center;color:#6B3B52}
+.reply{margin-top:12px;padding:10px 14px;border-radius:12px;background:#F8F5F2;border-left:3px solid #5E7A64}
+.rv-act{display:flex;align-items:center;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid #EBDDDC}
+.lk{height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:22px;font-size:14px;line-height:20px;font-weight:600;color:#B63B64;white-space:nowrap}
+.lk svg{width:18px;height:18px}
+.lk.dn{color:#A3262E}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid #EBDDDC;font-size:16px;line-height:24px;color:#45243A}
+.opt:last-child{border-bottom:0}
+.opt>span:first-child{flex:1}
+.rd{width:22px;height:22px;border-radius:50%;border:1.5px solid #C9A7A3;display:flex;align-items:center;justify-content:center;flex:none}
+.opt[aria-checked=true]{font-weight:600;color:#6B3B52}
+.opt[aria-checked=true] .rd{border-color:#B63B64}
+.opt[aria-checked=true] .rd::after{content:"";width:12px;height:12px;border-radius:50%;background:#B63B64}
+.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#FFFFFF;animation:hz-spin .8s linear infinite;display:block;flex:none}
+@keyframes hz-spin{to{transform:rotate(360deg)}}
+.locked{opacity:.48;pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;height:52px;border-radius:16px;background:#45243A;color:#FFFFFF;padding:0 8px 0 16px;box-shadow:0 4px 12px rgba(69,36,58,.2);font-size:14px;line-height:20px}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bars>div{display:flex;align-items:center;gap:8px;height:14px}
+.bars span.n{width:8px;font-size:12px;line-height:14px;color:#7A5A67;text-align:center}
+.bars span.t{flex:1;height:6px;border-radius:3px;background:#EBDDDC;display:block;position:relative}
+.bars span.t>i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:#B63B64;display:block}
+.dot{width:6px;height:6px;border-radius:50%;background:#C9A7A3;display:block;flex:none;margin-top:7px}
+</style>
+</helmet>
+<main class="scr phone"><div style="height:47px;flex:none;"></div><div class="row" style="height:56px;padding:0 12px 0 16px;gap:8px;flex:none;"><a class="salon" href="#" aria-label="Salão: Studio Bela Flor. Trocar de salão" style="padding-left:0;"><span class="logo" aria-hidden="true" style="width:32px;height:32px;font-size:12px;line-height:1;">BF</span><span class="lbl" style="font-size:16px;line-height:24px;">Studio Bela Flor</span><svg class="hz-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;display:block;flex:none;color:#6B3B52;"><path d="m6 9 6 6 6-6"/></svg></a><span class="grow"></span><a class="icb" href="#" aria-label="Bianca, profissional. Abrir o menu da conta"><img class="ph" src="/_blob/da6d377dae3828f01366be0b98eaa9c0" alt="" style="width:32px;height:32px;"></a></div><nav class="nav" aria-label="Seções do salão" style="height:48px;padding:0 20px;margin:0;border-bottom:1px solid #EBDDDC;flex:none;"><a class="nv" href="V2-NGW-03-Agenda-celular.dc.html" style="height:48px;">Agenda</a><a class="nv on" href="V2-NGW-05-Avaliacoes.dc.html" aria-current="page" style="height:48px;">Avaliações</a></nav><div class="col" style="flex:1;min-height:0;overflow:hidden;padding:0 20px;"><h1 class="pf t22" style="margin-top:16px;">Avaliações</h1><div class="note n-info" style="margin-top:12px;"><svg class="hz-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;display:block;flex:none;"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/></svg><div>Só a dona e a gerência respondem às avaliações.</div></div><div class="row" style="gap:12px;margin-top:16px;"><span class="pf" style="font-size:28px;line-height:36px;">4,9</span><span class="col"><svg viewBox="0 0 120 24" fill="currentColor" aria-hidden="true" style="width:80px;height:16px;color:#B63B64;display:block;flex:none;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(24 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(48 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(72 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(96 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg><span class="cap mut" style="margin-top:2px;">128 avaliações</span></span></div><div class="row" role="tablist" aria-label="Filtrar avaliações" style="gap:8px;margin-top:16px;"><span class="btn sm" role="tab" aria-selected="true" style="height:40px;border-radius:20px;padding:0 16px;background:#B63B64;color:#FFFFFF;box-shadow:none;">Todas · 128</span><span class="btn sm" role="tab" aria-selected="false" style="height:40px;border-radius:20px;padding:0 16px;background:#FFFDFB;color:#45243A;border:1px solid #EBDDDC;font-weight:500;">Sem resposta · 3</span></div><article class="rv" aria-label="Avaliação de Patrícia G., 3 estrelas" style="margin-top:16px;padding:16px;"><div class="rv-h"><span class="ini" aria-hidden="true" style="width:40px;height:40px;font-size:14px;line-height:1;">PG</span><div class="col grow"><div class="row" style="gap:8px;flex-wrap:wrap;"><span class="b14 sb">Patrícia G.</span><span class="tag warn">Sem resposta</span></div><span class="cap mut">26 de nov. · Coloração</span></div><svg viewBox="0 0 120 24" fill="currentColor" role="img" aria-label="3 de 5 estrelas" style="width:80px;height:16px;color:#B63B64;display:block;flex:none;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(24 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(48 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(72 0)" fill="#C9A7A3" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(96 0)" fill="#C9A7A3" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></div><p class="tx">O resultado ficou lindo, mas esperei 25 minutos para ser atendida e ninguém avisou do atraso.</p></article><article class="rv" aria-label="Avaliação de Juliana M., 5 estrelas" style="margin-top:12px;padding:16px;"><div class="rv-h"><span class="ini" aria-hidden="true" style="width:40px;height:40px;font-size:14px;line-height:1;">JM</span><div class="col grow"><div class="row" style="gap:8px;flex-wrap:wrap;"><span class="b14 sb">Juliana M.</span></div><span class="cap mut">24 de nov. · Manicure em gel</span></div><svg viewBox="0 0 120 24" fill="currentColor" role="img" aria-label="5 de 5 estrelas" style="width:80px;height:16px;color:#B63B64;display:block;flex:none;"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(24 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(48 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(72 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/><path transform="translate(96 0)" d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></div><ul class="rv-tags" aria-label="Destaques marcados"><li>Resultado</li><li>Pontualidade</li></ul><p class="tx">A Bianca é muito caprichosa. O esmalte durou três semanas sem lascar.</p><div class="rv-ph"><img src="/_blob/a9de329b710f19e0e9becf6a5289d295" alt="Foto 1 de 2 da avaliação de Juliana M."><img src="/_blob/a08e5fd0d3d6baaa7bff6b777fc73569" alt="Foto 2 de 2 da avaliação de Juliana M."></div><div class="reply"><div class="row" style="gap:8px;"><span class="cap sb" style="color:#6B3B52;">Resposta do Studio Bela Flor</span><span class="cap mut">· 25 de nov.</span></div><div class="b14" style="margin-top:2px;">Obrigada pelo carinho, Juliana! Esperamos você de novo.</div></div></article></div></main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
