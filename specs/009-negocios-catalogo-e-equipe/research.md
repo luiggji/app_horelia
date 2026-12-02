@@ -301,7 +301,7 @@ as recusas são os da 004.
 Pacotes, no `apps/negocios`: `image_picker` **1.2.4** (com `image_picker_for_web` 3.1.1, que
 abre o seletor de arquivos do navegador e já reduz pelo `maxWidth`) e `image` **4.13.1** para
 a versão pequena. São as mesmas versões aprovadas no ADR-0035 e já no lockfile do workspace;
-nenhuma versão nova. Por ser pacote novo **neste app**, o plano pede o **ADR-0036** ("Fotos
+nenhuma versão nova. Por ser pacote novo **neste app**, o plano pede o **ADR-0037** ("Fotos
 do catálogo pelo Negócios na web"), que só cita a conferência de idade e de mantenedor do
 ADR-0035 e registra o ponto da web: sem isolate no navegador, a redução da versão pequena roda
 na linha principal, com o carregamento do DS-01 no botão.
