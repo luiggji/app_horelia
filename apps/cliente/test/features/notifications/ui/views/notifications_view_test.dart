@@ -119,9 +119,11 @@ void main() {
     await tapText(tester, 'Lembrete do seu horário');
     expect(routeShown('appointment a0'), findsOneWidget);
 
-    await tester.pumpRouted(const NotificationsView());
+    final router = await tester.pumpRouted(const NotificationsView());
     await tapText(tester, 'Como foi?');
     expect(routeShown('review a0'), findsOneWidget);
+    // The measure of spec 007 tells the notice from a link.
+    expect(router.state.uri.queryParameters['from'], 'notification');
   });
 
   group('the notices of spec 007', () {
