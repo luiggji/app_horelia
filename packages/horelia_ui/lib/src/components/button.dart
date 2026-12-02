@@ -46,6 +46,7 @@ class HButton extends StatelessWidget {
     this.danger = false,
     this.loading = false,
     this.trailingIcon,
+    this.leadingIcon,
     this.expand,
     super.key,
   });
@@ -58,6 +59,7 @@ class HButton extends StatelessWidget {
     this.danger = false,
     this.loading = false,
     this.trailingIcon,
+    this.leadingIcon,
     this.expand,
     super.key,
   }) : variant = HButtonVariant.primary;
@@ -70,6 +72,7 @@ class HButton extends StatelessWidget {
     this.danger = false,
     this.loading = false,
     this.trailingIcon,
+    this.leadingIcon,
     this.expand,
     super.key,
   }) : variant = HButtonVariant.outline;
@@ -83,6 +86,7 @@ class HButton extends StatelessWidget {
     this.danger = false,
     this.loading = false,
     this.trailingIcon,
+    this.leadingIcon,
     this.expand,
     super.key,
   }) : variant = HButtonVariant.text;
@@ -108,6 +112,10 @@ class HButton extends StatelessWidget {
 
   /// An icon after the text, such as the arrow of "sai do app".
   final IconData? trailingIcon;
+
+  /// An icon before the text, such as the arrow of "Responder" (NGW-05).
+  /// The loading ring takes its place while [loading].
+  final IconData? leadingIcon;
 
   /// Whether it fills the width. Defaults to true for regular main and
   /// outline buttons, false otherwise.
@@ -161,6 +169,12 @@ class HButton extends StatelessWidget {
                 size: HRing.inButton,
                 color: style.foreground,
                 trackColor: style.ringTrack,
+              )
+            else if (leadingIcon != null)
+              Icon(
+                leadingIcon,
+                size: HoreliaSizes.iconSm,
+                color: style.foreground,
               ),
             Flexible(
               // With very large text the label wraps instead of being cut,
