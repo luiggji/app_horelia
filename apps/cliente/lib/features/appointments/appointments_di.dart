@@ -7,6 +7,7 @@ import 'package:horelia_cliente/features/appointments/data/repositories/system_c
 import 'package:horelia_cliente/features/appointments/data/services/device_calendar_service.dart';
 import 'package:horelia_cliente/features/appointments/data/services/foreground_signals.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointment_changes.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/device_calendar_repository.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_view_model.dart';
@@ -63,19 +64,23 @@ void registerAppointmentsFeature(GetIt getIt) {
   );
   if (usesRealAgenda(getIt)) {
     registerAgendaBackend(getIt);
-    getIt.registerLazySingleton<AppointmentsRepository>(
-      () => SupabaseAppointmentsRepository(
-        getIt<AgendaService>(),
-        signals: getIt<HoreliaRealtime>().watch,
-        resumes: appResumes,
-        accountChanges: () => getIt<SupabaseClient>().auth.onAuthStateChange,
-      ),
-      dispose: (repository) async {
-        if (repository is SupabaseAppointmentsRepository) {
-          await repository.dispose();
-        }
-      },
-    );
+    getIt
+      ..registerLazySingleton<SupabaseAppointmentsRepository>(
+        () => SupabaseAppointmentsRepository(
+          getIt<AgendaService>(),
+          signals: getIt<HoreliaRealtime>().watch,
+          resumes: appResumes,
+          accountChanges: () => getIt<SupabaseClient>().auth.onAuthStateChange,
+        ),
+        dispose: (repository) => repository.dispose(),
+      )
+      ..registerLazySingleton<AppointmentsRepository>(
+        () => getIt<SupabaseAppointmentsRepository>(),
+      )
+      // A review sent or deleted tells the same repository (spec 007).
+      ..registerLazySingleton<AppointmentChanges>(
+        () => getIt<SupabaseAppointmentsRepository>(),
+      );
   } else {
     getIt.registerLazySingleton<AppointmentsRepository>(
       () => getIt<DemoAppointmentsRepository>(),

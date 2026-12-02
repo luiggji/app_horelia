@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
+import 'package:horelia_cliente/features/appointments/domain/repositories/appointment_changes.dart';
 import 'package:horelia_cliente/features/booking/data/services/agenda_service.dart';
 import 'package:horelia_cliente/features/reviews/data/mappers/review_mapper.dart';
 import 'package:horelia_cliente/features/reviews/data/repositories/demo_reviews_repository.dart';
@@ -32,6 +33,7 @@ void registerReviewsFeature(GetIt getIt) {
         final client = getIt<SupabaseClient>();
         return SupabaseReviewsRepository(
           service: ReviewsService.supabase(client),
+          appointments: getIt<AppointmentChanges>(),
           mapper: ReviewMapper(
             catalogMediaUrl: client.storage
                 .from(AgendaService.mediaBucket)
