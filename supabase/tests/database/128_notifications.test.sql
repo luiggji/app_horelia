@@ -121,7 +121,7 @@ select is(
   'a new appointment: "Horário confirmado" and the notice to the salon delivered, the reminder scheduled'
 );
 select results_eq(
-  $$ select title, body like '%Escova com Ana Paula no Studio Bela Flor%' from public.notifications
+  $$ select title, body like 'Escova com Ana Paula, % · Studio Bela Flor.%' from public.notifications
      where appointment_id = (select id from n) and kind = 'appointment_confirmed' $$,
   $$ values ('Horário confirmado', true) $$,
   'the text names the services, who serves and the salon, in pt-BR'

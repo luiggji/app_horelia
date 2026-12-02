@@ -152,25 +152,27 @@ declare
   v_services text := private.payload_services(p_payload);
 begin
   case p_kind
+    -- The owner, 01/12/2026 (decisions.md 6.5): no preposition nor article
+    -- before the name of the salon; a middle dot between the time and it.
     when 'appointment_confirmed' then
       title := 'Horário confirmado';
-      body := v_services || v_with || ' no ' || v_place || ', ' || v_when || '.';
+      body := v_services || v_with || ', ' || v_when || ' · ' || v_place || '.';
     when 'appointment_reminder' then
       title := 'Lembrete do seu horário';
-      body := v_services || v_with || ' no ' || v_place || ', ' || v_when || '.'
+      body := v_services || v_with || ', ' || v_when || ' · ' || v_place || '.'
         || case when nullif(p_payload ->> 'address_line', '') is not null
              then ' Endereço: ' || (p_payload ->> 'address_line') || '.' else '' end
         || case when coalesce((p_payload ->> 'ask_attendance')::boolean, false) then ' Você vem?' else '' end;
     when 'appointment_cancelled_by_establishment' then
       title := 'Horário cancelado pelo salão';
-      body := 'O ' || v_place || ' cancelou o seu horário de ' || v_when
+      body := v_place || ' cancelou o seu horário de ' || v_when
         || '. Que tal escolher outro horário? É só agendar de novo pelo app.';
     when 'waitlist_opening' then
       title := 'Abriu uma vaga';
-      body := 'Abriu uma vaga no ' || v_place || ', '
+      body := 'Abriu uma vaga: '
         || private.format_local_day((p_payload ->> 'local_date')::date)
         || coalesce(', ' || (p_payload ->> 'period_label'), '')
-        || '. Quem confirmar primeiro fica com ela.';
+        || ' · ' || v_place || '. Quem confirmar primeiro fica com ela.';
     when 'establishment_new_appointment' then
       title := 'Novo horário marcado';
       body := v_services || v_with || ', ' || v_when || '.';

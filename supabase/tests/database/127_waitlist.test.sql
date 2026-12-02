@@ -217,7 +217,7 @@ select is(
   'an entry with the chosen professional is not told of an opening of another (US-047 4)'
 );
 select ok(
-  (select body like 'Abriu uma vaga no Studio Bela Flor, %manhã. Quem confirmar primeiro fica com ela.'
+  (select body like 'Abriu uma vaga: %manhã · Studio Bela Flor. Quem confirmar primeiro fica com ela.'
    from public.notifications where waitlist_entry_id = '12700000-0000-4000-8000-0000000000f1'),
   'the text of the V2, with the day and the period'
 );
