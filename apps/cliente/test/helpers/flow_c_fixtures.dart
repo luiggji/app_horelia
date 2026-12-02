@@ -1,6 +1,5 @@
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -171,37 +170,3 @@ final Professional carol = Professional(
 );
 
 final List<Professional> studioTeam = [anaPaula, carol];
-
-final Review reviewWithPhoto = Review(
-  id: 'r1',
-  authorName: 'Juliana M.',
-  rating: 5,
-  text: 'A Bianca é muito caprichosa.',
-  serviceName: 'Manicure em gel',
-  category: 'Unhas',
-  createdAt: DateTime.utc(2026, 11, 2, 15),
-  photos: const [
-    PlacePhoto(
-      ref: 'assets/demo/avaliacao-foto-1.jpg',
-      description: 'Unhas em gel rosadas',
-    ),
-  ],
-  reply: 'Obrigada pelo carinho, Juliana!',
-);
-
-final Review reviewPlain = Review(
-  id: 'r2',
-  authorName: 'Camila T.',
-  rating: 4,
-  text: 'Resultado ótimo, só com um pequeno atraso.',
-  serviceName: 'Progressiva',
-  category: 'Cabelo',
-  createdAt: DateTime.utc(2026, 10, 19, 15),
-);
-
-final PlaceReviews studioReviews = PlaceReviews(
-  average: 4.9,
-  total: 128,
-  starCounts: const [110, 13, 4, 1, 0],
-  reviews: [reviewWithPhoto, reviewPlain],
-);

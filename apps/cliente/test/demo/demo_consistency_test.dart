@@ -230,7 +230,7 @@ void main() {
           (item) => item.kind == NotificationKind.appointmentReminder,
         );
         final review = notifications.singleWhere(
-          (item) => item.kind == NotificationKind.reviewRequest,
+          (item) => item.kind == NotificationKind.reviewInvitation,
         );
 
         // "amanhã, às 16:00": sent the day before, at the same time.
@@ -245,6 +245,8 @@ void main() {
         expect(review.sentAt.isAfter(blowDry.end), isTrue);
         expect(review.sentAt.utc.isBefore(now), isTrue);
         expect(blowDry.rating, isNull);
+        // It opens the review of that visit.
+        expect(review.appointmentId, blowDry.id);
         // The list stays newest first.
         final sent = [for (final item in notifications) item.sentAt.utc];
         expect(sent, [...sent]..sort((a, b) => b.compareTo(a)));

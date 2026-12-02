@@ -38,12 +38,12 @@ void main() {
   group('the notices of spec 007', () {
     final invitation = notifications.first.copyWith(
       id: 'invitation',
-      kind: NotificationKind.reviewRequest,
+      kind: NotificationKind.reviewInvitation,
       appointmentId: 'a0',
     );
     final replied = notifications.first.copyWith(
       id: 'replied',
-      kind: NotificationKind.reviewReplied,
+      kind: NotificationKind.reviewReply,
       placeSlug: 'studio-bela-flor',
     );
 

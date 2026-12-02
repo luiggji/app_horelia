@@ -29,7 +29,7 @@ void main() {
   test('"Como foi?" is the invitation to review, with its appointment', () {
     final item = NotificationMapper.toItems([dto('review_invitation')]).single;
 
-    expect(item.kind, NotificationKind.reviewRequest);
+    expect(item.kind, NotificationKind.reviewInvitation);
     expect(item.appointmentId, 'a1');
     // The sentence is the one the database wrote, as it came.
     expect(item.body, startsWith('Studio Bela Flor: como foi'));
@@ -38,18 +38,18 @@ void main() {
   test('the reply of the salon carries the place it opens', () {
     final item = NotificationMapper.toItems([dto('review_replied')]).single;
 
-    expect(item.kind, NotificationKind.reviewReplied);
+    expect(item.kind, NotificationKind.reviewReply);
     expect(item.placeSlug, 'studio-bela-flor');
   });
 
   test('the kind of each value, and none for an unknown one', () {
     expect(
       NotificationMapper.kind('review_invitation'),
-      NotificationKind.reviewRequest,
+      NotificationKind.reviewInvitation,
     );
     expect(
       NotificationMapper.kind('review_replied'),
-      NotificationKind.reviewReplied,
+      NotificationKind.reviewReply,
     );
     expect(NotificationMapper.kind('review_request'), isNull);
     expect(NotificationMapper.kind('something_new'), isNull);

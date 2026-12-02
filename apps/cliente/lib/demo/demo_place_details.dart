@@ -5,9 +5,9 @@ import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/review_highlight.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/review_photo.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/review_reply.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -63,6 +63,7 @@ class DemoReview {
     required this.serviceName,
     required this.category,
     required this.daysAgo,
+    this.highlights = const [],
     this.photos = const [],
     this.reply,
   });
@@ -74,20 +75,11 @@ class DemoReview {
   final String serviceName;
   final String category;
   final int daysAgo;
+
+  /// What she liked most, in the order of the screen.
+  final List<ReviewHighlight> highlights;
   final List<PlacePhoto> photos;
   final String? reply;
-
-  Review review(DateTime now) => Review(
-    id: id,
-    authorName: authorName,
-    rating: rating,
-    text: text,
-    serviceName: serviceName,
-    category: category,
-    createdAt: now.subtract(Duration(days: daysAgo)),
-    photos: photos,
-    reply: reply,
-  );
 
   /// The review as the profile of [placeName] shows it (spec 007), seen from
   /// [now], in the zone of the demonstration places.
@@ -103,6 +95,7 @@ class DemoReview {
       publishedAt: at,
       rating: rating,
       serviceNames: [serviceName],
+      highlights: highlights,
       body: text,
       photos: [
         for (final photo in photos)
@@ -134,6 +127,7 @@ class DemoPlaceProfile {
     required this.team,
     required this.reviews,
     required this.starCounts,
+    required this.highlightCounts,
     this.whatsapp,
     this.instagram,
     this.amenities = const [],
@@ -162,6 +156,10 @@ class DemoPlaceProfile {
 
   /// How many reviews gave 5, 4, 3, 2 and 1 stars.
   final List<int> starCounts;
+
+  /// How many reviews marked each highlight, over every review of the place
+  /// ("As clientes destacam").
+  final Map<ReviewHighlight, int> highlightCounts;
   final String? whatsapp;
   final String? instagram;
   final List<Amenity> amenities;
@@ -257,14 +255,6 @@ class DemoPlaceProfile {
     }
     return '';
   }
-
-  /// The reviews with their summary, seen from [now].
-  PlaceReviews placeReviews(DateTime now) => PlaceReviews(
-    average: summary.rating,
-    total: summary.reviewCount,
-    starCounts: starCounts,
-    reviews: [for (final review in reviews) review.review(now)],
-  );
 }
 
 /// Monday to Saturday from [opens] to [closes] (minutes from midnight), and
@@ -591,6 +581,13 @@ abstract final class DemoPlaceProfiles {
       ),
     ],
     starCounts: const [110, 13, 4, 1, 0],
+    highlightCounts: const {
+      ReviewHighlight.service: 52,
+      ReviewHighlight.result: 47,
+      ReviewHighlight.punctuality: 31,
+      ReviewHighlight.ambience: 24,
+      ReviewHighlight.fairPrice: 12,
+    },
     reviews: const [
       DemoReview(
         id: 'bela-flor-review-1',
@@ -602,6 +599,7 @@ abstract final class DemoPlaceProfiles {
         serviceName: 'Manicure em gel',
         category: 'Unhas',
         daysAgo: 18,
+        highlights: [ReviewHighlight.service, ReviewHighlight.result],
         photos: [
           PlacePhoto(
             ref: '$_photos/avaliacao-foto-1.jpg',
@@ -622,6 +620,7 @@ abstract final class DemoPlaceProfiles {
         serviceName: 'Progressiva',
         category: 'Cabelo',
         daysAgo: 32,
+        highlights: [ReviewHighlight.result],
       ),
       DemoReview(
         id: 'bela-flor-review-3',
@@ -633,6 +632,7 @@ abstract final class DemoPlaceProfiles {
         serviceName: 'Escova modelada',
         category: 'Cabelo',
         daysAgo: 41,
+        highlights: [ReviewHighlight.service, ReviewHighlight.result],
       ),
       DemoReview(
         id: 'bela-flor-review-4',
@@ -642,6 +642,7 @@ abstract final class DemoPlaceProfiles {
         serviceName: 'Design de sobrancelhas',
         category: 'Sobrancelhas',
         daysAgo: 55,
+        highlights: [ReviewHighlight.punctuality, ReviewHighlight.ambience],
         reply: 'Que bom, Patrícia. Até a próxima!',
       ),
     ],
@@ -779,6 +780,13 @@ abstract final class DemoPlaceProfiles {
       ),
     ],
     starCounts: const [72, 10, 3, 1, 0],
+    highlightCounts: const {
+      ReviewHighlight.ambience: 38,
+      ReviewHighlight.service: 33,
+      ReviewHighlight.result: 21,
+      ReviewHighlight.fairPrice: 14,
+      ReviewHighlight.punctuality: 9,
+    },
     reviews: const [
       DemoReview(
         id: 'dalia-review-1',
@@ -790,6 +798,7 @@ abstract final class DemoPlaceProfiles {
         serviceName: 'Limpeza de pele',
         category: 'Estética',
         daysAgo: 6,
+        highlights: [ReviewHighlight.service, ReviewHighlight.result],
         reply: 'Obrigada, Fernanda! Sua pele agradece.',
       ),
       DemoReview(
@@ -800,6 +809,7 @@ abstract final class DemoPlaceProfiles {
         serviceName: 'Massagem relaxante',
         category: 'Massagem',
         daysAgo: 20,
+        highlights: [ReviewHighlight.ambience, ReviewHighlight.fairPrice],
       ),
       DemoReview(
         id: 'dalia-review-3',
@@ -809,6 +819,7 @@ abstract final class DemoPlaceProfiles {
         serviceName: 'Manicure em gel',
         category: 'Unhas',
         daysAgo: 37,
+        highlights: [ReviewHighlight.result],
       ),
     ],
   );
@@ -925,6 +936,13 @@ abstract final class DemoPlaceProfiles {
       ),
     ],
     starCounts: const [41, 10, 2, 1, 0],
+    highlightCounts: const {
+      ReviewHighlight.result: 29,
+      ReviewHighlight.service: 18,
+      ReviewHighlight.punctuality: 11,
+      ReviewHighlight.ambience: 7,
+      ReviewHighlight.fairPrice: 4,
+    },
     reviews: const [
       DemoReview(
         id: 'iris-review-1',
@@ -934,6 +952,7 @@ abstract final class DemoPlaceProfiles {
         serviceName: 'Extensão de cílios',
         category: 'Cílios',
         daysAgo: 9,
+        highlights: [ReviewHighlight.result],
       ),
       DemoReview(
         id: 'iris-review-2',
@@ -943,6 +962,7 @@ abstract final class DemoPlaceProfiles {
         serviceName: 'Design de sobrancelhas',
         category: 'Sobrancelhas',
         daysAgo: 27,
+        highlights: [ReviewHighlight.result, ReviewHighlight.service],
         reply: 'Obrigada, Aline! De manhã a agenda é só para noivas.',
       ),
     ],
