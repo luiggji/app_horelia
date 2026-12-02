@@ -484,7 +484,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   avaliações com destaques, uma com foto de exemplo e uma com resposta; no Ateliê Íris, 2
   avaliações ([quickstart.md](quickstart.md#2-banco-local)) (`chore(db): add review examples
   to the local seed`)
-- [ ] T054 Ampliar `supabase/tests/fixtures/generate.psql` (bloco da 007) e gerar com
+- [x] T054 Ampliar `supabase/tests/fixtures/generate.psql` (bloco da 007) e gerar com
   `supabase/tests/fixtures/generate.sh` cada arquivo nomeado em [rpc-cliente.md](contracts/rpc-cliente.md)
   e [rpc-salao-e-admin.md](contracts/rpc-salao-e-admin.md) (sucessos e recusas), mais
   `claim_notification_deliveries.review_invitation.json` e `claim_review_media_purges.json`;

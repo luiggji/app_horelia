@@ -9,7 +9,7 @@
     "state": "PR",
     "photos": [
     ],
-    "rating": null,
+    "rating": 4.2,
     "street": "Rua Rui Barbosa",
     "tagline": "Beleza no seu tempo",
     "district": "Centro",
@@ -106,6 +106,7 @@
     "closed_days": [
     ],
     "description": "Studio de cabelo e unhas no Centro, com hora marcada e café passado na hora.",
+    "is_favorite": false,
     "niche_codes": [
         "cabelo",
         "unhas"
@@ -116,7 +117,7 @@
     ],
     "postal_code": "86430000",
     "accent_color": "#B63B64",
-    "review_count": 0,
+    "review_count": 5,
     "street_number": "120",
     "whatsapp_e164": "+5543900000011",
     "goes_to_client": false,

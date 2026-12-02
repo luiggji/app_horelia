@@ -1,0 +1,69 @@
+{
+    "filters": [
+        {
+            "code": "all",
+            "count": 2
+        },
+        {
+            "code": "photos",
+            "count": 0
+        },
+        {
+            "code": "estetica-facial",
+            "name": "Estética facial",
+            "count": 1
+        },
+        {
+            "code": "massagem",
+            "name": "Massagem e spa",
+            "count": 1
+        }
+    ],
+    "reviews": [
+        {
+            "id": "fa4c95be-d71c-4372-be36-06b39c29d1dc",
+            "body": "Pele renovada!",
+            "reply": null,
+            "photos": [
+            ],
+            "rating": 5,
+            "initials": "JM",
+            "highlights": [
+                "result",
+                "service"
+            ],
+            "author_name": "Juliana M.",
+            "published_at": "2026-11-24T18:00:00+00:00",
+            "service_names": [
+                "Limpeza de pele"
+            ]
+        },
+        {
+            "id": "8e2306b2-f8db-4b8d-bfd5-ef38e2bc3250",
+            "body": null,
+            "reply": null,
+            "photos": [
+            ],
+            "rating": 4,
+            "initials": "LS",
+            "highlights": [
+                "ambience"
+            ],
+            "author_name": "Lívia S.",
+            "published_at": "2026-11-22T18:00:00+00:00",
+            "service_names": [
+                "Massagem relaxante"
+            ]
+        }
+    ],
+    "summary": {
+        "count": 0,
+        "average": null,
+        "total_live": 2,
+        "star_counts": null,
+        "top_highlights": null
+    },
+    "timezone": "America/Sao_Paulo",
+    "next_cursor": null,
+    "accent_color": null
+}

@@ -15,12 +15,13 @@
             "slug": "teste-studio-bela-flor",
             "cover": null,
             "state": "PR",
-            "rating": null,
+            "rating": 4.2,
             "district": "Centro",
             "initials": "SF",
             "latitude": -23.293,
             "timezone": "America/Sao_Paulo",
             "longitude": -50.0795,
+            "is_favorite": false,
             "niche_codes": [
                 "cabelo",
                 "unhas"
@@ -30,7 +31,7 @@
                 "Unhas"
             ],
             "accent_color": "#B63B64",
-            "review_count": 0,
+            "review_count": 5,
             "goes_to_client": false,
             "next_free_slot": "2026-12-02T12:00:00+00:00",
             "distance_meters": null,
@@ -50,6 +51,7 @@
             "latitude": -23.29,
             "timezone": "America/Sao_Paulo",
             "longitude": -50.07,
+            "is_favorite": false,
             "niche_codes": [
                 "cilios",
                 "sobrancelhas"
