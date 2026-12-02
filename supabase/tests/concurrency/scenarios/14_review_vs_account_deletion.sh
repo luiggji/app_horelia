@@ -32,5 +32,8 @@ SQL
   else
     check "round $round, review against the deletion of the account: a consistent end" "$STATE sent=$SENT refused=$REFUSED" "consistent"
   fi
-  sql -c "select set_config('storage.allow_delete_query', 'true', false); delete from storage.objects where owner_id = '$ME'" >/dev/null
+  # The queue and the retired names of the run go too (cleanup.psql does not
+  # know file names).
+  sql -c "select set_config('storage.allow_delete_query', 'true', false); delete from storage.objects where owner_id = '$ME';
+    delete from private.review_media_purges where name like '$PHOTO%'; delete from private.review_media_retired_names where name like '$PHOTO%'" >/dev/null
 done
