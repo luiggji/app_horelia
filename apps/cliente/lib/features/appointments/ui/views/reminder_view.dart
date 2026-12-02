@@ -51,6 +51,18 @@ class ReminderContent extends StatelessWidget {
   void _close(BuildContext context) =>
       context.canPop() ? context.pop() : AppointmentRoute(id: id).go(context);
 
+  /// The way out of a sheet opened by a link, with no screen below (flow
+  /// rule 15): to the appointment, or to the list when it did not load.
+  /// Null when there is a screen below: back, the scrim and the drag close
+  /// it as before.
+  VoidCallback? _exit(BuildContext context, {required bool loaded}) {
+    // The navigator of the sheet: a sheet over any screen has one below.
+    if (Navigator.canPop(context)) return null;
+    return loaded
+        ? () => AppointmentRoute(id: id).go(context)
+        : () => const AppointmentsRoute().go(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -162,6 +174,10 @@ class ReminderContent extends StatelessWidget {
                 )
               : context.read<ReminderViewModel>().load,
         ),
+        if (_exit(context, loaded: false) case final exit?)
+          Center(
+            child: HLink(label: l10n.close, onPressed: exit),
+          ),
       ],
     );
   }
@@ -184,6 +200,7 @@ class ReminderContent extends StatelessWidget {
       onSave: viewModel.save,
       saving: state.submitting,
       channels: state.channels,
+      onClose: _exit(context, loaded: true),
       notice: failure == null
           ? null
           : actionFailureNotice(

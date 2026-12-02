@@ -178,6 +178,82 @@ void main() {
     verifyNever(() => viewModel.save());
   });
 
+  group('opened by a link, with no screen below (rule 15)', () {
+    testWidgets('"Fechar" leads to the appointment', (tester) async {
+      final router = await open(tester);
+
+      await tester.tap(find.text(l10n.close));
+      await tester.pumpAndSettle();
+
+      expect(router.uri.path, '/appointments/friday');
+      expect(routeShown('appointment friday'), findsOneWidget);
+      verifyNever(() => viewModel.save());
+    });
+
+    testWidgets('"Fechar" is off while it saves (rule 13)', (tester) async {
+      show(
+        ReminderState.success(
+          appointment: friday,
+          lead: ReminderLead.hours2,
+          submitting: true,
+        ),
+      );
+      final router = await open(tester);
+
+      expect(find.text(l10n.close), findsOneWidget);
+      await tester.tap(find.text(l10n.close));
+      await tester.pumpAndSettle();
+
+      expect(router.uri.path, '/start');
+      expect(find.text(l10n.saving), findsOneWidget);
+    });
+
+    testWidgets('when it did not load, "Fechar" leads to the list', (
+      tester,
+    ) async {
+      show(const ReminderState.failure(ServerFailure()));
+      final router = await open(tester);
+
+      await tester.tap(find.text(l10n.close));
+      await tester.pumpAndSettle();
+
+      expect(router.uri.path, '/appointments');
+    });
+
+    testWidgets('an unknown or foreign appointment keeps its own way out', (
+      tester,
+    ) async {
+      show(const ReminderState.failure(NotFoundFailure()));
+      final router = await open(tester);
+
+      expect(find.text(l10n.appointmentNotFoundTitle), findsOneWidget);
+      expect(find.text(l10n.close), findsNothing);
+      await tester.tap(find.text(l10n.appointmentsSeeMine));
+      await tester.pumpAndSettle();
+
+      expect(router.uri.path, '/appointments');
+    });
+  });
+
+  testWidgets('over the appointment, no "Fechar": back closes it', (
+    tester,
+  ) async {
+    await openOverHome(tester);
+
+    expect(find.text(l10n.reminderTitle), findsOneWidget);
+    expect(find.text(l10n.close), findsNothing);
+  });
+
+  testWidgets('over the appointment, a failure shows no "Fechar"', (
+    tester,
+  ) async {
+    show(const ReminderState.failure(ServerFailure()));
+    await openOverHome(tester);
+
+    expect(find.text(l10n.tryAgain), findsOneWidget);
+    expect(find.text(l10n.close), findsNothing);
+  });
+
   group('dragged down, as the sheet of its route', () {
     Future<void> openSheet(WidgetTester tester) async {
       await tester.pumpApp(

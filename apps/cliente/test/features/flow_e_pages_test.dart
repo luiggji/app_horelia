@@ -77,10 +77,20 @@ Widget _tab(Widget child) => Scaffold(
   ),
 );
 
-/// [sheet] at the bottom of a darkened screen, as a sheet route shows it.
-Widget _sheet(Widget sheet) => Scaffold(
-  backgroundColor: HoreliaColors.light.scrim,
-  body: Align(alignment: Alignment.bottomCenter, child: sheet),
+/// [sheet] at the bottom of a darkened screen, as a sheet route shows it
+/// over the appointment: with a screen below, so without the "Fechar" of a
+/// sheet opened alone by a link (flow rule 15).
+Widget _sheet(Widget sheet) => Navigator(
+  pages: [
+    const MaterialPage<void>(child: SizedBox.shrink()),
+    MaterialPage<void>(
+      child: Scaffold(
+        backgroundColor: HoreliaColors.light.scrim,
+        body: Align(alignment: Alignment.bottomCenter, child: sheet),
+      ),
+    ),
+  ],
+  onDidRemovePage: (_) {},
 );
 
 T _value<T>(Result<T> result) => (result as Success<T>).value;

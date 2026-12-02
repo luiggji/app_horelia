@@ -694,6 +694,12 @@ abstract class AppLocalizations {
   /// **'Voltar'**
   String get back;
 
+  /// Saída de uma folha aberta sozinha por link, sem tela embaixo (regra de fluxo 15).
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get close;
+
   /// CLI-04, enquanto o código é conferido.
   ///
   /// In pt, this message translates to:

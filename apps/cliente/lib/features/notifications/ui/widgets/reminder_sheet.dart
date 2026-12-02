@@ -18,6 +18,7 @@ class ReminderSheet extends StatelessWidget {
     this.saving = false,
     this.notice,
     this.channels,
+    this.onClose,
     super.key,
   });
 
@@ -43,6 +44,10 @@ class ReminderSheet extends StatelessWidget {
   /// The channels the reminder goes by (spec 005, R18); null keeps the words
   /// of spec 002.
   final NotificationChannels? channels;
+
+  /// "Fechar" under the button, for a sheet opened by a link with no screen
+  /// below (flow rule 15); null hides it. Off while saving (flow rule 13).
+  final VoidCallback? onClose;
 
   /// The choices in the order of the screen, the longest notice first.
   static const List<ReminderLead> choices = [
@@ -100,6 +105,10 @@ class ReminderSheet extends StatelessWidget {
           loading: saving,
           onPressed: onSave,
         ),
+        if (onClose case final onClose?)
+          Center(
+            child: HLink(label: l10n.close, onPressed: saving ? null : onClose),
+          ),
       ],
     );
   }
