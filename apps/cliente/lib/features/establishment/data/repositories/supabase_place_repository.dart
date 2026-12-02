@@ -3,7 +3,6 @@ import 'package:horelia_cliente/features/establishment/data/models/public_catalo
 import 'package:horelia_cliente/features/establishment/data/services/public_catalog_service.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
 import 'package:horelia_cliente/features/permissions/domain/repositories/location_repository.dart';
@@ -145,9 +144,4 @@ class SupabasePlaceRepository implements PlaceRepository {
       _mapper.professional,
     );
   }
-
-  /// Reviews come with their own spec: a real place has none yet.
-  @override
-  Future<Result<PlaceReviews>> getReviews(String placeId) async =>
-      const Success(PlaceReviews.none);
 }

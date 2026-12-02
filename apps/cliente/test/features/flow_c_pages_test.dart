@@ -6,7 +6,6 @@ import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/features/establishment/data/repositories/demo_place_repository.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/ui/place_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/place_state.dart';
@@ -25,10 +24,14 @@ import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart'
 import 'package:horelia_cliente/features/establishment/ui/views/portfolio_photo_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/professional_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/service_detail_view.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/review_filter.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/review_photo.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/page_golden.dart';
+import '../helpers/place_reviews_fixtures.dart';
 
 class _Place extends MockCubit<PlaceState> implements PlaceViewModel;
 
@@ -36,7 +39,13 @@ class _Services extends MockCubit<ServicesState> implements ServicesViewModel;
 
 class _Team extends MockCubit<TeamState> implements TeamViewModel;
 
-class _Reviews extends MockCubit<ReviewsState> implements ReviewsViewModel;
+class _Reviews extends MockCubit<ReviewsState> implements ReviewsViewModel {
+  @override
+  Map<String, String> photoHeaders(String url) => const {};
+
+  @override
+  Future<void> loadMore() async {}
+}
 
 class _Service extends MockCubit<ServiceDetailState>
     implements ServiceDetailViewModel;
@@ -56,13 +65,36 @@ C _showing<C extends Cubit<Object?>>(MockCubit<Object?> cubit, Object? state) {
 
 T _value<T>(Result<T> result) => (result as Success<T>).value;
 
+/// The board's Juliana with the photos of the demonstration, which load in
+/// a golden.
+final PublicReview _julianaOnBoard = juliana.copyWith(
+  photos: [
+    for (final name in ['avaliacao-foto-1', 'avaliacao-foto-2'])
+      ReviewPhoto(
+        url: 'assets/demo/$name.jpg',
+        smallUrl: 'assets/demo/$name.jpg',
+        width: 4,
+        height: 3,
+      ),
+  ],
+);
+
+/// The first page of CLI-24 as on the board.
+final PlaceReviewsPage _board = boardPage.copyWith(
+  reviews: [_julianaOnBoard, renata],
+);
+
+/// CLI-24 poucas: Juliana and Renata, no summary.
+final PlaceReviewsPage _few = fewPage.copyWith(
+  reviews: [_julianaOnBoard, renata],
+);
+
 /// The pages of flow C (CLI-20 to CLI-25), compared side by side with
 /// `node tools/design/render_v2.cjs V2-CLI-2` (spec 002, T037).
 void main() {
   late Place place;
   late List<Service> services;
   late List<Professional> team;
-  late PlaceReviews reviews;
   late Place newPlace;
 
   setUpAll(() async {
@@ -72,7 +104,6 @@ void main() {
     place = _value(await places.getPlace('studio-bela-flor'));
     services = _value(await places.getServices(place.id));
     team = _value(await places.getTeam(place.id));
-    reviews = _value(await places.getReviews(place.id));
     demo.scenario.value = DemoScenario.empty;
     newPlace = _value(await places.getPlace('atelie-iris'));
   });
@@ -104,7 +135,8 @@ void main() {
       BlocProvider<ReviewsViewModel>.value(
         value: _showing(
           _Reviews(),
-          reviewsState ?? ReviewsState.success(reviews: reviews),
+          reviewsState ??
+              ReviewsState.success(page: _board, reviews: _board.reviews),
         ),
       ),
     ],
@@ -190,6 +222,26 @@ void main() {
     pageGolden(
       'cli_24_place_reviews',
       page: () => profile(tab: PlaceTab.reviews),
+    );
+
+    pageGolden(
+      'cli_24_place_reviews_few',
+      page: () => profile(
+        tab: PlaceTab.reviews,
+        reviewsState: ReviewsState.success(page: _few, reviews: _few.reviews),
+      ),
+    );
+
+    pageGolden(
+      'cli_24_place_reviews_filter_empty',
+      page: () => profile(
+        tab: PlaceTab.reviews,
+        reviewsState: ReviewsState.success(
+          page: _board,
+          reviews: const [],
+          filter: const ReviewFilter('cabelo'),
+        ),
+      ),
     );
 
     pageGolden(

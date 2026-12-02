@@ -1,54 +1,80 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/review_filter.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 part 'reviews_state.freezed.dart';
 
-/// Which reviews the "Avaliações" tab shows (the chips of CLI-24).
-@freezed
-sealed class ReviewFilter with _$ReviewFilter {
-  /// Every review ("Todas").
-  const factory ReviewFilter.all() = ReviewFilterAll;
+/// What the list of a loaded tab is doing below the summary and the
+/// filters.
+enum ReviewsListStatus {
+  /// Showing the reviews of the chosen filter.
+  ready,
 
-  /// Only the ones with photos ("Com fotos").
-  const factory ReviewFilter.withPhotos() = ReviewFilterWithPhotos;
+  /// Reading the first page of a filter just chosen.
+  filtering,
 
-  /// Only the ones about a type of service ("Cabelo").
-  const factory ReviewFilter.category(String name) = ReviewFilterCategory;
+  /// Reading the next page, below the reviews already shown.
+  loadingMore,
 }
 
-/// The "Avaliações" tab of a place (CLI-24).
+/// The "Avaliações" tab of a place (CLI-24, spec 007).
 @freezed
 sealed class ReviewsState with _$ReviewsState {
   /// Before the reviews are asked for.
   const factory ReviewsState.initial() = ReviewsInitial;
 
-  /// Asking for the reviews.
+  /// Asking for the first page.
   const factory ReviewsState.loading() = ReviewsLoading;
 
-  /// The reviews of the place and the chip chosen above them.
+  /// The place has reviews: the latest answer of the database (its summary,
+  /// filters and color), the chosen filter and the reviews read so far.
   const factory ReviewsState.success({
-    required PlaceReviews reviews,
-    @Default(ReviewFilter.all()) ReviewFilter filter,
+    required PlaceReviewsPage page,
+    required List<PublicReview> reviews,
+    @Default(ReviewFilter.all) ReviewFilter filter,
+    @Default(ReviewsListStatus.ready) ReviewsListStatus status,
+
+    /// The first page of the chosen filter could not be read: the list
+    /// shows the failure with "Tentar de novo" under the filters.
+    AppFailure? listFailure,
+
+    /// The next page could not be read: the reviews stay, with a way to
+    /// try again below them.
+    AppFailure? moreFailure,
   }) = ReviewsSuccess;
 
-  /// Nobody reviewed the place yet (CLI-24 vazio).
+  /// Nobody has a review of the place on the air (CLI-24 vazio).
   const factory ReviewsState.empty() = ReviewsEmpty;
 
-  /// The reviews could not be read.
+  /// The first page could not be read.
   const factory ReviewsState.failure(AppFailure failure) = ReviewsFailure;
 }
 
-/// What the tab shows of its reviews.
+/// What the tab shows of a loaded state.
 extension ReviewsShown on ReviewsSuccess {
-  /// The reviews the chosen chip lets through.
-  List<Review> get visible => [
-    for (final review in reviews.reviews)
-      if (switch (filter) {
-        ReviewFilterAll() => true,
-        ReviewFilterWithPhotos() => review.photos.isNotEmpty,
-        ReviewFilterCategory(:final name) => review.category == name,
-      })
-        review,
-  ];
+  /// The summary, only from 3 reviews on the air (answer 5): below that the
+  /// tab shows how many there are and no average, bars or highlights.
+  RatingSummary? get summary =>
+      page.totalLive >= minimumForSummary ? page.summary : null;
+
+  /// How many reviews the place has on the air.
+  int get totalLive => page.totalLive;
+
+  /// The chosen filter brought nothing ("Nenhuma avaliação com este
+  /// filtro." with "Ver todas").
+  bool get filterIsEmpty =>
+      status == ReviewsListStatus.ready &&
+      listFailure == null &&
+      reviews.isEmpty;
+
+  /// Another page can be asked for now.
+  bool get canLoadMore =>
+      page.hasMore &&
+      status == ReviewsListStatus.ready &&
+      listFailure == null &&
+      moreFailure == null;
 }
+
+/// From how many reviews on the air a place shows its rating (answer 5).
+const int minimumForSummary = 3;
