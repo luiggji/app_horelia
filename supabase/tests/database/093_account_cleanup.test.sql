@@ -2,7 +2,7 @@
 -- daily purge (FR-029, FR-030, Q4, P6; research R6, R7).
 begin;
 
-select plan(25);
+select plan(29);
 
 select tests.create_user('ana@example.com', 'Ana Souza', '93000000-0000-4000-8000-000000000001');
 select tests.create_user('bia@example.com', 'Bia Lima', '93000000-0000-4000-8000-000000000002');
@@ -213,6 +213,18 @@ select results_eq(
   $$ values ('account-cleanup', '*/10 * * * *'), ('purge-access-logs', '17 3 * * *') $$,
   'both jobs are scheduled'
 );
+
+-- Spec 007, M8: the function is also called when a file of a review is due
+-- to leave the storage, and not when the queue has nothing due.
+update private.account_deletions set next_attempt_at = now() + interval '1 day';
+select is(private.kick_account_cleanup(), null, 'spec 007: with nothing due at all, nothing is called');
+insert into private.review_media_purges (bucket, name, reason, next_attempt_at)
+values ('review-media', 'aaaaaaaa-0000-4000-8000-000000000093.jpg', 'deleted', now() + interval '1 hour');
+select is(private.kick_account_cleanup(), null, 'spec 007: a file not due yet calls nothing');
+update private.review_media_purges set next_attempt_at = now() - interval '1 minute' where name = 'aaaaaaaa-0000-4000-8000-000000000093.jpg';
+select isnt(private.kick_account_cleanup(), null, 'spec 007: a file of a review due calls the function');
+update private.review_media_purges set done_at = now() where name = 'aaaaaaaa-0000-4000-8000-000000000093.jpg';
+select is(private.kick_account_cleanup(), null, 'spec 007: and once it is done, nothing is called');
 
 select * from finish();
 rollback;

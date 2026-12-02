@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(59);
+select plan(61);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -546,6 +546,31 @@ select ok(
     and not has_function_privilege('authenticated', 'private.review_invitation_valid(uuid, timestamptz)', 'execute')
     and not has_function_privilege('authenticated', 'private.deliver_notification(uuid, timestamptz)', 'execute'),
   'the notice functions keep their grants; the review helpers are reached by nobody'
+);
+
+-- Spec 007, M8: the store prompt of an account is reached only by its
+-- function; the queue of files is for the Edge Function only; the job and
+-- the deletion helpers are out of reach of the API.
+select results_eq(
+  $$ select c.relrowsecurity, (select count(*)::int from pg_catalog.pg_policy p where p.polrelid = c.oid),
+            has_table_privilege('authenticated', c.oid, 'select, insert, update, delete'),
+            has_table_privilege('anon', c.oid, 'select, insert, update, delete')
+     from pg_catalog.pg_class c where c.oid = 'public.store_review_prompts'::regclass $$,
+  $$ values (true, 0, false, false) $$,
+  'store_review_prompts has RLS, no policy and no privilege for the API roles'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.claim_store_review_prompt(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.claim_store_review_prompt(uuid)', 'execute')
+    and has_function_privilege('service_role', 'public.claim_review_media_purges(int)', 'execute')
+    and has_function_privilege('service_role', 'public.finish_review_media_purge(uuid, boolean, text)', 'execute')
+    and not has_function_privilege('authenticated', 'public.claim_review_media_purges(int)', 'execute')
+    and not has_function_privilege('authenticated', 'public.finish_review_media_purge(uuid, boolean, text)', 'execute')
+    and not has_function_privilege('anon', 'public.claim_review_media_purges(int)', 'execute')
+    and not has_function_privilege('service_role', 'private.purge_review_media_orphans(timestamptz)', 'execute')
+    and not has_function_privilege('authenticated', 'private.export_review_data(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'private.erase_reviews_of_profile()', 'execute'),
+  'the store prompt for signed-in people, the queue of files for the service role, the helpers for nobody'
 );
 
 select * from finish();

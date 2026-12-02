@@ -436,20 +436,20 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
 
 ### M8 `20261202120700_add_review_account_effects_and_jobs.sql`
 
-- [ ] T047 [US8] Criar `supabase/migrations/20261202120700_add_review_account_effects_and_jobs.sql`:
+- [x] T047 [US8] Criar `supabase/migrations/20261202120700_add_review_account_effects_and_jobs.sql`:
   `public.store_review_prompts` (RLS ligada, sem política e sem GRANT) e
   `public.claim_store_review_prompt(p_review_id uuid) returns boolean` ([rpc-cliente.md](contracts/rpc-cliente.md#pedido-de-avaliação-na-loja):
   `true` só com avaliação dela, `published`, nota 4 ou 5, enviada há até 10 minutos e a última
   vez nula ou há mais de 3 meses, marcando a vez no mesmo passo; senão `false`;
   `account_deleted`)
-- [ ] T048 No mesmo arquivo, `public.claim_review_media_purges` e
+- [x] T048 No mesmo arquivo, `public.claim_review_media_purges` e
   `public.finish_review_media_purge` (só `service_role`, [rpc-salao-e-admin.md](contracts/rpc-salao-e-admin.md#funções-só-para-a-service_role-edge-function-account-cleanup));
   `private.purge_review_media_orphans(p_now)` (arquivos sem avaliação há mais de 24 h, fotos
   de avaliações canceladas pela falta depois dos 7 dias de correção, e a fila feita há mais de
   30 dias); a tarefa `reviews-purge-media` (`41 4 * * *`, pelo `run_agenda_job` da 005, com
   trava); `private.kick_account_cleanup` recriado a partir da versão da 003 para chamar a
   função também quando há arquivo vencido na fila
-- [ ] T049 **Regra 12 da seção 7.** No mesmo arquivo, `private.erase_reviews_of_profile()` e
+- [x] T049 **Regra 12 da seção 7.** No mesmo arquivo, `private.erase_reviews_of_profile()` e
   o gatilho `profiles_erase_reviews` (after update de `deleted_at` de nulo para preenchido, na
   mesma transação de `private.erase_account`, spec 003, FR-029) com a tabela de
   [data-model.md](data-model.md#o-que-a-exclusão-da-conta-faz-fr-043-fr-044): favoritos
@@ -460,7 +460,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   `private.account_data_export` com as partes `favorites` e `reviews` por
   `private.export_review_data` (salão, data, situação, nota, destaques, texto, serviços,
   resposta, lista das fotos sem o arquivo)
-- [ ] T050 [P] Criar `db-tests/159_review_account_effects.test.sql` (SC-008), **chamando
+- [x] T050 [P] Criar `db-tests/159_review_account_effects.test.sql` (SC-008), **chamando
   `private.erase_account`** (não um `update` solto): favoritos apagados; avaliações no ar com
   "Cliente da Horélia" e sem `author_profile_id`; a nota do salão não muda; fotos e
   declarações apagadas e as duas versões de cada foto na fila; pedidos ficam;
@@ -471,10 +471,10 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   4 e 5, depois de 10 minutos, dentro e depois de 3 meses, avaliação de outra conta (SC-007);
   `claim_review_media_purges` e `finish_review_media_purge` recusados para `authenticated`; a
   tarefa diária pega o arquivo solto de mais de 24 h e não o de 23 h
-- [ ] T051 [P] Ampliar `db-tests/131_account_and_closing.test.sql` (resumo e cópia na forma
+- [x] T051 [P] Ampliar `db-tests/131_account_and_closing.test.sql` (resumo e cópia na forma
   nova, os campos da 005 e da 006 intactos) e `db-tests/093_account_cleanup.test.sql`
   (`kick_account_cleanup` chama a função com arquivo vencido na fila e não chama sem nada)
-- [ ] T052 Validar e fazer o commit de M8 (`feat(db): erase reviews with the account and ask
+- [x] T052 Validar e fazer o commit de M8 (`feat(db): erase reviews with the account and ask
   for store reviews`; Refs: US-077, FR-037, FR-043, FR-044)
 
 ### Exemplos, respostas de exemplo e concorrência
