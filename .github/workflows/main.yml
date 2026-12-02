@@ -14,8 +14,9 @@ permissions:
 
 # Runs wait for each other instead of being cancelled: a migration push must
 # never stop halfway. GitHub keeps only the newest pending run, so a run can still
-# be dropped before it starts; checks.yml then compares with the last green run of
-# main, and the next run checks and applies what the dropped one carried.
+# be dropped before it starts; checks.yml then compares each area with the newest
+# commit where that area passed (tools/ci/changes.py), and the next run checks and
+# applies what the dropped one carried.
 concurrency:
   group: main
   cancel-in-progress: false
@@ -46,7 +47,7 @@ jobs:
           fi
 
   checks:
-    # actions: read: the change detection looks up the last green run of main.
+    # actions: read: the change detection reads the past runs of main and their jobs.
     permissions:
       contents: read
       pull-requests: read
@@ -137,9 +138,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Whenever migrations is true, checks.yml also runs the Supabase job (db start,
-  # pgTAP, lint), and this job only starts if all of checks passed. db push applies
-  # only what the cloud project lacks, so a run with nothing pending is a no-op.
+  # Runs when a migration changed since the last run where this job passed, so a
+  # failed push is retried by the next run. Whenever migrations is true, checks.yml
+  # also runs the Supabase job (db start, pgTAP, lint), and this job only starts if
+  # all of checks passed. db push applies only what the cloud project lacks, so a
+  # run with nothing pending is a no-op.
   migrations:
     needs: checks
     if: needs.checks.outputs.migrations == 'true'
@@ -186,12 +189,17 @@ jobs:
         run: npx --no -- supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
 
   # The Edge Functions (spec 003, ADR-0027), after the migrations they call.
-  # Runs only when checks passed (including the deno tests) and the migrations
-  # job did not fail; without the staging credentials it only warns. The
-  # function secrets live in the project (Edge Functions, Secrets), never here.
+  # Runs when a function changed since the last run where THIS job passed
+  # (ADR-0036): while it fails (a token without edge_functions_write, say) it runs,
+  # and fails, on every push, and the first run after the fix publishes every
+  # function, with no function file touched. To publish at once, re-run the failed
+  # jobs of the last main run, or start main.yml by hand (runs everything). Needs
+  # checks to pass, with the deno tests of the same run, and the migrations job not
+  # to fail; without the staging credentials it only warns. The function secrets
+  # live in the project (Edge Functions, Secrets), never here.
   functions-deploy:
     needs: [checks, migrations]
-    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.functions == 'true' && needs.migrations.result != 'failure' }}
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.deploy == 'true' && needs.migrations.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
