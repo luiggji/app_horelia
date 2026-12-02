@@ -119,6 +119,14 @@ Regras:
   novo: `staff_inactive`, por qualquer caminho (`block_agenda_time`, `create_time_off` e
   escrita direta na ausência, pelo espelho). `appointment` e `buffer` seguem as regras
   deles (Q5). Reativado, volta a receber.
+- **Agendar trava o salão** (FR-060; migration `20261202140100`): `book_appointment` lê o
+  salão com `FOR SHARE` (`private.lock_bookable_establishment`) logo depois da trava da conta,
+  na mesma ordem do `insert` de `block` e `time_off` (salão, depois o cadastro). O
+  encerramento trava o salão (`FOR UPDATE`) antes dos agendamentos; a desativação de um
+  cadastro não trava a linha do salão. Remarcar fica de fora: já trava a linha do agendamento,
+  que o encerramento cancela antes, e travar o salão depois dela inverteria a ordem do
+  encerramento. As leituras de horários seguem com `private.assert_bookable_establishment`,
+  que não trava nada.
 - **Bloqueios e folgas que deixam de valer** (FR-058, FR-060; `private.release_future_agenda`):
   ao encerrar o salão (gatilho `before update of status` em `establishments`, antes de virar
   `closed`) ou ao desativar um cadastro (gatilho `after update of active` em

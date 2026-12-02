@@ -214,7 +214,9 @@ ser editável por ela (research R6).
   02/12/2026): a visibilidade vem de `reviews.author_profile_id`, que a exclusão zera na mesma
   transação, então nenhuma leitura pública nem a da autora a traz, e a equipe a recebe com
   `public: false` e `not_public_reason: "author_account_deleted"`; resposta escrita ou editada
-  depois disso também nunca é pública. Na exclusão da conta de quem escreveu, `written_by`
+  depois disso também nunca é pública. Antes da primeira resposta, a equipe já sabe disso
+  pelo campo `author_account_deleted` da avaliação (migration `20261202140000`, nota 5.6 da
+  revisão da segunda leva), para o painel não prometer um aviso que não sai. Na exclusão da conta de quem escreveu, `written_by`
   segue apontando para o perfil anonimizado (ADR-0027).
 
 ## `public.review_reports` (migration 6)
@@ -230,8 +232,8 @@ ser editável por ela (research R6).
 | `status` | `public.review_report_status` not null default `open` | |
 | `decided_by` | `uuid` → `profiles(id)` | o admin |
 | `decided_at` | `timestamptz` | par com `status <> 'open'` |
-| `decision_reason` | `text`, 10 a 300 | par com `status <> 'open'` |
-| `created_at`, `updated_at` | `timestamptz` | `created_at` é o "quando pediu" |
+| `decision_reason` | `text`, 10 a 300 | par com `status <> 'open'`; as funções do admin recusam antes do `check`: `reason_required`, `reason_too_short`, `reason_too_long` (`private.review_moderation_reason`, migration `20261202140000`) |
+| `created_at`, `updated_at` | `timestamptz` | `created_at` é o "quando pediu"; vai para o salão em `report.created_at` de `list_salon_reviews` ("Pedido de <data>") |
 
 - `review_reports_one_open`: índice único parcial `(review_id, (requested_by is null)) where
   status = 'open'`: um pedido aberto do salão por avaliação (US-076, cenário 5) e uma entrada
@@ -278,9 +280,14 @@ substituir); as funções da `service_role` que a esvaziam, a tarefa diária e o
 | `attempts` | `smallint` not null default 0 | |
 | `next_attempt_at` | `timestamptz` not null default `now()` | espera de `private.cleanup_backoff` (spec 003) |
 | `done_at` | `timestamptz` | apagado do armazenamento |
+| `failed_at` | `timestamptz` | desistida (migration `20261202140000`): a Edge Function disse `invalid_item`, ou a 20ª tentativa falhou (`private.review_media_purge_max_attempts`, cerca de 16 dias de espera). `check (done_at is null or failed_at is null)` |
+| `last_error_code` | `text`, `^[a-z0-9_]{1,40}$` | o último código; `attempts_exhausted` quando a linha gastou as tentativas sem resposta |
 | `created_at`, `updated_at` | `timestamptz` | |
 
-Linhas feitas há mais de 30 dias saem na tarefa diária.
+Linhas feitas há mais de 30 dias saem na tarefa diária. Linha desistida nunca sai: não volta
+a ser pega, não acorda a Edge Function, o nome segue ocupado e ela fica na tabela para o admin
+olhar (nota 1.2 da revisão da segunda leva). Um "apagou" que chega depois ainda a marca como
+feita.
 
 ## Coluna nova em `public.profile_notification_preferences` (migration 7)
 
