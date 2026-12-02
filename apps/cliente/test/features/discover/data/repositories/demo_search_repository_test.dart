@@ -87,6 +87,32 @@ void main() {
       ]);
     });
 
+    test('a place without a rating goes to the end of "Melhor avaliados" '
+        '(FR-027)', () {
+      DemoPlace place(String id, double rating, int reviews) => DemoPlace(
+        id: id,
+        slug: id,
+        name: id,
+        niches: const [],
+        services: const [],
+        distanceMeters: 0,
+        latitude: 0,
+        longitude: 0,
+        cover: '',
+        rating: rating,
+        reviewCount: reviews,
+        fromPrice: const Money.fromReais(1),
+      );
+      final places = [
+        place('new', 5, 2),
+        place('good', 4.2, 10),
+        place('best', 4.9, 3),
+        place('empty', 0, 0),
+      ]..sort(bestRatedOrder);
+
+      expect(places.map((p) => p.id), ['best', 'good', 'new', 'empty']);
+    });
+
     test('sorts by rating and by price', () async {
       const any = SearchFilters();
       expect(await names('', any.copyWith(sort: SearchSort.bestRated)), [
