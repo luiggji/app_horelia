@@ -37,7 +37,7 @@ create temp table x on commit drop as
 select private.account_data_export('14300000-0000-4000-8000-000000000002') as j;
 select is(
   (select j -> 'agenda' -> 'notification_preferences' from x),
-  '{"reminder_lead": "hours_24", "waitlist_opening": false, "push": true, "email": true}'::jsonb,
+  '{"reminder_lead": "hours_24", "waitlist_opening": false, "push": true, "email": true, "review_invitation": true}'::jsonb,
   'the copy has her four choices'
 );
 select ok(not ((select j -> 'agenda' from x) ? 'reminder_lead'), 'in place of the old key reminder_lead');

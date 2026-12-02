@@ -3,7 +3,7 @@
 -- and the functions (M6) add their cases below.
 begin;
 
-select plan(53);
+select plan(56);
 
 select tests.create_user('dona@avisos.test', 'Dona Avisos', '12800000-0000-4000-8000-000000000001');
 select tests.create_client('maria@avisos.test', 'Maria Avisos', '+5543990000031', '12800000-0000-4000-8000-000000000002');
@@ -394,6 +394,22 @@ select results_eq(
   $$ values (0, 'maria@avisos.test', false) $$,
   'the e-mail item carries the attempts, the address read at the moment, and no devices'
 );
+
+-- Spec 007, M7: the two kinds of the reviews go through the same delivery.
+-- One that no longer holds is cancelled instead of delivered, so neither the
+-- list nor a channel gets it; the kinds of specs 005 and 006 above kept
+-- their cases.
+insert into e128 select 'replied', pg_temp.notice128('review_replied', 'replied');
+select results_eq(
+  $$ select status::text, title from public.notifications where id = (select nid from e128 where label = 'replied') $$,
+  $$ values ('cancelled'::text, null::text) $$,
+  'review_replied without a reply that exists is cancelled at the delivery'
+);
+insert into e128 select 'invited', pg_temp.notice128('review_invitation', 'invited');
+select is((select status::text from public.notifications where id = (select nid from e128 where label = 'invited')), 'cancelled',
+  'review_invitation without a completed visit is cancelled at the delivery');
+select is(pg_temp.email128((select nid from e128 where label = 'replied')) || ' ' || pg_temp.email128((select nid from e128 where label = 'invited')),
+  'none none', 'and neither gets an e-mail');
 
 select * from finish();
 rollback;

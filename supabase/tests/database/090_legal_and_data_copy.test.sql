@@ -154,7 +154,7 @@ select is(
 select is(
   private.account_data_export('90000000-0000-4000-8000-000000000001') -> 'agenda',
   '{"appointments": [], "waitlist": [], "notifications": [], "push_devices": [],
-    "notification_preferences": {"reminder_lead": "hours_24", "waitlist_opening": true, "push": true, "email": true}}'::jsonb,
+    "notification_preferences": {"reminder_lead": "hours_24", "waitlist_opening": true, "push": true, "email": true, "review_invitation": true}}'::jsonb,
   'the agenda part of the copy has the keys of specs 005 and 006, empty with no agenda'
 );
 select ok(

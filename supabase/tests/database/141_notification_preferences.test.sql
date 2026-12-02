@@ -19,13 +19,13 @@ values ('14100000-0000-4000-8000-000000000002', 'hours_6');
 select tests.act_as('14100000-0000-4000-8000-000000000001');
 select is(
   public.get_notification_preferences(),
-  '{"reminder_lead": "hours_24", "waitlist_opening": true, "push": true, "email": true}'::jsonb,
+  '{"reminder_lead": "hours_24", "waitlist_opening": true, "push": true, "email": true, "review_invitation": true}'::jsonb,
   'an account with no row reads the defaults: everything on, 24 h'
 );
 select tests.act_as('14100000-0000-4000-8000-000000000002');
 select is(
   public.get_notification_preferences(),
-  '{"reminder_lead": "hours_6", "waitlist_opening": true, "push": true, "email": true}'::jsonb,
+  '{"reminder_lead": "hours_6", "waitlist_opening": true, "push": true, "email": true, "review_invitation": true}'::jsonb,
   'an account with the row of spec 005 keeps her lead and gets the new keys on'
 );
 
@@ -35,25 +35,25 @@ select is(
 select tests.act_as('14100000-0000-4000-8000-000000000001');
 select is(
   public.set_notification_preference('waitlist_opening', false),
-  '{"reminder_lead": "hours_24", "waitlist_opening": false, "push": true, "email": true}'::jsonb,
+  '{"reminder_lead": "hours_24", "waitlist_opening": false, "push": true, "email": true, "review_invitation": true}'::jsonb,
   'changing one key returns the four choices, only that one changed'
 );
 -- Another device of hers changes another key right after.
 select is(
   public.set_notification_preference('push', false),
-  '{"reminder_lead": "hours_24", "waitlist_opening": false, "push": false, "email": true}'::jsonb,
+  '{"reminder_lead": "hours_24", "waitlist_opening": false, "push": false, "email": true, "review_invitation": true}'::jsonb,
   'a second key does not undo the first one'
 );
 select is(
   public.set_notification_preference('email', false) - 'reminder_lead',
-  '{"waitlist_opening": false, "push": false, "email": false}'::jsonb,
+  '{"waitlist_opening": false, "push": false, "email": false, "review_invitation": true}'::jsonb,
   'the e-mail key changes alone too'
 );
 select is(public.save_notification_preferences('hours_2') ->> 'reminder_lead', 'hours_2',
   'saving the lead (CLI-46) still works');
 select is(
   public.get_notification_preferences(),
-  '{"reminder_lead": "hours_2", "waitlist_opening": false, "push": false, "email": false}'::jsonb,
+  '{"reminder_lead": "hours_2", "waitlist_opening": false, "push": false, "email": false, "review_invitation": true}'::jsonb,
   'and keeps the three keys'
 );
 select is(
@@ -64,7 +64,7 @@ select is(
 select tests.act_as('14100000-0000-4000-8000-000000000002');
 select is(
   public.set_notification_preference('email', false),
-  '{"reminder_lead": "hours_6", "waitlist_opening": true, "push": true, "email": false}'::jsonb,
+  '{"reminder_lead": "hours_6", "waitlist_opening": true, "push": true, "email": false, "review_invitation": true}'::jsonb,
   'on the row of spec 005, the lead stays'
 );
 

@@ -398,7 +398,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
 
 ### M7 `20261202120600_add_review_notices.sql`
 
-- [ ] T042 Criar `supabase/migrations/20261202120600_add_review_notices.sql` (**parte das
+- [x] T042 Criar `supabase/migrations/20261202120600_add_review_notices.sql` (**parte das
   versões da 006**: só funciona sobre a base de T008): coluna `review_invitation boolean not
   null default true` em `public.profile_notification_preferences`;
   `private.in_app_only_kinds()` com `review_replied`; recriar `private.notification_text` (os
@@ -411,7 +411,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   serviço), `public.claim_notification_deliveries` (convite já avaliado, com falta ou fora do
   prazo → `skipped` com `stale`), `public.get_notification_preferences` e
   `public.set_notification_preference` (aceita `review_invitation`)
-- [ ] T043 [US3] No mesmo arquivo, `private.schedule_review_invitation(p_appointment_id,
+- [x] T043 [US3] No mesmo arquivo, `private.schedule_review_invitation(p_appointment_id,
   p_now)` com os quatro passos de [avisos.md](contracts/avisos.md#review_invitation-fr-036)
   (`greatest(ends_at + 2 h, p_now)` ajustado ao silêncio; não nasce depois do prazo, com
   avaliação ou conta excluída; `dedupe_key = 'review_invitation:<appointment_id>'`) e o
@@ -420,7 +420,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   P2); `[US6]` recriar `public.save_review_reply` com o aviso `review_replied` na primeira
   publicação, `deliver_at = now()`, `dedupe_key = 'review_replied:<review_id>'`, só quando a
   autora tem conta
-- [ ] T044 [P] Criar `db-tests/158_review_notices.test.sql` com `p_now`: o convite nasce ao
+- [x] T044 [P] Criar `db-tests/158_review_notices.test.sql` com `p_now`: o convite nasce ao
   concluir pelo salão (fim + 2 h), pelo fechamento automático (na hora do fechamento, resposta
   P2) e na volta de "faltou" (o convite cancelado volta a `scheduled`; um já entregue não se
   repete); respeita o silêncio das 21h às 8h no fuso do salão; um por atendimento; cancelado
@@ -429,9 +429,9 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   tira o e-mail e o push e mantém a lista; `review_replied` só na lista, uma vez por avaliação
   (editar, apagar e publicar de novo não avisam de novo); textos dos dois tipos; `push_data`
   sem serviço
-- [ ] T045 [P] Ampliar `db-tests/128_notifications.test.sql` (bloco da M7): os tipos novos na
+- [x] T045 [P] Ampliar `db-tests/128_notifications.test.sql` (bloco da M7): os tipos novos na
   entrega e as funções recriadas mantêm os casos da 005 e da 006
-- [ ] T046 Validar e fazer o commit de M7 (`feat(db): invite to review and tell the author
+- [x] T046 Validar e fazer o commit de M7 (`feat(db): invite to review and tell the author
   about the reply`; Refs: US-072, US-075, FR-032, FR-036)
 
 ### M8 `20261202120700_add_review_account_effects_and_jobs.sql`

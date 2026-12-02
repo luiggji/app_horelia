@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(58);
+select plan(59);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -529,6 +529,23 @@ select is(
      and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p where p.oid = f::regprocedure)),
   10,
   'the 10 functions of the salon and of the admin are for authenticated only, security definer with an empty search_path'
+);
+
+-- Spec 007, M7: the functions of the notices recreated keep their grants
+-- (the preferences for signed-in people, the claim for the service role)
+-- and the new helpers are out of reach of the API.
+select ok(
+  has_function_privilege('authenticated', 'public.set_notification_preference(text, boolean)', 'execute')
+    and not has_function_privilege('anon', 'public.set_notification_preference(text, boolean)', 'execute')
+    and not has_function_privilege('service_role', 'public.set_notification_preference(text, boolean)', 'execute')
+    and has_function_privilege('service_role', 'public.claim_notification_deliveries(int)', 'execute')
+    and not has_function_privilege('authenticated', 'public.claim_notification_deliveries(int)', 'execute')
+    and not has_function_privilege('authenticated', 'private.schedule_review_invitation(uuid, timestamptz)', 'execute')
+    and not has_function_privilege('service_role', 'private.schedule_review_invitation(uuid, timestamptz)', 'execute')
+    and not has_function_privilege('authenticated', 'private.in_app_only_kinds()', 'execute')
+    and not has_function_privilege('authenticated', 'private.review_invitation_valid(uuid, timestamptz)', 'execute')
+    and not has_function_privilege('authenticated', 'private.deliver_notification(uuid, timestamptz)', 'execute'),
+  'the notice functions keep their grants; the review helpers are reached by nobody'
 );
 
 select * from finish();
