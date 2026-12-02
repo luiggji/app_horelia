@@ -36,11 +36,72 @@ String dayText(SalonDay day) =>
     '${day.year}-${'${day.month}'.padLeft(2, '0')}-'
     '${'${day.day}'.padLeft(2, '0')}';
 
+/// The first day of the window of each scenario that books at Marina, in
+/// days after today in the salon (never the zone of the phone or of the
+/// session). Each scenario looks in its own window, and only at days nobody
+/// touched yet (see [freeDays]), so no scenario finds a day another one
+/// booked or blocked, in the same run or in a run before on the same stack.
+abstract final class AgendaWindow {
+  static const int e20 = 2;
+  static const int e21 = 6;
+  static const int e22 = 10;
+  static const int e23 = 14;
+
+  /// The Android side of E24 and E25; the web side (Negócios) uses the same
+  /// window for its day (apps/negocios/integration_test).
+  static const int e24 = 18;
+}
+
 /// The days with free times of Marina for "Corte feminino", from
-/// [fromDays] days after today, asked to the same engine the app reads.
-Future<List<SalonDay>> freeDays({int fromDays = 2, int count = 2}) async {
+/// [fromDays] days after today in the salon, asked to the same engine the
+/// app reads. Only days where Marina's agenda has nothing at all (no
+/// appointment, no block, no time off): a day another scenario booked is
+/// never shared, and a whole day can be blocked without a conflict
+/// (`agenda_conflict`). The day starts and ends in the zone of the salon,
+/// so the answer is the same at any hour of the run, 21h to 8h included.
+Future<List<SalonDay>> freeDays({required int fromDays, int count = 2}) async {
   final rows = await Bridge.rows('''
-    select distinct private.local_date(s.starts_at, '$salonZone')::text as day
+    select d.day::text as day
+    from (
+      select distinct private.local_date(s.starts_at, '$salonZone') as day
+      from private.compute_slots(
+        '$salonId'::uuid,
+        array(
+          select l from private.resolve_booking_lines(
+            '$salonId'::uuid, '$haircutWithMarina'::jsonb
+          ) as l
+        ),
+        private.local_date(now(), '$salonZone') + $fromDays,
+        private.local_date(now(), '$salonZone') + ${fromDays + 30},
+        now()
+      ) as s
+    ) as d
+    where not exists (
+      select 1 from public.agenda_blocks b
+      where b.agenda_owner_id = private.agenda_owner_of('$marinaId'::uuid)
+        and b.active
+        and b.period && tstzrange(
+          private.local_instant(d.day, '00:00', '$salonZone'),
+          private.local_instant(d.day + 1, '00:00', '$salonZone'),
+          '[)'
+        )
+    )
+    order by 1
+    limit $count
+  ''');
+  if (rows.length < count) {
+    throw StateError(
+      'Marina has fewer than $count untouched days with free times '
+      'from $fromDays days on',
+    );
+  }
+  return [for (final row in rows) _parseDay(row['day'])];
+}
+
+/// Whether Marina has any free time for "Corte feminino" on [day].
+Future<bool> hasFreeTimes(SalonDay day) async {
+  final free = await Bridge.value('''
+    select count(*) as free
     from private.compute_slots(
       '$salonId'::uuid,
       array(
@@ -48,17 +109,10 @@ Future<List<SalonDay>> freeDays({int fromDays = 2, int count = 2}) async {
           '$salonId'::uuid, '$haircutWithMarina'::jsonb
         ) as l
       ),
-      private.local_date(now(), '$salonZone') + $fromDays,
-      private.local_date(now(), '$salonZone') + ${fromDays + 30},
-      now()
-    ) as s
-    order by 1
-    limit $count
+      '${dayText(day)}'::date, '${dayText(day)}'::date, now()
+    )
   ''');
-  if (rows.length < count) {
-    throw StateError('Marina has fewer than $count free days in the seed');
-  }
-  return [for (final row in rows) _parseDay(row['day'])];
+  return free != 0;
 }
 
 /// The id of the profile of the account with [email].

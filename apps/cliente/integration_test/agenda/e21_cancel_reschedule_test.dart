@@ -12,7 +12,10 @@ import '../support/entry.dart';
 /// An appointment of Corte feminino with Marina in about 3 hours, written
 /// straight in the database as the seed writes them: the app could not book
 /// it at night (outside the hours of the salon), and the test needs one
-/// inside the 24 h whatever the time of the run.
+/// inside the 24 h whatever the time of the run. It takes the first whole
+/// hour, from 3 to 12 hours ahead, where Marina's agenda is empty for the
+/// 60 minutes and the cleaning, so it never meets an appointment of the
+/// seed or of another scenario.
 Future<String> _appointmentInThreeHours(String profileId) async {
   final id = '${await Bridge.value('select gen_random_uuid() as id')}';
   await Bridge.sql('''
@@ -20,9 +23,26 @@ Future<String> _appointmentInThreeHours(String profileId) async {
     declare
       v_service public.services;
       v_client uuid;
-      v_starts timestamptz := date_trunc('hour', now()) + interval '3 hours';
-      v_ends timestamptz := v_starts + interval '60 minutes';
+      v_starts timestamptz;
+      v_ends timestamptz;
     begin
+      select h.starts into v_starts
+      from generate_series(3, 12) as g (n)
+      cross join lateral (
+        select date_trunc('hour', now()) + make_interval(hours => g.n) as starts
+      ) as h
+      where not exists (
+        select 1 from public.agenda_blocks b
+        where b.agenda_owner_id = private.agenda_owner_of('$marinaId'::uuid)
+          and b.active
+          and b.period && tstzrange(h.starts, h.starts + interval '80 minutes')
+      )
+      order by g.n
+      limit 1;
+      if v_starts is null then
+        raise exception 'no empty hour of Marina in the next 12 hours';
+      end if;
+      v_ends := v_starts + interval '60 minutes';
       select * into v_service from public.services where id = '$haircutId';
       select id into v_client from public.clients
       where establishment_id = '$salonId' and profile_id = '$profileId';
@@ -51,7 +71,7 @@ void main() {
     config: e2eConfig,
     ($) async {
       final person = TestPerson(email: newEmail(), name: 'Dora Vinte Teste');
-      final days = await freeDays();
+      final days = await freeDays(fromDays: AgendaWindow.e21);
 
       await startApp($);
       await createAccount($, person);

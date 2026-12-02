@@ -35,6 +35,10 @@ const String _lines =
 /// The client the Android side signs up (e24_e25_cross_test.dart).
 const String _crossClientName = 'Bruna Cruzada Teste';
 
+/// The first day of the window of E24, in days after today in the salon:
+/// `AgendaWindow.e24` of apps/cliente/integration_test/support/agenda.dart.
+const int _window = 18;
+
 /// SC-005: what one side does shows on the other within 5 s.
 const Duration _live = Duration(seconds: 5);
 
@@ -137,22 +141,38 @@ void main() {
         ),
       );
 
-      // The agenda of the first day with free times of Marina, by its link.
+      // The agenda of the first day with free times of Marina in the window
+      // of E24 (days 18 to 48 in the salon; the app's scenarios use the
+      // days before), where her agenda has nothing yet, by its link.
       final day =
           '${await Bridge.value('''
-        select min(private.local_date(s.starts_at, '$_zone'))::text as day
-        from private.compute_slots(
-          '$_salonId'::uuid,
-          array(
-            select l from private.resolve_booking_lines(
-              '$_salonId'::uuid, '$_lines'::jsonb
-            ) as l
-          ),
-          private.local_date(now(), '$_zone') + 2,
-          private.local_date(now(), '$_zone') + 32,
-          now()
-        ) as s
+        select min(d.day)::text as day
+        from (
+          select distinct private.local_date(s.starts_at, '$_zone') as day
+          from private.compute_slots(
+            '$_salonId'::uuid,
+            array(
+              select l from private.resolve_booking_lines(
+                '$_salonId'::uuid, '$_lines'::jsonb
+              ) as l
+            ),
+            private.local_date(now(), '$_zone') + $_window,
+            private.local_date(now(), '$_zone') + ${_window + 30},
+            now()
+          ) as s
+        ) as d
+        where not exists (
+          select 1 from public.agenda_blocks b
+          where b.agenda_owner_id = private.agenda_owner_of('$_marinaId'::uuid)
+            and b.active
+            and b.period && tstzrange(
+              private.local_instant(d.day, '00:00', '$_zone'),
+              private.local_instant(d.day + 1, '00:00', '$_zone'),
+              '[)'
+            )
+        )
       ''')}';
+      if (day == 'null') throw TestFailure('Marina has no untouched day');
       GoRouter.of(tester.element(find.byType(Navigator).first))
           .go('/e/$_salonId/agenda?date=$day&view=day&staff=$_marinaId');
       // "Ao vivo": the agenda listens to the changes of the salon.

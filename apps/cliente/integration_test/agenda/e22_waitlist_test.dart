@@ -15,7 +15,9 @@ void main() {
     $,
   ) async {
     final person = TestPerson(email: newEmail(), name: 'Elisa Vinte Teste');
-    final day = (await freeDays(count: 1)).single;
+    // A day of its own, with nothing in Marina's agenda, so the whole day
+    // can be blocked (another scenario's booking would be agenda_conflict).
+    final day = (await freeDays(fromDays: AgendaWindow.e22, count: 1)).single;
 
     // The owner blocks Marina's whole day: the day is full for her.
     final block = await callAs(salonOwnerId, '''
@@ -26,6 +28,21 @@ void main() {
         'E2E'
       )
     ''');
+    // Released at the end even when a step fails, so the day of this
+    // scenario does not stay blocked on the stack.
+    addTearDown(
+      () => callAs(salonOwnerId, "public.release_agenda_block('$block'::uuid)"),
+    );
+    // The engine of the free times has to see the block before the app can
+    // (on 02/12/2026 it did not: private.compute_slots skipped every block
+    // without an appointment, because `null is distinct from null` is false).
+    expect(
+      await hasFreeTimes(day),
+      isFalse,
+      reason:
+          'a block of the salon over the whole day leaves no free time '
+          '(private.compute_slots)',
+    );
 
     await startApp($);
     await createAccount($, person);

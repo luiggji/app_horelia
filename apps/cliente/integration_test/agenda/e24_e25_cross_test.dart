@@ -39,7 +39,7 @@ void main() {
       // E24: the web opens the agenda on a day with free times and says which.
       final SalonDay day;
       if (_solo) {
-        day = (await freeDays(count: 1)).single;
+        day = (await freeDays(fromDays: AgendaWindow.e24, count: 1)).single;
       } else {
         final ready =
             (await Bridge.waitSignal('e24_web_ready'))! as Map<String, Object?>;
