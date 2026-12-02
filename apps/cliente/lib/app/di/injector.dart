@@ -21,6 +21,7 @@ import 'package:horelia_cliente/features/notifications/notifications_di.dart';
 import 'package:horelia_cliente/features/permissions/permissions_di.dart';
 import 'package:horelia_cliente/features/profile/profile_di.dart';
 import 'package:horelia_cliente/features/push/push_di.dart';
+import 'package:horelia_cliente/features/reviews/reviews_di.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -102,6 +103,7 @@ void configureDependencies({
   registerProfileFeature(locator);
   registerHomeFeature(locator);
   registerAppointmentsFeature(locator);
+  registerReviewsFeature(locator);
   registerDiscoverFeature(locator);
   registerEstablishmentFeature(locator);
   registerBookingFeature(locator);

@@ -7,6 +7,9 @@ import 'package:horelia_cliente/features/establishment/domain/entities/place.dar
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/review_photo.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/review_reply.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// Who attends at a demonstration place. Her next free time comes from the
@@ -85,6 +88,35 @@ class DemoReview {
     photos: photos,
     reply: reply,
   );
+
+  /// The review as the profile of [placeName] shows it (spec 007), seen from
+  /// [now], in the zone of the demonstration places.
+  PublicReview publicReview(DateTime now, String placeName) {
+    final at = ZonedDateTime.fromUtc(
+      now.subtract(Duration(days: daysAgo)),
+      DemoPlaces.timeZone,
+    );
+    final answer = reply;
+    return PublicReview(
+      id: id,
+      authorName: authorName,
+      publishedAt: at,
+      rating: rating,
+      serviceNames: [serviceName],
+      body: text,
+      photos: [
+        for (final photo in photos)
+          ReviewPhoto(url: photo.ref, smallUrl: photo.ref, width: 4, height: 3),
+      ],
+      reply: answer == null
+          ? null
+          : ReviewReply(
+              body: answer,
+              establishmentName: placeName,
+              updatedAt: at.add(const Duration(days: 1)),
+            ),
+    );
+  }
 }
 
 /// What the profile of a demonstration place shows beyond its card (spec
@@ -214,6 +246,16 @@ class DemoPlaceProfile {
       }
     }
     return first;
+  }
+
+  /// The type of the first service of [appointment] here ("Unhas"), as the
+  /// reviews name it; empty when it is not a service of this place.
+  String nicheOf(Appointment appointment) {
+    final first = appointment.serviceNames.firstOrNull;
+    for (final service in services) {
+      if (service.name == first) return service.category;
+    }
+    return '';
   }
 
   /// The reviews with their summary, seen from [now].
