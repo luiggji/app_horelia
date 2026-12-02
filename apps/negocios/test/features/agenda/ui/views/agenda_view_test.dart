@@ -237,6 +237,27 @@ void main() {
       expect(find.text(l10n.liveLabel), findsOneWidget);
     });
 
+    testWidgets('a new link to the open agenda shows the day it names', (
+      tester,
+    ) async {
+      await setUpApp();
+      useScreen(tester, wideScreen);
+      await tester.pumpApp(page);
+      await tester.settle();
+      expect(find.text('Sexta, 27 de novembro'), findsOneWidget);
+
+      // The same page of the salon, now with a day in the link (rule 15).
+      await tester.pumpApp(
+        const AgendaPage(
+          establishmentId: DemoIds.belaFlor,
+          date: SalonDate(2026, 11, 30),
+        ),
+      );
+      await tester.settle();
+
+      expect(find.text('Segunda, 30 de novembro'), findsOneWidget);
+    });
+
     testWidgets('closing the legend is remembered, and "Como ler" opens it', (
       tester,
     ) async {
