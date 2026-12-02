@@ -8,7 +8,7 @@
 -- who, when and why.
 begin;
 
-select plan(54);
+select plan(58);
 
 select tests.create_user('dona@moderacao.test', 'Dona Moderacao', '15700000-0000-4000-8000-000000000001');
 select tests.create_user('gerente@moderacao.test', 'Gerente Moderacao', '15700000-0000-4000-8000-000000000002');
@@ -179,12 +179,27 @@ select is(public.admin_dismiss_review_report((select (j -> 'report' ->> 'id')::u
 select throws_ok(format($$ select public.admin_dismiss_review_report(%L, 'Outra decisão qualquer') $$, (select j -> 'report' ->> 'id' from third)),
   'P0001', 'report_not_open', 'a decided request is not decided again');
 
+-- Asking again after a dismissal (decision of the owner, 02/12/2026,
+-- option A): refused for the same review; a newer review that replaced it is
+-- another review.
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select throws_ok(format($$ select public.request_review_analysis(%L, 'offensive') $$, tests.r157('tais')), 'P0001', 'report_already_decided',
+  'after a dismissal, the salon cannot ask again about the same review');
+select tests.act_as('15700000-0000-4000-8000-000000000002');
+select throws_ok(format($$ select public.request_review_analysis(%L, 'personal_data') $$, tests.r157('tais')), 'P0001',
+  'report_already_decided', 'nor another member of the team, with another reason');
+select tests.act_as_postgres();
+select tests.send157('tais2', '15700000-0000-4000-8000-000000000008', '157a0000-0000-4000-8000-00000000000a', 5, 2);
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select is(public.request_review_analysis(tests.r157('tais2'), 'offensive') -> 'report' ->> 'status', 'open',
+  'a newer review that replaced it may be reported');
+
 -- The author deletes with a request open.
 select tests.act_as('15700000-0000-4000-8000-000000000002');
-create temp table fourth on commit drop as select public.request_review_analysis(tests.r157('tais'), 'personal_data') as j;
+create temp table fourth on commit drop as select public.request_review_analysis(tests.r157('tais2'), 'personal_data') as j;
 grant select on fourth to authenticated;
 select tests.act_as('15700000-0000-4000-8000-000000000008');
-select public.delete_my_review(tests.r157('tais'));
+select public.delete_my_review(tests.r157('tais2'));
 select tests.act_as_postgres();
 select results_eq(
   $$ select status::text, decision_reason, review_id from public.review_reports where id = (select (j -> 'report' ->> 'id')::uuid from fourth) $$,
@@ -271,6 +286,8 @@ select is(
   (select r -> 'report' from jsonb_array_elements(public.list_salon_reviews('157a0000-0000-4000-8000-00000000000a') -> 'reviews') as r
    where r ->> 'id' = tests.r157('ursula')::text),
   'null'::jsonb, 'the salon never sees the entry of the system');
+select is(public.request_review_analysis(tests.r157('ursula'), 'offensive') -> 'report' ->> 'status', 'open',
+  'and an entry of the system closed as dismissed does not keep the salon from asking');
 
 -- "Faltou" again, while the salon has a request open about another review.
 select tests.act_as('15700000-0000-4000-8000-000000000001');

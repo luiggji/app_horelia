@@ -437,7 +437,8 @@ end;
 $$;
 
 -- Asks the platform to look at a review (FR-033). With one open, answers
--- the open one (US-076, scenario 5). The review stays live.
+-- the open one (US-076, scenario 5); after a dismissal, refuses with
+-- report_already_decided. The review stays live.
 create function public.request_review_analysis(
   p_review_id uuid,
   p_reason public.review_report_reason,
@@ -468,6 +469,16 @@ begin
   -- go one after the other, and the second gets the first.
   select * into v_report from public.review_reports r
   where r.review_id = v_review.id and r.status = 'open' and r.requested_by is not null;
+  -- Once the platform dismissed a request of the salon about this review,
+  -- the salon does not ask again about it in the beta (decision of the
+  -- owner, 02/12/2026, option A). A newer review that replaced it is
+  -- another review and may be reported.
+  if v_report.id is null and exists (
+    select 1 from public.review_reports r
+    where r.review_id = v_review.id and r.status = 'dismissed' and r.requested_by is not null
+  ) then
+    raise exception 'report_already_decided';
+  end if;
   if v_report.id is null then
     perform private.set_audit_context(v_role::text);
     insert into public.review_reports (establishment_id, review_id, reason, note, requested_by)
