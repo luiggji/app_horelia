@@ -32,6 +32,8 @@ export interface DeliveryItem {
   kind: string;
   audience: "client" | "establishment";
   to: string | null;
+  /** Kept by the database for the app's list; never used here. */
+  title?: string | null;
   payload: Record<string, unknown>;
   timezone: string;
   /** Attempts already made before this one (spec 006, research R6). */
@@ -44,9 +46,22 @@ export interface DeliveryItem {
 
 export type FinishStatus = "sent" | "failed" | "skipped";
 
+/**
+ * Thrown by DispatchStore.finish when the database says the delivery no
+ * longer exists (not_found): the account was deleted, or the notice went
+ * away, while it was being sent. There is nothing left to write back.
+ */
+export class DeliveryGoneError extends Error {
+  constructor() {
+    super("delivery_gone");
+    this.name = "DeliveryGoneError";
+  }
+}
+
 /** The two database functions, behind an interface for the tests. */
 export interface DispatchStore {
   claim(limit: number): Promise<DeliveryItem[]>;
+  /** Throws DeliveryGoneError when the delivery no longer exists. */
   finish(
     deliveryId: string,
     status: FinishStatus,
@@ -244,6 +259,34 @@ async function deliver(
     reporter.reportException(error, { fn: FN, step: item.channel, deliveryId: item.delivery_id });
     outcome = { status: "failed", errorCode: "unexpected" };
   }
+  try {
+    await deps.store.finish(
+      item.delivery_id,
+      outcome.status,
+      outcome.providerId,
+      outcome.errorCode,
+    );
+  } catch (error) {
+    if (error instanceof DeliveryGoneError) {
+      // Deleted in the same instant (an account deleted, a device signed
+      // out): nothing to do, nothing to retry and nothing to report.
+      logEvent("dispatch_delivery_gone", { deliveryId: item.delivery_id });
+      return outcome;
+    }
+    logEvent("dispatch_finish_failed", { deliveryId: item.delivery_id });
+    counts.failed++;
+    report(item, outcome, reporter);
+    return outcome;
+  }
+  counts[outcome.status]++;
+  if (outcome.status !== "sent") {
+    logEvent("dispatch_not_sent", { deliveryId: item.delivery_id, code: outcome.errorCode });
+  }
+  report(item, outcome, reporter);
+  return outcome;
+}
+
+function report(item: DeliveryItem, outcome: Outcome, reporter: Reporter): void {
   if (outcome.status === "failed" && outcome.errorCode && shouldReport(item, outcome.errorCode)) {
     reporter.reportFailure({
       fn: FN,
@@ -252,23 +295,6 @@ async function deliver(
       deliveryId: item.delivery_id,
     });
   }
-  try {
-    await deps.store.finish(
-      item.delivery_id,
-      outcome.status,
-      outcome.providerId,
-      outcome.errorCode,
-    );
-  } catch {
-    logEvent("dispatch_finish_failed", { deliveryId: item.delivery_id });
-    counts.failed++;
-    return outcome;
-  }
-  counts[outcome.status]++;
-  if (outcome.status !== "sent") {
-    logEvent("dispatch_not_sent", { deliveryId: item.delivery_id, code: outcome.errorCode });
-  }
-  return outcome;
 }
 
 async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
