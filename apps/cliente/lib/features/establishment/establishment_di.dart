@@ -65,7 +65,13 @@ void registerEstablishmentFeature(GetIt getIt) {
     )
     // The place at `/places/<slug>`.
     ..registerFactoryParam<PlaceViewModel, String, void>(
-      (slug, _) => PlaceViewModel(getIt(), getIt(), getIt(), slug: slug),
+      (slug, _) => PlaceViewModel(
+        getIt(),
+        getIt(),
+        getIt(),
+        slug: slug,
+        hearts: favoriteHeartsOf(getIt),
+      ),
     )
     // The tabs, by the id of the place.
     ..registerFactoryParam<ServicesViewModel, String, void>(

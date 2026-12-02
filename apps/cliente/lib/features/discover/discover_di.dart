@@ -38,7 +38,13 @@ void registerDiscoverFeature(GetIt getIt) {
           : DemoSearchRepository(getIt<DemoController>()),
     )
     ..registerFactory<DiscoverViewModel>(
-      () => DiscoverViewModel(getIt(), getIt(), getIt(), options: options),
+      () => DiscoverViewModel(
+        getIt(),
+        getIt(),
+        getIt(),
+        options: options,
+        hearts: favoriteHeartsOf(getIt),
+      ),
     )
     ..registerFactory<SearchViewModel>(() => SearchViewModel(getIt()))
     ..registerFactoryParam<FiltersViewModel, String, SearchFilters>(
