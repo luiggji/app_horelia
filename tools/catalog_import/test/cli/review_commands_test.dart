@@ -2,16 +2,15 @@ import 'package:horelia_catalog_import/horelia_catalog_import.dart';
 import 'package:test/test.dart';
 
 import '../support/fakes.dart';
+import '../support/review_answers.dart';
 
-const _path = '0b9f6a7e-3c1d-4e2f-9a8b-7c6d5e4f3a2b.jpg';
-const _small = '0b9f6a7e-3c1d-4e2f-9a8b-7c6d5e4f3a2b.sm.jpg';
 const _body = 'Texto da cliente que não pode sair do terminal do admin';
-const _openLine =
-    '- pedido r1 · 01/12/2026 13:05 UTC · Studio Bela Flor '
-    '(studio-bela-flor) · motivo: ofensa';
-const _dismissedLine =
-    '- pedido r2 · 01/12/2026 10:00 UTC · Studio Bela Flor (e1) · '
+const _reason = 'Ofensa à profissional pelo nome';
+const _deletedLine =
+    '- pedido r2 · origem: salão · 01/12/2026 13:05 UTC · '
+    'Studio Bela Flor (5eed0001-0000-4000-8000-000000000001) · '
     'motivo: outro';
+const _photoReason = 'Foto com o rosto de outra cliente';
 
 void main() {
   late FakeTerminal terminal;
@@ -36,63 +35,47 @@ void main() {
   Iterable<String> everything() => [...terminal.lines, ...terminal.warnings];
 
   group('reviews', () {
-    final report = {
-      'id': 'r1',
-      'status': 'open',
-      'reason': 'offensive',
-      'note': null,
-      'created_at': '2026-12-01T13:05:00Z',
-      'establishment': {
-        'id': 'e1',
-        'slug': 'studio-bela-flor',
-        'name': 'Studio Bela Flor',
-      },
-      'review': {
-        'id': 'v1',
-        'status': 'published',
-        'rating': 1,
-        'published_at': '2026-11-30T20:00:00Z',
-        'body': _body,
-        'photos': [
-          {'id': 'p1', 'url': 'https://x/$_path', 'taken_down': false},
-          {'id': 'p2', 'taken_down': true},
-        ],
-      },
-    };
-
-    test(
-      'lists the open requests by default, with reason and photos',
-      () async {
-        gateway.functions['admin_list_review_reports'] = (_) => [report];
-        expect(await runner.run(['reviews', '--env', 'local']), 0);
-        expect(gateway.calls.single.$2, {'p_status': 'open'});
-        expect(terminal.lines, [
-          'Pedidos abertos (1):',
-          _openLine,
-          '  avaliação v1 · published · nota 1 · 30/11/2026 20:00 UTC',
-          '  texto: "$_body"',
-          '  foto p1 · https://x/$_path',
-          '  foto p2 (tirada do ar)',
-        ]);
-        expect(gateway.closed, isTrue);
-      },
-    );
+    test('lists the open requests by default, with the source', () async {
+      gateway.functions['admin_list_review_reports'] = (_) =>
+          adminFixture('admin_list_review_reports');
+      expect(await runner.run(['reviews', '--env', 'local']), 0);
+      expect(gateway.calls.single.$2, {'p_status': 'open'});
+      expect(
+        terminal.lines.join('\n'),
+        'Pedidos abertos (2):\n'
+        '- pedido db0edcd9-0bae-4e4b-bf80-81c716761c61 · origem: salão · '
+        '01/12/2026 13:05 UTC · Studio Bela Flor (studio-bela-flor) · '
+        'motivo: ofensa\n'
+        '  avaliação 8579e717-b73e-4adb-826e-d1f29fc6e503 · published · '
+        'nota 1 · 30/11/2026 20:00 UTC\n'
+        '  texto: "$_body"\n'
+        '  foto 10caf076-45e9-4d61-b44e-0bb1b6eb8097 · '
+        '5eed0007-0000-4000-8000-0000000000a1.jpg\n'
+        '  foto 199c08f8-4de3-4257-a2d8-5c185468b138 · '
+        '5eed0007-0000-4000-8000-0000000000a2.jpg (tirada do ar)\n'
+        '- pedido 7a1c2b3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d · origem: sistema · '
+        '01/12/2026 15:00 UTC · Studio Bela Flor (studio-bela-flor) · '
+        'motivo: faltou depois da avaliação (entrada do sistema)\n'
+        '  aberta pelo sistema: o salão marcou "faltou" depois da avaliação '
+        'publicada; fecha sozinha se o salão corrigir.\n'
+        '  avaliação 3f560073-cd9a-405c-bc25-b497932f96c0 · published · '
+        'nota 5 · 29/11/2026 18:00 UTC',
+      );
+      expect(gateway.closed, isTrue);
+    });
 
     test('shows the decision and a review the author deleted', () async {
-      gateway.functions['admin_list_review_reports'] = (_) => {
-        'reports': [
-          {
-            'id': 'r2',
-            'reason': 'other',
-            'note': 'Não é cliente nossa',
-            'created_at': '2026-12-01T10:00:00Z',
-            'establishment': {'id': 'e1', 'name': 'Studio Bela Flor'},
-            'review': null,
-            'decided_at': '2026-12-02T09:30:00Z',
-            'decision_reason': 'A autora apagou a avaliação',
-          },
-        ],
-      };
+      final report =
+          copyOf((adminFixture('admin_list_review_reports')! as List).first)
+            ..['id'] = 'r2'
+            ..['reason'] = 'other'
+            ..['status'] = 'dismissed'
+            ..['note'] = 'Não é cliente nossa'
+            ..['review'] = null
+            ..['decided_at'] = '2026-12-02T09:30:00Z'
+            ..['decision_reason'] = 'A autora apagou a avaliação';
+      (report['establishment'] as Map)['slug'] = null;
+      gateway.functions['admin_list_review_reports'] = (_) => [report];
       expect(
         await runner.run([
           'reviews',
@@ -106,7 +89,7 @@ void main() {
       expect(gateway.calls.single.$2, {'p_status': 'dismissed'});
       expect(terminal.lines, [
         'Pedidos recusados (1):',
-        _dismissedLine,
+        _deletedLine,
         '  recado do salão: "Não é cliente nossa"',
         '  a autora apagou a avaliação.',
         '  decisão em 02/12/2026 09:30 UTC: "A autora apagou a avaliação"',
@@ -129,7 +112,9 @@ void main() {
   });
 
   group('takedown and restore of a review', () {
-    test('takedown calls the function with the reason', () async {
+    test('takedown calls the function and shows the upheld request', () async {
+      gateway.functions['admin_take_down_review'] = (_) =>
+          takenDownReview(_reason);
       expect(
         await runner.run([
           'takedown',
@@ -138,19 +123,23 @@ void main() {
           '--review',
           'v1',
           '--reason',
-          'Ofensa à profissional pelo nome',
+          _reason,
         ]),
         0,
       );
       expectCall(gateway.calls.single, 'admin_take_down_review', {
         'p_review_id': 'v1',
-        'p_reason': 'Ofensa à profissional pelo nome',
+        'p_reason': _reason,
       });
-      expect(terminal.lines.last, 'avaliação v1: tirada do ar.');
+      expect(terminal.lines, [
+        'avaliação v1: tirada do ar.',
+        '  pedido do salão db0edcd9-0bae-4e4b-bf80-81c716761c61: upheld.',
+      ]);
     });
 
     test('restore says when it came back as replaced', () async {
-      gateway.functions['admin_restore_review'] = (_) => {'status': 'replaced'};
+      gateway.functions['admin_restore_review'] = (_) =>
+          restoredReview('replaced');
       expect(
         await runner.run(['restore', '--env', 'local', '--review', 'v1']),
         0,
@@ -159,14 +148,47 @@ void main() {
         'p_review_id': 'v1',
       });
       expect(terminal.lines.last, contains('substituída'));
-      gateway.functions['admin_restore_review'] = (_) => {
-        'status': 'published',
-      };
+      gateway.functions['admin_restore_review'] = (_) =>
+          restoredReview('published');
       expect(
         await runner.run(['restore', '--env', 'local', '--review', 'v1']),
         0,
       );
-      expect(terminal.lines.last, 'avaliação v1: devolvida.');
+      expect(terminal.lines.last, 'avaliação v1: devolvida (published).');
+    });
+
+    test('a reply that is not public is shown', () async {
+      gateway.functions['admin_restore_review'] = (_) =>
+          restoredReview('published')
+            ..['reply'] = {
+              'body': 'Obrigada!',
+              'updated_at': '2026-12-02T10:00:00+00:00',
+              'edited': false,
+              'public': false,
+              'not_public_reason': 'author_account_deleted',
+            };
+      expect(
+        await runner.run(['restore', '--env', 'local', '--review', 'v1']),
+        0,
+      );
+      expect(
+        terminal.lines.last,
+        '  a resposta do salão não é pública (author_account_deleted).',
+      );
+    });
+
+    test('a refusal of the database is explained', () async {
+      gateway.functions['admin_restore_review'] = (_) =>
+          const RemoteError('review_not_taken_down', sqlState: 'P0001');
+      expect(
+        await runner.run(['restore', '--env', 'local', '--review', 'v1']),
+        1,
+      );
+      expect(
+        terminal.warnings.single,
+        'Erro do banco: a avaliação não está tirada do ar '
+        '(review_not_taken_down).',
+      );
     });
 
     test('a short reason is refused before signing in', () async {
@@ -198,7 +220,7 @@ void main() {
           '--photo',
           'f1',
           '--reason',
-          'Ofensa à profissional',
+          _reason,
         ]),
         64,
       );
@@ -208,17 +230,13 @@ void main() {
 
   group('takedown and restore of a review photo', () {
     setUp(() {
-      gateway.functions['admin_take_down_review_photo'] = (_) => {
-        'path': _path,
-      };
-      gateway.functions['admin_restore_review_photo'] = (_) => {'path': _path};
-      gateway.files[reviewMediaBucket]!.addAll({
-        _path: fakePhoto('1').large,
-        _small: fakePhoto('1').small,
-      });
+      gateway.functions['admin_take_down_review_photo'] = (_) =>
+          adminFixture('admin_take_down_review_photo');
+      gateway.functions['admin_restore_review_photo'] = (_) =>
+          adminFixture('admin_restore_review_photo');
     });
 
-    test('moves both versions to review-held and back', () async {
+    test('closes and opens the reading, moving no file', () async {
       expect(
         await runner.run([
           'takedown',
@@ -227,26 +245,30 @@ void main() {
           '--review-photo',
           'p1',
           '--reason',
-          'Foto com o rosto de outra cliente',
+          _photoReason,
         ]),
         0,
       );
-      expect(gateway.calls.single.$1, 'admin_take_down_review_photo');
-      expect(gateway.files[reviewMediaBucket], isEmpty);
-      expect(gateway.files[reviewHeldBucket]!.keys, hasLength(2));
-      expect(gateway.files[mediaBucket], isEmpty);
-      expect(gateway.files[heldBucket], isEmpty);
+      expectCall(gateway.calls.single, 'admin_take_down_review_photo', {
+        'p_photo_id': 'p1',
+        'p_reason': _photoReason,
+      });
+      expect(terminal.lines.last, contains('deixam de ser lidas'));
+      expect(terminal.lines.last, contains('a1.sm.jpg'));
 
       expect(
         await runner.run(['restore', '--env', 'local', '--review-photo', 'p1']),
         0,
       );
-      expect(gateway.calls.last.$1, 'admin_restore_review_photo');
-      expect(gateway.files[reviewHeldBucket], isEmpty);
-      expect(gateway.files[reviewMediaBucket]!.keys, hasLength(2));
+      expectCall(gateway.calls.last, 'admin_restore_review_photo', {
+        'p_photo_id': 'p1',
+      });
+      expect(terminal.lines.last, contains('voltam a ser lidas'));
+      expect(gateway.uploads, isEmpty);
+      expect(gateway.removed, isEmpty);
     });
 
-    test('a photo already moved still succeeds', () async {
+    test('a photo already taken down still succeeds', () async {
       final args = [
         'takedown',
         '--env',
@@ -254,16 +276,16 @@ void main() {
         '--review-photo',
         'p1',
         '--reason',
-        'Foto com o rosto de outra cliente',
+        _photoReason,
       ];
       expect(await runner.run(args), 0);
       expect(await runner.run(args), 0);
-      expect(gateway.files[reviewHeldBucket]!.keys, hasLength(2));
+      expect(gateway.calls, hasLength(2));
     });
 
-    test('a refusal of the database moves nothing', () async {
+    test('a refusal of the database is explained', () async {
       gateway.functions['admin_take_down_review_photo'] = (_) =>
-          const RemoteError('not_found', sqlState: 'P0001');
+          const RemoteError('not_found', sqlState: 'P0002');
       expect(
         await runner.run([
           'takedown',
@@ -272,17 +294,21 @@ void main() {
           '--review-photo',
           'p9',
           '--reason',
-          'Foto com o rosto de outra cliente',
+          _photoReason,
         ]),
         1,
       );
-      expect(gateway.files[reviewMediaBucket]!.keys, hasLength(2));
-      expect(terminal.warnings.single, 'Erro do banco: not_found');
+      expect(
+        terminal.warnings.single,
+        'Erro do banco: o id não existe (not_found).',
+      );
     });
   });
 
   group('dismiss', () {
-    test('refuses the request with the reason', () async {
+    test('refuses the request of the salon with the reason', () async {
+      gateway.functions['admin_dismiss_review_report'] = (_) =>
+          adminFixture('admin_dismiss_review_report');
       expect(
         await runner.run([
           'dismiss',
@@ -299,7 +325,44 @@ void main() {
         'p_report_id': 'r1',
         'p_reason': 'Crítica dura, mas sem ofensa',
       });
-      expect(terminal.lines.last, contains('continua no ar'));
+      expect(terminal.lines.last, contains('não pede de novo'));
+    });
+
+    test('closes the system entry', () async {
+      final answer = copyOf(adminFixture('admin_dismiss_review_report'));
+      (answer['report'] as Map)['reason'] = systemReportReason;
+      gateway.functions['admin_dismiss_review_report'] = (_) => answer;
+      expect(
+        await runner.run([
+          'dismiss',
+          '--env',
+          'local',
+          '--report',
+          'r2',
+          '--reason',
+          'O salão vai corrigir a falta',
+        ]),
+        0,
+      );
+      expect(terminal.lines.last, startsWith('entrada do sistema'));
+    });
+
+    test('a request already decided is explained', () async {
+      gateway.functions['admin_dismiss_review_report'] = (_) =>
+          const RemoteError('report_not_open', sqlState: 'P0001');
+      expect(
+        await runner.run([
+          'dismiss',
+          '--env',
+          'local',
+          '--report',
+          'r1',
+          '--reason',
+          'Crítica dura, mas sem ofensa',
+        ]),
+        1,
+      );
+      expect(terminal.warnings.single, contains('já foi decidido'));
     });
 
     test('without --report or with a short reason, nothing is sent', () async {
@@ -352,17 +415,19 @@ void main() {
         ]),
         1,
       );
-      expect(terminal.warnings.single, 'Erro do banco: forbidden');
+      expect(
+        terminal.warnings.single,
+        'Erro do banco: esta conta não é admin da Horélia (forbidden).',
+      );
       expect(gateway.closed, isTrue);
     });
   });
 
   test('no review text outside the reviews listing', () async {
-    gateway.functions['admin_take_down_review'] = (_) => {'body': _body};
-    gateway.functions['admin_restore_review'] = (_) => {
-      'status': 'published',
-      'body': _body,
-    };
+    gateway.functions['admin_take_down_review'] = (_) =>
+        takenDownReview(_reason)..['body'] = _body;
+    gateway.functions['admin_restore_review'] = (_) =>
+        restoredReview('published')..['body'] = _body;
     await runner.run([
       'takedown',
       '--env',
@@ -370,9 +435,10 @@ void main() {
       '--review',
       'v1',
       '--reason',
-      'Ofensa à profissional',
+      _reason,
     ]);
     await runner.run(['restore', '--env', 'local', '--review', 'v1']);
+    expect(gateway.calls, hasLength(2));
     expect(everything().where((l) => l.contains(_body)), isEmpty);
   });
 }
