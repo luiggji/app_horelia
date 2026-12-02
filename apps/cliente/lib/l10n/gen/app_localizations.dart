@@ -3073,7 +3073,7 @@ abstract class AppLocalizations {
   /// Aviso rápido depois de tirar um lugar dos favoritos.
   ///
   /// In pt, this message translates to:
-  /// **'Tirado dos seus favoritos'**
+  /// **'Lugar tirado dos favoritos'**
   String get favoriteRemoved;
 
   /// Aviso rápido quando tirar dos favoritos falha.
@@ -4119,6 +4119,210 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'As notificações param em todos os seus aparelhos.'**
   String get deleteAccountPushDevices;
+
+  /// Spec 007 (CLI-44): palavra da nota 1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não gostei'**
+  String get reviewRatingWord1;
+
+  /// Spec 007 (CLI-44): palavra da nota 2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Poderia ser melhor'**
+  String get reviewRatingWord2;
+
+  /// Spec 007 (CLI-44): palavra da nota 3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foi bom'**
+  String get reviewRatingWord3;
+
+  /// Spec 007 (CLI-44): palavra da nota 4.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gostei muito'**
+  String get reviewRatingWord4;
+
+  /// Spec 007 (CLI-44): palavra da nota 5.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adorei'**
+  String get reviewRatingWord5;
+
+  /// Spec 007 (CLI-44): leitor de tela de cada estrela da nota.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 estrela} other{{count} estrelas}}'**
+  String reviewStarSemantics(int count);
+
+  /// Spec 007 (CLI-44, FR-017): declaração, só com foto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tenho autorização de quem aparece nestas fotos'**
+  String get reviewPhotoStatement;
+
+  /// Spec 007 (CLI-44): motivo do botão desligado sem a declaração.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque a autorização para enviar com fotos.'**
+  String get reviewPhotoStatementNeeded;
+
+  /// Spec 007 (CLI-44): como o nome dela aparece.
+  ///
+  /// In pt, this message translates to:
+  /// **'A avaliação aparece com o seu primeiro nome e a inicial do sobrenome.'**
+  String get reviewNameNotice;
+
+  /// Spec 007 (CLI-44, estado not_yet).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você poderá avaliar depois do atendimento.'**
+  String get reviewNotYet;
+
+  /// Spec 007 (CLI-44, estado window_closed e código review_window_closed).
+  ///
+  /// In pt, this message translates to:
+  /// **'O prazo para avaliar este atendimento terminou.'**
+  String get reviewWindowClosed;
+
+  /// Spec 007 (CLI-44, link de atendimento que não existe ou não é dela).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos este atendimento.'**
+  String get reviewNotFound;
+
+  /// Spec 007 (CLI-44, código review_already_exists).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já avaliou este atendimento.'**
+  String get reviewAlreadyDone;
+
+  /// Spec 007 (CLI-44, estado not_allowed e código review_not_allowed).
+  ///
+  /// In pt, this message translates to:
+  /// **'Este atendimento não pode mais ser avaliado.'**
+  String get reviewNoLongerAllowed;
+
+  /// Spec 007 (CLI-44, código review_photo_invalid).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para usar uma das fotos. Tire e escolha de novo.'**
+  String get reviewPhotoInvalid;
+
+  /// Spec 007 (CLI-40): cartão de Anteriores já avaliado, antes da nota.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você avaliou'**
+  String get reviewYouRated;
+
+  /// Spec 007 (CLI-40, FR-011): avaliação substituída por outra mais nova no mesmo salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituída pela sua avaliação de {date}.'**
+  String reviewReplaced(String date);
+
+  /// Spec 007 (CLI-40): avaliação tirada do ar, com o motivo.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sua avaliação foi tirada do ar: {reason}'**
+  String reviewTakenDown(String reason);
+
+  /// Spec 007 (CLI-44): ação de apagar a avaliação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar avaliação'**
+  String get reviewDelete;
+
+  /// Spec 007 (CLI-44): confirmação de apagar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar a sua avaliação? Ela sai do perfil do salão.'**
+  String get reviewDeleteConfirm;
+
+  /// Spec 007 (CLI-24): destaques, só com 3 avaliações ou mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'As clientes destacam: {list}'**
+  String reviewsHighlightsLine(String list);
+
+  /// Spec 007 (CLI-24): ação do vazio de filtro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todas'**
+  String get reviewsFilterSeeAll;
+
+  /// Spec 007 (CLI-24): título da resposta do salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta do {name}'**
+  String reviewsReplyFrom(String name);
+
+  /// Spec 007 (CLI-24): leitor de tela de cada foto da avaliação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {index} de {count} da avaliação de {name}'**
+  String reviewPhotoSemantics(int index, int count, String name);
+
+  /// Spec 007 (CLI-44): foto acima de 15 MB.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta foto passa de 15 MB.'**
+  String get reviewPhotoTooLarge;
+
+  /// Spec 007 (CLI-44): formato de foto recusado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use uma foto em JPG, PNG ou WebP.'**
+  String get reviewPhotoFormat;
+
+  /// Spec 007 (CLI-50, FR-004): título com o total de lugares guardados.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 lugar} other{{count} lugares}}'**
+  String favoritesCount(int count);
+
+  /// Spec 007 (código favorites_limit_reached).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você chegou ao limite de 500 favoritos.'**
+  String get favoritesLimitReached;
+
+  /// Spec 007 (FR-003): aviso do DS-06 quando guardar falha e o coração volta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para guardar nos favoritos. Tente de novo.'**
+  String get favoriteSaveFailed;
+
+  /// Spec 007 (CLI-13, resposta P1): título da linha de nota.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nota'**
+  String get filtersRatingTitle;
+
+  /// Spec 007 (CLI-13): chip de nota mínima 4.
+  ///
+  /// In pt, this message translates to:
+  /// **'4 ou mais'**
+  String get filtersRating4;
+
+  /// Spec 007 (CLI-13): chip de nota mínima 4,5.
+  ///
+  /// In pt, this message translates to:
+  /// **'4,5 ou mais'**
+  String get filtersRating45;
+
+  /// Spec 007 (CLI-62): chave do convite para avaliar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como foi o atendimento'**
+  String get notificationPrefReviewInvitation;
+
+  /// Spec 007 (push, Q7 da spec 006): convite para avaliar, sem o nome do serviço.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como foi o seu atendimento no {place}?'**
+  String pushReviewInvitation(String place);
 }
 
 class _AppLocalizationsDelegate

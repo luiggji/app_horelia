@@ -2513,7 +2513,7 @@
   "@favoritesGuestMessage": {
     "description": "Favoritos, convidada."
   },
-  "favoriteRemoved": "Tirado dos seus favoritos",
+  "favoriteRemoved": "Lugar tirado dos favoritos",
   "@favoriteRemoved": {
     "description": "Aviso rápido depois de tirar um lugar dos favoritos."
   },
@@ -3418,5 +3418,187 @@
   "deleteAccountPushDevices": "As notificações param em todos os seus aparelhos.",
   "@deleteAccountPushDevices": {
     "description": "Spec 006 (FR-040): linha do resumo da exclusão (CLI-64) quando algum aparelho recebe notificações."
+  },
+  "reviewRatingWord1": "Não gostei",
+  "@reviewRatingWord1": {
+    "description": "Spec 007 (CLI-44): palavra da nota 1."
+  },
+  "reviewRatingWord2": "Poderia ser melhor",
+  "@reviewRatingWord2": {
+    "description": "Spec 007 (CLI-44): palavra da nota 2."
+  },
+  "reviewRatingWord3": "Foi bom",
+  "@reviewRatingWord3": {
+    "description": "Spec 007 (CLI-44): palavra da nota 3."
+  },
+  "reviewRatingWord4": "Gostei muito",
+  "@reviewRatingWord4": {
+    "description": "Spec 007 (CLI-44): palavra da nota 4."
+  },
+  "reviewRatingWord5": "Adorei",
+  "@reviewRatingWord5": {
+    "description": "Spec 007 (CLI-44): palavra da nota 5."
+  },
+  "reviewStarSemantics": "{count, plural, =1{1 estrela} other{{count} estrelas}}",
+  "@reviewStarSemantics": {
+    "description": "Spec 007 (CLI-44): leitor de tela de cada estrela da nota.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewPhotoStatement": "Tenho autorização de quem aparece nestas fotos",
+  "@reviewPhotoStatement": {
+    "description": "Spec 007 (CLI-44, FR-017): declaração, só com foto."
+  },
+  "reviewPhotoStatementNeeded": "Marque a autorização para enviar com fotos.",
+  "@reviewPhotoStatementNeeded": {
+    "description": "Spec 007 (CLI-44): motivo do botão desligado sem a declaração."
+  },
+  "reviewNameNotice": "A avaliação aparece com o seu primeiro nome e a inicial do sobrenome.",
+  "@reviewNameNotice": {
+    "description": "Spec 007 (CLI-44): como o nome dela aparece."
+  },
+  "reviewNotYet": "Você poderá avaliar depois do atendimento.",
+  "@reviewNotYet": {
+    "description": "Spec 007 (CLI-44, estado not_yet)."
+  },
+  "reviewWindowClosed": "O prazo para avaliar este atendimento terminou.",
+  "@reviewWindowClosed": {
+    "description": "Spec 007 (CLI-44, estado window_closed e código review_window_closed)."
+  },
+  "reviewNotFound": "Não encontramos este atendimento.",
+  "@reviewNotFound": {
+    "description": "Spec 007 (CLI-44, link de atendimento que não existe ou não é dela)."
+  },
+  "reviewAlreadyDone": "Você já avaliou este atendimento.",
+  "@reviewAlreadyDone": {
+    "description": "Spec 007 (CLI-44, código review_already_exists)."
+  },
+  "reviewNoLongerAllowed": "Este atendimento não pode mais ser avaliado.",
+  "@reviewNoLongerAllowed": {
+    "description": "Spec 007 (CLI-44, estado not_allowed e código review_not_allowed)."
+  },
+  "reviewPhotoInvalid": "Não deu para usar uma das fotos. Tire e escolha de novo.",
+  "@reviewPhotoInvalid": {
+    "description": "Spec 007 (CLI-44, código review_photo_invalid)."
+  },
+  "reviewYouRated": "Você avaliou",
+  "@reviewYouRated": {
+    "description": "Spec 007 (CLI-40): cartão de Anteriores já avaliado, antes da nota."
+  },
+  "reviewReplaced": "Substituída pela sua avaliação de {date}.",
+  "@reviewReplaced": {
+    "description": "Spec 007 (CLI-40, FR-011): avaliação substituída por outra mais nova no mesmo salão.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTakenDown": "A sua avaliação foi tirada do ar: {reason}",
+  "@reviewTakenDown": {
+    "description": "Spec 007 (CLI-40): avaliação tirada do ar, com o motivo.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDelete": "Apagar avaliação",
+  "@reviewDelete": {
+    "description": "Spec 007 (CLI-44): ação de apagar a avaliação."
+  },
+  "reviewDeleteConfirm": "Apagar a sua avaliação? Ela sai do perfil do salão.",
+  "@reviewDeleteConfirm": {
+    "description": "Spec 007 (CLI-44): confirmação de apagar."
+  },
+  "reviewsHighlightsLine": "As clientes destacam: {list}",
+  "@reviewsHighlightsLine": {
+    "description": "Spec 007 (CLI-24): destaques, só com 3 avaliações ou mais.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsFilterSeeAll": "Ver todas",
+  "@reviewsFilterSeeAll": {
+    "description": "Spec 007 (CLI-24): ação do vazio de filtro."
+  },
+  "reviewsReplyFrom": "Resposta do {name}",
+  "@reviewsReplyFrom": {
+    "description": "Spec 007 (CLI-24): título da resposta do salão.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPhotoSemantics": "Foto {index} de {count} da avaliação de {name}",
+  "@reviewPhotoSemantics": {
+    "description": "Spec 007 (CLI-24): leitor de tela de cada foto da avaliação.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPhotoTooLarge": "Esta foto passa de 15 MB.",
+  "@reviewPhotoTooLarge": {
+    "description": "Spec 007 (CLI-44): foto acima de 15 MB."
+  },
+  "reviewPhotoFormat": "Use uma foto em JPG, PNG ou WebP.",
+  "@reviewPhotoFormat": {
+    "description": "Spec 007 (CLI-44): formato de foto recusado."
+  },
+  "favoritesCount": "{count, plural, =1{1 lugar} other{{count} lugares}}",
+  "@favoritesCount": {
+    "description": "Spec 007 (CLI-50, FR-004): título com o total de lugares guardados.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoritesLimitReached": "Você chegou ao limite de 500 favoritos.",
+  "@favoritesLimitReached": {
+    "description": "Spec 007 (código favorites_limit_reached)."
+  },
+  "favoriteSaveFailed": "Não deu para guardar nos favoritos. Tente de novo.",
+  "@favoriteSaveFailed": {
+    "description": "Spec 007 (FR-003): aviso do DS-06 quando guardar falha e o coração volta."
+  },
+  "filtersRatingTitle": "Nota",
+  "@filtersRatingTitle": {
+    "description": "Spec 007 (CLI-13, resposta P1): título da linha de nota."
+  },
+  "filtersRating4": "4 ou mais",
+  "@filtersRating4": {
+    "description": "Spec 007 (CLI-13): chip de nota mínima 4."
+  },
+  "filtersRating45": "4,5 ou mais",
+  "@filtersRating45": {
+    "description": "Spec 007 (CLI-13): chip de nota mínima 4,5."
+  },
+  "notificationPrefReviewInvitation": "Como foi o atendimento",
+  "@notificationPrefReviewInvitation": {
+    "description": "Spec 007 (CLI-62): chave do convite para avaliar."
+  },
+  "pushReviewInvitation": "Como foi o seu atendimento no {place}?",
+  "@pushReviewInvitation": {
+    "description": "Spec 007 (push, Q7 da spec 006): convite para avaliar, sem o nome do serviço.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
   }
 }
