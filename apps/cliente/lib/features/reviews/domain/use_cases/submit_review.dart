@@ -86,11 +86,22 @@ class SubmitReview {
           );
       }
     }
-    return (
-      draft: current,
-      result: await _reviews.submit(current),
-      failedPhotoId: null,
-    );
+    final result = await _reviews.submit(current);
+    // The database refused a photo it found in the storage: none of them
+    // stays marked as up, so trying again sends them anew.
+    if (result case Failure(
+      failure: ConflictFailure(code: ConflictCodes.reviewPhotoInvalid),
+    )) {
+      for (final photo in current.photos) {
+        if (photo.isUploaded) onPhoto?.call(photo.id, PhotoUploadStep.failed);
+      }
+      current = current.copyWith(
+        photos: [
+          for (final photo in current.photos) photo.copyWith(uploaded: null),
+        ],
+      );
+    }
+    return (draft: current, result: result, failedPhotoId: null);
   }
 }
 

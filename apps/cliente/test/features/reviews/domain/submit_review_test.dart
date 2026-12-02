@@ -72,6 +72,31 @@ void main() {
     photosAuthorized: true,
   );
 
+  test('a photo the database refuses as invalid is no longer marked as up, '
+      'so trying again sends it anew', () async {
+    when(() => reviews.submit(any())).thenAnswer(
+      (_) async => const Failure(
+        ConflictFailure(code: ConflictCodes.reviewPhotoInvalid),
+      ),
+    );
+
+    final outcome = await submit(draft, onPhoto: record);
+
+    expect(
+      outcome.result.failureOrNull,
+      const ConflictFailure(code: ConflictCodes.reviewPhotoInvalid),
+    );
+    expect(outcome.draft.photos.any((photo) => photo.isUploaded), isFalse);
+    expect(steps.skip(4), ['p1:failed', 'p2:failed']);
+
+    steps.clear();
+    await submit(outcome.draft, onPhoto: record);
+    expect(steps.where((step) => step.endsWith(':uploading')), [
+      'p1:uploading',
+      'p2:uploading',
+    ]);
+  });
+
   test(
     'uploads each photo in order, then publishes with all of them',
     () async {
