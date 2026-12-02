@@ -1833,6 +1833,27 @@
       }
     }
   },
+  "reviewsStarCountsLabel": "5 estrelas: {five}; 4 estrelas: {four}; 3 estrelas: {three}; 2 estrelas: {two}; 1 estrela: {one}",
+  "@reviewsStarCountsLabel": {
+    "description": "Spec 007, CLI-24 (FR-022): as barras de 5 a 1 estrela para o leitor de tela, depois do resumo.",
+    "placeholders": {
+      "five": {
+        "type": "int"
+      },
+      "four": {
+        "type": "int"
+      },
+      "three": {
+        "type": "int"
+      },
+      "two": {
+        "type": "int"
+      },
+      "one": {
+        "type": "int"
+      }
+    }
+  },
   "reviewStars": "{count} de 5 estrelas",
   "@reviewStars": {
     "description": "CLI-24, estrelas para o leitor de tela.",

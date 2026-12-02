@@ -2368,6 +2368,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Nota {rating} de 5, com 1 avaliação} other{Nota {rating} de 5, com {count} avaliações}}'**
   String reviewsSummaryLabel(String rating, int count);
 
+  /// Spec 007, CLI-24 (FR-022): as barras de 5 a 1 estrela para o leitor de tela, depois do resumo.
+  ///
+  /// In pt, this message translates to:
+  /// **'5 estrelas: {five}; 4 estrelas: {four}; 3 estrelas: {three}; 2 estrelas: {two}; 1 estrela: {one}'**
+  String reviewsStarCountsLabel(
+    int five,
+    int four,
+    int three,
+    int two,
+    int one,
+  );
+
   /// CLI-24, estrelas para o leitor de tela.
   ///
   /// In pt, this message translates to:
