@@ -188,6 +188,29 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('without an action it has the same one locked look', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const HIconButton(
+          icon: HoreliaIcons.previous,
+          label: 'Mês anterior',
+          onPressed: null,
+        ),
+      );
+
+      final opacity = tester.widget<Opacity>(
+        find.descendant(
+          of: find.byType(HIconButton),
+          matching: find.byType(Opacity),
+        ),
+      );
+      expect(opacity.opacity, HoreliaColors.lockedIconOpacity);
+      final icon = tester.widget<Icon>(find.byIcon(HoreliaIcons.previous));
+      expect(icon.color, HoreliaColors.light.plum);
+    });
+
     testWidgets('a locked close button fades and does not close', (
       tester,
     ) async {

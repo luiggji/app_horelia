@@ -29,7 +29,7 @@ class HIconButton extends StatelessWidget {
   /// What the button does, read by screen readers.
   final String label;
 
-  /// Called on tap. Null disables it.
+  /// Called on tap. Null disables it, with the same look as [disabled].
   final VoidCallback? onPressed;
 
   /// Shows it locked: faded and not tappable, whatever [onPressed] is.
@@ -49,6 +49,8 @@ class HIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
+    // One look for a button that cannot be used, however it was turned off.
+    final locked = disabled || onPressed == null;
     return HPressable(
       onPressed: disabled ? null : onPressed,
       semanticLabel: label,
@@ -69,16 +71,14 @@ class HIconButton extends StatelessWidget {
                   : null,
             ),
             child: Opacity(
-              opacity: disabled ? HoreliaColors.lockedIconOpacity : 1,
+              opacity: locked ? HoreliaColors.lockedIconOpacity : 1,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   Icon(
                     icon,
                     size: small ? HoreliaSizes.iconMd : HoreliaSizes.iconLg,
-                    color: onPressed == null && !disabled
-                        ? colors.muted
-                        : color ?? colors.plum,
+                    color: color ?? colors.plum,
                   ),
                   if (badge)
                     PositionedDirectional(
