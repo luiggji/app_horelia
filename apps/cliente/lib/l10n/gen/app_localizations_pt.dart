@@ -2045,7 +2045,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Com a sua conta, os lugares que você favoritar ficam aqui, prontos para agendar de novo.';
 
   @override
-  String get favoriteRemoved => 'Tirado dos seus favoritos';
+  String get favoriteRemoved => 'Lugar tirado dos favoritos';
 
   @override
   String get favoriteRemoveFailed =>
@@ -2720,4 +2720,142 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get deleteAccountPushDevices =>
       'As notificações param em todos os seus aparelhos.';
+
+  @override
+  String get reviewRatingWord1 => 'Não gostei';
+
+  @override
+  String get reviewRatingWord2 => 'Poderia ser melhor';
+
+  @override
+  String get reviewRatingWord3 => 'Foi bom';
+
+  @override
+  String get reviewRatingWord4 => 'Gostei muito';
+
+  @override
+  String get reviewRatingWord5 => 'Adorei';
+
+  @override
+  String reviewStarSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrelas',
+      one: '1 estrela',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewPhotoStatement =>
+      'Tenho autorização de quem aparece nestas fotos';
+
+  @override
+  String get reviewPhotoStatementNeeded =>
+      'Marque a autorização para enviar com fotos.';
+
+  @override
+  String get reviewNameNotice =>
+      'A avaliação aparece com o seu primeiro nome e a inicial do sobrenome.';
+
+  @override
+  String get reviewNotYet => 'Você poderá avaliar depois do atendimento.';
+
+  @override
+  String get reviewWindowClosed =>
+      'O prazo para avaliar este atendimento terminou.';
+
+  @override
+  String get reviewNotFound => 'Não encontramos este atendimento.';
+
+  @override
+  String get reviewAlreadyDone => 'Você já avaliou este atendimento.';
+
+  @override
+  String get reviewNoLongerAllowed =>
+      'Este atendimento não pode mais ser avaliado.';
+
+  @override
+  String get reviewPhotoInvalid =>
+      'Não deu para usar uma das fotos. Tire e escolha de novo.';
+
+  @override
+  String get reviewYouRated => 'Você avaliou';
+
+  @override
+  String reviewReplaced(String date) {
+    return 'Substituída pela sua avaliação de $date.';
+  }
+
+  @override
+  String reviewTakenDown(String reason) {
+    return 'A sua avaliação foi tirada do ar: $reason';
+  }
+
+  @override
+  String get reviewDelete => 'Apagar avaliação';
+
+  @override
+  String get reviewDeleteConfirm =>
+      'Apagar a sua avaliação? Ela sai do perfil do salão.';
+
+  @override
+  String reviewsHighlightsLine(String list) {
+    return 'As clientes destacam: $list';
+  }
+
+  @override
+  String get reviewsFilterSeeAll => 'Ver todas';
+
+  @override
+  String reviewsReplyFrom(String name) {
+    return 'Resposta do $name';
+  }
+
+  @override
+  String reviewPhotoSemantics(int index, int count, String name) {
+    return 'Foto $index de $count da avaliação de $name';
+  }
+
+  @override
+  String get reviewPhotoTooLarge => 'Esta foto passa de 15 MB.';
+
+  @override
+  String get reviewPhotoFormat => 'Use uma foto em JPG, PNG ou WebP.';
+
+  @override
+  String favoritesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lugares',
+      one: '1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoritesLimitReached => 'Você chegou ao limite de 500 favoritos.';
+
+  @override
+  String get favoriteSaveFailed =>
+      'Não deu para guardar nos favoritos. Tente de novo.';
+
+  @override
+  String get filtersRatingTitle => 'Nota';
+
+  @override
+  String get filtersRating4 => '4 ou mais';
+
+  @override
+  String get filtersRating45 => '4,5 ou mais';
+
+  @override
+  String get notificationPrefReviewInvitation => 'Como foi o atendimento';
+
+  @override
+  String pushReviewInvitation(String place) {
+    return 'Como foi o seu atendimento no $place?';
+  }
 }
