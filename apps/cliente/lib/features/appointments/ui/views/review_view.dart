@@ -70,6 +70,10 @@ class _ReviewContentState extends State<ReviewContent> {
   /// The big title scrolled away: the top bar shows it.
   bool _scrolled = false;
 
+  /// The form is on screen: from then on the field is where the text comes
+  /// from.
+  bool _showingForm = false;
+
   @override
   void initState() {
     super.initState();
@@ -77,14 +81,15 @@ class _ReviewContentState extends State<ReviewContent> {
     _syncBody(context.read<ReviewViewModel>().state);
   }
 
-  /// The field shows what the draft has when the form opens with text
-  /// already in it; after that the field is where the text comes from.
+  /// The field shows what the draft has each time the form opens, empty
+  /// or not, as after "already reviewed" → delete → the form again; while
+  /// the form stays, the field is where the text comes from.
   void _syncBody(ReviewState state) {
-    if (state is ReviewSuccess &&
-        _body.text.isEmpty &&
-        state.draft.body.isNotEmpty) {
+    final form = state is ReviewSuccess;
+    if (form && !_showingForm && _body.text != state.draft.body) {
       _body.text = state.draft.body;
     }
+    _showingForm = form;
   }
 
   @override
