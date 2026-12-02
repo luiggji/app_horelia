@@ -686,13 +686,13 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
 
 ### US5 · ver as avaliações de um lugar
 
-- [ ] T081 [US5] `cliente/establishment/ui/view_models/reviews_view_model.dart` e o estado
+- [x] T081 [US5] `cliente/establishment/ui/view_models/reviews_view_model.dart` e o estado
   passam a usar `ReviewsRepository.placeReviews` com cursor: regra das 3 (sem `summary` abaixo
   de 3), filtros vindos do servidor, mais páginas, filtro sem resultado, erro com "Tentar de
   novo"; sai `PlaceRepository.getReviews` (das implementações Supabase, catálogo e demo) e
   `cliente/establishment/domain/entities/review.dart` vai para `reviews/domain`. `bloc_test`
   em todos os estados
-- [ ] T082 [US5] **Espera T003.** `cliente/establishment/ui/widgets/reviews_tab.dart` (CLI-24)
+- [x] T082 [US5] **Espera T003.** `cliente/establishment/ui/widgets/reviews_tab.dart` (CLI-24)
   pela prancha ajustada: média com uma casa, número, barras e "As clientes destacam" só com 3
   ou mais; filtros "Todas", "Com fotos" e nichos; "Ver todas" no filtro vazio; esqueleto de
   linhas ao carregar mais; "Juliana M." com as iniciais, data no fuso do salão, serviços,
@@ -700,11 +700,11 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
   pelo token do DS-02 (escurecida sem contraste); nenhuma estrela por profissional nem selo.
   Widget tests: vazio da CLI-24, 1 ou 2 avaliações, 3 ou mais, filtro vazio, mais páginas,
   erro, convidada, fonte 2,0, leitor de tela
-- [ ] T083 [P] [US5] Nota nos cartões: os mapeadores de `place_summary` em
+- [x] T083 [P] [US5] Nota nos cartões: os mapeadores de `place_summary` em
   `cliente/discover/data/` e `cliente/establishment/data/` leem `rating` e `review_count`; os
   cartões do Início, Descobrir, mapa e Favoritos mostram "4,9 (128)" só quando há nota
   (FR-026). Testes dos mapeadores e widget test do cartão com e sem nota
-- [ ] T084 [US5] CLI-13: `SearchFilters.minRating` (`null`, `4.0`, `4.5`) em
+- [x] T084 [US5] CLI-13: `SearchFilters.minRating` (`null`, `4.0`, `4.5`) em
   `cliente/discover/domain/entities/search_filters.dart`; `FiltersViewModel` e
   `SupabaseSearchRepository` mandam `p_min_rating` e a ordem `best_rated` de verdade; **a parte
   de tela espera T004**: a linha "Nota" com "4 ou mais" e "4,5 ou mais", um de cada vez, em
@@ -713,7 +713,7 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
 
 ### Avisos e preferências
 
-- [ ] T085 [US6] CLI-51 (`cliente/notifications/`): os tipos `review_invitation` (ícone, toque
+- [x] T085 [US6] CLI-51 (`cliente/notifications/`): os tipos `review_invitation` (ícone, toque
   para `ReviewRoute(id)`) e `review_replied` (toque para `PlaceRoute(slug, tab: reviews)`), com
   os dados do aviso de [avisos.md](contracts/avisos.md#para-onde-o-toque-leva); aviso de tipo
   desconhecido segue ignorado. Testes do mapeador e do ViewModel; teste de rota: convite aberto
