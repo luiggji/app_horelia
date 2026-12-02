@@ -37,8 +37,12 @@ export interface PurgeRow {
   name: string;
 }
 
-/** The buckets of the review photos: the only ones this step may touch. */
-export const PURGE_BUCKETS = ["review-media", "review-held"] as const;
+/**
+ * The bucket of the review photos, private, the only one this step may touch
+ * (private.review_media_purges only takes it). There is no review-held
+ * bucket: a photo taken down stays in place and its read policy closes it.
+ */
+export const PURGE_BUCKETS = ["review-media"] as const;
 
 /** A queue row the step accepts: a known bucket and a plain file name. */
 export const purgeRowSchema = z.object({
