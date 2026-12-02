@@ -60,6 +60,16 @@ class DemoAppointmentsRepository implements AppointmentsRepository {
     _changes.add(null);
   }
 
+  /// Shows on [id] the review the demonstration just kept or deleted
+  /// (spec 007): its [rating], or none, and tells the screens.
+  void applyReview(String id, {required int? rating}) {
+    final list = _data.appointments;
+    final index = list.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+    list[index] = list[index].copyWith(rating: rating);
+    _changes.add(null);
+  }
+
   @override
   Future<Result<UpcomingAppointments>> upcoming() => _answer((data) {
     if (_demo.scenario.value == DemoScenario.empty) {
