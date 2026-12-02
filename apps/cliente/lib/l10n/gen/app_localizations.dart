@@ -3463,12 +3463,6 @@ abstract class AppLocalizations {
   /// CLI-64.
   ///
   /// In pt, this message translates to:
-  /// **'As suas avaliações continuam no ar, sem o seu nome.'**
-  String get deleteAccountReviews;
-
-  /// CLI-64.
-  ///
-  /// In pt, this message translates to:
   /// **'O registro dos atendimentos já feitos fica guardado pelo prazo que a lei pede, sem os seus dados de contato.'**
   String get deleteAccountRecords;
 
@@ -4425,6 +4419,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Um convite para avaliar, depois de cada atendimento.'**
   String get notificationPrefReviewInvitationMessage;
+
+  /// Spec 007, CLI-64: as avaliações no ar ficam, sem o nome dela. Só com 1 ou mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{A sua avaliação continua no ar, sem o seu nome.} other{As suas {count} avaliações continuam no ar, sem o seu nome.}}'**
+  String deleteAccountReviewsLive(int count);
+
+  /// Spec 007, CLI-64: depois da frase das avaliações, só quando elas têm foto. O número é o das avaliações.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{As fotos dela são apagadas.} other{As fotos delas são apagadas.}}'**
+  String deleteAccountReviewPhotos(int count);
 }
 
 class _AppLocalizationsDelegate

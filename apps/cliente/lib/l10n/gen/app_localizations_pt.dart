@@ -2270,10 +2270,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'O seu nome, o seu celular, o seu e-mail e a sua foto são apagados.';
 
   @override
-  String get deleteAccountReviews =>
-      'As suas avaliações continuam no ar, sem o seu nome.';
-
-  @override
   String get deleteAccountRecords =>
       'O registro dos atendimentos já feitos fica guardado pelo prazo que a lei pede, sem os seus dados de contato.';
 
@@ -2903,4 +2899,26 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get notificationPrefReviewInvitationMessage =>
       'Um convite para avaliar, depois de cada atendimento.';
+
+  @override
+  String deleteAccountReviewsLive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'As suas $count avaliações continuam no ar, sem o seu nome.',
+      one: 'A sua avaliação continua no ar, sem o seu nome.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteAccountReviewPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'As fotos delas são apagadas.',
+      one: 'As fotos dela são apagadas.',
+    );
+    return '$_temp0';
+  }
 }

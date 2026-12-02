@@ -66,6 +66,10 @@ abstract final class AccountMapper {
       [final Map<String, dynamic> map] => map,
       _ => throw const FormatException('account deletion summary'),
     };
+    int count(String key) => switch (row[key]) {
+      final num count when count > 0 => count.toInt(),
+      _ => 0,
+    };
     List<String> names(String key) => [
       for (final name in row[key] as List<dynamic>? ?? const <dynamic>[])
         if (name is String && name.trim().isNotEmpty) name.trim(),
@@ -77,10 +81,9 @@ abstract final class AccountMapper {
       email: email,
       blockingEstablishments: names('blocking_establishments'),
       draftsToClose: names('drafts_to_close'),
-      pushDevices: switch (row['push_devices']) {
-        final num count when count > 0 => count.toInt(),
-        _ => 0,
-      },
+      pushDevices: count('push_devices'),
+      liveReviews: count('live_reviews'),
+      reviewPhotos: count('review_photos'),
     );
   }
 }
