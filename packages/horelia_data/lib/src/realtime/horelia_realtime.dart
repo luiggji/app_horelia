@@ -36,8 +36,11 @@ final class HoreliaRealtime {
 
   /// Signals of the private [topic].
   ///
-  /// - Listening joins the topic; cancelling leaves it. Each listen has its
-  ///   own link.
+  /// - Listening joins the topic; the last listen cancelled leaves it. Every
+  ///   listen of the same topic shares one link: the server keeps one join
+  ///   per topic on a connection and closes the older one, so a link each
+  ///   would knock the others out, over and over (Início and a screen over
+  ///   it both listen to `client:<id>`). Each listen gets every signal.
   /// - Signals that arrive within the coalesce window (300 ms) become one.
   /// - Joining again after the link dropped emits one signal, because
   ///   something may have changed while it was down. The first join does
@@ -46,20 +49,57 @@ final class HoreliaRealtime {
   ///   keeps authorized.
   /// - A link the server closed is opened again, with a growing wait.
   Stream<void> watch(String topic) {
-    late _TopicWatch watch;
-    final controller = StreamController<void>(
-      onListen: () => watch.start(),
-      onCancel: () => watch.stop(),
-    );
-    watch = _TopicWatch(
-      topic: topic,
-      transport: _transport,
-      emit: () => controller.add(null),
-      coalesceWindow: _coalesceWindow,
-      retryDelay: _retryDelay,
-      maxRetryDelay: _maxRetryDelay,
+    late final StreamController<void> controller;
+    controller = StreamController<void>(
+      onListen: () => _join(topic, controller),
+      onCancel: () => _leave(topic, controller),
     );
     return controller.stream;
+  }
+
+  /// The listens of each topic being watched, which share its link.
+  final Map<String, _SharedTopic> _topics = {};
+
+  void _join(String topic, StreamController<void> listener) {
+    final shared = _topics.putIfAbsent(
+      topic,
+      () => _SharedTopic(
+        (emit) => _TopicWatch(
+          topic: topic,
+          transport: _transport,
+          emit: emit,
+          coalesceWindow: _coalesceWindow,
+          retryDelay: _retryDelay,
+          maxRetryDelay: _maxRetryDelay,
+        ),
+      ),
+    );
+    shared.listeners.add(listener);
+    if (shared.listeners.length == 1) shared.watch.start();
+  }
+
+  Future<void> _leave(String topic, StreamController<void> listener) async {
+    final shared = _topics[topic];
+    if (shared == null || !shared.listeners.remove(listener)) return;
+    if (shared.listeners.isNotEmpty) return;
+    _topics.remove(topic);
+    await shared.watch.stop();
+  }
+}
+
+/// One topic being watched: its link and whoever listens to it.
+final class _SharedTopic {
+  _SharedTopic(_TopicWatch Function(void Function() emit) create) {
+    watch = create(emit);
+  }
+
+  late final _TopicWatch watch;
+  final List<StreamController<void>> listeners = [];
+
+  void emit() {
+    for (final listener in [...listeners]) {
+      listener.add(null);
+    }
   }
 }
 

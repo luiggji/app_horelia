@@ -215,7 +215,11 @@ O painel admin ainda não existe; quando vier, entra no mesmo workspace.
   nome, serviço, recado nem motivo.
 - **300 ms:** sinais que chegam juntos viram um só. O primeiro sinal abre a janela, e o
   aviso sai quando ela fecha.
-- **Reconexão:** cada escuta tem o seu canal. Em erro ou demora no `subscribe`, o cliente
+- **Um canal por tópico:** todas as escutas do mesmo tópico dividem um só canal, que sai
+  do tópico quando a última escuta acaba. O servidor guarda uma entrada por tópico em cada
+  conexão e fecha a mais antiga; com um canal por escuta (Início e a tela por cima dela
+  ouvem `client:<id>`), um derrubava o outro sem parar.
+- **Reconexão:** em erro ou demora no `subscribe`, o cliente
   do Supabase tenta de novo sozinho. Canal fechado pelo servidor é aberto de novo pelo
   `HoreliaRealtime`, com espera que dobra a partir de 1 s, até 30 s. Ao entrar de novo
   no tópico ele emite um sinal, porque algo pode ter mudado enquanto caiu; a primeira
