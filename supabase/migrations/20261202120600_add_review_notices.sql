@@ -194,7 +194,7 @@ begin
       end;
     when 'review_replied' then
       title := 'Resposta do salão';
-      body := 'O ' || v_place || ' respondeu à sua avaliação.';
+      body := v_place || ' respondeu à sua avaliação.';
     when 'establishment_unclosed_summary' then
       title := 'Horários sem fechar';
       body := (p_payload ->> 'count') || ' horário(s) de ' || coalesce(p_payload ->> 'days_label', 'hoje')
