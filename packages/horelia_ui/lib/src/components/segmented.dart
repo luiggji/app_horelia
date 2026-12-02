@@ -12,7 +12,13 @@ import 'package:horelia_ui/src/tokens/horelia_text_styles.dart';
 @immutable
 class HSegment<T> {
   /// Creates a choice.
-  const HSegment({required this.value, required this.label, this.icon});
+  const HSegment({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.count,
+    this.countLabel,
+  });
 
   /// What the choice stands for.
   final T value;
@@ -22,6 +28,14 @@ class HSegment<T> {
 
   /// A small icon before the text.
   final IconData? icon;
+
+  /// A number in a badge after the text, such as how many reviews each
+  /// filter has ("Todas 128", NGW-05). Null shows no badge.
+  final int? count;
+
+  /// What a screen reader says for the choice when [count] shows: "Sem
+  /// resposta, 3". Without it, the text and the number.
+  final String? countLabel;
 }
 
 /// The switch between two or three views of the same content, such as the
@@ -121,12 +135,22 @@ class _Segment<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
+    final count = segment.count;
     return HPressable(
       onPressed: onPressed,
       selected: selected,
-      semanticLabel: segment.label,
+      semanticLabel: count == null
+          ? segment.label
+          : segment.countLabel ?? '${segment.label} $count',
       builder: (context, states) {
         final foreground = selected ? colors.white : colors.muted;
+        final label = Text(
+          segment.label,
+          style: HoreliaTextStyles.body.copyWith(
+            color: foreground,
+            fontWeight: FontWeight.w600,
+          ),
+        );
         return Padding(
           padding: const EdgeInsets.symmetric(
             vertical: HSegmentedControl._touchMargin,
@@ -162,13 +186,18 @@ class _Segment<T> extends StatelessWidget {
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
-                      segment.label,
-                      style: HoreliaTextStyles.body.copyWith(
-                        color: foreground,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    // With a number, the text and the badge shrink together
+                    // when the font is large.
+                    child: count == null
+                        ? label
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: HoreliaSpacing.s6,
+                            children: [
+                              label,
+                              _CountBadge(count: count, selected: selected),
+                            ],
+                          ),
                   ),
                 ),
               ],
@@ -176,6 +205,39 @@ class _Segment<T> extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The number of a choice (NGW-05): a small pill, white with raspberry on
+/// the chosen choice and baby pink with plum on the others (both AA).
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.count, required this.selected});
+
+  final int count;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return Container(
+      constraints: const BoxConstraints(minWidth: HoreliaSizes.tag),
+      padding: const EdgeInsets.symmetric(
+        horizontal: HoreliaSpacing.s6,
+        vertical: HoreliaSpacing.s2,
+      ),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: selected ? colors.white : colors.babyPink,
+        borderRadius: HoreliaRadii.pillRadius,
+      ),
+      child: Text(
+        '$count',
+        style: HoreliaTextStyles.caption.copyWith(
+          color: selected ? colors.raspberry : colors.plum,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
