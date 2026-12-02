@@ -2754,6 +2754,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get reviewsFewNote =>
+      'A nota do lugar aparece a partir de 3 avaliações.';
+
+  @override
   String get reviewsFilterSeeAll => 'Ver todas';
 
   @override

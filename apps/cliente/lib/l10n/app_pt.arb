@@ -3473,6 +3473,10 @@
       }
     }
   },
+  "reviewsFewNote": "A nota do lugar aparece a partir de 3 avaliações.",
+  "@reviewsFewNote": {
+    "description": "Spec 007 (CLI-24 poucas): com 1 ou 2 avaliações, embaixo do número; a nota aparece a partir de 3 (resposta 5)."
+  },
   "reviewsFilterSeeAll": "Ver todas",
   "@reviewsFilterSeeAll": {
     "description": "Spec 007 (CLI-24): ação do vazio de filtro."
