@@ -3,15 +3,17 @@
 -- its date in list_salon_reviews and the entry of the system stays out; a
 -- reason of the admin over 300 characters is refused with reason_too_long
 -- (the catalog of spec 004 keeps no upper limit); the queue of files ends
--- (invalid_item or the 20th attempt marks the row failed, a failed row is
--- never claimed again, does not wake the Edge Function, keeps its name
--- taken and survives the 30-day clean-up); the team learns before the
+-- (invalid_item or the 20th failure of the file itself marks the row
+-- failed; failures of the whole Storage and unknown codes never count; a
+-- failed row is never claimed again, does not wake the Edge Function, keeps
+-- its name taken and survives the 30-day clean-up; the admin lists the
+-- failed rows and puts one back, audited); the team learns before the
 -- first reply that the account of the author was deleted, and the reply is
 -- then saved as not public with no notice; the recreated functions keep
 -- owner, security definer, search_path and grants.
 begin;
 
-select plan(45);
+select plan(54);
 
 select tests.create_user('dona@seguimento7.test', 'Dona Seguimento', '16000000-0000-4000-8000-000000000001');
 select tests.create_user('pro@seguimento7.test', 'Pro Seguimento', '16000000-0000-4000-8000-000000000002');
@@ -120,83 +122,105 @@ select is(private.moderation_reason(repeat('c', 400)), repeat('c', 400),
   'the catalog of spec 004 keeps its rule (no upper limit in private.moderation_reason)');
 
 -- ===========================================================================
--- 3. The queue of files ends
+-- 3. The queue of files ends; failures of the whole Storage never count
 -- ===========================================================================
 -- Only the rows of this file are due.
 update private.review_media_purges set next_attempt_at = now() + interval '1 year' where done_at is null;
 update private.account_deletions set next_attempt_at = now() + interval '1 year';
-insert into private.review_media_purges (bucket, name, reason, attempts, last_error_code, next_attempt_at)
-values ('review-media', 'f1600000-0000-4000-8000-0000000000a1.jpg', 'deleted', 0, null, now() - interval '1 minute'),
-       ('review-media', 'f1600000-0000-4000-8000-0000000000a2.jpg', 'deleted', 4, 'storage_5xx', now() - interval '1 minute'),
-       ('review-media', 'f1600000-0000-4000-8000-0000000000a3.jpg', 'deleted', 19, 'storage_5xx', now() - interval '1 minute'),
-       ('review-media', 'f1600000-0000-4000-8000-0000000000a4.jpg', 'deleted', 20, 'storage_429', now() - interval '1 minute'),
-       ('review-media', 'f1600000-0000-4000-8000-0000000000a5.jpg', 'deleted', 20, null, now() - interval '1 minute');
+insert into private.review_media_purges (bucket, name, reason, attempts, file_failures, last_error_code, next_attempt_at)
+values ('review-media', 'f1600000-0000-4000-8000-0000000000a1.jpg', 'deleted', 0, 0, null, now() - interval '1 minute'),
+       ('review-media', 'f1600000-0000-4000-8000-0000000000a2.jpg', 'account_deleted', 40, 0, 'storage_5xx', now() - interval '1 minute'),
+       ('review-media', 'f1600000-0000-4000-8000-0000000000a3.jpg', 'deleted', 25, 19, 'storage_400', now() - interval '1 minute'),
+       ('review-media', 'f1600000-0000-4000-8000-0000000000a4.jpg', 'deleted', 3, 2, 'storage_409', now() - interval '1 minute'),
+       ('review-media', 'f1600000-0000-4000-8000-0000000000a5.jpg', 'deleted', 60, 0, null, now() - interval '1 minute');
 create function tests.q160(p_n text) returns private.review_media_purges language sql as $$
   select * from private.review_media_purges where name = 'f1600000-0000-4000-8000-0000000000' || p_n || '.jpg' $$;
 create temp table qid on commit drop as select substr(name, 35, 2) as n, id from private.review_media_purges where name like 'f1600000%';
-grant select on qid to service_role;
+grant select on qid to service_role, authenticated;
 
 set local role service_role;
 create temp table claim1 on commit drop as select * from public.claim_review_media_purges(50);
 reset role;
-select is((select array_agg(name order by name) from claim1),
-  array['f1600000-0000-4000-8000-0000000000a1.jpg', 'f1600000-0000-4000-8000-0000000000a2.jpg', 'f1600000-0000-4000-8000-0000000000a3.jpg'],
-  'the claim hands out the rows with attempts left, not the ones that used their 20');
-select is((select array_agg(row(attempts, last_error_code, failed_at is not null)::text order by name)
-   from private.review_media_purges where name in ('f1600000-0000-4000-8000-0000000000a4.jpg', 'f1600000-0000-4000-8000-0000000000a5.jpg')),
-  array[row(20, 'storage_429', true)::text, row(20, 'attempts_exhausted', true)::text],
-  'a row that used its attempts without being finished is marked failed by the claim, keeping its code or attempts_exhausted');
+select is((select count(*)::int from claim1), 5,
+  'every due row is handed out, however many attempts it used (an attempt that never reported back does not end it)');
 
 set local role service_role;
-select public.finish_review_media_purge((select purge_id from claim1 where name like '%a1.jpg'), false, 'invalid_item');
-select public.finish_review_media_purge((select purge_id from claim1 where name like '%a2.jpg'), false, 'storage_5xx');
-select public.finish_review_media_purge((select purge_id from claim1 where name like '%a3.jpg'), false, 'storage_5xx');
+select public.finish_review_media_purge((select id from qid where n = 'a1'), false, 'invalid_item');
+select public.finish_review_media_purge((select id from qid where n = 'a2'), false, c)
+from unnest(array['storage_auth', 'storage_429', 'storage_5xx', 'storage_network', 'storage_403', 'something_new']) as c;
+select public.finish_review_media_purge((select id from qid where n = 'a3'), false, 'storage_400');
+select public.finish_review_media_purge((select id from qid where n = 'a4'), false, 'storage_409');
 reset role;
-select is((select row(failed_at is not null, done_at is null, last_error_code)::text from tests.q160('a1')),
-  row(true, true, 'invalid_item')::text, 'invalid_item marks the row failed at once (not done)');
-select is((select row(failed_at is null, attempts, next_attempt_at > now())::text from tests.q160('a2')),
-  row(true, 5, true)::text, 'another failure with attempts left keeps the wait');
-select is((select row(failed_at is not null, attempts)::text from tests.q160('a3')),
-  row(true, 20)::text, 'a failure on the 20th attempt marks the row failed');
+select is((select row(failed_at is not null, done_at is null, file_failures, last_error_code)::text from tests.q160('a1')),
+  row(true, true, 1, 'invalid_item')::text, 'invalid_item marks the row failed at once (not done)');
+select is((select row(failed_at is null, file_failures, last_error_code)::text from tests.q160('a2')),
+  row(true, 0, 'something_new')::text,
+  'failures of the whole Storage (auth, 429, 5xx, network) and unknown codes never count, even after 40 attempts');
+select is((select row(failed_at is not null, file_failures)::text from tests.q160('a3')),
+  row(true, 20)::text, 'the 20th failure of the file itself (storage_4xx) marks the row failed');
+select is((select row(failed_at is null, file_failures, next_attempt_at > now())::text from tests.q160('a4')),
+  row(true, 3, true)::text, 'an earlier failure of the file counts and keeps the wait');
 
--- Everything due again: only the row with attempts left comes back.
 update private.review_media_purges set next_attempt_at = now() - interval '1 minute' where name like 'f1600000%';
 set local role service_role;
-select is((select array_agg(name) from public.claim_review_media_purges(50)), array['f1600000-0000-4000-8000-0000000000a2.jpg'],
+select is((select array_agg(substr(name, 35, 2) order by name) from public.claim_review_media_purges(50)), array['a2', 'a4', 'a5'],
   'a failed row is never claimed again');
--- Finishing a failed row as failed changes nothing; as deleted, it is done.
-select public.finish_review_media_purge((select id from qid where n = 'a1'), false, 'storage_5xx');
-reset role;
-select is((select last_error_code from tests.q160('a1')), 'storage_5xx', 'a later failure only updates the code of a failed row');
-select ok((select failed_at is not null from tests.q160('a1')), 'and the row stays failed');
-set local role service_role;
+select public.finish_review_media_purge((select id from qid where n = 'a1'), false, 'storage_400');
 select public.finish_review_media_purge((select id from qid where n = 'a5'), true);
 select throws_ok($$ select public.finish_review_media_purge(gen_random_uuid(), false, 'invalid_item') $$, 'P0002', 'not_found',
   'an unknown row is still not_found');
 select throws_ok($$ select public.finish_review_media_purge(gen_random_uuid(), false, 'Bad Code') $$, 'P0001', 'invalid_request',
   'and a bad code still invalid_request');
 reset role;
+select is((select row(failed_at is not null, file_failures)::text from tests.q160('a1')), row(true, 1)::text,
+  'a later failure of a failed row keeps it failed and counts nothing');
 select is((select row(done_at is not null, failed_at is null, last_error_code is null)::text from tests.q160('a5')),
-  row(true, true, true)::text, 'a file gone after the row was given up counts as deleted');
-
+  row(true, true, true)::text, 'a file deleted after 60 attempts is done');
 select ok(private.review_media_name_taken('f1600000-0000-4000-8000-0000000000a1.jpg'), 'the name of a failed file stays taken');
 
 -- The wake of the Edge Function (the secrets in the Vault, as 093 does).
 select vault.create_secret('http://127.0.0.1:54321/functions/v1/account-cleanup', 'account_cleanup_url');
 select vault.create_secret('local-test-secret', 'account_cleanup_secret');
-update private.review_media_purges set next_attempt_at = now() + interval '1 hour' where name = 'f1600000-0000-4000-8000-0000000000a2.jpg';
+update private.review_media_purges set next_attempt_at = now() + interval '1 hour' where name like 'f1600000%' and failed_at is null;
 update private.review_media_purges set next_attempt_at = now() - interval '1 minute' where failed_at is not null;
 select is(private.kick_account_cleanup(), null, 'failed files due do not wake the Edge Function');
 update private.review_media_purges set next_attempt_at = now() - interval '1 minute' where name = 'f1600000-0000-4000-8000-0000000000a2.jpg';
-select isnt(private.kick_account_cleanup(), null, 'a file with attempts left still wakes it');
+select isnt(private.kick_account_cleanup(), null, 'a file still in the queue wakes it');
 
 -- The 30-day clean-up removes only rows done.
 select private.purge_review_media_orphans(now() + interval '40 days');
 select is((select array_agg(substr(name, 35, 2) order by name) from private.review_media_purges where name like 'f1600000-0000-4000-8000-0000000000a%'),
-  array['a1', 'a2', 'a3', 'a4'], 'the 30-day clean-up keeps the failed rows (and the pending one) and removes the done one');
-select ok((select count(*) = 3 from private.review_media_purges where name like 'f1600000%' and failed_at is not null and done_at is null),
-  'the failed rows stay for the admin, never as done');
+  array['a1', 'a2', 'a3', 'a4'], 'the 30-day clean-up keeps the failed and pending rows and removes the done one');
 
+-- The admin lists the failed rows and puts one back (audited).
+select tests.act_as('16000000-0000-4000-8000-000000000002');
+select throws_ok($$ select public.admin_list_failed_review_media_purges() $$, '42501', 'forbidden', 'only the admin lists the failed files');
+select throws_ok(format('select public.admin_requeue_review_media_purge(%L, %L)', (select id from qid where n = 'a1'), 'Chave do Storage trocada'),
+  '42501', 'forbidden', 'and only the admin puts one back');
+select tests.act_as('16000000-0000-4000-8000-000000000003');
+select is((select array_agg(substr(x ->> 'name', 35, 2) order by x ->> 'name') from jsonb_array_elements(public.admin_list_failed_review_media_purges()) as x
+   where x ->> 'name' like 'f1600000%'), array['a1', 'a3'], 'the admin lists the failed files');
+select is((select array_agg(k order by k) from jsonb_object_keys(public.admin_list_failed_review_media_purges() -> 0) as k),
+  array['attempts', 'bucket', 'created_at', 'failed_at', 'file_failures', 'id', 'last_error_code', 'name', 'reason'],
+  'each with its counts, last code and dates');
+select throws_ok(format('select public.admin_requeue_review_media_purge(%L, %L)', (select id from qid where n = 'a1'), 'curto'),
+  'P0001', 'reason_too_short', 'putting one back needs a reason');
+select throws_ok(format('select public.admin_requeue_review_media_purge(%L, %L)', (select id from qid where n = 'a2'), 'Chave do Storage trocada'),
+  'P0001', 'purge_not_failed', 'a row still in the queue is refused');
+select throws_ok(format('select public.admin_requeue_review_media_purge(%L, %L)', gen_random_uuid(), 'Chave do Storage trocada'),
+  'P0002', 'not_found', 'an unknown row is not_found');
+select is(public.admin_requeue_review_media_purge((select id from qid where n = 'a3'), 'Chave do Storage trocada') ->> 'failed', 'false',
+  'the admin puts a failed file back');
+select tests.act_as_postgres();
+select is((select row(failed_at is null, file_failures, next_attempt_at <= now())::text from tests.q160('a3')),
+  row(true, 0, true)::text, 'back in the queue, due now, with its failures cleared');
+select is((select row(actor_id, actor_capacity, reason, old_data ->> 'last_error_code')::text from public.audit_log
+   where action = 'review_media_purge.requeued' and record_id = (select id from qid where n = 'a3')),
+  row('16000000-0000-4000-8000-000000000003'::uuid, 'platform_admin', 'Chave do Storage trocada', 'storage_400')::text,
+  'the history says who, as the admin, why and the code it had');
+set local role service_role;
+select is((select count(*)::int from public.claim_review_media_purges(50) where name like '%a3.jpg'), 1, 'and the Edge Function takes it again');
+reset role;
 -- ===========================================================================
 -- 4. The account of the author deleted before the first reply
 -- ===========================================================================
@@ -238,9 +262,13 @@ select is(
      'public.admin_take_down_review_photo(uuid, text)'::regprocedure,
      'public.admin_dismiss_review_report(uuid, text)'::regprocedure,
      'public.claim_review_media_purges(int)'::regprocedure,
+     'public.admin_list_failed_review_media_purges()'::regprocedure,
+     'public.admin_requeue_review_media_purge(uuid, text)'::regprocedure,
      'public.finish_review_media_purge(uuid, boolean, text)'::regprocedure)),
   array[
     row('admin_dismiss_review_report(uuid,text)', 'postgres', true, '{"search_path=\"\""}', '{postgres=X/postgres,authenticated=X/postgres}', 'jsonb')::text,
+    row('admin_list_failed_review_media_purges()', 'postgres', true, '{"search_path=\"\""}', '{postgres=X/postgres,authenticated=X/postgres}', 'jsonb')::text,
+    row('admin_requeue_review_media_purge(uuid,text)', 'postgres', true, '{"search_path=\"\""}', '{postgres=X/postgres,authenticated=X/postgres}', 'jsonb')::text,
     row('admin_take_down_review(uuid,text)', 'postgres', true, '{"search_path=\"\""}', '{postgres=X/postgres,authenticated=X/postgres}', 'jsonb')::text,
     row('admin_take_down_review_photo(uuid,text)', 'postgres', true, '{"search_path=\"\""}', '{postgres=X/postgres,authenticated=X/postgres}', 'jsonb')::text,
     row('claim_review_media_purges(integer)', 'postgres', true, '{"search_path=\"\""}', '{postgres=X/postgres,service_role=X/postgres}',
@@ -254,8 +282,10 @@ select is(
 select is(
   (select array_agg(row(p.oid::regprocedure::text, p.proconfig::text, p.proacl::text)::text order by p.proname)
    from pg_proc p where p.oid in ('private.review_moderation_reason(text)'::regprocedure,
-     'private.review_media_purge_max_attempts()'::regprocedure)),
-  array[row('private.review_media_purge_max_attempts()', '{"search_path=\"\""}', '{postgres=X/postgres}')::text,
+     'private.review_media_purge_max_file_failures()'::regprocedure,
+     'private.review_media_purge_file_failure(text)'::regprocedure)),
+  array[row('private.review_media_purge_file_failure(text)', '{"search_path=\"\""}', '{postgres=X/postgres}')::text,
+        row('private.review_media_purge_max_file_failures()', '{"search_path=\"\""}', '{postgres=X/postgres}')::text,
         row('private.review_moderation_reason(text)', '{"search_path=\"\""}', '{postgres=X/postgres}')::text],
   'the new helpers only for postgres, with an empty search_path'
 );
