@@ -6,6 +6,12 @@ em `c9c0572` mais os catorze commits do banco). Cobre as oito migrations `202612
 091, 093, 115, 128, 131, 141, 143), os fixtures, os cenários de concorrência 11 e 12 e o seed.
 Esta revisão não corrige nada: cada achado traz a correção proposta e o teste que falta.
 
+**Commit revisado: `07b5cba`** (cabeça de `feat/007-db-reviews` no fim da revisão). Depois
+de `81ea066` entraram três commits, também revisados: `ea3f288` (política
+`review_media_insert_admin` e o `slug` em `admin_list_review_reports`), `fa14002` e `07b5cba`
+(textos dos avisos "Como foi?" e "Resposta do salão"). Com eles, a suíte tem 2.208 testes e
+todos passam. Ver [Reconferência em `07b5cba`](#reconferência-em-07b5cba) no fim.
+
 Tudo foi testado de verdade na pilha local completa (Postgres, PostgREST, Storage, Auth),
 como `anon`, como três clientes, como dona e profissional de um salão, como dona de outro
 salão, como admin e como `service_role`. Nada foi feito na nuvem.
@@ -23,7 +29,18 @@ servidas pelo endereço público; (2) reaproveitar o nome de uma foto depois de 
 avaliação põe a foto nova no ar com os arquivos na fila de limpeza, que vai apagá-los;
 (3) a resposta do salão que cita o nome da cliente continua pública depois que ela exclui
 a conta. Os três cabem numa migration seguinte (o 3 pede antes uma decisão do dono) e
-não precisam segurar este envio, porque o app ainda não manda foto nem avaliação.
+não precisam segurar este envio, porque o app ainda não manda foto nem avaliação e
+nenhuma foto de cliente existe na nuvem.
+
+**O bucket público não basta para liberar as fotos no app** (ver
+[Quando a foto deixa de ser pública](#quando-a-foto-deixa-de-ser-pública)). Em quatro dos
+nove caminhos, a foto de uma pessoa continua aberta pelo endereço depois de sair do ar:
+avaliação tirada do ar (até a ferramenta mover, sem nova tentativa), falta (até cerca de
+8 dias), salão suspenso e salão encerrado (sem prazo). Recomendo trocar para bucket privado
+com uma política de leitura "só foto no ar", que testei na pilha local. Isso é uma
+migration e um ajuste no carregamento das imagens do app. Como as migrations ainda não
+foram aplicadas, o mais barato é fazer já, na M3. Não é preciso para enviar o banco, mas
+é condição para o app liberar fotos.
 
 Condição de ordem, não de segurança do banco: a fila `private.review_media_purges` só
 esvazia quando a `account-cleanup` ganhar o passo das fotos (T059, ainda aberta). Até lá,
@@ -34,7 +51,7 @@ de ir para a nuvem antes de o app liberar as fotos das avaliações.
 
 | # | Severidade | O que | Bloqueia o envio? |
 |---|---|---|---|
-| 1 | Médio | fotos de avaliação tirada do ar inteira, cancelada pela falta ou de salão suspenso seguem servidas pelo endereço público (FR-018) | não (decidir antes da T101, a ferramenta `takedown --review`) |
+| 1 | Médio | fotos de avaliação tirada do ar inteira, cancelada pela falta ou de salão suspenso ou encerrado seguem servidas pelo endereço público (FR-018) | não para o banco; sim para o app liberar fotos (bucket privado recomendado) |
 | 2 | Médio | nome de foto reaproveitado depois de apagar a avaliação: a foto nova é publicada com os arquivos na fila de limpeza | não (migration seguinte) |
 | 3 | Médio | a resposta do salão com o nome da cliente continua pública depois da exclusão da conta (regra 12) | não (decisão do dono) |
 | 4 | Baixo | o freio de 18 arquivos passa sob envios em paralelo (20 com 25 ao mesmo tempo) | não |
@@ -45,6 +62,7 @@ de ir para a nuvem antes de o app liberar as fotos das avaliações.
 | 9 | Baixo | testes que faltam (lista abaixo) | não |
 | 10 | Nota | `require_review_member` trava a linha da avaliação antes de conferir quem chama | não |
 | 11 | Nota | a avaliação anônima ainda chega ao perfil apagado pelo `appointment_id` | não |
+| 12 | Nota | a política nova `review_media_insert_admin` (`ea3f288`) aceita qualquer nome do admin | não |
 
 ### 1. Médio: fotos fora do ar continuam servidas pelo endereço público
 
@@ -70,7 +88,9 @@ de ir para a nuvem antes de o app liberar as fotos das avaliações.
   leituras públicas, pode ficar em cache, captura ou link compartilhado). O caso que importa
   é o motivo `inappropriate_photo` ou `personal_data` levado ao admin pela avaliação inteira:
   a foto que motivou a retirada continua aberta.
-- **Correção sugerida:** `admin_take_down_review` marca também as fotos (`taken_down_at`, com
+- **Correção recomendada:** bucket privado com leitura "só foto no ar" (ver
+  [Quando a foto deixa de ser pública](#quando-a-foto-deixa-de-ser-pública)), que fecha todos
+  os caminhos de uma vez. **Alternativa, mantendo o bucket público:** `admin_take_down_review` marca também as fotos (`taken_down_at`, com
   o mesmo motivo) e a ferramenta move todas para o `review-held`, como no `--review-photo`;
   `admin_restore_review` desmarca e a ferramenta devolve. Para a falta, decidir com o dono
   se 7 dias no ar pelo endereço são aceitáveis (o conteúdo é da própria cliente, de uma visita
@@ -222,6 +242,87 @@ limpo.
 apontando para o perfil apagado (sem nome, sem telefone), como a spec 005 já faz com os
 atendimentos. Nada disso sai numa leitura pública ou do salão (o formato `salon` não traz
 `appointment_id`). Fica registrado.
+
+### 12. Nota: a política do admin no `review-media` aceita qualquer nome
+
+`ea3f288`, `20261202120200_add_reviews_and_photos.sql`: `review_media_insert_admin` só confere
+`is_platform_admin()`. Prova: o admin subiu `qualquer/coisa.jpg` (200). O admin é de
+confiança e o bucket continua só JPEG e até 5 MB, mas um engano da ferramenta pode criar
+arquivo fora do padrão, que a limpeza do órfão depois apaga. Sugestão: somar
+`private.is_review_media_name(name)` e exigir que o nome tenha linha em `review_photos`. A
+cliente continua recusada no nome de uma foto existente (403, conferido).
+
+## Quando a foto deixa de ser pública
+
+O bucket `review-media` é público: quem guardou o endereço de um arquivo baixa enquanto o
+arquivo existir no bucket, e o banco não impede. O autor disse que, na retirada, a garantia
+é a ferramenta do admin mover as fotos para o `review-held`. Conferi cada caminho em que
+uma avaliação ou foto deixa de ser pública (código em `07b5cba` e sondagens p4, p6 e p7):
+
+| Caminho | O arquivo ainda abre pelo endereço? | Por quanto tempo | O que tira |
+|---|---|---|---|
+| Avaliação tirada do ar inteira (`admin_take_down_review`) | sim | até a ferramenta mover as fotos. Os caminhos vêm na resposta, mas nada no banco marca as fotos nem guarda o que falta mover: se a ferramenta falhar ou parar entre a chamada e o movimento, fica aberta **sem prazo**. Hoje a ferramenta não existe (T101) | só a ferramenta |
+| Foto tirada do ar sozinha (`admin_take_down_review_photo`) | sim | o mesmo: até a ferramenta mover; sem nova tentativa | só a ferramenta |
+| Substituída por avaliação nova | sim | até a `account-cleanup` passar: o `cron` chama a função a cada 10 minutos quando há item vencido, com espera crescente se falhar. Cerca de 10 minutos depois da T059; **sem prazo** até ela existir | fila + função |
+| Apagada pela autora | sim | igual à substituída. O achado 2 deixa uma foto nova no ar com os arquivos na fila | fila + função |
+| Cancelada pela falta | sim | 7 dias depois da correção, mais o job diário das 04h41 (UTC), mais a função: **até cerca de 8 dias**. Se o salão voltar para "concluído", as fotos voltam | job diário + fila + função |
+| Conta excluída | sim | cerca de 10 minutos depois da T059 (o FR-043 pede até 24 h); **sem prazo** até ela existir | fila + função |
+| Salão suspenso | sim | enquanto durar a suspensão, **sem prazo** | nada |
+| Salão encerrado | sim | as avaliações nunca voltam à leitura pública, mas os arquivos ficam **para sempre** | nada |
+| Arquivo que nunca entrou numa avaliação | sim, para quem subiu (o nome só ela conhece) | 24 h, mais o job diário, mais a função: até cerca de 48 h | job diário + fila + função |
+
+Também não conferi o cache da CDN na nuvem. No local, o Storage respondeu
+`cache-control: no-cache` para um arquivo enviado sem cabeçalho. Se o app enviar com
+`cacheControl` longo, cópias em cache podem durar mais que o arquivo.
+
+**Juízo.** A foto mostra uma pessoa (dado pessoal) e foi publicada com uma declaração de
+autorização. A spec diz "lidas só enquanto a avaliação estiver no ar" (FR-018), e o R10
+recusou justamente deixar o endereço servindo. Os caminhos de substituição, exclusão pela
+autora e exclusão da conta ficam aceitáveis quando a T059 estiver na nuvem: a janela é
+curta e quem fecha é algo que roda sozinho. Os outros quatro não: a retirada depende de um
+passo manual sem nova tentativa, a falta deixa até 8 dias, e salão suspenso ou encerrado não
+tem prazo. Pela régua pedida, é médio (achado 1). Para o beta, o bucket público só serve se
+os quatro forem fechados um a um (ferramenta com fila e nova tentativa, mover na falta e na
+suspensão, apagar no encerramento), e isso dá mais trabalho e é mais frágil que a
+alternativa.
+
+**Alternativa recomendada: bucket privado com leitura "só foto no ar".** Testei na pilha
+local, num bucket de teste depois apagado:
+
+- bucket com `public = false` e uma política `select` para `anon` e `authenticated` que chama
+  uma função `SECURITY DEFINER` (no protótipo, `private.proto_live(name)`);
+- como `anon`, `/storage/v1/object/authenticated/<bucket>/live.jpg` respondeu 200 e
+  `dead.jpg` respondeu 400. O endereço público respondeu 400 para os dois. O endereço
+  assinado foi emitido só para `live.jpg` (404 para `dead.jpg`);
+- quando a função passou a responder falso, o mesmo `live.jpg` respondeu 400 **na hora**.
+
+Com uma função `private.review_photo_is_live(name)` (foto existe, não tirada do ar, avaliação
+`published`, salão `approved`), todos os nove caminhos fecham na hora, por construção. A
+ferramenta não precisa mais mover arquivo para esconder (o `review-held` pode até sair), e a
+fila só libera espaço. O tamanho da troca:
+
+- **banco:** uma mudança na M3 (ou uma migration nova): `public = false`, a função, a política
+  `select` e o ajuste nos testes 153 e 154. Mais ou menos meio dia;
+- **app:** carregar as imagens pelo endereço `authenticated` com o cabeçalho `apikey` (o
+  `Image.network` aceita `headers`), ou pedir endereços assinados curtos (5 a 10 minutos de
+  janela, ainda limitada). Mais ou menos meio dia, junto com as telas da spec;
+- **custo:** perde-se o cache público da CDN para essas fotos e cada leitura passa pela
+  política. No volume do beta, não pesa.
+
+Não é preciso para enviar o banco, porque nenhuma foto de cliente existe na nuvem até o app
+subir uma. É preciso antes de o app liberar fotos. Como as oito migrations ainda não foram
+aplicadas, o mais barato é mudar já na M3, antes do envio, em vez de virar o bucket depois.
+
+## Reconferência em `07b5cba`
+
+- `ea3f288`: a política nova só vale para o admin (a cliente segue com 403 num nome
+  existente). A prova da política está em 153 e 157 (157 ganhou o caminho tirar do ar,
+  devolver e pôr de volta). Ver nota 12. Em `admin_list_review_reports` entrou só o `slug`
+  do salão.
+- `fa14002` e `07b5cba`: só os textos dos avisos (`notification_text`), sem mudança de dado,
+  de privilégio ou de quem recebe. O aviso continua sem texto de avaliação.
+- `db reset` e `supabase test db` em `07b5cba`: 62 arquivos, 2.208 testes, todos passam.
+  Nenhum dos achados 1 a 11 mudou com esses commits.
 
 ## O que conferi e está certo (pelos 13 pontos)
 
