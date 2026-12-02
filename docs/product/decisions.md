@@ -349,6 +349,15 @@ banco da 007):
 Decisão técnica do orquestrador (02/12/2026): se o cadastro for reativado, as folgas e os
 bloqueios que foram liberados não voltam sozinhos.
 
+Decisões técnicas do orquestrador depois da revisão independente (02/12/2026):
+
+- a folga ou o bloqueio que já começou é cortado no momento da liberação, em vez de ser
+  apagado inteiro: o que já passou continua no histórico da agenda;
+- a recusa de folga e bloqueio em cadastro desativado (opção A da pergunta acima) fica
+  pronta num ramo à parte e só vai para a `main` com a resposta do dono;
+- o aviso "as folgas futuras dela deixam de valer" ao desativar um cadastro entra na
+  próxima rodada do Horélia Negócios.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
