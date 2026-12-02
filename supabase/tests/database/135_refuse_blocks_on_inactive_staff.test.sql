@@ -8,7 +8,7 @@
 -- now(), never from the session's current_date or time zone.
 begin;
 
-select plan(32);
+select plan(34);
 
 select tests.create_user('dona@a135.test', 'Dona A', '13500000-0000-4000-8000-00000000000a');
 select tests.create_user('dona@b135.test', 'Dona B', '13500000-0000-4000-8000-00000000000b');
@@ -244,6 +244,24 @@ select is(
   'closing: the started block of the salon is cut at the present, with its start kept'
 );
 select is(pg_temp.slots_b(0), pg_temp.base(), 'after closing: the base day in B has every time again');
+
+-- ===========================================================================
+-- 4b. What already existed (the one-off release at the end of 20261202130100):
+--     a record deactivated before the fix, with a time off already started,
+--     is cut too, not cancelled
+-- ===========================================================================
+insert into public.staff_time_off (establishment_id, staff_member_id, kind, starts_at, ends_at, all_day, created_by)
+values (pg_temp.v('c')::uuid, pg_temp.id('ana', 'c'), 'vacation', now() - interval '1 day', now() + interval '3 days', true, pg_temp.v('dona_c')::uuid);
+alter table public.staff_members disable trigger staff_members_release_agenda_on_deactivation;
+update public.staff_members set active = false where id = pg_temp.id('ana', 'c');
+alter table public.staff_members enable trigger staff_members_release_agenda_on_deactivation;
+select ok((private.release_stale_agenda() ->> 'time_off')::int >= 1, 'release_stale_agenda finds the old time off');
+select is(
+  (select row(o.deleted_at is null, o.ends_at = now(), o.all_day)::text
+   from public.staff_time_off o where o.staff_member_id = pg_temp.id('ana', 'c')),
+  row(true, true, false)::text,
+  'the old started time off is cut at the present, not cancelled'
+);
 
 -- ===========================================================================
 -- 5. The recreated functions keep owner, security definer, empty

@@ -123,8 +123,11 @@ Regras:
   `agenda.released` só com as contagens (`{time_off, blocks}`) e o motivo
   (`establishment_closed` ou `staff_member_deactivated`), além do `agenda_block.released`
   de cada `block`. Salão suspenso não muda nada; reativar não traz nada de volta. Os salões
-  já encerrados e os cadastros já inativos foram acertados uma vez pela migration
-  (`private.release_stale_agenda`).
+  já encerrados e os cadastros já inativos são acertados uma vez, pela mesma regra (o que
+  já começou termina agora), no fim da migration `20261202130100`
+  (`private.release_stale_agenda`). A checagem de `staff_inactive` trava o cadastro
+  (`for share`): um bloqueio mandado durante a desativação espera e é recusado, e uma
+  desativação mandada durante um bloqueio espera e depois o libera.
 
 ### `clients` (ficha da cliente no salão, Q7)
 

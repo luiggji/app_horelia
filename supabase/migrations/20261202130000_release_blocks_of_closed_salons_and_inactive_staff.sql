@@ -193,4 +193,7 @@ revoke execute on function private.release_agenda_on_closing() from public, anon
 revoke execute on function private.release_agenda_on_deactivation() from public, anon, authenticated, service_role;
 revoke execute on function private.release_stale_agenda() from public, anon, authenticated, service_role;
 
-select private.release_stale_agenda();
+-- The one-off release of what already exists runs at the end of
+-- 20261202130100, which recreates release_future_agenda to cut what has
+-- already started instead of cancelling it whole; both migrations go
+-- together.
