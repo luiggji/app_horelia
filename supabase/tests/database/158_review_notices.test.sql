@@ -194,11 +194,11 @@ select is(
 -- ---------------------------------------------------------------------------
 select is(
   (private.notification_text('review_invitation', '{"establishment_name": "Studio Bela Flor", "services": ["Manicure em gel"]}', 'America/Sao_Paulo')).body,
-  'Como foi a sua manicure em gel no Studio Bela Flor? Conte em poucos toques.', 'the text with one service'
+  'Studio Bela Flor: como foi o seu atendimento de manicure em gel? Conte em poucos toques.', 'the text with one service'
 );
 select is(
   (private.notification_text('review_invitation', '{"establishment_name": "Studio Bela Flor", "services": ["Manicure", "Escova"]}', 'America/Sao_Paulo')).body,
-  'Como foi o seu atendimento no Studio Bela Flor? Conte em poucos toques.', 'with more than one, "o seu atendimento"'
+  'Studio Bela Flor: como foi o seu atendimento? Conte em poucos toques.', 'with more than one, only "o seu atendimento"'
 );
 select is((private.notification_text('review_invitation', '{}', 'America/Sao_Paulo')).title, 'Como foi?', 'the title');
 

@@ -184,11 +184,13 @@ begin
         || private.format_local_when((p_payload ->> 'old_starts_at')::timestamptz, p_tz) || ' para ' || v_when
         || case when coalesce((p_payload ->> 'late')::boolean, false) then ', fora do prazo' else '' end || '.';
     when 'review_invitation' then
+      -- Neutral to the gender of the service and with no preposition before
+      -- the name of the salon (owner, 01/12/2026).
       title := 'Como foi?';
       body := case
         when jsonb_typeof(p_payload -> 'services') = 'array' and jsonb_array_length(p_payload -> 'services') = 1
-          then 'Como foi a sua ' || lower(p_payload -> 'services' ->> 0) || ' no ' || v_place || '? Conte em poucos toques.'
-        else 'Como foi o seu atendimento no ' || v_place || '? Conte em poucos toques.'
+          then v_place || ': como foi o seu atendimento de ' || lower(p_payload -> 'services' ->> 0) || '? Conte em poucos toques.'
+        else v_place || ': como foi o seu atendimento? Conte em poucos toques.'
       end;
     when 'review_replied' then
       title := 'Resposta do salão';
