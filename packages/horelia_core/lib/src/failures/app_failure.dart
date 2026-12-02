@@ -139,6 +139,36 @@ abstract final class ConflictCodes {
 
   /// A notification preference with no value.
   static const String invalidPreferenceValue = 'invalid_preference_value';
+
+  // Favorites and reviews (spec 007, contracts/rpc-cliente.md).
+
+  /// The account already keeps the most favorites allowed (500).
+  static const String favoritesLimitReached = 'favorites_limit_reached';
+
+  /// The appointment cannot be reviewed: not hers, not done, cancelled, a
+  /// no-show or the establishment closed.
+  static const String reviewNotAllowed = 'review_not_allowed';
+
+  /// More than 30 days went by since the appointment was done.
+  static const String reviewWindowClosed = 'review_window_closed';
+
+  /// The appointment already has a review.
+  static const String reviewAlreadyExists = 'review_already_exists';
+
+  /// A review with photos needs the statement that whoever appears in them
+  /// allowed it.
+  static const String photoAuthorizationRequired =
+      'photo_authorization_required';
+
+  /// A photo of the review is not in the storage, not hers or not valid.
+  static const String reviewPhotoInvalid = 'review_photo_invalid';
+
+  /// The review is not published, so the establishment cannot reply to it
+  /// or ask for its analysis.
+  static const String reviewNotPublished = 'review_not_published';
+
+  /// The review already has an open request for analysis.
+  static const String reviewReportOpen = 'review_report_open';
 }
 
 /// A typed failure returned inside a `Result` instead of throwing.

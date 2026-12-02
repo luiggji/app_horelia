@@ -114,6 +114,20 @@ void main() {
       expect(ConflictCodes.profileIncomplete, 'profile_incomplete');
     });
 
+    test('favorite and review codes match the database refusals', () {
+      expect(ConflictCodes.favoritesLimitReached, 'favorites_limit_reached');
+      expect(ConflictCodes.reviewNotAllowed, 'review_not_allowed');
+      expect(ConflictCodes.reviewWindowClosed, 'review_window_closed');
+      expect(ConflictCodes.reviewAlreadyExists, 'review_already_exists');
+      expect(
+        ConflictCodes.photoAuthorizationRequired,
+        'photo_authorization_required',
+      );
+      expect(ConflictCodes.reviewPhotoInvalid, 'review_photo_invalid');
+      expect(ConflictCodes.reviewNotPublished, 'review_not_published');
+      expect(ConflictCodes.reviewReportOpen, 'review_report_open');
+    });
+
     test('server failures compare their code', () {
       expect(
         const ServerFailure(code: '500'),
