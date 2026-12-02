@@ -13,6 +13,7 @@ import 'package:horelia_negocios/app/session/other_tab_storage.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/features/access/access_di.dart';
 import 'package:horelia_negocios/features/agenda/agenda_di.dart';
+import 'package:horelia_negocios/features/reviews/reviews_di.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -108,4 +109,5 @@ void configureDependencies({
   final data = config.realData ? supabase : null;
   registerAccessFeature(locator, supabase: data);
   registerAgendaFeature(locator, preferences: preferences, supabase: data);
+  registerReviewsFeature(locator, supabase: data);
 }
