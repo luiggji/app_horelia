@@ -655,13 +655,13 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsSampleReminderTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Lembrete: amanhã às 14:30'**
+  /// **'Lembrete: amanhã às 14:30 · Studio Bela Flor'**
   String get notificationsSampleReminderTitle;
 
   /// No description provided for @notificationsSampleReminderBody.
   ///
   /// In pt, this message translates to:
-  /// **'Manicure em gel no Studio Bela Flor'**
+  /// **'Você vem? Toque para confirmar.'**
   String get notificationsSampleReminderBody;
 
   /// No description provided for @notificationsSampleReminderTime.
