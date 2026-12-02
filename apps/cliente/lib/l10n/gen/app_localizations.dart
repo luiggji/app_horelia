@@ -4186,6 +4186,12 @@ abstract class AppLocalizations {
   /// **'As clientes destacam: {list}'**
   String reviewsHighlightsLine(String list);
 
+  /// Spec 007 (CLI-24 poucas): com 1 ou 2 avaliações, embaixo do número; a nota aparece a partir de 3 (resposta 5).
+  ///
+  /// In pt, this message translates to:
+  /// **'A nota do lugar aparece a partir de 3 avaliações.'**
+  String get reviewsFewNote;
+
   /// Spec 007 (CLI-24): ação do vazio de filtro.
   ///
   /// In pt, this message translates to:
