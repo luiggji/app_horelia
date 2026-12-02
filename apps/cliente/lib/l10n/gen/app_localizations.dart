@@ -4321,7 +4321,7 @@ abstract class AppLocalizations {
   /// Spec 007 (push, Q7 da spec 006): convite para avaliar, sem o nome do serviço.
   ///
   /// In pt, this message translates to:
-  /// **'Como foi o seu atendimento no {place}?'**
+  /// **'{place}: como foi o seu atendimento?'**
   String pushReviewInvitation(String place);
 }
 
