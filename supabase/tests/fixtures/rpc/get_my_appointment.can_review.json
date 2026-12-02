@@ -1,0 +1,44 @@
+{
+    "id": "1d3312c7-a723-4f90-aad6-5ba12cd61ce1",
+    "note": null,
+    "place": {
+        "id": "5eed0000-0000-4000-8000-0000000000e1",
+        "name": "Studio Bela Flor",
+        "slug": "teste-studio-bela-flor",
+        "initials": "SF",
+        "logo_path": null,
+        "accent_color": "#B63B64",
+        "address_line": "Rua Rui Barbosa, 120 · Centro",
+        "whatsapp_e164": "+5543900000011",
+        "accepts_bookings": true
+    },
+    "rating": null,
+    "review": null,
+    "ends_at": "2026-11-30T18:00:00+00:00",
+    "services": [
+        {
+            "name": "Esmaltação em gel",
+            "starts_at": "2026-11-30T17:00:00+00:00",
+            "image_path": null,
+            "price_mode": "fixed",
+            "addon_names": [
+            ],
+            "price_cents": 7000,
+            "variant_name": null,
+            "professional_id": "5eed0004-0000-4000-8000-00000000f102",
+            "duration_minutes": 60,
+            "professional_name": "Carla"
+        }
+    ],
+    "timezone": "America/Sao_Paulo",
+    "starts_at": "2026-11-30T17:00:00+00:00",
+    "can_review": true,
+    "total_cents": 7000,
+    "reminder_lead": "hours_24",
+    "display_status": "completed",
+    "review_deadline": "2026-12-31T03:00:00+00:00",
+    "free_cancel_until": "2026-11-29T17:00:00+00:00",
+    "cancel_notice_hours": 24,
+    "attendance_requested": false,
+    "late_reschedule_available": true
+}
