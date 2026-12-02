@@ -138,10 +138,12 @@ if [ -z "$filter" ] || grep -q -- "$filter" <<<"e24_e25"; then
   "$chromedriver" --port=4444 >"$LOGS/chromedriver.log" 2>&1 &
   driver=$!
   # The web build takes a few minutes; the test itself waits at most 10
-  # minutes for each signal of the other side.
+  # minutes for each signal of the other side. CanvasKit comes from the
+  # Flutter SDK, not from the CDN (gstatic), so a browser without that host
+  # still draws the app.
   (
     cd "$ROOT/apps/negocios" &&
-      timeout --kill-after=30s 30m flutter drive --no-pub \
+      timeout --kill-after=30s 30m flutter drive --no-pub --no-web-resources-cdn \
         --driver=test_driver/integration_test.dart \
         --target=integration_test/e24_e25_agenda_live_test.dart \
         -d web-server --browser-name=chrome \
