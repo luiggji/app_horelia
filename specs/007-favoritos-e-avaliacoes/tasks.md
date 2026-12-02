@@ -785,27 +785,27 @@ Começa já pelo domínio, pelos dados e pelos ViewModels; a tela espera a pranc
 
 **Mexe só em**: `apps/negocios/` (o bloco da frente no ARB, nas rotas, no menu e no DI raiz).
 
-- [ ] T095 [P] [US6] Criar a feature `negocios/reviews/` ([app.md](contracts/app.md#feature-reviews-nova-1))
+- [x] T095 [P] [US6] Criar a feature `negocios/reviews/` ([app.md](contracts/app.md#feature-reviews-nova-1))
   com o domínio em Dart puro: `SalonReview`, `SalonReviewsPage` (com `role`, `canReply`,
   `summary`), `ReviewReport`, `SalonReviewsRepository` (`list`, `saveReply`, `deleteReply`,
   `requestAnalysis`); testes das entidades
-- [ ] T096 [US6] DTOs, mapeadores, `negocios/reviews/data/services/salon_reviews_service.dart`
+- [x] T096 [US6] DTOs, mapeadores, `negocios/reviews/data/services/salon_reviews_service.dart`
   e `supabase_salon_reviews_repository.dart`, com `Result` e as recusas (`forbidden`,
   `not_found`, `review_not_published`, `invalid_request`); `negocios/reviews/reviews_di.dart` e
   o bloco no DI raiz (`apps/negocios/lib/app/di/injector.dart`). Testes dos mapeadores com as
   respostas de exemplo (`list_salon_reviews*.json` e as outras; cópias locais até T054) e do
   repositório
-- [ ] T097 [US6] `salon_reviews_view_model.dart` (lista, filtros "Todas" e "Sem resposta",
+- [x] T097 [US6] `salon_reviews_view_model.dart` (lista, filtros "Todas" e "Sem resposta",
   páginas, profissional sem resposta), `reply_view_model.dart` (publicar, editar, apagar; regra
   13: trava, um envio por toque duplo, falha mantém o texto) e `[US7]` `report_view_model.dart`
   (seis motivos, "Outro" com nota obrigatória, pedido aberto devolvido). `bloc_test` em todos
   os estados
-- [ ] T098 [P] [US6] Bloco de textos da frente em `apps/negocios/lib/l10n/app_pt.arb` (títulos,
+- [x] T098 [P] [US6] Bloco de textos da frente em `apps/negocios/lib/l10n/app_pt.arb` (títulos,
   "Sem resposta", "Responder", "Editar", "Apagar resposta", "Publicar resposta", contador,
   "Pedir análise", os seis motivos, decisões, vazio "Ainda sem avaliações. Elas aparecem aqui
   depois dos atendimentos concluídos.", "As clientes veem a nota a partir de 3 avaliações");
   `melos run gen`
-- [ ] T099 [US6] **Espera T001.** `negocios/reviews/ui/views/salon_reviews_view.dart` (NGW-05),
+- [x] T099 [US6] **Espera T001.** `negocios/reviews/ui/views/salon_reviews_view.dart` (NGW-05),
   a folha de resposta e o diálogo "Pedir análise" em `negocios/reviews/ui/widgets/`, pela
   prancha; a rota `/reviews` em `apps/negocios/lib/app/router/app_router.dart` e o item no menu
   (`apps/negocios/lib/app/widgets/negocios_top_bar.dart`); a cor do salão só na borda da
