@@ -213,7 +213,8 @@ perfil e o roteiro do quickstart (seção 6).
   - Feito: `DayHours.ranges` com `OpenRange` (os getters `opensAt` e `closesAt` ficam para a demonstração), `Place.isClosedOn` e a tabela de `109_open_now` em `place_open_now_test.dart`. Sem rua, o "Como chegar" some no topo e na aba Sobre; sem localização, a linha da nota e da distância some quando não há nota. As duas linhas de `booking` que liam `street` passaram a juntar o que existe (mudança mínima na área da frente 40).
 - [X] T072 [P] [US7] `features/establishment/data/`: `PublicCatalogService` (funções de public-read.md, `POST`, endereços das fotos por `getPublicUrl`), DTOs freezed e `json_serializable`, mappers (endereço do `home_service`, imagem do nicho, texto automático das fotos do ARB, opções com preços iguais e diferentes), `SupabasePlaceRepository` e `CatalogPlaceRepository` (os três salões de demonstração continuam na demonstração), tudo por `guardSupabase`
   - Feito: `CatalogSource` (rpc e `getPublicUrl`) entra por `configureDependencies(catalog:)` e só é registrado com `HORELIA_REAL_DATA` ligada. Desvios: o salão sem cor fica com o ameixa da Horélia; foto, capa, serviço e nicho sem imagem mostram a superfície neutra do `horelia_ui` (`HNeutralImage`, token `line`), e logo e foto da profissional sem imagem mostram as iniciais (DS-02); o texto automático da foto da profissional não foi usado (a entidade não tem descrição de foto). `json_serializable` com `field_rename: snake` em `apps/cliente/build.yaml`.
-- [ ] T073 [US7] Estado `comingSoon` no `BookingViewModel` e no `WaitlistViewModel` para salão real (aviso do DS-06, por botão ou por link, FR-050) e o aviso "Em breve" no `horelia_ui` com golden
+- [x] T073 [US7] Estado `comingSoon` no `BookingViewModel` e no `WaitlistViewModel` para salão real (aviso do DS-06, por botão ou por link, FR-050) e o aviso "Em breve" no `horelia_ui` com golden
+  - Não se aplica mais (conferido em 02/12/2026): a agenda real da spec 005 (T102, frente 40) marca horário em salão real de verdade, então não há aviso "Em breve" para mostrar no agendar nem na lista de espera; nenhum estado `comingSoon` existe no `BookingViewModel` nem no `WaitlistViewModel`.
   - Não feito: o `BookingViewModel` e o `WaitlistViewModel` são da frente 40 (spec 005, mesma chave), que troca a agenda de demonstração pela real e tira o `comingSoon`. Decidido pelo orquestrador (26/11): fica com a frente 40.
 - [X] T074 [P] [US7] Testes: unitários dos mappers e repositórios; `bloc_test` do perfil ("sem serviços no momento", `comingSoon`); widget de cada tela em carregando, vazio, sem internet, erro, sem distância, sem rua, sem frase, textos no limite com fonte 2×, e os casos da 4.5 (aberta por link, parâmetro ruim, fuso); golden de página sem reticências
   - Feito em parte: unitários de mappers, `SupabasePlaceRepository` e `CatalogPlaceRepository`; widget do perfil sem distância, sem rua, sem frase, almoço e feriado; profissional sem especialidade e sem apresentação (o `HProfessionalCard` esconde a especialidade vazia). O nome e a frase do topo do perfil quebram inteiros (`HWrapText`, capa cresce com `coverHeightFor`), e o nome do serviço e a especialidade no cartão também; o golden `cli_20_place_services_large` foi atualizado. O `HProfessionalOption` (passo "Com quem?", área da frente 40) ainda corta nome e especialidade em duas linhas.
@@ -235,6 +236,7 @@ buscas do SC-007 no teste Dart do repositório.
 - [X] T077 [P] [US6] `features/home/data/repositories/catalog_home_repository.dart` (nichos com `listed_place_count > 0` e "Perto de você" reais; o resto da demonstração); favoritos de salões reais em memória e na aba pela busca com `p_place_ids` (P3)
   - Feito: `CatalogHomeRepository` e `CatalogFavoritesRepository` (P3). O "Ver no mapa" do Início continua e cai no aviso calmo do mapa.
 - [ ] T078 [P] [US6] Testes: `bloc_test` do Descobrir com e sem localização, filtro recusado, busca vazia com alternativas; widget nos estados e na 4.5 (trocar filtro refaz a busca, falha mantém texto e filtros); teste Dart com as 30 buscas do SC-007; Patrol contra a pilha local com a planilha de exemplo (com e sem localização)
+  - Dá para fazer agora (conferido em 02/12/2026): falta o teste Dart das 30 buscas do SC-007 (a lista já está no pgTAP, em `supabase/tests/database/114_search.test.sql`, e pode ser reaproveitada) e um cenário Patrol do Descobrir contra a pilha local com a planilha de exemplo, com e sem localização. Tamanho M.
   - Feito em parte: `bloc_test` do Descobrir e dos filtros com e sem localização, filtro recusado e vazio com alternativas; widget dos chips e do mapa indisponível. Faltam o teste Dart das 30 buscas do SC-007 e o Patrol contra a pilha local.
 
 ---
@@ -246,6 +248,7 @@ buscas do SC-007 no teste Dart do repositório.
 **Independent Test**: roteiro do quickstart (seção 6, "Mapa"), com a chave do dono.
 
 - [ ] T079 [US10] `features/discover/ui/widgets/google_discover_map.dart` com `google_maps_flutter` (ADR-0028), chaves por plataforma dos `dart-defines` (Gradle, `xcconfig` gerado, script injetado na web), estilo e pinos no `horelia_ui` com golden; "Buscar nesta área" com `area`; sem chave, a troca Lista e Mapa some (Q11). Depende do Google Cloud do dono (plano, item 11)
+  - Espera as chaves do Google Maps (uma por plataforma), que dependem do projeto do dono no Google Cloud (conferido em 02/12/2026).
   - Feito em parte: sem a chave do mapa (o Google Cloud do dono ainda não existe), a troca Lista e Mapa some com o catálogo real e o mapa aberto por link mostra "O mapa chega em breve" com a volta para a lista. O `google_maps_flutter`, as chaves por plataforma, o estilo e os pinos ficam para quando houver a chave.
 
 ---
@@ -271,8 +274,11 @@ buscas do SC-007 no teste Dart do repositório.
 - [X] T089 Otimizar `search_public_places`, `suggest_public_search` e `list_public_team` até as metas de [public-read.md](contracts/public-read.md#metas-de-desempenho-sc-005), medindo com `supabase/perf/catalog_volume.sql`: na medida de 24/11/2026 (50 salões, 80 serviços e 20 profissionais por salão, 30 fotos de portfólio cada), p95 de 1,2 a 1,6 s na busca (meta 150 ms), 504 ms nas sugestões (meta 80 ms) e 420 ms na equipe (meta 120 ms); perfil (33 ms) e serviços (15 ms) dentro da meta. Primeiro passo: calcular os serviços visíveis uma vez por consulta (hoje `private.visible_service_ids` e `private.service_is_vetoed` rodam por linha), depois índice, e só então a visão materializada da R18
 - [X] T085 [P] `docs/architecture/ARCHITECTURE.md` seções 6 (tabelas e colunas), 10 (`search_public_places`) e 11 (buckets e limites iguais); `supabase/README.md` (buckets, testes 100 a 116, importação, `reconcile`)
 - [ ] T086 [P] Pedidos ao orquestrador: `CLAUDE.md` (ferramenta e comandos), `docs/ROADMAP.md`, `docs/product/decisions.md` (P1 a P8), spec 001 (`data-model.md`, `contracts/`), spec 002 (nota do FR-005), a tabela "O que muda nas interfaces" desta spec (as quatro entidades acrescentadas), `docs/engineering/chaves-e-segredos.md` (três chaves do Maps)
-- [ ] T087 `/security-review` e `anthropic-skills:supabase-security` com foco nas leituras públicas, nas políticas do Storage e na importação; achados viram tarefas nesta lista
-- [ ] T088 `/speckit-converge` contra o código e o roteiro do quickstart
+  - Dá para fazer agora, pelo orquestrador (conferido em 02/12/2026). Já feito: `CLAUDE.md` (ferramenta e comandos) e `docs/product/decisions.md` (planos 003 a 005). Falta: marcar Catálogo e Equipe no `docs/ROADMAP.md` (Fase 2), a nota do FR-005 na spec 002, as três chaves do Maps em `docs/engineering/chaves-e-segredos.md` (hoje há uma linha só), a spec 001 (`data-model.md`, `contracts/`) e a tabela "O que muda nas interfaces" desta spec. Tamanho P.
+- [x] T087 `/security-review` e `anthropic-skills:supabase-security` com foco nas leituras públicas, nas políticas do Storage e na importação; achados viram tarefas nesta lista
+  - Feito em 24/11/2026: duas revisões antes da nuvem. A primeira deixou as correções `e644aaa` (limites das leituras públicas), `05beca6` (arquivos do bucket por salão) e `9a3dc28` (importação só mexe no que uma importação escreveu), entre outras; a segunda (frente 36, sobre `b508e43`) está nas notas abaixo, com os achados A a E corrigidos e provados no pgTAP.
+- [x] T088 `/speckit-converge` contra o código e o roteiro do quickstart
+  - Feito em 02/12/2026 (frente F55, só leitura): nenhum achado crítico nem alto e nenhuma violação da constitution. Quatro lacunas parciais no app viraram a Phase 15 (T092 a T095). O banco, a importação e as leituras do catálogo real batem com a spec no que foi lido. Não foi conferido rodando: se as migrations das specs 005 e 007, que refazem as leituras públicas, mantêm o arredondamento da FR-047 e as exclusões da FR-052 (cabe ao pgTAP 113 e 115 no CI).
 
 ---
 
@@ -502,3 +508,15 @@ lugar (sem migration de correção).
   (`teste-studio-bela-flor`, `teste-espaco-dalia`, `teste-atelie-iris`), porque o app manda
   os endereços da demonstração para os dados de demonstração e os salões reais locais não
   abriam. Quickstart e README da ferramenta atualizados.
+
+---
+
+## Phase 15: Convergence
+
+Acrescentada pelo `/speckit-converge` de 02/12/2026 (T088). Todas dão para fazer agora,
+sem chave nem decisão do dono.
+
+- [ ] T092 Foto do portfólio tirada do ar ou apagada, aberta por link, mostra um estado claro ("esta foto não está mais disponível", DS-06) com a volta para a página da profissional, em vez de abrir a primeira foto dela (`portfolio_photo_view.dart`, `found < 0 ? 0`), e o teste `professional_view_test.dart` "a photo that is not hers opens her first one" passa a cobrar o estado novo per FR-062 e contracts/app.md 4.5 (partial). Tamanho P
+- [ ] T093 `ServiceDetailViewModel.load()` confere o salão do `slug` contra `service.placeId` e responde `NotFoundFailure` quando o serviço é de outro salão (hoje `/places/<slugA>/services/<serviçoDeB>` mostra o serviço de B dentro de A, e o agendar o descarta sem avisar), com teste de widget do link per FR-062 e CLAUDE.md regra 15 (partial). Tamanho P
+- [ ] T094 Com `HORELIA_REAL_DATA` ligada, abrir WhatsApp (`wa.me`), Instagram e "Como chegar" pelo `url_launcher` (já é dependência do app) em `place_view.dart` e no detalhe do agendamento, com as entradas `<queries>` no `AndroidManifest.xml`; o aviso `demoOutsideApp` fica só para os salões de demonstração per plan "Leituras que o plano adota", contracts/app.md "Links do perfil" e FR-047 (partial). O código dá para fazer agora; a prova é no celular. Tamanho P a M
+- [ ] T095 Goldens de página da CLI-20 à CLI-25 com dados no formato do real e textos no limite (nome do salão com 80 caracteres, serviço com 60, especialidade com 40), nos três tamanhos de celular com fonte 1,3×; hoje `flow_c_pages_test.dart` não tem `devices: true` e só a CLI-12 e a CLI-14 têm os três tamanhos. Completa o que a nota da T074 diz que ficou em parte per SC-010 e contracts/app.md "Golden de página" (partial). Tamanho M
