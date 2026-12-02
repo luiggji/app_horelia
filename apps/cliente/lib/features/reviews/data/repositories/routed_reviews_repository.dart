@@ -25,8 +25,10 @@ class RoutedReviewsRepository implements ReviewsRepository {
       _by(appointmentId).context(appointmentId);
 
   @override
-  Future<Result<UploadedPhoto>> uploadPhoto(ReviewPhotoDraft photo) =>
-      _real.uploadPhoto(photo);
+  Future<Result<UploadedPhoto>> uploadPhoto(
+    ReviewPhotoDraft photo, {
+    required String appointmentId,
+  }) => _by(appointmentId).uploadPhoto(photo, appointmentId: appointmentId);
 
   @override
   Future<Result<MyReview>> submit(ReviewDraft draft) =>

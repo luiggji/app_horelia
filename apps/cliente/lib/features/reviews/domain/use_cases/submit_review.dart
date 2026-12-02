@@ -61,7 +61,10 @@ class SubmitReview {
     for (final photo in draft.photos) {
       if (photo.isUploaded) continue;
       onPhoto?.call(photo.id, PhotoUploadStep.uploading);
-      final uploaded = await _reviews.uploadPhoto(photo);
+      final uploaded = await _reviews.uploadPhoto(
+        photo,
+        appointmentId: draft.appointmentId,
+      );
       switch (uploaded) {
         case Success(:final value):
           current = current.copyWith(

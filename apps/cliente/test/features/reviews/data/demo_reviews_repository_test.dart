@@ -185,7 +185,10 @@ void main() {
             .failureOrNull,
         isA<ValidationFailure>(),
       );
-      final uploaded = (await repository.uploadPhoto(photo)).valueOrNull!;
+      final uploaded = (await repository.uploadPhoto(
+        photo,
+        appointmentId: DemoAppointments.pastManicureId,
+      )).valueOrNull!;
       expect(uploaded.path, 'p1.jpg');
       final review = (await repository.submit(
         draft.copyWith(
@@ -246,6 +249,7 @@ void main() {
             width: 1,
             height: 1,
           ),
+          appointmentId: DemoAppointments.pastManicureId,
         )).failureOrNull,
         isA<UnauthenticatedFailure>(),
       );
@@ -394,6 +398,40 @@ void main() {
       verify(() => real.context(uuid)).called(1);
       verify(() => real.delete(uuid)).called(1);
       verify(() => real.placeReviews(uuid)).called(1);
+      verifyNoMoreInteractions(real);
+    });
+
+    test('a photo goes where its appointment belongs', () async {
+      final photo = ReviewPhotoDraft(
+        id: 'p1',
+        large: Uint8List(4),
+        small: Uint8List(2),
+        width: 4,
+        height: 3,
+      );
+      const stored = UploadedPhoto(
+        path: 'p1.jpg',
+        width: 4,
+        height: 3,
+        byteSize: 4,
+      );
+      when(() => real.uploadPhoto(photo, appointmentId: uuid))
+          .thenAnswer((_) async => const Success(stored));
+
+      expect(
+        (await routed.uploadPhoto(photo, appointmentId: uuid)).valueOrNull,
+        stored,
+      );
+      // A demonstration visit keeps its photo in memory, never in the
+      // real bucket.
+      expect(
+        (await routed.uploadPhoto(
+          photo,
+          appointmentId: DemoAppointments.pastManicureId,
+        )).valueOrNull?.path,
+        'p1.jpg',
+      );
+      verify(() => real.uploadPhoto(photo, appointmentId: uuid)).called(1);
       verifyNoMoreInteractions(real);
     });
   });

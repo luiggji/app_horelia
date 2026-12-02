@@ -49,7 +49,12 @@ void main() {
     reviews = _MockReviews();
     submit = SubmitReview(reviews);
     steps = [];
-    when(() => reviews.uploadPhoto(any())).thenAnswer(
+    when(
+      () => reviews.uploadPhoto(
+        any(),
+        appointmentId: any(named: 'appointmentId'),
+      ),
+    ).thenAnswer(
       (call) async => Success(
         _uploaded((call.positionalArguments.single as ReviewPhotoDraft).id),
       ),
@@ -90,12 +95,21 @@ void main() {
   test('without photos, publishes at once', () async {
     final outcome = await submit(draft.copyWith(photos: const []));
     expect(outcome.result.isSuccess, isTrue);
-    verifyNever(() => reviews.uploadPhoto(any()));
+    verifyNever(
+      () => reviews.uploadPhoto(
+        any(),
+        appointmentId: any(named: 'appointmentId'),
+      ),
+    );
   });
 
   test('a photo that fails stops it, keeping the ones already up', () async {
-    when(() => reviews.uploadPhoto(any(that: _withId('p2'))))
-        .thenAnswer((_) async => const Failure(NetworkFailure()));
+    when(
+      () => reviews.uploadPhoto(
+        any(that: _withId('p2')),
+        appointmentId: any(named: 'appointmentId'),
+      ),
+    ).thenAnswer((_) async => const Failure(NetworkFailure()));
     final outcome = await submit(draft, onPhoto: record);
     expect(outcome.result.failureOrNull, isA<NetworkFailure>());
     expect(outcome.failedPhotoId, 'p2');
@@ -106,15 +120,28 @@ void main() {
   });
 
   test('trying again does not upload again what already went', () async {
-    when(() => reviews.uploadPhoto(any(that: _withId('p2'))))
-        .thenAnswer((_) async => const Failure(NetworkFailure()));
+    when(
+      () => reviews.uploadPhoto(
+        any(that: _withId('p2')),
+        appointmentId: any(named: 'appointmentId'),
+      ),
+    ).thenAnswer((_) async => const Failure(NetworkFailure()));
     final first = await submit(draft);
-    when(() => reviews.uploadPhoto(any(that: _withId('p2'))))
-        .thenAnswer((_) async => Success(_uploaded('p2')));
+    when(
+      () => reviews.uploadPhoto(
+        any(that: _withId('p2')),
+        appointmentId: any(named: 'appointmentId'),
+      ),
+    ).thenAnswer((_) async => Success(_uploaded('p2')));
     final second = await submit(first.draft, onPhoto: record);
     expect(second.result.isSuccess, isTrue);
     expect(steps, ['p2:uploading', 'p2:uploaded']);
-    verify(() => reviews.uploadPhoto(any(that: _withId('p1')))).called(1);
+    verify(
+      () => reviews.uploadPhoto(
+        any(that: _withId('p1')),
+        appointmentId: any(named: 'appointmentId'),
+      ),
+    ).called(1);
   });
 
   test('a refusal of the database comes back with the draft', () async {

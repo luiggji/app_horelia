@@ -50,7 +50,10 @@ class SupabaseReviewsRepository implements ReviewsRepository {
   }
 
   @override
-  Future<Result<UploadedPhoto>> uploadPhoto(ReviewPhotoDraft photo) async {
+  Future<Result<UploadedPhoto>> uploadPhoto(
+    ReviewPhotoDraft photo, {
+    required String appointmentId,
+  }) async {
     if (_service.accountId == null) return _guest;
     final path = '${photo.id}.jpg';
     final small = '${photo.id}.sm.jpg';

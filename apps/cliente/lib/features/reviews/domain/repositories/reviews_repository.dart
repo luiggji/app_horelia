@@ -16,9 +16,13 @@ abstract interface class ReviewsRepository {
   /// guest.
   Future<Result<ReviewContext>> context(String appointmentId);
 
-  /// Puts both versions of [photo] in the storage. On a failure nothing of
-  /// the draft changes; `NetworkFailure` without internet.
-  Future<Result<UploadedPhoto>> uploadPhoto(ReviewPhotoDraft photo);
+  /// Puts both versions of [photo] of the review of [appointmentId] in the
+  /// storage. On a failure nothing of the draft changes; `NetworkFailure`
+  /// without internet.
+  Future<Result<UploadedPhoto>> uploadPhoto(
+    ReviewPhotoDraft photo, {
+    required String appointmentId,
+  });
 
   /// Publishes the review. Every photo of [draft] must be uploaded first.
   /// The same `requestId` answers the review already made (rule 13).

@@ -291,7 +291,10 @@ void main() {
 
   group('uploadPhoto', () {
     test('sends both versions, named only by the random id', () async {
-      final result = await repository.uploadPhoto(photo);
+      final result = await repository.uploadPhoto(
+        photo,
+        appointmentId: _appointment,
+      );
       expect(server.uploads, [
         'f1d0c7aa-0000-4000-8000-000000000001.jpg',
         'f1d0c7aa-0000-4000-8000-000000000001.sm.jpg',
@@ -310,7 +313,13 @@ void main() {
     test('a version already there from an attempt before is kept', () async {
       server.uploadErrors['f1d0c7aa-0000-4000-8000-000000000001.jpg'] =
           const StorageException('Duplicate', statusCode: '409');
-      expect((await repository.uploadPhoto(photo)).isSuccess, isTrue);
+      expect(
+        (await repository.uploadPhoto(
+          photo,
+          appointmentId: _appointment,
+        )).isSuccess,
+        isTrue,
+      );
       expect(server.uploads, hasLength(2));
     });
 
@@ -318,7 +327,10 @@ void main() {
       server.uploadErrors['f1d0c7aa-0000-4000-8000-000000000001.jpg'] =
           const SocketException('offline');
       expect(
-        (await repository.uploadPhoto(photo)).failureOrNull,
+        (await repository.uploadPhoto(
+          photo,
+          appointmentId: _appointment,
+        )).failureOrNull,
         isA<NetworkFailure>(),
       );
       expect(server.uploads, hasLength(1));
@@ -327,7 +339,10 @@ void main() {
     test('a guest uploads nothing', () async {
       account = null;
       expect(
-        (await repository.uploadPhoto(photo)).failureOrNull,
+        (await repository.uploadPhoto(
+          photo,
+          appointmentId: _appointment,
+        )).failureOrNull,
         isA<UnauthenticatedFailure>(),
       );
       expect(server.uploads, isEmpty);
