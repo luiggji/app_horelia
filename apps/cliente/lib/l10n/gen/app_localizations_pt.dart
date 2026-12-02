@@ -334,6 +334,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get back => 'Voltar';
 
   @override
+  String get close => 'Fechar';
+
+  @override
   String get codeChecking => 'Conferindo o código…';
 
   @override

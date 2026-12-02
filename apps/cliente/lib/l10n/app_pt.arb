@@ -158,6 +158,10 @@
   "@back": {
     "description": "Botão de voltar da barra de cima."
   },
+  "close": "Fechar",
+  "@close": {
+    "description": "Saída de uma folha aberta sozinha por link, sem tela embaixo (regra de fluxo 15)."
+  },
   "codeChecking": "Conferindo o código…",
   "@codeChecking": {
     "description": "CLI-04, enquanto o código é conferido."
