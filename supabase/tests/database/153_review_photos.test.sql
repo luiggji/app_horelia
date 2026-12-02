@@ -6,7 +6,7 @@
 -- that takes both versions out of the storage when a photo goes.
 begin;
 
-select plan(57);
+select plan(62);
 
 select tests.create_user('dona@fotos.test', 'Dona Fotos', '15300000-0000-4000-8000-000000000001');
 select tests.create_client('maria@fotos.test', 'Maria Fotos', '+5543990000171', '15300000-0000-4000-8000-000000000002');
@@ -192,7 +192,7 @@ select tests.act_as('15300000-0000-4000-8000-000000000002');
 select throws_ok(
   format($$ select public.submit_review(%L, 5, '{}', null, jsonb_build_array(tests.photo153(%L)), true) $$,
     tests.a153('two'), 'aaaaaaaa-0000-4000-8000-000000000001.jpg'),
-  'P0001', 'review_photo_invalid', 'a file already used by a review is refused'
+  'P0001', 'review_photo_name_used', 'a file already used by a review is refused'
 );
 select throws_ok($$ select tests.upload153('review-media', 'aaaaaaaa-0000-4000-8000-000000000001.jpg') $$, '42501', null,
   'and its name cannot be uploaded again, even after the file goes');
@@ -336,6 +336,46 @@ select tests.act_as('15300000-0000-4000-8000-000000000003');
 select public.delete_my_review((select review_id from held));
 select tests.act_as_postgres();
 select ok(tests.jobs153() !~ '(hold|release)' and tests.jobs153() like 'delete:%', 'deleting the review closes the moves and deletes the files');
+
+-- ---------------------------------------------------------------------------
+-- Security review, finding 2: a name that was used and deleted, or whose
+-- files wait for a delete, never comes back, by submit_review nor by upload.
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.file153('15300000-0000-4000-8000-000000000003', '88888888-0000-4000-8000-000000000001.jpg');
+select tests.file153('15300000-0000-4000-8000-000000000003', '88888888-0000-4000-8000-000000000001.sm.jpg');
+select tests.act_as('15300000-0000-4000-8000-000000000003');
+create temp table again on commit drop as
+select (public.submit_review(tests.a153('joana'), 4, '{}', null,
+  jsonb_build_array(tests.photo153('88888888-0000-4000-8000-000000000001.jpg')), true) ->> 'id')::uuid as review_id;
+grant select on again to authenticated;
+select public.delete_my_review((select review_id from again));
+select throws_ok(
+  format($$ select public.submit_review(%L, 4, '{}', null, jsonb_build_array(tests.photo153(%L)), true) $$,
+    tests.a153('joana'), '88888888-0000-4000-8000-000000000001.jpg'),
+  'P0001', 'review_photo_name_used', 'deleted and sent again with the same name: refused while its files wait for the delete');
+select throws_ok($$ select tests.upload153('review-media', '88888888-0000-4000-8000-000000000001.jpg') $$, '42501', null,
+  'and the name cannot be uploaded again');
+select tests.act_as_postgres();
+update private.review_media_purges set done_at = now() where name like '88888888-%';
+select tests.act_as('15300000-0000-4000-8000-000000000003');
+select throws_ok(
+  format($$ select public.submit_review(%L, 4, '{}', null, jsonb_build_array(tests.photo153(%L)), true) $$,
+    tests.a153('joana'), '88888888-0000-4000-8000-000000000001.jpg'),
+  'P0001', 'review_photo_name_used', 'nor after its files are gone (the name is retired)');
+select throws_ok($$ select tests.upload153('review-media', '88888888-0000-4000-8000-000000000001.sm.jpg') $$, '42501', null,
+  'nor uploaded, in either version');
+-- An orphan file whose delete is pending is not accepted either.
+select tests.act_as_postgres();
+select tests.file153('15300000-0000-4000-8000-000000000003', '77777777-0000-4000-8000-000000000001.jpg');
+select tests.file153('15300000-0000-4000-8000-000000000003', '77777777-0000-4000-8000-000000000001.sm.jpg');
+update storage.objects set created_at = now() - interval '25 hours' where name like '77777777-%';
+select private.purge_review_media_orphans(now());
+select tests.act_as('15300000-0000-4000-8000-000000000003');
+select throws_ok(
+  format($$ select public.submit_review(%L, 4, '{}', null, jsonb_build_array(tests.photo153(%L)), true) $$,
+    tests.a153('joana'), '77777777-0000-4000-8000-000000000001.jpg'),
+  'P0001', 'review_photo_name_used', 'an orphan file on its way out is refused');
 
 select * from finish();
 rollback;
