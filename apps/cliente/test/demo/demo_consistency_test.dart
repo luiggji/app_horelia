@@ -233,8 +233,11 @@ void main() {
           (item) => item.kind == NotificationKind.reviewRequest,
         );
 
-        // "Amanhã, às 16:00": sent the day before, at the same time.
-        expect(reminder.body, startsWith('Amanhã, às 16:00: Escova modelada'));
+        // "amanhã, às 16:00": sent the day before, at the same time.
+        expect(
+          reminder.body,
+          startsWith('Escova modelada, amanhã, às 16:00 · '),
+        );
         expect(reminder.sentAt, blowDry.start.plusDays(-1));
         expect(blowDry.start.hour, 16);
         // "Como foi?" comes after it ends and she has not rated it yet.

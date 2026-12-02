@@ -410,7 +410,7 @@ void main() {
         id: 'c1',
         kind: NotificationKind.appointmentCancelledByEstablishment,
         title: 'Horário cancelado',
-        body: 'O Studio Bela Flor cancelou o seu horário de sexta.',
+        body: 'Studio Bela Flor cancelou o seu horário de sexta.',
         sentAt: notifications.first.sentAt,
         appointmentId: 'a1',
       );
@@ -431,7 +431,7 @@ void main() {
         id: 'c1',
         kind: NotificationKind.appointmentCancelledByEstablishment,
         title: 'Horário cancelado',
-        body: 'O Studio Bela Flor cancelou o seu horário de sexta.',
+        body: 'Studio Bela Flor cancelou o seu horário de sexta.',
         sentAt: notifications.first.sentAt,
       );
       when(() => viewModel.state)
