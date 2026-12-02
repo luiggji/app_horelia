@@ -43,6 +43,13 @@ class PushText {
                 title: _l10n.pushCancelledTitle(day, time, place),
                 body: _l10n.pushCancelledBody,
               );
+      // The same neutral sentence as the notice, without the service
+      // (avisos.md).
+      case PushKind.reviewInvitation:
+        return (
+          title: _l10n.pushReviewInvitationTitle,
+          body: _l10n.pushReviewInvitation(place),
+        );
       case PushKind.waitlistOpening:
         final date = message.localDate;
         final day = date == null

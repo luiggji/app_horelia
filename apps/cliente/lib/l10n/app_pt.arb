@@ -3567,6 +3567,10 @@
   "@notificationPrefReviewInvitation": {
     "description": "Spec 007 (CLI-62): chave do convite para avaliar."
   },
+  "pushReviewInvitationTitle": "Como foi?",
+  "@pushReviewInvitationTitle": {
+    "description": "Spec 007 (push): título do convite para avaliar, como na lista de avisos."
+  },
   "pushReviewInvitation": "{place}: como foi o seu atendimento?",
   "@pushReviewInvitation": {
     "description": "Spec 007 (push, Q7 da spec 006): convite para avaliar, sem o nome do serviço.",

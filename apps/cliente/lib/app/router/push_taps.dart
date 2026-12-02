@@ -57,6 +57,7 @@ class PushTapOpener {
             PushKind.appointmentCancelled =>
               'appointment_cancelled_by_establishment',
             PushKind.waitlistOpening => 'waitlist_opening',
+            PushKind.reviewInvitation => 'review_invitation',
           },
         },
       ),
@@ -71,6 +72,10 @@ class PushTapOpener {
         offer: tap.notificationId,
         from: from,
       ).location,
+      PushKind.reviewInvitation =>
+        appointmentId == null
+            ? const AppointmentsRoute(past: true).location
+            : ReviewRoute(id: appointmentId, from: from).location,
     };
   }
 

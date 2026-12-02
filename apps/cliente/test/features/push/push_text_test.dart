@@ -59,6 +59,22 @@ void main() {
       expect(text.body, 'Toque para escolher outro horário.');
     });
 
+    test('the invitation to review, without the service', () {
+      final text = at(DateTime.utc(2026, 12, 2, 15)).of(
+        PushMessage(
+          notificationId: 'n-3',
+          kind: PushKind.reviewInvitation,
+          deviceId: 'd-1',
+          establishmentName: 'Studio Bela Flor',
+          timezone: 'America/Sao_Paulo',
+          expiresAt: DateTime.utc(2026, 12, 30, 3),
+          appointmentId: 'a-1',
+        ),
+      );
+      expect(text.title, 'Como foi?');
+      expect(text.body, 'Studio Bela Flor: como foi o seu atendimento?');
+    });
+
     test('the open time of the waiting list', () {
       final text = at(DateTime.utc(2026, 12, 2, 15)).of(
         PushMessage(

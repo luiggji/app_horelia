@@ -31,6 +31,19 @@ Map<String, Object?> waitlistData({Map<String, Object?> more = const {}}) => {
   ...more,
 };
 
+/// The invitation to review (spec 007, avisos.md): no time, no service.
+Map<String, Object?> reviewData({Map<String, Object?> more = const {}}) => {
+  'v': '1',
+  'notification_id': 'n-3',
+  'kind': 'review_invitation',
+  'device_id': 'd-1',
+  'establishment_name': 'Studio Bela Flor',
+  'timezone': 'America/Sao_Paulo',
+  'appointment_id': 'a-1',
+  'expires_at': '2026-12-30T03:00:00Z',
+  ...more,
+};
+
 PushMessage? read(Map<String, Object?> data) =>
     PushMessageMapper.toMessage(PushMessageDto.read(data));
 
@@ -50,6 +63,26 @@ void main() {
           appointmentId: 'a-1',
           askAttendance: true,
         ),
+      );
+    });
+
+    test('reads the invitation to review, by its appointment', () {
+      expect(
+        read(reviewData()),
+        PushMessage(
+          notificationId: 'n-3',
+          kind: PushKind.reviewInvitation,
+          deviceId: 'd-1',
+          establishmentName: 'Studio Bela Flor',
+          timezone: 'America/Sao_Paulo',
+          expiresAt: DateTime.utc(2026, 12, 30, 3),
+          appointmentId: 'a-1',
+        ),
+      );
+      expect(read(reviewData(more: {'appointment_id': null})), isNull);
+      expect(
+        PushMessageMapper.kindName(PushKind.reviewInvitation),
+        'review_invitation',
       );
     });
 
