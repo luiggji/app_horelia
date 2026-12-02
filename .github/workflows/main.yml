@@ -99,6 +99,9 @@ jobs:
           FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
           FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
           FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
+        # Spec 007 (ADR-0035): STORE_REVIEW_ENABLED is not a secret and stays on
+        # only in stg, the build that goes to the Play internal test, until the
+        # app is published (chaves-e-segredos.md).
         run: |
           if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_PUBLISHABLE_KEY" ]; then
             jq -n --arg url "$SUPABASE_URL" --arg key "$SUPABASE_PUBLISHABLE_KEY" \
@@ -113,7 +116,8 @@ jobs:
                 GOOGLE_WEB_CLIENT_ID: $gweb, GOOGLE_IOS_CLIENT_ID: $gios,
                 TERMS_URL: $terms, PRIVACY_URL: $privacy,
                 FIREBASE_API_KEY: $fbkey, FIREBASE_APP_ID: $fbapp,
-                FIREBASE_PROJECT_ID: $fbproject, FIREBASE_MESSAGING_SENDER_ID: $fbsender}' \
+                FIREBASE_PROJECT_ID: $fbproject, FIREBASE_MESSAGING_SENDER_ID: $fbsender,
+                STORE_REVIEW_ENABLED: true}' \
               > config/stg.json
           else
             echo "::warning::SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY missing in the staging Environment; building with the example config."

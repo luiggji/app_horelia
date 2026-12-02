@@ -882,7 +882,7 @@ relatório (T109).
 - [x] T107 [P] Em `tools/quality/check_android_permissions.sh` (da 006), somar `CAMERA` à lista
   permitida e um manifesto de exemplo com `CAMERA` em `tools/quality/fixtures/`; o teste dos
   exemplos continua passando e falhando onde deve
-- [ ] T108 Em `.github/workflows/main.yml`, no passo "Write config/stg.json": somar
+- [x] T108 Em `.github/workflows/main.yml`, no passo "Write config/stg.json": somar
   `STORE_REVIEW_ENABLED: true` ao `stg`; ações fixadas pelo hash (ADR-0022)
   (`ci(ci): turn on the store review in the stg build`)
 - [ ] T109 Texto pronto para o orquestrador aplicar nos arquivos dele (no relatório da frente):
