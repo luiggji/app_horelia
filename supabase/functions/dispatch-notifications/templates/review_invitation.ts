@@ -8,25 +8,35 @@ import { compose, place, type RenderedEmail, type TemplateInput } from "./common
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** "o seu atendimento de manicure em gel" for one service, "o seu atendimento" otherwise. */
-function what(payload: Record<string, unknown>): string {
+/**
+ * The sentence of the notice, as private.notification_text writes it: neutral
+ * to the gender of the service and with no preposition before the name of the
+ * salon (owner, 01/12/2026). One service names it in lower case; more than
+ * one, or none, says "o seu atendimento".
+ */
+function sentence(payload: Record<string, unknown>): string {
   const list = Array.isArray(payload.services)
     ? payload.services.filter((s): s is string => typeof s === "string" && s.trim() !== "")
     : [];
-  // The service name has no known gender, so the article goes with "atendimento".
-  return list.length === 1
+  const what = list.length === 1
     ? `o seu atendimento de ${list[0].trim().toLowerCase()}`
     : "o seu atendimento";
+  return `${place(payload)}: como foi ${what}? Conte em poucos toques.`;
 }
 
-/** "2 de janeiro" in the time zone of the salon, or "" for an invalid date. */
-function deadline(iso: unknown, timezone: string): string {
+/**
+ * The last day to review, "1 de janeiro", in the time zone of the salon, or ""
+ * for an invalid date. review_deadline is the start of the first day out of
+ * the window (private.review_deadline, exclusive), so the last day is the one
+ * of the instant just before it.
+ */
+function lastDay(iso: unknown, timezone: string): string {
   const date = new Date(String(iso));
   if (iso === undefined || iso === null || Number.isNaN(date.getTime())) {
     return "";
   }
   return new Intl.DateTimeFormat("pt-BR", { timeZone: timezone, day: "numeric", month: "long" })
-    .format(date);
+    .format(new Date(date.getTime() - 1));
 }
 
 /** The review screen in the app, or undefined without a safe address. */
@@ -53,10 +63,10 @@ function reviewLink(
 }
 
 export function render({ payload, timezone, clienteAppUrl }: TemplateInput): RenderedEmail {
-  const until = deadline(payload.review_deadline, timezone);
+  const until = lastDay(payload.review_deadline, timezone);
   const link = reviewLink(payload, clienteAppUrl);
   return compose("Como foi?", [
-    `Como foi ${what(payload)} no ${place(payload)}? Conte em poucos toques.`,
+    sentence(payload),
     until ? `Você pode avaliar até ${until}.` : "",
     link ? "" : 'Abra o app Horélia e toque em "Avaliar" em Agendamentos, Anteriores.',
   ], link ? { label: "Avaliar", href: link } : undefined);
