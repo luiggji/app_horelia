@@ -41,7 +41,7 @@ Resposta (`list_salon_reviews.json`, `list_salon_reviews.professional.json`):
       "photos": [ { "id": "…", "small_url": "…", "url": "…", "taken_down": false } ],
       "status": "published",
       "taken_down_reason": null,
-      "reply": { "body": "…", "updated_at": "…", "edited": false },
+      "reply": { "body": "…", "updated_at": "…", "edited": false, "public": true, "not_public_reason": null },
       "report": { "id": "…", "status": "open", "reason": "offensive", "decision_reason": null, "decided_at": null }
     }
   ],
@@ -51,6 +51,9 @@ Resposta (`list_salon_reviews.json`, `list_salon_reviews.professional.json`):
 
 - `can_reply` é verdadeiro só para dona e gerência (resposta 6). A profissional recebe a lista
   sem `report` (o pedido é assunto da dona e da gerência).
+- `reply.public` é falso, com `not_public_reason: "author_account_deleted"`, quando a conta da
+  autora foi excluída: a resposta não sai em nenhuma leitura pública (decisão do dono,
+  02/12/2026). `report` nunca é a entrada do sistema (`no_show_after_review`).
 - `summary.average` segue a regra das 3 avaliações; `count` e `unanswered` vêm sempre, para a
   dona entender por que a nota ainda não aparece para as clientes.
 - Nunca traz `author_profile_id`, e-mail ou celular da autora (FR-009 vale para favoritos; aqui
@@ -72,7 +75,8 @@ Idempotente: o mesmo texto de novo não muda nada (toque duplo, regra 13).
 | 5 | primeira publicação e autora com conta: aviso `review_replied` com `dedupe_key = 'review_replied:<review_id>'` (uma vez por avaliação; edição não avisa de novo, FR-032) | — |
 
 Resposta (`save_review_reply.json`, `save_review_reply.refusal.review_not_published.json`): a
-avaliação no formato do salão.
+avaliação no formato do salão. Numa avaliação de autora com a conta excluída, a resposta é
+salva com `reply.public: false` e não avisa ninguém.
 
 ### `public.delete_review_reply(p_review_id uuid) → jsonb`
 
@@ -89,8 +93,9 @@ Resposta (`delete_review_reply.json`).
 |---|---|---|
 | 1 | a avaliação existe e é do salão | `not_found`, `forbidden` |
 | 2 | a avaliação está `published` | `review_not_published` |
-| 3 | `other` pede `p_note` de 10 a 300 caracteres; nos outros, nota opcional até 300 | `invalid_request` |
-| 4 | pedido aberto já existe | devolve o aberto, sem erro |
+| 3 | `other` pede `p_note` de 10 a 300 caracteres; nos outros, nota opcional até 300; `no_show_after_review` é só do sistema | `invalid_request` |
+| 4 | pedido aberto do salão já existe | devolve o aberto, sem erro |
+| 5 | um pedido do salão sobre a mesma avaliação já foi recusado (`dismissed`); avaliação nova que a substituiu é outra e pode ser pedida | `report_already_decided` |
 
 Resposta (`request_review_analysis.json`): `{ "report": { "id", "status", "reason", "created_at" } }`.
 
@@ -105,12 +110,12 @@ por `private.moderation_reason` (10 a 300 caracteres, spec 004).
 
 | Função | Faz |
 |---|---|
-| `admin_list_review_reports(p_status public.review_report_status default 'open')` | pedidos com o salão, o motivo, a nota, a avaliação (texto e fotos) e a data |
+| `admin_list_review_reports(p_status public.review_report_status default 'open')` | pedidos com o salão, o motivo, `source` (`salon` ou `system`: a entrada `no_show_after_review`, sem nota, que o sistema abre quando o salão marca "faltou" depois da avaliação publicada e fecha sozinho na correção), a nota, a avaliação (texto e fotos) e a data |
 | `admin_take_down_review(p_review_id uuid, p_reason text)` | `published → taken_down`; fecha o pedido aberto como `upheld` com o mesmo motivo; nota recalculada |
 | `admin_restore_review(p_review_id uuid)` | `taken_down → published` (ou `replaced`, se ela já tiver outra no ar); a decisão do pedido fica |
-| `admin_take_down_review_photo(p_photo_id uuid, p_reason text)` | marca a foto; fecha o pedido aberto como `upheld`; a ferramenta move as duas versões para `review-held` |
-| `admin_restore_review_photo(p_photo_id uuid)` | desmarca; a ferramenta move de volta |
-| `admin_dismiss_review_report(p_report_id uuid, p_reason text)` | pedido `open → dismissed`; a avaliação fica no ar (US-076, cenário 4) |
+| `admin_take_down_review_photo(p_photo_id uuid, p_reason text)` | marca a foto; fecha o pedido aberto do salão como `upheld` (a entrada do sistema não); a regra de leitura do bucket privado fecha as duas versões na hora, nada se move |
+| `admin_restore_review_photo(p_photo_id uuid)` | desmarca; a leitura volta |
+| `admin_dismiss_review_report(p_report_id uuid, p_reason text)` | pedido ou entrada do sistema `open → dismissed`; a avaliação fica como está (US-076, cenário 4); depois disso o salão não pede de novo sobre a mesma avaliação |
 
 Comandos novos da ferramenta (README da `tools/catalog_import`):
 
