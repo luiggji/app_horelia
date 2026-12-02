@@ -134,6 +134,7 @@ void main() {
               const FiltersState.success(
                 filters: SearchFilters(
                   when: SearchWhen.today,
+                  minRating: 4,
                   maxDistanceKm: 5,
                   minPrice: Money.fromReais(40),
                   maxPrice: Money.fromReais(150),

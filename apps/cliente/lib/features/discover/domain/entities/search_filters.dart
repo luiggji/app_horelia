@@ -47,12 +47,19 @@ abstract class SearchFilters with _$SearchFilters {
 
     /// Only places in this part of the map (the real map, US-030).
     SearchArea? area,
+
+    /// Only places with at least this rating: null, 4.0 or 4.5 (spec 007,
+    /// answer P1). A place without a rating never passes.
+    double? minRating,
   }) = _SearchFilters;
 
   const SearchFilters._();
 
   /// The distances offered, in km.
   static const List<int> distances = [1, 3, 5, 10];
+
+  /// The ratings offered on the line "Nota", one at a time (answer P1).
+  static const List<double> minRatings = [4, 4.5];
 
   /// The ends of the price slider.
   static const Money lowestPrice = Money.zero;
@@ -65,6 +72,7 @@ abstract class SearchFilters with _$SearchFilters {
     when == SearchWhen.tomorrow,
     maxDistanceKm != null,
     minPrice != null || maxPrice != null,
+    minRating != null,
     homeService,
     wheelchairAccessible,
   ].where((active) => active).length;
@@ -75,6 +83,7 @@ abstract class SearchFilters with _$SearchFilters {
     when != SearchWhen.any,
     maxDistanceKm != null,
     minPrice != null || maxPrice != null,
+    minRating != null,
     homeService,
     wheelchairAccessible,
     openNow,

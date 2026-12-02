@@ -47,6 +47,49 @@ void main() {
     verify: (_) => verify(() => search.search('manicure', today)).called(1),
   );
 
+  group('the line "Nota" (spec 007, P1)', () {
+    const four = SearchFilters(when: SearchWhen.today, minRating: 4);
+    const fourHalf = SearchFilters(when: SearchWhen.today, minRating: 4.5);
+
+    blocTest<FiltersViewModel, FiltersState>(
+      'one rating at a time, each counting again',
+      build: build,
+      act: (viewModel) async {
+        await viewModel.chooseMinRating(4);
+        await viewModel.chooseMinRating(4.5);
+      },
+      expect: () => const [
+        FiltersState.loading(filters: four),
+        FiltersState.success(filters: four, total: 2),
+        FiltersState.loading(filters: fourHalf),
+        FiltersState.success(filters: fourHalf, total: 2),
+      ],
+      verify: (_) {
+        verify(() => search.search('manicure', four)).called(1);
+        verify(() => search.search('manicure', fourHalf)).called(1);
+      },
+    );
+
+    blocTest<FiltersViewModel, FiltersState>(
+      'tapping the chosen one takes it off',
+      build: () =>
+          FiltersViewModel(search, query: 'manicure', filters: fourHalf),
+      act: (viewModel) => viewModel.chooseMinRating(4.5),
+      expect: () => const [
+        FiltersState.loading(filters: today),
+        FiltersState.success(filters: today, total: 2),
+      ],
+    );
+
+    blocTest<FiltersViewModel, FiltersState>(
+      '"limpar" takes it off too',
+      build: () =>
+          FiltersViewModel(search, query: 'manicure', filters: fourHalf),
+      act: (viewModel) => viewModel.clear(),
+      verify: (viewModel) => expect(viewModel.state.filters.minRating, isNull),
+    );
+  });
+
   blocTest<FiltersViewModel, FiltersState>(
     'counts again at each change',
     build: build,

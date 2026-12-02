@@ -40,6 +40,7 @@ class CatalogSearchRequest {
     this.areaCenter,
     this.areaRadiusMeters,
     this.placeIds,
+    this.minRating,
     this.limit = 20,
     this.offset = 0,
   });
@@ -70,6 +71,9 @@ class CatalogSearchRequest {
 
   /// Only these places (the favorites, P3 of the plan).
   final List<String>? placeIds;
+
+  /// Only places rated at least this (4.0 or 4.5; spec 007, answer P1).
+  final double? minRating;
   final int limit;
   final int offset;
 
@@ -88,6 +92,7 @@ class CatalogSearchRequest {
     areaCenter: areaCenter,
     areaRadiusMeters: areaRadiusMeters,
     placeIds: placeIds,
+    minRating: minRating,
     limit: count,
     offset: offset,
   );
@@ -130,6 +135,7 @@ class PublicCatalogService {
         'p_area_radius_m': ?request.areaRadiusMeters,
       },
       'p_place_ids': ?request.placeIds,
+      'p_min_rating': ?request.minRating,
       'p_limit': request.limit,
       'p_offset': request.offset,
     };

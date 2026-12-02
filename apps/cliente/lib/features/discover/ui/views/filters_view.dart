@@ -136,6 +136,28 @@ class FiltersContent extends StatelessWidget {
                     ),
                 ],
               ),
+              // "Nota": at least 4 or 4.5, one at a time (spec 007, P1).
+              const SizedBox(height: HoreliaSpacing.s16),
+              HGroupLabel(
+                icon: HoreliaIcons.rating,
+                label: l10n.filtersRatingTitle,
+              ),
+              const SizedBox(height: HoreliaSpacing.s6),
+              Wrap(
+                spacing: HoreliaSpacing.s8,
+                children: [
+                  for (final (rating, label) in [
+                    (SearchFilters.minRatings[0], l10n.filtersRating4),
+                    (SearchFilters.minRatings[1], l10n.filtersRating45),
+                  ])
+                    HChip(
+                      label: label,
+                      selected: filters.minRating == rating,
+                      onPressed: () =>
+                          unawaited(viewModel.chooseMinRating(rating)),
+                    ),
+                ],
+              ),
               // No free times to search by before spec 005 (P2).
               if (state.freeTime) ...[
                 const SizedBox(height: HoreliaSpacing.s16),
