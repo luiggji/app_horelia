@@ -49,6 +49,14 @@ class PublicCatalogMapper {
 
   // --- Places -----------------------------------------------------------
 
+  /// The rating of [dto] (spec 007, FR-026): only from 3 reviews on the
+  /// air, as the database answers it; a rating with fewer is not shown.
+  static double? rating(PublicPlaceDto dto) =>
+      dto.reviewCount >= minimumReviewsForRating ? dto.rating : null;
+
+  /// From how many reviews on the air a place shows its rating (answer 5).
+  static const int minimumReviewsForRating = 3;
+
   /// The card of a place (Início, Descobrir, Favoritos).
   PlaceSummary summary(PublicPlaceDto dto, {bool isFavorite = false}) =>
       PlaceSummary(
@@ -60,7 +68,7 @@ class PublicCatalogMapper {
         longitude: dto.longitude,
         coverRef: dto.cover == null ? noImage : _small(dto.cover!),
         reviewCount: dto.reviewCount,
-        rating: dto.rating,
+        rating: rating(dto),
         distanceMeters: dto.distanceMeters,
         isFavorite: isFavorite,
         nextFreeSlot: nextFreeSlot(dto.nextFreeSlot, dto.timezone),
@@ -90,7 +98,7 @@ class PublicCatalogMapper {
           ),
       ],
       reviewCount: dto.reviewCount,
-      rating: dto.rating,
+      rating: rating(dto),
       about: _text(dto.description) ?? '',
       address: PlaceAddress(
         neighborhood: _text(dto.district) ?? _text(dto.city) ?? '',
