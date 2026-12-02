@@ -29,12 +29,14 @@ import 'package:horelia_cliente/features/appointments/ui/views/reminder_view.dar
 import 'package:horelia_cliente/features/appointments/ui/views/reschedule_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/review_view.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/review_highlight.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/page_golden.dart';
 import '../helpers/pump_app.dart';
+import '../helpers/review_fixtures.dart';
 
 class _Appointments extends MockCubit<AppointmentsState>
     implements AppointmentsViewModel;
@@ -54,6 +56,9 @@ class _Review extends MockCubit<ReviewState> implements ReviewViewModel;
 /// 10:00 of Wednesday, 11/11/2026, in Santo Antônio da Platina: the "today"
 /// of the V2 screens, so the dates of the demonstration match them.
 final Clock _clock = FixedClock(DateTime.utc(2026, 11, 11, 13));
+
+const String _reviewText =
+    'A Bianca foi caprichosa e o esmalte durou três semanas sem lascar.';
 
 C _showing<C extends MockCubit<Object?>>(C cubit, Object? state) {
   when(() => cubit.state).thenReturn(state);
@@ -102,7 +107,6 @@ void main() {
   late List<Appointment> past;
   late Appointment blowDry;
   late Appointment next;
-  late Appointment pastManicure;
   late MonthAvailability november;
   late List<ZonedDateTime> slots;
 
@@ -122,9 +126,6 @@ void main() {
     past = _value(await repository.past());
     blowDry = _value(await repository.get(DemoAppointments.blowDryId));
     next = _value(await repository.get(DemoAppointments.nextId));
-    pastManicure = _value(
-      await repository.get(DemoAppointments.pastManicureId),
-    );
     november = _value(
       await repository.rescheduleDays(blowDry.id, year: 2026, month: 11),
     );
@@ -298,20 +299,69 @@ void main() {
       ),
     );
 
-    pageGolden(
-      'cli_44_review',
-      page: () => _provide<ReviewViewModel>(
-        _showing(
-          _Review(),
-          ReviewState.success(
-            appointment: pastManicure,
+    // CLI-44 by the boards of spec 007 (V2-CLI-44-*-007).
+    for (final (name, state) in [
+      (
+        'cli_44_review',
+        ReviewState.success(
+          context: canReview,
+          draft: emptyDraft.copyWith(
             rating: 5,
-            praises: const {ReviewPraise.service, ReviewPraise.result},
+            highlights: {ReviewHighlight.service, ReviewHighlight.result},
           ),
         ),
-        const ReviewContent(),
       ),
-    );
+      (
+        'cli_44_review_sending',
+        ReviewState.success(
+          context: canReview,
+          draft: emptyDraft.copyWith(
+            rating: 5,
+            highlights: {ReviewHighlight.service, ReviewHighlight.result},
+            body: _reviewText,
+          ),
+          submitting: true,
+        ),
+      ),
+      (
+        'cli_44_review_error',
+        ReviewState.success(
+          context: canReview,
+          draft: emptyDraft.copyWith(
+            rating: 5,
+            highlights: {ReviewHighlight.service, ReviewHighlight.result},
+            body: _reviewText,
+          ),
+          failure: const ServerFailure(),
+        ),
+      ),
+      (
+        'cli_44_review_reviewed',
+        ReviewState.reviewed(context: reviewed, review: myReview),
+      ),
+      (
+        'cli_44_review_not_yet',
+        const ReviewState.unavailable(reason: ReviewUnavailableReason.notYet),
+      ),
+      (
+        'cli_44_review_window_closed',
+        const ReviewState.unavailable(
+          reason: ReviewUnavailableReason.windowClosed,
+        ),
+      ),
+      (
+        'cli_44_review_not_found',
+        const ReviewState.unavailable(reason: ReviewUnavailableReason.notFound),
+      ),
+    ]) {
+      pageGolden(
+        name,
+        page: () => _provide<ReviewViewModel>(
+          _showing(_Review(), state),
+          ReviewContent(key: ValueKey(name)),
+        ),
+      );
+    }
 
     // While they load, the shape of what is coming (DS-01; no board).
     pageGolden(

@@ -1005,29 +1005,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reviewStarsLabel => 'Nota de 1 a 5 para o lugar';
 
   @override
-  String reviewStar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count estrelas',
-      one: '1 estrela',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String reviewWord(String rating) {
-    String _temp0 = intl.Intl.selectLogic(rating, {
-      'r1': 'Não gostei',
-      'r2': 'Podia ser melhor',
-      'r3': 'Foi bom',
-      'r4': 'Gostei muito',
-      'other': 'Adorei',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String get reviewPraiseQuestion => 'O que você mais gostou?';
 
   @override
@@ -1053,35 +1030,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reviewAddPhoto => 'Adicionar foto';
 
   @override
-  String get reviewPhotoHint =>
-      'Fotos ajudam outras clientes. A avaliação aparece com o seu primeiro nome.';
-
-  @override
-  String get reviewPhotoDemo =>
-      'Na demonstração, ainda não dá para enviar foto.';
-
-  @override
   String get reviewSend => 'Enviar avaliação';
 
   @override
   String get reviewSending => 'Enviando…';
 
   @override
-  String get reviewFailedLead => 'Não deu para enviar a avaliação.';
-
-  @override
-  String get reviewAlreadyTitle => 'Você já avaliou esta visita';
-
-  @override
-  String get reviewAlreadyMessage =>
-      'Obrigada por contar como foi. Cada visita recebe uma avaliação só.';
-
-  @override
   String get reviewNotPossibleTitle => 'Não dá para avaliar este horário';
-
-  @override
-  String get reviewNotPossibleMessage =>
-      'A avaliação é de um atendimento que já aconteceu.';
 
   @override
   String get reviewSeeAppointments => 'Ver meus agendamentos';
@@ -2858,4 +2813,93 @@ class AppLocalizationsPt extends AppLocalizations {
   String pushReviewInvitation(String place) {
     return '$place: como foi o seu atendimento?';
   }
+
+  @override
+  String reviewBodyCounter(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String reviewBodyCounterSemantics(int count, int max) {
+    return '$count de $max caracteres';
+  }
+
+  @override
+  String get reviewRatingNeeded => 'Escolha uma nota para enviar.';
+
+  @override
+  String get reviewBodyTooLong => 'O texto passa de 500 caracteres.';
+
+  @override
+  String get reviewSendFailedLead => 'Não deu para enviar.';
+
+  @override
+  String get reviewSendFailedMessage =>
+      'O que você escreveu continua aqui. Tente de novo.';
+
+  @override
+  String get reviewSendFailedMessageWithPhotos =>
+      'O que você escreveu e as fotos continuam aqui. Tente de novo.';
+
+  @override
+  String get reviewCloseLocked => 'Fechar (indisponível enquanto envia)';
+
+  @override
+  String get reviewReviewedTitle => 'Você já avaliou';
+
+  @override
+  String get reviewReviewedOnProfile =>
+      'Esta é a avaliação que está no perfil do salão.';
+
+  @override
+  String get reviewReviewedOffProfile =>
+      'Esta avaliação não está no perfil do salão.';
+
+  @override
+  String get reviewCannotEdit =>
+      'Não dá para editar. Na sua próxima visita você avalia de novo, e a nova fica no lugar desta.';
+
+  @override
+  String get reviewHighlightsLabel => 'Destaques marcados';
+
+  @override
+  String reviewOwnPhotoSemantics(int index, int count) {
+    return 'Foto $index de $count da sua avaliação';
+  }
+
+  @override
+  String get reviewDeleteTitle => 'Apagar a sua avaliação?';
+
+  @override
+  String get reviewDeleteMessage =>
+      'Ela sai do perfil do salão e da nota. Se ainda estiver no prazo, você pode avaliar de novo.';
+
+  @override
+  String get reviewDeleteKeep => 'Manter avaliação';
+
+  @override
+  String get reviewDeleting => 'Apagando…';
+
+  @override
+  String get reviewDeleteFailedLead => 'Não deu para apagar a avaliação.';
+
+  @override
+  String get reviewNotYetTitle => 'Ainda não dá para avaliar';
+
+  @override
+  String get reviewWindowClosedTitle => 'O prazo terminou';
+
+  @override
+  String get reviewWindowClosedMessage =>
+      'O prazo para avaliar este atendimento terminou. Dá para avaliar até 30 dias depois de cada visita.';
+
+  @override
+  String get reviewNotFoundTitle => 'Não encontramos este atendimento';
+
+  @override
+  String get reviewNotFoundMessage =>
+      'Confira o link ou veja os seus agendamentos.';
+
+  @override
+  String get reviewSeePast => 'Ver Anteriores';
 }

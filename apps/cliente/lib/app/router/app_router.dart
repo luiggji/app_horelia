@@ -5,6 +5,7 @@ import 'package:horelia_cliente/app/shell/app_shell.dart';
 import 'package:horelia_cliente/app/shell/not_found_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointments_state.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/review_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointment_detail_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/appointments_view.dart';
 import 'package:horelia_cliente/features/appointments/ui/views/cancel_view.dart';
@@ -447,18 +448,23 @@ class RescheduleRoute extends GoRouteData with $RescheduleRoute {
       RescheduleView(id: id);
 }
 
-/// Avaliar (CLI-44): `/appointments/<id>/review`. `$extra` brings the
-/// appointment when the screen before already has it.
+/// Avaliar (CLI-44): `/appointments/<id>/review`. It opens by itself from a
+/// link (spec 007, rule 15). `from` says where she came from, for the
+/// measure (`past`, `notification`, `push`; a link when missing); `$extra`
+/// is the appointment of the screen before, which means "Anteriores".
 @TypedGoRoute<ReviewRoute>(path: '/appointments/:id/review')
 class ReviewRoute extends GoRouteData with $ReviewRoute {
-  const ReviewRoute({required this.id, this.$extra});
+  const ReviewRoute({required this.id, this.from, this.$extra});
 
   final String id;
+  final String? from;
   final Appointment? $extra;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      ReviewView(id: id, appointment: $extra);
+  Widget build(BuildContext context, GoRouterState state) => ReviewView(
+    id: id,
+    origin: ReviewOrigin.parse(from ?? ($extra == null ? null : 'past')),
+  );
 }
 
 /// Cancelar (CLI-42), a sheet over the appointment.

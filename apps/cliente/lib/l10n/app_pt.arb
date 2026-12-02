@@ -1075,24 +1075,6 @@
   "@reviewStarsLabel": {
     "description": "CLI-44, para o leitor de tela."
   },
-  "reviewStar": "{count, plural, =1{1 estrela} other{{count} estrelas}}",
-  "@reviewStar": {
-    "description": "CLI-44, cada estrela, para o leitor de tela.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "reviewWord": "{rating, select, r1{Não gostei} r2{Podia ser melhor} r3{Foi bom} r4{Gostei muito} other{Adorei}}",
-  "@reviewWord": {
-    "description": "CLI-44, a palavra de cada nota. Só \"Adorei\" está na tela; as outras são proposta.",
-    "placeholders": {
-      "rating": {
-        "type": "String"
-      }
-    }
-  },
   "reviewPraiseQuestion": "O que você mais gostou?",
   "@reviewPraiseQuestion": {
     "description": "CLI-44."
@@ -1118,14 +1100,6 @@
   "@reviewAddPhoto": {
     "description": "CLI-44."
   },
-  "reviewPhotoHint": "Fotos ajudam outras clientes. A avaliação aparece com o seu primeiro nome.",
-  "@reviewPhotoHint": {
-    "description": "CLI-44."
-  },
-  "reviewPhotoDemo": "Na demonstração, ainda não dá para enviar foto.",
-  "@reviewPhotoDemo": {
-    "description": "CLI-44, aviso rápido no modo demonstração."
-  },
   "reviewSend": "Enviar avaliação",
   "@reviewSend": {
     "description": "CLI-44."
@@ -1134,24 +1108,8 @@
   "@reviewSending": {
     "description": "CLI-44, enquanto envia."
   },
-  "reviewFailedLead": "Não deu para enviar a avaliação.",
-  "@reviewFailedLead": {
-    "description": "Aviso de erro ao avaliar."
-  },
-  "reviewAlreadyTitle": "Você já avaliou esta visita",
-  "@reviewAlreadyTitle": {
-    "description": "Avaliar, aberto para um atendimento que já tem nota."
-  },
-  "reviewAlreadyMessage": "Obrigada por contar como foi. Cada visita recebe uma avaliação só.",
-  "@reviewAlreadyMessage": {
-    "description": "Avaliar, aberto para um atendimento que já tem nota."
-  },
   "reviewNotPossibleTitle": "Não dá para avaliar este horário",
   "@reviewNotPossibleTitle": {
-    "description": "Avaliar, aberto para um horário que ainda não aconteceu ou foi cancelado."
-  },
-  "reviewNotPossibleMessage": "A avaliação é de um atendimento que já aconteceu.",
-  "@reviewNotPossibleMessage": {
     "description": "Avaliar, aberto para um horário que ainda não aconteceu ou foi cancelado."
   },
   "reviewSeeAppointments": "Ver meus agendamentos",
@@ -3600,5 +3558,129 @@
         "type": "String"
       }
     }
+  },
+  "reviewBodyCounter": "{count}/{max}",
+  "@reviewBodyCounter": {
+    "description": "Spec 007, CLI-44: contador do texto da avaliação.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewBodyCounterSemantics": "{count} de {max} caracteres",
+  "@reviewBodyCounterSemantics": {
+    "description": "Spec 007, CLI-44: o contador para o leitor de tela.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewRatingNeeded": "Escolha uma nota para enviar.",
+  "@reviewRatingNeeded": {
+    "description": "Spec 007, CLI-44: por que o botão de enviar está desligado sem nota."
+  },
+  "reviewBodyTooLong": "O texto passa de 500 caracteres.",
+  "@reviewBodyTooLong": {
+    "description": "Spec 007, CLI-44: por que o botão de enviar está desligado com texto longo."
+  },
+  "reviewSendFailedLead": "Não deu para enviar.",
+  "@reviewSendFailedLead": {
+    "description": "Spec 007, CLI-44: começo, em negrito, do aviso de falha no envio (DS-06)."
+  },
+  "reviewSendFailedMessage": "O que você escreveu continua aqui. Tente de novo.",
+  "@reviewSendFailedMessage": {
+    "description": "Spec 007, CLI-44: resto do aviso de falha no envio, sem fotos."
+  },
+  "reviewSendFailedMessageWithPhotos": "O que você escreveu e as fotos continuam aqui. Tente de novo.",
+  "@reviewSendFailedMessageWithPhotos": {
+    "description": "Spec 007, CLI-44: resto do aviso de falha no envio, com fotos."
+  },
+  "reviewCloseLocked": "Fechar (indisponível enquanto envia)",
+  "@reviewCloseLocked": {
+    "description": "Spec 007, CLI-44: o botão de fechar para o leitor de tela durante o envio."
+  },
+  "reviewReviewedTitle": "Você já avaliou",
+  "@reviewReviewedTitle": {
+    "description": "Spec 007, CLI-44: título quando o atendimento já tem a avaliação dela."
+  },
+  "reviewReviewedOnProfile": "Esta é a avaliação que está no perfil do salão.",
+  "@reviewReviewedOnProfile": {
+    "description": "Spec 007, CLI-44: abaixo do título, com a avaliação no ar."
+  },
+  "reviewReviewedOffProfile": "Esta avaliação não está no perfil do salão.",
+  "@reviewReviewedOffProfile": {
+    "description": "Spec 007, CLI-44: abaixo do título, com a avaliação fora do ar porque o salão marcou a falta."
+  },
+  "reviewCannotEdit": "Não dá para editar. Na sua próxima visita você avalia de novo, e a nova fica no lugar desta.",
+  "@reviewCannotEdit": {
+    "description": "Spec 007, CLI-44: aviso abaixo da avaliação dela."
+  },
+  "reviewHighlightsLabel": "Destaques marcados",
+  "@reviewHighlightsLabel": {
+    "description": "Spec 007: a lista de destaques de uma avaliação, para o leitor de tela."
+  },
+  "reviewOwnPhotoSemantics": "Foto {index} de {count} da sua avaliação",
+  "@reviewOwnPhotoSemantics": {
+    "description": "Spec 007, CLI-44: descrição de cada foto da avaliação dela.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDeleteTitle": "Apagar a sua avaliação?",
+  "@reviewDeleteTitle": {
+    "description": "Spec 007, CLI-44: título da confirmação de apagar."
+  },
+  "reviewDeleteMessage": "Ela sai do perfil do salão e da nota. Se ainda estiver no prazo, você pode avaliar de novo.",
+  "@reviewDeleteMessage": {
+    "description": "Spec 007, CLI-44: texto da confirmação de apagar."
+  },
+  "reviewDeleteKeep": "Manter avaliação",
+  "@reviewDeleteKeep": {
+    "description": "Spec 007, CLI-44: desiste de apagar."
+  },
+  "reviewDeleting": "Apagando…",
+  "@reviewDeleting": {
+    "description": "Spec 007, CLI-44: o botão enquanto apaga."
+  },
+  "reviewDeleteFailedLead": "Não deu para apagar a avaliação.",
+  "@reviewDeleteFailedLead": {
+    "description": "Spec 007, CLI-44: começo do aviso de falha ao apagar."
+  },
+  "reviewNotYetTitle": "Ainda não dá para avaliar",
+  "@reviewNotYetTitle": {
+    "description": "Spec 007, CLI-44 por link: atendimento que ainda não aconteceu."
+  },
+  "reviewWindowClosedTitle": "O prazo terminou",
+  "@reviewWindowClosedTitle": {
+    "description": "Spec 007, CLI-44 por link: mais de 30 dias depois."
+  },
+  "reviewWindowClosedMessage": "O prazo para avaliar este atendimento terminou. Dá para avaliar até 30 dias depois de cada visita.",
+  "@reviewWindowClosedMessage": {
+    "description": "Spec 007, CLI-44 por link: texto do prazo encerrado."
+  },
+  "reviewNotFoundTitle": "Não encontramos este atendimento",
+  "@reviewNotFoundTitle": {
+    "description": "Spec 007, CLI-44 por link: não existe ou não é dela."
+  },
+  "reviewNotFoundMessage": "Confira o link ou veja os seus agendamentos.",
+  "@reviewNotFoundMessage": {
+    "description": "Spec 007, CLI-44 por link: texto do não encontrado."
+  },
+  "reviewSeePast": "Ver Anteriores",
+  "@reviewSeePast": {
+    "description": "Spec 007, CLI-44: saída para a aba Anteriores de Agendamentos."
   }
 }

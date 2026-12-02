@@ -209,10 +209,13 @@ void main() {
     );
 
     expect(find.byType(ReviewView), findsOneWidget);
-    expect(find.text(l10n.reviewAlreadyTitle), findsOneWidget);
+    // Her review, with the way to delete it (spec 007, CLI-44).
+    expect(find.text(l10n.reviewReviewedTitle), findsOneWidget);
+    expect(find.text(l10n.reviewDelete), findsOneWidget);
     expect(find.text(l10n.reviewSend), findsNothing);
 
-    await tap(tester, find.text(l10n.reviewSeeAppointments));
+    // Nothing behind it: the X leads to "Anteriores".
+    await tap(tester, find.bySemanticsLabel(l10n.portfolioClose));
     expect(find.byType(AppointmentsView), findsOneWidget);
   });
 
