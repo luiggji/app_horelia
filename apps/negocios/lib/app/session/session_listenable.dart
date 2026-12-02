@@ -1,18 +1,35 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// The session as the router needs it: whether someone is signed in, read
 /// once at start and followed from then on. The router listens to it, so a
 /// session that starts or ends moves every screen (rule 16).
+///
+/// When a session ends, by "Sair", in another tab or by the server, the
+/// images kept in memory go too (`onEnded`, by default
+/// [clearImageCache]): the computer of a salon is
+/// often shared, and the review photos of one account must not stay
+/// behind for the next (review of the second wave, 5.8).
 class SessionListenable extends ChangeNotifier {
-  SessionListenable(this._auth) {
+  SessionListenable(this._auth, {VoidCallback? onEnded})
+    : _onEnded = onEnded ?? clearImageCache {
     _changes = _auth.watchSession().listen(_set);
   }
 
   final AuthRepository _auth;
+  final VoidCallback _onEnded;
+
+  /// Forgets every image Flutter keeps in memory, live ones included.
+  static void clearImageCache() {
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+  }
+
   late final StreamSubscription<AuthSession> _changes;
 
   AuthSession? _session;
@@ -40,7 +57,9 @@ class SessionListenable extends ChangeNotifier {
 
   void _set(AuthSession session) {
     if (session == _session) return;
+    final wasSignedIn = signedIn;
     _session = session;
+    if (wasSignedIn && !signedIn) _onEnded();
     notifyListeners();
   }
 
