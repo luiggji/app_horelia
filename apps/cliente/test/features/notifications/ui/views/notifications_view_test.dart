@@ -124,6 +124,50 @@ void main() {
     expect(routeShown('review a0'), findsOneWidget);
   });
 
+  group('the notices of spec 007', () {
+    NotificationItem replied({String? slug = 'studio-bela-flor'}) =>
+        notifications.first.copyWith(
+          id: 'replied',
+          kind: NotificationKind.reviewReplied,
+          title: 'Resposta do salão',
+          body: 'Studio Bela Flor respondeu à sua avaliação.',
+          placeSlug: slug,
+          appointmentId: 'a0',
+        );
+
+    testWidgets('the reply opens the reviews of the place, marked read', (
+      tester,
+    ) async {
+      when(() => viewModel.state)
+          .thenReturn(NotificationsState.success([replied()]));
+      final router = await tester.pumpRouted(const NotificationsView());
+
+      expect(find.byIcon(HoreliaIcons.chat), findsOneWidget);
+      await tapText(tester, 'Resposta do salão');
+
+      verify(() => viewModel.markRead('replied')).called(1);
+      expect(routeShown('place studio-bela-flor'), findsOneWidget);
+      expect(router.state.uri.queryParameters['tab'], 'reviews');
+    });
+
+    testWidgets('a reply without its place stays on the list', (tester) async {
+      when(() => viewModel.state)
+          .thenReturn(NotificationsState.success([replied(slug: null)]));
+      await tester.pumpRouted(const NotificationsView());
+
+      await tapText(tester, 'Resposta do salão');
+
+      expect(find.text('Resposta do salão'), findsOneWidget);
+      expect(routeShown('place studio-bela-flor'), findsNothing);
+    });
+
+    testWidgets('the invitation has the icon of a review', (tester) async {
+      await tester.pumpRouted(const NotificationsView());
+
+      expect(find.byIcon(HoreliaIcons.review), findsOneWidget);
+    });
+  });
+
   testWidgets('without the appointment, they open the list where it is', (
     tester,
   ) async {
