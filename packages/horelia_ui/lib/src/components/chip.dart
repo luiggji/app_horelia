@@ -19,6 +19,10 @@ enum HChipVariant {
 
 /// A chip to tap (DS-03). The chosen one is always solid raspberry with white
 /// text. A chip is for tapping; to only inform, use `HTag`.
+///
+/// [disabled] draws it locked, as the chips of CLI-44 while the review is
+/// sent: it cannot be tapped and fades, the chosen one to baby pink with
+/// plum text and the others to muted text, both readable (AA).
 class HChip extends StatelessWidget {
   /// Creates a chip.
   const HChip({
@@ -27,6 +31,7 @@ class HChip extends StatelessWidget {
     required this.onPressed,
     this.variant = HChipVariant.filter,
     this.icon,
+    this.disabled = false,
     super.key,
   });
 
@@ -39,6 +44,9 @@ class HChip extends StatelessWidget {
   /// Called on tap. Null disables it.
   final VoidCallback? onPressed;
 
+  /// Shows it locked: faded and not tappable, whatever [onPressed] is.
+  final bool disabled;
+
   /// Filter or time slot.
   final HChipVariant variant;
 
@@ -49,12 +57,17 @@ class HChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
     final time = variant == HChipVariant.time;
+    final foreground = disabled
+        ? (selected ? colors.plum : colors.muted)
+        : (selected ? colors.white : colors.ink);
     return HPressable(
-      onPressed: onPressed,
+      onPressed: disabled ? null : onPressed,
       selected: selected,
       builder: (context, states) {
         final pressed = states.contains(WidgetState.pressed);
-        final background = selected
+        final background = disabled
+            ? (selected ? colors.babyPink : colors.surface)
+            : selected
             ? (pressed ? colors.raspberryPressed : colors.raspberry)
             : (pressed
                   ? Color.alphaBlend(colors.pressed, colors.surface)
@@ -79,7 +92,7 @@ class HChip extends StatelessWidget {
             borderRadius: HoreliaRadii.pillRadius,
             border: Border.all(color: selected ? background : colors.line),
             boxShadow: [
-              if (selected && time) ..._selectedTimeShadow,
+              if (selected && time && !disabled) ..._selectedTimeShadow,
               if (states.contains(WidgetState.focused))
                 ...HoreliaShadows.focusRing,
             ],
@@ -96,7 +109,7 @@ class HChip extends StatelessWidget {
                   Icon(
                     icon,
                     size: HoreliaSizes.iconSm,
-                    color: selected ? colors.white : colors.muted,
+                    color: disabled || !selected ? colors.muted : colors.white,
                   ),
                 Flexible(
                   child: Text(
@@ -105,7 +118,7 @@ class HChip extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: HoreliaTextStyles.body.copyWith(
-                      color: selected ? colors.white : colors.ink,
+                      color: foreground,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
