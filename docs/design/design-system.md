@@ -405,7 +405,7 @@ esmaecidos. `HChip`, `HRatingInput` e `HIconButton` ganharam o estado travado
 | Chip escolhido | fundo e borda `babyPink`, texto `plum` (6,7:1), sem sombra |
 | Chip não escolhido | fundo `surface`, borda `line`, texto e ícone `muted` (6,0:1) |
 | Estrelas para dar nota | as dadas em framboesa e as que faltam em taupe, ambas a `lockedOpacity` (0,48); a palavra da nota embaixo não muda |
-| Botão de ícone | o ícone (e o ponto de novidade) a `lockedIconOpacity` (0,38) |
+| Botão de ícone | o ícone (e o ponto de novidade) a `lockedIconOpacity` (0,38), também quando não tem ação (como a seta de mês anterior do calendário): uma aparência só de desligado |
 
 Regras:
 
