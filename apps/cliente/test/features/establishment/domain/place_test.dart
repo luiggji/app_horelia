@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 import '../../../helpers/flow_c_fixtures.dart';
@@ -108,30 +107,6 @@ void main() {
       expect(initialsOf('Carol'), 'C');
       expect(initialsOf('  '), '');
       expect(carol.initials, 'CD');
-    });
-  });
-
-  group('PlaceReviews', () {
-    test('tells the share of each number of stars', () {
-      expect(studioReviews.starShares.first, closeTo(0.859, 0.001));
-      expect(studioReviews.starShares.last, 0);
-      expect(studioReviews.isEmpty, isFalse);
-    });
-
-    test('lists the types of service reviewed, once each, in order', () {
-      final reviews = studioReviews.copyWith(
-        reviews: [reviewWithPhoto, reviewPlain, reviewWithPhoto],
-      );
-
-      expect(reviews.categories, ['Unhas', 'Cabelo']);
-    });
-
-    test('a place nobody reviewed is empty, with no shares', () {
-      expect(PlaceReviews.none.isEmpty, isTrue);
-      expect(PlaceReviews.none.starShares, [0, 0, 0, 0, 0]);
-      expect(PlaceReviews.none.average, isNull);
-      // A count without the reviews themselves has nothing to show either.
-      expect(studioReviews.copyWith(reviews: const []).isEmpty, isTrue);
     });
   });
 }

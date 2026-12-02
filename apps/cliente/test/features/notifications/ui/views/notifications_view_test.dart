@@ -128,7 +128,7 @@ void main() {
     NotificationItem replied({String? slug = 'studio-bela-flor'}) =>
         notifications.first.copyWith(
           id: 'replied',
-          kind: NotificationKind.reviewReplied,
+          kind: NotificationKind.reviewReply,
           title: 'Resposta do salão',
           body: 'Studio Bela Flor respondeu à sua avaliação.',
           placeSlug: slug,

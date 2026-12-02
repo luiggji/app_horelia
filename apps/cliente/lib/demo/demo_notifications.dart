@@ -19,12 +19,16 @@ class DemoNotificationsMemory {
 abstract final class DemoNotifications {
   static const String confirmed = 'notification-confirmed';
   static const String waitlist = 'notification-waitlist';
-  static const String review = 'notification-review';
+  static const String reviewInvitation = 'notification-review-invitation';
   static const String reminder = 'notification-reminder';
   static const String care = 'notification-care';
 
   /// The ones of the last days, already read.
-  static const Set<String> readFromTheStart = {review, reminder, care};
+  static const Set<String> readFromTheStart = {
+    reviewInvitation,
+    reminder,
+    care,
+  };
 
   /// The list seen from [now], newest first.
   static List<NotificationItem> all(DateTime now, {required Set<String> read}) {
@@ -77,12 +81,14 @@ abstract final class DemoNotifications {
         placeSlug: dalia.slug,
       ),
       NotificationItem(
-        id: review,
-        kind: NotificationKind.reviewRequest,
+        id: reviewInvitation,
+        kind: NotificationKind.reviewInvitation,
         title: 'Como foi?',
         body: 'Conte como foi: escova modelada · ${dalia.name}.',
         sentAt: blowDry.add(const Duration(hours: 2, minutes: 30)),
         placeSlug: dalia.slug,
+        // The invitation opens the review of that visit (avisos.md).
+        appointmentId: DemoAppointments.pastDaliaBlowDryId,
       ),
       NotificationItem(
         id: reminder,

@@ -17,11 +17,11 @@ enum NotificationKind {
 
   /// "Como foi?": the invitation to review an appointment that was
   /// attended (`review_invitation`, spec 007); it opens the review.
-  reviewRequest,
+  reviewInvitation,
 
   /// The salon answered her review (`review_replied`, spec 007); it opens
   /// the reviews of the place.
-  reviewReplied,
+  reviewReply,
 
   /// A service is due again ("Hora de cuidar dos cílios").
   careReminder,

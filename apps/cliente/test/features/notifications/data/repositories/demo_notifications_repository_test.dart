@@ -34,7 +34,7 @@ void main() {
     expect(items.map((item) => item.kind), [
       NotificationKind.appointmentConfirmed,
       NotificationKind.waitlistOpening,
-      NotificationKind.reviewRequest,
+      NotificationKind.reviewInvitation,
       NotificationKind.appointmentReminder,
       NotificationKind.careReminder,
     ]);

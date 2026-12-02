@@ -261,11 +261,9 @@ class DemoReviewsRepository implements ReviewsRepository {
         return PlaceReviewsPage(
           summary: total < 3
               ? null
-              : RatingSummary(
-                  average: profile.summary.rating,
-                  count: total,
-                  starCounts: profile.starCounts,
-                ),
+              : _ratingSummary(profile, [
+                  for (final item in mine) item.review,
+                ], total),
           filters: [
             ReviewFilterOption(filter: ReviewFilter.all, count: total),
             ReviewFilterOption(
@@ -298,6 +296,42 @@ class DemoReviewsRepository implements ReviewsRepository {
           Failure(:final failure) => Failure(failure),
         },
       );
+
+  /// How many highlights "As clientes destacam" shows, as the database.
+  static const int topHighlightsCount = 3;
+
+  /// The rating of a place with 3 or more reviews: the stars and the
+  /// highlights of every review of the place, hers included.
+  static RatingSummary _ratingSummary(
+    DemoPlaceProfile profile,
+    List<PublicReview> mine,
+    int total,
+  ) {
+    final stars = [...profile.starCounts];
+    final highlights = {...profile.highlightCounts};
+    for (final review in mine) {
+      stars[5 - review.rating] += 1;
+      for (final highlight in review.highlights) {
+        highlights[highlight] = (highlights[highlight] ?? 0) + 1;
+      }
+    }
+    final ranked = highlights.entries.where((entry) => entry.value > 0).toList()
+      // The most marked first; a tie keeps the order of the screen.
+      ..sort(
+        (a, b) => b.value != a.value
+            ? b.value.compareTo(a.value)
+            : a.key.index.compareTo(b.key.index),
+      );
+    return RatingSummary(
+      average: profile.summary.rating,
+      count: total,
+      starCounts: stars,
+      topHighlights: [
+        for (final entry in ranked.take(topHighlightsCount))
+          HighlightCount(highlight: entry.key, count: entry.value),
+      ],
+    );
+  }
 
   static MyReviewSummary _summary(MyReview review) => MyReviewSummary(
     id: review.id,

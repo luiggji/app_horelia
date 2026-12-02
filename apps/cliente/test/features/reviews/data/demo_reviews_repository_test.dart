@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_appointments.dart';
+import 'package:horelia_cliente/demo/demo_place_details.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/reviews/data/repositories/demo_reviews_repository.dart';
@@ -268,6 +269,38 @@ void main() {
       expect(page.filters[1].filter, ReviewFilter.photos);
       expect(page.filters.skip(2).every((f) => f.filter.isNiche), isTrue);
       expect(page.accentColor, isNotNull);
+    });
+
+    test('every fictitious place shows the stars and what clients '
+        'highlight', () async {
+      for (final profile in DemoPlaceProfiles.all) {
+        final summary = (await repository.placeReviews(profile.summary.id))
+            .valueOrNull!
+            .summary!;
+        expect(summary.starCounts, profile.starCounts);
+        expect(summary.topHighlights, hasLength(3));
+        final counts = [for (final item in summary.topHighlights) item.count];
+        expect(counts, [...counts]..sort((a, b) => b.compareTo(a)));
+      }
+      final studio = (await repository.placeReviews(id)).valueOrNull!.summary!;
+      expect(studio.topHighlights.map((item) => item.highlight), [
+        ReviewHighlight.service,
+        ReviewHighlight.result,
+        ReviewHighlight.punctuality,
+      ]);
+    });
+
+    test('her review counts in the stars and the highlights', () async {
+      final before = (await repository.placeReviews(id)).valueOrNull!.summary!;
+      await repository.submit(draftFor(DemoAppointments.pastManicureId));
+      final after = (await repository.placeReviews(id)).valueOrNull!.summary!;
+
+      expect(after.count, before.count + 1);
+      expect(after.starCounts.first, before.starCounts.first + 1);
+      int result(RatingSummary summary) => summary.topHighlights
+          .singleWhere((item) => item.highlight == ReviewHighlight.result)
+          .count;
+      expect(result(after), result(before) + 1);
     });
 
     test('a niche filter keeps only its reviews', () async {

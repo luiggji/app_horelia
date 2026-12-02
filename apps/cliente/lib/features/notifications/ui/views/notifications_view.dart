@@ -268,8 +268,8 @@ class _NotificationsContentState extends State<NotificationsContent> {
         NotificationKind.appointmentConfirmed => HoreliaIcons.success,
         NotificationKind.waitlistOpening => HoreliaIcons.waitlist,
         NotificationKind.appointmentReminder => HoreliaIcons.notification,
-        NotificationKind.reviewRequest => HoreliaIcons.review,
-        NotificationKind.reviewReplied => HoreliaIcons.chat,
+        NotificationKind.reviewInvitation => HoreliaIcons.review,
+        NotificationKind.reviewReply => HoreliaIcons.chat,
         NotificationKind.careReminder => HoreliaIcons.time,
         NotificationKind.appointmentCancelledByEstablishment =>
           HoreliaIcons.calendar,
@@ -308,13 +308,13 @@ class _NotificationsContentState extends State<NotificationsContent> {
         } else {
           unawaited(AppointmentRoute(id: appointmentId).push<void>(context));
         }
-      case NotificationKind.reviewRequest:
+      case NotificationKind.reviewInvitation:
         if (appointmentId == null) {
           const AppointmentsRoute(past: true).go(context);
         } else {
           unawaited(ReviewRoute(id: appointmentId).push<void>(context));
         }
-      case NotificationKind.reviewReplied:
+      case NotificationKind.reviewReply:
         // The tab is public: it opens for anyone (spec 007, avisos.md).
         if (placeSlug != null) {
           unawaited(

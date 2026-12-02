@@ -102,7 +102,7 @@ final List<NotificationItem> notifications = [
   ),
   NotificationItem(
     id: 'review',
-    kind: NotificationKind.reviewRequest,
+    kind: NotificationKind.reviewInvitation,
     title: 'Como foi?',
     body: 'Conte como foi: manicure · Studio Bela Flor.',
     sentAt: _at(17, 18, 30),
