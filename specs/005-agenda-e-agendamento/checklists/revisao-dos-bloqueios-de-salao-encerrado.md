@@ -122,3 +122,79 @@ mudança e pode ir numa migration seguinte, quando o dono decidir.
 - A correção da R3 só foi testada no banco local, recriando a função à mão; não está em nenhum arquivo.
 - A taxa de falha do cenário 11 (2 em 6) depende da máquina; no CI ela pode ser outra. O resultado da sonda determinística não depende disso.
 - O que a liberação única faz na nuvem: continua valendo a consulta de contagem da primeira rodada.
+
+## Reconferência de R3
+
+- **Objeto:** `a3fd2f7..297c574` em `origin/fix/005-release-stale-blocks`: em `agenda_blocks_prepare`,
+  checagem de salão não encerrado com `for share`, antes da checagem do cadastro; o cenário 11 ganha
+  um salão C e os casos determinísticos (encerramento segurando o commit, depois bloqueio ou
+  folga); `fixture.psql`, `cleanup.psql` e `data-model.md`. Data: 02/12/2026.
+- **Veredito: pode enviar.** R3 está resolvido. Não achei nada novo que bloqueie.
+
+### O que conferi
+
+1. **A mudança é só a esperada.** Na migration entrou um bloco com a checagem
+   `exists (select 1 from public.establishments e where e.id = new.establishment_id and e.status <> 'closed' for share)`,
+   que recusa com `establishment_closed`, mais comentários; nada mais mudou na função. Dono
+   `postgres`, `SECURITY DEFINER`, `search_path=""` e ACL `{postgres=X/postgres}` continuam iguais em
+   `agenda_blocks_prepare`, `release_future_agenda` e `release_stale_agenda` (consultado em `pg_proc`).
+2. **Ordem das travas e deadlock.** O `INSERT` de `block`/`time_off` trava primeiro o salão
+   (`FOR SHARE`) e depois o cadastro (`FOR SHARE`).
+   - O encerramento trava só o salão (`FOR UPDATE` em `close_establishment` e o `UPDATE`); a
+     liberação mexe em `agenda_blocks` e `staff_time_off`, e nunca no cadastro.
+   - A desativação trava só o cadastro (`FOR NO KEY UPDATE`) e nunca o salão.
+   - Nenhum dos dois espera uma trava que o `INSERT` segura enquanto espera a outra, então não há
+     ciclo.
+   - A exclusão de conta fecha os rascunhos (salão) **antes** de desvincular os cadastros, a mesma
+     ordem salão → cadastro.
+   - O agendamento não passa pelas travas novas (só `block`/`time_off` travam); a chave estrangeira
+     dele pega `KEY SHARE` no salão, que convive com `FOR SHARE`.
+   - Os gatilhos da 007 não tocam em `agenda_blocks`, `staff_members` nem `establishments`.
+   - Na prática, **10 de 10** execuções do `run.sh` passaram, sem nenhum deadlock, incluindo o caso
+     "tudo ao mesmo tempo" (agendamento, bloqueio, desativação e encerramento, duas vezes cada).
+3. **Os casos determinísticos falham sem a correção.** Recriei à mão, no banco local,
+   `agenda_blocks_prepare` como estava em `a3fd2f7` (sem a trava do salão) e rodei o `run.sh` 3
+   vezes; as 3 falharam do mesmo jeito: `not ok - closing then block: the block waits and is refused (got 0, want 1)`,
+   `not ok - closing then time off: … (got 0, want 1)` e
+   `not ok - closing then block: nothing ahead of the closed salon counts (got 2, want 0)`. Com a
+   função da branch de volta, passam.
+4. **Pilha inteira:** `db reset --version 20261201130000`, depois as 8 migrations de
+   `origin/feat/007-db-reviews` em `b286a4b`, `20261202130000` e `20261202130100` de `297c574`, cada
+   uma numa transação. pgTAP com os testes da 007: **65 arquivos, 2.433 testes, PASS**. `db lint`:
+   sem erros. `run.sh`: 10 de 10.
+
+### Pergunta do orquestrador: agendamento × encerramento só pela chave estrangeira
+
+**Resposta: aceitável como está.** Não é um furo que peça correção separada; uma trava explícita é
+um reforço opcional, não um conserto.
+
+- **O que acontece de fato.** `book_appointment_at` confere o salão em
+  `assert_bookable_establishment` sem trava. Se o encerramento já segura o salão (`FOR UPDATE`), o
+  primeiro `INSERT` com chave estrangeira para o salão (`clients` ou `appointments`) **espera**.
+  Depois do commit do encerramento, o comando seguinte lê o status de novo, com foto nova (READ
+  COMMITTED), e a guarda `guard_establishment_open` recusa. **Sonda, duas sessões:** encerramento
+  segurando o commit 4 s; duas clientes agendando no mesmo salão nesse meio-tempo, uma sem ficha no
+  salão e outra com ficha (sem novo `INSERT` em `clients`). As duas esperaram e receberam
+  `establishment_closed` (`guard_establishment_open`), e nenhum agendamento ficou no salão
+  encerrado; só o agendamento feito antes, cancelado pelo salão. Na ordem inversa (agendamento
+  segurando), o encerramento espera a `KEY SHARE` do agendamento e então o cancela em
+  `settle_agenda_before_closing`. O caso 4 do cenário 11 confere que nenhum agendamento futuro do
+  salão encerrado fica marcado.
+- **Por que não é furo.** As duas ordens terminam certas: ou o agendamento é recusado, ou é
+  cancelado pelo encerramento com aviso à cliente. Não sobra horário marcado em salão encerrado, e
+  a cliente recebe um erro com nome próprio (`establishment_closed`), não um erro cru do banco.
+- **Por que é frágil.** O resultado depende de dois detalhes que ninguém escreveu de propósito: a
+  ordem dos `INSERT` dentro de `book_appointment_at` (sempre há um comando depois da espera que lê o
+  status de novo, no mínimo os `agenda_blocks` do agendamento) e o conflito entre `KEY SHARE` e
+  `FOR UPDATE`. Uma refatoração futura que mude essa ordem pode abrir a porta sem que ninguém
+  perceba.
+- **Reforço opcional (fica com o dono).** Em `private.assert_bookable_establishment`, ler o salão
+  com `for share`. A espera e a recusa passam a acontecer no começo e de propósito, com o mesmo
+  código de erro, e o caso 4 do cenário 11 já serve de teste. Se for feito, vale ir na próxima
+  migration da spec 005, não nesta.
+
+### O que não consegui verificar
+
+- A taxa de falha no CI (aqui foram 10 de 10 com a correção e 3 de 3 falhas sem ela).
+- O que a liberação única faz na nuvem (continua valendo a consulta de contagem da primeira
+  rodada).
