@@ -892,3 +892,83 @@ Deno.test("a delivery that no longer exists when writing back is nothing to do",
     skipped: 0,
   });
 });
+
+// ------------------------------------------------------- spec 007 T058 --
+
+Deno.test("reviews: review_replied has no template: skipped as unknown_kind, nothing sent", async () => {
+  const { deps, finished, calls } = fakeDeps([
+    item("r1", {
+      kind: "review_replied",
+      payload: { review_id: "rv-1", establishment_name: "Studio Bela Flor" },
+    }),
+  ]);
+  const body = await (await handleDispatch(request(), deps)).json();
+  deepStrictEqual(body, { sent: 0, failed: 0, skipped: 1 });
+  deepStrictEqual(finished.map((f) => [f.status, f.errorCode]), [["skipped", "unknown_kind"]]);
+  strictEqual(calls.length, 0, "Resend is never called");
+});
+
+Deno.test("reviews: the review invitation e-mail goes with the Avaliar link of the client app", async () => {
+  const appointment = "53bfef4a-0d8f-4761-aa8e-41f455a53423";
+  const invitation = item("i1", {
+    kind: "review_invitation",
+    payload: {
+      appointment_id: appointment,
+      establishment_name: "Studio Bela Flor",
+      services: ["Manicure em gel"],
+      review_deadline: "2027-01-02T02:59:59Z",
+      note: NOTE_DECOY,
+    },
+  });
+  const { deps, finished, calls } = fakeDeps([invitation], {
+    config: {
+      dispatchSecret: SECRET,
+      resend: { apiKey: RESEND_KEY, from: "Horélia <avisos@horelia.test>" },
+      clienteAppUrl: "https://app.horelia.test",
+    },
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => f.status), ["sent"]);
+  const sent = JSON.parse(String(calls[0].init?.body));
+  strictEqual(sent.subject, "Como foi?");
+  ok(sent.text.includes(`https://app.horelia.test/appointments/${appointment}/review`));
+  ok(!sent.text.includes(NOTE_DECOY) && !sent.html.includes(NOTE_DECOY));
+});
+
+Deno.test("reviews: the push of the review invitation is data only, with no service", async () => {
+  const { client, google } = await pushVia(() => Response.json({ name: "projects/p/messages/m" }));
+  const invitation = pushItem("i1", {
+    kind: "review_invitation",
+    push: {
+      notification_id: "n-i1",
+      kind: "review_invitation",
+      establishment_name: SALON_DECOY,
+      timezone: "America/Sao_Paulo",
+      appointment_id: "a-1",
+      expires_at: "2026-12-30T02:59:59Z",
+      // Never sent, even if the database brought them by mistake (spec 006, Q7).
+      services: ["Manicure em gel"],
+      service_name: "Manicure em gel",
+      professionals: "Ana Paula",
+    },
+  });
+  const { deps, finished } = fakeDeps([invitation], { push: client, now: () => NOW });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => f.status), ["sent"]);
+  strictEqual(google.sends.length, 2, "one message per device");
+  const message = google.sends[0].body.message as unknown as Record<string, unknown>;
+  ok(!("notification" in message), "no notification block: the app shows it");
+  deepStrictEqual(message.data, {
+    v: "1",
+    notification_id: "n-i1",
+    kind: "review_invitation",
+    establishment_name: SALON_DECOY,
+    timezone: "America/Sao_Paulo",
+    appointment_id: "a-1",
+    expires_at: "2026-12-30T02:59:59Z",
+    device_id: "dev-a",
+  });
+  const android = message.android as Record<string, unknown>;
+  strictEqual(android.collapse_key, "n-i1");
+  strictEqual(android.ttl, `${(Date.parse("2026-12-30T02:59:59Z") - NOW) / 1000}s`);
+});
