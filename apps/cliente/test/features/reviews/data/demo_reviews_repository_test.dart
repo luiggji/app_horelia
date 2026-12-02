@@ -356,6 +356,12 @@ void main() {
     late RoutedReviewsRepository routed;
     const uuid = '1fed3483-728a-4a29-aab7-ecf8f9618fd0';
 
+    setUpAll(
+      () => registerFallbackValue(
+        const ReviewDraft(appointmentId: '', requestId: ''),
+      ),
+    );
+
     setUp(() {
       real = _MockReviews();
       routed = RoutedReviewsRepository(real: real, demo: repository);
@@ -399,6 +405,52 @@ void main() {
       verify(() => real.delete(uuid)).called(1);
       verify(() => real.placeReviews(uuid)).called(1);
       verifyNoMoreInteractions(real);
+    });
+
+    test('every call goes by its id: a uuid to the database, any other to '
+        'the demonstration', () async {
+      final demo = _MockReviews();
+      final both = RoutedReviewsRepository(real: real, demo: demo);
+      const demoId = DemoAppointments.pastManicureId;
+      final photo = ReviewPhotoDraft(
+        id: 'p1',
+        large: Uint8List(1),
+        small: Uint8List(1),
+        width: 1,
+        height: 1,
+      );
+      const refused = Failure<Never>(NotFoundFailure());
+      for (final (repository, id) in [(real, uuid), (demo, demoId)]) {
+        when(() => repository.context(id)).thenAnswer((_) async => refused);
+        when(() => repository.submit(any())).thenAnswer((_) async => refused);
+        when(() => repository.delete(id)).thenAnswer((_) async => refused);
+        when(() => repository.placeReviews(id))
+            .thenAnswer((_) async => refused);
+        when(() => repository.uploadPhoto(photo, appointmentId: id))
+            .thenAnswer((_) async => refused);
+      }
+
+      for (final (repository, other, id) in [
+        (real, demo, uuid),
+        (demo, real, demoId),
+      ]) {
+        await both.context(id);
+        await both.submit(draftFor(id));
+        await both.delete(id);
+        await both.placeReviews(id);
+        await both.uploadPhoto(photo, appointmentId: id);
+
+        verify(() => repository.context(id)).called(1);
+        final sent =
+            verify(() => repository.submit(captureAny())).captured.single
+                as ReviewDraft;
+        expect(sent.appointmentId, id);
+        verify(() => repository.delete(id)).called(1);
+        verify(() => repository.placeReviews(id)).called(1);
+        verify(() => repository.uploadPhoto(photo, appointmentId: id))
+            .called(1);
+        verifyNoMoreInteractions(other);
+      }
     });
 
     test('a photo goes where its appointment belongs', () async {
