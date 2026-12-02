@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:horelia_cliente/features/reviews/data/services/review_images.dart';
+import 'package:horelia_cliente/features/reviews/data/services/supabase_review_images.dart';
+import 'package:horelia_cliente/features/reviews/ui/review_images.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -11,11 +12,12 @@ void main() {
   const photo = '$storage/object/authenticated/review-media/a.sm.jpg';
   String? token;
 
-  ReviewImages images({String key = 'sb_publishable_x'}) => ReviewImages(
-    storageUrl: storage,
-    publishableKey: key,
-    accessToken: () => token,
-  );
+  SupabaseReviewImages images({String key = 'sb_publishable_x'}) =>
+      SupabaseReviewImages(
+        storageUrl: storage,
+        publishableKey: key,
+        accessToken: () => token,
+      );
 
   setUp(() => token = null);
 
@@ -59,7 +61,7 @@ void main() {
       'sb_publishable_x',
     );
     addTearDown(client.dispose);
-    final fromClient = ReviewImages.supabase(
+    final fromClient = SupabaseReviewImages.supabase(
       client,
       publishableKey: 'sb_publishable_x',
     );
@@ -90,8 +92,32 @@ void main() {
     expect(image.headers, isNull);
   });
 
+  test('a key with spaces around still opens the photos', () {
+    expect(images(key: '  sb_publishable_x \n').headersFor(photo), {
+      'apikey': 'sb_publishable_x',
+      'Authorization': 'Bearer sb_publishable_x',
+    });
+  });
+
+  test('the address of a file is a plain name at the root, encoded', () {
+    expect(SupabaseReviewImages.objectUrl(storage, 'a.sm.jpg'), photo);
+    expect(
+      SupabaseReviewImages.objectUrl('$storage/', 'a b.jpg'),
+      '$storage/object/authenticated/review-media/a%20b.jpg',
+    );
+    for (final path in [
+      '',
+      '../a.jpg',
+      '..',
+      '/a.jpg',
+      'folder/a.jpg',
+      r'..\a.jpg',
+    ]) {
+      expect(SupabaseReviewImages.objectUrl(storage, path), isEmpty);
+    }
+  });
+
   test('plain adds nothing: a demonstration photo is an asset', () {
-    expect(ReviewImages.plain.headersFor(photo), isEmpty);
     expect(ReviewImages.plain.of('assets/demo/foto.jpg'), isA<AssetImage>());
     expect((ReviewImages.plain.of(photo) as NetworkImage).headers, isNull);
     expect(ReviewImages.plain.of(''), HNeutralImage.surface);

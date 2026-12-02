@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
-import 'package:horelia_cliente/features/reviews/data/services/review_images.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/review_photo.dart';
+import 'package:horelia_cliente/features/reviews/ui/review_images.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 

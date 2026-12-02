@@ -8,10 +8,11 @@ import 'package:horelia_cliente/features/reviews/data/mappers/review_mapper.dart
 import 'package:horelia_cliente/features/reviews/data/repositories/demo_reviews_repository.dart';
 import 'package:horelia_cliente/features/reviews/data/repositories/routed_reviews_repository.dart';
 import 'package:horelia_cliente/features/reviews/data/repositories/supabase_reviews_repository.dart';
-import 'package:horelia_cliente/features/reviews/data/services/review_images.dart';
 import 'package:horelia_cliente/features/reviews/data/services/reviews_service.dart';
+import 'package:horelia_cliente/features/reviews/data/services/supabase_review_images.dart';
 import 'package:horelia_cliente/features/reviews/domain/repositories/reviews_repository.dart';
 import 'package:horelia_cliente/features/reviews/domain/use_cases/submit_review.dart';
+import 'package:horelia_cliente/features/reviews/ui/review_images.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -41,17 +42,14 @@ void registerReviewsFeature(GetIt getIt) {
             // The bucket is private: its files open through the
             // authenticated address, which its read policy decides.
             reviewMediaUrl: (path) =>
-                '${client.storage.url}/object/authenticated/'
-                '${ReviewsService.bucket}/$path',
+                SupabaseReviewImages.objectUrl(client.storage.url, path),
           ),
         );
       })
       ..registerLazySingleton<ReviewImages>(
-        () => ReviewImages.supabase(
+        () => SupabaseReviewImages.supabase(
           getIt<SupabaseClient>(),
-          publishableKey: const String.fromEnvironment(
-            SupabaseConfig.publishableKeyKey,
-          ),
+          publishableKey: _publishableKey(),
         ),
       )
       ..registerLazySingleton<ReviewsRepository>(
@@ -70,4 +68,15 @@ void registerReviewsFeature(GetIt getIt) {
   getIt.registerLazySingleton<SubmitReview>(
     () => SubmitReview(getIt<ReviewsRepository>()),
   );
+}
+
+/// The publishable key of the build, checked and trimmed as
+/// `SupabaseConfig` reads it; empty when the build has none (the photos
+/// then go without headers).
+String _publishableKey() {
+  const given = String.fromEnvironment(SupabaseConfig.publishableKeyKey);
+  // With a key, the bootstrap already opened Supabase with this config.
+  return given.trim().isEmpty
+      ? ''
+      : SupabaseConfig.fromEnvironment().publishableKey;
 }
