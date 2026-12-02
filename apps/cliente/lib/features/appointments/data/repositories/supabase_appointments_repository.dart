@@ -9,6 +9,7 @@ import 'package:horelia_cliente/features/appointments/domain/repositories/appoin
 import 'package:horelia_cliente/features/booking/data/mappers/agenda_failure_mapper.dart';
 import 'package:horelia_cliente/features/booking/data/mappers/availability_mapper.dart';
 import 'package:horelia_cliente/features/booking/data/models/availability_dto.dart';
+import 'package:horelia_cliente/features/booking/data/services/account_signals.dart';
 import 'package:horelia_cliente/features/booking/data/services/agenda_service.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -33,11 +34,15 @@ class SupabaseAppointmentsRepository implements AppointmentsRepository {
     this._agenda, {
     required this._signals,
     required this._resumes,
+    this._accountChanges = noAccountChanges,
   });
 
   final AgendaService _agenda;
   final TopicSignals _signals;
   final Stream<void> Function() _resumes;
+
+  /// Says the session may have changed, so the topic follows the account.
+  final Stream<void> Function() _accountChanges;
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
   /// The zone of each appointment read, for the free times of a move, whose
@@ -59,11 +64,14 @@ class SupabaseAppointmentsRepository implements AppointmentsRepository {
         void add(void _) => controller.add(null);
         subscriptions
           ..add(_changes.stream.listen(add))
-          ..add(_resumes().listen(add));
-        final account = _agenda.accountId;
-        if (account != null) {
-          subscriptions.add(_signals(topicOf(account)).listen(add));
-        }
+          ..add(_resumes().listen(add))
+          ..add(
+            accountSignals(
+              accountId: () => _agenda.accountId,
+              signals: _signals,
+              accountChanges: _accountChanges,
+            ).listen(add),
+          );
       },
       onCancel: () async {
         final active = [...subscriptions];

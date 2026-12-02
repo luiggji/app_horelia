@@ -156,6 +156,53 @@ void main() {
       await subscription.cancel();
     });
 
+    test('follows the account of the session: another account signed in '
+        'on the phone', () async {
+      final sessions = StreamController<void>.broadcast();
+      final topicSubscribers = <String, int>{};
+      final following = SupabaseNotificationsRepository(
+        NotificationsService((function, params) async {
+          calls.add((function: function, params: params));
+          return account == null ? 0 : (account == 'other' ? 7 : 2);
+        }, accountId: () => account),
+        signals: (name) {
+          topics.add(name);
+          return StreamController<void>(
+            onListen: () =>
+                topicSubscribers[name] = (topicSubscribers[name] ?? 0) + 1,
+            onCancel: () =>
+                topicSubscribers[name] = topicSubscribers[name]! - 1,
+          ).stream;
+        },
+        resumes: () => resumes.stream,
+        accountChanges: () => sessions.stream,
+      );
+      final counts = <int>[];
+      final subscription = following.watchUnreadCount().listen(counts.add);
+      await pumpEventQueue();
+
+      // A token refresh of the same account changes nothing.
+      sessions.add(null);
+      await pumpEventQueue();
+      account = null;
+      sessions.add(null);
+      await pumpEventQueue();
+      account = 'other';
+      sessions.add(null);
+      await pumpEventQueue();
+
+      expect(counts, [2, 0, 7]);
+      expect(topics, ['client:$agendaAccountId', 'client:other']);
+      expect(topicSubscribers, {
+        'client:$agendaAccountId': 0,
+        'client:other': 1,
+      });
+      await subscription.cancel();
+      expect(topicSubscribers['client:other'], 0);
+      await following.dispose();
+      await sessions.close();
+    });
+
     test('a guest has no dot and no topic', () async {
       account = null;
       final counts = <int>[];

@@ -66,6 +66,7 @@ void registerAppointmentsFeature(GetIt getIt) {
         getIt<AgendaService>(),
         signals: getIt<HoreliaRealtime>().watch,
         resumes: appResumes,
+        accountChanges: () => getIt<SupabaseClient>().auth.onAuthStateChange,
       ),
       dispose: (repository) async {
         if (repository is SupabaseAppointmentsRepository) {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:horelia_cliente/features/appointments/data/mappers/appointment_mapper.dart';
 import 'package:horelia_cliente/features/booking/data/mappers/agenda_failure_mapper.dart';
+import 'package:horelia_cliente/features/booking/data/services/account_signals.dart';
 import 'package:horelia_cliente/features/notifications/data/mappers/notification_mapper.dart';
 import 'package:horelia_cliente/features/notifications/data/models/notification_dto.dart';
 import 'package:horelia_cliente/features/notifications/data/services/notifications_service.dart';
@@ -25,11 +26,15 @@ class SupabaseNotificationsRepository implements NotificationsRepository {
     this._service, {
     required this._signals,
     required this._resumes,
+    this._accountChanges = noAccountChanges,
   });
 
   final NotificationsService _service;
   final NotificationSignals _signals;
   final Stream<void> Function() _resumes;
+
+  /// Says the session may have changed, so the topic follows the account.
+  final Stream<void> Function() _accountChanges;
   final StreamController<void> _reads = StreamController<void>.broadcast();
 
   /// Releases the signals of what was read here.
@@ -84,11 +89,14 @@ class SupabaseNotificationsRepository implements NotificationsRepository {
         void again(void _) => unawaited(fetch());
         subscriptions
           ..add(_reads.stream.listen(again))
-          ..add(_resumes().listen(again));
-        final account = _service.accountId;
-        if (account != null) {
-          subscriptions.add(_signals('client:$account').listen(again));
-        }
+          ..add(_resumes().listen(again))
+          ..add(
+            accountSignals(
+              accountId: () => _service.accountId,
+              signals: _signals,
+              accountChanges: _accountChanges,
+            ).listen(again),
+          );
         unawaited(fetch());
       },
       onCancel: () async {
