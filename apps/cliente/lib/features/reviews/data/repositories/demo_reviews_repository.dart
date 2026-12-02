@@ -111,7 +111,10 @@ class DemoReviewsRepository implements ReviewsRepository {
   }
 
   @override
-  Future<Result<UploadedPhoto>> uploadPhoto(ReviewPhotoDraft photo) async {
+  Future<Result<UploadedPhoto>> uploadPhoto(
+    ReviewPhotoDraft photo, {
+    required String appointmentId,
+  }) async {
     final waited = await _demo.respond(() {});
     if (waited case Failure(:final failure)) return Failure(failure);
     if (_demo.session.value != DemoSession.signedIn) {
