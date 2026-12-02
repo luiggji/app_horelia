@@ -4,9 +4,9 @@
 
 **Created**: 02/12/2026
 
-**Status**: rascunho para o dono. As 8 escolhas abertas estão em
-[`checklists/escolhas-do-dono.md`](checklists/escolhas-do-dono.md); o texto segue a
-recomendação de cada uma, marcada "(a confirmar com o dono: escolha N)".
+**Status**: aprovada pelo dono em 02/12/2026 ("como recomendado"). As 8 escolhas de
+[`checklists/escolhas-do-dono.md`](checklists/escolhas-do-dono.md) foram respondidas com a
+opção A, e o texto já traz a regra decidida de cada uma, citada como "(escolha N)".
 
 **Input**: User description: "Spec 008: Horélia Negócios, marcar para a cliente e ficha da
 cliente. O salão põe um horário na agenda sozinho, para uma cliente que tem conta na Horélia
@@ -478,7 +478,7 @@ salão, conferindo o resumo da exclusão e a cópia dos dados.
 - **FR-005**: O mesmo pedido repetido (toque duplo, rede que cai e volta) DEVE resultar num
   agendamento só, com a mesma resposta.
 - **FR-006**: O salão DEVE poder criar a ficha de uma cliente sem conta durante o "Marcar", com
-  os dados da escolha 2 (nome e celular, a confirmar com o dono: escolha 2). Dentro de um salão
+  os dados da escolha 2 (nome e celular, ambos obrigatórios: escolha 2). Dentro de um salão
   NÃO DEVE haver duas fichas sem conta com o mesmo celular; digitar um celular existente DEVE
   levar à ficha existente.
 
@@ -486,16 +486,14 @@ salão, conferindo o resumo da exclusão e a cópia dos dados.
 
 - **FR-007**: No encaixe, o salão DEVE poder escolher qualquer minuto de início, sem o passo, a
   antecedência mínima, o horizonte nem o limite de horários futuros por cliente das regras do
-  salão (a confirmar com o dono: escolha 1).
+  salão (escolha 1).
 - **FR-008**: Encaixe fora da jornada da profissional ou num dia em que o salão não abre DEVE
-  pedir uma confirmação a mais e ficar com a marca "fora da jornada" na agenda (a confirmar com
-  o dono: escolha 1).
+  pedir uma confirmação a mais e ficar com a marca "fora da jornada" na agenda (escolha 1).
 - **FR-009**: O encaixe DEVE ser recusado quando: o início é no passado; a profissional está
   desativada ou não faz o serviço; o serviço está fora do ar; o intervalo cruza qualquer
   compromisso ativo da profissional (atendimento, intervalo de limpeza, bloqueio, folga ou
   tempo em outro salão); ou a cliente já tem outro horário **naquele salão** no mesmo intervalo.
-  Horários da cliente em outros salões NÃO DEVEM ser conferidos nem revelados (a confirmar com o
-  dono: escolha 1).
+  Horários da cliente em outros salões NÃO DEVEM ser conferidos nem revelados (escolha 1).
 - **FR-010**: Toda marcação e remarcação pelo salão, com ou sem encaixe, DEVE obedecer à regra
   de que a agenda de uma profissional nunca tem dois compromissos ativos ao mesmo tempo,
   garantida pelo banco e não pela tela (spec 005, FR-022; ADR-0006; constitution, princípio
@@ -505,8 +503,7 @@ salão, conferindo o resumo da exclusão e a cópia dos dados.
 
 - **FR-011**: A dona e a gerência DEVEM poder remarcar qualquer horário confirmado do salão que
   ainda não começou; a profissional, só os dela e só para a própria agenda. Remarcar DEVE
-  permitir trocar o dia, a hora e a profissional de cada serviço, nunca os serviços (a
-  confirmar com o dono: escolha 7).
+  permitir trocar o dia, a hora e a profissional de cada serviço, nunca os serviços (escolha 7).
 - **FR-012**: Remarcar pelo salão DEVE seguir as regras do encaixe (FR-007 a FR-010), ocupar o
   novo horário e liberar o antigo juntos, voltar a situação a "confirmado", refazer lembrete e
   pedido de presença, mandar o horário antigo para a lista de espera (spec 005, FR-041) e NÃO
@@ -529,10 +526,10 @@ salão, conferindo o resumo da exclusão e a cópia dos dados.
   levando ao detalhe do horário.
 - **FR-017**: A ficha DEVE ter uma observação privada do salão, texto livre com limite de
   tamanho, guardada com quem mudou e quando, e com o aviso, na própria tela, de que a cliente
-  pode pedir uma cópia dela (a confirmar com o dono: escolha 8).
+  pode pedir uma cópia dela (escolha 8).
 - **FR-018**: Na ficha sem conta, a dona e a gerência DEVEM poder corrigir nome e celular; na
   ficha com conta, nome e celular DEVEM ser os da conta, e o salão NÃO DEVE mudá-los.
-- **FR-019**: Quem vê e edita a ficha DEVE seguir a escolha 4 (a confirmar com o dono): a dona e
+- **FR-019**: Quem vê e edita a ficha DEVE seguir a escolha 4: a dona e
   a gerência veem e editam todas as fichas do salão; a profissional vê só as fichas das clientes
   que ela atendeu ou vai atender, com o histórico só dos atendimentos dela, e lê e edita a
   observação dessas fichas.
@@ -547,23 +544,22 @@ salão, conferindo o resumo da exclusão e a cópia dos dados.
 
 - **FR-022**: O salão DEVE achar, para marcar, só as clientes que já têm ficha nele; uma pessoa
   nova DEVE entrar sempre como ficha sem conta. O Negócios NÃO DEVE buscar nem revelar se um
-  celular, nome ou e-mail tem conta na Horélia (a confirmar com o dono: escolha 5; spec 003,
+  celular, nome ou e-mail tem conta na Horélia (escolha 5; spec 003,
   FR-020).
 - **FR-023**: Quando uma ficha sem conta e uma ficha com conta do mesmo salão têm o mesmo
   celular, a dona e a gerência DEVEM ver a sugestão "Pode ser a mesma cliente". Nada DEVE ser
-  juntado sem o aceite da cliente no app (a confirmar com o dono: escolha 3).
+  juntado sem o aceite da cliente no app (escolha 3).
 - **FR-024**: O pedido de junção DEVE mostrar à cliente o nome do salão e quantos atendimentos e
   horários futuros passarão a aparecer, sem detalhe; aceito, os agendamentos da ficha sem conta
   DEVEM passar para a ficha da conta, a observação DEVE continuar, a ficha sem conta DEVE deixar
   de existir e os horários futuros DEVEM ganhar lembrete; recusado ou vencido em 7 dias, nada
-  muda e um novo pedido só depois de 30 dias (a confirmar com o dono: escolha 3).
+  muda e um novo pedido só depois de 30 dias (escolha 3).
 
 **O que a cliente com conta vê e recebe (US-085)**
 
 - **FR-025**: Um horário marcado ou remarcado pelo salão para uma cliente com conta DEVE
   aparecer nos Agendamentos dela como qualquer outro, com a etiqueta "Marcado pelo salão", e ela
-  DEVE poder cancelar e remarcar pelas regras públicas do salão (a confirmar com o dono:
-  escolha 6).
+  DEVE poder cancelar e remarcar pelas regras públicas do salão (escolha 6).
 - **FR-026**: A cliente com conta DEVE receber os avisos "horário marcado pelo salão" e
   "horário mudado pelo salão", pelos mesmos canais, preferências e regras de silêncio dos
   avisos da spec 005 e da spec 006, além do "cancelado pelo salão" que já existe. Os textos
@@ -619,8 +615,7 @@ salão, conferindo o resumo da exclusão e a cópia dos dados.
   resumo da exclusão DEVE contar os horários marcados pelo salão junto com os outros (`CLAUDE.md`,
   7.12).
 - **FR-039**: A cópia dos dados da cliente DEVE trazer, por salão, a ficha (nome e celular que
-  o salão vê), os agendamentos, com a origem, e a observação (a confirmar com o dono: escolha
-  8). Fichas sem conta NÃO DEVEM entrar na cópia de ninguém.
+  o salão vê), os agendamentos, com a origem, e a observação (escolha 8). Fichas sem conta NÃO DEVEM entrar na cópia de ninguém.
 - **FR-040**: A Horélia DEVE tratar como operadora o que o salão registra (ficha sem conta,
   observação, recado interno) e como controladora a conta da cliente (`CLAUDE.md`, seção 13,
   provisório até o advogado); os textos do Negócios DEVEM dizer ao salão que ele é o

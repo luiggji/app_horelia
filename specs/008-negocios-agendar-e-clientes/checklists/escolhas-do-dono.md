@@ -31,6 +31,8 @@ isso a constitution e o ADR-0006 proíbem, e não está em escolha.
 **Recomendação: A.** É o que o salão faz hoje no caderno; a marca "fora da jornada" deixa tudo
 visível, e não conferir outros salões evita contar ao Studio Bela Flor onde mais a Lívia vai.
 
+Respondido em 02/12/2026: A
+
 ---
 
 ## Escolha 2. O que é preciso para criar a ficha de quem não usa o app
@@ -45,6 +47,8 @@ visível, e não conferir outros salões evita contar ao Studio Bela Flor onde m
 
 **Recomendação: A.** O celular é o que identifica a cliente, evita "duas Cidas" e é o único jeito
 de o salão falar com ela; a Horélia não confere o número (ADR-0011).
+
+Respondido em 02/12/2026: A
 
 ---
 
@@ -64,6 +68,8 @@ do histórico.
 **Recomendação: A.** A spec 003 (FR-020) não deixa o celular, sozinho, ligar a conta a uma ficha;
 com o aceite, um erro do salão nunca mostra a uma cliente o histórico de outra pessoa.
 
+Respondido em 02/12/2026: A
+
 ---
 
 ## Escolha 4. Quem vê e mexe na ficha e na observação
@@ -82,6 +88,8 @@ prefere a Juliana".
 **Recomendação: A.** É o que a PER-07 já decidiu ("ver telefone e histórico das clientes"), e
 quem mais sabe da preferência da cliente é quem atende; cada mudança fica com quem fez.
 
+Respondido em 02/12/2026: A
+
 ---
 
 ## Escolha 5. Como o salão acha uma cliente que tem conta na Horélia
@@ -97,6 +105,8 @@ marcou no Studio Bela Flor.
 
 **Recomendação: A.** Na B, qualquer salão descobre quem usa a Horélia digitando números, e uma
 pessoa recebe horário de um salão que nunca escolheu; é um vazamento que a LGPD não perdoa.
+
+Respondido em 02/12/2026: A
 
 ---
 
@@ -115,6 +125,8 @@ pessoa recebe horário de um salão que nunca escolheu; é um vazamento que a LG
 **Recomendação: A.** Quem pediu o horário foi ela, por WhatsApp ou no balcão; pedir confirmação de
 novo é atrito, e a B cria uma situação nova na agenda (que a spec 005 evitou ao tirar a aprovação).
 
+Respondido em 02/12/2026: A
+
 ---
 
 ## Escolha 7. O que o salão pode mudar ao remarcar
@@ -128,6 +140,8 @@ novo é atrito, e a B cria uma situação nova na agenda (que a spec 005 evitou 
 
 **Recomendação: A.** Profissional que falta é o motivo mais comum de o salão remarcar; trocar o
 serviço muda preço e duração, e é mais claro como um agendamento novo.
+
+Respondido em 02/12/2026: A
 
 ---
 
@@ -143,3 +157,5 @@ Flor sobre ela diz "chega sempre atrasada, marcar com folga".
 
 **Recomendação: A.** É a leitura mais segura do direito de acesso da LGPD, mais simples de cumprir,
 e o aviso ensina o salão a escrever com respeito; validar com o advogado junto com a seção 13.
+
+Respondido em 02/12/2026: A
