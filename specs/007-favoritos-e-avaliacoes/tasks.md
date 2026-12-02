@@ -863,7 +863,7 @@ espera por ele para somar os pacotes.
 002, 004, 005 e 006 e os `tasks.md` são do orquestrador: a frente manda o texto pronto no
 relatório (T109).
 
-- [ ] T103 [P] Escrever `docs/architecture/adr/0035-fotos-das-avaliacoes-e-quadro-da-loja.md` a
+- [x] T103 [P] Escrever `docs/architecture/adr/0035-fotos-das-avaliacoes-e-quadro-da-loja.md` a
   partir do rascunho do [research.md](research.md#dependências-novas-e-o-rascunho-do-adr-0035),
   com status "aceito" (plano aprovado em 01/12/2026), a regra das versões (exata, publicada há
   pelo menos 14 dias, decisão de 01/12/2026), o `CAMERA` na lista de permissões e o resultado
