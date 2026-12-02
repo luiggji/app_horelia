@@ -20,7 +20,7 @@ salão), a entrega pela tarefa de cada minuto e a limpeza de 90 dias seguem igua
 ### `review_invitation` (FR-036)
 
 `private.schedule_review_invitation(p_appointment_id, p_now)`, chamada pelo gatilho
-`appointments_review_effects` sempre que o atendimento passa a `completed` (o salão marca, o
+`appointments_schedule_review_invitation` (migration 7) sempre que o atendimento passa a `completed` (o salão marca, o
 fechamento automático da spec 005 conclui, ou o salão volta de "faltou" para "concluído"):
 
 | Passo | Regra |
@@ -28,7 +28,7 @@ fechamento automático da spec 005 conclui, ou o salão volta de "faltou" para "
 | 1 | já tem avaliação, conta excluída ou prazo para avaliar vencido: não nasce |
 | 2 | `deliver_at = private.quiet_hours_adjust(greatest(ends_at + interval '2 hours', p_now), …)` (spec 005) |
 | 3 | `deliver_at` depois do fim do prazo: não nasce |
-| 4 | `private.notify('review_invitation', …, dedupe_key = 'review_invitation:<appointment_id>')`: um por atendimento, mesmo que o atendimento vá e volte de "faltou" |
+| 4 | `private.notify('review_invitation', …, dedupe_key = 'review_invitation:<appointment_id>')`: um por atendimento, mesmo que o atendimento vá e volte de "faltou". O `notify` da spec 005 reativa um convite `cancelled` com a mesma chave (novo `deliver_at`) e não toca num já entregue |
 
 Decidido pelo dono na resposta P2 ao plano (01/12/2026): o convite só nasce quando o
 atendimento fica concluído. Se o salão não marca "concluído", o fechamento automático acontece

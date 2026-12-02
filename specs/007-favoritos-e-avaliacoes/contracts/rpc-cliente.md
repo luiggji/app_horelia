@@ -149,8 +149,9 @@ Resposta (`submit_review.json` e um arquivo por recusa:
 
 ### `public.delete_my_review(p_review_id uuid) → jsonb`
 
-`authenticated`. Apaga a avaliação dela (FR-021), em qualquer situação. Fecha o pedido de
-análise aberto como `dismissed` (motivo do sistema). As fotos vão para a fila do
+`authenticated`. Apaga a avaliação dela (FR-021), em qualquer situação. O pedido de análise
+aberto fecha como `dismissed` (motivo do sistema) pelo gatilho `reviews_close_open_report`
+da migration 6. As fotos vão para a fila do
 armazenamento. A nota é recalculada. Se o atendimento ainda estiver no prazo, o cartão volta
 a "Avaliar" (o `can_review` do `appointment_json` passa a verdadeiro).
 
