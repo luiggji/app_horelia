@@ -528,6 +528,36 @@ create trigger establishments_sync_review_photos
   when (old.status is distinct from new.status)
   execute function private.establishments_sync_review_photos();
 
+-- Names of photos that went (security review, finding 2): never accepted
+-- again, so a name whose files are on their way out of the storage, or
+-- already gone, never comes back to the air with another file or none.
+create table private.review_media_retired_names (
+  name text primary key,
+  retired_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table private.review_media_retired_names enable row level security;
+
+-- Whether a name (large or small version) may not be used by a new photo: a
+-- photo row has it, it was retired, or a delete of its files is pending.
+create function private.review_media_name_taken(p_object_name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.review_photos r where r.path = v.base)
+    or exists (select 1 from private.review_media_retired_names x where x.name = v.base)
+    or exists (
+      select 1 from private.review_media_purges q
+      where q.name in (v.base, private.small_path(v.base)) and q.action = 'delete' and q.done_at is null
+    )
+  from (select regexp_replace(p_object_name, '\.sm\.jpg$', '.jpg') as base) as v;
+$$;
+
 create function private.review_photos_purge()
 returns trigger
 language plpgsql
@@ -535,6 +565,7 @@ security definer
 set search_path = ''
 as $$
 begin
+  insert into private.review_media_retired_names (name) values (old.path) on conflict (name) do nothing;
   perform private.enqueue_review_media_purge(
     old.path, coalesce(nullif(current_setting('horelia.review_purge_reason', true), ''), 'deleted')
   );
@@ -638,9 +669,7 @@ begin
   ) then
     return false;
   end if;
-  if exists (
-    select 1 from public.review_photos r where r.path = regexp_replace(p_object_name, '\.sm\.jpg$', '.jpg')
-  ) then
+  if private.review_media_name_taken(p_object_name) then
     return false;
   end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('review-media-upload:' || v_uid::text, 0));
@@ -1032,8 +1061,11 @@ begin
     where o.bucket_id = 'review-media' and o.name = v_path and o.owner_id = v_uid::text;
     select * into v_small from storage.objects o
     where o.bucket_id = 'review-media' and o.name = private.small_path(v_path) and o.owner_id = v_uid::text;
+    -- A name used before, or whose files are on their way out (finding 2).
+    if private.review_media_name_taken(v_path) then
+      raise exception 'review_photo_name_used';
+    end if;
     if v_object.id is null or v_small.id is null
-      or exists (select 1 from public.review_photos r where r.path = v_path)
       or coalesce(v_object.metadata ->> 'mimetype', '') <> 'image/jpeg'
       or coalesce(v_small.metadata ->> 'mimetype', '') <> 'image/jpeg'
       or coalesce(v_object.metadata ->> 'size', '') !~ '^[0-9]{1,9}$'
@@ -1174,6 +1206,7 @@ revoke execute on function private.reviews_refresh_rating() from public, anon, a
 revoke execute on function private.reviews_audit() from public, anon, authenticated, service_role;
 revoke execute on function private.enqueue_review_media_purge(text, text) from public, anon, authenticated, service_role;
 revoke execute on function private.enqueue_review_media_job(text, text, text) from public, anon, authenticated, service_role;
+revoke execute on function private.review_media_name_taken(text) from public, anon, authenticated, service_role;
 revoke execute on function private.review_photo_on_air(public.review_photos) from public, anon, authenticated, service_role;
 revoke execute on function private.sync_review_photos(uuid, uuid) from public, anon, authenticated, service_role;
 revoke execute on function private.review_photos_sync() from public, anon, authenticated, service_role;
