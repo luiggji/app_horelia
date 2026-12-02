@@ -94,6 +94,12 @@ Os códigos novos entram em `ConflictCodes` (`horelia_core`) ou em `AppointmentC
   primeiro agendamento; grava agendamento, serviços e blocos; congela as regras; marca como
   atendida a entrada da lista de espera daquele salão e dia; a antecedência do lembrete
   vem da preferência da conta.
+- **Salão travado** (migration `20261202140100`): logo depois da trava da conta, o salão é
+  conferido com a linha travada (`private.lock_bookable_establishment`, `FOR SHARE`). Um
+  encerramento ou uma suspensão em andamento faz o agendamento esperar e então recusar com
+  `establishment_unavailable`; um agendamento em andamento faz o encerramento esperar, que
+  depois o cancela como todo agendamento futuro. Antes, nessa disputa, a recusa vinha de uma
+  guarda posterior, com `establishment_closed`. Cenário `16_book_vs_closing.sh`.
 - **Retorno**: o agendamento no formato de `get_my_appointment`.
 - **Histórico**: `appointment.created` (condição `client`).
 - **Depois, por trigger**: aviso "Horário confirmado", lembrete agendado, aviso ao salão,

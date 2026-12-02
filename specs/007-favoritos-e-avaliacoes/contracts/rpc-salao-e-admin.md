@@ -38,11 +38,12 @@ Resposta (`list_salon_reviews.json`, `list_salon_reviews.professional.json`):
       "rating": 5,
       "highlights": ["punctuality"],
       "body": "…",
-      "photos": [ { "id": "…", "small_url": "…", "url": "…", "taken_down": false } ],
+      "photos": [ { "id": "…", "path": "….jpg", "small_path": "….sm.jpg", "width": 1536, "height": 2048, "taken_down": false } ],
       "status": "published",
       "taken_down_reason": null,
       "reply": { "body": "…", "updated_at": "…", "edited": false, "public": true, "not_public_reason": null },
-      "report": { "id": "…", "status": "open", "reason": "offensive", "decision_reason": null, "decided_at": null }
+      "author_account_deleted": false,
+      "report": { "id": "…", "status": "open", "reason": "offensive", "decision_reason": null, "decided_at": null, "created_at": "…" }
     }
   ],
   "next_cursor": null
@@ -54,6 +55,16 @@ Resposta (`list_salon_reviews.json`, `list_salon_reviews.professional.json`):
 - `reply.public` é falso, com `not_public_reason: "author_account_deleted"`, quando a conta da
   autora foi excluída: a resposta não sai em nenhuma leitura pública (decisão do dono,
   02/12/2026). `report` nunca é a entrada do sistema (`no_show_after_review`).
+- `report.created_at` é a data do pedido do salão ("Pedido de <data>"; migration
+  `20261202140000`); continua a mesma depois da decisão.
+- `author_account_deleted` (dona, gerência e profissional; nunca nas leituras públicas nem na
+  da autora) diz, antes da primeira resposta, que a conta da autora foi excluída: a resposta
+  que o salão escrever não vai ao ar e ninguém é avisado (nota 5.6 da revisão da segunda
+  leva). É o mesmo fato de `reply.not_public_reason: "author_account_deleted"`. O painel não
+  promete "A cliente recebe um aviso" quando é `true`.
+- Fotos: `path` e `small_path` são os nomes no bucket privado `review-media`, lidos pelo
+  caminho `authenticated` (o exemplo antigo com `small_url` e `url` estava desatualizado, nota
+  5.7).
 - `summary.average` segue a regra das 3 avaliações; `count` e `unanswered` vêm sempre, para a
   dona entender por que a nota ainda não aparece para as clientes.
 - Nunca traz `author_profile_id`, e-mail ou celular da autora (FR-009 vale para favoritos; aqui
@@ -76,7 +87,9 @@ Idempotente: o mesmo texto de novo não muda nada (toque duplo, regra 13).
 
 Resposta (`save_review_reply.json`, `save_review_reply.refusal.review_not_published.json`): a
 avaliação no formato do salão. Numa avaliação de autora com a conta excluída, a resposta é
-salva com `reply.public: false` e não avisa ninguém.
+salva com `reply.public: false` e `not_public_reason: "author_account_deleted"`, a avaliação
+vem com `author_account_deleted: true`, e ninguém é avisado (nem na primeira publicação). Não
+há recusa nesse caso: a equipe segue vendo a resposta, marcada como não pública.
 
 ### `public.delete_review_reply(p_review_id uuid) → jsonb`
 
@@ -106,7 +119,11 @@ O salão vê a decisão pelo campo `report` de `list_salon_reviews` (US-076, cen
 `authenticated` com `private.is_platform_admin()`, como os `admin_*` da spec 004; recusa
 `forbidden` para os outros. Chamadas pela ferramenta `tools/catalog_import` (spec 004), que
 entra com código por e-mail e a chave publicável, nunca com chave secreta. Todo motivo passa
-por `private.moderation_reason` (10 a 300 caracteres, spec 004).
+por `private.review_moderation_reason` (migration `20261202140000`): a regra de
+`private.moderation_reason` da spec 004 (`reason_required`, `reason_too_short` abaixo de 10) e
+mais o teto de 300 caracteres, contados como o banco conta (`char_length`; um emoji é um
+caractere), com `reason_too_long`. O motivo é conferido antes do id, como já era. O catálogo
+da spec 004 segue sem teto. A ferramenta deve contar caracteres (runes), não unidades UTF-16.
 
 | Função | Faz |
 |---|---|
@@ -134,8 +151,14 @@ basta nesta fatia (nenhum tipo de aviso novo para isso foi aprovado).
 
 | Função | Faz |
 |---|---|
-| `public.claim_review_media_purges(p_limit int default 50) → table (purge_id uuid, bucket text, name text)` | pega os arquivos vencidos da fila, `for update skip locked`, soma uma tentativa e empurra `next_attempt_at` |
-| `public.finish_review_media_purge(p_purge_id uuid, p_ok boolean, p_error_code text default null)` | `done_at` quando apagou (arquivo que já não existe conta como apagado); senão guarda o código curto |
+| `public.claim_review_media_purges(p_limit int default 50) → table (purge_id uuid, bucket text, name text)` | pega os arquivos vencidos da fila, `for update skip locked`, soma uma tentativa e empurra `next_attempt_at`; nunca entrega linha desistida (`failed_at`) nem linha que já gastou as 20 tentativas: essa ele marca como desistida, com `attempts_exhausted` se não tinha código |
+| `public.finish_review_media_purge(p_purge_id uuid, p_ok boolean, p_error_code text default null)` | `done_at` quando apagou (arquivo que já não existe conta como apagado, também depois de desistida); senão guarda o código curto e segue esperando, menos com `invalid_item` ou na 20ª tentativa, que marcam `failed_at` |
+
+A fila tem fim (migration `20261202140000`, nota 1.2 da revisão da segunda leva): a Edge
+Function continua mandando o que já manda (`p_ok: false, p_error_code: "invalid_item"` para
+o item que não passa na validação); o banco toma `invalid_item` como definitivo. Nenhum
+parâmetro novo. Linha desistida não acorda a função, não sai na limpeza de 30 dias e fica para
+o admin.
 
 `revoke` de `public`, `anon` e `authenticated`; `grant execute` só para `service_role`, como
 `claim_account_cleanups` da spec 003.
