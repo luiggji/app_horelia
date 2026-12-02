@@ -143,3 +143,89 @@ antes de atualizar o salão, então não há ciclo. A `service_role` pode marcar
 - A Edge Function publicada e o E2E.
 - As skills `/security-review` e `supabase-security` não rodaram como ferramenta. Usei os critérios
   delas (RLS, GRANT, `SECURITY DEFINER`, `search_path`, papéis da API) à mão.
+
+## Reconferência dos três achados
+
+- **O que foi reconferido:** só o que mudou entre `43526d3` e `18ffb17` em
+  `fix/007-db-follow-ups`. São três commits: `4903652` (fila de fotos), `53e8cf0` (trava do salão em
+  todos os caminhos) e `18ffb17` (documentos). Ficou de fora `31f1d92`, que só traz respostas de
+  exemplo.
+- **Data:** 02/12/2026.
+
+### Veredito
+
+**Pode enviar, depois do rebase sobre a `main`.** Os achados 1, 2 e 3 estão resolvidos. Nada novo
+bloqueia. O rebase é necessário porque a correção do achado 3 depende da Edge Function que está na
+`main` (veja a nota R2).
+
+### Resultado de cada achado
+
+| Achado | Resultado |
+|---|---|
+| 1. Remarcar ou cancelar contra o encerramento | **Resolvido.** `private.lock_salon_share` trava o salão (`FOR SHARE`, sem conferir a situação) antes do agendamento em `my_appointment(p_lock => true)`, `cancel_by_establishment_at` e `close_appointment_at`. Em `auto_close_appointments` (`FOR SHARE OF e SKIP LOCKED`) e em `erase_agenda_of_profile`, o salão também vem antes do agendamento. O cenário 16 passa nas duas ordens e nos casos de espera longa que reproduziam o meu `40P01`. Com o banco de `43526d3`, esses mesmos casos dão deadlock. |
+| 2. Lista de espera contra o encerramento | **Resolvido.** `join_waitlist_at` chama `lock_bookable_establishment` logo depois de `lock_client`. Refiz a minha prova: a entrada espera, é recusada com `establishment_unavailable` e o salão fechado fica sem entrada ativa. |
+| 3. Fila de fotos desistindo por falha geral | **Resolvido no banco.** Só conta falha do próprio arquivo (`file_failures`): `invalid_item` e `storage_4xx`, menos 401, 403, 404 e 429. `storage_auth`, `storage_429`, `storage_5xx`, `storage_network`, códigos desconhecidos e tentativas sem resposta não contam. O `claim` não marca mais nenhuma linha como desistida. O admin agora lista as linhas desistidas e devolve uma delas à fila (motivo de 10 a 300 caracteres; recusas `purge_not_failed` e `not_found`; ação registrada no histórico). |
+
+### Conferido
+
+- **Catálogo** (`main`, `43526d3` e `18ffb17`): as funções recriadas mantêm o mesmo dono,
+  `SECURITY DEFINER`, `search_path` vazio e ACL. As funções novas são:
+  - só para `postgres`: `lock_salon_share`, `review_media_purge_file_failure` e
+    `review_media_purge_max_file_failures`;
+  - para `authenticated`, com conferência de admin dentro: `admin_list_failed_review_media_purges`
+    e `admin_requeue_review_media_purge`.
+
+  A coluna nova `file_failures` é `smallint not null default 0`. A tabela continua sem `GRANT` para
+  os papéis da API e sem política.
+- **Corpos das funções:** comparei o corpo de cada função recriada com a versão anterior. A única
+  mudança é a trava anunciada. Em `auto_close_appointments`, inverteu-se a ordem do `join`.
+- **Funções novas do admin:**
+  - Quem não é admin recebe `forbidden` (pgTAP 160).
+  - A lista devolve id, bucket, nome, motivo, contadores, último código e datas. O nome é um uuid
+    aleatório, e não há id de pessoa, e-mail nem celular.
+  - O histórico da devolução fica com `establishment_id` nulo, e só o admin lê essas linhas
+    (política `audit_log_select_admin`). Nenhum salão as vê.
+- **Cancelar em salão suspenso** continua funcionando (provei com a cliente). O pedido de um
+  agendamento que não é dela não trava nenhum salão e recebe `not_found`.
+- **`SKIP LOCKED` no fechamento automático:** um agendamento só é pulado enquanto a linha do salão
+  está sendo atualizada ou encerrada (`FOR UPDATE` ou `FOR NO KEY UPDATE`). O `FOR SHARE` de outras
+  ações é compatível e não faz pular nada. A rodada seguinte o pega. Um salão encerrado fecha os
+  atendimentos já iniciados no próprio encerramento. Não achei como um agendamento ficaria pulado
+  para sempre, a não ser com a linha do salão travada para escrita o tempo todo.
+- **Suítes:** `test db` com **67 arquivos e 2510 testes, PASS**. `db lint` sem erros. Concorrência
+  **10 de 10 verdes** (93 conferências por rodada).
+- **Os testes novos falham sem a mudança.** Rodei a versão nova dos testes sobre o banco de
+  `43526d3`:
+  - no 136, falham 7 conferências da ordem das travas;
+  - o 160 para em `file_failures`;
+  - o cenário de concorrência falha 9 conferências (deadlock em remarcar ou cancelar contra o
+    encerramento, deadlock na corrida mista e a entrada na lista de espera num salão fechado).
+
+### Notas da reconferência (nenhuma bloqueia)
+
+- **R1. BAIXO, já existia antes do lote: excluir a conta enquanto o salão é encerrado ainda dá
+  deadlock.**
+  - **Evidência:** reproduzi com duas sessões. `erase_account` trava o perfil (`FOR UPDATE`) no
+    passo 0. Em seguida o encerramento cancela o agendamento dela e grava o aviso, cuja FK
+    `recipient_profile_id` pede `KEY SHARE` nesse perfil. Enquanto isso, a exclusão espera o salão
+    (`FOR SHARE`). Resultado: `40P01`, e quem cai é o encerramento (a dona tenta de novo).
+  - **Já existia:** na `main`, a exclusão esperava o agendamento em vez do salão, com o mesmo ciclo.
+  - **Efeito:** nenhum dado errado. Só acontece se as duas ações caírem no mesmo segundo.
+  - **Correção mínima:** em `erase_account`, travar os salões dos agendamentos futuros dela
+    (`FOR SHARE`, ordenados por id) antes do `FOR UPDATE` do perfil. Pode ficar para depois.
+- **R2. NOTA: a branch precisa do rebase sobre a `main`.** O banco deixa de contar
+  `storage_401`/`403`, mas a Edge Function desta branch ainda devolve `storage_400` quando o Storage
+  responde 400 com `statusCode` 403 no corpo (chave errada). Isso contaria como falha do arquivo. A
+  `main` já tem a correção (`88e98ae`, que trata esse 400 como falha geral). Sem o rebase, uma chave
+  errada voltaria a fazer arquivos desistirem depois de 20 falhas.
+- **R3. NOTA: a linha do salão ficou mais disputada.** Toda ação que trava um agendamento passa a
+  gravar uma trava compartilhada na linha do salão. Não há ciclo e, no tamanho do beta, isso não
+  pesa. Vale observar quando houver salões com muito movimento.
+- **R4. NOTA: falha geral do Storage volta a ser tentada sem limite** (de 24 em 24 horas, com aviso
+  no Sentry). É o comportamento pedido pelo achado 3.
+
+### Não reconferido
+
+- Nada na nuvem e nada no CI.
+- A Edge Function depois do rebase.
+- O lado do app (os códigos `purge_not_failed` e a tela do admin).
