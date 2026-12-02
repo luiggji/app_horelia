@@ -495,7 +495,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   mesmo atendimento com `request_id` diferente → exatamente uma avaliação; envio contra a
   correção para "faltou" → um resultado consistente (avaliação `cancelled_no_show` ou envio
   recusado), nunca avaliação no ar de atendimento com falta
-- [ ] T056 Validação completa da frente (`db reset`, `test db`, `db lint`, `generate.sh` sem
+- [x] T056 Validação completa da frente (`db reset`, `test db`, `db lint`, `generate.sh` sem
   diferença, `concurrency/run.sh`) e relatório com o resumo para a revisão de segurança (T111)
 
 **Checkpoint (frente A pronta)**: M1 a M8 com pgTAP verdes no local, respostas de exemplo e
