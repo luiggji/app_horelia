@@ -123,6 +123,56 @@ void main() {
     });
   });
 
+  group('a session the server refused (spec 003, FR-024)', () {
+    late List<AppFailure> handed;
+    late SupabaseAppointmentsRepository withSession;
+
+    setUp(() {
+      handed = [];
+      withSession = SupabaseAppointmentsRepository(
+        agenda.service,
+        signals: (_) => topic.stream,
+        resumes: () => resumes.stream,
+        onRefused: (failure) async {
+          handed.add(failure);
+          return true;
+        },
+      );
+    });
+
+    tearDown(() => withSession.dispose());
+
+    test('an account deleted elsewhere goes to the session', () async {
+      agenda.refuse('list_my_appointments', 'account_deleted');
+
+      final result = await withSession.upcoming();
+
+      expect(
+        result.failureOrNull,
+        const ConflictFailure(code: ConflictCodes.accountDeleted),
+      );
+      expect(handed, [
+        const ConflictFailure(code: ConflictCodes.accountDeleted),
+      ]);
+    });
+
+    test('the refusal of an action goes to the session too', () async {
+      agenda.refuse('cancel_appointment', 'account_deleted');
+
+      await withSession.cancel('a1');
+
+      expect(handed.single, isA<ConflictFailure>());
+    });
+
+    test('an answer is not handed to the session', () async {
+      agenda.answer('list_my_appointments', upcomingJson());
+
+      await withSession.upcoming();
+
+      expect(handed, isEmpty);
+    });
+  });
+
   group('actions', () {
     test('confirm attendance answers the appointment as it is', () async {
       agenda.answer(

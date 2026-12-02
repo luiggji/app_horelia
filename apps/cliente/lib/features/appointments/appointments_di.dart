@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/features.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
@@ -66,6 +67,10 @@ void registerAppointmentsFeature(GetIt getIt) {
         getIt<AgendaService>(),
         signals: getIt<HoreliaRealtime>().watch,
         resumes: appResumes,
+        // An account deleted elsewhere ends the session here (FR-024).
+        onRefused: getIt.isRegistered<SupabaseAuthRepository>()
+            ? getIt<SupabaseAuthRepository>().endIfRefused
+            : (_) async => false,
       ),
       dispose: (repository) async {
         if (repository is SupabaseAppointmentsRepository) {
