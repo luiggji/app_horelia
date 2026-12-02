@@ -360,13 +360,13 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
 
 ### M6 `20261202120500_add_review_replies_and_reports.sql`
 
-- [ ] T035 [US6] Criar `supabase/migrations/20261202120500_add_review_replies_and_reports.sql`:
+- [x] T035 [US6] Criar `supabase/migrations/20261202120500_add_review_replies_and_reports.sql`:
   `public.review_replies` e `public.review_reports` ([data-model.md](data-model.md#publicreview_replies-migration-6)),
   RLS ligada, sem política e sem GRANT; `review_replies_audit` (publicar, editar e apagar com o
   texto antigo e o novo e o papel); `review_reports_one_open`; `review_reports_audit`; o gatilho
   `reviews_close_open_report` (before delete em `reviews`: o pedido aberto fecha como
   `dismissed` com o motivo do sistema "A autora apagou a avaliação")
-- [ ] T036 [US6] No mesmo arquivo, as funções do salão de [rpc-salao-e-admin.md](contracts/rpc-salao-e-admin.md#salão):
+- [x] T036 [US6] No mesmo arquivo, as funções do salão de [rpc-salao-e-admin.md](contracts/rpc-salao-e-admin.md#salão):
   `public.list_salon_reviews` (dona, gerência e profissional por
   `private.require_salon_member`; `published` e `taken_down`; `unanswered`; `can_reply` só para
   dona e gerência; a profissional recebe sem `report`; `summary` com `public_threshold`;
@@ -375,25 +375,25 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   `public.delete_review_reply`; `[US7]` `public.request_review_analysis` (dona e gerência;
   `review_not_published`; `other` pede nota de 10 a 300; com um aberto, devolve o aberto).
   Avaliação de outro salão responde `not_found`
-- [ ] T037 [US7] No mesmo arquivo, as funções do admin (`private.is_platform_admin()`, motivo
+- [x] T037 [US7] No mesmo arquivo, as funções do admin (`private.is_platform_admin()`, motivo
   por `private.moderation_reason`): `admin_list_review_reports`, `admin_take_down_review`
   (fecha o pedido aberto como `upheld`), `admin_restore_review` (ou `replaced`),
   `admin_take_down_review_photo`, `admin_restore_review_photo`, `admin_dismiss_review_report`
-- [ ] T038 [P] [US6] Criar `db-tests/156_review_replies.test.sql`: dona e gerência publicam,
+- [x] T038 [P] [US6] Criar `db-tests/156_review_replies.test.sql`: dona e gerência publicam,
   editam e apagam; o mesmo texto de novo não muda nada; profissional lê sem `can_reply` e é
   recusada (`forbidden`) ao responder; **o salão A não lê as avaliações internas nem responde
   as do salão B** (`not_found`; US-075, cenário 7); resposta só em `published`; histórico no
   `audit_log`; nenhum `author_profile_id`, e-mail ou celular na resposta
-- [ ] T039 [P] [US7] Criar `db-tests/157_review_moderation.test.sql`: pedido só por dona e
+- [x] T039 [P] [US7] Criar `db-tests/157_review_moderation.test.sql`: pedido só por dona e
   gerência; um aberto por avaliação (o segundo devolve o primeiro); **o salão A não lê nem cria
   pedidos sobre as avaliações do B**; admin tira do ar (some da leitura pública e da nota),
   devolve (volta, ou `replaced`), tira e devolve uma foto, recusa o pedido (avaliação fica no
   ar); não admin recebe `forbidden`; motivo curto recusado; a autora apaga com pedido aberto e
   ele fecha como `dismissed`; histórico com quem, quando e motivo (FR-035)
-- [ ] T040 [P] Ampliar `db-tests/000_foundation.test.sql` e `db-tests/070_isolation.test.sql`
+- [x] T040 [P] Ampliar `db-tests/000_foundation.test.sql` e `db-tests/070_isolation.test.sql`
   (blocos da M6): `review_replies` e `review_reports` na guarda de RLS e na varredura de
   isolamento
-- [ ] T041 Validar e fazer o commit de M6 (`feat(db): let the salon reply to and report
+- [x] T041 Validar e fazer o commit de M6 (`feat(db): let the salon reply to and report
   reviews`; Refs: US-075, US-076, FR-029 a FR-031, FR-033 a FR-035)
 
 ### M7 `20261202120600_add_review_notices.sql`
