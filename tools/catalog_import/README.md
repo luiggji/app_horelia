@@ -2,7 +2,9 @@
 
 A ferramenta do admin para importar o catálogo de um salão no beta, a partir da planilha
 que a dona preenche (spec 004, US-025; [contrato](../../specs/004-catalogo-e-equipe/contracts/import.md);
-ADR-0028). Roda só na máquina do admin e nunca vai para uma loja.
+ADR-0028). A partir da spec 007, também decide os pedidos de análise de avaliações
+(US-076; [contrato](../../specs/007-favoritos-e-avaliacoes/contracts/rpc-salao-e-admin.md#admin-linha-de-comando-no-beta)).
+Roda só na máquina do admin e nunca vai para uma loja.
 
 - Entra com a conta de admin pelo **código de 6 dígitos por e-mail** (ADR-0011) e usa só o
   endereço e a **chave publicável** do projeto, lidos de `apps/cliente/config/<env>.json`
@@ -29,6 +31,10 @@ Rode dentro de `tools/catalog_import` (`fvm dart run bin/catalog.dart <comando>`
 | `publish --env <env> --slug <endereço> --reason <texto> [--off]` | liga (ou desliga) "aparecer na busca" em nome da dona (`admin_set_listed`) |
 | `takedown --env <env> (--photo <id> \| --service <id>) --reason <texto>` | tira do ar e, na foto, move as duas versões para `catalog-held` |
 | `restore --env <env> (--photo <id> \| --service <id>)` | devolve; a foto volta para `catalog-media` (ou é apagada, se a dona publicou outra no lugar) |
+| `reviews --env <env> [--status open\|upheld\|dismissed]` | spec 007: lista os pedidos de análise (abertos, por padrão) com o salão, o motivo, a avaliação e as fotos (`admin_list_review_reports`) |
+| `takedown --env <env> (--review <id> \| --review-photo <id>) --reason <texto>` | spec 007: tira a avaliação do ar (`admin_take_down_review`) ou só a foto (`admin_take_down_review_photo`, e move as duas versões de `review-media` para `review-held`); o pedido aberto fecha como mantido |
+| `restore --env <env> (--review <id> \| --review-photo <id>)` | spec 007: devolve a avaliação (volta ao ar, ou fica como substituída se ela já tem outra no salão) ou a foto (volta para `review-media`) |
+| `dismiss --env <env> --report <id> --reason <texto>` | spec 007: recusa o pedido; a avaliação continua no ar e o salão vê a decisão (`admin_dismiss_review_report`) |
 | `reconcile --env <env> [--yes] [--older-than 60]` | pede o plano a `admin_plan_media_reconcile` e apaga sobras (arquivo sem foto há mais de uma hora, salão encerrado, foto excluída), guarda em `catalog-held` o que foi tirado do ar, devolve o que voltou e avisa o arquivo que falta |
 | `niche-images --env <env> --folder <pasta>` | envia `<código>.jpg` de cada nicho para `niches/` e grava o caminho |
 
@@ -38,6 +44,46 @@ contra `stg`: o código chega só ao e-mail do dono.
 O `reconcile` roda depois de cada importação e de cada moderação, e ao menos uma vez por
 dia enquanto houver salões no beta: é ele que cumpre o prazo de 24 horas do FR-037 para os
 arquivos que ficaram para trás.
+
+## Avaliações (spec 007)
+
+Os pedidos de análise chegam do Horélia Negócios: a dona ou a gerência escolhe um dos seis
+motivos da US-076 (ofensa, dado pessoal, propaganda, foto imprópria, não é deste lugar,
+outro) e a avaliação continua no ar até a decisão.
+
+- **Quem analisa e em quanto tempo:** a definir pelo dono (T005 da spec 007), junto com as
+  regras de conteúdo que entram nos termos de uso. A sugestão da spec é o próprio dono, em
+  até 2 dias úteis. Até a decisão do dono, rode `reviews` ao menos uma vez por dia útil.
+- **Decidir:** `reviews --env stg` mostra cada pedido aberto. Depois, um de três:
+  `takedown --review` (a avaliação sai do ar e da nota), `takedown --review-photo` (só a
+  foto sai; a avaliação fica) ou `dismiss --report` (fica tudo no ar). `restore` desfaz um
+  `takedown`.
+- **O motivo da decisão** tem de 10 a 300 caracteres (a ferramenta confere antes de entrar,
+  e o banco confere de novo). A autora lê o motivo no cartão de Anteriores, e o salão vê a
+  decisão na lista de avaliações: escreva sem dado pessoal e sem repetir o texto dela.
+- **Texto da cliente:** `reviews` mostra o texto e as fotos só na tela do admin, para
+  decidir. A ferramenta não grava arquivo nem log, e os outros comandos não mostram o texto.
+  Não copie o texto para chat, planilha ou e-mail.
+- **Fotos:** o `review-media` é público (o endereço não leva conta nem salão), e a foto tirada
+  do ar vai para o `review-held`, privado, para o endereço público parar de servir. Mover de
+  novo uma foto já movida não dá erro. O `reconcile` cuida só dos baldes do catálogo: os
+  arquivos de avaliação que sobram saem pela fila do banco e pela `account-cleanup`
+  (`supabase/README.md`, "Favoritos e avaliações").
+- **Nenhum aviso** sai para a autora nem para o salão por esses comandos: o cartão dela e a
+  lista do salão bastam nesta fatia.
+
+O que a ferramenta espera do banco da spec 007 (migration 6 e os buckets da migration 3):
+
+| Objeto | Chamado com | Responde |
+|---|---|---|
+| `admin_list_review_reports` | `p_status` | a lista (ou `{ "reports": [...] }`); cada pedido com `id`, `reason`, `note`, `created_at`, `decided_at`, `decision_reason`, `establishment` (`id`, `slug`, `name`) e `review` (`id`, `status`, `rating`, `published_at`, `body`, `photos` com `id`, `url` ou `small_url` e `taken_down`), ou `review` nulo quando a autora apagou |
+| `admin_take_down_review`, `admin_restore_review` | `p_review_id` (e `p_reason`) | na devolução, `status` (`published` ou `replaced`), se houver |
+| `admin_take_down_review_photo`, `admin_restore_review_photo` | `p_photo_id` (e `p_reason`) | `path` da foto (`<uuid>.jpg`), no topo ou dentro de `photo`: as tabelas de avaliação não têm GRANT, então o caminho só chega pela função |
+| `admin_dismiss_review_report` | `p_report_id`, `p_reason` | — |
+| buckets `review-media` e `review-held` | `select`, `insert` e `delete` do admin | — |
+
+Sem o banco da spec 007 (por exemplo, na nuvem antes de ele chegar), os comandos novos
+terminam com o erro do banco e não mudam nada.
 
 ## A planilha e as fotos
 
@@ -95,7 +141,7 @@ arquivos que ficaram para trás.
 ## Testes
 
 ```bash
-fvm dart test            # leitura, erros, fotos, documento, importação e conferência sem banco
+fvm dart test            # leitura, erros, fotos, documento, importação, conferência e avaliações, sem banco
 fvm dart analyze --fatal-infos
 fvm dart run tool/make_fixtures.dart   # refaz as planilhas de test/fixtures
 ```

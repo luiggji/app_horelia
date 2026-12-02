@@ -11,6 +11,7 @@ import 'package:horelia_catalog_import/src/photos/random_name.dart';
 import 'package:horelia_catalog_import/src/reconcile/reconciler.dart';
 import 'package:horelia_catalog_import/src/remote/gateway.dart';
 import 'package:horelia_catalog_import/src/remote/project_config.dart';
+import 'package:horelia_catalog_import/src/reviews/review_moderation.dart';
 import 'package:horelia_catalog_import/src/sheet/workbook_writer.dart';
 import 'package:path/path.dart' as p;
 
@@ -24,7 +25,8 @@ class CatalogCommandRunner extends CommandRunner<int> {
   }) : super(
          'catalog',
          'Importa o catálogo de um salão a partir da planilha da dona '
-             '(spec 004, US-025).',
+             '(spec 004, US-025) e decide os pedidos de análise de avaliações '
+             '(spec 007, US-076).',
        ) {
     addCommand(_TemplateCommand(this));
     addCommand(_CheckCommand(this));
@@ -35,6 +37,8 @@ class CatalogCommandRunner extends CommandRunner<int> {
     addCommand(_PublishCommand(this));
     addCommand(_ModerationCommand(this, takeDown: true));
     addCommand(_ModerationCommand(this, takeDown: false));
+    addCommand(_ReviewsCommand(this));
+    addCommand(_DismissCommand(this));
     addCommand(_ReconcileCommand(this));
     addCommand(_NicheImagesCommand(this));
   }
@@ -54,6 +58,11 @@ class CatalogCommandRunner extends CommandRunner<int> {
       return 64;
     } on MissingOption catch (e) {
       terminal.warn('falta --${e.name}');
+      return 64;
+    } on ReasonError catch (e) {
+      terminal.warn(
+        'Erro: o motivo precisa ter de 10 a 300 caracteres (${e.code}).',
+      );
       return 64;
     } on ConfigError catch (e) {
       terminal.warn('Erro: ${e.message}');
@@ -482,13 +491,17 @@ class _PublishCommand extends _Base {
 class _ModerationCommand extends _Base {
   _ModerationCommand(super.runner_, {required this.takeDown}) {
     argParser
-      ..addOption('photo', help: 'o id da foto')
-      ..addOption('service', help: 'o id do serviço');
+      ..addOption('photo', help: 'o id da foto do catálogo')
+      ..addOption('service', help: 'o id do serviço')
+      ..addOption('review', help: 'o id da avaliação (spec 007)')
+      ..addOption('review-photo', help: 'o id da foto de uma avaliação');
     if (takeDown) {
       argParser.addOption(
         'reason',
         mandatory: true,
-        help: 'o motivo, que a dona lê (10 letras ou mais)',
+        help:
+            'o motivo, que a dona ou a autora da avaliação lê (10 a 300 '
+            'caracteres)',
       );
     }
   }
@@ -500,16 +513,27 @@ class _ModerationCommand extends _Base {
 
   @override
   String get description => takeDown
-      ? 'Tira do ar uma foto ou um serviço e guarda os arquivos da foto em '
-            'catalog-held.'
-      : 'Devolve uma foto ou um serviço tirado do ar.';
+      ? 'Tira do ar uma foto ou um serviço do catálogo (os arquivos vão para '
+            'catalog-held), uma avaliação ou a foto de uma avaliação (os '
+            'arquivos vão para review-held).'
+      : 'Devolve uma foto ou um serviço do catálogo, uma avaliação ou a foto '
+            'de uma avaliação tirada do ar.';
 
   @override
   Future<int> run() {
     final photo = argResults!.option('photo');
     final service = argResults!.option('service');
-    if ((photo == null) == (service == null)) {
-      throw UsageException('use --photo ou --service', usage);
+    final review = argResults!.option('review');
+    final reviewPhoto = argResults!.option('review-photo');
+    final targets = [photo, service, review, reviewPhoto].nonNulls;
+    if (targets.length != 1) {
+      throw UsageException(
+        'use uma de --photo, --service, --review ou --review-photo',
+        usage,
+      );
+    }
+    if (review != null || reviewPhoto != null) {
+      return _reviewTarget(review: review, reviewPhoto: reviewPhoto);
     }
     return withAdmin((gateway) async {
       final what = photo != null ? 'photo' : 'service';
@@ -536,6 +560,162 @@ class _ModerationCommand extends _Base {
         }
       }
       out.say('$what $id: ${takeDown ? 'tirado do ar' : 'devolvido'}.');
+      return 0;
+    });
+  }
+
+  /// A review or a review photo (spec 007, FR-034). The reason is checked
+  /// before signing in, and no review text goes to the terminal.
+  Future<int> _reviewTarget({String? review, String? reviewPhoto}) {
+    final reason = takeDown ? checkDecisionReason(option('reason')) : null;
+    return withAdmin((gateway) async {
+      final moderation = ReviewModeration(gateway);
+      if (review != null) {
+        if (takeDown) {
+          await moderation.takeDownReview(review, reason!);
+          out.say('avaliação $review: tirada do ar.');
+        } else {
+          final status = await moderation.restoreReview(review);
+          out.say(
+            status == 'replaced'
+                ? 'avaliação $review: devolvida como substituída (ela já '
+                      'tem outra no ar neste salão).'
+                : 'avaliação $review: devolvida.',
+          );
+        }
+      } else if (takeDown) {
+        await moderation.takeDownPhoto(reviewPhoto!, reason!);
+        out.say(
+          'foto da avaliação $reviewPhoto: tirada do ar e guardada em '
+          '$reviewHeldBucket.',
+        );
+      } else {
+        await moderation.restorePhoto(reviewPhoto!);
+        out.say(
+          'foto da avaliação $reviewPhoto: devolvida a $reviewMediaBucket.',
+        );
+      }
+      return 0;
+    });
+  }
+}
+
+class _ReviewsCommand extends _Base {
+  _ReviewsCommand(super.runner_) {
+    argParser.addOption(
+      'status',
+      defaultsTo: 'open',
+      allowed: reportStatuses,
+      help: 'os pedidos abertos (padrão), mantidos ou recusados',
+    );
+  }
+
+  @override
+  String get name => 'reviews';
+
+  @override
+  String get description =>
+      'Lista os pedidos de análise de avaliações (spec 007, US-076), com o '
+      'salão, o motivo, a avaliação e as fotos, para decidir com takedown, '
+      'restore ou dismiss.';
+
+  static const Map<String, String> _statusLabels = {
+    'open': 'abertos',
+    'upheld': 'mantidos (avaliação ou foto tirada do ar)',
+    'dismissed': 'recusados',
+  };
+
+  @override
+  Future<int> run() => withAdmin((gateway) async {
+    final status = option('status');
+    final reports = await ReviewModeration(gateway).reports(status);
+    out.say('Pedidos ${_statusLabels[status]} (${reports.length}):');
+    reports.forEach(_show);
+    if (reports.isEmpty) out.say('  nenhum.');
+    return 0;
+  });
+
+  /// One request, as the admin reads it to decide. The review text shows
+  /// only on her screen; the tool writes no file and no log.
+  void _show(Map<String, dynamic> r) {
+    final salon = _map(r['establishment']);
+    final reason = '${r['reason']}';
+    out.say(
+      '- pedido ${r['id']} · ${_day(r['created_at'])} · '
+      '${salon['name'] ?? '?'} (${salon['slug'] ?? salon['id'] ?? '?'}) · '
+      'motivo: ${reportReasonLabels[reason] ?? reason}',
+    );
+    if (r['note'] != null) out.say('  recado do salão: "${r['note']}"');
+    final review = r['review'] is Map ? _map(r['review']) : null;
+    if (review == null) {
+      out.say('  a autora apagou a avaliação.');
+    } else {
+      out.say(
+        '  avaliação ${review['id']} · ${review['status']} · '
+        'nota ${review['rating']} · ${_day(review['published_at'])}',
+      );
+      final body = review['body'];
+      if (body is String && body.isNotEmpty) out.say('  texto: "$body"');
+      for (final photo in (review['photos'] as List? ?? const [])) {
+        if (photo is! Map) continue;
+        final down = photo['taken_down'] == true;
+        final url = photo['url'] ?? photo['small_url'];
+        out.say(
+          '  foto ${photo['id']}'
+          '${down
+              ? ' (tirada do ar)'
+              : url == null
+              ? ''
+              : ' · $url'}',
+        );
+      }
+    }
+    if (r['decided_at'] != null) {
+      out.say(
+        '  decisão em ${_day(r['decided_at'])}: "${r['decision_reason']}"',
+      );
+    }
+  }
+
+  static Map<String, dynamic> _map(Object? value) =>
+      value is Map ? value.cast<String, dynamic>() : const {};
+
+  static String _day(Object? timestamp) {
+    final parsed = timestamp is String ? DateTime.tryParse(timestamp) : null;
+    if (parsed == null) return '?';
+    final utc = parsed.toUtc();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(utc.day)}/${two(utc.month)}/${utc.year} '
+        '${two(utc.hour)}:${two(utc.minute)} UTC';
+  }
+}
+
+class _DismissCommand extends _Base {
+  _DismissCommand(super.runner_) {
+    argParser
+      ..addOption('report', mandatory: true, help: 'o id do pedido de análise')
+      ..addOption(
+        'reason',
+        mandatory: true,
+        help: 'por que a avaliação fica no ar (10 a 300 caracteres)',
+      );
+  }
+
+  @override
+  String get name => 'dismiss';
+
+  @override
+  String get description =>
+      'Recusa um pedido de análise: a avaliação continua no ar e o salão vê '
+      'a decisão (spec 007, US-076).';
+
+  @override
+  Future<int> run() {
+    final report = option('report');
+    final reason = checkDecisionReason(option('reason'));
+    return withAdmin((gateway) async {
+      await ReviewModeration(gateway).dismiss(report, reason);
+      out.say('pedido $report: recusado; a avaliação continua no ar.');
       return 0;
     });
   }

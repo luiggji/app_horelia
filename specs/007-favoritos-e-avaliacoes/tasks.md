@@ -830,7 +830,7 @@ fotos do salão (FR-034). Começa já, contra o contrato e um `gateway` falso.
 
 **Mexe só em**: `tools/catalog_import/`.
 
-- [ ] T101 [US7] Em `tools/catalog_import/lib/src/cli/commands.dart`,
+- [x] T101 [US7] Em `tools/catalog_import/lib/src/cli/commands.dart`,
   `tools/catalog_import/lib/src/remote/gateway.dart` e um arquivo novo
   `tools/catalog_import/lib/src/reviews/` (ou ao lado do `takedown` que já existe): os comandos
   `reviews --env <env> [--status open|upheld|dismissed]`, `takedown --review <id> --reason`,
@@ -842,7 +842,7 @@ fotos do salão (FR-034). Começa já, contra o contrato e um `gateway` falso.
   avaliação no log. Testes com o `gateway` falso: cada comando, motivo curto recusado, foto já
   movida, não admin. `tools/catalog_import/README.md` com os comandos e quem analisa e em quanto
   tempo (T005)
-- [ ] T102 Validar (`fvm dart analyze`, `fvm dart test` na pasta da ferramenta) e fazer o
+- [x] T102 Validar (`fvm dart analyze`, `fvm dart test` na pasta da ferramenta) e fazer o
   commit (`feat(catalog): decide review reports from the command line`; Refs: US-076, FR-034)
 
 **Checkpoint (frente E pronta)**: os cinco comandos com testes verdes e o README em dia; o

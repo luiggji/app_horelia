@@ -40,7 +40,9 @@ class RemoteError implements Exception {
 }
 
 /// What the tool needs of the project: the functions of the admin, a few
-/// reads the admin's policies allow, and the files of the two buckets.
+/// reads the admin's policies allow, and the files of the catalog buckets
+/// and, from spec 007, of the review buckets (`review-media`,
+/// `review-held`), which the admin reads and deletes by policy.
 abstract interface class CatalogGateway {
   /// Calls the database function [name] with [params].
   Future<Object?> rpc(String name, [Map<String, Object?> params = const {}]);
