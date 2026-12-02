@@ -171,6 +171,32 @@ void main() {
       });
     });
 
+    test('a failure after a call that worked goes back to what the '
+        'database has', () {
+      onClock((async) {
+        final results = <Result<bool>>[];
+        unawaited(repository.choose(placeId, favorite: true).then(results.add));
+        async.elapse(window);
+        // She taps again while the first call is out.
+        unawaited(
+          repository.choose(placeId, favorite: false).then(results.add),
+        );
+        async.elapse(window);
+        server.answer(0, favorite: true);
+        async.flushMicrotasks();
+        expect(server.sent, [true, false]);
+
+        server.fail(1, Exception('offline'));
+        async.flushMicrotasks();
+
+        // The database kept the first choice: the heart shows it.
+        expect(changes.last, (placeId: placeId, isFavorite: true));
+        expect(results, hasLength(2));
+        expect(results.every((result) => result is Failure), isTrue);
+        expect(repository.localChoice(placeId), isNull);
+      });
+    });
+
     test('a tap whose window runs while the call is out sends after it', () {
       onClock((async) {
         unawaited(repository.choose(placeId, favorite: true));
