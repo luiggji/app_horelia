@@ -268,6 +268,9 @@ void main() {
       expect(page.filters[1].filter, ReviewFilter.photos);
       expect(page.filters.skip(2).every((f) => f.filter.isNiche), isTrue);
       expect(page.accentColor, isNotNull);
+      // "As clientes destacam", and the highlights of each review.
+      expect(page.summary!.topHighlights, hasLength(3));
+      expect(page.reviews.every((r) => r.highlights.isNotEmpty), isTrue);
     });
 
     test('a niche filter keeps only its reviews', () async {

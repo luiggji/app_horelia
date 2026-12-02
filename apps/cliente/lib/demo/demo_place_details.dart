@@ -8,6 +8,7 @@ import 'package:horelia_cliente/features/establishment/domain/entities/professio
 import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
+import 'package:horelia_cliente/features/reviews/domain/entities/review_highlight.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/review_photo.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/review_reply.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -65,9 +66,13 @@ class DemoReview {
     required this.daysAgo,
     this.photos = const [],
     this.reply,
+    this.highlights = const [],
   });
 
   final String id;
+
+  /// What she marked she liked most (spec 007).
+  final List<ReviewHighlight> highlights;
   final String authorName;
   final int rating;
   final String text;
@@ -103,6 +108,7 @@ class DemoReview {
       publishedAt: at,
       rating: rating,
       serviceNames: [serviceName],
+      highlights: highlights,
       body: text,
       photos: [
         for (final photo in photos)
@@ -134,6 +140,7 @@ class DemoPlaceProfile {
     required this.team,
     required this.reviews,
     required this.starCounts,
+    this.topHighlights = const [],
     this.whatsapp,
     this.instagram,
     this.amenities = const [],
@@ -162,6 +169,10 @@ class DemoPlaceProfile {
 
   /// How many reviews gave 5, 4, 3, 2 and 1 stars.
   final List<int> starCounts;
+
+  /// "As clientes destacam" over every review of the place, the most
+  /// marked first (spec 007): coherent with [starCounts] and [reviews].
+  final List<HighlightCount> topHighlights;
   final String? whatsapp;
   final String? instagram;
   final List<Amenity> amenities;
@@ -591,9 +602,15 @@ abstract final class DemoPlaceProfiles {
       ),
     ],
     starCounts: const [110, 13, 4, 1, 0],
+    topHighlights: const [
+      HighlightCount(highlight: ReviewHighlight.service, count: 52),
+      HighlightCount(highlight: ReviewHighlight.result, count: 47),
+      HighlightCount(highlight: ReviewHighlight.punctuality, count: 31),
+    ],
     reviews: const [
       DemoReview(
         id: 'bela-flor-review-1',
+        highlights: [ReviewHighlight.service, ReviewHighlight.result],
         authorName: 'Juliana M.',
         rating: 5,
         text:
@@ -616,6 +633,7 @@ abstract final class DemoPlaceProfiles {
       ),
       DemoReview(
         id: 'bela-flor-review-2',
+        highlights: [ReviewHighlight.result],
         authorName: 'Camila T.',
         rating: 4,
         text: 'Resultado ótimo, só com um pequeno atraso.',
@@ -625,6 +643,7 @@ abstract final class DemoPlaceProfiles {
       ),
       DemoReview(
         id: 'bela-flor-review-3',
+        highlights: [ReviewHighlight.service, ReviewHighlight.result],
         authorName: 'Renata S.',
         rating: 5,
         text:
@@ -636,6 +655,7 @@ abstract final class DemoPlaceProfiles {
       ),
       DemoReview(
         id: 'bela-flor-review-4',
+        highlights: [ReviewHighlight.ambience, ReviewHighlight.punctuality],
         authorName: 'Patrícia L.',
         rating: 5,
         text: 'Ambiente calmo e atendimento no horário. Voltarei.',
@@ -779,9 +799,15 @@ abstract final class DemoPlaceProfiles {
       ),
     ],
     starCounts: const [72, 10, 3, 1, 0],
+    topHighlights: const [
+      HighlightCount(highlight: ReviewHighlight.service, count: 38),
+      HighlightCount(highlight: ReviewHighlight.ambience, count: 29),
+      HighlightCount(highlight: ReviewHighlight.result, count: 26),
+    ],
     reviews: const [
       DemoReview(
         id: 'dalia-review-1',
+        highlights: [ReviewHighlight.result, ReviewHighlight.service],
         authorName: 'Fernanda R.',
         rating: 5,
         text:
@@ -794,6 +820,7 @@ abstract final class DemoPlaceProfiles {
       ),
       DemoReview(
         id: 'dalia-review-2',
+        highlights: [ReviewHighlight.service, ReviewHighlight.ambience],
         authorName: 'Bruna A.',
         rating: 5,
         text: 'A massagem vale cada minuto.',
@@ -803,6 +830,7 @@ abstract final class DemoPlaceProfiles {
       ),
       DemoReview(
         id: 'dalia-review-3',
+        highlights: [ReviewHighlight.result],
         authorName: 'Lívia C.',
         rating: 4,
         text: 'Gostei da manicure. O estacionamento na rua é difícil.',
@@ -925,9 +953,15 @@ abstract final class DemoPlaceProfiles {
       ),
     ],
     starCounts: const [41, 10, 2, 1, 0],
+    topHighlights: const [
+      HighlightCount(highlight: ReviewHighlight.result, count: 30),
+      HighlightCount(highlight: ReviewHighlight.service, count: 17),
+      HighlightCount(highlight: ReviewHighlight.punctuality, count: 9),
+    ],
     reviews: const [
       DemoReview(
         id: 'iris-review-1',
+        highlights: [ReviewHighlight.result, ReviewHighlight.service],
         authorName: 'Marcela D.',
         rating: 5,
         text: 'Os cílios ficaram naturais, do jeito que eu pedi.',
@@ -937,6 +971,7 @@ abstract final class DemoPlaceProfiles {
       ),
       DemoReview(
         id: 'iris-review-2',
+        highlights: [ReviewHighlight.result],
         authorName: 'Aline P.',
         rating: 4,
         text: 'Sobrancelha linda. Só abre à tarde, então é bom marcar antes.',

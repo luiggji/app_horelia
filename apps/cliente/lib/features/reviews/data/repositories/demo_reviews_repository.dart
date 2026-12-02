@@ -265,6 +265,7 @@ class DemoReviewsRepository implements ReviewsRepository {
                   average: profile.summary.rating,
                   count: total,
                   starCounts: profile.starCounts,
+                  topHighlights: profile.topHighlights,
                 ),
           filters: [
             ReviewFilterOption(filter: ReviewFilter.all, count: total),
