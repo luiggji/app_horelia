@@ -445,6 +445,29 @@ Decisões técnicas do orquestrador nas specs do Horélia Negócios (02/12/2026)
   0040 e a 008, se precisar, começa no 0041;
 - o `ARCHITECTURE.md` da 009 é atualizado pela frente de documentos da spec, como na 007.
 
+Decisões técnicas do orquestrador depois da conferência das specs antigas (F55, 02/12/2026):
+
+- quem tenta abrir algo de um salão em que não trabalha recebe sempre a mesma resposta,
+  "não encontrado", exista ou não o que procurou (001 T063); hoje a diferença entre as duas
+  respostas revela que o horário existe. Muda só o banco; entra no próximo lote de
+  migrations, com revisão e o "pode enviar" do dono;
+- as três dúvidas da `casos-de-borda-T135.md` (005 T150): a folha do lembrete aberta por
+  link ganha "Fechar"; cancelar um horário que outra pessoa já cancelou mostra o texto
+  certo e recarrega o detalhe; "Sair" fica desligado enquanto o convite é aceito (regra 13);
+- faixas de numeração por spec: ponta a ponta 009 = E50 a E59, 008 = E60 a E69, 010 = E70
+  a E79; pgTAP 160 a 169, 170 a 179, 180 a 189; disputa 16 a 18, 19 a 28, 010 do 29 em
+  diante.
+
+Para o dono, sem pressa (a conferência separou; nenhuma trava o beta por convite):
+
+- **Teto de horários por conta, somando todos os salões** (005 T153). Hoje cada salão
+  limita quantos horários futuros uma cliente pode ter com ele (padrão 3), mas não há
+  limite somando os salões; contas falsas poderiam lotar uma agenda. Proposta: 10 horários
+  futuros e 5 marcados por hora, por conta. Precisa estar pronto antes de abrir nas lojas.
+- **E-mail que recebe os avisos do salão** (005 T154). Hoje vai para o e-mail de contato
+  que a dona digitou, sem confirmar. Proposta: usar o e-mail com que ela entra no
+  Negócios, que já é confirmado pelo código; cabe na spec 010. Depois do beta.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
