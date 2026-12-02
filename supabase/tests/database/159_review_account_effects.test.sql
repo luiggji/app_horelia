@@ -8,7 +8,7 @@
 -- the store prompt rules; the queue for the service role only; the daily job.
 begin;
 
-select plan(37);
+select plan(39);
 
 select tests.create_user('dona@efeitos7.test', 'Dona Efeitos', '15900000-0000-4000-8000-000000000001');
 select tests.create_client('vera@efeitos7.test', 'Vera Lucia Prado', '+5543990000231', '15900000-0000-4000-8000-000000000002');
@@ -165,6 +165,24 @@ select is(
   (select r ->> 'author_name' from jsonb_array_elements(public.get_public_place_reviews('159a0000-0000-4000-8000-00000000000a') -> 'reviews') as r
    where r ->> 'id' = (select id::text from rv where label = 'vera_a')),
   'Cliente da Horélia', 'the public read shows "Cliente da Horélia"');
+
+-- Security review, finding 8: nothing in audit_log leads from her anonymous
+-- reviews back to her account, nor to her visits.
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from public.audit_log a
+   where a.record_id in (select id from rv where label like 'vera%')
+     and (a.actor_id = '15900000-0000-4000-8000-000000000002'
+       or coalesce(a.old_data::text, '') || coalesce(a.new_data::text, '') like '%15900000-0000-4000-8000-000000000002%'
+       or coalesce(a.old_data::text, '') || coalesce(a.new_data::text, '') ~ (select string_agg(id::text, '|') from appt where label like 'vera%'))),
+  0, 'no audit row about her reviews carries her account id or her visits'
+);
+select results_eq(
+  $$ select action, actor_id, actor_capacity from public.audit_log
+     where record_id = (select id from rv where label = 'vera_a') and action in ('review.created', 'review.author_erased') order by action $$,
+  $$ values ('review.author_erased'::text, null::uuid, 'system'::text), ('review.created', null, 'self') $$,
+  'her own send and the erasure are written without an actor id'
+);
 
 -- Writes after the deletion (FR-044).
 select tests.act_as('15900000-0000-4000-8000-000000000002');
