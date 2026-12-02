@@ -177,12 +177,21 @@ class SupabaseAuthRepository implements AuthRepository {
     await guardSupabase(_device.clearLastSignInMethod);
   }
 
+  /// Hands this session every call refused with `account_deleted`, from any
+  /// repository that goes through `guardSupabase` (FR-024): the app calls it
+  /// once at bootstrap; [dispose] stops it.
+  void handleAccountRefusals() => AccountRefusals.register(_onAccountRefused);
+
+  Future<bool> _onAccountRefused(AppFailure failure) => endIfRefused(failure);
+
   /// Ends the session here when [failure] says the server refused it: the
-  /// account was deleted (`account_deleted`), or the session is not valid
-  /// anymore while the device still has one. True when it ended.
+  /// account was deleted (`account_deleted`, also as the failure a guarded
+  /// call returns once the session ended), or the session is not valid
+  /// anymore while the device still has one. True when it ended; several
+  /// refusals at once end it once.
   Future<bool> endIfRefused(AppFailure failure) async {
     final refused = switch (failure) {
-      ConflictFailure(code: ConflictCodes.accountDeleted) => true,
+      _ when AccountRefusals.refuses(failure) => true,
       UnauthenticatedFailure() => _auth.currentSession != null,
       _ => false,
     };
@@ -261,9 +270,16 @@ class SupabaseAuthRepository implements AuthRepository {
     unawaited(_endedByServer());
   }
 
+  /// The end the server decided, while it runs: several refusals at once
+  /// end the session once and tell the shell once.
+  Future<void>? _ending;
+
   /// The server ended the session: the device forgets the account, goes on
   /// as a guest and the shell shows the notice once (research R16).
-  Future<void> _endedByServer() async {
+  Future<void> _endedByServer() =>
+      _ending ??= _endHere().whenComplete(() => _ending = null);
+
+  Future<void> _endHere() async {
     final hadAccount =
         _session == AuthSession.signedIn ||
         _session == AuthSession.needsProfile ||
@@ -289,6 +305,7 @@ class SupabaseAuthRepository implements AuthRepository {
 
   /// Stops listening; for tests and the end of the app.
   Future<void> dispose() async {
+    AccountRefusals.unregister(_onAccountRefused);
     await _changes.cancel();
     await _sessions.close();
     await _ended.close();
