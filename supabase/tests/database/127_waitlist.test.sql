@@ -106,7 +106,9 @@ select is(
 select throws_ok(
   format('select public.join_waitlist(%L, %L, %L, %L)', '127a0000-0000-4000-8000-00000000000a',
     jsonb_build_array(jsonb_build_object('service_id', tests.ref('127a0000-0000-4000-8000-00000000000a', 'escova'))),
-    array[current_date - 1], '{evening}'),
+    -- Yesterday in the salon's zone, not in the session's (UTC is a day
+    -- ahead between 21h and midnight in São Paulo).
+    array[(now() at time zone 'America/Sao_Paulo')::date - 1], '{evening}'),
   'P0001', 'waitlist_date_invalid', 'a past day is refused'
 );
 select throws_ok(
@@ -300,6 +302,11 @@ select is(
   1,
   'an entry on a day with a free time already open is told at once (FR-044)'
 );
+-- Told at once, but outside the quiet hours (21h to 8h in the salon) the
+-- notice of another day waits for 8h (FR-044): deliver it when it is due,
+-- so the offer below reads the same at any hour the tests run.
+select private.deliver_due_notifications(
+  (select deliver_at from public.notifications where waitlist_entry_id = '12700000-0000-4000-8000-0000000000f4'));
 
 select tests.act_as('12700000-0000-4000-8000-000000000004');
 select results_eq(

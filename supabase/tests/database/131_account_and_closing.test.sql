@@ -78,7 +78,8 @@ select results_eq(
   format($$ select e -> 'client' ->> 'name', e -> 'flags' ? 'account_deleted'
             from jsonb_array_elements(private.salon_agenda_at(%L, %L, 1, null, now()) -> 'entries') as e
             where e ->> 'appointment_id' = %L $$,
-    '131a0000-0000-4000-8000-00000000000a', current_date, (select started from m)),
+    -- Today in the salon's zone, the day of the time that started 10 min ago.
+    '131a0000-0000-4000-8000-00000000000a', (now() at time zone 'America/Sao_Paulo')::date, (select started from m)),
   $$ values (null::text, true) $$,
   'the agenda shows the time with no name and the mark account_deleted'
 );
