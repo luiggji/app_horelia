@@ -252,6 +252,7 @@ dono em uma linha.
 | Teste de ponta a ponta e minutos do GitHub (02/12/2026) | Cada rodada custa 60 a 75 minutos dos 2.000 do mês. Não se dispara rodada às cegas: corrige-se e investiga-se lendo o código e com testes locais, e só então uma rodada. | ✅ |
 | Horários livres ignoravam bloqueios e folgas (02/12/2026) | Defeito da spec 005 achado pelo teste de ponta a ponta: a função dos horários livres ignorava bloqueios do salão e folgas, e a cliente só era recusada ao confirmar (nenhum horário chegou a ser marcado em dobro). Correção numa migration nova, que muda só a comparação, com teste. Sobe depois da revisão independente e do "pode enviar" do dono. | 🟡 |
 | Recusa de conta excluída nas demais leituras (02/12/2026) | A tela de Agendamentos já encerra a sessão quando o servidor recusa com `account_deleted`. Falta o mesmo em agendar, avisos e catálogo: fazer uma vez no `horelia_data`, numa próxima frente. | 🟡 |
+| Fotos de avaliação que sai do ar (spec 007, FR-018, 02/12/2026) | A pasta das fotos publicadas é pública. Sempre que uma avaliação ou uma foto deixa de ser pública por um motivo que pode voltar atrás (tirada do ar, falta marcada, salão suspenso), o banco enfileira a mudança dos arquivos para a pasta fechada, e a volta quando ela retorna; não depende de alguém rodar a ferramenta. A limpeza pela função precisa estar publicada antes de o app liberar fotos. | ✅ |
 
 ## 6.4 Respostas de 01/12/2026 (spec 006, notificações no celular)
 
@@ -317,6 +318,15 @@ bloqueios; já existia antes dela):
 | Tema | Opções | Status |
 |---|---|---|
 | Bloqueios e folgas de um salão encerrado ou de um cadastro desativado | A Ana atende em dois salões com a mesma conta. O salão A encerra (ou desativa o cadastro dela), mas as folgas e bloqueios futuros que ela tinha lá continuam escondendo os horários dela no salão B, e ninguém consegue liberar. A) ao encerrar o salão ou desativar o cadastro, os bloqueios e folgas futuros de lá deixam de valer (recomendada); B) continuam valendo até alguém apagar. Pede uma migration nova, com revisão e "pode enviar". | 🟡 |
+
+**Levado ao dono em 02/12/2026, esperando resposta** (achados da revisão de segurança do
+banco da 007):
+
+| Tema | Opções | Status |
+|---|---|---|
+| Resposta do salão com o nome da cliente depois de a conta ser excluída | A Juliana exclui a conta. A avaliação dela fica como "Cliente da Horélia", mas a resposta do salão ao lado diz "Obrigada pelo carinho, Juliana!". A) a resposta do salão sai do ar junto, quando a conta é excluída (recomendada); B) a resposta fica; C) a avaliação inteira e a resposta saem. | 🟡 |
+| Salão que tira avaliação ruim do ar marcando "faltou" | Pela regra aprovada, marcar "faltou" tira a avaliação do ar. Um salão pode usar isso contra uma nota baixa, nos 7 dias em que ainda pode mudar a situação. A) quando a falta é marcada depois de a avaliação já estar publicada, a Horélia é avisada para olhar (recomendada); B) deixar como está. | 🟡 |
+| Pedir análise de novo depois de uma recusa | Ligada à escolha 4 das pranchas: A) não pode pedir de novo sobre a mesma avaliação no beta (recomendada); B) pode. | 🟡 |
 
 ## 7. Perguntas abertas
 
