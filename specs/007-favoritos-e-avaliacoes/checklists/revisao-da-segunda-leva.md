@@ -319,3 +319,50 @@ Isso é trabalho por fazer, não defeito.
 - B3: semântica do resumo.
 - Autora excluída ("Cliente da Horélia") passando pelo mapeador e pelo cartão.
 - Chips "Nota" com fonte em 2,0.
+
+## Terceira leitura: correções da segunda passada
+
+Escopo: `872e3c7..8587822` em `feat/007-app-reviews-all`, 15 commits. Tudo foi lido no código; não há Flutter nesta sessão. Conferi a fundo A1, A2, A3, C1 e D1. Os demais conferi pelo diff e pelos testes acrescentados.
+
+**Veredito: pode seguir.** Todos os achados da segunda passada estão corrigidos. Sobra uma lacuna de teste em A2, que não bloqueia, e duas NOTAs.
+
+**A1, resolvido.** Há uma porta nova no domínio, `AppointmentChanges`, implementada pelo `SupabaseAppointmentsRepository`. Ela só põe um evento vazio no `_changes` local, e as telas recarregam pela sessão atual.
+
+- `supabase_reviews_repository.dart:122-123` e `:134-135` chamam a porta só quando o resultado é `Success`.
+- Não há laço: recarregar a lista não chama a porta.
+- Não há dado de outra cliente: o evento não leva conteúdo nem sai do aparelho.
+- O teste `review_changes_appointments_test.dart` cobre envio, exclusão, recusa (nada é emitido) e a porta ausente.
+
+**A2, resolvido no código, sem teste que pegue a volta do defeito (BAIXO, não bloqueia).** `routed_reviews_repository.dart:28-31` escolhe pelo `appointmentId`. Ainda não existe teste do `RoutedReviewsRepository`, então trocar `_by(...)` por `_real` de novo passaria em todos os testes.
+
+- Correção: um teste com um id de demonstração e um UUID, conferindo qual repositório recebeu a foto e o envio.
+
+**A3, resolvido.** O aviso passa `from` para a `ReviewRoute`.
+
+**C1, resolvido; a regra não se contorna.** O `SupabaseReviewImages.objectUrl` recusa nome vazio, `/`, `\` e `..`, depois codifica com `Uri.encodeComponent`.
+
+- Codificação dupla ou partes já codificadas (`%2F`, `%2e%2e`): o `%` vira `%25`, então o servidor, decodificando uma vez, vê um nome literal, nunca um separador.
+- Sósias Unicode (por exemplo `／` U+FF0F, `․` U+2024): saem codificados em UTF-8 e não separam o caminho.
+- Esquema na frente (`https://...`): o `:` e as `/` são recusados ou codificados, e o host vem sempre do prefixo.
+- Os cabeçalhos só vão para um endereço que começa com o prefixo, que inclui o host.
+- A chave agora é aparada, e B1 também ficou certo: a interface está em `ui/` e a versão Supabase em `data/`.
+- NOTA: os testes cobrem `../`, `..` e `\`, mas não `%2F`, `%2e%2e`, um sósia Unicode nem um esquema na frente. Vale acrescentar para travar a regra.
+- NOTA: um `.` sozinho passa e vira o próprio prefixo depois da normalização do `Uri`. A pior consequência é um erro do Storage no mesmo host. Correção barata: recusar também `.`.
+
+**D1, resolvido; o efeito é só visual.** `icon_button.dart` usa `locked = disabled || onPressed == null` só para a opacidade e a cor. O `HPressable` recebe o mesmo `onPressed` de antes, então o toque e a semântica não mudam.
+
+- Os goldens das CLI-31, 32 e 43 mudaram só nos botões sem ação, que eram ícone `muted` cheio e agora são plum a 0,38.
+- NOTA para o dono: o botão sem ação ficou mais apagado, cerca de 1,9:1 contra 5,9:1 antes. A WCAG isenta controles desligados.
+
+**A4, A5, A6, A7, B2, B3, B4, B5, B6 e B7, conferidos pelo diff, cada um com teste novo ou atualizado:**
+
+- `privacy_and_delete_view_test`
+- `review_view_test`
+- `review_view_model_test`
+- `submit_review_test`
+- `reviews_tab_test`
+- `push_message_mapper_test` e `push_tap_routes_test`
+- `demo_search_repository_test`
+- `rpc-cliente.md`, atualizado com os caminhos das fotos.
+
+**Não verificado:** testes Dart e Flutter, `melos analyze` e a comparação visual dos goldens novos.
