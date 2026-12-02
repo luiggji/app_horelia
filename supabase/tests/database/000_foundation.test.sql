@@ -392,7 +392,7 @@ select is(enum_range(null::public.review_status)::text[], array['published', 're
 select is(enum_range(null::public.review_highlight)::text[], array['service', 'punctuality', 'result', 'ambience', 'fair_price'],
   'review_highlight in the order of CLI-44');
 select is(enum_range(null::public.review_report_reason)::text[],
-  array['offensive', 'personal_data', 'advertising', 'inappropriate_photo', 'wrong_place', 'other'],
+  array['offensive', 'personal_data', 'advertising', 'inappropriate_photo', 'wrong_place', 'other', 'no_show_after_review'],
   'review_report_reason in the order of the data model');
 select is(enum_range(null::public.review_report_status)::text[], array['open', 'upheld', 'dismissed'],
   'review_report_status in the order of the data model');

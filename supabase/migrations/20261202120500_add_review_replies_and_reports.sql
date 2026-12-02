@@ -72,7 +72,9 @@ create table public.review_reports (
   review_id uuid references public.reviews (id) on delete set null,
   reason public.review_report_reason not null,
   note text,
-  requested_by uuid not null references public.profiles (id),
+  -- Null for the entry of the system (reason no_show_after_review), which
+  -- has no member of the salon as its author and no note.
+  requested_by uuid references public.profiles (id),
   status public.review_report_status not null default 'open',
   decided_by uuid references public.profiles (id),
   decided_at timestamptz,
@@ -84,11 +86,15 @@ create table public.review_reports (
   constraint review_reports_decision_reason_length check (char_length(decision_reason) between 10 and 300),
   constraint review_reports_decision_pair check (
     (status = 'open') = (decided_at is null) and (status = 'open') = (decision_reason is null)
+  ),
+  constraint review_reports_system_pair check (
+    (reason = 'no_show_after_review') = (requested_by is null) and (reason <> 'no_show_after_review' or note is null)
   )
 );
 
--- One open request per review (US-076, scenario 5).
-create unique index review_reports_one_open on public.review_reports (review_id) where status = 'open';
+-- One open request of the salon per review (US-076, scenario 5), and one
+-- open entry of the system: the two may be open at once.
+create unique index review_reports_one_open on public.review_reports (review_id, (requested_by is null)) where status = 'open';
 create index review_reports_establishment_idx on public.review_reports (establishment_id, created_at desc);
 create index review_reports_status_idx on public.review_reports (status, created_at);
 
@@ -184,7 +190,7 @@ as $$
 $$;
 
 -- The request of a review the salon sees: the open one, or else the last
--- decided one.
+-- decided one. Never the entry of the system (finding 7).
 create function private.review_report_json(p_review_id uuid)
 returns jsonb
 language sql
@@ -196,7 +202,7 @@ as $$
     'id', r.id, 'status', r.status, 'reason', r.reason, 'decision_reason', r.decision_reason, 'decided_at', r.decided_at
   )
   from public.review_reports r
-  where r.review_id = p_review_id
+  where r.review_id = p_review_id and r.requested_by is not null
   order by r.status = 'open' desc, r.created_at desc, r.id
   limit 1;
 $$;
@@ -454,12 +460,14 @@ begin
   if v_review.status <> 'published' then
     raise exception 'review_not_published';
   end if;
-  if p_reason is null or char_length(v_note) > 300 or (p_reason = 'other' and coalesce(char_length(v_note), 0) < 10) then
+  if p_reason is null or p_reason = 'no_show_after_review' or char_length(v_note) > 300
+    or (p_reason = 'other' and coalesce(char_length(v_note), 0) < 10) then
     raise exception 'invalid_request';
   end if;
   -- The review row is locked (require_review_member): two requests at once
   -- go one after the other, and the second gets the first.
-  select * into v_report from public.review_reports r where r.review_id = v_review.id and r.status = 'open';
+  select * into v_report from public.review_reports r
+  where r.review_id = v_review.id and r.status = 'open' and r.requested_by is not null;
   if v_report.id is null then
     perform private.set_audit_context(v_role::text);
     insert into public.review_reports (establishment_id, review_id, reason, note, requested_by)
@@ -492,6 +500,7 @@ begin
       'id', x.id,
       'establishment', jsonb_build_object('id', e.id, 'slug', e.slug, 'name', e.name),
       'reason', x.reason,
+      'source', case when x.requested_by is null then 'system' else 'salon' end,
       'note', x.note,
       'status', x.status,
       'created_at', x.created_at,
@@ -510,8 +519,8 @@ begin
 end;
 $$;
 
--- Closes the open request of a review as upheld, with the reason of the
--- decision.
+-- Closes the open request of the salon about a review as upheld, with the
+-- reason of the decision. The entry of the system is decided apart.
 create function private.uphold_open_report(p_review_id uuid, p_reason text)
 returns void
 language sql
@@ -520,7 +529,7 @@ set search_path = ''
 as $$
   update public.review_reports r
   set status = 'upheld', decided_by = (select auth.uid()), decided_at = now(), decision_reason = p_reason
-  where r.review_id = p_review_id and r.status = 'open';
+  where r.review_id = p_review_id and r.status = 'open' and r.requested_by is not null;
 $$;
 
 create function public.admin_take_down_review(p_review_id uuid, p_reason text)
@@ -673,6 +682,70 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
+-- "Faltou" after a published review (decision of the owner, 02/12/2026,
+-- finding 7, option A). The trigger of M4, now with the list of the admin:
+-- - completed to no_show: when the review was published, the system opens
+--   an entry (reason no_show_after_review, no note, no author), so Horélia
+--   looks at a salon that would take a bad review down this way. No notice,
+--   nothing for the client nor for another salon;
+-- - no_show to completed: the review comes back as before, and the open
+--   entry of the system closes with a decision of the system.
+-- ---------------------------------------------------------------------------
+
+create or replace function private.appointments_review_effects()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_review public.reviews;
+  v_live uuid;
+begin
+  if old.status = 'completed' and new.status = 'no_show' then
+    select * into v_review from public.reviews r
+    where r.appointment_id = new.id and r.status in ('published', 'taken_down')
+    for update;
+    if v_review.id is not null then
+      update public.reviews r set status = 'cancelled_no_show' where r.id = v_review.id;
+      if v_review.status = 'published' then
+        insert into public.review_reports (establishment_id, review_id, reason)
+        values (v_review.establishment_id, v_review.id, 'no_show_after_review')
+        on conflict do nothing;
+      end if;
+    end if;
+    update public.notifications n
+    set status = 'cancelled'
+    where n.appointment_id = new.id and n.kind = 'review_invitation' and n.status = 'scheduled';
+  elsif old.status = 'no_show' and new.status = 'completed' then
+    select * into v_review from public.reviews r
+    where r.appointment_id = new.id and r.status = 'cancelled_no_show'
+    for update;
+    if v_review.id is null then
+      return null;
+    end if;
+    if v_review.taken_down_reason is not null then
+      update public.reviews r set status = 'taken_down' where r.id = v_review.id;
+    else
+      select r.id into v_live from public.reviews r
+      where r.establishment_id = v_review.establishment_id and r.author_profile_id = v_review.author_profile_id
+        and r.status = 'published' and r.id <> v_review.id;
+      if v_live is not null then
+        update public.reviews r set status = 'replaced', replaced_by_review_id = v_live where r.id = v_review.id;
+      else
+        update public.reviews r set status = 'published' where r.id = v_review.id;
+      end if;
+    end if;
+    update public.review_reports x
+    set status = 'dismissed', decided_by = null, decided_at = now(),
+      decision_reason = 'O salão desfez a falta e a avaliação voltou'
+    where x.review_id = v_review.id and x.status = 'open' and x.requested_by is null;
+  end if;
+  return null;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Grants (contracts/policies.md)
 -- ---------------------------------------------------------------------------
 
@@ -684,6 +757,7 @@ revoke execute on function private.review_report_json(uuid) from public, anon, a
 revoke execute on function private.review_json(public.reviews, text) from public, anon, authenticated, service_role;
 revoke execute on function private.require_review_member(uuid, public.membership_role[]) from public, anon, authenticated, service_role;
 revoke execute on function private.uphold_open_report(uuid, text) from public, anon, authenticated, service_role;
+revoke execute on function private.appointments_review_effects() from public, anon, authenticated, service_role;
 revoke execute on function public.list_salon_reviews(uuid, text, text, int) from public, anon, service_role;
 revoke execute on function public.save_review_reply(uuid, text) from public, anon, service_role;
 revoke execute on function public.delete_review_reply(uuid) from public, anon, service_role;

@@ -12,9 +12,12 @@ create type public.review_status as enum ('published', 'replaced', 'cancelled_no
 -- "Atendimento", "Pontualidade", "Resultado", "Ambiente", "Preço justo".
 create type public.review_highlight as enum ('service', 'punctuality', 'result', 'ambience', 'fair_price');
 
--- Why the salon asks the platform to look at a review (US-076).
+-- Why the salon asks the platform to look at a review (US-076), and the
+-- reason of the entry the system opens when the salon marks "faltou" after
+-- the review was published (no_show_after_review: decision of the owner,
+-- 02/12/2026, finding 7, option A; never chosen by a salon).
 create type public.review_report_reason as enum (
-  'offensive', 'personal_data', 'advertising', 'inappropriate_photo', 'wrong_place', 'other'
+  'offensive', 'personal_data', 'advertising', 'inappropriate_photo', 'wrong_place', 'other', 'no_show_after_review'
 );
 
 create type public.review_report_status as enum ('open', 'upheld', 'dismissed');
