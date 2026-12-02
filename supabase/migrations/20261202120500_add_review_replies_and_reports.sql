@@ -155,21 +155,32 @@ revoke all on public.review_replies, public.review_reports from anon, authentica
 -- 'professional' never carry author_profile_id.
 -- ---------------------------------------------------------------------------
 
-create function private.review_reply_json(p_review_id uuid, p_with_place boolean)
+-- The reply leaves the public view when the account of the author is
+-- deleted (decision of the owner, 02/12/2026, finding 3, option A): it may
+-- name her. The erasure clears reviews.author_profile_id in its own
+-- transaction (M8), so the reply is hidden in the same step, and a reply
+-- written or edited after it is never public. The author and every public
+-- read get no reply; the team still sees it, marked as not public.
+create function private.review_reply_json(p_review public.reviews, p_audience text)
 returns jsonb
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select case when p_with_place then jsonb_build_object(
-      'establishment_name', e.name, 'body', x.body, 'updated_at', x.updated_at, 'edited', x.updated_at > x.created_at
-    ) else jsonb_build_object(
-      'body', x.body, 'updated_at', x.updated_at, 'edited', x.updated_at > x.created_at
+  select case
+    when p_audience in ('author', 'public') then
+      case when p_review.author_profile_id is not null then jsonb_build_object(
+        'establishment_name', e.name, 'body', x.body, 'updated_at', x.updated_at, 'edited', x.updated_at > x.created_at
+      ) end
+    else jsonb_build_object(
+      'body', x.body, 'updated_at', x.updated_at, 'edited', x.updated_at > x.created_at,
+      'public', p_review.author_profile_id is not null,
+      'not_public_reason', case when p_review.author_profile_id is null then 'author_account_deleted' end
     ) end
   from public.review_replies x
   join public.establishments e on e.id = x.establishment_id
-  where x.review_id = p_review_id;
+  where x.review_id = p_review.id;
 $$;
 
 -- The request of a review the salon sees: the open one, or else the last
@@ -221,7 +232,7 @@ begin
       'replaced_by_published_at', (
         select r.published_at from public.reviews r where r.id = p_review.replaced_by_review_id
       ),
-      'reply', private.review_reply_json(p_review.id, true)
+      'reply', private.review_reply_json(p_review, 'author')
     );
   elsif p_audience = 'public' then
     return jsonb_build_object(
@@ -234,7 +245,7 @@ begin
       'highlights', to_jsonb(p_review.highlights),
       'body', p_review.body,
       'photos', private.review_photos_json(p_review.id, true),
-      'reply', private.review_reply_json(p_review.id, true)
+      'reply', private.review_reply_json(p_review, 'public')
     );
   elsif p_audience in ('salon', 'professional') then
     return jsonb_build_object(
@@ -249,7 +260,7 @@ begin
       'photos', private.review_photos_json(p_review.id, false),
       'status', p_review.status,
       'taken_down_reason', case when p_review.status = 'taken_down' then p_review.taken_down_reason end,
-      'reply', private.review_reply_json(p_review.id, false)
+      'reply', private.review_reply_json(p_review, 'salon')
     ) || case when p_audience = 'salon'
       then jsonb_build_object('report', private.review_report_json(p_review.id)) else '{}'::jsonb end;
   end if;
@@ -668,7 +679,7 @@ $$;
 revoke execute on function private.review_replies_audit() from public, anon, authenticated, service_role;
 revoke execute on function private.review_reports_audit() from public, anon, authenticated, service_role;
 revoke execute on function private.reviews_close_open_report() from public, anon, authenticated, service_role;
-revoke execute on function private.review_reply_json(uuid, boolean) from public, anon, authenticated, service_role;
+revoke execute on function private.review_reply_json(public.reviews, text) from public, anon, authenticated, service_role;
 revoke execute on function private.review_report_json(uuid) from public, anon, authenticated, service_role;
 revoke execute on function private.review_json(public.reviews, text) from public, anon, authenticated, service_role;
 revoke execute on function private.require_review_member(uuid, public.membership_role[]) from public, anon, authenticated, service_role;
