@@ -410,6 +410,13 @@ recomendada para construir: 009, 008, 010.
 
 Decisões técnicas do orquestrador na segunda leva da spec 007 (02/12/2026):
 
+- o aspecto "travado" (apagado) de chips, estrelas e botão de fechar entra no `horelia_ui`,
+  porque as pranchas aprovadas da CLI-44 mostram assim;
+- o subtítulo da preferência do convite na CLI-62 fica "Um convite para avaliar, depois de
+  cada atendimento." até a rodada de design;
+- avaliação tirada do ar pela Horélia: basta o texto no cartão do agendamento ("A sua
+  avaliação foi tirada do ar: <motivo>"); abrir a tela ao tocar fica para a rodada de design;
+
 - a tela de avaliações do Horélia Negócios fica em `/e/:id/reviews`, no padrão da agenda;
 - as barras de notas e "As clientes destacam" do Negócios vêm da mesma leitura pública do
   perfil do lugar, sem função nova no banco;
