@@ -50,6 +50,19 @@ PROOF_JOBS = {
 }
 # Jobs of main.yml that run after the whole of checks.yml.
 AFTER_CHECKS = {"android", "migrations", "functions-deploy"}
+# Jobs that end green with only a warning when the staging credentials are
+# missing: they prove the area only if this step really ran and passed.
+PROOF_STEPS = {
+    "migrations": "Push the migrations",
+    "functions-deploy": "Deploy the functions",
+}
+# A change here can alter what any area decides or checks, so it runs them all:
+# a fixed filter rechecks what it used to skip.
+EVERY_AREA = [
+    "tools/ci/*.py",
+    ".github/workflows/checks.yml",
+    ".github/workflows/main.yml",
+]
 MAX_RUNS = 30
 
 
@@ -72,6 +85,8 @@ def parse_filters(text: str) -> dict[str, list[str]]:
         if current is None or not stripped.startswith("- "):
             raise ValueError(f"unexpected filter line: {raw!r}")
         filters[current].append(stripped[2:].strip().strip("'\""))
+    for globs in filters.values():
+        globs[:0] = EVERY_AREA
     return filters
 
 
@@ -157,11 +172,26 @@ class Runs:
         return runs
 
     def jobs(self, run_id: int) -> dict[str, str]:
+        """Job name -> conclusion. A job of PROOF_STEPS whose step did not pass
+        reads as "no-op" (green, but nothing was applied)."""
         if self.fixture:
             data = json.loads(Path(self.fixture, "jobs", f"{run_id}.json").read_text())
         else:
             data = gh_json(f"repos/{self.repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100")
-        return {j["name"]: j["conclusion"] or "" for j in data["jobs"]}
+        return job_conclusions(data)
+
+
+def job_conclusions(data: dict) -> dict[str, str]:
+    jobs = {}
+    for job in data["jobs"]:
+        conclusion = job["conclusion"] or ""
+        step = PROOF_STEPS.get(job["name"])
+        if conclusion == "success" and step:
+            steps = {s["name"]: s.get("conclusion") for s in job.get("steps") or []}
+            if steps.get(step) != "success":
+                conclusion = "no-op"
+        jobs[job["name"]] = conclusion
+    return jobs
 
 
 def proven(area: str, jobs: dict[str, str], run_conclusion: str) -> bool:
@@ -186,7 +216,7 @@ def proven(area: str, jobs: dict[str, str], run_conclusion: str) -> bool:
         c in ("success", "skipped") for name, c in jobs.items() if name.startswith("checks / ")
     )
     if area == "deploy":
-        return checks_ok and jobs.get("migrations") != "failure"
+        return checks_ok and jobs.get("migrations") not in ("failure", None)
     return checks_ok
 
 
@@ -241,8 +271,8 @@ def decide() -> dict[str, bool]:
     runs = Runs(os.environ.get("REPO", ""), os.environ.get("RUN_ID", ""))
     try:
         bases = main_bases(head, runs)
-    except (RuntimeError, OSError, ValueError, KeyError) as error:
-        log(f"::warning::Could not read the runs of main.yml ({error}); everything runs.")
+    except Exception as error:  # noqa: BLE001 - any surprise means: run everything
+        log(f"::warning::Could not read the runs of main.yml ({type(error).__name__}: {error}); everything runs.")
         return {area: True for area in filters}
 
     decisions = {}
@@ -265,7 +295,11 @@ def decide() -> dict[str, bool]:
 
 
 def main() -> int:
-    decisions = decide()
+    try:
+        decisions = decide()
+    except Exception as error:  # noqa: BLE001 - never fail the job: run everything
+        log(f"::warning::The change detection failed ({type(error).__name__}: {error}); everything runs.")
+        decisions = {area: True for area in PROOF_JOBS}
     # Deploying or pushing migrations always brings the checks of the same area
     # into the same run: nothing reaches the cloud project unchecked.
     decisions["supabase"] = decisions["supabase"] or decisions["migrations"]
