@@ -19,7 +19,8 @@ mixin _$NotificationPreferences {
  ReminderLead get reminderLead;/// A time that opened for her on a waiting list.
  bool get waitlist;/// By a notification of the app.
  bool get push;/// By e-mail.
- bool get email;
+ bool get email;/// The invitation to review a visit after it (spec 007).
+ bool get reviewInvitation;
 /// Create a copy of NotificationPreferences
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +32,20 @@ $NotificationPreferencesCopyWith<NotificationPreferences> get copyWith => _$Noti
 @override
 bool operator ==(Object other) {
   final _this = this as NotificationPreferences;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPreferences&&(identical(other.reminderLead, _this.reminderLead) || other.reminderLead == _this.reminderLead)&&(identical(other.waitlist, _this.waitlist) || other.waitlist == _this.waitlist)&&(identical(other.push, _this.push) || other.push == _this.push)&&(identical(other.email, _this.email) || other.email == _this.email));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPreferences&&(identical(other.reminderLead, _this.reminderLead) || other.reminderLead == _this.reminderLead)&&(identical(other.waitlist, _this.waitlist) || other.waitlist == _this.waitlist)&&(identical(other.push, _this.push) || other.push == _this.push)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.reviewInvitation, _this.reviewInvitation) || other.reviewInvitation == _this.reviewInvitation));
 }
 
 
 @override
 int get hashCode {
   final _this = this as NotificationPreferences;
-  return Object.hash(runtimeType,_this.reminderLead,_this.waitlist,_this.push,_this.email);
+  return Object.hash(runtimeType,_this.reminderLead,_this.waitlist,_this.push,_this.email,_this.reviewInvitation);
 }
 
 @override
 String toString() {
   final _this = this as NotificationPreferences;
-  return 'NotificationPreferences(reminderLead: ${_this.reminderLead}, waitlist: ${_this.waitlist}, push: ${_this.push}, email: ${_this.email})';
+  return 'NotificationPreferences(reminderLead: ${_this.reminderLead}, waitlist: ${_this.waitlist}, push: ${_this.push}, email: ${_this.email}, reviewInvitation: ${_this.reviewInvitation})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $NotificationPreferencesCopyWith<$Res>  {
   factory $NotificationPreferencesCopyWith(NotificationPreferences value, $Res Function(NotificationPreferences) _then) = _$NotificationPreferencesCopyWithImpl;
 @useResult
 $Res call({
- ReminderLead reminderLead, bool waitlist, bool push, bool email
+ ReminderLead reminderLead, bool waitlist, bool push, bool email, bool reviewInvitation
 });
 
 
@@ -72,12 +73,13 @@ class _$NotificationPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of NotificationPreferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? reminderLead = null,Object? waitlist = null,Object? push = null,Object? email = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? reminderLead = null,Object? waitlist = null,Object? push = null,Object? email = null,Object? reviewInvitation = null,}) {
   return _then(NotificationPreferences(
 reminderLead: null == reminderLead ? _self.reminderLead : reminderLead // ignore: cast_nullable_to_non_nullable
 as ReminderLead,waitlist: null == waitlist ? _self.waitlist : waitlist // ignore: cast_nullable_to_non_nullable
 as bool,push: null == push ? _self.push : push // ignore: cast_nullable_to_non_nullable
 as bool,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as bool,reviewInvitation: null == reviewInvitation ? _self.reviewInvitation : reviewInvitation // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -163,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReminderLead reminderLead,  bool waitlist,  bool push,  bool email)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReminderLead reminderLead,  bool waitlist,  bool push,  bool email,  bool reviewInvitation)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotificationPreferences() when $default != null:
-return $default(_that.reminderLead,_that.waitlist,_that.push,_that.email);case _:
+return $default(_that.reminderLead,_that.waitlist,_that.push,_that.email,_that.reviewInvitation);case _:
   return orElse();
 
 }
@@ -184,10 +186,10 @@ return $default(_that.reminderLead,_that.waitlist,_that.push,_that.email);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReminderLead reminderLead,  bool waitlist,  bool push,  bool email)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReminderLead reminderLead,  bool waitlist,  bool push,  bool email,  bool reviewInvitation)  $default,) {final _that = this;
 switch (_that) {
 case _NotificationPreferences():
-return $default(_that.reminderLead,_that.waitlist,_that.push,_that.email);case _:
+return $default(_that.reminderLead,_that.waitlist,_that.push,_that.email,_that.reviewInvitation);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +206,10 @@ return $default(_that.reminderLead,_that.waitlist,_that.push,_that.email);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReminderLead reminderLead,  bool waitlist,  bool push,  bool email)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReminderLead reminderLead,  bool waitlist,  bool push,  bool email,  bool reviewInvitation)?  $default,) {final _that = this;
 switch (_that) {
 case _NotificationPreferences() when $default != null:
-return $default(_that.reminderLead,_that.waitlist,_that.push,_that.email);case _:
+return $default(_that.reminderLead,_that.waitlist,_that.push,_that.email,_that.reviewInvitation);case _:
   return null;
 
 }
@@ -219,7 +221,7 @@ return $default(_that.reminderLead,_that.waitlist,_that.push,_that.email);case _
 
 
 class _NotificationPreferences extends NotificationPreferences {
-  const _NotificationPreferences({this.reminderLead = ReminderLead.hours24, this.waitlist = true, this.push = true, this.email = true}): super._();
+  const _NotificationPreferences({this.reminderLead = ReminderLead.hours24, this.waitlist = true, this.push = true, this.email = true, this.reviewInvitation = true}): super._();
   
 
 /// How long before an appointment the reminder comes.
@@ -230,6 +232,8 @@ class _NotificationPreferences extends NotificationPreferences {
 @override@JsonKey() final  bool push;
 /// By e-mail.
 @override@JsonKey() final  bool email;
+/// The invitation to review a visit after it (spec 007).
+@override@JsonKey() final  bool reviewInvitation;
 
 /// Create a copy of NotificationPreferences
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +245,18 @@ _$NotificationPreferencesCopyWith<_NotificationPreferences> get copyWith => __$N
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPreferences&&(identical(other.reminderLead, reminderLead) || other.reminderLead == reminderLead)&&(identical(other.waitlist, waitlist) || other.waitlist == waitlist)&&(identical(other.push, push) || other.push == push)&&(identical(other.email, email) || other.email == email));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPreferences&&(identical(other.reminderLead, reminderLead) || other.reminderLead == reminderLead)&&(identical(other.waitlist, waitlist) || other.waitlist == waitlist)&&(identical(other.push, push) || other.push == push)&&(identical(other.email, email) || other.email == email)&&(identical(other.reviewInvitation, reviewInvitation) || other.reviewInvitation == reviewInvitation));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,reminderLead,waitlist,push,email);
+    return Object.hash(runtimeType,reminderLead,waitlist,push,email,reviewInvitation);
 }
 
 @override
 String toString() {
-    return 'NotificationPreferences(reminderLead: $reminderLead, waitlist: $waitlist, push: $push, email: $email)';
+    return 'NotificationPreferences(reminderLead: $reminderLead, waitlist: $waitlist, push: $push, email: $email, reviewInvitation: $reviewInvitation)';
 }
 
 
@@ -263,7 +267,7 @@ abstract mixin class _$NotificationPreferencesCopyWith<$Res> implements $Notific
   factory _$NotificationPreferencesCopyWith(_NotificationPreferences value, $Res Function(_NotificationPreferences) _then) = __$NotificationPreferencesCopyWithImpl;
 @override @useResult
 $Res call({
- ReminderLead reminderLead, bool waitlist, bool push, bool email
+ ReminderLead reminderLead, bool waitlist, bool push, bool email, bool reviewInvitation
 });
 
 
@@ -280,12 +284,13 @@ class __$NotificationPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of NotificationPreferences
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? reminderLead = null,Object? waitlist = null,Object? push = null,Object? email = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? reminderLead = null,Object? waitlist = null,Object? push = null,Object? email = null,Object? reviewInvitation = null,}) {
   return _then(_NotificationPreferences(
 reminderLead: null == reminderLead ? _self.reminderLead : reminderLead // ignore: cast_nullable_to_non_nullable
 as ReminderLead,waitlist: null == waitlist ? _self.waitlist : waitlist // ignore: cast_nullable_to_non_nullable
 as bool,push: null == push ? _self.push : push // ignore: cast_nullable_to_non_nullable
 as bool,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as bool,reviewInvitation: null == reviewInvitation ? _self.reviewInvitation : reviewInvitation // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

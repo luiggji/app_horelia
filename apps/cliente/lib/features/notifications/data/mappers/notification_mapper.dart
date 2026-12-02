@@ -48,7 +48,8 @@ abstract final class NotificationMapper {
   };
 
   /// The preferences she chose (`get_notification_preferences`, spec 006):
-  /// `{ "reminder_lead", "waitlist_opening", "push", "email" }`. A field
+  /// `{ "reminder_lead", "waitlist_opening", "push", "email",
+  /// "review_invitation" }`. A field
   /// that does not come takes the default of Q3.
   static NotificationPreferences toPreferences(Object? answer) {
     final json = JsonFields.object(answer, 'preferences');
@@ -59,6 +60,11 @@ abstract final class NotificationMapper {
       waitlist: JsonFields.flag(json, 'waitlist_opening', fallback: true),
       push: JsonFields.flag(json, 'push', fallback: true),
       email: JsonFields.flag(json, 'email', fallback: true),
+      reviewInvitation: JsonFields.flag(
+        json,
+        'review_invitation',
+        fallback: true,
+      ),
     );
   }
 
@@ -67,6 +73,7 @@ abstract final class NotificationMapper {
     PreferenceKey.waitlist => 'waitlist_opening',
     PreferenceKey.push => 'push',
     PreferenceKey.email => 'email',
+    PreferenceKey.reviewInvitation => 'review_invitation',
   };
 
   /// The channels on today. The list of the app is always on.

@@ -32,6 +32,9 @@ enum PreferenceKey {
 
   /// "E-mail".
   email,
+
+  /// "Como foi o atendimento": the invitation to review a visit (spec 007).
+  reviewInvitation,
 }
 
 /// What the client chose to receive and by which channel (CLI-62, spec 006,
@@ -54,6 +57,9 @@ abstract class NotificationPreferences with _$NotificationPreferences {
 
     /// By e-mail.
     @Default(true) bool email,
+
+    /// The invitation to review a visit after it (spec 007).
+    @Default(true) bool reviewInvitation,
   }) = _NotificationPreferences;
 
   const NotificationPreferences._();
@@ -63,6 +69,7 @@ abstract class NotificationPreferences with _$NotificationPreferences {
     PreferenceKey.waitlist => waitlist,
     PreferenceKey.push => push,
     PreferenceKey.email => email,
+    PreferenceKey.reviewInvitation => reviewInvitation,
   };
 
   /// These preferences with [key] set to [value].
@@ -71,5 +78,6 @@ abstract class NotificationPreferences with _$NotificationPreferences {
         PreferenceKey.waitlist => copyWith(waitlist: value),
         PreferenceKey.push => copyWith(push: value),
         PreferenceKey.email => copyWith(email: value),
+        PreferenceKey.reviewInvitation => copyWith(reviewInvitation: value),
       };
 }

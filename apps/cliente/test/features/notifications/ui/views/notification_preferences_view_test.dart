@@ -88,6 +88,11 @@ void main() {
     await show(tester, withBoth);
 
     expect(rowOf(tester, l10n.preferencesWaitlistTitle).value, isTrue);
+    expect(rowOf(tester, l10n.notificationPrefReviewInvitation).value, isTrue);
+    expect(
+      find.text(l10n.notificationPrefReviewInvitationMessage),
+      findsOneWidget,
+    );
     expect(rowOf(tester, l10n.channelPush).value, isTrue);
     expect(rowOf(tester, l10n.emailLabel).value, isTrue);
     expect(find.text(l10n.channelWhatsapp), findsNothing);
@@ -127,6 +132,7 @@ void main() {
       (l10n.preferencesWaitlistTitle, PreferenceKey.waitlist),
       (l10n.channelPush, PreferenceKey.push),
       (l10n.emailLabel, PreferenceKey.email),
+      (l10n.notificationPrefReviewInvitation, PreferenceKey.reviewInvitation),
     ]) {
       await tapText(tester, title);
       verify(() => viewModel.toggle(key, value: false)).called(1);
@@ -136,9 +142,18 @@ void main() {
   testWidgets('while a switch saves, it is locked and back does nothing', (
     tester,
   ) async {
-    await show(tester, withBoth.copyWith(saving: {PreferenceKey.email}));
+    await show(
+      tester,
+      withBoth.copyWith(
+        saving: {PreferenceKey.email, PreferenceKey.reviewInvitation},
+      ),
+    );
 
     expect(rowOf(tester, l10n.emailLabel).onChanged, isNull);
+    expect(
+      rowOf(tester, l10n.notificationPrefReviewInvitation).onChanged,
+      isNull,
+    );
     expect(rowOf(tester, l10n.channelPush).onChanged, isNotNull);
     final scope = tester.widget<PopScope>(
       find.byWidgetPredicate((widget) => widget is PopScope),

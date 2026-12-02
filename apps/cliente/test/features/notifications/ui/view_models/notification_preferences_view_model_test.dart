@@ -195,6 +195,48 @@ void main() {
     );
 
     blocTest<NotificationPreferencesViewModel, NotificationPreferencesState>(
+      '"Como foi o atendimento" saves its own key (spec 007)',
+      build: build,
+      act: (viewModel) async {
+        await viewModel.load();
+        await viewModel.toggle(PreferenceKey.reviewInvitation, value: false);
+      },
+      skip: 2,
+      expect: () => [
+        success(
+          saved.copyWith(reviewInvitation: false),
+          saving: {PreferenceKey.reviewInvitation},
+        ),
+        success(saved.copyWith(reviewInvitation: false)),
+      ],
+      verify: (_) {
+        verify(
+          () => notifications.setPreference(
+            PreferenceKey.reviewInvitation,
+            value: false,
+          ),
+        ).called(1);
+        expect(analytics.described, [
+          'push_preference_changed {key: review_invitation, value: false}',
+        ]);
+      },
+    );
+
+    blocTest<NotificationPreferencesViewModel, NotificationPreferencesState>(
+      '"Como foi o atendimento" goes back when it fails',
+      setUp: () => when(
+        () => notifications.setPreference(any(), value: any(named: 'value')),
+      ).thenAnswer((_) async => const Failure(NetworkFailure())),
+      build: build,
+      act: (viewModel) async {
+        await viewModel.load();
+        await viewModel.toggle(PreferenceKey.reviewInvitation, value: false);
+      },
+      skip: 3,
+      expect: () => [success(saved, saveFailure: const NetworkFailure())],
+    );
+
+    blocTest<NotificationPreferencesViewModel, NotificationPreferencesState>(
       'a failure goes back, with the notice (FR-034)',
       setUp: () => when(
         () => notifications.setPreference(any(), value: any(named: 'value')),

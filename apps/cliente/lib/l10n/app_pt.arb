@@ -3678,5 +3678,9 @@
   "reviewSeePast": "Ver Anteriores",
   "@reviewSeePast": {
     "description": "Spec 007, CLI-44: saída para a aba Anteriores de Agendamentos."
+  },
+  "notificationPrefReviewInvitationMessage": "Um convite para avaliar, depois de cada atendimento.",
+  "@notificationPrefReviewInvitationMessage": {
+    "description": "Spec 007, CLI-62: explicação da chave \"Como foi o atendimento\"."
   }
 }
