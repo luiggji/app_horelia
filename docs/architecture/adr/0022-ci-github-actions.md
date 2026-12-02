@@ -1,6 +1,6 @@
 # ADR-0022: CI no GitHub Actions: checagens por área, ações fixadas e minutos contados
 
-- Status: aceito (atualizado em 23/11/2026: na `main`, a comparação parte da última execução verde)
+- Status: aceito (atualizado em 23/11/2026: na `main`, a comparação parte da última execução verde; em 02/12/2026, cada área parte do último commit em que ela passou: ADR-0036)
 - Data: 16/11/2026
 
 ## Contexto
