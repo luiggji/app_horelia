@@ -37,7 +37,7 @@ em toda tabela (trigger `private.set_updated_at`), tempo em `timestamptz`.
 |---|---|---|
 | `public.review_status` | `published`, `replaced`, `cancelled_no_show`, `taken_down` | situação da avaliação |
 | `public.review_highlight` | `service`, `punctuality`, `result`, `ambience`, `fair_price` | os destaques ("Atendimento", "Pontualidade", "Resultado", "Ambiente", "Preço justo"), na ordem da CLI-44 e do `ReviewPraise` do app |
-| `public.review_report_reason` | `offensive`, `personal_data`, `advertising`, `inappropriate_photo`, `wrong_place`, `other` | motivo do pedido de análise (US-076, cenário 1) |
+| `public.review_report_reason` | `offensive`, `personal_data`, `advertising`, `inappropriate_photo`, `wrong_place`, `other`, `no_show_after_review` | motivo do pedido de análise (US-076, cenário 1); `no_show_after_review` é só da entrada que o sistema abre quando o salão marca "faltou" depois da avaliação publicada (decisão do dono, 02/12/2026), e o salão não pode escolhê-lo |
 | `public.review_report_status` | `open`, `upheld`, `dismissed` | situação do pedido |
 | `public.notification_kind` (+2) | `review_invitation`, `review_replied` | avisos novos (FR-036, FR-032) |
 
@@ -210,8 +210,12 @@ ser editável por ela (research R6).
 - Apagar a resposta apaga a linha; `review_replies_audit` grava publicar, editar e apagar no
   `audit_log` com o texto antigo e o novo (é texto do salão, não dado pessoal) e o papel
   (FR-030; US-075, cenário 3).
-- Na exclusão da conta da autora a resposta fica (FR-043). Na exclusão da conta de quem
-  escreveu, `written_by` segue apontando para o perfil anonimizado (ADR-0027).
+- Na exclusão da conta da autora a resposta sai do ar (FR-043, decisão do dono de
+  02/12/2026): a visibilidade vem de `reviews.author_profile_id`, que a exclusão zera na mesma
+  transação, então nenhuma leitura pública nem a da autora a traz, e a equipe a recebe com
+  `public: false` e `not_public_reason: "author_account_deleted"`; resposta escrita ou editada
+  depois disso também nunca é pública. Na exclusão da conta de quem escreveu, `written_by`
+  segue apontando para o perfil anonimizado (ADR-0027).
 
 ## `public.review_reports` (migration 6)
 
@@ -222,16 +226,27 @@ ser editável por ela (research R6).
 | `review_id` | `uuid` → `reviews(id)` `on delete set null` | a avaliação; nula se a autora apagou |
 | `reason` | `public.review_report_reason` not null | |
 | `note` | `text`, até 300 | obrigatório com `other` (`check`) |
-| `requested_by` | `uuid` not null → `profiles(id)` | dona ou gerência |
+| `requested_by` | `uuid` → `profiles(id)` | dona ou gerência; nulo só na entrada do sistema (`no_show_after_review`, sem nota): `check review_reports_system_pair` |
 | `status` | `public.review_report_status` not null default `open` | |
 | `decided_by` | `uuid` → `profiles(id)` | o admin |
 | `decided_at` | `timestamptz` | par com `status <> 'open'` |
 | `decision_reason` | `text`, 10 a 300 | par com `status <> 'open'` |
 | `created_at`, `updated_at` | `timestamptz` | `created_at` é o "quando pediu" |
 
-- `review_reports_one_open`: índice único parcial `(review_id) where status = 'open'`
-  (US-076, cenário 5).
-- `review_reports_audit`: pedido e decisão no `audit_log` (FR-035).
+- `review_reports_one_open`: índice único parcial `(review_id, (requested_by is null)) where
+  status = 'open'`: um pedido aberto do salão por avaliação (US-076, cenário 5) e uma entrada
+  aberta do sistema, que podem estar abertos juntos.
+- `review_reports_audit`: pedido e decisão no `audit_log` (FR-035). As linhas da entrada do
+  sistema vão sem `establishment_id` (só o admin lê), abertas e fechadas como `system` e
+  decididas pelo admin como `platform_admin`: o salão nunca vê a entrada.
+- Entrada do sistema: quando o salão marca "faltou" (`completed → no_show`) e a avaliação
+  estava `published`, o gatilho `appointments_review_effects` (recriado nesta migration 6) abre
+  uma entrada `no_show_after_review`, sem nota e sem autor; a correção para "concluído" a
+  fecha como `dismissed`, sem `decided_by`, com o motivo do sistema. Sem aviso, nada para a
+  cliente nem para outro salão. O admin só a recusa (`admin_dismiss_review_report`);
+  `uphold_open_report` a ignora.
+- Depois de uma recusa (`dismissed`) de um pedido do salão sobre uma avaliação,
+  `request_review_analysis` recusa a mesma avaliação com `report_already_decided`.
 - Quando a autora apaga a avaliação com um pedido aberto, o pedido fecha como `dismissed`
   com o motivo do sistema "A autora apagou a avaliação": gatilho `reviews_close_open_report`
   (before delete em `reviews`), criado nesta migration 6, porque `delete_my_review` nasce na
@@ -355,7 +370,7 @@ de `private.erase_account` (tudo ou nada, spec 003, FR-029):
 | Dado | O que acontece |
 |---|---|
 | `favorites` | apagados |
-| `reviews` da autora | `author_name = 'Cliente da Horélia'`, `author_profile_id = null`, `request_id = null`; situação, nota, destaques, texto e resposta do salão ficam |
+| `reviews` da autora | `author_name = 'Cliente da Horélia'`, `author_profile_id = null`, `request_id = null`; situação, nota, destaques e texto ficam; a resposta do salão fica guardada, mas sai do ar (só a equipe a vê, marcada como não pública) |
 | `review_photos` dessas avaliações | apagadas; os arquivos entram na fila com `account_deleted` e saem do armazenamento em até 24 horas (SC-008) |
 | `review_photo_authorizations` | apagadas |
 | `review_reports` sobre elas | ficam (registro do salão e da Horélia) |

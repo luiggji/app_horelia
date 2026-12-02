@@ -598,7 +598,10 @@ quando o pedido é chamado; repetir dentro e depois de 3 meses.
 
 - **FR-043**: A exclusão da conta DEVE, na mesma transação (tudo ou nada, spec 003,
   FR-029): apagar os favoritos; manter as avaliações no ar sem o nome da autora (aparecem
-  como "Cliente da Horélia"), com nota, destaques, texto e a resposta do salão; apagar as
+  como "Cliente da Horélia"), com nota, destaques e texto; tirar do ar a resposta do salão a
+  essas avaliações (decisão do dono, 02/12/2026: nenhuma leitura pública a traz, a equipe do
+  salão continua a vendo marcada como não pública, e resposta escrita ou editada depois da
+  exclusão nunca é pública); apagar as
   fotos das avaliações (spec 003, Q3a) e tirar do armazenamento os arquivos em até 24 horas;
   e apagar os pedidos de avaliação na loja guardados. O resumo (CLI-64) DEVE dizer quantas
   avaliações continuam no ar sem o nome e que as fotos delas são apagadas. A cópia dos
