@@ -107,13 +107,36 @@ void main() {
     );
     for (final path in [
       '',
+      '.',
       '../a.jpg',
       '..',
+      'https://evil.example/x.jpg',
+      '..%2Fsecret.jpg',
       '/a.jpg',
       'folder/a.jpg',
       r'..\a.jpg',
     ]) {
       expect(SupabaseReviewImages.objectUrl(storage, path), isEmpty);
+    }
+  });
+
+  test('an encoded or look-alike way out stays a literal name on the same '
+      'host', () {
+    const prefix = '$storage/object/authenticated/review-media/';
+    for (final (path, encoded) in [
+      ('%2e%2e', '%252e%252e'),
+      ('a%2Fb.jpg', 'a%252Fb.jpg'),
+      // DIVISION SLASH and ONE DOT LEADER, which look like "/" and ".".
+      ('\u2215etc.jpg', '%E2%88%95etc.jpg'),
+      ('\u2024\u2024', '%E2%80%A4%E2%80%A4'),
+    ]) {
+      final url = SupabaseReviewImages.objectUrl(storage, path);
+      expect(url, '$prefix$encoded', reason: path);
+      expect(Uri.parse(url).host, 'project.supabase.co', reason: path);
+      expect(Uri.parse(url).pathSegments, [
+        ...Uri.parse(prefix).pathSegments.where((s) => s.isNotEmpty),
+        path,
+      ], reason: path);
     }
   });
 
