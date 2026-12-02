@@ -4,9 +4,9 @@
 
 **Created**: 02/12/2026
 
-**Status**: Rascunho, para o dono aprovar. Escrita com a recomendação de cada uma das 8
-escolhas de [`checklists/escolhas-do-dono.md`](checklists/escolhas-do-dono.md), marcadas no
-texto como "(a confirmar com o dono: escolha N)".
+**Status**: Aprovada pelo dono em 02/12/2026, "como recomendado": escolhas 1A, 2A, 3B, 4A,
+5A, 6B, 7A e 8A de [`checklists/escolhas-do-dono.md`](checklists/escolhas-do-dono.md),
+citadas no texto como "(escolha N do dono)".
 
 **Input**: User description: "Spec 009: Horélia Negócios, serviços, equipe e horários pelo
 salão. Hoje tudo o que a cliente vê de um salão (serviços, preços, equipe, horários, fotos)
@@ -91,7 +91,8 @@ Levantado no repositório em 02/12/2026.
 ## Escolhas do dono
 
 As 8 escolhas, com exemplo, opções e recomendação, estão em
-[`checklists/escolhas-do-dono.md`](checklists/escolhas-do-dono.md). Em resumo, a spec segue:
+[`checklists/escolhas-do-dono.md`](checklists/escolhas-do-dono.md). O dono respondeu em
+02/12/2026, como recomendado. Em resumo, a spec segue:
 
 1. só a dona muda serviços, preços, equipe, horários, regras e identidade (escolha 1, A);
 2. preço e duração continuam iguais para qualquer profissional (escolha 2, A);
@@ -160,8 +161,7 @@ cada passo.
    motivo e não consegue reativá-lo; pode editá-lo e pedir ajuda pelo contato da Horélia.
 9. **Dado** uma pessoa de gerência e recepção ou uma profissional, **Quando** abre o
    Negócios, **Então** vê os serviços só para consulta, sem nenhum botão de mudar, e o banco
-   recusa qualquer mudança que ela tente por outro caminho (a confirmar com o dono: escolha
-   1).
+   recusa qualquer mudança que ela tente por outro caminho (escolha 1 do dono).
 
 ---
 
@@ -240,7 +240,7 @@ outro fuso.
    muda o sábado para 8h às 14h, **Então** antes de confirmar ela lê "A jornada de Ana e de
    Paula passa a terminar às 14h no sábado" e, se houver, "5 horários marcados ficam fora da
    jornada e continuam valendo"; ao confirmar, o horário do salão e as duas jornadas mudam
-   juntos (a confirmar com o dono: escolha 3).
+   juntos (escolha 3 do dono).
 3. **Dado** uma jornada que passa do horário do salão, **Quando** a dona salva a jornada,
    **Então** é recusado com "A jornada precisa caber no horário do salão: no sábado o salão
    fecha às 14h" (spec 004, FR-024).
@@ -317,7 +317,7 @@ antes segue a regra antiga.
 4. **Dado** uma regra mudada, **Quando** a dona ou o suporte consultam o histórico do salão,
    **Então** veem quem mudou, quando, o valor de antes e o de depois (spec 005, FR-002).
 5. **Dado** a gerência ou uma profissional, **Quando** abre as regras, **Então** vê os valores
-   só para consulta (a confirmar com o dono: escolha 1).
+   só para consulta (escolha 1 do dono).
 
 ---
 
@@ -345,7 +345,7 @@ da cliente depois de cada passo.
 3. **Dado** uma foto nova (capa, logo, galeria, serviço, profissional ou portfólio),
    **Quando** a dona envia sem marcar "Tenho autorização de quem aparece nesta foto",
    **Então** a foto não é publicada (spec 004, FR-035); com a declaração, aparece para a
-   cliente na próxima abertura (a confirmar com o dono: escolha 5).
+   cliente na próxima abertura (escolha 5 do dono).
 4. **Dado** um arquivo de formato não aceito, maior que o limite ou além da quantidade (12 na
    galeria, 30 no portfólio de cada profissional, 1 por serviço), **Quando** a dona envia,
    **Então** é recusado com o motivo, e o resto do que ela preencheu continua lá.
@@ -377,7 +377,7 @@ dela não permite, pelas telas e direto contra o banco; toda tentativa indevida 
    recusada e nada muda no B.
 2. **Dado** a gerência e recepção do Salão A, **Quando** tenta mudar preço, serviço, equipe,
    jornada, horário, regra ou identidade, **Então** é recusada; **Quando** lança folga para
-   qualquer profissional do A, **Então** é aceita (a confirmar com o dono: escolha 1).
+   qualquer profissional do A, **Então** é aceita (escolha 1 do dono).
 3. **Dado** uma pessoa de dois salões, **Quando** troca de salão no Negócios, **Então** cada
    tela recarrega com os dados do salão escolhido, e nada do outro fica na tela.
 4. **Dado** uma pessoa cujo vínculo foi desativado enquanto a tela estava aberta, **Quando**
@@ -388,8 +388,7 @@ dela não permite, pelas telas e direto contra o banco; toda tentativa indevida 
 6. **Dado** um salão encerrado, **Quando** qualquer pessoa abre as telas, **Então** vê tudo só
    para consulta, e o banco recusa qualquer mudança (spec 001).
 7. **Dado** um salão suspenso pela Horélia, **Quando** a dona edita, **Então** a mudança é
-   aceita e nada aparece para as clientes até a suspensão acabar (a confirmar com o dono:
-   escolha 7).
+   aceita e nada aparece para as clientes até a suspensão acabar (escolha 7 do dono).
 
 ---
 
@@ -441,7 +440,7 @@ uma ativa e tentar como gerência.
 1. **Dado** Paula desativada, **Quando** a dona escolhe "Apagar dados pessoais" e confirma,
    **Então** a foto, a apresentação, as especialidades e todas as fotos do portfólio dela são
    apagadas de vez, e os arquivos saem do armazenamento em até 24 horas (spec 004, FR-037)
-   (a confirmar com o dono: escolha 6).
+   (escolha 6 do dono).
 2. **Dado** os dados apagados, **Quando** a dona abre um horário passado com Paula, **Então**
    vê o nome de exibição dela, sem foto.
 3. **Dado** os dados apagados, **Quando** a dona tenta reativar Paula, **Então** pode, e ela
@@ -472,7 +471,7 @@ resultado e o histórico.
    **Então** tudo segue como na spec 004 (atualiza, não duplica, pausa o que saiu).
 2. **Dado** um salão com alguma mudança feita pelo Negócios depois da última importação,
    **Quando** o admin importa sem confirmar, **Então** nada é gravado, e o resultado diz que o
-   salão já edita sozinho e desde quando (a confirmar com o dono: escolha 8).
+   salão já edita sozinho e desde quando (escolha 8 do dono).
 3. **Dado** o mesmo salão, **Quando** o admin importa confirmando "substituir o que o salão
    mudou", **Então** a importação grava como na spec 004, e o histórico registra a
    substituição, quem fez e quando.
@@ -545,7 +544,7 @@ Os casos do `WORKFLOW.md` 4.5 que se aplicam a esta spec:
   números e nomes (ver FR-012, FR-020, FR-027, FR-031 e FR-036). O resumo é calculado pelo
   banco no momento, e a confirmação confere de novo (regra 17).
 - **FR-004**: Cada mudança DEVE valer para a cliente assim que é salva, sem etapa de
-  "publicar alterações" (a confirmar com o dono: escolha 4), e aparecer no app da cliente na
+  "publicar alterações" (escolha 4 do dono), e aparecer no app da cliente na
   próxima abertura da tela, no máximo 60 segundos depois (spec 004, FR-048).
 
 **Papéis** (US-096)
@@ -554,7 +553,7 @@ Os casos do `WORKFLOW.md` 4.5 que se aplicam a esta spec:
   editar, desativar, reativar e ordenar profissionais; marcar quem faz o quê; mudar o
   horário do salão, as jornadas, os fechamentos e os feriados; mudar as regras de
   agendamento; e mudar a identidade, o perfil público e as fotos do salão (spec 001, FR-014;
-  spec 004, FR-021) (a confirmar com o dono: escolha 1).
+  spec 004, FR-021) (escolha 1 do dono).
 - **FR-006**: A gerência e recepção DEVE ver tudo desta spec só para consulta e DEVE poder
   lançar e cancelar folgas e ausências de qualquer profissional do salão (spec 004, FR-021).
   O bloqueio de horário na agenda segue a spec 005.
@@ -575,7 +574,7 @@ Os casos do `WORKFLOW.md` 4.5 que se aplicam a esta spec:
   descrição, "Antes de vir", foto, intervalo de limpeza, ciclo de manutenção) e marcar, no
   mesmo formulário, quem faz o serviço.
 - **FR-011**: Preço e duração DEVEM continuar iguais para qualquer profissional que faça o
-  serviço (spec 004, Q3 e FR-009) (a confirmar com o dono: escolha 2).
+  serviço (spec 004, Q3 e FR-009) (escolha 2 do dono).
 - **FR-012**: Ao mudar preço ou duração de um serviço, de uma opção ou de um adicional com
   horários marcados à frente, a dona DEVE ver quantos são e que eles seguem com o valor de
   quando foram marcados. Ao pausar ou excluir um serviço com horários à frente, DEVE ver a
@@ -628,7 +627,7 @@ Os casos do `WORKFLOW.md` 4.5 que se aplicam a esta spec:
 - **FR-027**: Ao diminuir o horário do salão num dia em que jornadas ficariam de fora, a dona
   DEVE ver quais jornadas mudam e quantos horários marcados ficam fora da jornada; ao
   confirmar, o horário do salão e as jornadas atingidas DEVEM mudar juntos, cortadas para
-  caber, numa gravação só (a confirmar com o dono: escolha 3). Os horários marcados que
+  caber, numa gravação só (escolha 3 do dono). Os horários marcados que
   ficam fora seguem valendo e aparecem como "fora da jornada" (spec 005, FR-058).
 - **FR-028**: A dona DEVE poder lançar e remover fechamentos do salão (recesso, feriado
   municipal) e escolher abrir ou fechar em cada feriado nacional (spec 004, FR-025 e FR-026).
@@ -676,16 +675,16 @@ Os casos do `WORKFLOW.md` 4.5 que se aplicam a esta spec:
 - **FR-038**: Toda foto enviada DEVE levar a declaração "Tenho autorização de quem aparece
   nesta foto"; sem ela, não é publicada (spec 004, FR-035; ADR-0028).
 - **FR-039**: Identidade e fotos DEVEM aparecer para a cliente assim que salvas; a Horélia
-  modera depois, tirando do ar com motivo (spec 004, Q8b e FR-036) (a confirmar com o dono:
-  escolha 5). A foto tirada do ar DEVE aparecer para a dona marcada, com o motivo.
+  modera depois, tirando do ar com motivo (spec 004, Q8b e FR-036) (escolha 5 do dono). A
+  foto tirada do ar DEVE aparecer para a dona marcada, com o motivo.
 
 **Situações do salão** (US-096)
 
 - **FR-040**: Em salão em rascunho, em análise ou aprovado, as telas desta spec DEVEM aceitar
   mudanças pelas regras acima. Em salão encerrado, DEVEM ser só leitura para todos (spec 001).
 - **FR-041**: Em salão suspenso pela Horélia, a dona DEVE poder continuar editando, e nada
-  DEVE aparecer para clientes e visitantes até a suspensão acabar (spec 001, spec 005 Q6) (a
-  confirmar com o dono: escolha 7). A tela DEVE dizer que o salão está suspenso e que as
+  DEVE aparecer para clientes e visitantes até a suspensão acabar (spec 001, spec 005 Q6)
+  (escolha 7 do dono). A tela DEVE dizer que o salão está suspenso e que as
   mudanças só aparecem quando ele voltar.
 
 **Dados de quem saiu da equipe** (US-098)
@@ -693,8 +692,7 @@ Os casos do `WORKFLOW.md` 4.5 que se aplicam a esta spec:
 - **FR-042**: A dona DEVE poder apagar os dados pessoais de uma profissional **desativada**:
   foto, especialidades, apresentação e todas as fotos do portfólio, com os arquivos saindo do
   armazenamento em até 24 horas. O nome de exibição DEVE ficar só para os horários passados e
-  o histórico. Não DEVE ser possível com o registro ativo (a confirmar com o dono: escolha
-  6).
+  o histórico. Não DEVE ser possível com o registro ativo (escolha 6 do dono).
 - **FR-043**: Apagar os dados DEVE ficar no histórico do salão (quem, quando, qual registro),
   sem guardar o conteúdo apagado. A ação não pode ser desfeita, e a tela DEVE dizer isso antes
   de confirmar.
@@ -709,8 +707,7 @@ Os casos do `WORKFLOW.md` 4.5 que se aplicam a esta spec:
 - **FR-045**: A importação por planilha DEVE continuar só do admin (spec 004, FR-057 a
   FR-059). Num salão com alguma mudança feita pelo Negócios depois da última importação, uma
   importação nova DEVE ser recusada inteira, a menos que o admin confirme explicitamente que
-  substitui o que o salão mudou; a substituição fica no histórico (a confirmar com o dono:
-  escolha 8).
+  substitui o que o salão mudou; a substituição fica no histórico (escolha 8 do dono).
 - **FR-046**: O resumo da importação DEVE contar, além do que a spec 004 conta, as folgas e os
   bloqueios futuros que deixaram de valer pelas profissionais desativadas na importação
   (decisão do dono de 02/12/2026).
@@ -837,8 +834,8 @@ agenda). Esta spec acrescenta:
 
 ## O que o dono providencia fora do código
 
-1. **Respostas às 8 escolhas** de `checklists/escolhas-do-dono.md`, ou a aprovação das
-   recomendações.
+1. **Respostas às 8 escolhas** de `checklists/escolhas-do-dono.md`: respondidas em
+   02/12/2026, como recomendado.
 2. **"Pode enviar" da frente F30** (folgas e bloqueios de cadastro desativado), de que o
    FR-020 e o FR-021 dependem.
 3. **Aprovação das pranchas** das telas novas do Negócios (FR-054).
