@@ -136,12 +136,14 @@ são da frente do banco; a 2D é da frente do app e só depende da Phase 1.
 - [X] T097 Funções da spec 001 recusam conta excluída sozinhas: triggers em `organizations`, `establishments` e `invitations` (aceite); pgTAP em `091` (item 5)
 - [X] T098 `handle_new_user` recusa conta nova com o `id` de um perfil excluído; pgTAP em `091` (item 6)
 - [ ] T099 `pg_net`: tirar de `anon` e `authenticated` o acesso ao schema `net` (item 7). **Não dá por migration**: os `GRANT` são do `supabase_admin`, que o `postgres` não revoga; registrado na migration 14 e no README (manter `net` fora dos schemas expostos)
+  - Espera o dono (conferido em 02/12/2026): não há o que fazer no código. Falta o dono conferir no painel do Supabase (Data API, schemas expostos) que `net` não está na lista.
 - [X] T100 CI: segredos do Supabase só nos passos que os usam; `deno check` e `deno test` com `--frozen` (item 9)
 - [X] T101 `account-cleanup` recusa segredo com menos de 32 caracteres (`server_misconfigured`); README com `openssl rand -base64 32` (item 10)
 - [X] T102 contracts/auth-config.md: telefone (SMS) desligado e "Secure email change" ligado, porque a exclusão aceita o método `otp` (item 11)
 - [X] T103 pgTAP da conferência do código: `recovery`, `email_change`, horário em texto, `amr` fora de lista e horário no futuro não contam (item 12)
 - [X] T104 Histórico: `invitation.created` gravado antes da migration 12 com o e-mail completo é mascarado uma vez, e a função é apagada logo depois; pgTAP em `060` (item 13)
 - [ ] T105 CAPTCHA (Turnstile ou hCaptcha) na entrada, antes do beta (item 8): fica com o dono, pelo orquestrador
+  - Espera o dono (conferido em 02/12/2026): conta do Cloudflare com o Turnstile (ou hCaptcha) e a chave. Depois disso, ligar no Auth e no app é uma frente pequena.
 
 **Checkpoint 2A**: a cadeia M10 a M14 passa no banco local; nenhuma tabela nova alcançável
 pela API; a exclusão é tudo ou nada.
@@ -186,7 +188,8 @@ cada ponto que exige conta; nenhuma linha nova em `auth.users` (E1).
 
 - [x] T051 [US1] `continueAsGuest()` no `SupabaseAuthRepository` grava `horelia.entry_choice = guest` sem servidor, e reabrir abre no Início de convidada (FR-001), com teste de repositório
 - [x] T052 [P] [US1] Testes de widget de "Convidada e conta" nas telas que exigem conta (coração, confirmar agendamento, avaliar, Agendamentos, Favoritos, sino, "Entrar" no Perfil) e nas abertas por link (Meus dados, Privacidade, Excluir conta, detalhe de agendamento) mostrando o convite (FR-002), em `apps/cliente/test/app/router/` ou junto de cada tela
-- [ ] T053 [US1] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E1 em `apps/cliente/integration_test/e1_guest_test.dart` (Patrol): Entrar → convidada → Início; reabrir; convites; nenhuma conta criada
+- [x] T053 [US1] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E1 em `apps/cliente/integration_test/e1_guest_test.dart` (Patrol): Entrar → convidada → Início; reabrir; convites; nenhuma conta criada
+  - Feito: E1 verde na rodada `46962246641` do `e2e.yml`, 02/12/2026 (no `1b20212` do ramo `fix/e2e-round-3`, que entrou na `main` como `f68de3c`).
 
 ---
 
@@ -203,7 +206,8 @@ completo entra direto (E2, E7).
 - [x] T057 [US2] Links dos Termos e da Política no Entrar (`apps/cliente/lib/features/auth/ui/widgets/legal_text.dart`) com `url_launcher` no navegador do app; sem endereço, abre o "Em breve" de hoje (FR-007, R20); teste de widget
 - [x] T058 [P] [US2] Testes de widget de `sign_in_view_test.dart`, `email_sign_in_view_test.dart` e `code_view_test.dart` em `apps/cliente/test/features/auth/ui/views/`: carregando, sem conexão (e-mail e dígitos mantidos), erro, sucesso; voltar e gesto travados durante a conferência; campos e "Trocar e-mail" desligados durante a ação; "Trocar e-mail" volta com o e-mail para corrigir; código aberto por link sem e-mail volta ao Entrar; Entrar aberto com conta vai ao Início
 - [x] T059 [US2] Textos novos no `apps/cliente/lib/l10n/app_pt.arb`, num bloco só (código não enviado, Google indisponível, sessão terminada, exclusão recusada, rascunho encerrado, folha final, código vencido na folha, pedido de cópia recebido), e `melos run gen`
-- [ ] T060 [US2] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E2 e E7 em `apps/cliente/integration_test/` com o código lido da API do Mailpit (porta 54324) pelo destinatário `e2e-<aleatório>@example.test` (`e2_new_account_test.dart`, `e7_resend_code_test.dart`)
+- [x] T060 [US2] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E2 e E7 em `apps/cliente/integration_test/` com o código lido da API do Mailpit (porta 54324) pelo destinatário `e2e-<aleatório>@example.test` (`e2_new_account_test.dart`, `e7_resend_code_test.dart`)
+  - Feito: E2 e E7 verde na rodada `46962246641` do `e2e.yml`, 02/12/2026 (no `1b20212` do ramo `fix/e2e-round-3`, que entrou na `main` como `f68de3c`).
 
 ---
 
@@ -218,7 +222,8 @@ reabrir antes de concluir volta ao cadastro (E2, E3).
 - [x] T062 [US3] `SignUpViewModel` (`apps/cliente/lib/features/auth/ui/view_models/sign_up_view_model.dart`): rascunho com o nome do provedor; voltar chama `abandonSignUp()` (FR-019); depois de concluir, primeira abertura vai às permissões e ao Início, entrada no meio do caminho volta à origem sem as permissões (FR-021); evento `sign_up_completed`; `bloc_test` em todos os estados
 - [x] T063 [P] [US3] Teste de widget em `apps/cliente/test/features/auth/ui/views/sign_up_view_test.dart`: voltar, gesto e "Concluir" travados ao salvar; nome e celular mantidos na falha; sem CPF, idade nem novidades; cadastro aberto sem sessão vai ao Entrar; já completo vai ao destino
 - [x] T064 [US3] Reabrir o app com conta sem cadastro completo abre o cadastro (FR-019), pela marca do armazenamento seguro ou pela leitura do perfil, com teste do `entry_flow.dart` em `apps/cliente/test/app/router/`
-- [ ] T065 [US3] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E3 em `apps/cliente/integration_test/e3_abandon_sign_up_test.dart`: conta nova → cadastro → voltar → Entrar sem sessão; reabrir → Entrar
+- [x] T065 [US3] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E3 em `apps/cliente/integration_test/e3_abandon_sign_up_test.dart`: conta nova → cadastro → voltar → Entrar sem sessão; reabrir → Entrar
+  - Feito: E3 verde na rodada `46962246641` do `e2e.yml`, 02/12/2026 (no `1b20212` do ramo `fix/e2e-round-3`, que entrou na `main` como `f68de3c`).
 
 **Checkpoint**: primeira entrega usável no Android (US1 a US3).
 
@@ -235,6 +240,7 @@ vira convidada com um aviso.
 - [x] T067 [US5] `SessionNoticeViewModel` (novo) em `apps/cliente/lib/app/shell/` ouve `sessionEnded()` e mostra uma vez "A sua sessão terminou. Entre de novo para continuar." com o aviso do DS-06 (FR-024); `bloc_test` e teste de widget da casca
 - [x] T068 [P] [US5] Testes de widget da volta ao ponto de origem (revisão do agendamento, coração, aba Agendamentos): depois de entrar, a mesma tela recarrega com conta e voltar não mostra tela de entrada (FR-025, SC-004)
 - [ ] T069 [US5] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E4, E5 e E10 em `apps/cliente/integration_test/` (E10: a conta é excluída por SQL na pilha local e a próxima ação mostra o aviso uma vez) (`e4_saved_session_test.dart`, `e5_back_to_origin_test.dart`, `e10_session_ended_test.dart`)
+  - Aberta por causa do E5. O E4 e o E10 ficaram verde na rodada `46962246641` do `e2e.yml`, 02/12/2026 (no `1b20212` do ramo `fix/e2e-round-3`, que entrou na `main` como `f68de3c`); o E5 foi pulado de propósito (`skip: true` em `e5_back_to_origin_test.dart`, à espera da spec 007). Dá para fazer agora: a spec 007 refez os favoritos e está na `main`, então falta tirar o `skip`, acertar o roteiro se o coração mudou e rodar o `e2e.yml` (conferido em 02/12/2026).
 
 ---
 
@@ -245,7 +251,8 @@ vira convidada com um aviso.
 **Independent Test**: E6.
 
 - [x] T070 [US6] "Sair da conta" real no `ProfileViewModel` (`apps/cliente/lib/features/profile/ui/view_models/profile_view_model.dart`): `signOut()` local, limpa o aparelho pela tabela do R16 (o selo "Último acesso" fica), `Analytics.reset()`, evento `signed_out`, `SignInRoute().go`; toque duplo faz uma saída só; `bloc_test` e teste de widget, também sem internet (FR-027)
-- [ ] T071 [US6] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E6 em `apps/cliente/integration_test/e6_sign_out_test.dart`
+- [x] T071 [US6] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E6 em `apps/cliente/integration_test/e6_sign_out_test.dart`
+  - Feito: E6 verde na rodada `46962246641` do `e2e.yml`, 02/12/2026 (no `1b20212` do ramo `fix/e2e-round-3`, que entrou na `main` como `f68de3c`).
 
 ---
 
@@ -260,7 +267,8 @@ isolamento).
 - [x] T072 [US7] `deletionSummary()`, `requestDeletionCode()` (`shouldCreateUser: false`) e `deleteAccount(code)` (confere o código, chama `delete_my_account`, sai neste aparelho e limpa tudo; sai `AccountDeletion.simulated`) no `SupabaseAccountRepository`, com testes de `sole_owner`, `reauthentication_required`, código errado, `NetworkFailure` e sucesso
 - [x] T073 [US7] `DeleteAccountViewModel` e `DeleteConfirmationViewModel` (`apps/cliente/lib/features/profile/ui/view_models/`): resumo com `blockingEstablishments` mostra a recusa com os nomes sem pedir código; `draftsToClose` mostra o aviso do rascunho; estados `codeSending`, `codeSent(secondsToResend)`, `wrongCode`, `deleting`, `refused`, `failure`, `deleted`; `sole_owner` recarrega o resumo; `reauthentication_required` mostra "O código venceu. Peça outro."; `bloc_test` em todos os estados
 - [x] T074 [P] [US7] Testes de widget de `apps/cliente/lib/features/profile/ui/widgets/delete_confirmation_sheet.dart` e da tela Excluir conta: "Sim, excluir" desligado até 6 dígitos; "Manter minha conta" principal; folha travada (voltar, gesto, botões) enquanto exclui; falha mantém a folha aberta com o código e mostra "Não deu para excluir a sua conta. Nada foi apagado."; sucesso vai a `SignInRoute().go` (Entrar) sem nada da conta na pilha; convidada vê o convite
-- [ ] T075 [US7] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E8 e E9 em `apps/cliente/integration_test/` (no banco, perfil anônimo e nenhuma linha em `auth.users`; entrar de novo com o mesmo e-mail dá cadastro vazio) (`e8_delete_account_test.dart`, `e9_delete_offline_test.dart`)
+- [x] T075 [US7] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E8 e E9 em `apps/cliente/integration_test/` (no banco, perfil anônimo e nenhuma linha em `auth.users`; entrar de novo com o mesmo e-mail dá cadastro vazio) (`e8_delete_account_test.dart`, `e9_delete_offline_test.dart`)
+  - Feito: E8 e E9 verde na rodada `46962246641` do `e2e.yml`, 02/12/2026 (no `1b20212` do ramo `fix/e2e-round-3`, que entrou na `main` como `f68de3c`).
 
 ---
 
@@ -272,7 +280,8 @@ isolamento).
 
 - [x] T076 [US8] `getAccount()` e `updateAccount()` reais (nome e celular do perfil; e-mail e formas de entrar de `identities`), atualizando a memória que o Início e o Perfil leem; `AccountViewModel` com "Dados salvos" e "Não deu para salvar os seus dados. Nada mudou."; `bloc_test` e teste de widget com o que digitou mantido na falha (FR-036)
 - [x] T077 [US8] `requestDataCopy()` → `DataCopyRequest` e `PrivacyViewModel` com "Pedido recebido. A cópia chega no e-mail da sua conta em até 15 dias."; toque duplo faz um pedido só; `bloc_test` e teste de widget (FR-037)
-- [ ] T078 [US8] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E11 em `apps/cliente/integration_test/e11_data_copy_test.dart`
+- [x] T078 [US8] **Escrito em 30/11/2026; espera a primeira execução verde do `e2e.yml`.** E2E E11 em `apps/cliente/integration_test/e11_data_copy_test.dart`
+  - Feito: E11 verde na rodada `46962246641` do `e2e.yml`, 02/12/2026 (no `1b20212` do ramo `fix/e2e-round-3`, que entrou na `main` como `f68de3c`).
 
 ---
 
@@ -292,8 +301,11 @@ Negócios não carregam os plugins nativos. Onde as tarefas abaixo citam
 `apps/cliente/lib/features/auth/data/...` para o repositório, leia `packages/horelia_auth`.
 
 - [ ] T079 [US4] `apps/cliente/lib/features/auth/data/services/google_sign_in_service.dart`: inicializa com o `serverClientId` (`GOOGLE_WEB_CLIENT_ID`) e um nonce (SHA-256 com `crypto`), abre a janela e devolve o `idToken`; cancelar vira `cancelled`; sem os serviços do Google, `ConflictFailure(provider_unavailable)`; testes com o pacote falso
+  - Espera o dono (conferido em 02/12/2026): projeto no Google Cloud com os clientes web e Android (SHA-1). Hoje `signInWithGoogle()` do `horelia_auth` devolve `provider_unavailable` e o `google_sign_in` já está no `pubspec.yaml` do app. O código e os testes com o pacote falso podem ser adiantados, mas a prova só vem com o projeto, no celular.
 - [ ] T080 [US4] `signInWithGoogle()` → `SignInOutcome` no `SupabaseAuthRepository` (`signInWithIdToken(provider: google)`, nome do Google no cadastro, `last_sign_in_method = google`) e o `SignInViewModel` com "Entrar com Google não está disponível neste aparelho" e cancelar sem mensagem; botão escondido na prévia web; `bloc_test` e widget com a janela aberta travando voltar
+  - Espera o dono (conferido em 02/12/2026): projeto no Google Cloud com os clientes web e Android (SHA-1). Hoje `signInWithGoogle()` do `horelia_auth` devolve `provider_unavailable` e o `google_sign_in` já está no `pubspec.yaml` do app. O código e os testes com o pacote falso podem ser adiantados, mas a prova só vem com o projeto, no celular.
 - [ ] T081 [US4] Assinatura do APK `stg` com a chave fixa (`ANDROID_STG_KEYSTORE_BASE64` e senhas do Environment `staging`) em `apps/cliente/android/app/build.gradle.kts` e `.github/workflows/main.yml`, com volta para a de debug e aviso no log quando o segredo não existe (`ci(ci): sign the stg apk with a fixed key`)
+  - Espera o dono (conferido em 02/12/2026): gerar a chave fixa do `stg` e salvar `ANDROID_STG_KEYSTORE_BASE64` e as senhas no Environment `staging`. A mudança no Gradle e no `main.yml`, com a volta para a chave de debug quando o segredo não existe, dá para fazer agora (hoje o `build.gradle.kts` assina o `stg` com a de debug).
 
 ---
 
@@ -303,8 +315,11 @@ Negócios não carregam os plugins nativos. Onde as tarefas abaixo citam
 conta do Apple Developer Program e um jeito de compilar para o iPhone.
 
 - [ ] T082 [US4] Criar `supabase/migrations/<ts>_add_apple_credentials.sql` (M15): `private.apple_credentials` (`profile_id` PK → `profiles`, `refresh_token_ciphertext` "cifrado com AES-GCM (vetor junto), base64", `key_version smallint`); `public.save_apple_credential(p_profile_id, p_ciphertext, p_key_version)` só para `service_role` (`upsert`; `account_deleted` e `not_found`); `claim_account_cleanups` devolve o token cifrado; `finish_account_cleanup` apaga a linha com `done` no passo `apple`; `supabase/tests/database/094_apple_credentials.test.sql` e `000_foundation` ampliado
+  - Espera o dono (conferido em 02/12/2026): conta do Apple Developer Program e um jeito de compilar para o iPhone (P3). Nada da fase Apple existe ainda (sem migration, sem `supabase/functions/apple-link/`, `signInWithApple()` devolve `provider_unavailable`).
 - [ ] T083 [US4] Criar `supabase/functions/apple-link/` (`index.ts`, `handler.ts`, `handler_test.ts`; contracts/edge-functions.md): `auth.getUser(token)`, troca do código na Apple, `sub` igual ao da forma de entrar Apple (senão 403 `identity_mismatch`), token cifrado com `APPLE_TOKEN_KEY`, 204; e a revogação de verdade no passo Apple da `account-cleanup` (segredo do cliente ES256 pela Web Crypto, 200 `done`, outra `failed` com `apple_<status>`), com os testes do contrato
+  - Espera o dono (conferido em 02/12/2026): conta do Apple Developer Program e um jeito de compilar para o iPhone (P3). Nada da fase Apple existe ainda (sem migration, sem `supabase/functions/apple-link/`, `signInWithApple()` devolve `provider_unavailable`).
 - [ ] T084 [US4] `AppleSignInService`, `AppleLinkService` e `signInWithApple()` no app (nonce, nome só na memória, `apple-link` sem segurar a entrada), botão só no iPhone, `GOOGLE_IOS_CLIENT_ID` e o esquema de URL no `Info.plist`; testes de serviço, repositório e ViewModel
+  - Espera o dono (conferido em 02/12/2026): conta do Apple Developer Program e um jeito de compilar para o iPhone (P3). Nada da fase Apple existe ainda (sem migration, sem `supabase/functions/apple-link/`, `signInWithApple()` devolve `provider_unavailable`).
 
 ---
 
@@ -312,9 +327,12 @@ conta do Apple Developer Program e um jeito de compilar para o iPhone.
 
 - [X] T085 [P] Atualizar `supabase/README.md`: Vault (`account_cleanup_url` e `account_cleanup_secret` com `vault.create_secret`), segredos das functions, `npx supabase functions serve account-cleanup --env-file supabase/functions/.env.local`, a consulta salva dos pedidos de cópia abertos (P5) e o `private.account_data_export`
 - [x] T086 [P] Atualizar `docs/architecture/ARCHITECTURE.md` (4.4 sessão restaurada e aviso; 5 e 6 `profiles` sem FK para o Auth e com `deleted_at` e as tabelas do `private`; 8 `pg_net`; 12 filtro do Sentry)
-- [ ] T087 Revisão de segurança antes da `main` (`/security-review` e `anthropic-skills:supabase-security`): RLS e GRANT das tabelas novas, `security definer`, pré-requisição, segredos, nenhum dado pessoal em log
-- [ ] T088 Rodar o quickstart inteiro (seções 1 a 5) e listar no relatório o que passou, o que não rodou e por quê, e os casos da 4.5 que não se aplicam (disputa de horário; fuso de agenda)
-- [ ] T089 Pedidos ao orquestrador no relatório da frente: `CLAUDE.md` (comandos do Deno e do Patrol; regra "toda spec que cria dado do perfil acrescenta em `erase_account`, no resumo e no `account_data_export`"); `docs/ROADMAP.md` (EP-01); nota na spec 002 (Q1); `docs/product/decisions.md` (respostas de P1 a P9); confirmar com o dono o adiamento do Sentry nas functions (R24)
+- [x] T087 Revisão de segurança antes da `main` (`/security-review` e `anthropic-skills:supabase-security`): RLS e GRANT das tabelas novas, `security definer`, pré-requisição, segredos, nenhum dado pessoal em log
+  - Feito em 24/11/2026: revisão do banco e da `account-cleanup` registrada em `8711dcb` (achados T093 a T105, corrigidos antes da nuvem) e a parte do app em `ab58225` (só códigos curtos nos eventos de falha).
+- [x] T088 Rodar o quickstart inteiro (seções 1 a 5) e listar no relatório o que passou, o que não rodou e por quê, e os casos da 4.5 que não se aplicam (disputa de horário; fuso de agenda)
+  - Feito, conferido em 02/12/2026: seções 1 a 3 (pgTAP, Edge Functions, testes do app) verdes no CI da `main` (`46973827018`, no `71c0d0e`: `supabase`, `functions` e `flutter`); seção 4 na rodada `46962246641` do `e2e.yml` (todos menos o E5, que segue na T069); seção 5 nos testes de widget da 4.5 desta lista. Não se aplicam: disputa de horário e fuso de agenda (a conta não marca horário).
+- [x] T089 Pedidos ao orquestrador no relatório da frente: `CLAUDE.md` (comandos do Deno e do Patrol; regra "toda spec que cria dado do perfil acrescenta em `erase_account`, no resumo e no `account_data_export`"); `docs/ROADMAP.md` (EP-01); nota na spec 002 (Q1); `docs/product/decisions.md` (respostas de P1 a P9); confirmar com o dono o adiamento do Sentry nas functions (R24)
+  - Feito, conferido em 02/12/2026: `CLAUDE.md` tem os comandos do Deno e do Patrol (seção 5) e a regra 12 da seção 7; `docs/ROADMAP.md` tem o EP-01 com a spec 003; a nota na spec 002 é de 24/11/2026; `docs/product/decisions.md` tem os planos 003 a 005, os textos da conta e o Sentry nas funções (depois virou o ADR-0034 da spec 006).
 
 ---
 
