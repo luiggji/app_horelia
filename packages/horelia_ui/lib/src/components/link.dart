@@ -15,6 +15,7 @@ class HLink extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.danger = false,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class HLink extends StatelessWidget {
   /// Called on tap. Null disables it.
   final VoidCallback? onPressed;
 
+  /// In the error color, only for links that delete ("Apagar resposta").
+  final bool danger;
+
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
@@ -36,6 +40,8 @@ class HLink extends StatelessWidget {
       builder: (context, states) {
         final color = onPressed == null
             ? colors.muted
+            : danger
+            ? colors.error
             : states.contains(WidgetState.pressed)
             ? colors.plum
             : colors.raspberry;
