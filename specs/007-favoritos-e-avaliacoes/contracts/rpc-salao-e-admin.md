@@ -38,7 +38,7 @@ Resposta (`list_salon_reviews.json`, `list_salon_reviews.professional.json`):
       "rating": 5,
       "highlights": ["punctuality"],
       "body": "…",
-      "photos": [ { "id": "…", "small_url": "…", "url": "…", "taken_down": false } ],
+      "photos": [ { "id": "…", "path": "<uuid>.jpg", "small_path": "<uuid>.sm.jpg", "width": 1536, "height": 2048, "taken_down": false } ],
       "status": "published",
       "taken_down_reason": null,
       "reply": { "body": "…", "updated_at": "…", "edited": false, "public": true, "not_public_reason": null },
@@ -56,6 +56,10 @@ Resposta (`list_salon_reviews.json`, `list_salon_reviews.professional.json`):
   02/12/2026). `report` nunca é a entrada do sistema (`no_show_after_review`).
 - `summary.average` segue a regra das 3 avaliações; `count` e `unanswered` vêm sempre, para a
   dona entender por que a nota ainda não aparece para as clientes.
+- `path` e `small_path` são nomes no bucket privado `review-media`, não endereços: o app lê
+  o arquivo em `/storage/v1/object/authenticated/review-media/<nome>` com a chave publicável e
+  a sessão de quem entrou (nunca endereço assinado). `taken_down` marca a foto tirada do ar,
+  que o salão ainda vê como marcada.
 - Nunca traz `author_profile_id`, e-mail ou celular da autora (FR-009 vale para favoritos; aqui
   vale o mesmo cuidado do FR-023).
 
