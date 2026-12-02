@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(56);
+select plan(58);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -505,6 +505,30 @@ select is(
   (select count(*)::int from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname = 'search_public_places'),
   1, 'the search has a single signature'
+);
+
+-- Spec 007, M6: the reply and the requests are reached only by functions;
+-- the functions of the salon and of the admin are for signed-in people (the
+-- role is checked inside), and security definer with an empty search_path.
+select results_eq(
+  $$ select c.relname::text collate "C", c.relrowsecurity, (select count(*)::int from pg_catalog.pg_policy p where p.polrelid = c.oid)
+     from pg_catalog.pg_class c where c.oid in ('public.review_replies'::regclass, 'public.review_reports'::regclass) order by 1 $$,
+  $$ values ('review_replies' collate "C", true, 0), ('review_reports', true, 0) $$,
+  'review_replies and review_reports have RLS and no policy'
+);
+select is(
+  (select count(*)::int from unnest(array[
+     'public.list_salon_reviews(uuid, text, text, int)', 'public.save_review_reply(uuid, text)',
+     'public.delete_review_reply(uuid)', 'public.request_review_analysis(uuid, public.review_report_reason, text)',
+     'public.admin_list_review_reports(public.review_report_status)', 'public.admin_take_down_review(uuid, text)',
+     'public.admin_restore_review(uuid)', 'public.admin_take_down_review_photo(uuid, text)',
+     'public.admin_restore_review_photo(uuid)', 'public.admin_dismiss_review_report(uuid, text)']) as f
+   where has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')
+     and not has_function_privilege('service_role', f, 'execute')
+     and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p where p.oid = f::regprocedure)),
+  10,
+  'the 10 functions of the salon and of the admin are for authenticated only, security definer with an empty search_path'
 );
 
 select * from finish();

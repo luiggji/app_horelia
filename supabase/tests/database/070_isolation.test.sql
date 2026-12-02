@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(133);
+select plan(140);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -1022,6 +1022,51 @@ select is(
 );
 select tests.act_as_postgres();
 select is((select count(*)::int from public.reviews where id = (select review_id from rv_b)), 1, 'reviews: nothing changed in B');
+
+-- ---------------------------------------------------------------------------
+-- Spec 007, M6: review_replies and review_reports. No direct read for any
+-- API role; the functions of the salon with a review of B answer forbidden
+-- (the salon) or not_found (the review), as for an unknown id.
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+insert into public.review_replies (review_id, establishment_id, body, written_by)
+select r.review_id, r.establishment_id, 'Obrigada!', 'f0000000-0000-4000-8000-000000000005'
+from rv r where r.establishment_id = 'fa000000-0000-4000-8000-00000000000b';
+insert into public.review_reports (establishment_id, review_id, reason, requested_by)
+select r.establishment_id, r.review_id, 'offensive', 'f0000000-0000-4000-8000-000000000005'
+from rv r where r.establishment_id = 'fa000000-0000-4000-8000-00000000000b';
+select is(
+  (select count(*)::int
+   from (values ('public.review_replies'), ('public.review_reports')) as t (name)
+   cross join (values ('anon'), ('authenticated')) as r (role)
+   where not has_table_privilege(r.role, t.name, 'select, insert, update, delete')),
+  4, 'review_replies, review_reports: no API role reads or writes them directly'
+);
+-- The manager of A (the owner of A became a professional of B above).
+select tests.act_as('f0000000-0000-4000-8000-000000000002');
+select throws_ok($$ select count(*) from public.review_replies $$, '42501', null, 'review_replies: the manager of A cannot read the table');
+select throws_ok($$ select count(*) from public.review_reports $$, '42501', null, 'review_reports: nor the requests');
+select throws_ok($$ select public.list_salon_reviews('fa000000-0000-4000-8000-00000000000b') $$, '42501', null,
+  'review functions: the manager of A gets forbidden listing the reviews of B');
+select is(
+  (select count(*)::int from (values
+     (format('select public.save_review_reply(%L, %L)', (select review_id from rv_b), 'Invasão')),
+     (format('select public.delete_review_reply(%L)', (select review_id from rv_b))),
+     (format('select public.request_review_analysis(%L, %L)', (select review_id from rv_b), 'offensive'))
+   ) as c (q)
+   where tests.error_message(c.q) = 'not_found'),
+  3,
+  'review functions: the manager of A gets not_found in each of the 3 with a review of B'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select ok(
+  (select count(*) from jsonb_array_elements(public.list_salon_reviews('fa000000-0000-4000-8000-00000000000a') -> 'reviews') as r
+   where r ->> 'id' = (select review_id::text from rv_b)) = 0,
+  'review functions: the professional of both salons, reading A, never gets a review of B'
+);
+select tests.act_as_postgres();
+select is((select body from public.review_replies where review_id = (select review_id from rv_b)), 'Obrigada!',
+  'review_replies: nothing changed in B');
 
 select * from finish();
 rollback;
