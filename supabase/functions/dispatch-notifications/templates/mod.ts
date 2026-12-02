@@ -8,6 +8,7 @@ import { render as establishmentNewAppointment } from "./establishment_new_appoi
 import { render as establishmentAppointmentCancelled } from "./establishment_appointment_cancelled.ts";
 import { render as establishmentAppointmentRescheduled } from "./establishment_appointment_rescheduled.ts";
 import { render as establishmentUnclosedSummary } from "./establishment_unclosed_summary.ts";
+import { render as reviewInvitation } from "./review_invitation.ts";
 
 export type { RenderedEmail, TemplateInput };
 
@@ -20,4 +21,5 @@ export const templates: Record<string, (input: TemplateInput) => RenderedEmail> 
   establishment_appointment_cancelled: establishmentAppointmentCancelled,
   establishment_appointment_rescheduled: establishmentAppointmentRescheduled,
   establishment_unclosed_summary: establishmentUnclosedSummary,
+  review_invitation: reviewInvitation,
 };

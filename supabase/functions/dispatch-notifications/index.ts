@@ -19,6 +19,7 @@ function config(): DispatchConfig {
     dispatchSecret: Deno.env.get("NOTIFICATIONS_DISPATCH_SECRET"),
     resend: apiKey && from ? { apiKey, from } : undefined,
     negociosWebUrl: Deno.env.get("NEGOCIOS_WEB_URL") || undefined,
+    clienteAppUrl: Deno.env.get("CLIENTE_APP_URL") || undefined,
   };
 }
 

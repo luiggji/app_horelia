@@ -79,6 +79,8 @@ export interface DispatchConfig {
   resend?: { apiKey: string; from: string };
   /** NEGOCIOS_WEB_URL: the agenda of the salon on the web, for its e-mails. */
   negociosWebUrl?: string;
+  /** CLIENTE_APP_URL: the https address the client app opens by link (spec 007). */
+  clienteAppUrl?: string;
 }
 
 export interface DispatchDeps {
@@ -318,6 +320,7 @@ async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
     payload: item.payload ?? {},
     timezone: item.timezone || "America/Sao_Paulo",
     negociosWebUrl: item.audience === "establishment" ? deps.config.negociosWebUrl : undefined,
+    clienteAppUrl: item.audience === "client" ? deps.config.clienteAppUrl : undefined,
   });
 
   let response: Response;

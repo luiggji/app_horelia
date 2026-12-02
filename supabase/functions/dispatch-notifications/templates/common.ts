@@ -1,7 +1,8 @@
 // Shared pieces of the e-mail templates of the notices (spec 005, research
 // R17). Texts in pt-BR, the hour in the time zone of the salon. A template
 // reads only the fields below: never the note of the client, data of another
-// client nor the internal reason of the salon, and no link into the app.
+// client nor the internal reason of the salon, and no link into the app
+// unless the address of the client app links is configured (spec 007).
 
 /** What the database hands to a template (claim_notification_deliveries). */
 export interface TemplateInput {
@@ -9,6 +10,11 @@ export interface TemplateInput {
   timezone: string;
   /** The address of the agenda of the salon on the web (NEGOCIOS_WEB_URL). */
   negociosWebUrl?: string;
+  /**
+   * The https address the client app opens by link (CLIENTE_APP_URL), only
+   * for e-mails to a client; without it no e-mail links into the app.
+   */
+  clienteAppUrl?: string;
 }
 
 export interface RenderedEmail {
