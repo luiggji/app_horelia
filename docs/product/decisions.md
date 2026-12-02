@@ -355,6 +355,10 @@ o salão nunca vê essa entrada, a correção entra antes do envio, sem nova per
 Corrigida, reconferida ("pode enviar") e enviada para a `main` no mesmo dia, junto com o
 resto do banco da 007.
 
+**Banco da spec 007 na nuvem desde 02/12/2026** (push `f7b40ae`; o CI aplicou as oito
+migrations). Falta o dono conferir no SQL Editor os três pontos do `quickstart.md` da 007,
+seção 7.
+
 Decisões técnicas do orquestrador depois da revisão independente (02/12/2026):
 
 - a folga ou o bloqueio que já começou é cortado no momento da liberação, em vez de ser

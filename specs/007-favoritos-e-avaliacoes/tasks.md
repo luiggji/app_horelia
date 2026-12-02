@@ -123,24 +123,24 @@ banco.
 **Purpose**: o que precisa existir antes do código que depende disso. Nenhuma frente espera a
 fase 0 inteira: cada item trava só as tarefas listadas nele.
 
-- [ ] T001 **Espera o dono.** Prancha **NGW-05 Avaliações do salão** (nova, no padrão das
+- [x] T001 **Espera o dono.** Prancha **NGW-05 Avaliações do salão** (nova, no padrão das
   NGW-01 a 04), com o conteúdo da tabela [Dependências de design](plan.md#dependências-de-design):
   nota e número com "As clientes veem a nota a partir de 3 avaliações", filtros "Todas" e "Sem
   resposta", cartão, "Responder", "Editar", "Apagar", folha com contador de 500, diálogo "Pedir
   análise" com os seis motivos, pedido aberto e decisão, avaliação tirada do ar, visão da
   profissional, carregando, vazio e erro. **Trava só T099** (a tela); T095 a T098 não esperam
-- [ ] T002 **Espera o dono.** Prancha **CLI-44 ajustada**: a frase "A avaliação aparece com o
+- [x] T002 **Espera o dono.** Prancha **CLI-44 ajustada**: a frase "A avaliação aparece com o
   seu primeiro nome e a inicial do sobrenome", as fotos com progresso, "Tentar de novo" e
   "Tirar", a declaração embaixo das fotos só com foto e o motivo do botão desligado, "Você já
   avaliou" com "Apagar avaliação", os estados por link. **Trava só T076 e T079** (a tela);
   domínio, dados, ViewModel e testes com falsos não esperam
-- [ ] T003 **Espera o dono.** Prancha **CLI-24 ajustada**: "As clientes destacam" embaixo da
+- [x] T003 **Espera o dono.** Prancha **CLI-24 ajustada**: "As clientes destacam" embaixo da
   nota, a aba com 1 ou 2 avaliações (sem média, barras e destaques), o filtro sem resultado
   com "Ver todas". **Trava só T082**
-- [ ] T004 **Espera o dono.** Ajuste da **CLI-13** com a linha "Nota" e os chips "4 ou mais" e
+- [x] T004 **Espera o dono.** Ajuste da **CLI-13** com a linha "Nota" e os chips "4 ou mais" e
   "4,5 ou mais" ao lado de "Melhor avaliados" (resposta P1). **Trava só a parte de tela de
   T084**; o filtro no banco (T031) e no repositório não esperam
-- [ ] T005 **Espera o dono.** (a) **Regras de conteúdo das avaliações** (o que tira uma
+- [x] T005 **Espera o dono.** (a) **Regras de conteúdo das avaliações** (o que tira uma
   avaliação do ar), no mesmo texto das regras de foto do salão (spec 004, Q8c), para os termos
   de uso, a validar com o advogado junto com os outros pontos de LGPD; (b) **quem analisa os
   pedidos no beta** e em quanto tempo responde (sugestão da spec: o dono, em até 2 dias úteis).
@@ -158,7 +158,7 @@ fase 0 inteira: cada item trava só as tarefas listadas nele.
   (e, pela frente F, no ADR-0035, T103): **deu certo** → segue o R11; **falhou** em (a) ou
   (b) → saída do R11: a versão grande também é convertida com o `image`, no mesmo isolate.
   Apagar a branch `spike/007-image-picker` depois do relatório
-- [ ] T008 Orquestrador: ponto de partida da frente A. Se o banco da 006 já estiver na `main`,
+- [x] T008 Orquestrador: ponto de partida da frente A. Se o banco da 006 já estiver na `main`,
   a frente parte da `main`; senão, o orquestrador cria `base/007-impl` = `main` +
   `git cherry-pick origin/base/006-impl..origin/feat/006-db-push` (o banco da 006 já revisado)
   e a frente A parte dela. Nada desse ramo vai para a `main` antes do "pode enviar" do banco da
@@ -906,20 +906,20 @@ entregue.
 **Purpose**: levar as frentes para a `main` numa ordem segura, revisar a segurança antes do
 banco ir para a nuvem e provar no celular com o dono. Tarefas do orquestrador e do dono.
 
-- [ ] T110 Orquestrador: integrar primeiro T103 (o ADR, para os pacotes da frente C) e o resto
+- [x] T110 Orquestrador: integrar primeiro T103 (o ADR, para os pacotes da frente C) e o resto
   da frente F que não fala de código ainda fora da `main` (T104 a T107). As frentes B, C, D e
   E **não** entram na `main` antes do banco da 007 estar na nuvem: o app e o Negócios chamariam
   funções que ainda não existem (os favoritos de hoje quebrariam), e a `account-cleanup`
   chamaria `claim_review_media_purges` a cada 10 minutos. Até lá, elas testam contra a branch da
   frente A trazida pelo orquestrador
-- [ ] T111 **Revisão de segurança independente** (uma frente nova, só de leitura, sem ver as
+- [x] T111 **Revisão de segurança independente** (uma frente nova, só de leitura, sem ver as
   conclusões das frentes): `/security-review` e `anthropic-skills:supabase-security` sobre M1 a
   M8, as políticas do Storage, as duas functions, o envio de fotos do app e a ferramenta:
   tabelas sem política e sem GRANT; nenhuma leitura pública com o id da autora (FR-039);
   `search_path` e `revoke` em cada função; quem do salão lê e responde; o freio do bucket; a
   `service_role` só na fila; a recusa `account_deleted`; o que vai para PostHog e Sentry. Cada
   achado volta para a frente dona do arquivo e é corrigido antes de T112
-- [ ] T112 **Espera o dono, e o banco da 006 na nuvem** (006-T073 e 006-T074). O orquestrador
+- [x] T112 **Espera o dono, e o banco da 006 na nuvem** (006-T073 e 006-T074). O orquestrador
   manda ao dono o resumo da frente A e da revisão T111 e espera o "pode enviar o banco da
   007": o push da frente A na `main` aplica as migrations na nuvem, e migration aplicada não
   se edita
