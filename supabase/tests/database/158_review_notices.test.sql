@@ -174,7 +174,7 @@ select public.save_review_reply((select id from olga_review), 'Obrigada de novo!
 select tests.act_as_postgres();
 select results_eq(
   $$ select status::text, title, body, recipient_profile_id from public.notifications where kind = 'review_replied' $$,
-  $$ values ('delivered'::text, 'Resposta do salão'::text, 'O Studio Avisos respondeu à sua avaliação.'::text,
+  $$ values ('delivered'::text, 'Resposta do salão'::text, 'Studio Avisos respondeu à sua avaliação.'::text,
              '15800000-0000-4000-8000-000000000003'::uuid) $$,
   'the first reply tells the author once, at once; editing, deleting and publishing again do not tell her again'
 );
