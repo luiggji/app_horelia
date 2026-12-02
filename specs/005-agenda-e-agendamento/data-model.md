@@ -127,7 +127,10 @@ Regras:
   já começou termina agora), no fim da migration `20261202130100`
   (`private.release_stale_agenda`). A checagem de `staff_inactive` trava o cadastro
   (`for share`): um bloqueio mandado durante a desativação espera e é recusado, e uma
-  desativação mandada durante um bloqueio espera e depois o libera.
+  desativação mandada durante um bloqueio espera e depois o libera. O mesmo com o salão: o `insert`
+  de `block` ou `time_off` trava a linha do salão (`for share`); mandado durante um
+  encerramento, espera e é recusado (`establishment_closed`), e um encerramento mandado
+  durante um bloqueio espera e depois o libera.
 
 ### `clients` (ficha da cliente no salão, Q7)
 

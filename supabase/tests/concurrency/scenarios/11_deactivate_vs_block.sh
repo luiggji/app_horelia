@@ -3,14 +3,19 @@
 # active block or time off that has not ended is left on the inactive
 # record: if the deactivation holds its commit, the block waits and is then
 # refused (staff_inactive); if the block holds its commit, the deactivation
-# waits and then releases it. Then everything at once on salon B (booking,
-# block, deactivation and closing): no deadlock, and nothing ahead counts.
+# waits and then releases it. The same with a closing of the salon (R3):
+# closing first, the block waits and is refused (establishment_closed);
+# block first, the closing waits and releases it. Then everything at once on
+# salon B (booking, block, deactivation and closing): no deadlock, and
+# nothing ahead counts.
 DIR="$WORK/11"
 mkdir -p "$DIR"
 OWNER_A="$(ref owner:a)"
 OWNER_B="$(ref owner:b)"
 SALON_A="$(ref salon:a)"
 SALON_B="$(ref salon:b)"
+OWNER_C="$(ref owner:c)"
+SALON_C="$(ref salon:c)"
 
 # first <person> <statement> <out>: runs the statement in a transaction kept
 # open for 2 s after it, in the background; then waits until it holds its
@@ -72,6 +77,31 @@ wait "$FIRST_PID"
 check "block then deactivation: the block went in" "$(grep -c '^blocked ' "$DIR/3a.out" || true)" 1
 check "block then deactivation: the record is inactive" "$(active "$(rec bianca b)")" f
 check "block then deactivation: the deactivation released the block" "$(live "$(rec bianca b)")" 0
+
+# salon_live <salon>: active blocks and time off of the salon that have not ended.
+salon_live() {
+  sql -c "select count(*) from public.agenda_blocks where establishment_id = '$1' and active
+          and kind in ('block', 'time_off') and upper(period) > now()"
+}
+
+# 3b. Block first, closing second (Ana of A): the closing waits, then
+#     releases the block.
+first "$OWNER_A" "select 'blocked ' || public.block_agenda_time('$SALON_A', '$(rec ana a)', '$D7_14', '$D7_15');" "$DIR/3c.out"
+then_run "$OWNER_A" "select public.close_establishment('$SALON_A');" "$DIR/3d.out"
+wait "$FIRST_PID"
+check "block then closing: the block went in" "$(grep -c '^blocked ' "$DIR/3c.out" || true)" 1
+check "block then closing: the salon is closed" "$(sql -c "select status from public.establishments where id = '$SALON_A'")" closed
+check "block then closing: the closing released the block" "$(salon_live "$SALON_A")" 0
+
+# 3c. Closing first, block and time off second (Ana and Juliana of C): each
+#     waits and is refused.
+first "$OWNER_C" "select public.close_establishment('$SALON_C');" "$DIR/3e.out"
+then_run "$OWNER_C" "select 'blocked ' || public.block_agenda_time('$SALON_C', '$(rec ana c)', '$D7_10', '$D7_11');" "$DIR/3f.out" &
+then_run "$OWNER_C" "select 'time off ' || public.create_time_off('$(rec juliana c)', 'other', '$D7_14', '$D7_15');" "$DIR/3g.out" &
+wait
+check "closing then block: the block waits and is refused" "$(grep -c 'establishment_closed' "$DIR/3f.out" || true)" 1
+check "closing then time off: the time off waits and is refused" "$(grep -c 'establishment_closed' "$DIR/3g.out" || true)" 1
+check "closing then block: nothing ahead of the closed salon counts" "$(salon_live "$SALON_C")" 0
 
 # 4. Everything at once on B: a client books Juliana, the owner blocks her,
 #    deactivates her and closes the salon, each twice. No deadlock; at the
