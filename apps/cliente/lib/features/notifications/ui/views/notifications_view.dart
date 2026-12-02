@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
+import 'package:horelia_cliente/features/establishment/ui/place_tab.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
 import 'package:horelia_cliente/features/notifications/ui/notification_time.dart';
 import 'package:horelia_cliente/features/notifications/ui/view_models/notifications_state.dart';
@@ -268,6 +269,7 @@ class _NotificationsContentState extends State<NotificationsContent> {
         NotificationKind.waitlistOpening => HoreliaIcons.waitlist,
         NotificationKind.appointmentReminder => HoreliaIcons.notification,
         NotificationKind.reviewRequest => HoreliaIcons.review,
+        NotificationKind.reviewReplied => HoreliaIcons.chat,
         NotificationKind.careReminder => HoreliaIcons.time,
         NotificationKind.appointmentCancelledByEstablishment =>
           HoreliaIcons.calendar,
@@ -285,8 +287,9 @@ class _NotificationsContentState extends State<NotificationsContent> {
   }
 
   /// Where a notification leads. One about an appointment opens that
-  /// appointment (the one the place cancelled too), and the invitation to
-  /// rate a visit opens its review; without the appointment, the list where
+  /// appointment (the one the place cancelled too), the invitation to rate
+  /// a visit opens its review and the reply of the salon the reviews of the
+  /// place; without the appointment, the list where
   /// it is. A time that opened opens the booking already on its day ("Quero
   /// a vaga", spec 005); without the request to read, the place.
   Future<void> _open(BuildContext context, NotificationItem item) async {
@@ -310,6 +313,16 @@ class _NotificationsContentState extends State<NotificationsContent> {
           const AppointmentsRoute(past: true).go(context);
         } else {
           unawaited(ReviewRoute(id: appointmentId).push<void>(context));
+        }
+      case NotificationKind.reviewReplied:
+        // The tab is public: it opens for anyone (spec 007, avisos.md).
+        if (placeSlug != null) {
+          unawaited(
+            PlaceRoute(
+              slug: placeSlug,
+              tab: PlaceTab.reviews,
+            ).push<void>(context),
+          );
         }
       case NotificationKind.waitlistOpening when item.hasOffer:
         final offer = await context.read<NotificationsViewModel>().takeOffer(

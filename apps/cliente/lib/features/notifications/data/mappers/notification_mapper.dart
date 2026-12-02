@@ -42,7 +42,8 @@ abstract final class NotificationMapper {
     'appointment_cancelled_by_establishment' =>
       NotificationKind.appointmentCancelledByEstablishment,
     'waitlist_opening' => NotificationKind.waitlistOpening,
-    'review_request' => NotificationKind.reviewRequest,
+    'review_invitation' => NotificationKind.reviewRequest,
+    'review_replied' => NotificationKind.reviewReplied,
     'care_reminder' => NotificationKind.careReminder,
     _ => null,
   };
