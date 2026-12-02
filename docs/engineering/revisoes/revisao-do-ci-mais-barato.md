@@ -184,3 +184,77 @@ Não verificado:
 - os minutos economizados não foram recalculados;
 - jobs das execuções além das 60 mais novas não foram baixados (a reprodução dos 15
   pushes não chegou nelas).
+
+## Reconferência (head `bef8b72`, commits `0792bcf` e `bef8b72`)
+
+**Veredito: pode integrar.** Os achados 1 a 6 estão fechados, e a nova regra de prova e a
+queda para "roda tudo" não quebraram em nenhuma das tentativas. Fica uma NOTA, sem
+bloqueio.
+
+### 1. Leituras entre áreas, procuradas de novo
+
+Refiz a busca sem olhar a lista do autor: caminhos `../` e nomes de outras pastas em
+testes Dart (`apps/*/test`, `packages/*/test`, `tools/catalog_import/test`,
+`tools/quality`), nos testes Deno (`supabase/functions`) e nos scripts de
+`supabase/tests`. Apareceram só:
+
+- `supabase/tests/fixtures/rpc/**`, lidas pelos testes de contrato dos dois apps, por
+  `tools/catalog_import` e pelos testes Deno: agora estão em `flutter` e em `functions`;
+- `supabase/migrations/**`, lidas por `tools/catalog_import/test` (contract e taxonomy):
+  agora estão em `flutter`;
+- `packages/horelia_ui/assets` (fontes), lidas pelo `flutter_test_config.dart` dos apps:
+  já estavam no `flutter`.
+
+Nenhuma leitura entre áreas ficou descoberta.
+
+### 2. Achados da primeira rodada
+
+| Achado | Situação | Como confirmei |
+|---|---|---|
+| 1. Fixtures de RPC e migrations fora de `flutter` e `functions` | fechado | filtros novos; testes `test_rpc_fixtures_run_flutter_functions_and_supabase` e `test_migrations_run_flutter_too`; meus testes descartáveis agora rodam `flutter` nos dois casos; reprodução abaixo |
+| 2. Testes sem cobrir a escolha da base | fechado | de 12 para 35 testes, todos passando: descartada, não ancestral, `newer_deploy`, limite de 30, API fora, resposta malformada, filtros quebrados, manual, PR, e o "migrations leva o supabase junto" (`test_pending_migrations_force_the_supabase_checks`) |
+| 3. Erro inesperado derrubava o job | fechado | `except Exception` em `decide()` e em `main()`; minha resposta `jobs: null` agora dá saída 0 e tudo roda |
+| 4. Mudar a detecção não rodava todas as áreas | fechado | `EVERY_AREA` (`tools/ci/*.py`, `checks.yml`, `main.yml`) entra em todas as áreas antes dos `!`, então o `!**/*.md` não o anula; teste `test_detection_and_workflows_run_every_area` |
+| 5. `config.toml` não publicava as funções | fechado | `supabase/config.toml` em `functions` e `deploy`; teste `test_config_toml_redeploys_the_functions` |
+| 6. "Sem credenciais" contava como prova | fechado | `PROOF_STEPS`: `migrations` e `functions-deploy` só provam se o passo "Push the migrations" ou "Deploy the functions" deu `success`; senão contam como `no-op`. Os nomes batem com o `main.yml` e com os passos que a API devolve (conferi nas execuções reais). Testes `test_missing_credentials_are_no_proof` e `test_applied_is_proof` |
+| 7. `pubspec.yaml` da raiz fora de `android` | fechado | entrou no filtro |
+
+### 3. Tentativas de quebrar a queda segura e a regra de prova
+
+- Passo de prova ausente na resposta (lista `steps` vazia), renomeado no futuro ou
+  pulado: o job vira `no-op`, não prova nada e a área roda. Erra para o lado seguro.
+- Job verde com o passo verde, mas reexecução depois: `filter=latest` lê a última
+  tentativa.
+- `migrations` pulado com as checagens verdes continua provando, como deve: com
+  `migrations=true` e o `checks` verde, o job não tem como ser pulado. A publicação pulada
+  agora também exige que o job `migrations` exista (`not in ("failure", None)`).
+- Qualquer exceção em `decide()` ou `main()` → todas as áreas `true`. O único jeito de o
+  `changes` falhar é o autoteste quebrar, e aí a execução fica vermelha e nada vai para a
+  nuvem (está escrito no ADR).
+- `CI_RUNS_FIXTURE` e `CI_CUTOFF` só poderiam ser injetados por um passo anterior do
+  mesmo job. Num PR esse passo é código do próprio PR, que já controla o script. Na `main`
+  o código é o da `main`. Não há ganho de acesso.
+- **NOTA (continua, não bloqueia):** se o `git merge-base` falhasse (por exemplo, alguém
+  tirar o `fetch-depth: 0`), toda execução pareceria "mais nova", e uma publicação bem-sucedida
+  numa delas faria o `deploy` ser pulado. As checagens rodariam todas (sem base), então
+  não há checagem pulada, só uma publicação adiada.
+
+### 4. Reprodução dos pushes que importavam
+
+Com o script e os filtros de `bef8b72`, contra as execuções reais:
+
+- `f7b40ae` (base `c764768`, 96 arquivos): roda `flutter`, `supabase`, `migrations`,
+  `functions` e `deploy`; pula só `android` (nenhum arquivo do APK mudou). Antes o
+  `flutter` era pulado.
+- `8d506cf` (base `b688396`, 28 arquivos): o mesmo conjunto; pula só `android`. Antes o
+  `flutter` era pulado.
+
+Nos 15 pushes reproduzidos, a versão nova só acrescenta áreas em relação à primeira: o
+`flutter` em `f7b40ae`, `c764768` e `8d506cf`. Nos pushes só de documentação, continua
+rodando apenas `functions` + `deploy` (enquanto a publicação falhar).
+
+### Não verificado nesta rodada
+
+O mesmo de antes: nada rodou no GitHub Actions, o caminho de PR e de fork só foi conferido
+por leitura e os minutos não foram recalculados. Não revisei o texto do ADR e do
+`WORKFLOW.md` além do que toca os filtros.
