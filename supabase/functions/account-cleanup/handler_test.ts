@@ -10,6 +10,9 @@ import {
   type CleanupStep,
   handleCleanup,
   MIN_SECRET_LENGTH,
+  PURGE_LIMIT,
+  type PurgeRow,
+  purgeRowSchema,
 } from "./handler.ts";
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
 import { createReporter, type Reporter } from "../_shared/sentry.ts";
@@ -40,11 +43,26 @@ function row(id: string, profileId: string, overrides: Partial<CleanupRow> = {})
 
 type Route = (url: URL, init?: RequestInit) => Response;
 
+interface FinishedPurge {
+  purgeId: string;
+  ok: boolean;
+  errorCode?: string;
+}
+
 function fakeDeps(
   rows: CleanupRow[],
-  options: { config?: CleanupConfig; route?: Route; reporter?: Reporter } = {},
+  options: {
+    config?: CleanupConfig;
+    route?: Route;
+    reporter?: Reporter;
+    purges?: PurgeRow[];
+  } = {},
 ) {
   const finished: Finished[] = [];
+  const purged: FinishedPurge[] = [];
+  const purgeClaims: number[] = [];
+  // The queue of the fake database: a claimed file leaves it.
+  const purgeQueue = [...(options.purges ?? [])];
   const calls: Array<{ method: string; url: string }> = [];
   let claims = 0;
   const deps: CleanupDeps = {
@@ -61,6 +79,14 @@ function fakeDeps(
         finished.push({ deletionId, step, outcome, errorCode });
         return Promise.resolve();
       },
+      claimPurges(limit: number) {
+        purgeClaims.push(limit);
+        return Promise.resolve(purgeQueue.splice(0, limit));
+      },
+      finishPurge(purgeId, ok, errorCode) {
+        purged.push({ purgeId, ok, errorCode });
+        return Promise.resolve();
+      },
     },
     fetch: (input: string | URL | Request, init?: RequestInit) => {
       const url = new URL(input instanceof Request ? input.url : input.toString());
@@ -70,7 +96,7 @@ function fakeDeps(
     },
     reporter: options.reporter,
   };
-  return { deps, finished, calls, claims: () => claims };
+  return { deps, finished, calls, claims: () => claims, purged, purgeClaims, purgeQueue };
 }
 
 function personFound(url: URL, init?: RequestInit): Response {
@@ -383,4 +409,253 @@ Deno.test("sentry: without SENTRY_DSN nothing goes", async () => {
   });
   await handleCleanup(request(), fake.deps);
   strictEqual(sentry.raw.length, 0);
+});
+
+// ------------------------------------------- review photos (spec 007) --
+
+const STORAGE_URL = "https://project.supabase.test";
+const SERVICE_KEY = "sb_secret_" + "fake".repeat(8);
+const FILE_A = "3f0b8c1e-9d4a-4c2f-8e7b-1a2b3c4d5e6f.jpg";
+const FILE_B = "7c6d5e4f-3a2b-4c1d-9e8f-0a1b2c3d4e5f.sm.jpg";
+const PURGE_1 = "11111111-1111-4111-8111-111111111111";
+const PURGE_2 = "22222222-2222-4222-8222-222222222222";
+const PURGE_3 = "33333333-3333-4333-8333-333333333333";
+
+function purge(id: string, name: string, bucket = "review-media"): PurgeRow {
+  return { purge_id: id, bucket, name };
+}
+
+const withStorage: CleanupConfig = {
+  cleanupSecret: SECRET,
+  storage: { url: `${STORAGE_URL}/`, serviceRoleKey: SERVICE_KEY },
+};
+
+/** A fake Storage: answers per file name; records the DELETE calls with their headers. */
+function storageRoute(answer: (name: string) => Response) {
+  const deletes: Array<{ url: string; auth: string | null; apikey: string | null }> = [];
+  const fetchImpl = ((input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    const headers = new Headers(init?.headers);
+    deletes.push({ url, auth: headers.get("Authorization"), apikey: headers.get("apikey") });
+    strictEqual(init?.method, "DELETE");
+    return Promise.resolve(answer(decodeURIComponent(url.split("/").pop() ?? "")));
+  }) as typeof fetch;
+  return { fetch: fetchImpl, deletes };
+}
+
+Deno.test("photos: each queued file is deleted from its bucket with the service role", async () => {
+  const fake = fakeDeps([], {
+    config: withStorage,
+    purges: [purge(PURGE_1, FILE_A), purge(PURGE_2, FILE_B, "review-held")],
+  });
+  const storage = storageRoute(() => Response.json([{ name: "x" }]));
+  fake.deps.fetch = storage.fetch;
+  const response = await handleCleanup(request(), fake.deps);
+  strictEqual(response.status, 200);
+  deepStrictEqual(await response.json(), { processed: 0, failed: 0, purged: 2, purge_failed: 0 });
+  deepStrictEqual(storage.deletes.map((d) => d.url), [
+    `${STORAGE_URL}/storage/v1/object/review-media/${FILE_A}`,
+    `${STORAGE_URL}/storage/v1/object/review-held/${FILE_B}`,
+  ]);
+  ok(storage.deletes.every((d) => d.auth === `Bearer ${SERVICE_KEY}` && d.apikey === SERVICE_KEY));
+  deepStrictEqual(fake.purged, [
+    { purgeId: PURGE_1, ok: true, errorCode: undefined },
+    { purgeId: PURGE_2, ok: true, errorCode: undefined },
+  ]);
+  deepStrictEqual(fake.purgeClaims, [1, 1, 1], "one at a time; an empty claim ends the step");
+});
+
+Deno.test("photos: a file that no longer exists counts as deleted", async () => {
+  const fake = fakeDeps([], {
+    config: withStorage,
+    purges: [purge(PURGE_1, FILE_A), purge(PURGE_2, FILE_B)],
+  });
+  fake.deps.fetch =
+    storageRoute((name) =>
+      name === FILE_A
+        ? new Response("{}", { status: 404 })
+        : Response.json({ statusCode: "404", error: "not_found", message: "Object not found" }, {
+          status: 400,
+        })
+    ).fetch;
+  const response = await handleCleanup(request(), fake.deps);
+  deepStrictEqual(await response.json(), { processed: 0, failed: 0, purged: 2, purge_failed: 0 });
+  ok(fake.purged.every((p) => p.ok));
+});
+
+Deno.test("photos: a refusal of one file keeps its short code and the others go on", async () => {
+  const fake = fakeDeps([], {
+    config: withStorage,
+    purges: [purge(PURGE_1, FILE_A), purge(PURGE_2, FILE_B)],
+  });
+  fake.deps.fetch =
+    storageRoute((name) =>
+      name === FILE_A
+        ? Response.json({ statusCode: "400", error: "invalid" }, { status: 400 })
+        : new Response("[]", { status: 200 })
+    ).fetch;
+  const response = await handleCleanup(request(), fake.deps);
+  deepStrictEqual(await response.json(), { processed: 0, failed: 0, purged: 1, purge_failed: 1 });
+  deepStrictEqual(fake.purged, [
+    { purgeId: PURGE_1, ok: false, errorCode: "storage_400" },
+    { purgeId: PURGE_2, ok: true, errorCode: undefined },
+  ]);
+});
+
+Deno.test("photos: an error of Storage itself stops the step without claiming the rest", async () => {
+  const cases: Array<[() => Response | Promise<Response>, string]> = [
+    [() => new Response("{}", { status: 401 }), "storage_auth"],
+    [() => new Response("{}", { status: 403 }), "storage_auth"],
+    [() => new Response("{}", { status: 429 }), "storage_429"],
+    [() => new Response("{}", { status: 503 }), "storage_5xx"],
+    [() => Promise.reject(new TypeError("network")), "storage_network"],
+  ];
+  for (const [answer, code] of cases) {
+    const fake = fakeDeps([], {
+      config: withStorage,
+      purges: [purge(PURGE_1, FILE_A), purge(PURGE_2, FILE_B)],
+    });
+    fake.deps.fetch = (() => answer()) as typeof fetch;
+    const response = await handleCleanup(request(), fake.deps);
+    deepStrictEqual(await response.json(), {
+      processed: 0,
+      failed: 0,
+      purged: 0,
+      purge_failed: 1,
+      purge_stopped: code,
+    });
+    deepStrictEqual(fake.purged, [{ purgeId: PURGE_1, ok: false, errorCode: code }]);
+    strictEqual(fake.purgeQueue.length, 1, `${code}: the next file keeps its attempts`);
+  }
+});
+
+Deno.test("photos: a failed file is retried on the next call, and then deleted", async () => {
+  const fake = fakeDeps([], { config: withStorage, purges: [purge(PURGE_1, FILE_A)] });
+  fake.deps.fetch = (() => Promise.resolve(new Response("{}", { status: 500 }))) as typeof fetch;
+  await handleCleanup(request(), fake.deps);
+  // The database puts it back in the queue with its backoff.
+  fake.purgeQueue.push(purge(PURGE_1, FILE_A));
+  fake.deps.fetch = (() => Promise.resolve(new Response("[]", { status: 200 }))) as typeof fetch;
+  const response = await handleCleanup(request(), fake.deps);
+  deepStrictEqual(await response.json(), { processed: 0, failed: 0, purged: 1, purge_failed: 0 });
+  deepStrictEqual(fake.purged.map((p) => [p.ok, p.errorCode]), [
+    [false, "storage_5xx"],
+    [true, undefined],
+  ]);
+});
+
+Deno.test("photos: nothing in the queue deletes nothing", async () => {
+  const fake = fakeDeps([], { config: withStorage });
+  const response = await handleCleanup(request(), fake.deps);
+  deepStrictEqual(await response.json(), { processed: 0, failed: 0, purged: 0, purge_failed: 0 });
+  strictEqual(fake.calls.length, 0);
+  deepStrictEqual(fake.purgeClaims, [1]);
+});
+
+Deno.test("photos: without the Storage config nothing is claimed", async () => {
+  const fake = fakeDeps([], { purges: [purge(PURGE_1, FILE_A)] });
+  const response = await handleCleanup(request(), fake.deps);
+  deepStrictEqual(await response.json(), { processed: 0, failed: 0 });
+  deepStrictEqual(fake.purgeClaims, []);
+});
+
+Deno.test("photos: at most PURGE_LIMIT files per call", async () => {
+  const many = Array.from(
+    { length: PURGE_LIMIT + 5 },
+    (_, i) => purge(`00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, FILE_A),
+  );
+  const fake = fakeDeps([], { config: withStorage, purges: many });
+  fake.deps.fetch = (() => Promise.resolve(new Response("[]"))) as typeof fetch;
+  const body = await (await handleCleanup(request(), fake.deps)).json();
+  strictEqual(body.purged, PURGE_LIMIT);
+  strictEqual(fake.purgeQueue.length, 5);
+});
+
+Deno.test("photos: a row with an unknown bucket or a path that climbs fails as invalid_item", async () => {
+  const fake = fakeDeps([], {
+    config: withStorage,
+    purges: [
+      purge(PURGE_1, FILE_A, "catalog-media"),
+      purge(PURGE_2, "../catalog-media/x.jpg"),
+      purge(PURGE_3, "/abs.jpg"),
+    ],
+  });
+  const response = await handleCleanup(request(), fake.deps);
+  deepStrictEqual(await response.json(), { processed: 0, failed: 0, purged: 0, purge_failed: 3 });
+  strictEqual(fake.calls.length, 0, "Storage is never called");
+  ok(fake.purged.every((p) => !p.ok && p.errorCode === "invalid_item"));
+});
+
+Deno.test("photos: the step never holds the accounts, and the accounts never hold it", async () => {
+  const both = fakeDeps([row("d1", PROFILE_A)], {
+    config: {
+      ...withStorage,
+      posthog: { apiKey: POSTHOG_KEY, projectId: "1", apiHost: "https://posthog.test" },
+    },
+    purges: [purge(PURGE_1, FILE_A)],
+  });
+  both.deps.store.claimPurges = () => Promise.reject(new Error("db down"));
+  const response = await handleCleanup(request(), both.deps);
+  strictEqual(response.status, 200);
+  deepStrictEqual(await response.json(), { processed: 1, failed: 0, purged: 0, purge_failed: 0 });
+  strictEqual(both.finished.length, 1, "the account step was recorded");
+
+  const accountsDown = fakeDeps([], { config: withStorage, purges: [purge(PURGE_1, FILE_A)] });
+  accountsDown.deps.store.claim = () => Promise.reject(new Error("db down"));
+  accountsDown.deps.fetch = (() => Promise.resolve(new Response("[]"))) as typeof fetch;
+  const down = await handleCleanup(request(), accountsDown.deps);
+  strictEqual(down.status, 500, "the claim of the accounts still answers 500");
+  deepStrictEqual(accountsDown.purged.map((p) => p.ok), [true], "but the photos were purged");
+});
+
+Deno.test("photos: a failure to write back counts as failed and goes on", async () => {
+  const fake = fakeDeps([], {
+    config: withStorage,
+    purges: [purge(PURGE_1, FILE_A), purge(PURGE_2, FILE_B)],
+  });
+  fake.deps.fetch = (() => Promise.resolve(new Response("[]"))) as typeof fetch;
+  let n = 0;
+  fake.deps.store.finishPurge = () =>
+    ++n === 1 ? Promise.reject(new Error("db down")) : Promise.resolve();
+  const body = await (await handleCleanup(request(), fake.deps)).json();
+  deepStrictEqual(body, { processed: 0, failed: 0, purged: 1, purge_failed: 1 });
+});
+
+Deno.test("photos: no bucket, file path or key reaches the console or Sentry", async () => {
+  const sentry = fakeSentryFetch();
+  const reporter = createReporter({ dsn: DSN, environment: "staging", fetch: sentry.fetch });
+  const fake = fakeDeps([], {
+    config: withStorage,
+    reporter,
+    purges: [purge(PURGE_1, FILE_A), purge(PURGE_2, FILE_B), purge(PURGE_3, "../x.jpg")],
+  });
+  fake.deps.fetch =
+    storageRoute((name) =>
+      name === FILE_A
+        ? Response.json({ statusCode: "400", error: `bad ${FILE_A}` }, { status: 400 })
+        : new Response("[]")
+    ).fetch;
+  const { output } = await captureConsole(() => handleCleanup(request(), fake.deps));
+  const sent = sentry.raw.join("\n");
+  for (const forbidden of [FILE_A, FILE_B, "review-media", "../x.jpg", SERVICE_KEY, STORAGE_URL]) {
+    ok(!output.includes(forbidden), `the log must not contain ${forbidden}`);
+    ok(!sent.includes(forbidden), `Sentry must not get ${forbidden}`);
+  }
+  ok(output.includes(PURGE_1), "the id of the queue row identifies the file");
+  deepStrictEqual(
+    sentry.events.map((e) => e.tags),
+    [
+      { fn: "account-cleanup", step: "media", code: "storage_400", purgeId: PURGE_1 },
+      { fn: "account-cleanup", step: "media", code: "invalid_item", purgeId: PURGE_3 },
+    ],
+  );
+});
+
+Deno.test("contract: the purge row schema needs its id, bucket and name", () => {
+  const good = purge(PURGE_1, FILE_A);
+  ok(purgeRowSchema.safeParse(good).success);
+  for (const key of ["purge_id", "bucket", "name"] as const) {
+    const { [key]: _removed, ...rest } = good;
+    ok(!purgeRowSchema.safeParse(rest).success, `without ${key} it is refused`);
+  }
 });

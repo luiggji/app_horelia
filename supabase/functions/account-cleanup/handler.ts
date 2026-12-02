@@ -5,6 +5,12 @@
 // state and the retries: running twice never repeats a step already done.
 // A step that ended failed and an unexpected exception go to Sentry (spec
 // 006, FR-041), with the deletion id and never the account id.
+// Spec 007 (research R12, FR-043) adds the photo step: the review photos the
+// database queued (deleted, replaced, an account deleted, orphans) leave
+// Storage through its HTTP API with the service role. A file that is
+// already gone counts as deleted. The step runs after the accounts and
+// never holds them; no bucket or file path ever reaches the log or Sentry,
+// only the id of the queue row and a short code.
 import { z } from "zod";
 import { errorResponse, jsonResponse } from "../_shared/http.ts";
 import { logEvent } from "../_shared/log.ts";
@@ -24,7 +30,26 @@ export interface CleanupRow {
 export type CleanupStep = "analytics" | "apple";
 export type CleanupOutcome = "done" | "not_configured" | "no_token" | "failed";
 
-/** The two database functions the job uses, behind an interface for tests. */
+/** One row of public.claim_review_media_purges (spec 007, contracts/rpc-salao-e-admin.md). */
+export interface PurgeRow {
+  purge_id: string;
+  bucket: string;
+  name: string;
+}
+
+/** The buckets of the review photos: the only ones this step may touch. */
+export const PURGE_BUCKETS = ["review-media", "review-held"] as const;
+
+/** A queue row the step accepts: a known bucket and a plain file name. */
+export const purgeRowSchema = z.object({
+  purge_id: z.string().uuid(),
+  bucket: z.enum(PURGE_BUCKETS),
+  name: z.string().min(1).max(200).refine(
+    (name) => !name.startsWith("/") && name.split("/").every((p) => p !== "" && p !== ".."),
+  ),
+}).passthrough();
+
+/** The database functions the job uses, behind an interface for tests. */
 export interface CleanupStore {
   claim(limit: number): Promise<CleanupRow[]>;
   finish(
@@ -33,6 +58,18 @@ export interface CleanupStore {
     outcome: CleanupOutcome,
     errorCode?: string,
   ): Promise<void>;
+  /** public.claim_review_media_purges: claims due files and adds an attempt to each. */
+  claimPurges(limit: number): Promise<PurgeRow[]>;
+  /** public.finish_review_media_purge. */
+  finishPurge(purgeId: string, ok: boolean, errorCode?: string): Promise<void>;
+}
+
+/** The Storage API of the project, with the service role. */
+export interface StorageConfig {
+  /** SUPABASE_URL. */
+  url: string;
+  /** SUPABASE_SERVICE_ROLE_KEY. */
+  serviceRoleKey: string;
 }
 
 export interface PosthogConfig {
@@ -49,6 +86,8 @@ export interface CleanupConfig {
   cleanupSecret?: string;
   /** Present only when the three PostHog secrets are set. */
   posthog?: PosthogConfig;
+  /** Present when the project gives its URL and service role: the photo step runs. */
+  storage?: StorageConfig;
 }
 
 export interface CleanupDeps {
@@ -61,6 +100,20 @@ export interface CleanupDeps {
 
 /** A shorter shared secret is refused: the function fails closed. */
 export const MIN_SECRET_LENGTH = 32;
+
+/** Files handled per call: claimed one at a time, so a stop burns no attempt. */
+export const PURGE_LIMIT = 50;
+
+/**
+ * Codes of an error of Storage itself, not of one file: the same answer
+ * would come for every other one, so the photo step stops after it.
+ */
+export const STORAGE_WIDE_CODES: ReadonlySet<string> = new Set([
+  "storage_auth",
+  "storage_429",
+  "storage_5xx",
+  "storage_network",
+]);
 
 const bodySchema = z.object({ limit: z.number().int().min(1).max(50).optional() }).strict();
 
@@ -115,18 +168,17 @@ async function cleanup(req: Request, deps: CleanupDeps, reporter: Reporter): Pro
     return errorResponse(400, "invalid_request");
   }
 
-  let rows: CleanupRow[];
+  let rows: CleanupRow[] | undefined;
   try {
     rows = await deps.store.claim(parsed.data.limit ?? 10);
   } catch {
     logEvent("account_cleanup_claim_failed");
-    return errorResponse(500, "claim_failed");
   }
 
   let processed = 0;
   let failed = 0;
   const seen = new Set<string>();
-  for (const row of rows) {
+  for (const row of rows ?? []) {
     if (seen.has(row.deletion_id)) {
       continue;
     }
@@ -149,8 +201,160 @@ async function cleanup(req: Request, deps: CleanupDeps, reporter: Reporter): Pro
     }
   }
 
+  // After the accounts, whatever happened to them: neither step holds the other.
+  const media = await purgeMedia(deps, reporter);
+
+  if (rows === undefined) {
+    return errorResponse(500, "claim_failed");
+  }
   logEvent("account_cleanup_finished", { processed, failed });
-  return jsonResponse(200, { processed, failed });
+  return jsonResponse(200, {
+    processed,
+    failed,
+    ...(media ? { purged: media.purged, purge_failed: media.failed } : {}),
+    ...(media?.stopped ? { purge_stopped: media.stopped } : {}),
+  });
+}
+
+interface PurgeCounts {
+  purged: number;
+  failed: number;
+  stopped?: string;
+}
+
+/**
+ * The photo step (spec 007, R12). Without the Storage config nothing is
+ * claimed, so no attempt is spent. Files are claimed one at a time, up to
+ * PURGE_LIMIT, so an error of Storage itself stops the step after one
+ * attempt instead of spending one of every file in the queue. Never throws:
+ * an unexpected error goes to Sentry and ends only this step.
+ */
+async function purgeMedia(deps: CleanupDeps, reporter: Reporter): Promise<PurgeCounts | undefined> {
+  const storage = deps.config.storage;
+  if (!storage) {
+    return undefined;
+  }
+  const counts: PurgeCounts = { purged: 0, failed: 0 };
+  try {
+    for (let claimed = 0; claimed < PURGE_LIMIT; claimed++) {
+      let items: PurgeRow[];
+      try {
+        items = await deps.store.claimPurges(1);
+      } catch {
+        logEvent("account_cleanup_media_claim_failed");
+        break;
+      }
+      if (items.length === 0) {
+        break;
+      }
+      for (const item of items) {
+        const code = await purgeOne(item, storage, deps, reporter);
+        if (code === undefined) {
+          counts.purged++;
+        } else {
+          counts.failed++;
+          if (STORAGE_WIDE_CODES.has(code)) {
+            counts.stopped = code;
+          }
+        }
+      }
+      if (counts.stopped) {
+        logEvent("account_cleanup_media_stopped", { code: counts.stopped });
+        break;
+      }
+    }
+  } catch (error) {
+    reporter.reportException(error, { fn: FN, step: "media" });
+    logEvent("account_cleanup_media_unexpected");
+  }
+  logEvent("account_cleanup_media_finished", { purged: counts.purged, failed: counts.failed });
+  return counts;
+}
+
+/** Deletes one file and writes back the outcome. Undefined when it is gone; else the code. */
+async function purgeOne(
+  item: PurgeRow,
+  storage: StorageConfig,
+  deps: CleanupDeps,
+  reporter: Reporter,
+): Promise<string | undefined> {
+  const purgeId = typeof item.purge_id === "string" ? item.purge_id : "";
+  const parsed = purgeRowSchema.safeParse(item);
+  const code = parsed.success
+    ? await deleteObject(parsed.data.bucket, parsed.data.name, storage, deps)
+    : "invalid_item";
+  try {
+    await deps.store.finishPurge(purgeId, code === undefined, code);
+  } catch {
+    logEvent("account_cleanup_media_finish_failed", { purgeId });
+    if (code !== undefined) {
+      reporter.reportFailure({ fn: FN, step: "media", code, purgeId });
+    }
+    return code ?? "finish_failed";
+  }
+  if (code !== undefined) {
+    logEvent("account_cleanup_media_failed", { purgeId, code });
+    reporter.reportFailure({ fn: FN, step: "media", code, purgeId });
+  }
+  return code;
+}
+
+/**
+ * DELETE /storage/v1/object/<bucket>/<name> with the service role. Undefined
+ * when the file is gone, now or before: Storage answers 404, or 400 with a
+ * body whose statusCode is "404" (older versions). The body is read only for
+ * that and never logged.
+ */
+async function deleteObject(
+  bucket: string,
+  name: string,
+  storage: StorageConfig,
+  deps: CleanupDeps,
+): Promise<string | undefined> {
+  const path = name.split("/").map(encodeURIComponent).join("/");
+  const url = `${storage.url.replace(/\/+$/, "")}/storage/v1/object/${
+    encodeURIComponent(bucket)
+  }/${path}`;
+  let response: Response;
+  try {
+    response = await deps.fetch(url, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${storage.serviceRoleKey}`,
+        apikey: storage.serviceRoleKey,
+      },
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    return "storage_network";
+  }
+  if (response.ok || response.status === 404) {
+    await response.body?.cancel();
+    return undefined;
+  }
+  if (response.status === 400) {
+    let body: { statusCode?: unknown; error?: unknown } = {};
+    try {
+      body = await response.json();
+    } catch {
+      body = {};
+    }
+    if (String(body.statusCode) === "404" || body.error === "not_found") {
+      return undefined;
+    }
+    return "storage_400";
+  }
+  await response.body?.cancel();
+  if (response.status === 401 || response.status === 403) {
+    return "storage_auth";
+  }
+  if (response.status === 429) {
+    return "storage_429";
+  }
+  if (response.status >= 500) {
+    return "storage_5xx";
+  }
+  return `storage_${response.status}`;
 }
 
 /** Writes the outcome of a step. True when the step ended well. */
