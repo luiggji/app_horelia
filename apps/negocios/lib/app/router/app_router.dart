@@ -9,6 +9,7 @@ import 'package:horelia_negocios/features/access/ui/views/sign_in_view.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
+import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
 
 part 'app_router.g.dart';
 
@@ -172,5 +173,23 @@ class AppointmentRoute extends GoRouteData with $AppointmentRoute {
           establishmentId: establishmentId,
           openAppointmentId: appointmentId,
         ),
+      );
+}
+
+/// NGW-05, the reviews of the salon. Opened alone by a link it still has
+/// its ways out: the salon switcher and "Agenda" (rule 15).
+@TypedGoRoute<ReviewsRoute>(path: ReviewsRoute.path)
+class ReviewsRoute extends GoRouteData with $ReviewsRoute {
+  const ReviewsRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/reviews';
+
+  final String establishmentId;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage(
+        key: ValueKey('reviews-$establishmentId'),
+        child: SalonReviewsView(establishmentId: establishmentId),
       );
 }
