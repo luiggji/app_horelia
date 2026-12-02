@@ -200,3 +200,23 @@ Contratos completos em `specs/006-push-e-preferencias/contracts/` (`rpc-push.md`
   functions (ADR-0034), `SENTRY_DSN` e `SENTRY_ENVIRONMENT`
   (`docs/engineering/chaves-e-segredos.md`, "Spec 006").
 - O teto de 80 por dia continua só do e-mail; o push não tem teto.
+
+## Nota da spec 007 (favoritos e avaliações, 01/12/2026)
+
+A spec 007 soma dois tipos à fila deste contrato, sem mudar quando a fila entrega (silêncio,
+tarefa do minuto, limpeza de 90 dias). Contrato completo em
+`specs/007-favoritos-e-avaliacoes/contracts/avisos.md`.
+
+- **`review_invitation`** ("Como foi?"): nasce quando o atendimento passa a concluído (o
+  salão marca, o fechamento automático, a volta de "faltou"), duas horas depois do fim ou na
+  hora, se já passou, ajustado ao silêncio; um por atendimento
+  (`dedupe_key = 'review_invitation:<agendamento>'`). É cancelado quando ela avalia, quando
+  o salão corrige para "faltou" e quando o prazo de 30 dias acaba. Vai para a lista, para o
+  e-mail (molde novo `review_invitation.ts`) e para o push, com a chave nova
+  `review_invitation` ("Como foi o atendimento").
+- **`review_replied`** ("Resposta do salão"): na hora, na primeira resposta do salão a uma
+  avaliação (`dedupe_key = 'review_replied:<avaliação>'`); só na lista do app, pela função
+  nova `private.in_app_only_kinds()`.
+- `private.deliver_notification` e `claim_notification_deliveries` conferem o convite antes
+  de entregar e antes de mandar (já avaliado, falta ou fora do prazo: `cancelled` na entrega
+  e `skipped` com `stale` no envio).

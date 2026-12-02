@@ -134,7 +134,7 @@ Specs de banco que todo o resto usa:
 | EP-05 Agendar | serviço → profissional → data → horário; multi-serviço; política; confirmação | P0 |
 | EP-06 Meus agendamentos | próximos e anteriores, remarcar, cancelar, confirmar presença, lista de espera | P0 |
 | EP-07 Notificações | push, central, lembretes, preferências, horário de silêncio. **Spec 006 (primeira fatia):** push no Android (lembrete, cancelamento pelo salão e vaga da lista de espera) e preferências de verdade na CLI-62; o silêncio continua fixo, das 21h às 8h no fuso do salão (Q6). Push no iPhone e WhatsApp ficam para as próximas fatias | P0 |
-| EP-08 Favoritos e avaliações | favoritar, avaliar com fotos | P0 |
+| EP-08 Favoritos e avaliações | favoritar, avaliar com fotos. **Spec 007:** favoritos de lugares (profissional fica para depois), avaliação de atendimento concluído em até 30 dias com nota, destaques, texto e até 3 fotos, uma no ar por salão, nota pública a partir de 3 avaliações e na busca, convite "Como foi?", resposta da dona e da gerência no Horélia Negócios, pedido de análise decidido pelo admin e o quadro de avaliação da loja no Android (ADR-0035) | P0 |
 | EP-09 Sinal e pagamento | fora do MVP (ADR-0010); volta para a fila se as faltas ficarem altas no beta | depois do MVP |
 | EP-10 Perfil e privacidade | dados, consentimentos, perfil de beleza (P1) | P0 |
 
@@ -143,8 +143,9 @@ uma, está em `docs/research/appbarber/06-rea-para-horelia.md`):
 
 1. Notificações, primeira fatia (EP-07): push no Android e preferências de verdade, logo
    depois da agenda e antes do beta. Push no iPhone quando houver a conta da Apple.
+   (spec 006)
 2. Favoritos e avaliações (EP-08): avaliação só de quem concluiu o atendimento, com
-   destaques, fotos e resposta do salão.
+   destaques, fotos e resposta do salão. (spec 007)
 3. Perfil e privacidade (EP-10): chave de análise de uso e a preferência de atendimento
    mais silencioso.
 4. Durante o beta (P1): "Para quem é" e agendar em dupla, fotos de referência e "Estou

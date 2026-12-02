@@ -885,7 +885,7 @@ relatório (T109).
 - [x] T108 Em `.github/workflows/main.yml`, no passo "Write config/stg.json": somar
   `STORE_REVIEW_ENABLED: true` ao `stg`; ações fixadas pelo hash (ADR-0022)
   (`ci(ci): turn on the store review in the stg build`)
-- [ ] T109 Texto pronto para o orquestrador aplicar nos arquivos dele (no relatório da frente):
+- [x] T109 Texto pronto para o orquestrador aplicar nos arquivos dele (no relatório da frente):
   `CLAUDE.md` (seção 2, estado; seção 5, os comandos novos da ferramenta de catálogo e os
   cenários E40 a E44; seção 3, `image_picker` e `in_app_review` pelo ADR-0035);
   `docs/product/decisions.md` 6.5 (P1 a P3 do plano, na opção A); `docs/ROADMAP.md` (EP-08);

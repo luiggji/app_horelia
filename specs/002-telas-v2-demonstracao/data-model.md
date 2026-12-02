@@ -17,8 +17,8 @@ tempo em UTC com o fuso do salão (`EstablishmentTimeZone`).
 | `ServiceChoice` | `service`, `optionId?`, `addOnIds` | o serviço como a cliente escolheu: preço e duração somados; `code` vai no endereço do agendamento |
 | `Professional` | `id`, `placeId`, `name`, `role`, `fullRole?`, `photoRef?` (sem foto, entram as iniciais), `bio`, `serviceIds`, `portfolio` (lista de `PortfolioItem`), `nextFreeSlot?` | CLI-22, CLI-23 |
 | `PortfolioItem` | `id`, `imageRef`, `largeImageRef?`, `title`, `tag?`, `description?`, `serviceId?` | "Agendar este serviço" |
-| `Review` | `id`, `authorName` (nome e inicial), `rating` (1 a 5), `text`, `serviceName`, `category`, `photos`, `createdAt`, `reply?` | só a nota do salão (sem estrela por profissional, `CLAUDE.md` seção 8) |
-| `PlaceReviews` | `average?`, `total`, `starCounts` (5 a 1 estrela), `reviews` | CLI-24: resumo e lista |
+| `Review` | `id`, `authorName` (nome e inicial), `rating` (1 a 5), `text`, `serviceName`, `category`, `photos`, `createdAt`, `reply?` | só a nota do salão (sem estrela por profissional, `CLAUDE.md` seção 8). **Nota (spec 007, 01/12/2026):** com as avaliações de verdade, vira `PublicReview` em `reviews/domain`: `authorInitials`, `serviceNames` (lista), `highlights` (`ReviewHighlight`, que troca o `ReviewPraise` com a mesma ordem e os mesmos valores), `photos` e `reply` (`ReviewReply`: texto, nome do salão, editada); sai `category`, porque o filtro vem do servidor (`specs/007-favoritos-e-avaliacoes/contracts/app.md`) |
+| `PlaceReviews` | `average?`, `total`, `starCounts` (5 a 1 estrela), `reviews` | CLI-24: resumo e lista. **Nota (spec 007, 01/12/2026):** vira `PlaceReviewsPage`, com `summary` (`RatingSummary?`, nulo abaixo de 3 avaliações no ar), `filters`, `reviews`, `nextCursor` e `totalLive`, lida por página |
 | `SearchFilters` | `nicheIds`, `maxDistanceKm?`, `minRating?`, `openNow`, `availableToday`, `sort` (mais perto, melhor avaliados…) | CLI-13 |
 | `SearchSuggestion` | `text`, `kind` (serviço, lugar, recente) | CLI-14 |
 

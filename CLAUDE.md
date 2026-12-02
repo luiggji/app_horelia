@@ -45,7 +45,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 
 ## 2. Estado atual
 
-- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; spec 003 (conta e acesso de verdade: código por e-mail, cadastro, Meus dados, cópia dos dados e exclusão) com o banco na nuvem e o app na `main` desde 26/11/2026, faltando o Google (espera o projeto no Google Cloud) e a Apple; spec 004 (catálogo e equipe) com o banco, a ferramenta de importação e o app na `main` desde 26/11/2026 (falta o mapa de verdade, que espera as chaves do Google Maps); spec 005 (agenda e agendamento) com o banco na nuvem e os dois apps na `main` desde 27/11/2026: agenda da cliente e Horélia Negócios na web, ainda sem validação no aparelho; spec 006 (push no Android e preferências; spec, plano e tarefas aprovados em 01/12/2026) com o banco na nuvem desde 02/12/2026 e as funções e a primeira rodada do app na `main`: os pacotes do Firebase e a ligação do envio esperam a prova no celular do dono (ADR-0033), o canal push fica desligado até lá, as funções ainda não foram publicadas (o token do CI não tem a permissão) e o Sentry das functions espera o DSN (ADR-0034); spec 007 (favoritos e avaliações) com spec, plano e tarefas aprovados em 01/12/2026 e as pranchas esperando a aprovação do dono. O estado detalhado, as pendências e as próximas frentes estão em `docs/engineering/ORQUESTRADOR.md`. A abertura oficial já está no app: splash animada desde o primeiro quadro e a tela de entrar escolhida (foto no alto, nome "Horélia" na folha branca), sem as três telas de boas-vindas.
+- **Fase:** spec 002 entregue (as 60 telas V2 do app da cliente navegáveis com dados de demonstração, fluxos A a F, com as regras de fluxo 13 a 17); spec 001 (tenancy) aplicada no projeto da nuvem em 23/11/2026; spec 003 (conta e acesso de verdade: código por e-mail, cadastro, Meus dados, cópia dos dados e exclusão) com o banco na nuvem e o app na `main` desde 26/11/2026, faltando o Google (espera o projeto no Google Cloud) e a Apple; spec 004 (catálogo e equipe) com o banco, a ferramenta de importação e o app na `main` desde 26/11/2026 (falta o mapa de verdade, que espera as chaves do Google Maps); spec 005 (agenda e agendamento) com o banco na nuvem e os dois apps na `main` desde 27/11/2026: agenda da cliente e Horélia Negócios na web, ainda sem validação no aparelho; spec 006 (push no Android e preferências; spec, plano e tarefas aprovados em 01/12/2026) com o banco na nuvem desde 02/12/2026 e as funções e a primeira rodada do app na `main`: os pacotes do Firebase e a ligação do envio esperam a prova no celular do dono (ADR-0033), o canal push fica desligado até lá, as funções ainda não foram publicadas (o token do CI não tem a permissão) e o Sentry das functions espera o DSN (ADR-0034); spec 007 (favoritos e avaliações; spec, plano e tarefas aprovados em 01/12/2026) com o banco na nuvem desde <data> e as funções, os dois apps e a ferramenta de catálogo na `main`: favoritos de verdade, avaliação de atendimento concluído com nota, destaques, texto e até 3 fotos, a nota do lugar a partir de 3 avaliações (também na busca), o convite "Como foi?", a resposta do salão no Horélia Negócios, o pedido de análise decidido pelo admin na ferramenta e o quadro da loja só no build `stg` (ADR-0035); falta a prova no celular do dono (fotos, convite e o quadro no teste interno do Google Play). O estado detalhado, as pendências e as próximas frentes estão em `docs/engineering/ORQUESTRADOR.md`. A abertura oficial já está no app: splash animada desde o primeiro quadro e a tela de entrar escolhida (foto no alto, nome "Horélia" na folha branca), sem as três telas de boas-vindas.
 - **Design:** todas as telas do app da cliente estão na V2, com design system (DS-00 a DS-06) e cópia no Figma. As telas do salão na web (NGW-01 a 04) foram aprovadas em 26/11/2026. Fases e próximas specs em `docs/ROADMAP.md`.
 - **Repositório:** `github.com/luiggji/app_horelia` (monorepo).
 - **Time:** um desenvolvedor (o dono) + Claude Code.
@@ -73,6 +73,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 | Erros | Sentry no app e, a partir da spec 006, nas Edge Functions (`@sentry/deno`, lista branca de campos, projeto próprio; ADR-0034) | decidido |
 | Analytics e flags | PostHog | decidido |
 | Mapas | Google Maps + Places; distância com PostGIS | decidido |
+| Fotos das avaliações e quadro da loja | `image_picker` (galeria e câmera, reduz no aparelho) e `image` (versão de 800 px) no app da cliente; `in_app_review` só no Android, ligado por `STORE_REVIEW_ENABLED` (spec 007, ADR-0035) | decidido |
 | Busca | Postgres FTS (`unaccent`, `pg_trgm`) + PostGIS | decidido |
 | Login | Supabase Auth: Google, Apple (só no iPhone) e código por e-mail; sem SMS (ADR-0011) | decidido |
 | E-mail | Resend (plano gratuito no início; envia também o código de login; templates depois) | decidido |
@@ -83,7 +84,7 @@ Mais o painel da plataforma (admin Horélia) e a página pública do estabelecim
 | CI | GitHub Actions | decidido |
 | Builds de loja | Codemagic **ou** GitHub macOS runners + Fastlane | aberto |
 
-Dependência nova só entra com justificativa registrada em ADR (`docs/architecture/adr/`).
+Dependência nova só entra com justificativa registrada em ADR (`docs/architecture/adr/`), numa versão exata publicada há pelo menos 14 dias (ADR-0034, ADR-0035).
 
 Custo: começamos nos planos gratuitos (Supabase Free, Resend Free). Quando subir de plano
 está em `docs/architecture/ARCHITECTURE.md`, seção 13.
@@ -115,7 +116,7 @@ horelia/
 │   ├── engineering/           # WORKFLOW.md (git, CI/CD, QA)
 │   ├── research/              # engenharia reversa e benchmarks
 │   └── references/            # logo, mockups, paleta (arquivos do dono)
-├── tools/                     # create_feature.sh, hooks/, quality/ (limite de cobertura e permissões do manifesto Android), design/ e catalog_import/ (importação do catálogo pelo admin)
+├── tools/                     # create_feature.sh, hooks/, quality/ (limite de cobertura e permissões do manifesto Android), design/ e catalog_import/ (importação do catálogo e decisões sobre avaliações, pelo admin)
 ├── pubspec.yaml               # raiz do workspace: lista de pacotes e scripts do Melos
 ├── analysis_options.yaml      # very_good_analysis para todo o workspace (ADR-0015)
 ├── .fvmrc                     # versão do Flutter (3.47.9)
@@ -187,7 +188,7 @@ Testes de ponta a ponta (Patrol; precisam de Docker, emulador Android e `patrol_
 ```bash
 dart run tools/e2e/bridge.dart       # servidor auxiliar do E2E: SQL e Mailpit só da pilha local
 cd apps/cliente && patrol test --flavor dev --dart-define-from-file=config/e2e.json --target integration_test/e1_guest_test.dart
-bash tools/e2e/run.sh                # todos os cenários, como o CI (inclui o push e as preferências, E30 a E33, da spec 006)
+bash tools/e2e/run.sh                # todos os cenários, como o CI (inclui o push e as preferências, E30 a E33, da spec 006, e os favoritos e as avaliações, E40 a E44, da spec 007)
 ```
 
 Checagem das permissões do Android (spec 006, ADR-0033; o `main.yml` roda depois do build `stg`):
@@ -204,13 +205,17 @@ npx supabase db reset && supabase/tests/fixtures/generate.sh   # refaz as respos
 supabase/tests/concurrency/run.sh                              # 10 sessões no mesmo horário: exatamente um vencedor
 ```
 
-Importação do catálogo (admin, spec 004; dentro de `tools/catalog_import`, passo a passo no README):
+Importação do catálogo e moderação das avaliações (admin, specs 004 e 007; dentro de `tools/catalog_import`, passo a passo no README):
 
 ```bash
 fvm dart run bin/catalog.dart template              # planilha modelo
 fvm dart run bin/catalog.dart check --sheet <xlsx> --photos <pasta>
 fvm dart run bin/catalog.dart import --env <local|stg> --sheet <xlsx> --photos <pasta> --submit
 fvm dart run bin/catalog.dart reconcile --env <env>  # limpeza diária de fotos soltas (FR-037)
+fvm dart run bin/catalog.dart reviews --env <env>    # pedidos de análise abertos (spec 007, US-076)
+fvm dart run bin/catalog.dart takedown --env <env> (--review <id> | --review-photo <id>) --reason "<texto>"
+fvm dart run bin/catalog.dart restore --env <env> (--review <id> | --review-photo <id>)
+fvm dart run bin/catalog.dart dismiss --env <env> --report <id> --reason "<texto>"
 ```
 
 A ferramenta entra com código por e-mail e a chave publicável; nunca usa chave secreta.

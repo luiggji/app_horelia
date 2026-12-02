@@ -177,3 +177,15 @@ A guarda de 90 dias dos avisos e dos envios (spec 005) já cobre os envios de pu
 | saída pendente | `shared_preferences` (`push.pending_token_delete`) | quando o app consegue apagar o código no Firebase |
 
 Nenhum desses é segredo: o código do aparelho fica com o Firebase, no próprio celular.
+
+## Nota da spec 007 (favoritos e avaliações, 01/12/2026)
+
+- `profile_notification_preferences` ganha a coluna `review_invitation` (`boolean`, padrão
+  `true`; "Como foi o atendimento" na CLI-62), depois das três desta spec e com as mesmas
+  regras; `set_notification_preference` aceita a chave nova.
+- `private.push_kinds()` passa a devolver também `review_invitation`, e "o tipo ligado"
+  desse aviso é a chave `review_invitation`. Os dados curtos do push levam
+  `expires_at = review_deadline`.
+- A checagem do manifesto final (`tools/quality/check_android_permissions.sh`) aceita
+  também `CAMERA`, para as fotos das avaliações (ADR-0035); continua recusando alarme exato
+  e o id de anúncio, e a leitura de fotos do aparelho continua fora da lista.

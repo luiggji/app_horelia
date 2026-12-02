@@ -274,6 +274,10 @@ MVP, os planos só diferem em profissionais e WhatsApp.
     nunca muda a ordem (arquitetura 10, NEG-12);
   - d) **"Melhor avaliados" sem avaliações:** ordena como "Mais perto" até a spec de
     avaliações.
+  - **Nota (spec 007, 01/12/2026):** a nota entra na relevância (c) como terceiro termo,
+    `0,5 × texto + 0,3 × proximidade + 0,2 × nota`, com 0,5 para lugar sem nota pública; e
+    "Melhor avaliados" (d) passa a ordenar pela média, depois pelo número de avaliações e
+    pela distância, com os sem nota no fim (research R7 da spec 007).
 - **Custo:** recomendado: zero além do previsto. Escolher a cidade na mão (lista das
   cidades com salões): cerca de 1 dia, mais uma tela.
 
@@ -892,7 +896,10 @@ de quem atende em casa.
   faixa de preço e "Menor preço" (Q10b), "Atende a domicílio" (a marca "vai até a cliente",
   Q7), "Acessível para cadeira de rodas" (a comodidade "acessível"), "Aberto agora"
   (FR-028), "Mais perto", "Relevância" e "Melhor avaliados" (Q10d). "Horário hoje",
-  "Quando" e o próximo horário livre são da spec 005.
+  "Quando" e o próximo horário livre são da spec 005. **Nota (spec 007, 01/12/2026):** "Melhor avaliados"
+  ordena pela nota de verdade, e os filtros ganham a linha "Nota", com "4 ou mais" e "4,5 ou
+  mais" (`p_min_rating`; lugar sem nota não passa), pela resposta P1 do dono ao plano da
+  spec 007.
 - **FR-045**: Sem a localização da cliente, a busca DEVE seguir a Q10a. O título da lista
   DEVE mostrar a cidade de referência: a da cliente, quando o app sabe onde ela está, ou a
   do lançamento.

@@ -77,7 +77,7 @@ Parâmetros, todos com padrão:
 | `p_wheelchair_accessible` | `boolean` | `false` | a comodidade `accessible` |
 | `p_open_now` | `boolean` | `false` | aberto agora, com a hora do servidor (FR-028) |
 | `p_when` | `text` | `'any'` | `any`, `today` ou `tomorrow`; nesta spec é aceito e ignorado (o app não o manda, pergunta P2); a spec 005 passa a usá-lo trocando o corpo da função |
-| `p_sort` | `text` | `'relevance'` | `relevance`, `nearest` (exige localização), `best_rated` (como `nearest` até a spec de avaliações, Q10d), `lowest_price` |
+| `p_sort` | `text` | `'relevance'` | `relevance`, `nearest` (exige localização), `best_rated` (como `nearest` até a spec de avaliações, Q10d; a partir da spec 007, pela nota), `lowest_price` |
 | `p_area_latitude`, `p_area_longitude`, `p_area_radius_m` | | nulo | "Buscar nesta área" do mapa: o centro e o raio da área visível, até 50 km |
 | `p_place_ids` | `uuid[]` | nulo | só estes lugares (os favoritos de demonstração, pergunta P3) |
 | `p_limit`, `p_offset` | `int` | 20, 0 | até 50 por página |
@@ -113,6 +113,10 @@ Regras:
   medida da cliente ou, sem localização, do centro da cidade padrão. Empate: o mais perto,
   depois o nome. Disponibilidade (spec 005) e nota (avaliações) entram como novos termos
   da soma quando existirem. **Plano pago nunca entra** (arquitetura, seção 10; NEG-12).
+  **Nota (spec 007, 01/12/2026):** a relevância passa a `0,5 × texto + 0,3 × proximidade + 0,2 × nota`,
+  com a nota normalizada `(média − 1) / 4` e 0,5 para lugar sem nota pública; a busca ganha
+  `p_min_rating numeric` (4,0 ou 4,5) e a assinatura muda com padrão, sem quebrar o app
+  antigo (`specs/007-favoritos-e-avaliacoes/research.md`, R7).
 - **Cidade do título** (FR-045): a cidade ativa de `cities` mais perto da cliente; sem
   localização, a padrão.
 - **Erros**: `location_required` (`nearest`, ou distância, sem localização) e
