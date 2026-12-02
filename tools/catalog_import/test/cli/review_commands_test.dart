@@ -96,6 +96,37 @@ void main() {
       ]);
     });
 
+    test('text from the database reaches the terminal without controls '
+        '(finding 2.1)', () async {
+      final report =
+          copyOf((adminFixture('admin_list_review_reports')! as List).first)
+            ..['note'] = 'Recado\x1b[2J com\nquebra'
+            ..['decided_at'] = '2026-12-02T09:30:00Z'
+            ..['decision_reason'] = 'Motivo \u009b31mforjado';
+      (report['establishment'] as Map)['name'] = 'Salão\x1b]8;;https://x\x07';
+      (report['review'] as Map)['body'] =
+          '\x1b[1A\x1b[2KÓtima, voltarei \u202eotsog\u202c';
+      gateway.functions['admin_list_review_reports'] = (_) => [report];
+      expect(await runner.run(['reviews', '--env', 'local']), 0);
+      final shown = everything().join('\n');
+      expect(shown, isNot(matches(RegExp('[\x00-\x08\x0b-\x1f\x7f-\x9f]'))));
+      expect(shown, isNot(contains('\u202e')));
+      expect(shown, contains('Salão]8;;https://x ('));
+      expect(shown, contains('  recado do salão: "Recado[2J com\nquebra"'));
+      expect(shown, contains('  texto: "[1A[2KÓtima, voltarei otsog"'));
+      expect(shown, contains(': "Motivo 31mforjado"'));
+    });
+
+    test(
+      'a refusal message of the database is shown without controls',
+      () async {
+        gateway.functions['admin_list_review_reports'] = (_) =>
+            const RemoteError('falhou\x1b[2J', sqlState: 'XX000');
+        expect(await runner.run(['reviews', '--env', 'local']), 1);
+        expect(terminal.warnings.single, isNot(contains('\x1b')));
+      },
+    );
+
     test('no request says so', () async {
       gateway.functions['admin_list_review_reports'] = (_) => <Object?>[];
       expect(await runner.run(['reviews', '--env', 'local']), 0);

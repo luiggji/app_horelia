@@ -20,9 +20,10 @@ class CatalogCommandRunner extends CommandRunner<int> {
   /// The commands, talking through [terminal] and opening sessions with
   /// [connect].
   CatalogCommandRunner({
-    this.terminal = const StdTerminal(),
+    Terminal terminal = const StdTerminal(),
     this.connect = connectAsAdmin,
-  }) : super(
+  }) : terminal = PrintableTerminal(terminal),
+       super(
          'catalog',
          'Importa o catálogo de um salão a partir da planilha da dona '
              '(spec 004, US-025) e decide os pedidos de análise de avaliações '
@@ -43,7 +44,8 @@ class CatalogCommandRunner extends CommandRunner<int> {
     addCommand(_NicheImagesCommand(this));
   }
 
-  /// Where the tool talks.
+  /// Where the tool talks: every line, of every command, goes through
+  /// [printable] first.
   final Terminal terminal;
 
   /// How it signs in as the admin.
