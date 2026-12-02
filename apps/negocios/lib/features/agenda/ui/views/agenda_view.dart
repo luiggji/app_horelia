@@ -63,6 +63,9 @@ class AgendaPage extends StatelessWidget {
     child: _AgendaScreen(
       establishmentId: establishmentId,
       openAppointmentId: openAppointmentId,
+      date: date,
+      view: view,
+      staffMemberId: staffMemberId,
     ),
   );
 }
@@ -71,10 +74,19 @@ class _AgendaScreen extends StatefulWidget {
   const _AgendaScreen({
     required this.establishmentId,
     required this.openAppointmentId,
+    required this.date,
+    required this.view,
+    required this.staffMemberId,
   });
 
   final String establishmentId;
   final String? openAppointmentId;
+
+  /// What the link asked for: the agenda keeps one page per salon, so a new
+  /// link to the same salon arrives here instead of a new page.
+  final SalonDate? date;
+  final AgendaView view;
+  final String? staffMemberId;
 
   @override
   State<_AgendaScreen> createState() => _AgendaScreenState();
@@ -94,6 +106,27 @@ class _AgendaScreenState extends State<_AgendaScreen>
     if (id != null) {
       _panel = AppointmentPanelRequest(id);
       _openedFromLink = true;
+    }
+  }
+
+  @override
+  void didUpdateWidget(_AgendaScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A new link to the open agenda (the address bar, a notice, a test)
+    // shows the day, the view and the professional it names (rule 15).
+    // Closing a detail opened by its link goes to its own day already.
+    final linkChanged =
+        widget.date != oldWidget.date ||
+        widget.view != oldWidget.view ||
+        widget.staffMemberId != oldWidget.staffMemberId;
+    if (linkChanged && oldWidget.openAppointmentId == null) {
+      unawaited(
+        context.read<AgendaViewModel>().open(
+          date: widget.date,
+          view: widget.view,
+          staffMemberId: widget.staffMemberId,
+        ),
+      );
     }
   }
 
