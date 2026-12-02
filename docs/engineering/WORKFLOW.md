@@ -373,7 +373,12 @@ GitHub guarda só a pendente mais nova) ou um job que falhou é conferido e apli
 seguinte, e a falha de um job não faz as outras áreas rodarem de novo. Sem base nas
 últimas 30 execuções, a área roda. Markdown fora de `supabase/functions` não faz rodar
 Flutter, Supabase nem APK, e testes não fazem rodar o APK; um push só de documentação
-roda só `commits`, `changes` e gitleaks. Os filtros ficam no `FILTERS` do `checks.yml`.
+roda só `commits`, `changes` e gitleaks. Os filtros ficam no `FILTERS` do `checks.yml`; teste
+que lê arquivo de outra área (as respostas de exemplo de RPC e as migrations, lidas pelos
+testes de contrato) põe o caminho no filtro da sua área. Mudança em `tools/ci/*.py`,
+`checks.yml` ou `main.yml` roda todas as áreas. Qualquer erro na decisão faz tudo rodar.
+`migrations` e `functions-deploy` sem as credenciais do `staging` ficam verdes com aviso,
+mas não contam como feitos: rodam de novo no push seguinte.
 Um job pulado aparece como "skipped", e isso não é falha. As ações de terceiros são
 fixadas pelo hash do commit.
 

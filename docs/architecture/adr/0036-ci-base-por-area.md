@@ -29,18 +29,33 @@ desde esse commit.
 
 | Área | Job que prova a área | Filtro (resumo) |
 |---|---|---|
-| `flutter` | `checks / flutter` | `apps/`, `packages/`, `pubspec.*`, `.fvmrc`, `tools/quality/`, `tools/catalog_import/`, `checks.yml`; menos `*.md` |
-| `supabase` | `checks / supabase` | `supabase/`, `package*.json`, `checks.yml`; menos `*.md` |
-| `functions` | `checks / functions` | `supabase/functions/`, `checks.yml`, `main.yml` |
-| `android` | `android` | `apps/cliente/`, `packages/`, `pubspec.lock`, `.fvmrc`, a checagem do manifesto, `main.yml`; menos testes e `*.md` |
-| `migrations` | `migrations` | `supabase/migrations/`, `main.yml` (igual a antes) |
-| `deploy` | `functions-deploy` | `supabase/functions/`, `checks.yml`, `main.yml` |
+| `flutter` | `checks / flutter` | `apps/`, `packages/`, `pubspec.*`, `.fvmrc`, `tools/quality/`, `tools/catalog_import/`, `supabase/tests/fixtures/rpc/`, `supabase/migrations/`; menos `*.md` |
+| `supabase` | `checks / supabase` | `supabase/`, `package*.json`; menos `*.md` |
+| `functions` | `checks / functions` | `supabase/functions/`, `supabase/tests/fixtures/rpc/`, `supabase/config.toml` |
+| `android` | `android` | `apps/cliente/`, `packages/`, `pubspec.*`, `.fvmrc`, a checagem do manifesto; menos testes e `*.md` |
+| `migrations` | passo "Push the migrations" do job `migrations` | `supabase/migrations/` |
+| `deploy` | passo "Deploy the functions" do job `functions-deploy` | `supabase/functions/`, `supabase/config.toml` |
+
+- **Toda área** também roda quando muda `tools/ci/*.py`, `checks.yml` ou `main.yml`: um
+  filtro corrigido reconfere o que antes deixava passar.
+- **Leitura entre áreas entra no filtro de quem lê** (revisão de 02/12/2026): os testes de
+  contrato dos dois apps e do `tools/catalog_import` leem as respostas de exemplo de
+  `supabase/tests/fixtures/rpc` e migrations (`taxonomy_test.dart`, `review_answers.dart`);
+  os testes Deno leem as mesmas respostas; o `verify_jwt` e o import map das funções vêm do
+  `supabase/config.toml`. Teste novo que leia arquivo de outra área traz o caminho para o
+  filtro da sua área no mesmo commit.
+- **Sem credenciais não é prova:** `migrations` e `functions-deploy` continuam verdes, só
+  com aviso, quando faltam as chaves do `staging` (ADR-0022), mas só contam como prova se o
+  passo que aplica rodou e passou. Sem as chaves, a área segue pendente e roda no push
+  seguinte, até as chaves chegarem.
 
 - Pulado só conta como prova se a execução não foi cancelada, o `changes` passou e, nos
   jobs que vêm depois das checagens (APK, migrations, publicação), todas as checagens
   passaram ou foram puladas, e as migrations não falharam (para a publicação). Pulado
   porque algo antes falhou não prova nada.
-- Sem prova nas últimas 30 execuções, ou com a API fora, a área roda. Um commit que não
+- Sem prova nas últimas 30 execuções, com a API fora ou com qualquer erro inesperado na
+  decisão (resposta estranha da API, filtro quebrado), tudo roda: o `changes` nunca falha
+  por isso. Um commit que não
   é ancestral do push (reexecução de uma execução antiga) não serve de base, e uma
   reexecução antiga nunca publica funções por cima de uma publicação mais nova.
 - Continua valendo: migration pendente leva junto as checagens do Supabase da mesma
@@ -76,14 +91,17 @@ funções ficam com ele), e testes (`apps/cliente/test`, `integration_test`,
 
 ## Consequências
 
-- Na reprodução dos últimos 10 pushes da `main` (até `71c0d0e`), os minutos cobrados caem
-  de 382 para 191; um push só de documentação passa de cerca de 37 para 6 minutos (4
-  depois que a publicação passar).
+- Na reprodução dos últimos 15 pushes da `main` (`8d506cf` a `71c0d0e`), os minutos
+  cobrados caem de 552 para 363 (nos últimos 10, de 382 para 228); um push só de
+  documentação passa de cerca de 37 para 6 minutos (4 depois que a publicação passar).
+  Push que mexe em migration ou resposta de exemplo roda também o Flutter.
 - O `changes` faz até 31 chamadas à API por push (a lista e os jobs de cada execução) e
   baixa o histórico inteiro: segue abaixo de um minuto.
 - O primeiro push com esta mudança roda tudo, porque mexe no `checks.yml` e no `main.yml`.
 - Filtro novo de área vai no `FILTERS` do `checks.yml`; o `!` tira um caminho da área.
-- O script tem testes próprios (`tools/ci/changes_test.py`), rodados no início do
-  `changes`; se ele quebrar, o `checks` falha e nada é publicado.
+- O script tem testes próprios (`tools/ci/changes_test.py`: filtros reais do `checks.yml`,
+  provas, execução descartada ou cancelada, reexecução antiga, publicação mais nova, limite
+  de 30, API fora, PR, manual e "migration leva o Supabase junto"), rodados no início do
+  `changes`; se um teste falhar, o `checks` falha e nada é publicado.
 - Volta atrás: reverter o commit que trocou o `changes` restaura a última execução verde
   como base.
