@@ -362,6 +362,22 @@ resto do banco da 007.
 migrations). Falta o dono conferir no SQL Editor os três pontos do `quickstart.md` da 007,
 seção 7.
 
+**Dono, 02/12/2026:** "termine então tudo que dá pra terminar mantendo nossa estrutura de
+desenvolvimento e passando por todas as etapas, para preparar para podermos focar direto com
+o app no celular, e também continue as specs do web do Negócios para concluirmos."
+
+O que o orquestrador fez com isso (a aprovar pelo dono em cada spec):
+
+- o Horélia Negócios do beta foi dividido em três specs: **008**, marcar para a cliente (com
+  ou sem app), encaixe e ficha da cliente; **009**, serviços, equipe e horários pelo salão;
+  **010**, primeiros passos, acesso da equipe e publicação na web;
+- proposta para depois do beta: comanda e caixa, WhatsApp, painel web do admin e a cobrança
+  da assinatura;
+- a spec 007 fecha com todas as etapas (revisão independente do código, cenários de ponta a
+  ponta das avaliações, conferência final), menos o que espera o celular (fotos e push);
+- um roteiro único para a bancada no celular (`docs/engineering/bancada-no-celular.md`), e a
+  rodada de design no app de verdade logo depois dela.
+
 Decisões técnicas do orquestrador na segunda leva da spec 007 (02/12/2026):
 
 - a tela de avaliações do Horélia Negócios fica em `/e/:id/reviews`, no padrão da agenda;
