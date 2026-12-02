@@ -311,6 +311,13 @@ escolhas que o plano trouxe (`specs/007-favoritos-e-avaliacoes/plan.md`):
 Próximo passo: uma frente aplica as três respostas e gera as tarefas; o banco da 007 só
 sobe depois da revisão de segurança independente e do "pode enviar" do dono.
 
+**Levado ao dono em 02/12/2026, esperando resposta** (achado da revisão da correção dos
+bloqueios; já existia antes dela):
+
+| Tema | Opções | Status |
+|---|---|---|
+| Bloqueios e folgas de um salão encerrado ou de um cadastro desativado | A Ana atende em dois salões com a mesma conta. O salão A encerra (ou desativa o cadastro dela), mas as folgas e bloqueios futuros que ela tinha lá continuam escondendo os horários dela no salão B, e ninguém consegue liberar. A) ao encerrar o salão ou desativar o cadastro, os bloqueios e folgas futuros de lá deixam de valer (recomendada); B) continuam valendo até alguém apagar. Pede uma migration nova, com revisão e "pode enviar". | 🟡 |
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
