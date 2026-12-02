@@ -180,7 +180,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
 
 ### M1 `20261202120000_add_review_types.sql`
 
-- [ ] T009 Criar `supabase/migrations/20261202120000_add_review_types.sql` com os tipos de
+- [x] T009 Criar `supabase/migrations/20261202120000_add_review_types.sql` com os tipos de
   [data-model.md](data-model.md#tipos-novos-migration-1): `public.review_status`
   (`published`, `replaced`, `cancelled_no_show`, `taken_down`), `public.review_highlight`
   (`service`, `punctuality`, `result`, `ambience`, `fair_price`, nessa ordem),
@@ -188,9 +188,9 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   `inappropriate_photo`, `wrong_place`, `other`), `public.review_report_status` (`open`,
   `upheld`, `dismissed`) e `alter type public.notification_kind add value` `review_invitation`
   e `review_replied` (sozinhos aqui: valor novo de enum não se usa na mesma transação, R13)
-- [ ] T010 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M1): os quatro tipos e os
+- [x] T010 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M1): os quatro tipos e os
   dois valores existem, na ordem do data-model; nenhuma tabela ou função nova ainda
-- [ ] T011 Validar e fazer o commit de M1 (`feat(db): add the review types`; Refs: FR-015,
+- [x] T011 Validar e fazer o commit de M1 (`feat(db): add the review types`; Refs: FR-015,
   FR-032, FR-033, FR-036)
 
 ### M2 `20261202120100_add_favorites.sql`

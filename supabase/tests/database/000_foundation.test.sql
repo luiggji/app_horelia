@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(39);
+select plan(45);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -371,6 +371,30 @@ select ok(
     and not has_function_privilege('service_role', 'private.claim_notification_deliveries_at(int, timestamptz)', 'execute')
     and has_function_privilege('service_role', 'public.claim_notification_deliveries(int)', 'execute'),
   'no API role executes private.claim_notification_deliveries_at; the service role uses the public claim'
+);
+
+-- Spec 007, M1: the four types of the reviews and the two new kinds of
+-- notice, in the order of data-model.md.
+select is(
+  (select array_agg(t.typname::text order by t.typname) from pg_catalog.pg_type t
+   join pg_catalog.pg_namespace n on n.oid = t.typnamespace
+   where n.nspname = 'public' and t.typname in ('review_status', 'review_highlight', 'review_report_reason', 'review_report_status')),
+  array['review_highlight', 'review_report_reason', 'review_report_status', 'review_status'],
+  'the 4 types of the reviews exist'
+);
+select is(enum_range(null::public.review_status)::text[], array['published', 'replaced', 'cancelled_no_show', 'taken_down'],
+  'review_status in the order of the data model');
+select is(enum_range(null::public.review_highlight)::text[], array['service', 'punctuality', 'result', 'ambience', 'fair_price'],
+  'review_highlight in the order of CLI-44');
+select is(enum_range(null::public.review_report_reason)::text[],
+  array['offensive', 'personal_data', 'advertising', 'inappropriate_photo', 'wrong_place', 'other'],
+  'review_report_reason in the order of the data model');
+select is(enum_range(null::public.review_report_status)::text[], array['open', 'upheld', 'dismissed'],
+  'review_report_status in the order of the data model');
+select ok(
+  'review_invitation' = any (enum_range(null::public.notification_kind)::text[])
+    and 'review_replied' = any (enum_range(null::public.notification_kind)::text[]),
+  'the kinds review_invitation and review_replied exist'
 );
 
 select * from finish();
