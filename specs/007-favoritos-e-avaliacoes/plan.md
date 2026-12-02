@@ -196,7 +196,7 @@ responde e pede análise), sem pacote compartilhado: as entidades e as telas sã
 | `review_replies` | a resposta do salão | público e salão | `save_review_reply`, `delete_review_reply` |
 | `review_reports` | pedidos de análise | salão (dona e gerência), admin | `request_review_analysis`, `admin_*` |
 | `store_review_prompts` | a última vez do quadro da loja | ninguém pela API | `claim_store_review_prompt` |
-| `review_media_purges` | arquivos a apagar | `account-cleanup` | gatilhos e a tarefa diária |
+| `review_media_purges` | arquivos a apagar (nasce na migration 3) | `account-cleanup` | gatilhos e a tarefa diária |
 
 ```mermaid
 sequenceDiagram
@@ -229,12 +229,12 @@ commit próprio (`feat(db): ...`), com o seu teste no mesmo commit.
 |---|---|---|---|---|---|
 | 1 | `20261202120000_add_review_types.sql` | tipos `review_status`, `review_highlight`, `review_report_reason`, `review_report_status`; `notification_kind` + `review_invitation`, `review_replied` | `000` | base | 005 M1 |
 | 2 | `20261202120100_add_favorites.sql` | `favorites` (RLS, sem GRANT); `set_favorite`, `list_my_favorites`; `place_summary`, `get_public_place`, `suggest_public_search` com `is_favorite` | `150` | FR-001 a FR-009, FR-040 | 003, 004, 005 M13 |
-| 3 | `20261202120200_add_reviews_and_photos.sql` | `reviews`, `review_photos`, `review_photo_authorizations`, `establishment_ratings`; buckets e política do Storage; gatilhos de guarda, nota e histórico; `review_eligibility`, `review_author_name`, `get_review_context`, `submit_review`, `delete_my_review` | `151`, `153` | FR-010 a FR-012, FR-014 a FR-019, FR-021, FR-041, FR-044 | 1; 004 (fotos); 005 |
-| 4 | `20261202120300_add_review_lifecycle.sql` | gatilho `appointments_review_effects` (falta e volta); `appointment_json` com a avaliação, `can_review` e `review_deadline` | `152` | FR-013, FR-020, FR-021 | 3; 005 M3 e M6 |
+| 3 | `20261202120200_add_reviews_and_photos.sql` | `reviews`, `review_photos`, `review_photo_authorizations`, `establishment_ratings`; a fila `private.review_media_purges` e os gatilhos que a alimentam; buckets e política do Storage; gatilhos de guarda, nota e histórico; `review_eligibility`, `review_author_name`, `get_review_context`, `submit_review`, `delete_my_review` | `151`, `153` | FR-010 a FR-012, FR-014 a FR-019, FR-021, FR-041, FR-044 | 1; 004 (fotos); 005 |
+| 4 | `20261202120300_add_review_lifecycle.sql` | gatilho `appointments_review_effects` (falta e volta da avaliação; a falta também cancela o convite); `appointment_json` com a avaliação, `can_review` e `review_deadline` | `152` | FR-013, FR-020, FR-021 | 3; 005 M3 e M6 |
 | 5 | `20261202120400_add_public_review_reads.sql` | `public_rating`; `get_public_place_reviews`; nota em `place_summary` e `get_public_place`; busca com `best_rated`, `p_min_rating` e o termo de nota (`drop` e `create` de `search_public_places`) | `154`, `155` | FR-022 a FR-028, FR-026a, FR-039 | 2, 3 |
-| 6 | `20261202120500_add_review_replies_and_reports.sql` | `review_replies`, `review_reports`; `list_salon_reviews`, `save_review_reply`, `delete_review_reply`, `request_review_analysis`; `admin_*` de avaliações | `156`, `157` | FR-029 a FR-031, FR-033 a FR-035 | 3; 001 (admin, `audit_log`); 004 (`moderation_reason`) |
-| 7 | `20261202120600_add_review_notices.sql` | coluna `review_invitation`; `in_app_only_kinds`; `notification_text`, `deliver_notification`, `push_kinds`, `push_data`, `claim_notification_deliveries`, `get_notification_preferences`, `set_notification_preference` recriadas; `schedule_review_invitation`; aviso de resposta em `save_review_reply` | `158`, `128` | FR-032, FR-036 | 1, 4, 6; 006 M2 e M3 |
-| 8 | `20261202120700_add_review_account_effects_and_jobs.sql` | `store_review_prompts`, `claim_store_review_prompt`; `review_media_purges`, `claim_review_media_purges`, `finish_review_media_purge`; gatilho `profiles_erase_reviews`; `get_account_deletion_summary` e `account_data_export` recriadas; `kick_account_cleanup` recriada; tarefa `reviews-purge-media` | `159`, `131`, `093` | FR-037, FR-043, FR-044 | 2, 3, 6; 003; 006 M4 |
+| 6 | `20261202120500_add_review_replies_and_reports.sql` | `review_replies`, `review_reports`; gatilho `reviews_close_open_report` (a autora apaga e o pedido aberto fecha); `list_salon_reviews`, `save_review_reply`, `delete_review_reply`, `request_review_analysis`; `admin_*` de avaliações | `156`, `157` | FR-029 a FR-031, FR-033 a FR-035 | 3; 001 (admin, `audit_log`); 004 (`moderation_reason`) |
+| 7 | `20261202120600_add_review_notices.sql` | coluna `review_invitation`; `in_app_only_kinds`; `notification_text`, `deliver_notification`, `push_kinds`, `push_data`, `claim_notification_deliveries`, `get_notification_preferences`, `set_notification_preference` recriadas; `schedule_review_invitation` e o gatilho `appointments_schedule_review_invitation` (todo `* → completed`); aviso de resposta em `save_review_reply` | `158`, `128` | FR-032, FR-036 | 1, 4, 6; 006 M2 e M3 |
+| 8 | `20261202120700_add_review_account_effects_and_jobs.sql` | `store_review_prompts`, `claim_store_review_prompt`; `claim_review_media_purges`, `finish_review_media_purge`; gatilho `profiles_erase_reviews`; `get_account_deletion_summary` e `account_data_export` recriadas; `kick_account_cleanup` recriada; tarefa `reviews-purge-media` | `159`, `131`, `093` | FR-037, FR-043, FR-044 | 2, 3, 6; 003; 006 M4 |
 
 Regras de toda migration, conferidas pelas guardas de `000_foundation`: RLS na mesma migration,
 `revoke` de `public` e `anon` e GRANT explícito em cada função, `search_path = ''` nas
@@ -295,6 +295,12 @@ Cobertura mínima de 80% em `domain` e `ui` e nas regras do banco.
 | 5 | Negócios: NGW-05, resposta, pedido; testes | fase 2; prancha NGW-05 | 2 dias |
 | 6 | ferramenta de catálogo (comandos de avaliação); E2E E40 a E44; revisão de segurança (`/security-review` e `supabase-security`); documentos | fases 1 a 5 | 2 dias |
 | 7 | roteiro no celular com você (teste interno do Play) | fase 6; passos do dono | 1 dia, com você |
+
+As fases são o trabalho; a ida para a `main` segue outra ordem ([tasks.md](tasks.md), T110 a
+T114): o banco da 007 sobe para a nuvem primeiro (depois do banco da 006 e dos dois "pode
+enviar"), e só então as functions, o app da cliente, o Negócios e a ferramenta, porque eles
+chamam funções que ainda não existem na nuvem. As tarefas dividem o trabalho em seis frentes
+paralelas (banco, funções, app da cliente, Negócios, ferramenta de catálogo, documentos e CI).
 
 ## Decisões técnicas tomadas
 

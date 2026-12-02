@@ -233,7 +233,9 @@ ser editável por ela (research R6).
   (US-076, cenário 5).
 - `review_reports_audit`: pedido e decisão no `audit_log` (FR-035).
 - Quando a autora apaga a avaliação com um pedido aberto, o pedido fecha como `dismissed`
-  com o motivo do sistema "A autora apagou a avaliação".
+  com o motivo do sistema "A autora apagou a avaliação": gatilho `reviews_close_open_report`
+  (before delete em `reviews`), criado nesta migration 6, porque `delete_my_review` nasce na
+  migration 3, antes da tabela de pedidos.
 
 ## `public.store_review_prompts` (migration 8)
 
@@ -245,10 +247,12 @@ ser editável por ela (research R6).
 
 RLS ligada, sem política e sem GRANT; escrita só por `claim_store_review_prompt`.
 
-## `private.review_media_purges` (migration 8)
+## `private.review_media_purges` (migration 3)
 
 Fila dos arquivos que o servidor apaga do armazenamento pela Edge Function `account-cleanup`
-(research R12).
+(research R12). Nasce na migration 3, junto das fotos e dos gatilhos que a alimentam (apagar,
+substituir); as funções da `service_role` que a esvaziam, a tarefa diária e o
+`kick_account_cleanup` entram na migration 8.
 
 | Coluna | Tipo | Regra |
 |---|---|---|
@@ -288,9 +292,11 @@ Política de envio em `storage.objects` (`insert`, `authenticated`), por
 - no máximo 18 arquivos da conta (`owner_id`) sem avaliação nas últimas 24 horas (3 fotos ×
   2 versões × 3 tentativas): freio de abuso, não regra de produto.
 
-Sem política de `select`, `update` ou `delete` para `authenticated` no `review-media` (o bucket
-público já serve a leitura pelo endereço; o arquivo esquecido sai pela limpeza). No
-`review-held`, só `is_platform_admin()`, como o `catalog-held`.
+No `review-media`, `select` e `delete` só para `is_platform_admin()` (a ferramenta de catálogo
+move as duas versões da foto tirada do ar para o `review-held` e de volta, research R10); para
+a cliente, nenhuma política de `select`, `update` ou `delete` (o bucket público já serve a
+leitura pelo endereço; o arquivo esquecido sai pela limpeza). No `review-held`, todas as
+operações só para `is_platform_admin()`, como o `catalog-held`.
 
 ## Funções internas novas
 
@@ -330,7 +336,8 @@ público já serve a leitura pelo endereço; o arquivo esquecido sai pela limpez
 
 | Gatilho | Tabela | Quando | Faz |
 |---|---|---|---|
-| `appointments_review_effects` | `appointments` | after update de `status` | `completed → no_show`: avaliação vai para `cancelled_no_show`, convite cancelado (FR-013); `no_show → completed`: avaliação volta (resposta P3) e o convite é agendado de novo se ainda houver prazo; `* → completed`: agenda o convite (R13) |
+| `appointments_review_effects` (migration 4) | `appointments` | after update de `status` | `completed → no_show`: avaliação vai para `cancelled_no_show`, convite ainda não entregue cancelado (FR-013); `no_show → completed`: avaliação volta (resposta P3) |
+| `appointments_schedule_review_invitation` (migration 7) | `appointments` | after update de `status` | `* → completed` (o salão marca, o fechamento automático, a volta de "faltou"): `private.schedule_review_invitation` (R13; resposta P2). Na volta de "faltou", o convite cancelado e ainda não entregue volta a `scheduled` pelo próprio `private.notify` da spec 005 (`on conflict (dedupe_key) … where status = 'cancelled'`); um convite já entregue não se repete |
 | `profiles_erase_reviews` | `profiles` | after update de `deleted_at` (de nulo para preenchido) | `private.erase_reviews_of_profile()` na mesma transação da exclusão (FR-043) |
 
 ## Tarefas do `pg_cron`

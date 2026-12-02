@@ -48,7 +48,8 @@ novas: RLS ligada, nenhum `insert`, `update` ou `delete` para os papéis da API,
 | Bucket | Operação | Papel | Regra |
 |---|---|---|---|
 | `review-media` | `insert` | `authenticated` | `private.can_upload_review_media(name, metadata)` (nome, conta ativa e completa, freio de 18 arquivos sem avaliação em 24 h) |
-| `review-media` | `select`, `update`, `delete` | nenhum | o bucket é público para leitura pelo endereço; apagar é da `account-cleanup` |
+| `review-media` | `select`, `delete` | `authenticated` | só `private.is_platform_admin()`: a ferramenta de catálogo move a foto tirada do ar para o `review-held` e de volta (research R10) |
+| `review-media` | `update`; `select` e `delete` da cliente | nenhum | o bucket é público para leitura pelo endereço; apagar o resto é da `account-cleanup` |
 | `review-held` | todas | `authenticated` | só `private.is_platform_admin()` |
 
 O `owner_id` do objeto (o Supabase grava `auth.uid()` no envio) é o que `submit_review` confere
@@ -64,7 +65,7 @@ Cada arquivo nasce no mesmo commit da sua migration.
 | `150_favorites.test.sql` | guardar, tirar, idempotência, limite de 500, lugar fora do ar some da lista e volta, conta excluída e cadastro incompleto recusados; **uma conta não lê nem muda os favoritos de outra; nenhum papel lê `favorites` direto; nenhuma leitura do salão ou pública diz quem favoritou** (FR-009, FR-040) |
 | `151_review_submit.test.sql` | cada recusa de `review_eligibility` (futuro, a confirmar, cancelado, faltou, outra conta, inexistente, encerrado, 30 dias no fuso do salão com o relógio de teste, horário de verão), toque duplo pelo `request_id`, dois envios do mesmo atendimento, salão suspenso aceita e esconde, texto e destaques inválidos, nome "Juliana M." (SC-001) |
 | `152_review_lifecycle.test.sql` | substituição pela visita nova (resposta 2), apagar pela autora (cascata, pedido fechado, "Avaliar" volta no prazo), correção para "faltou" e a volta para "concluído" (resposta P3), a correção e o envio disputando a trava, guarda de colunas congeladas e de transições |
-| `153_review_photos.test.sql` | política do bucket (nome, conta, freio), `submit_review` recusa arquivo de outra conta, sem versão pequena, já usado, grande demais; declaração obrigatória e imutável; foto tirada do ar sai da leitura; fila de limpeza ao apagar e substituir |
+| `153_review_photos.test.sql` | política do bucket (nome, conta, freio; a cliente não lê, não muda e não apaga objetos; o admin lê e apaga), `submit_review` recusa arquivo de outra conta, sem versão pequena, já usado, grande demais; declaração obrigatória e imutável; foto tirada do ar sai da leitura; fila de limpeza ao apagar e substituir |
 | `154_public_reviews.test.sql` | leitura pública só das `published` de salões públicos; **nenhuma chave com o id da autora em nenhuma resposta pública** (busca recursiva nas chaves e nos valores pelo uuid da autora, FR-039); regra das 3 avaliações; barras, média e destaques; filtros por foto e nicho; páginas sem repetição com avaliação nova no meio; resposta do salão com a cor |
 | `155_search_rating.test.sql` | `best_rated` com e sem nota (sem nota no fim), `p_min_rating` (sem nota não passa), termo de nota na relevância, plano pago não muda a ordem, `is_favorite` na busca e no perfil |
 | `156_review_replies.test.sql` | dona e gerência publicam, editam e apagam; profissional lê e não responde; **o salão A não lê as avaliações internas nem responde as do salão B** (US-075, cenário 7); resposta só em `published`; um aviso só por avaliação; histórico no `audit_log` |

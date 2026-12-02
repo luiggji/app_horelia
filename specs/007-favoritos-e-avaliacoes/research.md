@@ -60,10 +60,11 @@ na opção A ([plan.md](plan.md#respostas-do-dono-ao-plano-01122026)).
 
 ## R5. A correção para "faltou" e a volta para "concluído"
 
-- **Decision**: gatilho `appointments_review_effects` (after update de `status`):
+- **Decision**: gatilho `appointments_review_effects` (after update de `status`, migration 4):
   `completed → no_show` passa a avaliação para `cancelled_no_show` e cancela o convite;
   `no_show → completed` devolve a avaliação a `published` se ela não tiver outra no ar no
-  salão (senão `replaced`) e reagenda o convite se não houver avaliação e ainda houver prazo.
+  salão (senão `replaced`). O convite é reagendado (se não houver avaliação e ainda houver
+  prazo) pelo gatilho de convite da migration 7, que vale para todo `* → completed` (R13).
   Tudo na mesma transação da correção (FR-013).
 - **Rationale**: a spec 005 permite as duas correções por 7 dias (`completed>no_show` e
   `no_show>completed` na guarda de transições). A spec 007 só fala da primeira; sem a segunda,
