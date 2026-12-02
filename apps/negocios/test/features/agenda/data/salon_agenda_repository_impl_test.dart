@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_negocios/features/agenda/data/repositories/salon_agenda_repository_impl.dart';
 import 'package:horelia_negocios/features/agenda/data/services/agenda_signals.dart';
 import 'package:horelia_negocios/features/agenda/data/services/salon_agenda_service.dart';
@@ -72,6 +73,41 @@ void main() {
     );
     expect(result, isA<Failure<SalonAgenda>>());
     expect((result as Failure).failure, isA<PermissionFailure>());
+  });
+
+  test('a member whose account was deleted goes to the session by itself '
+      '(spec 003, FR-024)', () async {
+    final handed = <AppFailure>[];
+    Future<bool> session(AppFailure failure) async {
+      handed.add(failure);
+      return true;
+    }
+
+    AccountRefusals.register(session);
+    addTearDown(() => AccountRefusals.unregister(session));
+    when(
+      () => service.getSalonAgenda(
+        establishmentId: any(named: 'establishmentId'),
+        from: any(named: 'from'),
+        days: any(named: 'days'),
+        staffMemberId: any(named: 'staffMemberId'),
+      ),
+    ).thenThrow(
+      const PostgrestException(message: 'account_deleted', code: 'P0001'),
+    );
+    when(() => service.releaseAgendaBlock(any())).thenThrow(
+      const PostgrestException(message: 'block_in_past', code: 'P0001'),
+    );
+
+    final result = await repository.agenda(
+      establishmentId: salonId,
+      from: const SalonDate(2026, 11, 27),
+      view: AgendaView.day,
+    );
+    await repository.releaseBlock('b1');
+
+    expect(result.failureOrNull, isA<UnauthenticatedFailure>());
+    expect(handed, [const ConflictFailure(code: ConflictCodes.accountDeleted)]);
   });
 
   test('an appointment it cannot read is not found', () async {
