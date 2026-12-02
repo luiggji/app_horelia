@@ -554,12 +554,12 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
 
 ### Base
 
-- [ ] T062 [P] Somar a `ConflictCodes` em `packages/horelia_core/lib/src/failures/app_failure.dart`:
+- [x] T062 [P] Somar a `ConflictCodes` em `packages/horelia_core/lib/src/failures/app_failure.dart`:
   `favoritesLimitReached`, `reviewNotAllowed`, `reviewWindowClosed`, `reviewAlreadyExists`,
   `photoAuthorizationRequired`, `reviewPhotoInvalid`, `reviewNotPublished`,
   `reviewReportOpen`, com teste em `packages/horelia_core/test/src/failures/app_failure_test.dart`
   (`feat(core): add the favorite and review codes`)
-- [ ] T063 [P] Bloco de textos da frente em `apps/cliente/lib/l10n/app_pt.arb` com a tabela de
+- [x] T063 [P] Bloco de textos da frente em `apps/cliente/lib/l10n/app_pt.arb` com a tabela de
   [app.md](contracts/app.md#textos-arb-pt-br) (palavras das notas, estrelas, declaração,
   estados por link, cartões de Anteriores, destaques, filtros, "Nota" e os dois chips, fotos,
   favoritos, a chave da CLI-62, o push) e as mensagens dos códigos novos; `melos run gen`;
@@ -572,17 +572,17 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
   `apps/cliente/android/app/src/main/AndroidManifest.xml` (pedida só no toque em "Tirar
   foto"), sem permissão de leitura de arquivos (`build(deps): add image picker and in-app
   review to the client app`; Refs: ADR-0035)
-- [ ] T065 [P] `STORE_REVIEW_ENABLED` em `apps/cliente/config/dev.example.json`,
+- [x] T065 [P] `STORE_REVIEW_ENABLED` em `apps/cliente/config/dev.example.json`,
   `stg.example.json` e `prod.example.json` (falso nos exemplos), lido pela configuração em
   `apps/cliente/lib/app/config/`; teste: ausente ou falso → quadro da loja desligado
 
 ### US1 · favoritar de verdade
 
-- [ ] T066 [US1] Domínio em `cliente/favorites/domain/`: `FavoritesRepository` com
+- [x] T066 [US1] Domínio em `cliente/favorites/domain/`: `FavoritesRepository` com
   `choose(String placeId, {required bool favorite}) → Future<Result<bool>>` no lugar de
   `toggle`, `list({int offset})` com o total e `changes()` igual; `FavoriteChange` acompanha;
   `favorite_toggle.dart` sai se só servia ao `toggle`. Testes das entidades
-- [ ] T067 [US1] `cliente/favorites/data/services/favorites_service.dart` (`set_favorite`,
+- [x] T067 [US1] `cliente/favorites/data/services/favorites_service.dart` (`set_favorite`,
   `list_my_favorites` pelo `guardSupabase`) e
   `cliente/favorites/data/repositories/supabase_favorites_repository.dart` (R1: junta os toques
   do mesmo lugar por 300 ms e manda só o último; emite a mudança otimista em `changes()`
@@ -592,14 +592,14 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
   `favorite_set` (`favorite`, `screen`). Testes com `mocktail` e relógio falso em
   `cliente-test/favorites/supabase_favorites_repository_test.dart`: toque duplo manda um só
   com o último estado, falha volta, respostas fora de ordem terminam no último toque
-- [ ] T068 [US1] `cliente/favorites/ui/view_models/favorites_view_model.dart` e o estado
+- [x] T068 [US1] `cliente/favorites/ui/view_models/favorites_view_model.dart` e o estado
   (`loading`, `success(places, total)`, `empty`, `failure`, `guest`; "Desfazer" por 4 s que
   chama `choose(favorite: true)`; mais páginas ao rolar) e
   `cliente/favorites/ui/views/favorites_view.dart` (CLI-50: título "3 lugares", cartão da
   busca, vazio com "Descobrir lugares", esqueleto, erro com "Tentar de novo", convite para
   convidada que recarrega ao voltar logada). `bloc_test` em todos os estados e widget tests
   (fonte 2,0, leitor de tela, área de toque 48, aberta por link sozinha com saída)
-- [ ] T069 [US1] O coração do Início (`cliente/home/`), do Descobrir em lista e mapa
+- [x] T069 [US1] O coração do Início (`cliente/home/`), do Descobrir em lista e mapa
   (`cliente/discover/`) e do perfil do lugar (`cliente/establishment/`) passa a usar `choose` e
   a ouvir `changes()`, sem recarregar a tela (FR-002); falha volta o coração com o aviso do
   DS-06 (FR-003). Testes de ViewModel de cada tela: mudança numa tela aparece nas outras;
@@ -607,7 +607,7 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
 
 ### US2 · convidada que quer favoritar ou avaliar
 
-- [ ] T070 [US2] `PendingFavorite(placeId)` na memória dos ViewModels do Início, do Descobrir e
+- [x] T070 [US2] `PendingFavorite(placeId)` na memória dos ViewModels do Início, do Descobrir e
   do perfil do lugar: o toque da convidada abre o fluxo de entrada da spec 003 pela rota de
   origem (`apps/cliente/lib/app/router/entry_flow.dart`); ao voltar logada e com o cadastro
   completo, conclui `choose(favorite: true)`; cadastro incompleto passa pelo completar cadastro
