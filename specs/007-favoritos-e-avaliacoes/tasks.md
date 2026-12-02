@@ -479,7 +479,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
 
 ### Exemplos, respostas de exemplo e concorrência
 
-- [ ] T053 [P] Ampliar `supabase/seed.sql` (só banco local; bloco da 007): no Studio Bela Flor,
+- [x] T053 [P] Ampliar `supabase/seed.sql` (só banco local; bloco da 007): no Studio Bela Flor,
   uma cliente de teste com um atendimento concluído há 2 dias, um há 40 dias e um "faltou"; 5
   avaliações com destaques, uma com foto de exemplo e uma com resposta; no Ateliê Íris, 2
   avaliações ([quickstart.md](quickstart.md#2-banco-local)) (`chore(db): add review examples
