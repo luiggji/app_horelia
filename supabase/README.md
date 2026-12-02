@@ -465,3 +465,84 @@ select private.attendance_metrics_all(2026, 12);           -- SC-011: presença 
   `get_attendance_metrics`.
 - Junto, a consulta dos envios acima (falhas do e-mail; sem Sentry nas functions, P11) e
   um salão conferido na tela do Negócios.
+
+## Favoritos e avaliações (spec 007)
+
+A partir da spec 007 (migrations e testes `150` a `159` da frente do banco). Regras em
+`specs/007-favoritos-e-avaliacoes/` (modelo em `data-model.md`, acesso em
+`contracts/policies.md`); o passo a passo do dono está no `quickstart.md`, seção 7.
+
+- **Nenhuma tabela nova tem GRANT** para `anon` ou `authenticated`: favoritos, avaliações,
+  fotos, nota, respostas e pedidos de análise só passam por funções. A leitura pública nunca
+  traz o id da conta da autora.
+- **Texto de avaliação é da cliente.** No SQL Editor, não selecione `body`, `author_name` nem
+  `author_profile_id` de `public.reviews`, nem `note` de `public.review_reports`, nem para
+  conferir; e nunca copie para log, chat ou planilha. As consultas abaixo leem só situação,
+  contagens, motivos e datas.
+- **Fotos:** bucket público `review-media` (nome sorteado, sem conta nem salão no caminho) e
+  bucket privado `review-held` (as tiradas do ar). O Storage não se apaga pelo SQL: o banco
+  põe os caminhos na fila `private.review_media_purges`, e a Edge Function `account-cleanup`
+  apaga a cada 10 minutos, com nova tentativa e espera crescente. Nenhum segredo novo: ela
+  usa os da spec 003.
+- **Tarefa `reviews-purge-media`** (`41 4 * * *`, UTC): põe na fila os arquivos sem avaliação
+  há mais de 24 horas e as fotos de avaliações canceladas pela falta depois dos 7 dias de
+  correção, e limpa a fila feita há mais de 30 dias. Confira com a consulta das tarefas
+  agendadas, trocando o filtro por `jobname like 'reviews-%'`.
+
+**Depois do deploy** (o `main.yml` aplica as migrations; o Claude nunca aplica na nuvem):
+
+```sql
+select count(*) from public.reviews;                                 -- 0 nos salões reais
+select * from private.notification_channels;                         -- canais como estavam
+select id, public from storage.buckets where id like 'review-%';     -- review-media (true), review-held (false)
+```
+
+**A fila de fotos.** O esperado é nada parado: tudo com `done_at` ou com poucas tentativas.
+
+```sql
+-- pendentes por motivo e por balde
+select bucket, reason, count(*), max(attempts) as max_attempts, min(next_attempt_at) as next_try
+from private.review_media_purges
+where done_at is null
+group by 1, 2 order by 1, 2;
+
+-- as que já tentaram demais (o nome do arquivo não leva conta nem salão)
+select id, bucket, reason, attempts, next_attempt_at, created_at
+from private.review_media_purges
+where done_at is null and attempts >= 5
+order by created_at limit 20;
+```
+
+Uma exclusão de conta com foto precisa ver os arquivos dela (`account_deleted`) com `done_at`
+em até 24 horas (SC-008). Linha presa com muitas tentativas: confira os segredos da
+`account-cleanup` e os logs dela (só códigos e ids).
+
+**Os pedidos de análise abertos.** Quem decide é o admin, pela ferramenta de catálogo
+(`tools/catalog_import/README.md`: `reviews`, `takedown`, `restore` e `dismiss`), que mostra a
+avaliação. No SQL Editor, só a fila:
+
+```sql
+-- quantos pedidos abertos e desde quando, por motivo
+select reason, count(*), min(created_at) as oldest
+from public.review_reports
+where status = 'open'
+group by 1 order by 3;
+
+-- os abertos, sem texto: o salão, a avaliação e a data
+select r.id as report_id, r.establishment_id, r.review_id, r.reason, r.created_at
+from public.review_reports r
+where r.status = 'open'
+order by r.created_at;
+```
+
+**A nota de um salão**, para conferir o que a cliente vê (a média só aparece com 3 ou mais
+avaliações no ar):
+
+```sql
+select establishment_id, live_count, average, star_counts
+from public.establishment_ratings
+where establishment_id = '<id do salão>';
+```
+
+Nenhuma chave nova é necessária. O quadro da loja só aparece com o app no teste interno do
+Google Play (`STORE_REVIEW_ENABLED`, `docs/engineering/chaves-e-segredos.md`).
