@@ -8,7 +8,7 @@
 -- who, when and why.
 begin;
 
-select plan(35);
+select plan(36);
 
 select tests.create_user('dona@moderacao.test', 'Dona Moderacao', '15700000-0000-4000-8000-000000000001');
 select tests.create_user('gerente@moderacao.test', 'Gerente Moderacao', '15700000-0000-4000-8000-000000000002');
@@ -74,6 +74,12 @@ select throws_ok(format($$ select public.request_review_analysis(%L, 'other', 'c
   'of 10 characters at least');
 select is(public.request_review_analysis(tests.r157('sara'), 'other', 'Cliente nunca veio ao salão') -> 'report' ->> 'reason', 'other',
   'the manager asks with a note');
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from public.audit_log where action = 'review_report.requested'
+   and (new_data ? 'note' or new_data::text like '%nunca veio%')),
+  0, 'the free note of the request is not copied into the history (finding 6)'
+);
 select tests.act_as('15700000-0000-4000-8000-000000000003');
 select throws_ok(format($$ select public.request_review_analysis(%L, 'offensive') $$, tests.r157('tais')), '42501', null,
   'the professional cannot ask (forbidden)');

@@ -104,8 +104,11 @@ set search_path = ''
 as $$
 begin
   if tg_op = 'INSERT' then
+    -- The ids and the code of the reason only: the free note of the salon may
+    -- name the client, and stays in review_reports, which only the admin
+    -- reads (security review, finding 6).
     perform private.write_audit(new.establishment_id, 'review_report.requested', 'review_reports', new.id, null,
-      jsonb_strip_nulls(jsonb_build_object('reason', new.reason, 'note', new.note, 'review_id', new.review_id)));
+      jsonb_strip_nulls(jsonb_build_object('reason', new.reason, 'review_id', new.review_id)));
   elsif new.status is distinct from old.status then
     perform private.write_audit(new.establishment_id, 'review_report.decided', 'review_reports', new.id,
       jsonb_build_object('status', old.status),
@@ -272,7 +275,9 @@ declare
   v_establishment uuid;
   v_role public.membership_role;
 begin
-  select r.establishment_id into v_establishment from public.reviews r where r.id = p_review_id for update;
+  -- Who calls first, the lock after (security review, note 10): nobody
+  -- outside the salon locks one of its reviews.
+  select r.establishment_id into v_establishment from public.reviews r where r.id = p_review_id;
   if v_establishment is not null then
     select m.role into v_role from public.memberships m
     where m.establishment_id = v_establishment and m.profile_id = v_uid and m.status = 'active';
@@ -283,6 +288,7 @@ begin
   if not v_role = any (p_roles) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+  perform 1 from public.reviews r where r.id = p_review_id for update;
   return v_role;
 end;
 $$;

@@ -300,7 +300,39 @@ create trigger reviews_refresh_rating
   for each row execute function private.reviews_refresh_rating();
 
 -- The history (rule 9; FR-035): the situation, the rating and the reason,
--- never the text nor the name of the author.
+-- never the text nor the name of the author. A row written by the author
+-- herself, or by the deletion of her account, keeps no actor id, and no row
+-- names the visit: nothing in audit_log leads from a review back to the
+-- account of its author (security review, finding 8). Anyone else (the
+-- salon correcting a visit, the admin) keeps the id and the capacity.
+create function private.write_review_audit(
+  p_review public.reviews,
+  p_action text,
+  p_old jsonb,
+  p_new jsonb
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_actor uuid := (select auth.uid());
+  v_erasure boolean := coalesce(current_setting('horelia.erasure', true), '') = 'on';
+begin
+  if v_actor is null or v_erasure or v_actor = p_review.author_profile_id then
+    insert into public.audit_log (establishment_id, actor_id, actor_capacity, action, table_name, record_id, old_data, new_data, reason)
+    values (
+      p_review.establishment_id, null,
+      case when v_actor is null or v_erasure then 'system' else 'self' end,
+      p_action, 'reviews', p_review.id, p_old, p_new, nullif(current_setting('horelia.audit_reason', true), '')
+    );
+  else
+    perform private.write_audit(p_review.establishment_id, p_action, 'reviews', p_review.id, p_old, p_new);
+  end if;
+end;
+$$;
+
 create function private.reviews_audit()
 returns trigger
 language plpgsql
@@ -309,19 +341,19 @@ set search_path = ''
 as $$
 begin
   if tg_op = 'INSERT' then
-    perform private.write_audit(new.establishment_id, 'review.created', 'reviews', new.id, null,
-      jsonb_build_object('status', new.status, 'rating', new.rating, 'appointment_id', new.appointment_id));
+    perform private.write_review_audit(new, 'review.created', null,
+      jsonb_build_object('status', new.status, 'rating', new.rating));
   elsif tg_op = 'DELETE' then
-    perform private.write_audit(old.establishment_id, 'review.deleted', 'reviews', old.id,
+    perform private.write_review_audit(old, 'review.deleted',
       jsonb_build_object('status', old.status, 'rating', old.rating), null);
   elsif new.status is distinct from old.status then
-    perform private.write_audit(new.establishment_id, 'review.status_changed', 'reviews', new.id,
+    perform private.write_review_audit(new, 'review.status_changed',
       jsonb_build_object('status', old.status),
       jsonb_strip_nulls(jsonb_build_object(
         'status', new.status, 'taken_down_reason', new.taken_down_reason, 'replaced_by_review_id', new.replaced_by_review_id
       )));
   elsif new.author_profile_id is distinct from old.author_profile_id then
-    perform private.write_audit(new.establishment_id, 'review.author_erased', 'reviews', new.id, null, null);
+    perform private.write_review_audit(new, 'review.author_erased', null, null);
   end if;
   return null;
 end;
@@ -1217,6 +1249,7 @@ revoke execute on function private.review_photo_authorizations_refuse_change() f
 revoke execute on function private.refresh_establishment_rating(uuid) from public, anon, authenticated, service_role;
 revoke execute on function private.reviews_refresh_rating() from public, anon, authenticated, service_role;
 revoke execute on function private.reviews_audit() from public, anon, authenticated, service_role;
+revoke execute on function private.write_review_audit(public.reviews, text, jsonb, jsonb) from public, anon, authenticated, service_role;
 revoke execute on function private.enqueue_review_media_purge(text, text) from public, anon, authenticated, service_role;
 revoke execute on function private.enqueue_review_media_job(text, text, text) from public, anon, authenticated, service_role;
 revoke execute on function private.review_media_name_taken(text) from public, anon, authenticated, service_role;
