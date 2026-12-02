@@ -484,6 +484,7 @@ class _Actions extends StatelessWidget {
           l10n.reviewsReply,
           HButton.primary(
             label: l10n.reviewsReply,
+            leadingIcon: HoreliaIcons.reply,
             size: HButtonSize.compact,
             expand: false,
             onPressed: actions.onReply,
@@ -504,6 +505,7 @@ class _Actions extends StatelessWidget {
           HLink(
             label: l10n.reviewsDeleteReply,
             icon: HoreliaIcons.delete,
+            danger: true,
             onPressed: actions.onDelete,
           ),
         ),
