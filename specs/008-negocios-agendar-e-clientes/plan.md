@@ -75,10 +75,10 @@ Functions); Dart 3 e Flutter 3.47.9 (`.fvmrc`) em `apps/negocios` e `apps/client
 `client_merge_requests`; 3 valores em `notification_kind`, 1 em `appointment_source`, 1 tipo
 novo `client_merge_status` ([data-model.md](data-model.md)).
 
-**Testing**: pgTAP (`160` a `168` e ampliações de `000`, `070`, `121`, `126`, `128`, `129`, `131`
+**Testing**: pgTAP (`170` a `178` e ampliações de `000`, `070`, `121`, `126`, `128`, `129`, `131`
 e `158`), respostas de exemplo em `supabase/tests/fixtures/rpc`, dez cenários de concorrência
-(`16` a `25`), medição em `supabase/tests/bench/`, `deno test`, `test` + `mocktail`,
-`bloc_test`, `flutter_test`, Patrol e o Negócios no Chrome (E50 a E53).
+(`19` a `28`), medição em `supabase/tests/bench/`, `deno test`, `test` + `mocktail`,
+`bloc_test`, `flutter_test`, Patrol e o Negócios no Chrome (E60 a E63).
 
 **Target Platform**: Horélia Negócios na web (ADR-0013, ADR-0031), no computador e no navegador
 do celular; app da cliente no Android (`dev`, `stg`) e na prévia web; o projeto único do
@@ -109,7 +109,7 @@ as três lacunas de produto (P1 a P3) estão com o dono.
 
 | Princípio | Como o plano cumpre | Situação |
 |---|---|---|
-| I. Isolamento | As tabelas novas têm `establishment_id` com FK composta, RLS ligada e nenhum GRANT; `clients` e `appointments` mantêm as políticas da 005. Ficha, observação, pedido e agendamento de outro salão respondem `not_found` por função e não aparecem pela Data API. pgTAP de isolamento em `161`, `162`, `168` e no `070` ampliado ([policies.md](contracts/policies.md)). | ok |
+| I. Isolamento | As tabelas novas têm `establishment_id` com FK composta, RLS ligada e nenhum GRANT; `clients` e `appointments` mantêm as políticas da 005. Ficha, observação, pedido e agendamento de outro salão respondem `not_found` por função e não aparecem pela Data API. pgTAP de isolamento em `171`, `172`, `178` e no `070` ampliado ([policies.md](contracts/policies.md)). | ok |
 | II. Regra crítica no banco | Marcar, encaixar, remarcar, criar e mudar ficha, observação, juntar e apagar: tudo em funções `security definer`; o conflito de agenda continua decidido pela exclusão de `agenda_blocks`; o app mostra as `actions` que o banco devolve (regra 17). Nenhuma escrita direta para os papéis da API; o recado interno sai do `select` da cliente por GRANT de colunas. | ok |
 | III. Teste junto | Cada migration com o seu pgTAP no mesmo commit; respostas de exemplo para os mappers; dez cenários de concorrência para o SC-002; medição para SC-003 e SC-004; ViewModel, widget e E2E nos dois apps; casos do WORKFLOW 4.5 por ação ([R20](research.md#r20-testes-e-casos-de-borda-de-fluxo-workflow-45-por-ação)). | ok |
 | IV. Spec antes do código | Spec aprovada em 02/12/2026; o plano espera a aprovação e as respostas P1 a P3; as passagens da 005 que mudam estão citadas com o texto novo ([abaixo](#passagens-da-spec-005-que-esta-spec-substitui)). | ok |
@@ -153,10 +153,10 @@ supabase/
 ├── functions/dispatch-notifications/
 │   └── templates/                      # 3 moldes novos; mod.ts registra
 ├── tests/database/
-│   ├── 160_clients_without_account.test.sql ... 168_client_merge.test.sql
+│   ├── 170_clients_without_account.test.sql ... 178_client_merge.test.sql
 │   └── 000, 070, 121, 126, 128, 129, 131, 158   # ampliados
 ├── tests/fixtures/rpc/                 # respostas novas (rpc-salao.md, rpc-cliente.md)
-├── tests/concurrency/scenarios/        # 16 a 25
+├── tests/concurrency/scenarios/        # 19 a 28
 ├── tests/bench/measure_clients.psql    # SC-003, SC-004
 └── seed.sql                            # fichas e encaixes de exemplo, só local
 
@@ -176,13 +176,13 @@ apps/cliente/
 └── lib/l10n/
 
 packages/horelia_core/                  # códigos de recusa novos em AppFailure
-tools/e2e/ e apps/cliente/integration_test/   # E50 a E53
+tools/e2e/, apps/cliente/integration_test/ e apps/negocios/integration_test/   # E60 a E63
 ```
 
 **Structure Decision**: as features nascem em cada app (o salão marca e cuida de fichas; a
 cliente vê o horário e responde à junção), sem pacote compartilhado: entidades e telas são
 outras (regra de extração do `CLAUDE.md`, seção 4; [R17](research.md#r17-negócios-duas-features-novas-sem-pacote-compartilhado)).
-O banco em `supabase/`; os arquivos pgTAP na faixa 160 a 168.
+O banco em `supabase/`; os arquivos pgTAP na faixa 170 a 178.
 
 ## Desenho em uma página
 
@@ -222,14 +222,14 @@ commit próprio (`feat(db): ...`), com o seu teste no mesmo commit.
 | # | Arquivo | Conteúdo | Teste | Cobre | Depende de |
 |---|---|---|---|---|---|
 | 1 | `<ts>_add_salon_booking_types.sql` | `appointment_source + establishment`; `notification_kind` + 3; `client_merge_status` | `000` | base | 005 M1 |
-| 2 | `<ts>_allow_clients_without_account.sql` | `clients` e `appointments` (colunas, restrições, índices, GRANT por colunas); `is_valid_client_phone`; `appointments_match_client`; `appointments_guard_change` e `appointment_items_guard_change` recriados; `clients_guard_change`, `clients_audit` | `160`, `000`, `125` | FR-003, FR-006, FR-010, FR-035 | 1; 005 M3 |
-| 3 | `<ts>_make_agenda_safe_for_clients_without_account.sql` | `client_contact`; `appointment_flags`, `salon_agenda_at`, `salon_appointment_at`, `agenda_conflicts`, `signal_appointment`, `schedule_reminder`, `notify_appointment_change`, `notify_appointment_created`, `appointment_json` recriadas | `160`, `121`, `126`, `128`, `129`, `158` | FR-028, FR-030, R3 | 2; 005 M2, M7, M8, M10; 007 M4 |
-| 4 | `<ts>_add_client_records.sql` | `client_notes`, `client_merge_requests`; `client_record_access`; `list_salon_clients`, `get_salon_client`, `create_salon_client`, `update_salon_client`, `save_client_note` | `161`, `162`, `070` | FR-015 a FR-020, FR-022, FR-034 | 3 |
-| 5 | `<ts>_add_salon_booking.sql` | `lock_client_record`, `client_overlap_in_salon`, `salon_local_start`, `outside_hours`, `salon_cancel_notice_hours`, `salon_book_at`; `book_appointment_by_establishment`, `fit_in_appointment`; `audit_appointments` recriada | `163`, `164` | FR-001 a FR-010, FR-036 | 4; 005 M5, M6 |
-| 6 | `<ts>_add_salon_reschedule.sql` | `salon_reschedule_at`; `get_salon_reschedule_month`, `get_salon_reschedule_slots`, `reschedule_appointment_by_establishment`; `salon_appointment_at` com `can_reschedule` | `165` | FR-011 a FR-014 | 5 |
-| 7 | `<ts>_add_salon_booking_notices.sql` | `notification_text`, `push_kinds`, `push_data` recriadas com os 3 tipos; os avisos da origem `establishment` e da remarcação pelo salão nos gatilhos e funções | `166`, `128` | FR-025 a FR-029 | 1, 5, 6; 006 M3; 007 M7 |
-| 8 | `<ts>_add_client_merge_requests.sql` | `request_client_merge`, `get_merge_request`, `answer_merge_request`, `merge_request_state` | `168` | FR-023, FR-024 | 4, 7 |
-| 9 | `<ts>_add_client_record_erasure_and_account_effects.sql` | `erase_salon_client`; gatilho `profiles_erase_client_records`; `export_salon_records`; `export_agenda_data` e `account_data_export` recriadas | `167`, `131` | FR-021, FR-038, FR-039 | 4, 8; 003; 007 M8 |
+| 2 | `<ts>_allow_clients_without_account.sql` | `clients` e `appointments` (colunas, restrições, índices, GRANT por colunas); `is_valid_client_phone`; `appointments_match_client`; `appointments_guard_change` e `appointment_items_guard_change` recriados; `clients_guard_change`, `clients_audit` | `170`, `000`, `125` | FR-003, FR-006, FR-010, FR-035 | 1; 005 M3 |
+| 3 | `<ts>_make_agenda_safe_for_clients_without_account.sql` | `client_contact`; `appointment_flags`, `salon_agenda_at`, `salon_appointment_at`, `agenda_conflicts`, `signal_appointment`, `schedule_reminder`, `notify_appointment_change`, `notify_appointment_created`, `appointment_json` recriadas | `170`, `121`, `126`, `128`, `129`, `158` | FR-028, FR-030, R3 | 2; 005 M2, M7, M8, M10; 007 M4 |
+| 4 | `<ts>_add_client_records.sql` | `client_notes`, `client_merge_requests`; `client_record_access`; `list_salon_clients`, `get_salon_client`, `create_salon_client`, `update_salon_client`, `save_client_note` | `171`, `172`, `070` | FR-015 a FR-020, FR-022, FR-034 | 3 |
+| 5 | `<ts>_add_salon_booking.sql` | `lock_client_record`, `client_overlap_in_salon`, `salon_local_start`, `outside_hours`, `salon_cancel_notice_hours`, `salon_book_at`; `book_appointment_by_establishment`, `fit_in_appointment`; `audit_appointments` recriada | `173`, `174` | FR-001 a FR-010, FR-036 | 4; 005 M5, M6 |
+| 6 | `<ts>_add_salon_reschedule.sql` | `salon_reschedule_at`; `get_salon_reschedule_month`, `get_salon_reschedule_slots`, `reschedule_appointment_by_establishment`; `salon_appointment_at` com `can_reschedule` | `175` | FR-011 a FR-014 | 5 |
+| 7 | `<ts>_add_salon_booking_notices.sql` | `notification_text`, `push_kinds`, `push_data` recriadas com os 3 tipos; os avisos da origem `establishment` e da remarcação pelo salão nos gatilhos e funções | `176`, `128` | FR-025 a FR-029 | 1, 5, 6; 006 M3; 007 M7 |
+| 8 | `<ts>_add_client_merge_requests.sql` | `request_client_merge`, `get_merge_request`, `answer_merge_request`, `merge_request_state` | `178` | FR-023, FR-024 | 4, 7 |
+| 9 | `<ts>_add_client_record_erasure_and_account_effects.sql` | `erase_salon_client`; gatilho `profiles_erase_client_records`; `export_salon_records`; `export_agenda_data` e `account_data_export` recriadas | `177`, `131` | FR-021, FR-038, FR-039 | 4, 8; 003; 007 M8 |
 
 Regras de toda migration, conferidas pelas guardas de `000_foundation`: RLS na mesma migration,
 `revoke` de `public` e `anon` e GRANT explícito em cada função, `search_path = ''` nas
@@ -253,9 +253,9 @@ e vem antes de todas.
 | 0. Contratos | `packages/horelia_core/` (códigos de recusa), `supabase/tests/fixtures/rpc/` dos contratos (escritas à mão a partir de [contracts/](contracts/), refeitas pela frente A depois) | os apps podem começar contra respostas de exemplo | 0,5 dia |
 | A. Banco | `supabase/migrations/`, `supabase/tests/database/`, `supabase/tests/concurrency/`, `supabase/tests/bench/`, `supabase/seed.sql`, `supabase/tests/fixtures/` | M1 a M9 com pgTAP, concorrência, medição e respostas de exemplo | 7 dias |
 | B. Functions | `supabase/functions/dispatch-notifications/` | 3 moldes e testes | 0,5 dia |
-| C. Negócios | `apps/negocios/` | `clients`, `salon_booking`, agenda, rotas, seção, ARB, testes | 6 dias |
+| C. Negócios | `apps/negocios/` (inclusive `integration_test/`, onde ficam E60, E61 e o lado do salão de E62 e E63) | `clients`, `salon_booking`, agenda, rotas, seção, ARB, testes | 6 dias |
 | D. App da cliente | `apps/cliente/lib/`, `apps/cliente/test/` | etiqueta, avisos, push, CLI-47, ARB, testes | 2 dias |
-| E. Ponta a ponta e documentos | `apps/cliente/integration_test/`, `tools/e2e/`, `supabase/README.md`, `specs/008-*/` | E50 a E53, roteiros, pedidos ao orquestrador | 1,5 dia |
+| E. Ponta a ponta e documentos | `apps/cliente/integration_test/`, `tools/e2e/`, `specs/008-*/` (o `supabase/README.md` fica com a frente A) | lado da cliente de E62 e E63, roteiros, pedidos ao orquestrador | 1,5 dia |
 
 As frentes C e D começam contra as respostas de exemplo da fase 0 e trocam para o banco local
 quando a frente A entregar a M5 (C) e a M8 (D).
@@ -296,7 +296,7 @@ Detalhe por nível em [policies.md](contracts/policies.md#o-que-o-pgtap-prova) e
 | medição | lista, ficha, marcar e encaixar com 5.000 fichas (SC-003, SC-004) |
 | functions | os três moldes; nada de recado, observação ou motivo no e-mail |
 | unitário, ViewModel, widget | [contracts/app.md](contracts/app.md#testes-do-app) |
-| E2E | E50 a E53 |
+| E2E | E60 a E63 |
 | no celular e na nuvem | [quickstart.md](quickstart.md#7-na-nuvem-staging) |
 | QA com pessoas | SC-001 (45 s e 75 s) com a recepção de um salão do beta; SC-009 e SC-010 na conferência semanal |
 
@@ -308,12 +308,12 @@ Cobertura mínima de 80% em `domain` e `ui` e nas regras do banco.
 |---|---|---|---|
 | 0 | contratos no `horelia_core` e respostas de exemplo à mão | aprovação deste plano e P1 a P3 | 0,5 dia |
 | 1 | M1 a M3 com pgTAP: cliente sem conta segura em todo o banco | fase 0; migrations da 009 na base | 2 dias |
-| 2 | M4 e M5 com pgTAP: fichas, observação, marcar e encaixe; cenários 16 a 18, 20 a 23, 25; medição | fase 1 | 2,5 dias |
-| 3 | M6 a M9 com pgTAP: remarcar, avisos, junção, apagamento, exclusão e cópia; cenários 19 e 24; `dispatch-notifications` | fase 2 | 2,5 dias |
+| 2 | M4 e M5 com pgTAP: fichas, observação, marcar e encaixe; cenários 19 a 21, 23 a 26, 28; medição | fase 1 | 2,5 dias |
+| 3 | M6 a M9 com pgTAP: remarcar, avisos, junção, apagamento, exclusão e cópia; cenários 22 e 27; `dispatch-notifications` | fase 2 | 2,5 dias |
 | 4 | Negócios: `salon_booking` (NGW-20 a 23), agenda; **primeira entrega usável** | fase 2; pranchas NGW-20 a 23 | 3 dias |
 | 5 | Negócios: `clients` (NGW-24, 25, 27) e remarcar (NGW-26) | fase 3; pranchas NGW-24 a 27 | 3 dias |
 | 6 | app da cliente: etiqueta, avisos, push, CLI-47 | fase 3; prancha CLI-47 | 2 dias |
-| 7 | E2E E50 a E53; revisão de segurança (`/security-review` e `supabase-security`); documentos | fases 1 a 6 | 1,5 dia |
+| 7 | E2E E60 a E63; revisão de segurança (`/security-review` e `supabase-security`); documentos | fases 1 a 6 | 1,5 dia |
 | 8 | roteiro na nuvem com você | fase 7; "pode enviar" | 1 dia, com você |
 
 A ida para a `main` segue a ordem de sempre: o banco da 008 sobe para a nuvem primeiro (depois do
@@ -458,37 +458,37 @@ Nenhuma chave entra no plano, no repositório nem no chat. Nenhuma chave nova é
 |---|---|
 | FR-001, FR-002 | M5 (`book_appointment_by_establishment`, livres da 005); NGW-20 a 23 |
 | FR-003, FR-004 | M2 (colunas); M5 (gravação); NGW-23 (recado) |
-| FR-005 | M2 (`appointments_salon_request_key`); M5; cenário 22 |
-| FR-006 | M2 (`clients_unlinked_phone_key`); M4 (`create_salon_client`); NGW-20; cenário 25 |
-| FR-007 a FR-010 | M5 (`fit_in_appointment`, R6); M3 (`outside_schedule` em dia fechado); `164`; cenários 16 a 23 |
-| FR-011, FR-012 | M6; NGW-26; `165` |
-| FR-013, FR-014 | funções da 005 sem mudança; M6; `125`, `165` |
-| FR-015, FR-016 | M4 (`list_salon_clients`, `get_salon_client`); NGW-24, NGW-25; `161` |
-| FR-017 | M4 (`client_notes`, `save_client_note`); NGW-25; `162` |
-| FR-018, FR-019 | M4 (`update_salon_client`, `client_record_access`); `161` |
+| FR-005 | M2 (`appointments_salon_request_key`); M5; cenário 25 |
+| FR-006 | M2 (`clients_unlinked_phone_key`); M4 (`create_salon_client`); NGW-20; cenário 28 |
+| FR-007 a FR-010 | M5 (`fit_in_appointment`, R6); M3 (`outside_schedule` em dia fechado); `174`; cenários 19 a 26 |
+| FR-011, FR-012 | M6; NGW-26; `175` |
+| FR-013, FR-014 | funções da 005 sem mudança; M6; `125`, `175` |
+| FR-015, FR-016 | M4 (`list_salon_clients`, `get_salon_client`); NGW-24, NGW-25; `171` |
+| FR-017 | M4 (`client_notes`, `save_client_note`); NGW-25; `172` |
+| FR-018, FR-019 | M4 (`update_salon_client`, `client_record_access`); `171` |
 | FR-020 | M2 e M4 (sem colunas de saúde); NGW-25 (aviso) |
-| FR-021 | M9 (`erase_salon_client`); NGW-27; `167` |
-| FR-022 | M4 (só fichas do salão, R14); `161` (SC-006) |
-| FR-023, FR-024 | M4 (`possible_duplicate`, tabela); M8; NGW-27; CLI-47; `168` |
+| FR-021 | M9 (`erase_salon_client`); NGW-27; `177` |
+| FR-022 | M4 (só fichas do salão, R14); `171` (SC-006) |
+| FR-023, FR-024 | M4 (`possible_duplicate`, tabela); M8; NGW-27; CLI-47; `178` |
 | FR-025 | M3 (`appointment_json`); CLI-40, CLI-41 |
-| FR-026 a FR-029 | M3 (sem conta, nada); M7 (tipos, textos, regras); `dispatch-notifications`; `166` |
+| FR-026 a FR-029 | M3 (sem conta, nada); M7 (tipos, textos, regras); `dispatch-notifications`; `176` |
 | FR-030 | sinais da 005 (M3 protege o sem conta); `129` |
-| FR-031 | M2 (`clients_audit`), M4 (`client_notes_audit`), M5 (`audit_appointments`), M6 (registro da remarcação); `060`, `165` (SC-007) |
+| FR-031 | M2 (`clients_audit`), M4 (`client_notes_audit`), M5 (`audit_appointments`), M6 (registro da remarcação); `060`, `175` (SC-007) |
 | FR-032 | códigos de [rpc-salao.md](contracts/rpc-salao.md#códigos-de-recusa-novos-p0001); `failure_messages.dart` |
 | FR-033 | [contracts/app.md](contracts/app.md); R20 |
 | FR-034, FR-035 | RLS e GRANT ([policies.md](contracts/policies.md)); `070`, `000` |
 | FR-036 | M5 e M6 (`assert_bookable_establishment`, R19) |
 | FR-037 | eventos sem dado pessoal ([app.md](contracts/app.md#medição-posthog-adr-0023)); nada nos sinais e avisos |
-| FR-038, FR-039 | M9; `167` (SC-008) |
+| FR-038, FR-039 | M9; `177` (SC-008) |
 | FR-040 | textos do Negócios (aviso da observação e do recado) |
 | FR-041 | testes de widget e a revisão de acessibilidade das NGW-20 a 27 |
 | FR-042, SC-003, SC-004 | `supabase/tests/bench/measure_clients.psql` |
 | SC-001 | evento `salon_booking_done` (`duration_ms`) e QA com uma recepção do beta |
-| SC-002 | cenários 16 a 25 |
-| SC-005 | sinais da 005; E52 |
-| SC-006 | `161`, `070` |
-| SC-007 | `060`, `125`, `165` |
-| SC-008 | `167` |
+| SC-002 | cenários 19 a 28 |
+| SC-005 | sinais da 005; E62 |
+| SC-006 | `171`, `070` |
+| SC-007 | `060`, `125`, `175` |
+| SC-008 | `177` |
 | SC-009, SC-010 | conferência semanal do beta (`agenda_consistency_report` da 005 continua) |
 
 ## Complexity Tracking

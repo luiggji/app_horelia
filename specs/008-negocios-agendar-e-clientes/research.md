@@ -59,26 +59,26 @@ linha tem o teste que prova que continua certa com a ficha sem conta.
 
 | Peça (migration de origem) | O que faz com a conta | Com ficha sem conta | Mudança | Teste |
 |---|---|---|---|---|
-| `clients` e `clients_establishment_profile_key` (005 M3) | `profile_id not null`, uma ficha por conta por salão | não cabe | `profile_id` nulo; a chave única continua (nulos não colidem); `clients_kind`; índice do celular (M2) | `160` |
-| `appointments.client_profile_id` e `appointments_request_key (client_profile_id, request_id)` (005 M3) | `not null`; o mesmo pedido de novo responde o mesmo agendamento | nulo não deduplica | nulo permitido; chave nova `appointments_salon_request_key (establishment_id, booked_by, request_id) where source = 'establishment'` (M2) | `160`, `163` |
-| `appointments_guard_change` (005 M3) | congela `client_id`, `client_profile_id`, `source`, `cancel_notice_hours` com `<>` | `null <> x` não dispara: a coluna nula deixaria de estar congelada | recriada com `is distinct from`; só a junção (`horelia.client_merge`) muda ficha e conta, e só a remarcação do salão muda `cancel_notice_hours` (resposta P2) (M2) | `160`, `125` |
-| `appointment_items_guard_change` (005 M3) | só `starts_at` e `ends_at` mudam | a remarcação do salão troca a profissional | recriada: `staff_member_id` e `assigned_by_system` mudam só com `horelia.salon_action = 'reschedule'` (M2) | `165` |
+| `clients` e `clients_establishment_profile_key` (005 M3) | `profile_id not null`, uma ficha por conta por salão | não cabe | `profile_id` nulo; a chave única continua (nulos não colidem); `clients_kind`; índice do celular (M2) | `170` |
+| `appointments.client_profile_id` e `appointments_request_key (client_profile_id, request_id)` (005 M3) | `not null`; o mesmo pedido de novo responde o mesmo agendamento | nulo não deduplica | nulo permitido; chave nova `appointments_salon_request_key (establishment_id, booked_by, request_id) where source = 'establishment'` (M2) | `170`, `173` |
+| `appointments_guard_change` (005 M3) | congela `client_id`, `client_profile_id`, `source`, `cancel_notice_hours` com `<>` | `null <> x` não dispara: a coluna nula deixaria de estar congelada | recriada com `is distinct from`; só a junção (`horelia.client_merge`) muda ficha e conta, e só a remarcação do salão muda `cancel_notice_hours` (resposta P2) (M2) | `170`, `125` |
+| `appointment_items_guard_change` (005 M3) | só `starts_at` e `ends_at` mudam | a remarcação do salão troca a profissional | recriada: `staff_member_id` e `assigned_by_system` mudam só com `horelia.salon_action = 'reschedule'` (M2) | `175` |
 | políticas `appointments_select_own`, `appointment_items_select_own` (005 M3) | `client_profile_id = auth.uid()` | nunca casa com nulo | nenhuma | `070` ampliado |
-| `clients_select_managers`, `clients_select_staff`, `my_client_ids_as_staff` (005 M3) | por salão e por atendimento | servem igual (as colunas novas ficam visíveis para quem já vê a linha, que é a escolha 4) | nenhuma | `070`, `161` |
-| `client_overlap` (005 M6) | outro horário da conta em qualquer salão | não se aplica | nenhuma; o salão usa uma conferência nova por ficha, só no próprio salão (escolha 1, [R9](#r9-a-cliente-com-outro-horário-no-mesmo-salão)) | `164` |
+| `clients_select_managers`, `clients_select_staff`, `my_client_ids_as_staff` (005 M3) | por salão e por atendimento | servem igual (as colunas novas ficam visíveis para quem já vê a linha, que é a escolha 4) | nenhuma | `070`, `171` |
+| `client_overlap` (005 M6) | outro horário da conta em qualquer salão | não se aplica | nenhuma; o salão usa uma conferência nova por ficha, só no próprio salão (escolha 1, [R9](#r9-a-cliente-com-outro-horário-no-mesmo-salão)) | `174` |
 | `book_appointment_at`, `my_appointment`, `list_my_appointments_at`, `cancel_appointment_at`, `reschedule_appointment_at`, `confirm_attendance_at`, `set_appointment_reminder`, lista de espera (005 M6) | filtram por `auth.uid()` | não acham, que é o certo | nenhuma; a ficha que a cliente cria pelo app continua nascendo com a conta | `123`, `124`, `127` sem mudança |
-| `appointment_json` (007 M4) | forma do cartão da cliente | só a cliente lê | recriada com `booked_by_establishment` ([contracts/rpc-cliente.md](contracts/rpc-cliente.md)) (M3) | `166` |
+| `appointment_json` (007 M4) | forma do cartão da cliente | só a cliente lê | recriada com `booked_by_establishment` ([contracts/rpc-cliente.md](contracts/rpc-cliente.md)) (M3) | `176` |
 | `appointment_flags` (005 M7) | `join profiles` para a marca `account_deleted` | o `join` interno some com o horário inteiro das marcas | recriada com `left join`; `outside_schedule` também em dia fechado ([R7](#r7-fora-da-jornada-é-uma-marca-calculada-não-gravada)) (M3) | `126` ampliado |
-| `salon_agenda_at` (005 M7) | `join profiles` para o nome e o WhatsApp; `unclosed` com o nome | **o horário sem conta sumiria da agenda** | recriada lendo `private.client_contact(client_id)`; entra `client_id`, `source`, `fit_in`, `has_app` (M3) | `126` ampliado, `160` |
-| `salon_appointment_at` (005 M7) | cliente pelo `profiles` | nome e WhatsApp nulos | recriada: contato pela ficha, `client_id`, origem, quem marcou, recado interno, `can_reschedule`, `can_open_record` (M3, ações completadas na M6) | `126`, `165` |
+| `salon_agenda_at` (005 M7) | `join profiles` para o nome e o WhatsApp; `unclosed` com o nome | **o horário sem conta sumiria da agenda** | recriada lendo `private.client_contact(client_id)`; entra `client_id`, `source`, `fit_in`, `has_app` (M3) | `126` ampliado, `170` |
+| `salon_appointment_at` (005 M7) | cliente pelo `profiles` | nome e WhatsApp nulos | recriada: contato pela ficha, `client_id`, origem, quem marcou, recado interno, `can_reschedule`, `can_open_record` (M3, ações completadas na M6) | `126`, `175` |
 | `agenda_conflicts` (005 M2) | nome da cliente pelo `profiles` | nome nulo na recusa | recriada com `private.client_contact` (M3) | `121` ampliado |
 | `signal_appointment` (005 M10) | sinal em `client:<profile_id>` | tópico nulo: `realtime.send` falharia e derrubaria a marcação | recriada: sem conta, só o sinal da agenda (M3) | `129` ampliado |
-| `schedule_reminder`, `notify_appointment_change`, `notify_appointment_created` (005 M8) | `notify(..., client_profile_id, ...)` | **com nulo, `notify` grava o aviso como `establishment`**: o lembrete e o "cancelado pelo salão" iriam por e-mail para o próprio salão | recriadas: sem conta, nenhum aviso de cliente; com origem `establishment`, os avisos novos ([R12](#r12-avisos-quem-faz-não-recebe)) (M3 e M7) | `128` ampliado, `166` |
+| `schedule_reminder`, `notify_appointment_change`, `notify_appointment_created` (005 M8) | `notify(..., client_profile_id, ...)` | **com nulo, `notify` grava o aviso como `establishment`**: o lembrete e o "cancelado pelo salão" iriam por e-mail para o próprio salão | recriadas: sem conta, nenhum aviso de cliente; com origem `establishment`, os avisos novos ([R12](#r12-avisos-quem-faz-não-recebe)) (M3 e M7) | `128` ampliado, `176` |
 | `review_invitation_valid`, `schedule_review_invitation` (007 M7) | `join profiles` | devolve falso: nenhum convite | nenhuma | `158` ampliado (um caso) |
 | `review_eligibility` (007 M3) | compara a conta | nunca elegível | nenhuma | `151` sem mudança |
-| `erase_agenda_of_profile` (005 M12) | cancela os futuros e apaga o recado da cliente por conta | já pega os marcados pelo salão para ela (têm a conta) | nenhuma; o gatilho novo da M9 cuida da observação, do recado interno e dos pedidos | `131`, `167` |
-| `count_upcoming_appointments` e `get_account_deletion_summary` (005 M12, 007 M8) | conta os futuros da conta | já conta os marcados pelo salão | nenhuma (FR-038 coberto pela contagem que existe) | `167` |
-| `export_agenda_data` (006 M4) e `account_data_export` (007 M8) | cópia por conta | não entra ficha sem conta (FR-039) | recriadas: origem de cada agendamento e as fichas por salão com a observação (M9) | `167` |
+| `erase_agenda_of_profile` (005 M12) | cancela os futuros e apaga o recado da cliente por conta | já pega os marcados pelo salão para ela (têm a conta) | nenhuma; o gatilho novo da M9 cuida da observação, do recado interno e dos pedidos | `131`, `177` |
+| `count_upcoming_appointments` e `get_account_deletion_summary` (005 M12, 007 M8) | conta os futuros da conta | já conta os marcados pelo salão | nenhuma (FR-038 coberto pela contagem que existe) | `177` |
+| `export_agenda_data` (006 M4) e `account_data_export` (007 M8) | cópia por conta | não entra ficha sem conta (FR-039) | recriadas: origem de cada agendamento e as fichas por salão com a observação (M9) | `177` |
 | `settle_agenda_before_closing` (005 M12) | cancela os futuros do salão | serve igual; o aviso é protegido pela M3 | nenhuma | `131` ampliado |
 | `attendance_metrics`, `agenda_consistency_report` (005 M7, M12) | não leem a conta | servem igual | nenhuma | `126` |
 | `realtime.messages` e `can_listen_topic` (005 M10) | `client:<conta>` | nada a ouvir | nenhuma | `129` |
@@ -312,7 +312,7 @@ O encaixe (e a remarcação pelo salão, FR-012) é conferido nesta ordem, num s
     (futuros, que o gatilho da 005 já cancela, e feitos) e apaga os pedidos de junção dela. A
     ficha fica ligada à conta anonimizada, logo sem nome e sem contato; sai da lista e da
     busca. O resumo (`get_account_deletion_summary`) não muda: a contagem de futuros já inclui
-    os marcados pelo salão (prova em `167`).
+    os marcados pelo salão (prova em `177`).
   - **Apagar dados da cliente** (US-087, só a dona, só ficha sem conta):
     `erase_salon_client` cancela os futuros pelo salão (motivo `client_data_erased`), apaga
     nome, celular, observação e o recado interno dos agendamentos da ficha, marca
@@ -384,10 +384,10 @@ O encaixe (e a remarcação pelo salão, FR-012) é conferido nesta ordem, num s
 
 | Ação | Voltar e toque duplo | Controles travados | Falha | Trocar escolha | Por link | Disputa | Fuso |
 |---|---|---|---|---|---|---|---|
-| Marcar (NGW-23) | voltar desligado; o `request_id` repete a resposta | cliente, serviços, profissional, dia, hora e recado | escolhas e recado ficam | trocar serviço ou profissional limpa o horário e recarrega; trocar o dia recarrega; trocar a cliente mantém o resto | `?client=&date=&staff=` conferidos | `16` a `19`, `22` | hora local do salão; horário de verão no pgTAP |
-| Encaixe (NGW-22) | idem | idem, e a confirmação de fora da jornada | idem | idem | idem | `18`, `20`, `21`, `23` | `invalid_local_time`, hora repetida |
-| Cliente nova (NGW-20) | idem | nome e celular | campos ficam; erro no campo | n/a | n/a | `25` | n/a |
-| Remarcar (NGW-26) | idem | profissionais, dia e hora | idem | trocar a profissional de um serviço limpa o horário | horário cancelado ou fechado mostra o estado e sai para a agenda | `19` | idem |
+| Marcar (NGW-23) | voltar desligado; o `request_id` repete a resposta | cliente, serviços, profissional, dia, hora e recado | escolhas e recado ficam | trocar serviço ou profissional limpa o horário e recarrega; trocar o dia recarrega; trocar a cliente mantém o resto | `?client=&date=&staff=` conferidos | `19` a `22`, `25` | hora local do salão; horário de verão no pgTAP |
+| Encaixe (NGW-22) | idem | idem, e a confirmação de fora da jornada | idem | idem | idem | `21`, `23`, `24`, `26` | `invalid_local_time`, hora repetida |
+| Cliente nova (NGW-20) | idem | nome e celular | campos ficam; erro no campo | n/a | n/a | `28` | n/a |
+| Remarcar (NGW-26) | idem | profissionais, dia e hora | idem | trocar a profissional de um serviço limpa o horário | horário cancelado ou fechado mostra o estado e sai para a agenda | `22` | idem |
 | Observação (NGW-25) | idem | o campo | texto fica; `note_changed` mostra a versão nova ao lado | n/a | ficha juntada leva à nova; apagada ou de outro salão mostra "não encontrada" | n/a | n/a |
-| Juntar e Apagar (NGW-27) | idem | o diálogo | o diálogo fica aberto com o erro | n/a | n/a | `24` | n/a |
-| Pedido de junção (CLI-47) | idem | os dois botões | a escolha não se perde | n/a | sem login convida a entrar e volta (regra 16); vencido ou já respondido mostra o estado | `24` | prazo no fuso do salão |
+| Juntar e Apagar (NGW-27) | idem | o diálogo | o diálogo fica aberto com o erro | n/a | n/a | `27` | n/a |
+| Pedido de junção (CLI-47) | idem | os dois botões | a escolha não se perde | n/a | sem login convida a entrar e volta (regra 16); vencido ou já respondido mostra o estado | `27` | prazo no fuso do salão |

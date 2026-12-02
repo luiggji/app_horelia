@@ -136,4 +136,4 @@ SC-001), `salon_booking_refused` (`code`), `salon_reschedule_done` (`staff_chang
 | unitário | mappers lidos das respostas de exemplo; `SubmitSalonBooking` (confirmação e reenvio); `CreateOrFindClient`; validação do celular com "outro país" |
 | ViewModel (`bloc_test`) | todos os estados de cada ViewModel; trocar serviço ou profissional limpa o horário; trocar o dia recarrega; trocar a cliente mantém o resto; falha mantém o que foi digitado |
 | widget | NGW-20 a 27 e as mudanças da NGW-03 e 04 em carregando, vazio, erro e sucesso; teclado (ordem de foco, foco visível, pular para o conteúdo), leitor de tela, zoom de 200%, toque de 48; CLI-47 e as etiquetas no app da cliente com fonte 2,0 |
-| E2E | E50 a E53 ([quickstart.md](../quickstart.md#5-ponta-a-ponta)) |
+| E2E | E60 a E63 ([quickstart.md](../quickstart.md#5-ponta-a-ponta)) |

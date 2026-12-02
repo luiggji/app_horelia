@@ -18,10 +18,10 @@ Roteiro de validação da spec 008: o que rodar, onde e o que esperar. As regras
 ```bash
 npx supabase db start
 npx supabase db reset                 # migrations até a 008 e o seed
-npx supabase test db                  # pgTAP: 160 a 168 e os ampliados
+npx supabase test db                  # pgTAP: 170 a 178 e os ampliados
 npx supabase db lint --schema public,private --fail-on error
 supabase/tests/fixtures/generate.sh   # respostas de exemplo das funções novas
-supabase/tests/concurrency/run.sh     # cenários 16 a 25
+supabase/tests/concurrency/run.sh     # cenários 19 a 28
 psql "$DB_URL" -f supabase/tests/bench/measure_clients.psql   # SC-003 e SC-004
 ```
 
@@ -37,15 +37,15 @@ O detalhe está em [policies.md](contracts/policies.md#o-que-o-pgtap-prova). Em 
 
 | Arquivo | Prova |
 |---|---|
-| `160_clients_without_account` | a ficha sem conta não quebra nenhuma peça da lista do [R3](research.md#r3-tudo-o-que-lê-a-conta-da-cliente-e-o-que-muda) |
-| `161_client_records` | lista, busca, papéis, nada revela conta (SC-006) |
-| `162_client_notes` | observação, conflito, texto fora do histórico |
-| `163_salon_booking` | marcar pelos livres, por papel, pedido repetido |
-| `164_fit_in` | o que o encaixe pula e o que nunca pula; horário de verão |
-| `165_salon_reschedule` | remarcar pelo salão, os dois ou nada, um registro (SC-007) |
-| `166_salon_notices` | quem recebe o quê; quem faz não recebe |
-| `167_client_account_effects` | exclusão, resumo, cópia e apagamento (SC-008) |
-| `168_client_merge` | junção do começo ao fim |
+| `170_clients_without_account` | a ficha sem conta não quebra nenhuma peça da lista do [R3](research.md#r3-tudo-o-que-lê-a-conta-da-cliente-e-o-que-muda) |
+| `171_client_records` | lista, busca, papéis, nada revela conta (SC-006) |
+| `172_client_notes` | observação, conflito, texto fora do histórico |
+| `173_salon_booking` | marcar pelos livres, por papel, pedido repetido |
+| `174_fit_in` | o que o encaixe pula e o que nunca pula; horário de verão |
+| `175_salon_reschedule` | remarcar pelo salão, os dois ou nada, um registro (SC-007) |
+| `176_salon_notices` | quem recebe o quê; quem faz não recebe |
+| `177_client_account_effects` | exclusão, resumo, cópia e apagamento (SC-008) |
+| `178_client_merge` | junção do começo ao fim |
 
 ## 4. Disputa de horário (SC-002)
 
@@ -54,27 +54,27 @@ e exatamente um vencedor (ou exatamente uma ficha):
 
 | Cenário | O que disputa |
 |---|---|
-| `16_salon_vs_client_same_slot` | a recepção e a cliente no app, o mesmo horário da Juliana |
-| `17_two_reception_same_slot` | duas pessoas do salão, o mesmo horário |
-| `18_fit_in_vs_block` | encaixe contra um bloqueio e contra uma folga gravados no mesmo instante |
-| `19_salon_reschedule_vs_app_booking` | a remarcação pelo salão e uma marcação do app no horário novo |
-| `20_fit_in_vs_closing` | encaixe enquanto a dona encerra o salão: ou o encaixe entra e é cancelado pelo encerramento, ou é recusado |
-| `21_fit_in_vs_deactivation` | encaixe enquanto a profissional é desativada: recusado, ou fica marcado e aparece com a marca da 005 (Q5) |
-| `22_same_salon_request` | o mesmo pedido do salão dez vezes: um agendamento |
-| `23_two_salons_same_professional` | encaixe no salão A e marcação no salão B, a mesma profissional com conta |
-| `24_merge_vs_booking` | a cliente aceita a junção enquanto o salão marca para a ficha sem conta: ou a marcação entra antes e a junção a leva para a ficha da conta, ou espera e é recusada com `client_unavailable`; nunca fica um horário numa ficha juntada |
-| `25_create_client_same_phone` | dez "Cliente nova" com o mesmo celular: uma ficha |
+| `19_salon_vs_client_same_slot` | a recepção e a cliente no app, o mesmo horário da Juliana |
+| `20_two_reception_same_slot` | duas pessoas do salão, o mesmo horário |
+| `21_fit_in_vs_block` | encaixe contra um bloqueio e contra uma folga gravados no mesmo instante |
+| `22_salon_reschedule_vs_app_booking` | a remarcação pelo salão e uma marcação do app no horário novo |
+| `23_fit_in_vs_closing` | encaixe enquanto a dona encerra o salão: ou o encaixe entra e é cancelado pelo encerramento, ou é recusado |
+| `24_fit_in_vs_deactivation` | encaixe enquanto a profissional é desativada: recusado, ou fica marcado e aparece com a marca da 005 (Q5) |
+| `25_same_salon_request` | o mesmo pedido do salão dez vezes: um agendamento |
+| `26_two_salons_same_professional` | encaixe no salão A e marcação no salão B, a mesma profissional com conta |
+| `27_merge_vs_booking` | a cliente aceita a junção enquanto o salão marca para a ficha sem conta: ou a marcação entra antes e a junção a leva para a ficha da conta, ou espera e é recusada com `client_unavailable`; nunca fica um horário numa ficha juntada |
+| `28_create_client_same_phone` | dez "Cliente nova" com o mesmo celular: uma ficha |
 
 ## 5. Ponta a ponta
 
 | Cenário | Onde | Passos |
 |---|---|---|
-| E50 | Negócios no Chrome | a recepção acha a Lívia, marca uma manicure às 14h, vê na agenda; marca de novo por cima e recebe "horário indisponível" com os mais próximos |
-| E51 | Negócios no Chrome | "Cliente nova" para a Dona Cida, encaixe às 8h30 de sábado com a confirmação de fora da jornada, recado interno; a agenda mostra "Encaixe" e "sem app" |
-| E52 | app da cliente (Patrol) + Negócios | o salão marca e remarca para a Lívia; o app mostra "Marcado pelo salão" e o horário novo, e o aviso chega na lista |
-| E53 | app da cliente (Patrol) + Negócios | a recepção pede a junção; a cliente abre a CLI-47 pelo aviso, aceita, e os horários da ficha sem conta aparecem em Agendamentos |
+| E60 | Negócios no Chrome | a recepção acha a Lívia, marca uma manicure às 14h, vê na agenda; marca de novo por cima e recebe "horário indisponível" com os mais próximos |
+| E61 | Negócios no Chrome | "Cliente nova" para a Dona Cida, encaixe às 8h30 de sábado com a confirmação de fora da jornada, recado interno; a agenda mostra "Encaixe" e "sem app" |
+| E62 | app da cliente (Patrol) + Negócios | o salão marca e remarca para a Lívia; o app mostra "Marcado pelo salão" e o horário novo, e o aviso chega na lista |
+| E63 | app da cliente (Patrol) + Negócios | a recepção pede a junção; a cliente abre a CLI-47 pelo aviso, aceita, e os horários da ficha sem conta aparecem em Agendamentos |
 
-`bash tools/e2e/run.sh E5` roda os quatro, como o CI (`e2e.yml`).
+`bash tools/e2e/run.sh E6` roda os quatro, como o CI (`e2e.yml`).
 
 ## 6. À mão, na pilha local
 

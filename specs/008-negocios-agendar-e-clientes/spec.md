@@ -480,7 +480,7 @@ salão, conferindo o resumo da exclusão e a cópia dos dados.
 - **Recado ou observação com dado de saúde** ("alergia a acetona"): fica só para a equipe com
   acesso, nunca vai para registros técnicos, análise de uso ou avisos, e não substitui a
   anamnese (`CLAUDE.md`, 7.11).
-- **Muitas fichas:** a busca e a lista continuam rápidas com 5.000 fichas num salão (SC-004).
+- **Muitas fichas:** a busca e a lista continuam rápidas com 5.000 fichas num salão (SC-003).
 - **Profissional sem login:** aparece na agenda e recebe horários marcados pelo salão; ela não
   vê nada no Negócios porque não entra.
 
