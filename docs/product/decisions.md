@@ -359,6 +359,15 @@ resto do banco da 007.
 migrations). Falta o dono conferir no SQL Editor os três pontos do `quickstart.md` da 007,
 seção 7.
 
+Decisões técnicas do orquestrador na segunda leva da spec 007 (02/12/2026):
+
+- a tela de avaliações do Horélia Negócios fica em `/e/:id/reviews`, no padrão da agenda;
+- as barras de notas e "As clientes destacam" do Negócios vêm da mesma leitura pública do
+  perfil do lugar, sem função nova no banco;
+- os ícones e o selo de contagem que a prancha NGW-05 pede entram no `horelia_ui`;
+- "Pedido de <data>" só aparece quando o banco manda a data; a data na lista entra num lote
+  futuro do banco, junto com as respostas de exemplo que faltam (admin e e-mail do convite).
+
 Decisões técnicas do orquestrador depois da revisão independente (02/12/2026):
 
 - a folga ou o bloqueio que já começou é cortado no momento da liberação, em vez de ser
