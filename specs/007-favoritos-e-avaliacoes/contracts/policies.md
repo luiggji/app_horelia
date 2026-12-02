@@ -48,9 +48,8 @@ novas: RLS ligada, nenhum `insert`, `update` ou `delete` para os papéis da API,
 | Bucket | Operação | Papel | Regra |
 |---|---|---|---|
 | `review-media` | `insert` | `authenticated` | `private.can_upload_review_media(name, metadata)` (nome, conta ativa e completa, freio de 18 arquivos sem avaliação em 24 h) |
-| `review-media` | `select`, `delete` | `authenticated` | só `private.is_platform_admin()`: a ferramenta de catálogo move a foto tirada do ar para o `review-held` e de volta (research R10) |
-| `review-media` | `update`; `select` e `delete` da cliente | nenhum | o bucket é público para leitura pelo endereço; apagar o resto é da `account-cleanup` |
-| `review-held` | todas | `authenticated` | só `private.is_platform_admin()` |
+| `review-media` | `select` | `anon`, `authenticated` | `public.can_read_review_media(name, owner_id)`: avaliação pública agora (publicada, salão aprovado, conta não excluída, foto não tirada do ar), ou quem enviou, ou quem é ativo no salão enquanto a avaliação está `published` ou `taken_down`, ou o admin. O bucket é privado: a leitura fecha na hora em que a avaliação ou a foto sai do ar, sem mover arquivo |
+| `review-media` | `update`, `delete` | nenhum | apagar de verdade é da fila `private.review_media_purges`, esvaziada pela `service_role` |
 
 O `owner_id` do objeto (o Supabase grava `auth.uid()` no envio) é o que `submit_review` confere
 para aceitar o arquivo como dela.
