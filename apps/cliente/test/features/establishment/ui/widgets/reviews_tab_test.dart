@@ -140,6 +140,32 @@ void main() {
       expect(find.byType(HStars), findsNWidgets(3));
     });
 
+    testWidgets('a photo taken down never shows', (tester) async {
+      final page = boardPage.copyWith(
+        reviews: [
+          juliana.copyWith(
+            photos: [
+              juliana.photos[0],
+              juliana.photos[1].copyWith(takenDown: true),
+            ],
+          ),
+        ],
+      );
+      shows(loaded(page));
+      await pump(tester);
+
+      expect(
+        find.bySemanticsLabel('Foto 1 de 1 da avaliação de Juliana M.'),
+        findsOneWidget,
+      );
+      final urls = tester
+          .widgetList<Image>(find.byType(Image))
+          .map((image) => image.image)
+          .whereType<NetworkImage>()
+          .map((image) => image.url);
+      expect(urls, [juliana.photos[0].smallUrl]);
+    });
+
     testWidgets('the photos are small, described, and open with the key', (
       tester,
     ) async {

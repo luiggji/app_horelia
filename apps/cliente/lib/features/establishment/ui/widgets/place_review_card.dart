@@ -39,6 +39,11 @@ class PlaceReviewCard extends StatelessWidget {
     final services = review.serviceNames.join(', ');
     final body = review.body?.trim();
     final reply = review.reply;
+    // A photo taken down never shows, even if an answer brought it.
+    final photos = [
+      for (final photo in review.photos)
+        if (!photo.takenDown) photo,
+    ];
     return Semantics(
       container: true,
       child: Container(
@@ -103,13 +108,13 @@ class PlaceReviewCard extends StatelessWidget {
                 style: HoreliaTextStyles.body.copyWith(color: colors.ink),
               ),
             ],
-            if (review.photos.isNotEmpty) ...[
+            if (photos.isNotEmpty) ...[
               const SizedBox(height: HoreliaSpacing.s10),
               Wrap(
                 spacing: HoreliaSpacing.s8,
                 runSpacing: HoreliaSpacing.s8,
                 children: [
-                  for (final (index, photo) in review.photos.indexed)
+                  for (final (index, photo) in photos.indexed)
                     ClipRRect(
                       borderRadius: HoreliaRadii.thumbRadius,
                       child: Image(
@@ -119,7 +124,7 @@ class PlaceReviewCard extends StatelessWidget {
                         fit: BoxFit.cover,
                         semanticLabel: l10n.reviewPhotoSemantics(
                           index + 1,
-                          review.photos.length,
+                          photos.length,
                           review.authorName,
                         ),
                         errorBuilder: (_, _, _) => ColoredBox(
