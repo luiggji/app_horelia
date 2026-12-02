@@ -574,7 +574,8 @@ begin
 end;
 $$;
 
--- A photo alone (FR-034); the tool moves both versions to review-held.
+-- A photo alone (FR-034): the read policy of review-media closes its two
+-- files at once; nothing is moved.
 create function public.admin_take_down_review_photo(p_photo_id uuid, p_reason text)
 returns jsonb
 language plpgsql

@@ -155,10 +155,6 @@ create table public.review_photos (
   byte_size int not null,
   taken_down_at timestamptz,
   taken_down_reason text,
-  -- Where the database wants the two files: true while the photo is off the
-  -- air (taken down alone, its review not published, its salon not approved),
-  -- so they sit in the private review-held (security review, finding 1).
-  held boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint review_photos_review_fkey foreign key (establishment_id, review_id)
@@ -364,27 +360,16 @@ create trigger reviews_audit
   for each row execute function private.reviews_audit();
 
 -- ---------------------------------------------------------------------------
--- The queue of storage jobs on the files of the reviews (research R12;
--- security review, finding 1), emptied by the Edge Function account-cleanup
--- with the service role (M8). One row per file and action:
--- - delete: the file leaves `bucket` (a photo row went: the author deleted,
---   the review was replaced, the account was deleted; an orphan);
--- - hold: the file moves from review-media to review-held (its photo went off
---   the air for a reason that can be undone);
--- - release: the file moves back from review-held to review-media.
--- A file that is not where the job expects counts as done, so the job is the
--- same whether the admin tool already moved it or not. The jobs of one file
--- run in order (the claim hands over only the oldest unfinished one).
+-- The queue of files that leave the storage (research R12): fed here when a
+-- photo row goes (the author deleted, the review was replaced, the account
+-- was deleted) and by the daily job (orphans); emptied by the Edge Function
+-- account-cleanup with the service role (M8). Who may read a file while it
+-- exists is the read policy of the bucket, below: no file is ever moved.
 -- ---------------------------------------------------------------------------
 
 create table private.review_media_purges (
   id uuid primary key default gen_random_uuid(),
-  seq bigint generated always as identity,
-  action text not null default 'delete',
-  -- Where the file is expected: the bucket to delete from, or to move from.
   bucket text not null,
-  -- Where a hold or a release puts it; null for a delete.
-  target_bucket text,
   name text not null,
   reason text not null,
   attempts smallint not null default 0,
@@ -393,23 +378,13 @@ create table private.review_media_purges (
   last_error_code text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint review_media_purges_action check (action in ('delete', 'hold', 'release')),
-  constraint review_media_purges_bucket check (bucket in ('review-media', 'review-held')),
-  constraint review_media_purges_target check (
-    (action = 'delete' and target_bucket is null)
-    or (action = 'hold' and bucket = 'review-media' and target_bucket = 'review-held')
-    or (action = 'release' and bucket = 'review-held' and target_bucket = 'review-media')
-  ),
-  constraint review_media_purges_reason check (reason in (
-    'deleted', 'replaced', 'account_deleted', 'orphan', 'no_show_expired', 'off_air', 'back_on_air'
-  )),
+  constraint review_media_purges_name_key unique (bucket, name),
+  constraint review_media_purges_bucket check (bucket = 'review-media'),
+  constraint review_media_purges_reason check (reason in ('deleted', 'replaced', 'account_deleted', 'orphan', 'no_show_expired')),
   constraint review_media_purges_error_code check (last_error_code ~ '^[a-z0-9_]{1,40}$')
 );
 
-create unique index review_media_purges_pending_key on private.review_media_purges (bucket, name, action)
-  where done_at is null;
 create index review_media_purges_due_idx on private.review_media_purges (next_attempt_at) where done_at is null;
-create index review_media_purges_name_idx on private.review_media_purges (name, seq) where done_at is null;
 
 create trigger review_media_purges_set_updated_at
   before update on private.review_media_purges
@@ -417,148 +392,20 @@ create trigger review_media_purges_set_updated_at
 
 alter table private.review_media_purges enable row level security;
 
--- Enqueues one action on both versions of a photo (p_path and its .sm). A
--- hold or a release not yet claimed that the new action makes pointless is
--- closed as superseded; a pending delete wins over a hold or a release.
-create function private.enqueue_review_media_job(p_path text, p_action text, p_reason text)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_names text[] := array[p_path, private.small_path(p_path)];
-begin
-  if p_action <> 'delete' and exists (
-    select 1 from private.review_media_purges q where q.name = any (v_names) and q.action = 'delete' and q.done_at is null
-  ) then
-    return;
-  end if;
-  update private.review_media_purges q
-  set done_at = now(), last_error_code = 'superseded'
-  where q.name = any (v_names) and q.done_at is null and q.attempts = 0
-    and q.action in ('hold', 'release') and q.action <> p_action;
-  insert into private.review_media_purges (action, bucket, target_bucket, name, reason)
-  select p_action, b.bucket, b.target, n, p_reason
-  from unnest(v_names) as n
-  cross join (
-    select 'review-media' as bucket, null::text as target where p_action = 'delete'
-    union all select 'review-held', null where p_action = 'delete'
-    union all select 'review-media', 'review-held' where p_action = 'hold'
-    union all select 'review-held', 'review-media' where p_action = 'release'
-  ) as b
-  on conflict (bucket, name, action) where done_at is null do nothing;
-end;
-$$;
-
--- Both versions of a photo leave both buckets (a photo off the air sits in
--- review-held). The reason comes from the step that deletes the rows.
+-- Both versions of a photo. The reason comes from the step that deletes the
+-- rows.
 create function private.enqueue_review_media_purge(p_path text, p_reason text)
 returns void
 language sql
 security definer
 set search_path = ''
 as $$
-  select private.enqueue_review_media_job(p_path, 'delete', p_reason);
+  insert into private.review_media_purges (bucket, name, reason)
+  select 'review-media', n, p_reason
+  from unnest(array[p_path, private.small_path(p_path)]) as n
+  on conflict (bucket, name) do update
+  set done_at = null, next_attempt_at = least(private.review_media_purges.next_attempt_at, now());
 $$;
-
--- Whether a photo is on the air: not taken down alone, its review published,
--- its salon approved (FR-014, FR-018).
-create function private.review_photo_on_air(p_photo public.review_photos)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select p_photo.taken_down_at is null and exists (
-    select 1 from public.reviews r join public.establishments e on e.id = r.establishment_id
-    where r.id = p_photo.review_id and r.status = 'published' and e.status = 'approved'
-  );
-$$;
-
--- Moves the files of the photos of a review (or of one photo) to where they
--- must be now: held while off the air, released when back. Only a change of
--- state enqueues a job, so calling it again does nothing.
-create function private.sync_review_photos(p_review_id uuid, p_photo_id uuid default null)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_photo public.review_photos;
-  v_held boolean;
-begin
-  for v_photo in
-    select * from public.review_photos p
-    where (p.review_id = p_review_id or p.id = p_photo_id) for update
-  loop
-    v_held := not private.review_photo_on_air(v_photo);
-    if v_held is distinct from v_photo.held then
-      update public.review_photos set held = v_held where id = v_photo.id;
-      perform private.enqueue_review_media_job(v_photo.path,
-        case when v_held then 'hold' else 'release' end,
-        case when v_held then 'off_air' else 'back_on_air' end);
-    end if;
-  end loop;
-end;
-$$;
-
-create function private.review_photos_sync()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  perform private.sync_review_photos(null, new.id);
-  return null;
-end;
-$$;
-
--- A photo born off the air (the salon suspended at the send) and a photo
--- taken down or restored alone by the admin.
-create trigger review_photos_sync
-  after insert or update of taken_down_at on public.review_photos
-  for each row execute function private.review_photos_sync();
-
-create function private.reviews_sync_photos()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  perform private.sync_review_photos(new.id);
-  return null;
-end;
-$$;
-
-create function private.establishments_sync_review_photos()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_review uuid;
-begin
-  for v_review in
-    select distinct p.review_id from public.review_photos p where p.establishment_id = new.id
-  loop
-    perform private.sync_review_photos(v_review);
-  end loop;
-  return null;
-end;
-$$;
-
--- The salon suspended, closed or approved again.
-create trigger establishments_sync_review_photos
-  after update of status on public.establishments
-  for each row
-  when (old.status is distinct from new.status)
-  execute function private.establishments_sync_review_photos();
 
 -- Names of photos that went (security review, finding 2): never accepted
 -- again, so a name whose files are on their way out of the storage, or
@@ -585,7 +432,7 @@ as $$
     or exists (select 1 from private.review_media_retired_names x where x.name = v.base)
     or exists (
       select 1 from private.review_media_purges q
-      where q.name in (v.base, private.small_path(v.base)) and q.action = 'delete' and q.done_at is null
+      where q.name in (v.base, private.small_path(v.base)) and q.done_at is null
     )
   from (select regexp_replace(p_object_name, '\.sm\.jpg$', '.jpg') as base) as v;
 $$;
@@ -625,15 +472,6 @@ begin
 end;
 $$;
 
--- Taken down, cancelled by a no show, restored, back from "faltou": the
--- files follow (named after reviews_enqueue_photo_purge, so a replaced
--- review has no photo left to move).
-create trigger reviews_sync_photos
-  after update of status on public.reviews
-  for each row
-  when (old.status is distinct from new.status)
-  execute function private.reviews_sync_photos();
-
 create trigger reviews_enqueue_photo_purge
   after update of status on public.reviews
   for each row
@@ -649,15 +487,20 @@ revoke all on public.reviews, public.review_photos, public.review_photo_authoriz
   from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- Buckets (data-model.md, "Buckets"): review-media is public by an address
--- nobody can guess, like catalog-media; review-held keeps what the admin
--- took down. Only the two versions the app makes, in JPEG, up to 5 MB.
+-- The bucket (data-model.md, "Buckets"; security review, finding 1):
+-- review-media is PRIVATE. Its read policy opens a file only while the photo
+-- is public by the rule of the public reads, so the read closes at once when
+-- the review or the photo leaves the air, with no job and no file to move;
+-- the author, the team that sees the review and the admin read what they
+-- may. The apps load a file from /storage/v1/object/authenticated/review-media/
+-- <path> (the publishable key is enough for a public photo) or ask for a
+-- signed address, which the same policy decides. Only the two versions the
+-- app makes, in JPEG, up to 5 MB. There is no review-held bucket: taking a
+-- photo down is database state.
 -- ---------------------------------------------------------------------------
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values
-  ('review-media', 'review-media', true, 5242880, array['image/jpeg']),
-  ('review-held', 'review-held', false, 5242880, array['image/jpeg'])
+values ('review-media', 'review-media', false, 5242880, array['image/jpeg'])
 on conflict (id) do nothing;
 
 -- The name of a file of a review: a random uuid v4, the large version or the
@@ -730,39 +573,68 @@ begin
 end;
 $$;
 
--- No update policy: no file is ever overwritten. No policy for anon:
--- visitors open files by address and never list. The client has no select
--- nor delete: a file she forgets leaves by the daily clean-up (M8).
+-- Who reads a file of review-media (the select policy, for anon and
+-- authenticated; in public because anon has no usage on private, and
+-- answering only yes or no about a name):
+-- - anyone, while it is the photo, or the small version, of a review that is
+--   public now: published, of an approved salon, by an account not erased,
+--   and the photo itself not taken down (the rule of get_public_place_reviews);
+-- - the account that uploaded it (an upload in progress, her own reviews);
+-- - an active member of the salon of the review, while the review is in the
+--   list of the salon (published or taken down);
+-- - the admin.
+create function public.can_read_review_media(p_object_name text, p_owner_id text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := (select auth.uid());
+  v_photo public.review_photos;
+  v_review public.reviews;
+  v_salon public.establishments;
+begin
+  if not private.is_review_media_name(p_object_name) then
+    return false;
+  end if;
+  if v_uid is not null and p_owner_id = v_uid::text then
+    return true;
+  end if;
+  if v_uid is not null and private.is_platform_admin() then
+    return true;
+  end if;
+  select * into v_photo from public.review_photos p where p.path = regexp_replace(p_object_name, '\.sm\.jpg$', '.jpg');
+  if v_photo.id is null then
+    return false;
+  end if;
+  select * into v_review from public.reviews r where r.id = v_photo.review_id;
+  select * into v_salon from public.establishments e where e.id = v_review.establishment_id;
+  if v_review.status = 'published' and v_salon.status = 'approved' and v_review.author_profile_id is not null
+    and v_photo.taken_down_at is null then
+    return true;
+  end if;
+  if v_uid is null then
+    return false;
+  end if;
+  return v_uid = v_review.author_profile_id
+    or (v_review.status in ('published', 'taken_down') and exists (
+      select 1 from public.memberships m
+      where m.establishment_id = v_review.establishment_id and m.profile_id = v_uid and m.status = 'active'
+    ));
+end;
+$$;
+
+-- No update policy: no file is ever overwritten. No delete policy: what
+-- must leave the storage goes by the queue, with the service role.
 create policy review_media_insert on storage.objects
   for insert to authenticated
   with check (bucket_id = 'review-media' and private.can_upload_review_media(name, metadata));
 
--- The admin puts back the two versions of a photo she restores (moved to
--- review-held by the tool while taken down), under the name the photo row
--- keeps, which the policy of the client refuses on purpose.
-create policy review_media_insert_admin on storage.objects
-  for insert to authenticated
-  with check (bucket_id = 'review-media' and (select private.is_platform_admin()));
-
 create policy review_media_select on storage.objects
-  for select to authenticated
-  using (bucket_id = 'review-media' and (select private.is_platform_admin()));
-
-create policy review_media_delete on storage.objects
-  for delete to authenticated
-  using (bucket_id = 'review-media' and (select private.is_platform_admin()));
-
-create policy review_held_select on storage.objects
-  for select to authenticated
-  using (bucket_id = 'review-held' and (select private.is_platform_admin()));
-
-create policy review_held_insert on storage.objects
-  for insert to authenticated
-  with check (bucket_id = 'review-held' and (select private.is_platform_admin()));
-
-create policy review_held_delete on storage.objects
-  for delete to authenticated
-  using (bucket_id = 'review-held' and (select private.is_platform_admin()));
+  for select to anon, authenticated
+  using (bucket_id = 'review-media' and public.can_read_review_media(name, owner_id));
 
 -- ---------------------------------------------------------------------------
 -- Internal functions (data-model.md, "Funções internas novas")
@@ -871,11 +743,7 @@ as $$
     order by p.position), '[]'::jsonb)
   from public.review_photos p
   where p.review_id = p_review_id
-    -- The public read never gives the address of a file that is held, or
-    -- still on its way back from review-held.
-    and (not p_live_only or (p.taken_down_at is null and not p.held and not exists (
-      select 1 from private.review_media_purges q where q.name = p.path and q.action = 'release' and q.done_at is null
-    )));
+    and (not p_live_only or p.taken_down_at is null);
 $$;
 
 -- A review for each audience: 'author' (the client who wrote it), 'public'
@@ -1251,13 +1119,7 @@ revoke execute on function private.reviews_refresh_rating() from public, anon, a
 revoke execute on function private.reviews_audit() from public, anon, authenticated, service_role;
 revoke execute on function private.write_review_audit(public.reviews, text, jsonb, jsonb) from public, anon, authenticated, service_role;
 revoke execute on function private.enqueue_review_media_purge(text, text) from public, anon, authenticated, service_role;
-revoke execute on function private.enqueue_review_media_job(text, text, text) from public, anon, authenticated, service_role;
 revoke execute on function private.review_media_name_taken(text) from public, anon, authenticated, service_role;
-revoke execute on function private.review_photo_on_air(public.review_photos) from public, anon, authenticated, service_role;
-revoke execute on function private.sync_review_photos(uuid, uuid) from public, anon, authenticated, service_role;
-revoke execute on function private.review_photos_sync() from public, anon, authenticated, service_role;
-revoke execute on function private.reviews_sync_photos() from public, anon, authenticated, service_role;
-revoke execute on function private.establishments_sync_review_photos() from public, anon, authenticated, service_role;
 revoke execute on function private.review_photos_purge() from public, anon, authenticated, service_role;
 revoke execute on function private.reviews_enqueue_photo_purge() from public, anon, authenticated, service_role;
 revoke execute on function private.is_review_media_name(text) from public, anon, authenticated, service_role;
@@ -1278,6 +1140,8 @@ revoke execute on function public.delete_my_review(uuid) from public, anon, serv
 
 -- The policy of the bucket runs as the person uploading.
 grant execute on function private.can_upload_review_media(text, jsonb) to authenticated;
+revoke execute on function public.can_read_review_media(text, text) from public, service_role;
+grant execute on function public.can_read_review_media(text, text) to anon, authenticated;
 grant execute on function public.get_review_context(uuid) to authenticated;
 grant execute on function public.submit_review(uuid, int, text[], text, jsonb, boolean, uuid) to authenticated;
 grant execute on function public.delete_my_review(uuid) to authenticated;
