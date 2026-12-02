@@ -8,7 +8,7 @@
 -- who, when and why.
 begin;
 
-select plan(31);
+select plan(35);
 
 select tests.create_user('dona@moderacao.test', 'Dona Moderacao', '15700000-0000-4000-8000-000000000001');
 select tests.create_user('gerente@moderacao.test', 'Gerente Moderacao', '15700000-0000-4000-8000-000000000002');
@@ -107,8 +107,25 @@ select tests.act_as_anon();
 select is((public.get_public_place_reviews('157a0000-0000-4000-8000-00000000000a') -> 'summary' ->> 'average')::numeric, 3.7,
   'before: the average with the three reviews');
 select tests.act_as('15700000-0000-4000-8000-000000000005');
-select is(public.admin_take_down_review(tests.r157('rita'), 'Texto ofensivo contra a equipe') ->> 'status', 'taken_down',
-  'the admin takes the review down');
+create temp table down on commit drop as
+select public.admin_take_down_review(tests.r157('rita'), 'Texto ofensivo contra a equipe') as j;
+grant select on down to authenticated, anon;
+select is((select j ->> 'status' from down), 'taken_down', 'the admin takes the review down');
+select ok((select j -> 'photos' -> 0 ->> 'path' from down) ~ '\.jpg$' and (select j -> 'photos' -> 0 ? 'small_path' from down),
+  'with the addresses of its photos, for the tool to move both versions to review-held');
+select tests.act_as_anon();
+select is((select count(*)::int from storage.objects where name = (select j -> 'photos' -> 0 ->> 'path' from down)), 0,
+  'visitors cannot read nor list the files of a review taken down');
+select tests.act_as('15700000-0000-4000-8000-000000000007');
+select is((select count(*)::int from storage.objects where name = (select j -> 'photos' -> 0 ->> 'path' from down)), 0,
+  'nor another account');
+select tests.act_as_anon();
+select is(
+  (select count(*)::int from jsonb_array_elements(public.get_public_place_reviews('157a0000-0000-4000-8000-00000000000a') -> 'reviews') as r,
+     jsonb_array_elements(r -> 'photos') as p
+   where p ->> 'path' = (select j -> 'photos' -> 0 ->> 'path' from down)),
+  0, 'and no public read gives its photo address');
+select tests.act_as('15700000-0000-4000-8000-000000000005');
 select tests.act_as_anon();
 select is((public.get_public_place_reviews('157a0000-0000-4000-8000-00000000000a') -> 'summary' ->> 'total_live')::int, 2,
   'it leaves the public read');

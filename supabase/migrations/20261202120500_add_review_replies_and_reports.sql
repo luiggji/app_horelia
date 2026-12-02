@@ -473,7 +473,7 @@ begin
   return coalesce((
     select jsonb_agg(jsonb_build_object(
       'id', x.id,
-      'establishment', jsonb_build_object('id', e.id, 'name', e.name),
+      'establishment', jsonb_build_object('id', e.id, 'slug', e.slug, 'name', e.name),
       'reason', x.reason,
       'note', x.note,
       'status', x.status,
