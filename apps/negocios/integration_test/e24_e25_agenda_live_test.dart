@@ -52,9 +52,24 @@ Finder _button(String label) => find.byWidgetPredicate(
   (widget) => widget is HButton && widget.label == label,
 );
 
-Finder _entry(String client) => find.byWidgetPredicate(
-  (widget) => widget is HAgendaEntry && widget.title == client,
+/// The piece of the agenda of one appointment (its first service, keyed
+/// `entry-<item id>` by the agenda) with the name of [client]: never another
+/// appointment of the same client, such as one cancelled before on the same
+/// time.
+Finder _entry(String client, String itemId) => find.byWidgetPredicate(
+  (widget) =>
+      widget is HAgendaEntry &&
+      widget.title == client &&
+      widget.key == ValueKey('entry-$itemId'),
 );
+
+/// The first service of the appointment [appointmentId].
+Future<String> _firstItem(String appointmentId) async =>
+    '${await Bridge.value('''
+  select i.id from public.appointment_items i
+  where i.appointment_id = '$appointmentId'
+  order by i.position limit 1
+''')}';
 
 /// Pumps frames until [finder] shows, for up to [timeout]; returns how long
 /// it took. The endless animations (the live dot, the loading flower) never
@@ -70,6 +85,20 @@ Future<Duration> _waitFor(
     if (finder.evaluate().isNotEmpty) return watch.elapsed;
   }
   throw TestFailure('Not shown within $timeout: $finder');
+}
+
+/// Pumps frames until [finder] shows nothing, for up to [timeout].
+Future<void> _waitGone(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 30),
+}) async {
+  final watch = Stopwatch()..start();
+  while (watch.elapsed < timeout) {
+    await tester.pump(const Duration(milliseconds: 200));
+    if (finder.evaluate().isEmpty) return;
+  }
+  throw TestFailure('Still shown after $timeout: $finder');
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -120,6 +149,12 @@ void main() {
     'E24 and E25: the web agenda and the app, live',
     timeout: const Timeout(Duration(minutes: 20)),
     (tester) async {
+      // Typing goes to the test keyboard, not to the text fields of the
+      // browser: the web engine asserts ("The DOM element of this text
+      // editing strategy is not currently active") when a field it never
+      // focused changes, and that assertion alone failed the test.
+      tester.testTextInput.register();
+      addTearDown(tester.testTextInput.unregister);
       await bootstrap(AppFlavor.dev);
 
       // The owner signs in with the e-mail code (Mailpit).
@@ -201,7 +236,8 @@ void main() {
         await Bridge.signal('e24_web_ready', {'day': day});
       }
       final appointmentId = await _waitAppointment(client, day);
-      final took = await _waitFor(tester, _entry(client), timeout: _live);
+      final entry = _entry(client, await _firstItem(appointmentId));
+      final took = await _waitFor(tester, entry, timeout: _live);
       // Shown in the log of the run, for SC-005.
       // ignore: avoid_print
       print(
@@ -210,7 +246,7 @@ void main() {
 
       // E25: the owner cancels it with a reason.
       if (!_solo) await Bridge.waitSignal('e25_app_ready');
-      await _tap(tester, _entry(client));
+      await _tap(tester, entry);
       await _tap(tester, _button(l10n.detailCancel));
       await _waitFor(tester, _field(l10n.cancelReasonLabel));
       await tester.enterText(
@@ -218,7 +254,9 @@ void main() {
         'Imprevisto no salão',
       );
       await _tap(tester, _button(l10n.cancelConfirm));
-      await _waitFor(tester, find.text(l10n.cancelDone));
+      // Done: the sheet closes (the agenda shows no confirmation of its
+      // own; the client gets the notice) and the database says cancelled.
+      await _waitGone(tester, _field(l10n.cancelReasonLabel));
       expect(
         await Bridge.value(
           'select status::text from public.appointments '
