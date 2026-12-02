@@ -49,6 +49,8 @@ void main() {
     failure: failure,
   );
 
+  setUpAll(() => registerFallbackValue(ReviewHighlight.service));
+
   setUp(() {
     viewModel = _MockViewModel();
     openedFrom = null;
@@ -238,19 +240,22 @@ void main() {
 
       expect(find.text(l10n.reviewSending), findsOneWidget);
       expect(button(tester, l10n.reviewSending).loading, isTrue);
+      // The chips, the stars and the close button fade (the boards).
+      final chip = find.widgetWithText(HChip, l10n.reviewPraise('service'));
+      expect(tester.widget<HChip>(chip).disabled, isTrue);
       expect(
-        tester
-            .widget<HChip>(
-              find.widgetWithText(HChip, l10n.reviewPraise('service')),
-            )
-            .onPressed,
-        isNull,
+        tester.widget<HRatingInput>(find.byType(HRatingInput)).disabled,
+        isTrue,
       );
       expect(
-        tester.widget<HRatingInput>(find.byType(HRatingInput)).onChanged,
-        isNull,
+        tester.widget<HIconButton>(find.byType(HIconButton)).disabled,
+        isTrue,
       );
       expect(find.bySemanticsLabel(l10n.reviewCloseLocked), findsOneWidget);
+      await tester.tap(chip);
+      await tester.tap(find.bySemanticsLabel(l10n.reviewStarSemantics(2)));
+      verifyNever(() => viewModel.toggleHighlight(any()));
+      verifyNever(() => viewModel.setRating(any()));
 
       await tester.tap(find.byTooltip(l10n.reviewCloseLocked));
       await tester.pumpAndSettle();
