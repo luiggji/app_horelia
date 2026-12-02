@@ -108,6 +108,23 @@ Regras:
   com a mesma recusa (Q5). A migration copia as ausências que já existem.
 - Trigger em `staff_members` (004) re-chaveia os blocos futuros quando `profile_id` muda;
   conflito recusa a ligação (`agenda_conflict`).
+- Cadastro desativado (`staff_members.active = false`) não recebe `block` nem `time_off`
+  novo: `staff_inactive`, por qualquer caminho (`block_agenda_time`, `create_time_off` e
+  escrita direta na ausência, pelo espelho). `appointment` e `buffer` seguem as regras
+  deles (Q5). Reativado, volta a receber.
+- **Bloqueios e folgas que deixam de valer** (FR-058, FR-060; `private.release_future_agenda`):
+  ao encerrar o salão (gatilho `before update of status` em `establishments`, antes de virar
+  `closed`) ou ao desativar um cadastro (gatilho `after update of active` em
+  `staff_members`), a ausência que não começou ganha `deleted_at` (como `cancel_time_off`) e
+  o `block` que não começou vira `active = false`; a ausência e o `block` que já começaram
+  terminam agora (`ends_at` ou o fim do `period` = `now()`, e a ausência deixa de ser
+  `all_day`), guardando a parte que passou. Os horários da mesma conta voltam em todo
+  salão na hora, e a fila `agenda_openings` recebe a vaga. Histórico: um
+  `agenda.released` só com as contagens (`{time_off, blocks}`) e o motivo
+  (`establishment_closed` ou `staff_member_deactivated`), além do `agenda_block.released`
+  de cada `block`. Salão suspenso não muda nada; reativar não traz nada de volta. Os salões
+  já encerrados e os cadastros já inativos foram acertados uma vez pela migration
+  (`private.release_stale_agenda`).
 
 ### `clients` (ficha da cliente no salão, Q7)
 
@@ -367,8 +384,10 @@ e, quando o canal existir, recebe e-mail no contato do salão (`establishments_p
 |---|---|---|
 | `establishments` (001) | `after insert` | cria as regras da agenda |
 | `staff_members` (004) | `after update of profile_id` | re-chaveia os blocos futuros (R1) |
+| `staff_members` (004) | `after update of active` (desativado) | as folgas e os bloqueios que não aconteceram deixam de valer (FR-058) |
+| `establishments` (001) | `before update of status` (para `closed`) | as folgas e os bloqueios que não aconteceram deixam de valer (FR-060) |
 | ausências (004) | `after insert, update, delete` | mantém o `time_off` e recusa por cima de agendamento (Q5) |
-| `agenda_blocks` | `before insert, update` | dono da agenda, guarda de salão encerrado, regras do bloco |
+| `agenda_blocks` | `before insert, update` | dono da agenda, guarda de salão encerrado, regras do bloco, cadastro desativado (`staff_inactive`) |
 | `agenda_blocks` | `after insert, update` | histórico (`block`), sinal ao vivo (R13), vaga aberta para a fila (R16) |
 | `appointments` | `before update` | máquina de situações e colunas congeladas |
 | `appointments` | `after insert, update` | histórico, avisos e lembretes (R14, R15), sinal ao vivo |
@@ -402,5 +421,6 @@ Cada tarefa usa `pg_try_advisory_lock` para nunca rodar duas vezes ao mesmo temp
 | avisos agendados | os dela são apagados | os do salão agendados são cancelados, menos os de cancelamento, que saem |
 | ficha no salão | fica, anônima | fica, somente leitura |
 | preferência de lembrete | apagada | não muda |
+| folgas e bloqueios do salão | não mudam | os que não começaram deixam de valer; os começados terminam no encerramento (FR-060) |
 | resumo da CLI-64 | conta os horários futuros (`private.count_upcoming_appointments`) | |
 | cópia dos dados | agendamentos, lista de espera e avisos (`private.export_agenda_data`) | |

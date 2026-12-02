@@ -906,13 +906,22 @@ conferindo cada efeito.
 - **FR-058**: Folga, férias ou bloqueio por cima de compromisso DEVEM ser recusados, com a
   lista do que atrapalha; jornada diminuída, profissional desativada e serviço fora do ar
   DEVEM ser aceitos, e os horários marcados afetados DEVEM aparecer marcados para o salão
-  (Q5).
+  (Q5). Ao desativar uma profissional, as folgas e os bloqueios dela naquele salão que ainda
+  não aconteceram DEVEM deixar de valer em qualquer salão onde a mesma conta atende (a folga
+  que não começou é cancelada; a que já começou, e o bloqueio já começado, terminam no
+  momento da desativação, guardando a parte que passou); os agendamentos dela continuam.
+  Reativar NÃO DEVE trazer nada disso de volta. Cadastro desativado NÃO DEVE receber folga
+  nem bloqueio novo (`staff_inactive`); reativado, volta a receber (decisão do dono de
+  02/12/2026, `docs/product/decisions.md` 6.5, opção A).
 - **FR-059**: Salão suspenso NÃO DEVE ter horário livre nem receber agendamento ou entrada
   na lista de espera; os horários marcados DEVEM continuar valendo e poder ser cancelados
   (Q6).
 - **FR-060**: Encerrar o salão DEVE cancelar pelo salão os horários futuros, avisar cada
   cliente e tirar as entradas da lista de espera, antes de o salão ficar só leitura (Q6,
-  NEG-08). Atraso na assinatura NÃO DEVE afetar as clientes (NEG-07).
+  NEG-08). As folgas e os bloqueios do salão que ainda não aconteceram DEVEM deixar de
+  valer no mesmo momento, também para a mesma conta em outro salão, pela mesma regra do
+  FR-058 (o que já começou termina no encerramento); nada volta. Salão suspenso não muda
+  folga nem bloqueio. Atraso na assinatura NÃO DEVE afetar as clientes (NEG-07).
 
 **Isolamento, privacidade e conta**
 

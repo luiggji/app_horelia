@@ -21,6 +21,7 @@ menos um dos serviços do agendamento (pergunta P10). "Profissional dela" = o re
 | `reason_too_long` | motivo ou recado com mais de 300 caracteres |
 | `agenda_conflict` | bloqueio, folga ou ligação de conta por cima de compromisso ativo; `detail` traz a lista `[{ "starts_at", "ends_at", "kind" }]`, sem nome de cliente quando o compromisso é de outro salão |
 | `block_in_past` | bloqueio que começa antes de agora |
+| `staff_inactive` | bloqueio ou folga num cadastro desativado (FR-058); reativado, volta a aceitar |
 | `invalid_period` | fim antes do início, ou bloqueio com mais de 24 h |
 | `appointment_not_started` | concluir antes do início |
 | `no_show_too_early` | faltou antes do início mais a tolerância |
@@ -101,7 +102,7 @@ menos um dos serviços do agendamento (pergunta P10). "Profissional dela" = o re
 - **Faz**: bloco `block` com o recado. Some dos horários livres na hora.
 - **Histórico**: `agenda_block.created`.
 - **Erros**: `agenda_conflict`, `block_in_past`, `invalid_period`, `reason_too_long`,
-  `forbidden`.
+  `staff_inactive`, `forbidden`.
 
 ### `release_agenda_block(p_block_id uuid) returns void`
 
