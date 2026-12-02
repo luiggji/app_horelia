@@ -10,6 +10,7 @@ import 'package:horelia_cliente/features/favorites/data/repositories/routed_favo
 import 'package:horelia_cliente/features/favorites/data/repositories/supabase_favorites_repository.dart';
 import 'package:horelia_cliente/features/favorites/data/services/favorites_service.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_cliente/features/favorites/ui/view_models/favorites_view_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -59,6 +60,11 @@ void registerFavoritesFeature(GetIt getIt) {
     );
   }
   getIt.registerFactory<FavoritesViewModel>(
-    () => FavoritesViewModel(getIt(), getIt()),
+    () => FavoritesViewModel(getIt(), getIt(), analytics: getIt()),
   );
 }
+
+/// The hearts of a screen, telling `favorite_set` to the analytics
+/// (FR-042). Each screen has its own, with the place a guest wanted.
+FavoriteHearts favoriteHeartsOf(GetIt getIt) =>
+    FavoriteHearts(getIt(), getIt(), analytics: getIt());
