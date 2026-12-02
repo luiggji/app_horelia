@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CLI-44 Avaliar atendimento · ajuste 007 · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#B63B64}a:hover{color:#6B3B52}
+button,input,textarea{font:inherit}
+textarea::placeholder{color:#7A5A67;opacity:1}
+.hz-root{width:390px;height:844px;background:#F8F5F2;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;color:#45243A;font-size:14px;line-height:20px}
+.hz-ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hz-h1{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:36px;font-weight:600;color:#6B3B52}
+.hz-top{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px;flex:none}
+.hz-back{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#6B3B52!important;text-decoration:none}
+.hz-cta{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px;font-weight:600;padding:0 24px;white-space:nowrap;background:#B63B64;color:#FFFFFF!important;text-decoration:none;box-shadow:0 8px 20px rgba(182,59,100,.24)}
+.hz-bar{padding:12px 20px 34px;background:#FFFDFB;border-top:1px solid #EBDDDC;box-shadow:0 -8px 24px rgba(107,59,82,.06);flex:none;position:relative}
+.hz-chip{height:40px;border-radius:20px;background:#FFFDFB;border:1px solid #EBDDDC;color:#45243A;padding:0 16px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;cursor:pointer}
+.hz-chip-on{background:#B63B64;border-color:#B63B64;color:#FFFFFF;font-weight:600}
+.hz-logo{border-radius:50%;background:#FFFDFB;display:flex;align-items:center;justify-content:center;flex:none;font-family:'Playfair Display',Georgia,serif;font-weight:600}
+.hz-star{width:48px;height:48px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#B63B64}
+.hz-star svg{width:38px;height:38px;display:block}
+@keyframes hz-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.hz-cta-off{background:#EBDDDC;color:#7A5A67!important;box-shadow:none}
+.hz-dng-o{background:#FFFDFB;color:#A3262E!important;border:1.5px solid #A3262E;box-shadow:none}
+.hz-dng{background:#A3262E;box-shadow:none}
+.hz-txt{background:transparent;color:#B63B64!important;box-shadow:none}
+.hz-lbl{font-weight:600;color:#6B3B52}
+.hz-hint{display:flex;justify-content:space-between;gap:12px;margin-top:4px;font-size:12px;line-height:16px;color:#7A5A67}
+.hz-area{margin-top:6px;height:76px;border-radius:14px;background:#FFFDFB;border:1px solid #C9A7A3;padding:12px 16px;font-size:16px;line-height:24px;color:#45243A;resize:none;outline:0;flex:none;width:100%}
+.hz-photos{display:flex;gap:16px;margin-top:10px;flex:none}
+.hz-thumb{position:relative;width:72px;height:72px;flex:none}
+.hz-thumb>img{width:72px;height:72px;border-radius:12px;object-fit:cover;display:block}
+.hz-ov{position:absolute;inset:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;line-height:16px;font-weight:600}
+.hz-ov.up{background:rgba(69,36,58,.52);color:#FFFFFF}
+.hz-ov.bad{background:rgba(251,233,231,.9);border:1.5px solid #A3262E;color:#A3262E}
+.hz-ring{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#FFFFFF;animation:hz-spin .8s linear infinite;display:block;flex:none}
+.hz-ring.pk{border-color:#FAD8E2;border-top-color:#B63B64}
+.hz-x{position:absolute;right:-14px;top:-14px;width:44px;height:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hz-x>span{width:24px;height:24px;border-radius:50%;background:#FFFDFB;border:1px solid #EBDDDC;box-shadow:0 2px 6px rgba(69,36,58,.2);display:flex;align-items:center;justify-content:center;color:#6B3B52}
+.hz-add{width:72px;height:72px;border-radius:12px;border:1.5px dashed #C9A7A3;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#6B3B52;cursor:pointer;flex:none;font-size:12px;line-height:16px;font-weight:600}
+.hz-check{display:flex;align-items:flex-start;gap:12px;margin-top:14px;flex:none}
+.hz-box{width:44px;height:44px;margin:-10px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.hz-box>span{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center}
+.hz-box[aria-checked=false]>span{border:1.5px solid #6B3B52;background:#FFFDFB}
+.hz-box[aria-checked=true]>span{background:#B63B64}
+.hz-note{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:16px;font-size:14px;line-height:20px}
+.hz-note svg{width:20px;height:20px;flex:none}
+.hz-why{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;font-size:12px;line-height:16px;color:#45243A}
+.hz-sheet{position:absolute;left:0;right:0;bottom:0;background:#FFFDFB;border-radius:28px 28px 0 0;box-shadow:0 -12px 40px rgba(69,36,58,.2);display:flex;flex-direction:column;padding:0 24px 34px}
+.hz-grab{width:40px;height:4px;border-radius:2px;background:#C9A7A3;margin:10px auto 0;flex:none}
+.hz-scrim{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(69,36,58,.46)}
+.hz-tag{display:inline-flex;align-items:center;height:24px;border-radius:12px;padding:0 10px;font-size:12px;line-height:16px;font-weight:600;background:#FAD8E2;color:#6B3B52;white-space:nowrap}
+.hz-st{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px 40px}
+.hz-st h1{margin:20px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:28px;font-weight:600;color:#6B3B52;text-wrap:balance}
+.hz-st p{margin:8px 0 0;font-size:16px;line-height:24px;text-wrap:pretty}
+.hz-ill{position:relative;width:120px;height:120px;flex:none}
+.hz-ill>i{position:absolute;display:block;border-radius:50%}
+.hz-ill>.h{left:0;top:0;width:120px;height:120px;background:radial-gradient(closest-side,#FAD8E2 0%,rgba(250,216,226,.55) 64%,rgba(250,216,226,0) 100%)}
+.hz-ill>.c{left:24px;top:24px;width:72px;height:72px;background:#FFFDFB;box-shadow:0 8px 24px rgba(107,59,82,.12);display:flex;align-items:center;justify-content:center;color:#6B3B52}
+.hz-ill>.d1{left:10px;top:20px;width:10px;height:10px;background:#C9A1D9}
+.hz-ill>.d2{right:14px;top:10px;width:6px;height:6px;background:#B63B64}
+.hz-ill>.d3{right:6px;bottom:28px;width:8px;height:8px;background:#C9A7A3}
+</style>
+</helmet>
+<div class="hz-root">
+<div aria-hidden="true" style="position:absolute;left:0;top:-90px;width:390px;height:390px;border-radius:50%;background:radial-gradient(closest-side,rgba(250,216,226,.7),rgba(250,216,226,0));"></div>
+<div style="height:47px;flex:none;"></div>
+<div class="hz-top" style="position:relative;"><a href="V2-CLI-40-Agendamentos-Anteriores.dc.html" aria-label="Fechar" class="hz-back"><svg class="hz-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px;display:block;flex:none;"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></a></div>
+<main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:0 20px;position:relative;">
+<h1 class="hz-h1" style="text-align:center;flex:none;">Como foi?</h1>
+<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;flex:none;"><span class="hz-logo" aria-hidden="true" style="width:32px;height:32px;font-size:13px;color:#5E7A64;border:2px solid #5E7A64;">BF</span><span><strong style="font-weight:600;">Studio Bela Flor</strong> <span style="color:#7A5A67;">· Manicure em gel</span></span></div>
+<div role="radiogroup" aria-label="Nota de 1 a 5 para o lugar" style="display:flex;justify-content:center;gap:4px;margin-top:16px;flex:none;">
+<button type="button" role="radio" aria-checked="false" aria-label="1 estrela" class="hz-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></button>
+<button type="button" role="radio" aria-checked="false" aria-label="2 estrelas" class="hz-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></button>
+<button type="button" role="radio" aria-checked="false" aria-label="3 estrelas" class="hz-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></button>
+<button type="button" role="radio" aria-checked="false" aria-label="4 estrelas" class="hz-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></button>
+<button type="button" role="radio" aria-checked="true" aria-label="5 estrelas" class="hz-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z"/></svg></button>
+</div>
+<div style="text-align:center;font-size:16px;line-height:24px;font-weight:600;color:#6B3B52;margin-top:2px;flex:none;">Adorei</div>
+<div id="g44" style="margin-top:18px;font-weight:600;color:#6B3B52;flex:none;">O que você mais gostou?</div>
+<div role="group" aria-labelledby="g44" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;flex:none;">
+<button type="button" aria-pressed="true" class="hz-chip hz-chip-on">Atendimento</button>
+<button type="button" aria-pressed="false" class="hz-chip">Pontualidade</button>
+<button type="button" aria-pressed="true" class="hz-chip hz-chip-on">Resultado</button>
+<button type="button" aria-pressed="false" class="hz-chip">Ambiente</button>
+<button type="button" aria-pressed="false" class="hz-chip">Preço justo</button>
+</div>
+<label for="c44" style="margin-top:18px;font-weight:600;color:#6B3B52;display:block;flex:none;">Quer contar como foi? <span style="font-weight:400;color:#7A5A67;">(opcional)</span></label>
+<textarea id="c44" class="hz-area" maxlength="500" aria-describedby="c44n" placeholder="Ex.: a Bianca foi caprichosa e o esmalte durou."></textarea>
+<div class="hz-hint" id="c44n" style="flex:none;"><span></span><span>0/500</span></div>
+<div style="margin-top:10px;display:flex;align-items:baseline;gap:6px;flex:none;"><span class="hz-lbl">Fotos</span><span style="color:#7A5A67;">(opcional, até 3)</span></div>
+<div class="hz-photos"><button type="button" class="hz-add" aria-label="Adicionar foto, cabem mais 3"><svg class="hz-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px;display:block;flex:none;"><rect x="3.500" y="6" width="17" height="13" rx="2.500"/><circle cx="12" cy="12.500" r="3.200"/><path d="M8.500 6 10 4h4l1.500 2"/></svg>Adicionar</button>
+</div>
+<div style="display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:12px;line-height:16px;color:#7A5A67;flex:none;"><svg class="hz-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;display:block;flex:none;color:#7A5A67;"><circle cx="12" cy="8.800" r="3.500"/><path d="M5 19.500c1.200-3.300 3.900-5 7-5s5.800 1.700 7 5"/></svg><span>A avaliação aparece com o seu primeiro nome e a inicial do sobrenome.</span></div>
+</main>
+<div class="hz-bar"><a href="V2-CLI-40-Agendamentos-Anteriores.dc.html" class="hz-cta">Enviar avaliação</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
