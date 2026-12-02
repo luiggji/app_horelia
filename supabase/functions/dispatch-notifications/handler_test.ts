@@ -218,7 +218,11 @@ Deno.test("an e-mail goes to Resend with the delivery id as the idempotency key"
   strictEqual(headers.get("Authorization"), `Bearer ${RESEND_KEY}`);
   const body = JSON.parse(String(calls[0].init?.body));
   deepStrictEqual(body.to, [EMAIL]);
-  ok(body.text.includes("Escova com Ana Paula no Studio Bela Flor"));
+  ok(
+    body.text.includes(
+      "Escova com Ana Paula, sexta-feira, 27 de novembro, às 15:00 · Studio Bela Flor.",
+    ),
+  );
   ok(body.text.includes("às 15:00"), "the hour is in the time zone of the salon");
   deepStrictEqual(finished, [{
     deliveryId: "d1",
