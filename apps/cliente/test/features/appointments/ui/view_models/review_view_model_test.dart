@@ -347,6 +347,34 @@ void main() {
       ],
     );
 
+    test('a session over on the send invites her to sign in, and what '
+        'she wrote comes back with her', () async {
+      answerSubmit(const Failure(UnauthenticatedFailure()));
+      final viewModel = build();
+      await viewModel.load();
+      viewModel.setRating(4);
+
+      await viewModel.submit();
+      expect(viewModel.state, const ReviewState.guest());
+
+      demo.session.value = DemoSession.signedIn;
+      await pumpEventQueue();
+      expect(viewModel.state, form(rating: 4));
+      await viewModel.close();
+    });
+
+    blocTest<ReviewViewModel, ReviewState>(
+      'an account deleted elsewhere takes the same road',
+      setUp: () => answerSubmit(
+        const Failure(ConflictFailure(code: ConflictCodes.accountDeleted)),
+      ),
+      build: build,
+      seed: () => form(rating: 4),
+      act: (viewModel) => viewModel.submit(),
+      skip: 1,
+      expect: () => [const ReviewState.guest()],
+    );
+
     blocTest<ReviewViewModel, ReviewState>(
       'refused as not found',
       setUp: () => answerSubmit(const Failure(NotFoundFailure())),

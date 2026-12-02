@@ -46,6 +46,10 @@ class ReviewViewModel extends Cubit<ReviewState> {
 
   bool _opened = false;
 
+  /// What she had written when the send found her session over: the form
+  /// takes it back once she signs in again (rule 13 and 16).
+  ReviewDraft? _keptDraft;
+
   @override
   Future<void> close() async {
     await _session?.cancel();
@@ -85,10 +89,7 @@ class ReviewViewModel extends Cubit<ReviewState> {
   ReviewState _opening(ReviewContext context) => switch (context.state) {
     ReviewContextState.canReview => ReviewState.success(
       context: context,
-      draft: ReviewDraft(
-        appointmentId: context.appointmentId,
-        requestId: _requestId,
-      ),
+      draft: _takeKeptDraft(context.appointmentId),
     ),
     ReviewContextState.reviewed => switch (context.review) {
       final review? => ReviewState.reviewed(context: context, review: review),
@@ -110,6 +111,14 @@ class ReviewViewModel extends Cubit<ReviewState> {
       context: context,
     ),
   };
+
+  ReviewDraft _takeKeptDraft(String appointmentId) {
+    final kept = _keptDraft;
+    _keptDraft = null;
+    return kept != null && kept.appointmentId == appointmentId
+        ? kept
+        : ReviewDraft(appointmentId: appointmentId, requestId: _requestId);
+  }
 
   /// The form, when it can still change.
   ReviewSuccess? get _editable {
@@ -206,6 +215,13 @@ class ReviewViewModel extends Cubit<ReviewState> {
           // Reviewed meanwhile, on another phone: show that review.
           case ConflictFailure(code: ConflictCodes.reviewAlreadyExists):
             await load();
+          // The session is over (it expired, or the account was deleted
+          // elsewhere and the app already signed out): the same road as
+          // opening it as a guest, with what she wrote kept for the return.
+          case UnauthenticatedFailure():
+          case ConflictFailure(code: ConflictCodes.accountDeleted):
+            _keptDraft = draft;
+            emit(const ReviewState.guest());
           default:
             emit(
               current.copyWith(
