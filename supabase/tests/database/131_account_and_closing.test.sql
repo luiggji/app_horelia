@@ -200,7 +200,7 @@ select tests.act_as_postgres();
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(
     private.export_agenda_data('13100000-0000-4000-8000-000000000005') -> 'notification_preferences') as k),
-  array['email', 'push', 'reminder_lead', 'waitlist_opening'],
+  array['email', 'push', 'reminder_lead', 'review_invitation', 'waitlist_opening'],
   'the copy has notification_preferences with the four choices'
 );
 select ok(not (private.export_agenda_data('13100000-0000-4000-8000-000000000005') ? 'reminder_lead'),
