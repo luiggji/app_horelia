@@ -343,7 +343,7 @@ banco da 007):
 **Dono, 02/12/2026: "pode enviar os bloqueios de salão encerrado, recusar como recomendado".**
 Vale para as duas migrations (`20261202130000` e `20261202130100`), que sobem juntas, depois
 de duas passadas de revisão independente com "pode enviar" e da pilha completa rodada pelo
-orquestrador.
+orquestrador. **Na nuvem desde 02/12/2026** (push `60653c0`; o CI aplicou as duas migrations).
 
 | Tema | Opções | Status |
 |---|---|---|
