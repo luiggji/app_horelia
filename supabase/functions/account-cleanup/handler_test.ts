@@ -14,6 +14,9 @@ import {
   type PurgeRow,
   purgeRowSchema,
 } from "./handler.ts";
+import purgeFixture from "../../tests/fixtures/rpc/claim_review_media_purges.json" with {
+  type: "json",
+};
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
 import { createReporter, type Reporter } from "../_shared/sentry.ts";
 
@@ -660,4 +663,35 @@ Deno.test("contract: the purge row schema needs its id, bucket and name", () => 
     const { [key]: _removed, ...rest } = good;
     ok(!purgeRowSchema.safeParse(rest).success, `without ${key} it is refused`);
   }
+});
+
+// ------------------------------------------- contract (spec 007, T060) --
+
+Deno.test("contract: the example answer of claim_review_media_purges keeps its shape", () => {
+  ok(purgeFixture.length > 0);
+  for (const row of purgeFixture) {
+    deepStrictEqual(Object.keys(row).sort(), ["bucket", "name", "purge_id"]);
+    ok(purgeRowSchema.safeParse(row).success, `the parser accepts ${row.purge_id}`);
+  }
+});
+
+Deno.test("contract: the step deletes every file of the example answer and confirms its id", async () => {
+  const fake = fakeDeps([], { config: withStorage, purges: purgeFixture as PurgeRow[] });
+  const storage = storageRoute(() => Response.json([{ name: "x" }]));
+  fake.deps.fetch = storage.fetch;
+  const response = await handleCleanup(request(), fake.deps);
+  deepStrictEqual(await response.json(), {
+    processed: 0,
+    failed: 0,
+    purged: purgeFixture.length,
+    purge_failed: 0,
+  });
+  deepStrictEqual(
+    storage.deletes.map((d) => d.url),
+    purgeFixture.map((r) => `${STORAGE_URL}/storage/v1/object/${r.bucket}/${r.name}`),
+  );
+  deepStrictEqual(
+    fake.purged,
+    purgeFixture.map((r) => ({ purgeId: r.purge_id, ok: true, errorCode: undefined })),
+  );
 });
