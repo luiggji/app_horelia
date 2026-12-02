@@ -121,21 +121,84 @@ String wrongCode(String code) {
   return '${code.substring(0, 5)}$last';
 }
 
-/// "Vamos nos conhecer": name, mobile and "Concluir".
+/// "Vamos nos conhecer": name, mobile and "Concluir", until the sign-up
+/// leaves the screen.
+///
+/// A tap on "Concluir" that changed nothing on screen in 10 s (no message,
+/// no saving) is tapped once more, and said in the log; a sign-up still on
+/// screen 20 s later fails with the texts on it, so the job log says why
+/// without the screenshot.
 Future<void> fillSignUp(PatrolIntegrationTester $, TestPerson person) async {
   await $(l10n.signUpTitle).waitUntilVisible();
   await $(textField(l10n.nameLabel)).enterText(person.name);
   await $(textField(l10n.phoneLabel)).enterText(person.phone);
+  final typed = (
+    fieldText($, l10n.nameLabel),
+    fieldText($, l10n.phoneLabel).replaceAll(RegExp(r'\D'), ''),
+  );
+  if (typed != (person.name, person.phone)) {
+    throw TestFailure('The sign-up holds $typed; on screen: ${screenTexts()}');
+  }
+  final signUp = find.text(l10n.signUpTitle);
+  final before = screenTexts();
   await $(l10n.signUpSubmit).tap();
+  if (await _gone($, signUp, const Duration(seconds: 10))) return;
+  if (screenTexts().join('|') == before.join('|')) {
+    debugPrint('e2e: "Concluir" changed nothing; tapping it once more');
+    await $(l10n.signUpSubmit).tap();
+  }
+  if (await _gone($, signUp, const Duration(seconds: 20))) return;
+  throw TestFailure('The sign-up stayed; on screen: ${screenTexts()}');
 }
 
-/// The two permission screens of a new account, both with "Agora não"
+/// Whether [finder] is gone within [timeout], pumping frames.
+Future<bool> _gone(
+  PatrolIntegrationTester $,
+  Finder finder,
+  Duration timeout,
+) async {
+  final deadline = DateTime.now().add(timeout);
+  while (isShown(finder)) {
+    if (DateTime.now().isAfter(deadline)) return false;
+    await $.pump(const Duration(milliseconds: 200));
+  }
+  return true;
+}
+
+/// Every text on screen now, in order, for the failure messages.
+List<String> screenTexts() => [
+  for (final element in find.byType(Text).evaluate())
+    switch (element.widget) {
+      Text(:final data?) => data,
+      Text(:final textSpan?) => textSpan.toPlainText(),
+      _ => '',
+    },
+];
+
+/// The permission screens of a new account, each with "Agora não"
 /// (location would ask the phone; the agenda tests do not need it).
+///
+/// The offer of notifications shows only when it should (spec 006,
+/// FR-013): never while Horélia keeps the push channel off, as the local
+/// stack does (ADR-0033), nor on a phone older than Android 13. So after
+/// location it waits for either the offer or Início, and skips the offer
+/// when it shows.
 Future<void> skipPermissions(PatrolIntegrationTester $) async {
   await $(l10n.locationTitle).waitUntilVisible();
   await $(l10n.notNow).tap();
-  await $(l10n.notificationsTitle).waitUntilVisible();
-  await $(l10n.notNow).tap();
+  final offer = find.text(l10n.notificationsTitle);
+  final home = find.byType(HBottomNavBar);
+  final deadline = DateTime.now().add(const Duration(seconds: 30));
+  while (!isShown(offer) && !isShown(home)) {
+    if (DateTime.now().isAfter(deadline)) {
+      throw TestFailure(
+        'Neither the offer of notifications nor Início; on screen: '
+        '${screenTexts()}',
+      );
+    }
+    await $.pump(const Duration(milliseconds: 200));
+  }
+  if (isShown(offer)) await $(l10n.notNow).tap();
 }
 
 /// From the entry screen of the first opening to Início with a new account.
