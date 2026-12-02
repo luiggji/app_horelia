@@ -121,8 +121,11 @@ select throws_ok(format($$ select public.submit_review(%L, 5, '{}', repeat('a', 
 -- ---------------------------------------------------------------------------
 -- The send: published at once, the name frozen, the double tap
 -- ---------------------------------------------------------------------------
--- A "Como foi?" scheduled for the visit, to be cancelled by the send.
+-- A "Como foi?" scheduled for the visit, to be cancelled by the send. The
+-- one the completion scheduled is delivered at once by day and held by night
+-- (quiet hours): it goes first, so the test never depends on the hour.
 select tests.act_as_postgres();
+delete from public.notifications where dedupe_key = 'review_invitation:' || tests.a151('done');
 select private.notify('review_invitation', '151a0000-0000-4000-8000-00000000000a', '15100000-0000-4000-8000-000000000002',
   tests.a151('done'), null, now() + interval '1 day', '{}'::jsonb, 'review_invitation:' || tests.a151('done'), now());
 select tests.act_as('15100000-0000-4000-8000-000000000002');
