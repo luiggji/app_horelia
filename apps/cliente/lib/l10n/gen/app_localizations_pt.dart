@@ -2899,4 +2899,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get reviewSeePast => 'Ver Anteriores';
+
+  @override
+  String get notificationPrefReviewInvitationMessage =>
+      'Um convite para avaliar, depois de cada atendimento.';
 }

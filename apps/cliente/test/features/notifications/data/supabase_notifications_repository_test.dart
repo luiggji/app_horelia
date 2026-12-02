@@ -237,14 +237,16 @@ void main() {
       'waitlist_opening': false,
       'push': true,
       'email': false,
+      'review_invitation': false,
     };
     const shown = NotificationPreferences(
       reminderLead: ReminderLead.hours6,
       waitlist: false,
       email: false,
+      reviewInvitation: false,
     );
 
-    test('reads the four choices', () async {
+    test('reads the five choices', () async {
       answer('get_notification_preferences', all);
 
       expect((await repository.preferences()).valueOrNull, shown);
@@ -266,6 +268,7 @@ void main() {
         (PreferenceKey.waitlist, 'waitlist_opening'),
         (PreferenceKey.push, 'push'),
         (PreferenceKey.email, 'email'),
+        (PreferenceKey.reviewInvitation, 'review_invitation'),
       ]) {
         final saved = await repository.setPreference(key, value: false);
         expect(saved.valueOrNull, shown);

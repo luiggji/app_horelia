@@ -160,6 +160,12 @@ class NotificationPreferencesContent extends StatelessWidget {
               value: preferences.waitlist,
               onChanged: toggle(PreferenceKey.waitlist),
             ),
+            HSettingsRow.toggle(
+              title: l10n.notificationPrefReviewInvitation,
+              subtitle: l10n.notificationPrefReviewInvitationMessage,
+              value: preferences.reviewInvitation,
+              onChanged: toggle(PreferenceKey.reviewInvitation),
+            ),
           ],
         ),
         if (state.showsPush || state.showsEmail) ...[
