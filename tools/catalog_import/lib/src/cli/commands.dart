@@ -68,7 +68,12 @@ class CatalogCommandRunner extends CommandRunner<int> {
       terminal.warn('Erro: ${e.message}');
       return 78;
     } on RemoteError catch (e) {
-      terminal.warn('Erro do banco: $e');
+      final known = reviewRefusals[e.code];
+      terminal.warn(
+        known == null
+            ? 'Erro do banco: $e'
+            : 'Erro do banco: $known (${e.code}).',
+      );
       return 1;
     }
   }
@@ -514,8 +519,8 @@ class _ModerationCommand extends _Base {
   @override
   String get description => takeDown
       ? 'Tira do ar uma foto ou um serviço do catálogo (os arquivos vão para '
-            'catalog-held), uma avaliação ou a foto de uma avaliação (os '
-            'arquivos vão para review-held).'
+            'catalog-held), uma avaliação ou a foto de uma avaliação (a foto '
+            'fica no bucket privado review-media e deixa de ser lida na hora).'
       : 'Devolve uma foto ou um serviço do catálogo, uma avaliação ou a foto '
             'de uma avaliação tirada do ar.';
 
@@ -565,34 +570,46 @@ class _ModerationCommand extends _Base {
   }
 
   /// A review or a review photo (spec 007, FR-034). The reason is checked
-  /// before signing in, and no review text goes to the terminal.
+  /// before signing in, and no review text goes to the terminal. Nothing is
+  /// moved: the photos sit in the private bucket and the read policy
+  /// follows the database.
   Future<int> _reviewTarget({String? review, String? reviewPhoto}) {
     final reason = takeDown ? checkDecisionReason(option('reason')) : null;
     return withAdmin((gateway) async {
       final moderation = ReviewModeration(gateway);
       if (review != null) {
-        if (takeDown) {
-          await moderation.takeDownReview(review, reason!);
-          out.say('avaliação $review: tirada do ar.');
-        } else {
-          final status = await moderation.restoreReview(review);
+        final decision = takeDown
+            ? await moderation.takeDownReview(review, reason!)
+            : await moderation.restoreReview(review);
+        out.say(switch (decision.status) {
+          'taken_down' => 'avaliação $review: tirada do ar.',
+          'replaced' =>
+            'avaliação $review: devolvida como substituída (ela já tem '
+                'outra no ar neste salão).',
+          _ => 'avaliação $review: devolvida (${decision.status}).',
+        });
+        if (decision.reportId != null) {
           out.say(
-            status == 'replaced'
-                ? 'avaliação $review: devolvida como substituída (ela já '
-                      'tem outra no ar neste salão).'
-                : 'avaliação $review: devolvida.',
+            '  pedido do salão ${decision.reportId}: ${decision.reportStatus}.',
           );
         }
-      } else if (takeDown) {
-        await moderation.takeDownPhoto(reviewPhoto!, reason!);
-        out.say(
-          'foto da avaliação $reviewPhoto: tirada do ar e guardada em '
-          '$reviewHeldBucket.',
-        );
+        if (decision.replyPublic == false) {
+          out.say(
+            '  a resposta do salão não é pública '
+            '(${decision.replyNotPublicReason}).',
+          );
+        }
       } else {
-        await moderation.restorePhoto(reviewPhoto!);
+        final photo = takeDown
+            ? await moderation.takeDownPhoto(reviewPhoto!, reason!)
+            : await moderation.restorePhoto(reviewPhoto!);
         out.say(
-          'foto da avaliação $reviewPhoto: devolvida a $reviewMediaBucket.',
+          photo.takenDown
+              ? 'foto da avaliação ${photo.id}: tirada do ar; as duas versões '
+                    '(${photo.path}, ${photo.smallPath}) deixam de ser lidas '
+                    'em $reviewMediaBucket na hora.'
+              : 'foto da avaliação ${photo.id}: devolvida; as duas versões '
+                    'voltam a ser lidas em $reviewMediaBucket.',
         );
       }
       return 0;
@@ -615,9 +632,9 @@ class _ReviewsCommand extends _Base {
 
   @override
   String get description =>
-      'Lista os pedidos de análise de avaliações (spec 007, US-076), com o '
-      'salão, o motivo, a avaliação e as fotos, para decidir com takedown, '
-      'restore ou dismiss.';
+      'Lista os pedidos de análise de avaliações (spec 007, US-076) e as '
+      'entradas do sistema, com o salão, o motivo, a avaliação e as fotos, '
+      'para decidir com takedown, restore ou dismiss.';
 
   static const Map<String, String> _statusLabels = {
     'open': 'abertos',
@@ -637,51 +654,45 @@ class _ReviewsCommand extends _Base {
 
   /// One request, as the admin reads it to decide. The review text shows
   /// only on her screen; the tool writes no file and no log.
-  void _show(Map<String, dynamic> r) {
-    final salon = _map(r['establishment']);
-    final reason = '${r['reason']}';
+  void _show(ReviewReport r) {
+    final from = r.bySystem ? 'sistema' : 'salão';
     out.say(
-      '- pedido ${r['id']} · ${_day(r['created_at'])} · '
-      '${salon['name'] ?? '?'} (${salon['slug'] ?? salon['id'] ?? '?'}) · '
-      'motivo: ${reportReasonLabels[reason] ?? reason}',
+      '- pedido ${r.id} · origem: $from · ${_day(r.createdAt)} · '
+      '${r.establishmentName ?? '?'} '
+      '(${r.establishmentSlug ?? r.establishmentId}) · '
+      'motivo: ${reportReasonLabel(r.reason)}',
     );
-    if (r['note'] != null) out.say('  recado do salão: "${r['note']}"');
-    final review = r['review'] is Map ? _map(r['review']) : null;
+    if (r.bySystem) {
+      out.say(
+        '  aberta pelo sistema: o salão marcou "faltou" depois da avaliação '
+        'publicada; fecha sozinha se o salão corrigir.',
+      );
+    }
+    if (r.note != null) out.say('  recado do salão: "${r.note}"');
+    final review = r.review;
     if (review == null) {
       out.say('  a autora apagou a avaliação.');
     } else {
       out.say(
-        '  avaliação ${review['id']} · ${review['status']} · '
-        'nota ${review['rating']} · ${_day(review['published_at'])}',
+        '  avaliação ${review.id} · ${review.status} · '
+        'nota ${review.rating ?? '?'} · ${_day(review.publishedAt)}',
       );
-      final body = review['body'];
-      if (body is String && body.isNotEmpty) out.say('  texto: "$body"');
-      for (final photo in (review['photos'] as List? ?? const [])) {
-        if (photo is! Map) continue;
-        final down = photo['taken_down'] == true;
-        final url = photo['url'] ?? photo['small_url'];
+      final body = review.body;
+      if (body != null && body.isNotEmpty) out.say('  texto: "$body"');
+      for (final photo in review.photos) {
         out.say(
-          '  foto ${photo['id']}'
-          '${down
-              ? ' (tirada do ar)'
-              : url == null
-              ? ''
-              : ' · $url'}',
+          '  foto ${photo.id} · ${photo.path}'
+          '${photo.takenDown ? ' (tirada do ar)' : ''}',
         );
       }
     }
-    if (r['decided_at'] != null) {
-      out.say(
-        '  decisão em ${_day(r['decided_at'])}: "${r['decision_reason']}"',
-      );
+    if (r.decidedAt != null) {
+      out.say('  decisão em ${_day(r.decidedAt)}: "${r.decisionReason}"');
     }
   }
 
-  static Map<String, dynamic> _map(Object? value) =>
-      value is Map ? value.cast<String, dynamic>() : const {};
-
-  static String _day(Object? timestamp) {
-    final parsed = timestamp is String ? DateTime.tryParse(timestamp) : null;
+  static String _day(String? timestamp) {
+    final parsed = timestamp == null ? null : DateTime.tryParse(timestamp);
     if (parsed == null) return '?';
     final utc = parsed.toUtc();
     String two(int n) => n.toString().padLeft(2, '0');
@@ -697,7 +708,7 @@ class _DismissCommand extends _Base {
       ..addOption(
         'reason',
         mandatory: true,
-        help: 'por que a avaliação fica no ar (10 a 300 caracteres)',
+        help: 'por que a avaliação fica como está (10 a 300 caracteres)',
       );
   }
 
@@ -706,16 +717,22 @@ class _DismissCommand extends _Base {
 
   @override
   String get description =>
-      'Recusa um pedido de análise: a avaliação continua no ar e o salão vê '
-      'a decisão (spec 007, US-076).';
+      'Recusa um pedido de análise (ou fecha uma entrada do sistema): a '
+      'avaliação fica como está e o salão vê a decisão (spec 007, US-076).';
 
   @override
   Future<int> run() {
     final report = option('report');
     final reason = checkDecisionReason(option('reason'));
     return withAdmin((gateway) async {
-      await ReviewModeration(gateway).dismiss(report, reason);
-      out.say('pedido $report: recusado; a avaliação continua no ar.');
+      final dismissed = await ReviewModeration(gateway).dismiss(report, reason);
+      out.say(
+        dismissed.bySystem
+            ? 'entrada do sistema ${dismissed.id}: fechada; a avaliação fica '
+                  'como está.'
+            : 'pedido ${dismissed.id}: recusado; a avaliação fica como está '
+                  'e o salão não pede de novo sobre ela.',
+      );
       return 0;
     });
   }

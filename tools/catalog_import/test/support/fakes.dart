@@ -11,8 +11,6 @@ class FakeGateway implements CatalogGateway {
   final Map<String, Map<String, Uint8List>> files = {
     mediaBucket: {},
     heldBucket: {},
-    reviewMediaBucket: {},
-    reviewHeldBucket: {},
   };
 
   /// What each function answers, or throws when it is a [RemoteError].
