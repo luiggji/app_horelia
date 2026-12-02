@@ -173,7 +173,8 @@ a Q2 faz dela parte do contrato da tabela.
 - [X] T049 [P] Atualizar `docs/architecture/adr/0005-multi-tenant-rls.md` para "aceito" (três papéis, helpers no `private`, forma em conjunto) e `docs/architecture/ARCHITECTURE.md` seções 5 e 6 (papéis, matriz com "Gerência e recepção", admin não edita o perfil, colunas de `profiles`, `establishments_private`, leitura pública pela função)
 - [X] T050 [P] Atualizar `supabase/README.md`: schema `private`, helpers de teste e o comando do primeiro admin, que o dono roda
 - [X] T051 Revisão de segurança antes de levar para a `main` (feita pelo orquestrador em 23/11/2026; nenhum vazamento entre salões; achados na fase 10)
-- [ ] T052 Pedir ao orquestrador o ajuste do item Tenancy em `docs/ROADMAP.md` (arquivo do orquestrador)
+- [x] T052 Pedir ao orquestrador o ajuste do item Tenancy em `docs/ROADMAP.md` (arquivo do orquestrador)
+  - Feito em `e1e83c9`, 23/11/2026: o item Tenancy está marcado na Fase 2 do `docs/ROADMAP.md` (conferido em 02/12/2026).
 
 ---
 
@@ -196,7 +197,9 @@ falhava antes:
 Para depois (não feitos):
 
 - [ ] T063 F8: erro uniforme para quem chama sem permissão. Hoje algumas funções respondem `not_found` antes de conferir o papel, o que revela se um id existe; decidir com o dono entre responder sempre `forbidden` (ou sempre `not_found`) para quem não tem papel no salão, e ajustar `contracts/rpc.md` e os testes
-- [ ] T064 F10: chaves estrangeiras para a exclusão da conta (spec 003, FR-030 a FR-032): hoje `profiles.id` apaga em cascata com `auth.users` e as outras tabelas barram o apagamento; a conta passa a ser anonimizada e as linhas ficam. Coordenar com a frente da spec 003
+  - Espera o dono (conferido em 02/12/2026): escolher a resposta única para quem não tem papel no salão. Depois disso, é uma migration nova com os testes (as funções da 001 já estão na nuvem, então não dá para editar a migration original).
+- [x] T064 F10: chaves estrangeiras para a exclusão da conta (spec 003, FR-030 a FR-032): hoje `profiles.id` apaga em cascata com `auth.users` e as outras tabelas barram o apagamento; a conta passa a ser anonimizada e as linhas ficam. Coordenar com a frente da spec 003
+  - Feito pela T016 da spec 003 em `48bf6f5`, 24/11/2026 (`supabase/migrations/20261124181327_add_account_deletion.sql`): sai o `profiles_id_fkey` com cascata e entra o trigger `before delete on auth.users`, que anonimiza o perfil; na nuvem desde 26/11/2026.
 
 ---
 
