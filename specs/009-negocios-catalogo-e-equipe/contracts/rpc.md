@@ -26,8 +26,8 @@ Sem mudança de contrato (specs 004 e 005). Listadas para a tela saber o que tra
 | `set_holiday_opening(p_establishment_id, p_holiday_id, p_opens)` | NGW-11 | `agenda_conflict` |
 | `create_time_off(...)`, `cancel_time_off(p_time_off_id)` | NGW-12 | `invalid_time_off_range`, `time_off_overlaps`, `agenda_conflict`, `staff_inactive`, `text_too_long` |
 | `update_booking_rules(p_establishment_id, p_rules)` | NGW-13 | `invalid_booking_rule` (detalhe: regra) |
-| `update` direto em `establishments` (colunas de identidade) | NGW-14 | `invalid_tagline`, `invalid_description`, `invalid_accent_color`, `invalid_instagram`, `invalid_initials`, `vetoed_term` (detalhe: campo), pela validação por gatilho da 001 e da 004 |
-| `add_photo`, `update_photo`, `delete_photo`, `reorder_photos` | NGW-10, NGW-15 | `photo_authorization_required`, `photo_limit_reached` (detalhe: tipo), `invalid_media_path`, `portfolio_service_required`, `portfolio_service_not_done`, `title_required`, `taken_down`, `invalid_order` |
+| `update` direto em `establishments`, só nas colunas de texto e cor (`accent_color`, `tagline`, `initials`, `description`, `instagram_handle`, `amenities`, `payment_methods`); logo e capa **não** vão por aqui | NGW-14 | `invalid_tagline`, `invalid_description`, `invalid_accent_color`, `invalid_instagram`, `invalid_initials`, `vetoed_term` (detalhe: campo), pela validação por gatilho da 001 e da 004 |
+| `add_photo`, `update_photo`, `delete_photo`, `reorder_photos` (também logo e capa, com `kind` `logo` e `cover` e a declaração de autorização; o gatilho da 004 mantém `logo_path` e `cover_path`) | NGW-10, NGW-14, NGW-15 | `photo_authorization_required`, `photo_limit_reached` (detalhe: tipo), `invalid_media_path`, `portfolio_service_required`, `portfolio_service_not_done`, `title_required`, `taken_down`, `invalid_order` |
 | `cancel_appointment_by_establishment(...)` | folha de prévia, "Para decidir" | as da 005 |
 
 Comuns a todas: `forbidden`, `not_found`, `establishment_closed`, `account_deleted`.

@@ -62,8 +62,10 @@ Abordagem técnica (decisões em [research.md](research.md)):
 (`.fvmrc`) no `apps/negocios` (web) e no `tools/catalog_import`.
 
 **Primary Dependencies**: Supabase (Postgres, Auth, Storage), já em uso. Novas **no
-`apps/negocios`**, sem versão nova no workspace: `image_picker` 1.2.4 (com
-`image_picker_for_web` 3.1.1) e `image` 4.13.1, as mesmas do ADR-0035; ADR-0037 a escrever na
+`apps/negocios`**: `image_picker` 1.2.4 (com `image_picker_for_web` 3.1.1) e `image` 4.13.1,
+as versões conferidas no ADR-0035. Só o `image` já está no lockfile do workspace (transitivo);
+o Negócios pode ser o primeiro a trazer o `image_picker`, com versão exata publicada há pelo
+menos 14 dias; ADR-0037 a escrever na
 fase 0 ([research.md](research.md#r11-fotos-pelo-negócios-na-web)). Nenhuma nas functions e no
 app da cliente.
 
@@ -309,7 +311,7 @@ para elas não se pisarem; o orquestrador leva às outras duas o que for delas.
 | Casca do salão (menu, só consulta, aviso de suspenso e encerrado: NGW-06, `SalonShell`) | **009** cria | acrescenta "Clientes" no menu | acrescenta "Resumo", "Primeiros passos", "Dados do salão" e "Acessos"; usa o mesmo aviso de situação |
 | Rotas `/e/:id/services`, `/team`, `/team/new`, `/hours`, `/time-off`, `/rules`, `/identity`, `/photos` | **009** | n/a | a lista de primeiros passos abre estas rotas; não cria telas próprias de catálogo |
 | Cadastro da profissional (criar, editar, desativar, apagar dados) | **009** (NGW-10, `save_staff_member`) | n/a | "Dar acesso" e o convite ligado ao cadastro (US-109) entram na NGW-10 como uma seção da 010; o "criar no mesmo passo" do convite reusa o formulário da NGW-10, sem segundo formulário |
-| Colunas de `establishments` | **009**: identidade e perfil público (`accent_color`, `tagline`, `logo_path`, `cover_path`, `initials`, `description`, `instagram_handle`, `amenities`, `payment_methods`) | n/a | dados de cadastro (`name`, `slug`, `kind`, endereço, `whatsapp_e164`, `timezone`, `listed`, `goes_to_client`, documento e contato em `establishments_private`) |
+| Colunas de `establishments` | **009**: identidade e perfil público (`accent_color`, `tagline`, `logo_path` e `cover_path` pelo `add_photo` com a declaração, `initials`, `description`, `instagram_handle`, `amenities`, `payment_methods`) | n/a | dados de cadastro (`name`, `slug`, `kind`, endereço, `whatsapp_e164`, `timezone`, `listed`, `goes_to_client`, documento e contato em `establishments_private`) |
 | Marca "o salão editou" (`private.salon_catalog_edits`) | **009** | n/a | os dados de cadastro passam pelo mesmo gatilho de `establishments`; a 010 não cria marca própria |
 | Plano e limite de profissionais (`private.plan_usage`) | **009** cria | n/a | o resumo do salão (US-105) reusa a mesma função |
 | Regras de agendamento (NGW-13) | **009** | não edita (a própria 008 deixou com a 009 ou a 010) | o item "conferir as regras" da lista abre a NGW-13 |
