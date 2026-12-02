@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(49);
+select plan(54);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -102,7 +102,9 @@ select is_empty(
         'my_staff_member_ids', 'can_read_catalog_media', 'can_upload_catalog_media',
         'can_delete_catalog_media',
         -- Spec 005.
-        'my_appointment_ids_as_staff', 'my_client_ids_as_staff', 'can_listen_topic'
+        'my_appointment_ids_as_staff', 'my_client_ids_as_staff', 'can_listen_topic',
+        -- Spec 007: the policy of the bucket review-media.
+        'can_upload_review_media'
       )
   $$,
   'authenticated executes in private only the policy helpers'
@@ -431,6 +433,56 @@ select is_empty(
        and p.proname in ('set_favorite', 'list_my_favorites', 'place_summary')
        and not (p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false)) $$,
   'the favorite functions are security definer with an empty search_path'
+);
+
+-- Spec 007, M3: the four tables of the reviews and the queue of files are
+-- reached only by functions (RLS on, no policy, no privilege for the API
+-- roles); the three functions of the client are for signed-in people, the
+-- policy helper of the bucket is the only private function they run, and
+-- every function new here is security definer with an empty search_path.
+select results_eq(
+  $$ select c.oid::regclass::text collate "C", c.relrowsecurity, (select count(*)::int from pg_catalog.pg_policy p where p.polrelid = c.oid)
+     from pg_catalog.pg_class c
+     where c.oid in ('public.reviews'::regclass, 'public.review_photos'::regclass, 'public.review_photo_authorizations'::regclass,
+                     'public.establishment_ratings'::regclass, 'private.review_media_purges'::regclass)
+     order by 1 $$,
+  $$ values ('establishment_ratings' collate "C", true, 0), ('private.review_media_purges', true, 0),
+            ('review_photo_authorizations', true, 0), ('review_photos', true, 0), ('reviews', true, 0) $$,
+  'the tables of the reviews and the queue have RLS and no policy'
+);
+select is_empty(
+  $$ select t || ' ' || r from unnest(array['public.reviews', 'public.review_photos', 'public.review_photo_authorizations',
+                                         'public.establishment_ratings']) as t
+     cross join unnest(array['anon', 'authenticated']) as r
+     where has_table_privilege(r, t, 'select, insert, update, delete, truncate, references, trigger')
+        or has_any_column_privilege(r, t, 'select, insert, update, references') $$,
+  'no API role reads or writes the tables of the reviews directly'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.get_review_context(uuid)', 'execute')
+    and has_function_privilege('authenticated', 'public.submit_review(uuid, int, text[], text, jsonb, boolean, uuid)', 'execute')
+    and has_function_privilege('authenticated', 'public.delete_my_review(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.get_review_context(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.submit_review(uuid, int, text[], text, jsonb, boolean, uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.delete_my_review(uuid)', 'execute')
+    and not has_function_privilege('service_role', 'public.submit_review(uuid, int, text[], text, jsonb, boolean, uuid)', 'execute')
+    and has_function_privilege('authenticated', 'private.can_upload_review_media(text, jsonb)', 'execute')
+    and not has_function_privilege('anon', 'private.can_upload_review_media(text, jsonb)', 'execute')
+    and not has_function_privilege('authenticated', 'private.submit_review_at(uuid, int, text[], text, jsonb, boolean, uuid, timestamptz)', 'execute')
+    and not has_function_privilege('authenticated', 'private.review_json(public.reviews, text)', 'execute'),
+  'the review functions are granted to authenticated only; of private, only the policy helper'
+);
+select results_eq(
+  $$ select p.policyname::text collate "C", p.cmd::text from pg_catalog.pg_policies p
+     where p.schemaname = 'storage' and p.tablename = 'objects' and p.policyname like 'review\_%' order by 1 $$,
+  $$ values ('review_held_delete' collate "C", 'DELETE'), ('review_held_insert', 'INSERT'), ('review_held_select', 'SELECT'),
+            ('review_media_delete', 'DELETE'), ('review_media_insert', 'INSERT'), ('review_media_select', 'SELECT') $$,
+  'the buckets of the reviews have insert, select and delete policies and no update'
+);
+select results_eq(
+  $$ select id, public, file_size_limit::bigint, allowed_mime_types from storage.buckets where id in ('review-media', 'review-held') order by id $$,
+  $$ values ('review-held'::text, false, 5242880::bigint, array['image/jpeg']), ('review-media', true, 5242880, array['image/jpeg']) $$,
+  'review-media is public and review-held private, JPEG up to 5 MB'
 );
 
 select * from finish();

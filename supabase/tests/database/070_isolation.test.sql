@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(123);
+select plan(133);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -955,6 +955,73 @@ select throws_ok(
   '42501', null,
   'salon functions: a deactivated membership acts as no membership'
 );
+
+-- ---------------------------------------------------------------------------
+-- Spec 007, M3: reviews, review_photos, review_photo_authorizations and
+-- establishment_ratings. No API role reads them directly (no grant): not the
+-- team of A, nor of B, nor support, nor a client. Each salon sees reviews
+-- only through the functions of M6, which this file proves with ids of B.
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+create temp table rv on commit drop as
+select a.establishment_id, a.id as appointment_id, gen_random_uuid() as review_id
+from (
+  select distinct on (x.establishment_id) x.establishment_id, x.id
+  from public.appointments x
+  where x.establishment_id in ('fa000000-0000-4000-8000-00000000000a', 'fa000000-0000-4000-8000-00000000000b')
+  order by x.establishment_id, x.starts_at, x.id
+) as a;
+insert into public.reviews (id, establishment_id, appointment_id, author_profile_id, author_name, rating, service_names, niche_codes)
+select r.review_id, r.establishment_id, r.appointment_id, a.client_profile_id, 'Cliente T.', 5, '{"Corte"}', '{"hair"}'
+from rv r join public.appointments a on a.id = r.appointment_id;
+insert into public.review_photos (establishment_id, review_id, position, path, width, height, byte_size)
+select r.establishment_id, r.review_id, 1, gen_random_uuid()::text || '.jpg', 100, 100, 1000 from rv r;
+insert into public.review_photo_authorizations (establishment_id, review_id, declared_by, statement_version, photo_count)
+select r.establishment_id, r.review_id, a.client_profile_id, 'review-photos-1', 1
+from rv r join public.appointments a on a.id = r.appointment_id;
+select is((select count(*)::int from rv), 2, 'reviews: one review in A and one in B for the probes');
+select is(
+  (select count(*)::int
+   from (values ('f0000000-0000-4000-8000-000000000001'::uuid), ('f0000000-0000-4000-8000-000000000002'),
+                ('f0000000-0000-4000-8000-000000000003'), ('f0000000-0000-4000-8000-000000000005'),
+                ('f0000000-0000-4000-8000-000000000006')) as who (id)
+   cross join (values ('public.reviews'), ('public.review_photos'), ('public.review_photo_authorizations'),
+                      ('public.establishment_ratings')) as t (name)
+   where not has_table_privilege('authenticated', t.name, 'select')
+     and not has_table_privilege('authenticated', t.name, 'insert, update, delete')),
+  20,
+  'reviews: for each of 5 people of A, B and support, none of the 4 tables is readable or writable'
+);
+select tests.act_as('f0000000-0000-4000-8000-000000000001');
+select throws_ok($$ select count(*) from public.reviews $$, '42501', null, 'reviews: the owner of A cannot read the table');
+select throws_ok($$ select count(*) from public.review_photos $$, '42501', null, 'review_photos: nor the photos');
+select throws_ok($$ select count(*) from public.review_photo_authorizations $$, '42501', null, 'review_photo_authorizations: nor the declarations');
+select throws_ok($$ select count(*) from public.establishment_ratings $$, '42501', null, 'establishment_ratings: nor the ratings');
+select tests.act_as('f0000000-0000-4000-8000-000000000003');
+select throws_ok($$ select count(*) from public.reviews where establishment_id = 'fa000000-0000-4000-8000-00000000000b' $$, '42501', null,
+  'reviews: the professional of both salons cannot read either');
+select tests.act_as('f0000000-0000-4000-8000-000000000006');
+select throws_ok($$ select count(*) from public.reviews $$, '42501', null, 'reviews: support cannot read the table');
+select tests.act_as_postgres();
+create temp table rv_b on commit drop as
+select r.review_id, r.appointment_id, a.client_profile_id from rv r join public.appointments a on a.id = r.appointment_id
+where r.establishment_id = 'fa000000-0000-4000-8000-00000000000b';
+grant select on rv_b to authenticated;
+-- A client with a complete sign-up who is not the author of the review of B.
+select tests.act_as(case when (select client_profile_id from rv_b) = 'f0000000-0000-4000-8000-000000000011'
+  then 'f0000000-0000-4000-8000-000000000012'::uuid else 'f0000000-0000-4000-8000-000000000011'::uuid end);
+select is(
+  (select count(*)::int from (values
+     (format('select public.get_review_context(%L)', (select appointment_id from rv_b))),
+     (format('select public.submit_review(%L, 1)', (select appointment_id from rv_b))),
+     (format('select public.delete_my_review(%L)', (select review_id from rv_b)))
+   ) as c (q)
+   where tests.error_message(c.q) = 'not_found'),
+  3,
+  'reviews: each client function with a visit or review of another account answers not_found'
+);
+select tests.act_as_postgres();
+select is((select count(*)::int from public.reviews where id = (select review_id from rv_b)), 1, 'reviews: nothing changed in B');
 
 select * from finish();
 rollback;

@@ -229,7 +229,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
 
 ### M3 `20261202120200_add_reviews_and_photos.sql`
 
-- [ ] T017 [US3] Criar `supabase/migrations/20261202120200_add_reviews_and_photos.sql` com
+- [x] T017 [US3] Criar `supabase/migrations/20261202120200_add_reviews_and_photos.sql` com
   `public.reviews`, `public.review_photos`, `public.review_photo_authorizations` e
   `public.establishment_ratings`, coluna por coluna como no [data-model.md](data-model.md#publicreviews-migration-3)
   (FK compostas com `establishment_id`, `appointment_id` único, `author_profile_id` anulável,
@@ -243,11 +243,11 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   tabela do data-model, `invalid_status_transition`), `reviews_refresh_rating` (chama
   `private.refresh_establishment_rating` na mesma transação, FR-028),
   `reviews_audit` (sem texto nem nome) e `review_photo_authorizations_refuse_change`
-- [ ] T018 [US4] No mesmo arquivo, a fila `private.review_media_purges` (nasce aqui, com as
+- [x] T018 [US4] No mesmo arquivo, a fila `private.review_media_purges` (nasce aqui, com as
   fotos: data-model, [fila](data-model.md#privatereview_media_purges-migration-3)), o gatilho
   `review_photos_purge` (after delete: as duas versões nos dois buckets) e
   `reviews_enqueue_photo_purge` (substituída apaga as fotos dela); RLS ligada, sem GRANT
-- [ ] T019 [US4] No mesmo arquivo, os buckets `review-media` (público, 5 MB, `image/jpeg`) e
+- [x] T019 [US4] No mesmo arquivo, os buckets `review-media` (público, 5 MB, `image/jpeg`) e
   `review-held` (privado) e as políticas de `storage.objects` de
   [policies.md](contracts/policies.md#storage): `insert` da cliente por
   `private.can_upload_review_media(name, metadata)` (nome `<uuid v4>(.sm)?.jpg`, conta ativa e
@@ -256,7 +256,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   operações no `review-held` só para o admin; nenhum `update`. Conferir no banco local, antes
   de escrever `submit_review`, que o `owner_id` do objeto enviado pela sessão da cliente é o
   `auth.uid()` dela (é o que o envio confere, R11)
-- [ ] T020 [US3] No mesmo arquivo, as funções internas de [data-model.md](data-model.md#funções-internas-novas):
+- [x] T020 [US3] No mesmo arquivo, as funções internas de [data-model.md](data-model.md#funções-internas-novas):
   `private.review_deadline` (fim do 30.º dia depois do dia do atendimento, no fuso do salão),
   `private.review_eligibility` (`ok`, `not_found`, `review_not_allowed`,
   `review_window_closed`, `review_already_exists`; salão suspenso é `ok`, encerrado é
@@ -264,7 +264,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   nome sem sobrenome), `private.refresh_establishment_rating` (recontagem do salão, `insert …
   on conflict do update`), `private.review_json(p_review, p_audience)` (`author` aqui; nunca
   `author_profile_id` em `public` e `salon`) e `private.can_upload_review_media`
-- [ ] T021 [US3] No mesmo arquivo, as funções da cliente de [rpc-cliente.md](contracts/rpc-cliente.md#avaliar):
+- [x] T021 [US3] No mesmo arquivo, as funções da cliente de [rpc-cliente.md](contracts/rpc-cliente.md#avaliar):
   `public.get_review_context` (nunca recusa por estado; `can_review`, `reviewed`, `not_yet`,
   `not_allowed`, `window_closed`; outra conta e inexistente respondem `not_found`);
   `public.submit_review` com os 11 passos da tabela (trava `for update` do atendimento;
@@ -276,7 +276,7 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   (apaga a linha em qualquer situação, cascata, fila de arquivos, nota recalculada, responde
   `{appointment_id, can_review}`). `account_deleted` por `assert_profile_active` em todas
   (FR-044)
-- [ ] T022 [P] [US3] Criar `db-tests/151_review_submit.test.sql` (SC-001): cada recusa de
+- [x] T022 [P] [US3] Criar `db-tests/151_review_submit.test.sql` (SC-001): cada recusa de
   `review_eligibility` (futuro, a confirmar pelo salão, cancelado, faltou, outra conta,
   inexistente, salão encerrado), o prazo de 30 dias no fuso do salão com `p_now` (último
   minuto do 30.º dia aceita, primeiro minuto do 31.º recusa) e com o horário de verão
@@ -286,18 +286,18 @@ T008** (a base com o banco da 006); não espera pranchas nem as outras frentes.
   destaque repetido e texto de 501 caracteres (`invalid_request`), "Juliana M." e só o
   primeiro nome, o convite agendado é cancelado no envio, `get_review_context` em cada estado
   e `not_found` igual para outra conta e inexistente, `account_deleted`, `profile_incomplete`
-- [ ] T023 [P] [US4] Criar `db-tests/153_review_photos.test.sql`: a política do bucket (nome
+- [x] T023 [P] [US4] Criar `db-tests/153_review_photos.test.sql`: a política do bucket (nome
   fora do formato recusado, conta excluída e incompleta recusadas, o 19.º arquivo em 24 h
   recusado; a cliente não lê, não muda e não apaga objetos; o admin lê e apaga no
   `review-media` e tudo no `review-held`); `submit_review` recusa arquivo de outra conta, sem a
   versão pequena, já usado por outra avaliação, maior que 5 MB, com dimensão acima de 2048
   (`review_photo_invalid`); com foto e sem declaração, `photo_authorization_required`; a
   declaração não muda (`frozen_column`); apagar e substituir põem as duas versões na fila
-- [ ] T024 [P] Ampliar `db-tests/000_foundation.test.sql` e `db-tests/070_isolation.test.sql`
+- [x] T024 [P] Ampliar `db-tests/000_foundation.test.sql` e `db-tests/070_isolation.test.sql`
   (blocos da M3): as quatro tabelas e a fila na guarda de RLS sem política; nenhum GRANT;
   `reviews`, `review_photos`, `review_photo_authorizations` e `establishment_ratings` na
   varredura de isolamento entre salões (FR-039, FR-041)
-- [ ] T025 Validar e fazer o commit de M3 (`feat(db): add reviews of completed visits with
+- [x] T025 Validar e fazer o commit de M3 (`feat(db): add reviews of completed visits with
   photos`; Refs: US-072, US-073, FR-010 a FR-012, FR-014 a FR-019, FR-021, FR-041, FR-044)
 
 ### M4 `20261202120300_add_review_lifecycle.sql`
