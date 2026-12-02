@@ -32,9 +32,9 @@ Rode dentro de `tools/catalog_import` (`fvm dart run bin/catalog.dart <comando>`
 | `takedown --env <env> (--photo <id> \| --service <id>) --reason <texto>` | tira do ar e, na foto, move as duas versões para `catalog-held` |
 | `restore --env <env> (--photo <id> \| --service <id>)` | devolve; a foto volta para `catalog-media` (ou é apagada, se a dona publicou outra no lugar) |
 | `reviews --env <env> [--status open\|upheld\|dismissed]` | spec 007: lista os pedidos de análise (abertos, por padrão) com o salão, o motivo, a avaliação e as fotos (`admin_list_review_reports`) |
-| `takedown --env <env> (--review <id> \| --review-photo <id>) --reason <texto>` | spec 007: tira a avaliação do ar (`admin_take_down_review`) ou só a foto (`admin_take_down_review_photo`, e move as duas versões de `review-media` para `review-held`); o pedido aberto fecha como mantido |
-| `restore --env <env> (--review <id> \| --review-photo <id>)` | spec 007: devolve a avaliação (volta ao ar, ou fica como substituída se ela já tem outra no salão) ou a foto (volta para `review-media`) |
-| `dismiss --env <env> --report <id> --reason <texto>` | spec 007: recusa o pedido; a avaliação continua no ar e o salão vê a decisão (`admin_dismiss_review_report`) |
+| `takedown --env <env> (--review <id> \| --review-photo <id>) --reason <texto>` | spec 007: tira a avaliação do ar (`admin_take_down_review`) ou só a foto (`admin_take_down_review_photo`; nada se move, a leitura do bucket privado fecha as duas versões); o pedido aberto do salão fecha como mantido |
+| `restore --env <env> (--review <id> \| --review-photo <id>)` | spec 007: devolve a avaliação (volta ao ar, ou fica como substituída se ela já tem outra no salão) ou a foto (a leitura volta) |
+| `dismiss --env <env> --report <id> --reason <texto>` | spec 007: recusa o pedido (ou fecha a entrada do sistema); a avaliação fica como está e o salão vê a decisão (`admin_dismiss_review_report`) |
 | `reconcile --env <env> [--yes] [--older-than 60]` | pede o plano a `admin_plan_media_reconcile` e apaga sobras (arquivo sem foto há mais de uma hora, salão encerrado, foto excluída), guarda em `catalog-held` o que foi tirado do ar, devolve o que voltou e avisa o arquivo que falta |
 | `niche-images --env <env> --folder <pasta>` | envia `<código>.jpg` de cada nicho para `niches/` e grava o caminho |
 
@@ -48,42 +48,79 @@ arquivos que ficaram para trás.
 ## Avaliações (spec 007)
 
 Os pedidos de análise chegam do Horélia Negócios: a dona ou a gerência escolhe um dos seis
-motivos da US-076 (ofensa, dado pessoal, propaganda, foto imprópria, não é deste lugar,
-outro) e a avaliação continua no ar até a decisão.
+motivos da US-076 e a avaliação continua no ar até a decisão:
 
-- **Quem analisa e em quanto tempo:** a definir pelo dono (T005 da spec 007), junto com as
-  regras de conteúdo que entram nos termos de uso. A sugestão da spec é o próprio dono, em
-  até 2 dias úteis. Até a decisão do dono, rode `reviews` ao menos uma vez por dia útil.
+| Motivo (`reason`) | Na tela da ferramenta |
+|---|---|
+| `offensive` | ofensa |
+| `personal_data` | dado pessoal |
+| `advertising` | propaganda |
+| `inappropriate_photo` | foto imprópria |
+| `wrong_place` | não é deste lugar |
+| `other` | outro (o salão escreve um recado de 10 a 300 caracteres) |
+
+Há também a **entrada do sistema** (`source: system`, motivo `no_show_after_review`, sem
+quem pediu e sem recado): o banco a abre quando o salão marca "faltou" num atendimento cuja
+avaliação já está no ar, e a fecha sozinho se o salão corrigir. Nenhum salão escolhe esse
+motivo (o banco recusa com `invalid_request`). A ferramenta mostra a origem de cada pedido
+(`origem: salão` ou `origem: sistema`).
+
+- **Quem analisa e em quanto tempo:** o dono, em até 2 dias úteis a partir do pedido, com os
+  seis motivos acima como critério (decisão do dono, 02/12/2026). Rode `reviews` ao menos
+  uma vez por dia útil.
 - **Decidir:** `reviews --env stg` mostra cada pedido aberto. Depois, um de três:
   `takedown --review` (a avaliação sai do ar e da nota), `takedown --review-photo` (só a
-  foto sai; a avaliação fica) ou `dismiss --report` (fica tudo no ar). `restore` desfaz um
-  `takedown`.
+  foto sai; a avaliação fica) ou `dismiss --report` (fica tudo como está). `restore` desfaz
+  um `takedown`; a decisão do pedido continua registrada.
+- **Depois de um `dismiss`**, o salão não pede de novo sobre a mesma avaliação (o banco
+  recusa com `report_already_decided`); uma avaliação nova que substituiu a antiga é outra e
+  pode ser pedida. Fechar a entrada do sistema com `dismiss` não trava o salão.
 - **O motivo da decisão** tem de 10 a 300 caracteres (a ferramenta confere antes de entrar,
   e o banco confere de novo). A autora lê o motivo no cartão de Anteriores, e o salão vê a
   decisão na lista de avaliações: escreva sem dado pessoal e sem repetir o texto dela.
 - **Texto da cliente:** `reviews` mostra o texto e as fotos só na tela do admin, para
   decidir. A ferramenta não grava arquivo nem log, e os outros comandos não mostram o texto.
   Não copie o texto para chat, planilha ou e-mail.
-- **Fotos:** o `review-media` é público (o endereço não leva conta nem salão), e a foto tirada
-  do ar vai para o `review-held`, privado, para o endereço público parar de servir. Mover de
-  novo uma foto já movida não dá erro. O `reconcile` cuida só dos baldes do catálogo: os
-  arquivos de avaliação que sobram saem pela fila do banco e pela `account-cleanup`
-  (`supabase/README.md`, "Favoritos e avaliações").
+- **Fotos:** ficam no bucket privado `review-media` (`path` e `small_path`). A ferramenta não
+  move arquivo: tirar a foto do ar só marca a foto no banco, e a regra de leitura do bucket
+  (`public.can_read_review_media`) deixa de servir as duas versões na hora; `restore` abre
+  de novo. Repetir o comando numa foto já tirada do ar não dá erro. O `reconcile` cuida só
+  dos baldes do catálogo: os arquivos de avaliação que sobram saem pela fila do banco e pela
+  `account-cleanup` (`supabase/README.md`, "Favoritos e avaliações").
+- **Resposta do salão:** quando a conta da autora foi excluída, a resposta não sai em
+  nenhuma leitura pública (`reply.public: false`, `not_public_reason:
+  author_account_deleted`); o `restore` avisa quando é o caso.
 - **Nenhum aviso** sai para a autora nem para o salão por esses comandos: o cartão dela e a
   lista do salão bastam nesta fatia.
 
-O que a ferramenta espera do banco da spec 007 (migration 6 e os buckets da migration 3):
+Exemplos:
 
-| Objeto | Chamado com | Responde |
+```bash
+fvm dart run bin/catalog.dart reviews --env stg
+fvm dart run bin/catalog.dart reviews --env stg --status dismissed
+fvm dart run bin/catalog.dart takedown --env stg --review <id> --reason "Ofende a profissional pelo nome"
+fvm dart run bin/catalog.dart takedown --env stg --review-photo <id> --reason "Foto mostra o rosto de outra cliente"
+fvm dart run bin/catalog.dart restore --env stg --review <id>
+fvm dart run bin/catalog.dart restore --env stg --review-photo <id>
+fvm dart run bin/catalog.dart dismiss --env stg --report <id> --reason "Crítica dura, mas sem ofensa nem dado pessoal"
+```
+
+O que a ferramenta espera do banco da spec 007
+(`supabase/migrations/20261202120500_add_review_replies_and_reports.sql`):
+
+| Função | Chamada com | Responde |
 |---|---|---|
-| `admin_list_review_reports` | `p_status` | a lista (ou `{ "reports": [...] }`); cada pedido com `id`, `reason`, `note`, `created_at`, `decided_at`, `decision_reason`, `establishment` (`id`, `slug`, `name`) e `review` (`id`, `status`, `rating`, `published_at`, `body`, `photos` com `id`, `url` ou `small_url` e `taken_down`), ou `review` nulo quando a autora apagou |
-| `admin_take_down_review`, `admin_restore_review` | `p_review_id` (e `p_reason`) | na devolução, `status` (`published` ou `replaced`), se houver |
-| `admin_take_down_review_photo`, `admin_restore_review_photo` | `p_photo_id` (e `p_reason`) | `path` da foto (`<uuid>.jpg`), no topo ou dentro de `photo`: as tabelas de avaliação não têm GRANT, então o caminho só chega pela função |
-| `admin_dismiss_review_report` | `p_report_id`, `p_reason` | — |
-| buckets `review-media` e `review-held` | `select`, `insert` e `delete` do admin | — |
+| `admin_list_review_reports` | `p_status` | a lista de pedidos, os mais antigos primeiro; cada um com `id`, `establishment` (`id`, `slug`, `name`), `reason`, `source` (`salon` ou `system`), `note`, `status`, `created_at`, `decided_at`, `decision_reason` e `review` (`id`, `status`, `rating`, `body`, `author_name`, `published_at`, `photos` com `id`, `path`, `small_path` e `taken_down`), ou `review` nulo quando a autora apagou |
+| `admin_take_down_review`, `admin_restore_review` | `p_review_id` (e `p_reason`) | a avaliação no formato do salão (`status`, `taken_down_reason`, `reply` com `public` e `not_public_reason`, `report` do salão) |
+| `admin_take_down_review_photo`, `admin_restore_review_photo` | `p_photo_id` (e `p_reason`) | `id`, `path`, `small_path` e `taken_down` |
+| `admin_dismiss_review_report` | `p_report_id`, `p_reason` | `{ "report": { id, status, reason, decision_reason, decided_at } }` |
 
-Sem o banco da spec 007 (por exemplo, na nuvem antes de ele chegar), os comandos novos
-terminam com o erro do banco e não mudam nada.
+Recusas que a ferramenta explica: `forbidden`, `not_found`, `review_not_published`,
+`review_not_taken_down`, `report_not_open`, `reason_required`, `reason_too_short` (e, do lado
+do salão, `report_already_decided` e `invalid_request`). As respostas de exemplo das funções
+do admin ficam em `test/fixtures/rpc_admin/` (o gerador do banco não cobre o admin); o teste
+de contrato (`test/reviews/contract_test.dart`) as confere contra a migration e lê as de
+`supabase/tests/fixtures/rpc/` no formato do salão.
 
 ## A planilha e as fotos
 
