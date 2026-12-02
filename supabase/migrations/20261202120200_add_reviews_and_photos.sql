@@ -58,7 +58,13 @@ create table public.reviews (
   constraint reviews_highlights_valid check (private.review_highlights_valid(highlights)),
   constraint reviews_body_length check (body is null or (char_length(body) between 1 and 500 and body = btrim(body))),
   constraint reviews_taken_down_reason_length check (char_length(taken_down_reason) between 10 and 300),
-  constraint reviews_taken_down_pair check ((status = 'taken_down') = (taken_down_reason is not null)),
+  -- A review taken down keeps the reason of the admin; it also keeps it while
+  -- cancelled by a no show, so that the salon going back to "concluído"
+  -- returns it taken down, never published (M4).
+  constraint reviews_taken_down_pair check (
+    (status <> 'taken_down' or taken_down_reason is not null)
+    and (taken_down_reason is null or status in ('taken_down', 'cancelled_no_show'))
+  ),
   -- Only a replaced review points to another. The pointer goes null when the
   -- author deletes the review that replaced it; the old one stays replaced.
   constraint reviews_replaced_pair check (status = 'replaced' or replaced_by_review_id is null)
@@ -114,6 +120,7 @@ begin
       'taken_down>cancelled_no_show',
       'cancelled_no_show>published',
       'cancelled_no_show>replaced',
+      'cancelled_no_show>taken_down',
       'published>taken_down',
       'taken_down>published',
       'taken_down>replaced'
