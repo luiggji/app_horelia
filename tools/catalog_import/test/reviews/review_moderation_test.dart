@@ -38,6 +38,25 @@ void main() {
     });
   });
 
+  test('counts characters as the database does, not UTF-16 units', () {
+    // char_length in Postgres counts code points; an emoji is one character
+    // there and two UTF-16 units in Dart.
+    expect(checkDecisionReason('💅' * 300), '💅' * 300);
+    expect(checkDecisionReason('Ótima! 💅🏽✨'), 'Ótima! 💅🏽✨');
+    expect(
+      () => checkDecisionReason('💅' * 301),
+      throwsA(
+        isA<ReasonError>().having((e) => e.code, 'code', 'reason_too_long'),
+      ),
+    );
+    expect(
+      () => checkDecisionReason('💅' * 9),
+      throwsA(
+        isA<ReasonError>().having((e) => e.code, 'code', 'reason_too_short'),
+      ),
+    );
+  });
+
   group('reasons', () {
     test('every reason of US-076 has a label', () {
       expect(reportReasonLabels.keys, [
