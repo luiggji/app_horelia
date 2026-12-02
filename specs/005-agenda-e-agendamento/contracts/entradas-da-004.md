@@ -41,7 +41,8 @@ acrescenta, por migration própria e sem mudar o que a 004 já aceita:
 
 | Onde | O que entra | Por quê |
 |---|---|---|
-| ausências (`staff_time_off`) | trigger que mantém o bloco `time_off` e **recusa** a ausência por cima de agendamento (`agenda_conflict`, com a lista) | Q5, FR-058 |
+| ausências (`staff_time_off`) | trigger que mantém o bloco `time_off` e **recusa** a ausência por cima de agendamento (`agenda_conflict`, com a lista) e em cadastro desativado (`staff_inactive`, também em `create_time_off`) | Q5, FR-058 |
+| `staff_members.active` | ao desativar, as ausências e os bloqueios que não aconteceram deixam de valer (os começados terminam agora); reativar não traz de volta | FR-058 |
 | `staff_members.profile_id` | trigger que re-chaveia os blocos futuros e recusa a ligação com conflito em outro salão | R1, caso de borda da spec |
 | `work_schedules`, `business_hours`, fechamentos, feriados, `staff_members.active`, situação de `services`, `staff_services` | trigger que põe a vaga possivelmente aberta na fila `agenda_openings` | R16 |
 | fechamentos do salão | a recusa por cima de agendamento, **se** a P1 for respondida como recomendado | P1 |
