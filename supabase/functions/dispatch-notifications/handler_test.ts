@@ -17,6 +17,9 @@ import {
 import pushFixture from "../../tests/fixtures/rpc/claim_notification_deliveries.push.json" with {
   type: "json",
 };
+import invitationFixture from "../../tests/fixtures/rpc/claim_notification_deliveries.review_invitation.json" with {
+  type: "json",
+};
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
 import { createReporter, type Reporter } from "../_shared/sentry.ts";
 import { FcmClient, type PushSender } from "./push/fcm.ts";
@@ -971,4 +974,45 @@ Deno.test("reviews: the push of the review invitation is data only, with no serv
   const android = message.android as Record<string, unknown>;
   strictEqual(android.collapse_key, "n-i1");
   strictEqual(android.ttl, `${(Date.parse("2026-12-30T03:00:00Z") - NOW) / 1000}s`);
+});
+
+// ------------------------------------------- contract (spec 007, T060) --
+
+Deno.test("contract: the push of the review invitation keeps its shape", () => {
+  strictEqual(invitationFixture.length, 1);
+  const fixture = invitationFixture[0];
+  deepStrictEqual(Object.keys(fixture).sort(), PUSH_ITEM_KEYS);
+  strictEqual(fixture.kind, "review_invitation");
+  deepStrictEqual(Object.keys(fixture.devices[0]).sort(), ["device_id", "token"]);
+  deepStrictEqual(Object.keys(fixture.push).sort(), [
+    "appointment_id",
+    "establishment_name",
+    "expires_at",
+    "kind",
+    "notification_id",
+    "timezone",
+  ]);
+  ok(pushItemSchema.safeParse(fixture).success, "the parser accepts the example answer");
+});
+
+Deno.test("contract: the handler sends the example invitation as data only", async () => {
+  const { client, google } = await pushVia(() => Response.json({ name: "projects/p/messages/m" }));
+  const fixture = invitationFixture[0] as unknown as DeliveryItem;
+  const { deps, finished } = fakeDeps([fixture], { push: client, now: () => NOW });
+  const body = await (await handleDispatch(request(), deps)).json();
+  deepStrictEqual(body, { sent: 1, failed: 0, skipped: 0 });
+  deepStrictEqual(finished.map((f) => [f.deliveryId, f.status]), [[fixture.delivery_id, "sent"]]);
+  const message = google.sends[0].body.message as unknown as Record<string, unknown>;
+  ok(!("notification" in message), "no notification block: the app shows it");
+  const push = invitationFixture[0].push;
+  deepStrictEqual(message.data, {
+    v: "1",
+    notification_id: push.notification_id,
+    kind: "review_invitation",
+    establishment_name: push.establishment_name,
+    timezone: push.timezone,
+    appointment_id: push.appointment_id,
+    expires_at: push.expires_at,
+    device_id: invitationFixture[0].devices[0].device_id,
+  });
 });
