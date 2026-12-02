@@ -110,7 +110,7 @@ class DemoSearchRepository implements SearchRepository {
       ..sort(switch (filters.sort) {
         SearchSort.relevance ||
         SearchSort.nearest => (a, b) => a.distanceMeters - b.distanceMeters,
-        SearchSort.bestRated => (a, b) => b.rating.compareTo(a.rating),
+        SearchSort.bestRated => bestRatedOrder,
         SearchSort.lowestPrice => (a, b) => a.fromPrice.compareTo(b.fromPrice),
       });
     return SearchResults(
@@ -147,4 +147,13 @@ class DemoSearchRepository implements SearchRepository {
       ..insert(0, text);
     if (_recent.length > _maxRecent) _recent.removeLast();
   }
+}
+
+/// "Melhor avaliados" (spec 007, FR-027): the places with a rating (3 or
+/// more reviews) first, the best first; the ones without it at the end.
+int bestRatedOrder(DemoPlace a, DemoPlace b) {
+  final ratedA = a.reviewCount >= 3;
+  final ratedB = b.reviewCount >= 3;
+  if (ratedA != ratedB) return ratedA ? -1 : 1;
+  return ratedA ? b.rating.compareTo(a.rating) : 0;
 }
