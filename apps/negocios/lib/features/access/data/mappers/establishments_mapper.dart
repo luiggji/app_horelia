@@ -28,7 +28,16 @@ abstract final class EstablishmentsMapper {
       status: statusOf(map['status']),
       role: role,
       staffMemberId: map['staff_member_id'] as String?,
+      accentColor: colorOf(map['accent_color']),
     );
+  }
+
+  /// `#RRGGBB` as 0xFFRRGGBB; anything else reads as null.
+  static int? colorOf(Object? value) {
+    if (value is! String) return null;
+    final match = RegExp(r'^#([0-9a-fA-F]{6})$').firstMatch(value.trim());
+    if (match == null) return null;
+    return 0xFF000000 | int.parse(match.group(1)!, radix: 16);
   }
 
   static PendingInvitation? _invitation(Map<String, dynamic> map) {

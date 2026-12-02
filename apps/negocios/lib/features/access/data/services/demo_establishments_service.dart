@@ -21,6 +21,7 @@ class DemoEstablishmentsService implements EstablishmentsService {
         'status': 'approved',
         'role': 'owner',
         'staff_member_id': null,
+        'accent_color': '#5B7F68',
       },
       {
         'id': DemoIds.dalia,
@@ -28,6 +29,7 @@ class DemoEstablishmentsService implements EstablishmentsService {
         'status': 'approved',
         'role': 'professional',
         'staff_member_id': DemoIds.bianca,
+        'accent_color': '#8A4E7D',
       },
       {
         'id': DemoIds.primavera,

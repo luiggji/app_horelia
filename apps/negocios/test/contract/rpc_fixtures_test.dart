@@ -12,6 +12,9 @@ import 'package:horelia_negocios/features/agenda/data/mappers/json_reader.dart';
 import 'package:horelia_negocios/features/agenda/data/mappers/salon_agenda_mapper.dart';
 import 'package:horelia_negocios/features/agenda/data/mappers/salon_appointment_mapper.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_appointment.dart';
+import 'package:horelia_negocios/features/reviews/data/mappers/salon_reviews_mapper.dart';
+import 'package:horelia_negocios/features/reviews/data/models/salon_reviews_dto.dart';
+import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 
 const _fixtures = '../../supabase/tests/fixtures/rpc';
 
@@ -181,4 +184,120 @@ void main() {
       expect(items.first.clientName, isNotNull);
     },
   );
+
+  // Spec 007: the reviews of the salon (rpc-salao-e-admin.md, "Salão").
+  void expectSalonReview(Map<String, dynamic> review, {required bool owner}) {
+    _expectKeys(review, [
+      'id',
+      'author_name',
+      'initials',
+      'published_at',
+      'service_names',
+      'rating',
+      'highlights',
+      'body',
+      'photos',
+      'status',
+      'taken_down_reason',
+      'reply',
+    ], 'review');
+    expect(
+      review.containsKey('report'),
+      owner,
+      reason: 'the request goes only to the owner and the manager',
+    );
+    for (final key in ['author_profile_id', 'email', 'phone']) {
+      expect(review.containsKey(key), isFalse, reason: 'review has "$key"');
+    }
+    for (final photo in JsonReader.list(review['photos'])) {
+      _expectKeys(JsonReader.map(photo), [
+        'id',
+        'path',
+        'small_path',
+        'taken_down',
+      ], 'photo');
+    }
+    final reply = review['reply'];
+    if (reply != null) {
+      _expectKeys(JsonReader.map(reply), [
+        'body',
+        'updated_at',
+        'edited',
+        'public',
+        'not_public_reason',
+      ], 'reply');
+    }
+    final report = review['report'];
+    if (report != null) {
+      _expectKeys(JsonReader.map(report), [
+        'id',
+        'status',
+        'reason',
+        'decision_reason',
+        'decided_at',
+      ], 'report');
+    }
+    expect(
+      SalonReviewsMapper.review(SalonReviewDto.fromJson(review)),
+      isNotNull,
+      reason: 'unknown review $review',
+    );
+  }
+
+  for (final (name, owner) in [
+    ('list_salon_reviews', true),
+    ('list_salon_reviews.professional', false),
+  ]) {
+    test('$name: every review has a known shape', () {
+      final json = JsonReader.map(_fixture(name));
+      _expectKeys(json, [
+        'role',
+        'can_reply',
+        'summary',
+        'reviews',
+        'next_cursor',
+      ], name);
+      _expectKeys(JsonReader.map(json['summary']), [
+        'average',
+        'count',
+        'unanswered',
+        'public_threshold',
+      ], 'summary');
+      expect(json['can_reply'], owner);
+      final reviews = JsonReader.list(json['reviews']);
+      expect(reviews, isNotEmpty);
+      for (final review in reviews) {
+        expectSalonReview(JsonReader.map(review), owner: owner);
+      }
+      expect(
+        SalonReviewsMapper.page(SalonReviewsPageDto.fromJson(json)).reviews,
+        hasLength(reviews.length),
+      );
+    });
+  }
+
+  for (final name in ['save_review_reply', 'delete_review_reply']) {
+    test('$name answers the review in the salon shape', () {
+      expectSalonReview(JsonReader.map(_fixture(name)), owner: true);
+    });
+  }
+
+  test('request_review_analysis answers the request', () {
+    final report = JsonReader.map(
+      JsonReader.map(_fixture('request_review_analysis'))['report'],
+    );
+    _expectKeys(report, ['id', 'status', 'reason', 'created_at'], 'report');
+    expect(
+      SalonReviewsMapper.report(ReviewReportDto.fromJson(report)),
+      isNotNull,
+    );
+  });
+
+  test('save_review_reply refuses with the code the app knows', () {
+    final refusal = JsonReader.map(
+      _fixture('save_review_reply.refusal.review_not_published'),
+    );
+    expect(refusal['code'], 'P0001');
+    expect(refusal['message'], SalonReviewCodes.reviewNotPublished);
+  });
 }

@@ -42,6 +42,7 @@ class MyEstablishment {
     required this.status,
     required this.role,
     this.staffMemberId,
+    this.accentColor,
   });
 
   final String id;
@@ -52,6 +53,11 @@ class MyEstablishment {
   /// Her professional record in this salon, when she attends there.
   final String? staffMemberId;
 
+  /// The color the salon chose (DS-02), as 0xAARRGGBB; null when it has
+  /// none or it cannot be read. Only for details, such as the border of
+  /// the salon's reply to a review.
+  final int? accentColor;
+
   @override
   bool operator ==(Object other) =>
       other is MyEstablishment &&
@@ -59,10 +65,12 @@ class MyEstablishment {
       other.name == name &&
       other.status == status &&
       other.role == role &&
-      other.staffMemberId == staffMemberId;
+      other.staffMemberId == staffMemberId &&
+      other.accentColor == accentColor;
 
   @override
-  int get hashCode => Object.hash(id, name, status, role, staffMemberId);
+  int get hashCode =>
+      Object.hash(id, name, status, role, staffMemberId, accentColor);
 }
 
 /// An invitation to a salon's team, for the confirmed e-mail of the account
