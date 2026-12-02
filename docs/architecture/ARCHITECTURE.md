@@ -115,7 +115,7 @@ flowchart TB
 | Admin Horélia | aprovação de estabelecimentos, planos, nichos, moderação, métricas | MVP mínimo, em Flutter Web no mesmo workspace |
 | Página pública | perfil do estabelecimento para o link da bio, SEO, link para o app | depois do MVP (Next.js) |
 | Postgres | dados, regras críticas, RLS, agenda, busca | MVP |
-| Edge Functions | gateway, WhatsApp, e-mail, push, tarefas agendadas | MVP. Hoje: `account-cleanup` (spec 003) e `dispatch-notifications` (avisos por e-mail, spec 005; push no Android a partir da spec 006) |
+| Edge Functions | gateway, WhatsApp, e-mail, push, tarefas agendadas | MVP. Hoje: `account-cleanup` (spec 003; a partir da spec 007, também apaga as fotos de avaliação que saíram, seção 11) e `dispatch-notifications` (avisos por e-mail, spec 005; push no Android a partir da spec 006) |
 | API NestJS | só se surgir carga ou integração que não cabe em Edge Function | fora do MVP (ADR-0004) |
 
 ### 3.1 Horélia Negócios na web (spec 005)
@@ -480,7 +480,14 @@ erDiagram
   appointments ||--o{ audit_log : "histórico"
   appointments ||--o{ payments : "sinal / restante"
   appointments ||--o| reviews : "avaliação"
+  reviews ||--o{ review_photos : "até 3 fotos"
+  reviews ||--o| review_photo_authorizations : "declaração"
+  reviews ||--o| review_replies : "resposta do salão"
+  reviews |o--o{ review_reports : "pedidos de análise"
+  establishments ||--o| establishment_ratings : "nota"
   profiles ||--o{ favorites : "favorita"
+  establishments ||--o{ favorites : "favoritado"
+  profiles ||--o| store_review_prompts : "quadro da loja"
   establishments ||--o{ waitlist_entries : "lista de espera"
   profiles ||--o{ waitlist_entries : "cliente"
   profiles ||--o| profile_notification_preferences : "antecedência do lembrete"
@@ -525,10 +532,17 @@ erDiagram
 | histórico do agendamento | no `audit_log` (ADR-0025): `appointment.created`, `appointment.status_changed`, `appointment.rescheduled`, `block.*` e `booking_rules.updated`, com a condição de quem fez (`client`, dona, gerência, profissional, `platform_admin`, `system`) | não há tabela `appointment_events`; a condição `client` entrou na `check` do `audit_log` com a spec 005 |
 | `payments` | `provider`, `provider_ref`, `method` (pix, card, on_site), `amount_cents`, `status`, `kind` (deposit, balance, refund) | |
 | `payment_events` | `provider_event_id` único | idempotência de webhook |
-| `reviews` | notas do estabelecimento e da profissional, texto, fotos, resposta | só após `completed` |
-| `favorites` | `target_type`, `target_id` | |
+| `favorites` (a partir da spec 007) | `profile_id`, `establishment_id` (PK composta), `created_at` | só lugares, **sem** `target_type` (favoritar profissional fica para a fatia dela, com migration própria); da conta, **sem `establishment_id` como dono**; RLS ligada **sem política nem GRANT** (tudo por função: `set_favorite`, idempotente, e as leituras); tirar é apagar (sem `deleted_at`); até 500 por conta; lugar fora do ar não apaga o favorito, só some das leituras |
+| `reviews` (a partir da spec 007) | `establishment_id`, `appointment_id` (único), `author_profile_id` (anulável, nunca sai em leitura pública), `author_name` (congelado no envio, "Juliana M."), `rating` (1 a 5, só do lugar), `highlights`, `body` (até 500), `service_names`, `niche_codes`, `status` (published, replaced, cancelled_no_show, taken_down), `published_at`, `replaced_by_review_id`, `taken_down_reason`, `request_id` | uma por atendimento concluído, até o fim do 30º dia no fuso do salão (`submit_review`); uma no ar por conta e salão (avaliar uma visita nova substitui a anterior); sem edição (colunas congeladas por trigger); a autora apaga a linha (`delete_my_review`), com fotos, declaração e resposta em cascata; histórico no `audit_log` sem o texto |
+| `review_photos` (spec 007) | `review_id`, `position` (1 a 3), `path` (`<uuid>.jpg` no bucket `review-media`, versão `.sm.jpg`), `width`, `height`, `byte_size`, `taken_down_at`, `taken_down_reason` | o nome do arquivo não leva conta nem salão; apagar a linha põe os dois arquivos na fila `private.review_media_purges` |
+| `review_photo_authorizations` (spec 007) | `review_id` (único), `declared_by`, `statement_version`, `photo_count`, `declared_at` | a declaração "Tenho autorização…", sem `update`, como `photo_authorizations`; nunca pública |
+| `establishment_ratings` (spec 007) | `establishment_id` (PK), `live_count`, `rating_sum`, `star_counts`, `highlight_counts`, `average` (gerada) | a nota, recalculada por trigger na mesma transação de cada mudança nas avaliações; fora de `establishments` para a dona não editar; pública só com 3 ou mais avaliações no ar (`private.public_rating`) |
+| `review_replies` (spec 007) | `review_id` (PK), `body` (até 500), `written_by` | uma resposta por avaliação, só da dona e da gerência (`save_review_reply`, `delete_review_reply`); publicar, editar e apagar vão ao `audit_log` |
+| `review_reports` (spec 007) | `review_id` (nulo se a autora apagou), `reason` (offensive, personal_data, advertising, inappropriate_photo, wrong_place, other), `note`, `requested_by`, `status` (open, upheld, dismissed), `decided_by`, `decided_at`, `decision_reason` | pedido de análise do salão, um aberto por avaliação; decidido pelo admin na ferramenta de catálogo |
+| `store_review_prompts` (spec 007) | `profile_id` (PK), `last_prompted_at` | a última vez que o app pediu o quadro da loja, por conta (`claim_store_review_prompt`, no máximo a cada 3 meses; ADR-0035) |
+| `private.review_media_purges` (spec 007) | `bucket`, `name`, `reason` (deleted, replaced, account_deleted, orphan, no_show_expired), `attempts`, `next_attempt_at`, `done_at` | arquivos de foto que a `account-cleanup` apaga do Storage (seção 11) |
 | `waitlist_entries` | `client_profile_id`, `local_date` (o dia, no fuso do salão), `periods` (manhã, tarde, noite), `lines` (o pedido no formato de `p_lines`), `status` (active, booked, left, removed), `last_offered_at`, `last_offered_slots` | AG11, spec 005. Uma entrada ativa por cliente, salão e dia; "vencida" é calculada pelo dia. No máximo 31 entradas ativas por salão e 60 no total, por conta. Apagada 90 dias depois do dia |
-| `profile_notification_preferences` | `profile_id` (PK), `reminder_lead` (padrão 24 h); a partir da spec 006, `waitlist_opening`, `push_enabled` e `email_enabled` (padrão ligadas) | da conta, sem `establishment_id`; conta sem linha usa os padrões; "Confirmações e lembretes" não desligam. Uma chave por chamada (`set_notification_preference`) |
+| `profile_notification_preferences` | `profile_id` (PK), `reminder_lead` (padrão 24 h); a partir da spec 006, `waitlist_opening`, `push_enabled` e `email_enabled` (padrão ligadas); a partir da spec 007, `review_invitation` ("Como foi o atendimento", padrão ligada) | da conta, sem `establishment_id`; conta sem linha usa os padrões; "Confirmações e lembretes" não desligam. Uma chave por chamada (`set_notification_preference`) |
 | `push_devices` (spec 006) | `profile_id`, `token` (único, segredo), `platform` (só `android`), `app_flavor` (dev, stg, prod), `app_version`, `last_seen_at` | um por instalação com conta e notificações permitidas; da conta, **sem `establishment_id`**; RLS ligada **sem política nem GRANT** (tudo por função, seção 8.6); esquecer é apagar (sem `deleted_at`); até 10 por conta; apagado na exclusão da conta e depois de 90 dias sem abrir o app |
 | `notifications` | `establishment_id`, `audience` (client, establishment), `recipient_profile_id`, `kind`, `appointment_id`, `waitlist_entry_id`, `deliver_at`, `status` (scheduled, delivered, cancelled), `delivered_at`, `read_at`, `title`, `body`, `payload`, `dedupe_key` (único) | cada aviso uma vez, seja qual for o canal (seção 8). A cliente lê só os dela já entregues; os do salão não têm leitura pela API |
 | `notification_deliveries` | `notification_id`, `channel` (email, whatsapp, push), `status` (queued, sending, sent, failed, skipped), `attempts`, `next_attempt_at`, `provider_message_id`, `last_error_code`, `sent_at` | cada envio por canal de fora; sem endereço, texto nem nome; nenhum papel da API lê; apagado em 90 dias. No push, um envio por aviso para todos os aparelhos da conta (spec 006) |
@@ -589,9 +603,38 @@ stateDiagram-v2
 | avisos | todos os dela são apagados | os agendados do salão são cancelados, menos os de cancelamento |
 | preferência de lembrete | apagada | não muda |
 | ficha e atendimentos feitos | ficam, ligados ao perfil anônimo | ficam, somente leitura |
+| favoritos (spec 007) | apagados | não mudam (o lugar só some das leituras) |
+| avaliações (spec 007) | ficam no ar como "Cliente da Horélia", sem `author_profile_id`; texto, nota e resposta do salão ficam | não mudam (só aparecem com o salão aprovado) |
+| fotos e declaração das avaliações (spec 007) | apagadas; os arquivos saem do Storage em até 24 horas | não mudam |
+| quadro da loja (spec 007) | apagado | não muda |
 
 O resumo da exclusão conta os horários futuros (`private.count_upcoming_appointments`), e a
 cópia dos dados leva agendamentos, lista de espera e avisos (`private.export_agenda_data`).
+A partir da spec 007, um trigger próprio (`profiles_erase_reviews`) faz a parte das
+avaliações na mesma transação; o resumo ganha `live_reviews` e `review_photos`, e a cópia,
+`favorites` e `reviews` (`private.export_review_data`).
+
+**Situação da avaliação** (spec 007; `review_status`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> published: submit_review (atendimento concluído, dentro do prazo)
+  published --> replaced: a mesma conta avalia outra visita no salão
+  published --> cancelled_no_show: salão corrige o atendimento para "faltou"
+  taken_down --> cancelled_no_show: idem, já tirada do ar
+  cancelled_no_show --> published: salão volta para "concluído" (sem outra no ar)
+  cancelled_no_show --> replaced: idem, com outra no ar
+  published --> taken_down: admin_take_down_review
+  taken_down --> published: admin_restore_review (ou replaced, com outra no ar)
+```
+
+- Só `published` conta na nota, aparece no perfil e recebe resposta. O salão vê também as
+  tiradas do ar, com a decisão; nunca as substituídas nem as canceladas pela falta.
+- A correção para "faltou" e a volta (trigger `appointments_review_effects`) acontecem na
+  mesma transação da correção do atendimento.
+- Nenhuma tabela de avaliação tem GRANT para `anon` ou `authenticated`: as leituras são
+  `get_public_place_reviews`, `list_salon_reviews` e `get_review_context`, por cursor
+  `(published_at, id)`, e nunca trazem o id da conta da autora.
 
 ---
 
@@ -745,6 +788,8 @@ serviços), da rodada da lista de espera e da tarefa das 21h.
 | `waitlist_opening` | cliente | na hora se for do mesmo dia; senão, fora do silêncio |
 | `establishment_new_appointment`, `establishment_appointment_cancelled`, `establishment_appointment_rescheduled` | salão | na hora |
 | `establishment_unclosed_summary` | salão | 21h no fuso do salão, se ficou algo sem fechar |
+| `review_invitation` (spec 007) | cliente | quando o atendimento passa a concluído, 2 h depois do fim (ou na hora, se já passou), fora do silêncio; um por atendimento; cancelado se ela avaliar, se o salão corrigir para "faltou" ou se o prazo acabar; lista, e-mail e push, com a chave "Como foi o atendimento" |
+| `review_replied` (spec 007) | autora da avaliação | na hora, na primeira resposta do salão; só na lista do app (`private.in_app_only_kinds()`) |
 
 - **Silêncio:** das 21h às 8h no fuso do salão. Aviso sobre o mesmo dia local do horário
   sai na hora; os outros esperam as 8h.
@@ -847,6 +892,7 @@ regras de acesso.
 | `agenda-auto-close` | minuto 7 de cada hora | o fechamento automático (Q4) e, nos salões em que são 21h, o aviso do que ficou sem fechar |
 | `agenda-purge-deliveries` | 04:23 | apaga envios e avisos antigos (8.1) e entradas da lista de espera 90 dias depois do dia |
 | `push-purge-devices` (spec 006) | 04:41 | apaga aparelhos do push sem abrir o app há mais de 90 dias (8.6) |
+| `reviews-purge-media` (spec 007) | 04:41 | põe na fila de arquivos as fotos sem avaliação há mais de 24 horas e as de avaliações canceladas pela falta depois dos 7 dias de correção; limpa a fila feita há mais de 30 dias (seção 11) |
 
 Cada tarefa passa por `private.run_agenda_job`, que pega um `pg_try_advisory_xact_lock`
 próprio e sai se outra execução ainda está rodando. Nos testes, as funções são chamadas
@@ -872,7 +918,8 @@ A partir da spec 006, o push é um canal ligado da fila de avisos (8.1), ao lado
 Nenhuma regra de quando avisar muda: o push só leva para fora do app o que já entra na lista.
 
 - **Quais avisos:** lembrete, cancelamento pelo salão e vaga da lista de espera
-  (`private.push_kinds()`, Q1). "Horário confirmado" fica só na lista e no e-mail. Os avisos
+  (`private.push_kinds()`, Q1); a partir da spec 007, também o convite "Como foi?"
+  (`review_invitation`), que some da bandeja no fim do prazo para avaliar. "Horário confirmado" fica só na lista e no e-mail. Os avisos
   do salão não vão por push.
 - **Quando nasce o envio:** canal `push` ligado, aviso de cliente de um tipo do push, chave
   "Notificação do app" ligada (e "Vagas da lista de espera", no aviso de vaga). Conta sem
@@ -946,8 +993,15 @@ Spec 004 (`specs/004-catalogo-e-equipe/contracts/public-read.md`):
 - Distância com PostGIS até o ponto público (arredondado no `home_service`). A posição da
   cliente chega arredondada a três casas, por `POST`, e nunca é guardada.
 - Relevância `0,6 × texto + 0,4 × proximidade`, com `proximidade = 1 / (1 + km / 3)`;
-  disponibilidade (spec 005) e nota (avaliações) entram como novos termos da soma. Plano
-  pago nunca muda a ordem orgânica.
+  disponibilidade (spec 005) entra como novo termo da soma. Plano pago nunca muda a ordem
+  orgânica.
+- Nota, a partir da spec 007 (research R7): a relevância passa a
+  `0,5 × texto + 0,3 × proximidade + 0,2 × nota`, com a nota normalizada `(média − 1) / 4` e
+  0,5 para lugar sem nota pública (o equivalente a 3 estrelas, para não afundar o salão
+  novo). "Melhor avaliados" (`best_rated`) ordena pela média, depois pelo número de
+  avaliações e pela distância; `p_min_rating` (4,0 ou 4,5) deixa de fora quem não tem nota.
+  A assinatura de `search_public_places` ganha o parâmetro novo com padrão, e o app antigo
+  segue funcionando.
 - Sem localização, a referência é a cidade padrão de `cities`.
 - Filtro "tem horário hoje" (`p_when`): aceito e ignorado até a spec 005.
 - Motor dedicado (Typesense) só se o Postgres não der conta (metas de p95 no contrato).
@@ -958,6 +1012,8 @@ Spec 004 (`specs/004-catalogo-e-equipe/contracts/public-read.md`):
 |---|---|---|
 | `catalog-media` | logo, capa, galeria, foto do serviço, foto da profissional, portfólio autorizado, imagens dos nichos; caminho `<salão>/<área>/<uuid>.jpg` e a versão `.sm.jpg` | leitura pública pelo endereço (sem listagem); escrita pela dona, pela própria profissional em `staff/<id>/` e pelo admin, por políticas em `storage.objects`; sem `update` |
 | `catalog-held` | fotos que o admin tirou do ar, guardadas para devolver | só o admin |
+| `review-media` (a partir da spec 007) | fotos das avaliações, `<uuid>.jpg` e `<uuid>.sm.jpg` na raiz, sem id de conta ou de salão no nome; só JPEG, até 5 MB | leitura pública pelo endereço, que só sai das leituras enquanto a avaliação está no ar; envio pela cliente com conta ativa e cadastro completo, no máximo 18 arquivos sem avaliação em 24 horas; `select` e `delete` só para o admin |
+| `review-held` (spec 007) | fotos de avaliação que o admin tirou do ar, guardadas para devolver | só o admin (a ferramenta de catálogo move as duas versões e devolve) |
 | `private-media` | antes e depois sem autorização pública, anexos de anamnese | URL assinada de curta duração (specs de ficha) |
 
 Duas versões de cada foto (até 2.048 px e até 800 px, JPEG), preparadas por quem envia;
@@ -965,6 +1021,18 @@ JPEG, PNG e WebP até 5 MB por arquivo (só as versões publicadas; a origem de 
 fica na máquina de quem envia). Limites iguais em todos os planos (12 na galeria, 30 por
 portfólio, uma por serviço, uma por profissional, um logo e uma capa), e declaração de
 autorização em toda foto publicada (ADR-0028; decisão do dono em 26/11/2026).
+
+**Fotos das avaliações** (a partir da spec 007, ADR-0035). O app faz as duas versões no
+aparelho (`image_picker` reduz a 2048 px em JPEG; o pacote `image` faz a de 800 px num
+isolate), sobe as duas no `review-media` antes de `submit_review`, e o banco confere que os
+arquivos existem, são da conta, estão no tamanho e ainda não têm avaliação. Até 3 fotos por
+avaliação, com a declaração de autorização. O Storage não se apaga pelo SQL: quando uma foto
+sai (a autora apagou, a avaliação foi substituída, a conta foi excluída, o arquivo ficou sem
+avaliação), o caminho entra na fila `private.review_media_purges`, e a Edge Function
+`account-cleanup` (spec 003) pega a fila (`claim_review_media_purges`) e apaga com a
+`service_role`, com nova tentativa e espera crescente. O `kick_account_cleanup` dos 10
+minutos passa a chamar a função também quando há arquivo vencido; a exclusão da conta tira
+os arquivos em até 24 horas.
 
 ## 12. Observabilidade
 
