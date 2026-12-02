@@ -6,7 +6,6 @@ import 'package:horelia_cliente/features/establishment/data/repositories/supabas
 import 'package:horelia_cliente/features/establishment/data/services/public_catalog_service.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
 import 'package:horelia_cliente/features/permissions/domain/entities/geo_position.dart';
@@ -203,13 +202,6 @@ void main() {
 
       expect(result.failureOrNull, isA<NotFoundFailure>());
     });
-
-    test('reviews have their own spec: a real place has none yet', () async {
-      final result = await repository.getReviews(placeId);
-
-      expect(result.valueOrNull, PlaceReviews.none);
-      expect(rpc.calls, isEmpty);
-    });
   });
 
   group('CatalogPlaceRepository', () {
@@ -237,8 +229,6 @@ void main() {
         when(() => repository.getProfessional(any())).thenAnswer(
           (_) async => const Failure<Professional>(NotFoundFailure()),
         );
-        when(() => repository.getReviews(any()))
-            .thenAnswer((_) async => const Success(PlaceReviews.none));
       }
     });
 
@@ -248,14 +238,12 @@ void main() {
       await catalog.getService('bela-flor-corte');
       await catalog.getTeam('place-studio-bela-flor');
       await catalog.getProfessional('ana-paula');
-      await catalog.getReviews('place-studio-bela-flor');
 
       verify(() => demo.getPlace('studio-bela-flor')).called(1);
       verify(() => demo.getServices('place-studio-bela-flor')).called(1);
       verify(() => demo.getService('bela-flor-corte')).called(1);
       verify(() => demo.getTeam('place-studio-bela-flor')).called(1);
       verify(() => demo.getProfessional('ana-paula')).called(1);
-      verify(() => demo.getReviews('place-studio-bela-flor')).called(1);
       verifyZeroInteractions(real);
     });
 
@@ -265,14 +253,12 @@ void main() {
       await catalog.getService(serviceId);
       await catalog.getTeam(placeId);
       await catalog.getProfessional(staffId);
-      await catalog.getReviews(placeId);
 
       verify(() => real.getPlace('teste-studio-flor')).called(1);
       verify(() => real.getServices(placeId)).called(1);
       verify(() => real.getService(serviceId)).called(1);
       verify(() => real.getTeam(placeId)).called(1);
       verify(() => real.getProfessional(staffId)).called(1);
-      verify(() => real.getReviews(placeId)).called(1);
       verifyZeroInteractions(demo);
     });
   });
