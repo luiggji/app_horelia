@@ -511,28 +511,28 @@ espera a frente A.
 
 **Mexe só em**: `supabase/functions/` (sem pacote novo: `deno.json` e `deno.lock` não mudam).
 
-- [ ] T057 [P] [US3] Criar `fn/dispatch-notifications/templates/review_invitation.ts` no padrão
+- [x] T057 [P] [US3] Criar `fn/dispatch-notifications/templates/review_invitation.ts` no padrão
   dos outros (`common.ts`): assunto e texto de [avisos.md](contracts/avisos.md#textos), botão
   "Avaliar" para `/appointments/<id>/review`, sem recado nem profissional; registrar em
   `fn/dispatch-notifications/templates/mod.ts`. Testes em
   `fn/dispatch-notifications/templates/review_invitation_test.ts` (ou no teste dos moldes que
   já existe): um serviço e vários, link certo, nenhum dado de outra pessoa
-- [ ] T058 [P] [US6] Em `fn/dispatch-notifications/handler_test.ts` (e, só se o teste mostrar
+- [x] T058 [P] [US6] Em `fn/dispatch-notifications/handler_test.ts` (e, só se o teste mostrar
   que precisa, em `handler.ts`): um item de e-mail de tipo sem molde (`review_replied`) vira
   `skipped` sem envio; um item de push `review_invitation` monta a mensagem só de dados com
   `appointment_id` e `expires_at` pelo `fn/dispatch-notifications/push/message.ts` da 006, sem
   campo de serviço (spec 006, Q7)
-- [ ] T059 Em `fn/account-cleanup/handler.ts`, o passo das fotos (R12): `claim_review_media_purges`
+- [x] T059 Em `fn/account-cleanup/handler.ts`, o passo das fotos (R12): `claim_review_media_purges`
   → apaga as duas versões em cada bucket pela API do Storage com a `service_role` → 
   `finish_review_media_purge`; "não existe" conta como apagado; falha guarda o código curto e
   o `reportFailure` do `_shared/sentry.ts` da 006 com o id da fila; nenhum caminho de arquivo
   no log; o passo nunca segura o passo das contas. Testes em `fn/account-cleanup/handler_test.ts`
   com `fetch` e banco falsos: apagou, já não existia, falha e nova tentativa, nada na fila, o
   console espionado nunca recebe o caminho do arquivo (FR-043, SC-008)
-- [ ] T060 **Espera T054 e 006-T024.** Teste de contrato: os esquemas `zod` aceitam
+- [x] T060 **Espera T054 e 006-T024.** Teste de contrato: os esquemas `zod` aceitam
   `supabase/tests/fixtures/rpc/claim_notification_deliveries.review_invitation.json` e
   `claim_review_media_purges.json` e recusam o mesmo objeto sem o campo obrigatório
-- [ ] T061 Validar (`deno fmt --check && deno lint`, `deno check --frozen */index.ts`,
+- [x] T061 Validar (`deno fmt --check && deno lint`, `deno check --frozen */index.ts`,
   `deno test --frozen --allow-env`) e fazer os commits por peça
   (`feat(functions): add the review invitation e-mail`,
   `feat(functions): purge review photos from storage`; Refs: FR-036, FR-043)
