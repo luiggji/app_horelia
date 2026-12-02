@@ -55,6 +55,7 @@ class SupabaseReviewImages implements ReviewImages {
   /// is never asked for, and the name is encoded.
   static String objectUrl(String storageUrl, String path) {
     if (path.isEmpty ||
+        path == '.' ||
         path.contains('/') ||
         path.contains(r'\') ||
         path.contains('..')) {
