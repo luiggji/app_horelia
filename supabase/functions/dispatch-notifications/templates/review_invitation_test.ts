@@ -19,7 +19,7 @@ function payload(overrides: Record<string, unknown> = {}): Record<string, unknow
     establishment_id: "6f1c7a52-8f0e-4c55-9d43-2b0d4bb1a001",
     establishment_name: "Studio Bela Flor",
     services: ["Manicure em gel"],
-    review_deadline: "2027-01-02T02:59:59Z",
+    review_deadline: "2027-01-02T03:00:00Z",
     professionals: DECOYS[0],
     note: DECOYS[1],
     client_name: DECOYS[2],
@@ -41,13 +41,13 @@ Deno.test("review invitation: one service names it, in lower case", () => {
   strictEqual(email.subject, "Como foi?");
   ok(
     email.text.includes(
-      "Como foi o seu atendimento de manicure em gel no Studio Bela Flor? Conte em poucos toques.",
+      "Studio Bela Flor: como foi o seu atendimento de manicure em gel? Conte em poucos toques.",
     ),
     email.text,
   );
   ok(
     email.text.includes("Você pode avaliar até 1 de janeiro."),
-    "the deadline in the salon's zone",
+    "the last day in the salon's zone, before the exclusive deadline",
   );
 });
 
@@ -56,7 +56,7 @@ Deno.test("review invitation: more than one service, or none, says the appointme
     const email = render({ payload: payload({ services }), timezone: "America/Sao_Paulo" });
     ok(
       email.text.includes(
-        "Como foi o seu atendimento no Studio Bela Flor? Conte em poucos toques.",
+        "Studio Bela Flor: como foi o seu atendimento? Conte em poucos toques.",
       ),
       `${JSON.stringify(services)}: ${email.text}`,
     );

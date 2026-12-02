@@ -916,7 +916,7 @@ Deno.test("reviews: the review invitation e-mail goes with the Avaliar link of t
       appointment_id: appointment,
       establishment_name: "Studio Bela Flor",
       services: ["Manicure em gel"],
-      review_deadline: "2027-01-02T02:59:59Z",
+      review_deadline: "2027-01-02T03:00:00Z",
       note: NOTE_DECOY,
     },
   });
@@ -945,7 +945,7 @@ Deno.test("reviews: the push of the review invitation is data only, with no serv
       establishment_name: SALON_DECOY,
       timezone: "America/Sao_Paulo",
       appointment_id: "a-1",
-      expires_at: "2026-12-30T02:59:59Z",
+      expires_at: "2026-12-30T03:00:00Z",
       // Never sent, even if the database brought them by mistake (spec 006, Q7).
       services: ["Manicure em gel"],
       service_name: "Manicure em gel",
@@ -965,10 +965,10 @@ Deno.test("reviews: the push of the review invitation is data only, with no serv
     establishment_name: SALON_DECOY,
     timezone: "America/Sao_Paulo",
     appointment_id: "a-1",
-    expires_at: "2026-12-30T02:59:59Z",
+    expires_at: "2026-12-30T03:00:00Z",
     device_id: "dev-a",
   });
   const android = message.android as Record<string, unknown>;
   strictEqual(android.collapse_key, "n-i1");
-  strictEqual(android.ttl, `${(Date.parse("2026-12-30T02:59:59Z") - NOW) / 1000}s`);
+  strictEqual(android.ttl, `${(Date.parse("2026-12-30T03:00:00Z") - NOW) / 1000}s`);
 });
