@@ -76,6 +76,46 @@ void main() {
     });
   });
 
+  test('listens of the same topic share one link, and each gets the '
+      'signals', () {
+    fakeAsync((async) {
+      var home = 0;
+      var detail = 0;
+      final first = realtime.watch('client:p-1').listen((_) => home++);
+      final second = realtime.watch('client:p-1').listen((_) => detail++);
+      final other = realtime.watch('client:p-2').listen((_) {});
+      expect(transport.links.map((link) => link.topic), [
+        'client:p-1',
+        'client:p-2',
+      ]);
+
+      transport.links.first
+        ..status(RealtimeLinkStatus.subscribed)
+        ..message();
+      async.elapse(const Duration(milliseconds: 300));
+      expect((home, detail), (1, 1));
+
+      // The screen on top closes: the link stays for Início.
+      unawaited(second.cancel());
+      async.flushMicrotasks();
+      expect(transport.links.first.closed, isFalse);
+      transport.links.first.message();
+      async.elapse(const Duration(milliseconds: 300));
+      expect((home, detail), (2, 1));
+
+      // The last listen leaves the topic; a new one joins it again.
+      unawaited(first.cancel());
+      async.flushMicrotasks();
+      expect(transport.links.first.closed, isTrue);
+      final again = realtime.watch('client:p-1').listen((_) {});
+      expect(transport.links, hasLength(3));
+
+      unawaited(again.cancel());
+      unawaited(other.cancel());
+      async.flushMicrotasks();
+    });
+  });
+
   test('emits a signal for a message, after the coalesce window', () {
     fakeAsync((async) {
       var signals = 0;
