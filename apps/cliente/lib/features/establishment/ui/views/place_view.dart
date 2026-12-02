@@ -25,6 +25,7 @@ import 'package:horelia_cliente/features/establishment/ui/widgets/reviews_tab.da
 import 'package:horelia_cliente/features/establishment/ui/widgets/services_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/team_tab.dart';
 import 'package:horelia_cliente/features/favorites/ui/widgets/favorite_tap_outcome.dart';
+import 'package:horelia_cliente/features/reviews/ui/review_images.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -397,7 +398,12 @@ class _PlaceContentState extends State<PlaceContent> {
         onOpen: (professional) => _openProfessional(place, professional),
         onBook: (professional) => _book(place, professional: professional),
       ),
-      PlaceTab.reviews => ReviewsTab(place: place),
+      PlaceTab.reviews => ReviewsTab(
+        place: place,
+        images: getIt.isRegistered<ReviewImages>()
+            ? getIt<ReviewImages>()
+            : ReviewImages.plain,
+      ),
       PlaceTab.about => AboutTab(
         place: place,
         nowUtc: now,

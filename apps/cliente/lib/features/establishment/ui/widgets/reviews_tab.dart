@@ -2,15 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/place_review_card.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/reviews_summary_card.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/tab_states.dart';
-import 'package:horelia_cliente/features/reviews/data/services/review_images.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/review_filter.dart';
+import 'package:horelia_cliente/features/reviews/ui/review_images.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -19,12 +18,16 @@ import 'package:horelia_ui/horelia_ui.dart';
 /// page by page, with the reply of the salon marked in its color. The stars
 /// are of the place, never of the professional. Open to guests.
 class ReviewsTab extends StatefulWidget {
-  const ReviewsTab({required this.place, this.images, super.key});
+  const ReviewsTab({
+    required this.place,
+    this.images = ReviewImages.plain,
+    super.key,
+  });
 
   final Place place;
 
-  /// Opens the photos of the reviews; the one of the app when not given.
-  final ReviewImages? images;
+  /// Opens the photos of the reviews, given by the page from the DI.
+  final ReviewImages images;
 
   /// How close to the end of the profile the next page is asked for.
   static const double loadMoreExtent = 600;
@@ -35,12 +38,6 @@ class ReviewsTab extends StatefulWidget {
 
 class _ReviewsTabState extends State<ReviewsTab> {
   ScrollPosition? _position;
-
-  ReviewImages get _images =>
-      widget.images ??
-      (getIt.isRegistered<ReviewImages>()
-          ? getIt<ReviewImages>()
-          : ReviewImages.plain);
 
   @override
   void didChangeDependencies() {
@@ -202,7 +199,11 @@ class _ReviewsTabState extends State<ReviewsTab> {
         spacing: HoreliaSpacing.s12,
         children: [
           for (final review in state.reviews)
-            PlaceReviewCard(review: review, accent: accent, images: _images),
+            PlaceReviewCard(
+              review: review,
+              accent: accent,
+              images: widget.images,
+            ),
           if (state.status == ReviewsListStatus.loadingMore)
             const _MoreSkeleton(),
           if (state.moreFailure != null)

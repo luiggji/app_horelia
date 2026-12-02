@@ -9,7 +9,7 @@ import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_vi
 import 'package:horelia_cliente/features/establishment/ui/widgets/place_review_card.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/reviews_summary_card.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/reviews_tab.dart';
-import 'package:horelia_cliente/features/reviews/data/services/review_images.dart';
+import 'package:horelia_cliente/features/reviews/data/services/supabase_review_images.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/review_filter.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -75,7 +75,7 @@ void main() {
                 value: viewModel,
                 child: ReviewsTab(
                   place: belaFlor,
-                  images: ReviewImages(
+                  images: SupabaseReviewImages(
                     storageUrl: 'https://storage.test',
                     publishableKey: 'publishable',
                     accessToken: () => null,
