@@ -73,7 +73,6 @@ void main() {
     when(() => reviews.state).thenReturn(
       ReviewsState.success(page: boardPage, reviews: boardPage.reviews),
     );
-    when(() => reviews.photoHeaders(any())).thenReturn(const {});
     when(() => reviews.loadMore()).thenAnswer((_) async {});
     when(() => reviews.load()).thenAnswer((_) async {});
   });

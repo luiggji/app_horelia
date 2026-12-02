@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:horelia_cliente/features/establishment/domain/repositories/private_media_access.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_view_model.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
@@ -14,11 +13,6 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/place_reviews_fixtures.dart';
 
 class _MockReviewsRepository extends Mock implements ReviewsRepository;
-
-class _Media implements PrivateMediaAccess {
-  @override
-  Map<String, String> headersFor(String url) => {'apikey': 'key:$url'};
-}
 
 const ReviewFilter _unhas = ReviewFilter('unhas');
 const ReviewFilter _cabelo = ReviewFilter('cabelo');
@@ -391,18 +385,6 @@ void main() {
 
       expect(viewModel.state, loadedWith(boardPage));
     });
-  });
-
-  test('the photos open with what the media access says', () {
-    final viewModel = ReviewsViewModel(
-      reviews,
-      placeId: 'studio',
-      media: _Media(),
-    );
-    addTearDown(viewModel.close);
-
-    expect(viewModel.photoHeaders('u'), {'apikey': 'key:u'});
-    expect(build().photoHeaders('u'), isEmpty);
   });
 }
 

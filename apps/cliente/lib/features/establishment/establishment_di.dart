@@ -9,10 +9,8 @@ import 'package:horelia_cliente/features/establishment/data/repositories/catalog
 import 'package:horelia_cliente/features/establishment/data/repositories/demo_place_repository.dart';
 import 'package:horelia_cliente/features/establishment/data/repositories/supabase_place_repository.dart';
 import 'package:horelia_cliente/features/establishment/data/services/public_catalog_service.dart';
-import 'package:horelia_cliente/features/establishment/data/services/supabase_private_media_access.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
-import 'package:horelia_cliente/features/establishment/domain/repositories/private_media_access.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/place_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/professional_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_view_model.dart';
@@ -22,8 +20,6 @@ import 'package:horelia_cliente/features/establishment/ui/view_models/team_view_
 import 'package:horelia_cliente/features/favorites/favorites_di.dart';
 import 'package:horelia_cliente/features/reviews/domain/repositories/reviews_repository.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
-import 'package:horelia_data/horelia_data.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Registers the reads of the real catalog (spec 004): the service of the
 /// eight public functions and the mapper of their answers, with the texts
@@ -85,24 +81,11 @@ void registerEstablishmentFeature(GetIt getIt) {
     ..registerFactoryParam<TeamViewModel, String, void>(
       (placeId, _) => TeamViewModel(getIt(), placeId: placeId),
     )
-    // The reviews come from the reviews feature (spec 007), registered
-    // before; their photos open with the key and the session.
-    ..registerLazySingleton<PrivateMediaAccess>(
-      () => getIt.isRegistered<SupabaseClient>()
-          ? SupabasePrivateMediaAccess.client(
-              getIt<SupabaseClient>(),
-              publishableKey: const String.fromEnvironment(
-                SupabaseConfig.publishableKeyKey,
-              ),
-            )
-          : PrivateMediaAccess.none,
-    )
+    // The reviews and their photos come from the reviews feature (spec
+    // 007), registered before.
     ..registerFactoryParam<ReviewsViewModel, String, void>(
-      (placeId, _) => ReviewsViewModel(
-        getIt<ReviewsRepository>(),
-        placeId: placeId,
-        media: getIt<PrivateMediaAccess>(),
-      ),
+      (placeId, _) =>
+          ReviewsViewModel(getIt<ReviewsRepository>(), placeId: placeId),
     )
     // One service, with how it is in the booking when it is there.
     ..registerFactoryParam<ServiceDetailViewModel, String, ServiceChoice?>(

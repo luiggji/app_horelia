@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
+import 'package:horelia_cliente/features/reviews/data/services/review_images.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/place_reviews_page.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/review_photo.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
@@ -14,7 +15,7 @@ class PlaceReviewCard extends StatelessWidget {
   const PlaceReviewCard({
     required this.review,
     required this.accent,
-    this.photoHeaders,
+    this.images = ReviewImages.plain,
     super.key,
   });
 
@@ -24,8 +25,8 @@ class PlaceReviewCard extends StatelessWidget {
   /// when it would not show against the reply.
   final Color accent;
 
-  /// What a photo needs to open (a private bucket); none for an asset.
-  final Map<String, String> Function(String url)? photoHeaders;
+  /// Opens the photos, which live in a private bucket.
+  final ReviewImages images;
 
   /// The side of a photo, as on the board.
   static const double photoSize = 64;
@@ -178,11 +179,5 @@ class PlaceReviewCard extends StatelessWidget {
 
   /// The small version: an address of the storage, with what opens it, or
   /// an asset of the demonstration.
-  ImageProvider _image(ReviewPhoto photo) {
-    final url = photo.smallUrl;
-    if (url.isEmpty) return HNeutralImage.surface;
-    if (!url.startsWith('http')) return AssetImage(url);
-    final headers = photoHeaders?.call(url) ?? const <String, String>{};
-    return NetworkImage(url, headers: headers.isEmpty ? null : headers);
-  }
+  ImageProvider _image(ReviewPhoto photo) => images.of(photo.smallUrl);
 }

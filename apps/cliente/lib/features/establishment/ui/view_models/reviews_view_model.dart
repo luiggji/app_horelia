@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:horelia_cliente/features/establishment/domain/repositories/private_media_access.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_state.dart';
 import 'package:horelia_cliente/features/reviews/domain/entities/review_filter.dart';
 import 'package:horelia_cliente/features/reviews/domain/repositories/reviews_repository.dart';
@@ -9,23 +8,15 @@ import 'package:horelia_core/horelia_core.dart';
 /// filters and the reviews, page by page, as the database answers them.
 /// Everyone reads it, with an account or not.
 class ReviewsViewModel extends Cubit<ReviewsState> {
-  ReviewsViewModel(
-    this._reviews, {
-    required this._placeId,
-    this._media = PrivateMediaAccess.none,
-  }) : super(const ReviewsState.initial());
+  ReviewsViewModel(this._reviews, {required this._placeId})
+    : super(const ReviewsState.initial());
 
   final ReviewsRepository _reviews;
   final String _placeId;
-  final PrivateMediaAccess _media;
 
   /// Grows with every read, so the answer of a filter left behind (or of a
   /// page of it) never lands on the one chosen after it (rule 14).
   int _request = 0;
-
-  /// What a photo of a review needs to open: the photos live in a private
-  /// bucket, read with the publishable key and the session (contracts/app.md).
-  Map<String, String> photoHeaders(String url) => _media.headersFor(url);
 
   /// Reads the first page of every review.
   Future<void> load() async {
