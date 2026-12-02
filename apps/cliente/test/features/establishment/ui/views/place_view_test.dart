@@ -22,6 +22,7 @@ import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/flow_c_fixtures.dart';
+import '../../../../helpers/place_reviews_fixtures.dart';
 import '../../../../helpers/pump_routed.dart';
 
 class _MockPlaceViewModel extends MockCubit<PlaceState>
@@ -50,7 +51,6 @@ void main() {
   setUpAll(() {
     registerFallbackValue(escova);
     registerFallbackValue(escovaChosen);
-    registerFallbackValue(const ReviewFilter.all());
   });
 
   setUp(() {
@@ -70,8 +70,11 @@ void main() {
     when(() => services.load()).thenAnswer((_) async {});
     when(() => team.state).thenReturn(TeamState.success(studioTeam));
     when(() => team.load()).thenAnswer((_) async {});
-    when(() => reviews.state)
-        .thenReturn(ReviewsState.success(reviews: studioReviews));
+    when(() => reviews.state).thenReturn(
+      ReviewsState.success(page: boardPage, reviews: boardPage.reviews),
+    );
+    when(() => reviews.photoHeaders(any())).thenReturn(const {});
+    when(() => reviews.loadMore()).thenAnswer((_) async {});
     when(() => reviews.load()).thenAnswer((_) async {});
   });
 
@@ -678,47 +681,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Juliana M.'), findsOneWidget);
-      expect(find.text('2 de nov. · Manicure em gel'), findsOneWidget);
-      // The card reads as one: who, when, the stars and the text.
-      expect(
-        find.bySemanticsLabel(
-          RegExp('Juliana M.*5 de 5 estrelas', dotAll: true),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Resposta do salão'), findsOneWidget);
-      expect(find.bySemanticsLabel('Unhas em gel rosadas'), findsOneWidget);
-    });
-
-    testWidgets('the chips follow the types of the place and filter', (
-      tester,
-    ) async {
-      await pump(tester, tab: PlaceTab.reviews);
-
-      // "Cabelo" before "Unhas", as the place lists them.
-      final chips = tester
-          .widgetList<HChip>(find.byType(HChip))
-          .map((chip) => chip.label);
-      expect(chips, ['Todas', 'Com fotos', 'Cabelo', 'Unhas']);
-
-      await tester.tap(find.widgetWithText(HChip, 'Com fotos'));
-      verify(() => reviews.selectFilter(const ReviewFilter.withPhotos()))
-          .called(1);
-      await tester.tap(find.widgetWithText(HChip, 'Cabelo'));
-      verify(() => reviews.selectFilter(const ReviewFilter.category('Cabelo')))
-          .called(1);
-    });
-
-    testWidgets('a chip with no review says so', (tester) async {
-      when(() => reviews.state).thenReturn(
-        ReviewsState.success(
-          reviews: studioReviews.copyWith(reviews: [reviewPlain]),
-          filter: const ReviewFilter.withPhotos(),
-        ),
-      );
-      await pump(tester, tab: PlaceTab.reviews);
-
-      expect(find.text('Nenhuma avaliação com este filtro.'), findsOneWidget);
+      expect(find.text('Resposta do Studio Bela Flor'), findsOneWidget);
     });
 
     testWidgets('"Agendar" leads to the services while nothing is chosen', (
@@ -751,11 +714,12 @@ void main() {
 
       when(() => reviews.state)
           .thenReturn(const ReviewsState.failure(ServerFailure()));
+      when(() => reviews.retry()).thenAnswer((_) async {});
       await pump(tester, tab: PlaceTab.reviews);
       await tester.ensureVisible(find.text('Tentar de novo'));
       await tester.pump();
       await tester.tap(find.text('Tentar de novo'));
-      verify(() => reviews.load()).called(1);
+      verify(() => reviews.retry()).called(1);
     });
   });
 

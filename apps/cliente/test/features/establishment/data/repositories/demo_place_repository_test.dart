@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/demo/demo_place_details.dart';
 import 'package:horelia_cliente/features/establishment/data/repositories/demo_place_repository.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -242,32 +241,6 @@ void main() {
       expect(
         _failure(await places.getProfessional('pro-ana-paula')),
         isA<NetworkFailure>(),
-      );
-    });
-  });
-
-  group('getReviews', () {
-    test('answers the summary and the reviews, dated from today', () async {
-      final reviews = _value(await places.getReviews('place-studio-bela-flor'));
-
-      expect(reviews.average, 4.9);
-      expect(reviews.total, 128);
-      expect(reviews.starCounts, [110, 13, 4, 1, 0]);
-      expect(reviews.reviews.first.authorName, 'Juliana M.');
-      // 18 days before the 20th of November.
-      expect(reviews.reviews.first.createdAt, DateTime.utc(2026, 11, 2, 13));
-      expect(reviews.reviews.first.reply, isNotNull);
-    });
-
-    test('an unknown place and the empty scenario have no reviews', () async {
-      expect(
-        _value(await places.getReviews('place-fantasma')),
-        PlaceReviews.none,
-      );
-      demo.scenario.value = DemoScenario.empty;
-      expect(
-        _value(await places.getReviews('place-studio-bela-flor')).isEmpty,
-        isTrue,
       );
     });
   });

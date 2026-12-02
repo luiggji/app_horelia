@@ -3,11 +3,8 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
-import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_state.dart';
-import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/services_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/services_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/team_state.dart';
@@ -19,8 +16,8 @@ import '../../../../helpers/flow_c_fixtures.dart';
 
 class _MockPlaceRepository extends Mock implements PlaceRepository;
 
-/// The ViewModels of the tabs Serviços, Equipe and Avaliações (CLI-20,
-/// CLI-22, CLI-24).
+/// The ViewModels of the tabs Serviços and Equipe (CLI-20, CLI-22); the
+/// one of Avaliações has its own file.
 void main() {
   late _MockPlaceRepository places;
 
@@ -175,100 +172,6 @@ void main() {
       await loading;
 
       expect(viewModel.state, const TeamState.loading());
-    });
-  });
-
-  group('ReviewsViewModel', () {
-    ReviewsViewModel build() => ReviewsViewModel(places, placeId: 'studio');
-
-    blocTest<ReviewsViewModel, ReviewsState>(
-      'reads the reviews of the place',
-      setUp: () =>
-          when(() => places.getReviews('studio'))
-              .thenAnswer((_) async => Success(studioReviews)),
-      build: build,
-      act: (viewModel) => viewModel.load(),
-      expect: () => [
-        const ReviewsState.loading(),
-        ReviewsState.success(reviews: studioReviews),
-      ],
-    );
-
-    blocTest<ReviewsViewModel, ReviewsState>(
-      'a place nobody reviewed is empty',
-      setUp: () =>
-          when(() => places.getReviews(any()))
-              .thenAnswer((_) async => const Success(PlaceReviews.none)),
-      build: build,
-      act: (viewModel) => viewModel.load(),
-      expect: () => const [ReviewsState.loading(), ReviewsState.empty()],
-    );
-
-    blocTest<ReviewsViewModel, ReviewsState>(
-      'a failure is shown as it came',
-      setUp: () =>
-          when(() => places.getReviews(any()))
-              .thenAnswer((_) async => const Failure(NetworkFailure())),
-      build: build,
-      act: (viewModel) => viewModel.load(),
-      expect: () => [
-        const ReviewsState.loading(),
-        isA<ReviewsFailure>().having(
-          (state) => state.failure,
-          'failure',
-          isA<NetworkFailure>(),
-        ),
-      ],
-    );
-
-    blocTest<ReviewsViewModel, ReviewsState>(
-      'changes the chip chosen above the reviews',
-      build: build,
-      seed: () => ReviewsState.success(reviews: studioReviews),
-      act: (viewModel) =>
-          viewModel.selectFilter(const ReviewFilter.withPhotos()),
-      expect: () => [
-        ReviewsState.success(
-          reviews: studioReviews,
-          filter: const ReviewFilter.withPhotos(),
-        ),
-      ],
-    );
-
-    test('each chip lets through its own reviews', () {
-      ReviewsSuccess shown(ReviewFilter filter) =>
-          ReviewsState.success(reviews: studioReviews, filter: filter)
-              as ReviewsSuccess;
-
-      expect(shown(const ReviewFilter.all()).visible, [
-        reviewWithPhoto,
-        reviewPlain,
-      ]);
-      expect(shown(const ReviewFilter.withPhotos()).visible, [reviewWithPhoto]);
-      expect(shown(const ReviewFilter.category('Cabelo')).visible, [
-        reviewPlain,
-      ]);
-      expect(shown(const ReviewFilter.category('Massagem')).visible, isEmpty);
-    });
-
-    test('a chip is not chosen before the reviews are there', () {
-      final viewModel = build()..selectFilter(const ReviewFilter.withPhotos());
-      addTearDown(viewModel.close);
-
-      expect(viewModel.state, const ReviewsState.initial());
-    });
-
-    test('an answer that comes after the tab closed is dropped', () async {
-      final answer = Completer<Result<PlaceReviews>>();
-      when(() => places.getReviews(any())).thenAnswer((_) => answer.future);
-      final viewModel = build();
-
-      final loading = viewModel.load();
-      await viewModel.close();
-      answer.complete(Success(studioReviews));
-      await loading;
-
-      expect(viewModel.state, const ReviewsState.loading());
     });
   });
 }

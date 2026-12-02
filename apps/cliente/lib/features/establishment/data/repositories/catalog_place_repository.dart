@@ -1,7 +1,6 @@
 import 'package:horelia_cliente/features/establishment/data/repositories/supabase_place_repository.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -43,8 +42,4 @@ class CatalogPlaceRepository implements PlaceRepository {
   @override
   Future<Result<Professional>> getProfessional(String id) =>
       _byId(id).getProfessional(id);
-
-  @override
-  Future<Result<PlaceReviews>> getReviews(String placeId) =>
-      _byId(placeId).getReviews(placeId);
 }

@@ -3,7 +3,6 @@ import 'package:horelia_cliente/demo/demo_place_details.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
-import 'package:horelia_cliente/features/establishment/domain/entities/review.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
 import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
@@ -98,12 +97,4 @@ class DemoPlaceRepository implements PlaceRepository {
     });
     return _found(answer);
   }
-
-  @override
-  Future<Result<PlaceReviews>> getReviews(String placeId) => _demo.respond(
-    () => _empty
-        ? PlaceReviews.none
-        : DemoPlaceProfiles.byId(placeId)?.placeReviews(_demo.clock.nowUtc()) ??
-              PlaceReviews.none,
-  );
 }
