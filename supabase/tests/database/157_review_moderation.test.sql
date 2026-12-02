@@ -118,7 +118,7 @@ select public.admin_take_down_review(tests.r157('rita'), 'Texto ofensivo contra 
 grant select on down to authenticated, anon;
 select is((select j ->> 'status' from down), 'taken_down', 'the admin takes the review down');
 select ok((select j -> 'photos' -> 0 ->> 'path' from down) ~ '\.jpg$' and (select j -> 'photos' -> 0 ? 'small_path' from down),
-  'with the addresses of its photos, for the tool to move both versions to review-held');
+  'with the addresses of its photos (the read policy closes them; nothing moves)');
 select tests.act_as_anon();
 select is((select count(*)::int from storage.objects where name = (select j -> 'photos' -> 0 ->> 'path' from down)), 0,
   'visitors cannot read nor list the files of a review taken down');

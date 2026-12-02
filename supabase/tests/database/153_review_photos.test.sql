@@ -6,7 +6,7 @@
 -- that takes both versions out of the storage when a photo goes.
 begin;
 
-select plan(62);
+select plan(60);
 
 select tests.create_user('dona@fotos.test', 'Dona Fotos', '15300000-0000-4000-8000-000000000001');
 select tests.create_client('maria@fotos.test', 'Maria Fotos', '+5543990000171', '15300000-0000-4000-8000-000000000002');
@@ -61,7 +61,7 @@ $$;
 grant execute on function tests.photo153(text, int, int) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- The policy of review-media and review-held
+-- The policy of review-media (a private bucket)
 -- ---------------------------------------------------------------------------
 select tests.act_as('15300000-0000-4000-8000-000000000002');
 select is(tests.upload153('review-media', 'aaaaaaaa-0000-4000-8000-000000000001.jpg'), 1, 'the client uploads a photo named by a uuid v4');
@@ -73,10 +73,8 @@ select throws_ok($$ select tests.upload153('review-media', '153a0000-0000-4000-8
   '42501', null, 'a folder (a salon or an account in the name) is refused');
 select throws_ok($$ select tests.upload153('review-media', 'aaaaaaaa-0000-4000-8000-000000000003.png') $$, '42501', null,
   'another extension is refused');
-select throws_ok($$ select tests.upload153('review-held', 'aaaaaaaa-0000-4000-8000-000000000004.jpg') $$, '42501', null,
-  'the client cannot write in review-held');
-select is((select count(*)::int from storage.objects where bucket_id = 'review-media'), 0,
-  'the client lists nothing, not even her own files');
+select is((select count(*)::int from storage.objects where bucket_id = 'review-media'), 2,
+  'the client reads only her own two files (her upload in progress)');
 select is(tests.affected($$ update storage.objects set name = name || '.x' where bucket_id = 'review-media' $$), 0,
   'nor changes a file');
 select set_config('storage.allow_delete_query', 'true', true);
@@ -106,15 +104,15 @@ update storage.objects set created_at = now() - interval '25 hours' where owner_
 select tests.act_as('15300000-0000-4000-8000-000000000003');
 select is(tests.upload153('review-media', 'bbbbbbbb-0000-4000-8000-000000000020.jpg'), 1, 'files older than 24 hours do not count');
 
--- The admin reads and deletes in review-media, and does everything in
--- review-held (the tool moves what she takes down).
+select tests.act_as('15300000-0000-4000-8000-000000000002');
+select is((select count(*)::int from storage.objects where owner_id = '15300000-0000-4000-8000-000000000003'), 0,
+  'another account does not read the uploads of the first');
+-- The admin reads every file and deletes none (the queue does, with the
+-- service role); no bucket review-held exists.
 select tests.act_as('15300000-0000-4000-8000-000000000006');
-select ok((select count(*) from storage.objects where bucket_id = 'review-media') > 0, 'the admin reads review-media');
-select is(tests.upload153('review-held', 'aaaaaaaa-0000-4000-8000-000000000001.jpg'), 1, 'and writes in review-held');
-select is((select count(*)::int from storage.objects where bucket_id = 'review-held'), 1, 'reads review-held');
-select is(tests.affected($$ delete from storage.objects where bucket_id = 'review-held' $$), 1, 'and deletes from it');
-select is(tests.affected($$ delete from storage.objects where name = 'bbbbbbbb-0000-4000-8000-000000000020.jpg' $$), 1,
-  'and from review-media');
+select is((select count(*)::int from storage.objects where bucket_id = 'review-media'), 21, 'the admin reads every file of review-media');
+select is(tests.affected($$ delete from storage.objects where bucket_id = 'review-media' $$), 0, 'and deletes none');
+select is((select count(*)::int from storage.buckets where id = 'review-held'), 0, 'there is no bucket review-held');
 
 -- ---------------------------------------------------------------------------
 -- What submit_review checks in each file
@@ -197,13 +195,12 @@ select throws_ok(
 select throws_ok($$ select tests.upload153('review-media', 'aaaaaaaa-0000-4000-8000-000000000001.jpg') $$, '42501', null,
   'and its name cannot be uploaded again, even after the file goes');
 select tests.act_as('15300000-0000-4000-8000-000000000006');
-select tests.affected($$ delete from storage.objects where bucket_id = 'review-media' and name = 'aaaaaaaa-0000-4000-8000-000000000001.sm.jpg' $$);
-select is(tests.upload153('review-media', 'aaaaaaaa-0000-4000-8000-000000000001.sm.jpg'), 1,
-  'only the admin puts a file back under the name of a photo (the tool restoring it)');
+select throws_ok($$ select tests.upload153('review-media', 'qualquer/coisa.jpg') $$, '42501', null,
+  'the admin has no upload of her own in review-media (security review, note 12)');
 select tests.act_as('15300000-0000-4000-8000-000000000002');
 
 -- ---------------------------------------------------------------------------
--- The queue: replacing and deleting put both versions in it, in both buckets
+-- The queue: replacing and deleting put both versions in it
 -- ---------------------------------------------------------------------------
 select tests.act_as_postgres();
 select tests.file153('15300000-0000-4000-8000-000000000002', 'dddddddd-0000-4000-8000-000000000001.jpg');
@@ -217,11 +214,9 @@ grant select on second to authenticated;
 select tests.act_as_postgres();
 select results_eq(
   $$ select bucket, name, reason from private.review_media_purges order by bucket, name $$,
-  $$ values ('review-held'::text, 'aaaaaaaa-0000-4000-8000-000000000001.jpg'::text, 'replaced'::text),
-            ('review-held', 'aaaaaaaa-0000-4000-8000-000000000001.sm.jpg', 'replaced'),
-            ('review-media', 'aaaaaaaa-0000-4000-8000-000000000001.jpg', 'replaced'),
+  $$ values ('review-media'::text, 'aaaaaaaa-0000-4000-8000-000000000001.jpg'::text, 'replaced'::text),
             ('review-media', 'aaaaaaaa-0000-4000-8000-000000000001.sm.jpg', 'replaced') $$,
-  'the replaced review loses its photo: both versions, both buckets, in the queue'
+  'the replaced review loses its photo: both versions in the queue'
 );
 select is((select count(*)::int from public.review_photos where path = 'aaaaaaaa-0000-4000-8000-000000000001.jpg'), 0,
   'and the photo row is gone');
@@ -237,122 +232,115 @@ select is((select count(*)::int from public.review_photo_authorizations where re
   'and its declaration goes with it');
 
 -- ---------------------------------------------------------------------------
--- Security review, finding 1 (FR-018): the files of a photo off the air move
--- to review-held, by a job of the queue, and come back when it is back; the
--- public read never gives the address of a held file, nor of one still on
--- its way back.
+-- Security review, finding 1 (FR-018): the read policy of the private
+-- bucket opens a photo only while it is public, and closes it at once for
+-- every way it leaves the air; the author, the team of the salon and the
+-- admin read what they may, and nothing of another salon.
 -- ---------------------------------------------------------------------------
 select tests.act_as_postgres();
-select tests.file153('15300000-0000-4000-8000-000000000003', '99999999-0000-4000-8000-000000000001.jpg');
-select tests.file153('15300000-0000-4000-8000-000000000003', '99999999-0000-4000-8000-000000000001.sm.jpg');
+select tests.create_user('donab@fotos.test', 'Dona B Fotos', '15300000-0000-4000-8000-000000000007');
+select tests.create_agenda_salon('15300000-0000-4000-8000-000000000007', '153a0000-0000-4000-8000-00000000000b', 'Ateliê Fotos B');
+insert into appt
+select 'joana2', tests.add_appointment('15300000-0000-4000-8000-000000000003', tests.ref('153a0000-0000-4000-8000-00000000000a', 'bianca'),
+  tests.at(private.local_date(now(), 'America/Sao_Paulo') - 4, '10:00'), null, null, 'completed')
+union all
+select 'maria_b', tests.add_appointment('15300000-0000-4000-8000-000000000002', tests.ref('153a0000-0000-4000-8000-00000000000b', 'bianca'),
+  tests.at(private.local_date(now(), 'America/Sao_Paulo') - 2, '10:00'), null, null, 'completed');
+select tests.file153('15300000-0000-4000-8000-000000000003', n) from unnest(array[
+  '99999999-0000-4000-8000-000000000001.jpg', '99999999-0000-4000-8000-000000000001.sm.jpg',
+  '99999999-0000-4000-8000-000000000003.jpg', '99999999-0000-4000-8000-000000000003.sm.jpg']) as n;
+select tests.file153('15300000-0000-4000-8000-000000000002', n) from unnest(array[
+  '99999999-0000-4000-8000-000000000002.jpg', '99999999-0000-4000-8000-000000000002.sm.jpg',
+  '99999999-0000-4000-8000-000000000004.jpg']) as n;
+-- Who reads a file: anon, maria, joana, the owner of A, the owner of B, the admin.
+create function tests.who153(p_name text) returns text language plpgsql as $$
+  declare v_out text := ''; v_who uuid;
+  begin
+    perform tests.act_as_anon();
+    v_out := (select count(*)::text from storage.objects where bucket_id = 'review-media' and name = p_name);
+    foreach v_who in array array['15300000-0000-4000-8000-000000000002', '15300000-0000-4000-8000-000000000003',
+      '15300000-0000-4000-8000-000000000001', '15300000-0000-4000-8000-000000000007', '15300000-0000-4000-8000-000000000006']::uuid[] loop
+      perform tests.act_as(v_who);
+      v_out := v_out || (select count(*)::text from storage.objects where bucket_id = 'review-media' and name = p_name);
+    end loop;
+    perform tests.act_as_postgres();
+    return v_out;
+  end $$;
+grant execute on function tests.who153(text) to anon, authenticated;
+create temp table vis on commit drop as select null::uuid as joana_review, null::uuid as maria_review, null::uuid as photo;
+grant select, update on vis to authenticated;
 select tests.act_as('15300000-0000-4000-8000-000000000003');
-create temp table held on commit drop as
-select (public.submit_review(tests.a153('joana'), 5, '{}', null,
-  jsonb_build_array(tests.photo153('99999999-0000-4000-8000-000000000001.jpg')), true) ->> 'id')::uuid as review_id;
-grant select on held to authenticated, anon;
+update vis set joana_review = (public.submit_review(tests.a153('joana'), 5, '{}', null,
+  jsonb_build_array(tests.photo153('99999999-0000-4000-8000-000000000001.jpg')), true) ->> 'id')::uuid;
+select tests.act_as('15300000-0000-4000-8000-000000000002');
+update vis set maria_review = (public.submit_review(tests.a153('maria_b'), 4, '{}', null,
+  jsonb_build_array(tests.photo153('99999999-0000-4000-8000-000000000002.jpg')), true) ->> 'id')::uuid;
 select tests.act_as_postgres();
-alter table held add column photo_id uuid;
-update held set photo_id = (select id from public.review_photos where path = '99999999-0000-4000-8000-000000000001.jpg');
-create function tests.jobs153() returns text language sql stable as $$
-  select coalesce(string_agg(action || ':' || bucket || '>' || coalesce(target_bucket, '-') || ':' || name, ' ' order by seq), '')
-  from private.review_media_purges where name like '99999999-%' and done_at is null $$;
-create function tests.public153() returns int language sql stable security definer set search_path = '' as $$
-  select count(*)::int from jsonb_array_elements(public.get_public_place_reviews('153a0000-0000-4000-8000-00000000000a') -> 'reviews') as r,
-    jsonb_array_elements(r -> 'photos') as p where p ->> 'path' like '99999999-%' $$;
-grant execute on function tests.public153() to anon;
--- The function of the queue finishes the open jobs of the photo.
-create function tests.finish153() returns void language sql as $$
-  update private.review_media_purges set done_at = now() where name like '99999999-%' and done_at is null $$;
-select is(tests.jobs153(), '', 'a photo on the air has no job');
-select tests.act_as_anon();
-select is(tests.public153(), 1, 'and the public read gives its address');
+update vis set photo = (select id from public.review_photos where path = '99999999-0000-4000-8000-000000000001.jpg');
 
--- Taken down whole and restored.
+-- anon, maria, joana, owner A, owner B, admin
+select is(tests.who153('99999999-0000-4000-8000-000000000001.jpg'), '111111', 'a public photo: everyone reads it');
+select is(tests.who153('99999999-0000-4000-8000-000000000001.sm.jpg'), '111111', 'and its small version');
 select tests.act_as('15300000-0000-4000-8000-000000000006');
-select public.admin_take_down_review((select review_id from held), 'Foto com dados pessoais da cliente');
-select tests.act_as_postgres();
-select is(tests.jobs153(),
-  'hold:review-media>review-held:99999999-0000-4000-8000-000000000001.jpg hold:review-media>review-held:99999999-0000-4000-8000-000000000001.sm.jpg',
-  'the review taken down: both files are held');
-select is((select held from public.review_photos where path = '99999999-0000-4000-8000-000000000001.jpg'), true, 'and the photo says held');
-set local role service_role;
-create temp table c1 on commit drop as select * from public.claim_review_media_purges(50) where name like '99999999-%';
-reset role;
-select is((select array_agg(action || ' ' || target_bucket order by name) from c1),
-  array['hold review-held', 'hold review-held'], 'the claim says the action and the target bucket');
+select public.admin_take_down_review((select joana_review from vis), 'Foto com dados pessoais da cliente');
+select is(tests.who153('99999999-0000-4000-8000-000000000001.jpg'), '001101',
+  'taken down whole: closed at once to visitors, other accounts and another salon; open to the author, her salon and the admin');
 select tests.act_as('15300000-0000-4000-8000-000000000006');
-select public.admin_restore_review((select review_id from held));
-select tests.act_as_postgres();
-set local role service_role;
-select is((select count(*)::int from public.claim_review_media_purges(50) where name like '99999999-%'), 0,
-  'the release waits for the hold already claimed');
-reset role;
-select tests.finish153();
-select tests.act_as_postgres();
+select public.admin_restore_review((select joana_review from vis));
+select is(tests.who153('99999999-0000-4000-8000-000000000001.jpg'), '111111', 'restored: open again');
 select tests.act_as('15300000-0000-4000-8000-000000000006');
-select public.admin_take_down_review((select review_id from held), 'Foto com dados pessoais da cliente');
-select public.admin_restore_review((select review_id from held));
-select tests.act_as_postgres();
-select is(tests.jobs153(),
-  'release:review-held>review-media:99999999-0000-4000-8000-000000000001.jpg release:review-held>review-media:99999999-0000-4000-8000-000000000001.sm.jpg',
-  'restored before the hold ran: the hold is superseded and the release stays');
-select tests.act_as_anon();
-select is(tests.public153(), 0, 'while the release is open, the public read does not give the address');
-select tests.act_as_postgres();
-select tests.finish153();
-select tests.act_as_anon();
-select is(tests.public153(), 1, 'once it is back, it does');
-
--- Cancelled by a no show and back.
-select tests.act_as_postgres();
+select public.admin_take_down_review_photo((select photo from vis), 'Foto com dados pessoais da cliente');
+select is(tests.who153('99999999-0000-4000-8000-000000000001.sm.jpg'), '001101', 'a photo taken down alone: closed the same way');
+select tests.act_as('15300000-0000-4000-8000-000000000006');
+select public.admin_restore_review_photo((select photo from vis));
+select is(tests.who153('99999999-0000-4000-8000-000000000001.sm.jpg'), '111111', 'restored: open again');
 update public.appointments set status = 'no_show' where id = tests.a153('joana');
-select ok(tests.jobs153() like 'hold:%hold:%', 'cancelled by a no show: held');
+select is(tests.who153('99999999-0000-4000-8000-000000000001.jpg'), '001001',
+  'cancelled by a no show: only the author and the admin (out of the list of the salon)');
 update public.appointments set status = 'completed' where id = tests.a153('joana');
-select ok(tests.jobs153() like 'release:%release:%', 'back to completed: released');
-select tests.finish153();
-
--- The salon suspended and approved again.
+select is(tests.who153('99999999-0000-4000-8000-000000000001.jpg'), '111111', 'the no show corrected: open again');
 select tests.set_establishment_status('153a0000-0000-4000-8000-00000000000a', 'suspended');
-select ok(tests.jobs153() like 'hold:%hold:%', 'the salon suspended: held');
+select is(tests.who153('99999999-0000-4000-8000-000000000001.jpg'), '001101', 'the salon suspended: closed to the public');
 update public.establishments set status = 'approved' where id = '153a0000-0000-4000-8000-00000000000a';
-select ok(tests.jobs153() like 'release:%release:%', 'approved again: released');
-select tests.finish153();
-
--- A photo taken down alone.
-select tests.act_as('15300000-0000-4000-8000-000000000006');
-select public.admin_take_down_review_photo((select photo_id from held),
-  'Foto com dados pessoais da cliente');
-select tests.act_as_postgres();
-select ok(tests.jobs153() like 'hold:%hold:%', 'a photo taken down alone: held');
-select tests.act_as_anon();
-select is(tests.public153(), 0, 'and out of the public read');
-select tests.act_as('15300000-0000-4000-8000-000000000006');
-select public.admin_restore_review_photo((select photo_id from held));
-select tests.act_as_postgres();
-select ok(tests.jobs153() like 'release:%release:%', 'restored: released');
-
--- Deleting wins over a move.
+select is(tests.who153('99999999-0000-4000-8000-000000000001.jpg'), '111111', 'the salon approved again: open again');
+-- Replaced by a newer review of the author in the same salon.
 select tests.act_as('15300000-0000-4000-8000-000000000003');
-select public.delete_my_review((select review_id from held));
-select tests.act_as_postgres();
-select ok(tests.jobs153() !~ '(hold|release)' and tests.jobs153() like 'delete:%', 'deleting the review closes the moves and deletes the files');
+select public.submit_review(tests.a153('joana2'), 4, '{}', null,
+  jsonb_build_array(tests.photo153('99999999-0000-4000-8000-000000000003.jpg')), true);
+select is(tests.who153('99999999-0000-4000-8000-000000000001.jpg'), '001001',
+  'replaced: the old photo is closed to all but its uploader and the admin until the queue deletes it');
+select is(tests.who153('99999999-0000-4000-8000-000000000003.jpg'), '111111', 'the new one is public');
+-- Deleted by the author, in the salon B.
+select is(tests.who153('99999999-0000-4000-8000-000000000002.jpg'), '111111', 'the photo of the salon B is public');
+select tests.set_establishment_status('153a0000-0000-4000-8000-00000000000b', 'closed');
+select is(tests.who153('99999999-0000-4000-8000-000000000002.jpg'), '010011',
+  'the salon closed: closed to the public; open to the uploader, the team of that salon and the admin');
+select tests.act_as('15300000-0000-4000-8000-000000000002');
+select public.delete_my_review((select maria_review from vis));
+select is(tests.who153('99999999-0000-4000-8000-000000000002.jpg'), '010001',
+  'deleted by the author: closed to all but its uploader and the admin');
+-- An upload with no review (an orphan).
+select is(tests.who153('99999999-0000-4000-8000-000000000004.jpg'), '010001', 'an upload with no review: only its uploader and the admin');
 
 -- ---------------------------------------------------------------------------
 -- Security review, finding 2: a name that was used and deleted, or whose
 -- files wait for a delete, never comes back, by submit_review nor by upload.
 -- ---------------------------------------------------------------------------
 select tests.act_as_postgres();
+insert into appt select 'joana3', tests.add_appointment('15300000-0000-4000-8000-000000000003',
+  tests.ref('153a0000-0000-4000-8000-00000000000a', 'bianca'), tests.at(private.local_date(now(), 'America/Sao_Paulo') - 5, '10:00'),
+  null, null, 'completed');
 select tests.file153('15300000-0000-4000-8000-000000000003', '88888888-0000-4000-8000-000000000001.jpg');
 select tests.file153('15300000-0000-4000-8000-000000000003', '88888888-0000-4000-8000-000000000001.sm.jpg');
 select tests.act_as('15300000-0000-4000-8000-000000000003');
 create temp table again on commit drop as
-select (public.submit_review(tests.a153('joana'), 4, '{}', null,
+select (public.submit_review(tests.a153('joana3'), 4, '{}', null,
   jsonb_build_array(tests.photo153('88888888-0000-4000-8000-000000000001.jpg')), true) ->> 'id')::uuid as review_id;
 grant select on again to authenticated;
 select public.delete_my_review((select review_id from again));
 select throws_ok(
   format($$ select public.submit_review(%L, 4, '{}', null, jsonb_build_array(tests.photo153(%L)), true) $$,
-    tests.a153('joana'), '88888888-0000-4000-8000-000000000001.jpg'),
+    tests.a153('joana3'), '88888888-0000-4000-8000-000000000001.jpg'),
   'P0001', 'review_photo_name_used', 'deleted and sent again with the same name: refused while its files wait for the delete');
 select throws_ok($$ select tests.upload153('review-media', '88888888-0000-4000-8000-000000000001.jpg') $$, '42501', null,
   'and the name cannot be uploaded again');
@@ -361,7 +349,7 @@ update private.review_media_purges set done_at = now() where name like '88888888
 select tests.act_as('15300000-0000-4000-8000-000000000003');
 select throws_ok(
   format($$ select public.submit_review(%L, 4, '{}', null, jsonb_build_array(tests.photo153(%L)), true) $$,
-    tests.a153('joana'), '88888888-0000-4000-8000-000000000001.jpg'),
+    tests.a153('joana3'), '88888888-0000-4000-8000-000000000001.jpg'),
   'P0001', 'review_photo_name_used', 'nor after its files are gone (the name is retired)');
 select throws_ok($$ select tests.upload153('review-media', '88888888-0000-4000-8000-000000000001.sm.jpg') $$, '42501', null,
   'nor uploaded, in either version');
@@ -374,8 +362,14 @@ select private.purge_review_media_orphans(now());
 select tests.act_as('15300000-0000-4000-8000-000000000003');
 select throws_ok(
   format($$ select public.submit_review(%L, 4, '{}', null, jsonb_build_array(tests.photo153(%L)), true) $$,
-    tests.a153('joana'), '77777777-0000-4000-8000-000000000001.jpg'),
+    tests.a153('joana3'), '77777777-0000-4000-8000-000000000001.jpg'),
   'P0001', 'review_photo_name_used', 'an orphan file on its way out is refused');
+
+-- The account of the author deleted (security review, finding 1).
+select tests.act_as_postgres();
+select private.erase_account('15300000-0000-4000-8000-000000000003', 'admin');
+select is(substr(tests.who153('99999999-0000-4000-8000-000000000003.jpg'), 1, 2) || substr(tests.who153('99999999-0000-4000-8000-000000000003.jpg'), 4, 2),
+  '0000', 'the account of the author deleted: her photo closes to visitors, other accounts and the salons');
 
 select * from finish();
 rollback;

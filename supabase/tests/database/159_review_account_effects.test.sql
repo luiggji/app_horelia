@@ -153,9 +153,8 @@ select is((select count(*)::int from public.review_photo_authorizations where re
 select is(
   (select array_agg(bucket || ':' || name order by bucket, name) from private.review_media_purges where reason = 'account_deleted'
    and name like 'eeeeeeee-0000-4000-8000-000000000001%'),
-  array['review-held:eeeeeeee-0000-4000-8000-000000000001.jpg', 'review-held:eeeeeeee-0000-4000-8000-000000000001.sm.jpg',
-        'review-media:eeeeeeee-0000-4000-8000-000000000001.jpg', 'review-media:eeeeeeee-0000-4000-8000-000000000001.sm.jpg'],
-  'both versions of each photo, in both buckets, go to the queue (SC-008)');
+  array['review-media:eeeeeeee-0000-4000-8000-000000000001.jpg', 'review-media:eeeeeeee-0000-4000-8000-000000000001.sm.jpg'],
+  'both versions of each photo go to the queue (SC-008)');
 select is((select count(*)::int from public.review_reports where review_id = (select id from rv where label = 'vera_a')), 1,
   'the request of the salon stays');
 select is((select count(*)::int from public.store_review_prompts where profile_id = '15900000-0000-4000-8000-000000000002'), 0,
@@ -206,7 +205,7 @@ select throws_ok($$ select public.finish_review_media_purge(gen_random_uuid(), t
 select tests.act_as_postgres();
 set local role service_role;
 create temp table claimed on commit drop as select * from public.claim_review_media_purges(50);
-select ok((select count(*) from claimed) >= 8, 'the service role claims the files due');
+select ok((select count(*) from claimed) >= 4, 'the service role claims the files due');
 select is((select count(*)::int from public.claim_review_media_purges(50)), 0, 'claimed files are not handed twice');
 select public.finish_review_media_purge(c.purge_id, true) from claimed c;
 select throws_ok($$ select public.finish_review_media_purge(gen_random_uuid(), false, 'Bad Code') $$, 'P0001', 'invalid_request',
