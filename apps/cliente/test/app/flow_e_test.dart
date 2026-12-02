@@ -194,8 +194,8 @@ void main() {
     // A visit that happened, the blow-dry at Espaço Dália: five stars.
     await tap(tester, find.text(l10n.appointmentReview).first);
     expect(find.byType(ReviewView), findsOneWidget);
-    await tap(tester, find.bySemanticsLabel(l10n.reviewStar(5)));
-    expect(find.text(l10n.reviewWord('r5')), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel(l10n.reviewStarSemantics(5)));
+    expect(find.text(l10n.reviewRatingWord5), findsOneWidget);
     await tap(tester, find.text(l10n.reviewPraise('result')));
     await tap(tester, find.text(l10n.reviewSend));
 

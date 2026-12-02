@@ -1600,18 +1600,6 @@ abstract class AppLocalizations {
   /// **'Nota de 1 a 5 para o lugar'**
   String get reviewStarsLabel;
 
-  /// CLI-44, cada estrela, para o leitor de tela.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 estrela} other{{count} estrelas}}'**
-  String reviewStar(int count);
-
-  /// CLI-44, a palavra de cada nota. Só "Adorei" está na tela; as outras são proposta.
-  ///
-  /// In pt, this message translates to:
-  /// **'{rating, select, r1{Não gostei} r2{Podia ser melhor} r3{Foi bom} r4{Gostei muito} other{Adorei}}'**
-  String reviewWord(String rating);
-
   /// CLI-44.
   ///
   /// In pt, this message translates to:
@@ -1645,18 +1633,6 @@ abstract class AppLocalizations {
   /// CLI-44.
   ///
   /// In pt, this message translates to:
-  /// **'Fotos ajudam outras clientes. A avaliação aparece com o seu primeiro nome.'**
-  String get reviewPhotoHint;
-
-  /// CLI-44, aviso rápido no modo demonstração.
-  ///
-  /// In pt, this message translates to:
-  /// **'Na demonstração, ainda não dá para enviar foto.'**
-  String get reviewPhotoDemo;
-
-  /// CLI-44.
-  ///
-  /// In pt, this message translates to:
   /// **'Enviar avaliação'**
   String get reviewSend;
 
@@ -1666,35 +1642,11 @@ abstract class AppLocalizations {
   /// **'Enviando…'**
   String get reviewSending;
 
-  /// Aviso de erro ao avaliar.
-  ///
-  /// In pt, this message translates to:
-  /// **'Não deu para enviar a avaliação.'**
-  String get reviewFailedLead;
-
-  /// Avaliar, aberto para um atendimento que já tem nota.
-  ///
-  /// In pt, this message translates to:
-  /// **'Você já avaliou esta visita'**
-  String get reviewAlreadyTitle;
-
-  /// Avaliar, aberto para um atendimento que já tem nota.
-  ///
-  /// In pt, this message translates to:
-  /// **'Obrigada por contar como foi. Cada visita recebe uma avaliação só.'**
-  String get reviewAlreadyMessage;
-
   /// Avaliar, aberto para um horário que ainda não aconteceu ou foi cancelado.
   ///
   /// In pt, this message translates to:
   /// **'Não dá para avaliar este horário'**
   String get reviewNotPossibleTitle;
-
-  /// Avaliar, aberto para um horário que ainda não aconteceu ou foi cancelado.
-  ///
-  /// In pt, this message translates to:
-  /// **'A avaliação é de um atendimento que já aconteceu.'**
-  String get reviewNotPossibleMessage;
 
   /// Avaliar, botão quando não há o que avaliar.
   ///
@@ -4323,6 +4275,156 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{place}: como foi o seu atendimento?'**
   String pushReviewInvitation(String place);
+
+  /// Spec 007, CLI-44: contador do texto da avaliação.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/{max}'**
+  String reviewBodyCounter(int count, int max);
+
+  /// Spec 007, CLI-44: o contador para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} de {max} caracteres'**
+  String reviewBodyCounterSemantics(int count, int max);
+
+  /// Spec 007, CLI-44: por que o botão de enviar está desligado sem nota.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha uma nota para enviar.'**
+  String get reviewRatingNeeded;
+
+  /// Spec 007, CLI-44: por que o botão de enviar está desligado com texto longo.
+  ///
+  /// In pt, this message translates to:
+  /// **'O texto passa de 500 caracteres.'**
+  String get reviewBodyTooLong;
+
+  /// Spec 007, CLI-44: começo, em negrito, do aviso de falha no envio (DS-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para enviar.'**
+  String get reviewSendFailedLead;
+
+  /// Spec 007, CLI-44: resto do aviso de falha no envio, sem fotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você escreveu continua aqui. Tente de novo.'**
+  String get reviewSendFailedMessage;
+
+  /// Spec 007, CLI-44: resto do aviso de falha no envio, com fotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você escreveu e as fotos continuam aqui. Tente de novo.'**
+  String get reviewSendFailedMessageWithPhotos;
+
+  /// Spec 007, CLI-44: o botão de fechar para o leitor de tela durante o envio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar (indisponível enquanto envia)'**
+  String get reviewCloseLocked;
+
+  /// Spec 007, CLI-44: título quando o atendimento já tem a avaliação dela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já avaliou'**
+  String get reviewReviewedTitle;
+
+  /// Spec 007, CLI-44: abaixo do título, com a avaliação no ar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta é a avaliação que está no perfil do salão.'**
+  String get reviewReviewedOnProfile;
+
+  /// Spec 007, CLI-44: abaixo do título, com a avaliação fora do ar porque o salão marcou a falta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta avaliação não está no perfil do salão.'**
+  String get reviewReviewedOffProfile;
+
+  /// Spec 007, CLI-44: aviso abaixo da avaliação dela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não dá para editar. Na sua próxima visita você avalia de novo, e a nova fica no lugar desta.'**
+  String get reviewCannotEdit;
+
+  /// Spec 007: a lista de destaques de uma avaliação, para o leitor de tela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Destaques marcados'**
+  String get reviewHighlightsLabel;
+
+  /// Spec 007, CLI-44: descrição de cada foto da avaliação dela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {index} de {count} da sua avaliação'**
+  String reviewOwnPhotoSemantics(int index, int count);
+
+  /// Spec 007, CLI-44: título da confirmação de apagar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar a sua avaliação?'**
+  String get reviewDeleteTitle;
+
+  /// Spec 007, CLI-44: texto da confirmação de apagar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela sai do perfil do salão e da nota. Se ainda estiver no prazo, você pode avaliar de novo.'**
+  String get reviewDeleteMessage;
+
+  /// Spec 007, CLI-44: desiste de apagar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter avaliação'**
+  String get reviewDeleteKeep;
+
+  /// Spec 007, CLI-44: o botão enquanto apaga.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagando…'**
+  String get reviewDeleting;
+
+  /// Spec 007, CLI-44: começo do aviso de falha ao apagar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para apagar a avaliação.'**
+  String get reviewDeleteFailedLead;
+
+  /// Spec 007, CLI-44 por link: atendimento que ainda não aconteceu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não dá para avaliar'**
+  String get reviewNotYetTitle;
+
+  /// Spec 007, CLI-44 por link: mais de 30 dias depois.
+  ///
+  /// In pt, this message translates to:
+  /// **'O prazo terminou'**
+  String get reviewWindowClosedTitle;
+
+  /// Spec 007, CLI-44 por link: texto do prazo encerrado.
+  ///
+  /// In pt, this message translates to:
+  /// **'O prazo para avaliar este atendimento terminou. Dá para avaliar até 30 dias depois de cada visita.'**
+  String get reviewWindowClosedMessage;
+
+  /// Spec 007, CLI-44 por link: não existe ou não é dela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos este atendimento'**
+  String get reviewNotFoundTitle;
+
+  /// Spec 007, CLI-44 por link: texto do não encontrado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o link ou veja os seus agendamentos.'**
+  String get reviewNotFoundMessage;
+
+  /// Spec 007, CLI-44: saída para a aba Anteriores de Agendamentos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver Anteriores'**
+  String get reviewSeePast;
 }
 
 class _AppLocalizationsDelegate
