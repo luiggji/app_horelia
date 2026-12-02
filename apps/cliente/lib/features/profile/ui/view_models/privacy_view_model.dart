@@ -4,8 +4,8 @@ import 'package:horelia_cliente/features/profile/domain/repositories/account_rep
 import 'package:horelia_cliente/features/profile/ui/view_models/privacy_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
-/// Privacidade (CLI-63): whether news and offers are on, and the request
-/// for a copy of her data (spec 003, FR-037).
+/// Privacidade (CLI-63): whether she is signed in, and the request for a
+/// copy of her data (spec 003, FR-037).
 class PrivacyViewModel extends Cubit<PrivacyState> {
   PrivacyViewModel(this._notifications, this._accounts)
     : super(const PrivacyState.initial());
@@ -38,18 +38,18 @@ class PrivacyViewModel extends Cubit<PrivacyState> {
     }
   }
 
-  /// Reads whether news and offers are on, also after she changed it.
+  /// Reads her preferences to know whether she is signed in, also when she
+  /// comes back signed in. "Novidades e ofertas" is not on this screen
+  /// until its own spec (spec 006, Q5).
   Future<void> load() async {
-    // Called again when she comes back from another screen, which may be
-    // after this one closed.
+    // Called again when she comes back signed in, which may be after this
+    // screen closed.
     if (isClosed) return;
     if (state is! PrivacySuccess) emit(const PrivacyState.loading());
     final result = await _notifications.preferences();
     if (isClosed) return;
     emit(switch (result) {
-      // News and offers are not sent in this slice (spec 006, Q5): the
-      // consent of marketing comes back with its own spec.
-      Success() => const PrivacyState.success(marketingEnabled: false),
+      Success() => const PrivacyState.success(),
       Failure(:final failure) => PrivacyState.failure(failure),
     });
   }

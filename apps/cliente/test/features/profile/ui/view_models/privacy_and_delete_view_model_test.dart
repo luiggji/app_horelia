@@ -42,7 +42,7 @@ void main() {
       blocTest<PrivacyViewModel, PrivacyState>(
         'asks once and says it was received, until shown',
         build: build,
-        seed: () => const PrivacyState.success(marketingEnabled: true),
+        seed: () => const PrivacyState.success(),
         act: (viewModel) async {
           await viewModel.requestDataCopy();
           viewModel
@@ -50,15 +50,9 @@ void main() {
             ..copyAnswerShown();
         },
         expect: () => const [
-          PrivacyState.success(
-            marketingEnabled: true,
-            copy: DataCopyStatus.requesting,
-          ),
-          PrivacyState.success(
-            marketingEnabled: true,
-            copy: DataCopyStatus.requested,
-          ),
-          PrivacyState.success(marketingEnabled: true),
+          PrivacyState.success(copy: DataCopyStatus.requesting),
+          PrivacyState.success(copy: DataCopyStatus.requested),
+          PrivacyState.success(),
         ],
         verify: (_) => verify(() => accounts.requestDataCopy()).called(1),
       );
@@ -69,17 +63,11 @@ void main() {
             when(() => accounts.requestDataCopy())
                 .thenAnswer((_) async => const Failure(NetworkFailure())),
         build: build,
-        seed: () => const PrivacyState.success(marketingEnabled: false),
+        seed: () => const PrivacyState.success(),
         act: (viewModel) => viewModel.requestDataCopy(),
         expect: () => const [
-          PrivacyState.success(
-            marketingEnabled: false,
-            copy: DataCopyStatus.requesting,
-          ),
-          PrivacyState.success(
-            marketingEnabled: false,
-            copy: DataCopyStatus.failed,
-          ),
+          PrivacyState.success(copy: DataCopyStatus.requesting),
+          PrivacyState.success(copy: DataCopyStatus.failed),
         ],
       );
 
@@ -108,21 +96,19 @@ void main() {
     });
 
     blocTest<PrivacyViewModel, PrivacyState>(
-      'news and offers are off: none are sent in spec 006 (Q5)',
+      'signed in, the screen shows',
       build: build,
       act: (viewModel) => viewModel.load(),
-      expect: () => const [
-        PrivacyState.loading(),
-        PrivacyState.success(marketingEnabled: false),
-      ],
+      expect: () => const [PrivacyState.loading(), PrivacyState.success()],
     );
 
     blocTest<PrivacyViewModel, PrivacyState>(
       'reads it again quietly once it is on screen',
       build: build,
-      seed: () => const PrivacyState.success(marketingEnabled: true),
+      seed: () => const PrivacyState.success(),
       act: (viewModel) => viewModel.load(),
-      expect: () => const [PrivacyState.success(marketingEnabled: false)],
+      expect: () => const <PrivacyState>[],
+      verify: (_) => verify(() => notifications.preferences()).called(1),
     );
 
     test('a load asked for after the screen closed does nothing', () async {

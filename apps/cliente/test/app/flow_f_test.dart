@@ -11,7 +11,6 @@ import 'package:horelia_cliente/features/discover/ui/views/discover_view.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
 import 'package:horelia_cliente/features/favorites/ui/views/favorites_view.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
-import 'package:horelia_cliente/features/notifications/ui/views/notification_preferences_view.dart';
 import 'package:horelia_cliente/features/notifications/ui/views/notifications_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/account_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/delete_account_view.dart';
@@ -271,22 +270,14 @@ void main() {
     expect(find.text(l10n.homeGreeting('Ana')), findsOneWidget);
   });
 
-  testWidgets('news and offers stay off: no switch in spec 006 (Q5)', (
-    tester,
-  ) async {
+  testWidgets('no news and offers anywhere in spec 006 (Q5)', (tester) async {
     await openApp(tester, DemoSession.signedIn);
     await tap(tester, tab(l10n.tabProfile));
 
     await tap(tester, find.text(l10n.profilePrivacy));
     expect(find.byType(PrivacyView), findsOneWidget);
-    expect(
-      find.text('Desligadas · você escolhe por onde receber'),
-      findsOneWidget,
-    );
-
-    await tap(tester, find.text(l10n.preferencesMarketingTitle));
-    expect(find.byType(NotificationPreferencesView), findsOneWidget);
-    expect(find.text(l10n.preferencesMarketingTitle), findsNothing);
+    expect(find.text('Novidades e ofertas'), findsNothing);
+    expect(find.textContaining('você escolhe por onde'), findsNothing);
   });
 
   testWidgets('excluir a conta deletes it with the code and opens Entrar', (

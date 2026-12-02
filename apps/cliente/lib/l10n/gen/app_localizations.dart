@@ -3226,18 +3226,6 @@ abstract class AppLocalizations {
   /// **'Lembrete de manutenção dos seus serviços'**
   String get preferencesCareMessage;
 
-  /// CLI-62 e CLI-63.
-  ///
-  /// In pt, this message translates to:
-  /// **'Novidades e ofertas'**
-  String get preferencesMarketingTitle;
-
-  /// CLI-62.
-  ///
-  /// In pt, this message translates to:
-  /// **'Só enviamos se você deixar'**
-  String get preferencesMarketingMessage;
-
   /// CLI-62, terceiro grupo.
   ///
   /// In pt, this message translates to:
@@ -3465,12 +3453,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Seus dados'**
   String get privacySectionData;
-
-  /// CLI-63, situação de novidades e ofertas.
-  ///
-  /// In pt, this message translates to:
-  /// **'{state, select, on{Ligadas · você escolhe por onde receber} off{Desligadas · você escolhe por onde receber} other{Você escolhe por onde receber}}'**
-  String privacyMarketing(String state);
 
   /// CLI-63.
   ///

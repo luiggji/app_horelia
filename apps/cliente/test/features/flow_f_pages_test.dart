@@ -184,10 +184,7 @@ void main() {
     pageGolden(
       'cli_63_privacy',
       page: () => _provide<PrivacyViewModel>(
-        _showing(
-          _Privacy(),
-          const PrivacyState.success(marketingEnabled: false),
-        ),
+        _showing(_Privacy(), const PrivacyState.success()),
         const PrivacyContent(),
       ),
     );
