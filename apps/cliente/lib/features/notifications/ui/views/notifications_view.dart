@@ -7,6 +7,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/app/widgets/rows_skeleton.dart';
+import 'package:horelia_cliente/features/appointments/ui/view_models/review_state.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/establishment/ui/place_tab.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
@@ -312,7 +313,12 @@ class _NotificationsContentState extends State<NotificationsContent> {
         if (appointmentId == null) {
           const AppointmentsRoute(past: true).go(context);
         } else {
-          unawaited(ReviewRoute(id: appointmentId).push<void>(context));
+          unawaited(
+            ReviewRoute(
+              id: appointmentId,
+              from: ReviewOrigin.notification.name,
+            ).push<void>(context),
+          );
         }
       case NotificationKind.reviewReply:
         // The tab is public: it opens for anyone (spec 007, avisos.md).
