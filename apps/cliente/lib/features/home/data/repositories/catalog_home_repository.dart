@@ -29,7 +29,7 @@ class CatalogHomeRepository implements HomeRepository {
   final LocationRepository _location;
   final IsSavedPlace _isSaved;
 
-  static bool _nothingSaved(String _) => false;
+  static bool? _nothingSaved(String _) => null;
 
   /// How many places "Perto de você" shows.
   static const int nearbyCount = 10;
@@ -75,7 +75,10 @@ class CatalogHomeRepository implements HomeRepository {
         ],
         nearby: [
           for (final place in answer.places)
-            _mapper.summary(place, isFavorite: _isSaved(place.id)),
+            _mapper.summary(
+              place,
+              isFavorite: _isSaved(place.id) ?? place.isFavorite,
+            ),
         ],
       );
     });

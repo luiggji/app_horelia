@@ -11,7 +11,7 @@ import 'package:horelia_cliente/features/discover/ui/view_models/discover_view_m
 import 'package:horelia_cliente/features/discover/ui/view_models/filters_view_model.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/search_view_model.dart';
 import 'package:horelia_cliente/features/establishment/establishment_di.dart';
-import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/favorites_di.dart';
 
 /// Registers Descobrir: with the real catalog (spec 004), only real places,
 /// the recent searches on the phone, no free times (P2) and no map until
@@ -33,8 +33,7 @@ void registerDiscoverFeature(GetIt getIt) {
               mapper: getIt(),
               recent: RecentSearchesStore(),
               location: getIt(),
-              isSaved: (placeId) =>
-                  isDemoSaved(getIt<DemoController>(), placeId),
+              isSaved: localFavoriteChoice(getIt),
             )
           : DemoSearchRepository(getIt<DemoController>()),
     )

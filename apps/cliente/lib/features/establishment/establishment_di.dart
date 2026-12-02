@@ -17,7 +17,7 @@ import 'package:horelia_cliente/features/establishment/ui/view_models/reviews_vi
 import 'package:horelia_cliente/features/establishment/ui/view_models/service_detail_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/services_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/team_view_model.dart';
-import 'package:horelia_cliente/features/favorites/data/repositories/demo_favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/favorites_di.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 
 /// Registers the reads of the real catalog (spec 004): the service of the
@@ -57,8 +57,7 @@ void registerEstablishmentFeature(GetIt getIt) {
                 catalog: getIt(),
                 mapper: getIt(),
                 location: getIt(),
-                isSaved: (placeId) =>
-                    isDemoSaved(getIt<DemoController>(), placeId),
+                isSaved: localFavoriteChoice(getIt),
               ),
               demoSlugs: {for (final place in DemoPlaces.all) place.slug},
             )

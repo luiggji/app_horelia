@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_state.dart';
 import 'package:horelia_cliente/features/home/ui/view_models/home_view_model.dart';
 import 'package:horelia_cliente/features/home/ui/views/home_view.dart';
@@ -24,8 +24,10 @@ void main() {
     viewModel = _MockHomeViewModel();
     when(() => viewModel.state).thenReturn(HomeState.success(guestFeed));
     when(() => viewModel.load()).thenAnswer((_) async {});
-    when(() => viewModel.toggleFavorite(any()))
-        .thenAnswer((_) async => FavoriteToggle.done);
+    when(() => viewModel.tapFavorite(any()))
+        .thenAnswer((_) async => FavoriteTap.done);
+    when(() => viewModel.resumeFavorite())
+        .thenAnswer((_) async => FavoriteTap.done);
     getIt
       ..registerFactory<HomeViewModel>(() => viewModel)
       ..registerSingleton<Clock>(fixedClock);
@@ -90,9 +92,9 @@ void main() {
     });
 
     testWidgets('is sent to the sign-in when she taps a heart', (tester) async {
-      when(() => viewModel.toggleFavorite('studio'))
-          .thenAnswer((_) async => FavoriteToggle.needsSignIn);
-      await tester.pumpRouted(const HomeView());
+      when(() => viewModel.tapFavorite('studio'))
+          .thenAnswer((_) async => FavoriteTap.needsSignIn);
+      final router = await tester.pumpRouted(const HomeView());
 
       final heart = find.bySemanticsLabel(l10n.favoriteAdd(studio.name));
       await tester.ensureVisible(heart);
@@ -101,6 +103,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(routeShown('sign-in'), findsOneWidget);
+      verifyNever(() => viewModel.resumeFavorite());
+
+      // Back on Início from the entry flow: the place she wanted is saved.
+      router.pop();
+      await tester.pumpAndSettle();
+      verify(() => viewModel.resumeFavorite()).called(1);
+      expect(routeShown('sign-in'), findsNothing);
+    });
+
+    testWidgets('an account with the sign-up open goes to finish it', (
+      tester,
+    ) async {
+      when(() => viewModel.tapFavorite('studio'))
+          .thenAnswer((_) async => FavoriteTap.needsProfile);
+      when(() => viewModel.resumeFavorite())
+          .thenAnswer((_) async => FavoriteTap.failed);
+      final router = await tester.pumpRouted(
+        // In the app, the shell gives the Scaffold the notice rises in.
+        const Scaffold(body: HomeView()),
+      );
+
+      final heart = find.bySemanticsLabel(l10n.favoriteAdd(studio.name));
+      await tester.ensureVisible(heart);
+      await tester.pumpAndSettle();
+      await tester.tap(heart);
+      await tester.pumpAndSettle();
+      expect(routeShown('sign-up'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.favoriteSaveFailed), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
     });
   });
 
@@ -270,8 +305,34 @@ void main() {
     await tester.tap(heart);
     await tester.pumpAndSettle();
 
-    verify(() => viewModel.toggleFavorite('dalia')).called(1);
+    verify(() => viewModel.tapFavorite('dalia')).called(1);
     expect(routeShown('sign-in'), findsNothing);
+  });
+
+  testWidgets('a heart that could not be saved says so (FR-003)', (
+    tester,
+  ) async {
+    when(() => viewModel.tapFavorite('dalia'))
+        .thenAnswer((_) async => FavoriteTap.failed);
+    await tester.pumpRouted(
+      // In the app, the shell gives the Scaffold the notice rises in.
+      const Scaffold(body: HomeView()),
+    );
+
+    final heart = find.bySemanticsLabel(l10n.favoriteRemove(dalia.name));
+    await tester.ensureVisible(heart);
+    await tester.pumpAndSettle();
+    await tester.tap(heart);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.favoriteSaveFailed), findsOneWidget);
+
+    when(() => viewModel.tapFavorite('dalia'))
+        .thenAnswer((_) async => FavoriteTap.limitReached);
+    await tester.tap(heart);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.favoritesLimitReached), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('says so when there is no place nearby yet', (tester) async {

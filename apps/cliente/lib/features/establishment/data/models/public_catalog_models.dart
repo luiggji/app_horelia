@@ -72,6 +72,10 @@ abstract class PublicPlaceDto with _$PublicPlaceDto {
     double? rating,
     @Default(0) int reviewCount,
     String? nextFreeSlot,
+
+    /// Whether the account of the session saved the place; always false
+    /// for a guest (spec 007, contracts/rpc-cliente.md).
+    @Default(false) bool isFavorite,
     // The profile (`get_public_place`).
     String? tagline,
     String? description,

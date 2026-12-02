@@ -57,6 +57,29 @@ void main() {
       });
     });
 
+    test('shows the heart the database answers for the account', () async {
+      final plain = SupabasePlaceRepository(
+        catalog: PublicCatalogService(rpc.call),
+        mapper: testCatalogMapper(),
+      );
+      rpc.answers['get_public_place'] = {...placeJson(), 'is_favorite': true};
+      expect(
+        (await plain.getPlace('teste-studio-flor')).valueOrNull!.isFavorite,
+        isTrue,
+      );
+
+      // A choice still on its way to the account wins (spec 007, R1).
+      final choosing = SupabasePlaceRepository(
+        catalog: PublicCatalogService(rpc.call),
+        mapper: testCatalogMapper(),
+        isSaved: (_) => false,
+      );
+      expect(
+        (await choosing.getPlace('teste-studio-flor')).valueOrNull!.isFavorite,
+        isFalse,
+      );
+    });
+
     test('sends where she is, rounded, when it is known', () async {
       rpc.answers['get_public_place'] = placeJson();
       final located = SupabasePlaceRepository(

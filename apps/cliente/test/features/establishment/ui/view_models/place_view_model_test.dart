@@ -8,11 +8,12 @@ import 'package:horelia_cliente/features/establishment/domain/repositories/place
 import 'package:horelia_cliente/features/establishment/ui/view_models/place_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/place_view_model.dart';
 import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_favorites.dart';
 import '../../../../helpers/flow_c_fixtures.dart';
 
 class _MockPlaceRepository extends Mock implements PlaceRepository;
@@ -94,70 +95,116 @@ void main() {
     });
   });
 
-  group('toggleFavorite', () {
+  group('tapFavorite', () {
+    late FakeFavoritesRepository repository;
+
+    setUp(() {
+      repository = FakeFavoritesRepository();
+      when(() => auth.currentSession())
+          .thenAnswer((_) async => const Success(AuthSession.signedIn));
+    });
+
+    tearDown(() => repository.dispose());
+
+    PlaceViewModel withHearts() =>
+        PlaceViewModel(places, repository, auth, slug: 'studio-bela-flor');
+
     blocTest<PlaceViewModel, PlaceState>(
-      'saves at once and keeps what the repository answers',
-      setUp: () =>
-          when(() => favorites.toggle('studio'))
-              .thenAnswer((_) async => const Success(true)),
-      build: build,
+      'saves the place, the heart changing at once',
+      build: withHearts,
       seed: () => PlaceState.success(place: belaFlor),
       act: (viewModel) async {
-        expect(await viewModel.toggleFavorite(), FavoriteToggle.done);
+        expect(await viewModel.tapFavorite(), FavoriteTap.done);
+        await pumpEventQueue();
+      },
+      expect: () => [PlaceState.success(place: saved)],
+      verify: (_) =>
+          expect(repository.calls, [(placeId: belaFlor.id, favorite: true)]),
+    );
+
+    blocTest<PlaceViewModel, PlaceState>(
+      'removes a saved place',
+      build: withHearts,
+      seed: () => PlaceState.success(place: saved),
+      act: (viewModel) async {
+        expect(await viewModel.tapFavorite(), FavoriteTap.done);
+        await pumpEventQueue();
+      },
+      expect: () => [PlaceState.success(place: belaFlor)],
+      verify: (_) =>
+          expect(repository.calls, [(placeId: belaFlor.id, favorite: false)]),
+    );
+
+    blocTest<PlaceViewModel, PlaceState>(
+      'goes back when it could not be saved (FR-003)',
+      build: withHearts,
+      seed: () => PlaceState.success(place: belaFlor),
+      act: (viewModel) async {
+        repository.answer = (_, _) => const Failure(NetworkFailure());
+        expect(await viewModel.tapFavorite(), FavoriteTap.failed);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        PlaceState.success(place: saved),
+        PlaceState.success(place: belaFlor),
+      ],
+    );
+
+    blocTest<PlaceViewModel, PlaceState>(
+      'says when the account is at the limit, the heart going back',
+      build: withHearts,
+      seed: () => PlaceState.success(place: belaFlor),
+      act: (viewModel) async {
+        repository.answer = (_, _) => const Failure(
+          ConflictFailure(code: ConflictCodes.favoritesLimitReached),
+        );
+        expect(await viewModel.tapFavorite(), FavoriteTap.limitReached);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        PlaceState.success(place: saved),
+        PlaceState.success(place: belaFlor),
+      ],
+    );
+
+    blocTest<PlaceViewModel, PlaceState>(
+      'a guest is invited, and comes back with the place saved (US-071)',
+      setUp: () =>
+          when(() => auth.currentSession())
+              .thenAnswer((_) async => const Success(AuthSession.guest)),
+      build: withHearts,
+      seed: () => PlaceState.success(place: belaFlor),
+      act: (viewModel) async {
+        expect(await viewModel.tapFavorite(), FavoriteTap.needsSignIn);
+        expect(repository.calls, isEmpty);
+        when(() => auth.currentSession())
+            .thenAnswer((_) async => const Success(AuthSession.signedIn));
+        expect(await viewModel.resumeFavorite(), FavoriteTap.done);
+        await pumpEventQueue();
       },
       expect: () => [PlaceState.success(place: saved)],
     );
 
     blocTest<PlaceViewModel, PlaceState>(
-      'a guest gets the heart back and is asked to sign in',
+      'a guest who closes the invitation keeps the heart empty',
       setUp: () =>
-          when(() => favorites.toggle(any()))
-              .thenAnswer((_) async => const Failure(UnauthenticatedFailure())),
-      build: build,
+          when(() => auth.currentSession())
+              .thenAnswer((_) async => const Success(AuthSession.guest)),
+      build: withHearts,
       seed: () => PlaceState.success(place: belaFlor),
       act: (viewModel) async {
-        expect(await viewModel.toggleFavorite(), FavoriteToggle.needsSignIn);
+        await viewModel.tapFavorite();
+        expect(await viewModel.resumeFavorite(), FavoriteTap.ignored);
       },
-      expect: () => [
-        PlaceState.success(place: saved),
-        PlaceState.success(place: belaFlor),
-      ],
+      expect: () => const <PlaceState>[],
+      verify: (_) => expect(repository.calls, isEmpty),
     );
 
-    blocTest<PlaceViewModel, PlaceState>(
-      'a failure puts the heart back as it was',
-      setUp: () =>
-          when(() => favorites.toggle(any()))
-              .thenAnswer((_) async => const Failure(NetworkFailure())),
-      build: build,
-      seed: () => PlaceState.success(place: saved),
-      act: (viewModel) async {
-        expect(await viewModel.toggleFavorite(), FavoriteToggle.failed);
-      },
-      expect: () => [
-        PlaceState.success(place: belaFlor),
-        PlaceState.success(place: saved),
-      ],
-    );
-
-    test('does nothing while there is no place on screen', () async {
-      final viewModel = build();
+    test('needs the place on screen', () async {
+      final viewModel = withHearts();
       addTearDown(viewModel.close);
-
-      expect(await viewModel.toggleFavorite(), FavoriteToggle.failed);
-      verifyNever(() => favorites.toggle(any()));
-    });
-
-    test('an answer that comes after the screen closed is dropped', () async {
-      final answer = Completer<Result<bool>>();
-      when(() => favorites.toggle(any())).thenAnswer((_) => answer.future);
-      final viewModel = build()..emit(PlaceState.success(place: belaFlor));
-
-      final toggling = viewModel.toggleFavorite();
-      await viewModel.close();
-      answer.complete(const Success(true));
-
-      expect(await toggling, FavoriteToggle.failed);
+      expect(await viewModel.tapFavorite(), FavoriteTap.ignored);
+      expect(repository.calls, isEmpty);
     });
   });
 

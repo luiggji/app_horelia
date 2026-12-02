@@ -30,7 +30,7 @@ class SupabaseSearchRepository implements SearchRepository {
   final LocationRepository _location;
   final IsSavedPlace _isSaved;
 
-  static bool _nothingSaved(String _) => false;
+  static bool? _nothingSaved(String _) => null;
 
   /// Suggestions start at two letters (CLI-14).
   static const int _minSuggestLength = 2;
@@ -62,7 +62,10 @@ class SupabaseSearchRepository implements SearchRepository {
           ],
           places: [
             for (final place in answer.places)
-              _mapper.summary(place, isFavorite: _isSaved(place.id)),
+              _mapper.summary(
+                place,
+                isFavorite: _isSaved(place.id) ?? place.isFavorite,
+              ),
           ],
           recent: recent,
         );
@@ -78,7 +81,10 @@ class SupabaseSearchRepository implements SearchRepository {
         return SearchResults(
           places: [
             for (final place in answer.places)
-              _mapper.summary(place, isFavorite: _isSaved(place.id)),
+              _mapper.summary(
+                place,
+                isFavorite: _isSaved(place.id) ?? place.isFavorite,
+              ),
           ],
           total: answer.total,
           cityName: answer.city.name,

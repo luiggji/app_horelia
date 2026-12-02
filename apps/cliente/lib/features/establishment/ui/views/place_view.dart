@@ -24,7 +24,7 @@ import 'package:horelia_cliente/features/establishment/ui/widgets/place_header.d
 import 'package:horelia_cliente/features/establishment/ui/widgets/reviews_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/services_tab.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/team_tab.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
+import 'package:horelia_cliente/features/favorites/ui/widgets/favorite_tap_outcome.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -192,10 +192,13 @@ class _PlaceContentState extends State<PlaceContent> {
   }
 
   Future<void> _toggleFavorite() async {
-    final outcome = await _viewModel.toggleFavorite();
-    if (outcome == FavoriteToggle.needsSignIn && mounted) {
-      unawaited(const SignInRoute().push<void>(context));
-    }
+    final outcome = await _viewModel.tapFavorite();
+    if (!mounted) return;
+    await showFavoriteTapOutcome(
+      context,
+      outcome,
+      resume: _viewModel.resumeFavorite,
+    );
   }
 
   Future<void> _openService(Place place, Service service) async {

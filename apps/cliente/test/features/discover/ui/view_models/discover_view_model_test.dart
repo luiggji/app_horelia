@@ -9,12 +9,14 @@ import 'package:horelia_cliente/features/discover/domain/repositories/search_rep
 import 'package:horelia_cliente/features/discover/ui/view_models/discover_state.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/discover_view_model.dart';
 import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_favorites.dart';
 import '../../../../helpers/flow_b_fixtures.dart';
+import '../../../../helpers/recording_analytics.dart';
 
 class _MockSearchRepository extends Mock implements SearchRepository;
 
@@ -229,6 +231,25 @@ void main() {
   });
 
   group('the heart', () {
+    late FakeFavoritesRepository repository;
+    late RecordingAnalytics analytics;
+
+    setUp(() {
+      repository = FakeFavoritesRepository();
+      analytics = RecordingAnalytics();
+      when(() => auth.currentSession())
+          .thenAnswer((_) async => const Success(AuthSession.signedIn));
+    });
+
+    tearDown(() => repository.dispose());
+
+    DiscoverViewModel withHearts() => DiscoverViewModel(
+      search,
+      repository,
+      auth,
+      hearts: FavoriteHearts(repository, auth, analytics: analytics),
+    );
+
     SearchResults marked({required bool studioFavorite}) => twoPlaces.copyWith(
       places: [
         studio.copyWith(isFavorite: studioFavorite),
@@ -237,58 +258,102 @@ void main() {
     );
 
     blocTest<DiscoverViewModel, DiscoverState>(
-      'saves a place, changing at once',
-      setUp: () =>
-          when(() => favorites.toggle('studio'))
-              .thenAnswer((_) async => const Success(true)),
-      build: build,
+      'saves a place from the list, changing at once',
+      build: withHearts,
       seed: found,
       act: (viewModel) async {
-        expect(await viewModel.toggleFavorite('studio'), FavoriteToggle.done);
+        expect(await viewModel.tapFavorite('studio'), FavoriteTap.done);
+        await pumpEventQueue();
+      },
+      expect: () => [found(results: marked(studioFavorite: true))],
+      verify: (_) => expect(analytics.described, [
+        'favorite_set {favorite: true, screen: discover}',
+      ]),
+    );
+
+    blocTest<DiscoverViewModel, DiscoverState>(
+      'tells the map apart in the event',
+      build: withHearts,
+      seed: () => found(layout: DiscoverLayout.map),
+      act: (viewModel) async {
+        await viewModel.tapFavorite('studio');
+        await pumpEventQueue();
+      },
+      expect: () => [
+        found(
+          layout: DiscoverLayout.map,
+          results: marked(studioFavorite: true),
+        ),
+      ],
+      verify: (_) => expect(analytics.described, [
+        'favorite_set {favorite: true, screen: map}',
+      ]),
+    );
+
+    blocTest<DiscoverViewModel, DiscoverState>(
+      'goes back when the place could not be saved (FR-003)',
+      build: withHearts,
+      seed: found,
+      act: (viewModel) async {
+        repository.answer = (_, _) => const Failure(ServerFailure());
+        expect(await viewModel.tapFavorite('studio'), FavoriteTap.failed);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        found(results: marked(studioFavorite: true)),
+        found(results: marked(studioFavorite: false)),
+      ],
+    );
+
+    blocTest<DiscoverViewModel, DiscoverState>(
+      'two taps end on the last one',
+      build: withHearts,
+      seed: found,
+      act: (viewModel) async {
+        await viewModel.tapFavorite('studio');
+        await pumpEventQueue();
+        await viewModel.tapFavorite('studio');
+        await pumpEventQueue();
+      },
+      expect: () => [
+        found(results: marked(studioFavorite: true)),
+        found(results: marked(studioFavorite: false)),
+      ],
+    );
+
+    blocTest<DiscoverViewModel, DiscoverState>(
+      'a guest signs in and comes back with the place saved (FR-007)',
+      setUp: () =>
+          when(() => auth.currentSession())
+              .thenAnswer((_) async => const Success(AuthSession.guest)),
+      build: withHearts,
+      seed: found,
+      act: (viewModel) async {
+        expect(await viewModel.tapFavorite('studio'), FavoriteTap.needsSignIn);
+        expect(repository.calls, isEmpty);
+        when(() => auth.currentSession())
+            .thenAnswer((_) async => const Success(AuthSession.signedIn));
+        expect(await viewModel.resumeFavorite(), FavoriteTap.done);
+        await pumpEventQueue();
       },
       expect: () => [found(results: marked(studioFavorite: true))],
     );
 
     blocTest<DiscoverViewModel, DiscoverState>(
-      'asks a guest to sign in and goes back',
-      setUp: () =>
-          when(() => favorites.toggle('studio'))
-              .thenAnswer((_) async => const Failure(UnauthenticatedFailure())),
-      build: build,
-      seed: found,
+      'needs the place on screen',
+      build: withHearts,
       act: (viewModel) async {
-        expect(
-          await viewModel.toggleFavorite('studio'),
-          FavoriteToggle.needsSignIn,
-        );
+        expect(await viewModel.tapFavorite('studio'), FavoriteTap.ignored);
       },
-      expect: () => [
-        found(results: marked(studioFavorite: true)),
-        found(results: marked(studioFavorite: false)),
-      ],
+      expect: () => const <DiscoverState>[],
     );
 
     blocTest<DiscoverViewModel, DiscoverState>(
-      'goes back when the place could not be saved',
-      setUp: () =>
-          when(() => favorites.toggle('studio'))
-              .thenAnswer((_) async => const Failure(ServerFailure())),
-      build: build,
+      'ignores a place that is not among the results',
+      build: withHearts,
       seed: found,
       act: (viewModel) async {
-        expect(await viewModel.toggleFavorite('studio'), FavoriteToggle.failed);
-      },
-      expect: () => [
-        found(results: marked(studioFavorite: true)),
-        found(results: marked(studioFavorite: false)),
-      ],
-    );
-
-    blocTest<DiscoverViewModel, DiscoverState>(
-      'needs results on screen',
-      build: build,
-      act: (viewModel) async {
-        expect(await viewModel.toggleFavorite('studio'), FavoriteToggle.failed);
+        expect(await viewModel.tapFavorite('nowhere'), FavoriteTap.ignored);
       },
       expect: () => const <DiscoverState>[],
     );

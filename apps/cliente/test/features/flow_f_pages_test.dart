@@ -128,7 +128,9 @@ void main() {
       'cli_50_favorites',
       // Also on small and large Android phones, with 1.3× text.
       devices: true,
-      page: () => favorites(FavoritesState.success(savedPlaces)),
+      page: () => favorites(
+        FavoritesState.success(places: savedPlaces, total: savedPlaces.length),
+      ),
     );
     pageGolden(
       'cli_50_favorites_empty',

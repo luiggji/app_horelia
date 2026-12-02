@@ -13,7 +13,7 @@ import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
 import 'package:horelia_cliente/features/discover/ui/widgets/discover_map.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place_summary.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/place_summary_card.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
+import 'package:horelia_cliente/features/favorites/ui/widgets/favorite_tap_outcome.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -116,10 +116,13 @@ class _DiscoverContentState extends State<DiscoverContent> {
   }
 
   Future<void> _toggleFavorite(PlaceSummary place) async {
-    final outcome = await _viewModel.toggleFavorite(place.id);
-    if (outcome == FavoriteToggle.needsSignIn && mounted) {
-      unawaited(const SignInRoute().push<void>(context));
-    }
+    final outcome = await _viewModel.tapFavorite(place.id);
+    if (!mounted) return;
+    await showFavoriteTapOutcome(
+      context,
+      outcome,
+      resume: _viewModel.resumeFavorite,
+    );
   }
 
   void _openPlace(PlaceSummary place) =>

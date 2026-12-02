@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/features/appointments/domain/repositories/appointments_repository.dart';
 import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_cliente/features/home/domain/entities/home_feed.dart';
 import 'package:horelia_cliente/features/home/domain/repositories/home_repository.dart';
 import 'package:horelia_cliente/features/home/domain/use_cases/get_home_feed.dart';
@@ -17,17 +17,19 @@ import 'package:horelia_core/horelia_core.dart';
 class HomeViewModel extends Cubit<HomeState> {
   HomeViewModel(
     HomeRepository home,
-    this._favorites,
+    FavoritesRepository favorites,
     AuthRepository auth,
     NotificationsRepository notifications,
     AppointmentsRepository appointments, {
     GetHomeFeed? feed,
+    FavoriteHearts? hearts,
   }) : _getFeed = feed ?? GetHomeFeed(home),
+       _hearts = hearts ?? FavoriteHearts(favorites, auth),
        super(const HomeState.initial()) {
     // Início differs for a guest and for an account: reload when it changes.
     _session = auth.watchSession().listen((_) => unawaited(load()));
     // A heart tapped on another screen (Favoritos, Descobrir) shows here too.
-    _favoriteChanges = _favorites.changes().listen((change) {
+    _favoriteChanges = favorites.changes().listen((change) {
       final feed = _feed;
       if (feed == null) return;
       emit(
@@ -47,7 +49,8 @@ class HomeViewModel extends Cubit<HomeState> {
     );
   }
 
-  final FavoritesRepository _favorites;
+  /// The hearts of "Perto de você", and the place a guest wanted to save.
+  final FavoriteHearts _hearts;
 
   /// The feed, with the real appointments when the agenda is real (spec
   /// 005).
@@ -87,29 +90,24 @@ class HomeViewModel extends Cubit<HomeState> {
     if (result case Success(:final value)) emit(_showing(value));
   }
 
-  /// Saves or removes a place. The heart changes at once and goes back if
-  /// the place could not be saved.
-  Future<FavoriteToggle> toggleFavorite(String placeId) async {
-    final before = _feed;
-    if (before == null) return FavoriteToggle.failed;
-    final wasFavorite = before.nearby
-        .firstWhere((place) => place.id == placeId)
-        .isFavorite;
-    emit(_showing(_marked(before, placeId, favorite: !wasFavorite)));
-    final result = await _favorites.toggle(placeId);
-    if (isClosed) return FavoriteToggle.failed;
-    final current = _feed ?? before;
-    switch (result) {
-      case Success(:final value):
-        emit(_showing(_marked(current, placeId, favorite: value)));
-        return FavoriteToggle.done;
-      case Failure(:final failure):
-        emit(_showing(_marked(current, placeId, favorite: wasFavorite)));
-        return failure is UnauthenticatedFailure
-            ? FavoriteToggle.needsSignIn
-            : FavoriteToggle.failed;
-    }
+  /// The heart of a place was tapped. It changes at once, here and on every
+  /// screen, and goes back if the place could not be saved (FR-002, FR-003).
+  /// A guest is invited to sign in, and the place is saved when she comes
+  /// back ([resumeFavorite]).
+  Future<FavoriteTap> tapFavorite(String placeId) async {
+    final shown = _feed?.nearby.where((place) => place.id == placeId);
+    if (shown == null || shown.isEmpty) return FavoriteTap.ignored;
+    return await _hearts.tap(
+      placeId,
+      isFavorite: shown.first.isFavorite,
+      screen: FavoriteScreen.home,
+    );
   }
+
+  /// Back from the entry flow opened by a heart: saves the place when she
+  /// signed in, forgets it when she closed the invitation (FR-007).
+  Future<FavoriteTap> resumeFavorite() =>
+      _hearts.resume(screen: FavoriteScreen.home);
 
   HomeFeed? get _feed => switch (state) {
     HomeSuccess(:final feed) || HomeEmpty(:final feed) => feed,

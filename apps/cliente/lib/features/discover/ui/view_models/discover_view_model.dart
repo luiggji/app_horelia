@@ -7,8 +7,8 @@ import 'package:horelia_cliente/features/discover/domain/entities/search_results
 import 'package:horelia_cliente/features/discover/domain/repositories/search_repository.dart';
 import 'package:horelia_cliente/features/discover/ui/view_models/discover_state.dart';
 import 'package:horelia_cliente/features/favorites/domain/entities/favorite_change.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
 import 'package:horelia_cliente/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// Descobrir (CLI-12 to CLI-16): the search, its filters, and the list or
@@ -16,23 +16,27 @@ import 'package:horelia_core/horelia_core.dart';
 class DiscoverViewModel extends Cubit<DiscoverState> {
   DiscoverViewModel(
     this._search,
-    this._favorites,
+    FavoritesRepository favorites,
     AuthRepository auth, {
     DiscoverOptions options = const DiscoverOptions(),
-  }) : super(DiscoverState.initial(options: options)) {
+    FavoriteHearts? hearts,
+  }) : _hearts = hearts ?? FavoriteHearts(favorites, auth),
+       super(DiscoverState.initial(options: options)) {
     // The hearts depend on who is using the app: search again when it
     // changes, once there is something on screen.
     _session = auth.watchSession().listen((_) {
       if (state is! DiscoverInitial) unawaited(retry());
     });
     // A heart tapped on another screen (Favoritos, Início) shows here too.
-    _favoriteChanges = _favorites.changes().listen(
+    _favoriteChanges = favorites.changes().listen(
       (change) => _mark(change.placeId, favorite: change.isFavorite),
     );
   }
 
   final SearchRepository _search;
-  final FavoritesRepository _favorites;
+
+  /// The hearts of the results, and the place a guest wanted to save.
+  final FavoriteHearts _hearts;
   late final StreamSubscription<AuthSession> _session;
   late final StreamSubscription<FavoriteChange> _favoriteChanges;
 
@@ -167,28 +171,29 @@ class DiscoverViewModel extends Cubit<DiscoverState> {
     }
   }
 
-  /// Saves or removes a place. The heart changes at once and goes back if
-  /// the place could not be saved.
-  Future<FavoriteToggle> toggleFavorite(String placeId) async {
-    final before = state;
-    if (before is! DiscoverSuccess) return FavoriteToggle.failed;
-    final wasFavorite = before.results.places
-        .firstWhere((place) => place.id == placeId)
-        .isFavorite;
-    _mark(placeId, favorite: !wasFavorite);
-    final result = await _favorites.toggle(placeId);
-    if (isClosed) return FavoriteToggle.failed;
-    switch (result) {
-      case Success(:final value):
-        _mark(placeId, favorite: value);
-        return FavoriteToggle.done;
-      case Failure(:final failure):
-        _mark(placeId, favorite: wasFavorite);
-        return failure is UnauthenticatedFailure
-            ? FavoriteToggle.needsSignIn
-            : FavoriteToggle.failed;
-    }
+  /// The heart of a place was tapped, on the list or on the map. It changes
+  /// at once, here and on every screen, and goes back if the place could
+  /// not be saved (FR-002, FR-003). A guest is invited to sign in, and the
+  /// place is saved when she comes back ([resumeFavorite]).
+  Future<FavoriteTap> tapFavorite(String placeId) async {
+    final current = state;
+    if (current is! DiscoverSuccess) return FavoriteTap.ignored;
+    final shown = current.results.places.where((place) => place.id == placeId);
+    if (shown.isEmpty) return FavoriteTap.ignored;
+    return await _hearts.tap(
+      placeId,
+      isFavorite: shown.first.isFavorite,
+      screen: _screen,
+    );
   }
+
+  /// Back from the entry flow opened by a heart: saves the place when she
+  /// signed in, forgets it when she closed the invitation (FR-007).
+  Future<FavoriteTap> resumeFavorite() => _hearts.resume(screen: _screen);
+
+  FavoriteScreen get _screen => state.layout == DiscoverLayout.map
+      ? FavoriteScreen.map
+      : FavoriteScreen.discover;
 
   void _mark(String placeId, {required bool favorite}) {
     if (state case final DiscoverSuccess current) {

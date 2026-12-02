@@ -16,7 +16,7 @@ import 'package:horelia_cliente/features/establishment/ui/view_models/services_v
 import 'package:horelia_cliente/features/establishment/ui/view_models/team_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/team_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/place_view.dart';
-import 'package:horelia_cliente/features/favorites/domain/favorite_toggle.dart';
+import 'package:horelia_cliente/features/favorites/ui/view_models/favorite_hearts.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -60,8 +60,10 @@ void main() {
     reviews = _MockReviewsViewModel();
     when(() => viewModel.state).thenReturn(PlaceState.success(place: belaFlor));
     when(() => viewModel.load()).thenAnswer((_) async {});
-    when(() => viewModel.toggleFavorite())
-        .thenAnswer((_) async => FavoriteToggle.done);
+    when(() => viewModel.tapFavorite())
+        .thenAnswer((_) async => FavoriteTap.done);
+    when(() => viewModel.resumeFavorite())
+        .thenAnswer((_) async => FavoriteTap.done);
     when(() => viewModel.toggleService(any())).thenReturn(ServiceToggle.added);
     when(() => services.state)
         .thenReturn(const ServicesState.success(services: studioServices));
@@ -294,18 +296,41 @@ void main() {
 
   group('the top', () {
     testWidgets('the heart saves; a guest goes to sign in', (tester) async {
-      await pump(tester);
+      final router = await pump(tester);
 
       await tester.tap(find.bySemanticsLabel('Favoritar Studio Bela Flor'));
       await tester.pump();
-      verify(() => viewModel.toggleFavorite()).called(1);
+      verify(() => viewModel.tapFavorite()).called(1);
       expect(routeShown('sign-in'), findsNothing);
 
-      when(() => viewModel.toggleFavorite())
-          .thenAnswer((_) async => FavoriteToggle.needsSignIn);
+      when(() => viewModel.tapFavorite())
+          .thenAnswer((_) async => FavoriteTap.needsSignIn);
       await tester.tap(find.bySemanticsLabel('Favoritar Studio Bela Flor'));
       await tester.pumpAndSettle();
       expect(routeShown('sign-in'), findsOneWidget);
+
+      // Back on the place, with nothing of the entry flow left (rule 16).
+      router.pop();
+      await tester.pumpAndSettle();
+      verify(() => viewModel.resumeFavorite()).called(1);
+      expect(routeShown('sign-in'), findsNothing);
+    });
+
+    testWidgets('a heart that could not be saved says so (FR-003)', (
+      tester,
+    ) async {
+      when(() => viewModel.tapFavorite())
+          .thenAnswer((_) async => FavoriteTap.limitReached);
+      await pump(tester);
+
+      await tester.tap(find.bySemanticsLabel('Favoritar Studio Bela Flor'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Você chegou ao limite de 500 favoritos.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a saved place offers to take it out', (tester) async {
@@ -352,7 +377,7 @@ void main() {
       expect(find.textContaining('ainda não abre'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Favoritar Studio Bela Flor'));
       await tester.pump();
-      verify(() => viewModel.toggleFavorite()).called(1);
+      verify(() => viewModel.tapFavorite()).called(1);
     });
 
     testWidgets('another tab starts from its top, under the bar', (
