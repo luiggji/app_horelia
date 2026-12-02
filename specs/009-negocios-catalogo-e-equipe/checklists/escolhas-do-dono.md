@@ -7,6 +7,9 @@ decidiu. A spec está escrita com a recomendação de cada uma, marcada no texto
 confirmar com o dono: escolha N)". Responder "como recomendado" aprova as oito; trocar uma
 depois do plano custa refazer a parte que ela toca.
 
+**Respondidas em 02/12/2026**: o dono aprovou as oito como recomendado (1A, 2A, 3B, 4A, 5A,
+6B, 7A e 8A).
+
 ---
 
 ## Escolha 1. Quem muda serviços, preços, equipe, horários e regras
@@ -24,6 +27,8 @@ precisa pedir à dona.
 
 **Recomendação: A.** É o que já está aprovado e no banco, e preço e equipe mexem no dinheiro
 e no plano da dona; se no beta as donas pedirem, a C entra depois sem refazer nada.
+
+Respondido em 02/12/2026: A.
 
 ---
 
@@ -44,6 +49,8 @@ e em "Sem preferência" vê "a partir de R$ 90,00".
 spec 005; a saída de dois serviços resolve o beta, e a B pode entrar depois sem quebrar o
 que existe.
 
+Respondido em 02/12/2026: A.
+
 ---
 
 ## Escolha 3. Diminuir o horário do salão quando há jornadas além dele
@@ -60,6 +67,8 @@ salão.
 
 **Recomendação: B.** É uma ação que a dona entende ("o salão fecha às 14h") e a lista antes
 de confirmar evita surpresa; a A transforma uma mudança simples em cinco telas.
+
+Respondido em 02/12/2026: B.
 
 ---
 
@@ -78,6 +87,8 @@ clientes só veem quando ela toca em "Publicar".
 **Recomendação: A.** É como o banco já funciona e como a dona espera ("mudei o preço");
 a B dobra o trabalho e cria dúvida sobre qual preço vale para quem agenda no meio.
 
+Respondido em 02/12/2026: A.
+
 ---
 
 ## Escolha 5. Identidade e fotos passam pela Horélia antes de aparecer?
@@ -94,6 +105,8 @@ Júlia. Com "na hora", as clientes já veem as fotos novas. Com "análise antes"
 
 **Recomendação: A.** Mantém a regra aprovada da spec 004 e não cria fila para o admin no
 beta, que tem poucos salões convidados; se aparecer abuso, a C é a próxima.
+
+Respondido em 02/12/2026: A.
 
 ---
 
@@ -113,6 +126,8 @@ do portfólio continuam guardadas, e a dona não tem como apagar.
 queira guardar para reativar; o prazo da C pede regra jurídica que ainda não temos (validar
 com o advogado).
 
+Respondido em 02/12/2026: B.
+
 ---
 
 ## Escolha 7. Salão suspenso pela Horélia pode editar?
@@ -129,6 +144,8 @@ ela vê tudo travado e precisa mandar a foto nova para o admin.
 
 **Recomendação: A.** A suspensão costuma ser para corrigir algo, e deixar a dona corrigir
 encurta a volta; nada fica público enquanto isso.
+
+Respondido em 02/12/2026: A.
 
 ---
 
@@ -147,3 +164,6 @@ novembro, e a Paula volta ativa.
 
 **Recomendação: A.** Protege o trabalho da dona sem tirar do admin a ferramenta para uma
 recarga combinada; a C parece segura, mas deixa o salão com metade de cada versão.
+
+
+Respondido em 02/12/2026: A.
