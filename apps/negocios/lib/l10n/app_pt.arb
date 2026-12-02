@@ -811,5 +811,335 @@
         "type": "String"
       }
     }
-  }
+  },
+  "navAgenda": "Agenda",
+  "@navAgenda": {
+    "description": "Item do menu do topo: a agenda do salão."
+  },
+  "navReviews": "Avaliações",
+  "@navReviews": {
+    "description": "Item do menu do topo: NGW-05."
+  },
+  "navReviewsUnanswered": "Avaliações, {count, plural, =1{1 sem resposta} other{{count} sem resposta}}",
+  "@navReviewsUnanswered": {
+    "description": "Leitor de tela do item \"Avaliações\" com o número das sem resposta.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navMenu": "Menu do salão",
+  "@navMenu": {
+    "description": "Leitor de tela da barra com Agenda e Avaliações."
+  },
+  "reviewsTitle": "Avaliações",
+  "reviewsFilterLabel": "Filtrar avaliações",
+  "reviewsFilterAll": "Todas",
+  "reviewsFilterUnanswered": "Sem resposta",
+  "reviewsFilterCount": "{label} {count}",
+  "@reviewsFilterCount": {
+    "description": "Rótulo do filtro com o número: \"Todas 128\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsFilterCountPhone": "{label} · {count}",
+  "@reviewsFilterCountPhone": {
+    "description": "Rótulo do filtro no celular: \"Todas · 128\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsUnansweredTag": "Sem resposta",
+  "reviewsReply": "Responder",
+  "reviewsEditReply": "Editar resposta",
+  "reviewsDeleteReply": "Apagar resposta",
+  "reviewsRequestAnalysis": "Pedir análise",
+  "reviewsActionFor": "{action}: avaliação de {author}",
+  "@reviewsActionFor": {
+    "description": "Leitor de tela de um botão do cartão.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsReplyFrom": "Resposta do {salon}",
+  "@reviewsReplyFrom": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsReplyFromSalon": "Resposta do salão",
+  "reviewsReplyEdited": "editada",
+  "reviewsReplyNotPublicDeleted": "A cliente excluiu a conta: esta resposta não aparece mais no app.",
+  "reviewsReplyNotPublic": "Esta resposta não aparece no app.",
+  "reviewsMeta": "{date} · {services}",
+  "@reviewsMeta": {
+    "description": "Data e serviços da avaliação: \"26 de nov. · Coloração\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "services": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsMetaStars": "{date} · {services} · {stars}",
+  "@reviewsMetaStars": {
+    "description": "Linha do resumo nas folhas: \"26 de nov. · Coloração · 3 estrelas\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "services": {
+        "type": "String"
+      },
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsStars": "{rating, plural, =1{1 estrela} other{{rating} estrelas}}",
+  "@reviewsStars": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsStarsLabel": "{rating} de 5 estrelas",
+  "@reviewsStarsLabel": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsDate": "{day} de {month}.",
+  "@reviewsDate": {
+    "description": "\"26 de nov.\".",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsHighlight": "{highlight, select, service{Atendimento} punctuality{Pontualidade} result{Resultado} ambience{Ambiente} fairPrice{Preço justo} other{}}",
+  "@reviewsHighlight": {
+    "placeholders": {
+      "highlight": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsSummaryTitle": "Nota do salão",
+  "reviewsCount": "{count, plural, =0{Nenhuma avaliação} =1{1 avaliação} other{{count} avaliações}}",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsThreshold": "As clientes veem a nota a partir de {threshold} avaliações.",
+  "@reviewsThreshold": {
+    "placeholders": {
+      "threshold": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsAverageSemantic": "Nota do salão {average} de 5, com {count}",
+  "@reviewsAverageSemantic": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsHowTitle": "Como funciona",
+  "reviewsHowAppears": "A avaliação aparece na hora, com o primeiro nome e a inicial do sobrenome da cliente.",
+  "reviewsHowReply": "O salão responde uma vez por avaliação e não muda nem apaga o que a cliente escreveu.",
+  "reviewsHowAnalysis": "Avaliação com ofensa, dado pessoal, propaganda ou foto imprópria: peça análise. A equipe da Horélia decide se ela sai do ar.",
+  "reviewsProfessionalNotice": "Só a dona e a gerência respondem às avaliações.",
+  "reviewsReportOpenTag": "Análise pedida",
+  "reviewsReportOpenNotice": "Pedido de análise: {reason}. A avaliação segue no ar até a decisão.",
+  "@reviewsReportOpenNotice": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsReportOpenNoticeDated": "Pedido de {date}: {reason}. A avaliação segue no ar até a decisão.",
+  "@reviewsReportOpenNoticeDated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsReportDismissedTag": "Análise: mantida",
+  "reviewsReportDismissedNotice": "A Horélia analisou e manteve: a avaliação não fere as regras. Responder costuma ajudar.",
+  "reviewsReportDismissedNoticeDated": "A Horélia analisou em {date} e manteve: a avaliação não fere as regras. Responder costuma ajudar.",
+  "@reviewsReportDismissedNoticeDated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsTakenDownTag": "Tirada do ar",
+  "reviewsTakenDownLead": "Tirada do ar:",
+  "reviewsTakenDownLeadDated": "Tirada do ar em {date}:",
+  "@reviewsTakenDownLeadDated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsTakenDownMessage": "{reason}. Não aparece no app nem conta na nota.",
+  "@reviewsTakenDownMessage": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsTakenDownMessagePlain": "Não aparece no app nem conta na nota.",
+  "reviewsPhotoTakenDownLead": "Uma foto foi tirada do ar:",
+  "reviewsPhotoTakenDownLeadPlain": "Uma foto foi tirada do ar.",
+  "reviewsPhotoTakenDownMessage": "{reason}. O resto da avaliação segue no ar.",
+  "@reviewsPhotoTakenDownMessage": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsPhotoTakenDownMessagePlain": "O resto da avaliação segue no ar.",
+  "reviewsPhotoLabel": "Foto {index} da avaliação de {author}",
+  "@reviewsPhotoLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsPhotoTakenDownLabel": "Foto tirada do ar",
+  "reviewsReason": "{reason, select, offensive{Ofensa ou xingamento} personalData{Dado pessoal (telefone, endereço, nome completo)} advertising{Propaganda ou link} inappropriatePhoto{Foto imprópria} wrongPlace{Não é deste salão} other{Outro motivo}}",
+  "@reviewsReason": {
+    "description": "Os seis motivos do diálogo \"Pedir análise\".",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsReasonShort": "{reason, select, offensive{ofensa} personalData{dado pessoal} advertising{propaganda} inappropriatePhoto{foto imprópria} wrongPlace{não é deste salão} other{outro motivo}}",
+  "@reviewsReasonShort": {
+    "description": "O motivo no aviso do cartão.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsReplyPanelTitle": "Responder avaliação",
+  "reviewsEditPanelTitle": "Editar resposta",
+  "reviewsReplySheetTitle": "Responder",
+  "reviewsReplyField": "Sua resposta",
+  "reviewsReplyHelper": "Aparece no app embaixo da avaliação, com o nome do salão.",
+  "reviewsReplyNotice": "A {name} recebe um aviso no app. Você pode editar ou apagar depois; a avaliação dela nunca muda.",
+  "@reviewsReplyNotice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsEditNotice": "A edição aparece no app sem um aviso novo para a cliente. A avaliação dela nunca muda.",
+  "reviewsPublishReply": "Publicar resposta",
+  "reviewsPublishing": "Publicando…",
+  "reviewsCancel": "Cancelar",
+  "reviewsClose": "Fechar",
+  "reviewsReplyFailedLead": "Não deu para publicar.",
+  "reviewsReplyFailedMessage": "O texto continua aqui. Tente de novo.",
+  "reviewsNotPublished": "Esta avaliação saiu do ar e não aceita mais resposta nem pedido.",
+  "reviewsReplyPublished": "Resposta publicada. A {name} já vê no app.",
+  "@reviewsReplyPublished": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsReplyUpdated": "Resposta atualizada.",
+  "reviewsReplySavedNotPublic": "Resposta salva. Ela não aparece no app: a conta da cliente foi excluída.",
+  "reviewsReplyRemoved": "Resposta apagada.",
+  "reviewsDeleteTitle": "Apagar a resposta?",
+  "reviewsDeleteMessage": "A resposta sai do app da cliente. A avaliação continua no ar, e você pode responder de novo depois.",
+  "reviewsDeleteConfirm": "Apagar resposta",
+  "reviewsDeleteKeep": "Manter resposta",
+  "reviewsDeleting": "Apagando…",
+  "reviewsDeleteFailed": "Não deu para apagar. Tente de novo.",
+  "reviewsReportTitle": "Pedir análise",
+  "reviewsReportReasonLabel": "Motivo",
+  "reviewsReportNotice": "A avaliação continua no ar até a Horélia decidir. A cliente não fica sabendo do pedido.",
+  "reviewsReportNoteLabel": "Conte o motivo",
+  "reviewsReportNoteMissing": "Obrigatório quando o motivo é “Outro”.",
+  "reviewsReportNoteTooShort": "Escreva pelo menos {min} caracteres.",
+  "@reviewsReportNoteTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsReportSend": "Enviar pedido",
+  "reviewsReportSending": "Enviando…",
+  "reviewsReportSent": "Pedido enviado. A avaliação segue no ar até a Horélia decidir.",
+  "reviewsReportAlreadyDecided": "A Horélia já analisou esta avaliação e a manteve. Não dá para pedir de novo.",
+  "reviewsReportFailed": "Não deu para enviar o pedido. Tente de novo.",
+  "reviewsEmptyTitle": "Ainda sem avaliações",
+  "reviewsEmptyMessage": "Elas aparecem aqui depois dos atendimentos concluídos.",
+  "reviewsAllAnsweredTitle": "Tudo respondido",
+  "reviewsAllAnsweredMessage": "Nenhuma avaliação esperando a sua resposta.",
+  "reviewsSeeAll": "Ver todas",
+  "reviewsOfflineMessage": "As avaliações aparecem assim que a internet voltar.",
+  "reviewsLoading": "Carregando as avaliações",
+  "reviewsLoadingMore": "Carregando mais avaliações",
+  "reviewsMoreFailed": "Não deu para carregar mais avaliações.",
+  "reviewsChooseSalon": "Escolher outro salão"
 }

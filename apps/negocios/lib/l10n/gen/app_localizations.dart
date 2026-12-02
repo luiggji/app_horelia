@@ -1586,6 +1586,606 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{start} às {end}, limpeza depois de um horário.'**
   String blockConflictBuffer(String start, String end);
+
+  /// Item do menu do topo: a agenda do salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda'**
+  String get navAgenda;
+
+  /// Item do menu do topo: NGW-05.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliações'**
+  String get navReviews;
+
+  /// Leitor de tela do item "Avaliações" com o número das sem resposta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliações, {count, plural, =1{1 sem resposta} other{{count} sem resposta}}'**
+  String navReviewsUnanswered(int count);
+
+  /// Leitor de tela da barra com Agenda e Avaliações.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menu do salão'**
+  String get navMenu;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliações'**
+  String get reviewsTitle;
+
+  /// No description provided for @reviewsFilterLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar avaliações'**
+  String get reviewsFilterLabel;
+
+  /// No description provided for @reviewsFilterAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas'**
+  String get reviewsFilterAll;
+
+  /// No description provided for @reviewsFilterUnanswered.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem resposta'**
+  String get reviewsFilterUnanswered;
+
+  /// Rótulo do filtro com o número: "Todas 128".
+  ///
+  /// In pt, this message translates to:
+  /// **'{label} {count}'**
+  String reviewsFilterCount(String label, int count);
+
+  /// Rótulo do filtro no celular: "Todas · 128".
+  ///
+  /// In pt, this message translates to:
+  /// **'{label} · {count}'**
+  String reviewsFilterCountPhone(String label, int count);
+
+  /// No description provided for @reviewsUnansweredTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem resposta'**
+  String get reviewsUnansweredTag;
+
+  /// No description provided for @reviewsReply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Responder'**
+  String get reviewsReply;
+
+  /// No description provided for @reviewsEditReply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar resposta'**
+  String get reviewsEditReply;
+
+  /// No description provided for @reviewsDeleteReply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar resposta'**
+  String get reviewsDeleteReply;
+
+  /// No description provided for @reviewsRequestAnalysis.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir análise'**
+  String get reviewsRequestAnalysis;
+
+  /// Leitor de tela de um botão do cartão.
+  ///
+  /// In pt, this message translates to:
+  /// **'{action}: avaliação de {author}'**
+  String reviewsActionFor(String action, String author);
+
+  /// No description provided for @reviewsReplyFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta do {salon}'**
+  String reviewsReplyFrom(String salon);
+
+  /// No description provided for @reviewsReplyFromSalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta do salão'**
+  String get reviewsReplyFromSalon;
+
+  /// No description provided for @reviewsReplyEdited.
+  ///
+  /// In pt, this message translates to:
+  /// **'editada'**
+  String get reviewsReplyEdited;
+
+  /// No description provided for @reviewsReplyNotPublicDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente excluiu a conta: esta resposta não aparece mais no app.'**
+  String get reviewsReplyNotPublicDeleted;
+
+  /// No description provided for @reviewsReplyNotPublic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta resposta não aparece no app.'**
+  String get reviewsReplyNotPublic;
+
+  /// Data e serviços da avaliação: "26 de nov. · Coloração".
+  ///
+  /// In pt, this message translates to:
+  /// **'{date} · {services}'**
+  String reviewsMeta(String date, String services);
+
+  /// Linha do resumo nas folhas: "26 de nov. · Coloração · 3 estrelas".
+  ///
+  /// In pt, this message translates to:
+  /// **'{date} · {services} · {stars}'**
+  String reviewsMetaStars(String date, String services, String stars);
+
+  /// No description provided for @reviewsStars.
+  ///
+  /// In pt, this message translates to:
+  /// **'{rating, plural, =1{1 estrela} other{{rating} estrelas}}'**
+  String reviewsStars(int rating);
+
+  /// No description provided for @reviewsStarsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'{rating} de 5 estrelas'**
+  String reviewsStarsLabel(int rating);
+
+  /// "26 de nov.".
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} de {month}.'**
+  String reviewsDate(int day, String month);
+
+  /// No description provided for @reviewsHighlight.
+  ///
+  /// In pt, this message translates to:
+  /// **'{highlight, select, service{Atendimento} punctuality{Pontualidade} result{Resultado} ambience{Ambiente} fairPrice{Preço justo} other{}}'**
+  String reviewsHighlight(String highlight);
+
+  /// No description provided for @reviewsSummaryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nota do salão'**
+  String get reviewsSummaryTitle;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhuma avaliação} =1{1 avaliação} other{{count} avaliações}}'**
+  String reviewsCount(int count);
+
+  /// No description provided for @reviewsThreshold.
+  ///
+  /// In pt, this message translates to:
+  /// **'As clientes veem a nota a partir de {threshold} avaliações.'**
+  String reviewsThreshold(int threshold);
+
+  /// No description provided for @reviewsAverageSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nota do salão {average} de 5, com {count}'**
+  String reviewsAverageSemantic(String average, String count);
+
+  /// No description provided for @reviewsHowTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como funciona'**
+  String get reviewsHowTitle;
+
+  /// No description provided for @reviewsHowAppears.
+  ///
+  /// In pt, this message translates to:
+  /// **'A avaliação aparece na hora, com o primeiro nome e a inicial do sobrenome da cliente.'**
+  String get reviewsHowAppears;
+
+  /// No description provided for @reviewsHowReply.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão responde uma vez por avaliação e não muda nem apaga o que a cliente escreveu.'**
+  String get reviewsHowReply;
+
+  /// No description provided for @reviewsHowAnalysis.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliação com ofensa, dado pessoal, propaganda ou foto imprópria: peça análise. A equipe da Horélia decide se ela sai do ar.'**
+  String get reviewsHowAnalysis;
+
+  /// No description provided for @reviewsProfessionalNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona e a gerência respondem às avaliações.'**
+  String get reviewsProfessionalNotice;
+
+  /// No description provided for @reviewsReportOpenTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise pedida'**
+  String get reviewsReportOpenTag;
+
+  /// No description provided for @reviewsReportOpenNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido de análise: {reason}. A avaliação segue no ar até a decisão.'**
+  String reviewsReportOpenNotice(String reason);
+
+  /// No description provided for @reviewsReportOpenNoticeDated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido de {date}: {reason}. A avaliação segue no ar até a decisão.'**
+  String reviewsReportOpenNoticeDated(String date, String reason);
+
+  /// No description provided for @reviewsReportDismissedTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise: mantida'**
+  String get reviewsReportDismissedTag;
+
+  /// No description provided for @reviewsReportDismissedNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia analisou e manteve: a avaliação não fere as regras. Responder costuma ajudar.'**
+  String get reviewsReportDismissedNotice;
+
+  /// No description provided for @reviewsReportDismissedNoticeDated.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia analisou em {date} e manteve: a avaliação não fere as regras. Responder costuma ajudar.'**
+  String reviewsReportDismissedNoticeDated(String date);
+
+  /// No description provided for @reviewsTakenDownTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirada do ar'**
+  String get reviewsTakenDownTag;
+
+  /// No description provided for @reviewsTakenDownLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirada do ar:'**
+  String get reviewsTakenDownLead;
+
+  /// No description provided for @reviewsTakenDownLeadDated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirada do ar em {date}:'**
+  String reviewsTakenDownLeadDated(String date);
+
+  /// No description provided for @reviewsTakenDownMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{reason}. Não aparece no app nem conta na nota.'**
+  String reviewsTakenDownMessage(String reason);
+
+  /// No description provided for @reviewsTakenDownMessagePlain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não aparece no app nem conta na nota.'**
+  String get reviewsTakenDownMessagePlain;
+
+  /// No description provided for @reviewsPhotoTakenDownLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma foto foi tirada do ar:'**
+  String get reviewsPhotoTakenDownLead;
+
+  /// No description provided for @reviewsPhotoTakenDownLeadPlain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma foto foi tirada do ar.'**
+  String get reviewsPhotoTakenDownLeadPlain;
+
+  /// No description provided for @reviewsPhotoTakenDownMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{reason}. O resto da avaliação segue no ar.'**
+  String reviewsPhotoTakenDownMessage(String reason);
+
+  /// No description provided for @reviewsPhotoTakenDownMessagePlain.
+  ///
+  /// In pt, this message translates to:
+  /// **'O resto da avaliação segue no ar.'**
+  String get reviewsPhotoTakenDownMessagePlain;
+
+  /// No description provided for @reviewsPhotoLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {index} da avaliação de {author}'**
+  String reviewsPhotoLabel(int index, String author);
+
+  /// No description provided for @reviewsPhotoTakenDownLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto tirada do ar'**
+  String get reviewsPhotoTakenDownLabel;
+
+  /// Os seis motivos do diálogo "Pedir análise".
+  ///
+  /// In pt, this message translates to:
+  /// **'{reason, select, offensive{Ofensa ou xingamento} personalData{Dado pessoal (telefone, endereço, nome completo)} advertising{Propaganda ou link} inappropriatePhoto{Foto imprópria} wrongPlace{Não é deste salão} other{Outro motivo}}'**
+  String reviewsReason(String reason);
+
+  /// O motivo no aviso do cartão.
+  ///
+  /// In pt, this message translates to:
+  /// **'{reason, select, offensive{ofensa} personalData{dado pessoal} advertising{propaganda} inappropriatePhoto{foto imprópria} wrongPlace{não é deste salão} other{outro motivo}}'**
+  String reviewsReasonShort(String reason);
+
+  /// No description provided for @reviewsReplyPanelTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Responder avaliação'**
+  String get reviewsReplyPanelTitle;
+
+  /// No description provided for @reviewsEditPanelTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar resposta'**
+  String get reviewsEditPanelTitle;
+
+  /// No description provided for @reviewsReplySheetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Responder'**
+  String get reviewsReplySheetTitle;
+
+  /// No description provided for @reviewsReplyField.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua resposta'**
+  String get reviewsReplyField;
+
+  /// No description provided for @reviewsReplyHelper.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece no app embaixo da avaliação, com o nome do salão.'**
+  String get reviewsReplyHelper;
+
+  /// No description provided for @reviewsReplyNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'A {name} recebe um aviso no app. Você pode editar ou apagar depois; a avaliação dela nunca muda.'**
+  String reviewsReplyNotice(String name);
+
+  /// No description provided for @reviewsEditNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'A edição aparece no app sem um aviso novo para a cliente. A avaliação dela nunca muda.'**
+  String get reviewsEditNotice;
+
+  /// No description provided for @reviewsPublishReply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar resposta'**
+  String get reviewsPublishReply;
+
+  /// No description provided for @reviewsPublishing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicando…'**
+  String get reviewsPublishing;
+
+  /// No description provided for @reviewsCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get reviewsCancel;
+
+  /// No description provided for @reviewsClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get reviewsClose;
+
+  /// No description provided for @reviewsReplyFailedLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para publicar.'**
+  String get reviewsReplyFailedLead;
+
+  /// No description provided for @reviewsReplyFailedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O texto continua aqui. Tente de novo.'**
+  String get reviewsReplyFailedMessage;
+
+  /// No description provided for @reviewsNotPublished.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta avaliação saiu do ar e não aceita mais resposta nem pedido.'**
+  String get reviewsNotPublished;
+
+  /// No description provided for @reviewsReplyPublished.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta publicada. A {name} já vê no app.'**
+  String reviewsReplyPublished(String name);
+
+  /// No description provided for @reviewsReplyUpdated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta atualizada.'**
+  String get reviewsReplyUpdated;
+
+  /// No description provided for @reviewsReplySavedNotPublic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta salva. Ela não aparece no app: a conta da cliente foi excluída.'**
+  String get reviewsReplySavedNotPublic;
+
+  /// No description provided for @reviewsReplyRemoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta apagada.'**
+  String get reviewsReplyRemoved;
+
+  /// No description provided for @reviewsDeleteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar a resposta?'**
+  String get reviewsDeleteTitle;
+
+  /// No description provided for @reviewsDeleteMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A resposta sai do app da cliente. A avaliação continua no ar, e você pode responder de novo depois.'**
+  String get reviewsDeleteMessage;
+
+  /// No description provided for @reviewsDeleteConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar resposta'**
+  String get reviewsDeleteConfirm;
+
+  /// No description provided for @reviewsDeleteKeep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter resposta'**
+  String get reviewsDeleteKeep;
+
+  /// No description provided for @reviewsDeleting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagando…'**
+  String get reviewsDeleting;
+
+  /// No description provided for @reviewsDeleteFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para apagar. Tente de novo.'**
+  String get reviewsDeleteFailed;
+
+  /// No description provided for @reviewsReportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir análise'**
+  String get reviewsReportTitle;
+
+  /// No description provided for @reviewsReportReasonLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo'**
+  String get reviewsReportReasonLabel;
+
+  /// No description provided for @reviewsReportNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'A avaliação continua no ar até a Horélia decidir. A cliente não fica sabendo do pedido.'**
+  String get reviewsReportNotice;
+
+  /// No description provided for @reviewsReportNoteLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conte o motivo'**
+  String get reviewsReportNoteLabel;
+
+  /// No description provided for @reviewsReportNoteMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigatório quando o motivo é “Outro”.'**
+  String get reviewsReportNoteMissing;
+
+  /// No description provided for @reviewsReportNoteTooShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva pelo menos {min} caracteres.'**
+  String reviewsReportNoteTooShort(int min);
+
+  /// No description provided for @reviewsReportSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar pedido'**
+  String get reviewsReportSend;
+
+  /// No description provided for @reviewsReportSending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviando…'**
+  String get reviewsReportSending;
+
+  /// No description provided for @reviewsReportSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido enviado. A avaliação segue no ar até a Horélia decidir.'**
+  String get reviewsReportSent;
+
+  /// No description provided for @reviewsReportAlreadyDecided.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia já analisou esta avaliação e a manteve. Não dá para pedir de novo.'**
+  String get reviewsReportAlreadyDecided;
+
+  /// No description provided for @reviewsReportFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para enviar o pedido. Tente de novo.'**
+  String get reviewsReportFailed;
+
+  /// No description provided for @reviewsEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda sem avaliações'**
+  String get reviewsEmptyTitle;
+
+  /// No description provided for @reviewsEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Elas aparecem aqui depois dos atendimentos concluídos.'**
+  String get reviewsEmptyMessage;
+
+  /// No description provided for @reviewsAllAnsweredTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo respondido'**
+  String get reviewsAllAnsweredTitle;
+
+  /// No description provided for @reviewsAllAnsweredMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma avaliação esperando a sua resposta.'**
+  String get reviewsAllAnsweredMessage;
+
+  /// No description provided for @reviewsSeeAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todas'**
+  String get reviewsSeeAll;
+
+  /// No description provided for @reviewsOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'As avaliações aparecem assim que a internet voltar.'**
+  String get reviewsOfflineMessage;
+
+  /// No description provided for @reviewsLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando as avaliações'**
+  String get reviewsLoading;
+
+  /// No description provided for @reviewsLoadingMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando mais avaliações'**
+  String get reviewsLoadingMore;
+
+  /// No description provided for @reviewsMoreFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para carregar mais avaliações.'**
+  String get reviewsMoreFailed;
+
+  /// No description provided for @reviewsChooseSalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher outro salão'**
+  String get reviewsChooseSalon;
 }
 
 class _AppLocalizationsDelegate

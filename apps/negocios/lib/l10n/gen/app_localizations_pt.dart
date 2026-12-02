@@ -1051,4 +1051,421 @@ class AppLocalizationsPt extends AppLocalizations {
   String blockConflictBuffer(String start, String end) {
     return '$start às $end, limpeza depois de um horário.';
   }
+
+  @override
+  String get navAgenda => 'Agenda';
+
+  @override
+  String get navReviews => 'Avaliações';
+
+  @override
+  String navReviewsUnanswered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sem resposta',
+      one: '1 sem resposta',
+    );
+    return 'Avaliações, $_temp0';
+  }
+
+  @override
+  String get navMenu => 'Menu do salão';
+
+  @override
+  String get reviewsTitle => 'Avaliações';
+
+  @override
+  String get reviewsFilterLabel => 'Filtrar avaliações';
+
+  @override
+  String get reviewsFilterAll => 'Todas';
+
+  @override
+  String get reviewsFilterUnanswered => 'Sem resposta';
+
+  @override
+  String reviewsFilterCount(String label, int count) {
+    return '$label $count';
+  }
+
+  @override
+  String reviewsFilterCountPhone(String label, int count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get reviewsUnansweredTag => 'Sem resposta';
+
+  @override
+  String get reviewsReply => 'Responder';
+
+  @override
+  String get reviewsEditReply => 'Editar resposta';
+
+  @override
+  String get reviewsDeleteReply => 'Apagar resposta';
+
+  @override
+  String get reviewsRequestAnalysis => 'Pedir análise';
+
+  @override
+  String reviewsActionFor(String action, String author) {
+    return '$action: avaliação de $author';
+  }
+
+  @override
+  String reviewsReplyFrom(String salon) {
+    return 'Resposta do $salon';
+  }
+
+  @override
+  String get reviewsReplyFromSalon => 'Resposta do salão';
+
+  @override
+  String get reviewsReplyEdited => 'editada';
+
+  @override
+  String get reviewsReplyNotPublicDeleted =>
+      'A cliente excluiu a conta: esta resposta não aparece mais no app.';
+
+  @override
+  String get reviewsReplyNotPublic => 'Esta resposta não aparece no app.';
+
+  @override
+  String reviewsMeta(String date, String services) {
+    return '$date · $services';
+  }
+
+  @override
+  String reviewsMetaStars(String date, String services, String stars) {
+    return '$date · $services · $stars';
+  }
+
+  @override
+  String reviewsStars(int rating) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rating,
+      locale: localeName,
+      other: '$rating estrelas',
+      one: '1 estrela',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewsStarsLabel(int rating) {
+    return '$rating de 5 estrelas';
+  }
+
+  @override
+  String reviewsDate(int day, String month) {
+    return '$day de $month.';
+  }
+
+  @override
+  String reviewsHighlight(String highlight) {
+    String _temp0 = intl.Intl.selectLogic(highlight, {
+      'service': 'Atendimento',
+      'punctuality': 'Pontualidade',
+      'result': 'Resultado',
+      'ambience': 'Ambiente',
+      'fairPrice': 'Preço justo',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewsSummaryTitle => 'Nota do salão';
+
+  @override
+  String reviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avaliações',
+      one: '1 avaliação',
+      zero: 'Nenhuma avaliação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewsThreshold(int threshold) {
+    return 'As clientes veem a nota a partir de $threshold avaliações.';
+  }
+
+  @override
+  String reviewsAverageSemantic(String average, String count) {
+    return 'Nota do salão $average de 5, com $count';
+  }
+
+  @override
+  String get reviewsHowTitle => 'Como funciona';
+
+  @override
+  String get reviewsHowAppears =>
+      'A avaliação aparece na hora, com o primeiro nome e a inicial do sobrenome da cliente.';
+
+  @override
+  String get reviewsHowReply =>
+      'O salão responde uma vez por avaliação e não muda nem apaga o que a cliente escreveu.';
+
+  @override
+  String get reviewsHowAnalysis =>
+      'Avaliação com ofensa, dado pessoal, propaganda ou foto imprópria: peça análise. A equipe da Horélia decide se ela sai do ar.';
+
+  @override
+  String get reviewsProfessionalNotice =>
+      'Só a dona e a gerência respondem às avaliações.';
+
+  @override
+  String get reviewsReportOpenTag => 'Análise pedida';
+
+  @override
+  String reviewsReportOpenNotice(String reason) {
+    return 'Pedido de análise: $reason. A avaliação segue no ar até a decisão.';
+  }
+
+  @override
+  String reviewsReportOpenNoticeDated(String date, String reason) {
+    return 'Pedido de $date: $reason. A avaliação segue no ar até a decisão.';
+  }
+
+  @override
+  String get reviewsReportDismissedTag => 'Análise: mantida';
+
+  @override
+  String get reviewsReportDismissedNotice =>
+      'A Horélia analisou e manteve: a avaliação não fere as regras. Responder costuma ajudar.';
+
+  @override
+  String reviewsReportDismissedNoticeDated(String date) {
+    return 'A Horélia analisou em $date e manteve: a avaliação não fere as regras. Responder costuma ajudar.';
+  }
+
+  @override
+  String get reviewsTakenDownTag => 'Tirada do ar';
+
+  @override
+  String get reviewsTakenDownLead => 'Tirada do ar:';
+
+  @override
+  String reviewsTakenDownLeadDated(String date) {
+    return 'Tirada do ar em $date:';
+  }
+
+  @override
+  String reviewsTakenDownMessage(String reason) {
+    return '$reason. Não aparece no app nem conta na nota.';
+  }
+
+  @override
+  String get reviewsTakenDownMessagePlain =>
+      'Não aparece no app nem conta na nota.';
+
+  @override
+  String get reviewsPhotoTakenDownLead => 'Uma foto foi tirada do ar:';
+
+  @override
+  String get reviewsPhotoTakenDownLeadPlain => 'Uma foto foi tirada do ar.';
+
+  @override
+  String reviewsPhotoTakenDownMessage(String reason) {
+    return '$reason. O resto da avaliação segue no ar.';
+  }
+
+  @override
+  String get reviewsPhotoTakenDownMessagePlain =>
+      'O resto da avaliação segue no ar.';
+
+  @override
+  String reviewsPhotoLabel(int index, String author) {
+    return 'Foto $index da avaliação de $author';
+  }
+
+  @override
+  String get reviewsPhotoTakenDownLabel => 'Foto tirada do ar';
+
+  @override
+  String reviewsReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'offensive': 'Ofensa ou xingamento',
+      'personalData': 'Dado pessoal (telefone, endereço, nome completo)',
+      'advertising': 'Propaganda ou link',
+      'inappropriatePhoto': 'Foto imprópria',
+      'wrongPlace': 'Não é deste salão',
+      'other': 'Outro motivo',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String reviewsReasonShort(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'offensive': 'ofensa',
+      'personalData': 'dado pessoal',
+      'advertising': 'propaganda',
+      'inappropriatePhoto': 'foto imprópria',
+      'wrongPlace': 'não é deste salão',
+      'other': 'outro motivo',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewsReplyPanelTitle => 'Responder avaliação';
+
+  @override
+  String get reviewsEditPanelTitle => 'Editar resposta';
+
+  @override
+  String get reviewsReplySheetTitle => 'Responder';
+
+  @override
+  String get reviewsReplyField => 'Sua resposta';
+
+  @override
+  String get reviewsReplyHelper =>
+      'Aparece no app embaixo da avaliação, com o nome do salão.';
+
+  @override
+  String reviewsReplyNotice(String name) {
+    return 'A $name recebe um aviso no app. Você pode editar ou apagar depois; a avaliação dela nunca muda.';
+  }
+
+  @override
+  String get reviewsEditNotice =>
+      'A edição aparece no app sem um aviso novo para a cliente. A avaliação dela nunca muda.';
+
+  @override
+  String get reviewsPublishReply => 'Publicar resposta';
+
+  @override
+  String get reviewsPublishing => 'Publicando…';
+
+  @override
+  String get reviewsCancel => 'Cancelar';
+
+  @override
+  String get reviewsClose => 'Fechar';
+
+  @override
+  String get reviewsReplyFailedLead => 'Não deu para publicar.';
+
+  @override
+  String get reviewsReplyFailedMessage =>
+      'O texto continua aqui. Tente de novo.';
+
+  @override
+  String get reviewsNotPublished =>
+      'Esta avaliação saiu do ar e não aceita mais resposta nem pedido.';
+
+  @override
+  String reviewsReplyPublished(String name) {
+    return 'Resposta publicada. A $name já vê no app.';
+  }
+
+  @override
+  String get reviewsReplyUpdated => 'Resposta atualizada.';
+
+  @override
+  String get reviewsReplySavedNotPublic =>
+      'Resposta salva. Ela não aparece no app: a conta da cliente foi excluída.';
+
+  @override
+  String get reviewsReplyRemoved => 'Resposta apagada.';
+
+  @override
+  String get reviewsDeleteTitle => 'Apagar a resposta?';
+
+  @override
+  String get reviewsDeleteMessage =>
+      'A resposta sai do app da cliente. A avaliação continua no ar, e você pode responder de novo depois.';
+
+  @override
+  String get reviewsDeleteConfirm => 'Apagar resposta';
+
+  @override
+  String get reviewsDeleteKeep => 'Manter resposta';
+
+  @override
+  String get reviewsDeleting => 'Apagando…';
+
+  @override
+  String get reviewsDeleteFailed => 'Não deu para apagar. Tente de novo.';
+
+  @override
+  String get reviewsReportTitle => 'Pedir análise';
+
+  @override
+  String get reviewsReportReasonLabel => 'Motivo';
+
+  @override
+  String get reviewsReportNotice =>
+      'A avaliação continua no ar até a Horélia decidir. A cliente não fica sabendo do pedido.';
+
+  @override
+  String get reviewsReportNoteLabel => 'Conte o motivo';
+
+  @override
+  String get reviewsReportNoteMissing =>
+      'Obrigatório quando o motivo é “Outro”.';
+
+  @override
+  String reviewsReportNoteTooShort(int min) {
+    return 'Escreva pelo menos $min caracteres.';
+  }
+
+  @override
+  String get reviewsReportSend => 'Enviar pedido';
+
+  @override
+  String get reviewsReportSending => 'Enviando…';
+
+  @override
+  String get reviewsReportSent =>
+      'Pedido enviado. A avaliação segue no ar até a Horélia decidir.';
+
+  @override
+  String get reviewsReportAlreadyDecided =>
+      'A Horélia já analisou esta avaliação e a manteve. Não dá para pedir de novo.';
+
+  @override
+  String get reviewsReportFailed =>
+      'Não deu para enviar o pedido. Tente de novo.';
+
+  @override
+  String get reviewsEmptyTitle => 'Ainda sem avaliações';
+
+  @override
+  String get reviewsEmptyMessage =>
+      'Elas aparecem aqui depois dos atendimentos concluídos.';
+
+  @override
+  String get reviewsAllAnsweredTitle => 'Tudo respondido';
+
+  @override
+  String get reviewsAllAnsweredMessage =>
+      'Nenhuma avaliação esperando a sua resposta.';
+
+  @override
+  String get reviewsSeeAll => 'Ver todas';
+
+  @override
+  String get reviewsOfflineMessage =>
+      'As avaliações aparecem assim que a internet voltar.';
+
+  @override
+  String get reviewsLoading => 'Carregando as avaliações';
+
+  @override
+  String get reviewsLoadingMore => 'Carregando mais avaliações';
+
+  @override
+  String get reviewsMoreFailed => 'Não deu para carregar mais avaliações.';
+
+  @override
+  String get reviewsChooseSalon => 'Escolher outro salão';
 }
