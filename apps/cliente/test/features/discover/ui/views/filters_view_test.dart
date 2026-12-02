@@ -36,6 +36,7 @@ void main() {
     when(() => viewModel.load()).thenAnswer((_) async {});
     when(() => viewModel.change(any())).thenAnswer((_) async {});
     when(() => viewModel.clear()).thenAnswer((_) async {});
+    when(() => viewModel.chooseMinRating(any())).thenAnswer((_) async {});
     getIt.registerFactoryParam<FiltersViewModel, String, SearchFilters>((
       query,
       filters,
@@ -178,6 +179,54 @@ void main() {
     await tester.tap(find.text(l10n.filterWheelchair));
     verify(() => viewModel.change(none.copyWith(wheelchairAccessible: true)))
         .called(1);
+  });
+
+  group('the line "Nota" (spec 007, P1)', () {
+    testWidgets('offers "4 ou mais" and "4,5 ou mais", none chosen', (
+      tester,
+    ) async {
+      await open(tester);
+
+      expect(find.text(l10n.filtersRatingTitle), findsOneWidget);
+      expect(selected(tester, l10n.filtersRating4), isFalse);
+      expect(selected(tester, l10n.filtersRating45), isFalse);
+    });
+
+    testWidgets('choosing and changing go to the view model', (tester) async {
+      await open(tester);
+
+      await tapChip(tester, l10n.filtersRating4);
+      verify(() => viewModel.chooseMinRating(4)).called(1);
+      await tapChip(tester, l10n.filtersRating45);
+      verify(() => viewModel.chooseMinRating(4.5)).called(1);
+    });
+
+    testWidgets('shows the one chosen, one at a time', (tester) async {
+      when(() => viewModel.state).thenReturn(
+        const FiltersState.success(
+          filters: SearchFilters(minRating: 4.5),
+          total: 3,
+        ),
+      );
+      await open(tester);
+
+      expect(selected(tester, l10n.filtersRating4), isFalse);
+      expect(selected(tester, l10n.filtersRating45), isTrue);
+
+      // A second tap on the chosen one asks to take it off.
+      await tapChip(tester, l10n.filtersRating45);
+      verify(() => viewModel.chooseMinRating(4.5)).called(1);
+    });
+
+    testWidgets('fits with the bigger font (2.0)', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester);
+
+      expect(tester.takeException(), isNull);
+      await tapChip(tester, l10n.filtersRating45);
+      verify(() => viewModel.chooseMinRating(4.5)).called(1);
+    });
   });
 
   testWidgets('a second tap on the day or the distance turns it off', (

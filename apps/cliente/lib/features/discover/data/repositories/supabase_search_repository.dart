@@ -133,6 +133,7 @@ class SupabaseSearchRepository implements SearchRepository {
       },
       areaRadiusMeters: filters.area?.radiusMeters,
       placeIds: placeIds,
+      minRating: filters.minRating,
     );
   }
 

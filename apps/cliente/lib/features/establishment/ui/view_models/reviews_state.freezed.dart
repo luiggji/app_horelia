@@ -271,8 +271,8 @@ class ReviewsSuccess implements ReviewsState {
 
 @JsonKey() final  ReviewFilter filter;
 @JsonKey() final  ReviewsListStatus status;
-/// The first page of [filter] could not be read: the list shows the
-/// failure with "Tentar de novo" under the filters.
+/// The first page of the chosen filter could not be read: the list
+/// shows the failure with "Tentar de novo" under the filters.
  final  AppFailure? listFailure;
 /// The next page could not be read: the reviews stay, with a way to
 /// try again below them.

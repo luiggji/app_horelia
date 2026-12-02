@@ -68,6 +68,17 @@ class FiltersViewModel extends Cubit<FiltersState> {
     });
   }
 
+  /// The chip [minRating] of the line "Nota" (4.0 or 4.5), one at a time:
+  /// tapping the chosen one takes it off. The count follows (rule 14).
+  Future<void> chooseMinRating(double minRating) {
+    final filters = state.filters;
+    return change(
+      filters.copyWith(
+        minRating: filters.minRating == minRating ? null : minRating,
+      ),
+    );
+  }
+
   /// Back to no filter.
   Future<void> clear() => change(const SearchFilters());
 }

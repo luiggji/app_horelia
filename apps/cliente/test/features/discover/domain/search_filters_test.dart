@@ -30,6 +30,14 @@ void main() {
     expect(fromSheet.sheetOnlyCount, 6);
   });
 
+  test('the rating of the line "Nota" is a filter of the sheet', () {
+    expect(SearchFilters.minRatings, [4.0, 4.5]);
+    const rated = SearchFilters(minRating: 4.5);
+    expect(rated.activeCount, 1);
+    expect(rated.sheetOnlyCount, 1);
+    expect(rated.copyWith(minRating: null).activeCount, 0);
+  });
+
   test('suggestions are empty only without anything to offer', () {
     expect(const SearchSuggestions().isEmpty, isTrue);
     expect(const SearchSuggestions(recent: ['manicure']).isEmpty, isFalse);

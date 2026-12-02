@@ -128,6 +128,32 @@ void main() {
       );
     });
 
+    test('the rating goes as p_min_rating, and only when chosen', () async {
+      rpc.answers['search_public_places'] = searchJson();
+
+      await build().search(
+        '',
+        const SearchFilters(sort: SearchSort.bestRated, minRating: 4.5),
+      );
+      final params = rpc.lastParams('search_public_places')!;
+      expect(params['p_min_rating'], 4.5);
+      expect(params['p_sort'], 'best_rated');
+
+      await build().search('', const SearchFilters());
+      expect(
+        rpc.lastParams('search_public_places')!.containsKey('p_min_rating'),
+        isFalse,
+      );
+      // The pages of the same search keep it.
+      final request = SupabaseSearchRepository.request(
+        '',
+        const SearchFilters(minRating: 4),
+        null,
+      );
+      expect(request.minRating, 4.0);
+      expect(request.withLimit(40).minRating, 4.0);
+    });
+
     test('remembers what was searched, on the phone', () async {
       rpc.answers['search_public_places'] = searchJson();
 
