@@ -567,4 +567,84 @@ select jsonb_pretty(pg_temp.refusal(format('select public.set_favorite(%L, true)
 \o
 reset role;
 
+-- ---------------------------------------------------------------------------
+-- Spec 007: the cards of "Anteriores" (the review in the appointment, in
+-- each status of the contract) and the summary of the deletion of an
+-- account with reviews and photos, for the client app. Self-contained, in a
+-- savepoint: the review client, whose review was deleted above, reviews her
+-- recent visit again (with a photo written here), then the review is taken
+-- down, restored, replaced and cancelled by a no show, one step at a time.
+-- ---------------------------------------------------------------------------
+savepoint cards7;
+insert into fx values ('photo2', '5eed0007-0000-4000-8000-0000000000a2.jpg');
+insert into storage.objects (bucket_id, name, owner_id, metadata)
+select 'review-media', x, pg_temp.v('rclient'), '{"mimetype": "image/jpeg", "size": 812345}'
+from unnest(array[pg_temp.v('photo2'), replace(pg_temp.v('photo2'), '.jpg', '.sm.jpg')]) as x;
+create function pg_temp.photos2() returns jsonb language sql as $$
+  select jsonb_build_array(jsonb_build_object('path', pg_temp.v('photo2'), 'width', 1536, 'height', 2048, 'byte_size', 812345)) $$;
+grant execute on function pg_temp.photos2() to authenticated;
+
+reset role;
+select pg_temp.act(pg_temp.v('rclient')::uuid) \g /dev/null
+\o :out/get_my_appointment.review_deadline_passed.json
+select jsonb_pretty(public.get_my_appointment(pg_temp.v('r_old')::uuid));
+\o :out/get_my_appointment.can_review.json
+select jsonb_pretty(public.get_my_appointment(pg_temp.v('r_recent')::uuid));
+\o
+select public.submit_review(pg_temp.v('r_recent')::uuid, 5, array['result'], 'Voltei e amei de novo!', pg_temp.photos2(), true,
+  '5eed0007-0000-4000-8000-0000000000d2') \g /dev/null
+\o :out/get_my_appointment.review_published.json
+select jsonb_pretty(public.get_my_appointment(pg_temp.v('r_recent')::uuid));
+\o :out/list_my_appointments.past.reviews.json
+select jsonb_pretty(public.list_my_appointments('past'));
+\o :out/get_account_deletion_summary.reviews.json
+select jsonb_pretty(public.get_account_deletion_summary());
+\o
+reset role;
+delete from fx where k = 'r_review';
+insert into fx select 'r_review', r.id::text from public.reviews r where r.appointment_id = pg_temp.v('r_recent')::uuid;
+
+reset role;
+select pg_temp.act('5eed0007-0000-4000-8000-0000000000b2'::uuid) \g /dev/null
+select public.admin_take_down_review(pg_temp.v('r_review')::uuid, 'Texto fora das regras de conteúdo.') \g /dev/null
+reset role;
+select pg_temp.act(pg_temp.v('rclient')::uuid) \g /dev/null
+\o :out/get_my_appointment.review_taken_down.json
+select jsonb_pretty(public.get_my_appointment(pg_temp.v('r_recent')::uuid));
+\o
+reset role;
+select pg_temp.act('5eed0007-0000-4000-8000-0000000000b2'::uuid) \g /dev/null
+select public.admin_restore_review(pg_temp.v('r_review')::uuid) \g /dev/null
+reset role;
+
+-- Replaced: as if a newer review of hers in the salon had come; the newer
+-- one is another live review of the salon, written over here only for its
+-- date (the answer carries only replaced_by_published_at). Undone by its
+-- own savepoint (a replaced review never comes back by itself).
+savepoint replaced7;
+update public.reviews set status = 'replaced', replaced_by_review_id = (
+  select r.id from public.reviews r where r.establishment_id = pg_temp.v('salon')::uuid and r.status = 'published'
+    and r.id <> pg_temp.v('r_review')::uuid order by r.published_at desc limit 1)
+where id = pg_temp.v('r_review')::uuid;
+reset role;
+select pg_temp.act(pg_temp.v('rclient')::uuid) \g /dev/null
+\o :out/get_my_appointment.review_replaced.json
+select jsonb_pretty(public.get_my_appointment(pg_temp.v('r_recent')::uuid));
+\o
+reset role;
+rollback to savepoint replaced7;
+
+-- "Faltou" after the review: the review is cancelled by the no show, and
+-- the card shows no review (the app hides cancelled_no_show).
+reset role;
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+select public.close_appointment(pg_temp.v('r_recent')::uuid, 'no_show') \g /dev/null
+reset role;
+select pg_temp.act(pg_temp.v('rclient')::uuid) \g /dev/null
+\o :out/get_my_appointment.review_cancelled_no_show.json
+select jsonb_pretty(public.get_my_appointment(pg_temp.v('r_recent')::uuid));
+\o
+reset role;
+rollback to savepoint cards7;
+
 rollback;

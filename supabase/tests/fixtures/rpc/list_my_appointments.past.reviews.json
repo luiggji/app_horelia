@@ -1,0 +1,143 @@
+{
+    "appointments": [
+        {
+            "id": "1d3312c7-a723-4f90-aad6-5ba12cd61ce1",
+            "note": null,
+            "place": {
+                "id": "5eed0000-0000-4000-8000-0000000000e1",
+                "name": "Studio Bela Flor",
+                "slug": "teste-studio-bela-flor",
+                "initials": "SF",
+                "logo_path": null,
+                "accent_color": "#B63B64",
+                "address_line": "Rua Rui Barbosa, 120 · Centro",
+                "whatsapp_e164": "+5543900000011",
+                "accepts_bookings": true
+            },
+            "rating": 5,
+            "review": {
+                "id": "55fe2534-b39e-4572-92aa-d4fbd7eb5c67",
+                "rating": 5,
+                "status": "published",
+                "published_at": "2026-12-02T21:46:20.266414+00:00",
+                "taken_down_reason": null,
+                "replaced_by_published_at": null
+            },
+            "ends_at": "2026-11-30T18:00:00+00:00",
+            "services": [
+                {
+                    "name": "Esmaltação em gel",
+                    "starts_at": "2026-11-30T17:00:00+00:00",
+                    "image_path": null,
+                    "price_mode": "fixed",
+                    "addon_names": [
+                    ],
+                    "price_cents": 7000,
+                    "variant_name": null,
+                    "professional_id": "5eed0004-0000-4000-8000-00000000f102",
+                    "duration_minutes": 60,
+                    "professional_name": "Carla"
+                }
+            ],
+            "timezone": "America/Sao_Paulo",
+            "starts_at": "2026-11-30T17:00:00+00:00",
+            "can_review": false,
+            "total_cents": 7000,
+            "reminder_lead": "hours_24",
+            "display_status": "completed",
+            "review_deadline": "2026-12-31T03:00:00+00:00",
+            "free_cancel_until": "2026-11-29T17:00:00+00:00",
+            "cancel_notice_hours": 24,
+            "attendance_requested": false,
+            "late_reschedule_available": true
+        },
+        {
+            "id": "9fb84246-bc85-4675-86e5-afafd298c458",
+            "note": null,
+            "place": {
+                "id": "5eed0000-0000-4000-8000-0000000000e1",
+                "name": "Studio Bela Flor",
+                "slug": "teste-studio-bela-flor",
+                "initials": "SF",
+                "logo_path": null,
+                "accent_color": "#B63B64",
+                "address_line": "Rua Rui Barbosa, 120 · Centro",
+                "whatsapp_e164": "+5543900000011",
+                "accepts_bookings": true
+            },
+            "rating": null,
+            "review": null,
+            "ends_at": "2026-11-28T19:40:00+00:00",
+            "services": [
+                {
+                    "name": "Manicure",
+                    "starts_at": "2026-11-28T19:00:00+00:00",
+                    "image_path": null,
+                    "price_mode": "fixed",
+                    "addon_names": [
+                    ],
+                    "price_cents": 4000,
+                    "variant_name": null,
+                    "professional_id": "5eed0004-0000-4000-8000-00000000f102",
+                    "duration_minutes": 40,
+                    "professional_name": "Carla"
+                }
+            ],
+            "timezone": "America/Sao_Paulo",
+            "starts_at": "2026-11-28T19:00:00+00:00",
+            "can_review": false,
+            "total_cents": 4000,
+            "reminder_lead": "hours_24",
+            "display_status": "no_show",
+            "review_deadline": "2026-12-29T03:00:00+00:00",
+            "free_cancel_until": "2026-11-27T19:00:00+00:00",
+            "cancel_notice_hours": 24,
+            "attendance_requested": false,
+            "late_reschedule_available": true
+        },
+        {
+            "id": "07c5a278-b1f1-4f86-ac22-61949e9c02bd",
+            "note": null,
+            "place": {
+                "id": "5eed0000-0000-4000-8000-0000000000e1",
+                "name": "Studio Bela Flor",
+                "slug": "teste-studio-bela-flor",
+                "initials": "SF",
+                "logo_path": null,
+                "accent_color": "#B63B64",
+                "address_line": "Rua Rui Barbosa, 120 · Centro",
+                "whatsapp_e164": "+5543900000011",
+                "accepts_bookings": true
+            },
+            "rating": null,
+            "review": null,
+            "ends_at": "2026-10-23T17:40:00+00:00",
+            "services": [
+                {
+                    "name": "Manicure",
+                    "starts_at": "2026-10-23T17:00:00+00:00",
+                    "image_path": null,
+                    "price_mode": "fixed",
+                    "addon_names": [
+                    ],
+                    "price_cents": 4000,
+                    "variant_name": null,
+                    "professional_id": "5eed0004-0000-4000-8000-00000000f102",
+                    "duration_minutes": 40,
+                    "professional_name": "Carla"
+                }
+            ],
+            "timezone": "America/Sao_Paulo",
+            "starts_at": "2026-10-23T17:00:00+00:00",
+            "can_review": false,
+            "total_cents": 4000,
+            "reminder_lead": "hours_24",
+            "display_status": "completed",
+            "review_deadline": "2026-11-23T03:00:00+00:00",
+            "free_cancel_until": "2026-10-22T17:00:00+00:00",
+            "cancel_notice_hours": 24,
+            "attendance_requested": false,
+            "late_reschedule_available": true
+        }
+    ]
+}
