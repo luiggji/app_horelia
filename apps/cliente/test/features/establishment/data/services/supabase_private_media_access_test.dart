@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/establishment/data/services/supabase_private_media_access.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/private_media_access.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The photos of the reviews open with the publishable key and the session,
 /// never with a signed address (spec 007, contracts/app.md).
@@ -45,6 +46,24 @@ void main() {
 
   test('without a key there is nothing to send', () {
     expect(access(key: '').headersFor(photo), isEmpty);
+  });
+
+  test('from the client of the app: its storage, and a guest has no '
+      'session', () {
+    final client = SupabaseClient(
+      'https://project.supabase.co',
+      'sb_publishable_x',
+    );
+    addTearDown(client.dispose);
+    final fromClient = SupabasePrivateMediaAccess.client(
+      client,
+      publishableKey: 'sb_publishable_x',
+    );
+
+    expect(fromClient.headersFor(photo), {
+      'apikey': 'sb_publishable_x',
+      'Authorization': 'Bearer sb_publishable_x',
+    });
   });
 
   test('none adds nothing', () {
