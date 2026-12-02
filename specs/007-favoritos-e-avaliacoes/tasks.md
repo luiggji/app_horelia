@@ -869,7 +869,7 @@ relatório (T109).
   pelo menos 14 dias, decisão de 01/12/2026), o `CAMERA` na lista de permissões e o resultado
   da prova (T007; se ainda não saiu, o ADR entra com o R11 e a saída descrita, e ganha a nota
   depois) (`docs(adr): add adr-0035 for review photos and the store review`)
-- [ ] T104 [P] Atualizar `docs/architecture/ARCHITECTURE.md` (modelo de dados e seções de
+- [x] T104 [P] Atualizar `docs/architecture/ARCHITECTURE.md` (modelo de dados e seções de
   fluxos): `favorites` só de lugares e **sem** `target_type` (resposta 7), as tabelas de
   avaliação sem GRANT, a nota em `establishment_ratings`, os buckets `review-media` e
   `review-held`, os dois tipos de aviso
