@@ -50,8 +50,7 @@ void main() {
 
     setUp(() {
       viewModel = _MockPrivacyViewModel();
-      when(() => viewModel.state)
-          .thenReturn(const PrivacyState.success(marketingEnabled: false));
+      when(() => viewModel.state).thenReturn(const PrivacyState.success());
       when(() => viewModel.load()).thenAnswer((_) async {});
       getIt.registerFactory<PrivacyViewModel>(() => viewModel);
     });
@@ -68,40 +67,21 @@ void main() {
       expect(find.byIcon(HoreliaIcons.privacy), findsOneWidget);
     });
 
-    testWidgets('says whether news and offers are on', (tester) async {
-      for (final (state, text) in [
-        (
-          const PrivacyState.success(marketingEnabled: false),
-          'Desligadas · você escolhe por onde receber',
-        ),
-        (
-          const PrivacyState.success(marketingEnabled: true),
-          'Ligadas · você escolhe por onde receber',
-        ),
-        (const PrivacyState.loading(), 'Você escolhe por onde receber'),
-        (
-          const PrivacyState.failure(NetworkFailure()),
-          'Você escolhe por onde receber',
-        ),
+    testWidgets('no news and offers line until its own spec (spec 006, Q5)', (
+      tester,
+    ) async {
+      for (final state in const [
+        PrivacyState.success(),
+        PrivacyState.loading(),
+        PrivacyState.failure(NetworkFailure()),
       ]) {
         when(() => viewModel.state).thenReturn(state);
         await tester.pumpRouted(const PrivacyView());
 
-        expect(find.text(text), findsOneWidget);
+        expect(find.text('Novidades e ofertas'), findsNothing);
+        expect(find.textContaining('você escolhe por onde'), findsNothing);
+        expect(find.text(l10n.privacyExportTitle), findsOneWidget);
       }
-    });
-
-    testWidgets('news and offers open the preferences and read them again', (
-      tester,
-    ) async {
-      await tester.pumpRouted(const PrivacyView());
-
-      await tapText(tester, l10n.preferencesMarketingTitle);
-      expect(routeShown('notification-preferences'), findsOneWidget);
-
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      verify(() => viewModel.load()).called(2);
     });
 
     testWidgets('each row opens its screen', (tester) async {
@@ -127,12 +107,9 @@ void main() {
       whenListen(
         viewModel,
         Stream.fromIterable(const [
-          PrivacyState.success(
-            marketingEnabled: false,
-            copy: DataCopyStatus.requested,
-          ),
+          PrivacyState.success(copy: DataCopyStatus.requested),
         ]),
-        initialState: const PrivacyState.success(marketingEnabled: false),
+        initialState: const PrivacyState.success(),
       );
       await tester.pumpRouted(const PrivacyView());
       await tester.pump();
@@ -150,12 +127,9 @@ void main() {
       whenListen(
         viewModel,
         Stream.fromIterable(const [
-          PrivacyState.success(
-            marketingEnabled: false,
-            copy: DataCopyStatus.failed,
-          ),
+          PrivacyState.success(copy: DataCopyStatus.failed),
         ]),
-        initialState: const PrivacyState.success(marketingEnabled: false),
+        initialState: const PrivacyState.success(),
       );
       await tester.pumpRouted(const PrivacyView());
       await tester.pump();
@@ -166,12 +140,9 @@ void main() {
     });
 
     testWidgets('while asking, the row waits', (tester) async {
-      when(() => viewModel.state).thenReturn(
-        const PrivacyState.success(
-          marketingEnabled: false,
-          copy: DataCopyStatus.requesting,
-        ),
-      );
+      when(
+        () => viewModel.state,
+      ).thenReturn(const PrivacyState.success(copy: DataCopyStatus.requesting));
       await tester.pumpRouted(const PrivacyView());
 
       final row = tester.widget<HSettingsRow>(

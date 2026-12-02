@@ -2640,14 +2640,6 @@
   "@preferencesCareMessage": {
     "description": "CLI-62."
   },
-  "preferencesMarketingTitle": "Novidades e ofertas",
-  "@preferencesMarketingTitle": {
-    "description": "CLI-62 e CLI-63."
-  },
-  "preferencesMarketingMessage": "Só enviamos se você deixar",
-  "@preferencesMarketingMessage": {
-    "description": "CLI-62."
-  },
   "preferencesSectionChannels": "Por onde avisar",
   "@preferencesSectionChannels": {
     "description": "CLI-62, terceiro grupo."
@@ -2814,15 +2806,6 @@
   "privacySectionData": "Seus dados",
   "@privacySectionData": {
     "description": "CLI-63."
-  },
-  "privacyMarketing": "{state, select, on{Ligadas · você escolhe por onde receber} off{Desligadas · você escolhe por onde receber} other{Você escolhe por onde receber}}",
-  "@privacyMarketing": {
-    "description": "CLI-63, situação de novidades e ofertas.",
-    "placeholders": {
-      "state": {
-        "type": "String"
-      }
-    }
   },
   "privacyExportTitle": "Baixar uma cópia dos meus dados",
   "@privacyExportTitle": {

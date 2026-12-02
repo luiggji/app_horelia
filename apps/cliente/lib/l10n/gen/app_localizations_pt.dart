@@ -2142,12 +2142,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Lembrete de manutenção dos seus serviços';
 
   @override
-  String get preferencesMarketingTitle => 'Novidades e ofertas';
-
-  @override
-  String get preferencesMarketingMessage => 'Só enviamos se você deixar';
-
-  @override
   String get preferencesSectionChannels => 'Por onde avisar';
 
   @override
@@ -2278,16 +2272,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacySectionData => 'Seus dados';
-
-  @override
-  String privacyMarketing(String state) {
-    String _temp0 = intl.Intl.selectLogic(state, {
-      'on': 'Ligadas · você escolhe por onde receber',
-      'off': 'Desligadas · você escolhe por onde receber',
-      'other': 'Você escolhe por onde receber',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get privacyExportTitle => 'Baixar uma cópia dos meus dados';

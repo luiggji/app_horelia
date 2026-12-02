@@ -92,7 +92,7 @@ void main() {
     expect(rowOf(tester, l10n.emailLabel).value, isTrue);
     expect(find.text(l10n.channelWhatsapp), findsNothing);
     expect(find.text(l10n.preferencesCareTitle), findsNothing);
-    expect(find.text(l10n.preferencesMarketingTitle), findsNothing);
+    expect(find.text('Novidades e ofertas'), findsNothing);
   });
 
   testWidgets('without push or e-mail on, no channel switch', (tester) async {

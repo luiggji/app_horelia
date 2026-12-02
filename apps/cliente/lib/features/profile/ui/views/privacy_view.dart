@@ -48,13 +48,6 @@ class PrivacyContent extends StatelessWidget {
     }
   }
 
-  Future<void> _openMarketing(BuildContext context) async {
-    final viewModel = context.read<PrivacyViewModel>();
-    await const NotificationPreferencesRoute().push<void>(context);
-    // She may have turned news and offers on or off there.
-    await viewModel.load();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -133,17 +126,6 @@ class PrivacyContent extends StatelessWidget {
                   section(l10n.privacySectionData),
                   HListGroup(
                     children: [
-                      BlocBuilder<PrivacyViewModel, PrivacyState>(
-                        builder: (context, state) => HSettingsRow(
-                          title: l10n.preferencesMarketingTitle,
-                          subtitle: l10n.privacyMarketing(switch (state) {
-                            PrivacySuccess(marketingEnabled: true) => 'on',
-                            PrivacySuccess() => 'off',
-                            _ => 'unknown',
-                          }),
-                          onPressed: () => unawaited(_openMarketing(context)),
-                        ),
-                      ),
                       BlocSelector<PrivacyViewModel, PrivacyState, bool>(
                         selector: (state) =>
                             state.copy == DataCopyStatus.requesting,

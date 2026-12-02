@@ -162,12 +162,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( DataCopyStatus copy)?  initial,TResult Function( DataCopyStatus copy)?  loading,TResult Function( bool marketingEnabled,  DataCopyStatus copy)?  success,TResult Function( AppFailure failure,  DataCopyStatus copy)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( DataCopyStatus copy)?  initial,TResult Function( DataCopyStatus copy)?  loading,TResult Function( DataCopyStatus copy)?  success,TResult Function( AppFailure failure,  DataCopyStatus copy)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PrivacyInitial() when initial != null:
 return initial(_that.copy);case PrivacyLoading() when loading != null:
 return loading(_that.copy);case PrivacySuccess() when success != null:
-return success(_that.marketingEnabled,_that.copy);case PrivacyFailure() when failure != null:
+return success(_that.copy);case PrivacyFailure() when failure != null:
 return failure(_that.failure,_that.copy);case _:
   return orElse();
 
@@ -186,12 +186,12 @@ return failure(_that.failure,_that.copy);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( DataCopyStatus copy)  initial,required TResult Function( DataCopyStatus copy)  loading,required TResult Function( bool marketingEnabled,  DataCopyStatus copy)  success,required TResult Function( AppFailure failure,  DataCopyStatus copy)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( DataCopyStatus copy)  initial,required TResult Function( DataCopyStatus copy)  loading,required TResult Function( DataCopyStatus copy)  success,required TResult Function( AppFailure failure,  DataCopyStatus copy)  failure,}) {final _that = this;
 switch (_that) {
 case PrivacyInitial():
 return initial(_that.copy);case PrivacyLoading():
 return loading(_that.copy);case PrivacySuccess():
-return success(_that.marketingEnabled,_that.copy);case PrivacyFailure():
+return success(_that.copy);case PrivacyFailure():
 return failure(_that.failure,_that.copy);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -206,12 +206,12 @@ return failure(_that.failure,_that.copy);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( DataCopyStatus copy)?  initial,TResult? Function( DataCopyStatus copy)?  loading,TResult? Function( bool marketingEnabled,  DataCopyStatus copy)?  success,TResult? Function( AppFailure failure,  DataCopyStatus copy)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( DataCopyStatus copy)?  initial,TResult? Function( DataCopyStatus copy)?  loading,TResult? Function( DataCopyStatus copy)?  success,TResult? Function( AppFailure failure,  DataCopyStatus copy)?  failure,}) {final _that = this;
 switch (_that) {
 case PrivacyInitial() when initial != null:
 return initial(_that.copy);case PrivacyLoading() when loading != null:
 return loading(_that.copy);case PrivacySuccess() when success != null:
-return success(_that.marketingEnabled,_that.copy);case PrivacyFailure() when failure != null:
+return success(_that.copy);case PrivacyFailure() when failure != null:
 return failure(_that.failure,_that.copy);case _:
   return null;
 
@@ -360,10 +360,9 @@ as DataCopyStatus,
 
 
 class PrivacySuccess implements PrivacyState {
-  const PrivacySuccess({required this.marketingEnabled, this.copy = DataCopyStatus.idle});
+  const PrivacySuccess({this.copy = DataCopyStatus.idle});
   
 
- final  bool marketingEnabled;
 @override@JsonKey() final  DataCopyStatus copy;
 
 /// Create a copy of PrivacyState
@@ -376,18 +375,18 @@ $PrivacySuccessCopyWith<PrivacySuccess> get copyWith => _$PrivacySuccessCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is PrivacySuccess&&(identical(other.marketingEnabled, marketingEnabled) || other.marketingEnabled == marketingEnabled)&&(identical(other.copy, copy) || other.copy == copy));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PrivacySuccess&&(identical(other.copy, copy) || other.copy == copy));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,marketingEnabled,copy);
+    return Object.hash(runtimeType,copy);
 }
 
 @override
 String toString() {
-    return 'PrivacyState.success(marketingEnabled: $marketingEnabled, copy: $copy)';
+    return 'PrivacyState.success(copy: $copy)';
 }
 
 
@@ -398,7 +397,7 @@ abstract mixin class $PrivacySuccessCopyWith<$Res> implements $PrivacyStateCopyW
   factory $PrivacySuccessCopyWith(PrivacySuccess value, $Res Function(PrivacySuccess) _then) = _$PrivacySuccessCopyWithImpl;
 @override @useResult
 $Res call({
- bool marketingEnabled, DataCopyStatus copy
+ DataCopyStatus copy
 });
 
 
@@ -415,10 +414,9 @@ class _$PrivacySuccessCopyWithImpl<$Res>
 
 /// Create a copy of PrivacyState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? marketingEnabled = null,Object? copy = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? copy = null,}) {
   return _then(PrivacySuccess(
-marketingEnabled: null == marketingEnabled ? _self.marketingEnabled : marketingEnabled // ignore: cast_nullable_to_non_nullable
-as bool,copy: null == copy ? _self.copy : copy // ignore: cast_nullable_to_non_nullable
+copy: null == copy ? _self.copy : copy // ignore: cast_nullable_to_non_nullable
 as DataCopyStatus,
   ));
 }
