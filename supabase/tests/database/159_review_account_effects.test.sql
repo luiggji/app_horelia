@@ -8,7 +8,7 @@
 -- the store prompt rules; the queue for the service role only; the daily job.
 begin;
 
-select plan(39);
+select plan(48);
 
 select tests.create_user('dona@efeitos7.test', 'Dona Efeitos', '15900000-0000-4000-8000-000000000001');
 select tests.create_client('vera@efeitos7.test', 'Vera Lucia Prado', '+5543990000231', '15900000-0000-4000-8000-000000000002');
@@ -164,6 +164,55 @@ select is(
   (select r ->> 'author_name' from jsonb_array_elements(public.get_public_place_reviews('159a0000-0000-4000-8000-00000000000a') -> 'reviews') as r
    where r ->> 'id' = (select id::text from rv where label = 'vera_a')),
   'Cliente da Horélia', 'the public read shows "Cliente da Horélia"');
+
+-- Decision of the owner, 02/12/2026 (finding 3, option A): the reply of the
+-- salon leaves the public view with her account, in the same step; the team
+-- still sees it, marked as not public; an edit or a new reply after the
+-- erasure is never public.
+select is(position('Obrigada, Vera' in public.get_public_place_reviews('159a0000-0000-4000-8000-00000000000a')::text), 0,
+  'after the erasure, no public read of visitors carries the reply to her review');
+select tests.act_as('15900000-0000-4000-8000-000000000003');
+select is(position('Obrigada, Vera' in public.get_public_place_reviews('159a0000-0000-4000-8000-00000000000a')::text), 0,
+  'nor the public read of another account');
+select tests.act_as_postgres();
+create function tests.reply159(p_salon uuid, p_label text) returns jsonb language sql as $$
+  select r -> 'reply' from jsonb_array_elements(public.list_salon_reviews(p_salon) -> 'reviews') as r
+  where r ->> 'id' = (select id::text from rv where label = p_label) $$;
+grant execute on function tests.reply159(uuid, text) to authenticated;
+select tests.act_as('15900000-0000-4000-8000-000000000001');
+select is(tests.reply159('159a0000-0000-4000-8000-00000000000a', 'vera_a') - 'updated_at' - 'edited',
+  '{"body": "Obrigada, Vera!", "public": false, "not_public_reason": "author_account_deleted"}'::jsonb,
+  'the team still sees the reply, marked as not public because the account of the author was deleted');
+select is(public.save_review_reply((select id from rv where label = 'vera_a'), 'Obrigada pela visita!') -> 'reply' -> 'public',
+  'false'::jsonb, 'an edit after the erasure stays not public');
+select tests.act_as_anon();
+select is(position('Obrigada pela visita' in public.get_public_place_reviews('159a0000-0000-4000-8000-00000000000a')::text), 0,
+  'and no public read carries the edited text');
+select tests.act_as('15900000-0000-4000-8000-000000000001');
+select is(public.save_review_reply((select id from rv where label = 'vera_b'), 'Volte sempre ao ateliê!') -> 'reply'
+    -> 'not_public_reason', '"author_account_deleted"'::jsonb,
+  'a reply written after the erasure is born not public');
+select tests.act_as_anon();
+select is(position('Volte sempre' in public.get_public_place_reviews('159a0000-0000-4000-8000-00000000000b')::text), 0,
+  'and no public read carries it');
+select tests.act_as_postgres();
+select is((select count(*)::int from public.notifications where kind = 'review_replied'
+   and payload ->> 'review_id' = (select id::text from rv where label = 'vera_b')), 0,
+  'and nobody is told about it');
+select tests.act_as('15900000-0000-4000-8000-000000000001');
+select public.save_review_reply((select id from rv where label = 'zelia'), 'Obrigada, Zelia!');
+select tests.act_as_postgres();
+create temp table zelia_reply (public_reply jsonb) on commit drop;
+grant select, insert on zelia_reply to anon, authenticated;
+select tests.act_as_anon();
+insert into zelia_reply
+select r -> 'reply'
+from jsonb_array_elements(public.get_public_place_reviews('159a0000-0000-4000-8000-00000000000a') -> 'reviews') as r
+where r ->> 'id' = (select id::text from rv where label = 'zelia');
+select tests.act_as('15900000-0000-4000-8000-000000000001');
+select is(
+  ((select public_reply ->> 'body' from zelia_reply), tests.reply159('159a0000-0000-4000-8000-00000000000a', 'zelia') -> 'public')::text,
+  '("Obrigada, Zelia!",true)', 'the reply to an author with her account stays public, as before');
 
 -- Security review, finding 8: nothing in audit_log leads from her anonymous
 -- reviews back to her account, nor to her visits.
