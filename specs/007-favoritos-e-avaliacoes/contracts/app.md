@@ -186,7 +186,7 @@ body)`, `deleteReply(reviewId)`, `requestAnalysis(reviewId, reason, note)`, todo
 
 | Tela | O que mostra |
 |---|---|
-| NGW-05 Avaliações (rota `/reviews`, item novo no menu ao lado da Agenda) | nota e número do salão com a frase "As clientes veem a nota a partir de 3 avaliações" quando falta; filtro "Todas" e "Sem resposta" com o número; cartões das mais novas para as mais antigas com a marca "Sem resposta"; a resposta embaixo; "Responder", "Editar", "Apagar resposta" e "Pedir análise" só com `can_reply`; o pedido aberto ou a decisão no cartão; avaliação tirada do ar marcada com o motivo |
+| NGW-05 Avaliações (rota `/e/:establishmentId/reviews`, como a `/e/:establishmentId/agenda`; item novo no menu ao lado da Agenda) | nota e número do salão com a frase "As clientes veem a nota a partir de 3 avaliações" quando falta; filtro "Todas" e "Sem resposta" com o número; cartões das mais novas para as mais antigas com a marca "Sem resposta"; a resposta embaixo; "Responder", "Editar", "Apagar resposta" e "Pedir análise" só com `can_reply`; o pedido aberto ou a decisão no cartão; avaliação tirada do ar marcada com o motivo |
 | Folha de resposta | campo de até 500 com contador; "Publicar resposta" com a regra 13 (trava, anel, toque duplo envia uma vez, falha mantém o texto) |
 | Diálogo "Pedir análise" | os seis motivos; nota obrigatória em "Outro"; "Enviar pedido" com a regra 13 |
 
@@ -195,6 +195,12 @@ aqui depois dos atendimentos concluídos."), erro com "Tentar de novo".
 
 Textos no ARB do Negócios; tokens do `horelia_ui`; a cor do salão só na borda da resposta, como
 na cliente.
+
+As barras de cada número de estrelas, "As clientes destacam" e o fuso do salão vêm da leitura
+pública do lugar (`get_public_place_reviews`, [rpc-cliente.md](rpc-cliente.md)), a mesma da
+CLI-24, pelo `SalonReviewsRepository.publicStats`. Salão sem lugar público (encerrado, suspenso)
+não mostra barras nem destaques, e o fuso vem da agenda do salão (`get_salon_agenda`), como na
+NGW-03; sem nenhuma das duas, a hora de São Paulo (`fallbackSalonZone`).
 
 ### Testes do Negócios
 
