@@ -76,10 +76,16 @@ $$;
 -- The queue of files (M3), for the Edge Function account-cleanup only
 -- ---------------------------------------------------------------------------
 
--- Takes the files due, so two runs never take the same one (skip locked),
+-- Takes the jobs due, so two runs never take the same one (skip locked),
 -- and pushes the next try ahead before the work starts (the wait of spec 003).
+-- A hold or a release waits for every older unfinished job of the same file
+-- (and a delete for an older move), so they never run out of order; the
+-- deletes of one file in its two buckets go together. action is delete
+-- (remove the file from bucket), hold (move it from review-media to
+-- review-held) or release (move it back); target_bucket is where a move
+-- puts it, null for a delete. A file that is not in bucket counts as done.
 create function public.claim_review_media_purges(p_limit int default 50)
-returns table (purge_id uuid, bucket text, name text)
+returns table (purge_id uuid, bucket text, name text, action text, target_bucket text)
 language sql
 security definer
 set search_path = ''
@@ -88,7 +94,12 @@ as $$
     select q.id
     from private.review_media_purges q
     where q.done_at is null and q.next_attempt_at <= now()
-    order by q.next_attempt_at, q.id
+      and not exists (
+        select 1 from private.review_media_purges o
+        where o.name = q.name and o.done_at is null and o.seq < q.seq
+          and (o.action <> 'delete' or q.action <> 'delete')
+      )
+    order by q.next_attempt_at, q.seq
     limit least(greatest(coalesce(p_limit, 50), 1), 200)
     for update skip locked
   ),
@@ -98,9 +109,9 @@ as $$
       next_attempt_at = now() + private.cleanup_backoff(q.attempts + 1)
     from picked
     where q.id = picked.id
-    returning q.id, q.bucket, q.name
+    returning q.id, q.bucket, q.name, q.action, q.target_bucket
   )
-  select c.id, c.bucket, c.name from claimed c order by c.id;
+  select c.id, c.bucket, c.name, c.action, c.target_bucket from claimed c order by c.id;
 $$;
 
 -- Done when the file was deleted (a file that no longer exists counts as
@@ -139,17 +150,18 @@ declare
   v_count int := 0;
   v_more int;
 begin
-  insert into private.review_media_purges (bucket, name, reason)
-  select o.bucket_id, o.name, 'orphan'
+  insert into private.review_media_purges (action, bucket, name, reason)
+  select 'delete', o.bucket_id, o.name, 'orphan'
   from storage.objects o
   where o.bucket_id = 'review-media'
     and o.created_at < p_now - interval '24 hours'
     and not exists (
       select 1 from public.review_photos p where p.path = regexp_replace(o.name, '\.sm\.jpg$', '.jpg')
     )
-  on conflict (bucket, name) do update
-  set done_at = null, next_attempt_at = least(private.review_media_purges.next_attempt_at, p_now)
-  where private.review_media_purges.done_at is not null;
+    and not exists (
+      select 1 from private.review_media_purges q where q.name = o.name and q.action = 'delete' and q.done_at is null
+    )
+  on conflict (bucket, name, action) where done_at is null do nothing;
   get diagnostics v_count = row_count;
 
   perform set_config('horelia.review_purge_reason', 'no_show_expired', true);

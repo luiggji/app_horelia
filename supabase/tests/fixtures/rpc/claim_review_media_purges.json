@@ -1,22 +1,30 @@
 [
     {
         "name": "5eed0007-0000-4000-8000-0000000000a1.jpg",
+        "action": "delete",
         "bucket": "review-held",
-        "purge_id": "fd5619db-1904-447b-acfb-6048c2c51ace"
+        "purge_id": "3aaa2186-9618-43e6-8b59-a0cd4fa634ab",
+        "target_bucket": null
     },
     {
         "name": "5eed0007-0000-4000-8000-0000000000a1.sm.jpg",
+        "action": "delete",
         "bucket": "review-held",
-        "purge_id": "7a9f5e11-9cf9-4994-a815-ae24b85f30a6"
+        "purge_id": "401439a5-5242-4545-a829-f221c326b12b",
+        "target_bucket": null
     },
     {
         "name": "5eed0007-0000-4000-8000-0000000000a1.jpg",
+        "action": "delete",
         "bucket": "review-media",
-        "purge_id": "f68d26b6-d73f-4c3d-a358-314e6e666403"
+        "purge_id": "95ab41fa-623d-409c-a6a0-98427a305494",
+        "target_bucket": null
     },
     {
         "name": "5eed0007-0000-4000-8000-0000000000a1.sm.jpg",
+        "action": "delete",
         "bucket": "review-media",
-        "purge_id": "655de389-8ddf-48f3-8928-f57332ed7096"
+        "purge_id": "95f303eb-e368-4def-8fbd-74fc2caa391d",
+        "target_bucket": null
     }
 ]

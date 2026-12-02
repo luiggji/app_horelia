@@ -6,7 +6,7 @@
 -- that takes both versions out of the storage when a photo goes.
 begin;
 
-select plan(40);
+select plan(57);
 
 select tests.create_user('dona@fotos.test', 'Dona Fotos', '15300000-0000-4000-8000-000000000001');
 select tests.create_client('maria@fotos.test', 'Maria Fotos', '+5543990000171', '15300000-0000-4000-8000-000000000002');
@@ -235,6 +235,107 @@ select is(
 );
 select is((select count(*)::int from public.review_photo_authorizations where review_id = (select (j ->> 'id')::uuid from second)), 0,
   'and its declaration goes with it');
+
+-- ---------------------------------------------------------------------------
+-- Security review, finding 1 (FR-018): the files of a photo off the air move
+-- to review-held, by a job of the queue, and come back when it is back; the
+-- public read never gives the address of a held file, nor of one still on
+-- its way back.
+-- ---------------------------------------------------------------------------
+select tests.act_as_postgres();
+select tests.file153('15300000-0000-4000-8000-000000000003', '99999999-0000-4000-8000-000000000001.jpg');
+select tests.file153('15300000-0000-4000-8000-000000000003', '99999999-0000-4000-8000-000000000001.sm.jpg');
+select tests.act_as('15300000-0000-4000-8000-000000000003');
+create temp table held on commit drop as
+select (public.submit_review(tests.a153('joana'), 5, '{}', null,
+  jsonb_build_array(tests.photo153('99999999-0000-4000-8000-000000000001.jpg')), true) ->> 'id')::uuid as review_id;
+grant select on held to authenticated, anon;
+select tests.act_as_postgres();
+alter table held add column photo_id uuid;
+update held set photo_id = (select id from public.review_photos where path = '99999999-0000-4000-8000-000000000001.jpg');
+create function tests.jobs153() returns text language sql stable as $$
+  select coalesce(string_agg(action || ':' || bucket || '>' || coalesce(target_bucket, '-') || ':' || name, ' ' order by seq), '')
+  from private.review_media_purges where name like '99999999-%' and done_at is null $$;
+create function tests.public153() returns int language sql stable security definer set search_path = '' as $$
+  select count(*)::int from jsonb_array_elements(public.get_public_place_reviews('153a0000-0000-4000-8000-00000000000a') -> 'reviews') as r,
+    jsonb_array_elements(r -> 'photos') as p where p ->> 'path' like '99999999-%' $$;
+grant execute on function tests.public153() to anon;
+-- The function of the queue finishes the open jobs of the photo.
+create function tests.finish153() returns void language sql as $$
+  update private.review_media_purges set done_at = now() where name like '99999999-%' and done_at is null $$;
+select is(tests.jobs153(), '', 'a photo on the air has no job');
+select tests.act_as_anon();
+select is(tests.public153(), 1, 'and the public read gives its address');
+
+-- Taken down whole and restored.
+select tests.act_as('15300000-0000-4000-8000-000000000006');
+select public.admin_take_down_review((select review_id from held), 'Foto com dados pessoais da cliente');
+select tests.act_as_postgres();
+select is(tests.jobs153(),
+  'hold:review-media>review-held:99999999-0000-4000-8000-000000000001.jpg hold:review-media>review-held:99999999-0000-4000-8000-000000000001.sm.jpg',
+  'the review taken down: both files are held');
+select is((select held from public.review_photos where path = '99999999-0000-4000-8000-000000000001.jpg'), true, 'and the photo says held');
+set local role service_role;
+create temp table c1 on commit drop as select * from public.claim_review_media_purges(50) where name like '99999999-%';
+reset role;
+select is((select array_agg(action || ' ' || target_bucket order by name) from c1),
+  array['hold review-held', 'hold review-held'], 'the claim says the action and the target bucket');
+select tests.act_as('15300000-0000-4000-8000-000000000006');
+select public.admin_restore_review((select review_id from held));
+select tests.act_as_postgres();
+set local role service_role;
+select is((select count(*)::int from public.claim_review_media_purges(50) where name like '99999999-%'), 0,
+  'the release waits for the hold already claimed');
+reset role;
+select tests.finish153();
+select tests.act_as_postgres();
+select tests.act_as('15300000-0000-4000-8000-000000000006');
+select public.admin_take_down_review((select review_id from held), 'Foto com dados pessoais da cliente');
+select public.admin_restore_review((select review_id from held));
+select tests.act_as_postgres();
+select is(tests.jobs153(),
+  'release:review-held>review-media:99999999-0000-4000-8000-000000000001.jpg release:review-held>review-media:99999999-0000-4000-8000-000000000001.sm.jpg',
+  'restored before the hold ran: the hold is superseded and the release stays');
+select tests.act_as_anon();
+select is(tests.public153(), 0, 'while the release is open, the public read does not give the address');
+select tests.act_as_postgres();
+select tests.finish153();
+select tests.act_as_anon();
+select is(tests.public153(), 1, 'once it is back, it does');
+
+-- Cancelled by a no show and back.
+select tests.act_as_postgres();
+update public.appointments set status = 'no_show' where id = tests.a153('joana');
+select ok(tests.jobs153() like 'hold:%hold:%', 'cancelled by a no show: held');
+update public.appointments set status = 'completed' where id = tests.a153('joana');
+select ok(tests.jobs153() like 'release:%release:%', 'back to completed: released');
+select tests.finish153();
+
+-- The salon suspended and approved again.
+select tests.set_establishment_status('153a0000-0000-4000-8000-00000000000a', 'suspended');
+select ok(tests.jobs153() like 'hold:%hold:%', 'the salon suspended: held');
+update public.establishments set status = 'approved' where id = '153a0000-0000-4000-8000-00000000000a';
+select ok(tests.jobs153() like 'release:%release:%', 'approved again: released');
+select tests.finish153();
+
+-- A photo taken down alone.
+select tests.act_as('15300000-0000-4000-8000-000000000006');
+select public.admin_take_down_review_photo((select photo_id from held),
+  'Foto com dados pessoais da cliente');
+select tests.act_as_postgres();
+select ok(tests.jobs153() like 'hold:%hold:%', 'a photo taken down alone: held');
+select tests.act_as_anon();
+select is(tests.public153(), 0, 'and out of the public read');
+select tests.act_as('15300000-0000-4000-8000-000000000006');
+select public.admin_restore_review_photo((select photo_id from held));
+select tests.act_as_postgres();
+select ok(tests.jobs153() like 'release:%release:%', 'restored: released');
+
+-- Deleting wins over a move.
+select tests.act_as('15300000-0000-4000-8000-000000000003');
+select public.delete_my_review((select review_id from held));
+select tests.act_as_postgres();
+select ok(tests.jobs153() !~ '(hold|release)' and tests.jobs153() like 'delete:%', 'deleting the review closes the moves and deletes the files');
 
 select * from finish();
 rollback;
