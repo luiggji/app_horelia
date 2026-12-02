@@ -100,8 +100,12 @@ void main() {
       expect(find.byType(ReviewsSummaryCard), findsOneWidget);
       expect(find.text('4,9'), findsOneWidget);
       expect(find.text('128 avaliações'), findsOneWidget);
+      // The bars are read with their counts (FR-022).
       expect(
-        find.bySemanticsLabel('Nota 4,9 de 5, com 128 avaliações'),
+        find.bySemanticsLabel(
+          'Nota 4,9 de 5, com 128 avaliações. 5 estrelas: 110; '
+          '4 estrelas: 13; 3 estrelas: 4; 2 estrelas: 1; 1 estrela: 0',
+        ),
         findsOneWidget,
       );
       expect(

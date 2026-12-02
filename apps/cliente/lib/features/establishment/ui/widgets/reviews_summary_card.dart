@@ -36,7 +36,19 @@ class ReviewsSummaryCard extends StatelessWidget {
         children: [
           Semantics(
             container: true,
-            label: l10n.reviewsSummaryLabel(average, summary.count),
+            // The bars are read too, with how many gave each number of
+            // stars (FR-022).
+            label: [
+              l10n.reviewsSummaryLabel(average, summary.count),
+              if (summary.starCounts.length == 5)
+                l10n.reviewsStarCountsLabel(
+                  summary.starCounts[0],
+                  summary.starCounts[1],
+                  summary.starCounts[2],
+                  summary.starCounts[3],
+                  summary.starCounts[4],
+                ),
+            ].join('. '),
             child: ExcludeSemantics(
               child: Row(
                 spacing: HoreliaSpacing.s20,
@@ -116,10 +128,14 @@ class ReviewsSummaryCard extends StatelessWidget {
   Widget _bar(HoreliaColors colors, int stars, double share) => Row(
     spacing: HoreliaSpacing.s8,
     children: [
+      // Grows with the font of the phone; same-width digits keep the bars
+      // lined up.
       Text(
         '$stars',
-        textScaler: TextScaler.noScaling,
-        style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
+        style: HoreliaTextStyles.caption.copyWith(
+          color: colors.muted,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
       Expanded(
         child: ClipRRect(

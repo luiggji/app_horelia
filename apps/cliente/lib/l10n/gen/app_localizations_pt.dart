@@ -1552,6 +1552,17 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String reviewsStarCountsLabel(
+    int five,
+    int four,
+    int three,
+    int two,
+    int one,
+  ) {
+    return '5 estrelas: $five; 4 estrelas: $four; 3 estrelas: $three; 2 estrelas: $two; 1 estrela: $one';
+  }
+
+  @override
   String reviewStars(int count) {
     return '$count de 5 estrelas';
   }

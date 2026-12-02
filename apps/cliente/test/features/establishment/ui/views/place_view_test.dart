@@ -676,7 +676,7 @@ void main() {
       await pump(tester, tab: PlaceTab.reviews);
 
       expect(
-        find.bySemanticsLabel('Nota 4,9 de 5, com 128 avaliações'),
+        find.bySemanticsLabel(RegExp('^Nota 4,9 de 5, com 128 avaliações')),
         findsOneWidget,
       );
       expect(find.text('Juliana M.'), findsOneWidget);
