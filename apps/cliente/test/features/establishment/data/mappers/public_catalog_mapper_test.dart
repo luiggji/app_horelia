@@ -80,6 +80,41 @@ void main() {
     });
   });
 
+  group('the rating (spec 007, FR-026)', () {
+    PublicPlaceDto dto(Object? rating, Object? count) =>
+        PublicPlaceDto.fromJson({
+          ...placeJson(),
+          'rating': rating,
+          'review_count': count,
+        });
+
+    test('the card and the profile read rating and review_count', () {
+      final card = mapper.summary(dto(4.9, 128));
+      final place = mapper.place(dto(4.9, 128));
+
+      expect(card.rating, 4.9);
+      expect(card.reviewCount, 128);
+      expect(place.rating, 4.9);
+      expect(place.reviewCount, 128);
+    });
+
+    test('a whole number from the JSON is a rating too', () {
+      expect(mapper.summary(dto(5, 3)).rating, 5.0);
+    });
+
+    test('no rating while the place has none on the air', () {
+      final card = mapper.summary(dto(null, 0));
+
+      expect(card.rating, isNull);
+      expect(card.reviewCount, 0);
+    });
+
+    test('a rating with fewer than 3 reviews is not shown', () {
+      expect(mapper.summary(dto(4.5, 2)).rating, isNull);
+      expect(mapper.place(dto(4.5, 2)).rating, isNull);
+    });
+  });
+
   group('place', () {
     test('reads the profile with its address, hours and closed days', () {
       final place = mapper.place(PublicPlaceDto.fromJson(placeJson()));
