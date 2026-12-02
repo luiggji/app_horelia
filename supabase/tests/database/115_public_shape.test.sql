@@ -70,7 +70,9 @@ select is(
     'distance_meters', 'cover', 'accent_color', 'initials', 'niche_codes', 'niche_names',
     'min_price_cents', 'goes_to_client', 'rating', 'review_count', 'next_free_slot',
     -- Spec 005 (M13): the time zone of the salon, beside the next free time.
-    'timezone'
+    'timezone',
+    -- Spec 007 (M2): the heart of the account calling.
+    'is_favorite'
   ]),
   'place_summary'
 );
@@ -100,7 +102,9 @@ select is(
     'timezone', 'postal_code', 'street', 'street_number', 'address_complement', 'logo', 'photos',
     'week_hours', 'closed_days', 'has_visible_services', 'free_cancel_hours', 'late_tolerance_minutes',
     -- Spec 005 (M13).
-    'accepts_no_preference'
+    'accepts_no_preference',
+    -- Spec 007 (M2).
+    'is_favorite'
   ]),
   'get_public_place'
 );

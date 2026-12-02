@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(45);
+select plan(49);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -395,6 +395,42 @@ select ok(
   'review_invitation' = any (enum_range(null::public.notification_kind)::text[])
     and 'review_replied' = any (enum_range(null::public.notification_kind)::text[]),
   'the kinds review_invitation and review_replied exist'
+);
+
+-- Spec 007, M2: favorites is reached only by functions, like push_devices:
+-- RLS on, no policy and no privilege for the API roles; the two functions
+-- of the app are for signed-in people, and every function new or recreated
+-- is security definer with an empty search_path.
+select results_eq(
+  $$ select c.relrowsecurity, (select count(*)::int from pg_catalog.pg_policy p where p.polrelid = c.oid)
+     from pg_catalog.pg_class c where c.oid = 'public.favorites'::regclass $$,
+  $$ values (true, 0) $$,
+  'favorites has RLS and no policy'
+);
+select ok(
+  not has_table_privilege('anon', 'public.favorites', 'select, insert, update, delete, truncate, references, trigger')
+    and not has_any_column_privilege('anon', 'public.favorites', 'select, insert, update, references')
+    and not has_table_privilege('authenticated', 'public.favorites', 'select, insert, update, delete, truncate, references, trigger')
+    and not has_any_column_privilege('authenticated', 'public.favorites', 'select, insert, update, references'),
+  'no API role reads or writes favorites directly'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.set_favorite(uuid, boolean)', 'execute')
+    and has_function_privilege('authenticated', 'public.list_my_favorites(double precision, double precision, int, int)', 'execute')
+    and not has_function_privilege('anon', 'public.set_favorite(uuid, boolean)', 'execute')
+    and not has_function_privilege('anon', 'public.list_my_favorites(double precision, double precision, int, int)', 'execute')
+    and not has_function_privilege('service_role', 'public.set_favorite(uuid, boolean)', 'execute')
+    and not has_function_privilege('service_role', 'public.list_my_favorites(double precision, double precision, int, int)', 'execute')
+    and not has_function_privilege('anon', 'private.place_summary(uuid, extensions.geography, boolean, uuid[], bigint, jsonb)', 'execute')
+    and not has_function_privilege('authenticated', 'private.place_summary(uuid, extensions.geography, boolean, uuid[], bigint, jsonb)', 'execute'),
+  'the favorite functions are granted to authenticated only, the summary to nobody'
+);
+select is_empty(
+  $$ select p.proname from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+     where n.nspname in ('public', 'private')
+       and p.proname in ('set_favorite', 'list_my_favorites', 'place_summary')
+       and not (p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false)) $$,
+  'the favorite functions are security definer with an empty search_path'
 );
 
 select * from finish();
