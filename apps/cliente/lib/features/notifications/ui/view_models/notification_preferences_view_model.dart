@@ -183,6 +183,7 @@ class NotificationPreferencesViewModel
     PreferenceKey.waitlist => 'waitlist_opening',
     PreferenceKey.push => 'push',
     PreferenceKey.email => 'email',
+    PreferenceKey.reviewInvitation => 'review_invitation',
   };
 
   bool get _showsPush =>

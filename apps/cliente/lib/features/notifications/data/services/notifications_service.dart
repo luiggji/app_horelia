@@ -49,7 +49,7 @@ class NotificationsService {
       _rpc('save_notification_preferences', {'p_reminder_lead': lead});
 
   /// `set_notification_preference`: one switch; [key] is
-  /// `waitlist_opening`, `push` or `email`.
+  /// `waitlist_opening`, `push`, `email` or `review_invitation`.
   Future<Object?> setPreference(String key, {required bool value}) =>
       _rpc('set_notification_preference', {'p_key': key, 'p_value': value});
 

@@ -4419,6 +4419,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ver Anteriores'**
   String get reviewSeePast;
+
+  /// Spec 007, CLI-62: explicação da chave "Como foi o atendimento".
+  ///
+  /// In pt, this message translates to:
+  /// **'Um convite para avaliar, depois de cada atendimento.'**
+  String get notificationPrefReviewInvitationMessage;
 }
 
 class _AppLocalizationsDelegate
