@@ -109,7 +109,24 @@ security definer
 set search_path = ''
 as $$
 begin
-  if tg_op = 'INSERT' then
+  -- The entry of the system (requested_by null, finding 7): the salon never
+  -- sees it, so no row of its life carries the salon (the owner reads every
+  -- audit row with her establishment_id); only the admin reads them, and
+  -- finds them by record_id. Opened and closed by the system: no actor, as
+  -- the system; decided by the admin: the admin (recheck of 02/12/2026,
+  -- finding 1).
+  if new.requested_by is null then
+    if tg_op = 'INSERT' then
+      insert into public.audit_log (establishment_id, actor_id, actor_capacity, action, table_name, record_id, old_data, new_data)
+      values (null, null, 'system', 'review_report.requested', 'review_reports', new.id, null,
+        jsonb_strip_nulls(jsonb_build_object('reason', new.reason, 'review_id', new.review_id)));
+    elsif new.status is distinct from old.status then
+      insert into public.audit_log (establishment_id, actor_id, actor_capacity, action, table_name, record_id, old_data, new_data, reason)
+      values (null, new.decided_by, case when new.decided_by is null then 'system' else 'platform_admin' end,
+        'review_report.decided', 'review_reports', new.id, jsonb_build_object('status', old.status),
+        jsonb_build_object('status', new.status, 'decision_reason', new.decision_reason), new.decision_reason);
+    end if;
+  elsif tg_op = 'INSERT' then
     -- The ids and the code of the reason only: the free note of the salon may
     -- name the client, and stays in review_reports, which only the admin
     -- reads (security review, finding 6).
@@ -749,7 +766,10 @@ begin
     end if;
     update public.review_reports x
     set status = 'dismissed', decided_by = null, decided_at = now(),
-      decision_reason = 'O salão desfez a falta e a avaliação voltou'
+      decision_reason = 'O salão desfez a falta e a avaliação voltou ' || (
+        select case r.status when 'published' then 'ao ar' when 'replaced' then 'como substituída por outra mais nova'
+          else 'como tirada do ar' end
+        from public.reviews r where r.id = v_review.id)
     where x.review_id = v_review.id and x.status = 'open' and x.requested_by is null;
   end if;
   return null;

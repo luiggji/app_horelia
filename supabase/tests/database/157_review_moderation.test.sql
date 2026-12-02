@@ -8,7 +8,7 @@
 -- who, when and why.
 begin;
 
-select plan(58);
+select plan(66);
 
 select tests.create_user('dona@moderacao.test', 'Dona Moderacao', '15700000-0000-4000-8000-000000000001');
 select tests.create_user('gerente@moderacao.test', 'Gerente Moderacao', '15700000-0000-4000-8000-000000000002');
@@ -322,6 +322,44 @@ select public.close_appointment(tests.ap157('ursula'), 'no_show');
 select tests.act_as_postgres();
 select is((select count(*)::int from tests.system157('ursula') where status = 'open'), 0,
   'a review taken down before "faltou" opens no entry (it was not public)');
+
+-- The history of the entries of the system (recheck of 02/12/2026, finding
+-- 1): no row of their life carries the salon, so nobody of the salon reads
+-- them; the admin reads all of them, opened and closed by the system.
+create temp table system_ids on commit drop as
+select id from public.review_reports where requested_by is null;
+grant select on system_ids to authenticated;
+create function tests.audit157() returns int language sql stable as $$
+  select count(*)::int from public.audit_log where table_name = 'review_reports' and record_id in (select id from system_ids) $$;
+grant execute on function tests.audit157() to authenticated;
+select is((select count(*)::int from system_ids), 3, 'three entries of the system were opened');
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select is(tests.audit157(), 0, 'the owner reads no audit row of the entries of the system');
+select tests.act_as('15700000-0000-4000-8000-000000000002');
+select is(tests.audit157(), 0, 'nor the manager');
+select tests.act_as('15700000-0000-4000-8000-000000000003');
+select is(tests.audit157(), 0, 'nor the professional');
+select tests.act_as('15700000-0000-4000-8000-000000000004');
+select is(tests.audit157(), 0, 'nor the owner of another salon');
+select tests.act_as('15700000-0000-4000-8000-000000000005');
+select results_eq(
+  $$ select action, actor_capacity, actor_id, establishment_id, count(*)::int from public.audit_log
+     where table_name = 'review_reports' and record_id in (select id from system_ids)
+     group by 1, 2, 3, 4 order by 1, 2 $$,
+  $$ values ('review_report.decided'::text, 'platform_admin'::text, '15700000-0000-4000-8000-000000000005'::uuid, null::uuid, 1),
+            ('review_report.decided', 'system', null, null, 2),
+            ('review_report.requested', 'system', null, null, 3) $$,
+  'the admin reads every row: opened and closed by the system, one decided by the admin, none with the salon'
+);
+select tests.act_as('15700000-0000-4000-8000-000000000001');
+select ok(
+  (select count(*) from public.audit_log where table_name = 'review_reports' and action = 'review_report.requested'
+     and new_data ->> 'reason' = 'advertising' and actor_capacity = 'owner') = 1,
+  'the requests of the salon stay in its history, as before');
+select tests.act_as_postgres();
+select is(
+  (select decision_reason from public.review_reports where review_id = tests.r157('sara') and requested_by is null),
+  'O salão desfez a falta e a avaliação voltou ao ar', 'the closing of the system says how the review came back');
 
 select * from finish();
 rollback;
