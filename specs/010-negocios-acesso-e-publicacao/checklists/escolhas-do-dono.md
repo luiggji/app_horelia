@@ -47,6 +47,12 @@ recepção, deveria ver menos que uma gerente.
 um papel a mais é mais uma linha em cada regra e em cada teste, e as permissões são fixas no
 beta (PER-08).
 
+**O que muda nas fichas das clientes (spec 008):** a 008 decidiu, com o papel único, que a dona e
+a gerência veem todas as fichas e a profissional só as das clientes dela. Com a A, nada muda.
+Com a B, a recepção entra do lado da gerência nas fichas (vê e edita todas, porque é quem
+recebe a cliente no balcão), e a matriz da 008 ganha uma coluna "recepção" igual à da gerência.
+Com a C, cada salão decide, e a 008 teria de tratar a ficha como permissão ligável por pessoa.
+
 ---
 
 ## Escolha 3. Quem precisa do segundo passo na entrada

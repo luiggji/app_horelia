@@ -50,6 +50,13 @@
   5); 30 dias para apagar o e-mail do convite não aceito (escolha 6). Os 7 dias do convite vêm da
   spec 001; os 5 minutos da conferência de acesso, da spec 005; os 2 dias úteis da análise
   repetem o prazo que o dono escolheu na spec 007.
-- IDs de história: US-100 a US-107 (as specs 008 e 009 ficam com US-080 e US-090 em diante).
+- IDs de história: US-100 a US-109 (as specs 008 e 009 ficam com US-080 e US-090 em diante).
+- Segunda rodada, 02/12/2026, depois da divisão entre as specs 008, 009 e 010 pedida pelo
+  orquestrador: entraram a US-108 (dados de cadastro do salão e "aparecer na busca", FR-055 a
+  FR-058) e a US-109 (ligação do cadastro de profissional à conta, FR-059 a FR-062), saídas da
+  spec 009; a tabela do FR-016 passou a repetir a regra das fichas da spec 008 (escolha 4 de
+  lá), e a escolha 2 diz o que muda nela se a recepção virar papel próprio. Os FR novos ficaram
+  numerados depois do FR-054, agrupados no texto perto dos de equipe. Itens conferidos de novo:
+  todos passam.
 - O arquivo `.specify/feature.json` não foi gravado: o briefing desta frente proíbe mexer fora da
   pasta da spec. Quem rodar o `/speckit-plan` aponta para `specs/010-negocios-acesso-e-publicacao/`.

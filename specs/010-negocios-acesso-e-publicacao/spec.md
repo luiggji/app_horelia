@@ -67,15 +67,17 @@ cadastro do salão (specs 008 e 009): só aponta para elas.
 | Assunto | Spec 010 (esta) | Spec 008 | Spec 009 |
 |---|---|---|---|
 | Lista de primeiros passos | mostra o que falta, leva à tela certa e envia para análise | n/a | as telas que preenchem cada item |
-| Dados do salão, serviços, equipe, horários, folgas, regras, identidade e fotos | só aponta | n/a | edita |
-| Cadastro da profissional | convida para ter acesso, liga e desliga o acesso | n/a | cria, edita, desativa o cadastro |
+| Dados de cadastro do salão (nome, tipo, documento, endereço com o ponto no mapa, WhatsApp de atendimento, e-mail de contato, fuso, endereço na web) e aparecer na busca | tudo (US-108) | n/a | n/a |
+| Serviços, equipe, horários, folgas, regras, identidade e fotos | só aponta | n/a | edita |
+| Cadastro da profissional | dá acesso: convida, liga o cadastro à conta, desliga e religa (US-109) | n/a | cria, edita, desativa o cadastro |
+| Fichas das clientes e o que cada papel vê nelas | repete a regra da 008 na tabela do FR-016 | decide (escolha 4 da 008) | n/a |
 | Agendar pela cliente no balcão, encaixe, ficha da cliente | n/a | tudo | n/a |
 | Convite, papéis, tirar acesso, segundo fator, sessão, CAPTCHA | tudo | n/a | n/a |
 | Resumo do salão (teste, plano, números do mês) | tudo | n/a | n/a |
 | Publicação, instalar, notificações no navegador, versão nova, termos | tudo | n/a | n/a |
 
-Se a spec 009 não tiver a tela dos dados do salão (documento, endereço com o mapa, WhatsApp e
-e-mail de contato), esse item passa para cá: ver [Diferenças com outros documentos](#diferenças-com-outros-documentos).
+Os dados de cadastro do salão e a ligação do cadastro de profissional à conta passaram da
+spec 009 para esta, na divisão feita entre as três specs em 02/12/2026.
 
 ### O que o AppBarber ensina aqui
 
@@ -438,6 +440,90 @@ aberto em segundo plano; um agendamento com outra profissional não gera aviso p
 
 ---
 
+### User Story 9 - A dona mantém os dados de cadastro do salão (Priority: P1) · US-108
+
+A Marta confere e completa os dados de cadastro do Studio Bela Flor: nome, tipo, CPF ou CNPJ,
+endereço com o ponto no mapa, WhatsApp de atendimento, e-mail de contato com a Horélia, fuso e
+o endereço na web do salão. É o primeiro item da lista de primeiros passos, e a mesma tela serve
+depois, com o salão no ar.
+
+**Why this priority**: sete dos onze itens que o banco exige para a análise são dados de
+cadastro. Sem esta tela, nenhum salão chega à análise sem a planilha.
+
+**Independent Test**: com um rascunho só com nome, a dona preenche os dados; um CPF inválido é
+recusado com a explicação; o ponto no mapa fica certo; a lista marca os itens como prontos; a
+gerente só vê nome, endereço e WhatsApp, e a profissional não vê a tela; o documento aparece
+mascarado no histórico.
+
+**Acceptance Scenarios**:
+
+1. **Dado** o rascunho do Studio Bela Flor, **Quando** a Marta abre "Dados do salão", **Então** vê
+   o que já está preenchido (pela Horélia ou pela planilha) e o que falta, campo a campo.
+2. **Dado** o salão sem CNPJ, **Quando** a Marta informa o próprio CPF, **Então** é aceito no lugar
+   do CNPJ (EST-01); CPF ou CNPJ inválido é recusado na hora, com o motivo, e o que ela digitou
+   continua lá (regra 13).
+3. **Dado** o endereço digitado, **Quando** a Marta confere o ponto no mapa e o arrasta para a
+   porta do salão, **Então** o ponto escolhido é o que vale para a busca; no atendimento em
+   domicílio, a tela explica que a cliente só vê o bairro e a cidade antes de agendar (spec 001).
+4. **Dado** o endereço na web sugerido a partir do nome, **Quando** a Marta o troca, **Então** um
+   endereço já usado ou com palavra reservada da Horélia é recusado com uma sugestão (spec 001,
+   FR-006).
+5. **Dado** os dados salvos, **Quando** a Marta volta à lista, **Então** os itens de cadastro
+   aparecem como prontos, conforme o banco.
+6. **Dado** o salão já aprovado, **Quando** a Marta muda o endereço ou o WhatsApp, **Então** a
+   mudança vale para as clientes assim que é salva, como no resto do cadastro (spec 009); a
+   mudança de documento fica no histórico com o número mascarado.
+7. **Dado** a Júlia (gerência e recepção), **Quando** abre o salão, **Então** vê o nome, o endereço
+   e o WhatsApp, mas não o documento nem o e-mail de contato com a Horélia, e não edita nada;
+   a Carla (profissional) não vê a tela.
+8. **Dado** o salão aprovado, **Quando** a Marta liga ou desliga "Aparecer na busca", **Então** a
+   escolha vale na hora, e um salão fora da busca continua abrindo por quem tem o link (spec 001,
+   FR-011).
+
+---
+
+### User Story 10 - A dona dá acesso a uma profissional e liga o cadastro à conta dela (Priority: P1) · US-109
+
+A Rosa e a Carla já estão na equipe do Studio Bela Flor como cadastros de profissional, com
+agenda, mas sem login (spec 009). A Marta decide quem ganha acesso ao Negócios. Para a Carla,
+ela toca em "Dar acesso" no cadastro e manda o convite; quando a Carla aceita, o cadastro passa
+a ser dela, com a mesma agenda. A Rosa continua sem login, e nada muda para ela.
+
+**Why this priority**: é o que faz a profissional ver a própria agenda sem a dona criar uma
+segunda Carla. Ligar o cadastro errado mostraria a agenda de outra pessoa.
+
+**Independent Test**: a dona dá acesso a um cadastro sem login; a convidada aceita e passa a ver
+a agenda daquele cadastro; uma segunda tentativa de ligar outro cadastro à mesma conta no mesmo
+salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolver religa o mesmo.
+
+**Acceptance Scenarios**:
+
+1. **Dado** o cadastro da Carla sem login, **Quando** a Marta toca em "Dar acesso" e informa o
+   e-mail, **Então** o convite de profissional sai ligado àquele cadastro (US-102), e o cadastro
+   mostra "convite enviado" com a validade.
+2. **Dado** o convite aceito pela Carla, **Quando** a Carla abre o Negócios, **Então** vê a agenda
+   daquele cadastro, com os horários já marcados, e pode editar o próprio perfil público e lançar
+   as próprias ausências (spec 009).
+3. **Dado** que a Marta quer dar acesso a alguém que ainda não está na equipe, **Quando** convida
+   como profissional, **Então** primeiro cria o cadastro (nome de exibição e o que ela faz, spec
+   009) no mesmo passo, e o convite sai ligado a ele; não existe profissional com acesso sem
+   cadastro.
+4. **Dado** um cadastro já ligado a outra conta, ou uma conta já ligada a outro cadastro do mesmo
+   salão, **Quando** alguém tenta ligar de novo, **Então** o banco recusa e a tela explica qual
+   ligação já existe.
+5. **Dado** o convite por link aceito por alguém, **Quando** a Marta vai confirmar, **Então** vê o
+   nome e o e-mail de quem aceitou ao lado do cadastro que será ligado, e pode recusar se não for
+   a Carla.
+6. **Dado** a Carla com acesso, **Quando** a Marta tira o acesso (US-103), **Então** a conta deixa
+   de estar ligada, o cadastro fica "sem acesso" com a mesma agenda, e dar acesso de novo religa
+   ao mesmo cadastro.
+7. **Dado** a Carla que exclui a conta, **Então** o cadastro perde a ligação e continua no salão,
+   sem login (spec 004, Q5d), e a Marta vê "sem acesso".
+8. **Dado** a Júlia ou a Carla, **Quando** tentam dar ou tirar acesso de alguém, **Então** o banco
+   recusa.
+
+---
+
 ### Edge Cases
 
 - **Convite que chega à pessoa errada:** por e-mail, só quem entra com aquele e-mail aceita;
@@ -541,7 +627,7 @@ aberto em segundo plano; um agendamento com outra profissional não gera aviso p
 - **FR-008**: Enquanto o salão estiver em rascunho, a dona DEVE ver a lista de primeiros passos
   como tela inicial do salão, com cada item obrigatório que o banco exige para a análise
   (spec 001, FR-005; spec 004, FR-060), em palavras simples, com o progresso, e cada item
-  levando à tela que o resolve (specs 008 e 009).
+  levando à tela que o resolve (US-108 ou spec 009).
 - **FR-009**: O que está pronto e o que falta DEVEM vir sempre do banco, nunca de uma conta feita
   na tela; ao voltar de uma tela de cadastro, a lista DEVE recarregar sozinha.
 - **FR-010**: A lista DEVE mostrar, separados e sem travar o envio, os itens recomendados:
@@ -572,7 +658,8 @@ aberto em segundo plano; um agendamento com outra profissional não gera aviso p
   | O quê | Profissional | Gerência e recepção | Dona |
   |---|---|---|---|
   | Agenda e detalhe dos horários | só os dela | de todas | de todas |
-  | Fichas das clientes (spec 008) | nome e WhatsApp das clientes dos horários dela | sim | sim |
+  | Fichas das clientes (spec 008, escolha 4 de lá) | só as das clientes que ela atendeu ou vai atender | todas | todas |
+| Dados de cadastro do salão (US-108) | não | só lê nome, endereço e WhatsApp | tudo |
   | Cadastro do salão, serviços, equipe, horários (spec 009) | o próprio perfil e as próprias ausências | ausências de todas | tudo |
   | Primeiros passos e envio para análise | não | não | sim |
   | Equipe, convites e tirar acesso | não | não | sim |
@@ -602,6 +689,36 @@ aberto em segundo plano; um agendamento com outra profissional não gera aviso p
   estabelecimento, envio para análise, criar e zerar o segundo fator, e "sair de todos os
   lugares". A dona lê o histórico do próprio salão; o admin lê todos; ninguém altera nem
   apaga (spec 001, FR-022 a FR-024).
+
+**Dados de cadastro do salão** (US-108)
+
+- **FR-055**: A dona DEVE poder ver e editar os dados de cadastro do salão: nome, tipo, CPF ou
+  CNPJ (CPF da dona quando não há CNPJ), endereço com o ponto no mapa, WhatsApp de atendimento,
+  e-mail de contato com a Horélia, fuso e endereço na web, com as validações da spec 001 (CPF e
+  CNPJ, inclusive o alfanumérico; endereço na web único e sem palavra reservada).
+- **FR-056**: O documento e o e-mail de contato com a Horélia DEVEM ser lidos só pela dona (e pelo
+  admin e pelo suporte com acesso aberto, spec 001); a gerência e recepção DEVE ler só nome,
+  endereço e WhatsApp, sem editar; a profissional não DEVE ver a tela.
+- **FR-057**: Com o salão aprovado, a mudança nos dados DEVE valer para as clientes assim que é
+  salva; a mudança de documento DEVE ficar no histórico com o número mascarado (spec 001,
+  FR-023), e o admin DEVE ver na análise quando o mesmo documento está em outro salão.
+- **FR-058**: A dona DEVE poder ligar e desligar "Aparecer na busca" com o salão aprovado (EST-10);
+  a escolha DEVE ficar no histórico.
+
+**Ligação do cadastro de profissional à conta** (US-109)
+
+- **FR-059**: Dar acesso a uma profissional DEVE partir sempre de um cadastro de profissional
+  (existente ou criado no mesmo passo pela regra da spec 009); NÃO DEVE existir vínculo de
+  profissional sem cadastro.
+- **FR-060**: O aceite do convite (por e-mail) ou a confirmação da dona (por link) DEVE ligar o
+  cadastro à conta; um cadastro DEVE ter no máximo uma conta, e uma conta no máximo um cadastro
+  por salão; outra tentativa DEVE ser recusada pelo banco com o motivo.
+- **FR-061**: Tirar o acesso DEVE desligar a conta e manter o cadastro, a agenda e os horários;
+  devolver o acesso DEVE religar a mesma conta ao mesmo cadastro; a exclusão da conta DEVE
+  desligar o cadastro (spec 004, Q5b e Q5d).
+- **FR-062**: A equipe DEVE mostrar a situação de acesso de cada cadastro: "sem acesso", "convite
+  enviado" (com a validade), "aguardando a sua confirmação" e "com acesso"; ligar e desligar DEVEM
+  ficar no histórico (spec 004, FR-056).
 
 **Segurança do painel** (US-104)
 
@@ -735,8 +852,14 @@ aberto em segundo plano; um agendamento com outra profissional não gera aviso p
 ### Key Entities *(include if feature involves data)*
 
 - **Convite** (existe, spec 001): papel oferecido por um salão, por e-mail ou link, com
-  validade, uso único e situação. Ganha o **convite de dona**, criado só pela Horélia, e o
+  validade, uso único e situação, ligado a um cadastro de profissional quando o papel é o de
+  profissional. Ganha o **convite de dona**, criado só pela Horélia, e o
   registro de cada envio do e-mail (sem o conteúdo).
+- **Dados de cadastro do salão** (existem, spec 001): os dados públicos (nome, tipo, endereço,
+  ponto no mapa, WhatsApp, fuso, endereço na web) e os privados (documento, e-mail de contato
+  com a Horélia), separados.
+- **Cadastro de profissional** (existe, spec 004): ganha a situação de acesso vista pela dona
+  (sem acesso, convite enviado, aguardando confirmação, com acesso).
 - **Primeiros passos**: não é um dado guardado; é a lista do que falta, que o banco já
   calcula, mais o que a dona escolheu pular entre os recomendados.
 - **Aceite dos termos do estabelecimento**: quem aceitou, por qual salão, qual versão, quando.
@@ -779,14 +902,19 @@ aberto em segundo plano; um agendamento com outra profissional não gera aviso p
   de código, e um pedido feito por programa sem a verificação é recusado em 100% dos testes.
 - **SC-011**: As telas desta spec passam na revisão de acessibilidade (teclado, leitor de tela,
   zoom de 200%, contraste AA) sem nenhum item bloqueante.
+- **SC-012**: Em 100% dos testes, um cadastro de profissional fica ligado a no máximo uma conta e
+  uma conta a no máximo um cadastro por salão, e tirar e devolver o acesso mantém a mesma agenda.
+- **SC-013**: A dona preenche os dados de cadastro de um salão em até 10 minutos, e nenhum
+  documento ou e-mail de contato aparece para a gerência, a profissional ou a cliente, em 100%
+  dos testes.
 
 ## Assumptions
 
 ### O que esta spec espera das outras
 
-- **Spec 009** tem as telas de cadastro do salão (dados, serviços, equipe, horários, folgas,
-  regras, identidade e fotos), que a lista de primeiros passos abre, e o cadastro de
-  profissional a partir do qual a dona convida.
+- **Spec 009** tem as telas de serviços, equipe, horários, folgas, regras, identidade e fotos,
+  que a lista de primeiros passos abre, e o cadastro de profissional (criar, editar, desativar)
+  a partir do qual a dona dá acesso. Os dados de cadastro do salão são desta spec (US-108).
 - **Spec 008** tem a ficha da cliente, que a tabela do FR-016 cita, e o agendamento pelo salão,
   que não gera aviso no navegador para quem marcou.
 - **Spec 005** segue com a agenda ao vivo, a conferência de acesso a cada 5 minutos e ao voltar
@@ -853,9 +981,10 @@ Tudo isso entra na exclusão da conta, no resumo da exclusão e na cópia dos da
   convite de dona só para a Horélia (FR-001).
 - **Arquitetura, seção 3.1:** o 2FA aparecia para "dona e gerência"; esta spec mantém isso como
   recomendação (escolha 3).
-- **Possível troca com a spec 009:** se a 009 não tiver a tela dos dados do salão (documento,
-  endereço com mapa, WhatsApp e e-mail de contato) nem a escolha de aparecer na busca, os dois
-  passam para esta spec.
+- **Spec 009:** os dados de cadastro do salão e a ligação do cadastro de profissional à conta
+  ficaram com esta spec (US-108 e US-109); a 009 cria, edita e desativa o cadastro.
+- **Spec 008:** a tabela do FR-016 repete o que a 008 decide sobre as fichas (escolha 4 dela);
+  se a escolha 2 desta spec separar a recepção, a matriz da 008 ganha a coluna da recepção.
 
 ## Fora do escopo
 
