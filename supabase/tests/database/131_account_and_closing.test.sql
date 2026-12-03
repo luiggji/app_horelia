@@ -3,7 +3,7 @@
 -- rule 12). The deletion runs private.erase_account of spec 003.
 begin;
 
-select plan(42);
+select plan(44);
 
 select tests.create_user('dona@efeitos.test', 'Dona Efeitos', '13100000-0000-4000-8000-000000000001');
 select tests.create_user('dona@fecha.test', 'Dona Fecha', '13100000-0000-4000-8000-000000000002');
@@ -269,6 +269,33 @@ select is(
   'none', 'and the owner sees it without a login, ready to erase its data'
 );
 select tests.act_as_postgres();
+
+-- ---------------------------------------------------------------------------
+-- Spec 009 (security review, N3): who last edited a salon and who kept a
+-- time to decide go to null when the account is deleted.
+-- ---------------------------------------------------------------------------
+select tests.create_user('gerente@p131.test', 'Gerente Marca', '13100000-0000-4000-8000-0000000009a3');
+select tests.add_member('131a0000-0000-4000-8000-0000000009e1', '13100000-0000-4000-8000-0000000009a3', 'manager');
+select tests.create_client('cliente@p131.test', 'Cliente Marca', '+5543990001319', '13100000-0000-4000-8000-0000000009a4');
+select set_config('test.n3_time', tests.add_appointment('13100000-0000-4000-8000-0000000009a4',
+  tests.ref('131a0000-0000-4000-8000-0000000009e1', 'ana'), tests.at(tests.agenda_day(3), '10:00'))::text, true);
+insert into private.salon_catalog_edits (establishment_id, last_edited_at, last_edited_by)
+values ('131a0000-0000-4000-8000-0000000009e1', now(), '13100000-0000-4000-8000-0000000009a3');
+insert into public.appointment_flag_reviews (appointment_id, establishment_id, flags, kept_by)
+values (current_setting('test.n3_time')::uuid, '131a0000-0000-4000-8000-0000000009e1', '{outside_schedule}',
+  '13100000-0000-4000-8000-0000000009a3');
+select tests.act_as('13100000-0000-4000-8000-0000000009a3', tests.email_code_amr(0));
+select public.delete_my_account();
+select tests.act_as_postgres();
+select is(
+  (select array[(select last_edited_by::text from private.salon_catalog_edits where establishment_id = '131a0000-0000-4000-8000-0000000009e1'),
+     (select kept_by::text from public.appointment_flag_reviews where appointment_id = current_setting('test.n3_time')::uuid)]),
+  array[null, null]::text[], 'the deletion forgets who edited the salon and who kept the time'
+);
+select is(
+  (select count(*)::int from public.appointment_flag_reviews where appointment_id = current_setting('test.n3_time')::uuid),
+  1, 'and keeps the decision itself, which belongs to the salon'
+);
 
 select * from finish();
 rollback;
