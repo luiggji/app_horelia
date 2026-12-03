@@ -505,8 +505,10 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
   aberto dentro de 24 horas; nessa janela o exemplo vai para segunda às 09:00 e deixa de
   mostrar o caso "fora do prazo". Aceito assim: salão sempre aberto vale mais que o caso de
   prazo numa janela de 15 horas, e é só a demonstração.
-- **Numeração de ponta a ponta do Descobrir (spec 004):** E26 e E27, se estiverem livres
-  (a F67 confirma).
+- **Numeração de ponta a ponta do Descobrir (spec 004):** E26 e E27 (confirmados pela F67).
+- **Rodar só uma parte do `e2e.yml`:** o workflow ganha uma entrada opcional para rodar só
+  uma pasta de cenários (vazia roda tudo). Motivo: cada rodada inteira custa perto de 55
+  minutos de CI, e consertar dois cenários não pede as outras vinte.
 
 ## 7. Perguntas abertas
 
