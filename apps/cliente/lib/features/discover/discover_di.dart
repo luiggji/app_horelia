@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:horelia_cliente/app/config/maps_config.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/features/appointments/appointments_di.dart';
 import 'package:horelia_cliente/features/discover/data/repositories/demo_search_repository.dart';
@@ -14,16 +15,18 @@ import 'package:horelia_cliente/features/establishment/establishment_di.dart';
 import 'package:horelia_cliente/features/favorites/favorites_di.dart';
 
 /// Registers Descobrir: with the real catalog (spec 004), only real places,
-/// the recent searches on the phone, no free times (P2) and no map until
-/// the real one (Q11); without it, the demonstration. It reads the session
-/// and the favorites, registered before it.
+/// the recent searches on the phone, no free times (P2) and the real map
+/// only with its key on this platform (US-030, Q11); without the real
+/// catalog, the demonstration with the illustrated map. It reads the
+/// session and the favorites, registered before it.
 void registerDiscoverFeature(GetIt getIt) {
   final real = usesRealCatalog(getIt);
   // "Horário hoje" and "Quando" search by the free times of the agenda:
   // with the real catalog only once the agenda is real too (spec 005).
   final options = DiscoverOptions(
     freeTime: !real || usesRealAgenda(getIt),
-    map: !real,
+    map: !real || _hasMapKey(getIt),
+    realMap: real && _hasMapKey(getIt),
   );
   getIt
     ..registerLazySingleton<SearchRepository>(
@@ -56,3 +59,6 @@ void registerDiscoverFeature(GetIt getIt) {
       ),
     );
 }
+
+bool _hasMapKey(GetIt getIt) =>
+    getIt.isRegistered<MapsConfig>() && getIt<MapsConfig>().available;

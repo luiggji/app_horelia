@@ -19,6 +19,10 @@ abstract class DiscoverOptions with _$DiscoverOptions {
 
     /// The switch between the list and the map.
     @Default(true) bool map,
+
+    /// The map is the real one (Google Maps, US-030), not the illustrated
+    /// one of the demonstration.
+    @Default(false) bool realMap,
   }) = _DiscoverOptions;
 }
 

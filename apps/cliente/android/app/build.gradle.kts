@@ -1,8 +1,24 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The values of `--dart-define-from-file=config/<flavor>.json`, which Flutter
+// hands to Gradle as `dart-defines` (each `NAME=value` in base64). Only the
+// key of the real map is read here (spec 004, ADR-0028); it never lives in
+// the repository.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.mapNotNull { encoded ->
+            val pair = String(Base64.getDecoder().decode(encoded)).split("=", limit = 2)
+            if (pair.size == 2) pair[0] to pair[1] else null
+        }
+        ?.toMap()
+        ?: emptyMap()
 
 android {
     namespace = "br.com.horelia.cliente"
@@ -25,6 +41,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // The key of the real map of Descobrir (US-030), restricted in Google
+        // Cloud to these packages and signing keys. Empty without the key in
+        // the config: the app then hides the map (Q11) and never starts it.
+        manifestPlaceholders["googleMapsAndroidKey"] =
+            dartDefines["GOOGLE_MAPS_ANDROID_KEY"].orEmpty().trim()
 
         // End-to-end tests with Patrol (ADR-0026): each test runs in its own
         // process with the app data cleared, as if just installed.

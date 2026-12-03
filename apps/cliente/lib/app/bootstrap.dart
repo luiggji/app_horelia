@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:horelia_cliente/app/app.dart';
 import 'package:horelia_cliente/app/config/account_config.dart';
+import 'package:horelia_cliente/app/config/maps_config.dart';
 import 'package:horelia_cliente/app/di/account_backend.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/features.dart';
@@ -55,6 +56,7 @@ Future<void> bootstrap(AppFlavor flavor) async {
       analytics: analytics,
       accountConfig: AccountConfig.fromEnvironment(),
       features: AppFeatures.fromEnvironment(flavor),
+      maps: MapsConfig.fromEnvironment(),
       // The public reads of the catalog, always by POST (FR-046).
       catalog: CatalogSource(
         rpc: (function, params) =>
