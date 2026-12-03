@@ -17,7 +17,9 @@ mixin _$DiscoverOptions {
 
 /// "Horário hoje" and "Quando".
  bool get freeTime;/// The switch between the list and the map.
- bool get map;
+ bool get map;/// The map is the real one (Google Maps, US-030), not the illustrated
+/// one of the demonstration.
+ bool get realMap;
 /// Create a copy of DiscoverOptions
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +31,20 @@ $DiscoverOptionsCopyWith<DiscoverOptions> get copyWith => _$DiscoverOptionsCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as DiscoverOptions;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverOptions&&(identical(other.freeTime, _this.freeTime) || other.freeTime == _this.freeTime)&&(identical(other.map, _this.map) || other.map == _this.map));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoverOptions&&(identical(other.freeTime, _this.freeTime) || other.freeTime == _this.freeTime)&&(identical(other.map, _this.map) || other.map == _this.map)&&(identical(other.realMap, _this.realMap) || other.realMap == _this.realMap));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DiscoverOptions;
-  return Object.hash(runtimeType,_this.freeTime,_this.map);
+  return Object.hash(runtimeType,_this.freeTime,_this.map,_this.realMap);
 }
 
 @override
 String toString() {
   final _this = this as DiscoverOptions;
-  return 'DiscoverOptions(freeTime: ${_this.freeTime}, map: ${_this.map})';
+  return 'DiscoverOptions(freeTime: ${_this.freeTime}, map: ${_this.map}, realMap: ${_this.realMap})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $DiscoverOptionsCopyWith<$Res>  {
   factory $DiscoverOptionsCopyWith(DiscoverOptions value, $Res Function(DiscoverOptions) _then) = _$DiscoverOptionsCopyWithImpl;
 @useResult
 $Res call({
- bool freeTime, bool map
+ bool freeTime, bool map, bool realMap
 });
 
 
@@ -70,10 +72,11 @@ class _$DiscoverOptionsCopyWithImpl<$Res>
 
 /// Create a copy of DiscoverOptions
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? freeTime = null,Object? map = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? freeTime = null,Object? map = null,Object? realMap = null,}) {
   return _then(DiscoverOptions(
 freeTime: null == freeTime ? _self.freeTime : freeTime // ignore: cast_nullable_to_non_nullable
 as bool,map: null == map ? _self.map : map // ignore: cast_nullable_to_non_nullable
+as bool,realMap: null == realMap ? _self.realMap : realMap // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -159,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool freeTime,  bool map)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool freeTime,  bool map,  bool realMap)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DiscoverOptions() when $default != null:
-return $default(_that.freeTime,_that.map);case _:
+return $default(_that.freeTime,_that.map,_that.realMap);case _:
   return orElse();
 
 }
@@ -180,10 +183,10 @@ return $default(_that.freeTime,_that.map);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool freeTime,  bool map)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool freeTime,  bool map,  bool realMap)  $default,) {final _that = this;
 switch (_that) {
 case _DiscoverOptions():
-return $default(_that.freeTime,_that.map);case _:
+return $default(_that.freeTime,_that.map,_that.realMap);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +203,10 @@ return $default(_that.freeTime,_that.map);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool freeTime,  bool map)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool freeTime,  bool map,  bool realMap)?  $default,) {final _that = this;
 switch (_that) {
 case _DiscoverOptions() when $default != null:
-return $default(_that.freeTime,_that.map);case _:
+return $default(_that.freeTime,_that.map,_that.realMap);case _:
   return null;
 
 }
@@ -215,13 +218,16 @@ return $default(_that.freeTime,_that.map);case _:
 
 
 class _DiscoverOptions implements DiscoverOptions {
-  const _DiscoverOptions({this.freeTime = true, this.map = true});
+  const _DiscoverOptions({this.freeTime = true, this.map = true, this.realMap = false});
   
 
 /// "Horário hoje" and "Quando".
 @override@JsonKey() final  bool freeTime;
 /// The switch between the list and the map.
 @override@JsonKey() final  bool map;
+/// The map is the real one (Google Maps, US-030), not the illustrated
+/// one of the demonstration.
+@override@JsonKey() final  bool realMap;
 
 /// Create a copy of DiscoverOptions
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +239,18 @@ _$DiscoverOptionsCopyWith<_DiscoverOptions> get copyWith => __$DiscoverOptionsCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiscoverOptions&&(identical(other.freeTime, freeTime) || other.freeTime == freeTime)&&(identical(other.map, map) || other.map == map));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiscoverOptions&&(identical(other.freeTime, freeTime) || other.freeTime == freeTime)&&(identical(other.map, map) || other.map == map)&&(identical(other.realMap, realMap) || other.realMap == realMap));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,freeTime,map);
+    return Object.hash(runtimeType,freeTime,map,realMap);
 }
 
 @override
 String toString() {
-    return 'DiscoverOptions(freeTime: $freeTime, map: $map)';
+    return 'DiscoverOptions(freeTime: $freeTime, map: $map, realMap: $realMap)';
 }
 
 
@@ -255,7 +261,7 @@ abstract mixin class _$DiscoverOptionsCopyWith<$Res> implements $DiscoverOptions
   factory _$DiscoverOptionsCopyWith(_DiscoverOptions value, $Res Function(_DiscoverOptions) _then) = __$DiscoverOptionsCopyWithImpl;
 @override @useResult
 $Res call({
- bool freeTime, bool map
+ bool freeTime, bool map, bool realMap
 });
 
 
@@ -272,10 +278,11 @@ class __$DiscoverOptionsCopyWithImpl<$Res>
 
 /// Create a copy of DiscoverOptions
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? freeTime = null,Object? map = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? freeTime = null,Object? map = null,Object? realMap = null,}) {
   return _then(_DiscoverOptions(
 freeTime: null == freeTime ? _self.freeTime : freeTime // ignore: cast_nullable_to_non_nullable
 as bool,map: null == map ? _self.map : map // ignore: cast_nullable_to_non_nullable
+as bool,realMap: null == realMap ? _self.realMap : realMap // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

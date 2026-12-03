@@ -27,6 +27,11 @@
         <meta-data
             android:name="com.posthog.posthog.AUTO_INIT"
             android:value="false" />
+        <!-- The real map of Descobrir (spec 004, ADR-0028): Gradle fills the
+             key from GOOGLE_MAPS_ANDROID_KEY of config/<flavor>.json. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${googleMapsAndroidKey}" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

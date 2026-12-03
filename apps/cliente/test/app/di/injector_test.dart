@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:horelia_auth/horelia_auth.dart';
+import 'package:horelia_cliente/app/config/maps_config.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/demo/demo_session_bridge.dart';
 import 'package:horelia_cliente/app/di/account_backend.dart';
@@ -8,6 +9,8 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/features.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
+import 'package:horelia_cliente/features/discover/ui/view_models/discover_state.dart';
+import 'package:horelia_cliente/features/discover/ui/view_models/discover_view_model.dart';
 import 'package:horelia_cliente/features/establishment/data/repositories/catalog_place_repository.dart';
 import 'package:horelia_cliente/features/establishment/data/repositories/demo_place_repository.dart';
 import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
@@ -77,6 +80,53 @@ void main() {
         places(realData: true, withSource: false),
         isA<DemoPlaceRepository>(),
       );
+    });
+  });
+
+  group('the map of Descobrir (US-030, Q11)', () {
+    Future<DiscoverOptions> options({
+      required bool realData,
+      MapsConfig maps = const MapsConfig(),
+    }) async {
+      final container = GetIt.asNewInstance();
+      addTearDown(container.reset);
+      configureDependencies(
+        registerAccount: registerFakeAccount,
+        flavor: AppFlavor.dev,
+        features: AppFeatures(realData: realData),
+        maps: maps,
+        catalog: FakeCatalogRpc().source,
+        container: container,
+      );
+      expect(container<MapsConfig>(), maps);
+      final viewModel = container<DiscoverViewModel>();
+      addTearDown(viewModel.close);
+      return viewModel.state.options;
+    }
+
+    const androidKey = MapsConfig(
+      hasAndroidKey: true,
+      platform: MapsPlatform.android,
+    );
+
+    test('the real catalog with the key offers the real map', () async {
+      final real = await options(realData: true, maps: androidKey);
+      expect(real.map, isTrue);
+      expect(real.realMap, isTrue);
+    });
+
+    test('the real catalog without the key shows only the list', () async {
+      final real = await options(realData: true);
+      expect(real.map, isFalse);
+      expect(real.realMap, isFalse);
+    });
+
+    test('the demonstration keeps the illustrated map, key or not', () async {
+      for (final maps in [const MapsConfig(), androidKey]) {
+        final demo = await options(realData: false, maps: maps);
+        expect(demo.map, isTrue);
+        expect(demo.realMap, isFalse);
+      }
     });
   });
 

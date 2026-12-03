@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/config/account_config.dart';
+import 'package:horelia_cliente/app/config/maps_config.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/demo/demo_session_bridge.dart';
 import 'package:horelia_cliente/app/di/account_backend.dart';
@@ -39,6 +40,9 @@ final GetIt getIt = GetIt.instance;
 /// [catalog] is where the real catalog is read (spec 004). With
 /// [AppFeatures.realData] on and a [catalog], the features of the catalog
 /// register the real repositories; otherwise the demonstration.
+///
+/// [maps] says whether this build has the key of the real map; without it,
+/// Descobrir with the real catalog shows only the list (Q11).
 void configureDependencies({
   required AppFlavor flavor,
   required AccountRegistrar registerAccount,
@@ -46,6 +50,7 @@ void configureDependencies({
   Clock clock = const SystemClock(),
   AccountConfig accountConfig = const AccountConfig(),
   AppFeatures features = const AppFeatures(),
+  MapsConfig maps = const MapsConfig(),
   CatalogSource? catalog,
   SupabaseClient? supabase,
   GetIt? container,
@@ -59,6 +64,8 @@ void configureDependencies({
     // Real data or the demonstration (spec 004, Q12); off by default, so
     // the tests stay on the demonstration.
     ..registerSingleton<AppFeatures>(features)
+    // Whether the real map of Descobrir has its key here (US-030, Q11).
+    ..registerSingleton<MapsConfig>(maps)
     // Demonstration data of spec 002 until each epic brings the real data.
     ..registerSingleton<DemoController>(
       DemoController(clock: clock),
