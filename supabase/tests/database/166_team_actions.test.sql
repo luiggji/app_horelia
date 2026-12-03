@@ -7,7 +7,7 @@
 -- plan on adding and on activating again.
 begin;
 
-select plan(24);
+select plan(26);
 
 select tests.create_user('dona@a166.test', 'Dona A', '16600000-0000-4000-8000-00000000000a');
 select tests.create_user('gerente@a166.test', 'Gerente A', '16600000-0000-4000-8000-0000000000a1');
@@ -161,6 +161,24 @@ select tests.act_as('16600000-0000-4000-8000-0000000000a1');
 select throws_ok(
   $$ select public.add_me_as_staff_member(current_setting('test.a')::uuid, '{"display_name": "Gerente"}') $$,
   '42501', 'forbidden', 'the manager cannot add herself by this action'
+);
+
+-- 4. The size of the lists (security review, M2): 201 ids are refused
+-- before any work.
+select tests.act_as('16600000-0000-4000-8000-00000000000a');
+select set_config('test.many', (select array_agg(gen_random_uuid())::text from generate_series(1, 201)), true);
+select is(
+  array[tests.error_message($$ select public.set_service_staff(current_setting('test.escova')::uuid, current_setting('test.many')::uuid[]) $$),
+        tests.error_message($$ select public.set_staff_services(current_setting('test.ana')::uuid, current_setting('test.many')::uuid[]) $$)],
+  array['too_many_items', 'too_many_items'], 'who does a service, from either side, takes at most 200 ids'
+);
+select is(
+  array[tests.error_message($$ select public.reorder_staff_members(current_setting('test.a')::uuid, current_setting('test.many')::uuid[]) $$),
+        tests.error_message($$ select public.reorder_services(current_setting('test.a')::uuid,
+          (select niche_id from public.services where id = current_setting('test.escova')::uuid), current_setting('test.many')::uuid[]) $$),
+        tests.error_message($$ select public.reorder_niches(current_setting('test.a')::uuid, current_setting('test.many')::uuid[]) $$),
+        tests.error_message($$ select public.reorder_photos(current_setting('test.a')::uuid, 'gallery', current_setting('test.many')::uuid[]) $$)],
+  array_fill('invalid_order'::text, array[4]), 'every order takes at most 200 ids'
 );
 
 select * from finish();

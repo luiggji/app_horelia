@@ -17,7 +17,8 @@
 -- ---------------------------------------------------------------------------
 
 -- A week of hours as rows, with the rules of private.apply_week_hours
--- (invalid_weekday, invalid_time_range, hours_overlap), without writing.
+-- (too_many_items, invalid_weekday, invalid_time_range, hours_overlap),
+-- without writing.
 create function private.week_rows(p_week jsonb)
 returns table (weekday smallint, starts_at time, ends_at time)
 language plpgsql
@@ -33,6 +34,11 @@ declare
 begin
   if p_week is null or jsonb_typeof(p_week) <> 'array' then
     raise exception 'invalid_time_range';
+  end if;
+  -- At most 4 ranges a day (security review, M2): the overlap check below is
+  -- quadratic.
+  if jsonb_array_length(p_week) > 28 then
+    raise exception 'too_many_items' using detail = 'week';
   end if;
   for v_item in select e from jsonb_array_elements(p_week) as e loop
     if coalesce(jsonb_typeof(v_item -> 'weekday'), '') <> 'number'
@@ -326,6 +332,15 @@ begin
     raise exception 'establishment_closed';
   end if;
 
+  -- No list of a change is longer than a salon (security review, M2); the
+  -- week has its own cap (28 ranges) in private.week_rows.
+  if jsonb_typeof(v_change) <> 'object' or exists (
+    select 1 from jsonb_each(v_change) as e
+    where case when jsonb_typeof(e.value) = 'array' then jsonb_array_length(e.value) > 200 else false end
+  ) then
+    raise exception 'invalid_change';
+  end if;
+
   v_result := jsonb_build_object('kind', v_kind, 'blocking', false, 'refusal', null);
 
   -- The service of the service kinds, the record of the staff kinds: of this
@@ -474,12 +489,16 @@ begin
     exception when others then
       raise exception 'invalid_change';
     end;
-    with after as (
+    -- The cut once for the whole salon, then read per professional.
+    with cut as materialized (
+      select * from private.trim_schedules_to_hours(p_establishment_id, v_change -> 'week')
+    ),
+    after as (
       select s.id as staff_member_id, coalesce((
         select jsonb_agg(jsonb_build_object(
           'weekday', t.weekday, 'starts_at', private.hhmm(t.starts_at), 'ends_at', private.hhmm(t.ends_at)
         ) order by t.weekday, t.starts_at)
-        from private.trim_schedules_to_hours(p_establishment_id, v_change -> 'week') as t
+        from cut as t
         where t.staff_member_id = s.id
       ), '[]'::jsonb) as week
       from public.staff_members s
