@@ -418,10 +418,43 @@ Regras:
   (escolhido, nota marcada).
 - Campo de texto e caixa de marcar seguem com o travado que já tinham.
 
+## 5h. Spec 005: agenda do salão (Horélia Negócios na web)
+
+Quatro componentes do `horelia_ui` para as telas NGW-03 e NGW-04, aprovadas pelo dono em
+26/11/2026. A especificação completa (medidas, textos lidos pelo leitor de tela e a
+revisão das pranchas) está em
+`specs/005-agenda-e-agendamento/contracts/componentes-agenda.md`. As medidas ficam todas
+em `HAgendaScale` (`packages/horelia_ui/lib/src/components/agenda_layout.dart`): mudar
+uma é mudar uma linha. Goldens em fonte 1,0 e 2,0 em `packages/horelia_ui/test/`.
+
+A cor do salão entra como parâmetro e só pinta o filete do horário marcado, o ponto da
+semana e o anel das fotos (regra da opção B, DS-02).
+
+| Componente | Variações e estados |
+|---|---|
+| `HAgendaTimeline` | o dia em colunas, uma por profissional; calha das horas de 56, cabeçalho de 64 (foto de 36 com anel); escala de 66 por hora com mouse e 96 com toque (30 min viram 48, ADR-0018); linha do agora em `raspberry` com a hora numa pílula; folga do dia inteiro com a hachura e a etiqueta; carregando com `HAgendaTimelineSkeleton` (vazio, erro e sem internet são o estado de tela DS-06, na tela) |
+| `HAgendaEntry` | uma peça da agenda: marcado, já atendido, sem fechar, faltou, cancelado, limpeza, bloqueio, ausência (folga, férias) e ocupado em outro lugar; presença confirmada (visto em `success`), sem resposta (ampulheta em `warning`) ou não pedida; marcas de atenção e neutras; repouso, escolhido (borda 1,5 `raspberry` e `shadowAction`) e foco (`focusRing`); na lista do celular, altura mínima de 56 |
+| `HAgendaWeekCell` | uma profissional num dia da semana: até 3 linhas ("09:00 Fernanda L.") com o ponto na cor do salão, `taupe` no passado e em "Ocupado", e o ícone de atenção no lugar do ponto quando ficou sem fechar; "+N horários"; a ocupação numa barra de 4 com "6 de 9 h ocupadas"; dia de trabalho, passado e fechado ou folga (hachura com a etiqueta); a célula inteira é um botão, com o anel de foco para dentro |
+| `HSidePanel` | o detalhe e as ações: a partir de 1024 de largura, preso à direita com 408, topo de 64 com o título e fechar, e o rodapé fixo das ações; no celular, a folha inferior do DS-05; enquanto envia, fechar e Esc ficam desligados (regra 13) |
+
+Regras:
+
+- **Texto inteiro, nunca reticências** (seção 5f): nome e serviço quebram em quantas linhas
+  precisarem. Quando não cabem na altura da peça, saem linhas inteiras de baixo para cima
+  (marca, depois serviço) e o nome fica sempre (`HFitColumn`); o que saiu está no texto
+  lido e no detalhe. Na semana, quando não cabem, a célula mostra menos horários e o "+N"
+  conta os de fora.
+- **Cor nunca sozinha**: cada situação tem também ícone, etiqueta ou borda (cancelado com
+  borda tracejada).
+- Limpeza e ocupado em outro lugar não são tocáveis; ocupado não mostra nenhum detalhe do
+  outro salão.
+- Abaixo de 1024 de largura, a agenda vira a lista do celular e o painel vira folha: é a
+  tela que troca, não uma variante dos componentes.
+
 ## 6. Falta definir
 
 - Tema escuro (os tokens têm nome para isso, mas não há tela desenhada).
 - Como cada tela se comporta com a fonte do aparelho aumentada (os componentes já seguem a regra da seção 5).
 - As palavras que acompanham cada nota de 1 a 4 estrelas (só "Adorei" está nas telas).
 - Ícones próprios dos nichos (hoje os nichos aparecem como foto em círculo).
-- Componentes do app Negócios: entram quando as telas dele forem desenhadas.
+- Componentes do app Negócios: os da agenda estão na seção 5h; os das outras telas entram quando elas forem desenhadas.
