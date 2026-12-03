@@ -1829,5 +1829,303 @@
   "rulesSave": "Salvar",
   "rulesSaving": "Salvando…",
   "rulesSavedToast": "Regras salvas. Valem para os agendamentos novos.",
-  "rulesInvalidRefusal": "Algum valor está fora do limite. Confira as regras marcadas."
+  "rulesInvalidRefusal": "Algum valor está fora do limite. Confira as regras marcadas.",
+  "identityTitle": "Identidade e fotos",
+  "identityTabIdentity": "Identidade",
+  "identityTabPhotos": "Fotos",
+  "identityLoading": "Carregando a identidade",
+  "identityReadOnlyHint": "Só a dona muda a identidade.",
+  "identityBrand": "Marca do salão",
+  "identityLogo": "Logo",
+  "identityCover": "Capa",
+  "identitySendLogo": "Enviar logo",
+  "identityChangeLogo": "Trocar logo",
+  "identitySendCover": "Enviar capa",
+  "identityChangeCover": "Trocar capa",
+  "identityNoLogo": "Sem logo, a cliente vê as iniciais.",
+  "identityCoverHint": "Horizontal, até 15 MB.",
+  "identityNoCover": "Sem capa, a cliente vê um fundo rosado suave.",
+  "identityLogoSemantic": "Logo do salão",
+  "identityCoverSemantic": "Capa do salão",
+  "identityColor": "Cor do salão",
+  "identityColorCode": "Código da cor",
+  "identityColorHint": "Aparece só em detalhes. Botões e seleção continuam da Horélia.",
+  "identityColorSwatch": "Cor {hex}",
+  "@identityColorSwatch": {
+    "placeholders": {
+      "hex": {
+        "type": "String"
+      }
+    }
+  },
+  "identityColorChecking": "Conferindo a cor…",
+  "identityColorSuggested": "Esta cor não dá leitura. Sugerimos {hex}, um tom mais escuro.",
+  "@identityColorSuggested": {
+    "placeholders": {
+      "hex": {
+        "type": "String"
+      }
+    }
+  },
+  "identityColorUse": "Usar {hex}",
+  "@identityColorUse": {
+    "placeholders": {
+      "hex": {
+        "type": "String"
+      }
+    }
+  },
+  "identityColorNoReading": "Sem leitura",
+  "identityColorPasses": "Passa",
+  "identityColorFormat": "Use o código no formato #RRGGBB.",
+  "identityColorRefused": "Esta cor não dá leitura. Use o tom sugerido.",
+  "identityTagline": "Frase do salão",
+  "identityInitials": "Iniciais",
+  "identityCounter": "{count}/{max}",
+  "@identityCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "identityTooLong": "Passou do limite de {max} caracteres.",
+  "@identityTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "identityProfile": "Perfil público",
+  "identityDescription": "Descrição",
+  "identityDescriptionHint": "Aparece na aba Sobre.",
+  "identityInstagram": "Instagram",
+  "identityInstagramHint": "Só o nome do perfil, sem o link.",
+  "identityInstagramRefused": "Use só letras, números, ponto e sublinhado, sem espaço.",
+  "identityInitialsRefused": "Use de 1 a 3 letras.",
+  "identityTaglineRefused": "A frase passa de 80 caracteres.",
+  "identityDescriptionRefused": "A descrição passa de 300 caracteres.",
+  "identityAmenities": "Comodidades",
+  "amenityWifi": "Wi-Fi",
+  "amenityCoffee": "Café",
+  "amenityParking": "Estacionamento",
+  "amenityAccessible": "Acessível",
+  "amenityKidsArea": "Espaço para crianças",
+  "amenityPrivateRoom": "Sala reservada",
+  "identityPayments": "Pagamento no salão",
+  "paymentPix": "Pix",
+  "paymentCard": "Cartão",
+  "paymentCash": "Dinheiro",
+  "identityPaymentsHint": "A cliente paga no salão. A Horélia não cobra nada dela.",
+  "identityPreview": "Como a cliente vê",
+  "identityPreviewTop": "Topo do perfil",
+  "identityPreviewCard": "Cartão do agendamento",
+  "identityPreviewCardLine": "Sex, 12/12 · 10:30 · Escova modelada",
+  "identityPreviewAbout": "Aba Sobre",
+  "identityUnsaved": "Mudanças não salvas · aparecem para a cliente assim que você salvar",
+  "identityDiscard": "Descartar mudanças",
+  "identitySave": "Salvar",
+  "identitySaving": "Salvando…",
+  "identitySavedToast": "Identidade salva. A cliente vê em até 1 minuto.",
+  "photosLoading": "Carregando as fotos",
+  "photosGallery": "Galeria",
+  "photosServices": "Serviços",
+  "photosPortfolio": "Portfólio",
+  "photosGalleryCount": "{count}/{max}",
+  "@photosGalleryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "photosServicesCount": "{withPhoto}/{total} com foto",
+  "@photosServicesCount": {
+    "placeholders": {
+      "withPhoto": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "photosPortfolioCount": "{count, plural, =1{1 foto} other{{count} fotos}}",
+  "@photosPortfolioCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosPortfolioOf": "{count}/{max}",
+  "@photosPortfolioOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "photosAdd": "Adicionar foto",
+  "photosSpots": "{count, plural, =0{Sem vagas} =1{1 vaga} other{{count} vagas}}",
+  "@photosSpots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosOrderHint": "Use \"Mover\" no menu de cada foto para mudar a ordem. A primeira abre a galeria do perfil.",
+  "photosTakenDownTag": "Tirada do ar",
+  "photoTakenDown": "Tirada do ar pela Horélia: {reason}",
+  "@photoTakenDown": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "photosTakenDownClient": "A cliente do app não vê esta foto.",
+  "photosGalleryEmptyTitle": "Sua galeria ainda está vazia",
+  "photosGalleryEmptyMessage": "Mostre o espaço do salão. A cliente vê as fotos na aba Sobre.",
+  "photosServicesEmpty": "Seu salão ainda não tem serviços.",
+  "photosNoTeam": "Ninguém na equipe ainda.",
+  "photosPortfolioEmptyTitle": "O portfólio de {name} ainda está vazio",
+  "@photosPortfolioEmptyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photosPortfolioEmptyMessage": "Mostre trabalhos feitos por ela. Cada foto leva o serviço.",
+  "photosServiceNoPhoto": "Sem foto: a cliente vê a imagem da categoria",
+  "photosServiceOne": "1 de 1",
+  "photosChange": "Trocar",
+  "photosAddShort": "Adicionar",
+  "photosStaffPhoto": "Foto de {name}",
+  "@photosStaffPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photosStaffPhotoNone": "Sem foto: a cliente vê as iniciais",
+  "photosOffline": "As fotos aparecem assim que a internet voltar.",
+  "photosMenu": "Ações da foto: {description}",
+  "@photosMenu": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "photosNoDescription": "sem descrição",
+  "photosMoveForward": "Mover para a frente",
+  "photosMoveBack": "Mover para trás",
+  "photosEdit": "Editar",
+  "photosDelete": "Apagar foto",
+  "photosDeleteTitle": "Apagar esta foto?",
+  "photosDeleteMessage": "Ela sai do perfil e não volta.",
+  "photosDeleteConfirm": "Apagar",
+  "photosKeep": "Manter",
+  "photosPublishedToast": "Foto publicada. A cliente vê em até 1 minuto.",
+  "photosSavedToast": "Foto salva.",
+  "photosDeletedToast": "Foto apagada.",
+  "photosMovedToast": "Ordem salva.",
+  "photosOnlyHers": "Você muda só a sua foto e o seu portfólio.",
+  "photoNewGallery": "Nova foto da galeria",
+  "photoNewService": "Foto de {service}",
+  "@photoNewService": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "photoNewStaff": "Foto de {name}",
+  "@photoNewStaff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoNewPortfolio": "Foto do portfólio",
+  "photoNewLogo": "Logo do salão",
+  "photoNewCover": "Capa do salão",
+  "photoEditTitle": "Foto",
+  "photoChoose": "Escolher arquivo",
+  "photoChooseHint": "JPEG, PNG ou WebP, até 15 MB.",
+  "photoChangeFile": "Trocar arquivo",
+  "photoPreparing": "Preparando a foto…",
+  "photoPreviewSemantic": "Prévia da foto escolhida",
+  "photoFileInfo": "{name} · {size}",
+  "@photoFileInfo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "photoDescription": "Descrição para leitor de tela",
+  "photoDescriptionHint": "Diga o que aparece na foto.",
+  "photoTitle": "Título",
+  "photoTag": "Rótulo (opcional)",
+  "photoService": "Serviço",
+  "photoServiceHint": "Só aparecem os serviços que {name} faz.",
+  "@photoServiceHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoServiceNone": "Escolha o serviço",
+  "photoAuthorization": "Tenho autorização de quem aparece nesta foto",
+  "photoAuthorizationHint": "Vale também para fotos sem pessoas, como a do espaço.",
+  "photoAuthorizationNeeded": "Marque a autorização para publicar.",
+  "photoPublish": "Publicar foto",
+  "photoSending": "Enviando…",
+  "photoRetry": "Tentar de novo",
+  "photoClose": "Fechar",
+  "photoFailedLead": "Não deu para enviar.",
+  "photoFailedMessage": "A foto continua escolhida.",
+  "photoSave": "Salvar",
+  "photoRefusalFormat": "Este arquivo não é uma foto aceita. Use JPEG, PNG ou WebP.",
+  "photoRefusalTooLarge": "A foto passa de 15 MB, o limite.",
+  "photoRefusalLimitGallery": "A galeria já tem {max} fotos. Apague uma para adicionar outra.",
+  "@photoRefusalLimitGallery": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "photoRefusalLimitPortfolio": "O portfólio já tem {max} fotos. Apague uma para adicionar outra.",
+  "@photoRefusalLimitPortfolio": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "photoRefusalPortfolioService": "Escolha um serviço que ela faz.",
+  "photoRefusalTitle": "Dê um título à foto.",
+  "photoRefusalTakenDown": "Esta foto foi tirada do ar pela Horélia e não pode ser apagada.",
+  "photoRefusalMedia": "Não deu para usar este arquivo. Escolha a foto de novo."
 }
