@@ -315,6 +315,26 @@ void main() {
             .onPressed,
         isNotNull,
       );
+      // A failure turns everything back on (rule 13, T150).
+      expect(
+        tester
+            .widget<HPressable>(
+              find.ancestor(
+                of: find.text('Studio Bela Flor'),
+                matching: find.byType(HPressable),
+              ),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      for (final accept in tester.widgetList<HButton>(
+        find.widgetWithText(HButton, l10n.invitationAccept),
+      )) {
+        expect(accept.onPressed, isNotNull);
+      }
+      await tester.binding.handlePopRoute();
+      await tester.settle();
+      expect(find.text('home'), findsOneWidget);
       verify(() => repository.acceptInvitation('inv-1')).called(1);
     });
 
