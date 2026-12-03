@@ -692,6 +692,14 @@
   "blockReleaseDone": "Horário liberado.",
   "blockDetailTitle": "Horário bloqueado",
   "blockGone": "Esse bloqueio não existe mais.",
+  "blockDayTomorrow": "Amanhã, {day}",
+  "@blockDayTomorrow": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "forbiddenAction": "Seu acesso a este salão não permite essa ação.",
   "readOnlyAction": "Este salão está encerrado: a agenda é só para consulta.",
   "establishmentClosedAction": "Este salão foi encerrado e a agenda não aceita mais mudanças. Atualize a página para ver como ela ficou.",

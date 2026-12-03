@@ -1148,6 +1148,7 @@ class _BlockPanelState extends State<_BlockPanel> {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
     final presenter = AgendaPresenter(l10n, widget.agenda);
+    final tomorrow = context.read<AgendaViewModel>().today.plusDays(1);
     return BlocConsumer<BlockTimeViewModel, BlockTimeState>(
       listener: (context, state) {
         if (state is BlockDone) widget.onDone();
@@ -1231,7 +1232,13 @@ class _BlockPanelState extends State<_BlockPanel> {
                     Expanded(
                       child: _Box(
                         icon: HoreliaIcons.calendar,
-                        text: formatLongDay(l10n, form.date),
+                        // Tomorrow says so: after 23:45 the form opens on
+                        // the next day of the salon (T149).
+                        text: form.date == tomorrow
+                            ? l10n.blockDayTomorrow(
+                                formatLongDay(l10n, form.date).toLowerCase(),
+                              )
+                            : formatLongDay(l10n, form.date),
                       ),
                     ),
                     HRoundButton(

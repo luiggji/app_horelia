@@ -55,10 +55,10 @@ class AgendaViewModel extends Cubit<AgendaState> {
   SalonDate get today => SalonDate.of(_clock.nowUtc(), _zone);
 
   /// The form "Bloquear horário" starts with: on [date], the next quarter of
-  /// an hour of the salon's clock when it is today (09:00 another day), up to
-  /// the last quarter of the day (23:45), for one hour or until midnight,
-  /// with [staffMemberId], hers, or the only professional. A start already
-  /// gone would be refused with `block_in_past`.
+  /// an hour of the salon's clock when it is today (09:00 another day), for
+  /// one hour or until midnight, with [staffMemberId], hers, or the only
+  /// professional. After 23:45 no quarter is left today (a start already
+  /// gone is refused with `block_in_past`), so it opens tomorrow at 09:00.
   BlockForm blockFormFor(SalonDate date, String? staffMemberId) {
     final agenda = _agenda;
     final staff =
@@ -67,17 +67,21 @@ class AgendaViewModel extends Cubit<AgendaState> {
         (agenda != null && agenda.staff.length == 1
             ? agenda.staff.single.id
             : null);
-    const lastQuarter = 24 * 60 - 15;
-    var start = 9 * 60;
+    const otherDayStart = 9 * 60;
+    var day = date;
+    var start = otherDayStart;
     if (date == today) {
       final now = ZonedDateTime.fromUtc(_clock.nowUtc(), _zone);
       start = ((now.hour * 60 + now.minute + 14) ~/ 15) * 15;
-      if (start > lastQuarter) start = lastQuarter;
+      if (start >= 24 * 60) {
+        day = date.plusDays(1);
+        start = otherDayStart;
+      }
     }
     final end = start + 60 > 24 * 60 ? 24 * 60 : start + 60;
     return BlockForm(
       staffMemberId: staff,
-      date: date,
+      date: day,
       startMinute: start,
       endMinute: end,
     );
