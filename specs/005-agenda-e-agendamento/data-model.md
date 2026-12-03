@@ -96,6 +96,13 @@ A `check` de `audit_log.actor_capacity` (spec 001) ganha o valor `client` (resea
 | `created_by` | `uuid` nulo | quem criou (sem FK, como o `actor_id` do histórico) |
 | `released_at`, `released_by` | `timestamptz`, `uuid` nulos | quando e quem liberou (`block`), ou quando deixou de valer |
 
+> **Nota (03/12/2026, achado F3):** `appointments` e `appointment_items` só nascem na
+> migration 3. Por isso a migration 2 cria `appointment_id` e `appointment_item_id` sem
+> chave estrangeira, e as duas chaves entram na migration 3 (`add_appointments_and_clients`).
+> Do mesmo jeito, `appointments.waitlist_entry_id` nasce sem chave na migration 3 e ganha a
+> chave na migration 4 (`add_waitlist_and_notification_tables`), onde nasce
+> `waitlist_entries`.
+
 Regras:
 
 - **Sem conflito por construção** (FR-022):
@@ -428,5 +435,10 @@ Cada tarefa usa `pg_try_advisory_lock` para nunca rodar duas vezes ao mesmo temp
 | ficha no salão | fica, anônima | fica, somente leitura |
 | preferência de lembrete | apagada | não muda |
 | folgas e bloqueios do salão | não mudam | os que não começaram deixam de valer; os começados terminam no encerramento (FR-060) |
+
+> **Nota (03/12/2026, achado F7):** os "motivos" `account_deleted` e `establishment_closed`
+> desta tabela não são valores de `cancel_reason` (que só guarda os quatro motivos da
+> cliente): ficam no `reason` do registro do histórico (`audit_log`), e a coluna
+> `cancellation_reason` do agendamento fica vazia nesses casos.
 | resumo da CLI-64 | conta os horários futuros (`private.count_upcoming_appointments`) | |
 | cópia dos dados | agendamentos, lista de espera e avisos (`private.export_agenda_data`) | |

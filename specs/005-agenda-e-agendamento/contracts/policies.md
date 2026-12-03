@@ -20,7 +20,7 @@ seção 7, regra 2). Convenções da spec 001 ([001 policies](../../001-tenancy/
 
 | Função | Devolve | Usada por |
 |---|---|---|
-| `private.my_staff_member_ids()` | os registros de `staff_members` (004) ligados à conta de quem chama, em salões onde o vínculo está ativo | políticas |
+| `private.my_staff_member_ids()` | os registros ativos de `staff_members` (004) ligados à conta de quem chama, em salões onde o vínculo está ativo. Já criado pela 004 (migration C5, `add_staff_members`) e reaproveitado aqui, sem criar de novo (achado F2) | políticas |
 | `private.my_appointment_ids_as_staff()` | os agendamentos com um serviço atendido por uma profissional dela | políticas |
 | `private.my_client_ids_as_staff()` | as fichas de clientes com um serviço atendido por uma profissional dela | política de `clients` |
 | `private.can_listen_topic(p_topic text)` | se quem chama pode ouvir o tópico do Realtime | política de `realtime.messages` |

@@ -92,8 +92,8 @@ dado pessoal em log, aviso, sinal ou análise de uso (FR-065); o app só com a c
 publicável; o Claude nunca aplica migration nem publica function na nuvem.
 
 **Scale/Scope**: 25 salões, 10 profissionais cada, 1.500 agendamentos por mês, picos de 50
-pessoas ao mesmo tempo; 13 migrations, 13 arquivos pgTAP novos e 4 ampliados (`000`,
-`001`, `060`, `070`), 1 Edge
+pessoas ao mesmo tempo; 13 migrations, 13 arquivos pgTAP novos e 5 ampliados (`000`,
+`001`, `060`, `070` e o `115_public_shape` da 004, achado F5), 1 Edge
 Function, 4 repositórios reais no app da cliente, 1 app novo com 3 telas e 4 componentes
 novos no `horelia_ui`.
 
@@ -226,7 +226,7 @@ as tabelas vêm antes das funções e as funções antes dos triggers que depend
 | # | Nome | Conteúdo | Teste | Cobre | Depende de |
 |---|---|---|---|---|---|
 | 1 | `add_agenda_types_and_booking_rules` | os 13 tipos; `establishment_booking_rules` com os padrões da Q8, trigger em `establishments` e linhas dos salões existentes; `client` na `check` do `audit_log`; `private.local_instant` e ajudantes de fuso; RLS, políticas, GRANT, histórico | `120`, `000` | FR-001, FR-002, FR-066 | spec 001 |
-| 2 | `add_agenda_blocks` | `agenda_blocks` com a exclusão; `my_staff_member_ids`, `agenda_owner_of`; triggers de dono, guarda e regras do bloco; espelho das ausências da 004 (com cópia das existentes e recusa da Q5); re-chaveamento em `staff_members`; histórico dos bloqueios | `121`, `070` | FR-022, FR-028, FR-058 | 004 (`staff_members`, ausências) |
+| 2 | `add_agenda_blocks` | `agenda_blocks` com a exclusão; `agenda_owner_of` (`my_staff_member_ids` já vem da 004, migration C5, e é reaproveitado: achado F2); triggers de dono, guarda e regras do bloco; espelho das ausências da 004 (com cópia das existentes e recusa da Q5); recusa da P1 (fechamento e retirada da abertura no feriado por cima de horário marcado, achado F4); re-chaveamento em `staff_members`; histórico dos bloqueios | `121`, `070` | FR-022, FR-028, FR-058 | 004 (`staff_members`, ausências) |
 | 3 | `add_appointments_and_clients` | `clients`, `appointments`, `appointment_items`; máquina de situações e colunas congeladas; ajudantes das políticas; histórico; RLS, políticas, GRANT | `125`, `060`, `070` | FR-016, FR-020, FR-052, FR-053, FR-056 | 2; 004 (`services`) |
 | 4 | `add_waitlist_and_notification_tables` | `waitlist_entries`, `profile_notification_preferences`, `notifications`, `notification_deliveries`, `private.notification_channels`; fila `agenda_openings`; RLS, políticas, GRANT | `127`, `128` (base), `070` | FR-040, FR-045, FR-049, FR-050 | 3 |
 | 5 | `add_availability` | `resolve_booking_lines`, faixas do salão e da jornada, `compute_slots`, `day_levels`, `nearest_slots`, `assign_staff`, próximo horário e "tem horário no dia"; as 3 funções públicas (também `anon`) | `122`, `130`, `000` | FR-003 a FR-011, FR-015, FR-067, FR-070 | 2, 3; 004 (horários, jornadas, fechamentos, feriados) |
@@ -317,16 +317,22 @@ rota própria; ⁵ não lê nem grava data; ⁶ a rota de entrada não tem parâ
 própria entrada; ⁸ no Negócios, "convidada" é quem abre sem sessão: vai para a entrada e
 volta à mesma rota (regra 16); ⁹ só leitura, sem ação em andamento.
 
+**Nota sobre os nomes das telas** (03/12/2026, achado F6): neste plano e no research,
+NEG-01 a NEG-04 são as telas do Horélia Negócios. As pranchas e o app usam **NGW-01 a
+NGW-04** (Negócios web), porque NEG-01 a NEG-09 são decisões no
+`docs/product/decisions.md`, e a spec cita NEG-07 e NEG-08 nesse sentido. Tela NEG-0N
+deste plano = NGW-0N.
+
 ## Ordem de entrega
 
 | Fase | Entrega | Depende de | Estimativa |
 |---|---|---|---|
-| 0 | ADR-0029 a ADR-0031 dos rascunhos; ADR-0006 para aceito; códigos novos no `horelia_core`; rodada de desenho NEG-01 a NEG-04 (em paralelo) | aprovação deste plano | 1 a 2 dias, mais a sua revisão das pranchas |
+| 0 | ADR-0029 a ADR-0031 dos rascunhos; ADR-0006 para aceito; códigos novos no `horelia_core`; rodada de desenho NEG-01 a NEG-04 (desenhadas como NGW-01 a NGW-04, ver a nota da tabela de casos de borda) (em paralelo) | aprovação deste plano | 1 a 2 dias, mais a sua revisão das pranchas |
 | 1 | migrations 1 a 5 com pgTAP e a medição | specs 001, 003 e 004 na base | 4 a 5 dias |
 | 2 | migrations 6 e 7 com pgTAP e o roteiro de concorrência | fase 1 | 3 dias |
 | 3 | migrations 8 a 11, a `dispatch-notifications` (e-mail desligado até o domínio) | fase 2 | 3 dias |
 | 4 | migrations 12 e 13 | fase 3; 003 e 004 na nuvem | 1 dia |
-| 5 | app da cliente: repositórios reais atrás da chave, entidades, telas tocadas, Início; testes | fase 2 (lê a 3 a 4 quando chegarem) | 4 dias; **primeira entrega usável: agendar de verdade no Android** |
+| 5 | app da cliente: repositórios reais atrás da chave, entidades, telas tocadas, Início; testes | fase 2 (lê a 3 a 4 quando chegarem); a conta real da 003 e a fase 4 do app da 004 no app (achado F13) | 4 dias; **primeira entrega usável: agendar de verdade no Android** |
 | 6 | pacotes: `horelia_auth`, `HoreliaRealtime`, componentes da agenda (depois das pranchas) | fase 0 | 2 dias |
 | 7 | Horélia Negócios na web: app, 3 telas, publicação (P6) | fases 2, 6 e P4 a P7 | 5 a 6 dias |
 | 8 | E2E, revisão de segurança (`/security-review` e `supabase-security`), documentos, saída da demonstração e chave ligada para todos | fases 1 a 7 | 2 a 3 dias |
@@ -338,7 +344,7 @@ painel do serviço. Onde cada um fica entra no `docs/engineering/chaves-e-segred
 implementação.
 
 1. Aprovar este plano e responder P1 a P11 (ou seguir com as recomendações).
-2. Revisar e aprovar as pranchas NEG-01 a NEG-04 no canvas do Claude Design.
+2. Revisar e aprovar as pranchas NEG-01 a NEG-04 (NGW-01 a NGW-04) no canvas do Claude Design.
 3. **Hospedagem da web** (P6): criar a conta e o projeto, gerar o token de publicação e
    guardá-lo como segredo do Environment `staging` no GitHub; o id da conta como variável.
 4. **Realtime**: no painel do projeto, Realtime → Settings, desligar "Allow public access".

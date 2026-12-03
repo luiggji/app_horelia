@@ -591,6 +591,8 @@ a frente da 004 confirmar ou recusar.
 
 - **Decision**: uma rodada curta no Claude Design, numa página nova do canvas
   ("V2 · Negócios beta"), com o design system atual:
+  - (Nota de 03/12/2026, achado F6: estas telas foram desenhadas como NGW-01 a NGW-04;
+    NEG-01 a NEG-09 são decisões no `docs/product/decisions.md`.)
   - **NEG-01 Entrar** (e-mail, código) e **NEG-02 Escolher o salão** (lista de salões e
     convites pendentes): reaproveitam `HTextField`, `HCodeField`, `HButton`, `HListRow` e
     `HNotice`.
