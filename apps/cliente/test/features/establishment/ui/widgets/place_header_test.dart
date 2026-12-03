@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/place_header.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -31,6 +31,56 @@ void main() {
     final height = bar('Extraordinariamente', width: 260, scale: 2);
     // One line of the shrunk word, inside the bar.
     expect(height, HoreliaSizes.topBar);
+  });
+
+  testWidgets('the bar holds the name as the page draws it, letter spacing '
+      'of the theme included', (tester) async {
+    // A name of 80 on a small phone with 1.3× text: seven lines with the
+    // spacing the page's Material gives every text, six without it.
+    const name =
+        'Espaço de Beleza e Bem-Estar Maria Aparecida dos Santos Oliveira · '
+        'Vila Operária';
+    const scaler = TextScaler.linear(1.3);
+    final theme = HoreliaTheme.light();
+    final style = HoreliaTextStyles.bodyLg.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    // The room of the name in the bar of a phone 360 wide.
+    const room =
+        360.0 -
+        2 * HoreliaSpacing.s8 -
+        3 * HoreliaSizes.touchTarget -
+        HSalonLogo.defaultSize -
+        HoreliaSpacing.s10;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(360, 800), textScaler: scaler),
+        child: MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: room,
+                child: HWrapText(name, style: style),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final drawn = tester.getSize(find.byType(HWrapText)).height;
+
+    final height = PlaceHeaderDelegate.barHeightFor(
+      name: name,
+      width: 360,
+      textScaler: scaler,
+      // As the page reads it: the theme with the geometry of the locale.
+      inherited: Theme.of(tester.element(find.byType(HWrapText)))
+          .textTheme
+          .bodyMedium,
+    );
+    expect(height, greaterThanOrEqualTo(drawn + 2 * HoreliaSpacing.s4));
   });
 
   group('the cover holds the name and the phrase whole (no ellipsis)', () {
