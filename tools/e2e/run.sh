@@ -3,12 +3,14 @@
 # .github/workflows/e2e.yml; also by hand, with an emulator, the local stack,
 # the bridge and the config/e2e.json of both apps, as e2e.yml writes them):
 #
-#   1. Patrol: every test of apps/cliente/integration_test but the paired one
-#      (specs 003 and 005: E1 to E11, E20 to E23);
-#   2. E24 and E25: Negócios in Chrome (`flutter drive`) and the Patrol test
-#      of the app at the same time; they meet through the bridge. With
-#      E2E_CROSS=solo in config/e2e.json each side runs alone (research R24,
-#      plan B), still side by side.
+#   1. Patrol: every test of apps/cliente/integration_test but the paired
+#      ones (specs 003, 005 and 007: E1 to E11, E20 to E23, E40 to E43);
+#   2. the pairs, one after the other: Negócios in Chrome (`flutter drive`)
+#      and the Patrol test of the app at the same time, meeting through the
+#      bridge: E24 and E25 (the agenda live, spec 005) and E44 (the reply of
+#      the salon to a review, spec 007). With E2E_CROSS=solo in
+#      config/e2e.json each side runs alone (research R24 of spec 005, plan
+#      B), still side by side.
 #
 # One scenario that hangs cannot take the run: a watchdog gives each one
 # E2E_SCENARIO_MINUTES (8 by default) from the moment Patrol starts it. When
@@ -23,7 +25,7 @@
 #   bash tools/e2e/run.sh e4_saved_session     # only the files that match
 #
 # (a filter runs only Patrol scenarios whose file name contains it, and
-# skips E24 and E25 unless it matches e24_e25.)
+# skips each pair unless it matches its name: e24_e25 or e44.)
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -37,7 +39,8 @@ status=0
 cd "$ROOT/apps/cliente"
 filter=""
 if [ "${1:-}" != "--build" ]; then filter="${1:-}"; fi
-all="$(find integration_test -name '*_test.dart' ! -name 'e24_e25_cross_test.dart' | sort)"
+all="$(find integration_test -name '*_test.dart' ! -name 'e24_e25_cross_test.dart' \
+  ! -name 'e44_reply_cross_test.dart' | sort)"
 if [ -n "$filter" ]; then all="$(grep -- "$filter" <<<"$all" || true)"; fi
 suite="$(paste -sd, - <<<"$all")"
 
@@ -132,32 +135,42 @@ while [ -n "$remaining" ]; do
   remaining="$next"
 done
 
-if [ -z "$filter" ] || grep -q -- "$filter" <<<"e24_e25"; then
-  echo "e2e: E24 and E25 (Chrome and the emulator)"
+# A pair: $1 its name (for the filter and the logs), $2 the Patrol test of
+# the app, $3 the test of Negócios in Chrome.
+run_pair() {
+  local name="$1" app="$2" web_target="$3" driver web
+  if [ -n "$filter" ] && ! grep -q -- "$filter" <<<"$name"; then return; fi
+  echo "e2e: $name (Chrome and the emulator)"
   chromedriver="${CHROMEWEBDRIVER:+$CHROMEWEBDRIVER/}chromedriver"
-  "$chromedriver" --port=4444 >"$LOGS/chromedriver.log" 2>&1 &
+  "$chromedriver" --port=4444 >"$LOGS/chromedriver-$name.log" 2>&1 &
   driver=$!
-  # The web build takes a few minutes; the test itself waits at most 10
-  # minutes for each signal of the other side. CanvasKit comes from the
-  # Flutter SDK, not from the CDN (gstatic), so a browser without that host
-  # still draws the app.
+  # The web build takes a few minutes; the tests wait at most 10 minutes
+  # (E24, E25) or 20 (E44) for each signal of the other side. CanvasKit
+  # comes from the Flutter SDK, not from the CDN (gstatic), so a browser
+  # without that host still draws the app.
   (
     cd "$ROOT/apps/negocios" &&
       timeout --kill-after=30s 30m flutter drive --no-pub --no-web-resources-cdn \
         --driver=test_driver/integration_test.dart \
-        --target=integration_test/e24_e25_agenda_live_test.dart \
+        --target="$web_target" \
         -d web-server --browser-name=chrome \
         --dart-define-from-file=config/e2e.json
-  ) >"$LOGS/negocios-web.log" 2>&1 &
+  ) >"$LOGS/negocios-web-$name.log" 2>&1 &
   web=$!
-  watch_patrol integration_test/agenda/e24_e25_cross_test.dart "$LOGS/patrol.log" || status=1
+  watch_patrol "$app" "$LOGS/patrol.log" || status=1
   if ! wait "$web"; then
     status=1
   fi
-  echo "e2e: web side (last lines; the whole log is in the artifact):"
-  tail -n 60 "$LOGS/negocios-web.log"
+  echo "e2e: web side of $name (last lines; the whole log is in the artifact):"
+  tail -n 60 "$LOGS/negocios-web-$name.log"
   kill "$driver" 2>/dev/null || true
-fi
+  wait "$driver" 2>/dev/null || true
+}
+
+run_pair e24_e25 integration_test/agenda/e24_e25_cross_test.dart \
+  integration_test/e24_e25_agenda_live_test.dart
+run_pair e44 integration_test/reviews/e44_reply_cross_test.dart \
+  integration_test/e44_review_reply_test.dart
 kill "$logcat" 2>/dev/null || true
 
 if [ -s "$LOGS/timed_out" ]; then
