@@ -621,6 +621,16 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
 - **Juntar frentes paralelas:** telas feitas ao mesmo tempo que mexem no mesmo arquivo de
   textos, no roteador e no DI entram na `main` por uma frente que as põe em fila reta.
 
+### Decisões técnicas do orquestrador: Regras, fotos e numeração (03/12/2026)
+
+- **Antecedência mínima (NGW-13):** digitada em minutos por enquanto, porque o padrão é 30
+  minutos e a prancha em horas o perderia; a forma final fica para a rodada de design.
+- **Histórico das regras (NGW-13):** fica para um lote posterior do banco (não há leitura).
+- **Fotos (NGW-15):** a profissional vê só a própria foto e o portfólio dela; a gerência vê
+  a galeria só para consulta (T077). Os códigos de recusa de foto ficam no núcleo.
+- **Folga já terminada:** cancelar de novo não muda nada (antes apagava o trecho vivido).
+- **Numeração do pgTAP:** a 009 usou 160 a 170; a 008 começa no 171 e a 010 no 181.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
