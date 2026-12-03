@@ -10,7 +10,7 @@
 -- FR-049.
 begin;
 
-select plan(39);
+select plan(40);
 
 select tests.create_user('dona@a161.test', 'Dona A', '16100000-0000-4000-8000-00000000000a');
 select tests.create_user('dona@b161.test', 'Dona B', '16100000-0000-4000-8000-00000000000b');
@@ -302,6 +302,15 @@ select is(
   jsonb_build_object('time_off', (current_setting('test.deactivate')::jsonb -> 'released' ->> 'time_off')::int,
                      'blocks', (current_setting('test.deactivate')::jsonb -> 'released' ->> 'blocks')::int),
   'and what was released is what the preview said'
+);
+
+-- 6. The size of a change (security review, M2).
+select tests.act_as('16100000-0000-4000-8000-00000000000a');
+select is(
+  tests.error_message(format('select public.preview_salon_change(%L, %L)', current_setting('test.a'),
+    jsonb_build_object('kind', 'staff_services', 'staff_member_id', current_setting('test.juliana'),
+      'service_ids', (select jsonb_agg(gen_random_uuid()) from generate_series(1, 201))))),
+  'invalid_change', 'a list of more than 200 ids in a change is invalid_change'
 );
 
 select * from finish();

@@ -7,7 +7,7 @@
 -- preview cuts the same way (SC-005), and only the owner writes.
 begin;
 
-select plan(16);
+select plan(20);
 
 select tests.create_user('dona@a163.test', 'Dona A', '16300000-0000-4000-8000-00000000000a');
 select tests.create_user('gerente@a163.test', 'Gerente A', '16300000-0000-4000-8000-0000000000a1');
@@ -112,6 +112,30 @@ select throws_ok($$ select public.update_business_hours(current_setting('test.a'
 select tests.act_as('16300000-0000-4000-8000-00000000000c');
 select throws_ok($$ select public.update_business_hours(current_setting('test.a')::uuid, current_setting('test.week')::jsonb, true) $$,
   'P0002', 'not_found', 'the owner of another salon gets not_found');
+
+-- 5. The size of the week (security review, M2): 28 ranges pass quickly,
+-- 29 are refused with too_many_items, by every road.
+select set_config('test.week28', (select jsonb_agg(jsonb_build_object('weekday', d, 'starts_at', lpad((6 + 4 * r)::text, 2, '0') || ':00', 'ends_at', lpad((8 + 4 * r)::text, 2, '0') || ':00')) from generate_series(1, 7) as d, generate_series(0, 3) as r)::text, true);
+select set_config('test.week29', (current_setting('test.week28')::jsonb
+  || '[{"weekday": 1, "starts_at": "23:00", "ends_at": "23:30"}]'::jsonb)::text, true);
+select tests.act_as('16300000-0000-4000-8000-00000000000a');
+select set_config('test.clock', clock_timestamp()::text, true);
+select lives_ok($$ select public.update_business_hours(current_setting('test.a')::uuid, current_setting('test.week28')::jsonb, true) $$,
+  'a week of 28 ranges (4 a day) is written with the cut');
+select ok(clock_timestamp() - current_setting('test.clock')::timestamptz < interval '1 second',
+  'and answers in well under a second');
+select is(
+  array[tests.error_message($$ select public.update_business_hours(current_setting('test.a')::uuid, current_setting('test.week29')::jsonb, true) $$),
+        tests.error_message($$ select public.update_business_hours(current_setting('test.a')::uuid, current_setting('test.week29')::jsonb) $$),
+        tests.error_message($$ select public.set_business_hours(current_setting('test.a')::uuid, current_setting('test.week29')::jsonb) $$),
+        tests.error_message($$ select public.set_work_schedule(current_setting('test.ana')::uuid, current_setting('test.week29')::jsonb) $$)],
+  array_fill('too_many_items'::text, array[4]), 'a week of 29 ranges is refused with too_many_items, with or without the cut'
+);
+select is(
+  tests.error_message(format('select public.preview_salon_change(%L, %L)', current_setting('test.a'),
+    jsonb_build_object('kind', 'business_hours', 'week', current_setting('test.week29')::jsonb))),
+  'invalid_change', 'and the preview of such a week is invalid_change'
+);
 
 select * from finish();
 rollback;

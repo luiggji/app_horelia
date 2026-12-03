@@ -85,6 +85,10 @@ declare
   v_ids uuid[] := coalesce(p_staff_member_ids, '{}'::uuid[]);
 begin
   perform private.require_signed_in();
+  -- A team is never thousands (security review, M2).
+  if cardinality(v_ids) > 200 then
+    raise exception 'too_many_items' using detail = 'staff_member_ids';
+  end if;
   select * into v_service from public.services s where s.id = p_service_id;
   if not found then
     raise exception 'not_found' using errcode = 'P0002';
@@ -135,6 +139,7 @@ as $$
 begin
   perform private.require_salon_owner(p_establishment_id);
   if p_staff_member_ids is null
+    or cardinality(p_staff_member_ids) > 200
     or cardinality(p_staff_member_ids) <> (select count(distinct x) from unnest(p_staff_member_ids) as x)
     or cardinality(p_staff_member_ids) <> (
       select count(*) from public.staff_members s where s.establishment_id = p_establishment_id
@@ -307,6 +312,124 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------
+-- The size of the lists (security review of the spec 009 database, M2): no
+-- list of a salon has more than 200 items, so none is sent by the thousand
+-- to keep the only database busy. The functions of spec 004 that take a
+-- list, as they were, with the cap first: who does what (also the import),
+-- the order of the services, of the categories and of the photos.
+-- ---------------------------------------------------------------------------
+
+create or replace function private.apply_staff_services(p_staff_member_id uuid, p_service_ids uuid[])
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_establishment uuid;
+begin
+  -- Spec 009 (security review, M2): a list of a salon, never thousands.
+  if cardinality(coalesce(p_service_ids, '{}'::uuid[])) > 200 then
+    raise exception 'too_many_items' using detail = 'service_ids';
+  end if;
+  select s.establishment_id into v_establishment from public.staff_members s where s.id = p_staff_member_id;
+  if exists (
+    select 1 from unnest(coalesce(p_service_ids, '{}'::uuid[])) as x
+    where not exists (
+      select 1 from public.services sv
+      where sv.id = x and sv.establishment_id = v_establishment and sv.deleted_at is null
+    )
+  ) then
+    raise exception 'staff_service_mismatch';
+  end if;
+  delete from public.staff_services
+  where staff_member_id = p_staff_member_id
+    and not (service_id = any (coalesce(p_service_ids, '{}'::uuid[])));
+  insert into public.staff_services (establishment_id, staff_member_id, service_id)
+  select distinct v_establishment, p_staff_member_id, x
+  from unnest(coalesce(p_service_ids, '{}'::uuid[])) as x
+  on conflict do nothing;
+end;
+$$;
+
+create or replace function public.reorder_services(p_establishment_id uuid, p_niche_id uuid, p_service_ids uuid[])
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.require_owner(p_establishment_id);
+  if p_service_ids is null
+    or cardinality(p_service_ids) > 200
+    or cardinality(p_service_ids) <> (select count(distinct x) from unnest(p_service_ids) as x)
+    or (select array_agg(x order by x) from unnest(p_service_ids) as x) is distinct from (
+      select array_agg(s.id order by s.id) from public.services s
+      where s.establishment_id = p_establishment_id and s.niche_id = p_niche_id and s.deleted_at is null
+    ) then
+    raise exception 'invalid_order';
+  end if;
+  update public.services s
+  set position = x.n
+  from unnest(p_service_ids) with ordinality as x (id, n)
+  where s.id = x.id;
+end;
+$$;
+
+create or replace function private.apply_niche_order(p_establishment_id uuid, p_niche_ids uuid[])
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_niche_ids is null
+    or cardinality(p_niche_ids) > 200
+    or cardinality(p_niche_ids) <> (select count(distinct x) from unnest(p_niche_ids) as x)
+    or exists (
+      select 1 from unnest(p_niche_ids) as x
+      where x is null or not exists (select 1 from public.niches n where n.id = x)
+    ) then
+    raise exception 'invalid_order';
+  end if;
+  delete from public.establishment_niches where establishment_id = p_establishment_id;
+  insert into public.establishment_niches (establishment_id, niche_id, position)
+  select p_establishment_id, x.id, x.n
+  from unnest(p_niche_ids) with ordinality as x (id, n);
+end;
+$$;
+
+create or replace function public.reorder_photos(
+  p_establishment_id uuid,
+  p_kind public.photo_kind,
+  p_photo_ids uuid[],
+  p_staff_member_id uuid default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.require_photo_actor(p_establishment_id, p_kind, p_staff_member_id);
+  if p_kind not in ('gallery', 'portfolio') or (p_kind = 'portfolio' and p_staff_member_id is null)
+    or p_photo_ids is null
+    or cardinality(p_photo_ids) > 200
+    or (select array_agg(x order by x) from unnest(p_photo_ids) as x) is distinct from (
+      select array_agg(p.id order by p.id) from public.catalog_photos p
+      where p.establishment_id = p_establishment_id and p.kind = p_kind and p.deleted_at is null
+        and (p_kind = 'gallery' or p.staff_member_id = p_staff_member_id)
+    ) then
+    raise exception 'invalid_order';
+  end if;
+  update public.catalog_photos p
+  set position = x.n
+  from unnest(p_photo_ids) with ordinality as x (id, n)
+  where p.id = x.id;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Grants (policies.md, section 3)
 -- ---------------------------------------------------------------------------
 
@@ -317,6 +440,7 @@ revoke execute on function public.set_service_staff(uuid, uuid[]) from public, a
 revoke execute on function public.reorder_staff_members(uuid, uuid[]) from public, anon, service_role;
 revoke execute on function public.add_me_as_staff_member(uuid, jsonb) from public, anon, service_role;
 revoke execute on function public.erase_staff_member_data(uuid) from public, anon, service_role;
+-- The functions of spec 004 recreated keep their grants (create or replace).
 
 grant execute on function public.set_service_staff(uuid, uuid[]) to authenticated;
 grant execute on function public.reorder_staff_members(uuid, uuid[]) to authenticated;
