@@ -102,24 +102,30 @@ abstract final class Bridge {
     _decode(response);
   }
 
-  /// What the emulator shows outside the app (the dialogs of the system)
+  /// What the emulator has on top (the app or the dialog of the system)
   /// and the location grants of the app, for the failure messages.
   static Future<String> androidScreen() async {
     final response = await http.get(_base.replace(path: '/android/screen'));
     final body = _decode(response);
-    final nodes = (body['nodes']! as List).join('; ');
-    return 'screen of the phone: [$nodes]; grants: ${body['location']}';
+    return 'on top of the phone: ${body['top']}; grants: ${body['location']}';
   }
 
-  /// Taps "while using the app" ([allow]) or "don't allow" on the
-  /// permission dialog through adb; what it tapped, or null with no dialog.
-  static Future<String?> answerPermission({required bool allow}) async {
+  /// The last lines of the logcat about the location and the permissions
+  /// (the plugin, the request, the activity of the dialog).
+  static Future<String> locationLog() async {
+    final response = await http.get(_base.replace(path: '/android/logcat'));
+    return (_decode(response)['lines']! as List).join('\n');
+  }
+
+  /// Grants or revokes the location of the app on the emulator, as the
+  /// settings of the phone would (`pm grant`/`pm revoke`).
+  static Future<void> setLocationGrant({required bool granted}) async {
     final response = await http.post(
-      _base.replace(path: '/android/permission'),
+      _base.replace(path: '/android/location'),
       headers: {'content-type': 'application/json'},
-      body: jsonEncode({'answer': allow ? 'allow' : 'deny'}),
+      body: jsonEncode({'grant': granted}),
     );
-    return _decode(response)['tapped'] as String?;
+    _decode(response);
   }
 
   /// Puts the emulator at that position for every provider of location

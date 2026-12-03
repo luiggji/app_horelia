@@ -42,71 +42,29 @@ final Finder distanceOnCard = find.textContaining(
   RegExp(r'\d(,\d+)? (m|km)\b'),
 );
 
-/// The location screen of a new account (CLI-06): "Ativar localização" and
-/// the answer to the phone, then the offer of notifications skipped, when
-/// it shows, up to Início (as `skipPermissions`).
+/// The location screen of a new account (CLI-06), answered without the
+/// dialog of Android, which stays for the proof on the phone: allowed, the
+/// location is granted to the app first (`pm grant`, through the bridge), so
+/// "Ativar localização" finds it allowed and asks nothing; not allowed,
+/// "Agora não" of the screen, the path of the app without the location
+/// (Q10a). Then the offer of notifications skipped, when it shows, up to
+/// Início (as `skipPermissions`).
 ///
-/// The first run of E26 and E27 on the emulator (02/12/2026) saw no dialog:
-/// Patrol looked for 10 s and found none, and the screen stayed. So this
-/// waits for the keyboard of the sign-up to close before the tap (the button
-/// moves while it closes), taps once more when the first tap started nothing,
-/// looks for the dialog with Patrol and, when Patrol does not see it, with
-/// adb through the bridge (`/android/permission`), and fails with what the
-/// phone shows outside the app (`/android/screen`).
+/// The first two runs on the emulator (02 and 03/12/2026) never saw the
+/// dialog after "Ativar localização"; `catalog/location_request_probe_test`
+/// tells whether the app asked and whether Android showed it.
 Future<void> answerLocation(
   PatrolIntegrationTester $, {
   required bool allow,
 }) async {
   await $(l10n.locationTitle).waitUntilVisible();
-  await _keyboardClosed($);
-  final title = find.text(l10n.locationTitle);
-  final button = find.widgetWithText(HButton, l10n.locationAllow);
-  bool asking() =>
-      isShown(button) && $.tester.widget<HButton>(button.first).loading;
-
-  await $(button).tap();
-  final started = DateTime.now();
-  var tappedAgain = false;
-  String? answeredBy;
-  while (isShown(title)) {
-    if (await $.platform.mobile.isPermissionDialogVisible(
-      timeout: const Duration(seconds: 2),
-    )) {
-      if (allow) {
-        await $.platform.mobile.grantPermissionWhenInUse();
-      } else {
-        await $.platform.mobile.denyPermission();
-      }
-      answeredBy = 'Patrol';
-      break;
-    }
-    final tapped = await Bridge.answerPermission(allow: allow);
-    if (tapped != null) {
-      answeredBy = 'adb ($tapped)';
-      break;
-    }
-    final waited = DateTime.now().difference(started);
-    if (!tappedAgain && !asking() && waited > const Duration(seconds: 5)) {
-      debugPrint('e2e: "${l10n.locationAllow}" started nothing; tapping again');
-      tappedAgain = true;
-      await $(button).tap();
-    } else if (waited > const Duration(seconds: 40)) {
-      throw TestFailure(
-        'The phone did not ask for the location (the button '
-        '${asking() ? 'waits for the phone' : 'is idle'}); '
-        '${await Bridge.androidScreen()}',
-      );
-    }
-    await $.pump(const Duration(milliseconds: 300));
+  if (allow) {
+    await Bridge.setLocationGrant(granted: true);
+    await keyboardClosed($);
+    await $(l10n.locationAllow).tap();
+  } else {
+    await $(l10n.notNow).tap();
   }
-  if (answeredBy == null) {
-    throw TestFailure(
-      'The location screen moved on without a dialog of the phone; '
-      '${await Bridge.androidScreen()}',
-    );
-  }
-  debugPrint('e2e: location ${allow ? 'allowed' : 'denied'} by $answeredBy');
-
   final offer = find.text(l10n.notificationsTitle);
   final home = find.byType(HBottomNavBar);
   final deadline = DateTime.now().add(const Duration(seconds: 30));
@@ -114,7 +72,8 @@ Future<void> answerLocation(
     if (DateTime.now().isAfter(deadline)) {
       throw TestFailure(
         'Neither the offer of notifications nor Início; on screen: '
-        '${screenTexts()}; ${await Bridge.androidScreen()}',
+        '${screenTexts()}; ${await Bridge.androidScreen()}; '
+        'logcat of the location:\n${await Bridge.locationLog()}',
       );
     }
     await $.pump(const Duration(milliseconds: 200));
@@ -123,7 +82,7 @@ Future<void> answerLocation(
 }
 
 /// Waits up to 5 s for the keyboard to be closed for half a second.
-Future<void> _keyboardClosed(PatrolIntegrationTester $) async {
+Future<void> keyboardClosed(PatrolIntegrationTester $) async {
   final view = WidgetsBinding.instance.platformDispatcher.views.first;
   final deadline = DateTime.now().add(const Duration(seconds: 5));
   var closedSince = DateTime.now();

@@ -4,7 +4,9 @@
 // Antônio da Platina, as the reference; the cards show no distance; "Mais
 // perto" and the distances of the filters are off, with the invitation to
 // allow the location; the search, the other filters and the places work the
-// same. E26 is the same with the location allowed.
+// same. E26 is the same with the location allowed. She says "Agora não" on
+// the screen of the app; the dialog of Android stays for the proof on the
+// phone.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:patrol/patrol.dart';

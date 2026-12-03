@@ -4,6 +4,9 @@
 // cards show how far each place is and "Mais perto" can be used; she
 // searches without accents, filters by "Atende a domicílio" and opens a
 // place of the sheet. E27 is the same with the location denied (Q10a).
+// The location is granted to the app before "Ativar localização" (the
+// bridge, `pm grant`); the dialog of Android stays for the proof on the
+// phone.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 
