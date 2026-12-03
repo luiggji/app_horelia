@@ -1,13 +1,14 @@
 # Testes de ponta a ponta (Patrol)
 
-Os cenários das specs 003 (E1 a E11), 005 (E20 a E25) e 007 (E40 a E44), no emulador
-Android, contra a pilha local do Supabase com o seed. Rodam no CI pelo
+Os cenários das specs 003 (E1 a E11), 004 (E26 e E27), 005 (E20 a E25) e 007 (E40 a E44),
+no emulador Android, contra a pilha local do Supabase com o seed. Rodam no CI pelo
 `.github/workflows/e2e.yml` (manual, pela aba Actions, sob demanda e antes de cada release).
 A web do Negócios (E24, E25 e E44) fica em `apps/negocios/integration_test/`.
 
 | Arquivo | Cenário |
 |---|---|
 | `e1_guest_test.dart` a `e11_data_copy_test.dart` | E1 a E11 do `quickstart.md` da spec 003 (o E5 voltou com os favoritos da spec 007) |
+| `catalog/e26_discover_with_location_test.dart` e `catalog/e27_discover_without_location_test.dart` | E26 e E27 da spec 004 (T078): o Descobrir com a planilha de exemplo, com a localização permitida e negada |
 | `agenda/e20_book_test.dart` a `agenda/e23_offline_test.dart` | E20 a E23 da spec 005 |
 | `agenda/e24_e25_cross_test.dart` | lado Android do E24 e do E25, em par com o Chrome |
 | `reviews/e40_favorites_two_devices_test.dart` a `reviews/e43_review_bad_links_test.dart` | E40 a E43 da spec 007 (favoritos e avaliações; o E42 ainda sem a foto, ver abaixo) |
@@ -24,7 +25,12 @@ aceita a pilha local:
 - os sinais entre o Android e o Chrome no E24, no E25 e no E44;
 - um atendimento passado de uma conta, já fechado pelo salão (`POST /visit`: "concluído",
   "faltou" ou ainda aberto, tantos dias atrás no fuso do salão, na primeira hora inteira
-  livre da profissional), para as avaliações da spec 007.
+  livre da profissional), para as avaliações da spec 007;
+- a planilha de exemplo da spec 004 (`POST /catalog/sample`): importada com a própria
+  ferramenta (`tools/catalog_import`, `import --submit`), entrando como o admin do seed com o
+  código que chega ao Mailpit, e depois aprovada e posta na busca pelas mesmas funções do
+  banco que os comandos `approve` e `publish` chamam. Uma vez por execução do servidor; o
+  `run.sh` pede antes dos cenários, fora do tempo de cada um.
 
 O app recebe só a chave publicável da pilha local. A chave secreta não entra em build.
 
@@ -55,6 +61,12 @@ cada um cria o que usa:
   em que o cenário roda.
 - **Favoritos da conta do seed**: o E5 tira o Studio Bela Flor dos favoritos dela antes de
   começar. Os outros cenários de favoritos usam conta nova.
+- **Planilha de exemplo** (E26 e E27): o seed já tem um Studio Bela Flor e um Espaço Dália
+  na busca, com os mesmos nomes da planilha. Os cenários reconhecem os salões da planilha
+  pelo que só ela tem: o Ateliê Íris na busca (o do seed fica fora dela) e a frase dele.
+- **Localização** (E26): o Patrol põe o celular no centro de Santo Antônio da Platina
+  (`setMockLocation`) e desliga no fim; o E27 nega a permissão, e cada cenário começa com
+  o app recém-instalado, sem a permissão do anterior.
 - **Lugares da demonstração**: com o catálogo de verdade ligado, o app ainda mostra os três
   lugares da demonstração (T090 da spec 007), com os mesmos nomes dos três salões de teste
   do seed, e o Espaço Dália da demonstração já vem nos favoritos. O E40 conta com isso
