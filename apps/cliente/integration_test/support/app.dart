@@ -7,8 +7,10 @@ import 'package:horelia_cliente/app/bootstrap.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
+import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:patrol/patrol.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The texts of the app, so the tests find what the client reads.
@@ -38,6 +40,19 @@ Future<void> restartApp(PatrolIntegrationTester $) async {
   await $.tester.pumpWidget(const SizedBox.shrink());
   await Supabase.instance.dispose();
   await getIt.reset();
+  await startApp($);
+}
+
+/// Clears what the app keeps on the phone (the preferences and the secure
+/// storage, the session in it) and opens it again: the first opening of a
+/// phone where it was just installed, as after "Apagar dados" in the
+/// settings of Android, or on another phone.
+Future<void> wipeAppData(PatrolIntegrationTester $) async {
+  await $.tester.pumpWidget(const SizedBox.shrink());
+  await Supabase.instance.dispose();
+  await getIt.reset();
+  await (await SharedPreferences.getInstance()).clear();
+  await horeliaSecureStorage().deleteAll();
   await startApp($);
 }
 
