@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(140);
+select plan(147);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -1067,6 +1067,105 @@ select ok(
 select tests.act_as_postgres();
 select is((select body from public.review_replies where review_id = (select review_id from rv_b)), 'Obrigada!',
   'review_replies: nothing changed in B');
+
+-- ---------------------------------------------------------------------------
+-- Spec 009: every new function in the sweep between salon A and salon B
+-- (reads, the preview of each kind, the actions, the erasure), Paula
+-- working in both (PER-03, FR-047, SC-003).
+-- ---------------------------------------------------------------------------
+select tests.create_user('dona@a070n.test', 'Dona A 009', '07090000-0000-4000-8000-00000000000a');
+select tests.create_user('dona@b070n.test', 'Dona B 009', '07090000-0000-4000-8000-00000000000b');
+select tests.create_user('paula@070n.test', 'Paula 009', '07090000-0000-4000-8000-000000000001');
+select tests.create_client('cliente@070n.test', 'Cliente 009', '+5543990000709', '07090000-0000-4000-8000-000000000003');
+select tests.create_agenda_salon('07090000-0000-4000-8000-00000000000a', '0709a000-0000-4000-8000-00000000000a', 'Studio A 009');
+select tests.create_agenda_salon('07090000-0000-4000-8000-00000000000b', '0709a000-0000-4000-8000-00000000000b', 'Espaço B 009');
+select tests.link_staff_login(tests.ref('0709a000-0000-4000-8000-00000000000a', 'bianca'), '07090000-0000-4000-8000-000000000001');
+select tests.link_staff_login(tests.ref('0709a000-0000-4000-8000-00000000000b', 'bianca'), '07090000-0000-4000-8000-000000000001');
+update public.staff_members set active = false where id = tests.ref('0709a000-0000-4000-8000-00000000000b', 'juliana');
+select tests.add_appointment('07090000-0000-4000-8000-000000000003', tests.ref('0709a000-0000-4000-8000-00000000000b', 'bianca'),
+  tests.at(tests.agenda_day(2), '10:00'));
+insert into public.staff_time_off (establishment_id, staff_member_id, kind, starts_at, ends_at, all_day, reason, created_by)
+values ('0709a000-0000-4000-8000-00000000000b', tests.ref('0709a000-0000-4000-8000-00000000000b', 'bianca'), 'other',
+  tests.at(tests.agenda_day(3), '09:00'), tests.at(tests.agenda_day(3), '12:00'), false, 'motivo de B', '07090000-0000-4000-8000-00000000000b');
+select set_config('test.n_a', '0709a000-0000-4000-8000-00000000000a', true);
+select set_config('test.n_b', '0709a000-0000-4000-8000-00000000000b', true);
+select set_config('test.n_paula_a', tests.ref('0709a000-0000-4000-8000-00000000000a', 'bianca')::text, true);
+select set_config('test.n_paula_b', tests.ref('0709a000-0000-4000-8000-00000000000b', 'bianca')::text, true);
+select set_config('test.n_juliana_b', tests.ref('0709a000-0000-4000-8000-00000000000b', 'juliana')::text, true);
+select set_config('test.n_escova_a', tests.ref('0709a000-0000-4000-8000-00000000000a', 'escova')::text, true);
+select set_config('test.n_escova_b', tests.ref('0709a000-0000-4000-8000-00000000000b', 'escova')::text, true);
+select set_config('test.n_day', tests.agenda_day(2)::text, true);
+select set_config('test.n_from', tests.at(tests.agenda_day(2), '09:00')::text, true);
+select set_config('test.n_to', tests.at(tests.agenda_day(2), '12:00')::text, true);
+select set_config('test.n_b_before', (select string_agg(staff_member_id::text || service_id::text, ',' order by staff_member_id, service_id)
+  from public.staff_services where establishment_id = '0709a000-0000-4000-8000-00000000000b'), true);
+
+select tests.act_as('07090000-0000-4000-8000-00000000000a');
+select is(
+  (select count(*)::int from (values
+     ('select public.get_salon_services(current_setting(''test.n_b'')::uuid)'),
+     ('select public.get_salon_team(current_setting(''test.n_b'')::uuid)'),
+     ('select public.get_salon_schedule(current_setting(''test.n_b'')::uuid)'),
+     ('select public.get_salon_identity(current_setting(''test.n_b'')::uuid)'),
+     ('select public.get_booking_rules(current_setting(''test.n_b'')::uuid)'),
+     ('select public.get_salon_services(current_setting(''test.n_a'')::uuid, current_setting(''test.n_escova_b'')::uuid)'),
+     ('select public.get_salon_team(current_setting(''test.n_a'')::uuid, current_setting(''test.n_paula_b'')::uuid)'),
+     ('select public.get_salon_schedule(current_setting(''test.n_a'')::uuid, current_setting(''test.n_paula_b'')::uuid)')
+   ) as c (q) where tests.error_message(c.q) = 'not_found'),
+  8, 'spec 009 reads: the owner of A gets not_found in each read of B, and with each id of B through A'
+);
+select is(
+  (select count(*)::int from (values
+     (jsonb_build_object('kind', 'service_update', 'service_id', current_setting('test.n_escova_b'), 'price_cents', 1000)),
+     (jsonb_build_object('kind', 'service_pause', 'service_id', current_setting('test.n_escova_b'))),
+     (jsonb_build_object('kind', 'service_delete', 'service_id', current_setting('test.n_escova_b'))),
+     (jsonb_build_object('kind', 'staff_deactivate', 'staff_member_id', current_setting('test.n_paula_b'))),
+     (jsonb_build_object('kind', 'staff_services', 'staff_member_id', current_setting('test.n_paula_b'), 'service_ids', '[]'::jsonb)),
+     (jsonb_build_object('kind', 'work_schedule', 'staff_member_id', current_setting('test.n_paula_b'), 'week', '[]'::jsonb)),
+     (jsonb_build_object('kind', 'time_off', 'staff_member_id', current_setting('test.n_paula_b'),
+        'starts_at', current_setting('test.n_from'), 'ends_at', current_setting('test.n_to')))
+   ) as c (change)
+   where tests.error_message(format('select public.preview_salon_change(%L, %L)', current_setting('test.n_a'), c.change)) = 'not_found'
+     and tests.error_message(format('select public.preview_salon_change(%L, %L)', current_setting('test.n_b'), c.change)) = 'not_found'),
+  7, 'spec 009 preview: each kind with a record or service of B is not_found, asked through A or through B'
+);
+select is(
+  (select count(*)::int from (values
+     ('select public.preview_salon_change(current_setting(''test.n_b'')::uuid, ''{"kind": "business_hours", "week": []}'')'),
+     ('select public.preview_salon_change(current_setting(''test.n_b'')::uuid, jsonb_build_object(''kind'', ''closure'', ''starts_on'', current_setting(''test.n_day''), ''ends_on'', current_setting(''test.n_day'')))'),
+     ('select public.preview_salon_change(current_setting(''test.n_b'')::uuid, jsonb_build_object(''kind'', ''holiday_close'', ''holiday_id'', (select id from public.holidays order by holiday_date desc limit 1)))')
+   ) as c (q) where tests.error_message(c.q) = 'not_found'),
+  3, 'spec 009 preview: the kinds of the whole salon on B are not_found for the owner of A'
+);
+select is(
+  (select count(*)::int from (values
+     ('select public.set_service_staff(current_setting(''test.n_escova_b'')::uuid, ''{}'')'),
+     ('select public.reorder_staff_members(current_setting(''test.n_b'')::uuid, ''{}'')'),
+     ('select public.add_me_as_staff_member(current_setting(''test.n_b'')::uuid, ''{"display_name": "Invasora"}'')'),
+     ('select public.erase_staff_member_data(current_setting(''test.n_juliana_b'')::uuid)'),
+     ('select public.update_business_hours(current_setting(''test.n_b'')::uuid, ''[]'', true)')
+   ) as c (q) where tests.error_message(c.q) = 'not_found'),
+  5, 'spec 009 actions: the owner of A gets not_found in each action on B'
+);
+select is(
+  tests.error_message($$ select public.set_service_staff(current_setting('test.n_escova_a')::uuid, array[current_setting('test.n_paula_b')::uuid]) $$),
+  'staff_service_mismatch', 'spec 009 actions: a record of B never enters a service of A'
+);
+-- Paula, reading A, never gets the time off nor the times of B.
+select tests.act_as('07090000-0000-4000-8000-000000000001');
+select is(
+  (select array[jsonb_array_length(public.get_salon_schedule(current_setting('test.n_a')::uuid) -> 'time_off'),
+     (public.preview_salon_change(current_setting('test.n_a')::uuid, jsonb_build_object('kind', 'time_off',
+       'staff_member_id', current_setting('test.n_paula_a'), 'starts_at', current_setting('test.n_from'),
+       'ends_at', current_setting('test.n_to'))) ->> 'appointments_count')::int]),
+  array[0, 0], 'spec 009: the professional of both salons, reading A, gets no time off nor time of B'
+);
+select tests.act_as_postgres();
+select is(
+  (select string_agg(staff_member_id::text || service_id::text, ',' order by staff_member_id, service_id)
+   from public.staff_services where establishment_id = '0709a000-0000-4000-8000-00000000000b'),
+  current_setting('test.n_b_before'), 'spec 009: nothing changed in B'
+);
 
 select * from finish();
 rollback;

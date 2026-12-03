@@ -3,7 +3,7 @@
 -- rule 12). The deletion runs private.erase_account of spec 003.
 begin;
 
-select plan(37);
+select plan(42);
 
 select tests.create_user('dona@efeitos.test', 'Dona Efeitos', '13100000-0000-4000-8000-000000000001');
 select tests.create_user('dona@fecha.test', 'Dona Fecha', '13100000-0000-4000-8000-000000000002');
@@ -217,20 +217,58 @@ select tests.act_as_postgres();
 select tests.act_as('13100000-0000-4000-8000-000000000005');
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(public.get_account_deletion_summary()) as k),
-  array['blocking_establishments', 'drafts_to_close', 'first_name', 'live_reviews', 'push_devices', 'review_photos', 'upcoming_appointments'],
-  'the summary keeps the keys of 003, 005 and 006 and gains live_reviews and review_photos'
+  array['blocking_establishments', 'drafts_to_close', 'first_name', 'live_reviews', 'push_devices', 'review_photos', 'staff_profiles', 'upcoming_appointments'],
+  'the summary keeps the keys of 003, 005 and 006 and gains live_reviews, review_photos (007) and staff_profiles (009)'
 );
 select tests.act_as_postgres();
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(private.account_data_export('13100000-0000-4000-8000-000000000005')) as k),
-  array['account', 'agenda', 'data_copy_requests', 'favorites', 'generated_at', 'memberships', 'platform_roles', 'profile', 'reviews'],
-  'the copy keeps its parts and gains favorites and reviews'
+  array['account', 'agenda', 'data_copy_requests', 'favorites', 'generated_at', 'memberships', 'platform_roles', 'profile', 'reviews', 'staff_profiles'],
+  'the copy keeps its parts and gains favorites and reviews (007) and staff_profiles (009)'
 );
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(private.account_data_export('13100000-0000-4000-8000-000000000005') -> 'agenda') as k),
   array['appointments', 'notification_preferences', 'notifications', 'push_devices', 'waitlist'],
   'the agenda part of the copy is the one of 005 and 006'
 );
+
+-- ---------------------------------------------------------------------------
+-- Spec 009, M6: the summary and the copy name her professional profiles; the
+-- deletion unlinks the record, which stays in the salon with its name; an
+-- account with no record has an empty list.
+-- ---------------------------------------------------------------------------
+select tests.create_user('dona@p131.test', 'Dona Perfil', '13100000-0000-4000-8000-0000000009a1');
+select tests.create_user('lara@p131.test', 'Lara Profissional', '13100000-0000-4000-8000-0000000009a2');
+select tests.create_agenda_salon('13100000-0000-4000-8000-0000000009a1', '131a0000-0000-4000-8000-0000000009e1', 'Studio Perfil');
+select tests.link_staff_login(tests.ref('131a0000-0000-4000-8000-0000000009e1', 'juliana'), '13100000-0000-4000-8000-0000000009a2');
+update public.staff_members set role_short = 'Cabeleireira', bio = 'Cachos e cor.'
+where id = tests.ref('131a0000-0000-4000-8000-0000000009e1', 'juliana');
+select tests.act_as('13100000-0000-4000-8000-0000000009a2', tests.email_code_amr(0));
+select is(public.get_account_deletion_summary() -> 'staff_profiles', '["Studio Perfil"]'::jsonb,
+  'the summary names the salon where her professional profile stays');
+select tests.act_as_postgres();
+select is(
+  private.account_data_export('13100000-0000-4000-8000-0000000009a2') -> 'staff_profiles',
+  '[{"establishment": "Studio Perfil", "display_name": "Juliana", "role_short": "Cabeleireira", "role_long": null,
+     "bio": "Cachos e cor.", "active": true, "photos": 0}]'::jsonb,
+  'the copy has her professional profile in each salon'
+);
+select is(private.account_data_export('13100000-0000-4000-8000-000000000005') -> 'staff_profiles', '[]'::jsonb,
+  'an account with no professional record has an empty list');
+select tests.act_as('13100000-0000-4000-8000-0000000009a2', tests.email_code_amr(0));
+select public.delete_my_account();
+select tests.act_as_postgres();
+select is(
+  (select array[(profile_id is null)::text, display_name, active::text] from public.staff_members
+   where id = tests.ref('131a0000-0000-4000-8000-0000000009e1', 'juliana')),
+  array['true', 'Juliana', 'true'], 'the deletion unlinks the record, which stays in the salon with its name'
+);
+select tests.act_as('13100000-0000-4000-8000-0000000009a1');
+select is(
+  public.get_salon_team('131a0000-0000-4000-8000-0000000009e1', tests.ref('131a0000-0000-4000-8000-0000000009e1', 'juliana')) -> 'staff' ->> 'access',
+  'none', 'and the owner sees it without a login, ready to erase its data'
+);
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;

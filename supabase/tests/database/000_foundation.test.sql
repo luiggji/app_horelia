@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(69);
+select plan(70);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -662,6 +662,16 @@ select ok(
     and not has_function_privilege('authenticated', 'private.catalog_imports_check_salon_edits()', 'execute')
     and not has_function_privilege('authenticated', 'private.release_future_agenda(uuid, uuid, text)', 'execute'),
   'the import through the new function only; the mark and the lock for nobody'
+);
+
+-- Spec 009, M6: the summary of the deletion keeps its grant; the copy of
+-- the professional profiles is reached by nobody.
+select ok(
+  has_function_privilege('authenticated', 'public.get_account_deletion_summary()', 'execute')
+    and not has_function_privilege('anon', 'public.get_account_deletion_summary()', 'execute')
+    and not has_function_privilege('authenticated', 'private.export_staff_data(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'private.account_data_export(uuid)', 'execute'),
+  'the deletion summary for authenticated; the copy of the staff profiles for nobody'
 );
 
 select * from finish();
