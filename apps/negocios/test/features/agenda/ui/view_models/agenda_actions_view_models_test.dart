@@ -630,6 +630,43 @@ void main() {
       ).called(1),
     );
 
+    // Midnight in the salon zone is already the next day in UTC (T149).
+    for (final (name, start, end, startsAt, endsAt) in [
+      (
+        'the last hour of the day ends at midnight of the salon',
+        23 * 60,
+        24 * 60,
+        DateTime.utc(2026, 11, 29, 2),
+        DateTime.utc(2026, 11, 29, 3),
+      ),
+      (
+        'the first hour of the day starts at midnight of the salon',
+        0,
+        60,
+        DateTime.utc(2026, 11, 28, 3),
+        DateTime.utc(2026, 11, 28, 4),
+      ),
+    ]) {
+      blocTest<BlockTimeViewModel, BlockTimeState>(
+        '$name, sent in UTC',
+        setUp: () => answer(const Success(BlockCreated('b1'))),
+        build: () => build(
+          initial: form.copyWith(startMinute: start, endMinute: end),
+        ),
+        act: (vm) => vm.submit(),
+        skip: 1,
+        expect: () => [const BlockTimeState.done()],
+        verify: (_) => verify(
+          () => repository.blockTime(
+            establishmentId: salonId,
+            staffMemberId: ana,
+            startsAt: startsAt,
+            endsAt: endsAt,
+          ),
+        ).called(1),
+      );
+    }
+
     final item = AgendaConflictItem(
       startsAt: DateTime.utc(2026, 11, 28, 18),
       endsAt: DateTime.utc(2026, 11, 28, 18, 45),
@@ -718,6 +755,22 @@ void main() {
         ReleaseBlockState.sending(),
         ReleaseBlockState.idle(failure: NetworkFailure()),
       ],
+    );
+
+    // release_agenda_block raises not_found for a block that is not there
+    // (rpc-salao.md); the panel says so and nothing is sent again (T149).
+    blocTest<ReleaseBlockViewModel, ReleaseBlockState>(
+      'a block that no longer exists answers "não encontrado", sent once',
+      setUp: () =>
+          when(() => repository.releaseBlock('gone'))
+              .thenAnswer((_) async => const Failure(NotFoundFailure())),
+      build: () => ReleaseBlockViewModel(repository, blockId: 'gone'),
+      act: (vm) => Future.wait([vm.release(), vm.release()]),
+      expect: () => const [
+        ReleaseBlockState.sending(),
+        ReleaseBlockState.idle(failure: NotFoundFailure()),
+      ],
+      verify: (_) => verify(() => repository.releaseBlock('gone')).called(1),
     );
   });
 

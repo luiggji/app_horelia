@@ -336,4 +336,46 @@ void main() {
       expect(tomorrow.staffMemberId, ana);
     },
   );
+
+  // Midnight in the salon zone (UTC-3) is already the next day in UTC: the
+  // day of the agenda and of the block form follow the salon (T149).
+  group('around midnight of the salon', () {
+    AgendaViewModel at(DateTime instant) => AgendaViewModel(
+      repository,
+      establishmentId: salonId,
+      clock: FixedClock(instant),
+      debounce: const Duration(milliseconds: 10),
+    );
+
+    test('at 23:50 of Friday, Saturday in UTC, today is Friday', () async {
+      answer((_) async => Success(professional));
+      final vm = at(DateTime.utc(2026, 11, 28, 2, 50));
+      addTearDown(vm.close);
+      expect(vm.today, today);
+      await vm.open();
+      expect((vm.state as AgendaSuccess).query.date, today);
+      verify(
+        () => repository.agenda(
+          establishmentId: salonId,
+          from: today,
+          view: AgendaView.day,
+        ),
+      ).called(1);
+      expect(vm.blockFormFor(today, null).date, today);
+      final saturday = vm.blockFormFor(today.plusDays(1), null);
+      expect(saturday.startMinute, 9 * 60);
+      expect(saturday.endMinute, 10 * 60);
+    });
+
+    test('at 00:10 of Saturday "Hoje" goes to Saturday', () async {
+      answer((_) async => Success(professional));
+      final vm = at(DateTime.utc(2026, 11, 28, 3, 10));
+      addTearDown(vm.close);
+      await vm.open(date: today);
+      await vm.goToToday();
+      expect(vm.today, today.plusDays(1));
+      expect((vm.state as AgendaSuccess).query.date, today.plusDays(1));
+      expect(vm.blockFormFor(vm.today, bia).startMinute, 15);
+    });
+  });
 }
