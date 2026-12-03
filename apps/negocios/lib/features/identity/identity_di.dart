@@ -10,6 +10,9 @@ import 'package:horelia_negocios/features/identity/data/services/salon_identity_
 import 'package:horelia_negocios/features/identity/domain/repositories/catalog_photos_repository.dart';
 import 'package:horelia_negocios/features/identity/domain/repositories/salon_identity_repository.dart';
 import 'package:horelia_negocios/features/identity/domain/use_cases/upload_catalog_photo.dart';
+import 'package:horelia_negocios/features/identity/ui/view_models/identity_view_model.dart';
+import 'package:horelia_negocios/features/identity/ui/view_models/photo_upload_view_model.dart';
+import 'package:horelia_negocios/features/identity/ui/view_models/photos_view_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The demonstration keeps the files it is sent in memory.
@@ -60,5 +63,27 @@ void registerIdentityFeature(GetIt getIt, {SupabaseClient? supabase}) {
     )
     ..registerFactory<UploadCatalogPhoto>(
       () => UploadCatalogPhoto(getIt(), getIt()),
+    )
+    ..registerFactoryParam<IdentityViewModel, String, void>(
+      (establishmentId, _) =>
+          IdentityViewModel(getIt(), getIt(), establishmentId: establishmentId),
+    )
+    ..registerFactoryParam<PhotosViewModel, PhotosArgs, void>(
+      (args, _) => PhotosViewModel(
+        getIt(),
+        getIt(),
+        establishmentId: args.establishmentId,
+        section: args.section,
+        staffMemberId: args.staffMemberId,
+      ),
+    )
+    ..registerFactoryParam<PhotoUploadViewModel, PhotoUploadArgs, void>(
+      (args, _) => PhotoUploadViewModel(
+        getIt(),
+        getIt(),
+        getIt(),
+        establishmentId: args.establishmentId,
+        target: args.target,
+      ),
     );
 }
