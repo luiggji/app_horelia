@@ -124,7 +124,7 @@ Funções:
   `establishment_incomplete` com as chaves.
 - `approve_establishment` e `return_establishment_to_draft` recriadas: põem
   `establishment_approved` e `establishment_returned` (com o motivo) na fila para o e-mail de
-  contato do salão; a aprovação começa o teste (migration 6).
+  contato do salão; a aprovação começa o teste (migration 7).
 - `admin_set_listed` deixa de existir para o admin em nome da dona (fim da exceção do FR-059 da
   spec 004, FR-003): continua só para moderação, com motivo obrigatório; a importação deixa de
   aceitar `p_submit = true` (recusa `submit_is_owner_only`).

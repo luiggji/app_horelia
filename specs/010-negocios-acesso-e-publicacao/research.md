@@ -297,7 +297,7 @@ Nada ficou como NEEDS CLARIFICATION.
 
 | Onde | Pacote | Por quê | ADR |
 |---|---|---|---|
-| `apps/cliente` | `webview_flutter` (oficial do time do Flutter; a versão estável publicada há pelo menos 14 dias na data da tarefa, conferida contra o Flutter 3.47.9 e fixada no `pubspec.lock`) | Turnstile no Android (R7) | ADR-0037 |
+| `apps/cliente` | `webview_flutter` (oficial do time do Flutter; a versão estável publicada há pelo menos 14 dias na data da tarefa, conferida contra o Flutter 3.47.9 e fixada no `pubspec.lock`) | Turnstile no Android (R7) | ADR-0039 |
 
 Nada novo no Negócios (o `dart:js_interop` é do SDK; o QR é o SVG do Supabase num `<img>`), nas
 functions (WebCrypto) nem na ferramenta.
@@ -305,13 +305,13 @@ functions (WebCrypto) nem na ferramenta.
 ADRs que o plano pede (os números seguem a 0035; o orquestrador confirma, porque as specs 008 e
 009 planejam ao mesmo tempo):
 
-- **ADR-0036 Segundo fator e sessão do painel**: TOTP do Supabase, `aal2` no banco, códigos de
+- **ADR-0038 Segundo fator e sessão do painel**: TOTP do Supabase, `aal2` no banco, códigos de
   recuperação próprios, a trava pela function, o computador do salão no `sessionStorage` com 8
   horas no banco, "Sair de todos os lugares" pela sessão viva; riscos aceitos (o limite por IP
   para quem chamar o Auth direto; até 1 hora no app da cliente).
-- **ADR-0037 Verificação de entrada com o Turnstile**: CAPTCHA do projeto, os três clientes, a
+- **ADR-0039 Verificação de entrada com o Turnstile**: CAPTCHA do projeto, os três clientes, a
   ordem de ligar, `webview_flutter`, a página `turnstile.html`.
-- **ADR-0038 Avisos no navegador e versão nova do Negócios**: Web Push padrão com VAPID sem
+- **ADR-0040 Avisos no navegador e versão nova do Negócios**: Web Push padrão com VAPID sem
   Firebase, o `push-sw.js`, a página sem internet, o `version.json` e o `min_build`.
 - **ADR-0031 atualizado**: acréscimos da CSP (Turnstile, Google Maps quando ligado) e o
   `Cache-Control` dos arquivos de versão.
@@ -324,7 +324,7 @@ ADRs que o plano pede (os números seguem a 0035; o orquestrador confirma, porqu
 | convidar, mandar de novo | trava; o segundo convite para o mesmo e-mail com um pendente é recusado `already_invited` (código novo) | e-mail e papel ficam | n/a |
 | trocar papel no convite | trocar de profissional para gerência limpa o cadastro escolhido | n/a | n/a |
 | tirar e devolver acesso, mudar papel | trava, diálogo de confirmação | motivo fica | `/e/<id>/team` de quem não é dona: "só da dona" |
-| enviar para análise | trava; o segundo envio recusa `invalid_transition`, a tela recarrega o estado | a lista mostra o que o banco disse | `/e/<id>/start` de outro papel: mensagem do FR-013 |
+| enviar para análise | trava; o segundo envio recusa `invalid_status_transition`, a tela recarrega o estado | a lista mostra o que o banco disse | `/e/<id>/start` de outro papel: mensagem do FR-013 |
 | criar o segundo fator, digitar o código | trava; o código errado limpa só o código | "Código não confere"; trava de 15 min com a hora | `/second-step` sem sessão: entrada |
 | aceitar os termos | trava; `terms_version_outdated` recarrega a versão | fica | n/a |
 | salvar dados do salão | trava; `p_request_id` | o que foi digitado fica; o campo recusado em destaque | `/e/<id>/registration` da profissional: "só da dona" |

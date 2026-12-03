@@ -73,7 +73,7 @@ Functions); Dart 3 e Flutter 3.47.9 (`.fvmrc`) em `apps/negocios`, `apps/cliente
 
 **Primary Dependencies**: Supabase (Postgres, Auth com TOTP e CAPTCHA, Edge Functions,
 `pg_cron`, `pgcrypto`), Cloudflare Pages e Turnstile, Resend, a Push API dos navegadores. Nova:
-`webview_flutter` no app da cliente (ADR-0037). Nada novo no Negócios (`dart:js_interop` do
+`webview_flutter` no app da cliente (ADR-0039). Nada novo no Negócios (`dart:js_interop` do
 SDK), nas functions (WebCrypto) nem na ferramenta.
 
 **Storage**: tabelas `onboarding_skips`, `establishment_terms_acceptances`,
@@ -122,7 +122,7 @@ Nada ficou como NEEDS CLARIFICATION: a varredura do `/speckit-clarify` está no
 | V. Dinheiro, tempo e idioma | Validade do convite, teste e meses do resumo no fuso do salão; datas de link em UTC; o texto do aviso montado no fuso do salão; textos no ARB (os dois textos do service worker conferidos contra o ARB). | ok |
 | VI. Experiência completa e acessível | Estados de cada tela listados em [app.md](contracts/app.md#telas-novas-e-ajustadas-ngw-30-a-ngw-39); teclado, leitor de tela, zoom de 200%, toque de 48; Turnstile no modo gerenciado (desafio acessível). | ok |
 | VII. Segurança e privacidade | Segundo fator para quem vê todas as clientes; códigos com hash; CAPTCHA; sessão do computador do salão sem rastro; "Sair de todos os lugares"; e-mail do convite apagado em 30 dias; aviso sem nome; CSP com cada acréscimo justificado; `/security-review`, `supabase-security` e `security-audit` antes do beta abrir. | ok |
-| VIII. Mudança controlada | 9 migrations; ADR-0036 a 0038 e o ADR-0031 atualizado; cada peça que espera o dono nasce desligada por chave. | ok |
+| VIII. Mudança controlada | 9 migrations; ADR-0038 a 0040 e o ADR-0031 atualizado; cada peça que espera o dono nasce desligada por chave. | ok |
 | IX. Simplicidade | Convite de dona na tabela de convites; e-mail pela fila que existe; Web Push sem Firebase e sem biblioteca; nenhuma tabela de assinatura nova; nenhum sinal ao vivo novo; recipientes calculados na entrega. | ok |
 
 Reavaliado depois do desenho: continua tudo ok. Nada a justificar em Complexity Tracking.
@@ -261,7 +261,7 @@ mesmo commit.
 | **C. Negócios** | `apps/negocios/lib`, `apps/negocios/test`, `apps/negocios/integration_test` | 6 features, porta das rotas, faixas, menu, NGW-30 a 39 | grande: 8 a 10 dias |
 | **D. Pacotes e app da cliente** | `packages/horelia_auth`, `packages/horelia_data`, `packages/horelia_core`, `apps/cliente` | `captchaToken`, MFA, sessão do navegador, cabeçalho, códigos; Turnstile e "Sair de todos os lugares" no app da cliente | médio: 3 a 4 dias |
 | **E. Ferramenta do admin** | `tools/catalog_import`, `tools/web_push` | login com Turnstile e TOTP, comandos novos, gerador VAPID | pequeno: 2 dias |
-| **F. Publicação, CI e documentos** | `apps/negocios/web`, `.github/workflows`, `docs/` (pelo orquestrador) | `_headers`, `push-sw.js`, páginas estáticas, job `negocios-web`, teste da CSP, ADR-0036 a 0038, ADR-0031 | médio: 3 dias |
+| **F. Publicação, CI e documentos** | `apps/negocios/web`, `.github/workflows`, `docs/` (pelo orquestrador) | `_headers`, `push-sw.js`, páginas estáticas, job `negocios-web`, teste da CSP, ADR-0038 a 0040, ADR-0031 | médio: 3 dias |
 
 A frente D vai antes da C e da E (as duas usam o `horelia_auth` novo); a A vai antes de
 qualquer chamada real (a C e a E começam com os serviços de demonstração e as respostas de
@@ -271,7 +271,7 @@ exemplo).
 
 | Fase | Entrega | Depende de | Estimativa |
 |---|---|---|---|
-| 0 | ADR-0036 a 0038 escritos; prova curta na pilha local: TOTP e `aal2` no token, o que o CAPTCHA cobre no Auth, o `sessionStorage` com o `supabase_flutter` na web, o Turnstile num WebView Android, o Web Push no Chromium com o service worker próprio; códigos novos no `horelia_core` | aprovação deste plano | 2 dias |
+| 0 | ADR-0038 a 0040 escritos; prova curta na pilha local: TOTP e `aal2` no token, o que o CAPTCHA cobre no Auth, o `sessionStorage` com o `supabase_flutter` na web, o Turnstile num WebView Android, o Web Push no Chromium com o service worker próprio; códigos novos no `horelia_core` | aprovação deste plano | 2 dias |
 | 1 | migrations 1 a 4 com pgTAP (tipos, convites, dados do salão, primeiros passos) | fase 0; specs 009 e 008 na base | 3 dias |
 | 2 | migrations 5 e 6 (porta do salão, termos) com pgTAP e as suítes das outras specs | fase 1 | 2 dias |
 | 3 | migrations 7 a 9 (teste e resumo, Web Push, exclusão); functions | fase 2 | 3 dias |
@@ -421,9 +421,9 @@ Pontos em que o plano segue a decisão mais nova; quem ajusta os documentos de f
 | spec 005 (T132, job `negocios-web`; conferência de 5 minutos só na agenda) | job pendente; conferência na agenda | o job entra aqui; a conferência sobe para o topo do app |
 | spec 006 (canais `email`, `whatsapp`, `push`; `push_devices` só Android) | | canal `web_push` e tabela própria |
 | spec 008 e 009 | | as regras da seção [Entre as specs](#entre-as-specs-008-009-e-010) entram nos planos delas |
-| ADR-0011 | código por e-mail, sem segundo fator | segundo fator para dona, gerência e admin (ADR-0036) |
+| ADR-0011 | código por e-mail, sem segundo fator | segundo fator para dona, gerência e admin (ADR-0038) |
 | ADR-0031 | CSP e publicação | acréscimos da CSP, `Cache-Control`, `_redirects` (ADR-0031 atualizado) |
-| ADR-0033 | push só Android pelo Firebase | Web Push no Negócios pelo protocolo padrão (ADR-0038) |
+| ADR-0033 | push só Android pelo Firebase | Web Push no Negócios pelo protocolo padrão (ADR-0040) |
 | `docs/architecture/ARCHITECTURE.md` (3.1, 5, 13) | 2FA para "dona e gerência"; hospedagem | confirmado; porta do salão; Web Push |
 | `docs/engineering/chaves-e-segredos.md` | | `TURNSTILE_SITE_KEY`, `WEB_PUSH_VAPID_*`, `WEB_PUSH_SUBJECT`, `ESTABLISHMENT_TERMS_URL`, `HORELIA_OPS_EMAIL` |
 | `CLAUDE.md` (seções 2, 3, 5, 13) | | estado; Web Push na tabela da stack; comandos novos da ferramenta e o gerador VAPID; segundo fator e CAPTCHA |
