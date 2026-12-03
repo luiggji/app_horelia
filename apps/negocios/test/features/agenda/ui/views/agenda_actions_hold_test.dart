@@ -12,6 +12,7 @@ import 'package:horelia_negocios/features/agenda/domain/entities/salon_appointme
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
+import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_panels.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -443,6 +444,110 @@ void main() {
         answer.complete(const Success(null));
         await tester.settle();
         expect(find.text(l10n.blockRelease), findsNothing);
+      });
+
+      // A link to an appointment already cancelled or closed opens it with
+      // its status and no action: the server sends no `actions` (T149).
+      for (final (status, label) in <(String, String Function())>[
+        ('cancelled_by_client', () => l10n.statusCancelledByClient),
+        (
+          'cancelled_by_establishment',
+          () => l10n.statusCancelledByEstablishment,
+        ),
+        ('completed', () => l10n.statusCompleted),
+        ('no_show', () => l10n.statusNoShow),
+      ]) {
+        testWidgets('a link to one $status opens it with no action (T149)', (
+          tester,
+        ) async {
+          await withRepository();
+          when(() => repository.appointment(apptId)).thenAnswer(
+            (_) async => Success(
+              SalonAppointmentMapper.fromJson(
+                appointmentJson(status: status, actions: const {}),
+              )!,
+            ),
+          );
+          useScreen(tester, screen);
+          await openAgenda(tester, openAppointmentId: apptId);
+
+          expect(find.text(label()), findsWidgets);
+          for (final action in [
+            l10n.detailCancel,
+            l10n.detailComplete,
+            l10n.detailNoShow,
+            l10n.detailCorrectNoShow,
+            l10n.detailCorrectCompleted,
+          ]) {
+            expect(find.text(action), findsNothing);
+          }
+          verifyNever(() => repository.cancelBySalon(any(), any()));
+        });
+      }
+
+      // The form has no link of its own: it opens over the agenda, and its
+      // way out without sending is "Fechar" (T149, rule 15).
+      testWidgets('the block form closes by "Fechar" without sending, and '
+          'the agenda stays (T149)', (tester) async {
+        await withRepository();
+        useScreen(tester, screen);
+        await openAgenda(tester, staffMemberId: ana);
+        await tester.tap(button(l10n.blockTimeButton).first);
+        await tester.settle();
+        expect(find.text(l10n.blockMessage), findsOneWidget);
+
+        await tester.tap(find.bySemanticsLabel(l10n.detailClose));
+        await tester.settle();
+
+        expect(find.text(l10n.blockMessage), findsNothing);
+        expect(find.text('home'), findsNothing);
+        expect(button(l10n.blockTimeButton), findsWidgets);
+        verifyNever(
+          () => repository.blockTime(
+            establishmentId: any(named: 'establishmentId'),
+            staffMemberId: any(named: 'staffMemberId'),
+            startsAt: any(named: 'startsAt'),
+            endsAt: any(named: 'endsAt'),
+            note: any(named: 'note'),
+          ),
+        );
+      });
+
+      testWidgets('releasing a block that is no longer there keeps the panel '
+          'with why; it still closes (T149)', (tester) async {
+        await withRepository();
+        when(() => repository.releaseBlock(any()))
+            .thenAnswer((_) async => const Failure(NotFoundFailure()));
+        useScreen(tester, screen);
+        await openAgenda(tester, staffMemberId: ana);
+        await tester.ensureVisible(find.text(l10n.entryBlocked).first);
+        await tester.tap(find.text(l10n.entryBlocked).first);
+        await tester.settle();
+        await tester.tap(find.text(l10n.blockRelease));
+        await tester.settle();
+
+        expect(find.text(l10n.blockDetailTitle), findsWidgets);
+        expect(
+          find.text(salonFailureLine(l10n, const NotFoundFailure())),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widget<HButton>(
+                find.ancestor(
+                  of: find.text(l10n.blockRelease),
+                  matching: find.byType(HButton),
+                ),
+              )
+              .onPressed,
+          isNotNull,
+        );
+        verify(() => repository.releaseBlock(any())).called(1);
+
+        await tester.tap(find.bySemanticsLabel(l10n.detailClose));
+        await tester.settle();
+        expect(find.text(l10n.blockRelease), findsNothing);
+        expect(find.text('home'), findsNothing);
       });
     });
   }
