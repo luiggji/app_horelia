@@ -25,7 +25,8 @@ class DemoAppointments {
   /// two days.
   static const String blowDryId = 'appointment-escova';
 
-  /// At another place, Ateliê Íris, in six days.
+  /// At another place, Ateliê Íris, in six days at 14:30 (it opens after
+  /// lunch), or on the first day after it that the Ateliê opens.
   static const String browsId = 'appointment-sobrancelhas';
 
   /// Done, not rated yet.
@@ -138,6 +139,23 @@ class DemoAppointments {
   ]) {
     final at = _at(nowUtc, days, hour, minute);
     return at.weekday == DateTime.sunday ? at.plusDays(1) : at;
+  }
+
+  /// [hour]:[minute] of the day [days] from today, or of the first day
+  /// after it that [place] opens.
+  static ZonedDateTime _atOpenDayAfter(
+    DateTime nowUtc,
+    AppointmentPlace place,
+    int days,
+    int hour, [
+    int minute = 0,
+  ]) {
+    final week = DemoPlaceProfiles.byId(place.id)!.weekHours;
+    var at = _at(nowUtc, days, hour, minute);
+    while (week.any((day) => day.weekday == at.weekday && day.isClosed)) {
+      at = at.plusDays(1);
+    }
+    return at;
   }
 
   /// [hour]:[minute] of the day [days] before today, or of the last day
@@ -279,7 +297,7 @@ class DemoAppointments {
       _appointment(
         id: browsId,
         place: atelieIris,
-        start: _atOpenDay(nowUtc, 6, 9, 30),
+        start: _atOpenDayAfter(nowUtc, atelieIris, 6, 14, 30),
         status: AppointmentStatus.confirmed,
         services: const [
           ('Design de sobrancelhas', 'Íris Nogueira', 40, Money.fromReais(80)),
