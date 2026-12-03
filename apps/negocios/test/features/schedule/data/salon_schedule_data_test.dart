@@ -17,7 +17,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../schedule_fixtures.dart';
 
-class _MockService extends Mock implements SalonScheduleService {}
+class _MockService extends Mock implements SalonScheduleService;
 
 void main() {
   group('SalonScheduleMapper', () {
