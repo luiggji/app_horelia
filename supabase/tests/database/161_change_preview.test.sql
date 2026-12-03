@@ -10,7 +10,7 @@
 -- FR-049.
 begin;
 
-select plan(40);
+select plan(41);
 
 select tests.create_user('dona@a161.test', 'Dona A', '16100000-0000-4000-8000-00000000000a');
 select tests.create_user('dona@b161.test', 'Dona B', '16100000-0000-4000-8000-00000000000b');
@@ -311,6 +311,12 @@ select is(
     jsonb_build_object('kind', 'staff_services', 'staff_member_id', current_setting('test.juliana'),
       'service_ids', (select jsonb_agg(gen_random_uuid()) from generate_series(1, 201))))),
   'invalid_change', 'a list of more than 200 ids in a change is invalid_change'
+);
+select is(
+  tests.error_message(format('select public.preview_salon_change(%L, %L)', current_setting('test.a'),
+    jsonb_build_object('kind', 'time_off', 'staff_member_id', current_setting('test.juliana'),
+      'starts_at', current_setting('test.d_1430'), 'ends_at', current_setting('test.d_1600'), 'all_day', 'xx'))),
+  'invalid_change', 'an all_day that is not a boolean is invalid_change, never a raw error (review, N1)'
 );
 
 select * from finish();
