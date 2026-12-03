@@ -37,6 +37,7 @@ class ImportState {
     this.services = const {},
     this.staff = const {},
     this.photos = const {},
+    this.salonEditedAt,
   });
 
   /// Reads the answer of `admin_get_import_state` (`null` for a new
@@ -63,6 +64,7 @@ class ImportState {
                 takenDown: (e.value as Map)['taken_down'] == true,
               ),
       },
+      salonEditedAt: parseTimestamp(json['salon_edited_at']),
     );
   }
 
@@ -78,7 +80,17 @@ class ImportState {
   /// Photos by import key (`logo`, `cover`, `service:S01`, `staff:P01`,
   /// `F01`).
   final Map<String, StatePhoto> photos;
+
+  /// When the salon last changed its catalog in Horélia Negócios after the
+  /// last import (spec 009, FR-045), or `null`: an import then needs
+  /// `--replace-salon-edits`.
+  final DateTime? salonEditedAt;
 }
+
+/// A timestamp of the database (`timestamptz` in ISO 8601) in UTC, or
+/// `null` when [value] is not one.
+DateTime? parseTimestamp(Object? value) =>
+    value is String ? DateTime.tryParse(value)?.toUtc() : null;
 
 /// A file to send to `catalog-media` before the import.
 class Upload {

@@ -4,6 +4,10 @@ import 'dart:typed_data';
 import 'package:horelia_catalog_import/src/remote/project_config.dart';
 import 'package:supabase/supabase.dart';
 
+/// The refusal of an import over the edits the salon made in Horélia
+/// Negócios since the last import (spec 009, FR-045).
+const String salonEditedSinceImport = 'salon_edited_since_import';
+
 /// A refusal of the database or of the Storage: the [code] of the rule
 /// (`import_invalid`, `42501`...) and its [detail].
 class RemoteError implements Exception {
@@ -33,6 +37,21 @@ class RemoteError implements Exception {
         for (final e in json)
           if (e is Map) e.cast<String, Object?>(),
     ];
+  }
+
+  /// For `salon_edited_since_import` (spec 009, FR-045), when the salon
+  /// last changed its catalog in Horélia Negócios, read from the detail
+  /// `{"salon_edited_at": "..."}`; `null` otherwise.
+  DateTime? get salonEditedAt {
+    if (code != salonEditedSinceImport || detail == null) return null;
+    Object? json;
+    try {
+      json = jsonDecode(detail!);
+    } on FormatException {
+      json = detail;
+    }
+    final value = json is Map ? json['salon_edited_at'] : json;
+    return value is String ? DateTime.tryParse(value)?.toUtc() : null;
   }
 
   @override
