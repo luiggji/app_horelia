@@ -15,6 +15,7 @@ import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.da
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
 import 'package:horelia_negocios/features/booking_rules/ui/views/booking_rules_page.dart';
+import 'package:horelia_negocios/features/identity/ui/views/identity_page.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/business_hours_page.dart';
@@ -474,10 +475,7 @@ class IdentityRoute extends GoRouteData with $IdentityRoute {
     state,
     establishmentId: establishmentId,
     screen: 'identity',
-    child: SalonPartComingView(
-      establishmentId: establishmentId,
-      part: SalonPart.identity,
-    ),
+    child: IdentityPage(establishmentId: establishmentId),
   );
 }
 

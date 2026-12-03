@@ -5438,6 +5438,864 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Algum valor está fora do limite. Confira as regras marcadas.'**
   String get rulesInvalidRefusal;
+
+  /// No description provided for @identityTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Identidade e fotos'**
+  String get identityTitle;
+
+  /// No description provided for @identityTabIdentity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Identidade'**
+  String get identityTabIdentity;
+
+  /// No description provided for @identityTabPhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos'**
+  String get identityTabPhotos;
+
+  /// No description provided for @identityLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando a identidade'**
+  String get identityLoading;
+
+  /// No description provided for @identityReadOnlyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona muda a identidade.'**
+  String get identityReadOnlyHint;
+
+  /// No description provided for @identityBrand.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marca do salão'**
+  String get identityBrand;
+
+  /// No description provided for @identityLogo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logo'**
+  String get identityLogo;
+
+  /// No description provided for @identityCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Capa'**
+  String get identityCover;
+
+  /// No description provided for @identitySendLogo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar logo'**
+  String get identitySendLogo;
+
+  /// No description provided for @identityChangeLogo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar logo'**
+  String get identityChangeLogo;
+
+  /// No description provided for @identitySendCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar capa'**
+  String get identitySendCover;
+
+  /// No description provided for @identityChangeCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar capa'**
+  String get identityChangeCover;
+
+  /// No description provided for @identityNoLogo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem logo, a cliente vê as iniciais.'**
+  String get identityNoLogo;
+
+  /// No description provided for @identityCoverHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horizontal, até 15 MB.'**
+  String get identityCoverHint;
+
+  /// No description provided for @identityNoCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem capa, a cliente vê um fundo rosado suave.'**
+  String get identityNoCover;
+
+  /// No description provided for @identityLogoSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logo do salão'**
+  String get identityLogoSemantic;
+
+  /// No description provided for @identityCoverSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Capa do salão'**
+  String get identityCoverSemantic;
+
+  /// No description provided for @identityColor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor do salão'**
+  String get identityColor;
+
+  /// No description provided for @identityColorCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código da cor'**
+  String get identityColorCode;
+
+  /// No description provided for @identityColorHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece só em detalhes. Botões e seleção continuam da Horélia.'**
+  String get identityColorHint;
+
+  /// No description provided for @identityColorSwatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor {hex}'**
+  String identityColorSwatch(String hex);
+
+  /// No description provided for @identityColorChecking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferindo a cor…'**
+  String get identityColorChecking;
+
+  /// No description provided for @identityColorSuggested.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta cor não dá leitura. Sugerimos {hex}, um tom mais escuro.'**
+  String identityColorSuggested(String hex);
+
+  /// No description provided for @identityColorUse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar {hex}'**
+  String identityColorUse(String hex);
+
+  /// No description provided for @identityColorNoReading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem leitura'**
+  String get identityColorNoReading;
+
+  /// No description provided for @identityColorPasses.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passa'**
+  String get identityColorPasses;
+
+  /// No description provided for @identityColorFormat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use o código no formato #RRGGBB.'**
+  String get identityColorFormat;
+
+  /// No description provided for @identityColorRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta cor não dá leitura. Use o tom sugerido.'**
+  String get identityColorRefused;
+
+  /// No description provided for @identityTagline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Frase do salão'**
+  String get identityTagline;
+
+  /// No description provided for @identityInitials.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciais'**
+  String get identityInitials;
+
+  /// No description provided for @identityCounter.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/{max}'**
+  String identityCounter(int count, int max);
+
+  /// No description provided for @identityTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passou do limite de {max} caracteres.'**
+  String identityTooLong(int max);
+
+  /// No description provided for @identityProfile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil público'**
+  String get identityProfile;
+
+  /// No description provided for @identityDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição'**
+  String get identityDescription;
+
+  /// No description provided for @identityDescriptionHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece na aba Sobre.'**
+  String get identityDescriptionHint;
+
+  /// No description provided for @identityInstagram.
+  ///
+  /// In pt, this message translates to:
+  /// **'Instagram'**
+  String get identityInstagram;
+
+  /// No description provided for @identityInstagramHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só o nome do perfil, sem o link.'**
+  String get identityInstagramHint;
+
+  /// No description provided for @identityInstagramRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use só letras, números, ponto e sublinhado, sem espaço.'**
+  String get identityInstagramRefused;
+
+  /// No description provided for @identityInitialsRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use de 1 a 3 letras.'**
+  String get identityInitialsRefused;
+
+  /// No description provided for @identityTaglineRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'A frase passa de 80 caracteres.'**
+  String get identityTaglineRefused;
+
+  /// No description provided for @identityDescriptionRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'A descrição passa de 300 caracteres.'**
+  String get identityDescriptionRefused;
+
+  /// No description provided for @identityAmenities.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comodidades'**
+  String get identityAmenities;
+
+  /// No description provided for @amenityWifi.
+  ///
+  /// In pt, this message translates to:
+  /// **'Wi-Fi'**
+  String get amenityWifi;
+
+  /// No description provided for @amenityCoffee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Café'**
+  String get amenityCoffee;
+
+  /// No description provided for @amenityParking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estacionamento'**
+  String get amenityParking;
+
+  /// No description provided for @amenityAccessible.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acessível'**
+  String get amenityAccessible;
+
+  /// No description provided for @amenityKidsArea.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaço para crianças'**
+  String get amenityKidsArea;
+
+  /// No description provided for @amenityPrivateRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sala reservada'**
+  String get amenityPrivateRoom;
+
+  /// No description provided for @identityPayments.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamento no salão'**
+  String get identityPayments;
+
+  /// No description provided for @paymentPix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pix'**
+  String get paymentPix;
+
+  /// No description provided for @paymentCard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cartão'**
+  String get paymentCard;
+
+  /// No description provided for @paymentCash.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dinheiro'**
+  String get paymentCash;
+
+  /// No description provided for @identityPaymentsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente paga no salão. A Horélia não cobra nada dela.'**
+  String get identityPaymentsHint;
+
+  /// No description provided for @identityPreview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como a cliente vê'**
+  String get identityPreview;
+
+  /// No description provided for @identityPreviewTop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Topo do perfil'**
+  String get identityPreviewTop;
+
+  /// No description provided for @identityPreviewCard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cartão do agendamento'**
+  String get identityPreviewCard;
+
+  /// No description provided for @identityPreviewCardLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sex, 12/12 · 10:30 · Escova modelada'**
+  String get identityPreviewCardLine;
+
+  /// No description provided for @identityPreviewAbout.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aba Sobre'**
+  String get identityPreviewAbout;
+
+  /// No description provided for @identityUnsaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudanças não salvas · aparecem para a cliente assim que você salvar'**
+  String get identityUnsaved;
+
+  /// No description provided for @identityDiscard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar mudanças'**
+  String get identityDiscard;
+
+  /// No description provided for @identitySave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get identitySave;
+
+  /// No description provided for @identitySaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando…'**
+  String get identitySaving;
+
+  /// No description provided for @identitySavedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Identidade salva. A cliente vê em até 1 minuto.'**
+  String get identitySavedToast;
+
+  /// No description provided for @photosLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando as fotos'**
+  String get photosLoading;
+
+  /// No description provided for @photosGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Galeria'**
+  String get photosGallery;
+
+  /// No description provided for @photosServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get photosServices;
+
+  /// No description provided for @photosPortfolio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Portfólio'**
+  String get photosPortfolio;
+
+  /// No description provided for @photosGalleryCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/{max}'**
+  String photosGalleryCount(int count, int max);
+
+  /// No description provided for @photosServicesCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{withPhoto}/{total} com foto'**
+  String photosServicesCount(int withPhoto, int total);
+
+  /// No description provided for @photosPortfolioCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 foto} other{{count} fotos}}'**
+  String photosPortfolioCount(int count);
+
+  /// No description provided for @photosPortfolioOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/{max}'**
+  String photosPortfolioOf(int count, int max);
+
+  /// No description provided for @photosAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar foto'**
+  String get photosAdd;
+
+  /// No description provided for @photosSpots.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Sem vagas} =1{1 vaga} other{{count} vagas}}'**
+  String photosSpots(int count);
+
+  /// No description provided for @photosOrderHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use \"Mover\" no menu de cada foto para mudar a ordem. A primeira abre a galeria do perfil.'**
+  String get photosOrderHint;
+
+  /// No description provided for @photosTakenDownTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirada do ar'**
+  String get photosTakenDownTag;
+
+  /// No description provided for @photoTakenDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirada do ar pela Horélia: {reason}'**
+  String photoTakenDown(String reason);
+
+  /// No description provided for @photosTakenDownClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente do app não vê esta foto.'**
+  String get photosTakenDownClient;
+
+  /// No description provided for @photosGalleryEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua galeria ainda está vazia'**
+  String get photosGalleryEmptyTitle;
+
+  /// No description provided for @photosGalleryEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostre o espaço do salão. A cliente vê as fotos na aba Sobre.'**
+  String get photosGalleryEmptyMessage;
+
+  /// No description provided for @photosServicesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu salão ainda não tem serviços.'**
+  String get photosServicesEmpty;
+
+  /// No description provided for @photosNoTeam.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém na equipe ainda.'**
+  String get photosNoTeam;
+
+  /// No description provided for @photosPortfolioEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O portfólio de {name} ainda está vazio'**
+  String photosPortfolioEmptyTitle(String name);
+
+  /// No description provided for @photosPortfolioEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostre trabalhos feitos por ela. Cada foto leva o serviço.'**
+  String get photosPortfolioEmptyMessage;
+
+  /// No description provided for @photosServiceNoPhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem foto: a cliente vê a imagem da categoria'**
+  String get photosServiceNoPhoto;
+
+  /// No description provided for @photosServiceOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 de 1'**
+  String get photosServiceOne;
+
+  /// No description provided for @photosChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get photosChange;
+
+  /// No description provided for @photosAddShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar'**
+  String get photosAddShort;
+
+  /// No description provided for @photosStaffPhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto de {name}'**
+  String photosStaffPhoto(String name);
+
+  /// No description provided for @photosStaffPhotoNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem foto: a cliente vê as iniciais'**
+  String get photosStaffPhotoNone;
+
+  /// No description provided for @photosOffline.
+  ///
+  /// In pt, this message translates to:
+  /// **'As fotos aparecem assim que a internet voltar.'**
+  String get photosOffline;
+
+  /// No description provided for @photosMenu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ações da foto: {description}'**
+  String photosMenu(String description);
+
+  /// No description provided for @photosNoDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'sem descrição'**
+  String get photosNoDescription;
+
+  /// No description provided for @photosMoveForward.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para a frente'**
+  String get photosMoveForward;
+
+  /// No description provided for @photosMoveBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para trás'**
+  String get photosMoveBack;
+
+  /// No description provided for @photosEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get photosEdit;
+
+  /// No description provided for @photosDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar foto'**
+  String get photosDelete;
+
+  /// No description provided for @photosDeleteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar esta foto?'**
+  String get photosDeleteTitle;
+
+  /// No description provided for @photosDeleteMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela sai do perfil e não volta.'**
+  String get photosDeleteMessage;
+
+  /// No description provided for @photosDeleteConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar'**
+  String get photosDeleteConfirm;
+
+  /// No description provided for @photosKeep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter'**
+  String get photosKeep;
+
+  /// No description provided for @photosPublishedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto publicada. A cliente vê em até 1 minuto.'**
+  String get photosPublishedToast;
+
+  /// No description provided for @photosSavedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto salva.'**
+  String get photosSavedToast;
+
+  /// No description provided for @photosDeletedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto apagada.'**
+  String get photosDeletedToast;
+
+  /// No description provided for @photosMovedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordem salva.'**
+  String get photosMovedToast;
+
+  /// No description provided for @photosOnlyHers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você muda só a sua foto e o seu portfólio.'**
+  String get photosOnlyHers;
+
+  /// No description provided for @photoNewGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova foto da galeria'**
+  String get photoNewGallery;
+
+  /// No description provided for @photoNewService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto de {service}'**
+  String photoNewService(String service);
+
+  /// No description provided for @photoNewStaff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto de {name}'**
+  String photoNewStaff(String name);
+
+  /// No description provided for @photoNewPortfolio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto do portfólio'**
+  String get photoNewPortfolio;
+
+  /// No description provided for @photoNewLogo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logo do salão'**
+  String get photoNewLogo;
+
+  /// No description provided for @photoNewCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Capa do salão'**
+  String get photoNewCover;
+
+  /// No description provided for @photoEditTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto'**
+  String get photoEditTitle;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher arquivo'**
+  String get photoChoose;
+
+  /// No description provided for @photoChooseHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'JPEG, PNG ou WebP, até 15 MB.'**
+  String get photoChooseHint;
+
+  /// No description provided for @photoChangeFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar arquivo'**
+  String get photoChangeFile;
+
+  /// No description provided for @photoPreparing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparando a foto…'**
+  String get photoPreparing;
+
+  /// No description provided for @photoPreviewSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prévia da foto escolhida'**
+  String get photoPreviewSemantic;
+
+  /// No description provided for @photoFileInfo.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} · {size}'**
+  String photoFileInfo(String name, String size);
+
+  /// No description provided for @photoDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição para leitor de tela'**
+  String get photoDescription;
+
+  /// No description provided for @photoDescriptionHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diga o que aparece na foto.'**
+  String get photoDescriptionHint;
+
+  /// No description provided for @photoTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Título'**
+  String get photoTitle;
+
+  /// No description provided for @photoTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rótulo (opcional)'**
+  String get photoTag;
+
+  /// No description provided for @photoService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço'**
+  String get photoService;
+
+  /// No description provided for @photoServiceHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só aparecem os serviços que {name} faz.'**
+  String photoServiceHint(String name);
+
+  /// No description provided for @photoServiceNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o serviço'**
+  String get photoServiceNone;
+
+  /// No description provided for @photoAuthorization.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tenho autorização de quem aparece nesta foto'**
+  String get photoAuthorization;
+
+  /// No description provided for @photoAuthorizationHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale também para fotos sem pessoas, como a do espaço.'**
+  String get photoAuthorizationHint;
+
+  /// No description provided for @photoAuthorizationNeeded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque a autorização para publicar.'**
+  String get photoAuthorizationNeeded;
+
+  /// No description provided for @photoPublish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar foto'**
+  String get photoPublish;
+
+  /// No description provided for @photoSending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviando…'**
+  String get photoSending;
+
+  /// No description provided for @photoRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get photoRetry;
+
+  /// No description provided for @photoClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get photoClose;
+
+  /// No description provided for @photoFailedLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para enviar.'**
+  String get photoFailedLead;
+
+  /// No description provided for @photoFailedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto continua escolhida.'**
+  String get photoFailedMessage;
+
+  /// No description provided for @photoSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get photoSave;
+
+  /// No description provided for @photoRefusalFormat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este arquivo não é uma foto aceita. Use JPEG, PNG ou WebP.'**
+  String get photoRefusalFormat;
+
+  /// No description provided for @photoRefusalTooLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto passa de 15 MB, o limite.'**
+  String get photoRefusalTooLarge;
+
+  /// No description provided for @photoRefusalLimitGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'A galeria já tem {max} fotos. Apague uma para adicionar outra.'**
+  String photoRefusalLimitGallery(int max);
+
+  /// No description provided for @photoRefusalLimitPortfolio.
+  ///
+  /// In pt, this message translates to:
+  /// **'O portfólio já tem {max} fotos. Apague uma para adicionar outra.'**
+  String photoRefusalLimitPortfolio(int max);
+
+  /// No description provided for @photoRefusalPortfolioService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um serviço que ela faz.'**
+  String get photoRefusalPortfolioService;
+
+  /// No description provided for @photoRefusalTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dê um título à foto.'**
+  String get photoRefusalTitle;
+
+  /// No description provided for @photoRefusalTakenDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta foto foi tirada do ar pela Horélia e não pode ser apagada.'**
+  String get photoRefusalTakenDown;
+
+  /// No description provided for @photoRefusalMedia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para usar este arquivo. Escolha a foto de novo.'**
+  String get photoRefusalMedia;
 }
 
 class _AppLocalizationsDelegate
