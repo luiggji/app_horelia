@@ -2304,4 +2304,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get serviceLoading => 'Carregando o serviço';
+
+  @override
+  String get markStaffServiceRemoved => 'Não faz mais este serviço';
 }

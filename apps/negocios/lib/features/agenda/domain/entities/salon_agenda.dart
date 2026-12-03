@@ -37,6 +37,9 @@ enum AppointmentFlag {
   outsideSchedule,
   staffInactive,
   serviceUnavailable,
+
+  /// The professional stopped doing a service of it (spec 009, FR-023).
+  staffServiceRemoved,
   autoClosed,
   unclosed,
   accountDeleted;
@@ -44,7 +47,11 @@ enum AppointmentFlag {
   /// The salon has to decide something about it (amber); otherwise it only
   /// says what happened (neutral).
   bool get needsAttention => switch (this) {
-    unclosed || outsideSchedule || staffInactive || serviceUnavailable => true,
+    unclosed ||
+    outsideSchedule ||
+    staffInactive ||
+    serviceUnavailable ||
+    staffServiceRemoved => true,
     _ => false,
   };
 }

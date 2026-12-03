@@ -698,6 +698,7 @@ class AppointmentDetailContent extends StatelessWidget {
         AppointmentFlag.outsideSchedule => l10n.markOutsideSchedule,
         AppointmentFlag.staffInactive => l10n.markStaffInactive,
         AppointmentFlag.serviceUnavailable => l10n.markServiceUnavailable,
+        AppointmentFlag.staffServiceRemoved => l10n.markStaffServiceRemoved,
         AppointmentFlag.lateCancel => l10n.markLateCancel,
         AppointmentFlag.lateReschedule => l10n.markLateReschedule,
         AppointmentFlag.autoClosed => l10n.markAutoClosed,
