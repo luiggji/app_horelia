@@ -515,7 +515,7 @@ mixin $HoursRoute on GoRouteData {
 
 RouteBase get $timeOffRoute => GoRouteData.$route(
   path: '/e/:establishmentId/time-off',
-  hasOverriddenOnExit: false,
+  hasOverriddenOnExit: true,
   factory: $TimeOffRoute._fromState,
 );
 

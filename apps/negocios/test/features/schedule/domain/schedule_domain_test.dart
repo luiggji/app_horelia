@@ -363,6 +363,10 @@ void main() {
       expect(other.kind, TimeOffKind.vacation);
       expect(other.reason, 'viagem');
       expect(draft.copyWith(kind: TimeOffKind.block).kind, TimeOffKind.block);
+      expect(draft.withStart(null).startsOn, isNull);
+      expect(draft.withStart(null).endsOn, draft.endsOn);
+      expect(draft.withEnd(null).endsOn, isNull);
+      expect(draft.withEnd(null).reason, 'viagem');
       expect(draft, draft.copyWith());
       expect(draft.hashCode, draft.copyWith().hashCode);
       expect(draft, isNot(other));
