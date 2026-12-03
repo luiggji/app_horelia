@@ -466,3 +466,239 @@ begin
   end loop;
 end;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Spec 009 (Negócios: catalog and team by the salon): the salons of the
+-- quickstart, fictional and out of the search (listed = false, no
+-- coordinates), so the reads and fixtures of the earlier specs stay as they
+-- were. The salons of spec 001 do not serve as Salão A and B: Bela Flor
+-- (Flor, three active) and Dália (Botão, one active) would go over the limit
+-- of the plan with Paula, who works in both (PER-03).
+--   * Salão A, Studio Lírio: Flor, three active (Lívia, the owner who
+--     attends; Ana, without login; Paula), times booked in the week, a
+--     service nobody does, Paula with a day off and two blocks ahead.
+--   * Salão B, Espaço Hortênsia: Flor, with Helena (the owner) and Paula.
+--   * Salão Violeta, suspended; Salão Camélia, closed.
+--   * Ateliê Orquídea, in Manaus (America/Manaus, another IANA zone, R15).
+-- Accounts that sign in with the e-mail code (Mailpit): the owner, the
+-- manager and Paula of A, the owner of B, the client of the times, and a
+-- support account. The platform roles are not seeded (the spec 001 tests
+-- count them); after the reset, as postgres:
+--   select private.bootstrap_platform_admin('admin.local@horelia.test');
+--   insert into public.platform_roles (profile_id, role)
+--   values ('5eed0009-0000-4000-8000-000000000008', 'support');
+-- Written as postgres, relative to the day of the reset; the blocks of the
+-- times and of the time off are written by the triggers.
+-- ---------------------------------------------------------------------------
+
+insert into auth.users (
+  id, instance_id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current,
+  phone_change, phone_change_token, reauthentication_token
+)
+select x.id::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', x.email, now(),
+  '{"provider": "email", "providers": ["email"]}', jsonb_build_object('full_name', x.name), now(), now(),
+  '', '', '', '', '', '', '', ''
+from (values
+  ('5eed0009-0000-4000-8000-000000000001', 'dona.lirio@horelia.test', 'Lívia Prado'),
+  ('5eed0009-0000-4000-8000-000000000002', 'gerente.lirio@horelia.test', 'Renata Gomes'),
+  ('5eed0009-0000-4000-8000-000000000003', 'paula.profissional@horelia.test', 'Paula Nunes'),
+  ('5eed0009-0000-4000-8000-000000000004', 'dona.hortensia@horelia.test', 'Helena Dias'),
+  ('5eed0009-0000-4000-8000-000000000005', 'dona.violeta@horelia.test', 'Vera Lopes'),
+  ('5eed0009-0000-4000-8000-000000000006', 'dona.camelia@horelia.test', 'Cecília Ramos'),
+  ('5eed0009-0000-4000-8000-000000000007', 'dona.orquidea@horelia.test', 'Olívia Matos'),
+  ('5eed0009-0000-4000-8000-000000000008', 'suporte.local@horelia.test', 'Suporte Local'),
+  ('5eed0009-0000-4000-8000-000000000009', 'cliente.negocios@horelia.test', 'Juliana Martins')
+) as x (id, email, name);
+update public.profiles set full_name = 'Juliana Martins', phone_e164 = '+5543900000098'
+where id = '5eed0009-0000-4000-8000-000000000009';
+
+insert into public.organizations (id, name, owner_profile_id)
+values
+  ('5eed0009-0000-4000-8000-0000000000a1', 'Studio Lírio', '5eed0009-0000-4000-8000-000000000001'),
+  ('5eed0009-0000-4000-8000-0000000000a2', 'Espaço Hortênsia', '5eed0009-0000-4000-8000-000000000004'),
+  ('5eed0009-0000-4000-8000-0000000000a3', 'Salão Violeta', '5eed0009-0000-4000-8000-000000000005'),
+  ('5eed0009-0000-4000-8000-0000000000a4', 'Salão Camélia', '5eed0009-0000-4000-8000-000000000006'),
+  ('5eed0009-0000-4000-8000-0000000000a5', 'Ateliê Orquídea', '5eed0009-0000-4000-8000-000000000007');
+
+insert into public.establishments (
+  id, organization_id, slug, name, kind, listed, timezone,
+  postal_code, street, street_number, district, city, state, whatsapp_e164, accent_color, tagline
+)
+values
+  ('5eed0009-0000-4000-8000-0000000000e1', '5eed0009-0000-4000-8000-0000000000a1', 'teste-studio-lirio',
+    'Studio Lírio', 'studio', false, 'America/Sao_Paulo',
+    '86430000', 'Rua Rui Barbosa', '300', 'Centro', 'Santo Antônio da Platina', 'PR', '+5543900000021', '#B63B64', 'Seu momento, sua cor'),
+  ('5eed0009-0000-4000-8000-0000000000e2', '5eed0009-0000-4000-8000-0000000000a2', 'teste-espaco-hortensia',
+    'Espaço Hortênsia', 'salon', false, 'America/Sao_Paulo',
+    '86430000', 'Rua das Hortênsias', '80', 'Vila Maria', 'Santo Antônio da Platina', 'PR', '+5543900000022', '#6B3B52', null),
+  ('5eed0009-0000-4000-8000-0000000000e3', '5eed0009-0000-4000-8000-0000000000a3', 'teste-salao-violeta',
+    'Salão Violeta', 'salon', false, 'America/Sao_Paulo',
+    '86430000', 'Rua Paraná', '12', 'Centro', 'Santo Antônio da Platina', 'PR', '+5543900000023', '#6B3B52', null),
+  ('5eed0009-0000-4000-8000-0000000000e4', '5eed0009-0000-4000-8000-0000000000a4', 'teste-salao-camelia',
+    'Salão Camélia', 'salon', false, 'America/Sao_Paulo',
+    '86430000', 'Rua Bahia', '44', 'Centro', 'Santo Antônio da Platina', 'PR', '+5543900000024', '#6B3B52', null),
+  ('5eed0009-0000-4000-8000-0000000000e5', '5eed0009-0000-4000-8000-0000000000a5', 'teste-atelie-orquidea',
+    'Ateliê Orquídea', 'studio', false, 'America/Manaus',
+    '69005000', 'Rua Saldanha Marinho', '9', 'Centro', 'Manaus', 'AM', '+5592900000025', '#6B3B52', null);
+
+insert into public.establishments_private (establishment_id, document_type, document_number, contact_email)
+select e.id, 'cpf', '52998224725', 'contato.' || split_part(e.slug, '-', 3) || '@example.com'
+from public.establishments e where e.id::text like '5eed0009-%';
+
+insert into public.memberships (establishment_id, profile_id, role)
+values
+  ('5eed0009-0000-4000-8000-0000000000e1', '5eed0009-0000-4000-8000-000000000001', 'owner'),
+  ('5eed0009-0000-4000-8000-0000000000e1', '5eed0009-0000-4000-8000-000000000002', 'manager'),
+  ('5eed0009-0000-4000-8000-0000000000e1', '5eed0009-0000-4000-8000-000000000003', 'professional'),
+  ('5eed0009-0000-4000-8000-0000000000e2', '5eed0009-0000-4000-8000-000000000004', 'owner'),
+  ('5eed0009-0000-4000-8000-0000000000e2', '5eed0009-0000-4000-8000-000000000003', 'professional'),
+  ('5eed0009-0000-4000-8000-0000000000e3', '5eed0009-0000-4000-8000-000000000005', 'owner'),
+  ('5eed0009-0000-4000-8000-0000000000e4', '5eed0009-0000-4000-8000-000000000006', 'owner'),
+  ('5eed0009-0000-4000-8000-0000000000e5', '5eed0009-0000-4000-8000-000000000007', 'owner');
+
+insert into public.subscriptions (establishment_id, plan_id, assigned_by)
+select x.e::uuid, p.id, '5eed0000-0000-4000-8000-000000000005'
+from (values
+  ('5eed0009-0000-4000-8000-0000000000e1', 'flor'),
+  ('5eed0009-0000-4000-8000-0000000000e2', 'flor'),
+  ('5eed0009-0000-4000-8000-0000000000e3', 'botao'),
+  ('5eed0009-0000-4000-8000-0000000000e4', 'botao'),
+  ('5eed0009-0000-4000-8000-0000000000e5', 'botao')
+) as x (e, code)
+join public.plans p on p.code = x.code;
+
+-- Hours (local time of each salon). Lírio stops for lunch.
+insert into public.business_hours (establishment_id, weekday, starts_at, ends_at)
+select '5eed0009-0000-4000-8000-0000000000e1'::uuid, d, r.s::time, r.e::time
+from generate_series(1, 5) as d, (values ('09:00', '12:00'), ('13:00', '19:00')) as r (s, e)
+union all select '5eed0009-0000-4000-8000-0000000000e1', 6, '08:00', '18:00'
+union all select '5eed0009-0000-4000-8000-0000000000e2', d, '08:00', '18:00' from generate_series(2, 6) as d
+union all select '5eed0009-0000-4000-8000-0000000000e3', d, '09:00', '18:00' from generate_series(1, 6) as d
+union all select '5eed0009-0000-4000-8000-0000000000e4', d, '09:00', '18:00' from generate_series(1, 6) as d
+union all select '5eed0009-0000-4000-8000-0000000000e5', d, '08:00', '17:00' from generate_series(1, 6) as d;
+
+insert into public.services (
+  id, establishment_id, niche_id, service_type_id, name, description, price_mode, price_cents,
+  duration_minutes, buffer_after_minutes, position
+)
+select x.id::uuid, x.e::uuid, t.niche_id, t.id, x.name, x.description, 'fixed', x.price, x.minutes, 0, x.position
+from (values
+  ('5eed0009-0000-4000-8000-000000000101', '5eed0009-0000-4000-8000-0000000000e1', 'cabelo-corte', 'Corte feminino',
+    'Corte com lavagem e finalização.', 9000::bigint, 60, 1),
+  ('5eed0009-0000-4000-8000-000000000102', '5eed0009-0000-4000-8000-0000000000e1', 'cabelo-escova', 'Escova modelada',
+    null, 7000, 50, 2),
+  ('5eed0009-0000-4000-8000-000000000103', '5eed0009-0000-4000-8000-0000000000e1', 'cabelo-coloracao', 'Coloração',
+    'Ainda sem profissional.', 15000, 120, 3),
+  ('5eed0009-0000-4000-8000-000000000104', '5eed0009-0000-4000-8000-0000000000e1', 'unhas-manicure', 'Manicure',
+    null, 4000, 40, 1),
+  ('5eed0009-0000-4000-8000-000000000105', '5eed0009-0000-4000-8000-0000000000e1', 'unhas-esmaltacao-em-gel', 'Manicure em gel',
+    'Dura até três semanas.', 7000, 60, 2),
+  ('5eed0009-0000-4000-8000-000000000201', '5eed0009-0000-4000-8000-0000000000e2', 'unhas-manicure', 'Manicure',
+    null, 4500, 40, 1),
+  ('5eed0009-0000-4000-8000-000000000202', '5eed0009-0000-4000-8000-0000000000e2', 'sobrancelhas-design', 'Design de sobrancelha',
+    null, 5000, 40, 1),
+  ('5eed0009-0000-4000-8000-000000000301', '5eed0009-0000-4000-8000-0000000000e3', 'cabelo-corte', 'Corte',
+    null, 7000, 45, 1),
+  ('5eed0009-0000-4000-8000-000000000501', '5eed0009-0000-4000-8000-0000000000e5', 'unhas-manicure', 'Manicure',
+    null, 4000, 40, 1)
+) as x (id, e, code, name, description, price, minutes, position)
+join public.service_types t on t.code = x.code;
+
+-- The teams. Schedules are born from the hours of each salon.
+insert into public.staff_members (id, establishment_id, profile_id, display_name, role_short, role_long, bio, position)
+values
+  ('5eed0009-0000-4000-8000-00000000f101', '5eed0009-0000-4000-8000-0000000000e1', '5eed0009-0000-4000-8000-000000000001',
+    'Lívia', 'Cabeleireira', 'Cabeleireira e colorista', 'Dona do Studio Lírio.', 1),
+  ('5eed0009-0000-4000-8000-00000000f102', '5eed0009-0000-4000-8000-0000000000e1', null,
+    'Ana', 'Cabeleireira', null, null, 2),
+  ('5eed0009-0000-4000-8000-00000000f103', '5eed0009-0000-4000-8000-0000000000e1', '5eed0009-0000-4000-8000-000000000003',
+    'Paula', 'Manicure', 'Manicure e nail designer', 'Atendo no Lírio e no Hortênsia.', 3),
+  ('5eed0009-0000-4000-8000-00000000f201', '5eed0009-0000-4000-8000-0000000000e2', '5eed0009-0000-4000-8000-000000000004',
+    'Helena', 'Designer de sobrancelhas', null, null, 1),
+  ('5eed0009-0000-4000-8000-00000000f202', '5eed0009-0000-4000-8000-0000000000e2', '5eed0009-0000-4000-8000-000000000003',
+    'Paula', 'Manicure', null, null, 2),
+  ('5eed0009-0000-4000-8000-00000000f301', '5eed0009-0000-4000-8000-0000000000e3', '5eed0009-0000-4000-8000-000000000005',
+    'Vera', 'Cabeleireira', null, null, 1),
+  ('5eed0009-0000-4000-8000-00000000f501', '5eed0009-0000-4000-8000-0000000000e5', '5eed0009-0000-4000-8000-000000000007',
+    'Olívia', 'Manicure', null, null, 1);
+
+insert into public.staff_services (establishment_id, staff_member_id, service_id)
+select s.establishment_id, x.staff::uuid, x.service::uuid
+from (values
+  ('5eed0009-0000-4000-8000-00000000f101', '5eed0009-0000-4000-8000-000000000101'),
+  ('5eed0009-0000-4000-8000-00000000f102', '5eed0009-0000-4000-8000-000000000101'),
+  ('5eed0009-0000-4000-8000-00000000f102', '5eed0009-0000-4000-8000-000000000102'),
+  ('5eed0009-0000-4000-8000-00000000f103', '5eed0009-0000-4000-8000-000000000104'),
+  ('5eed0009-0000-4000-8000-00000000f103', '5eed0009-0000-4000-8000-000000000105'),
+  ('5eed0009-0000-4000-8000-00000000f201', '5eed0009-0000-4000-8000-000000000202'),
+  ('5eed0009-0000-4000-8000-00000000f202', '5eed0009-0000-4000-8000-000000000201'),
+  ('5eed0009-0000-4000-8000-00000000f301', '5eed0009-0000-4000-8000-000000000301'),
+  ('5eed0009-0000-4000-8000-00000000f501', '5eed0009-0000-4000-8000-000000000501')
+) as x (staff, service)
+join public.staff_members s on s.id = x.staff::uuid;
+
+-- The status cycle, step by step: A, B and Orquídea approved; Violeta
+-- suspended; Camélia closed.
+update public.establishments set status = 'pending_review' where id::text like '5eed0009-%';
+update public.establishments set status = 'approved' where id::text like '5eed0009-%';
+update public.establishments set status = 'suspended' where id = '5eed0009-0000-4000-8000-0000000000e3';
+
+-- Times booked in the week at Lírio (Juliana with Paula on D+2 and D+4 at
+-- 10h, with Ana on D+3 at 15h; a Sunday moves to Monday), Paula's day off
+-- on D+10 and two blocks of hers on D+6 and D+8, from 14h to 15h.
+do $$
+declare
+  v_salon uuid := '5eed0009-0000-4000-8000-0000000000e1';
+  v_tz text := 'America/Sao_Paulo';
+  v_client uuid;
+  v_line record;
+  v_service public.services;
+  v_day date;
+  v_starts timestamptz;
+  v_appointment uuid;
+begin
+  insert into public.clients (establishment_id, profile_id) values (v_salon, '5eed0009-0000-4000-8000-000000000009')
+  returning id into v_client;
+  for v_line in
+    select * from (values
+      (2, time '10:00', '5eed0009-0000-4000-8000-00000000f103'::uuid, '5eed0009-0000-4000-8000-000000000105'::uuid),
+      (3, time '15:00', '5eed0009-0000-4000-8000-00000000f102'::uuid, '5eed0009-0000-4000-8000-000000000102'::uuid),
+      (4, time '10:00', '5eed0009-0000-4000-8000-00000000f103'::uuid, '5eed0009-0000-4000-8000-000000000104'::uuid)
+    ) as x (plus, at, staff, service)
+  loop
+    select * into v_service from public.services where id = v_line.service;
+    v_day := private.local_date(now(), v_tz) + v_line.plus;
+    if extract(isodow from v_day) = 7 then
+      v_day := v_day + 1;
+    end if;
+    v_starts := private.local_instant(v_day, v_line.at, v_tz);
+    v_appointment := gen_random_uuid();
+    insert into public.appointments (id, establishment_id, client_id, client_profile_id, starts_at, ends_at,
+      total_cents, cancel_notice_hours, late_tolerance_minutes, request_id)
+    values (v_appointment, v_salon, v_client, '5eed0009-0000-4000-8000-000000000009', v_starts,
+      v_starts + make_interval(mins => v_service.duration_minutes), v_service.price_cents, 24, 15, gen_random_uuid());
+    insert into public.appointment_items (establishment_id, appointment_id, position, service_id, service_name,
+      price_mode, price_cents, duration_minutes, buffer_after_minutes, staff_member_id, starts_at, ends_at)
+    values (v_salon, v_appointment, 1, v_service.id, v_service.name, v_service.price_mode, v_service.price_cents,
+      v_service.duration_minutes, v_service.buffer_after_minutes, v_line.staff, v_starts,
+      v_starts + make_interval(mins => v_service.duration_minutes));
+    perform private.write_appointment_blocks(v_appointment);
+  end loop;
+
+  v_day := private.local_date(now(), v_tz) + 10;
+  insert into public.staff_time_off (establishment_id, staff_member_id, kind, starts_at, ends_at, all_day, reason, created_by)
+  values (v_salon, '5eed0009-0000-4000-8000-00000000f103', 'day_off', private.local_day_start(v_day, v_tz),
+    private.local_day_start(v_day + 1, v_tz), true, 'Consulta médica', '5eed0009-0000-4000-8000-000000000001');
+  insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, note, created_by)
+  select v_salon, '5eed0009-0000-4000-8000-00000000f103',
+    tstzrange(private.local_instant(private.local_date(now(), v_tz) + d, '14:00', v_tz),
+              private.local_instant(private.local_date(now(), v_tz) + d, '15:00', v_tz), '[)'),
+    'block', 'Reunião', '5eed0009-0000-4000-8000-000000000001'
+  from unnest(array[6, 8]) as d;
+end;
+$$;
+
+-- Camélia closes last, with nothing ahead.
+update public.establishments set status = 'closed' where id = '5eed0009-0000-4000-8000-0000000000e4';
