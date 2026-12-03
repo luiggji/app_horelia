@@ -1,5 +1,6 @@
-"""Generate the Negócios boards NGW-06..17 (spec 009) and NGW-20..27 (spec 008), plus the
-client app board CLI-47 (spec 008), and register them in canvas.json (pages v2N and v2E).
+"""Generate the Negócios boards NGW-06..17 (spec 009), NGW-20..27 (spec 008) and NGW-30..39
+(spec 010), plus the client app boards CLI-47 (spec 008) and CLI-48 (spec 010), and register
+them in canvas.json (pages v2N and v2E).
 
 Usage, from the repository root: python3 tools/design/ngw/main.py
 
@@ -16,7 +17,7 @@ import re  # noqa: E402
 import common  # noqa: E402
 import importlib  # noqa: E402
 
-MODULES = ['s06_07', 's08_16', 's09_10', 's11_13', 's14_15_17', 's20_23', 's24_27', 'c47']
+MODULES = ['s06_07', 's08_16', 's09_10', 's11_13', 's14_15_17', 's20_23', 's24_27', 'c47', 's30_32', 's33_34', 's35_36', 's37_39', 'c48']
 GROUP_TITLES = {
     '06': 'NGW-06 Casca do salão (spec 009)',
     '07': 'NGW-07 Serviços (spec 009)',
@@ -39,8 +40,19 @@ GROUP_TITLES = {
     '26': 'NGW-26 Remarcar (spec 008)',
     '27': 'NGW-27 Diálogos da ficha (spec 008)',
     'C47': 'CLI-47 Juntar histórico (spec 008)',
+    '30': 'NGW-30 Convite e entrada (spec 010)',
+    '31': 'NGW-31 Segundo passo (spec 010)',
+    '32': 'NGW-32 Termos do estabelecimento (spec 010)',
+    '33': 'NGW-33 Primeiros passos (spec 010)',
+    '34': 'NGW-34 Dados do salão (spec 010)',
+    '35': 'NGW-35 Acesso da equipe (spec 010)',
+    '36': 'NGW-36 Resumo (spec 010)',
+    '37': 'NGW-37 Avisos no navegador (spec 010)',
+    '38': 'NGW-38 Faixas, menu e instalar (spec 010)',
+    '39': 'NGW-39 Conta e segurança (spec 010)',
+    'C48': 'CLI-48 Entrar com verificação e sair de todos os lugares (spec 010)',
 }
-ORDER = ['06', '16', '07', '08', '09', '10', '11', '12', '13', '14', '15', '17', '20', '21', '22', '23', '24', '25', '26', '27']
+ORDER = ['06', '16', '07', '08', '09', '10', '11', '12', '13', '14', '15', '17', '20', '21', '22', '23', '24', '25', '26', '27', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39']
 NOTES = {}
 
 for m in MODULES:
@@ -55,12 +67,13 @@ for m in MODULES:
 path = common.OUT + '/canvas.json'
 orig = open(path).read()
 # Idempotent: drop the boards and notes this script wrote before, then write them again.
-is_ours = re.compile(r'^  "(V2-NGW-(0[6-9]|1[0-7]|2[0-7])-[^"]*|V2-CLI-47-[^"]*|[ts]_v2N_00[89]_\d\d|[ts]_v2E_008)"')
+is_ours = re.compile(r'^  "(V2-NGW-(0[6-9]|1[0-7]|2[0-7]|3\d)-[^"]*|V2-CLI-4[78]-[^"]*|[ts]_v2N_0(0[89]|10)_\d\d|[ts]_v2E_0(08|10))"')
 kept = [ln for ln in orig.split('\n') if not is_ours.match(ln)]
 orig = '\n'.join(kept)
 
 by_group = {}
-cli_boards = [b for b in common.BOARDS if b[0].startswith('V2-CLI-')]
+cli_boards = [b for b in common.BOARDS if b[0].startswith('V2-CLI-47-')]
+cli48_boards = [b for b in common.BOARDS if b[0].startswith('V2-CLI-48-')]
 for name, title, w, h in common.BOARDS:
     if name.startswith('V2-CLI-'):
         continue
@@ -74,7 +87,7 @@ for g in ORDER:
     boards = by_group.get(g, [])
     if not boards:
         continue
-    spec = '008' if g >= '20' else '009'
+    spec = '010' if g >= '30' else '008' if g >= '20' else '009'
     note_lines.append(f'  "t_v2N_{spec}_{g}": ' + j({'x': 0, 'y': y - 140, 'text': GROUP_TITLES[g], 'kind': 'title1', 'maxW': 5400, 'page': 'v2N'}))
     x = 0
     row_h = 0
@@ -104,6 +117,17 @@ for name, title, w, h in cli_boards:
     x += w + 80
 if 'C47' in NOTES:
     cli_notes.append('  "s_v2E_008": ' + j({'x': x, 'y': y, 'text': NOTES['C47'], 'w': 380, 'page': 'v2E', 'fill': 'pink'}))
+
+# CLI-48 (spec 010) goes in its own row under CLI-47, on the same page.
+if cli48_boards:
+    x, y = 0, 3504
+    cli_notes.append('  "t_v2E_010": ' + j({'x': 0, 'y': y - 140, 'text': GROUP_TITLES['C48'], 'kind': 'title1', 'maxW': 4620, 'page': 'v2E'}))
+    for name, title, w, h in cli48_boards:
+        cli_lines.append(f'  "{name}": ' + j({'x': x, 'y': y, 'w': w, 'h': h, 'title': title, 'page': 'v2E', 'is_interactive': True}))
+        cli_order.append(f'  "{name}"')
+        x += w + 80
+    if 'C48' in NOTES:
+        cli_notes.append('  "s_v2E_010": ' + j({'x': x, 'y': y, 'text': NOTES['C48'], 'w': 380, 'page': 'v2E', 'fill': 'pink'}))
 
 
 def add_after(ln, items):
