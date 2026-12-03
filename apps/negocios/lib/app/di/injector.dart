@@ -17,6 +17,7 @@ import 'package:horelia_negocios/features/agenda/agenda_di.dart';
 import 'package:horelia_negocios/features/reviews/reviews_di.dart';
 import 'package:horelia_negocios/features/salon_changes/salon_changes_di.dart';
 import 'package:horelia_negocios/features/services/services_di.dart';
+import 'package:horelia_negocios/features/team/team_di.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -116,6 +117,13 @@ void configureDependencies({
   // Spec 009: the shell of the group "Salão" and its features.
   registerSalonChangesFeature(locator, supabase: data);
   registerServicesFeature(locator, supabase: data);
+  registerTeamFeature(
+    locator,
+    supabase: data,
+    currentName: locator.isRegistered<SupabaseAuthRepository>()
+        ? () => locator<SupabaseAuthRepository>().profile?.name.value
+        : null,
+  );
   locator.registerFactoryParam<SalonShellViewModel, String, void>(
     (establishmentId, _) =>
         SalonShellViewModel(locator(), establishmentId: establishmentId),
