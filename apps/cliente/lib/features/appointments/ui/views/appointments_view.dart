@@ -287,14 +287,21 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
       placeLogo: appointmentPlaceLogo(appointment.place, size: 20),
       services: services.join(' · '),
       status:
-          appointmentStatusTag(l10n, appointment.status) ??
+          appointmentTags([
+            appointmentStatusTag(l10n, appointment.status),
+            appointmentBySalonTag(l10n, appointment),
+          ]) ??
           const SizedBox.shrink(),
-      semanticLabel: l10n.appointmentCardLabel(
-        capitalize(formatLongWeekdayDate(l10n, start)),
-        time,
-        appointment.place.name,
-        formatList(services, l10n.listAnd),
-        status,
+      semanticLabel: _bySalonLabel(
+        l10n,
+        appointment,
+        l10n.appointmentCardLabel(
+          capitalize(formatLongWeekdayDate(l10n, start)),
+          time,
+          appointment.place.name,
+          formatList(services, l10n.listAnd),
+          status,
+        ),
       ),
       onPressed: () =>
           unawaited(AppointmentRoute(id: appointment.id).push<void>(context)),
@@ -309,6 +316,16 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
           unawaited(_viewModel.confirmAttendance(appointment.id)),
     );
   }
+
+  /// What the screen reader says of a card, with "Marcado pelo salão" when
+  /// the salon booked it (the tags are inside the card, which reads as one).
+  String _bySalonLabel(
+    AppLocalizations l10n,
+    Appointment appointment,
+    String label,
+  ) => appointment.bookedByEstablishment
+      ? l10n.appointmentCardBySalonLabel(label)
+      : label;
 
   Widget _pastCard(
     AppLocalizations l10n,
@@ -332,9 +349,11 @@ class _AppointmentsContentState extends State<AppointmentsContent> {
       linkLabel: l10n.appointmentBookAgain,
       onLink: () => _openPlace(appointment),
       // A visit that happened needs no tag; the rest says how it ended.
-      tag: appointment.status == AppointmentStatus.completed
-          ? null
-          : appointmentStatusTag(l10n, appointment.status),
+      tag: appointmentTags([
+        if (appointment.status != AppointmentStatus.completed)
+          appointmentStatusTag(l10n, appointment.status),
+        appointmentBySalonTag(l10n, appointment),
+      ]),
       actionLabel: appointment.canReview ? l10n.appointmentReview : null,
       onAction: () => unawaited(
         ReviewRoute(

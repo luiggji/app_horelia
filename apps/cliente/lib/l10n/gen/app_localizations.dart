@@ -4485,6 +4485,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count, plural, =1{A foto das suas avaliações é apagada.} other{As {count} fotos das suas avaliações são apagadas.}}'**
   String deleteAccountReviewPhotos(int count);
+
+  /// Spec 008, CLI-40 e CLI-41: etiqueta discreta do horário que o salão marcou ou remarcou para ela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcado pelo salão'**
+  String get appointmentBySalon;
+
+  /// Spec 008, CLI-40: o que o leitor de tela lê no cartão de um horário marcado pelo salão. {card} é a leitura do cartão.
+  ///
+  /// In pt, this message translates to:
+  /// **'{card}. Marcado pelo salão.'**
+  String appointmentCardBySalonLabel(String card);
 }
 
 class _AppLocalizationsDelegate

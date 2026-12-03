@@ -53,6 +53,28 @@ HTag? appointmentStatusTag(AppLocalizations l10n, AppointmentStatus status) {
   };
 }
 
+/// The discreet tag of an appointment the salon booked or moved for her
+/// (spec 008, FR-025); null for one she booked. The rest of the appointment
+/// is the same as any other.
+HTag? appointmentBySalonTag(AppLocalizations l10n, Appointment appointment) =>
+    appointment.bookedByEstablishment
+    ? HTag(label: l10n.appointmentBySalon)
+    : null;
+
+/// The tags of a card side by side, wrapping when the text is large; null
+/// when there is none.
+Widget? appointmentTags(List<Widget?> tags) {
+  final shown = [...tags.nonNulls];
+  if (shown.isEmpty) return null;
+  if (shown.length == 1) return shown.single;
+  return Wrap(
+    spacing: HoreliaSpacing.s6,
+    runSpacing: HoreliaSpacing.s4,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: shown,
+  );
+}
+
 /// A notice that an action did not work, read aloud: what failed in [lead]
 /// and what to do in [message]. Without a connection, it says so instead.
 Widget actionFailureNotice(

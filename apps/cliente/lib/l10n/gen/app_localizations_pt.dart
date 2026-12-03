@@ -2961,4 +2961,12 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get appointmentBySalon => 'Marcado pelo salão';
+
+  @override
+  String appointmentCardBySalonLabel(String card) {
+    return '$card. Marcado pelo salão.';
+  }
 }
