@@ -458,6 +458,15 @@ Decisões técnicas do orquestrador depois da conferência das specs antigas (F5
   a E79; pgTAP 160 a 169, 170 a 179, 180 a 189; disputa 16 a 18, 19 a 28, 010 do 29 em
   diante.
 
+Decisões técnicas do orquestrador sobre as três specs do Negócios juntas (03/12/2026):
+
+- a casca e o menu (`SalonShell`, NGW-06) são da 009; a NGW-38 da 010 vira ajuste da NGW-06;
+- um só guarda de texto digitado e não salvo, o `UnsavedChangesGuard` da 009;
+- o CAPTCHA nasce desligado na pilha local e é ligado numa tarefa própria da 010, para
+  não quebrar os testes de ponta a ponta nem a ferramenta; chave nova
+  `TURNSTILE_PAGE_URL` para o app da cliente e a ferramenta;
+- o Negócios publicado recusa a partida sem os dados reais ligados (005 T147).
+
 Para o dono, sem pressa (a conferência separou; nenhuma trava o beta por convite):
 
 - **Teto de horários por conta, somando todos os salões** (005 T153). Hoje cada salão
@@ -467,6 +476,12 @@ Para o dono, sem pressa (a conferência separou; nenhuma trava o beta por convit
 - **E-mail que recebe os avisos do salão** (005 T154). Hoje vai para o e-mail de contato
   que a dona digitou, sem confirmar. Proposta: usar o e-mail com que ela entra no
   Negócios, que já é confirmado pelo código; cabe na spec 010. Depois do beta.
+- **"Sair de todos os lugares" no app da cliente** (010 T008). A spec diz que os outros
+  aparelhos saem na ação seguinte; do jeito que o app lê os dados, saem em até 1 hora.
+  Proposta: aceitar "em até 1 hora" no app da cliente e manter imediato no Negócios.
+- **Dois cancelamentos quase juntos no salão.** O banco aceita o segundo como se fosse o
+  primeiro e não guarda o motivo digitado por ele. Avisar a segunda pessoa pede uma
+  mudança pequena no banco; fica para o próximo lote.
 
 ## 7. Perguntas abertas
 
