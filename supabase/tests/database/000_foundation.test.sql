@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(67);
+select plan(69);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -639,6 +639,29 @@ select ok(
     and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p
          where p.oid = 'public.update_business_hours(uuid, jsonb, boolean)'::regprocedure),
   'update_business_hours for authenticated only, security definer with an empty search_path'
+);
+
+-- Spec 009, M5: the mark of the salon edits is reached only by functions;
+-- the import of the admin goes through the new function only.
+select results_eq(
+  $$ select c.relrowsecurity, (select count(*)::int from pg_catalog.pg_policy p where p.polrelid = c.oid),
+            has_table_privilege('authenticated', c.oid, 'select, insert, update, delete'),
+            has_table_privilege('anon', c.oid, 'select, insert, update, delete'),
+            has_table_privilege('service_role', c.oid, 'select, insert, update, delete')
+     from pg_catalog.pg_class c where c.oid = 'private.salon_catalog_edits'::regclass $$,
+  $$ values (true, 0, false, false, false) $$,
+  'salon_catalog_edits has RLS, no policy and no privilege for the API roles'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.admin_import_salon_catalog(jsonb, boolean, boolean)', 'execute')
+    and not has_function_privilege('anon', 'public.admin_import_salon_catalog(jsonb, boolean, boolean)', 'execute')
+    and not has_function_privilege('authenticated', 'public.admin_import_catalog(jsonb, boolean)', 'execute')
+    and has_function_privilege('authenticated', 'public.admin_get_import_state(text)', 'execute')
+    and not has_function_privilege('anon', 'public.admin_get_import_state(text)', 'execute')
+    and not has_function_privilege('authenticated', 'private.mark_salon_edit()', 'execute')
+    and not has_function_privilege('authenticated', 'private.catalog_imports_check_salon_edits()', 'execute')
+    and not has_function_privilege('authenticated', 'private.release_future_agenda(uuid, uuid, text)', 'execute'),
+  'the import through the new function only; the mark and the lock for nobody'
 );
 
 select * from finish();
