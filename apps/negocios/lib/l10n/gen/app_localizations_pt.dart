@@ -195,6 +195,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este convite não vale mais. Peça um novo à dona do salão.';
 
   @override
+  String get invitationExpired =>
+      'Este convite venceu. Peça à dona do salão para enviar um novo.';
+
+  @override
+  String get invitationEstablishmentClosed =>
+      'Este salão foi encerrado, então o convite não vale mais.';
+
+  @override
   String get establishmentsEmptyTitle =>
       'Você ainda não faz parte de nenhum salão';
 
@@ -919,6 +927,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get readOnlyAction =>
       'Este salão está encerrado: a agenda é só para consulta.';
+
+  @override
+  String get establishmentClosedAction =>
+      'Este salão foi encerrado e a agenda não aceita mais mudanças. Atualize a página para ver como ela ficou.';
 
   @override
   String weekdayName(String day) {

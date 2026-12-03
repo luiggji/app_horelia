@@ -178,11 +178,7 @@ class _List extends StatelessWidget {
           const SizedBox(height: HoreliaSpacing.s12),
           if (state.acceptFailure case final AppFailure failure) ...[
             HAlert(
-              message: failure is NotFoundFailure
-                  ? l10n.invitationGone
-                  : failure is NetworkFailure
-                  ? failureLine(l10n, failure)
-                  : l10n.invitationFailed,
+              message: invitationFailureLine(l10n, failure),
               tone: HAlertTone.error,
               announce: true,
             ),

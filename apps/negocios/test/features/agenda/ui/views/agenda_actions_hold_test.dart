@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
+import 'package:horelia_negocios/app/l10n/failure_messages.dart';
 import 'package:horelia_negocios/features/agenda/data/mappers/salon_appointment_mapper.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
@@ -162,6 +163,26 @@ void main() {
         expect(find.text('Ana Paula saiu cedo'), findsOneWidget);
         expect(off(tester, l10n.cancelKeep), isFalse);
         verify(() => repository.cancelBySalon(apptId, any())).called(1);
+      });
+
+      testWidgets('cancelling in a salon closed meanwhile says so and '
+          'keeps the reason (T148)', (tester) async {
+        await withRepository();
+        when(() => repository.cancelBySalon(apptId, any())).thenAnswer(
+          (_) async => const Failure(
+            ConflictFailure(code: NegociosConflictCodes.establishmentClosed),
+          ),
+        );
+        useScreen(tester, screen);
+        await openAgenda(tester, openAppointmentId: apptId);
+        await tester.tap(find.text(l10n.detailCancel));
+        await tester.settle();
+        await tester.enterText(find.byType(TextField), 'Ana Paula saiu cedo');
+        await tester.tap(button(l10n.cancelConfirm));
+        await tester.settle();
+        expect(find.text(l10n.establishmentClosedAction), findsOneWidget);
+        expect(find.text('Ana Paula saiu cedo'), findsOneWidget);
+        expect(off(tester, l10n.cancelKeep), isFalse);
       });
 
       group('refused with invalid_appointment_status, the panel reads the '
