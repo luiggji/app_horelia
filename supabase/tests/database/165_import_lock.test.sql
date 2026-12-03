@@ -9,7 +9,7 @@
 -- trigger on the import of a large salon.
 begin;
 
-select plan(20);
+select plan(21);
 
 select tests.create_user('adm@a165.test', 'Admin', '16500000-0000-4000-8000-0000000000a1');
 select tests.create_user('dona@a165.test', 'Dona Importada', '16500000-0000-4000-8000-0000000000a2');
@@ -52,6 +52,14 @@ as $$
   ) || p_overrides;
 $$;
 grant execute on function tests.doc165(jsonb) to authenticated;
+-- An owner edit with the reason catalog_import in the audit context, as a
+-- function that passed a free text would leave it.
+create function tests.reason165() returns void language plpgsql as $$
+begin
+  perform set_config('horelia.audit_reason', 'catalog_import', true);
+  perform public.update_staff_profile('165a0000-0000-4000-8000-00000000f001', '{"role_short": "Cabeleireira"}');
+end $$;
+grant execute on function tests.reason165() to authenticated;
 
 select set_config('test.a', '165a0000-0000-4000-8000-0000000000e1', true);
 select set_config('test.iris', '165a0000-0000-4000-8000-00000000f002', true);
@@ -183,6 +191,19 @@ select ok(clock_timestamp() - current_setting('test.clock')::timestamptz < inter
 select is(
   (select count(*)::int from public.services s join public.establishments e on e.id = s.establishment_id where e.slug = 'teste-grande-165'),
   60, 'and imports everything'
+);
+
+-- 6. The import is told by its own setting, never by the text of a reason
+-- (security review, B2): an owner edit made with the reason catalog_import
+-- in the audit context still marks the salon.
+select tests.act_as_postgres();
+delete from private.salon_catalog_edits where establishment_id = current_setting('test.a')::uuid;
+select tests.act_as('16500000-0000-4000-8000-0000000000a2');
+select tests.reason165();
+select tests.act_as_postgres();
+select is(
+  (select last_edited_by::text from private.salon_catalog_edits where establishment_id = current_setting('test.a')::uuid),
+  '16500000-0000-4000-8000-0000000000a2', 'an edit with the reason catalog_import still marks the salon'
 );
 
 select * from finish();
