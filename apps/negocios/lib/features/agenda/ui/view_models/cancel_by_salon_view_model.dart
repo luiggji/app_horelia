@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
 import 'package:horelia_negocios/features/agenda/ui/view_models/cancel_by_salon_state.dart';
 
@@ -72,8 +73,9 @@ class CancelBySalonViewModel extends Cubit<CancelBySalonState> {
         emit(const CancelBySalonState.done());
       case Failure(:final ConflictFailure failure)
           when failure.code == SalonConflictCodes.invalidAppointmentStatus:
-        // Two real causes: it started, or someone cancelled it first. Still
-        // locked, the appointment is read again to tell which.
+        // It started, or the client or someone of the salon acted first
+        // (cancelled, completed, no show). Still locked, the appointment is
+        // read again to tell which.
         final explained = await _explain(typed, failure);
         if (isClosed) return;
         emit(explained);
@@ -90,9 +92,16 @@ class CancelBySalonViewModel extends Cubit<CancelBySalonState> {
       Success(:final value) => CancelBySalonState.editing(
         reason: typed,
         failure: failure,
-        refusal: value.status.isCancelled
-            ? CancelRefusal.alreadyCancelled
-            : CancelRefusal.alreadyStarted,
+        refusal: switch (value.status) {
+          AppointmentStatus.cancelledByClient =>
+            CancelRefusal.cancelledByClient,
+          AppointmentStatus.cancelledByEstablishment =>
+            CancelRefusal.cancelledBySalon,
+          AppointmentStatus.completed => CancelRefusal.completed,
+          AppointmentStatus.noShow => CancelRefusal.noShow,
+          AppointmentStatus.confirmed ||
+          AppointmentStatus.attendanceConfirmed => CancelRefusal.alreadyStarted,
+        },
         current: value,
       ),
       Failure() => CancelBySalonState.editing(reason: typed, failure: failure),

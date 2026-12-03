@@ -1275,11 +1275,29 @@ abstract class AppLocalizations {
   /// **'Esse horário já começou e não pode mais ser cancelado. Use Concluir ou Marcar falta.'**
   String get cancelAlreadyStarted;
 
-  /// No description provided for @cancelAlreadyCancelled.
+  /// No description provided for @cancelAlreadyCancelledByClient.
   ///
   /// In pt, this message translates to:
-  /// **'Esse horário já tinha sido cancelado.'**
-  String get cancelAlreadyCancelled;
+  /// **'A cliente já tinha cancelado este horário.'**
+  String get cancelAlreadyCancelledByClient;
+
+  /// No description provided for @cancelAlreadyCancelledBySalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário já foi cancelado por outra pessoa da equipe.'**
+  String get cancelAlreadyCancelledBySalon;
+
+  /// No description provided for @cancelAlreadyCompleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário já foi concluído por outra pessoa da equipe.'**
+  String get cancelAlreadyCompleted;
+
+  /// No description provided for @cancelAlreadyNoShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outra pessoa da equipe já marcou falta neste horário.'**
+  String get cancelAlreadyNoShow;
 
   /// No description provided for @cancelDone.
   ///
