@@ -18,7 +18,7 @@ select tests.create_establishment('e0000000-0000-4000-8000-000000000001', 'Suspe
 select tests.create_establishment('e0000000-0000-4000-8000-000000000001', 'Encerrado', 'salon', 'ea000000-0000-4000-8000-000000000006');
 select tests.create_establishment('e0000000-0000-4000-8000-000000000001', 'Casa da Lu', 'home_service', 'ea000000-0000-4000-8000-000000000007');
 
-select tests.complete_establishment(id) from public.establishments where name <> 'Encerrado';
+select tests.complete_establishment(id) from public.establishments where name <> 'Encerrado' and status <> 'closed';
 -- Spec 004: the lists require a visible service (FR-040, Q9d).
 select tests.complete_catalog(id) from public.establishments where id::text like 'ea000000-%' and name <> 'Encerrado';
 select tests.create_establishment('e0000000-0000-4000-8000-000000000001', 'Sem Servico', 'salon', 'eb000000-0000-4000-8000-000000000008');
