@@ -348,6 +348,17 @@ só fica pronto com um teste para cada caso abaixo que se aplica a ele (regras 1
 | Disputa de horário | horário marcado sai da agenda; o mesmo horário não é marcado duas vezes; quem chega depois vê "acabou de ser reservado" |
 | Fuso | datas de regra vêm do `Clock` injetado e do fuso do salão; datas de link são UTC ou têm fuso |
 
+**Spec 008 (Horélia Negócios: marcar, encaixar, remarcar e ficha).** Os casos que se aplicam
+a cada ação estão no [research.md da 008, R20](../../specs/008-negocios-agendar-e-clientes/research.md#r20-testes-e-casos-de-borda-de-fluxo-workflow-45-por-ação):
+marcar e encaixar (NGW-22 e NGW-23) travam cliente, serviços, profissional, dia, hora e recado
+enquanto enviam, e o pedido repetido devolve a mesma resposta; trocar serviço ou profissional
+limpa o horário; o link `book?client=&date=&staff=` confere cada parâmetro; remarcar (NGW-26)
+de um horário cancelado ou fechado mostra o estado e sai para a agenda; a observação (NGW-25)
+guarda o texto e mostra a versão nova quando outra pessoa salvou antes; o pedido de junção
+(CLI-47) aberto sem login convida a entrar e volta, e vencido ou já respondido mostra o
+estado. A disputa é provada pelos cenários 19 a 28 de `supabase/tests/concurrency/`, e o fuso
+pela hora local do salão (hora que não existe e hora repetida no pgTAP).
+
 ## 5. CI/CD (GitHub Actions)
 
 ### 5.1 Pipelines

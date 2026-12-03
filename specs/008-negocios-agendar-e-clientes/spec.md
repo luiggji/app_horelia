@@ -718,7 +718,8 @@ salão, conferindo o resumo da exclusão e a cópia dos dados.
    que a spec 004 importou e o que o admin muda. Se a 009 levar as regras da agenda para o salão,
    o encaixe continua igual.
 4. **Spec 010**: o acesso da equipe e a publicação na web. Esta spec usa os três papéis que já
-   existem; se a 010 separar "recepção" de "gerência", a matriz da escolha 4 é revista.
+   existem; a 010 decidiu não separar "recepção" de "gerência", então a matriz da escolha 4
+   vale como está.
 
 ### Outras premissas
 

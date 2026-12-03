@@ -156,9 +156,9 @@ uma, está em `docs/research/appbarber/06-rea-para-horelia.md`):
 No beta, o Negócios roda só na web (ADR-0013); Android e iOS vão para as lojas depois.
 
 - [ ] Onboarding guiado do estabelecimento (checklist de primeiros passos)
-- [ ] Agenda do dia e da semana em tempo real, encaixe, bloqueios
+- [ ] Agenda do dia e da semana em tempo real, encaixe, bloqueios (agenda e bloqueios na spec 005; marcar para a cliente, encaixe e remarcar pelo salão na spec 008)
 - [ ] Serviços, equipe e horários
-- [ ] Ficha da cliente e cadastro de cliente sem app
+- [ ] Ficha da cliente e cadastro de cliente sem app (spec 008)
 - [ ] Comanda e caixa do dia
 - [ ] Admin: aprovação de estabelecimentos, ativação manual de planos, preços e limites, nichos
 - [ ] WhatsApp: confirmação e lembretes

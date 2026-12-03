@@ -200,7 +200,7 @@ tarefas listadas nele.
 novos desta spec, escritos à mão). **Espera T001.** Integrada pelo orquestrador antes de as
 frentes C e D trocarem os falsos pelos mappers; a frente A refaz as respostas depois (T046).
 
-- [ ] T011 [P] Somar a `ConflictCodes` em `packages/horelia_core/lib/src/failures/app_failure.dart`
+- [x] T011 **Feito em 03/12/2026: F73, na `main` (`50e5fe3e`): 19 códigos (15 da 008 e 4 da 005 que faltavam no núcleo) e `ForeignPhone`; núcleo 102 testes.** [P] Somar a `ConflictCodes` em `packages/horelia_core/lib/src/failures/app_failure.dart`
   os códigos novos de [rpc-salao.md](contracts/rpc-salao.md#códigos-de-recusa-novos-p0001) e
   de [rpc-cliente.md](contracts/rpc-cliente.md): `outsideHours`, `startInPast`,
   `invalidLocalTime`, `professionalRequired`, `clientOverlap`, `clientUnavailable`,
@@ -213,7 +213,7 @@ frentes C e D trocarem os falsos pelos mappers; a frente A refaz as respostas de
   `packages/horelia_core/test/src/failures/app_failure_test.dart`; e a entrada "outro país"
   ao lado do `BrazilianMobilePhone`: só o formato E.164 `^\+[1-9][0-9]{7,14}$`, sem `+55`
   (R18), com teste (`feat(core): add the salon booking and client record codes`)
-- [ ] T012 [P] Escrever à mão, a partir de [contracts/](contracts/), uma resposta de exemplo
+- [x] T012 **Feito em 03/12/2026: F73, na `main` (`4473423a`): 39 respostas escritas à mão (25 de sucesso, 14 de recusa). Ficaram de fora, para a frente A definir: a recusa `professional_required` (a posição conta de 1, decisão do orquestrador) e o formato de `from_staff`/`to_staff` no histórico da remarcação.** [P] Escrever à mão, a partir de [contracts/](contracts/), uma resposta de exemplo
   por função e por recusa em `supabase/tests/fixtures/rpc/` (`<função>.json` e
   `<função>.refusal.<código>.json`): `list_salon_clients`, `get_salon_client` (normal, da
   profissional, juntada, conta excluída), `create_salon_client` (nova e `existing: true`),
@@ -555,6 +555,15 @@ disputa e medição; fica na branch até T114 e T115.
 
 ## Phase 2: Frente B · funções do servidor (fase 3 do plano)
 
+> **Em 03/12/2026 (F74): T052 a T055 prontas no ramo `feat/008-functions-notices`** (`d7ff74e`,
+> `88c6b75`; 129 testes das funções verdes). Não entram na `main` antes do banco da 008. Os
+> textos de rascunho estão só em `templates/salon_notice_texts.ts` (sem artigo antes do nome do
+> salão, como a decisão de 02/12). Esperam a frente A: a resposta de exemplo de verdade (T046)
+> no lugar da escrita à mão em `testdata/`, e as chaves que a M7 grava no aviso
+> (`appointment_id`, `old_starts_at`, `merge_request_id`, `completed_count`, `upcoming_count`,
+> `expires_at`). O app da cliente precisa ler `merge_request_id` do push. As caixas das
+> tarefas são marcadas quando o ramo entrar.
+
 **Purpose**: os moldes de e-mail dos três avisos na `dispatch-notifications`. Começa já,
 contra os contratos; só o teste de contrato espera a frente A.
 
@@ -838,26 +847,26 @@ de T001; não espera código.
 `specs/009-negocios-catalogo-e-equipe/spec.md`, `specs/010-negocios-acesso-e-publicacao/spec.md`,
 `docs/architecture/ARCHITECTURE.md`, `docs/product/decisions.md`.
 
-- [ ] T103 [P] Aplicar em `specs/005-agenda-e-agendamento/spec.md` as seis passagens do plano,
+- [x] T103 **Feito em 03/12/2026: F75, na `main` (`a44700f1`).** [P] Aplicar em `specs/005-agenda-e-agendamento/spec.md` as seis passagens do plano,
   com o texto exato de lá: premissa "O salão não remarca no MVP", "Fora do escopo", FR-020,
   FR-052 (a linha do "(novo)" e a linha nova da remarcação pelo salão), nota na Q7 e nota na
   Q1 (`docs(specs): point spec 005 to the salon booking of spec 008`)
-- [ ] T104 [P] Em `specs/005-agenda-e-agendamento/contracts/avisos-e-tarefas.md`, os três
+- [x] T104 **Feito em 03/12/2026: F75, na `main` (`7a691d01`).** [P] Em `specs/005-agenda-e-agendamento/contracts/avisos-e-tarefas.md`, os três
   tipos novos e a regra "quem faz não recebe"; em `contracts/rpc-salao.md`, as chaves novas
   da agenda e do detalhe ([rpc-salao.md](contracts/rpc-salao.md#leituras-da-005-que-mudam-m3-m6))
-- [ ] T105 [P] Em `specs/006-push-e-preferencias/spec.md`, a descrição da CLI-62 cita os
+- [x] T105 **Feito em 03/12/2026: F75, na `main` (`0adf86f7` e `8be96f04`).** [P] Em `specs/006-push-e-preferencias/spec.md`, a descrição da CLI-62 cita os
   horários marcados ou mudados pelo salão; em `specs/009-negocios-catalogo-e-equipe/spec.md`,
   "Dependências": a 008 trouxe a remarcação e a lista ganha "Remarcar" levando à NGW-26 (T086);
   em `specs/010-negocios-acesso-e-publicacao/spec.md`, premissas: resolvido, não há papel de
   recepção separado
-- [ ] T106 [P] Em `docs/architecture/ARCHITECTURE.md`: a matriz da seção 5 (a profissional vê
+- [x] T106 **Feito em 03/12/2026: F75, na `main` (`d1bc2567`).** [P] Em `docs/architecture/ARCHITECTURE.md`: a matriz da seção 5 (a profissional vê
   as fichas das clientes dela com histórico e observação; encaixe e remarcar pelo salão na
   spec 008) e o modelo de dados (ficha com ou sem conta, `client_notes`,
   `client_merge_requests`, colunas novas de `appointments`)
-- [ ] T107 [P] Em `docs/product/decisions.md`: a linha AGP (encaixe é marcar fora das regras
+- [x] T107 **Feito em 03/12/2026: F75, texto em `texto-para-o-orquestrador.md` (`e25a3aaa`), aplicado pelo orquestrador no `decisions.md`.** [P] Em `docs/product/decisions.md`: a linha AGP (encaixe é marcar fora das regras
   públicas, nunca por cima), as 8 respostas de 02/12/2026 e as respostas P1 a P3
   **(texto conforme T001)**
-- [ ] T108 Relatório ao orquestrador com o texto pronto para os arquivos dele: `CLAUDE.md`
+- [x] T108 **Feito em 03/12/2026: F75, texto em `texto-para-o-orquestrador.md`, aplicado no `CLAUDE.md` (seção 2), no `ROADMAP.md` e no `WORKFLOW.md` 4.5; o bloco de comandos da seção 5 do `CLAUDE.md` entra com T047 a T049.** Relatório ao orquestrador com o texto pronto para os arquivos dele: `CLAUDE.md`
   (seção 2, estado da 008; seção 5, cenários 19 a 28 e `measure_clients.psql`),
   `docs/ROADMAP.md` (Fase 4: encaixe e ficha apontam para a 008), `docs/engineering/WORKFLOW.md`
   4.5 (os casos da 008, do [R20](research.md#r20-testes-e-casos-de-borda-de-fluxo-workflow-45-por-ação))

@@ -185,6 +185,15 @@ das fotos decidido; a ordem das migrations combinada.
 
 ## Phase 1: Frente A · banco (fases 1 a 3 do plano: M1 a M7, pgTAP, respostas de exemplo, concorrência)
 
+> **Em 03/12/2026 (F68): T009 a T042 prontas no ramo `feat/009-db-salon-catalog`** (11 commits,
+> `f9b1191` a `cc8e41d`): `db reset`, 74 arquivos e 2.680 testes de pgTAP, `db lint`, 110
+> respostas de exemplo e a disputa (5 rodadas) verdes na pilha local; também com o lote de
+> ajustes da 007 por baixo (2.756 testes). Fica no ramo até a revisão de segurança independente
+> (F76) e o "pode enviar" do dono; entra depois do lote de ajustes e junto com a ferramenta (a
+> M5 troca a função que a ferramenta chama). As caixas são marcadas quando o ramo entrar.
+> Decidido pelo orquestrador: cadastro de profissional com a conta excluída aparece com acesso
+> `none` (a 004 já solta o cadastro); `get_salon_team` leva `can_edit_profile` por cadastro.
+
 **Purpose**: leituras por tela, ações da equipe, prévia, marca nova da agenda, ajuste das
 jornadas, trava da importação, conta da profissional e (P1-B) a lista "Para decidir",
 protegidos e testados no banco local. **Espera T001**; não espera pranchas nem as outras
@@ -439,6 +448,13 @@ geradas, cenários 16 a 18 verdes.
 
 ## Phase 2: Frente B · Horélia Negócios (fases 0, 4 e 5 do plano)
 
+> **Em 03/12/2026 (F69):** base, prévia "O que muda" e US1 Serviços na `main`, com o menu
+> desligado (Negócios 697 testes, cobertura de 98% no que foi criado). Para a rodada de design:
+> sem arrastar na ordem (setas), sem foto do serviço (espera T072), marcador da categoria em
+> ameixa, "Manter" na lista da prévia (T078), o instante de carregando antes do aviso de "nada
+> atingido". A alinhar com as respostas de exemplo do banco (T083): o formato de
+> `get_salon_services` com `p_service_id`.
+
 **Purpose**: as seis features, a casca, a guarda e as telas NGW-06 a NGW-17. **Espera
 T001**; domínio, dados e ViewModels começam já, com falsos montados das respostas do
 [rpc.md](contracts/rpc.md); as telas esperam as pranchas.
@@ -487,18 +503,18 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 
 ### Prévia comum `salon_changes` (FR-003, NGW-16)
 
-- [ ] T050 [P] Criar o domínio em `negocios/features/salon_changes/domain/`: `ChangePreview`,
+- [x] T050 **Feito em 03/12/2026: F69, na `main` (`c2016b3a`).** [P] Criar o domínio em `negocios/features/salon_changes/domain/`: `ChangePreview`,
   `AffectedAppointment`, `ScheduleChange` (os dez `kind`, com os campos de entrada do rpc.md)
   e `ChangePreviewRepository.preview(change)`; testes unitários do texto do resumo por `kind`
-- [ ] T051 Criar `negocios/features/salon_changes/data/` (DTO `freezed`, mapper,
+- [x] T051 **Feito em 03/12/2026: F69, na `main` (`d6950e2c`).** Criar `negocios/features/salon_changes/data/` (DTO `freezed`, mapper,
   `SupabaseChangePreviewService`, repositório com `guardSupabase`) e `salon_changes_di.dart`;
   testes do mapper com respostas montadas do rpc.md (as de verdade entram em T083)
-- [ ] T052 Criar `ChangePreviewViewModel` em `negocios/features/salon_changes/ui/view_models/`
+- [x] T052 **Feito em 03/12/2026: F69, na `main` (`d6950e2c`).** Criar `ChangePreviewViewModel` em `negocios/features/salon_changes/ui/view_models/`
   com `bloc_test`: carregando, erro, sem internet, nada atingido (confirma direto, sem folha),
   lista longa ("e mais 12"), `blocking` ("Entendi"), `refusal`, confirmando (trava, toque
   duplo), e `agenda_conflict` na confirmação refaz a prévia com a lista nova (regra 17,
   "Um horário acabou de ser marcado")
-- [ ] T053 **Espera T002.** Criar a folha NGW-16 em
+- [x] T053 **Feito em 03/12/2026: F69, na `main` (`923d28cc`).** **Espera T002.** Criar a folha NGW-16 em
   `negocios/features/salon_changes/ui/widgets/change_preview_sheet.dart`: números, lista
   (dia e hora no fuso do salão, cliente, profissional, serviço), o que deixa de valer,
   jornadas antes e depois, "Confirmar" ou "Entendi", e depois de confirmar "Cancelar com
@@ -507,29 +523,29 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 
 ### US1 · Serviços (NGW-07, NGW-08)
 
-- [ ] T054 [P] [US1] Criar o domínio em `negocios/features/services/domain/`: `SalonService`,
+- [x] T054 **Feito em 03/12/2026: F69, na `main` (`ff2b3231`).** [P] [US1] Criar o domínio em `negocios/features/services/domain/`: `SalonService`,
   `ServiceCategory`, `ServiceDraft` (`Money` no preço, `Duration` na duração),
   `SalonServicesRepository` (`load`, `loadService`, `save`, `setStatus`, `reorder`,
   `reorderCategories`, `setStaff`) e o use case `SaveServiceWithStaff` (serviço e quem faz,
   em ordem, com a prévia `service_update` quando muda preço ou duração); testes unitários
-- [ ] T055 [US1] Criar `negocios/features/services/data/` (`SupabaseSalonServicesService` com
+- [x] T055 **Feito em 03/12/2026: F69, na `main` (`19c463f6`).** [US1] Criar `negocios/features/services/data/` (`SupabaseSalonServicesService` com
   `get_salon_services`, `save_service`, `set_service_status`, `reorder_services`,
   `reorder_niches`, `set_service_staff`; DTOs, mappers, repositório) e `services_di.dart`;
   testes do mapper e do repositório (cada recusa vira `ConflictFailure(code)`)
-- [ ] T056 [US1] Criar `ServicesViewModel` e `ServiceFormViewModel` com `bloc_test`: todos os
+- [x] T056 **Feito em 03/12/2026: F69, na `main` (`b7b193fc`).** [US1] Criar `ServicesViewModel` e `ServiceFormViewModel` com `bloc_test`: todos os
   estados; trocar o nicho limpa o tipo e recarrega os tipos (regra 14); salvar trava e toque
   duplo grava uma vez; recusa mantém o formulário (`service_name_taken`, `vetoed_term` com o
   campo); pausar e excluir pedem a prévia; tirado do ar mostra o motivo e não reativa
   (FR-015); o formulário não tem preço nem duração por profissional (FR-011); mover para cima e para baixo; duas pessoas editando: recarrega o salvo; sessão
   vencida
-- [ ] T057 [US1] **Espera T003 e T047.** Criar a NGW-07 em
+- [x] T057 **Feito em 03/12/2026: F69, na `main` (`a050fade`).** [US1] **Espera T003 e T047.** Criar a NGW-07 em
   `negocios/features/services/ui/views/services_page.dart`: lista por categoria na ordem da
   cliente, situação, avisos "Ninguém faz este serviço: a cliente não vê" e "Sem horário para
   agendar", arrastar e "Mover para cima"/"Mover para baixo" pelo teclado e leitor, pausar,
   reativar; imagem do nicho quando não há foto; nome longo com "…"; widget tests (carregando
   com esqueleto, vazio "Seu salão ainda não tem serviços" com "Criar serviço", erro, sem
   internet, só consulta, tirado do ar, fonte 2,0, 640 px)
-- [ ] T058 [US1] **Espera T003 e T053.** Criar a NGW-08 em
+- [x] T058 **Feito em 03/12/2026: F69, na `main` (`a050fade`).** [US1] **Espera T003 e T053.** Criar a NGW-08 em
   `negocios/features/services/ui/views/service_form_page.dart` com todos os campos do FR-010
   e "quem faz" no mesmo formulário, a prévia ao mudar preço ou duração (número, FR-012), ao
   pausar e ao excluir (lista), dentro do `UnsavedChangesGuard`; widget tests (erro por

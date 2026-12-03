@@ -135,7 +135,7 @@ Todas seguem a recomendação do questionário (🟡). As que mudam a arquitetur
 | Catálogo (CAT) | Taxonomia híbrida (nicho e tipo da Horélia, nome livre do salão); serviço com variações, adicionais, preço "a partir de" e sob avaliação, preço e duração por profissional, intervalo de limpeza, tempo de pausa, cuidados antes e depois, ciclo de manutenção. |
 | Equipe (EQP) | Turnos e escalas; comissão no MVP; salão-parceiro com cota-parte e relatório (split depois); recursos físicos. |
 | Agendamento (AGE) | **Serviço primeiro** → profissional ou "sem preferência" → data → horário; vários serviços em sequência com profissionais diferentes; confirmação por serviço; lista de espera automática; agendar de novo; login obrigatório para agendar. |
-| Agenda (AGP) | Tempo real; encaixe por cima só para dona e profissional, com alerta; comanda no fechamento. |
+| Agenda (AGP) | Tempo real; encaixe é marcar fora das regras públicas (fora do passo, em cima da hora, além do horizonte e, com uma confirmação, fora da jornada), nunca por cima de outro compromisso (spec 008, escolha 1; a mesma correção que a spec 005 já apontou); comanda no fechamento. |
 | Faltas (CAN) | Sinal, prazo de cancelamento, retenção, confirmação de presença, bloqueio após X faltas, índice de comparecimento geral. Padrões em CAN-02. |
 | Pagamentos (PAG) | Assinatura do salão na Stripe (confirmado). Sinal da cliente: o salão recebe direto, com Pix e cartão; gateway em aberto (Stripe Connect ou Mercado Pago). NFS-e via relatório para o contador. |
 | Notificações (NOT) | Push, WhatsApp oficial, e-mail (Resend, confirmado) e central no app; franquia de WhatsApp por plano; lembretes configuráveis; horário de silêncio. |
@@ -522,6 +522,13 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
   como "planos aprovados, como recomendado": 009 com P1 = B (lista "Para decidir"); 008 com
   P1A, P2A e P3A; 010 com P1-A e P2-A. Se o dono disser outra coisa, as tarefas marcadas
   com a escolha são refeitas.
+- **Spec 008, P1 a P3 (todas A):** o que o salão marca conta no limite de horários futuros
+  que a cliente marca pelo app (P1A; o salão continua marcando sem limite); o que o salão
+  marca ou remarca já dentro do prazo de cancelamento ganha um prazo menor, igual ao tempo
+  que faltava, e a cliente que cancela não fica "fora do prazo" (P2A); a profissional que
+  digita o celular de uma ficha que ela não vê recebe "Já existe uma ficha com este celular"
+  com o nome e usa essa ficha, que passa a aparecer para ela depois de marcar (P3A).
+  Detalhes em `specs/008-negocios-agendar-e-clientes/checklists/escolhas-do-plano.md`.
 - **Telas:** as pranchas das três specs valem com as respostas recomendadas (009: 7
   perguntas; 008: 6; 010: 9) até o dono dizer o contrário. A rodada de design revê.
 - **Ordem:** 009, depois 008, depois 010. O lote de ajustes do banco
@@ -549,6 +556,28 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
 - **Mapa:** `google_maps_flutter` 2.20.0 (o ADR-0028 não fixava a versão); a chave do
   Android vem do `config/<env>.json` e chega ao manifesto pelo Gradle; sem permissão nova.
   A busca por área arredonda o centro a 3 casas e limita o raio entre 500 m e 50 km.
+
+### Decisões técnicas do orquestrador na segunda leva de 03/12/2026 (009 e 008)
+
+- **009, acesso de quem excluiu a conta:** o cadastro da profissional aparece com acesso
+  `none`, porque a 004 já solta o cadastro da conta. O `tasks.md` dizia `no_access`.
+- **009, `get_salon_team`:** leva `can_edit_profile` por cadastro (a profissional edita só o
+  próprio perfil).
+- **009, importação:** os campos novos (`time_off_released`, `blocks_released`,
+  `replaced_salon_edits`, `salon_edited_at`) ficam dentro de `summary`; a recusa
+  `salon_edited_since_import` leva a data no detalhe. A ferramenta já lê assim.
+- **009, Serviços no Negócios:** o repositório de serviços também lê nichos, tipos e a
+  equipe ("Quem faz"). A ordem muda por setas, sem arrastar, até a rodada de design.
+- **008, `professional_required`:** a posição do serviço conta de 1.
+- **008, `client_overlap`:** o detalhe é um objeto (`appointment_id`, `starts_at`); o app da
+  cliente, que hoje lê só o id da 005, passa a aceitar os dois formatos.
+- **008, avisos:** os três avisos novos e o pedido de juntar histórico saem na categoria do
+  Android "Seus horários"; "Confirmações e lembretes" é o nome do grupo nas preferências
+  do app. As frases abrem com o nome do salão, sem artigo, como decidido em 02/12.
+- **008, telefone de outro país:** `+55` nessa entrada é recusado como formato inválido,
+  sem motivo próprio.
+- **Integração:** os commits da lista e do formulário de Serviços entraram juntos num só,
+  porque a lista sozinha não compilava.
 
 ## 7. Perguntas abertas
 
