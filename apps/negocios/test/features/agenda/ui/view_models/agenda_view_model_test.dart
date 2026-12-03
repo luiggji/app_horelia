@@ -367,6 +367,23 @@ void main() {
       expect(saturday.endMinute, 10 * 60);
     });
 
+    // The start is the next quarter still to come, never one already gone
+    // (block_in_past), and the end is midnight at most.
+    for (final (time, utc, start, end) in [
+      ('22:50', DateTime.utc(2026, 11, 28, 1, 50), 23 * 60, 24 * 60),
+      ('23:10', DateTime.utc(2026, 11, 28, 2, 10), 23 * 60 + 15, 24 * 60),
+      ('23:40', DateTime.utc(2026, 11, 28, 2, 40), 23 * 60 + 45, 24 * 60),
+    ]) {
+      test('at $time the block form starts on a time still to come and ends '
+          'at midnight at most', () {
+        final vm = at(utc);
+        addTearDown(vm.close);
+        final form = vm.blockFormFor(today, bia);
+        expect(form.startMinute, start);
+        expect(form.endMinute, end);
+      });
+    }
+
     test('at 00:10 of Saturday "Hoje" goes to Saturday', () async {
       answer((_) async => Success(professional));
       final vm = at(DateTime.utc(2026, 11, 28, 3, 10));
