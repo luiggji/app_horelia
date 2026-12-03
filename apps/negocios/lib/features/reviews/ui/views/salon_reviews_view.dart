@@ -283,6 +283,7 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
             establishmentId: widget.establishmentId,
             current: NegociosSection.reviews,
             unanswered: summary?.unanswered,
+            role: page?.role,
             enabled: !_locked,
           ),
           roleLabel: page == null ? null : roleLabel(l10n, page.role),
@@ -320,6 +321,7 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
                   NegociosTabs(
                     establishmentId: widget.establishmentId,
                     current: NegociosSection.reviews,
+                    role: page?.role,
                     enabled: !_locked,
                   ),
                 Expanded(

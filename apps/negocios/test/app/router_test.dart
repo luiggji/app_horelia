@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
+import 'package:horelia_negocios/app/widgets/salon_shell.dart';
 import 'package:horelia_negocios/demo/demo_ids.dart';
 import 'package:horelia_negocios/features/access/ui/views/establishments_view.dart';
 import 'package:horelia_negocios/features/access/ui/views/sign_in_view.dart';
@@ -182,6 +185,129 @@ void main() {
       await tester.tap(find.text(l10n.notFoundAction));
       await tester.settle();
       expect(find.byType(EstablishmentsView), findsOneWidget);
+    });
+  });
+
+  group('salon routes (spec 009)', () {
+    Future<GoRouter> open(
+      WidgetTester tester,
+      String location, {
+      bool salonSettings = true,
+      Size size = wideScreen,
+    }) async {
+      await setUpApp(salonSettings: salonSettings);
+      await getIt<SessionListenable>().start();
+      useScreen(tester, size);
+      final router = createRouter(
+        session: getIt<SessionListenable>(),
+        initialLocation: location,
+      );
+      addTearDown(router.dispose);
+      await tester.pumpRouter(router);
+      await tester.settle();
+      return router;
+    }
+
+    const salon = '/e/${DemoIds.belaFlor}';
+
+    testWidgets('with the switch off they do not exist', (tester) async {
+      await open(tester, '$salon/services', salonSettings: false);
+      expect(find.text(l10n.notFoundTitle), findsOneWidget);
+      expect(find.byType(SalonShell), findsNothing);
+    });
+
+    for (final path in [
+      'salon',
+      'services',
+      'services/new',
+      'services/${DemoIds.anaPaula}',
+      'team',
+      'team/new',
+      'team/${DemoIds.anaPaula}',
+      'hours',
+      'time-off',
+      'time-off?staff=${DemoIds.anaPaula}',
+      'rules',
+      'identity',
+      'photos',
+      'photos?kind=gallery',
+      'photos?kind=portfolio&staff=${DemoIds.anaPaula}',
+      'to-decide',
+    ]) {
+      testWidgets('$path opens alone by its address', (tester) async {
+        await open(tester, '$salon/$path');
+        expect(find.byType(SalonShell), findsOneWidget);
+        expect(find.text(l10n.notFoundTitle), findsNothing);
+      });
+    }
+
+    for (final location in [
+      '/e/not-an-id/services',
+      '$salon/services/not-an-id',
+      '$salon/team/not-an-id',
+      '$salon/time-off?staff=x',
+      '$salon/photos?kind=avatar',
+      '$salon/photos?kind=gallery&staff=${DemoIds.anaPaula}',
+    ]) {
+      testWidgets('$location shows "não encontrada" with a way out', (
+        tester,
+      ) async {
+        await open(tester, location);
+        expect(find.text(l10n.notFoundTitle), findsOneWidget);
+        await tester.tap(find.text(l10n.notFoundAction));
+        await tester.settle();
+        expect(find.byType(EstablishmentsView), findsOneWidget);
+      });
+    }
+
+    testWidgets('without a session it passes by the sign-in and back', (
+      tester,
+    ) async {
+      final auth = MockAuthRepository();
+      when(auth.watchSession).thenAnswer((_) => const Stream.empty());
+      when(auth.sessionEnded).thenAnswer((_) => const Stream.empty());
+      when(auth.currentSession)
+          .thenAnswer((_) async => const Success(AuthSession.none));
+      await setUpApp(auth: auth, salonSettings: true);
+      await getIt<SessionListenable>().start();
+      useScreen(tester, wideScreen);
+      final router = createRouter(
+        session: getIt<SessionListenable>(),
+        initialLocation: '$salon/services',
+      );
+      addTearDown(router.dispose);
+      await tester.pumpRouter(router);
+      await tester.settle();
+      expect(find.byType(SignInView), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.queryParameters['from'],
+        '$salon/services',
+      );
+    });
+
+    testWidgets('switching salons builds the screen again', (tester) async {
+      final router = await open(tester, '$salon/team');
+      expect(find.text('Studio Bela Flor'), findsOneWidget);
+      router.go('/e/${DemoIds.dalia}/team');
+      await tester.settle();
+      expect(find.text('Espaço Dália'), findsOneWidget);
+      expect(find.text('Studio Bela Flor'), findsNothing);
+    });
+
+    testWidgets('the agenda shows "Salão" and "Para decidir" to the owner', (
+      tester,
+    ) async {
+      await open(tester, '$salon/agenda');
+      expect(find.text(l10n.navSalon), findsOneWidget);
+      expect(find.text(l10n.navToDecide), findsOneWidget);
+    });
+
+    testWidgets('with the switch off the agenda keeps its two sections', (
+      tester,
+    ) async {
+      await open(tester, '$salon/agenda', salonSettings: false);
+      expect(find.text(l10n.navSalon), findsNothing);
+      expect(find.text(l10n.navToDecide), findsNothing);
     });
   });
 }

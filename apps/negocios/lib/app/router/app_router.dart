@@ -1,14 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
+import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
 import 'package:horelia_negocios/app/widgets/not_found_view.dart';
+import 'package:horelia_negocios/app/widgets/salon_shell.dart';
+import 'package:horelia_negocios/app/widgets/unsaved_changes_guard.dart';
 import 'package:horelia_negocios/features/access/ui/views/code_view.dart';
 import 'package:horelia_negocios/features/access/ui/views/establishments_view.dart';
 import 'package:horelia_negocios/features/access/ui/views/sign_in_view.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
+import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
 
 part 'app_router.g.dart';
@@ -192,4 +198,346 @@ class ReviewsRoute extends GoRouteData with $ReviewsRoute {
         key: ValueKey('reviews-$establishmentId'),
         child: SalonReviewsView(establishmentId: establishmentId),
       );
+}
+
+// Spec 009: the group "Salão" (contracts/app.md, "Rotas"). Every route
+// opens alone by its address, checks its parameters and shows "não
+// encontrada" with a way out when they do not fit; the salon's own read
+// says whether it is hers (not_found) and what she may change (can_edit).
+// Off with SALON_SETTINGS_ENABLED (T045): then they do not exist.
+
+/// The page of a route of the group "Salão": "não encontrada" while the
+/// switch is off or when [valid] is false; else [child]. The key holds the
+/// salon, so switching salons reads everything again (rule 15).
+Page<void> salonPage(
+  GoRouterState state, {
+  required String establishmentId,
+  required String screen,
+  required Widget child,
+  bool valid = true,
+}) => NoTransitionPage(
+  key: ValueKey('$screen-$establishmentId'),
+  child: salonSettingsEnabled() && isSalonId(establishmentId) && valid
+      ? child
+      : const NotFoundView(),
+);
+
+/// Whether [value] is absent or an id.
+bool _optionalId(String? value) => value == null || isSalonId(value);
+
+/// NGW-06 on a phone: the list of the six parts of the salon.
+@TypedGoRoute<SalonRoute>(path: SalonRoute.path)
+class SalonRoute extends GoRouteData with $SalonRoute {
+  const SalonRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/salon';
+
+  final String establishmentId;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'salon',
+    child: SalonHubView(establishmentId: establishmentId),
+  );
+}
+
+/// NGW-07, the services of the salon.
+@TypedGoRoute<ServicesRoute>(path: ServicesRoute.path)
+class ServicesRoute extends GoRouteData with $ServicesRoute {
+  const ServicesRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/services';
+
+  final String establishmentId;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'services',
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.services,
+    ),
+  );
+}
+
+/// NGW-08, a new service. Without `can_edit` it goes back to the list with
+/// "Só a dona muda os serviços".
+@TypedGoRoute<NewServiceRoute>(path: NewServiceRoute.path)
+class NewServiceRoute extends GoRouteData with $NewServiceRoute {
+  const NewServiceRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/services/new';
+
+  final String establishmentId;
+
+  @override
+  FutureOr<bool> onExit(BuildContext context, GoRouterState state) =>
+      UnsavedChangesGuard.confirmExit(context);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'service-new',
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.services,
+    ),
+  );
+}
+
+/// NGW-08, a service of the salon (not deleted).
+@TypedGoRoute<ServiceRoute>(path: ServiceRoute.path)
+class ServiceRoute extends GoRouteData with $ServiceRoute {
+  const ServiceRoute({required this.establishmentId, required this.serviceId});
+
+  static const String path = '/e/:establishmentId/services/:serviceId';
+
+  final String establishmentId;
+  final String serviceId;
+
+  @override
+  FutureOr<bool> onExit(BuildContext context, GoRouterState state) =>
+      UnsavedChangesGuard.confirmExit(context);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'service-$serviceId',
+    valid: isSalonId(serviceId),
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.services,
+    ),
+  );
+}
+
+/// NGW-09, the team.
+@TypedGoRoute<TeamRoute>(path: TeamRoute.path)
+class TeamRoute extends GoRouteData with $TeamRoute {
+  const TeamRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/team';
+
+  final String establishmentId;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'team',
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.team,
+    ),
+  );
+}
+
+/// NGW-10, a new professional (`can_edit`).
+@TypedGoRoute<NewStaffMemberRoute>(path: NewStaffMemberRoute.path)
+class NewStaffMemberRoute extends GoRouteData with $NewStaffMemberRoute {
+  const NewStaffMemberRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/team/new';
+
+  final String establishmentId;
+
+  @override
+  FutureOr<bool> onExit(BuildContext context, GoRouterState state) =>
+      UnsavedChangesGuard.confirmExit(context);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'staff-new',
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.team,
+    ),
+  );
+}
+
+/// NGW-10, a professional of the salon.
+@TypedGoRoute<StaffMemberRoute>(path: StaffMemberRoute.path)
+class StaffMemberRoute extends GoRouteData with $StaffMemberRoute {
+  const StaffMemberRoute({
+    required this.establishmentId,
+    required this.staffMemberId,
+  });
+
+  static const String path = '/e/:establishmentId/team/:staffMemberId';
+
+  final String establishmentId;
+  final String staffMemberId;
+
+  @override
+  FutureOr<bool> onExit(BuildContext context, GoRouterState state) =>
+      UnsavedChangesGuard.confirmExit(context);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'staff-$staffMemberId',
+    valid: isSalonId(staffMemberId),
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.team,
+    ),
+  );
+}
+
+/// NGW-11, the hours of the salon.
+@TypedGoRoute<HoursRoute>(path: HoursRoute.path)
+class HoursRoute extends GoRouteData with $HoursRoute {
+  const HoursRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/hours';
+
+  final String establishmentId;
+
+  @override
+  FutureOr<bool> onExit(BuildContext context, GoRouterState state) =>
+      UnsavedChangesGuard.confirmExit(context);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'hours',
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.hours,
+    ),
+  );
+}
+
+/// NGW-12, time off; [staff] opens one professional.
+@TypedGoRoute<TimeOffRoute>(path: TimeOffRoute.path)
+class TimeOffRoute extends GoRouteData with $TimeOffRoute {
+  const TimeOffRoute({required this.establishmentId, this.staff});
+
+  static const String path = '/e/:establishmentId/time-off';
+
+  final String establishmentId;
+  final String? staff;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'time-off',
+    valid: _optionalId(staff),
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.timeOff,
+    ),
+  );
+}
+
+/// NGW-13, the booking rules.
+@TypedGoRoute<RulesRoute>(path: RulesRoute.path)
+class RulesRoute extends GoRouteData with $RulesRoute {
+  const RulesRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/rules';
+
+  final String establishmentId;
+
+  @override
+  FutureOr<bool> onExit(BuildContext context, GoRouterState state) =>
+      UnsavedChangesGuard.confirmExit(context);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'rules',
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.rules,
+    ),
+  );
+}
+
+/// NGW-14, the identity and public profile.
+@TypedGoRoute<IdentityRoute>(path: IdentityRoute.path)
+class IdentityRoute extends GoRouteData with $IdentityRoute {
+  const IdentityRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/identity';
+
+  final String establishmentId;
+
+  @override
+  FutureOr<bool> onExit(BuildContext context, GoRouterState state) =>
+      UnsavedChangesGuard.confirmExit(context);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'identity',
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.identity,
+    ),
+  );
+}
+
+/// The kinds of photos NGW-15 opens by its address.
+const Set<String> photoKinds = {'gallery', 'portfolio'};
+
+/// NGW-15, the photos; [kind] `gallery` or `portfolio` (with [staff]).
+@TypedGoRoute<PhotosRoute>(path: PhotosRoute.path)
+class PhotosRoute extends GoRouteData with $PhotosRoute {
+  const PhotosRoute({required this.establishmentId, this.kind, this.staff});
+
+  static const String path = '/e/:establishmentId/photos';
+
+  final String establishmentId;
+  final String? kind;
+  final String? staff;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'photos',
+    valid:
+        (kind == null || photoKinds.contains(kind)) &&
+        _optionalId(staff) &&
+        (staff == null || kind == 'portfolio'),
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      part: SalonPart.identity,
+    ),
+  );
+}
+
+/// NGW-17, the appointments to decide (P1-B): owner and management.
+@TypedGoRoute<ToDecideRoute>(path: ToDecideRoute.path)
+class ToDecideRoute extends GoRouteData with $ToDecideRoute {
+  const ToDecideRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/to-decide';
+
+  final String establishmentId;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
+    state,
+    establishmentId: establishmentId,
+    screen: 'to-decide',
+    child: SalonPartComingView(
+      establishmentId: establishmentId,
+      section: NegociosSection.toDecide,
+    ),
+  );
 }
