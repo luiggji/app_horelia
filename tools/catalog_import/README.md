@@ -4,6 +4,8 @@ A ferramenta do admin para importar o catálogo de um salão no beta, a partir d
 que a dona preenche (spec 004, US-025; [contrato](../../specs/004-catalogo-e-equipe/contracts/import.md);
 ADR-0028). A partir da spec 007, também decide os pedidos de análise de avaliações
 (US-076; [contrato](../../specs/007-favoritos-e-avaliacoes/contracts/rpc-salao-e-admin.md#admin-linha-de-comando-no-beta)).
+Desde a spec 009, não desfaz em silêncio o que o salão mudou pelo Horélia Negócios (US-099;
+[contrato](../../specs/009-negocios-catalogo-e-equipe/contracts/rpc.md#5-ferramenta-do-admin)).
 Roda só na máquina do admin e nunca vai para uma loja.
 
 - Entra com a conta de admin pelo **código de 6 dígitos por e-mail** (ADR-0011) e usa só o
@@ -12,7 +14,7 @@ Roda só na máquina do admin e nunca vai para uma loja.
   `HORELIA_SUPABASE_PUBLISHABLE_KEY`. Recusa chave secreta (`sb_secret_...` ou JWT do
   `service_role`) e não aceita token por parâmetro: na nuvem, só quem lê o e-mail do admin
   importa. A sessão fica só na memória e termina no fim do comando.
-- Tudo o que muda passa pelas funções do banco do admin (`admin_import_catalog`,
+- Tudo o que muda passa pelas funções do banco do admin (`admin_import_salon_catalog`,
   `admin_plan_media_reconcile`...), com as mesmas regras das funções da dona, e os arquivos
   pelas políticas do Storage.
 
@@ -23,8 +25,8 @@ Rode dentro de `tools/catalog_import` (`fvm dart run bin/catalog.dart <comando>`
 | Comando | Faz |
 |---|---|
 | `template [--out catalogo-horelia.xlsx]` | gera o modelo, com as listas de escolha, a aba "Listas" (categorias e tipos da Horélia) e a aba "Como preencher" |
-| `check --sheet <arquivo> --photos <pasta>` | só confere a planilha e as fotos, sem entrar no banco; lista cada erro com aba, linha e coluna |
-| `import --env <env> --sheet <arquivo> --photos <pasta> [--submit] [--email <admin>]` | confere, envia só as fotos novas, chama `admin_import_catalog` para cada salão (tudo ou nada) e apaga os arquivos que o banco diz que foram substituídos; com `--submit`, envia para análise |
+| `check --sheet <arquivo> --photos <pasta> [--env <env>] [--email <admin>]` | confere a planilha e as fotos e lista cada erro com aba, linha e coluna; sem `--env`, não entra no banco. Com `--env`, pergunta a `admin_get_import_state` por cada salão e avisa o que já edita pelo Negócios (e o que a importação vai recusar) |
+| `import --env <env> --sheet <arquivo> --photos <pasta> [--submit] [--replace-salon-edits] [--email <admin>]` | confere, envia só as fotos novas, chama `admin_import_salon_catalog` para cada salão (tudo ou nada) e apaga os arquivos que o banco diz que foram substituídos; com `--submit`, envia para análise; com `--replace-salon-edits`, substitui o que o salão mudou pelo Negócios (veja abaixo) |
 | `list --env <env> --slug <endereço>` | mostra o salão para a conferência com a dona: dados, serviços com opções e adicionais, equipe, horário, fotos e se já aparece no app |
 | `plan --env <env> --slug <endereço> --plan <botao\|flor\|buque\|jardim>` | define o plano (`admin_set_establishment_plan`) |
 | `approve --env <env> --slug <endereço>` | aprova o salão em análise (`approve_establishment`) |
@@ -44,6 +46,49 @@ contra `stg`: o código chega só ao e-mail do dono.
 O `reconcile` roda depois de cada importação e de cada moderação, e ao menos uma vez por
 dia enquanto houver salões no beta: é ele que cumpre o prazo de 24 horas do FR-037 para os
 arquivos que ficaram para trás.
+
+## Salão que já edita pelo Negócios (spec 009)
+
+A importação é para a primeira carga de um salão novo. Depois que a dona passa a mudar
+serviços, preços, equipe ou horários pelo Horélia Negócios, uma planilha antiga desfaria o
+que ela arrumou. Por isso (FR-045, escolha 8 do dono):
+
+- **Sem a opção**, o salão que mudou alguma coisa pelo Negócios depois da última importação
+  **para antes de subir as fotos** (nada vai para o Storage nem para o banco) e a ferramenta
+  mostra:
+
+  ```text
+  exemplo-iris: nada foi gravado. O salão edita pelo Negócios desde 12/12/2026. Para substituir, rode de novo com --replace-salon-edits.
+  ```
+
+  Os outros salões do mesmo arquivo seguem. Se a dona editar entre a leitura e a gravação, o
+  banco recusa com `salon_edited_since_import` e a mesma mensagem, e a ferramenta apaga as
+  fotos que acabou de enviar.
+- **Com `--replace-salon-edits`**, a importação grava como na spec 004, por cima do que o
+  salão mudou, e o banco registra a substituição no histórico (`catalog_import.applied`, com
+  quem fez e quando). Use só depois de combinar com a dona: o normal, quando o salão já
+  edita sozinho, é ela mesma mudar pelo Negócios.
+- **Antes de importar**, `check --env <env>` avisa quais salões da planilha já editam.
+- A data é o dia em Brasília da última mudança feita pelo Negócios
+  (`admin_get_import_state.salon_edited_at`).
+
+O resumo de cada salão, além das contagens da spec 004, traz `time_off_released` e
+`blocks_released`: as folgas e os bloqueios futuros que deixaram de valer porque a
+profissional saiu da planilha e foi desativada (FR-046). Como as outras contagens, só
+aparecem quando não são zero. Quando substituiu, vem uma linha a mais:
+
+```text
+exemplo-iris: atualizado: services_updated 1, time_off_released 2; 0 foto(s) enviada(s), 0 arquivo(s) substituído(s) apagado(s).
+  substituiu o que o salão mudou pelo Negócios desde 12/12/2026 (fica no histórico).
+```
+
+| Função | Chamada com | Responde |
+|---|---|---|
+| `admin_get_import_state` | `p_slug` | o estado da spec 004 e `salon_edited_at` (ou `null`) |
+| `admin_import_salon_catalog` | `p_document`, `p_submit`, `p_replace_salon_edits` | a resposta da `admin_import_catalog` da spec 004, com `time_off_released`, `blocks_released` e, quando substituiu, `replaced_salon_edits: true` e `salon_edited_at` no `summary`; recusa `salon_edited_since_import` com o detalhe `{"salon_edited_at": "…"}` |
+
+A ferramenta não chama mais a `admin_import_catalog`, que perde o `execute` de
+`authenticated` na migration da trava (spec 009, migration 5 do plano).
 
 ## Avaliações (spec 007)
 
@@ -178,7 +223,7 @@ de contrato (`test/reviews/contract_test.dart`) as confere contra a migration e 
 ## Testes
 
 ```bash
-fvm dart test            # leitura, erros, fotos, documento, importação, conferência e avaliações, sem banco
+fvm dart test            # leitura, erros, fotos, documento, importação (com a trava da spec 009), conferência e avaliações, sem banco
 fvm dart analyze --fatal-infos
 fvm dart run tool/make_fixtures.dart   # refaz as planilhas de test/fixtures
 ```
