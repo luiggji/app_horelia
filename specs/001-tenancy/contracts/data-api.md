@@ -51,7 +51,9 @@ Na leitura pública (`list_public_establishments` e `get_public_establishment`):
 `address_complement`, `district`, `city`, `state`, `latitude`, `longitude`,
 `whatsapp_e164`, `accent_color`, `tagline`, `logo_path`, `cover_path`. No
 `home_service`, CEP, rua, número e complemento vêm nulos e a localização vem arredondada
-a duas casas (Q2).
+a duas casas (Q2). Desde a spec 004, `list_public_establishments` só devolve o salão com
+pelo menos um serviço visível, e a dona não escreve mais `logo_path` nem `cover_path`
+direto ([data-model](../data-model.md#o-que-a-spec-004-mudou)).
 
 Dois testes falham se a tabela ou a leitura pública ganharem uma coluna fora destas
 listas. Dado que nem a equipe pode ver vai para `establishments_private` ou para outra

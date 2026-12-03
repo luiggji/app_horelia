@@ -103,14 +103,15 @@ o endereço reduzido (Q2, ver "Leitura pública" abaixo).
 | `whatsapp_e164` | `text` nulo | WhatsApp de atendimento, E.164 do Brasil |
 | `accent_color` | `text` nulo | `#RRGGBB` em maiúsculas, com contraste de pelo menos 4,5:1 contra `#F8F5F2` (R10) |
 | `tagline` | `text` nulo | frase do salão, até 80 caracteres (conferir o limite com a folha DS-02 na implementação) |
-| `logo_path`, `cover_path` | `text` nulos | caminho do arquivo; o bucket entra com a tela de upload (R11) |
+| `logo_path`, `cover_path` | `text` nulos | caminho do arquivo; o bucket entra com a tela de upload (R11). Desde a spec 004, seguem as fotos e a dona não escreve direto ([O que a spec 004 mudou](#o-que-a-spec-004-mudou)) |
 
 Regras:
 
 - **Dados obrigatórios para enviar para análise** (FR-005), devolvidos por
   `establishment_missing_requirements` com estas chaves:
   `name`, `document`, `address` (CEP, rua, número, bairro, cidade e UF), `location`,
-  `whatsapp`, `contact_email`, `timezone`.
+  `whatsapp`, `contact_email`, `timezone`. A spec 004 acrescentou `service`,
+  `business_hours`, `cover` e `accent_color` ([O que a spec 004 mudou](#o-que-a-spec-004-mudou)).
 - **Ciclo de situação**: só as transições da tabela do [plan.md](plan.md). Um trigger
   recusa qualquer outra com `invalid_status_transition`.
 - **Encerrado** (`closed`): nenhuma escrita no salão nem nas tabelas dele
@@ -120,7 +121,7 @@ Regras:
 
 #### Leitura pública (Q2)
 
-Visitante e cliente leem por `list_public_establishments()` (aprovados e listados) e
+Visitante e cliente leem por `list_public_establishments()` (aprovados e listados; desde a spec 004, só com um serviço visível) e
 `get_public_establishment(p_slug)` (aprovado, listado ou não). As duas devolvem as mesmas
 colunas, e nenhuma outra:
 
@@ -207,6 +208,7 @@ No tipo `home_service` o endereço é a casa da profissional:
 | `invited_by` | `uuid` | → `profiles` |
 | `accepted_by` | `uuid` nulo | → `profiles`; quem aceitou |
 | `accepted_at` | `timestamptz` nulo | |
+| `staff_member_id` | `uuid` nulo | → `staff_members` do mesmo salão; acrescentada pela spec 004 ([O que a spec 004 mudou](#o-que-a-spec-004-mudou)) |
 
 - Exatamente um entre `email` e `token_hash`.
 - Quando quem convidou deixa de ser dona ativa (desativada ou com outro papel), os
@@ -297,6 +299,30 @@ pessoa aceita, e `invitation.confirmed` com `membership.created` quando a dona c
 | `platform_roles` | único parcial em (`profile_id`, `role`) | helpers da plataforma |
 
 O índice espacial de `location` e o de busca por texto entram com a spec do Descobrir.
+
+## O que a spec 004 mudou
+
+A spec 004 (catálogo e equipe) mudou quatro coisas desta spec, nas migrations dela
+(`supabase/migrations/20261124190*`). O texto acima continua valendo, com estas
+diferenças:
+
+- **`invitations` ganha `staff_member_id`** (`uuid` nulo, → `staff_members` do mesmo
+  salão). O convite aponta para o registro da profissional; quando o convite vira
+  `accepted`, um trigger liga o registro a quem aceitou (`staff_member_already_linked`
+  se o registro já tem conta, `account_already_linked` se a conta já está em outro
+  registro do salão). Migration `20261124190400_add_staff_members.sql`.
+- **`list_public_establishments()` exige um serviço visível**: além de `approved` e
+  listado, o salão só aparece com pelo menos um serviço que a cliente pode ver. As colunas
+  e a assinatura não mudam; `get_public_establishment` não muda. Migration
+  `20261124190800_add_public_catalog_reads.sql`.
+- **`logo_path` e `cover_path` deixam de ser escritos pela dona.** Os dois passam a
+  seguir o logo e a capa publicados em `catalog_photos` (o mais recente, não apagado e não
+  retirado), por trigger; o `update` direto nas duas colunas foi retirado de
+  `authenticated`. Migration `20261124190600_add_catalog_media.sql`.
+- **Enviar para análise pede mais quatro chaves**: `service` (um serviço ativo feito por
+  uma profissional ativa), `business_hours` (o horário do salão), `cover` (uma capa
+  publicada) e `accent_color` (a cor do salão). São onze chaves ao todo, na mesma
+  função e com a mesma forma. Migration `20261124190900_extend_review_requirements.sql`.
 
 ## Seed (só banco local)
 

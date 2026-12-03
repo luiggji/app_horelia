@@ -82,6 +82,9 @@ cliente leem por `list_public_establishments` e `get_public_establishment`
   `district`, `city`, `state`, `latitude`, `longitude`, `whatsapp_e164`, `accent_color`,
   `tagline`, `logo_path`, `cover_path`.
 
+Desde a spec 004, `logo_path` e `cover_path` saíram dessa lista: seguem o logo e a capa
+publicados em `catalog_photos`, por trigger ([data-model](../data-model.md#o-que-a-spec-004-mudou)).
+
 Ficam de fora da escrita direta: `id`, `organization_id`, `status`, `location` (gerada),
 `created_at`, `updated_at`.
 

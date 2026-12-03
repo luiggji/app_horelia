@@ -78,6 +78,8 @@ e a ordenação da API (`?city=eq...`, `?order=name`).
 - **Faz**: devolve os estabelecimentos `approved` e listados (FR-010). É a base da
   lista; a busca por distância e por texto entra com a spec do Descobrir, usando a mesma
   forma de leitura.
+- **Desde a spec 004**: só entra o salão com pelo menos um serviço visível; colunas e
+  assinatura iguais ([data-model](../data-model.md#o-que-a-spec-004-mudou)).
 - **Retorno**: zero ou mais linhas.
 
 ### `get_public_establishment(p_slug text)`
@@ -107,6 +109,9 @@ e a ordenação da API (`?city=eq...`, `?order=name`).
 - **Faz**: lista o que falta para enviar para análise, com as chaves `name`,
   `document`, `address`, `location`, `whatsapp`, `contact_email`, `timezone`. Lista
   vazia quer dizer pronto.
+- **Desde a spec 004**: mais quatro chaves, `service`, `business_hours`, `cover` e
+  `accent_color` (onze ao todo). Valem também para `submit_establishment_for_review` e
+  `approve_establishment` ([data-model](../data-model.md#o-que-a-spec-004-mudou)).
 
 ### `submit_establishment_for_review(p_establishment_id uuid)`
 
@@ -138,6 +143,13 @@ validações de [policies.md](policies.md).
 - **Histórico**: `invitation.created`.
 - **Erros**: `invalid_role`, `invalid_email`, `already_member` (o e-mail é de alguém que
   já tem vínculo), `establishment_closed`.
+- **Desde a spec 004**: a assinatura é `create_invitation(p_establishment_id uuid,
+  p_role membership_role, p_email text default null, p_staff_member_id uuid default
+  null)`; a de três parâmetros foi apagada. O convite de `professional` exige
+  `p_staff_member_id` (`staff_member_required`); o de `manager` pode ter. O registro tem
+  de ser do mesmo salão (`forbidden`), existir (`not_found`) e ainda não ter conta
+  (`staff_member_already_linked`). Quando o convite vira `accepted`, o registro fica
+  ligado a quem aceitou ([data-model](../data-model.md#o-que-a-spec-004-mudou)).
 
 ### `cancel_invitation(p_invitation_id uuid)`
 
