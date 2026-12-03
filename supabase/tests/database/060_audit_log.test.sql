@@ -401,7 +401,8 @@ insert into public.staff_time_off (establishment_id, staff_member_id, kind, star
 values ('2a000000-0000-4000-8000-000000000051', tests.ref('2a000000-0000-4000-8000-000000000051', 'ana'), 'day_off',
         tests.at(tests.agenda_day(3), '09:00'), tests.at(tests.agenda_day(3), '18:00'), '20000000-0000-4000-8000-000000000051');
 select results_eq(
-  $$ select action from public.audit_log where table_name = 'agenda_blocks' order by created_at, action $$,
+  $$ select action from public.audit_log where table_name = 'agenda_blocks'
+       and establishment_id = '2a000000-0000-4000-8000-000000000051' order by created_at, action $$,
   $$ values ('agenda_block.created'), ('agenda_block.released') $$,
   'a block of the salon is logged once when created and once when released, the time off not at all'
 );
