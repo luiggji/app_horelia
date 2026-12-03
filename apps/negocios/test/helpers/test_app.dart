@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/flavor.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
@@ -39,6 +40,7 @@ Future<MockAuthRepository> setUpApp({
   DateTime? now,
   MockAuthRepository? auth,
   Map<String, Object> preferences = const {},
+  bool salonSettings = false,
 }) async {
   await getIt.reset();
   SharedPreferences.setMockInitialValues(preferences);
@@ -50,6 +52,7 @@ Future<MockAuthRepository> setUpApp({
         getIt.registerSingleton<AuthRepository>(account),
     preferences: prefs,
     clock: FixedClock(now ?? boardNow),
+    config: NegociosConfig(salonSettings: salonSettings),
   );
   return account;
 }

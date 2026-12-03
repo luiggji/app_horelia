@@ -47,4 +47,19 @@ void main() {
       });
     }
   });
+
+  group('NegociosConfig.salonSettings', () {
+    test('is off by default', () {
+      expect(const NegociosConfig().salonSettings, isFalse);
+      expect(NegociosConfig.fromEnvironment().salonSettings, isFalse);
+    });
+
+    for (final flavor in AppFlavor.values) {
+      test('config/${flavor.name}.example.json keeps the menu off', () {
+        final file = File('config/${flavor.name}.example.json');
+        final values = jsonDecode(file.readAsStringSync()) as Map;
+        expect(values[NegociosConfig.salonSettingsKey], isFalse);
+      });
+    }
+  });
 }
