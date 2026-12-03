@@ -22,6 +22,10 @@ on:
         type: choice
         options: [paired, solo]
         default: paired
+      only:
+        description: "Only the scenarios whose file name has this (e.g. catalog/, e5_back, e44); empty runs everything"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -37,6 +41,8 @@ jobs:
     timeout-minutes: 120
     env:
       E2E_CROSS: ${{ inputs.cross || 'paired' }}
+      # The filter of tools/e2e/run.sh (its first argument); empty runs all.
+      E2E_ONLY: ${{ inputs.only }}
       E2E_LOGS: ${{ github.workspace }}/build/e2e
     steps:
       # The first run (01/12/2026) ran out of disk in the Gradle build: the
@@ -154,7 +160,7 @@ jobs:
       - name: Build the app and the Patrol tests
         run: |
           df -h /
-          bash tools/e2e/run.sh --build
+          bash tools/e2e/run.sh --build "$E2E_ONLY"
           # Free the memory of the build daemons before the emulator boots.
           # (Flutter writes android/gradlew during the build.)
           (cd apps/cliente/android && ./gradlew --stop) || true
@@ -179,7 +185,7 @@ jobs:
           disk-size: 3072M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash tools/e2e/run.sh
+          script: bash tools/e2e/run.sh "$E2E_ONLY"
 
       - name: Keep the logs and the screenshots
         if: failure()
