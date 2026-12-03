@@ -231,6 +231,40 @@ void main() {
       );
     });
 
+    test('the overlap of spec 008 comes as an object or its text', () async {
+      Future<Object?> causeOf(Object? details) async {
+        final result = await guardAgenda<void>(
+          () => throw PostgrestException(
+            message: ConflictCodes.clientOverlap,
+            code: 'P0001',
+            details: details,
+          ),
+        );
+        return (result.failureOrNull! as ConflictFailure).cause;
+      }
+
+      const object = {
+        'appointment_id': 'a-other',
+        'starts_at': '2026-12-08T13:00:00+00:00',
+      };
+      expect(
+        (await causeOf(object) as OtherAppointment?)?.appointmentId,
+        'a-other',
+      );
+      expect(
+        (await causeOf(
+          '{"appointment_id": "a-other", "starts_at": "2026-12-08T13:00:00Z"}',
+        ) as OtherAppointment?)?.appointmentId,
+        'a-other',
+      );
+      // An object with no id, or text that is not JSON, links to nothing.
+      expect(
+        await causeOf(const {'starts_at': '2026-12-08T13:00:00Z'}),
+        isA<PostgrestException>(),
+      );
+      expect(await causeOf('{not json'), isA<PostgrestException>());
+    });
+
     test('not_found with P0002 is not found, missing or not hers', () async {
       final result = await guardAgenda<void>(
         () =>
