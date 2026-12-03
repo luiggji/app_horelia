@@ -229,6 +229,14 @@ confirmação).
   > **Nota (24/11/2026):** a conta e a entrada saíram da demonstração com a spec 003
   > (entrar por código, cadastro, Meus dados, exclusão). Agendamento, favorito e avaliação
   > seguem simulados até as specs deles.
+  >
+  > **Nota (03/12/2026):** com a chave `HORELIA_REAL_DATA` ligada no build, saíram também da
+  > demonstração o catálogo e os lugares (spec 004: busca, perfil do salão, serviços e
+  > equipe), o agendamento (spec 005: horários livres, marcar, cancelar, remarcar, lista de
+  > espera, lembretes e presença) e os favoritos e as avaliações (spec 007; mandar foto na
+  > avaliação ainda não está no app). Os lugares e agendamentos de demonstração continuam
+  > simulados em memória, e com a chave desligada o
+  > catálogo, a agenda, os favoritos e as avaliações seguem a demonstração, como nesta spec.
 - **FR-006**: Um painel de demonstração, só nos builds `dev` e `stg`, DEVE permitir ver os
   estados de carregando, vazio, sem internet, erro e horário indisponível em cada tela
   que os tem.
