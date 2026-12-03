@@ -5,17 +5,27 @@ import 'package:horelia_cliente/features/salon_merge/data/repositories/demo_merg
 import 'package:horelia_cliente/features/salon_merge/data/repositories/supabase_merge_request_repository.dart';
 import 'package:horelia_cliente/features/salon_merge/data/services/merge_request_service.dart';
 import 'package:horelia_cliente/features/salon_merge/domain/repositories/merge_request_repository.dart';
+import 'package:horelia_cliente/features/salon_merge/ui/view_models/merge_request_view_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Registers the salon_merge feature (spec 008, CLI-47): the real
 /// repository on the database or the demonstration one, by
-/// `usesRealAgenda`.
+/// `usesRealAgenda`, and a new ViewModel for each request opened.
 void registerSalonMergeFeature(GetIt getIt) {
-  getIt.registerLazySingleton<MergeRequestRepository>(
-    () => usesRealAgenda(getIt)
-        ? SupabaseMergeRequestRepository(
-            MergeRequestService.supabase(getIt<SupabaseClient>()),
-          )
-        : DemoMergeRequestRepository(getIt<DemoController>()),
-  );
+  getIt
+    ..registerLazySingleton<MergeRequestRepository>(
+      () => usesRealAgenda(getIt)
+          ? SupabaseMergeRequestRepository(
+              MergeRequestService.supabase(getIt<SupabaseClient>()),
+            )
+          : DemoMergeRequestRepository(getIt<DemoController>()),
+    )
+    ..registerFactoryParam<MergeRequestViewModel, String, void>(
+      (requestId, _) => MergeRequestViewModel(
+        getIt(),
+        requestId,
+        auth: getIt(),
+        analytics: getIt(),
+      ),
+    );
 }
