@@ -35,6 +35,34 @@ void main() {
       );
     });
 
+    test('conflict failures compare their detail', () {
+      expect(
+        const ConflictFailure(code: 'vetoed_term', detail: 'name'),
+        const ConflictFailure(code: 'vetoed_term', detail: 'name'),
+      );
+      expect(
+        const ConflictFailure(code: 'vetoed_term', detail: 'name').hashCode,
+        const ConflictFailure(code: 'vetoed_term', detail: 'name').hashCode,
+      );
+      expect(
+        const ConflictFailure(code: 'vetoed_term', detail: 'name'),
+        isNot(const ConflictFailure(code: 'vetoed_term')),
+      );
+    });
+
+    test('the refusals of spec 009 are known codes', () {
+      expect(ConflictCodes.invalidChange, 'invalid_change');
+      expect(ConflictCodes.staffMemberInactive, 'staff_member_inactive');
+      expect(ConflictCodes.staffMemberActive, 'staff_member_active');
+      expect(ConflictCodes.salonEditedSinceImport, 'salon_edited_since_import');
+      expect(ConflictCodes.serviceNameTaken, 'service_name_taken');
+      expect(ConflictCodes.vetoedTerm, 'vetoed_term');
+      expect(
+        ConflictCodes.workScheduleOutsideBusinessHours,
+        'work_schedule_outside_business_hours',
+      );
+    });
+
     test('validation failures compare field and reason', () {
       const failure = ValidationFailure(
         field: 'phone',
