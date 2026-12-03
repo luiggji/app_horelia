@@ -3775,5 +3775,176 @@
         "type": "String"
       }
     }
+  },
+  "mergeRequestTitle": "Juntar o seu histórico",
+  "@mergeRequestTitle": {
+    "description": "Spec 008, CLI-47: título do pedido do salão para juntar o histórico."
+  },
+  "mergeRequestBody": "{salon} quer juntar à sua conta o histórico que registrou para você:",
+  "@mergeRequestBody": {
+    "description": "Spec 008, CLI-47: abre o pedido. Sem artigo antes do nome do salão (o nome pode ser masculino ou feminino).",
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeRequestVisits": "{count, plural, =1{1 atendimento} other{{count} atendimentos}}",
+  "@mergeRequestVisits": {
+    "description": "Spec 008, CLI-47: quantos atendimentos passam para a conta.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeRequestUpcoming": "{count, plural, =1{1 horário marcado} other{{count} horários marcados}}",
+  "@mergeRequestUpcoming": {
+    "description": "Spec 008, CLI-47: quantos horários futuros passam para a conta.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeRequestCounts": "{counts}.",
+  "@mergeRequestCounts": {
+    "description": "Spec 008, CLI-47: os números do pedido em destaque, como \"6 atendimentos e 1 horário marcado.\".",
+    "placeholders": {
+      "counts": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeRequestAfterAppointments": "{upcoming, plural, =0{Os atendimentos aparecem em Agendamentos.} =1{Os atendimentos e o horário marcado aparecem em Agendamentos, com lembrete.} other{Os atendimentos e os horários marcados aparecem em Agendamentos, com lembrete.}}",
+  "@mergeRequestAfterAppointments": {
+    "description": "Spec 008, CLI-47: o que acontece depois do aceite.",
+    "placeholders": {
+      "upcoming": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeRequestAfterNote": "O salão continua com as anotações dele sobre você.",
+  "@mergeRequestAfterNote": {
+    "description": "Spec 008, CLI-47: a observação do salão continua."
+  },
+  "mergeRequestAfterDecline": "Se você não aceitar, nada muda.",
+  "@mergeRequestAfterDecline": {
+    "description": "Spec 008, CLI-47."
+  },
+  "mergeRequestDeadline": "Você decide até {date}.",
+  "@mergeRequestDeadline": {
+    "description": "Spec 008, CLI-47: fim do prazo de 7 dias, no fuso do salão (\"9 de dezembro\").",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeRequestAccept": "Aceitar",
+  "@mergeRequestAccept": {
+    "description": "Spec 008, CLI-47: botão principal."
+  },
+  "mergeRequestAccepting": "Aceitando",
+  "@mergeRequestAccepting": {
+    "description": "Spec 008, CLI-47: o botão enquanto envia o aceite."
+  },
+  "mergeRequestDecline": "Agora não",
+  "@mergeRequestDecline": {
+    "description": "Spec 008, CLI-47: recusar o pedido."
+  },
+  "mergeRequestDeclining": "Enviando",
+  "@mergeRequestDeclining": {
+    "description": "Spec 008, CLI-47: o botão \"Agora não\" enquanto envia."
+  },
+  "mergeRequestFailedLead": "Não deu para enviar a sua resposta.",
+  "@mergeRequestFailedLead": {
+    "description": "Spec 008, CLI-47: o envio falhou; o pedido continua para responder de novo."
+  },
+  "mergeRequestFailedMessage": "Tente de novo em instantes.",
+  "@mergeRequestFailedMessage": {
+    "description": "Spec 008, CLI-47."
+  },
+  "mergeRequestAcceptedTitle": "Pronto",
+  "@mergeRequestAcceptedTitle": {
+    "description": "Spec 008, CLI-47: aceito agora."
+  },
+  "mergeRequestAccepted": "{upcoming, plural, =0{O histórico que {salon} registrou está em Agendamentos.} =1{O histórico que {salon} registrou está em Agendamentos. O horário marcado já tem lembrete.} other{O histórico que {salon} registrou está em Agendamentos. Os horários marcados já têm lembrete.}}",
+  "@mergeRequestAccepted": {
+    "description": "Spec 008, CLI-47: aceito agora.",
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      },
+      "upcoming": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeRequestSeeAppointments": "Ver agendamentos",
+  "@mergeRequestSeeAppointments": {
+    "description": "Spec 008, CLI-47: leva a Agendamentos."
+  },
+  "mergeRequestClose": "Fechar",
+  "@mergeRequestClose": {
+    "description": "Spec 008, CLI-47: fecha o pedido."
+  },
+  "mergeRequestDeclined": "Tudo certo. Nada mudou no seu histórico.",
+  "@mergeRequestDeclined": {
+    "description": "Spec 008, CLI-47: aviso rápido depois de \"Agora não\"."
+  },
+  "mergeRequestExpiredTitle": "Este pedido venceu",
+  "@mergeRequestExpiredTitle": {
+    "description": "Spec 008, CLI-47: passou o prazo de 7 dias."
+  },
+  "mergeRequestExpired": "Passaram os 7 dias para responder e nada mudou. Se quiser juntar, fale com o salão.",
+  "@mergeRequestExpired": {
+    "description": "Spec 008, CLI-47."
+  },
+  "mergeRequestAnsweredTitle": "Você já respondeu",
+  "@mergeRequestAnsweredTitle": {
+    "description": "Spec 008, CLI-47: respondido antes, neste ou em outro aparelho."
+  },
+  "mergeRequestAnsweredAccepted": "Você aceitou este pedido. O histórico que {salon} registrou está em Agendamentos.",
+  "@mergeRequestAnsweredAccepted": {
+    "description": "Spec 008, CLI-47: já aceito.",
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeRequestAnsweredDeclined": "Você não aceitou este pedido, e nada mudou no seu histórico.",
+  "@mergeRequestAnsweredDeclined": {
+    "description": "Spec 008, CLI-47: já recusado."
+  },
+  "mergeRequestNotFoundTitle": "Não encontramos este pedido",
+  "@mergeRequestNotFoundTitle": {
+    "description": "Spec 008, CLI-47 por link: não existe ou não é dela."
+  },
+  "mergeRequestNotFound": "Confira o link ou veja as suas notificações.",
+  "@mergeRequestNotFound": {
+    "description": "Spec 008, CLI-47."
+  },
+  "mergeRequestNoLongerValidTitle": "Este pedido não vale mais",
+  "@mergeRequestNoLongerValidTitle": {
+    "description": "Spec 008, CLI-47: o salão apagou a ficha, ou o celular da conta mudou (merge_not_suggested)."
+  },
+  "mergeRequestNoLongerValid": "Nada mudou no seu histórico. Se quiser juntar, fale com o salão.",
+  "@mergeRequestNoLongerValid": {
+    "description": "Spec 008, CLI-47."
+  },
+  "mergeRequestSeeNotifications": "Ver notificações",
+  "@mergeRequestSeeNotifications": {
+    "description": "Spec 008, CLI-47: saída para a lista de notificações."
+  },
+  "mergeRequestGuestTitle": "Entre para ver este pedido",
+  "@mergeRequestGuestTitle": {
+    "description": "Spec 008, CLI-47 aberto sem conta (regra 16)."
+  },
+  "mergeRequestGuest": "O pedido é para a sua conta. Depois de entrar, você volta direto para ele.",
+  "@mergeRequestGuest": {
+    "description": "Spec 008, CLI-47 aberto sem conta."
   }
 }
