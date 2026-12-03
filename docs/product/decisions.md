@@ -579,6 +579,20 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
 - **Integração:** os commits da lista e do formulário de Serviços entraram juntos num só,
   porque a lista sozinha não compilava.
 
+### Revisão de segurança do banco da 009 (03/12/2026)
+
+- **Veredito da revisão independente:** pode enviar depois de corrigir o limite de tamanho
+  da semana (no máximo 28 faixas). Decidido pelo orquestrador: a trava que impede fechar o
+  dia e reservar ao mesmo tempo (falha anterior à 009) entra no lote da 009, numa migration
+  nova; a marca da importação passa a ser um sinal próprio da função; `last_edited_by` e
+  `kept_by` entram na exclusão de conta.
+- **Para o dono decidir:** a prévia de folga avisa que a profissional está ocupada em outro
+  salão, sem dizer onde nem com quem; testando horário por horário, a dona de um salão
+  descobre os horários ocupados dela no outro. Recomendação: manter (só "ocupada", sem
+  nome nem salão; sem isso a folga cairia em cima de um horário marcado).
+- **Para o advogado:** depois que a profissional exclui a conta, o perfil público dela no
+  salão (apresentação e foto) continua até a dona apagar (escolha 6B da 009).
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
