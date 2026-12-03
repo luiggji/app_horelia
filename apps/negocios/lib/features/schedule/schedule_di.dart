@@ -1,0 +1,22 @@
+import 'package:get_it/get_it.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/features/schedule/data/repositories/supabase_salon_schedule_repository.dart';
+import 'package:horelia_negocios/features/schedule/data/services/demo_salon_schedule_service.dart';
+import 'package:horelia_negocios/features/schedule/data/services/salon_schedule_service.dart';
+import 'package:horelia_negocios/features/schedule/domain/repositories/salon_schedule_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Registers the hours and time off of the salon (NGW-11, NGW-12; the
+/// work schedule of NGW-10 uses the same repository). [supabase] is null
+/// for the demonstration, which answers as the same functions.
+void registerScheduleFeature(GetIt getIt, {SupabaseClient? supabase}) {
+  getIt
+    ..registerLazySingleton<SalonScheduleService>(
+      () => supabase == null
+          ? DemoSalonScheduleService(clock: getIt<Clock>())
+          : SupabaseSalonScheduleService(supabase),
+    )
+    ..registerLazySingleton<SalonScheduleRepository>(
+      () => SupabaseSalonScheduleRepository(getIt()),
+    );
+}
