@@ -213,8 +213,8 @@ return $default(_that.latitude,_that.longitude,_that.radiusMeters);case _:
 /// @nodoc
 
 
-class _SearchArea implements SearchArea {
-  const _SearchArea({required this.latitude, required this.longitude, required this.radiusMeters});
+class _SearchArea extends SearchArea {
+  const _SearchArea({required this.latitude, required this.longitude, required this.radiusMeters}): super._();
   
 
 @override final  double latitude;

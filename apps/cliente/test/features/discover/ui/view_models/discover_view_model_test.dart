@@ -180,6 +180,61 @@ void main() {
     expect: () => const <DiscoverState>[],
   );
 
+  group('"Buscar nesta área" (US-030)', () {
+    const area = SearchArea(
+      latitude: -23.18,
+      longitude: -50.08,
+      radiusMeters: 2400,
+    );
+    const inArea = SearchFilters(openNow: true, area: area);
+
+    blocTest<DiscoverViewModel, DiscoverState>(
+      'searches the part of the map with the same words and filters',
+      build: build,
+      seed: () => found(
+        query: 'manicure',
+        filters: const SearchFilters(openNow: true),
+        layout: DiscoverLayout.map,
+      ),
+      act: (viewModel) => viewModel.searchArea(area),
+      expect: () => [
+        loading(query: 'manicure', filters: inArea, layout: DiscoverLayout.map),
+        found(query: 'manicure', filters: inArea, layout: DiscoverLayout.map),
+      ],
+      verify: (_) => verify(() => search.search('manicure', inArea)).called(1),
+    );
+
+    blocTest<DiscoverViewModel, DiscoverState>(
+      'new words search the whole city again (rule 14)',
+      build: build,
+      seed: () => found(query: 'manicure', filters: inArea),
+      act: (viewModel) => viewModel.search(query: 'tranças'),
+      expect: () => [
+        loading(query: 'tranças', filters: const SearchFilters(openNow: true)),
+        found(query: 'tranças', filters: const SearchFilters(openNow: true)),
+      ],
+    );
+
+    blocTest<DiscoverViewModel, DiscoverState>(
+      'the same words, or filters given, keep what was asked',
+      build: build,
+      seed: () => found(query: 'manicure', filters: inArea),
+      act: (viewModel) async {
+        await viewModel.search(query: 'manicure');
+        await viewModel.retry();
+      },
+      verify: (_) => verify(() => search.search('manicure', inArea)).called(2),
+    );
+
+    blocTest<DiscoverViewModel, DiscoverState>(
+      '"limpar filtros" leaves the area too',
+      build: build,
+      seed: () => found(query: 'manicure', filters: inArea),
+      act: (viewModel) => viewModel.clearFilters(),
+      expect: () => [loading(query: 'manicure'), found(query: 'manicure')],
+    );
+  });
+
   group('quick filters', () {
     for (final (quick, on) in [
       (QuickFilter.availableToday, today),

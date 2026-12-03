@@ -58,7 +58,12 @@ class DiscoverViewModel extends Cubit<DiscoverState> {
   }) async {
     final request = ++_request;
     final options = state.options;
-    final asked = filters ?? state.filters;
+    // New words search the whole city again: the part of the map chosen
+    // for the old ones does not carry over (rule 14).
+    final newWords = query != null && query != state.query;
+    final asked =
+        filters ??
+        (newWords ? state.filters.copyWith(area: null) : state.filters);
     final searched = (
       query: query ?? state.query,
       // Without free times, no day is asked for (P2).
@@ -163,6 +168,11 @@ class DiscoverViewModel extends Cubit<DiscoverState> {
   /// Any day instead of only today ("Ver os próximos dias", CLI-15b).
   Future<void> showNextDays() =>
       search(filters: state.filters.copyWith(when: SearchWhen.any));
+
+  /// Searches again only in the part of the map the client is looking at
+  /// ("Buscar nesta área", US-030), with the same words and filters.
+  Future<void> searchArea(SearchArea area) =>
+      search(filters: state.filters.copyWith(area: area));
 
   /// Chooses a pin on the map.
   void selectPlace(String placeId) {
