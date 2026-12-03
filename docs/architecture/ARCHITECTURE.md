@@ -148,8 +148,8 @@ da Q1 da spec 005, nas telas aprovadas NGW-01 a NGW-04:
   `apps/negocios/web/_headers`; o CSP só libera o projeto do Supabase e, quando houver, o
   host do Sentry. Na web o PostHog fica desligado.
 - Ainda fora: 2FA da dona e da gerência (P4, antes de abrir o beta a salões além dos
-  pilotos; o banco tem um único ponto para exigir, `private.require_salon_member`), encaixe,
-  remarcar pelo salão e Google na web. A tela de regras da agenda chega com a spec 009
+  pilotos; o banco tem um único ponto para exigir, `private.require_salon_member`) e Google
+  na web. Marcar, encaixar e remarcar pelo salão chegam com a spec 008 (seção 3.3). A tela de regras da agenda chega com a spec 009
   (NGW-13, seção 3.2); até lá, o admin muda a pedido do salão (P3).
 
 ### 3.2 Catálogo e equipe pelo salão (spec 009)
@@ -208,6 +208,36 @@ um salão novo e a **recarga combinada** com a dona.
   aparece para a cliente; salão encerrado só lê.
 - O menu do salão fica desligado (`SALON_SETTINGS_ENABLED`) até o roteiro com as donas do
   beta.
+
+### 3.3 Marcar para a cliente e ficha da cliente (spec 008)
+
+Com a spec 008, a agenda da Horélia vira a única do salão: a recepção marca para quem liga,
+manda WhatsApp ou chega no balcão, e o salão ganha a ficha das clientes. Contratos em
+`specs/008-negocios-agendar-e-clientes/contracts/`.
+
+| Tela | Rota (`/e/:establishmentId/...`) | O que faz |
+|---|---|---|
+| Marcar (NGW-20 a 23) | `book?client=&date=&staff=` | cliente (achar a ficha ou criar uma sem conta), serviços e profissional, dia e horário ou encaixe, revisão |
+| Clientes (NGW-24) | `clients?q=` | lista das fichas com e sem conta, busca sem acento por nome ou celular |
+| Ficha (NGW-25, 27) | `clients/:clientId` | dados, números, histórico, observação, corrigir, juntar e apagar dados |
+| Remarcar (NGW-26) | `appointments/:appointmentId/reschedule` | trocar dia, hora e profissional de cada serviço; os serviços ficam |
+
+- **Duas features novas** no Negócios, `clients` e `salon_booking`, no MVVM da seção 4.2, sem
+  pacote compartilhado; a `agenda` ganha o botão "Marcar", as marcas "Pelo salão" e "Encaixe" e
+  o "Remarcar" no detalhe. As telas entram na casca do salão da seção 3.2.
+- **Livres iguais aos do app.** Marcar num horário livre usa o mesmo cálculo da spec 005.
+  **Encaixe** é marcar fora das regras públicas (fora do passo, em cima da hora, além do
+  horizonte e, com uma confirmação, fora da jornada), nunca por cima de outro compromisso: a
+  exclusão de `agenda_blocks` continua a única juíza (seção 7.1).
+- **Remarcar pelo salão** num só lugar (`reschedule_appointment_by_establishment`), com um
+  registro no histórico e um aviso à cliente com conta.
+- **Quem faz não recebe** aviso do que fez: a equipe vê na agenda ao vivo, e o salão não recebe
+  e-mail do que ele mesmo marcou ou remarcou (seção 8.1).
+- **Nada revela conta.** O Negócios só acha as fichas que o salão já tem; uma pessoa nova entra
+  sempre como ficha sem conta. A ficha sem conta só passa para a conta com o aceite da cliente
+  no app (tela CLI-47).
+- **Papéis** decididos no banco (seção 5): a profissional vê só as fichas das clientes dela; a
+  tela esconde o que o papel não permite, e o banco recusa mesmo assim.
 
 ---
 
@@ -478,6 +508,8 @@ toda a API, e um id de outro salão responde `not_found`, para não dar para son
 | cliente com conta | `book_appointment`, `list_my_appointments`, `get_my_appointment`, `cancel_appointment`, `get_reschedule_month`, `get_reschedule_slots`, `reschedule_appointment`, `confirm_attendance`, `set_appointment_reminder`, `get_notification_preferences`, `save_notification_preferences`, `get_notification_channels`, `list_my_notifications`, `count_my_unread_notifications`, `mark_notification_read`, `mark_all_notifications_read`, `join_waitlist`, `leave_waitlist`, `get_waitlist_offer` |
 | pessoa do salão (Negócios) | `list_my_establishments`, `get_salon_agenda`, `get_salon_appointment`, `block_agenda_time`, `release_agenda_block`, `cancel_appointment_by_establishment`, `close_appointment`, `get_attendance_metrics`; `update_booking_rules` (a dona, e o admin no beta, P3) |
 | pessoa do salão, catálogo (spec 009) | leituras `get_salon_services`, `get_salon_team`, `get_salon_schedule`, `get_salon_identity`, `get_booking_rules`, `preview_salon_change`, `suggest_accent_color`; ações `update_business_hours`, `set_service_staff`, `reorder_staff_members`, `add_me_as_staff_member`, `erase_staff_member_data`, `list_flagged_appointments`, `keep_flagged_appointment`; e as gravações da 004 (`save_service`, `save_staff_member`, `set_work_schedule`, `create_time_off`, `add_photo` e as demais). Sem vínculo, `not_found`; suporte e salão encerrado só leem |
+| pessoa do salão, marcar e fichas (spec 008) | fichas `list_salon_clients`, `get_salon_client`, `create_salon_client`, `update_salon_client`, `save_client_note`, `erase_salon_client`, `request_client_merge`; agenda `book_appointment_by_establishment`, `fit_in_appointment`, `get_salon_reschedule_month`, `get_salon_reschedule_slots`, `reschedule_appointment_by_establishment`; `get_salon_agenda` e `get_salon_appointment` recriadas com chaves novas |
+| cliente com conta (spec 008) | `get_merge_request`, `answer_merge_request` (o pedido de junção, CLI-47) |
 | admin (ferramenta de catálogo) | `admin_import_salon_catalog` (spec 009, com a trava), `admin_get_import_state` |
 | `service_role` (Edge Function) | `claim_notification_deliveries`, `finish_notification_delivery` |
 | o dono, no SQL Editor | `private.set_notification_channel`, `private.attendance_metrics_all`, `private.agenda_consistency_report` (sem GRANT para a API) |
@@ -493,10 +525,10 @@ conclui e marca falta do agendamento inteiro, e o histórico mostra quem fez.
 |---|---|---|---|---|---|
 | Perfil público do estabelecimento | ler | ler | ler | editar | ler; aprova, devolve e suspende |
 | Serviços e preços | ler | ler | ler | editar | ler |
-| Agenda própria | n/a | ler, bloquear, cancelar, concluir e faltou nos horários dela (encaixe depois) | ler, bloquear, cancelar, concluir, faltou (encaixe depois) | tudo | só as regras (P3); leitura auditada depois |
-| Agenda das colegas | n/a | não | ler, bloquear, cancelar, concluir, faltou | tudo | idem |
+| Agenda própria | n/a | ler, bloquear, cancelar, concluir e faltou nos horários dela; marcar, encaixar e remarcar na própria agenda (spec 008) | ler, bloquear, cancelar, concluir, faltou; marcar, encaixar e remarcar (spec 008) | tudo | só as regras (P3); leitura auditada depois |
+| Agenda das colegas | n/a | não | ler, bloquear, cancelar, concluir, faltou; marcar, encaixar e remarcar (spec 008) | tudo | idem |
 | Corrigir concluído ↔ faltou (até 7 dias) | n/a | não | sim | sim | não |
-| Ficha da cliente | a própria conta | nome e WhatsApp das clientes dos horários dela | ler | tudo | não |
+| Ficha da cliente (spec 008) | a própria conta; aceita ou recusa juntar a ficha sem conta | as fichas das clientes que ela atendeu ou vai atender, com o histórico dos atendimentos dela; lê e edita a observação | todas: ler, criar sem conta, corrigir nome e celular da ficha sem conta, observação, pedir a junção | tudo, e apagar os dados da cliente | não |
 | Faturamento | n/a | o próprio e a comissão | caixa do dia | tudo | agregados |
 | Configurações e políticas | n/a | não | não | editar (regras da agenda por `update_booking_rules`) | ler; muda as regras da agenda a pedido do salão no beta (P3) |
 
@@ -534,6 +566,8 @@ erDiagram
   establishments ||--o{ catalog_imports : "importações"
   establishments ||--o{ clients : "fichas"
   profiles |o--o{ clients : "conta opcional"
+  clients ||--o| client_notes : "observação (spec 008)"
+  clients ||--o{ client_merge_requests : "pedido de junção (spec 008)"
   establishments ||--o{ appointments : "recebe"
   clients ||--o{ appointments : "agenda"
   appointments ||--|{ appointment_items : "serviços em sequência"
@@ -590,11 +624,13 @@ erDiagram
 | `catalog_imports` | `imported_by`, `file_name`, `document_hash`, `summary` | importações do beta (spec 004, US-025). A partir da spec 009, primeira carga e recarga combinada: o gatilho `before insert` recusa salão editado sem a confirmação (`salon_edited_since_import`) e põe no resumo `time_off_released`, `blocks_released` e, quando houve, `replaced_salon_edits` e `salon_edited_at` |
 | `private.salon_catalog_edits` (spec 009) | `establishment_id` (PK), `last_edited_at`, `last_edited_by` | marca de edição pelo salão, escrita por gatilho nas tabelas do catálogo só quando quem grava tem vínculo ativo e não está na importação; guarda quando e quem, não o que mudou; RLS ligada sem política nem GRANT |
 | `appointment_flag_reviews` (spec 009) | `establishment_id`, `appointment_id` (PK), `flags`, `kept_by`, `kept_at` | a dona escolheu "Manter" um horário da lista "Para decidir"; marca diferente faz o horário voltar à lista; RLS ligada sem GRANT, só por `list_flagged_appointments` e `keep_flagged_appointment` |
-| `clients` | `profile_id` (sempre preenchido na spec 005), `first_booked_at`; único por salão e conta | ficha no salão (Q7), criada só pelo primeiro `book_appointment`, nunca ligada pelo celular; sem nome nem celular: o salão lê os da conta. Conta excluída: a ficha fica, ligada ao perfil anônimo. Nome, celular, etiquetas e notas da ficha feita à mão entram com a spec de clientes |
-| `appointments` | `client_id`, `client_profile_id`, `status`, `source` (só `app` no MVP), `starts_at`, `ends_at`, `total_cents`, `note` (recado da cliente, até 300), `cancel_notice_hours` e `late_tolerance_minutes` (as regras do momento, congeladas), `reminder_lead`, `attendance_confirmed_at`, `late_reschedule_used`, `rescheduled_late_at`, `cancelled_late`, `cancellation_reason`, `cancelled_at`/`cancelled_by`, `closed_at`/`closed_by`, `closed_automatically`, `request_id` (único com a conta), `waitlist_entry_id` | spec 005. Nunca apagado (guarda dos atendimentos feitos); as colunas congeladas não mudam (trigger `frozen_column`). O motivo do salão ao cancelar fica só no `audit_log`. O recado pode ter dado de saúde: nunca vai para log, aviso ou sinal e é apagado na exclusão da conta. Sinal e pagamento ficam fora do MVP (ADR-0010) |
+| `clients` | `profile_id` (nulo na ficha sem conta, desde a spec 008), `first_booked_at` ("desde quando é cliente"); na ficha sem conta, `full_name`, `phone_e164`, `created_by`, `erased_at`/`erased_by` e `merged_into_client_id` (spec 008); única por salão e conta, e sem conta única por salão e celular | ficha no salão (Q7). Com conta: nasce no primeiro `book_appointment`, sem nome nem celular, e o salão lê os da conta. Sem conta (spec 008): criada pelo salão com nome e celular, nunca ligada a uma conta pelo celular; só passa para a conta com o aceite da cliente, que move os agendamentos para a ficha da conta e marca `merged_into_client_id`. `profile_id` nunca muda depois de criado. Conta excluída: a ficha fica, ligada ao perfil anônimo. Etiquetas ficam para depois |
+| `client_notes` (spec 008) | `client_id` (PK), `establishment_id`, `body` (até 500), `updated_by` | a observação privada do salão, uma por ficha; conflito por `updated_at`; histórico sem o texto; RLS ligada sem política nem GRANT, só por função; entra na cópia dos dados da cliente e é apagada na exclusão da conta |
+| `client_merge_requests` (spec 008) | `unlinked_client_id`, `linked_client_id`, `profile_id`, `status` (pending, accepted, declined, cancelled), `requested_by`, `requested_at`, `expires_at` (7 dias), `responded_at` | o pedido para juntar a ficha sem conta à ficha da conta; um aberto por ficha; "vencido" é calculado; novo pedido do mesmo par só 30 dias depois; RLS ligada sem política nem GRANT |
+| `appointments` | `client_id`, `client_profile_id`, `status`, `source` (só `app` no MVP), `starts_at`, `ends_at`, `total_cents`, `note` (recado da cliente, até 300), `cancel_notice_hours` e `late_tolerance_minutes` (as regras do momento, congeladas), `reminder_lead`, `attendance_confirmed_at`, `late_reschedule_used`, `rescheduled_late_at`, `cancelled_late`, `cancellation_reason`, `cancelled_at`/`cancelled_by`, `closed_at`/`closed_by`, `closed_automatically`, `request_id` (único com a conta), `waitlist_entry_id`; a partir da spec 008, `client_profile_id` nulo na ficha sem conta, `source` também `establishment`, `booked_by` (quem marcou pelo salão; o pedido repetido é único por salão, `booked_by` e `request_id`), `fit_in` (encaixe) e `staff_note` (recado interno, até 300, fora do `select` da cliente) | spec 005. Nunca apagado (guarda dos atendimentos feitos); as colunas congeladas não mudam (trigger `frozen_column`). O motivo do salão ao cancelar fica só no `audit_log`. O recado pode ter dado de saúde: nunca vai para log, aviso ou sinal e é apagado na exclusão da conta. Sinal e pagamento ficam fora do MVP (ADR-0010) |
 | `appointment_items` | `position` (1 a 5), `service_id`, `variant_id`, `addon_ids`, `service_name`, `variant_name`, `addon_names`, `price_mode`, `price_cents` (nulo em "sob avaliação"), `duration_minutes`, `buffer_after_minutes`, `staff_member_id`, `assigned_by_system` ("sem preferência"), `starts_at`, `ends_at` | serviços em sequência, congelados; remarcar só move os horários, todos juntos |
 | `agenda_blocks` | `establishment_id`, `staff_member_id`, `agenda_owner_id` (preenchido por trigger), `period tstzrange` `[)`, `kind` (appointment, buffer, time_off, block), `active`, `appointment_id`, `appointment_item_id`, `time_off_id`, `note` (só em `block`, até 300), `created_by`, `released_at`, `released_by`, `lane` (calculada) | ADR-0006, seção 7.1. Sem `processing` no MVP |
-| histórico do agendamento | no `audit_log` (ADR-0025): `appointment.created`, `appointment.status_changed`, `appointment.rescheduled`, `block.*` e `booking_rules.updated`, com a condição de quem fez (`client`, dona, gerência, profissional, `platform_admin`, `system`) | não há tabela `appointment_events`; a condição `client` entrou na `check` do `audit_log` com a spec 005 |
+| histórico do agendamento | no `audit_log` (ADR-0025): `appointment.created`, `appointment.status_changed`, `appointment.rescheduled`, `block.*` e `booking_rules.updated` (a spec 008 soma `appointment.booked_by_establishment`, `appointment.fit_in`, `appointment.rescheduled_by_establishment` e os `client.*` da ficha, sem o texto do recado nem da observação), com a condição de quem fez (`client`, dona, gerência, profissional, `platform_admin`, `system`) | não há tabela `appointment_events`; a condição `client` entrou na `check` do `audit_log` com a spec 005 |
 | `payments` | `provider`, `provider_ref`, `method` (pix, card, on_site), `amount_cents`, `status`, `kind` (deposit, balance, refund) | |
 | `payment_events` | `provider_event_id` único | idempotência de webhook |
 | `favorites` (a partir da spec 007) | `profile_id`, `establishment_id` (PK composta), `created_at` | só lugares, **sem** `target_type` (favoritar profissional fica para a fatia dela, com migration própria); da conta, **sem `establishment_id` como dono**; RLS ligada **sem política nem GRANT** (tudo por função: `set_favorite`, idempotente, e as leituras); tirar é apagar (sem `deleted_at`); até 500 por conta; lugar fora do ar não apaga o favorito, só some das leituras |
@@ -668,6 +704,7 @@ stateDiagram-v2
 | avisos | todos os dela são apagados | os agendados do salão são cancelados, menos os de cancelamento |
 | preferência de lembrete | apagada | não muda |
 | ficha e atendimentos feitos | ficam, ligados ao perfil anônimo | ficam, somente leitura |
+| observação do salão e recado interno (spec 008) | apagados (`profiles_erase_client_records`); os pedidos de junção da conta também | ficam, somente leitura |
 | favoritos (spec 007) | apagados | não mudam (o lugar só some das leituras) |
 | avaliações (spec 007) | ficam no ar como "Cliente da Horélia", sem `author_profile_id`; texto, nota e resposta do salão ficam | não mudam (só aparecem com o salão aprovado) |
 | fotos e declaração das avaliações (spec 007) | apagadas; os arquivos saem do Storage em até 24 horas | não mudam |
