@@ -912,6 +912,9 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
   a partir do qual a dona dá acesso. Os dados de cadastro do salão são desta spec (US-108).
 - **Spec 008** tem a ficha da cliente, que a tabela do FR-016 cita, e o agendamento pelo salão,
   que não gera aviso no navegador para quem marcou.
+- **Recepção e gerência num papel só (resolvido):** não há papel de recepção separado. A spec
+  008 já foi escrita assim, e a linha das fichas no FR-016 repete a regra de lá (escolha 4 da
+  008).
 - **Spec 005** segue com a agenda ao vivo, a conferência de acesso a cada 5 minutos e ao voltar
   para a aba, e "sair numa aba sai em todas".
 - **Spec 006** tem o serviço de envio de avisos por push (ADR-0033); os avisos no navegador usam
