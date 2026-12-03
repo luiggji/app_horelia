@@ -15,6 +15,7 @@ import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/features/access/access_di.dart';
 import 'package:horelia_negocios/features/agenda/agenda_di.dart';
 import 'package:horelia_negocios/features/reviews/reviews_di.dart';
+import 'package:horelia_negocios/features/salon_changes/salon_changes_di.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -112,6 +113,7 @@ void configureDependencies({
   registerAgendaFeature(locator, preferences: preferences, supabase: data);
   registerReviewsFeature(locator, supabase: data);
   // Spec 009: the shell of the group "Salão" and its features.
+  registerSalonChangesFeature(locator, supabase: data);
   locator.registerFactoryParam<SalonShellViewModel, String, void>(
     (establishmentId, _) =>
         SalonShellViewModel(locator(), establishmentId: establishmentId),
