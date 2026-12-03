@@ -24,6 +24,7 @@
 #
 #   bash tools/e2e/run.sh                      # everything, as the CI
 #   bash tools/e2e/run.sh e4_saved_session     # only the files that match
+#   bash tools/e2e/run.sh --build catalog/     # only build what that runs
 #
 # (a filter runs only Patrol scenarios whose file name contains it, and
 # skips each pair unless it matches its name: e24_e25 or e44.)
@@ -38,8 +39,7 @@ mkdir -p "$LOGS"
 status=0
 
 cd "$ROOT/apps/cliente"
-filter=""
-if [ "${1:-}" != "--build" ]; then filter="${1:-}"; fi
+if [ "${1:-}" = "--build" ]; then filter="${2:-}"; else filter="${1:-}"; fi
 all="$(find integration_test -name '*_test.dart' ! -name 'e24_e25_cross_test.dart' \
   ! -name 'e44_reply_cross_test.dart' | sort)"
 if [ -n "$filter" ]; then all="$(grep -- "$filter" <<<"$all" || true)"; fi
@@ -49,6 +49,10 @@ suite="$(paste -sd, - <<<"$all")"
 # below, before the emulator boots (e2e.yml), so `patrol test` then finds
 # the Gradle build up to date instead of building it again.
 if [ "${1:-}" = "--build" ]; then
+  if [ -z "$suite" ]; then
+    echo "e2e: no Patrol scenario matches \"$filter\"; nothing to build"
+    exit 0
+  fi
   echo "e2e: building the Patrol suite: $suite"
   exec patrol build android --flavor dev --dart-define-from-file=config/e2e.json --target "$suite"
 fi
@@ -122,9 +126,11 @@ logcat=$!
 # scenario. A failure only warns: the scenario asks again and says why.
 if grep -q 'catalog/' <<<"$suite"; then
   echo "e2e: importing the example sheet of the catalog"
-  curl -sS -f -X POST --max-time 600 http://127.0.0.1:54399/catalog/sample ||
+  if answer="$(curl -sS -f -X POST --max-time 600 http://127.0.0.1:54399/catalog/sample)"; then
+    echo "e2e: example sheet: $(jq -r '.state // "?"' <<<"$answer") ($(jq -r '.slugs | join(", ")' <<<"$answer"))"
+  else
     echo "::warning::e2e: the example sheet did not import; see bridge.log"
-  echo
+  fi
 fi
 
 # The suite, again without what already ran each time a scenario hangs.
