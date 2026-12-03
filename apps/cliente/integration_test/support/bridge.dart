@@ -10,8 +10,9 @@ const String _bridgeUrl = String.fromEnvironment(
 );
 
 /// What the tests ask of the computer that runs the local stack: SQL as
-/// postgres, the access codes that land in Mailpit and the signals of the
-/// paired tests (E24 and E25). Only ever the local stack: the bridge refuses
+/// postgres, the access codes that land in Mailpit, the signals of the
+/// paired tests (E24, E25 and E44) and the past visits of the reviews (spec
+/// 007). Only ever the local stack: the bridge refuses
 /// anything else.
 abstract final class Bridge {
   static final Uri _base = Uri.parse(_bridgeUrl);
@@ -59,6 +60,35 @@ abstract final class Bridge {
       ),
     );
     return _decode(response)['code']! as String;
+  }
+
+  /// A visit of the account with [email] [daysAgo] days before today in the
+  /// salon, already closed with [status] (`completed`, `no_show`, or
+  /// `confirmed` when the salon has not closed it yet); Studio Bela Flor,
+  /// Marina and "Corte feminino" unless [salon], [staff] and [service] say
+  /// otherwise. Returns the id of the appointment. See POST /visit in
+  /// `tools/e2e/bridge.dart`.
+  static Future<String> visit(
+    String email, {
+    required int daysAgo,
+    String status = 'completed',
+    String? salon,
+    String? staff,
+    String? service,
+  }) async {
+    final response = await http.post(
+      _base.replace(path: '/visit'),
+      headers: {'content-type': 'application/json'},
+      body: jsonEncode({
+        'email': email,
+        'days_ago': daysAgo,
+        'status': status,
+        'salon': ?salon,
+        'staff': ?staff,
+        'service': ?service,
+      }),
+    );
+    return _decode(response)['id']! as String;
   }
 
   /// Tells the other side of a paired test that [name] happened.

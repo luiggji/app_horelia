@@ -9,8 +9,9 @@ const String _bridgeUrl = String.fromEnvironment(
   defaultValue: 'http://127.0.0.1:54399',
 );
 
-/// SQL as postgres on the local stack, the access codes in Mailpit and the
-/// signals of the paired test with the Android app. Only ever the local
+/// SQL as postgres on the local stack, the access codes in Mailpit, the
+/// signals of the paired tests with the Android app and the past visits of
+/// the reviews. Only ever the local
 /// stack: the bridge refuses anything else.
 abstract final class Bridge {
   static final Uri _base = Uri.parse(_bridgeUrl);
@@ -53,6 +54,22 @@ abstract final class Bridge {
       ),
     );
     return _decode(response)['code']! as String;
+  }
+
+  /// A past visit of the account with [email], already closed with
+  /// [status], at Studio Bela Flor with Marina unless said otherwise; its
+  /// id. See POST /visit in `tools/e2e/bridge.dart` (spec 007).
+  static Future<String> visit(
+    String email, {
+    required int daysAgo,
+    String status = 'completed',
+  }) async {
+    final response = await http.post(
+      _base.replace(path: '/visit'),
+      headers: {'content-type': 'application/json'},
+      body: jsonEncode({'email': email, 'days_ago': daysAgo, 'status': status}),
+    );
+    return _decode(response)['id']! as String;
   }
 
   static Future<void> signal(String name, [Object? payload]) async {
