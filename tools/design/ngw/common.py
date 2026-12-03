@@ -274,14 +274,16 @@ SIDE_ITEMS = [
 ]
 
 
-def topbar(nav='salon', role='dona', decide=7, live=False):
+def topbar(nav='salon', role='dona', decide=7, live=False, clients=False):
     """Desk top bar of the salon shell (NGW-06): Agenda, Avaliações, Para decidir, Salão."""
     def nv(key, text, href, extra=''):
         on = ' on' if nav == key else ''
         cur = ' aria-current="page"' if nav == key else ''
         return f'<a class="nv{on}" href="{href}"{cur}>{text}{extra}</a>'
-    items = [nv('agenda', 'Agenda', 'V2-NGW-03-Agenda-dia.dc.html'),
-             nv('reviews', 'Avaliações', 'V2-NGW-05-Avaliacoes.dc.html', '<span class="cnt" aria-label="3 sem resposta">3</span>')]
+    items = [nv('agenda', 'Agenda', 'V2-NGW-03-Agenda-dia.dc.html')]
+    if clients:  # spec 008 adds "Clientes" to the shell
+        items.append(nv('clients', 'Clientes', 'V2-NGW-24-Clientes.dc.html'))
+    items += [nv('reviews', 'Avaliações', 'V2-NGW-05-Avaliacoes.dc.html', '<span class="cnt" aria-label="3 sem resposta">3</span>')]
     if role in ('dona', 'gerencia') and decide is not None:
         extra = f'<span class="cnt" aria-label="{decide} horários para decidir">{decide}</span>' if decide else ''
         items.append(nv('decide', 'Para decidir', 'V2-NGW-17-Para-decidir.dc.html', extra))
