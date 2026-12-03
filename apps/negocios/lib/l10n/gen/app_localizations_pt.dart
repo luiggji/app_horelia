@@ -1518,4 +1518,217 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get reviewsNotFoundMessage =>
       'O endereço pode estar errado ou o salão não existe mais.';
+
+  @override
+  String get navToDecide => 'Para decidir';
+
+  @override
+  String navToDecideCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários',
+      one: '1 horário',
+    );
+    return 'Para decidir, $_temp0';
+  }
+
+  @override
+  String get navSalon => 'Salão';
+
+  @override
+  String get salonMenuTitle => 'Salão';
+
+  @override
+  String get salonMenuLabel => 'Partes do salão';
+
+  @override
+  String get salonPartServices => 'Serviços';
+
+  @override
+  String get salonPartTeam => 'Equipe';
+
+  @override
+  String get salonPartHours => 'Horários';
+
+  @override
+  String get salonPartTimeOff => 'Folgas';
+
+  @override
+  String get salonPartRules => 'Regras';
+
+  @override
+  String get salonPartIdentity => 'Identidade e fotos';
+
+  @override
+  String get salonHubIntro => 'O que a cliente vê e as regras da sua agenda.';
+
+  @override
+  String get salonHubServices => 'Nomes, preços, duração e quem faz';
+
+  @override
+  String get salonHubTeam => 'Quem atende, perfis e serviços de cada uma';
+
+  @override
+  String get salonHubHours => 'Horário do salão, fechamentos e feriados';
+
+  @override
+  String get salonHubTimeOff => 'Folgas e ausências da equipe';
+
+  @override
+  String get salonHubRules => 'Antecedência, cancelamento e tolerância';
+
+  @override
+  String get salonHubIdentity => 'Logo, capa, cor, frase e fotos';
+
+  @override
+  String get salonSuspendedLead => 'Seu salão está suspenso.';
+
+  @override
+  String get salonSuspendedBanner => 'As mudanças aparecem quando ele voltar.';
+
+  @override
+  String get salonReviewLead => 'Seu salão está em análise.';
+
+  @override
+  String get salonDraftLead => 'Seu salão está em rascunho.';
+
+  @override
+  String get salonNotPublicBanner =>
+      'Pode mudar tudo à vontade: nada aparece para as clientes até a Horélia aprovar.';
+
+  @override
+  String get salonClosedLead => 'Salão encerrado: só consulta.';
+
+  @override
+  String get salonClosedBanner => 'Nada daqui pode ser mudado.';
+
+  @override
+  String get readOnlyBadge => 'Só consulta';
+
+  @override
+  String get readOnlyBadgeSemantic => 'Só consulta: você vê, mas não muda';
+
+  @override
+  String get salonPartComingTitle => 'Esta parte ainda está chegando';
+
+  @override
+  String get salonPartComingMessage =>
+      'Ela entra numa próxima versão do Horélia Negócios.';
+
+  @override
+  String get unsavedChanges =>
+      'Você tem mudanças não salvas. Sair mesmo assim?';
+
+  @override
+  String get unsavedChangesTitle => 'Sair sem salvar?';
+
+  @override
+  String get unsavedChangesLeave => 'Sair sem salvar';
+
+  @override
+  String get unsavedChangesStay => 'Continuar editando';
+
+  @override
+  String get refusalEstablishmentClosed =>
+      'Este salão está encerrado. Nada pode ser mudado.';
+
+  @override
+  String get refusalAccountDeleted => 'Esta conta foi excluída.';
+
+  @override
+  String get refusalInvalidChange =>
+      'Não conseguimos conferir esta mudança. Tente de novo.';
+
+  @override
+  String get refusalStaffMemberInactive =>
+      'Esta profissional está desativada. Reative antes de marcar serviços.';
+
+  @override
+  String get refusalStaffMemberActive =>
+      'Desative a profissional antes de apagar os dados.';
+
+  @override
+  String get refusalInvalidServiceName =>
+      'Confira o nome do serviço: ele não pode ficar vazio nem passar do tamanho.';
+
+  @override
+  String get refusalServiceNameTaken =>
+      'Já existe um serviço com este nome no salão.';
+
+  @override
+  String get refusalPriceRequired => 'Escreva o preço.';
+
+  @override
+  String get refusalPriceNotAllowed => 'Serviço sob avaliação não leva preço.';
+
+  @override
+  String get refusalInvalidPrice => 'Confira o preço.';
+
+  @override
+  String get refusalInvalidDuration => 'Confira a duração.';
+
+  @override
+  String get refusalVariantsTooFew => 'Com opções, são pelo menos duas.';
+
+  @override
+  String get refusalVariantsNotAllowed => 'Este modo de preço não leva opções.';
+
+  @override
+  String get refusalVariantIncomplete =>
+      'Cada opção precisa de nome, preço e duração.';
+
+  @override
+  String get refusalAddonsNotAllowed =>
+      'Este modo de preço não leva adicionais.';
+
+  @override
+  String get refusalTooManyItems =>
+      'São muitas opções ou adicionais. Tire alguns.';
+
+  @override
+  String get refusalTextTooLong => 'Este texto passou do tamanho.';
+
+  @override
+  String get refusalVetoedTerm =>
+      'Este texto tem uma palavra que a Horélia não aceita.';
+
+  @override
+  String get refusalServiceTypeInactive =>
+      'Este tipo de serviço saiu da Horélia. Escolha outro.';
+
+  @override
+  String get refusalInvalidBuffer => 'Confira o intervalo de limpeza.';
+
+  @override
+  String get refusalInvalidMaintenanceCycle => 'Confira o ciclo de manutenção.';
+
+  @override
+  String get refusalServiceDeleted => 'Este serviço foi excluído.';
+
+  @override
+  String get refusalTakenDown =>
+      'A Horélia tirou isto do ar. Só ela pode pôr de volta.';
+
+  @override
+  String get refusalInvalidStatusTransition =>
+      'A situação mudou enquanto você olhava. Confira de novo.';
+
+  @override
+  String get refusalInvalidOrder =>
+      'A lista mudou enquanto você ordenava. Confira de novo.';
+
+  @override
+  String get refusalStaffServiceMismatch =>
+      'Uma das profissionais não é deste salão.';
+
+  @override
+  String get agendaConflictRefusal =>
+      'Há horários marcados nesse período. Remarque ou cancele antes.';
+
+  @override
+  String get agendaConflictChanged => 'Um horário acabou de ser marcado.';
+
+  @override
+  String get agendaConflictChangedHint => 'Confira a lista de novo.';
 }
