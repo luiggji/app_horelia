@@ -103,6 +103,17 @@ String salonFailureLine(AppLocalizations l10n, AppFailure failure) =>
       _ => failureLine(l10n, failure),
     };
 
+/// Why a cancellation was refused, once the appointment was read again
+/// (T150): each status the client or the salon left it in has its own line.
+String cancelRefusalLine(AppLocalizations l10n, CancelRefusal refusal) =>
+    switch (refusal) {
+      CancelRefusal.alreadyStarted => l10n.cancelAlreadyStarted,
+      CancelRefusal.cancelledByClient => l10n.cancelAlreadyCancelledByClient,
+      CancelRefusal.cancelledBySalon => l10n.cancelAlreadyCancelledBySalon,
+      CancelRefusal.completed => l10n.cancelAlreadyCompleted,
+      CancelRefusal.noShow => l10n.cancelAlreadyNoShow,
+    };
+
 /// While an action is on its way, back, the scrim and dragging the phone
 /// sheet down do not close the panel until it answers (rule 13). The sheet's
 /// own drag closes it without asking PopScope, so a drag that starts on it is
@@ -258,13 +269,13 @@ class _AppointmentPanel extends StatefulWidget {
 class _AppointmentPanelState extends State<_AppointmentPanel> {
   _Mode _mode = _Mode.detail;
 
-  /// Back on the detail because the cancellation was refused: someone had
-  /// cancelled it first.
-  bool _alreadyCancelled = false;
+  /// Back on the detail because the cancellation was refused: the client or
+  /// someone of the salon acted first.
+  CancelRefusal? _refusal;
 
   void _setMode(_Mode mode) => setState(() {
     _mode = mode;
-    _alreadyCancelled = false;
+    _refusal = null;
   });
 
   /// A refused cancellation, explained by [current]: the detail and the
@@ -273,10 +284,10 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
   void _refused(CancelRefusal refusal, SalonAppointment current) {
     context.read<SalonAppointmentViewModel>().show(current);
     widget.onChanged();
-    if (refusal == CancelRefusal.alreadyCancelled) {
+    if (refusal.leavesTheSheet) {
       setState(() {
         _mode = _Mode.detail;
-        _alreadyCancelled = true;
+        _refusal = refusal;
       });
     }
   }
@@ -359,8 +370,8 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
     final off = widget.actionsOff;
     final busy = state.closing != null;
     final footer = <Widget>[
-      if (_alreadyCancelled) ...[
-        HAlert(message: l10n.cancelAlreadyCancelled, announce: true),
+      if (_refusal case final CancelRefusal refusal) ...[
+        HAlert(message: cancelRefusalLine(l10n, refusal), announce: true),
         const SizedBox(height: HoreliaSpacing.s12),
       ],
       if (state.closeFailure case final AppFailure failure) ...[

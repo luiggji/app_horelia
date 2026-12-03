@@ -222,28 +222,49 @@ void main() {
           ),
         ).callCount;
 
-        testWidgets('cancelled first by someone else: back on the detail, '
-            'cancelled, with "already cancelled"; the agenda is read again', (
-          tester,
-        ) async {
-          await refuse(
-            tester,
-            after: Success(
-              SalonAppointmentMapper.fromJson(
-                appointmentJson(
-                  status: 'cancelled_by_client',
-                  actions: const {},
-                ),
-              )!,
-            ),
-          );
-          expect(find.text(l10n.cancelAlreadyCancelled), findsOneWidget);
-          expect(find.text(l10n.cancelAlreadyStarted), findsNothing);
-          expect(find.text(l10n.cancelNotice), findsNothing);
-          expect(find.text(l10n.statusCancelledByClient), findsWidgets);
-          expect(find.text(l10n.detailCancel), findsNothing);
-          expect(agendaReadsSinceSend(), 1);
-        });
+        // Whoever acted first, the panel goes back to the fresh detail with
+        // why (T150); never the "already started" of the sheet.
+        for (final (status, text, label)
+            in <(String, String Function(), String Function())>[
+              (
+                'cancelled_by_establishment',
+                () => l10n.cancelAlreadyCancelledBySalon,
+                () => l10n.statusCancelledByEstablishment,
+              ),
+              (
+                'cancelled_by_client',
+                () => l10n.cancelAlreadyCancelledByClient,
+                () => l10n.statusCancelledByClient,
+              ),
+              (
+                'completed',
+                () => l10n.cancelAlreadyCompleted,
+                () => l10n.statusCompleted,
+              ),
+              (
+                'no_show',
+                () => l10n.cancelAlreadyNoShow,
+                () => l10n.statusNoShow,
+              ),
+            ]) {
+          testWidgets('$status first by someone else: back on the detail, '
+              'with why; the agenda is read again', (tester) async {
+            await refuse(
+              tester,
+              after: Success(
+                SalonAppointmentMapper.fromJson(
+                  appointmentJson(status: status, actions: const {}),
+                )!,
+              ),
+            );
+            expect(find.text(text()), findsOneWidget);
+            expect(find.text(l10n.cancelAlreadyStarted), findsNothing);
+            expect(find.text(l10n.cancelNotice), findsNothing);
+            expect(find.text(label()), findsWidgets);
+            expect(find.text(l10n.detailCancel), findsNothing);
+            expect(agendaReadsSinceSend(), 1);
+          });
+        }
 
         testWidgets('started meanwhile: "already started" on the sheet with '
             'the reason; the detail behind is the fresh one', (tester) async {
@@ -263,7 +284,7 @@ void main() {
             ),
           );
           expect(find.text(l10n.cancelAlreadyStarted), findsOneWidget);
-          expect(find.text(l10n.cancelAlreadyCancelled), findsNothing);
+          expect(find.text(l10n.cancelAlreadyCancelledBySalon), findsNothing);
           expect(find.text('Ana Paula saiu cedo'), findsOneWidget);
           expect(agendaReadsSinceSend(), 1);
 
@@ -277,7 +298,7 @@ void main() {
             'the reason', (tester) async {
           await refuse(tester, after: const Failure(NetworkFailure()));
           expect(find.text(l10n.cancelAlreadyStarted), findsOneWidget);
-          expect(find.text(l10n.cancelAlreadyCancelled), findsNothing);
+          expect(find.text(l10n.cancelAlreadyCancelledBySalon), findsNothing);
           expect(find.text('Ana Paula saiu cedo'), findsOneWidget);
           expect(off(tester, l10n.cancelConfirm), isFalse);
           verifyNever(

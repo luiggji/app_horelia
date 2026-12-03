@@ -797,7 +797,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esse horário já começou e não pode mais ser cancelado. Use Concluir ou Marcar falta.';
 
   @override
-  String get cancelAlreadyCancelled => 'Esse horário já tinha sido cancelado.';
+  String get cancelAlreadyCancelledByClient =>
+      'A cliente já tinha cancelado este horário.';
+
+  @override
+  String get cancelAlreadyCancelledBySalon =>
+      'Este horário já foi cancelado por outra pessoa da equipe.';
+
+  @override
+  String get cancelAlreadyCompleted =>
+      'Este horário já foi concluído por outra pessoa da equipe.';
+
+  @override
+  String get cancelAlreadyNoShow =>
+      'Outra pessoa da equipe já marcou falta neste horário.';
 
   @override
   String get cancelDone => 'Horário cancelado. A cliente recebeu o aviso.';

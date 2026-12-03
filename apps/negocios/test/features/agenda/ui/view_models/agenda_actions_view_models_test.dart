@@ -439,7 +439,7 @@ void main() {
           CancelBySalonState.editing(
             reason: 'Saiu cedo',
             failure: failure,
-            refusal: CancelRefusal.alreadyCancelled,
+            refusal: CancelRefusal.cancelledBySalon,
             current: cancelled,
           ),
         ],
@@ -448,6 +448,41 @@ void main() {
           verify(() => repository.appointment(apptId)).called(1);
         },
       );
+
+      // Each status someone else left it in has its own refusal (T150).
+      for (final (status, refusal) in [
+        ('cancelled_by_client', CancelRefusal.cancelledByClient),
+        ('completed', CancelRefusal.completed),
+        ('no_show', CancelRefusal.noShow),
+      ]) {
+        final current = SalonAppointmentMapper.fromJson(
+          appointmentJson(status: status, actions: const {}),
+        )!;
+        blocTest<CancelBySalonViewModel, CancelBySalonState>(
+          '$status meanwhile: ${refusal.name}, with the fresh reading',
+          setUp: () {
+            when(() => repository.cancelBySalon(apptId, 'Saiu cedo'))
+                .thenAnswer((_) async => refused);
+            when(() => repository.appointment(apptId))
+                .thenAnswer((_) async => Success(current));
+          },
+          build: build,
+          act: (vm) async {
+            vm.edit('Saiu cedo');
+            await vm.submit();
+          },
+          skip: 2,
+          expect: () => [
+            CancelBySalonState.editing(
+              reason: 'Saiu cedo',
+              failure: failure,
+              refusal: refusal,
+              current: current,
+            ),
+          ],
+          verify: (_) => expect(refusal.leavesTheSheet, isTrue),
+        );
+      }
 
       blocTest<CancelBySalonViewModel, CancelBySalonState>(
         'started meanwhile: already started, with the fresh reading; the '
