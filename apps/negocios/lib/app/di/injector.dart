@@ -15,6 +15,7 @@ import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/features/access/access_di.dart';
 import 'package:horelia_negocios/features/agenda/agenda_di.dart';
 import 'package:horelia_negocios/features/booking_rules/booking_rules_di.dart';
+import 'package:horelia_negocios/features/identity/identity_di.dart';
 import 'package:horelia_negocios/features/reviews/reviews_di.dart';
 import 'package:horelia_negocios/features/salon_changes/salon_changes_di.dart';
 import 'package:horelia_negocios/features/schedule/schedule_di.dart';
@@ -130,6 +131,7 @@ void configureDependencies({
   registerScheduleFeature(locator, supabase: data);
   // Spec 009, US5 and US6 (F79): rules, identity and photos.
   registerBookingRulesFeature(locator, supabase: data);
+  registerIdentityFeature(locator, supabase: data);
   locator.registerFactoryParam<SalonShellViewModel, String, void>(
     (establishmentId, _) =>
         SalonShellViewModel(locator(), establishmentId: establishmentId),
