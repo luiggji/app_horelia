@@ -1,4 +1,4 @@
-// End-to-end bridge for the local Supabase stack (specs 003, 005 and 007,
+// End-to-end bridge for the local Supabase stack (specs 003 to 005 and 007,
 // the Patrol and `flutter drive` tests; workflow e2e.yml).
 //
 // The tests run inside the app (on the Android emulator or in Chrome), so
@@ -16,6 +16,8 @@
 //   GET  /signal/<name>[?timeout=<s>]    -> waits for it: {"payload": ...}
 //   POST /visit          (body: JSON)    -> a past visit of an account, closed
 //        by the salon (spec 007, the reviews): {"id": "<appointment id>"}
+//   POST /catalog/sample                 -> the example sheet of spec 004 in
+//        the stack, approved and in the search: {"slugs": [...]}
 //
 // The body of /visit: {"email": "<account>", "days_ago": 2, "status":
 // "completed" | "no_show" | "confirmed", "salon", "staff", "service"} (the
@@ -27,6 +29,19 @@
 // "faltou" (no_show, which frees the agenda) or still open (confirmed, "a
 // confirmar pelo salão"). A closed one is written already closed, as the seed
 // writes its past visits, so no notice of a booking is born for the past.
+//
+// POST /catalog/sample (spec 004, T078: E26 and E27) imports the example
+// sheet of the three salons (tools/catalog_import/test/fixtures/
+// demonstracao.xlsx, photos in apps/cliente/assets/demo) with the import
+// tool itself, as the admin of the seed (admin.local@horelia.test, made the
+// platform admin when there is none), answering its prompt with the code
+// that lands in Mailpit; then approves the three and puts them in the
+// search through the same functions the tool calls (approve_establishment,
+// admin_set_listed), as that admin, in one transaction, so it signs in once
+// (one e-mail a minute to the same address). Once per bridge, and nothing
+// when the three are already in the search. The tool reads the local
+// address and publishable key of apps/negocios/config/e2e.json (as e2e.yml
+// writes it), or E2E_SUPABASE_URL and E2E_SUPABASE_PUBLISHABLE_KEY.
 //
 // It listens on 127.0.0.1 only (the emulator reaches it as 10.0.2.2) and
 // refuses any database but the local one. Run from the repository root,
@@ -85,6 +100,7 @@ class _Bridge {
   final Uri mailpit;
   final HttpClient _http = HttpClient();
   final Map<String, Object?> _signals = {};
+  Future<List<String>>? _sample;
 
   Future<void> handle(HttpRequest request) async {
     final response = request.response;
@@ -128,6 +144,9 @@ class _Bridge {
           _json(response, {
             'id': await _runSql(_visitSql(body as Map<String, Object?>)),
           });
+        case ('POST', ['catalog', 'sample']):
+          final slugs = await (_sample ??= _importSample());
+          _json(response, {'slugs': slugs});
         case ('GET', ['signal', final name]):
           final deadline = DateTime.now().add(timeout);
           while (!_signals.containsKey(name)) {
@@ -213,6 +232,95 @@ class _Bridge {
     }
   }
 
+  /// POST /catalog/sample: the example sheet imported, approved and in the
+  /// search. A failure is not kept, so a second call tries again.
+  Future<List<String>> _importSample() async {
+    try {
+      final listed = await _runSql(
+        'select count(*) from public.establishments '
+        "where slug in ($_sampleSlugList) and status = 'approved' and listed",
+      );
+      if (listed == '${_sampleSlugs.length}') return _sampleSlugs;
+      await _runSql(_sampleAdminSql);
+      await _runImport();
+      await _runSql(_samplePublishSql);
+      stdout.writeln('bridge: example sheet imported and in the search');
+      return _sampleSlugs;
+    } on Object {
+      _sample = null;
+      rethrow;
+    }
+  }
+
+  /// `catalog.dart import --submit` of the example sheet, as the admin: its
+  /// question for the code is answered with the one Mailpit gets.
+  Future<void> _runImport() async {
+    final (url, key) = _sampleProject();
+    final before = (await _messages(_sampleAdmin)).length;
+    final process = await Process.start(
+      Platform.resolvedExecutable,
+      [
+        'run',
+        'bin/catalog.dart',
+        'import',
+        '--env',
+        'local',
+        '--email',
+        _sampleAdmin,
+        '--sheet',
+        'test/fixtures/demonstracao.xlsx',
+        '--photos',
+        '../../apps/cliente/assets/demo',
+        '--submit',
+      ],
+      workingDirectory: 'tools/catalog_import',
+      environment: {
+        'HORELIA_SUPABASE_URL': url,
+        'HORELIA_SUPABASE_PUBLISHABLE_KEY': key,
+      },
+    );
+    final output = StringBuffer();
+    final read = [
+      process.stdout.transform(utf8.decoder).forEach(output.write),
+      process.stderr.transform(utf8.decoder).forEach(output.write),
+    ];
+    final exited = process.exitCode;
+    // The tool sends the code and then asks for it: once it is in Mailpit,
+    // it goes in, whenever the question shows. An early exit sends nothing.
+    final sent = await Future.any([
+      _waitCode(_sampleAdmin, before + 1, const Duration(seconds: 90)),
+      exited.then((_) => ''),
+    ]);
+    if (sent.isNotEmpty) {
+      process.stdin.writeln(sent);
+      await process.stdin.flush();
+    }
+    final code = await exited.timeout(const Duration(minutes: 5));
+    await Future.wait(read);
+    stdout.writeln(output);
+    if (code != 0) throw StateError('catalog import exited with $code');
+  }
+
+  /// The local address and publishable key the import tool uses.
+  (String, String) _sampleProject() {
+    var url = Platform.environment['E2E_SUPABASE_URL'];
+    var key = Platform.environment['E2E_SUPABASE_PUBLISHABLE_KEY'];
+    final file = File('apps/negocios/config/e2e.json');
+    if ((url == null || key == null) && file.existsSync()) {
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      url ??= json['SUPABASE_URL'] as String?;
+      key ??= json['SUPABASE_PUBLISHABLE_KEY'] as String?;
+    }
+    if (url == null || key == null) {
+      throw StateError('no local address and key for the import tool');
+    }
+    final host = Uri.parse(url).host;
+    if (!const {'127.0.0.1', 'localhost'}.contains(host)) {
+      throw StateError('the import tool runs on the local stack only');
+    }
+    return (url, key);
+  }
+
   Future<Object?> _get(Uri uri) async {
     final request = await _http.getUrl(uri);
     final response = await request.close();
@@ -223,6 +331,46 @@ class _Bridge {
     return jsonDecode(body);
   }
 }
+
+// The example sheet of spec 004 and the admin account of the seed.
+const List<String> _sampleSlugs = [
+  'exemplo-bela-flor',
+  'exemplo-dalia',
+  'exemplo-iris',
+];
+final String _sampleSlugList = _sampleSlugs.map((s) => "'$s'").join(', ');
+const String _sampleAdmin = 'admin.local@horelia.test';
+
+/// The admin of the seed made the platform admin, when there is none yet
+/// (bootstrap_platform_admin refuses a second one).
+const String _sampleAdminSql =
+    '''
+select private.bootstrap_platform_admin('$_sampleAdmin')
+where not exists (
+  select 1 from public.platform_roles r
+  where r.role = 'admin' and r.revoked_at is null
+);
+select 1 / count(*) from public.platform_roles r
+join auth.users u on u.id = r.profile_id
+where u.email = '$_sampleAdmin' and r.role = 'admin' and r.revoked_at is null;
+''';
+
+/// As the admin, what `approve` and `publish` of the tool call, for the
+/// three salons of the sheet.
+final String _samplePublishSql =
+    '''
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', u.id, 'role', 'authenticated')::text,
+  true
+) from auth.users u where u.email = '$_sampleAdmin';
+set local role authenticated;
+select public.approve_establishment(e.id) from public.establishments e
+where e.slug in ($_sampleSlugList) and e.status = 'pending_review';
+select public.admin_set_listed(e.id, true, 'Confirmado pela dona (E2E)')
+from public.establishments e
+where e.slug in ($_sampleSlugList) and not e.listed;
+''';
 
 // The seed (supabase/seed.sql): Studio Bela Flor, Marina, "Corte feminino".
 const String _seedSalon = '5eed0000-0000-4000-8000-0000000000e1';
