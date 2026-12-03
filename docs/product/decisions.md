@@ -598,7 +598,7 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
 - **Recusas por tamanho no banco da 009:** semana com mais de 28 faixas ou lista com mais
   de 200 itens é recusada com códigos que já existiam (`too_many_items`, `invalid_order`,
   `invalid_change`); nenhum código novo.
-- **Disputa:** a 009 ficou com os cenários 17 a 21; a 008 começa no 22 e a 010 no 30.
+- **Disputa:** a 009 ficou com os cenários 17 a 21; a 008 começa no 22 (até o 31) e a 010 no 32.
 - **"Eu também atendo":** usa o nome da conta da dona; se a conta não tiver nome, abre o
   formulário em vez de criar direto.
 - **Equipe, o que fica para a rodada de design:** a data "Desativada em", os dias de

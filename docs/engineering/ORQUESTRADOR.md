@@ -118,7 +118,7 @@ motivo do que continua aberto).
   app da cliente (CLI-47) e o E2E. **010:** só a T001; espera as duas regras do dono.
   Faixas de numeração: ponta a ponta 009 = E50 a E59, 008 = E60 a E69, 010 = E70 a E79;
   pgTAP 160 a 169, 170 a 179, 180 a 189; disputa: a 009 usou 17 a 21, a 008 planeja 19 a 28
-  (a frente do banco da 008 começa no 22), 010 a partir do 30.
+  (a frente do banco da 008 começa no 22 e vai até o 31), 010 a partir do 32.
 - **IDs repetidos** nos `tasks.md`: a 004 tem T087 e T089 duas vezes e a 005 tem duas
   T142. Não renumerar: as referências antigas apontam para eles.
 
