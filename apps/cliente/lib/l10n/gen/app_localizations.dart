@@ -3166,10 +3166,10 @@ abstract class AppLocalizations {
   /// **'Confirmações e lembretes'**
   String get preferencesAlwaysOnTitle;
 
-  /// CLI-62, por que não desligam.
+  /// CLI-62, por que não desligam. Spec 008: cobre também os avisos de horário marcado ou mudado pelo salão e o pedido para juntar o histórico.
   ///
   /// In pt, this message translates to:
-  /// **'Sempre ligados: fazem parte do agendamento'**
+  /// **'Sempre ligados: fazem parte do agendamento, inclusive dos horários marcados ou mudados pelo salão'**
   String get preferencesAlwaysOnMessage;
 
   /// CLI-62.

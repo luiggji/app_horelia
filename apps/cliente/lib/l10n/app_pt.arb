@@ -2615,9 +2615,9 @@
   "@preferencesAlwaysOnTitle": {
     "description": "CLI-62, avisos que não desligam."
   },
-  "preferencesAlwaysOnMessage": "Sempre ligados: fazem parte do agendamento",
+  "preferencesAlwaysOnMessage": "Sempre ligados: fazem parte do agendamento, inclusive dos horários marcados ou mudados pelo salão",
   "@preferencesAlwaysOnMessage": {
-    "description": "CLI-62, por que não desligam."
+    "description": "CLI-62, por que não desligam. Spec 008: cobre também os avisos de horário marcado ou mudado pelo salão e o pedido para juntar o histórico."
   },
   "preferencesReminderLeadTitle": "Antecedência do lembrete",
   "@preferencesReminderLeadTitle": {
