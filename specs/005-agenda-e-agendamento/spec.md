@@ -78,6 +78,8 @@ caderno.
   WhatsApp"); cancelar um horário com motivo; marcar "concluído" ou "faltou"; ver o recado
   e o WhatsApp da cliente. Ficam para a spec do Negócios: encaixar uma cliente com ficha,
   remarcar pelo salão, editar regras, jornadas e catálogo, comanda e caixa.
+  **Atualização (02/12/2026):** encaixar e remarcar pelo salão estão na spec 008; regras,
+  jornadas e catálogo, na spec 009.
 - **Custo:** recomendado: cerca de 1 a 1,5 semana (desenho curto, três telas, publicação
   na web com HTTPS, entrada com a mesma conta da spec 003). O `CLAUDE.md` (seção 13) pede
   2FA no painel web da dona: somar 1 a 2 dias, ou deixar o 2FA para antes do beta com
@@ -183,6 +185,10 @@ FR-020, deixou para cá).
   advogado, como o resto da seção 13 do `CLAUDE.md`).
 - **Custo:** recomendado: baixo. **Só o primeiro nome e um link para o WhatsApp:** mais
   discreto, mas o salão não sabe com quem fala quando há duas Marias.
+
+**Atualização (spec 008, 02/12/2026):** o salão também cria ficha sem conta (nome e celular), e
+a ficha sem conta só passa para a conta com o aceite da cliente no app (escolhas 2, 3 e 5 da
+spec 008).
 
 **Q8. Valores padrão das regras da agenda e as regras pequenas que nenhum documento
 fixou.** A EST-06 diz que todas as regras são configuráveis pelo salão, mas não há valor
@@ -763,9 +769,11 @@ conferindo cada efeito.
   DEVE resultar num agendamento só, com a mesma resposta.
 - **FR-019**: O sistema DEVE recusar o agendamento que passe do limite de horários futuros
   da cliente naquele salão, ou que se sobreponha a outro horário dela (Q8).
-- **FR-020**: O primeiro agendamento da cliente num salão DEVE criar a ficha dela naquele
-  salão, ligada à conta (Q7). O sistema NÃO DEVE ligar a conta, pelo celular, a uma ficha
-  que o salão criou (spec 003, FR-020).
+- **FR-020**: O primeiro agendamento da cliente pelo app num salão DEVE criar a ficha dela
+  naquele salão, ligada à conta (Q7), se ela ainda não tiver uma. O salão também cria fichas,
+  sem conta (spec 008, US-081). O sistema NÃO DEVE ligar a conta, pelo celular, a uma ficha
+  que o salão criou (spec 003, FR-020): a ficha sem conta só passa para a conta com o aceite
+  da cliente no app (spec 008, US-086).
 - **FR-021**: Um horário que não está mais livre DEVE ser recusado como "horário
   indisponível", sem nada marcado no nome da cliente, com os mais próximos (CLI-37).
 - **FR-022**: A agenda de cada profissional NÃO DEVE ter, em momento nenhum, dois
@@ -883,9 +891,10 @@ conferindo cada efeito.
 
   | De | Para | Quem | Quando |
   |---|---|---|---|
-  | (novo) | confirmado | cliente | horário livre (FR-013) |
+  | (novo) | confirmado | cliente; dona, gerência ou profissional (na própria agenda), pelo salão (spec 008, FR-001 e FR-007) | horário livre (FR-013), ou encaixe pelo salão (spec 008) |
   | confirmado | presença confirmada | cliente | pedido aberto (Q3), antes do início |
   | confirmado, presença confirmada | confirmado (no horário novo) | cliente | remarcar (FR-037, FR-038) |
+  | confirmado, presença confirmada | confirmado (no horário novo, com a mesma ou outra profissional) | dona, gerência, profissional do horário (só para a própria agenda) | remarcar pelo salão, antes do início (spec 008, FR-011 e FR-014) |
   | confirmado, presença confirmada | cancelado pela cliente | cliente, ou o sistema na exclusão da conta | antes do início |
   | confirmado, presença confirmada | cancelado pelo salão | dona, gerência, profissional do horário, ou o sistema no encerramento (Q6) | antes do início |
   | confirmado, presença confirmada | concluído | dona, gerência, profissional do horário; o sistema (Q4) | a partir do início |
@@ -1084,8 +1093,8 @@ junto antes do plano.
   ("O Studio Bela Flor cancelou o seu horário de sexta") com o link discreto de WhatsApp e
   o convite para marcar de novo.
 - **A falta não gera aviso para a cliente:** ela só vê em Anteriores.
-- **O salão não remarca no MVP:** se precisar mudar, cancela com motivo e a cliente marca
-  de novo (Q1).
+- **O salão remarca pela spec 008:** troca dia, hora e profissional de cada serviço, e a
+  cliente com conta recebe "Seu horário mudou" (spec 008, US-083).
 - **Sem modo offline:** o app não guarda agendamentos no aparelho além do que está na tela.
 - **Sem aprovação e sem sinal:** o modelo de dados continua pronto para os dois (ADR-0010),
   mas nenhuma situação de espera por aprovação ou por pagamento existe nesta spec.
@@ -1138,9 +1147,8 @@ Pontos em que esta spec segue a decisão mais nova e o documento antigo precisa 
 - Avaliações (EP-08): esta spec entrega só a situação "concluído", que libera avaliar.
 - Push, escolha de canal, horário de silêncio configurável, "Hora de voltar" e novidades
   (EP-07).
-- Encaixar cliente com ficha pelo salão, remarcar pelo salão, passar o horário para outra
-  profissional, arrastar horários, cadastrar cliente sem app e juntar fichas (spec do
-  Negócios, Q1 e Q7).
+- Arrastar horários na agenda. Encaixar com ficha, remarcar pelo salão, passar o horário
+  para outra profissional, cadastrar cliente sem app e juntar fichas passaram para a spec 008.
 - Cancelar só um dos serviços de um agendamento.
 - Lista de espera vista pelo salão.
 - Agendamento recorrente, pacotes e agendamento pela página pública.
