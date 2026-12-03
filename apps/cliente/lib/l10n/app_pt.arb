@@ -1775,6 +1775,30 @@
       }
     }
   },
+  "portfolioPhotoGoneTitle": "Esta foto não está mais disponível",
+  "@portfolioPhotoGoneTitle": {
+    "description": "CLI-23 aberta por link, foto tirada do ar, apagada ou de outra profissional (spec 004, FR-062)."
+  },
+  "portfolioPhotoGoneMessage": "Ela pode ter saído do portfólio de {name}. Veja os outros trabalhos dela.",
+  "@portfolioPhotoGoneMessage": {
+    "description": "CLI-23 aberta por link, foto que não está mais no portfólio (spec 004, FR-062).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Paula"
+      }
+    }
+  },
+  "portfolioPhotoGoneAction": "Ver a página de {name}",
+  "@portfolioPhotoGoneAction": {
+    "description": "CLI-23 aberta por link, foto que não está mais no portfólio: botão que leva à página da profissional.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Paula"
+      }
+    }
+  },
   "portfolioClose": "Fechar",
   "@portfolioClose": {
     "description": "CLI-23 foto, botão sobre a foto."
