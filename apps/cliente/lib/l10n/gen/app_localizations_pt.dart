@@ -2420,6 +2420,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pedido recebido. A cópia chega no e-mail da sua conta em até 15 dias.';
 
   @override
+  String get externalLinkFailed =>
+      'Não deu para abrir agora. Tente de novo em instantes.';
+
+  @override
   String get legalOpenFailed =>
       'Não deu para abrir a página agora. Tente de novo.';
 

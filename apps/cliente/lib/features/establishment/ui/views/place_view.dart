@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/external_link_notice.dart';
+import 'package:horelia_cliente/app/widgets/external_links.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
@@ -408,10 +409,24 @@ class _PlaceContentState extends State<PlaceContent> {
         place: place,
         nowUtc: now,
         onDirections: _directions(context, place),
-        onWhatsapp: () => showExternalLinkNotice(context),
-        onInstagram: () => showExternalLinkNotice(context),
+        onWhatsapp: () =>
+            _openLink(context, place, place.whatsapp, ExternalLinks.whatsapp),
+        onInstagram: () =>
+            _openLink(context, place, place.instagram, ExternalLinks.instagram),
       ),
     };
+  }
+
+  /// Opens [value] of the place outside the app, as [url] makes it. The
+  /// tab only shows the links the place told.
+  void _openLink(
+    BuildContext context,
+    Place place,
+    String? value,
+    Uri Function(String value) url,
+  ) {
+    if (value == null) return;
+    unawaited(openPlaceLink(context, slug: place.slug, url: url(value)));
   }
 
   /// "Como chegar", or null without a street: a professional who only goes
@@ -419,7 +434,16 @@ class _PlaceContentState extends State<PlaceContent> {
   VoidCallback? _directions(BuildContext context, Place place) =>
       place.address.street == null
       ? null
-      : () => showExternalLinkNotice(context);
+      : () => unawaited(
+          openPlaceLink(
+            context,
+            slug: place.slug,
+            url: ExternalLinks.directions(
+              latitude: place.address.latitude,
+              longitude: place.address.longitude,
+            ),
+          ),
+        );
 
   /// With services chosen, their summary and "Continuar" (CLI-20 seleção).
   /// Without, "Agendar" under Avaliações and Sobre; Serviços and Equipe

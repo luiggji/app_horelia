@@ -3676,6 +3676,12 @@ abstract class AppLocalizations {
   /// **'Pedido recebido. A cópia chega no e-mail da sua conta em até 15 dias.'**
   String get dataCopyRequested;
 
+  /// Spec 004 (Links do perfil): o celular não abriu o WhatsApp, o Instagram ou o mapa do salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir agora. Tente de novo em instantes.'**
+  String get externalLinkFailed;
+
   /// Spec 003 (R20): o navegador do app não abriu os Termos ou a Política.
   ///
   /// In pt, this message translates to:

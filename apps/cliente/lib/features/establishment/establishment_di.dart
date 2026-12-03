@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
 import 'package:horelia_cliente/app/features.dart';
+import 'package:horelia_cliente/app/widgets/external_links.dart';
 import 'package:horelia_cliente/demo/demo_places.dart';
 import 'package:horelia_cliente/features/appointments/data/repositories/demo_appointments_repository.dart';
 import 'package:horelia_cliente/features/establishment/data/mappers/public_catalog_mapper.dart';
@@ -50,6 +51,14 @@ void registerEstablishmentFeature(GetIt getIt) {
     booked: () => getIt<DemoAppointmentsRepository>().booked,
   );
   getIt
+    // The WhatsApp, Instagram and way there of a real place open outside
+    // the app; the demonstration places keep the notice.
+    ..registerLazySingleton<ExternalLinks>(
+      () => ExternalLinks(
+        realData: getIt<AppFeatures>().realData,
+        demoSlugs: {for (final place in DemoPlaces.all) place.slug},
+      ),
+    )
     ..registerLazySingleton<PlaceRepository>(
       () => usesRealCatalog(getIt)
           ? CatalogPlaceRepository(
