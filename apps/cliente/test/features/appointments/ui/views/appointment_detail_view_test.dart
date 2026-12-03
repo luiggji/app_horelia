@@ -254,6 +254,36 @@ void main() {
     ) async {
       final router = await open(tester);
 
+      // It stays inside the app: no mark of a link that leaves it.
+      expect(
+        find.bySemanticsLabel(
+          l10n.appointmentDirectionsLabel('Studio Bela Flor'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(l10n.opensOutside(l10n.appointmentDirections)),
+        findsNothing,
+      );
+      final directionsRow = find.ancestor(
+        of: find.text(l10n.appointmentDirections),
+        matching: find.byType(HSettingsRow),
+      );
+      expect(
+        find.descendant(
+          of: directionsRow,
+          matching: find.byIcon(HoreliaIcons.external),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: directionsRow,
+          matching: find.byIcon(HoreliaIcons.open),
+        ),
+        findsOneWidget,
+      );
+
       await tapText(tester, l10n.appointmentDirections);
       expect(routeShown('place studio-bela-flor'), findsOneWidget);
 
