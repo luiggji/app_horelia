@@ -325,6 +325,45 @@ Com o lote por baixo, entraram as duas migrations, os pgTAP 136 e 160 dele e o c
 - Não testado nesta rodada: a intercalação manual de B3, políticas do Storage, chamadas
   pelo PostgREST.
 
+### Complemento: `6e5d14f` (`cancel_time_off` encerra só o restante de uma folga em curso)
+
+Migration nova `20261203120800_cut_started_time_off.sql`, que recria `public.cancel_time_off`
+da spec 004.
+
+| Verificação | Ramo em `6e5d14f` | Com o lote fix/007 por baixo |
+|---|---|---|
+| `db reset` + `test db` | 76 arquivos, 2712 testes, PASS | 78 arquivos, 2788 testes, PASS |
+| `db lint` | sem erro | sem erro |
+| disputa | (não rodada sozinha) | 2 vezes, 119 checagens cada, nenhuma falha, nenhum SKIP |
+
+- **Corpo**: é o da 004 mais o corte. Quem pode cancelar continua decidido por
+  `private.acting_time_off_staff`, que não mudou. A linha é travada (`for update`) antes de
+  decidir. `SECURITY DEFINER`, `search_path=""`, `EXECUTE` só para `authenticated`. O
+  `revoke` de `public` e `service_role` só aperta o que existia.
+- **Papéis**: uma folga em curso da Ana (Lírio), com motivo `MOTIVO-SECRETO`, cancelada por
+  cada pessoa:
+  - colega profissional, dona de outro salão, admin e conta sem vínculo → `forbidden`;
+  - gerente → passou;
+  - a própria profissional (Paula, na folga dela) → passou;
+  - suporte segue o mesmo caminho do admin (`has_role` falso), não testado à parte.
+- **Agenda**: depois do cancelamento pela dona,
+  - a folga termina em `now()`, com `all_day = false`;
+  - o bloco espelho ficou `[início, agora)` e nenhum bloco de folga da Ana ficou ativo dali
+    para a frente;
+  - um bloco novo no trecho liberado entra;
+  - no trecho já vivido continua impossível marcar (`block_in_past`, e o pedaço vivido segue
+    ocupado).
+
+  Chamar de novo não faz nada (a folga já terminou); uma folga já passada não muda.
+- **Auditoria**: uma linha `time_off.cut` só com `{"ends_at": antigo}` e
+  `{"ends_at": novo}`, `actor_capacity = owner`, motivo vazio. Nenhuma linha do `audit_log`
+  contém o motivo da folga, e `staff_time_off` não tem gatilho de auditoria que o copie.
+- **Teste 108**: só as datas mudaram, de 01/12/2026 (que já passou e agora cairia no novo
+  "folga terminada não muda") para 03/12/2030. As asserções são as mesmas; não enfraqueceu.
+- **Nota anterior, sem mudança**: para id de folga de outro salão, `cancel_time_off` responde
+  `forbidden`; para id inexistente, `not_found`. Isso mostra que o id existe, mas não diz de
+  qual salão nem de quem é (vem de `acting_time_off_staff`, spec 004; o id é aleatório).
+
 ### Veredito final
 
-**Pode enviar** (B1 e N2 são decisões do dono, não bloqueiam o banco).
+**Pode enviar** (inclui `6e5d14f`; B1 e N2 são decisões do dono e não bloqueiam o banco).
