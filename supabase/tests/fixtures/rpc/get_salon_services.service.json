@@ -1,0 +1,47 @@
+{
+    "service": {
+        "id": "5eed0009-0000-4000-8000-000000000105",
+        "name": "Manicure em gel",
+        "niche": {
+            "id": "a11b049a-25f2-4fc7-9d2d-b2893c2ac802",
+            "name": "Unhas",
+            "slug": "unhas"
+        },
+        "photo": null,
+        "staff": [
+            {
+                "id": "5eed0009-0000-4000-8000-00000000f103",
+                "active": true,
+                "display_name": "Paula"
+            }
+        ],
+        "addons": [
+        ],
+        "status": "active",
+        "position": 2,
+        "variants": [
+        ],
+        "warnings": [
+        ],
+        "price_mode": "fixed",
+        "taken_down": null,
+        "description": "Dura até três semanas.",
+        "price_cents": 7000,
+        "service_type": {
+            "id": "5af41d8d-dc5c-419d-9487-64f7be89ee98",
+            "name": "Esmaltação em gel"
+        },
+        "options_title": null,
+        "duration_minutes": 60,
+        "preparation_note": null,
+        "price_from_cents": 7000,
+        "buffer_after_minutes": 0,
+        "maintenance_cycle_days": null
+    },
+    "can_edit": true,
+    "establishment": {
+        "id": "5eed0009-0000-4000-8000-0000000000e1",
+        "status": "approved",
+        "timezone": "America/Sao_Paulo"
+    }
+}

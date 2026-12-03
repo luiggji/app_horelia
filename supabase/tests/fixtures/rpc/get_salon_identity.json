@@ -1,0 +1,27 @@
+{
+    "logo": null,
+    "name": "Studio Lírio",
+    "cover": null,
+    "photos": {
+        "limits": {
+            "gallery": 12,
+            "service": 1,
+            "portfolio": 30
+        },
+        "gallery": [
+        ]
+    },
+    "status": "approved",
+    "tagline": "Seu momento, sua cor",
+    "can_edit": true,
+    "initials": "SL",
+    "amenities": [
+    ],
+    "description": null,
+    "accent_color": "#B63B64",
+    "goes_to_client": false,
+    "payment_methods": [
+    ],
+    "instagram_handle": null,
+    "suggested_initials": "SL"
+}

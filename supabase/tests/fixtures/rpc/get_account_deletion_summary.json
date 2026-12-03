@@ -3,6 +3,8 @@
     "live_reviews": 0,
     "push_devices": 2,
     "review_photos": 0,
+    "staff_profiles": [
+    ],
     "drafts_to_close": [
     ],
     "upcoming_appointments": 1,

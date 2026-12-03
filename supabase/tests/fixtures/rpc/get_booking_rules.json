@@ -1,0 +1,47 @@
+{
+    "rules": {
+        "horizon_days": 60,
+        "free_cancel_hours": 24,
+        "slot_step_minutes": 30,
+        "min_advance_minutes": 30,
+        "no_preference_enabled": true,
+        "late_tolerance_minutes": 15,
+        "max_future_bookings_per_client": 3
+    },
+    "limits": {
+        "horizon_days": [
+            1,
+            365
+        ],
+        "free_cancel_hours": [
+            0,
+            168
+        ],
+        "slot_step_minutes": [
+            5,
+            120
+        ],
+        "min_advance_minutes": [
+            0,
+            1440
+        ],
+        "late_tolerance_minutes": [
+            0,
+            120
+        ],
+        "max_future_bookings_per_client": [
+            1,
+            20
+        ]
+    },
+    "can_edit": true,
+    "defaults": {
+        "horizon_days": 60,
+        "free_cancel_hours": 24,
+        "slot_step_minutes": 30,
+        "min_advance_minutes": 30,
+        "no_preference_enabled": true,
+        "late_tolerance_minutes": 15,
+        "max_future_bookings_per_client": 3
+    }
+}
