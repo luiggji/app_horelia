@@ -1,0 +1,70 @@
+import 'package:horelia_cliente/features/appointments/data/mappers/appointment_mapper.dart';
+import 'package:horelia_cliente/features/salon_merge/data/models/merge_request_dto.dart';
+import 'package:horelia_cliente/features/salon_merge/domain/entities/merge_request.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Turns the answers and refusals of the merge functions into entities and
+/// failures (spec 008, contracts/rpc-cliente.md, "Pedido de junção").
+abstract final class MergeRequestMapper {
+  /// The request, with its deadline in the time zone of the salon.
+  static MergeRequest toRequest(MergeRequestDto dto) {
+    final zone = AppointmentMapper.timeZone(dto.timezone);
+    return MergeRequest(
+      id: dto.id,
+      status: status(dto.state),
+      establishmentId: dto.establishmentId,
+      establishmentName: dto.establishmentName,
+      completedCount: dto.completedCount < 0 ? 0 : dto.completedCount,
+      upcomingCount: dto.upcomingCount < 0 ? 0 : dto.upcomingCount,
+      expiresAt: ZonedDateTime.fromUtc(dto.expiresAt, zone),
+    );
+  }
+
+  /// What the database answered to her choice.
+  static MergeAnswer toAnswer(MergeAnswerDto dto) => MergeAnswer(
+    status: status(dto.state),
+    movedAppointments: dto.movedAppointments < 0 ? 0 : dto.movedAppointments,
+  );
+
+  /// A state of the request (`state` in the answer). One the app does not
+  /// know breaks the contract.
+  static MergeRequestStatus status(String value) => switch (value) {
+    'pending' => MergeRequestStatus.pending,
+    'expired' => MergeRequestStatus.expired,
+    'accepted' => MergeRequestStatus.accepted,
+    'declined' => MergeRequestStatus.declined,
+    'cancelled' => MergeRequestStatus.cancelled,
+    _ => throw FormatException('unknown merge request state $value'),
+  };
+
+  /// [failure] as the screen reads it: the refusal `merge_request_answered`
+  /// carries the state another phone gave it ([AnsweredMergeRequest]); a
+  /// detail it cannot read leaves the failure as it is.
+  static AppFailure failure(AppFailure failure) => switch (failure) {
+    ConflictFailure(
+      code: ConflictCodes.mergeRequestAnswered,
+      :final cause,
+      :final stackTrace,
+    ) =>
+      switch (_answeredStatus(cause)) {
+        final status? => ConflictFailure(
+          code: ConflictCodes.mergeRequestAnswered,
+          cause: AnsweredMergeRequest(status),
+          stackTrace: stackTrace,
+        ),
+        null => failure,
+      },
+    _ => failure,
+  };
+
+  static MergeRequestStatus? _answeredStatus(Object? cause) {
+    if (cause is! PostgrestException) return null;
+    final detail = cause.details?.toString().trim() ?? '';
+    try {
+      return status(detail);
+    } on FormatException {
+      return null;
+    }
+  }
+}

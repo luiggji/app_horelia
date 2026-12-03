@@ -1,0 +1,136 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/salon_merge/data/repositories/supabase_merge_request_repository.dart';
+import 'package:horelia_cliente/features/salon_merge/data/services/merge_request_service.dart';
+import 'package:horelia_cliente/features/salon_merge/domain/entities/merge_request.dart';
+import 'package:horelia_core/horelia_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../helpers/fake_agenda.dart';
+
+const String _fixtures = '../../supabase/tests/fixtures/rpc';
+
+Object? _fixture(String name) =>
+    jsonDecode(File('$_fixtures/$name.json').readAsStringSync());
+
+PostgrestException _refusal(String name) {
+  final json = _fixture(name)! as Map<String, Object?>;
+  return PostgrestException(
+    message: json['message']! as String,
+    code: json['code'] as String?,
+    details: json['detail'],
+  );
+}
+
+void main() {
+  late List<AgendaCall> calls;
+  late Map<String, Object? Function(Map<String, Object?>)> answers;
+  late String? account;
+  late SupabaseMergeRequestRepository repository;
+
+  void answer(String function, Object? value) =>
+      answers[function] = (_) => value;
+
+  setUp(() {
+    calls = [];
+    answers = {};
+    account = agendaAccountId;
+    repository = SupabaseMergeRequestRepository(
+      MergeRequestService((function, params) async {
+        calls.add((function: function, params: params));
+        final value = answers[function]!(params);
+        if (value is Exception) throw value;
+        return value;
+      }, accountId: () => account),
+    );
+  });
+
+  test('reads the request by its id', () async {
+    answer('get_merge_request', _fixture('get_merge_request'));
+
+    final result = await repository.get('r1');
+
+    expect(result.valueOrNull?.establishmentName, 'Studio Bela Flor');
+    expect(calls.single.function, 'get_merge_request');
+    expect(calls.single.params, {'p_request_id': 'r1'});
+  });
+
+  test('sends her answer, yes or no', () async {
+    answer('answer_merge_request', _fixture('answer_merge_request'));
+
+    final accepted = await repository.answer('r1', accept: true);
+    await repository.answer('r1', accept: false);
+
+    expect(accepted.valueOrNull?.status, MergeRequestStatus.accepted);
+    expect(accepted.valueOrNull?.movedAppointments, 7);
+    expect(
+      [for (final call in calls) call.params],
+      [
+        {'p_request_id': 'r1', 'p_accept': true},
+        {'p_request_id': 'r1', 'p_accept': false},
+      ],
+    );
+  });
+
+  test('a guest calls nothing and is asked to sign in', () async {
+    account = null;
+
+    expect(
+      (await repository.get('r1')).failureOrNull,
+      isA<UnauthenticatedFailure>(),
+    );
+    expect(
+      (await repository.answer('r1', accept: true)).failureOrNull,
+      isA<UnauthenticatedFailure>(),
+    );
+    expect(calls, isEmpty);
+  });
+
+  test('not hers or missing is not found', () async {
+    answer(
+      'get_merge_request',
+      const PostgrestException(message: 'not_found', code: 'P0002'),
+    );
+
+    expect((await repository.get('r1')).failureOrNull, isA<NotFoundFailure>());
+  });
+
+  test('the refusals of the answer, from the sample answers', () async {
+    answer(
+      'answer_merge_request',
+      _refusal('answer_merge_request.refusal.merge_request_answered'),
+    );
+    final answered =
+        (await repository.answer('r1', accept: true)).failureOrNull!
+            as ConflictFailure;
+    expect(answered.code, ConflictCodes.mergeRequestAnswered);
+    expect(
+      (answered.cause! as AnsweredMergeRequest).status,
+      MergeRequestStatus.declined,
+    );
+
+    answer(
+      'answer_merge_request',
+      _refusal('answer_merge_request.refusal.merge_request_expired'),
+    );
+    expect(
+      (await repository.answer('r1', accept: true)).failureOrNull,
+      isA<ConflictFailure>().having(
+        (failure) => failure.code,
+        'code',
+        ConflictCodes.mergeRequestExpired,
+      ),
+    );
+  });
+
+  test('an answer out of the contract is an unexpected failure', () async {
+    answer('get_merge_request', {'id': 'r1'});
+
+    expect(
+      (await repository.get('r1')).failureOrNull,
+      isA<UnexpectedFailure>(),
+    );
+  });
+}

@@ -23,6 +23,7 @@ import 'package:horelia_cliente/features/permissions/permissions_di.dart';
 import 'package:horelia_cliente/features/profile/profile_di.dart';
 import 'package:horelia_cliente/features/push/push_di.dart';
 import 'package:horelia_cliente/features/reviews/reviews_di.dart';
+import 'package:horelia_cliente/features/salon_merge/salon_merge_di.dart';
 import 'package:horelia_cliente/features/splash/splash_di.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -118,4 +119,6 @@ void configureDependencies({
   registerSplashFeature(locator);
   // Spec 006: the notifications of the phone.
   registerPushFeature(locator);
+  // Spec 008: the request of a salon to join her history (CLI-47).
+  registerSalonMergeFeature(locator);
 }
