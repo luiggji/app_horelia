@@ -1645,5 +1645,6 @@
   "serviceNotFoundTitle": "Este serviço não existe mais",
   "serviceNotFoundMessage": "Ele pode ter sido excluído, ou o endereço está errado.",
   "serviceBackToList": "Ver os serviços",
-  "serviceLoading": "Carregando o serviço"
+  "serviceLoading": "Carregando o serviço",
+  "markStaffServiceRemoved": "Não faz mais este serviço"
 }

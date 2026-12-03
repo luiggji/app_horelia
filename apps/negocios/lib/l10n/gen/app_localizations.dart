@@ -3512,6 +3512,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Carregando o serviço'**
   String get serviceLoading;
+
+  /// No description provided for @markStaffServiceRemoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não faz mais este serviço'**
+  String get markStaffServiceRemoved;
 }
 
 class _AppLocalizationsDelegate

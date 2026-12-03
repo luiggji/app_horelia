@@ -192,6 +192,7 @@ abstract final class SalonAgendaMapper {
     'outside_schedule': AppointmentFlag.outsideSchedule,
     'staff_inactive': AppointmentFlag.staffInactive,
     'service_unavailable': AppointmentFlag.serviceUnavailable,
+    'staff_service_removed': AppointmentFlag.staffServiceRemoved,
     'auto_closed': AppointmentFlag.autoClosed,
     'unclosed': AppointmentFlag.unclosed,
     'account_deleted': AppointmentFlag.accountDeleted,
