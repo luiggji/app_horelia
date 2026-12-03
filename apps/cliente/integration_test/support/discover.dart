@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:patrol/patrol.dart';
 
@@ -50,9 +51,10 @@ final Finder distanceOnCard = find.textContaining(
 /// (Q10a). Then the offer of notifications skipped, when it shows, up to
 /// Início (as `skipPermissions`).
 ///
-/// The first two runs on the emulator (02 and 03/12/2026) never saw the
-/// dialog after "Ativar localização"; `catalog/location_request_probe_test`
-/// tells whether the app asked and whether Android showed it.
+/// Why not the dialog: on the emulator of e2e.yml (03/12/2026) the app asks
+/// and Android opens it (GrantPermissionsActivity of
+/// `com.google.android.permissioncontroller` on top), but Patrol never finds
+/// its buttons: it looks for the ids of `com.android.permissioncontroller`.
 Future<void> answerLocation(
   PatrolIntegrationTester $, {
   required bool allow,
@@ -153,6 +155,26 @@ Future<void> showResult(
       await $.pump(const Duration(milliseconds: 500));
     }
   }
+}
+
+/// The profile of a place opened, with [text] (its name or phrase) on the
+/// cover. The cover's texts are under an IgnorePointer (the photos take the
+/// swipes), so they are never "hit-testable": the tabs of the profile say it
+/// opened, and [text] only has to be there.
+Future<void> expectPlaceProfile(PatrolIntegrationTester $, String text) async {
+  await $(l10n.placeTabServices).waitUntilVisible();
+  await $(text).waitUntilExists();
+}
+
+/// Taps the option [label] of the filters, scrolled into view inside the
+/// sheet (not the results under it).
+Future<void> tapFilter(PatrolIntegrationTester $, String label) async {
+  final sheet = find.descendant(
+    of: find.byType(FiltersView),
+    matching: find.byType(Scrollable),
+  );
+  if (isShown(sheet)) await $(label).scrollTo(view: sheet.first);
+  await $(label).tap();
 }
 
 /// The chip of a quick filter of Descobrir, such as "Mais perto".

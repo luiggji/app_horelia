@@ -46,7 +46,7 @@ void main() {
       find.widgetWithText(HChip, l10n.distanceInKm('1')),
     );
     expect(oneKm.onPressed, isNull);
-    await $(l10n.filterHomeService).tap();
+    await tapFilter($, l10n.filterHomeService);
     await $(find.textContaining(RegExp(r'^Ver \d+ luga'))).tap();
     await showResult($, sheetDalia);
     expect($(resultCard(sheetIris)), findsNothing);
@@ -54,15 +54,14 @@ void main() {
 
     // The search without accents, and a place of the sheet.
     await $(find.bySemanticsLabel(l10n.filtersActive(1))).tap();
-    await $(l10n.filterHomeService).waitUntilVisible();
-    await $(l10n.filterHomeService).tap();
+    await tapFilter($, l10n.filterHomeService);
     await $(find.textContaining(RegExp(r'^Ver \d+ luga'))).tap();
     await searchFor($, 'atelie iris');
     await showResult($, sheetIris);
     expect($(launchCity), findsWidgets);
     expect($(distanceOnCard), findsNothing);
     await $(resultCard(sheetIris)).tap();
-    await $(sheetIrisPhrase).waitUntilVisible();
+    await expectPlaceProfile($, sheetIrisPhrase);
     await tapBack($);
     await showResult($, sheetIris);
   });
