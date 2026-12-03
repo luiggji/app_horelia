@@ -12,4 +12,5 @@ export 'src/validation/brazilian_mobile_phone.dart';
 export 'src/validation/cnpj.dart';
 export 'src/validation/cpf.dart';
 export 'src/validation/email_address.dart';
+export 'src/validation/foreign_phone.dart';
 export 'src/validation/person_name.dart';
