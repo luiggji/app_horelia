@@ -1252,5 +1252,133 @@
   "refusalStaffServiceMismatch": "Uma das profissionais não é deste salão.",
   "agendaConflictRefusal": "Há horários marcados nesse período. Remarque ou cancele antes.",
   "agendaConflictChanged": "Um horário acabou de ser marcado.",
-  "agendaConflictChangedHint": "Confira a lista de novo."
+  "agendaConflictChangedHint": "Confira a lista de novo.",
+  "previewLoading": "Conferindo o que muda",
+  "previewFailureTitle": "Não deu para conferir o que muda",
+  "previewFailureMessage": "Sem isso, nada é mudado. Tente de novo.",
+  "previewRetry": "Tentar de novo",
+  "previewBack": "Voltar",
+  "previewClose": "Fechar",
+  "previewCloseSemantic": "Fechar sem mudar nada",
+  "previewUnderstood": "Entendi",
+  "previewSeeAgenda": "Ver na agenda",
+  "previewSeeToDecide": "Ver em Para decidir",
+  "previewKeptAppointments": "{count, plural, =1{horário já marcado continua valendo} other{horários já marcados continuam valendo}}",
+  "@previewKeptAppointments": {
+    "description": "Ao lado do número grande na folha \"O que muda\" (NGW-16).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicePriceChangePreview": "{count, plural, =1{1 horário já marcado continua com o preço de quando foi marcado} other{{count} horários já marcados continuam com o preço de quando foram marcados}}",
+  "@servicePriceChangePreview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "previewBlockingAppointments": "{count, plural, =1{horário marcado atrapalha esta mudança} other{horários marcados atrapalham esta mudança}}",
+  "@previewBlockingAppointments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "previewReleased": "{count, plural, =1{1 folga ou bloqueio deixa de valer e não volta} other{{count} folgas e bloqueios deixam de valer e não voltam}}",
+  "@previewReleased": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "previewTrimmed": "A jornada de {names} muda para caber no horário do salão",
+  "@previewTrimmed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "staffNobodyElse": "Ninguém mais faz {service}: a cliente deixa de ver este serviço",
+  "@staffNobodyElse": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "previewKeptNote": "Eles ficam marcados na agenda e você decide em cada um: manter ou cancelar com aviso à cliente.",
+  "previewMore": "e mais {count}",
+  "@previewMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "previewDay": "{weekday}, {day}/{month}",
+  "@previewDay": {
+    "description": "\"Ter, 09/12\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "previewServiceWith": "{services} · com {staff}",
+  "@previewServiceWith": {
+    "placeholders": {
+      "services": {
+        "type": "String"
+      },
+      "staff": {
+        "type": "String"
+      }
+    }
+  },
+  "previewAppointmentSemantic": "{day}, {time}, {client}, {services}, com {staff}",
+  "@previewAppointmentSemantic": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "services": {
+        "type": "String"
+      },
+      "staff": {
+        "type": "String"
+      }
+    }
+  },
+  "previewScheduleBefore": "Antes",
+  "previewScheduleAfter": "Depois",
+  "previewDoneIntro": "Decida agora ou depois, em Para decidir. Ao cancelar, a cliente recebe o aviso do salão e o horário fica livre.",
+  "previewCancelWithNotice": "Cancelar com aviso",
+  "previewCancelled": "Cancelado · cliente avisada",
+  "previewCancelSemantic": "Cancelar com aviso o horário de {client}",
+  "@previewCancelSemantic": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "previewNothingReached": "Nenhum horário marcado foi atingido."
 }

@@ -2630,6 +2630,180 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Confira a lista de novo.'**
   String get agendaConflictChangedHint;
+
+  /// No description provided for @previewLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferindo o que muda'**
+  String get previewLoading;
+
+  /// No description provided for @previewFailureTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para conferir o que muda'**
+  String get previewFailureTitle;
+
+  /// No description provided for @previewFailureMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem isso, nada é mudado. Tente de novo.'**
+  String get previewFailureMessage;
+
+  /// No description provided for @previewRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get previewRetry;
+
+  /// No description provided for @previewBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get previewBack;
+
+  /// No description provided for @previewClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get previewClose;
+
+  /// No description provided for @previewCloseSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar sem mudar nada'**
+  String get previewCloseSemantic;
+
+  /// No description provided for @previewUnderstood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get previewUnderstood;
+
+  /// No description provided for @previewSeeAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver na agenda'**
+  String get previewSeeAgenda;
+
+  /// No description provided for @previewSeeToDecide.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver em Para decidir'**
+  String get previewSeeToDecide;
+
+  /// Ao lado do número grande na folha "O que muda" (NGW-16).
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{horário já marcado continua valendo} other{horários já marcados continuam valendo}}'**
+  String previewKeptAppointments(int count);
+
+  /// No description provided for @servicePriceChangePreview.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 horário já marcado continua com o preço de quando foi marcado} other{{count} horários já marcados continuam com o preço de quando foram marcados}}'**
+  String servicePriceChangePreview(int count);
+
+  /// No description provided for @previewBlockingAppointments.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{horário marcado atrapalha esta mudança} other{horários marcados atrapalham esta mudança}}'**
+  String previewBlockingAppointments(int count);
+
+  /// No description provided for @previewReleased.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 folga ou bloqueio deixa de valer e não volta} other{{count} folgas e bloqueios deixam de valer e não voltam}}'**
+  String previewReleased(int count);
+
+  /// No description provided for @previewTrimmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'A jornada de {names} muda para caber no horário do salão'**
+  String previewTrimmed(String names);
+
+  /// No description provided for @staffNobodyElse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém mais faz {service}: a cliente deixa de ver este serviço'**
+  String staffNobodyElse(String service);
+
+  /// No description provided for @previewKeptNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eles ficam marcados na agenda e você decide em cada um: manter ou cancelar com aviso à cliente.'**
+  String get previewKeptNote;
+
+  /// No description provided for @previewMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'e mais {count}'**
+  String previewMore(int count);
+
+  /// "Ter, 09/12".
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}, {day}/{month}'**
+  String previewDay(String weekday, String day, String month);
+
+  /// No description provided for @previewServiceWith.
+  ///
+  /// In pt, this message translates to:
+  /// **'{services} · com {staff}'**
+  String previewServiceWith(String services, String staff);
+
+  /// No description provided for @previewAppointmentSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, {time}, {client}, {services}, com {staff}'**
+  String previewAppointmentSemantic(
+    String day,
+    String time,
+    String client,
+    String services,
+    String staff,
+  );
+
+  /// No description provided for @previewScheduleBefore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes'**
+  String get previewScheduleBefore;
+
+  /// No description provided for @previewScheduleAfter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Depois'**
+  String get previewScheduleAfter;
+
+  /// No description provided for @previewDoneIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Decida agora ou depois, em Para decidir. Ao cancelar, a cliente recebe o aviso do salão e o horário fica livre.'**
+  String get previewDoneIntro;
+
+  /// No description provided for @previewCancelWithNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar com aviso'**
+  String get previewCancelWithNotice;
+
+  /// No description provided for @previewCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado · cliente avisada'**
+  String get previewCancelled;
+
+  /// No description provided for @previewCancelSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar com aviso o horário de {client}'**
+  String previewCancelSemantic(String client);
+
+  /// No description provided for @previewNothingReached.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum horário marcado foi atingido.'**
+  String get previewNothingReached;
 }
 
 class _AppLocalizationsDelegate
