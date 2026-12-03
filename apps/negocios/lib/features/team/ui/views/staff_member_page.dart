@@ -8,6 +8,7 @@ import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/widgets/salon_shell.dart';
 import 'package:horelia_negocios/app/widgets/unsaved_changes_guard.dart';
 import 'package:horelia_negocios/features/salon_changes/ui/widgets/change_preview_sheet.dart';
+import 'package:horelia_negocios/features/schedule/domain/entities/week_hours.dart';
 import 'package:horelia_negocios/features/services/domain/entities/salon_service.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
 import 'package:horelia_negocios/features/team/domain/use_cases/deactivate_staff_member.dart';
@@ -90,7 +91,7 @@ class _StaffMemberScreenState extends State<_StaffMemberScreen> {
       TeamRoute(establishmentId: widget.establishmentId).go(context);
 
   EstablishmentTimeZone get _zone =>
-      _viewModel.form?.week?.zone ?? EstablishmentTimeZone.saoPaulo;
+      _viewModel.form?.zone ?? EstablishmentTimeZone.saoPaulo;
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
@@ -579,8 +580,7 @@ class _StaffBody extends StatelessWidget {
 
 /// "12/01/2026", a day of the salon's calendar (its zone when known).
 String formatSalonDay(DateTime instant, StaffForm form) {
-  final zone = form.week?.zone ?? EstablishmentTimeZone.saoPaulo;
-  final local = ZonedDateTime.fromUtc(instant, zone);
+  final local = ZonedDateTime.fromUtc(instant, form.zone);
   String two(int value) => value.toString().padLeft(2, '0');
   return '${two(local.day)}/${two(local.month)}/${local.year}';
 }
@@ -735,8 +735,8 @@ class _SetByOwner extends StatelessWidget {
         if (form.serviceIds.contains(service.id)) service.name,
     ];
     final days = [
-      for (var weekday = 0; weekday < 7; weekday++)
-        if (form.weekInitial.any((line) => line.weekday == weekday))
+      for (final weekday in Weekdays.boardOrder)
+        if (form.weekInitial?.isOpen(weekday) ?? false)
           weekdayLabel(l10n, weekday),
     ];
     Widget row(String label, String value) => Semantics(

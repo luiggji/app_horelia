@@ -3,9 +3,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// The bucket of the catalog's pictures (spec 004).
 const String catalogMediaBucket = 'catalog-media';
 
-/// Wraps the team functions (contracts/rpc.md), the work schedule of one
-/// professional and the removal of files from `catalog-media`. Answers come
-/// raw. No rule here.
+/// Wraps the team functions (contracts/rpc.md) and the removal of files
+/// from `catalog-media`. Answers come raw. No rule here.
 abstract interface class SalonTeamService {
   Future<Object?> getSalonTeam(String establishmentId, {String? staffMemberId});
 
@@ -39,16 +38,6 @@ abstract interface class SalonTeamService {
   Future<Object?> eraseStaffMemberData(String staffMemberId);
 
   Future<void> removeFiles(List<String> paths);
-
-  Future<Object?> getSalonSchedule(
-    String establishmentId, {
-    String? staffMemberId,
-  });
-
-  Future<void> setWorkSchedule(
-    String staffMemberId,
-    List<Map<String, Object>> week,
-  );
 }
 
 /// [SalonTeamService] on Supabase.
@@ -136,25 +125,4 @@ class SupabaseSalonTeamService implements SalonTeamService {
   @override
   Future<void> removeFiles(List<String> paths) =>
       _client.storage.from(catalogMediaBucket).remove(paths);
-
-  @override
-  Future<Object?> getSalonSchedule(
-    String establishmentId, {
-    String? staffMemberId,
-  }) => _client.rpc<Object?>(
-    'get_salon_schedule',
-    params: {
-      'p_establishment_id': establishmentId,
-      'p_staff_member_id': ?staffMemberId,
-    },
-  );
-
-  @override
-  Future<void> setWorkSchedule(
-    String staffMemberId,
-    List<Map<String, Object>> week,
-  ) => _client.rpc<void>(
-    'set_work_schedule',
-    params: {'p_staff_member_id': staffMemberId, 'p_week': week},
-  );
 }

@@ -98,11 +98,25 @@ void main() {
     expect(find.text(l10n.staffSameAsSalon), findsOneWidget);
     expect(find.text(l10n.staffSalonHoursTitle), findsOneWidget);
     expect(find.text(l10n.staffSalonClosed), findsWidgets);
-    // Sunday off: turning it on starts at 09:00 to 18:00.
+    // Sunday off: turning it on starts at 09:00 to 18:00, but the salon
+    // does not open then; saving says so and sends nothing.
+    expect(find.text('18:00'), findsOneWidget);
     await tester.tap(find.text(l10n.staffDayOffOf('Domingo')));
     await tester.settle();
     expect(find.text(l10n.staffUnsaved), findsOneWidget);
-    expect(find.text('18:00'), findsOneWidget);
+    expect(find.text('18:00'), findsNWidgets(2));
+    await tester.tap(find.text(l10n.staffSave));
+    await tester.settle();
+    expect(find.text(l10n.scheduleMustFitClosed('Domingo')), findsOneWidget);
+    expect(find.text(l10n.staffSavedToast), findsNothing);
+    // Sunday off again and Saturday off: it fits and saves.
+    await tester.tap(find.text('Domingo').first);
+    await tester.settle();
+    expect(find.text(l10n.staffUnsaved), findsNothing);
+    await tester.ensureVisible(find.text('Sábado').first);
+    await tester.settle();
+    await tester.tap(find.text('Sábado').first);
+    await tester.settle();
     await tester.tap(find.text(l10n.staffSave));
     await tester.settle();
     expect(find.text(l10n.staffSavedToast), findsOneWidget);

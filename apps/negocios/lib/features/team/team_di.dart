@@ -26,9 +26,11 @@ void reportToSentry(String code, AppFailure failure) => unawaited(
   ),
 );
 
-/// Registers the team of the salon (NGW-09, NGW-10). [supabase] is null for
-/// the demonstration, which answers as the same functions. [currentName]
-/// reads the name of the account signed in, for "Eu também atendo".
+/// Registers the team of the salon (NGW-09, NGW-10); the work schedule is
+/// of the feature `schedule` (`SalonScheduleRepository`). [supabase] is
+/// null for the demonstration, which answers as the same functions.
+/// [currentName] reads the name of the account signed in, for "Eu também
+/// atendo".
 void registerTeamFeature(
   GetIt getIt, {
   SupabaseClient? supabase,
@@ -42,9 +44,6 @@ void registerTeamFeature(
     )
     ..registerLazySingleton<SalonTeamRepository>(
       () => SupabaseSalonTeamRepository(getIt()),
-    )
-    ..registerLazySingleton<StaffScheduleSource>(
-      () => SupabaseStaffScheduleSource(getIt()),
     )
     ..registerFactory<DeactivateStaffMember>(
       () => DeactivateStaffMember(getIt(), getIt(), getIt()),

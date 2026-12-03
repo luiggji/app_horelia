@@ -57,18 +57,6 @@ class DemoSalonTeamService implements SalonTeamService {
 
   static const int _maxActive = 3;
 
-  // Monday to Friday 09:00–19:00, Wednesday in two ranges, Saturday until 14h.
-  static const List<Map<String, Object>> _businessHours = [
-    {'weekday': 2, 'starts_at': '09:00', 'ends_at': '19:00'},
-    {'weekday': 3, 'starts_at': '09:00', 'ends_at': '12:00'},
-    {'weekday': 3, 'starts_at': '13:00', 'ends_at': '20:00'},
-    {'weekday': 4, 'starts_at': '09:00', 'ends_at': '19:00'},
-    {'weekday': 5, 'starts_at': '09:00', 'ends_at': '19:00'},
-    {'weekday': 6, 'starts_at': '08:00', 'ends_at': '14:00'},
-  ];
-
-  final Map<String, List<Map<String, Object>>> _schedules = {};
-
   static Never _refuse(
     String code, {
     String? detail,
@@ -262,38 +250,6 @@ class DemoSalonTeamService implements SalonTeamService {
 
   @override
   Future<void> removeFiles(List<String> paths) async {}
-
-  @override
-  Future<Object?> getSalonSchedule(
-    String establishmentId, {
-    String? staffMemberId,
-  }) async {
-    final owner = _owner(establishmentId);
-    return {
-      'timezone': 'America/Sao_Paulo',
-      'can_edit': owner,
-      'business_hours': _businessHours,
-      'work_schedules': [
-        for (final s in _team)
-          if (staffMemberId == null || s.id == staffMemberId)
-            {
-              'staff_member_id': s.id,
-              'display_name': s.name,
-              'active': s.active,
-              'ranges': _schedules[s.id] ?? _businessHours,
-            },
-      ],
-    };
-  }
-
-  @override
-  Future<void> setWorkSchedule(
-    String staffMemberId,
-    List<Map<String, Object>> week,
-  ) async {
-    _find(staffMemberId);
-    _schedules[staffMemberId] = [...week];
-  }
 }
 
 class _DemoStaff {

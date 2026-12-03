@@ -1,13 +1,10 @@
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
-import 'package:horelia_negocios/features/salon_changes/data/mappers/change_preview_mapper.dart';
-import 'package:horelia_negocios/features/salon_changes/domain/entities/hour_range.dart';
 import 'package:horelia_negocios/features/team/data/mappers/salon_team_mapper.dart';
 import 'package:horelia_negocios/features/team/data/models/salon_team_dto.dart';
 import 'package:horelia_negocios/features/team/data/services/salon_team_service.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
-import 'package:horelia_negocios/features/team/domain/entities/staff_week.dart';
 import 'package:horelia_negocios/features/team/domain/repositories/salon_team_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -139,35 +136,4 @@ class SupabaseSalonTeamRepository implements SalonTeamRepository {
   @override
   Future<Result<void>> removeFiles(List<String> paths) =>
       _guard(() => _service.removeFiles(paths));
-}
-
-/// [StaffScheduleSource] over the same [SalonTeamService], until the
-/// repository of the hours (feature `schedule`, T065) takes its place.
-class SupabaseStaffScheduleSource implements StaffScheduleSource {
-  SupabaseStaffScheduleSource(this._service);
-
-  final SalonTeamService _service;
-
-  @override
-  Future<Result<StaffWeek>> load(
-    String establishmentId,
-    String staffMemberId,
-  ) => _guard(
-    () async => SalonTeamMapper.week(
-      await _service.getSalonSchedule(
-        establishmentId,
-        staffMemberId: staffMemberId,
-      ),
-      staffMemberId,
-    ),
-  );
-
-  @override
-  Future<Result<void>> save(String staffMemberId, List<HourRange> week) =>
-      _guard(
-        () => _service.setWorkSchedule(
-          staffMemberId,
-          ChangePreviewMapper.week(week),
-        ),
-      );
 }

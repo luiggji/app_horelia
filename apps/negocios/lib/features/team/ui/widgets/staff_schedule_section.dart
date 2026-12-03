@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
-import 'package:horelia_negocios/features/salon_changes/domain/entities/hour_range.dart';
-import 'package:horelia_negocios/features/team/domain/entities/staff_week.dart';
+import 'package:horelia_negocios/features/schedule/domain/entities/week_hours.dart';
 import 'package:horelia_negocios/features/team/ui/team_texts.dart';
 import 'package:horelia_negocios/features/team/ui/view_models/staff_member_state.dart';
 import 'package:horelia_negocios/features/team/ui/view_models/staff_member_view_model.dart';
@@ -12,12 +11,28 @@ import 'package:horelia_negocios/features/team/ui/widgets/staff_profile_section.
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
-/// The week in the order of the screens: Sunday (0) to Saturday (6).
-const List<int> staffWeekdays = [0, 1, 2, 3, 4, 5, 6];
-
 /// "09:00 às 19:00".
-String rangeLabel(AppLocalizations l10n, HourRange line) =>
-    l10n.staffRange(line.range.start.value, line.range.end.value);
+String rangeLabel(AppLocalizations l10n, String start, String end) =>
+    l10n.staffRange(start, end);
+
+/// The line under the schedule for a refusal [code]: out of the salon's
+/// hours names the day and when the salon closes then (spec 004, FR-024).
+String scheduleErrorLine(
+  AppLocalizations l10n,
+  String code,
+  StaffForm form,
+  int? outsideDay,
+) {
+  if (code != ConflictCodes.workScheduleOutsideBusinessHours ||
+      outsideDay == null) {
+    return teamRefusalLine(l10n, ConflictFailure(code: code));
+  }
+  final day = weekdayLabel(l10n, outsideDay);
+  final closes = form.salonHours.closesAt(outsideDay);
+  return closes == null
+      ? l10n.scheduleMustFitClosed(day)
+      : l10n.scheduleMustFit(day, closes.value);
+}
 
 /// "Jornada da semana" of NGW-10 (FR-026): the days she works, with one or
 /// more ranges each, "Igual ao horário do salão", and the salon's zone
@@ -40,10 +55,10 @@ class StaffScheduleSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
     final viewModel = context.read<StaffMemberViewModel>();
-    final week = form.week;
+    final week = form.weekDraft;
     final editable = form.canEdit && !busy && week != null;
     final code = errors[StaffField.schedule];
-    if (week == null) {
+    if (form.schedule == null || week == null) {
       return StaffSection(
         title: l10n.staffScheduleSection,
         children: [
@@ -63,7 +78,7 @@ class StaffScheduleSection extends StatelessWidget {
     }
     return StaffSection(
       title: l10n.staffScheduleSection,
-      subtitle: l10n.staffScheduleTimeZone(zoneLabel(l10n, week.zone)),
+      subtitle: l10n.staffScheduleTimeZone(zoneLabel(l10n, form.zone)),
       trailing: form.canEdit
           ? HButton.outline(
               label: l10n.staffSameAsSalon,
@@ -73,13 +88,13 @@ class StaffScheduleSection extends StatelessWidget {
           : null,
       errorText: code == null
           ? null
-          : teamRefusalLine(l10n, ConflictFailure(code: code)),
+          : scheduleErrorLine(l10n, code, form, viewModel.outsideDay),
       children: [
-        for (final weekday in staffWeekdays) ...[
-          if (weekday > 0) Divider(height: 1, color: colors.line),
+        for (final (index, weekday) in Weekdays.boardOrder.indexed) ...[
+          if (index > 0) Divider(height: 1, color: colors.line),
           _DayRow(
             weekday: weekday,
-            ranges: StaffWeek.of(form.weekDraft, weekday),
+            ranges: [if (week.day(weekday).open) ...week.day(weekday).ranges],
             enabled: editable,
           ),
         ],
@@ -96,7 +111,7 @@ class _DayRow extends StatelessWidget {
   });
 
   final int weekday;
-  final List<HourRange> ranges;
+  final List<RangeDraft> ranges;
   final bool enabled;
 
   Future<void> _pick(
@@ -105,7 +120,9 @@ class _DayRow extends StatelessWidget {
     required bool start,
   }) async {
     final viewModel = context.read<StaffMemberViewModel>();
-    final current = start ? ranges[index].range.start : ranges[index].range.end;
+    final typed = start ? ranges[index].start : ranges[index].end;
+    final current =
+        WallClockTime.parse(typed).valueOrNull ?? const WallClockTime(9, 0);
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
@@ -146,11 +163,11 @@ class _DayRow extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Semantics(
-                label: l10n.staffStartOf(day, line.range.start.value),
+                label: l10n.staffStartOf(day, line.start),
                 button: true,
                 excludeSemantics: true,
                 child: HButton.outline(
-                  label: line.range.start.value,
+                  label: line.start,
                   size: HButtonSize.compact,
                   onPressed: enabled
                       ? () => unawaited(_pick(context, index, start: true))
@@ -164,11 +181,11 @@ class _DayRow extends StatelessWidget {
                 ),
               ),
               Semantics(
-                label: l10n.staffEndOf(day, line.range.end.value),
+                label: l10n.staffEndOf(day, line.end),
                 button: true,
                 excludeSemantics: true,
                 child: HButton.outline(
-                  label: line.range.end.value,
+                  label: line.end,
                   size: HButtonSize.compact,
                   onPressed: enabled
                       ? () => unawaited(_pick(context, index, start: false))
@@ -178,7 +195,10 @@ class _DayRow extends StatelessWidget {
               if (enabled && ranges.length > 1)
                 HIconButton(
                   icon: HoreliaIcons.close,
-                  label: l10n.staffRemoveRange(day, rangeLabel(l10n, line)),
+                  label: l10n.staffRemoveRange(
+                    day,
+                    rangeLabel(l10n, line.start, line.end),
+                  ),
                   onPressed: () => viewModel.removeRange(weekday, index),
                 ),
               if (enabled && index == ranges.length - 1)
@@ -209,7 +229,7 @@ class SalonHoursCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
-    final hours = form.week?.businessHours ?? const <HourRange>[];
+    final hours = form.salonHours;
     return HCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -226,7 +246,7 @@ class SalonHoursCard extends StatelessWidget {
             l10n.staffSalonHoursHint,
             style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
           ),
-          for (final weekday in staffWeekdays)
+          for (final weekday in Weekdays.boardOrder)
             MergeSemantics(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,10 +260,15 @@ class SalonHoursCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    switch (StaffWeek.of(hours, weekday)) {
+                    switch (hours.of(weekday)) {
                       final day when day.isEmpty => l10n.staffSalonClosed,
                       final day =>
-                        day.map((line) => rangeLabel(l10n, line)).join('\n'),
+                        day
+                            .map(
+                              (r) =>
+                                  rangeLabel(l10n, r.start.value, r.end.value),
+                            )
+                            .join('\n'),
                     },
                     textAlign: TextAlign.end,
                     style: HoreliaTextStyles.caption.copyWith(

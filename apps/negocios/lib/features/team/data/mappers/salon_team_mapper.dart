@@ -1,12 +1,7 @@
-import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/agenda/data/mappers/json_reader.dart';
-import 'package:horelia_negocios/features/salon_changes/data/mappers/change_preview_mapper.dart';
-import 'package:horelia_negocios/features/salon_changes/data/models/change_preview_dto.dart';
-import 'package:horelia_negocios/features/salon_changes/domain/entities/hour_range.dart';
 import 'package:horelia_negocios/features/team/data/models/salon_team_dto.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
-import 'package:horelia_negocios/features/team/domain/entities/staff_week.dart';
 
 /// Between the team functions and the entities. Rows that cannot be read
 /// are left out; the team keeps the order of `position`.
@@ -96,29 +91,4 @@ abstract final class SalonTeamMapper {
 
   /// The files `erase_staff_member_data` returns.
   static List<String> paths(Object? json) => JsonReader.strings(json);
-
-  static List<HourRange> _ranges(Object? json) => [
-    for (final item in JsonReader.list(json))
-      ?ChangePreviewMapper.hourRange(HourRangeDto.fromJson(item)),
-  ];
-
-  /// The salon's hours and the work schedule of [staffMemberId] in the
-  /// answer of `get_salon_schedule`.
-  static StaffWeek week(Object? json, String staffMemberId) {
-    final map = JsonReader.map(json);
-    final timezone = JsonReader.string(map['timezone']);
-    final schedule = JsonReader.list(map['work_schedules'])
-        .map(JsonReader.map)
-        .where((item) => item['staff_member_id'] == staffMemberId)
-        .firstOrNull;
-    return StaffWeek(
-      zone: timezone == null
-          ? EstablishmentTimeZone.saoPaulo
-          : EstablishmentTimeZone.parse(timezone).valueOrNull ??
-                EstablishmentTimeZone.saoPaulo,
-      canEdit: JsonReader.boolean(map['can_edit']),
-      businessHours: _ranges(map['business_hours']),
-      workSchedule: _ranges(schedule?['ranges']),
-    );
-  }
 }

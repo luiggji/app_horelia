@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/salon_changes/domain/entities/hour_range.dart';
 import 'package:horelia_negocios/features/salon_changes/domain/entities/schedule_change.dart';
+import 'package:horelia_negocios/features/schedule/domain/entities/week_hours.dart';
+import 'package:horelia_negocios/features/schedule/domain/repositories/salon_schedule_repository.dart';
 import 'package:horelia_negocios/features/services/domain/repositories/salon_services_repository.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
@@ -19,7 +21,7 @@ class _MockTeam extends Mock implements SalonTeamRepository;
 
 class _MockServices extends Mock implements SalonServicesRepository;
 
-class _MockSchedule extends Mock implements StaffScheduleSource;
+class _MockSchedule extends Mock implements SalonScheduleRepository;
 
 class _MockDeactivate extends Mock implements DeactivateStaffMember;
 
@@ -35,14 +37,14 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const StaffDraft());
-    registerFallbackValue(<HourRange>[]);
+    registerFallbackValue(WeekHours.closed);
   });
 
   void answer(SalonTeam salon, {Result<dynamic>? weekResult}) {
     when(() => repository.loadMember('e', any()))
         .thenAnswer((_) async => Success(salon));
     when(() => repository.load('e')).thenAnswer((_) async => Success(salon));
-    when(() => schedule.load('e', any()))
+    when(() => schedule.load('e', staffMemberId: any(named: 'staffMemberId')))
         .thenAnswer((_) async => Success(week()));
   }
 
@@ -79,6 +81,10 @@ void main() {
   StaffMemberEditing editing(StaffMemberViewModel viewModel) =>
       viewModel.state as StaffMemberEditing;
 
+  /// The work schedule typed, as it would be saved.
+  List<HourRange> typed(StaffMemberViewModel viewModel) =>
+      editing(viewModel).form.weekDraft?.toWeek()?.ranges ?? const [];
+
   group('opening', () {
     test('a saved professional, with services and week', () async {
       final viewModel = await opened();
@@ -87,7 +93,8 @@ void main() {
       expect(form.draft, StaffDraft.of(ana));
       expect(form.serviceIds, {'s1', 's2'});
       expect(form.services, isNotNull);
-      expect(form.weekDraft, [hours(2, '09:00', '19:00')]);
+      expect(form.weekDraft?.toWeek()?.ranges, [hours(2, '09:00', '19:00')]);
+      expect(form.weekInitial, WeekHours([hours(2, '09:00', '19:00')]));
       expect(form.isNew, isFalse);
       expect(form.canEdit, isTrue);
       expect(form.own, isFalse);
@@ -121,15 +128,19 @@ void main() {
       final form = editing(viewModel).form;
       expect(form.isNew, isTrue);
       expect(form.draft, const StaffDraft());
-      expect(form.week, isNull);
-      verifyNever(() => schedule.load(any(), any()));
+      expect(form.schedule, isNull);
+      expect(form.weekDraft, isNull);
+      verifyNever(
+        () => schedule.load(any(), staffMemberId: any(named: 'staffMemberId')),
+      );
     });
 
     test('the week failing keeps the rest of the form', () async {
-      when(() => schedule.load('e', 'st1'))
+      when(() => schedule.load('e', staffMemberId: 'st1'))
           .thenAnswer((_) async => const Failure(NetworkFailure()));
       final form = editing(await opened()).form;
-      expect(form.week, isNull);
+      expect(form.schedule, isNull);
+      expect(form.weekDraft, isNull);
       expect(form.weekFailure, const NetworkFailure());
       expect(form.draft, StaffDraft.of(ana));
     });
@@ -231,34 +242,32 @@ void main() {
     test('the week: same as the salon, days, ranges', () async {
       final viewModel = await opened();
       viewModel.sameAsSalon();
-      expect(editing(viewModel).form.weekDraft, [
+      expect(typed(viewModel), [
         hours(2, '09:00', '19:00'),
         hours(6, '08:00', '14:00'),
       ]);
-      expect(viewModel.pendingChange, isA<WorkScheduleChange>());
+      final change = viewModel.pendingChange! as WorkScheduleChange;
+      expect(change.staffMemberId, 'st1');
+      expect(change.week, typed(viewModel));
       viewModel.setDayOn(6, on: false);
-      expect(editing(viewModel).form.weekDraft, [hours(2, '09:00', '19:00')]);
+      expect(typed(viewModel), [hours(2, '09:00', '19:00')]);
       // A day the salon is closed starts at 09:00 to 18:00.
       viewModel.setDayOn(1, on: true);
-      expect(
-        editing(viewModel).form.weekDraft.last,
-        hours(1, '09:00', '18:00'),
-      );
-      // A day the salon opens starts with its hours.
-      viewModel.setDayOn(6, on: true);
-      expect(
-        editing(viewModel).form.weekDraft.last,
-        hours(6, '08:00', '14:00'),
-      );
+      expect(typed(viewModel), contains(hours(1, '09:00', '18:00')));
+      // A day turned on again brings back its ranges.
+      viewModel
+        ..setDayOn(1, on: false)
+        ..setDayOn(6, on: true);
+      expect(typed(viewModel).last, hours(6, '08:00', '14:00'));
       viewModel
         ..setRange(2, 0, end: const WallClockTime(12, 0))
         ..addRange(2);
-      expect(editing(viewModel).form.weekDraft.where((l) => l.weekday == 2), [
+      expect(typed(viewModel).where((l) => l.weekday == 2), [
         hours(2, '09:00', '12:00'),
-        hours(2, '13:00', '14:00'),
+        hours(2, '12:00', '13:00'),
       ]);
       viewModel.removeRange(2, 1);
-      expect(editing(viewModel).form.weekDraft.where((l) => l.weekday == 2), [
+      expect(typed(viewModel).where((l) => l.weekday == 2), [
         hours(2, '09:00', '12:00'),
       ]);
       // Out of range: nothing.
@@ -266,6 +275,25 @@ void main() {
         ..removeRange(2, 5)
         ..setRange(2, 5, start: const WallClockTime(8, 0));
       expect(editing(viewModel).errors, isEmpty);
+      // Back to what is saved.
+      viewModel.discard();
+      expect(editing(viewModel).form.weekDirty, isFalse);
+      expect(typed(viewModel), [hours(2, '09:00', '19:00')]);
+    });
+
+    test('Sunday is the day 7, as the database counts', () async {
+      when(() => schedule.load('e', staffMemberId: 'st1')).thenAnswer(
+        (_) async => Success(
+          week(
+            salon: [hours(7, '09:00', '15:00')],
+            schedule: [hours(7, '10:00', '14:00')],
+          ),
+        ),
+      );
+      final viewModel = await opened();
+      expect(editing(viewModel).form.weekDraft!.day(7).open, isTrue);
+      expect(typed(viewModel), [hours(7, '10:00', '14:00')]);
+      expect(viewModel.outsideDay, isNull);
     });
 
     test('an inverted range is not taken and points at the week', () async {
@@ -280,18 +308,44 @@ void main() {
       expect(editing(viewModel).errors, isEmpty);
     });
 
-    test('a range after the last one stops before midnight', () async {
-      when(() => schedule.load('e', 'st1')).thenAnswer(
-        (_) async => Success(week(schedule: [hours(2, '09:00', '22:30')])),
+    test('ranges that overlap are not sent', () async {
+      when(() => schedule.load('e', staffMemberId: 'st1')).thenAnswer(
+        (_) async => Success(week(schedule: [hours(2, '09:00', '23:30')])),
       );
       final viewModel = await opened();
+      // After 23:00 the new range starts at 09:00 again: over the first.
       viewModel.addRange(2);
-      expect(editing(viewModel).form.weekDirty, isFalse);
-      viewModel.addRange(4);
+      expect(editing(viewModel).form.weekDirty, isTrue);
+      expect(viewModel.pendingChange, isNull);
+      final result = await viewModel.save();
       expect(
-        editing(viewModel).form.weekDraft.last,
-        hours(4, '10:00', '11:00'),
+        result.failureOrNull,
+        const ConflictFailure(code: ConflictCodes.hoursOverlap),
       );
+      expect(editing(viewModel).errors, {
+        StaffField.schedule: ConflictCodes.hoursOverlap,
+      });
+      expect(editing(viewModel).form.weekDirty, isTrue);
+      verifyNever(() => schedule.saveWorkSchedule(any(), any()));
+    });
+
+    test('a schedule out of the salon hours is not sent', () async {
+      final viewModel = await opened();
+      viewModel
+        ..sameAsSalon()
+        ..setRange(6, 0, end: const WallClockTime(16, 0));
+      expect(viewModel.outsideDay, 6);
+      expect(viewModel.pendingChange, isNull);
+      await viewModel.save();
+      expect(editing(viewModel).errors, {
+        StaffField.schedule: ConflictCodes.workScheduleOutsideBusinessHours,
+      });
+      verifyNever(() => schedule.saveWorkSchedule(any(), any()));
+      // A day the salon does not open.
+      viewModel
+        ..setRange(6, 0, end: const WallClockTime(14, 0))
+        ..setDayOn(7, on: true);
+      expect(viewModel.outsideDay, 7);
     });
   });
 
@@ -302,7 +356,7 @@ void main() {
           .thenAnswer((_) async => const Success('st1'));
       when(() => repository.setServices('st1', any()))
           .thenAnswer((_) async => const Success(null));
-      when(() => schedule.save('st1', any()))
+      when(() => schedule.saveWorkSchedule('st1', any()))
           .thenAnswer((_) async => const Success(null));
       viewModel
         ..setBio('Nova')
@@ -320,7 +374,10 @@ void main() {
       verifyInOrder([
         () => repository.save('e', any()),
         () => repository.setServices('st1', any()),
-        () => schedule.save('st1', any()),
+        () => schedule.saveWorkSchedule(
+          'st1',
+          WeekHours([hours(2, '09:00', '19:00'), hours(6, '08:00', '14:00')]),
+        ),
       ]);
       expect(analytics.described, ['team_member_saved {created: false}']);
     });
@@ -356,9 +413,15 @@ void main() {
       final viewModel = await opened();
       when(() => repository.setServices('st1', any()))
           .thenAnswer((_) async => const Success(null));
-      when(() => schedule.save('st1', any())).thenAnswer(
+      when(() => schedule.saveWorkSchedule('st1', any())).thenAnswer(
         (_) async => const Failure(
-          ConflictFailure(code: 'work_schedule_outside_business_hours'),
+          ConflictFailure(
+            code: 'work_schedule_outside_business_hours',
+            detail:
+                '[{"staff_member_id": "other", "display_name": "Bia", '
+                '"weekday": 6}, {"staff_member_id": "st1", '
+                '"display_name": "Ana", "weekday": 2}]',
+          ),
         ),
       );
       viewModel
@@ -371,6 +434,8 @@ void main() {
       expect(state.errors, {
         StaffField.schedule: 'work_schedule_outside_business_hours',
       });
+      // The day of the refusal, hers (the week typed fits).
+      expect(viewModel.outsideDay, 2);
     });
 
     test('a new one is created and opened', () async {

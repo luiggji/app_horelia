@@ -1,13 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
-import 'package:horelia_negocios/features/salon_changes/domain/entities/hour_range.dart';
 import 'package:horelia_negocios/features/salon_changes/domain/entities/schedule_change.dart';
+import 'package:horelia_negocios/features/schedule/domain/entities/salon_schedule.dart';
+import 'package:horelia_negocios/features/schedule/domain/entities/schedule_refusal.dart';
+import 'package:horelia_negocios/features/schedule/domain/entities/week_hours.dart';
+import 'package:horelia_negocios/features/schedule/domain/repositories/salon_schedule_repository.dart';
 import 'package:horelia_negocios/features/services/domain/entities/salon_service.dart';
 import 'package:horelia_negocios/features/services/domain/repositories/salon_services_repository.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
-import 'package:horelia_negocios/features/team/domain/entities/staff_week.dart';
 import 'package:horelia_negocios/features/team/domain/repositories/salon_team_repository.dart';
 import 'package:horelia_negocios/features/team/domain/use_cases/deactivate_staff_member.dart';
 import 'package:horelia_negocios/features/team/domain/use_cases/erase_staff_member_data.dart';
@@ -19,7 +21,8 @@ import 'package:horelia_negocios/features/team/ui/view_models/staff_member_state
 /// and erasing the personal data of a deactivated one. Saving locks the
 /// form and a double tap saves once; a refusal points at its field and
 /// keeps what she typed (rule 13). The database decides every rule
-/// (rule 17): the form only anticipates an inverted range.
+/// (rule 17): the form only anticipates an inverted or overlapping range
+/// and a work schedule out of the salon's hours.
 class StaffMemberViewModel extends Cubit<StaffMemberState> {
   StaffMemberViewModel(
     this._team,
@@ -34,7 +37,7 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
 
   final SalonTeamRepository _team;
   final SalonServicesRepository _services;
-  final StaffScheduleSource _schedule;
+  final SalonScheduleRepository _schedule;
   final DeactivateStaffMember _deactivate;
   final EraseStaffMemberData _erase;
   final Analytics _analytics;
@@ -68,10 +71,49 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
       );
     }
     if (current.weekDirty) {
-      return WorkScheduleChange(
-        staffMemberId: member.id,
-        week: current.weekDraft,
-      );
+      final week = current.weekDraft?.toWeek();
+      if (week == null || _weekProblem(current) != null) return null;
+      return WorkScheduleChange(staffMemberId: member.id, week: week.ranges);
+    }
+    return null;
+  }
+
+  /// Why the typed work schedule would be refused, as the code the database
+  /// would answer, or null: a range wrong or overlapping (`invalid_time_range`,
+  /// `hours_overlap`) or a day out of the salon's hours
+  /// (`work_schedule_outside_business_hours`). Only anticipates the refusal.
+  static String? _weekProblem(StaffForm form) {
+    final draft = form.weekDraft;
+    if (draft == null) return null;
+    final issues = draft.issues();
+    if (issues.isNotEmpty) {
+      return issues.any((at) => at.issue == RangeIssue.overlaps)
+          ? ConflictCodes.hoursOverlap
+          : ConflictCodes.invalidTimeRange;
+    }
+    final week = draft.toWeek();
+    if (week != null && week.daysOutside(form.salonHours).isNotEmpty) {
+      return ConflictCodes.workScheduleOutsideBusinessHours;
+    }
+    return null;
+  }
+
+  /// The first day the work schedule goes beyond the salon's hours: of the
+  /// week typed, or else of the last refusal of the database (its detail),
+  /// for "no sábado o salão fecha às 18:00". Null when there is none.
+  int? get outsideDay {
+    final current = form;
+    if (current == null) return null;
+    final week = current.weekDraft?.toWeek();
+    final typed = week?.daysOutside(current.salonHours) ?? const <int>[];
+    if (typed.isNotEmpty) return typed.first;
+    final failure = switch (state) {
+      StaffMemberEditing(:final failure) => failure,
+      _ => null,
+    };
+    if (failure == null) return null;
+    for (final day in ScheduleRefusal.outsideDays(failure)) {
+      if (day.staffMemberId == current.member?.id) return day.weekday;
     }
     return null;
   }
@@ -98,7 +140,7 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
     final member = id == null ? null : team.byId(id);
     final week = member == null
         ? null
-        : await _schedule.load(establishmentId, member.id);
+        : await _schedule.load(establishmentId, staffMemberId: member.id);
     if (isClosed) return;
     emit(
       StaffMemberState.editing(
@@ -115,13 +157,17 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
     SalonTeam team,
     StaffMember? member,
     SalonServices? services,
-    Result<StaffWeek>? week,
+    Result<SalonSchedule>? week,
     StaffForm? keep,
   ) {
     final draft = member == null ? const StaffDraft() : StaffDraft.of(member);
     final serviceIds = {...?member?.serviceIds};
-    final weekValue = week?.valueOrNull;
-    final ranges = weekValue?.workSchedule ?? const <HourRange>[];
+    final read = week?.valueOrNull;
+    // A failed reading keeps what was read before.
+    final schedule = read ?? keep?.schedule;
+    final saved = read == null
+        ? keep?.weekInitial
+        : read.staffById(member?.id ?? '')?.week ?? WeekHours.closed;
     return StaffForm(
       team: team,
       member: member,
@@ -132,9 +178,13 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
           : serviceIds,
       initialServiceIds: serviceIds,
       services: services ?? keep?.services,
-      week: weekValue ?? keep?.week,
-      weekDraft: keep != null && keep.weekDirty ? keep.weekDraft : ranges,
-      weekInitial: ranges,
+      schedule: schedule,
+      weekDraft: keep != null && keep.weekDirty
+          ? keep.weekDraft
+          : saved == null
+          ? null
+          : HoursDraft.of(saved),
+      weekInitial: saved,
       weekFailure: week?.failureOrNull,
     );
   }
@@ -151,7 +201,7 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
     if (member == null) return;
     final (read, week) = await (
       _team.loadMember(establishmentId, member.id),
-      _schedule.load(establishmentId, member.id),
+      _schedule.load(establishmentId, staffMemberId: member.id),
     ).wait;
     if (isClosed) return;
     final team = read.valueOrNull;
@@ -227,36 +277,30 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
     return f.copyWith(serviceIds: ids);
   }, fields: {StaffField.services});
 
-  void _setWeek(List<HourRange> Function(List<HourRange> week) change) => _edit(
-    (f) => f.copyWith(weekDraft: change(f.weekDraft)),
-    fields: {StaffField.schedule},
-  );
+  void _setWeek(HoursDraft Function(HoursDraft week, StaffForm form) change) =>
+      _edit((f) {
+        final week = f.weekDraft;
+        return week == null ? f : f.copyWith(weekDraft: change(week, f));
+      }, fields: {StaffField.schedule});
 
   /// "Igual ao horário do salão" (FR-026).
-  void sameAsSalon() => _setWeek((_) => [...?form?.week?.businessHours]);
+  void sameAsSalon() => _setWeek((_, f) => HoursDraft.of(f.salonHours));
 
-  /// Works or not on [weekday]; a day turned on starts with the salon's
-  /// ranges of that day, or 09:00 to 18:00 when the salon is closed then.
-  void setDayOn(int weekday, {required bool on}) => _setWeek((week) {
-    final rest = [
-      for (final line in week)
-        if (line.weekday != weekday) line,
-    ];
-    if (!on) return rest;
-    final salon = StaffWeek.of(form?.week?.businessHours ?? const [], weekday);
-    return [
-      ...rest,
-      if (salon.isNotEmpty)
-        ...salon
-      else
-        HourRange(
-          weekday: weekday,
-          range: WallClockRange.of(
-            const WallClockTime(9, 0),
-            const WallClockTime(18, 0),
-          ).valueOrNull!,
+  /// Works or not on [weekday]. A day turned on brings back the ranges it
+  /// had; one without any starts with the salon's ranges of that day, or
+  /// 09:00 to 18:00 when the salon is closed then.
+  void setDayOn(int weekday, {required bool on}) => _setWeek((week, f) {
+    final salon = f.salonHours.of(weekday);
+    if (on && week.day(weekday).ranges.isEmpty && salon.isNotEmpty) {
+      return HoursDraft({
+        ...week.days,
+        weekday: DayDraft(
+          open: true,
+          ranges: [for (final range in salon) RangeDraft.of(range)],
         ),
-    ];
+      });
+    }
+    return week.setOpen(weekday, open: on);
   });
 
   /// A new start or end of the range [index] of [weekday]. An inverted
@@ -270,14 +314,12 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
   }) {
     final current = state;
     if (current is! StaffMemberEditing || !current.form.canEdit) return;
-    final day = StaffWeek.of(current.form.weekDraft, weekday);
+    final week = current.form.weekDraft;
+    if (week == null) return;
+    final day = week.day(weekday).ranges;
     if (index < 0 || index >= day.length) return;
-    final old = day[index];
-    final range = WallClockRange.of(
-      start ?? old.range.start,
-      end ?? old.range.end,
-    ).valueOrNull;
-    if (range == null) {
+    final range = day[index].copyWith(start: start?.value, end: end?.value);
+    if (range.issue != null) {
       emit(
         current.copyWith(
           errors: {
@@ -288,38 +330,15 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
       );
       return;
     }
-    _setWeek(
-      (week) => [
-        for (final line in week)
-          if (line == old) HourRange(weekday: weekday, range: range) else line,
-      ],
-    );
+    _setWeek((week, _) => week.setRange(weekday, index, range));
   }
 
-  /// One more range on [weekday], an hour after the last one.
-  void addRange(int weekday) => _setWeek((week) {
-    final day = StaffWeek.of(week, weekday);
-    final from = day.isEmpty ? const WallClockTime(9, 0) : day.last.range.end;
-    final startMinutes = from.minutesOfDay + 60;
-    final endMinutes = startMinutes + 60;
-    if (endMinutes > 23 * 60 + 59) return week;
-    final range = WallClockRange.of(
-      WallClockTime(startMinutes ~/ 60, startMinutes % 60),
-      WallClockTime(endMinutes ~/ 60, endMinutes % 60),
-    ).valueOrNull!;
-    return [...week, HourRange(weekday: weekday, range: range)];
-  });
+  /// One more range on [weekday], after the last one.
+  void addRange(int weekday) => _setWeek((week, _) => week.addRange(weekday));
 
-  /// Takes out the range [index] of [weekday].
-  void removeRange(int weekday, int index) => _setWeek((week) {
-    final day = StaffWeek.of(week, weekday);
-    if (index < 0 || index >= day.length) return week;
-    final gone = day[index];
-    return [
-      for (final line in week)
-        if (line != gone) line,
-    ];
-  });
+  /// Takes out the range [index] of [weekday]; the last one is a day off.
+  void removeRange(int weekday, int index) =>
+      _setWeek((week, _) => week.removeRange(weekday, index));
 
   /// Back to what is saved.
   void discard() {
@@ -331,7 +350,10 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
         f.copyWith(
           draft: f.initial,
           serviceIds: f.initialServiceIds,
-          weekDraft: f.weekInitial,
+          weekDraft: switch (f.weekInitial) {
+            final saved? => HoursDraft.of(saved),
+            null => null,
+          },
         ),
       ),
     );
@@ -369,6 +391,19 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
     }
     var f = current.form;
     if (!f.dirty && !f.isNew) return const Success(null);
+    final problem = f.weekDirty && f.canEdit ? _weekProblem(f) : null;
+    if (problem != null) {
+      // Nothing is sent: the database would refuse it the same way.
+      final failure = ConflictFailure(code: problem);
+      emit(
+        current.copyWith(
+          errors: {...current.errors, StaffField.schedule: problem},
+          failure: failure,
+          notice: null,
+        ),
+      );
+      return Failure(failure);
+    }
     emit(StaffMemberState.saving(f));
     AppFailure? failed;
     var id = f.member?.id;
@@ -397,11 +432,12 @@ class StaffMemberViewModel extends Cubit<StaffMemberState> {
       }
     }
     if (failed == null && f.weekDirty && id != null && f.canEdit) {
-      final result = await _schedule.save(id, f.weekDraft);
+      final week = f.weekDraft?.toWeek() ?? WeekHours.closed;
+      final result = await _schedule.saveWorkSchedule(id, week);
       if (isClosed) return result;
       switch (result) {
         case Success():
-          f = f.copyWith(weekInitial: f.weekDraft);
+          f = f.copyWith(weekInitial: week, weekDraft: HoursDraft.of(week));
         case Failure(:final failure):
           failed = failure;
       }

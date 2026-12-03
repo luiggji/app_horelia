@@ -1,8 +1,6 @@
 import 'package:horelia_core/horelia_core.dart';
-import 'package:horelia_negocios/features/salon_changes/domain/entities/hour_range.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
-import 'package:horelia_negocios/features/team/domain/entities/staff_week.dart';
 
 /// The team of a salon (spec 009, US-091 and US-098; contracts/rpc.md).
 /// Every refusal comes as `ConflictFailure(code, detail)`.
@@ -51,16 +49,4 @@ abstract interface class SalonTeamRepository {
 
   /// Removes [paths] from `catalog-media`.
   Future<Result<void>> removeFiles(List<String> paths);
-}
-
-/// The work schedule of a professional (`get_salon_schedule` and
-/// `set_work_schedule`). The repository of the hours is of the feature
-/// `schedule` (T064, T065); NGW-10 only needs these two calls.
-abstract interface class StaffScheduleSource {
-  /// The salon's hours and the work schedule of [staffMemberId].
-  Future<Result<StaffWeek>> load(String establishmentId, String staffMemberId);
-
-  /// Saves the work schedule. Refusals: `invalid_time_range` (detail: the
-  /// day), `hours_overlap`, `work_schedule_outside_business_hours`.
-  Future<Result<void>> save(String staffMemberId, List<HourRange> week);
 }
