@@ -87,10 +87,19 @@ void registerEstablishmentFeature(GetIt getIt) {
       (placeId, _) =>
           ReviewsViewModel(getIt<ReviewsRepository>(), placeId: placeId),
     )
-    // One service, with how it is in the booking when it is there.
-    ..registerFactoryParam<ServiceDetailViewModel, String, ServiceChoice?>(
-      (serviceId, chosen) =>
-          ServiceDetailViewModel(getIt(), serviceId: serviceId, chosen: chosen),
+    // One service of the place of the address, with how it is in the
+    // booking when it is there.
+    ..registerFactoryParam<
+      ServiceDetailViewModel,
+      ServiceDetailKey,
+      ServiceChoice?
+    >(
+      (key, chosen) => ServiceDetailViewModel(
+        getIt(),
+        serviceId: key.serviceId,
+        slug: key.slug,
+        chosen: chosen,
+      ),
     )
     // A professional, by the slug of the place and her id.
     ..registerFactoryParam<ProfessionalViewModel, String, String>(
