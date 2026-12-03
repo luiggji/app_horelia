@@ -772,44 +772,52 @@ o modo demonstração; a CLI-47 espera a prancha.
 **Mexe só em**: `apps/cliente/lib/`, `apps/cliente/test/` (e o bloco da frente no ARB, nas
 rotas e no DI raiz).
 
-- [ ] T087 [P] [US6] `cliente/appointments/`: `Appointment.bookedByEstablishment` no domínio,
+- [x] T087 **Feito em 03/12/2026: F80, na `main` (`d2407368`).** [P] [US6] `cliente/appointments/`: `Appointment.bookedByEstablishment` no domínio,
   DTO e mapper (`booked_by_establishment`, lido das respostas de exemplo), e no repositório de
   demonstração (`demo_appointments_repository.dart`) um horário marcado pelo salão; testes
-- [ ] T088 [US6] Etiqueta discreta "Marcado pelo salão" (`HTag`) no cartão da CLI-40
+- [x] T088 **Feito em 03/12/2026: F80, na `main` (`836620ac`); os goldens da CLI-40 mudaram com a etiqueta.** [US6] Etiqueta discreta "Marcado pelo salão" (`HTag`) no cartão da CLI-40
   (Próximos e Anteriores) e no detalhe da CLI-41; o resto do detalhe igual (cancelar,
   remarcar, lembrete, calendário, WhatsApp); widget tests com fonte 2,0 e leitor de tela
-- [ ] T089 [P] [US6] `cliente/notifications/`: os três tipos na CLI-51 com ícone e destino
+- [x] T089 **Feito em 03/12/2026: F80, na `main` (`2fa1eb29`); o `merge_request_id` é lido do `payload` e, se não vier, ao lado dos outros ids.** [P] [US6] `cliente/notifications/`: os três tipos na CLI-51 com ícone e destino
   (o horário, ou a CLI-47 por `merge_request_id` do `payload`); mapper e widget tests
 - [ ] T090 [US6] `cliente/push/`: destino dos três tipos no toque da notificação (horário, ou
   `/merge-requests/:requestId`), com teste. **Espera 006-T047 e 006-T048** (segunda rodada do
   app da 006, para as duas specs não mexerem ao mesmo tempo em `cliente/push/`)
-- [ ] T091 [P] [US6] Texto da descrição de "Confirmações e lembretes" na CLI-62, citando
+- [x] T091 **Feito em 03/12/2026: F80, na `main` (`07791f96`).** [P] [US6] Texto da descrição de "Confirmações e lembretes" na CLI-62, citando
   "horários marcados ou mudados pelo salão"; teste de texto
-- [ ] T092 [P] [US7] `cliente/salon_merge/` (feature nova pequena, com
+- [x] T092 **Feito em 03/12/2026: F80, na `main` (`07ac507f`).** [P] [US7] `cliente/salon_merge/` (feature nova pequena, com
   `tools/create_feature.sh cliente salon_merge`): `MergeRequest`, `MergeRequestRepository`,
   service e DTO de `get_merge_request` e `answer_merge_request`, repositório de demonstração;
   testes de domínio e mapper
-- [ ] T093 [US7] `MergeRequestViewModel` com `bloc_test`: carregando, pendente, enviando
+- [x] T093 **Feito em 03/12/2026: F80, na `main` (`e9f7b167`).** [US7] `MergeRequestViewModel` com `bloc_test`: carregando, pendente, enviando
   (travado), aceito, recusado, vencido, já respondido em outro aparelho
   (`merge_request_answered`), não encontrado, sem internet, `account_deleted`; a escolha não se
   perde na falha
-- [ ] T094 [US7] **CLI-47 Juntar histórico** (`MergeRequestView`): nome do salão, "{visits} e
+- [x] T094 **Feito em 03/12/2026: F80, na `main` (`d39ac734`), com as diferenças da prancha anotadas abaixo.** [US7] **CLI-47 Juntar histórico** (`MergeRequestView`): nome do salão, "{visits} e
   {upcoming}", "Você decide até {date}" no fuso do salão, "Aceitar" e "Agora não", o que
   acontece depois do aceite; widget tests com fonte 2,0, leitor de tela e toque 48. **Espera
   T005**
-- [ ] T095 [US7] Rota tipada `/merge-requests/:requestId` (também por push e e-mail) em
+- [x] T095 **Feito em 03/12/2026: F80, na `main` (`5c8ad5dc`).** [US7] Rota tipada `/merge-requests/:requestId` (também por push e e-mail) em
   `apps/cliente/lib/app/`: aberta sem conta convida a entrar e volta para ela sem telas de
   login na pilha (regra 16); sem tela embaixo, saída para Início (regra 15); DI; testes de rota
-- [ ] T096 [P] Bloco da 008 em `apps/cliente/lib/l10n/app_pt.arb`: `appointmentBySalon`,
+- [x] T096 **Feito em 03/12/2026: F80, na `main` (`d39ac734`).** [P] Bloco da 008 em `apps/cliente/lib/l10n/app_pt.arb`: `appointmentBySalon`,
   `mergeRequestTitle`, `mergeRequestBody`, `mergeRequestDeadline`, `mergeRequestAccept`,
   `mergeRequestDecline`, `mergeRequestAccepted`, `mergeRequestExpired`,
   `mergeRequestAnswered` e as mensagens das recusas da junção; `melos run gen`
-- [ ] T097 [P] [US7] Evento `merge_request_answered` (`accepted`) sem dado pessoal, com teste
+- [x] T097 **Feito em 03/12/2026: F80, na `main` (`e9f7b167`).** [P] [US7] Evento `merge_request_answered` (`accepted`) sem dado pessoal, com teste
 - [ ] T098 **Espera T046.** Testes de contrato: os mappers de `appointments`,
   `notifications` e `salon_merge` leem as respostas geradas pela frente A
-- [ ] T099 Validação da frente (`melos run gen`, `melos analyze`, `melos run format:check`,
+- [x] T099 **Feito em 03/12/2026: F80: gen, analyze e format limpos, cliente 2.901 testes; o build do Android é provado pelo CI.** Validação da frente (`melos run gen`, `melos analyze`, `melos run format:check`,
   `melos run test:coverage` com 80%, build `stg` e web) e commits por peça
   (`feat(cliente): ...`; Refs dos FR e US)
+
+> **Em 03/12/2026 (F80):** frente D na `main`, menos a T090 (espera a segunda rodada do app da
+> 006) e a T098 (espera o banco). O app aceita o detalhe de `client_overlap` como id ou como
+> objeto (`add1ffb5`). Diferenças da prancha da CLI-47: sem logo nem endereço do salão e sem a data
+> da resposta (o contrato de `get_merge_request` não traz); a frente A soma `answered_at`, o
+> logo e o endereço à resposta, e o app passa a mostrar na T098. Frases sem artigo antes do
+> nome do salão. Pedido cancelado ou sem valor: "Este pedido não vale mais. Nada mudou no seu
+> histórico. Se quiser juntar, fale com o salão."
 
 **Checkpoint (frente D pronta)**: etiqueta, avisos, push e CLI-47 com testes verdes e 80%.
 
