@@ -11,6 +11,7 @@ import 'package:horelia_cliente/features/discover/ui/view_models/discover_state.
 import 'package:horelia_cliente/features/discover/ui/view_models/discover_view_model.dart';
 import 'package:horelia_cliente/features/discover/ui/views/filters_view.dart';
 import 'package:horelia_cliente/features/discover/ui/widgets/discover_map.dart';
+import 'package:horelia_cliente/features/discover/ui/widgets/google_discover_map.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place_summary.dart';
 import 'package:horelia_cliente/features/establishment/ui/widgets/place_summary_card.dart';
 import 'package:horelia_cliente/features/favorites/ui/widgets/favorite_tap_outcome.dart';
@@ -73,6 +74,10 @@ class _DiscoverContentState extends State<DiscoverContent> {
   // The city of the last results, shown while a new search loads.
   String? _city;
 
+  // The last places found, kept on the real map while a new search loads,
+  // so the map stays where the client left it ("Buscar nesta área").
+  SearchResults? _shown;
+
   DiscoverViewModel get _viewModel => context.read<DiscoverViewModel>();
 
   DiscoverLayout get _askedLayout =>
@@ -81,7 +86,24 @@ class _DiscoverContentState extends State<DiscoverContent> {
   @override
   void initState() {
     super.initState();
+    _remember(_viewModel.state);
     if (widget.searchOnOpen) unawaited(_searchAsked());
+  }
+
+  /// Keeps the city and the places of the last answer.
+  void _remember(DiscoverState state) {
+    switch (state) {
+      case DiscoverSuccess(:final results):
+        _city = results.cityName;
+        _shown = results;
+      case DiscoverEmpty(:final results):
+        _city = results.cityName;
+        _shown = null;
+      case DiscoverFailure():
+        _shown = null;
+      case DiscoverInitial() || DiscoverLoading():
+        break;
+    }
   }
 
   Future<void> _searchAsked() => _viewModel.search(
@@ -133,17 +155,12 @@ class _DiscoverContentState extends State<DiscoverContent> {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
     return BlocConsumer<DiscoverViewModel, DiscoverState>(
-      listener: (context, state) {
-        final city = switch (state) {
-          DiscoverSuccess(:final results) ||
-          DiscoverEmpty(:final results) => results.cityName,
-          _ => null,
-        };
-        if (city != null) _city = city;
-      },
+      listener: (context, state) => _remember(state),
       builder: (context, state) {
         final activeFilters = state.filters.sheetOnlyCount;
         final onMap = state.layout == DiscoverLayout.map;
+        final mapShown =
+            onMap && (state is DiscoverSuccess || _keepsMap(state));
         return ColoredBox(
           color: colors.offWhite,
           child: Column(
@@ -232,7 +249,7 @@ class _DiscoverContentState extends State<DiscoverContent> {
                   ),
                 ),
               ),
-              if (!onMap || state is! DiscoverSuccess)
+              if (!mapShown)
                 _resultsLine(l10n, colors, state)
               else
                 const SizedBox(height: HoreliaSpacing.s8),
@@ -301,12 +318,38 @@ class _DiscoverContentState extends State<DiscoverContent> {
     );
   }
 
+  /// A new search on the real map: the map stays, with the last places,
+  /// until the answer comes.
+  bool _keepsMap(DiscoverState state) =>
+      state is DiscoverLoading &&
+      state.options.realMap &&
+      state.layout == DiscoverLayout.map &&
+      _shown != null;
+
+  Widget _realMap(
+    DiscoverState state,
+    SearchResults results,
+    String? selectedPlaceId,
+    DateTime nowUtc,
+  ) => GoogleDiscoverMap(
+    results: results,
+    selectedPlaceId: selectedPlaceId,
+    nowUtc: nowUtc,
+    searching: state is DiscoverLoading,
+    followResults: state.filters.area == null,
+    onSelect: _viewModel.selectPlace,
+    onOpen: _openPlace,
+    onToggleFavorite: (place) => unawaited(_toggleFavorite(place)),
+    onSearchArea: (area) => unawaited(_viewModel.searchArea(area)),
+  );
+
   Widget _body(
     BuildContext context,
     AppLocalizations l10n,
     DiscoverState state,
   ) {
     final nowUtc = widget.clock.nowUtc();
+    if (_keepsMap(state)) return _realMap(state, _shown!, null, nowUtc);
     const listPadding = EdgeInsets.fromLTRB(
       HoreliaSpacing.listMargin,
       0,
@@ -341,6 +384,9 @@ class _DiscoverContentState extends State<DiscoverContent> {
               onAction: () => _viewModel.setLayout(DiscoverLayout.list),
             ),
           );
+        }
+        if (state.layout == DiscoverLayout.map && state.options.realMap) {
+          return _realMap(state, results, selectedPlaceId, nowUtc);
         }
         if (state.layout == DiscoverLayout.map) {
           return DiscoverMap(

@@ -46,6 +46,7 @@ dev_dependencies:
     sdk: flutter
   freezed: ^4.0.1
   go_router_builder: ^4.5.3
+  google_maps_flutter_platform_interface: ^2.18.0
   http: ^1.6.0
   json_serializable: ^6.15.2
   mocktail: ^1.0.5

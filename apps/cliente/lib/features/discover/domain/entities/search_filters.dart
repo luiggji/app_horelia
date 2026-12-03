@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -18,6 +20,59 @@ abstract class SearchArea with _$SearchArea {
     required double longitude,
     required int radiusMeters,
   }) = _SearchArea;
+
+  const SearchArea._();
+
+  /// The area that covers the part of the map between [south], [west],
+  /// [north] and [east]: its center, rounded to three decimal places (about
+  /// 110 m, as the client's position, FR-046), and the distance from the
+  /// center to a corner, between [minRadiusMeters] and [maxRadiusMeters].
+  factory SearchArea.covering({
+    required double south,
+    required double west,
+    required double north,
+    required double east,
+  }) {
+    // A map that shows the 180th meridian has its east before its west.
+    final spanEast = east >= west ? east : east + 360;
+    var longitude = (west + spanEast) / 2;
+    if (longitude > 180) longitude -= 360;
+    final latitude = (south + north) / 2;
+    final radius = distanceMeters(latitude, longitude, north, west);
+    return SearchArea(
+      latitude: _round(latitude),
+      longitude: _round(longitude),
+      radiusMeters: radius.round().clamp(minRadiusMeters, maxRadiusMeters),
+    );
+  }
+
+  /// The smallest area searched: a map zoomed in on one street still finds
+  /// the places around it.
+  static const int minRadiusMeters = 500;
+
+  /// The largest area searched, as the server accepts.
+  static const int maxRadiusMeters = 50000;
+
+  static double _round(double degrees) => (degrees * 1000).round() / 1000;
+
+  /// The distance between two points on the Earth, in meters (haversine).
+  static double distanceMeters(
+    double fromLatitude,
+    double fromLongitude,
+    double toLatitude,
+    double toLongitude,
+  ) {
+    const earthRadius = 6371000.0;
+    double radians(double degrees) => degrees * math.pi / 180;
+    final dLatitude = radians(toLatitude - fromLatitude);
+    final dLongitude = radians(toLongitude - fromLongitude);
+    final a =
+        math.pow(math.sin(dLatitude / 2), 2) +
+        math.cos(radians(fromLatitude)) *
+            math.cos(radians(toLatitude)) *
+            math.pow(math.sin(dLongitude / 2), 2);
+    return 2 * earthRadius * math.asin(math.min(1, math.sqrt(a)));
+  }
 }
 
 /// What narrows a search in Descobrir (CLI-13).
