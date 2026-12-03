@@ -48,7 +48,7 @@ void main() {
 
     // Open it: the profile of the sheet, with its phrase.
     await $(resultCard(sheetIris)).tap();
-    await $(sheetIrisPhrase).waitUntilVisible();
+    await expectPlaceProfile($, sheetIrisPhrase);
     await tapBack($);
     await showResult($, sheetIris);
 
@@ -57,15 +57,14 @@ void main() {
     await searchFor($, 'manicuri');
     await showResult($, sheetBelaFlor);
     await $(find.bySemanticsLabel(l10n.filtersLabel)).tap();
-    await $(l10n.filterHomeService).waitUntilVisible();
-    await $(l10n.filterHomeService).tap();
+    await tapFilter($, l10n.filterHomeService);
     await $(find.textContaining(RegExp(r'^Ver \d+ luga'))).tap();
     await showResult($, sheetDalia);
     expect($(resultCard(sheetBelaFlor)), findsNothing);
     expect($(find.bySemanticsLabel(l10n.filtersActive(1))), findsOneWidget);
 
     await $(resultCard(sheetDalia)).tap();
-    await $(sheetDalia).waitUntilVisible();
+    await expectPlaceProfile($, sheetDalia);
     await tapBack($);
     await showResult($, sheetDalia);
   });
