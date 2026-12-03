@@ -243,3 +243,88 @@ incoerência entre a leitura nova e a tabela.
 **Pode enviar depois de corrigir M2** (limite de tamanho da semana e das listas); M1 é
 anterior à 009, mas deve entrar no mesmo lote ou no seguinte, porque a 009 põe o fechamento
 na mão da dona pelo Negócios.
+
+---
+
+## Segunda rodada (03/12/2026, ramo `feat/009-db-salon-catalog` em `dd06be62`)
+
+Conferidos só os seis commits da correção (`8f596c2` M2, `0a2c047` B2, `b21423c` B3,
+`b67fe5c` M1, `c888daf` N1, `dd06be6` N3) e o que eles tocam, numa cópia limpa do ramo
+(`db reset` do zero).
+
+### O que rodou
+
+| Verificação | Só o ramo | Com o lote `fix/007-db-follow-ups` por baixo |
+|---|---|---|
+| `npx supabase db reset` | ok | ok |
+| `npx supabase test db` | 75 arquivos, 2698 testes, PASS | 77 arquivos, 2774 testes, PASS |
+| `npx supabase db lint --schema public,private --fail-on error` | sem erro | sem erro |
+| `supabase/tests/concurrency/run.sh` | (não rodado sozinho) | 2 vezes, 119 checagens cada, nenhuma falha, nenhum SKIP (cenários 16 a 21 incluídos) |
+
+Com o lote por baixo, entraram as duas migrations, os pgTAP 136 e 160 dele e o cenário 16
+(com a lista de limpeza ajustada só na cópia local).
+
+### Cada achado, de novo
+
+- **M1, fechado.** As mesmas duas sessões, com o lote fix/007:
+  - reserva aberta e fechamento no meio: o fechamento **esperou** o commit da reserva e
+    foi recusado com `agenda_conflict`; nenhum dia fechado ficou gravado;
+  - fechamento aberto e reserva no meio: a reserva esperou e foi recusada com
+    `slot_unavailable`; o fechamento ficou gravado.
+
+  `apply_closure` e `set_holiday_opening` são iguais aos da spec 004, mais a trava
+  (comparei os corpos). Feriado × reserva entra no cenário 20, que rodou sem SKIP.
+- **M2, fechado.** `update_business_hours(trim)` com 500 e 2000 faixas,
+  `set_business_hours` com 4000 e a prévia (`work_schedule` e `business_hours`) com 4000:
+  todos recusados em 4 a 11 ms (`too_many_items`/`invalid_change`). Uma semana de 28 faixas
+  com corte passa em 33 ms. Listas de 5000 ids: `set_service_staff` → `too_many_items`,
+  `reorder_staff_members` → `invalid_order`, `staff_services` na prévia → `invalid_change`.
+  `save_service` com 3000 opções já recusava (`too_many_items`, da 004). As 5 funções da 004
+  recriadas só ganharam o limite (comparei os corpos).
+- **B2, fechado.** A marca agora olha `horelia.catalog_import`, e só
+  `admin_import_salon_catalog` liga esse sinal (procurei em todo `prosrc`). Por fora,
+  `authenticated` tem `EXECUTE` em `pg_catalog.set_config`, mas a API só expõe as funções de
+  `public` e `graphql_public` (`config.toml`), e nenhuma função exposta repassa nome ou valor
+  de GUC vindo de quem chama. O motivo livre (`p_reason`) não pula mais a marca.
+- **B3, fechado no desenho.** A marca pega o salão `for share` e grava `clock_timestamp()`;
+  o cenário 21 passou. Não refiz a intercalação à mão.
+- **N1, fechado.** `"all_day": "xx"` e `"all_day": {"a":1}` → `invalid_change`.
+- **N3, fechado.** `private.forget_salon_pointers_of_profile`: dono `postgres`,
+  `SECURITY DEFINER`, `search_path=""`, sem `EXECUTE` para os papéis da API; só dispara
+  quando `deleted_at` passa de nulo a preenchido. Prova com a gerente do Lírio, que tinha
+  "Manter" e marca de edição, num salão **encerrado** depois: `delete_my_account` passou, as
+  duas linhas ficaram e só `kept_by` e `last_edited_by` viraram nulos.
+
+### As correções abriram algo?
+
+- **Travas e deadlock.** A reserva pega o salão `FOR SHARE` primeiro; o fechamento pega
+  `FOR UPDATE` primeiro; a marca pega `FOR SHARE` depois das linhas que a edição grava.
+  Procurei uma chamada que pegue o salão `FOR SHARE` pela marca e depois precise de
+  `FOR UPDATE` (a troca de trava que dá deadlock entre duas pessoas):
+  - `save_staff_member`, `set_staff_member_active` e `add_me_as_staff_member` não fazem isso:
+    o limite da equipe trava antes da marca, no mesmo comando;
+  - `add_photo` (pelo app) também não: o limite de fotos trava antes da marca.
+  - Só o caminho de substituir foto por código da importação faz, e a importação não marca.
+
+  A importação trava o salão logo na primeira escrita (`update public.establishments`),
+  então a reserva espera por ela em vez de formar um ciclo. O único 40P01 previsto é o que
+  a F68 declarou: edição da dona e importação do admin na mesma linha, com uma das duas
+  voltando sem nada pela metade. Um ciclo de três (reserva, fechamento e desativação da
+  mesma profissional no mesmo milissegundo) não consegui montar com as funções reais. Se
+  acontecer, uma delas volta 40P01 e pode repetir: **nota**, sem correção pedida.
+- **GUC**: ver B2. **Gatilho de N3**: ver acima, não apaga nada além dos dois ponteiros.
+- **Migrations da 009 editadas** (120100 a 120600) em vez de migration nova: certo só
+  porque elas ainda não foram aplicadas na nuvem. A 120700 é nova.
+
+### Ficou aberto
+
+- **B1** (prévia de folga mostra quando a profissional compartilhada está ocupada no outro
+  salão): sem mudança, depende de decisão do dono.
+- **N2** (perfil da profissional público depois da exclusão da conta, escolha 6B): advogado.
+- **N4** (pela Data API a profissional lê a apresentação das colegas; spec 004): sem mudança.
+- Não testado nesta rodada: a intercalação manual de B3, políticas do Storage, chamadas
+  pelo PostgREST.
+
+### Veredito final
+
+**Pode enviar** (B1 e N2 são decisões do dono, não bloqueiam o banco).
