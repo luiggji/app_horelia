@@ -265,6 +265,7 @@ class _AgendaScreenState extends State<_AgendaScreen>
           nav: NegociosNav(
             establishmentId: widget.establishmentId,
             current: NegociosSection.agenda,
+            role: agenda?.viewer.role,
           ),
           trailing: agenda == null
               ? null
@@ -300,6 +301,7 @@ class _AgendaScreenState extends State<_AgendaScreen>
                   NegociosTabs(
                     establishmentId: widget.establishmentId,
                     current: NegociosSection.agenda,
+                    role: agenda?.viewer.role,
                   ),
                 Expanded(
                   child: Row(

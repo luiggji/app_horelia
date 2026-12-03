@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_negocios/app/config.dart';
+import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
+import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -211,8 +214,26 @@ class _AccountButton extends StatelessWidget {
   }
 }
 
-/// The sections of a salon in Horélia Negócios.
-enum NegociosSection { agenda, reviews }
+/// The sections of a salon in Horélia Negócios. "Para decidir" and "Salão"
+/// come with spec 009, behind [NegociosConfig.salonSettings].
+enum NegociosSection { agenda, reviews, toDecide, salon }
+
+/// Whether the group "Salão" and "Para decidir" are on (spec 009, T045).
+bool salonSettingsEnabled() =>
+    getIt.isRegistered<NegociosConfig>() &&
+    getIt<NegociosConfig>().salonSettings;
+
+/// The sections the menu shows for [role]: "Para decidir" is for the owner
+/// and the management (P1-B), never for a professional, and waits for the
+/// role to be known.
+List<NegociosSection> visibleSections(MembershipRole? role) => [
+  NegociosSection.agenda,
+  NegociosSection.reviews,
+  if (salonSettingsEnabled() &&
+      (role == MembershipRole.owner || role == MembershipRole.manager))
+    NegociosSection.toDecide,
+  if (salonSettingsEnabled()) NegociosSection.salon,
+];
 
 void _goTo(BuildContext context, String establishmentId, NegociosSection to) {
   switch (to) {
@@ -220,17 +241,30 @@ void _goTo(BuildContext context, String establishmentId, NegociosSection to) {
       AgendaRoute(establishmentId: establishmentId).go(context);
     case NegociosSection.reviews:
       ReviewsRoute(establishmentId: establishmentId).go(context);
+    case NegociosSection.toDecide:
+      ToDecideRoute(establishmentId: establishmentId).go(context);
+    case NegociosSection.salon:
+      // A wide screen opens the first part, with the list of parts on its
+      // side; a phone opens the list (NGW-06-Salao-celular).
+      if (HAgendaScale.isWide(context)) {
+        ServicesRoute(establishmentId: establishmentId).go(context);
+      } else {
+        SalonRoute(establishmentId: establishmentId).go(context);
+      }
   }
 }
 
 /// "Agenda" and "Avaliações" in the top bar of a wide screen (NGW-05), the
 /// current one underlined, with the number of reviews waiting for a reply
-/// when it is known.
+/// when it is known; with spec 009 on, also "Para decidir" (with the number
+/// of appointments to decide) and "Salão" (NGW-06).
 class NegociosNav extends StatelessWidget {
   const NegociosNav({
     required this.establishmentId,
     required this.current,
     this.unanswered,
+    this.toDecide,
+    this.role,
     this.enabled = true,
     super.key,
   });
@@ -244,9 +278,17 @@ class NegociosNav extends StatelessWidget {
   /// Reviews on the air without a reply; null or zero shows no number.
   final int? unanswered;
 
+  /// Appointments waiting for a decision; null or zero shows no number.
+  final int? toDecide;
+
+  /// Her role in the salon, when known: it decides whether "Para decidir"
+  /// shows.
+  final MembershipRole? role;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final sections = visibleSections(role);
     return Semantics(
       container: true,
       label: l10n.navMenu,
@@ -255,24 +297,41 @@ class NegociosNav extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: HoreliaSpacing.s8,
         children: [
-          _NavItem(
-            label: l10n.navAgenda,
-            enabled: enabled,
-            selected: current == NegociosSection.agenda,
-            onPressed: () =>
-                _goTo(context, establishmentId, NegociosSection.agenda),
-          ),
-          _NavItem(
-            label: l10n.navReviews,
-            enabled: enabled,
-            count: unanswered,
-            semanticLabel: (unanswered ?? 0) > 0
-                ? l10n.navReviewsUnanswered(unanswered!)
-                : null,
-            selected: current == NegociosSection.reviews,
-            onPressed: () =>
-                _goTo(context, establishmentId, NegociosSection.reviews),
-          ),
+          for (final section in sections)
+            switch (section) {
+              NegociosSection.agenda => _NavItem(
+                label: l10n.navAgenda,
+                enabled: enabled,
+                selected: current == section,
+                onPressed: () => _goTo(context, establishmentId, section),
+              ),
+              NegociosSection.reviews => _NavItem(
+                label: l10n.navReviews,
+                enabled: enabled,
+                count: unanswered,
+                semanticLabel: (unanswered ?? 0) > 0
+                    ? l10n.navReviewsUnanswered(unanswered!)
+                    : null,
+                selected: current == section,
+                onPressed: () => _goTo(context, establishmentId, section),
+              ),
+              NegociosSection.toDecide => _NavItem(
+                label: l10n.navToDecide,
+                enabled: enabled,
+                count: toDecide,
+                semanticLabel: (toDecide ?? 0) > 0
+                    ? l10n.navToDecideCount(toDecide!)
+                    : null,
+                selected: current == section,
+                onPressed: () => _goTo(context, establishmentId, section),
+              ),
+              NegociosSection.salon => _NavItem(
+                label: l10n.navSalon,
+                enabled: enabled,
+                selected: current == section,
+                onPressed: () => _goTo(context, establishmentId, section),
+              ),
+            },
         ],
       ),
     );
@@ -364,17 +423,22 @@ class _NavItem extends StatelessWidget {
 }
 
 /// "Agenda" and "Avaliações" as tabs below the top bar on a phone
-/// (`V2-NGW-05-Profissional-celular`).
+/// (`V2-NGW-05-Profissional-celular`); with spec 009 on, also "Para
+/// decidir" and "Salão" (`V2-NGW-06-Salao-celular`).
 class NegociosTabs extends StatelessWidget {
   const NegociosTabs({
     required this.establishmentId,
     required this.current,
+    this.role,
     this.enabled = true,
     super.key,
   });
 
   final String establishmentId;
   final NegociosSection current;
+
+  /// Her role in the salon, when known ([NegociosNav.role]).
+  final MembershipRole? role;
 
   /// Off while an action of the screen is being sent (rule 13).
   final bool enabled;
@@ -383,6 +447,8 @@ class NegociosTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
+    final sections = visibleSections(role);
+    final index = sections.indexOf(current);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.offWhite,
@@ -391,12 +457,23 @@ class NegociosTabs extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: HoreliaSpacing.s20),
         child: HTabs(
-          labels: [l10n.navAgenda, l10n.navReviews],
-          currentIndex: current.index,
+          labels: [
+            for (final section in sections)
+              switch (section) {
+                NegociosSection.agenda => l10n.navAgenda,
+                NegociosSection.reviews => l10n.navReviews,
+                NegociosSection.toDecide => l10n.navToDecide,
+                NegociosSection.salon => l10n.navSalon,
+              },
+          ],
+          currentIndex: index < 0 ? 0 : index,
           semanticLabel: l10n.navMenu,
-          onSelected: (index) {
-            final to = NegociosSection.values[index];
-            if (enabled && to != current) _goTo(context, establishmentId, to);
+          onSelected: (selected) {
+            final to = sections[selected];
+            // Inside a part of the salon, "Salão" goes back to its list.
+            if (enabled && (to != current || to == NegociosSection.salon)) {
+              _goTo(context, establishmentId, to);
+            }
           },
         ),
       ),

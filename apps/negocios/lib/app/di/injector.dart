@@ -6,6 +6,7 @@ import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/flavor.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/app/observability/analytics_identity_binder.dart';
+import 'package:horelia_negocios/app/salon/salon_shell_view_model.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
 import 'package:horelia_negocios/app/session/cross_tab_sign_out.dart';
 import 'package:horelia_negocios/app/session/ended_session_notice.dart';
@@ -110,4 +111,9 @@ void configureDependencies({
   registerAccessFeature(locator, supabase: data);
   registerAgendaFeature(locator, preferences: preferences, supabase: data);
   registerReviewsFeature(locator, supabase: data);
+  // Spec 009: the shell of the group "Salão" and its features.
+  locator.registerFactoryParam<SalonShellViewModel, String, void>(
+    (establishmentId, _) =>
+        SalonShellViewModel(locator(), establishmentId: establishmentId),
+  );
 }
