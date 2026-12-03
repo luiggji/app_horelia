@@ -28,6 +28,7 @@ abstract final class NotificationMapper {
             read: dto.read,
             placeSlug: dto.placeSlug,
             appointmentId: dto.appointmentId,
+            mergeRequestId: dto.mergeRequestId,
             hasOffer: dto.hasOffer,
           ),
     ]..sort((a, b) => b.sentAt.compareTo(a.sentAt));
@@ -45,6 +46,11 @@ abstract final class NotificationMapper {
     'review_invitation' => NotificationKind.reviewInvitation,
     'review_replied' => NotificationKind.reviewReply,
     'care_reminder' => NotificationKind.careReminder,
+    'appointment_booked_by_establishment' =>
+      NotificationKind.appointmentBookedByEstablishment,
+    'appointment_rescheduled_by_establishment' =>
+      NotificationKind.appointmentRescheduledByEstablishment,
+    'client_merge_request' => NotificationKind.clientMergeRequest,
     _ => null,
   };
 

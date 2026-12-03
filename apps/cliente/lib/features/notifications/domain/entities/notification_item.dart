@@ -29,6 +29,17 @@ enum NotificationKind {
   /// The place cancelled an appointment (spec 005): neutral, never the
   /// internal reason; it opens the appointment.
   appointmentCancelledByEstablishment,
+
+  /// The salon booked a time for her (spec 008, FR-026); it opens the
+  /// appointment.
+  appointmentBookedByEstablishment,
+
+  /// The salon moved her time (spec 008, FR-026); it opens the appointment.
+  appointmentRescheduledByEstablishment,
+
+  /// The salon asks to join the history it typed for her (spec 008,
+  /// FR-024); it opens the request (CLI-47).
+  clientMergeRequest,
 }
 
 /// One notification of the list (CLI-51). The texts are written by the back
@@ -50,6 +61,10 @@ abstract class NotificationItem with _$NotificationItem {
 
     /// The appointment it is about, to open its details.
     String? appointmentId,
+
+    /// The request of a salon to join her history (`merge_request_id` of
+    /// the payload), to open CLI-47.
+    String? mergeRequestId,
 
     /// A time that opened on the waitlist, still to answer: "Quero a vaga"
     /// reads it with `NotificationsRepository.waitlistOffer` (spec 005).

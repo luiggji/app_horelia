@@ -490,4 +490,84 @@ void main() {
       expect(router.uri.queryParameters['past'], 'true');
     });
   });
+
+  group('the notices of spec 008', () {
+    NotificationItem notice(
+      NotificationKind kind, {
+      String? appointmentId,
+      String? mergeRequestId,
+    }) => NotificationItem(
+      id: kind.name,
+      kind: kind,
+      title: 'Título ${kind.name}',
+      body: 'Texto do salão.',
+      sentAt: notifications.first.sentAt,
+      appointmentId: appointmentId,
+      mergeRequestId: mergeRequestId,
+    );
+
+    for (final (kind, icon) in [
+      (
+        NotificationKind.appointmentBookedByEstablishment,
+        HoreliaIcons.calendarAdd,
+      ),
+      (
+        NotificationKind.appointmentRescheduledByEstablishment,
+        HoreliaIcons.refresh,
+      ),
+    ]) {
+      testWidgets('${kind.name} opens the appointment', (tester) async {
+        when(() => viewModel.state).thenReturn(
+          NotificationsState.success([notice(kind, appointmentId: 'a1')]),
+        );
+        await tester.pumpRouted(const NotificationsView());
+
+        expect(find.byIcon(icon), findsOneWidget);
+        await tapText(tester, 'Título ${kind.name}');
+
+        expect(routeShown('appointment a1'), findsOneWidget);
+        verify(() => viewModel.markRead(kind.name)).called(1);
+      });
+
+      testWidgets('${kind.name} with no appointment opens the list', (
+        tester,
+      ) async {
+        when(() => viewModel.state)
+            .thenReturn(NotificationsState.success([notice(kind)]));
+        final router = await tester.pumpRouted(const NotificationsView());
+
+        await tapText(tester, 'Título ${kind.name}');
+
+        expect(router.uri.path, '/appointments');
+        expect(router.uri.queryParameters['past'], isNull);
+      });
+    }
+
+    testWidgets('the request of a salon opens CLI-47 over the list', (
+      tester,
+    ) async {
+      const kind = NotificationKind.clientMergeRequest;
+      when(() => viewModel.state).thenReturn(
+        NotificationsState.success([notice(kind, mergeRequestId: 'r1')]),
+      );
+      await tester.pumpRouted(const NotificationsView());
+
+      expect(find.byIcon(HoreliaIcons.document), findsOneWidget);
+      await tapText(tester, 'Título ${kind.name}');
+
+      expect(routeShown('merge-request r1 notifications'), findsOneWidget);
+    });
+
+    testWidgets('a request with no id opens nothing', (tester) async {
+      const kind = NotificationKind.clientMergeRequest;
+      when(() => viewModel.state)
+          .thenReturn(NotificationsState.success([notice(kind)]));
+      final router = await tester.pumpRouted(const NotificationsView());
+
+      await tapText(tester, 'Título ${kind.name}');
+
+      expect(router.uri.path, '/start');
+      expect(find.byType(NotificationsView), findsOneWidget);
+    });
+  });
 }

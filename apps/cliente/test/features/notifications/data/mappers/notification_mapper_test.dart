@@ -63,4 +63,71 @@ void main() {
 
     expect([for (final item in items) item.id], ['reply']);
   });
+
+  group('the three notices of spec 008', () {
+    test('booked and moved by the salon carry their appointment', () {
+      final items = NotificationMapper.toItems([
+        dto('appointment_booked_by_establishment', id: 'b'),
+        dto('appointment_rescheduled_by_establishment', id: 'r'),
+      ]);
+
+      expect(
+        {for (final item in items) item.id: (item.kind, item.appointmentId)},
+        {
+          'b': (NotificationKind.appointmentBookedByEstablishment, 'a1'),
+          'r': (NotificationKind.appointmentRescheduledByEstablishment, 'a1'),
+        },
+      );
+    });
+
+    NotificationDto merge(Map<String, Object?> extra) => NotificationDto.read({
+      'id': 'm',
+      'kind': 'client_merge_request',
+      'title': 'Juntar o seu histórico',
+      'body': 'Studio Bela Flor quer juntar o seu histórico.',
+      'delivered_at': '2026-12-02T13:00:00Z',
+      'timezone': 'America/Sao_Paulo',
+      'read': false,
+      'has_offer': false,
+      'place_slug': 'studio-bela-flor',
+      'appointment_id': null,
+      ...extra,
+    });
+
+    test(
+      'the request of the salon carries merge_request_id of the payload',
+      () {
+        final item = NotificationMapper.toItems([
+          merge({
+            'payload': {'merge_request_id': 'r1', 'expires_at': '2026-12-09'},
+          }),
+        ]).single;
+
+        expect(item.kind, NotificationKind.clientMergeRequest);
+        expect(item.mergeRequestId, 'r1');
+        expect(item.appointmentId, isNull);
+      },
+    );
+
+    test('or beside the other ids; none when it is missing', () {
+      expect(
+        NotificationMapper.toItems([
+          merge({'merge_request_id': 'r2'}),
+        ]).single.mergeRequestId,
+        'r2',
+      );
+      expect(
+        NotificationMapper.toItems([
+          merge({'payload': <String, Object?>{}}),
+        ]).single.mergeRequestId,
+        isNull,
+      );
+      expect(
+        NotificationMapper.toItems([
+          merge({'payload': 'nope'}),
+        ]).single.mergeRequestId,
+        isNull,
+      );
+    });
+  });
 }
