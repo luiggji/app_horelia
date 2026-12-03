@@ -20,6 +20,10 @@ import pushFixture from "../../tests/fixtures/rpc/claim_notification_deliveries.
 import invitationFixture from "../../tests/fixtures/rpc/claim_notification_deliveries.review_invitation.json" with {
   type: "json",
 };
+// Hand-written from contracts/avisos.md of spec 008 until T046 generates it.
+import salonNoticesFixture from "./testdata/claim_notification_deliveries.salon_notices.json" with {
+  type: "json",
+};
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
 import { createReporter, type Reporter } from "../_shared/sentry.ts";
 import { FcmClient, type PushSender } from "./push/fcm.ts";
@@ -1024,4 +1028,184 @@ Deno.test("contract: the handler sends the example invitation as data only", asy
     expires_at: push.expires_at,
     device_id: invitationFixture[0].devices[0].device_id,
   });
+});
+
+// ------------------------------------------ salon notices (spec 008) --
+
+const SALON_KINDS = [
+  "appointment_booked_by_establishment",
+  "appointment_rescheduled_by_establishment",
+  "client_merge_request",
+];
+const APPOINTMENT_ID = "2f0d7b5e-6a41-4c1f-9a7e-3b5c2d1e0f11";
+const MERGE_REQUEST_ID = "0b6a0c51-3e0e-4d3c-9b71-6a2b1f6f8e10";
+
+/** The push_data of each new kind (contracts/avisos.md), with decoys that never go. */
+function salonPush(kind: string): Record<string, unknown> {
+  const base = {
+    notification_id: `n-${kind}`,
+    kind,
+    establishment_name: SALON_DECOY,
+    timezone: "America/Sao_Paulo",
+    // Never sent, even if the database brought them by mistake (FR-026; 006, Q7).
+    staff_note: NOTE_DECOY,
+    reason: REASON_DECOY,
+    client_name: CLIENT_NAME_DECOY,
+    services: ["Manicure"],
+    professionals: "Juliana",
+  };
+  return kind === "client_merge_request"
+    ? { ...base, merge_request_id: MERGE_REQUEST_ID, expires_at: "2026-12-11T15:00:00Z" }
+    : {
+      ...base,
+      appointment_id: APPOINTMENT_ID,
+      starts_at: "2026-12-09T17:00:00Z",
+      expires_at: "2026-12-09T17:00:00Z",
+    };
+}
+
+Deno.test("salon notices: each push is data only, with only the fields of push_data", async () => {
+  for (const kind of SALON_KINDS) {
+    const { client, google } = await pushVia(() =>
+      Response.json({ name: "projects/p/messages/m" })
+    );
+    const pushed = pushItem(`s-${kind}`, {
+      kind,
+      devices: [{ device_id: "dev-a", token: TOKEN_A }],
+      push: salonPush(kind),
+    });
+    const { deps, finished } = fakeDeps([pushed], { push: client, now: () => NOW });
+    await handleDispatch(request(), deps);
+    deepStrictEqual(finished.map((f) => f.status), ["sent"], kind);
+    const message = google.sends[0].body.message as unknown as Record<string, unknown>;
+    ok(!("notification" in message), `${kind}: no notification block`);
+    const ids: Record<string, string> = kind === "client_merge_request"
+      ? { merge_request_id: MERGE_REQUEST_ID, expires_at: "2026-12-11T15:00:00Z" }
+      : {
+        appointment_id: APPOINTMENT_ID,
+        starts_at: "2026-12-09T17:00:00Z",
+        expires_at: "2026-12-09T17:00:00Z",
+      };
+    deepStrictEqual(message.data, {
+      v: "1",
+      notification_id: `n-${kind}`,
+      kind,
+      establishment_name: SALON_DECOY,
+      timezone: "America/Sao_Paulo",
+      ...ids,
+      device_id: "dev-a",
+    }, kind);
+  }
+});
+
+Deno.test("salon notices: each e-mail goes to Resend with its subject and no decoy", async () => {
+  const payloads: Record<string, Record<string, unknown>> = {
+    appointment_booked_by_establishment: { appointment_id: APPOINTMENT_ID },
+    appointment_rescheduled_by_establishment: {
+      appointment_id: APPOINTMENT_ID,
+      old_starts_at: "2026-11-26T18:00:00Z",
+    },
+    client_merge_request: {
+      merge_request_id: MERGE_REQUEST_ID,
+      completed_count: 6,
+      upcoming_count: 1,
+      expires_at: "2026-12-11T15:00:00Z",
+    },
+  };
+  const items = SALON_KINDS.map((kind) =>
+    item(`e-${kind}`, {
+      kind,
+      payload: { ...item("x").payload, ...payloads[kind], client_name: CLIENT_NAME_DECOY },
+    })
+  );
+  const { deps, finished, calls } = fakeDeps(items, {
+    config: {
+      dispatchSecret: SECRET,
+      resend: { apiKey: RESEND_KEY, from: "Horélia <avisos@horelia.test>" },
+      clienteAppUrl: "https://app.horelia.test",
+      negociosWebUrl: "https://agenda.horelia.test",
+    },
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => f.status), ["sent", "sent", "sent"]);
+  const sent = calls.map((c) => JSON.parse(String(c.init?.body)));
+  deepStrictEqual(sent.map((s) => s.subject), [
+    "Horário marcado pelo salão",
+    "Seu horário mudou",
+    "Juntar o seu histórico",
+  ]);
+  ok(sent[0].text.includes(`https://app.horelia.test/appointments/${APPOINTMENT_ID}`));
+  ok(sent[1].text.includes(`https://app.horelia.test/appointments/${APPOINTMENT_ID}`));
+  ok(sent[2].text.includes(`https://app.horelia.test/merge-requests/${MERGE_REQUEST_ID}`));
+  for (const email of sent) {
+    const all = `${email.subject}\n${email.text}\n${email.html}`;
+    for (const decoy of [NOTE_DECOY, REASON_DECOY, CLIENT_NAME_DECOY]) {
+      ok(!all.includes(decoy), `${email.subject} must not carry ${decoy}`);
+    }
+    ok(!all.includes("agenda.horelia.test"), "a client e-mail never links to the salon agenda");
+  }
+});
+
+// --------------------------------------- contract (spec 008, T054) --
+
+Deno.test("contract: the push items of the three salon notices keep their shape", () => {
+  strictEqual(salonNoticesFixture.length, 3);
+  deepStrictEqual(salonNoticesFixture.map((f) => f.kind), SALON_KINDS);
+  const pushKeys: Record<string, string[]> = {
+    appointment_booked_by_establishment: [
+      "appointment_id",
+      "establishment_name",
+      "expires_at",
+      "kind",
+      "notification_id",
+      "starts_at",
+      "timezone",
+    ],
+    client_merge_request: [
+      "establishment_name",
+      "expires_at",
+      "kind",
+      "merge_request_id",
+      "notification_id",
+      "timezone",
+    ],
+  };
+  pushKeys.appointment_rescheduled_by_establishment = pushKeys.appointment_booked_by_establishment;
+  for (const fixture of salonNoticesFixture) {
+    deepStrictEqual(Object.keys(fixture).sort(), PUSH_ITEM_KEYS, fixture.kind);
+    strictEqual(fixture.push.kind, fixture.kind);
+    deepStrictEqual(Object.keys(fixture.push).sort(), pushKeys[fixture.kind], fixture.kind);
+    ok(pushItemSchema.safeParse(fixture).success, `${fixture.kind}: the parser accepts it`);
+  }
+});
+
+Deno.test("contract: each salon notice is refused without a required field", () => {
+  for (const fixture of salonNoticesFixture as Array<Record<string, unknown>>) {
+    for (const key of ["delivery_id", "channel", "kind", "attempts", "devices", "push"]) {
+      const { [key]: _removed, ...rest } = fixture;
+      ok(!pushItemSchema.safeParse(rest).success, `${fixture.kind} without ${key}`);
+    }
+    const push = fixture.push as Record<string, unknown>;
+    for (const key of ["notification_id", "kind", "expires_at"]) {
+      const { [key]: _removed, ...rest } = push;
+      ok(
+        !pushItemSchema.safeParse({ ...fixture, push: rest }).success,
+        `${fixture.kind} without push.${key}`,
+      );
+    }
+  }
+});
+
+Deno.test("contract: the handler sends the three example notices with their ids", async () => {
+  const { client, google } = await pushVia(() => Response.json({ name: "projects/p/messages/m" }));
+  const fixtures = salonNoticesFixture as unknown as DeliveryItem[];
+  const { deps, finished } = fakeDeps(fixtures, { push: client, now: () => NOW });
+  const body = await (await handleDispatch(request(), deps)).json();
+  deepStrictEqual(body, { sent: 3, failed: 0, skipped: 0 });
+  deepStrictEqual(finished.map((f) => f.deliveryId), fixtures.map((f) => f.delivery_id));
+  const data = google.sends.map((s) => s.body.message.data);
+  strictEqual(data[0].appointment_id, salonNoticesFixture[0].push.appointment_id);
+  strictEqual(data[1].starts_at, salonNoticesFixture[1].push.starts_at);
+  strictEqual(data[2].merge_request_id, salonNoticesFixture[2].push.merge_request_id);
+  strictEqual(data[2].expires_at, salonNoticesFixture[2].push.expires_at);
 });

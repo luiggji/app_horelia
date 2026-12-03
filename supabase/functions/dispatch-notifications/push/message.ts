@@ -23,6 +23,8 @@ export const PUSH_DATA_FIELDS = [
   "local_date",
   "period_label",
   "expires_at",
+  // Spec 008: the request to join the history (client_merge_request).
+  "merge_request_id",
 ] as const;
 
 export interface PushDevice {
