@@ -1870,4 +1870,438 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get previewNothingReached => 'Nenhum horário marcado foi atingido.';
+
+  @override
+  String get servicesTitle => 'Serviços';
+
+  @override
+  String get servicesLoading => 'Carregando os serviços';
+
+  @override
+  String get servicesCreate => 'Criar serviço';
+
+  @override
+  String get servicesReorder => 'Mudar ordem';
+
+  @override
+  String get servicesReorderDone => 'Pronto';
+
+  @override
+  String servicesCategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count serviços',
+      one: '1 serviço',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get servicesNoStaffWarning =>
+      'Ninguém faz este serviço: a cliente não vê';
+
+  @override
+  String get servicesNoScheduleWarning => 'Sem horário para agendar';
+
+  @override
+  String get servicesPaused => 'Pausado';
+
+  @override
+  String get servicesTakenDown => 'Tirado do ar pela Horélia';
+
+  @override
+  String servicesTakenDownReason(String reason) {
+    return '$reason. Você pode editar o serviço, mas não reativar.';
+  }
+
+  @override
+  String get servicesTakenDownLead => 'Motivo:';
+
+  @override
+  String servicesPriceFrom(String price) {
+    return 'a partir de $price';
+  }
+
+  @override
+  String get servicesPriceOnEvaluation => 'Sob avaliação';
+
+  @override
+  String servicesActions(String name) {
+    return 'Ações de $name';
+  }
+
+  @override
+  String get servicesEdit => 'Editar';
+
+  @override
+  String get servicesPause => 'Pausar';
+
+  @override
+  String get servicesReactivate => 'Reativar';
+
+  @override
+  String get servicesMoveUp => 'Mover para cima';
+
+  @override
+  String get servicesMoveDown => 'Mover para baixo';
+
+  @override
+  String servicesMoveUpOf(String name) {
+    return 'Mover $name para cima';
+  }
+
+  @override
+  String servicesMoveDownOf(String name) {
+    return 'Mover $name para baixo';
+  }
+
+  @override
+  String get servicesDelete => 'Excluir';
+
+  @override
+  String servicesMoved(String name, int position, String category) {
+    return '$name agora é a $positionª de $category';
+  }
+
+  @override
+  String servicesCategoryUp(String category) {
+    return 'Subir a categoria $category';
+  }
+
+  @override
+  String servicesCategoryDown(String category) {
+    return 'Descer a categoria $category';
+  }
+
+  @override
+  String get servicesEmptyTitle => 'Seu salão ainda não tem serviços';
+
+  @override
+  String get servicesEmptyMessage =>
+      'Crie o primeiro: a cliente vê assim que você salvar.';
+
+  @override
+  String get servicesEmptyReadOnly =>
+      'Quando a dona criar os serviços, eles aparecem aqui.';
+
+  @override
+  String get servicesOfflineMessage =>
+      'Os serviços aparecem assim que a internet voltar.';
+
+  @override
+  String get servicesReadOnlyHint => 'Só a dona muda os serviços.';
+
+  @override
+  String get servicesHowClientSees => 'Como a cliente vê';
+
+  @override
+  String get servicesHowOrder => 'Na mesma ordem desta lista, por categoria.';
+
+  @override
+  String get servicesHowMinute =>
+      'Cada mudança aparece no perfil do salão em até 1 minuto.';
+
+  @override
+  String get servicesHowPaused =>
+      'Pausado some para a cliente e volta no mesmo lugar quando você reativa.';
+
+  @override
+  String get servicesHowBooked =>
+      'Horário já marcado nunca muda de preço nem de duração.';
+
+  @override
+  String servicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'serviços no salão',
+      one: 'serviço no salão',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String servicesVisible(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aparecem para as clientes',
+      one: '1 aparece para as clientes',
+      zero: 'nenhum aparece para as clientes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String servicePauseTitle(String name) {
+    return 'Pausar $name?';
+  }
+
+  @override
+  String get servicePauseIntro =>
+      'O serviço some do perfil do salão para as clientes e volta no mesmo lugar quando você reativar.';
+
+  @override
+  String get servicePauseConfirm => 'Pausar serviço';
+
+  @override
+  String servicePausedTitle(String name) {
+    return '$name está pausado';
+  }
+
+  @override
+  String servicePausedToast(String name) {
+    return '$name pausado. Ele some para as clientes em até 1 minuto.';
+  }
+
+  @override
+  String serviceDeleteTitle(String name) {
+    return 'Excluir $name?';
+  }
+
+  @override
+  String get serviceDeleteIntro =>
+      'Excluído não volta. Os horários já marcados continuam valendo.';
+
+  @override
+  String get serviceDeleteConfirm => 'Excluir serviço';
+
+  @override
+  String serviceDeletedTitle(String name) {
+    return '$name foi excluído';
+  }
+
+  @override
+  String serviceDeletedToast(String name) {
+    return '$name excluído.';
+  }
+
+  @override
+  String serviceReactivatedToast(String name) {
+    return '$name voltou a aparecer para as clientes.';
+  }
+
+  @override
+  String get servicePriceSaveTitle => 'Salvar o preço novo?';
+
+  @override
+  String get servicePriceSaveConfirm => 'Salvar';
+
+  @override
+  String get servicePriceSavedTitle => 'Serviço salvo';
+
+  @override
+  String get servicePriceSavedToast =>
+      'Serviço salvo. Nenhum horário marcado foi atingido.';
+
+  @override
+  String get serviceNewTitle => 'Novo serviço';
+
+  @override
+  String get serviceBack => 'Serviços';
+
+  @override
+  String get serviceBackSemantic => 'Voltar para os serviços';
+
+  @override
+  String get serviceStatusActive => 'Ativo';
+
+  @override
+  String get serviceSectionMain => 'O serviço';
+
+  @override
+  String get serviceNiche => 'Categoria';
+
+  @override
+  String get serviceType => 'Tipo de serviço';
+
+  @override
+  String get serviceTypeLoading => 'Carregando os tipos';
+
+  @override
+  String get serviceTypeChooseNiche => 'Escolha a categoria primeiro';
+
+  @override
+  String get serviceChoose => 'Escolher';
+
+  @override
+  String get serviceName => 'Nome';
+
+  @override
+  String get serviceSectionPrice => 'Preço e duração';
+
+  @override
+  String get servicePriceMode => 'Como a cliente vê o preço';
+
+  @override
+  String get priceModeFixed => 'Fixo';
+
+  @override
+  String get priceModeFrom => 'A partir de';
+
+  @override
+  String get priceModeOnEvaluation => 'Sob avaliação';
+
+  @override
+  String get servicePrice => 'Preço';
+
+  @override
+  String get serviceDuration => 'Duração';
+
+  @override
+  String get serviceMinutes => 'min';
+
+  @override
+  String get serviceSamePriceNote =>
+      'O preço e a duração são os mesmos para qualquer profissional que faça o serviço.';
+
+  @override
+  String get serviceWithOptionsNote =>
+      'Com opções, valem o preço e a duração de cada opção.';
+
+  @override
+  String get serviceOptions => 'Opções';
+
+  @override
+  String get serviceOptionsHint =>
+      'A cliente escolhe uma. Com opções, valem o preço e a duração da opção escolhida.';
+
+  @override
+  String get serviceOptional => 'opcional';
+
+  @override
+  String get serviceOptionsTitle => 'Pergunta que apresenta as opções';
+
+  @override
+  String get serviceOptionName => 'Nome da opção';
+
+  @override
+  String get serviceAddOption => 'Adicionar opção';
+
+  @override
+  String serviceRemoveItem(String name) {
+    return 'Tirar $name';
+  }
+
+  @override
+  String get serviceItemUnnamed => 'este item';
+
+  @override
+  String get serviceAddons => 'Adicionais';
+
+  @override
+  String get serviceAddonsHint => 'A cliente pode somar quantos quiser.';
+
+  @override
+  String get serviceAddonName => 'Nome do adicional';
+
+  @override
+  String get serviceAddAddon => 'Adicionar adicional';
+
+  @override
+  String get serviceSectionAbout => 'Para a cliente';
+
+  @override
+  String get serviceDescription => 'Descrição';
+
+  @override
+  String get servicePreparation => 'Antes de vir';
+
+  @override
+  String get servicePreparationHint =>
+      'Aparece para a cliente antes de confirmar.';
+
+  @override
+  String get serviceSectionCare => 'Agenda e retorno';
+
+  @override
+  String get serviceBuffer => 'Intervalo de limpeza';
+
+  @override
+  String get serviceBufferHint =>
+      'Tempo livre depois do atendimento, em minutos.';
+
+  @override
+  String get serviceCycle => 'Ciclo de manutenção';
+
+  @override
+  String get serviceCycleHint => 'Em quantos dias a cliente costuma voltar.';
+
+  @override
+  String get serviceCycleDays => 'dias';
+
+  @override
+  String get servicePhoto => 'Foto';
+
+  @override
+  String get servicePhotoNote =>
+      'Sem foto, a cliente vê a imagem da categoria.';
+
+  @override
+  String get serviceStaff => 'Quem faz';
+
+  @override
+  String get serviceStaffHint =>
+      'Só quem está marcada aparece para a cliente neste serviço.';
+
+  @override
+  String get serviceStaffEmpty => 'Ninguém na equipe ainda.';
+
+  @override
+  String get serviceStatusSection => 'Tirar do ar';
+
+  @override
+  String get servicePauseHint =>
+      'Pausado, o serviço some para a cliente e volta no mesmo lugar quando você reativar.';
+
+  @override
+  String get servicePausedHint => 'Pausado: a cliente não vê este serviço.';
+
+  @override
+  String get servicePauseButton => 'Pausar serviço';
+
+  @override
+  String get serviceReactivateButton => 'Reativar serviço';
+
+  @override
+  String get serviceDeleteHint =>
+      'Excluído não volta. Os horários já marcados continuam valendo.';
+
+  @override
+  String get serviceDeleteButton => 'Excluir serviço';
+
+  @override
+  String get serviceUnsaved => 'Mudanças não salvas';
+
+  @override
+  String get serviceDiscard => 'Descartar mudanças';
+
+  @override
+  String get serviceSave => 'Salvar';
+
+  @override
+  String get serviceSavedToast =>
+      'Serviço salvo. A cliente vê em até 1 minuto.';
+
+  @override
+  String serviceCreatedToast(String name) {
+    return '$name criado. A cliente vê em até 1 minuto.';
+  }
+
+  @override
+  String get serviceOnlyOwner => 'Só a dona muda os serviços';
+
+  @override
+  String get serviceNotFoundTitle => 'Este serviço não existe mais';
+
+  @override
+  String get serviceNotFoundMessage =>
+      'Ele pode ter sido excluído, ou o endereço está errado.';
+
+  @override
+  String get serviceBackToList => 'Ver os serviços';
+
+  @override
+  String get serviceLoading => 'Carregando o serviço';
 }

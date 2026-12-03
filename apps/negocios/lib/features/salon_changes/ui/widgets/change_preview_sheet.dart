@@ -84,7 +84,13 @@ Future<bool> showChangePreview(
           texts: texts,
           zone: zone,
           wide: wide,
-          onClose: (made) => Navigator.of(sheetContext).pop(made),
+          // The screen below may have left meanwhile (a deleted service
+          // goes back to its list), taking the sheet with it.
+          onClose: (made) {
+            if (ModalRoute.of(sheetContext)?.isActive ?? false) {
+              Navigator.of(sheetContext).pop(made);
+            }
+          },
         ),
       );
   final bool? made;
@@ -400,7 +406,9 @@ class _Ready extends StatelessWidget {
                       l10n.agendaConflictRefusal,
                       style: HoreliaTextStyles.body.copyWith(color: colors.ink),
                     ),
-                if (preview.appointmentsCount > 0)
+                // A price change only says how many (FR-012).
+                if (preview.appointmentsCount > 0 &&
+                    preview.kind != ChangeKind.serviceUpdate)
                   _AppointmentsBox(
                     preview: preview,
                     zone: zone,
