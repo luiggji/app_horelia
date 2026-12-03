@@ -4,9 +4,7 @@
 // "Avaliar" link opens the review screen of the app (/appointments/<id>/review)
 // only when the address of the client app links is configured; until then
 // the e-mail says where to find it in the app (spec 005, research R17).
-import { compose, place, type RenderedEmail, type TemplateInput } from "./common.ts";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { clientAppLink, compose, place, type RenderedEmail, type TemplateInput } from "./common.ts";
 
 /**
  * The sentence of the notice, as private.notification_text writes it: neutral
@@ -39,32 +37,13 @@ function lastDay(iso: unknown, timezone: string): string {
     .format(new Date(date.getTime() - 1));
 }
 
-/** The review screen in the app, or undefined without a safe address. */
-function reviewLink(
-  payload: Record<string, unknown>,
-  clienteAppUrl: string | undefined,
-): string | undefined {
-  const id = payload.appointment_id;
-  if (!clienteAppUrl || typeof id !== "string" || !UUID.test(id)) {
-    return undefined;
-  }
-  let base: URL;
-  try {
-    base = new URL(clienteAppUrl);
-  } catch {
-    return undefined;
-  }
-  if (base.protocol !== "https:") {
-    return undefined;
-  }
-  return `${base.origin}${
-    base.pathname.replace(/\/+$/, "")
-  }/appointments/${id.toLowerCase()}/review`;
-}
-
 export function render({ payload, timezone, clienteAppUrl }: TemplateInput): RenderedEmail {
   const until = lastDay(payload.review_deadline, timezone);
-  const link = reviewLink(payload, clienteAppUrl);
+  const link = clientAppLink(
+    clienteAppUrl,
+    payload.appointment_id,
+    (id) => `/appointments/${id}/review`,
+  );
   return compose("Como foi?", [
     sentence(payload),
     until ? `Você pode avaliar até ${until}.` : "",
