@@ -144,8 +144,12 @@ select throws_ok(
 );
 
 -- 4. With the confirmation, and the time off and blocks a deactivation in
--- the sheet releases. Iris has a block ahead besides the day off.
+-- the sheet releases. Iris has a block ahead besides the day off. The mark
+-- holds the moment of the edit; in this single transaction the edits are
+-- moved half an hour back, as if made before this import started.
 select tests.act_as_postgres();
+update private.salon_catalog_edits set last_edited_at = now() - interval '30 minutes'
+where establishment_id = current_setting('test.a')::uuid;
 insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, note, created_by)
 values (current_setting('test.a')::uuid, current_setting('test.iris')::uuid,
   tstzrange(tests.at(tests.agenda_day(3, 3), '10:00'), tests.at(tests.agenda_day(3, 3), '11:00'), '[)'), 'block', 'Curso',
