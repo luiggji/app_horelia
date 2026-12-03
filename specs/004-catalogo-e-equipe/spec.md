@@ -1021,6 +1021,10 @@ ajuste das telas que as usam, que entra no plano desta spec.
 | `PortfolioItem` | `serviceId` vem vazio quando o serviço saiu do ar ou ela deixou de fazê-lo | edge case do portfólio |
 | `PlacePhoto` | `description` recebe o texto automático quando o salão não escreveu | FR-033 |
 | `Niche`, `ServiceSuggestion` | `Niche.id` é o código do nicho da Horélia; `ServiceSuggestion.name` é o nome do tipo de serviço | Q2 |
+| `DayHours` (acrescentado pelo plano) | troca `opensAt` e `closesAt` por `ranges` (uma ou mais faixas) | o horário tem pausa de almoço (FR-023; US-023, cenário 2) |
+| `Place` (acrescentado pelo plano) | ganha `hasServices` | o salão aprovado sem serviço visível abre com "sem serviços no momento" (Q9d) |
+| `SearchResults` (acrescentado pelo plano) | ganha `locationKnown` | sem localização, "Mais perto" e "Distância de você" ficam desligados, com o convite para ligar (Q10a) |
+| `SearchFilters` (acrescentado pelo plano) | ganha `area` (centro e raio), opcional | "Buscar nesta área" no mapa (US-030) |
 
 Sem mudança de forma, mas com outra origem: `rating` e `reviewCount` vêm da spec de
 avaliações (vazios até lá; os cartões já escondem); `nextFreeSlot` (lugar e profissional)
