@@ -214,7 +214,7 @@ A partir da spec 007, a Edge Function `dispatch-notifications` ganha uma variáv
 | Token de upload de símbolos do Sentry | primeiro release (`prod` ofuscado) | segredo do Environment `production` |
 | Firebase do iPhone (`GoogleService-Info.plist`) e chave do APNs | spec do push no iPhone (o Android entrou na spec 006, ADR-0033) | a definir com o ADR dessa spec |
 | Projeto do Firebase de produção | junto com o projeto de produção do Supabase (ADR-0021) | os mesmos nomes da spec 006, no Environment `production` e nos segredos das functions de produção |
-| Google Maps API key | spec do Descobrir | `config/<env>.json` e manifesto, com restrição por app no Google Cloud |
+| Google Maps: três chaves, uma por plataforma (`GOOGLE_MAPS_ANDROID_KEY`, `GOOGLE_MAPS_IOS_KEY`, `GOOGLE_MAPS_WEB_KEY`; ADR-0028) | mapa de verdade do Descobrir (spec 004, US-030); o mapa ainda não está no app e espera as chaves | `config/<env>.json` de cada build, nunca no git. Cada chave restrita no Google Cloud: a do Android pelo pacote e pela impressão da chave de assinatura de cada flavor, a do iPhone pelo bundle, a da web pelo endereço. O Android lê dos `dart-defines` no Gradle, o iPhone de um `xcconfig` gerado na compilação, e a web põe o script do Maps antes de subir o app. Sem a chave da plataforma, a troca Lista e Mapa some com o catálogo real |
 | Stripe (assinatura do salão) | spec de assinatura | Supabase Secrets (Edge Functions) |
 | WhatsApp Cloud API | spec de notificações | Supabase Secrets (Edge Functions) |
 | Keystore Android de upload e certificados iOS | primeira publicação nas lojas | Environment `production` do GitHub |
