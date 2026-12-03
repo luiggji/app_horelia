@@ -18,6 +18,8 @@ import 'package:horelia_negocios/features/reviews/domain/repositories/salon_revi
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
 import 'package:horelia_negocios/features/services/ui/views/service_form_page.dart';
 import 'package:horelia_negocios/features/services/ui/views/services_page.dart';
+import 'package:horelia_negocios/features/team/ui/views/staff_member_page.dart';
+import 'package:horelia_negocios/features/team/ui/views/team_page.dart';
 
 part 'app_router.g.dart';
 
@@ -327,10 +329,7 @@ class TeamRoute extends GoRouteData with $TeamRoute {
     state,
     establishmentId: establishmentId,
     screen: 'team',
-    child: SalonPartComingView(
-      establishmentId: establishmentId,
-      part: SalonPart.team,
-    ),
+    child: TeamPage(establishmentId: establishmentId),
   );
 }
 
@@ -352,10 +351,7 @@ class NewStaffMemberRoute extends GoRouteData with $NewStaffMemberRoute {
     state,
     establishmentId: establishmentId,
     screen: 'staff-new',
-    child: SalonPartComingView(
-      establishmentId: establishmentId,
-      part: SalonPart.team,
-    ),
+    child: StaffMemberPage(establishmentId: establishmentId),
   );
 }
 
@@ -382,9 +378,9 @@ class StaffMemberRoute extends GoRouteData with $StaffMemberRoute {
     establishmentId: establishmentId,
     screen: 'staff-$staffMemberId',
     valid: isSalonId(staffMemberId),
-    child: SalonPartComingView(
+    child: StaffMemberPage(
       establishmentId: establishmentId,
-      part: SalonPart.team,
+      staffMemberId: staffMemberId,
     ),
   );
 }

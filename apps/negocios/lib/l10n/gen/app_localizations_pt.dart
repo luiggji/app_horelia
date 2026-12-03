@@ -2307,4 +2307,534 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get markStaffServiceRemoved => 'Não faz mais este serviço';
+
+  @override
+  String get teamTitle => 'Equipe';
+
+  @override
+  String get teamLoading => 'Carregando a equipe';
+
+  @override
+  String get teamOfflineMessage =>
+      'A equipe aparece assim que a internet voltar.';
+
+  @override
+  String get teamEmptyTitle => 'Ninguém na equipe ainda';
+
+  @override
+  String get teamEmptyMessage =>
+      'Adicione quem atende no salão. Se você também atende, comece por você.';
+
+  @override
+  String get teamEmptyReadOnly =>
+      'Quando a dona adicionar a equipe, ela aparece aqui.';
+
+  @override
+  String get teamAdd => 'Adicionar profissional';
+
+  @override
+  String get teamAddMe => 'Eu também atendo';
+
+  @override
+  String get teamAddMeTitle => 'Você também atende?';
+
+  @override
+  String get teamAddMeMessage =>
+      'Crie o seu cadastro de profissional numa ação só. Ele conta para o limite do plano.';
+
+  @override
+  String get teamReorder => 'Mudar ordem';
+
+  @override
+  String get teamReorderDone => 'Pronto';
+
+  @override
+  String staffPlanUsage(int active, int max, String plan) {
+    return '$active de $max ativas no plano $plan';
+  }
+
+  @override
+  String teamLimitLead(String plan, int max) {
+    return 'Seu plano $plan permite $max profissionais ativas.';
+  }
+
+  @override
+  String teamLimitMessage(String next, int nextMax) {
+    return 'Para ativar mais uma, o plano $next permite $nextMax. Fale com a Horélia para mudar de plano.';
+  }
+
+  @override
+  String get teamLimitNoNext => 'Fale com a Horélia para mudar de plano.';
+
+  @override
+  String get teamLimitDismiss => 'Entendi';
+
+  @override
+  String get teamOverPlanLead => 'O plano do salão mudou.';
+
+  @override
+  String get teamOverPlanMessage =>
+      'Ninguém foi desativado. Para ativar outra profissional, desative uma antes ou fale com a Horélia para mudar o plano.';
+
+  @override
+  String teamPlanTitle(String plan) {
+    return 'Plano $plan';
+  }
+
+  @override
+  String teamPlanCount(int active, int max) {
+    return '$active de $max';
+  }
+
+  @override
+  String get teamPlanActive => 'profissionais ativas';
+
+  @override
+  String get teamHowTitle => 'Como funciona';
+
+  @override
+  String get teamHowOrder => 'A cliente vê a equipe nesta ordem.';
+
+  @override
+  String get teamHowDeactivate =>
+      'Desativar tira a profissional do perfil e guarda o cadastro.';
+
+  @override
+  String get teamHowBooked =>
+      'Horário já marcado com ela continua valendo até você decidir.';
+
+  @override
+  String get teamStatusActive => 'Ativa';
+
+  @override
+  String get teamStatusInactive => 'Desativada';
+
+  @override
+  String get teamNoAccess => 'Sem acesso';
+
+  @override
+  String get teamNoAccessHint =>
+      'Ela não entra mais no Horélia Negócios. O cadastro continua na equipe.';
+
+  @override
+  String teamServicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count serviços',
+      one: '1 serviço',
+      zero: 'Nenhum serviço',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamMeBadge => 'Você';
+
+  @override
+  String get teamInactiveTitle => 'Desativadas';
+
+  @override
+  String get teamInactiveHint => 'não aparecem para as clientes';
+
+  @override
+  String get teamReactivate => 'Reativar';
+
+  @override
+  String get teamDeactivate => 'Desativar';
+
+  @override
+  String get teamEdit => 'Editar';
+
+  @override
+  String get teamMoveUp => 'Mover para cima';
+
+  @override
+  String get teamMoveDown => 'Mover para baixo';
+
+  @override
+  String teamActions(String name) {
+    return 'Ações de $name';
+  }
+
+  @override
+  String teamMoveUpOf(String name) {
+    return 'Mover $name para cima';
+  }
+
+  @override
+  String teamMoveDownOf(String name) {
+    return 'Mover $name para baixo';
+  }
+
+  @override
+  String teamMoved(String name, int position) {
+    return '$name agora é a $positionª da equipe';
+  }
+
+  @override
+  String get teamReadOnlyHint => 'Só a dona muda a equipe.';
+
+  @override
+  String teamDataErased(String date) {
+    return 'Dados apagados em $date';
+  }
+
+  @override
+  String teamReactivatedToast(String name) {
+    return '$name voltou para a equipe.';
+  }
+
+  @override
+  String teamDeactivateTitle(String name) {
+    return 'Desativar $name?';
+  }
+
+  @override
+  String get staffDeactivatePreview =>
+      'Os horários marcados continuam valendo e ficam marcados na agenda para você decidir. As folgas e os bloqueios futuros deixam de valer e não voltam se ela for reativada.';
+
+  @override
+  String teamDeactivatedTitle(String name) {
+    return '$name está desativada';
+  }
+
+  @override
+  String teamDeactivatedToast(String name) {
+    return '$name foi desativada. Ela não aparece mais para as clientes.';
+  }
+
+  @override
+  String get teamRefusalLimit =>
+      'O plano do salão não tem vaga para mais uma profissional ativa.';
+
+  @override
+  String get teamRefusalDisplayName => 'O nome precisa ter de 2 a 40 letras.';
+
+  @override
+  String get teamRefusalAlreadyLinked =>
+      'Você já tem um cadastro de profissional neste salão.';
+
+  @override
+  String get teamRefusalStillActive =>
+      'Desative a profissional antes de apagar os dados dela.';
+
+  @override
+  String get staffInactiveRefusal => 'Esta profissional está desativada';
+
+  @override
+  String get staffBack => 'Equipe';
+
+  @override
+  String get staffBackSemantic => 'Voltar para a equipe';
+
+  @override
+  String get staffNewTitle => 'Nova profissional';
+
+  @override
+  String get staffMyProfile => 'Meu perfil';
+
+  @override
+  String get staffLoading => 'Carregando o cadastro';
+
+  @override
+  String get staffNotFoundTitle => 'Não encontramos esta profissional';
+
+  @override
+  String get staffNotFoundMessage =>
+      'Ela pode ser de outro salão ou o endereço está incompleto.';
+
+  @override
+  String get staffBackToTeam => 'Ver a equipe';
+
+  @override
+  String get staffOfflineMessage =>
+      'O cadastro aparece assim que a internet voltar.';
+
+  @override
+  String get staffOnlyOwner => 'Só a dona muda a equipe';
+
+  @override
+  String get staffTabsSemantic => 'Partes do cadastro';
+
+  @override
+  String get staffTabProfile => 'Perfil';
+
+  @override
+  String get staffTabServices => 'Serviços';
+
+  @override
+  String get staffTabSchedule => 'Jornada';
+
+  @override
+  String get staffTabPortfolio => 'Portfólio';
+
+  @override
+  String get staffSeeTimeOff => 'Ver folgas';
+
+  @override
+  String get staffMyTimeOff => 'Minhas folgas';
+
+  @override
+  String get staffErase => 'Apagar dados pessoais';
+
+  @override
+  String staffInactiveLead(String name) {
+    return '$name está desativada.';
+  }
+
+  @override
+  String get staffInactiveMessage =>
+      'Não aparece para as clientes, e o cadastro fica guardado. Folgas e bloqueios que ela tinha não voltam ao reativar.';
+
+  @override
+  String get staffDataErasedMessage =>
+      'Sem foto, especialidades, apresentação e portfólio. Pode ser reativada, e volta assim.';
+
+  @override
+  String get staffProfileSection => 'Perfil público';
+
+  @override
+  String get staffPhoto => 'Foto';
+
+  @override
+  String get staffPhotoHint =>
+      'Rosto bem visível, luz natural. A foto se troca em Identidade e fotos.';
+
+  @override
+  String get staffDisplayName => 'Nome de exibição';
+
+  @override
+  String get staffRoleShort => 'Especialidade curta';
+
+  @override
+  String get staffRoleLong => 'Especialidades';
+
+  @override
+  String get staffRoleLongHint => 'Aparece no perfil dela.';
+
+  @override
+  String get staffBio => 'Apresentação';
+
+  @override
+  String get staffBioHint => 'Escreva como ela se apresentaria.';
+
+  @override
+  String staffCounter(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String get staffHowClientSees => 'Como a cliente vê';
+
+  @override
+  String get staffHiddenWhileInactive =>
+      'Ela não aparece para as clientes enquanto estiver desativada.';
+
+  @override
+  String get staffPortfolioTitle => 'Portfólio';
+
+  @override
+  String staffPortfolioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos, cada uma ligada a um serviço que ela faz.',
+      one: '1 foto, ligada a um serviço que ela faz.',
+      zero:
+          'Nenhuma foto ainda. Cada foto fica ligada a um serviço que ela faz.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffPortfolioOpen => 'Abrir o portfólio';
+
+  @override
+  String get staffServicesSection => 'Serviços que ela faz';
+
+  @override
+  String get staffServicesHint =>
+      'Preço e duração são os mesmos para qualquer profissional.';
+
+  @override
+  String get staffServicesEmpty => 'O salão ainda não tem serviços.';
+
+  @override
+  String get staffServicesUnavailable =>
+      'Não deu para ler os serviços agora. Tente de novo em instantes.';
+
+  @override
+  String get staffBeforeSaveTitle => 'Antes de salvar';
+
+  @override
+  String get staffBeforeSaveBody =>
+      'Desmarcar um serviço não muda nenhum horário já marcado. Ao salvar, a folha \"O que muda\" mostra a lista para você confirmar.';
+
+  @override
+  String get staffScheduleSection => 'Jornada da semana';
+
+  @override
+  String staffScheduleTimeZone(String zoneName) {
+    return 'Horários no $zoneName';
+  }
+
+  @override
+  String get staffZoneBrasilia => 'horário de Brasília';
+
+  @override
+  String get staffSameAsSalon => 'Igual ao horário do salão';
+
+  @override
+  String staffDayOffOf(String weekday) {
+    return '$weekday: não atende';
+  }
+
+  @override
+  String staffRange(String start, String end) {
+    return '$start às $end';
+  }
+
+  @override
+  String get staffRangeTo => 'às';
+
+  @override
+  String staffStartOf(String weekday, String time) {
+    return 'Início em $weekday: $time';
+  }
+
+  @override
+  String staffEndOf(String weekday, String time) {
+    return 'Fim em $weekday: $time';
+  }
+
+  @override
+  String staffAddRange(String weekday) {
+    return 'Mais uma faixa em $weekday';
+  }
+
+  @override
+  String staffRemoveRange(String weekday, String range) {
+    return 'Tirar a faixa $range de $weekday';
+  }
+
+  @override
+  String get staffScheduleUnavailable => 'Não deu para ler a jornada agora.';
+
+  @override
+  String get staffScheduleInverted =>
+      'O fim de cada faixa precisa ser depois do início.';
+
+  @override
+  String get staffScheduleOverlap =>
+      'As faixas de um dia não podem se sobrepor.';
+
+  @override
+  String get staffScheduleOutside =>
+      'A jornada precisa caber no horário do salão.';
+
+  @override
+  String get staffScheduleNone => 'Sem jornada';
+
+  @override
+  String get staffSalonHoursTitle => 'Horário do salão';
+
+  @override
+  String get staffSalonHoursHint => 'A jornada precisa caber nele.';
+
+  @override
+  String get staffSalonClosed => 'Fechado';
+
+  @override
+  String get staffChangeSalonHours => 'Mudar o horário do salão';
+
+  @override
+  String get staffSetByOwner => 'Definidos pela dona';
+
+  @override
+  String get staffSetByOwnerLock => 'Só a dona muda';
+
+  @override
+  String get staffMyServices => 'Serviços que faço';
+
+  @override
+  String get staffMySchedule => 'Minha jornada';
+
+  @override
+  String get staffServicesNoneSelected => 'Nenhum serviço marcado';
+
+  @override
+  String get staffUnsaved => 'Mudanças não salvas';
+
+  @override
+  String get staffDiscard => 'Descartar mudanças';
+
+  @override
+  String get staffSave => 'Salvar';
+
+  @override
+  String get staffSavedToast => 'Cadastro salvo. A cliente vê em até 1 minuto.';
+
+  @override
+  String staffCreatedToast(String name) {
+    return '$name entrou na equipe.';
+  }
+
+  @override
+  String staffSavePreviewTitle(String name) {
+    return 'Salvar as mudanças de $name?';
+  }
+
+  @override
+  String get staffSavePreviewIntro =>
+      'Os horários já marcados continuam valendo e ficam marcados na agenda para você decidir.';
+
+  @override
+  String staffSavedDoneTitle(String name) {
+    return 'As mudanças de $name estão salvas';
+  }
+
+  @override
+  String staffEraseTitle(String name) {
+    return 'Apagar os dados pessoais de $name?';
+  }
+
+  @override
+  String get staffErasePhoto => 'A foto';
+
+  @override
+  String get staffEraseTexts => 'As especialidades e a apresentação';
+
+  @override
+  String staffErasePortfolio(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'As $count fotos do portfólio',
+      one: 'A foto do portfólio',
+      zero: 'O portfólio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffEraseWarnLead => 'Isso não dá para desfazer.';
+
+  @override
+  String get staffEraseWarnMessage =>
+      'Os arquivos saem do armazenamento em até 24 horas. O nome continua só nos horários passados e no histórico do salão.';
+
+  @override
+  String get staffEraseButton => 'Apagar dados';
+
+  @override
+  String get staffEraseBack => 'Voltar';
+
+  @override
+  String staffErasedToast(String name) {
+    return 'Os dados pessoais de $name foram apagados.';
+  }
+
+  @override
+  String get staffLimitTitle => 'Seu plano está no limite';
 }

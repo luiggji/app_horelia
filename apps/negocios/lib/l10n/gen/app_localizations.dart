@@ -3518,6 +3518,846 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não faz mais este serviço'**
   String get markStaffServiceRemoved;
+
+  /// No description provided for @teamTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Equipe'**
+  String get teamTitle;
+
+  /// No description provided for @teamLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando a equipe'**
+  String get teamLoading;
+
+  /// No description provided for @teamOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A equipe aparece assim que a internet voltar.'**
+  String get teamOfflineMessage;
+
+  /// No description provided for @teamEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém na equipe ainda'**
+  String get teamEmptyTitle;
+
+  /// No description provided for @teamEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicione quem atende no salão. Se você também atende, comece por você.'**
+  String get teamEmptyMessage;
+
+  /// No description provided for @teamEmptyReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando a dona adicionar a equipe, ela aparece aqui.'**
+  String get teamEmptyReadOnly;
+
+  /// No description provided for @teamAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar profissional'**
+  String get teamAdd;
+
+  /// No description provided for @teamAddMe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eu também atendo'**
+  String get teamAddMe;
+
+  /// No description provided for @teamAddMeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você também atende?'**
+  String get teamAddMeTitle;
+
+  /// No description provided for @teamAddMeMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie o seu cadastro de profissional numa ação só. Ele conta para o limite do plano.'**
+  String get teamAddMeMessage;
+
+  /// No description provided for @teamReorder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar ordem'**
+  String get teamReorder;
+
+  /// No description provided for @teamReorderDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get teamReorderDone;
+
+  /// No description provided for @staffPlanUsage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{active} de {max} ativas no plano {plan}'**
+  String staffPlanUsage(int active, int max, String plan);
+
+  /// No description provided for @teamLimitLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu plano {plan} permite {max} profissionais ativas.'**
+  String teamLimitLead(String plan, int max);
+
+  /// No description provided for @teamLimitMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para ativar mais uma, o plano {next} permite {nextMax}. Fale com a Horélia para mudar de plano.'**
+  String teamLimitMessage(String next, int nextMax);
+
+  /// No description provided for @teamLimitNoNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fale com a Horélia para mudar de plano.'**
+  String get teamLimitNoNext;
+
+  /// No description provided for @teamLimitDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get teamLimitDismiss;
+
+  /// No description provided for @teamOverPlanLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'O plano do salão mudou.'**
+  String get teamOverPlanLead;
+
+  /// No description provided for @teamOverPlanMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém foi desativado. Para ativar outra profissional, desative uma antes ou fale com a Horélia para mudar o plano.'**
+  String get teamOverPlanMessage;
+
+  /// No description provided for @teamPlanTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano {plan}'**
+  String teamPlanTitle(String plan);
+
+  /// No description provided for @teamPlanCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{active} de {max}'**
+  String teamPlanCount(int active, int max);
+
+  /// No description provided for @teamPlanActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'profissionais ativas'**
+  String get teamPlanActive;
+
+  /// No description provided for @teamHowTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como funciona'**
+  String get teamHowTitle;
+
+  /// No description provided for @teamHowOrder.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente vê a equipe nesta ordem.'**
+  String get teamHowOrder;
+
+  /// No description provided for @teamHowDeactivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativar tira a profissional do perfil e guarda o cadastro.'**
+  String get teamHowDeactivate;
+
+  /// No description provided for @teamHowBooked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário já marcado com ela continua valendo até você decidir.'**
+  String get teamHowBooked;
+
+  /// No description provided for @teamStatusActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativa'**
+  String get teamStatusActive;
+
+  /// No description provided for @teamStatusInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativada'**
+  String get teamStatusInactive;
+
+  /// No description provided for @teamNoAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem acesso'**
+  String get teamNoAccess;
+
+  /// No description provided for @teamNoAccessHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela não entra mais no Horélia Negócios. O cadastro continua na equipe.'**
+  String get teamNoAccessHint;
+
+  /// No description provided for @teamServicesCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhum serviço} one{1 serviço} other{{count} serviços}}'**
+  String teamServicesCount(int count);
+
+  /// No description provided for @teamMeBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você'**
+  String get teamMeBadge;
+
+  /// No description provided for @teamInactiveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativadas'**
+  String get teamInactiveTitle;
+
+  /// No description provided for @teamInactiveHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'não aparecem para as clientes'**
+  String get teamInactiveHint;
+
+  /// No description provided for @teamReactivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reativar'**
+  String get teamReactivate;
+
+  /// No description provided for @teamDeactivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativar'**
+  String get teamDeactivate;
+
+  /// No description provided for @teamEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get teamEdit;
+
+  /// No description provided for @teamMoveUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para cima'**
+  String get teamMoveUp;
+
+  /// No description provided for @teamMoveDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para baixo'**
+  String get teamMoveDown;
+
+  /// No description provided for @teamActions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ações de {name}'**
+  String teamActions(String name);
+
+  /// No description provided for @teamMoveUpOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover {name} para cima'**
+  String teamMoveUpOf(String name);
+
+  /// No description provided for @teamMoveDownOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover {name} para baixo'**
+  String teamMoveDownOf(String name);
+
+  /// No description provided for @teamMoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} agora é a {position}ª da equipe'**
+  String teamMoved(String name, int position);
+
+  /// No description provided for @teamReadOnlyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona muda a equipe.'**
+  String get teamReadOnlyHint;
+
+  /// No description provided for @teamDataErased.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados apagados em {date}'**
+  String teamDataErased(String date);
+
+  /// No description provided for @teamReactivatedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} voltou para a equipe.'**
+  String teamReactivatedToast(String name);
+
+  /// No description provided for @teamDeactivateTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativar {name}?'**
+  String teamDeactivateTitle(String name);
+
+  /// No description provided for @staffDeactivatePreview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os horários marcados continuam valendo e ficam marcados na agenda para você decidir. As folgas e os bloqueios futuros deixam de valer e não voltam se ela for reativada.'**
+  String get staffDeactivatePreview;
+
+  /// No description provided for @teamDeactivatedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está desativada'**
+  String teamDeactivatedTitle(String name);
+
+  /// No description provided for @teamDeactivatedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} foi desativada. Ela não aparece mais para as clientes.'**
+  String teamDeactivatedToast(String name);
+
+  /// No description provided for @teamRefusalLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'O plano do salão não tem vaga para mais uma profissional ativa.'**
+  String get teamRefusalLimit;
+
+  /// No description provided for @teamRefusalDisplayName.
+  ///
+  /// In pt, this message translates to:
+  /// **'O nome precisa ter de 2 a 40 letras.'**
+  String get teamRefusalDisplayName;
+
+  /// No description provided for @teamRefusalAlreadyLinked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem um cadastro de profissional neste salão.'**
+  String get teamRefusalAlreadyLinked;
+
+  /// No description provided for @teamRefusalStillActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desative a profissional antes de apagar os dados dela.'**
+  String get teamRefusalStillActive;
+
+  /// No description provided for @staffInactiveRefusal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta profissional está desativada'**
+  String get staffInactiveRefusal;
+
+  /// No description provided for @staffBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Equipe'**
+  String get staffBack;
+
+  /// No description provided for @staffBackSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar para a equipe'**
+  String get staffBackSemantic;
+
+  /// No description provided for @staffNewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova profissional'**
+  String get staffNewTitle;
+
+  /// No description provided for @staffMyProfile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu perfil'**
+  String get staffMyProfile;
+
+  /// No description provided for @staffLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando o cadastro'**
+  String get staffLoading;
+
+  /// No description provided for @staffNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos esta profissional'**
+  String get staffNotFoundTitle;
+
+  /// No description provided for @staffNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela pode ser de outro salão ou o endereço está incompleto.'**
+  String get staffNotFoundMessage;
+
+  /// No description provided for @staffBackToTeam.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a equipe'**
+  String get staffBackToTeam;
+
+  /// No description provided for @staffOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O cadastro aparece assim que a internet voltar.'**
+  String get staffOfflineMessage;
+
+  /// No description provided for @staffOnlyOwner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona muda a equipe'**
+  String get staffOnlyOwner;
+
+  /// No description provided for @staffTabsSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partes do cadastro'**
+  String get staffTabsSemantic;
+
+  /// No description provided for @staffTabProfile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil'**
+  String get staffTabProfile;
+
+  /// No description provided for @staffTabServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get staffTabServices;
+
+  /// No description provided for @staffTabSchedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Jornada'**
+  String get staffTabSchedule;
+
+  /// No description provided for @staffTabPortfolio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Portfólio'**
+  String get staffTabPortfolio;
+
+  /// No description provided for @staffSeeTimeOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver folgas'**
+  String get staffSeeTimeOff;
+
+  /// No description provided for @staffMyTimeOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas folgas'**
+  String get staffMyTimeOff;
+
+  /// No description provided for @staffErase.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar dados pessoais'**
+  String get staffErase;
+
+  /// No description provided for @staffInactiveLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está desativada.'**
+  String staffInactiveLead(String name);
+
+  /// No description provided for @staffInactiveMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não aparece para as clientes, e o cadastro fica guardado. Folgas e bloqueios que ela tinha não voltam ao reativar.'**
+  String get staffInactiveMessage;
+
+  /// No description provided for @staffDataErasedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem foto, especialidades, apresentação e portfólio. Pode ser reativada, e volta assim.'**
+  String get staffDataErasedMessage;
+
+  /// No description provided for @staffProfileSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil público'**
+  String get staffProfileSection;
+
+  /// No description provided for @staffPhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto'**
+  String get staffPhoto;
+
+  /// No description provided for @staffPhotoHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rosto bem visível, luz natural. A foto se troca em Identidade e fotos.'**
+  String get staffPhotoHint;
+
+  /// No description provided for @staffDisplayName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome de exibição'**
+  String get staffDisplayName;
+
+  /// No description provided for @staffRoleShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Especialidade curta'**
+  String get staffRoleShort;
+
+  /// No description provided for @staffRoleLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Especialidades'**
+  String get staffRoleLong;
+
+  /// No description provided for @staffRoleLongHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece no perfil dela.'**
+  String get staffRoleLongHint;
+
+  /// No description provided for @staffBio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apresentação'**
+  String get staffBio;
+
+  /// No description provided for @staffBioHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva como ela se apresentaria.'**
+  String get staffBioHint;
+
+  /// No description provided for @staffCounter.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/{max}'**
+  String staffCounter(int count, int max);
+
+  /// No description provided for @staffHowClientSees.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como a cliente vê'**
+  String get staffHowClientSees;
+
+  /// No description provided for @staffHiddenWhileInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela não aparece para as clientes enquanto estiver desativada.'**
+  String get staffHiddenWhileInactive;
+
+  /// No description provided for @staffPortfolioTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Portfólio'**
+  String get staffPortfolioTitle;
+
+  /// No description provided for @staffPortfolioCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhuma foto ainda. Cada foto fica ligada a um serviço que ela faz.} one{1 foto, ligada a um serviço que ela faz.} other{{count} fotos, cada uma ligada a um serviço que ela faz.}}'**
+  String staffPortfolioCount(int count);
+
+  /// No description provided for @staffPortfolioOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir o portfólio'**
+  String get staffPortfolioOpen;
+
+  /// No description provided for @staffServicesSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços que ela faz'**
+  String get staffServicesSection;
+
+  /// No description provided for @staffServicesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço e duração são os mesmos para qualquer profissional.'**
+  String get staffServicesHint;
+
+  /// No description provided for @staffServicesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão ainda não tem serviços.'**
+  String get staffServicesEmpty;
+
+  /// No description provided for @staffServicesUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para ler os serviços agora. Tente de novo em instantes.'**
+  String get staffServicesUnavailable;
+
+  /// No description provided for @staffBeforeSaveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes de salvar'**
+  String get staffBeforeSaveTitle;
+
+  /// No description provided for @staffBeforeSaveBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desmarcar um serviço não muda nenhum horário já marcado. Ao salvar, a folha \"O que muda\" mostra a lista para você confirmar.'**
+  String get staffBeforeSaveBody;
+
+  /// No description provided for @staffScheduleSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Jornada da semana'**
+  String get staffScheduleSection;
+
+  /// No description provided for @staffScheduleTimeZone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários no {zoneName}'**
+  String staffScheduleTimeZone(String zoneName);
+
+  /// No description provided for @staffZoneBrasilia.
+  ///
+  /// In pt, this message translates to:
+  /// **'horário de Brasília'**
+  String get staffZoneBrasilia;
+
+  /// No description provided for @staffSameAsSalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Igual ao horário do salão'**
+  String get staffSameAsSalon;
+
+  /// No description provided for @staffDayOffOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}: não atende'**
+  String staffDayOffOf(String weekday);
+
+  /// No description provided for @staffRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} às {end}'**
+  String staffRange(String start, String end);
+
+  /// No description provided for @staffRangeTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'às'**
+  String get staffRangeTo;
+
+  /// No description provided for @staffStartOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Início em {weekday}: {time}'**
+  String staffStartOf(String weekday, String time);
+
+  /// No description provided for @staffEndOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fim em {weekday}: {time}'**
+  String staffEndOf(String weekday, String time);
+
+  /// No description provided for @staffAddRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais uma faixa em {weekday}'**
+  String staffAddRange(String weekday);
+
+  /// No description provided for @staffRemoveRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar a faixa {range} de {weekday}'**
+  String staffRemoveRange(String weekday, String range);
+
+  /// No description provided for @staffScheduleUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para ler a jornada agora.'**
+  String get staffScheduleUnavailable;
+
+  /// No description provided for @staffScheduleInverted.
+  ///
+  /// In pt, this message translates to:
+  /// **'O fim de cada faixa precisa ser depois do início.'**
+  String get staffScheduleInverted;
+
+  /// No description provided for @staffScheduleOverlap.
+  ///
+  /// In pt, this message translates to:
+  /// **'As faixas de um dia não podem se sobrepor.'**
+  String get staffScheduleOverlap;
+
+  /// No description provided for @staffScheduleOutside.
+  ///
+  /// In pt, this message translates to:
+  /// **'A jornada precisa caber no horário do salão.'**
+  String get staffScheduleOutside;
+
+  /// No description provided for @staffScheduleNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem jornada'**
+  String get staffScheduleNone;
+
+  /// No description provided for @staffSalonHoursTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário do salão'**
+  String get staffSalonHoursTitle;
+
+  /// No description provided for @staffSalonHoursHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A jornada precisa caber nele.'**
+  String get staffSalonHoursHint;
+
+  /// No description provided for @staffSalonClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechado'**
+  String get staffSalonClosed;
+
+  /// No description provided for @staffChangeSalonHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar o horário do salão'**
+  String get staffChangeSalonHours;
+
+  /// No description provided for @staffSetByOwner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Definidos pela dona'**
+  String get staffSetByOwner;
+
+  /// No description provided for @staffSetByOwnerLock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona muda'**
+  String get staffSetByOwnerLock;
+
+  /// No description provided for @staffMyServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços que faço'**
+  String get staffMyServices;
+
+  /// No description provided for @staffMySchedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minha jornada'**
+  String get staffMySchedule;
+
+  /// No description provided for @staffServicesNoneSelected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum serviço marcado'**
+  String get staffServicesNoneSelected;
+
+  /// No description provided for @staffUnsaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudanças não salvas'**
+  String get staffUnsaved;
+
+  /// No description provided for @staffDiscard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar mudanças'**
+  String get staffDiscard;
+
+  /// No description provided for @staffSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get staffSave;
+
+  /// No description provided for @staffSavedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastro salvo. A cliente vê em até 1 minuto.'**
+  String get staffSavedToast;
+
+  /// No description provided for @staffCreatedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} entrou na equipe.'**
+  String staffCreatedToast(String name);
+
+  /// No description provided for @staffSavePreviewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar as mudanças de {name}?'**
+  String staffSavePreviewTitle(String name);
+
+  /// No description provided for @staffSavePreviewIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os horários já marcados continuam valendo e ficam marcados na agenda para você decidir.'**
+  String get staffSavePreviewIntro;
+
+  /// No description provided for @staffSavedDoneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'As mudanças de {name} estão salvas'**
+  String staffSavedDoneTitle(String name);
+
+  /// No description provided for @staffEraseTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar os dados pessoais de {name}?'**
+  String staffEraseTitle(String name);
+
+  /// No description provided for @staffErasePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto'**
+  String get staffErasePhoto;
+
+  /// No description provided for @staffEraseTexts.
+  ///
+  /// In pt, this message translates to:
+  /// **'As especialidades e a apresentação'**
+  String get staffEraseTexts;
+
+  /// No description provided for @staffErasePortfolio.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{O portfólio} one{A foto do portfólio} other{As {count} fotos do portfólio}}'**
+  String staffErasePortfolio(int count);
+
+  /// No description provided for @staffEraseWarnLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isso não dá para desfazer.'**
+  String get staffEraseWarnLead;
+
+  /// No description provided for @staffEraseWarnMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os arquivos saem do armazenamento em até 24 horas. O nome continua só nos horários passados e no histórico do salão.'**
+  String get staffEraseWarnMessage;
+
+  /// No description provided for @staffEraseButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar dados'**
+  String get staffEraseButton;
+
+  /// No description provided for @staffEraseBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get staffEraseBack;
+
+  /// No description provided for @staffErasedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os dados pessoais de {name} foram apagados.'**
+  String staffErasedToast(String name);
+
+  /// No description provided for @staffLimitTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu plano está no limite'**
+  String get staffLimitTitle;
 }
 
 class _AppLocalizationsDelegate
