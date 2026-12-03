@@ -2804,6 +2804,714 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nenhum horário marcado foi atingido.'**
   String get previewNothingReached;
+
+  /// No description provided for @servicesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get servicesTitle;
+
+  /// No description provided for @servicesLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando os serviços'**
+  String get servicesLoading;
+
+  /// No description provided for @servicesCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar serviço'**
+  String get servicesCreate;
+
+  /// No description provided for @servicesReorder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar ordem'**
+  String get servicesReorder;
+
+  /// No description provided for @servicesReorderDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get servicesReorderDone;
+
+  /// No description provided for @servicesCategoryCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 serviço} other{{count} serviços}}'**
+  String servicesCategoryCount(int count);
+
+  /// No description provided for @servicesNoStaffWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém faz este serviço: a cliente não vê'**
+  String get servicesNoStaffWarning;
+
+  /// No description provided for @servicesNoScheduleWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem horário para agendar'**
+  String get servicesNoScheduleWarning;
+
+  /// No description provided for @servicesPaused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausado'**
+  String get servicesPaused;
+
+  /// No description provided for @servicesTakenDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirado do ar pela Horélia'**
+  String get servicesTakenDown;
+
+  /// Depois de "Motivo:" (FR-015).
+  ///
+  /// In pt, this message translates to:
+  /// **'{reason}. Você pode editar o serviço, mas não reativar.'**
+  String servicesTakenDownReason(String reason);
+
+  /// No description provided for @servicesTakenDownLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo:'**
+  String get servicesTakenDownLead;
+
+  /// No description provided for @servicesPriceFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'a partir de {price}'**
+  String servicesPriceFrom(String price);
+
+  /// No description provided for @servicesPriceOnEvaluation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sob avaliação'**
+  String get servicesPriceOnEvaluation;
+
+  /// No description provided for @servicesActions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ações de {name}'**
+  String servicesActions(String name);
+
+  /// No description provided for @servicesEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get servicesEdit;
+
+  /// No description provided for @servicesPause.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausar'**
+  String get servicesPause;
+
+  /// No description provided for @servicesReactivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reativar'**
+  String get servicesReactivate;
+
+  /// No description provided for @servicesMoveUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para cima'**
+  String get servicesMoveUp;
+
+  /// No description provided for @servicesMoveDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para baixo'**
+  String get servicesMoveDown;
+
+  /// No description provided for @servicesMoveUpOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover {name} para cima'**
+  String servicesMoveUpOf(String name);
+
+  /// No description provided for @servicesMoveDownOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover {name} para baixo'**
+  String servicesMoveDownOf(String name);
+
+  /// No description provided for @servicesDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir'**
+  String get servicesDelete;
+
+  /// No description provided for @servicesMoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} agora é a {position}ª de {category}'**
+  String servicesMoved(String name, int position, String category);
+
+  /// No description provided for @servicesCategoryUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Subir a categoria {category}'**
+  String servicesCategoryUp(String category);
+
+  /// No description provided for @servicesCategoryDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descer a categoria {category}'**
+  String servicesCategoryDown(String category);
+
+  /// No description provided for @servicesEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu salão ainda não tem serviços'**
+  String get servicesEmptyTitle;
+
+  /// No description provided for @servicesEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie o primeiro: a cliente vê assim que você salvar.'**
+  String get servicesEmptyMessage;
+
+  /// No description provided for @servicesEmptyReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando a dona criar os serviços, eles aparecem aqui.'**
+  String get servicesEmptyReadOnly;
+
+  /// No description provided for @servicesOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os serviços aparecem assim que a internet voltar.'**
+  String get servicesOfflineMessage;
+
+  /// No description provided for @servicesReadOnlyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona muda os serviços.'**
+  String get servicesReadOnlyHint;
+
+  /// No description provided for @servicesHowClientSees.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como a cliente vê'**
+  String get servicesHowClientSees;
+
+  /// No description provided for @servicesHowOrder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na mesma ordem desta lista, por categoria.'**
+  String get servicesHowOrder;
+
+  /// No description provided for @servicesHowMinute.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada mudança aparece no perfil do salão em até 1 minuto.'**
+  String get servicesHowMinute;
+
+  /// No description provided for @servicesHowPaused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausado some para a cliente e volta no mesmo lugar quando você reativa.'**
+  String get servicesHowPaused;
+
+  /// No description provided for @servicesHowBooked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário já marcado nunca muda de preço nem de duração.'**
+  String get servicesHowBooked;
+
+  /// No description provided for @servicesCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{serviço no salão} other{serviços no salão}}'**
+  String servicesCount(int count);
+
+  /// No description provided for @servicesVisible.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{nenhum aparece para as clientes} =1{1 aparece para as clientes} other{{count} aparecem para as clientes}}'**
+  String servicesVisible(int count);
+
+  /// No description provided for @servicePauseTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausar {name}?'**
+  String servicePauseTitle(String name);
+
+  /// No description provided for @servicePauseIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'O serviço some do perfil do salão para as clientes e volta no mesmo lugar quando você reativar.'**
+  String get servicePauseIntro;
+
+  /// No description provided for @servicePauseConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausar serviço'**
+  String get servicePauseConfirm;
+
+  /// No description provided for @servicePausedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está pausado'**
+  String servicePausedTitle(String name);
+
+  /// No description provided for @servicePausedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} pausado. Ele some para as clientes em até 1 minuto.'**
+  String servicePausedToast(String name);
+
+  /// No description provided for @serviceDeleteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir {name}?'**
+  String serviceDeleteTitle(String name);
+
+  /// No description provided for @serviceDeleteIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluído não volta. Os horários já marcados continuam valendo.'**
+  String get serviceDeleteIntro;
+
+  /// No description provided for @serviceDeleteConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir serviço'**
+  String get serviceDeleteConfirm;
+
+  /// No description provided for @serviceDeletedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} foi excluído'**
+  String serviceDeletedTitle(String name);
+
+  /// No description provided for @serviceDeletedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} excluído.'**
+  String serviceDeletedToast(String name);
+
+  /// No description provided for @serviceReactivatedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} voltou a aparecer para as clientes.'**
+  String serviceReactivatedToast(String name);
+
+  /// No description provided for @servicePriceSaveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar o preço novo?'**
+  String get servicePriceSaveTitle;
+
+  /// No description provided for @servicePriceSaveConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get servicePriceSaveConfirm;
+
+  /// No description provided for @servicePriceSavedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço salvo'**
+  String get servicePriceSavedTitle;
+
+  /// No description provided for @servicePriceSavedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço salvo. Nenhum horário marcado foi atingido.'**
+  String get servicePriceSavedToast;
+
+  /// No description provided for @serviceNewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo serviço'**
+  String get serviceNewTitle;
+
+  /// No description provided for @serviceBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get serviceBack;
+
+  /// No description provided for @serviceBackSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar para os serviços'**
+  String get serviceBackSemantic;
+
+  /// No description provided for @serviceStatusActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativo'**
+  String get serviceStatusActive;
+
+  /// No description provided for @serviceSectionMain.
+  ///
+  /// In pt, this message translates to:
+  /// **'O serviço'**
+  String get serviceSectionMain;
+
+  /// No description provided for @serviceNiche.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get serviceNiche;
+
+  /// No description provided for @serviceType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de serviço'**
+  String get serviceType;
+
+  /// No description provided for @serviceTypeLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando os tipos'**
+  String get serviceTypeLoading;
+
+  /// No description provided for @serviceTypeChooseNiche.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha a categoria primeiro'**
+  String get serviceTypeChooseNiche;
+
+  /// No description provided for @serviceChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher'**
+  String get serviceChoose;
+
+  /// No description provided for @serviceName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get serviceName;
+
+  /// No description provided for @serviceSectionPrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço e duração'**
+  String get serviceSectionPrice;
+
+  /// No description provided for @servicePriceMode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como a cliente vê o preço'**
+  String get servicePriceMode;
+
+  /// No description provided for @priceModeFixed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fixo'**
+  String get priceModeFixed;
+
+  /// No description provided for @priceModeFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'A partir de'**
+  String get priceModeFrom;
+
+  /// No description provided for @priceModeOnEvaluation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sob avaliação'**
+  String get priceModeOnEvaluation;
+
+  /// No description provided for @servicePrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço'**
+  String get servicePrice;
+
+  /// No description provided for @serviceDuration.
+  ///
+  /// In pt, this message translates to:
+  /// **'Duração'**
+  String get serviceDuration;
+
+  /// No description provided for @serviceMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'min'**
+  String get serviceMinutes;
+
+  /// No description provided for @serviceSamePriceNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'O preço e a duração são os mesmos para qualquer profissional que faça o serviço.'**
+  String get serviceSamePriceNote;
+
+  /// No description provided for @serviceWithOptionsNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com opções, valem o preço e a duração de cada opção.'**
+  String get serviceWithOptionsNote;
+
+  /// No description provided for @serviceOptions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opções'**
+  String get serviceOptions;
+
+  /// No description provided for @serviceOptionsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente escolhe uma. Com opções, valem o preço e a duração da opção escolhida.'**
+  String get serviceOptionsHint;
+
+  /// No description provided for @serviceOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'opcional'**
+  String get serviceOptional;
+
+  /// No description provided for @serviceOptionsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunta que apresenta as opções'**
+  String get serviceOptionsTitle;
+
+  /// No description provided for @serviceOptionName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da opção'**
+  String get serviceOptionName;
+
+  /// No description provided for @serviceAddOption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar opção'**
+  String get serviceAddOption;
+
+  /// No description provided for @serviceRemoveItem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar {name}'**
+  String serviceRemoveItem(String name);
+
+  /// No description provided for @serviceItemUnnamed.
+  ///
+  /// In pt, this message translates to:
+  /// **'este item'**
+  String get serviceItemUnnamed;
+
+  /// No description provided for @serviceAddons.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionais'**
+  String get serviceAddons;
+
+  /// No description provided for @serviceAddonsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente pode somar quantos quiser.'**
+  String get serviceAddonsHint;
+
+  /// No description provided for @serviceAddonName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do adicional'**
+  String get serviceAddonName;
+
+  /// No description provided for @serviceAddAddon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar adicional'**
+  String get serviceAddAddon;
+
+  /// No description provided for @serviceSectionAbout.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para a cliente'**
+  String get serviceSectionAbout;
+
+  /// No description provided for @serviceDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição'**
+  String get serviceDescription;
+
+  /// No description provided for @servicePreparation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes de vir'**
+  String get servicePreparation;
+
+  /// No description provided for @servicePreparationHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece para a cliente antes de confirmar.'**
+  String get servicePreparationHint;
+
+  /// No description provided for @serviceSectionCare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda e retorno'**
+  String get serviceSectionCare;
+
+  /// No description provided for @serviceBuffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Intervalo de limpeza'**
+  String get serviceBuffer;
+
+  /// No description provided for @serviceBufferHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo livre depois do atendimento, em minutos.'**
+  String get serviceBufferHint;
+
+  /// No description provided for @serviceCycle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ciclo de manutenção'**
+  String get serviceCycle;
+
+  /// No description provided for @serviceCycleHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em quantos dias a cliente costuma voltar.'**
+  String get serviceCycleHint;
+
+  /// No description provided for @serviceCycleDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'dias'**
+  String get serviceCycleDays;
+
+  /// No description provided for @servicePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto'**
+  String get servicePhoto;
+
+  /// No description provided for @servicePhotoNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem foto, a cliente vê a imagem da categoria.'**
+  String get servicePhotoNote;
+
+  /// No description provided for @serviceStaff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem faz'**
+  String get serviceStaff;
+
+  /// No description provided for @serviceStaffHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só quem está marcada aparece para a cliente neste serviço.'**
+  String get serviceStaffHint;
+
+  /// No description provided for @serviceStaffEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém na equipe ainda.'**
+  String get serviceStaffEmpty;
+
+  /// No description provided for @serviceStatusSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar do ar'**
+  String get serviceStatusSection;
+
+  /// No description provided for @servicePauseHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausado, o serviço some para a cliente e volta no mesmo lugar quando você reativar.'**
+  String get servicePauseHint;
+
+  /// No description provided for @servicePausedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausado: a cliente não vê este serviço.'**
+  String get servicePausedHint;
+
+  /// No description provided for @servicePauseButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausar serviço'**
+  String get servicePauseButton;
+
+  /// No description provided for @serviceReactivateButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reativar serviço'**
+  String get serviceReactivateButton;
+
+  /// No description provided for @serviceDeleteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluído não volta. Os horários já marcados continuam valendo.'**
+  String get serviceDeleteHint;
+
+  /// No description provided for @serviceDeleteButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir serviço'**
+  String get serviceDeleteButton;
+
+  /// No description provided for @serviceUnsaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudanças não salvas'**
+  String get serviceUnsaved;
+
+  /// No description provided for @serviceDiscard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar mudanças'**
+  String get serviceDiscard;
+
+  /// No description provided for @serviceSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get serviceSave;
+
+  /// No description provided for @serviceSavedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço salvo. A cliente vê em até 1 minuto.'**
+  String get serviceSavedToast;
+
+  /// No description provided for @serviceCreatedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} criado. A cliente vê em até 1 minuto.'**
+  String serviceCreatedToast(String name);
+
+  /// No description provided for @serviceOnlyOwner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona muda os serviços'**
+  String get serviceOnlyOwner;
+
+  /// No description provided for @serviceNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este serviço não existe mais'**
+  String get serviceNotFoundTitle;
+
+  /// No description provided for @serviceNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele pode ter sido excluído, ou o endereço está errado.'**
+  String get serviceNotFoundMessage;
+
+  /// No description provided for @serviceBackToList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver os serviços'**
+  String get serviceBackToList;
+
+  /// No description provided for @serviceLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando o serviço'**
+  String get serviceLoading;
 }
 
 class _AppLocalizationsDelegate

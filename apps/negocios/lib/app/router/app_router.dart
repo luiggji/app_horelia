@@ -16,6 +16,8 @@ import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
+import 'package:horelia_negocios/features/services/ui/views/service_form_page.dart';
+import 'package:horelia_negocios/features/services/ui/views/services_page.dart';
 
 part 'app_router.g.dart';
 
@@ -257,10 +259,7 @@ class ServicesRoute extends GoRouteData with $ServicesRoute {
     state,
     establishmentId: establishmentId,
     screen: 'services',
-    child: SalonPartComingView(
-      establishmentId: establishmentId,
-      part: SalonPart.services,
-    ),
+    child: ServicesPage(establishmentId: establishmentId),
   );
 }
 
@@ -283,10 +282,7 @@ class NewServiceRoute extends GoRouteData with $NewServiceRoute {
     state,
     establishmentId: establishmentId,
     screen: 'service-new',
-    child: SalonPartComingView(
-      establishmentId: establishmentId,
-      part: SalonPart.services,
-    ),
+    child: ServiceFormPage(establishmentId: establishmentId),
   );
 }
 
@@ -310,9 +306,9 @@ class ServiceRoute extends GoRouteData with $ServiceRoute {
     establishmentId: establishmentId,
     screen: 'service-$serviceId',
     valid: isSalonId(serviceId),
-    child: SalonPartComingView(
+    child: ServiceFormPage(
       establishmentId: establishmentId,
-      part: SalonPart.services,
+      serviceId: serviceId,
     ),
   );
 }

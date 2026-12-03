@@ -1380,5 +1380,270 @@
       }
     }
   },
-  "previewNothingReached": "Nenhum horário marcado foi atingido."
+  "previewNothingReached": "Nenhum horário marcado foi atingido.",
+  "servicesTitle": "Serviços",
+  "servicesLoading": "Carregando os serviços",
+  "servicesCreate": "Criar serviço",
+  "servicesReorder": "Mudar ordem",
+  "servicesReorderDone": "Pronto",
+  "servicesCategoryCount": "{count, plural, =1{1 serviço} other{{count} serviços}}",
+  "@servicesCategoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesNoStaffWarning": "Ninguém faz este serviço: a cliente não vê",
+  "servicesNoScheduleWarning": "Sem horário para agendar",
+  "servicesPaused": "Pausado",
+  "servicesTakenDown": "Tirado do ar pela Horélia",
+  "servicesTakenDownReason": "{reason}. Você pode editar o serviço, mas não reativar.",
+  "@servicesTakenDownReason": {
+    "description": "Depois de \"Motivo:\" (FR-015).",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesTakenDownLead": "Motivo:",
+  "servicesPriceFrom": "a partir de {price}",
+  "@servicesPriceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesPriceOnEvaluation": "Sob avaliação",
+  "servicesActions": "Ações de {name}",
+  "@servicesActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesEdit": "Editar",
+  "servicesPause": "Pausar",
+  "servicesReactivate": "Reativar",
+  "servicesMoveUp": "Mover para cima",
+  "servicesMoveDown": "Mover para baixo",
+  "servicesMoveUpOf": "Mover {name} para cima",
+  "@servicesMoveUpOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesMoveDownOf": "Mover {name} para baixo",
+  "@servicesMoveDownOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesDelete": "Excluir",
+  "servicesMoved": "{name} agora é a {position}ª de {category}",
+  "@servicesMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesCategoryUp": "Subir a categoria {category}",
+  "@servicesCategoryUp": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesCategoryDown": "Descer a categoria {category}",
+  "@servicesCategoryDown": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesEmptyTitle": "Seu salão ainda não tem serviços",
+  "servicesEmptyMessage": "Crie o primeiro: a cliente vê assim que você salvar.",
+  "servicesEmptyReadOnly": "Quando a dona criar os serviços, eles aparecem aqui.",
+  "servicesOfflineMessage": "Os serviços aparecem assim que a internet voltar.",
+  "servicesReadOnlyHint": "Só a dona muda os serviços.",
+  "servicesHowClientSees": "Como a cliente vê",
+  "servicesHowOrder": "Na mesma ordem desta lista, por categoria.",
+  "servicesHowMinute": "Cada mudança aparece no perfil do salão em até 1 minuto.",
+  "servicesHowPaused": "Pausado some para a cliente e volta no mesmo lugar quando você reativa.",
+  "servicesHowBooked": "Horário já marcado nunca muda de preço nem de duração.",
+  "servicesCount": "{count, plural, =1{serviço no salão} other{serviços no salão}}",
+  "@servicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesVisible": "{count, plural, =0{nenhum aparece para as clientes} =1{1 aparece para as clientes} other{{count} aparecem para as clientes}}",
+  "@servicesVisible": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicePauseTitle": "Pausar {name}?",
+  "@servicePauseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "servicePauseIntro": "O serviço some do perfil do salão para as clientes e volta no mesmo lugar quando você reativar.",
+  "servicePauseConfirm": "Pausar serviço",
+  "servicePausedTitle": "{name} está pausado",
+  "@servicePausedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "servicePausedToast": "{name} pausado. Ele some para as clientes em até 1 minuto.",
+  "@servicePausedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceDeleteTitle": "Excluir {name}?",
+  "@serviceDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceDeleteIntro": "Excluído não volta. Os horários já marcados continuam valendo.",
+  "serviceDeleteConfirm": "Excluir serviço",
+  "serviceDeletedTitle": "{name} foi excluído",
+  "@serviceDeletedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceDeletedToast": "{name} excluído.",
+  "@serviceDeletedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceReactivatedToast": "{name} voltou a aparecer para as clientes.",
+  "@serviceReactivatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "servicePriceSaveTitle": "Salvar o preço novo?",
+  "servicePriceSaveConfirm": "Salvar",
+  "servicePriceSavedTitle": "Serviço salvo",
+  "servicePriceSavedToast": "Serviço salvo. Nenhum horário marcado foi atingido.",
+  "serviceNewTitle": "Novo serviço",
+  "serviceBack": "Serviços",
+  "serviceBackSemantic": "Voltar para os serviços",
+  "serviceStatusActive": "Ativo",
+  "serviceSectionMain": "O serviço",
+  "serviceNiche": "Categoria",
+  "serviceType": "Tipo de serviço",
+  "serviceTypeLoading": "Carregando os tipos",
+  "serviceTypeChooseNiche": "Escolha a categoria primeiro",
+  "serviceChoose": "Escolher",
+  "serviceName": "Nome",
+  "serviceSectionPrice": "Preço e duração",
+  "servicePriceMode": "Como a cliente vê o preço",
+  "priceModeFixed": "Fixo",
+  "priceModeFrom": "A partir de",
+  "priceModeOnEvaluation": "Sob avaliação",
+  "servicePrice": "Preço",
+  "serviceDuration": "Duração",
+  "serviceMinutes": "min",
+  "serviceSamePriceNote": "O preço e a duração são os mesmos para qualquer profissional que faça o serviço.",
+  "serviceWithOptionsNote": "Com opções, valem o preço e a duração de cada opção.",
+  "serviceOptions": "Opções",
+  "serviceOptionsHint": "A cliente escolhe uma. Com opções, valem o preço e a duração da opção escolhida.",
+  "serviceOptional": "opcional",
+  "serviceOptionsTitle": "Pergunta que apresenta as opções",
+  "serviceOptionName": "Nome da opção",
+  "serviceAddOption": "Adicionar opção",
+  "serviceRemoveItem": "Tirar {name}",
+  "@serviceRemoveItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceItemUnnamed": "este item",
+  "serviceAddons": "Adicionais",
+  "serviceAddonsHint": "A cliente pode somar quantos quiser.",
+  "serviceAddonName": "Nome do adicional",
+  "serviceAddAddon": "Adicionar adicional",
+  "serviceSectionAbout": "Para a cliente",
+  "serviceDescription": "Descrição",
+  "servicePreparation": "Antes de vir",
+  "servicePreparationHint": "Aparece para a cliente antes de confirmar.",
+  "serviceSectionCare": "Agenda e retorno",
+  "serviceBuffer": "Intervalo de limpeza",
+  "serviceBufferHint": "Tempo livre depois do atendimento, em minutos.",
+  "serviceCycle": "Ciclo de manutenção",
+  "serviceCycleHint": "Em quantos dias a cliente costuma voltar.",
+  "serviceCycleDays": "dias",
+  "servicePhoto": "Foto",
+  "servicePhotoNote": "Sem foto, a cliente vê a imagem da categoria.",
+  "serviceStaff": "Quem faz",
+  "serviceStaffHint": "Só quem está marcada aparece para a cliente neste serviço.",
+  "serviceStaffEmpty": "Ninguém na equipe ainda.",
+  "serviceStatusSection": "Tirar do ar",
+  "servicePauseHint": "Pausado, o serviço some para a cliente e volta no mesmo lugar quando você reativar.",
+  "servicePausedHint": "Pausado: a cliente não vê este serviço.",
+  "servicePauseButton": "Pausar serviço",
+  "serviceReactivateButton": "Reativar serviço",
+  "serviceDeleteHint": "Excluído não volta. Os horários já marcados continuam valendo.",
+  "serviceDeleteButton": "Excluir serviço",
+  "serviceUnsaved": "Mudanças não salvas",
+  "serviceDiscard": "Descartar mudanças",
+  "serviceSave": "Salvar",
+  "serviceSavedToast": "Serviço salvo. A cliente vê em até 1 minuto.",
+  "serviceCreatedToast": "{name} criado. A cliente vê em até 1 minuto.",
+  "@serviceCreatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceOnlyOwner": "Só a dona muda os serviços",
+  "serviceNotFoundTitle": "Este serviço não existe mais",
+  "serviceNotFoundMessage": "Ele pode ter sido excluído, ou o endereço está errado.",
+  "serviceBackToList": "Ver os serviços",
+  "serviceLoading": "Carregando o serviço"
 }
