@@ -239,6 +239,7 @@ buscas do SC-007 no teste Dart do repositório.
   - Dá para fazer agora (conferido em 02/12/2026): falta o teste Dart das 30 buscas do SC-007 (a lista já está no pgTAP, em `supabase/tests/database/114_search.test.sql`, e pode ser reaproveitada) e um cenário Patrol do Descobrir contra a pilha local com a planilha de exemplo, com e sem localização. Tamanho M.
   - Feito em parte: `bloc_test` do Descobrir e dos filtros com e sem localização, filtro recusado e vazio com alternativas; widget dos chips e do mapa indisponível. Faltam o teste Dart das 30 buscas do SC-007 e o Patrol contra a pilha local.
   - Em 03/12/2026 (F63): teste Dart das 30 buscas do SC-007 em `test/features/discover/data/repositories/sc007_searches_test.dart` (lista conferida contra o pgTAP 114; contra a pilha local com `HORELIA_SC007_DB_URL`: 30 de 30). Falta só o Patrol do Descobrir contra a pilha local (F67 escreve; o orquestrador roda no `e2e.yml`).
+  - Em 03/12/2026 (F67): Patrol do Descobrir escrito, E26 (com localização) e E27 (sem), em `apps/cliente/integration_test/catalog/` (`685eb71`), com a planilha de exemplo importada pelo servidor auxiliar (`POST /catalog/sample`, `2a5ecbb`). Compila; **falta a primeira rodada verde no `e2e.yml`**. Risco conhecido: a posição falsa do E26 pode não chegar ao app (o conserto seria fixar a posição do emulador pelo servidor auxiliar).
 
 ---
 
