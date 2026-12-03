@@ -96,6 +96,21 @@ Future<Duration> waitFor(
   );
 }
 
+/// Waits up to [timeout] until [finder] shows nothing, pumping frames.
+Future<void> waitForGone(
+  PatrolIntegrationTester $,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 10),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (isShown(finder)) {
+    if (DateTime.now().isAfter(deadline)) {
+      throw TestFailure('Still shown after $timeout: $finder');
+    }
+    await $.pump(const Duration(milliseconds: 200));
+  }
+}
+
 /// Every text on screen now, in order, for the failure messages.
 List<String> screenTexts() => [
   for (final element in find.byType(Text).evaluate())

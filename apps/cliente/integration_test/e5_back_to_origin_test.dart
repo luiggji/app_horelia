@@ -35,8 +35,15 @@ void main() {
 
     await $(find.bySemanticsLabel(l10n.favoriteRemove(_place)))
         .waitUntilVisible();
-    expect($(l10n.entryHeading), findsNothing);
+    // The heart turns as soon as the entry closes, while its screens still
+    // slide away on top of the profile: they leave the tree when the
+    // transition ends. Once gone, nothing of the entry is left behind it.
+    await waitForGone($, find.text(l10n.entryHeading));
+    await waitForGone($, find.text(l10n.codeTitle));
     expect($(l10n.signUpTitle), findsNothing);
+    // Not even under the profile, out of sight (flow rule 16).
+    expect(find.text(l10n.entryHeading, skipOffstage: false), findsNothing);
+    expect(find.text(l10n.codeTitle, skipOffstage: false), findsNothing);
 
     // Back leaves the profile for Início, never for a step of the entry.
     await tapBack($);
