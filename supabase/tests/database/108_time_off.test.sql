@@ -24,12 +24,12 @@ select tests.add_staff('18000000-0000-4000-8000-0000000000e1', 'Sem Login', null
 select tests.act_as('18000000-0000-4000-8000-0000000000a3');
 select lives_ok(
   $$ select public.create_time_off('18000000-0000-4000-8000-00000000f001', 'block',
-       '2026-12-01 13:00-03', '2026-12-01 18:00-03', false, 'Consulta médica', '18000000-0000-4000-8000-00000000d001') $$,
+       '2030-12-03 13:00-03', '2030-12-03 18:00-03', false, 'Consulta médica', '18000000-0000-4000-8000-00000000d001') $$,
   'the professional blocks an afternoon for herself'
 );
 select lives_ok(
   $$ select public.create_time_off('18000000-0000-4000-8000-00000000f001', 'block',
-       '2026-12-01 13:00-03', '2026-12-01 18:00-03', false, 'Consulta médica', '18000000-0000-4000-8000-00000000d001') $$,
+       '2030-12-03 13:00-03', '2030-12-03 18:00-03', false, 'Consulta médica', '18000000-0000-4000-8000-00000000d001') $$,
   'the same id again is accepted (double tap)'
 );
 select is(
@@ -43,17 +43,17 @@ select throws_ok(
 );
 select throws_ok(
   $$ select public.create_time_off('18000000-0000-4000-8000-00000000f001', 'block',
-       '2026-12-01 17:00-03', '2026-12-01 19:00-03') $$,
+       '2030-12-03 17:00-03', '2030-12-03 19:00-03') $$,
   'P0001', 'time_off_overlaps', 'two live ones of the same professional never cross'
 );
 select throws_ok(
   $$ select public.create_time_off('18000000-0000-4000-8000-00000000f001', 'block',
-       '2026-12-01 19:00-03', '2026-12-01 18:00-03') $$,
+       '2030-12-03 19:00-03', '2030-12-03 18:00-03') $$,
   'P0001', 'invalid_time_off_range', 'an end before the start is refused'
 );
 select throws_ok(
   $$ select public.create_time_off('18000000-0000-4000-8000-00000000f001', 'vacation',
-       '2026-12-01', '2028-01-01', true) $$,
+       '2030-12-03', '2032-01-01', true) $$,
   'P0001', 'invalid_time_off_range', 'more than 366 days is refused'
 );
 
@@ -92,7 +92,7 @@ update public.establishments set timezone = 'America/Sao_Paulo' where id = '1800
 select lives_ok($$ select public.cancel_time_off('18000000-0000-4000-8000-00000000d001') $$, 'the owner cancels a time off');
 select lives_ok(
   $$ select public.create_time_off('18000000-0000-4000-8000-00000000f001', 'block',
-       '2026-12-01 17:00-03', '2026-12-01 19:00-03') $$,
+       '2030-12-03 17:00-03', '2030-12-03 19:00-03') $$,
   'the period takes a new one'
 );
 
