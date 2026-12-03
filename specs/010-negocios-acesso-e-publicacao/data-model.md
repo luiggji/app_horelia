@@ -68,8 +68,9 @@ Funções novas ou recriadas:
   só admin com o segundo passo; cria o rascunho sem dona (a regra do gatilho
   `memberships_keep_owner` só vale para salões com vínculo) e o convite de dona por e-mail.
 - `admin_invite_owner(p_establishment_id, p_email)`: para um rascunho criado pela importação
-  (`admin_import_catalog` passa a aceitar `owner_email` sem conta: cria o salão sem dona e chama
-  esta função).
+  (`admin_import_catalog` é recriada **uma vez só, nesta migration**: passa a aceitar `owner_email`
+  sem conta, cria o salão sem dona e chama esta função, e já recusa `p_submit = true` com
+  `submit_is_owner_only`, o fim da exceção da importação que a migration 4 completa).
 - `accept_invitation` recriada: aceita o convite de dona (`issued_by_platform`) e cria o
   vínculo `owner`; o resto continua igual.
 - `private.erase_expired_invitation_emails()`: tarefa diária `invitations-erase-emails`
@@ -126,8 +127,8 @@ Funções:
   `establishment_approved` e `establishment_returned` (com o motivo) na fila para o e-mail de
   contato do salão; a aprovação começa o teste (migration 7).
 - `admin_set_listed` deixa de existir para o admin em nome da dona (fim da exceção do FR-059 da
-  spec 004, FR-003): continua só para moderação, com motivo obrigatório; a importação deixa de
-  aceitar `p_submit = true` (recusa `submit_is_owner_only`).
+  spec 004, FR-003): continua só para moderação, com motivo obrigatório; a recusa de `p_submit = true` na importação já
+  entrou na migration 2 (a função é recriada uma vez só).
 
 O "recomendado feito" sai do banco: `invite_team` quando há outro vínculo ativo ou convite
 pendente; `web_notifications` quando a dona tem uma inscrição ativa; `agenda_rules` quando a

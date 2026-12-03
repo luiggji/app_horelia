@@ -67,6 +67,7 @@ repetem pela regra da fila; o resto termina `failed`. O log leva só o id da ent
 | Nome | Onde | Pública? | Sem ela |
 |---|---|---|---|
 | `TURNSTILE_SITE_KEY` | `config/<flavor>.json` do Negócios e do app da cliente; var do Environment `staging` | sim | widget desligado; pedido de código como hoje |
+| `TURNSTILE_PAGE_URL` | `config/<flavor>.json` do app da cliente e o `.env` da ferramenta (`<endereço do Negócios>/turnstile.html`); existe só depois da publicação no Cloudflare, por isso as chaves do Turnstile esperam a publicação | sim | sem a página, o app da cliente e a ferramenta não pegam o token: a chave do site fica vazia até lá |
 | segredo do Turnstile | só no painel do Supabase (Auth, CAPTCHA) | não | CAPTCHA desligado |
 | `WEB_PUSH_VAPID_PUBLIC_KEY` | `config/<flavor>.json` do Negócios; var do `staging` | sim | "Ligar avisos" escondido |
 | `WEB_PUSH_VAPID_PRIVATE_KEY`, `WEB_PUSH_SUBJECT` (`mailto:` da Horélia) | segredos das Edge Functions | não | canal `web_push` termina `skipped` |

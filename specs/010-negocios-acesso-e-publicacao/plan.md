@@ -85,7 +85,7 @@ SDK), nas functions (WebCrypto) nem na ferramenta.
 
 **Testing**: pgTAP `180` a `189` e ampliações de `000`, `070`, `093`, `128` e `131`; respostas de
 exemplo; `deno test` (com os vetores da RFC 8291); `test` + `mocktail`; `bloc_test`;
-`flutter_test`; E2E E50 a E54 (Negócios no Chrome) e E55 (Patrol); roteiro em aparelhos.
+`flutter_test`; E2E E70 a E74 (Negócios no Chrome) e E75 (Patrol); roteiro em aparelhos.
 
 **Target Platform**: Horélia Negócios na web (Chrome e Edge no computador e no Android; Safari no
 iPhone, instalado na tela de início para os avisos); app da cliente no Android; a ferramenta do
@@ -165,14 +165,14 @@ supabase/
 
 apps/negocios/
 ├── lib/features/{access,security,onboarding,registration,team_access,summary,web_notifications}/
-├── lib/app/                             # porta das rotas, AccessWatch, VersionWatch, menu por papel, faixas
+├── lib/app/                             # porta das rotas, AccessWatch, VersionWatch, itens e faixas na SalonShell da 009
 ├── web/{_headers,manifest.json,push-sw.js,offline.html,turnstile.html}
 └── config/*.example.json                # TURNSTILE_SITE_KEY, WEB_PUSH_VAPID_PUBLIC_KEY, ESTABLISHMENT_TERMS_URL
 
 apps/cliente/
 ├── lib/features/auth/                   # TurnstileService e o token no pedido de código
 ├── lib/features/profile/                # "Sair de todos os lugares"
-└── config/*.example.json                # TURNSTILE_SITE_KEY
+└── config/*.example.json                # TURNSTILE_SITE_KEY, TURNSTILE_PAGE_URL
 
 packages/horelia_auth/                   # captchaToken, signOut global, MfaService
 packages/horelia_data/                   # BrowserSessionStorage, cabeçalho x-horelia-build
@@ -233,7 +233,7 @@ Cada migration é um commit próprio (`feat(db): ...`), com o seu teste no mesmo
 | 1 | `<ts>_add_access_types.sql` | `notification_kind`, audiências `invitee` e `platform`, canal `web_push` (desligado), `establishment_terms` e `change_summary` nas versões legais | `000` | base |
 | 2 | `<ts>_add_owner_invitation_and_invitation_emails.sql` | colunas de `invitations`; convite de dona; `create_invitation`, `accept_invitation`, `admin_import_catalog` recriadas; `resend_invitation`, `get_invitation*`, `list_team_access`, `admin_create_establishment_draft`, `admin_invite_owner`; tarefa `invitations-erase-emails` | `180`, `181` | FR-001 a FR-005, FR-014, FR-015, FR-018, FR-021, FR-049, FR-059 a FR-062 |
 | 3 | `<ts>_add_registration_rpcs.sql` | `get_establishment_registration`, `save_establishment_registration`, `set_establishment_listed`, `admin_set_establishment_location` | `182` | FR-055 a FR-058 |
-| 4 | `<ts>_add_onboarding.sql` | `onboarding_skips`; `get_onboarding_state`, `skip_onboarding_item`; envio, aprovação e devolução recriados com e-mail; fim da exceção da importação | `183` | FR-003, FR-008 a FR-013 |
+| 4 | `<ts>_add_onboarding.sql` | `onboarding_skips`; `get_onboarding_state`, `skip_onboarding_item`; envio, aprovação e devolução recriados com e-mail; `admin_set_listed` só para moderação (a recusa do `p_submit` da importação já entrou na migration 2) | `183` | FR-003, FR-008 a FR-013 |
 | 5 | `<ts>_add_salon_gate.sql` | `shared_device_sessions`, `second_factor_*`, `app_compatibility`, `security_switches`; porta do salão; `is_platform_admin` com segundo passo; `get_my_access`, `mark_shared_device_session`, `sign_out_everywhere`, `create_recovery_codes`, funções da function e do reset | `184`, `185` | FR-017, FR-019, FR-023 a FR-029, FR-040 |
 | 6 | `<ts>_add_establishment_terms.sql` | `establishment_terms_acceptances`; `accept_establishment_terms`, `current_establishment_terms`, `admin_publish_legal_version` | `186` | FR-006, FR-007 |
 | 7 | `<ts>_add_trial_and_summary.sql` | colunas do teste; gatilho da aprovação; `admin_activate_plan`, `admin_extend_trial`, `get_salon_summary`; tarefa `subscriptions-trial-notices` | `187` | FR-031 a FR-035 |
@@ -278,7 +278,7 @@ exemplo).
 | 4 | pacotes e app da cliente (frente D); ferramenta (frente E) | fase 0 (a ferramenta chama o banco da fase 1) | 4 dias |
 | 5 | Negócios: convite, segundo passo, termos, primeiros passos, dados do salão, acesso da equipe | fases 1 e 2; pranchas NGW-30 a 35 e NGW-38 | 6 dias; **primeira entrega usável: a dona entra pelo convite e envia para análise** |
 | 6 | Negócios: resumo, avisos, instalar, versão nova, sem internet | fase 3; pranchas NGW-36 e 37 | 3 dias |
-| 7 | publicação (job, `_headers`, páginas); E2E E50 a E55; revisão de segurança; documentos | fases 1 a 6 | 3 dias |
+| 7 | publicação (job, `_headers`, páginas); E2E E70 a E75; revisão de segurança; documentos | fases 1 a 6 | 3 dias |
 | 8 | ligar as chaves com você, na ordem abaixo, e o roteiro nos aparelhos | fase 7; itens do dono | 1 dia, com você |
 
 ## O que sai agora e o que espera o dono
@@ -299,7 +299,7 @@ Cada peça nasce desligada; ligar é o último passo e não muda código.
 |---|---|---|---|
 | Publicação do Negócios | conta e token do Cloudflare (ORQUESTRADOR 4, item 6) | job `negocios-web` pulado com aviso | `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no `staging`; o próximo push na `main` publica |
 | Endereço da Horélia | domínio (item 7) | fica no `*.pages.dev` | domínio no projeto do Cloudflare, `_redirects` e `NEGOCIOS_WEB_URL` novo |
-| CAPTCHA | chaves do Turnstile (item 6) | `TURNSTILE_SITE_KEY` vazia: sem widget; CAPTCHA desligado no Auth | 1) chave do site nos configs e no `staging`; 2) novo app da cliente com quem testa; 3) **só então** o segredo no painel do Supabase (Auth, CAPTCHA) |
+| CAPTCHA | chaves do Turnstile (item 6), **depois da publicação no Cloudflare**: a `turnstile.html` (`TURNSTILE_PAGE_URL`) que o app da cliente e a ferramenta abrem só existe com o Negócios no ar | `TURNSTILE_SITE_KEY` vazia: sem widget; CAPTCHA desligado no Auth | 1) chave do site nos configs e no `staging`; 2) novo app da cliente com quem testa; 3) **só então** o segredo no painel do Supabase (Auth, CAPTCHA) |
 | E-mail do convite para qualquer endereço | domínio de envio do Resend (item 4) | o e-mail chega só ao seu endereço; o Negócios mostra "E-mail não enviado" e "Copiar link" | domínio no Resend e `NOTIFICATIONS_FROM` com ele |
 | Avisos ao salão sobre envio e teste | uma caixa da Horélia | `HORELIA_OPS_EMAIL` vazio: esses avisos terminam `skipped` | o segredo nas functions |
 | Avisos no navegador | o par VAPID (comando do repositório) | `WEB_PUSH_VAPID_PUBLIC_KEY` vazia: "Ligar avisos" some; canal `web_push` desligado | chave privada nos segredos, pública nos configs; prova num celular; `private.set_notification_channel('web_push', true)` |
@@ -320,7 +320,7 @@ padrão das NGW-01 a 04 e precisam de aprovação antes das tarefas de tela (lis
 
 | Prancha | Bloqueia |
 |---|---|
-| **NGW-30 Convite**, **NGW-31 Segundo passo**, **NGW-32 Termos do estabelecimento**, **NGW-33 Primeiros passos**, **NGW-34 Dados do salão**, **NGW-35 Acesso da equipe**, **NGW-38 Faixas e menu do painel**, ajustes da **NGW-01** e **NGW-02** | fase 5 |
+| **NGW-30 Convite**, **NGW-31 Segundo passo**, **NGW-32 Termos do estabelecimento**, **NGW-33 Primeiros passos**, **NGW-34 Dados do salão**, **NGW-35 Acesso da equipe**, **NGW-38 Faixas e menu do painel** (ajuste da NGW-06 da 009), ajustes da **NGW-01** e **NGW-02** | fase 5 |
 | **NGW-36 Resumo**, **NGW-37 Avisos no navegador** | fase 6 |
 | Bloco "Acesso ao Negócios" na ficha da profissional (prancha da spec 009) | fase 5, junto da 009 |
 
@@ -338,11 +338,11 @@ padrão existente, revisados pelo orquestrador sem prancha.
 | `invitations`, `memberships` e papéis | 010 | 008 (quem vê as fichas), 009 (o que cada papel edita) | a 008 e a 009 usam os três papéis de hoje (escolha 2: recepção continua na gerência) |
 | `establishments` e `establishments_private` | 010 (dados de cadastro, US-108) | 009 (identidade, fotos, descrição, regras) | colunas separadas: a 010 escreve nome, tipo, documento, endereço, ponto, WhatsApp, e-mail de contato, fuso e endereço na web; a 009 escreve o resto; nenhuma das duas mexe nas colunas da outra |
 | `missing_requirements` | 001 e 004 (existe) | 010 mostra; 009 preenche | nenhuma das três muda as 11 chaves; se a 009 criar um requisito novo, avisa a 010 para o grupo dele na lista |
-| Menu e navegação do Negócios (NGW-38) | 010 desenha a estrutura e as faixas | 008 (Clientes, Agendar), 009 (Serviços, Equipe, Horários, Regras, Identidade) | um item por tela, visível por papel; a prancha da NGW-38 leva os itens das três specs |
+| Casca, menu e navegação do Negócios (`SalonShell`, NGW-06) | **009** cria a casca e o menu | 008 (Clientes, Agendar), 010 (Primeiros passos, Resumo, Equipe, Dados do salão, Avisos e as faixas de versão nova, sem internet, teste e "Trocar de pessoa") | um item por tela, visível por papel; a NGW-38 é um ajuste da NGW-06 com os itens e as faixas da 010 (decisão do orquestrador em 03/12/2026) |
 | Lista de primeiros passos (NGW-33) | 010 | aponta para as telas da 009 (serviço, horário, capa, cor, regras) e para a NGW-34 | a 009 entrega cada tela abrível por rota tipada e voltando com o resultado; os nomes das rotas da 009 entram no plano dela |
 | Fila de avisos e `dispatch-notifications` | 005, 006 | 010 soma tipos, audiências e o canal `web_push` | a 008 marca "agendado pelo salão" no aviso (quem fez a ação), que a 010 usa para não avisar quem fez |
 | `AccessWatch` (conferência de 5 minutos e ao voltar para a aba) | 010 leva para o topo do app | telas das 008 e 009 | as telas novas delas não fazem conferência própria |
-| `UnsavedWorkRegistry` | 010 | formulários das 008 e 009 | cada formulário com texto se registra, para a versão nova não recarregar por cima |
+| `UnsavedChangesGuard` | **009** cria | formulários das 008 e 010; o `VersionWatch` da 010 consulta | um guarda só (decisão do orquestrador em 03/12/2026): a versão nova não recarrega por cima de um formulário com texto |
 
 ### O que cada uma não deve duplicar
 
@@ -425,7 +425,7 @@ Pontos em que o plano segue a decisão mais nova; quem ajusta os documentos de f
 | ADR-0031 | CSP e publicação | acréscimos da CSP, `Cache-Control`, `_redirects` (ADR-0031 atualizado) |
 | ADR-0033 | push só Android pelo Firebase | Web Push no Negócios pelo protocolo padrão (ADR-0040) |
 | `docs/architecture/ARCHITECTURE.md` (3.1, 5, 13) | 2FA para "dona e gerência"; hospedagem | confirmado; porta do salão; Web Push |
-| `docs/engineering/chaves-e-segredos.md` | | `TURNSTILE_SITE_KEY`, `WEB_PUSH_VAPID_*`, `WEB_PUSH_SUBJECT`, `ESTABLISHMENT_TERMS_URL`, `HORELIA_OPS_EMAIL` |
+| `docs/engineering/chaves-e-segredos.md` | | `TURNSTILE_SITE_KEY`, `TURNSTILE_PAGE_URL`, `WEB_PUSH_VAPID_*`, `WEB_PUSH_SUBJECT`, `ESTABLISHMENT_TERMS_URL`, `HORELIA_OPS_EMAIL` |
 | `CLAUDE.md` (seções 2, 3, 5, 13) | | estado; Web Push na tabela da stack; comandos novos da ferramenta e o gerador VAPID; segundo fator e CAPTCHA |
 
 ## Pendência do registro das respostas
@@ -445,7 +445,7 @@ está escrita com a opção A.
 | FR-006, FR-007 | migration 6; NGW-32 |
 | FR-008 a FR-013 | migration 4; NGW-33 |
 | FR-014, FR-015, FR-018, FR-021 | migration 2; NGW-35 |
-| FR-016, FR-017 | migration 5 (porta); rotas e menu por papel (NGW-38); `184` |
+| FR-016, FR-017 | migration 5 (porta); rotas e itens de menu por papel (NGW-38, ajuste da NGW-06); `184` |
 | FR-019, FR-020 | papéis da spec 001 pela porta; `AccessWatch` |
 | FR-022 | ações novas do `audit_log` em cada migration |
 | FR-023 a FR-027 | migration 5; `second-step`; NGW-31; ferramenta (`login`, `mfa`) |
@@ -463,15 +463,15 @@ está escrita com a opção A.
 | FR-054 | RLS sem GRANT; `070`, `188` |
 | FR-055 a FR-058 | migration 3; NGW-34 |
 | FR-059 a FR-062 | migration 2; NGW-35 e o bloco na ficha da 009 |
-| SC-001, SC-002 | E50; medição no beta (5 primeiros salões) |
+| SC-001, SC-002 | E70; medição no beta (5 primeiros salões) |
 | SC-003 | `180` a `188` |
-| SC-004 | fila a cada minuto; E50 com o Mailpit |
-| SC-005 | `184`; E51 |
-| SC-006 | `184`; E52 |
-| SC-007 | E52 (computador do salão) |
-| SC-008 | `188`; E54; roteiro nos aparelhos |
-| SC-009 | E53 |
-| SC-010 | teste do CAPTCHA com a chave que falha; E55 |
+| SC-004 | fila a cada minuto; E70 com o Mailpit |
+| SC-005 | `184`; E71 |
+| SC-006 | `184`; E72 |
+| SC-007 | E72 (computador do salão) |
+| SC-008 | `188`; E74; roteiro nos aparelhos |
+| SC-009 | E73 |
+| SC-010 | teste do CAPTCHA com a chave que falha; E75 |
 | SC-011 | revisão de acessibilidade das NGW-30 a 39 |
 | SC-012 | `181` |
 | SC-013 | `182` |

@@ -141,7 +141,7 @@ tarefas listadas nele.
   (com o estado "mapa desligado" da P1-A), **NGW-35 Acesso da equipe**, **NGW-38 Faixas e menu
   do painel** e os ajustes da **NGW-01** e **NGW-02**, com os estados da tabela do
   [app.md](contracts/app.md#telas-novas-e-ajustadas-ngw-30-a-ngw-39). A NGW-38 leva os itens de
-  menu das três specs e é desenhada como ajuste da NGW-06 da 009 (achado A3). **Trava só as
+  menu das três specs e é um ajuste da NGW-06 da 009, dona da casca e do menu (decisão do orquestrador em 03/12/2026). **Trava só as
   telas**: T068, T070, T071, T072, T073, T075, T078, T080, T082; domínio, dados, ViewModels e
   testes com falsos não esperam
 - [ ] T003 **Espera o dono.** Pranchas **NGW-36 Resumo** e **NGW-37 Avisos no navegador**
@@ -166,14 +166,20 @@ tarefas listadas nele.
   Pelo plano, a M5 (porta do salão) pode ser feita antes da 008, ligada com
   `salon_second_step = false`: se o orquestrador quiser, T028 a T034 sobem numa base só com a
   009 (decisão em T106)
-- [ ] T008 Orquestrador: fechar as colisões entre as três specs antes de abrir as frentes
-  (achados A1 a A4): números dos cenários E2E (a 008, a 009 e esta usam E50 a E53), faixa do
-  pgTAP da 008 e da 009 (as duas em `160` a `168`), dona da casca e do menu (NGW-06 da 009 ou
-  NGW-38 desta), e `UnsavedChangesGuard` (009) contra `UnsavedWorkRegistry` (010). Este
-  arquivo usa E50 a E55 e `UnsavedWorkRegistry` como o plano; o orquestrador troca aqui quando
-  decidir
+- [ ] T008 **Espera o dono.** Decidir se aceita que, no app da cliente, "Sair de todos os
+  lugares" valha **em até 1 hora** (o tempo do token), e não na consulta seguinte como diz o
+  FR-029; no Negócios, vale na consulta seguinte. **Recomendação: aceitar**, porque fechar na
+  hora pediria a conferência da porta do salão em todas as leituras da cliente, e o risco é
+  pequeno (o celular da cliente, uma hora). O orquestrador leva ao dono; o FR-029 não muda aqui.
+  **Trava só** o texto da confirmação em T061 e T076 (com "não", volta ao plano)
 
-**Checkpoint**: plano aprovado, base montada, colisões decididas. As frentes abrem.
+As colisões entre as três specs já estão decididas (decisão do orquestrador em 03/12/2026): cenários de ponta a ponta 009 = E50 a
+E59, 008 = E60 a E69, **010 = E70 a E79**; pgTAP 009 = `160` a `169`, 008 = `170` a `179`,
+**010 = `180` a `189`**; cenários de disputa 009 = 16 a 18, 008 = 19 a 28, **010 do 29 em
+diante**; a 009 é dona da casca e do menu (`SalonShell`, NGW-06), e a NGW-38 é um ajuste dela;
+um guarda só para "texto digitado", o `UnsavedChangesGuard` da 009.
+
+**Checkpoint**: plano aprovado e base montada. As frentes abrem.
 
 ---
 
@@ -224,8 +230,9 @@ prancha nem nada do dono.
 - [ ] T016 [US1] M2: `admin_create_establishment_draft(p_name, p_kind, p_owner_email) returns
   table(establishment_id uuid, invitation_id uuid, token text)` (rascunho sem dona + convite de
   dona `issued_by_platform`); `admin_invite_owner(p_establishment_id, p_email)`;
-  `admin_import_catalog` recriada aceitando `owner_email` sem conta (cria sem dona e chama
-  `admin_invite_owner`) (FR-001, FR-003). O gatilho `memberships_keep_owner` continua valendo só
+  `admin_import_catalog` recriada **uma vez só, aqui** (decisão do orquestrador em 03/12/2026): aceita `owner_email` sem conta
+  (cria sem dona e chama `admin_invite_owner`) e recusa `p_submit = true` com
+  `submit_is_owner_only` (FR-001, FR-003; fim da exceção da 004). O gatilho `memberships_keep_owner` continua valendo só
   para salão com vínculo
 - [ ] T017 [US1] M2: `accept_invitation` recriada: aceita o convite de dona e cria o vínculo
   `owner` ativo na hora; histórico do convite, do aceite e de quem agiu (FR-002); o resto igual
@@ -280,8 +287,8 @@ prancha nem nada do dono.
   `establishment_incomplete` com as chaves e `invalid_status_transition` no segundo envio);
   `approve_establishment` e `return_establishment_to_draft` recriadas com `establishment_approved`
   e `establishment_returned` (com o motivo) na fila para o e-mail de contato; `admin_set_listed`
-  só para moderação com motivo obrigatório; `admin_import_catalog` recusa `p_submit = true` com
-  `submit_is_owner_only` (FR-003, fim da exceção da 004)
+  só para moderação com motivo obrigatório (FR-003; a recusa do `p_submit` da importação já
+  entrou em T016, na M2)
 - [ ] T027 [P] [US2] `db-tests/183_onboarding.test.sql` e bloco em `db-tests/070_isolation.test.sql`
   para `onboarding_skips`: estado por papel, pular vale só para aquela dona, envio incompleto com
   as chaves, envio duplo, devolução com motivo, aprovação, e-mails na fila sem dado de cliente,
@@ -391,7 +398,8 @@ prancha nem nada do dono.
   `supabase/tests/fixtures/generate.psql` e `supabase/tests/fixtures/rpc/` (rodar
   `supabase/tests/fixtures/generate.sh`); lidas pelos testes de contrato de T054, T063, T090 e
   T097
-- [ ] T047 [P] [US3] Cenário de concorrência em `supabase/tests/concurrency/`: 10 sessões
+- [ ] T047 [P] [US3] Cenário de disputa **29** em `supabase/tests/concurrency/` (a 010 numera do 29
+  em diante): 10 sessões
   aceitando o mesmo convite (e-mail e link) e 10 confirmações da dona: exatamente um vínculo, um
   cadastro ligado a uma conta (SC-012)
 - [ ] T048 Verificação da frente: `db reset`, `test db` inteiro (com as suítes da 005 a 009),
@@ -464,15 +472,15 @@ orquestrador traz T056 a T058 para as branches delas assim que ficarem prontas.
 - [ ] T060 [US5] `cliente/auth/`: `TurnstileService` (WebView invisível com a `turnstile.html`
   publicada pelo Negócios, `?sitekey=`; devolve o token; tempo esgotado ou erro: "Não
   conseguimos confirmar agora. Tente de novo em instantes."; chave vazia desliga), o token no
-  pedido de código, o estado "Conferindo…" no ViewModel, as chaves `TURNSTILE_SITE_KEY` e o
-  endereço da página em `apps/cliente/config/*.example.json` (nome da chave do endereço a fechar,
-  achado A7); textos no ARB; `bloc_test` e widget test (com o desafio aberto em folha, acessível)
+  pedido de código, o estado "Conferindo…" no ViewModel, as chaves `TURNSTILE_SITE_KEY` e
+  `TURNSTILE_PAGE_URL` (`<endereço do Negócios>/turnstile.html`) em
+  `apps/cliente/config/*.example.json` (a página só existe depois de T115); textos no ARB; `bloc_test` e widget test (com o desafio aberto em folha, acessível)
   (**Espera T006 (d)** e T059)
 - [ ] T061 [US5] `cliente/profile/`: "Sair de todos os lugares" em Meus dados, com confirmação,
   regra 13 (trava, toque duplo, falha mantém a tela), volta à entrada sem telas na pilha;
-  `bloc_test` e widget test (a parte visual **Espera T005**). O texto diz que no app da cliente
-  a saída vale em até 1 hora (achado A8)
-- [ ] T062 [US7] `apps/cliente/integration_test/e55_turnstile_test.dart`: entrar com a chave de
+  `bloc_test` e widget test (a parte visual **Espera T005**). O texto da confirmação **Espera
+  T008**: com o "sim" do dono, diz que no app da cliente a saída vale em até 1 hora
+- [ ] T062 [US7] `apps/cliente/integration_test/e75_turnstile_test.dart`: entrar com a chave de
   teste que sempre passa; com a que sempre falha, a mensagem e nenhum pedido de código (SC-010)
   (roda de verdade em T112, com o CAPTCHA ligado na pilha local)
 - [ ] T063 Contrato e verificação: os mappers do `horelia_auth` leem as respostas de exemplo de
@@ -503,9 +511,9 @@ orquestrador traz para a branch). As telas esperam as pranchas (T002, T003, T004
   testes unitários da ordem e de cada rota aberta por link (regra 15)
 - [ ] T067 [US7] `negocios-app/`: `AccessWatch` (a conferência de 5 minutos e ao voltar para a
   aba, tirada da agenda e posta no topo; as telas da 008 e da 009 não fazem a sua),
-  `VersionWatch` (lê `version.json` no mesmo ritmo, com `Clock` de teste), `UnsavedWorkRegistry`
-  (**Espera a 009: `UnsavedChangesGuard`**; se o orquestrador decidir em T008 por um só, este
-  passo usa o da 009), o cabeçalho `x-horelia-build`; em `client_outdated`, guarda o rascunho
+  `VersionWatch` (lê `version.json` no mesmo ritmo, com `Clock` de teste), a consulta ao
+  `UnsavedChangesGuard` da 009 (**Espera a 009: `UnsavedChangesGuard`**; um guarda só, sem
+  registro próprio da 010), o cabeçalho `x-horelia-build`; em `client_outdated`, guarda o rascunho
   no `sessionStorage` por rota, mostra "Atualizando o Horélia Negócios para continuar",
   recarrega e devolve o rascunho (FR-040); testes
 - [ ] T068 [US7] Itens e faixas na casca do salão (**Espera a 009: `SalonShell`, NGW-06**;
@@ -553,7 +561,7 @@ orquestrador traz para a branch). As telas esperam as pranchas (T002, T003, T004
   `bloc_test` e widget
 - [ ] T076 [US5] **(P2)** NGW-39 Conta e segurança (`/account/security`; a parte visual
   **Espera T005**): ligar o segundo fator (opcional para a profissional), códigos novos, "Sair de
-  todos os lugares" com confirmação, aviso do computador do salão; "Trocar de pessoa" e sair no
+  todos os lugares" com confirmação (o texto **Espera T008**), aviso do computador do salão; "Trocar de pessoa" e sair no
   computador do salão limpam `sessionStorage`, `localStorage` da sessão, cache de imagens,
   preferências da agenda e rascunhos; teste que confere nada guardado depois de sair (SC-007);
   `bloc_test` e widget
@@ -640,11 +648,11 @@ orquestrador traz para a branch). As telas esperam as pranchas (T002, T003, T004
   teste que confere as propriedades
 - [ ] T090 Contrato: os mappers da frente leem cada resposta de exemplo e cada recusa de T046
   (**Espera T046**)
-- [ ] T091 E2E no Chrome em `apps/negocios/integration_test/` (números a confirmar em T008):
-  E50 convite de dona até o envio para análise (Mailpit); E51 convite da equipe por e-mail e por
-  link, papel e tirar acesso com a outra aba aberta; E52 **(P2)** segundo passo, código de
-  recuperação e computador do salão (outra aba pede entrada; fechar e abrir pede entrada); E53
-  versão nova com texto digitado; E54 aviso no navegador no Chromium com o serviço de push falso
+- [ ] T091 E2E no Chrome em `apps/negocios/integration_test/` (faixa E70 a E79 da 010):
+  E70 convite de dona até o envio para análise (Mailpit); E71 convite da equipe por e-mail e por
+  link, papel e tirar acesso com a outra aba aberta; E72 **(P2)** segundo passo, código de
+  recuperação e computador do salão (outra aba pede entrada; fechar e abrir pede entrada); E73
+  versão nova com texto digitado; E74 aviso no navegador no Chromium com o serviço de push falso
   (**Espera a frente A no banco local**)
 - [ ] T092 Verificação: `melos run gen`, `analyze`, `format:check`, `test:coverage` (80%);
   `flutter build web -t lib/main_dev.dart`
@@ -656,8 +664,8 @@ orquestrador traz para a branch). As telas esperam as pranchas (T002, T003, T004
 **Purpose**: o admin entra com Turnstile e segundo passo e abre salões pelo convite. Começa com
 o `gateway` falso e as respostas de exemplo; **Espera T057** para o `captchaToken`.
 
-- [ ] T093 [US5] `tool/`: `login` pede o token do Turnstile colado (abre a `turnstile.html` no
-  navegador do computador), o código do e-mail e o código do app autenticador (por
+- [ ] T093 [US5] `tool/`: `login` pede o token do Turnstile colado (abre a página de
+  `TURNSTILE_PAGE_URL` no navegador do computador, que só existe depois de T115), o código do e-mail e o código do app autenticador (por
   `second-step /verify`); a chave secreta nunca é usada; testes com o `gateway` falso
 - [ ] T094 [US5] `tool/`: `mfa enroll` (mostra a chave e o `otpauth://`; confirma com um
   código; mostra os 10 códigos uma vez) e `mfa reset --email --reason`
@@ -707,12 +715,12 @@ T098 primeiro.
   sem `CLOUDFLARE_ACCOUNT_ID`**; ações fixadas pelo hash (ADR-0022); a área em
   `tools/ci/changes.py` (ADR-0036)
 - [ ] T102 `tools/e2e/run.sh` e `.github/workflows/e2e.yml`: os cenários de T091 e T062
-  (números de T008), o Chromium com a permissão de notificação e o serviço de push falso, o
+  (E70 a E75), o Chromium com a permissão de notificação e o serviço de push falso, o
   Mailpit
 - [ ] T103 [P] `docs/architecture/ARCHITECTURE.md` (3.1 segundo fator, 5 porta do salão e Web
   Push, 13 hospedagem), `docs/engineering/chaves-e-segredos.md` (`TURNSTILE_SITE_KEY`,
-  `WEB_PUSH_VAPID_*`, `WEB_PUSH_SUBJECT`, `ESTABLISHMENT_TERMS_URL`, `HORELIA_OPS_EMAIL`, o
-  endereço da `turnstile.html`), `supabase/README.md` (a function `second-step`, as chaves de
+  `WEB_PUSH_VAPID_*`, `WEB_PUSH_SUBJECT`, `ESTABLISHMENT_TERMS_URL`, `HORELIA_OPS_EMAIL`,
+  `TURNSTILE_PAGE_URL`), `supabase/README.md` (a function `second-step`, as chaves de
   segurança e como ligar o canal `web_push`)
 - [ ] T104 Texto para o orquestrador aplicar nos arquivos dele: `CLAUDE.md` (seções 2, 3, 5 e
   13), `docs/engineering/ORQUESTRADOR.md`, `docs/product/decisions.md`, e as correções nas outras
@@ -720,7 +728,7 @@ T098 primeiro.
   001 (convite de dona), 003 (CAPTCHA, "Sair de todos os lugares"), 004 (FR-059 e
   `admin_import_catalog`), 005 (T132 e a conferência no topo), 006 (canal `web_push`), 008 e 009
   (as regras de "Entre as specs"), e nesta spec o item 7 de "O que o dono configura", o FR-029 e
-  a entidade "Inscrição de avisos no navegador" (achado A8)
+  a entidade "Inscrição de avisos no navegador" (o FR-029 só depois da resposta do dono em T008)
 
 ---
 
@@ -755,7 +763,7 @@ banco ir para a nuvem. Tarefas do orquestrador e do dono.
   0). Até lá a `second-step` não é publicada, o Negócios mostra "Segundo passo indisponível" e
   T123 não acontece
 - [ ] T112 Orquestrador: com C, D e E na `main`, ligar o `[auth.captcha]` da pilha local
-  (`enabled = true` com a chave de teste em `supabase/config.toml`), rodar E55 e o teste da chave
+  (`enabled = true` com a chave de teste em `supabase/config.toml`), rodar E75 e o teste da chave
   que falha (SC-010) (**Espera T006 (b)**)
 - [ ] T113 Orquestrador: rodar o `e2e.yml` (os cenários desta spec e a regressão)
 - [ ] T114 Revisão de acessibilidade das NGW-30 a NGW-39 com `design:accessibility-review`
@@ -825,7 +833,7 @@ As seis frentes correm ao mesmo tempo, cada uma na sua branch e worktree, sem ar
 |---|---|---|---|---|---|
 | **A · banco** | T009 a T048 | `supabase/migrations/`, `supabase/tests/`, `supabase/seed.sql`, `supabase/config.toml` | T001, T007 | `db reset`, `test db` (com as suítes da 005 a 009), `db lint`, concorrência | M1 a M9 verdes, respostas de exemplo geradas; fica na branch até T107 e T108 |
 | **B · functions** | T049 a T055 | `supabase/functions/` | T001; T046 só para o contrato | `deno fmt`, `lint`, `check`, `test` | `second-step`, moldes, Web Push e o passo da limpeza com testes verdes |
-| **C · Negócios** | T064 a T092 | `apps/negocios/lib`, `apps/negocios/test`, `apps/negocios/integration_test`, `apps/negocios/config`, o ARB do Negócios | T001; T056 a T058; as pranchas para as telas; a 009 para a casca, as rotas e a NGW-10; T046 para o contrato; a frente A local para o E2E | `melos analyze`, `test:coverage`, build web, E50 a E54 | telas com testes verdes e 80%; E2E escritos |
+| **C · Negócios** | T064 a T092 | `apps/negocios/lib`, `apps/negocios/test`, `apps/negocios/integration_test`, `apps/negocios/config`, o ARB do Negócios | T001; T056 a T058; as pranchas para as telas; a 009 para a casca, as rotas e a NGW-10; T046 para o contrato; a frente A local para o E2E | `melos analyze`, `test:coverage`, build web, E70 a E74 | telas com testes verdes e 80%; E2E escritos |
 | **D · pacotes e app da cliente** | T056 a T063 | `packages/horelia_core`, `packages/horelia_auth`, `packages/horelia_data`, `apps/cliente`, `pubspec.lock` | T001; T098 para o pacote (T059); T005 para a tela (T061) | `melos analyze`, `test:coverage`, build `stg` | os três pacotes prontos (vão para a `main` cedo); Turnstile e "Sair de todos os lugares" no app |
 | **E · ferramenta do admin** | T093 a T097 | `tools/catalog_import`, `tools/web_push` | T001; T057 | `fvm dart analyze`, `fvm dart test` | comandos novos com testes; README em dia |
 | **F · publicação, CI e documentos** | T098 a T104 | `apps/negocios/web`, `.github/workflows`, `tools/quality`, `tools/ci`, `tools/e2e`, `docs/architecture`, `docs/engineering/chaves-e-segredos.md`, `supabase/README.md` | T001; T006 para os ADRs e o service worker | checagem da CSP, teste dos textos do `push-sw.js`, `flutter build web` servido com o `_headers` | ADRs aceitos; site e job prontos (pulado sem o token); texto de T104 entregue |
@@ -838,7 +846,7 @@ T002 a T005), a casca e as rotas da 009, a marca de quem fez da 008, e tudo da f
 ## O que precisa do dono, e quando
 
 1. **Já** (T001): aprovar o plano e responder P1 e P2.
-2. **Sem travar o início** (T002 a T004): as pranchas NGW-30 a NGW-38 e os ajustes da NGW-01, 02
+2. **Sem travar o início** (T002 a T004, T008): as pranchas NGW-30 a NGW-38 e os ajustes da NGW-01, 02
    e 10; cada uma trava só a sua tela.
 3. **Para o banco ir para a nuvem** (T108): o "pode enviar o banco da 010", depois dos da 009 e
    da 008.
@@ -853,16 +861,16 @@ T002 a T005), a casca e as rotas da 009, a marca de quem fez da 008, e tudo da f
 
 | História | Banco | Functions | Pacotes e cliente | Negócios | Ferramenta e site | Fases 7 e 8 | Teste independente |
 |---|---|---|---|---|---|---|---|
-| US1 (US-100) convite da dona | T011, T014, T016, T017, T019, T035, T036 | T051 | | T065, T070 a T073 | T095 | T121, T122 | `180`, `186`; E50 |
-| US2 (US-101) primeiros passos | T024 a T027 | T051 | | T077, T078 | | T116, T119 | `183`; E50 |
-| US3 (US-102) equipe e papéis | T012, T013, T015, T020, T047 | T051 | | T081, T082 | | T118 | `181`, `184`; E51 |
-| US4 (US-103) tirar acesso | T030, T033 | | | T082, T084 | | | `184`; E51 |
-| US5 (US-104) segurança | T028 a T034 | T050 | T057, T058, T060, T061 | T066, T070, T074 a T076 | T093, T094 | T111, T112, T117, T122, T123 | `184`, `185`; E52, E55 |
+| US1 (US-100) convite da dona | T011, T014, T016, T017, T019, T035, T036 | T051 | | T065, T070 a T073 | T095 | T121, T122 | `180`, `186`; E70 |
+| US2 (US-101) primeiros passos | T024 a T027 | T051 | | T077, T078 | | T116, T119 | `183`; E70 |
+| US3 (US-102) equipe e papéis | T012, T013, T015, T020, T047 | T051 | | T081, T082 | | T118 | `181`, `184`; E71 |
+| US4 (US-103) tirar acesso | T030, T033 | | | T082, T084 | | | `184`; E71 |
+| US5 (US-104) segurança | T028 a T034 | T050 | T057, T058, T060, T061 | T066, T070, T074 a T076 | T093, T094 | T111, T112, T117, T122, T123 | `184`, `185`; E72, E75 |
 | US6 (US-105) resumo | T037, T038 | T051 | | T085 | T095 | T119 | `187` |
-| US7 (US-106) no ar | T029 (`min_build`) | | T057 | T067 a T069, T086 | T099 a T101 | T115, T124 | checagem da CSP; E53; roteiro 1, 5, 7 |
-| US8 (US-107) avisos | T039 a T041 | T049, T052 | | T087, T088 | T096, T100 | T120 | `188`; E54; roteiro 2 a 4 |
+| US7 (US-106) no ar | T029 (`min_build`) | | T057 | T067 a T069, T086 | T099 a T101 | T115, T124 | checagem da CSP; E73; roteiro 1, 5, 7 |
+| US8 (US-107) avisos | T039 a T041 | T049, T052 | | T087, T088 | T096, T100 | T120 | `188`; E74; roteiro 2 a 4 |
 | US9 (US-108) dados do salão | T021 a T023 | | | T079, T080 | T095 | T125 | `182` |
-| US10 (US-109) acesso da profissional | T012, T015, T020, T047 | | | T081, T083 | | | `181`; concorrência; E51 |
+| US10 (US-109) acesso da profissional | T012, T015, T020, T047 | | | T081, T083 | | | `181`; concorrência; E71 |
 
 ---
 
@@ -871,7 +879,7 @@ T002 a T005), a casca e as rotas da 009, a marca de quem fez da 008, e tudo da f
 ### Entre fases e frentes
 
 - **Fase 0**: T001 antes de tudo; T002 a T005 só travam as telas citadas; T006 trava os itens
-  listados nele; T007 antes da frente A; T008 antes de T091, T102 e T067.
+  listados nele; T007 antes da frente A; T008 só trava o texto de T061 e T076.
 - **Frente A**: M1 → M2 → M3 → M4 → M5 → M6 → M7 → M8 → M9 (M2 usa os tipos da M1; M4 lê os
   convites para `invite_team`; M5 recria a porta por onde passam as funções da M2 a M4; M6
   soma `terms` ao `get_my_access` da M5; M7 lê a aprovação recriada na M4; M8 lê `web_push` da
@@ -885,7 +893,7 @@ T002 a T005), a casca e as rotas da 009, a marca de quem fez da 008, e tudo da f
   local; T092 no fim.
 - **Frente E**: espera T057; T097 espera T046.
 - **Frente F**: T098 primeiro; T100 espera T064 (chaves do ARB) e T006 (e); T101 espera T099;
-  T102 espera T008.
+  T102 espera T091 e T062.
 - **Fase 7**: T105 a qualquer momento; T107 depois das frentes A a F prontas; T108 depois de
   T107 e dos bancos da 009 e da 008 na nuvem; T109 depois de T108; T110 depois de T109 (o app da cliente da frente D entra junto); T112
   depois de T110; T113 depois de T112; T114 antes de abrir o beta.
@@ -939,7 +947,7 @@ Task: "T098 ADRs", "T099 _headers", "T103 documentos"
 
 1. T001, T007; frente A até M6 (T009 a T036); frente D (T056 a T058); frente B T050 e T051;
    frente C até T080 (com as pranchas de T002); frente E T093 a T095.
-2. Em local, E50 (convite de dona até o envio para análise) verde. **Parar e validar** com o
+2. Em local, E70 (convite de dona até o envio para análise) verde. **Parar e validar** com o
    orquestrador (o plano chama de primeira entrega usável).
 
 ### Depois
@@ -958,7 +966,7 @@ Task: "T098 ADRs", "T099 _headers", "T103 documentos"
 
 | Ação (tela) | Voltar durante | Toque duplo | Controles | Falha | Trocar escolha | Por link | Parâmetro ruim | Convidada (sem sessão) | Disputa | Fuso |
 |---|---|---|---|---|---|---|---|---|---|---|
-| aceitar convite (NGW-30) | T072 | T072, T019, T047 | T072 | T072 | n/a¹ | T072, E50 | T014, T072 (vencido, cancelado, usado, outro e-mail, encerrado, inexistente) | T072 (volta sem telas de entrada) | T047 | T014, T072 (validade no fuso do salão) |
+| aceitar convite (NGW-30) | T072 | T072, T019, T047 | T072 | T072 | n/a¹ | T072, E70 | T014, T072 (vencido, cancelado, usado, outro e-mail, encerrado, inexistente) | T072 (volta sem telas de entrada) | T047 | T014, T072 (validade no fuso do salão) |
 | convidar, mandar de novo (NGW-35, NGW-10) | T082, T083 | T082, T020 (`already_invited`) | T082 (e-mail e papel travados) | T082 (e-mail e papel ficam) | T081 (profissional → gerência limpa o cadastro) | T082 (`/e/:id/team` de outro papel) | T020 | n/a² | T047 | T015 (validade) |
 | tirar, devolver, mudar papel, sair (NGW-35, menu) | T082, T084 | T082 | T082 (motivo travado) | T082 (motivo fica) | n/a¹ | T082 | T033 (`not_found` de outro salão) | n/a² | n/a³ | n/a⁴ |
 | enviar para análise (NGW-33) | T078 | T078, T027 (`invalid_status_transition`) | T078 | T078 (a lista mostra o que o banco disse) | n/a¹ | T078 (`/e/:id/start` de outro papel) | T027 | n/a² | n/a³ | n/a⁴ |
@@ -968,7 +976,7 @@ Task: "T098 ADRs", "T099 _headers", "T103 documentos"
 | entrar com Turnstile (NGW-01, app da cliente) | T070, T060 | T070, T060 | T070, T060 | T070, T060 (serviço fora: mensagem, sem pedir código) | n/a¹ | T072 (vindo do convite) | n/a⁵ | T072 | n/a³ | n/a⁴ |
 | "Sair de todos os lugares" (NGW-39, Meus dados) | T076, T061 | T076, T061 | T076, T061 | T076, T061 | n/a¹ | T066 | n/a⁵ | n/a² | n/a³ | n/a⁴ |
 | ligar avisos (NGW-37) | T087 | T087, T041 (idempotente) | T087 | T087 (negado: como reativar) | n/a¹ | T087 | n/a⁵ | n/a² | n/a³ | n/a⁴ |
-| tocar no aviso | n/a⁶ | n/a⁶ | n/a⁶ | T088 | n/a¹ | T088, E54 | T088 (outro salão ou inexistente: "não encontrado"; mudado: situação de agora) | T066 | n/a³ | T100 (texto no fuso do salão) |
+| tocar no aviso | n/a⁶ | n/a⁶ | n/a⁶ | T088 | n/a¹ | T088, E74 | T088 (outro salão ou inexistente: "não encontrado"; mudado: situação de agora) | T066 | n/a³ | T100 (texto no fuso do salão) |
 | resumo (NGW-36) | n/a⁶ | n/a⁶ | n/a⁶ | T085 ("Tentar de novo") | T085 (trocar o mês recarrega) | T085 | T038, T085 (mês inválido → mês atual no fuso do salão) | n/a² | n/a³ | T038, T085 |
 | atualizar para a versão nova (faixa) | T067 | T067 | T067 (não recarrega com ação travada) | T067 | n/a¹ | n/a⁷ | n/a⁵ | n/a² | n/a³ | n/a⁴ |
 
@@ -1069,18 +1077,18 @@ marcador pendente. 128 tarefas.
 
 | ID | Gravidade | Onde | Achado | Como ficou | O que muda fora daqui |
 |---|---|---|---|---|---|
-| A1 | alta | plano da 008, plano da 009 e este plano (E2E) | as três specs numeram os cenários do Chrome como E50 a E53; o `run.sh` e o `e2e.yml` não conseguem ter dois E50 | este arquivo mantém E50 a E55 e marca "números a confirmar" (T008, T091, T102) | o orquestrador fixa uma faixa por spec; recomendo 009 = E50 a E53, 008 = E60 a E63, 010 = E70 a E75, e cada plano troca os seus |
-| A2 | média | planos da 008 e da 009 (pgTAP) | as duas usam a faixa `160` a `168`; a 010 usa `180` a `189`, sem colisão | nada aqui | o orquestrador dá à 008 outra faixa (recomendo `170` a `178`) |
-| A3 | alta | este plano ("Entre as specs": "010 desenha a estrutura" do menu; NGW-38 "Faixas e menu") contra o plano da 009 (a casca `SalonShell`, NGW-06, com menu e aviso de suspenso e encerrado, é da 009) | duas specs dizem ser donas da casca e do menu | as tarefas seguem a 009 como dona da casca: a NGW-38 vira ajuste da NGW-06 (itens da 010 e as faixas de versão nova, sem internet, teste e "Trocar de pessoa"); T002 e T068 dizem isso | o orquestrador confirma e ajusta o texto do plano e do `app.md` desta spec (não é só número; não mudei) |
-| A4 | média | research R10 (`UnsavedWorkRegistry`) contra o plano da 009 (R14, `UnsavedChangesGuard`) | o mesmo conceito ("tem texto digitado, não sai sem perguntar") com dois nomes e dois códigos | T067 usa o guarda da 009 se o orquestrador decidir por um só (T008) | recomendo um só: o `UnsavedChangesGuard` da 009, com um registro que o `VersionWatch` consulta |
+| A1 | alta | plano da 008, plano da 009 e este plano (E2E) | as três specs numeravam os cenários do Chrome a partir de E50 | **decidido** (decisão do orquestrador em 03/12/2026): 009 = E50 a E59, 008 = E60 a E69, 010 = E70 a E79; plano, `app.md`, quickstart e tarefas da 010 renumerados (E70 a E75); disputa da 010 do 29 em diante (T047) | nenhum |
+| A2 | média | planos da 008 e da 009 (pgTAP) | as duas usavam a faixa `160` a `168` | **decidido** (decisão do orquestrador em 03/12/2026): 009 = `160` a `169`, 008 = `170` a `179`, 010 = `180` a `189` (já era) | nenhum |
+| A3 | alta | este plano ("Entre as specs": "010 desenha a estrutura" do menu) contra o plano da 009 (a casca `SalonShell`, NGW-06) | duas specs diziam ser donas da casca e do menu | **decidido** (decisão do orquestrador em 03/12/2026): a 009 é dona; a NGW-38 é ajuste da NGW-06; plano e `app.md` ajustados; T002 e T068 | nenhum |
+| A4 | média | research R10 (`UnsavedWorkRegistry`) contra o plano da 009 (`UnsavedChangesGuard`) | o mesmo conceito com dois nomes | **decidido** (decisão do orquestrador em 03/12/2026): um guarda só, o `UnsavedChangesGuard` da 009; plano, research, `app.md` e T067 trocados | nenhum |
 | A5 | baixa | data-model, migration 4 ("a aprovação começa o teste (migration 6)") | a coluna e o gatilho do teste estão na migration 7 | corrigido para "migration 7" | nenhum |
-| A6 | alta | research R7 e quickstart ("a pilha local liga o CAPTCHA com a chave de teste") | ligado no `config.toml` desde a frente A, todo pedido de código sem token é recusado: os E2E da 003 a 009, o app da cliente e a ferramenta param de entrar na pilha local até as frentes C, D e E estarem na `main` | T044 põe o bloco com `enabled = false`; T112 liga depois de C, D e E integradas e roda E55 | o orquestrador acrescenta uma linha ao R7 do research dizendo a ordem |
-| A7 | média | `web-e-avisos.md` (tabela de chaves) | o app da cliente e a ferramenta abrem a `turnstile.html` publicada pelo Negócios, mas nenhuma chave diz o endereço dela; e a página só existe com o Negócios publicado | T060 e T103 pedem o nome da chave; T117 espera T115 | recomendo `TURNSTILE_PAGE_URL` no `config/<flavor>.json` do app da cliente e no `.env` da ferramenta, igual a `<endereço do Negócios>/turnstile.html` |
-| A8 | média | spec (FR-029, item 7 de "O que o dono configura", entidade "Inscrição de avisos no navegador") contra o plano | o plano já lista as três diferenças; a do FR-029 muda um requisito: no app da cliente, "Sair de todos os lugares" vale em até 1 hora, não na consulta seguinte | T061 escreve o texto honesto; T104 leva as correções da spec ao orquestrador | **o dono decide** se aceita "até 1 hora no app da cliente" (recomendo aceitar: fechar na hora pediria a porta do salão em todas as leituras da cliente) |
+| A6 | alta | research R7 e quickstart ("a pilha local liga o CAPTCHA com a chave de teste") | ligado no `config.toml` desde a frente A, todo pedido de código sem token é recusado: os E2E da 003 a 009, o app da cliente e a ferramenta param de entrar na pilha local até as frentes C, D e E estarem na `main` | T044 põe o bloco com `enabled = false`; T112 liga depois de C, D e E integradas e roda E75; **decidido** (decisão do orquestrador em 03/12/2026): linha acrescentada ao R7 | nenhum |
+| A7 | média | `web-e-avisos.md` (tabela de chaves) | o app da cliente e a ferramenta abrem a `turnstile.html` publicada pelo Negócios, mas nenhuma chave diz o endereço dela; e a página só existe com o Negócios publicado | **decidido** (decisão do orquestrador em 03/12/2026): `TURNSTILE_PAGE_URL` no `config/<flavor>.json` do app da cliente e no `.env` da ferramenta; plano e contratos ajustados; T060, T093, T103; T117 espera T115 | nenhum |
+| A8 | média | spec (FR-029, item 7 de "O que o dono configura", entidade "Inscrição de avisos no navegador") contra o plano | o plano já lista as três diferenças; a do FR-029 muda um requisito: no app da cliente, "Sair de todos os lugares" vale em até 1 hora, não na consulta seguinte | virou a tarefa T008, **Espera o dono**, com a recomendação de aceitar; o FR-029 não muda aqui; T061 espera a resposta | o orquestrador leva ao dono |
 | A9 | média | plano, "Frentes" ("D vai antes da C e da E") | se a frente D inteira entrasse cedo na `main`, o "Sair de todos os lugares" do app da cliente chamaria `sign_out_everywhere` antes de o banco existir na nuvem | T105: só os pacotes (T056 a T058) entram cedo; o app da cliente entra com T110 | nenhum |
 | A10 | baixa | research, casos de borda ("o segundo envio recusa `invalid_transition`") | o código do banco é `invalid_status_transition` | corrigido no research; T027 e a tabela 4.5 usam o nome certo | nenhum |
 | A11 | baixa | plano, research, `web-e-avisos.md` | ADRs numerados 0036 a 0038, mas o `ADR-0036` é do CI e o `ADR-0037` da 009 | trocados para ADR-0038, ADR-0039 e ADR-0040, na mesma ordem | nenhum |
-| A12 | baixa | plano (migrations 2 e 4) | `admin_import_catalog` é recriada duas vezes (M2 aceita o e-mail sem conta; M4 recusa `p_submit`) | as tarefas seguem o plano (T016, T026) | recomendo fazer as duas mudanças na M2, para recriar uma vez só; decisão da frente A com o orquestrador |
+| A12 | baixa | plano (migrations 2 e 4) | `admin_import_catalog` é recriada duas vezes (M2 aceita o e-mail sem conta; M4 recusa `p_submit`) | **decidido** (decisão do orquestrador em 03/12/2026): recriada uma vez só, na M2; data-model, plano, research e T016 e T026 ajustados | nenhum |
 | A13 | baixa | data-model (M5) | a tabela de migrations do plano não cita `list_my_establishments` recriada, que o `rpc.md` pede | T031 recria na M5 | nenhum |
 | A14 | baixa | spec FR-007 e data-model (M6) | o data-model descreve o `terms` do `get_my_access` só para a dona; a equipe aceita os termos da conta (spec 003) | T035 diz que o `terms` vale para os dois casos | nenhum |
 | A15 | baixa | spec FR-057 ("o admin vê na análise quando o mesmo documento está em outro salão") | o rastreio do plano não cita onde | T095 confere o que a função de plataforma da 001 já devolve e mostra na ferramenta | nenhum |
