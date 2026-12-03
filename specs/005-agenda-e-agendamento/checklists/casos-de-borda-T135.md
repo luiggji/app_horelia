@@ -139,7 +139,7 @@ teste novo. "(corrigido)" marca onde o teste achou um defeito de verdade e o có
 - Falha: NAVM "a failure to accept keeps the list with the reason"
 - Trocar: n/a (nota 2)
 - Por link: NAV "accepting the invitation opens the salon joined"
-- Parâmetro ruim: NAVM "a failure to accept keeps the list with the reason"; NGV "not found"; convite vencido sem teste
+- Parâmetro ruim: NAVM "a failure to accept keeps the list with the reason"; NGV "not found"; convite vencido (T148 e T149): NAV "an invitation refused with $name says so" (tela larga), NAV "on a phone, an expired invitation says so and stays, with "Aceitar" back on (T149)", NAVM "an expired invitation keeps the list with why, and asks again on a new tap"
 - Sem sessão: NR "without a session every route goes to the sign-in and back"; "with a session the sign-in goes to where she was going"
 - Disputa: n/a (nota 1); Fuso: n/a (nota 5)
 
@@ -150,25 +150,25 @@ teste novo. "(corrigido)" marca onde o teste achou um defeito de verdade e o có
 - Por link e Parâmetro ruim: NR "signed in, the salons; a bad date opens today"; NGVM "a link to a colleague, refused, opens her own instead", "no permission, not found and a failure to open"
 - Sem sessão: NR "without a session the agenda link opens the sign-in"
 - Disputa: n/a (nota 1)
-- Fuso: NGVM "opens today in the salon zone, with the skeleton first"; NSD "the day of an instant is the salon day, not the UTC one"
+- Fuso: NGVM "opens today in the salon zone, with the skeleton first"; NSD "the day of an instant is the salon day, not the UTC one"; NGVM grupo "around midnight of the salon" (T149): "at 23:50 of Friday, Saturday in UTC, today is Friday", "at 00:10 of Saturday "Hoje" goes to Saturday"
 
 ## Bloquear e liberar (NEG-03)
 - Voltar e Controles: NHOLD "blocking holds back and every field of the form"; "releasing a block holds back and the button" (corrigido: no celular, arrastar a folha a fechava durante o envio); "on a phone, with nothing on its way, dragging the sheet down still closes it"
 - Toque duplo: NACT "sends the wall times of the salon in UTC, once"; "releases once"
 - Falha: NACT "another refusal keeps the form with the reason"; "a failure lets her try again" (o recado não vem preenchido)
 - Trocar: NACT "a conflict shows the list and keeps the form; changing it clears it"
-- Por link: PARCIAL — NGV "a block over an appointment shows what is in the way, and a free one goes in"; nada fecha a folha sem enviar
-- Parâmetro ruim: NACT "without a professional, or with the end before the start, nothing goes"; block_in_past; liberar bloqueio que não existe sem teste
+- Por link: a folha não tem link próprio (abre sobre a agenda, que tem). NGV "a block over an appointment shows what is in the way, and a free one goes in"; NHOLD "the block form closes by "Fechar" without sending, and the agenda stays (T149)"
+- Parâmetro ruim: NACT "without a professional, or with the end before the start, nothing goes"; block_in_past; liberar bloqueio que não existe (T149, corrigido: o painel ficava aberto com o erro genérico): NACT "a block that no longer exists ends as gone, sent once"; NHOLD "releasing a block that is no longer there closes the panel, reads the agenda again and says so (T149)"
 - Sem sessão: só o redirecionamento genérico de NR
 - Disputa: NACT "a conflict shows the list…"; NGV "a block refused by a block and a time off says so, without speaking of an appointment"
-- Fuso: NACT "sends the wall times of the salon in UTC, once"
+- Fuso: NACT "sends the wall times of the salon in UTC, once"; NACT "the last hour of the day ends at midnight of the salon, sent in UTC", "the first hour of the day starts at midnight of the salon, sent in UTC"; NGVM "at $time the block form starts on a time still to come and ends at midnight at most" (T149, corrigido: depois das 23:00 a folha abria às 23:00, já passado); NGVM "at $time of Friday the block form opens on Saturday at 09:00" e NHOLD "after 23:45 of the salon the block form opens tomorrow, and says so (T149)" (decisão do dono, 03/12/2026: das 23:46 às 23:59 a folha abre amanhã às 09:00, com "Amanhã")
 
 ## Cancelar pelo salão (NEG-04)
 - Voltar e Controles: NHOLD "cancelling by the salon holds back, the reason and "Manter"; a refusal because someone acted first keeps the reason" (corrigido: arrasto no celular)
 - Toque duplo e Falha: NACT "sends once and keeps the reason after a failure (rule 13)"
 - Trocar: n/a (nota 2)
 - Por link: NGV "cancelling needs the reason and goes to the client"; NR "a detail opened alone closes to the agenda of that day"
-- Parâmetro ruim: PARCIAL — NACT "another salon, not found or out of reach is \"não encontrado\""; falta o já cancelado ou concluído
+- Parâmetro ruim: NACT "another salon, not found or out of reach is \"não encontrado\""; já cancelado ou concluído (T150): NACT "$status meanwhile: …, with the fresh reading", NHOLD "$status first by someone else: back on the detail, with why; the agenda is read again"; aberto por link (T149): NHOLD "a link to one $status opens it with no action (T149)"
 - Sem sessão: genérico (NR)
 - Disputa: NACT "someone else of the salon acting first reloads the detail"; NACT "refused because someone of the salon acted first, it keeps the reason and lets her try again (T142)"; NHOLD (o mesmo teste de Voltar)
 - Fuso: NR; Clock: n/a, o ViewModel não lê o "agora": os botões vêm das `actions` do servidor e os prazos (cancelar depois do início) são do RPC com `p_now` (regra 17)
@@ -190,15 +190,17 @@ lista; a falha de cancelar com o motivo; a convidada que volta logada (lista de 
 vaga", cancelar, remarcar e lembrete); a recusa por outra pessoa do salão; o Clock do lembrete e
 do NEG-04 (n/a, com o motivo); a linha "trocar" de entrar na lista (n/a²).
 
-Ficam fora da T142 (não estavam na lista dela):
-- Parâmetro ruim: cancelar pelo salão um horário já cancelado ou concluído; convite vencido;
-  liberar bloqueio que não existe.
-- Por link: bloquear (nada fecha a folha sem enviar, aberta por link).
-- Fuso: casos de meia-noite nos outros ViewModels (só NSD e o novo do lembrete).
+Ficaram fora da T142 e foram fechados pela T149 (03/12/2026, ramo `test/negocios-edge-cases`),
+no Negócios: cancelar pelo salão um horário já cancelado ou concluído (T150 e o link novo);
+convite vencido; liberar bloqueio que não existe (corrigido); bloquear sem enviar (a folha não
+tem link próprio); meia-noite no fuso da agenda e do bloqueio (corrigido). Cada linha acima
+cita o teste. No app da cliente, a meia-noite nos outros ViewModels (além do lembrete) fica
+com a frente da cliente.
 
 Perguntas ao dono (T142):
 - Lembrete aberto sozinho por link: só "Salvar" sai da folha. Basta, ou entra um "Fechar"?
 - NEG-04: `invalid_appointment_status` ao cancelar vale para "já começou" e para "outra pessoa
   cancelou antes", e o painel sempre mostra `cancelAlreadyStarted` sem recarregar o detalhe.
-  Precisa de texto novo ou de regra.
+  Precisa de texto novo ou de regra. Resolvida pela T150: o detalhe é lido de novo e cada
+  situação tem o seu texto (NACT "$status meanwhile: …", NHOLD "$status first by someone else…").
 - NEG-02: "Sair" desligado enquanto aceita o convite (leitura da regra 13).
