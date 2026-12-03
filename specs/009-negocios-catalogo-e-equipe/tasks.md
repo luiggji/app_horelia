@@ -454,6 +454,14 @@ geradas, cenários 16 a 18 verdes.
 > ameixa, "Manter" na lista da prévia (T078), o instante de carregando antes do aviso de "nada
 > atingido". A alinhar com as respostas de exemplo do banco (T083): o formato de
 > `get_salon_services` com `p_service_id`.
+>
+> **Em 03/12/2026 (F77):** Equipe (NGW-09, NGW-10) na `main`, com o menu desligado. A Jornada
+> da NGW-10 usa um adaptador provisório (`StaffScheduleSource`) até o repositório de horários
+> da T064/T065 entrar: ligar e apagar o adaptador. O portfólio só navega para a NGW-15. Para a
+> rodada de design: foto real com Trocar e Tirar, "Desativada em" e os dias de trabalho na
+> lista e o fuso em `get_salon_team` (o banco não manda), o anel na cor do salão, e o contato
+> do "Falar com a Horélia". A conferir na NGW-08: ir para o cadastro novo depois de criar pode
+> perguntar "Sair sem salvar?" à toa (a NGW-10 já espera o próximo quadro).
 
 **Purpose**: as seis features, a casca, a guarda e as telas NGW-06 a NGW-17. **Espera
 T001**; domínio, dados e ViewModels começam já, com falsos montados das respostas do
@@ -554,29 +562,29 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 
 ### US2 e US9 · Equipe e dados de quem saiu (NGW-09, NGW-10)
 
-- [ ] T059 [P] [US2] Criar o domínio em `negocios/features/team/domain/`: `StaffMember`,
+- [x] T059 **Feito em 03/12/2026: F77, na `main` (`670006db`).** [P] [US2] Criar o domínio em `negocios/features/team/domain/`: `StaffMember`,
   `PlanUsage`, `SalonTeamRepository` (`load`, `loadMember`, `save`, `updateProfile`,
   `setActive`, `setServices`, `reorder`, `addMe`, `eraseData`) e os use cases
   `DeactivateStaffMember` (prévia → confirmar → cancelar os escolhidos) e `[US9]`
   `EraseStaffMemberData` (apagar → apagar os arquivos devolvidos; falha no Storage não
   desfaz, só vai ao Sentry sem caminho de arquivo); testes unitários
-- [ ] T060 [US2] Criar `negocios/features/team/data/` (`get_salon_team`, `save_staff_member`,
+- [x] T060 **Feito em 03/12/2026: F77, na `main` (`66a61d29`).** [US2] Criar `negocios/features/team/data/` (`get_salon_team`, `save_staff_member`,
   `update_staff_profile`, `set_staff_member_active`, `set_staff_services`,
   `reorder_staff_members`, `add_me_as_staff_member`, `erase_staff_member_data` e o
   `remove` no bucket `catalog-media`) e `team_di.dart`; testes do mapper e do repositório
-- [ ] T061 [US2] Criar `TeamViewModel` e `StaffMemberViewModel` com `bloc_test`: todos os
+- [x] T061 **Feito em 03/12/2026: F77, na `main` (`f8d7940a`).** [US2] Criar `TeamViewModel` e `StaffMemberViewModel` com `bloc_test`: todos os
   estados; "3 de 3" e "4 de 3" (só deixa ativar abaixo do limite); `staff_limit_reached` com o
   plano seguinte; desativar com prévia (horários, folgas e bloqueios que somem, serviços sem
   ninguém); desmarcar serviço com horários mostra a prévia `staff_services`; reativar;
   "Eu também atendo"; `[US9]` apagar dados só com desativada, confirmação "não dá para
   desfazer"; visão da própria profissional (só perfil e folgas); trava e toque duplo; duas
   abas
-- [ ] T062 [US2] **Espera T003 e T047.** Criar a NGW-09 em
+- [x] T062 **Feito em 03/12/2026: F77, na `main` (`c65cf7ef`).** [US2] **Espera T003 e T047.** Criar a NGW-09 em
   `negocios/features/team/ui/views/team_page.dart`: equipe na ordem, foto ou iniciais,
   situação, "sem acesso", uso do plano, adicionar, "Eu também atendo", desativar, reativar,
   ordenar pelo teclado; widget tests (vazio "Ninguém na equipe ainda", limite do plano com o
   contato da Horélia, "4 de 3", só consulta, erro, sem internet)
-- [ ] T063 [US2] **Espera T003 e T053.** Criar a NGW-10 em
+- [x] T063 **Feito em 03/12/2026: F77, na `main` (`c65cf7ef`).** [US2] **Espera T003 e T053.** Criar a NGW-10 em
   `negocios/features/team/ui/views/staff_member_page.dart`: perfil público, serviços que faz,
   jornada da semana com "Igual ao horário do salão" (FR-026, prévia `work_schedule`),
   portfólio (abre a NGW-15), desativar e reativar com a prévia, `[US9]` "Apagar dados
@@ -630,7 +638,7 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 
 ### US6 · Identidade e fotos (NGW-14, NGW-15)
 
-- [ ] T072 [US6] **Espera T007 e T089.** Somar a `apps/negocios/pubspec.yaml` `image_picker:
+- [x] T072 **Feito em 03/12/2026: F79, na `main` (`40c1825c`): `image_picker` 1.2.4 e `web` 1.1.2, sem o `image` (saída R11, ADR-0037).** [US6] **Espera T007 e T089.** Somar a `apps/negocios/pubspec.yaml` `image_picker:
   1.2.4` e `image: 4.13.1` (versões exatas, ADR-0035 e ADR-0037) e atualizar o
   `pubspec.lock` com `melos bootstrap`. O `image_picker` ainda **não** está no lockfile do
   workspace (só o `image` 4.13.1, transitivo): se o app da cliente somar o `image_picker`
@@ -682,7 +690,7 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
   `negocios/features/salon_changes/ui/views/to_decide_page.dart`: os horários futuros com
   "fora da jornada", "profissional desativada", "serviço indisponível" ou "não faz mais este
   serviço", com "Cancelar com aviso" e "Manter"; widget tests
-- [ ] T080 [P] [US2] Em `negocios/features/agenda/`: a marca `staff_service_removed` em
+- [x] T080 **Feito em 03/12/2026: F77, na `main` (`1cf674dd`); o detalhe NGW-04 com a marca nova ficou sem teste de tela próprio (a agenda NGW-03 tem).** [P] [US2] Em `negocios/features/agenda/`: a marca `staff_service_removed` em
   `AppointmentFlag`, no mapper e no texto "Não faz mais este serviço" da agenda e do detalhe
   (NGW-03 e NGW-04); testes do mapper e de widget
 

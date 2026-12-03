@@ -593,6 +593,21 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
 - **Para o advogado:** depois que a profissional exclui a conta, o perfil público dela no
   salão (apresentação e foto) continua até a dona apagar (escolha 6B da 009).
 
+### Decisões técnicas do orquestrador na terceira leva de 03/12/2026 (009)
+
+- **Recusas por tamanho no banco da 009:** semana com mais de 28 faixas ou lista com mais
+  de 200 itens é recusada com códigos que já existiam (`too_many_items`, `invalid_order`,
+  `invalid_change`); nenhum código novo.
+- **Disputa:** a 009 ficou com os cenários 17 a 21; a 008 começa no 22 e a 010 no 30.
+- **"Eu também atendo":** usa o nome da conta da dona; se a conta não tiver nome, abre o
+  formulário em vez de criar direto.
+- **Equipe, o que fica para a rodada de design:** a data "Desativada em", os dias de
+  trabalho na lista e o fuso em `get_salon_team` pedem campo novo no banco; entram num lote
+  posterior, para não reabrir o banco da 009 no meio da revisão de segurança.
+- **Salvar na ficha da profissional (NGW-10):** grava perfil, serviços e jornada, nessa
+  ordem; com serviço desmarcado e jornada mudada juntos, a folha "O que muda" mostra a dos
+  serviços.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
