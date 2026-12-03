@@ -33,6 +33,7 @@ List<RouteBase> get $appRoutes => [
   $deleteAccountRoute,
   $profileTopicRoute,
   $appShellRoute,
+  $mergeRequestRoute,
 ];
 
 RouteBase get $splashRoute => GoRouteData.$route(
@@ -1172,4 +1173,38 @@ bool _$boolConverter(String value) {
     default:
       throw UnsupportedError('Cannot convert "$value" into a bool.');
   }
+}
+
+RouteBase get $mergeRequestRoute => GoRouteData.$route(
+  path: '/merge-requests/:requestId',
+  hasOverriddenOnExit: false,
+  factory: $MergeRequestRoute._fromState,
+);
+
+mixin $MergeRequestRoute on GoRouteData {
+  static MergeRequestRoute _fromState(GoRouterState state) => MergeRequestRoute(
+    requestId: state.pathParameters['requestId']!,
+    from: state.uri.queryParameters['from'],
+  );
+
+  MergeRequestRoute get _self => this as MergeRequestRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/merge-requests/${Uri.encodeComponent(_self.requestId)}',
+    queryParams: {if (_self.from != null) 'from': _self.from},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
 }

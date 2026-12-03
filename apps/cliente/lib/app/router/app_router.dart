@@ -44,6 +44,7 @@ import 'package:horelia_cliente/features/profile/ui/views/privacy_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_topic_view.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_view.dart';
 import 'package:horelia_cliente/features/push/domain/entities/notification_offer.dart';
+import 'package:horelia_cliente/features/salon_merge/ui/views/merge_request_view.dart';
 import 'package:horelia_cliente/features/splash/ui/views/splash_view.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -708,4 +709,36 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       const ProfileView();
+}
+
+/// Juntar histórico (CLI-47; spec 008): `/merge-requests/<requestId>`, by
+/// a link, a notification (`?from=push`) or an e-mail. Opened from the list
+/// of notifications (`?from=notifications`) it is a sheet over it; any
+/// other way it is a screen of its own, whose way out is Início when there
+/// is nothing below (rule 15). A guest is invited to sign in and comes back
+/// to it (rule 16).
+@TypedGoRoute<MergeRequestRoute>(path: '/merge-requests/:requestId')
+class MergeRequestRoute extends GoRouteData with $MergeRequestRoute {
+  const MergeRequestRoute({required this.requestId, this.from});
+
+  final String requestId;
+
+  /// Where it was opened from: `notifications` for the list, `push` for a
+  /// notification of the phone.
+  final String? from;
+
+  /// The mark of the list of notifications.
+  static const String fromNotifications = 'notifications';
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    final view = MergeRequestView(
+      key: ValueKey(requestId),
+      requestId: requestId,
+      asSheet: from == fromNotifications,
+    );
+    return from == fromNotifications
+        ? SheetPage<void>(key: state.pageKey, builder: (_) => view)
+        : MaterialPage<void>(key: state.pageKey, child: view);
+  }
 }
