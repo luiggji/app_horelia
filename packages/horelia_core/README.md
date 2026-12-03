@@ -10,7 +10,7 @@ Supabase, e tem 100% de cobertura de testes.
 | `Money` | dinheiro em centavos; `format()` dá `R$ 1.234,56` |
 | `Clock`, `SystemClock`, `FixedClock` | hora atual em UTC, fixável nos testes |
 | `EstablishmentTimeZone`, `ZonedDateTime` | instante lido no fuso do estabelecimento (ADR-0016) |
-| `PersonName`, `BrazilianMobilePhone`, `EmailAddress`, `Cpf`, `Cnpj` | validadores; devolvem `Result` com `ValidationFailure` e o motivo (`ValidationReason`) |
+| `PersonName`, `BrazilianMobilePhone`, `ForeignPhone` (outro país, só E.164), `EmailAddress`, `Cpf`, `Cnpj` | validadores; devolvem `Result` com `ValidationFailure` e o motivo (`ValidationReason`) |
 
 ```dart
 switch (BrazilianMobilePhone.parse('(43) 99999-8888')) {

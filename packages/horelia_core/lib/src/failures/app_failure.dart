@@ -69,7 +69,9 @@ abstract final class ConflictCodes {
   /// establishment.
   static const String bookingLimitReached = 'booking_limit_reached';
 
-  /// The client has another booking at the same time, at any establishment.
+  /// The client has another booking at the same time: at any establishment
+  /// when she books in the app (spec 005), at this establishment when the
+  /// salon books for her (spec 008).
   static const String clientOverlap = 'client_overlap';
 
   /// A chosen service was taken down while the client was choosing.
@@ -82,7 +84,9 @@ abstract final class ConflictCodes {
   /// "No preference" was chosen at an establishment that turned it off.
   static const String noPreferenceDisabled = 'no_preference_disabled';
 
-  /// The note to the establishment is longer than allowed.
+  /// The note to the establishment, the note of the client record or the
+  /// internal note of the team is longer than allowed; the detail is the
+  /// limit when the function says it.
   static const String noteTooLong = 'note_too_long';
 
   /// The waitlist day is in the past, beyond the horizon or a closed day.
@@ -100,6 +104,21 @@ abstract final class ConflictCodes {
 
   /// The account has no complete sign-up (name and phone).
   static const String profileIncomplete = 'profile_incomplete';
+
+  /// The appointment is not in a state that allows the action (it started,
+  /// was closed or was cancelled); the detail is the current state when the
+  /// function says it.
+  static const String invalidAppointmentStatus = 'invalid_appointment_status';
+
+  /// The chosen option or add-ons do not belong to the chosen service.
+  static const String invalidServiceChoice = 'invalid_service_choice';
+
+  /// The request does not have the shape the function takes, such as two
+  /// starts or none in a reschedule.
+  static const String invalidRequest = 'invalid_request';
+
+  /// The reason of a cancellation is longer than allowed.
+  static const String reasonTooLong = 'reason_too_long';
 
   // Account and access (spec 003).
 
@@ -290,6 +309,62 @@ abstract final class ConflictCodes {
 
   /// The account is already linked to a professional of the salon.
   static const String accountAlreadyLinked = 'account_already_linked';
+
+  // Booking for the client and the client record by the salon (spec 008,
+  // contracts/rpc-salao.md and contracts/rpc-cliente.md).
+
+  /// A fit-in or a reschedule falls outside the work schedule or on a closed
+  /// day, without the confirmation; the detail lists who and why.
+  static const String outsideHours = 'outside_hours';
+
+  /// The start is before now (one minute of slack).
+  static const String startInPast = 'start_in_past';
+
+  /// The time does not exist in the salon's time zone (daylight saving).
+  static const String invalidLocalTime = 'invalid_local_time';
+
+  /// A fit-in has a service without a professional; the detail is the
+  /// position of the service.
+  static const String professionalRequired = 'professional_required';
+
+  /// The client record was erased, merged or belongs to a deleted account.
+  static const String clientUnavailable = 'client_unavailable';
+
+  /// The phone is already in another client record of the salon; the
+  /// detail is that record.
+  static const String phoneInUse = 'phone_in_use';
+
+  /// The name of the client is empty or longer than 80 characters.
+  static const String invalidClientName = 'invalid_client_name';
+
+  /// The phone of the client is not a valid mobile number.
+  static const String invalidPhone = 'invalid_phone';
+
+  /// The note of the client record changed after the screen read it; the
+  /// detail is the current version.
+  static const String noteChanged = 'note_changed';
+
+  /// The client record has an account, so the salon cannot change its name
+  /// or phone, nor erase it.
+  static const String clientHasAccount = 'client_has_account';
+
+  /// The two client records are not the suggested pair for a merge, or the
+  /// phone of the account changed.
+  static const String mergeNotSuggested = 'merge_not_suggested';
+
+  /// A merge request is already open for the record without an account; the
+  /// detail is when it expires.
+  static const String mergeRequestOpen = 'merge_request_open';
+
+  /// The last merge request was declined or expired less than 30 days ago;
+  /// the detail is when a new one can be made.
+  static const String mergeRequestTooSoon = 'merge_request_too_soon';
+
+  /// The merge request expired before the answer.
+  static const String mergeRequestExpired = 'merge_request_expired';
+
+  /// The merge request was already answered; the detail is its state.
+  static const String mergeRequestAnswered = 'merge_request_answered';
 }
 
 /// A typed failure returned inside a `Result` instead of throwing.

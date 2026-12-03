@@ -63,6 +63,45 @@ void main() {
       );
     });
 
+    test('the refusals of spec 008 are known codes', () {
+      const codes = {
+        ConflictCodes.outsideHours: 'outside_hours',
+        ConflictCodes.startInPast: 'start_in_past',
+        ConflictCodes.invalidLocalTime: 'invalid_local_time',
+        ConflictCodes.professionalRequired: 'professional_required',
+        ConflictCodes.clientOverlap: 'client_overlap',
+        ConflictCodes.clientUnavailable: 'client_unavailable',
+        ConflictCodes.phoneInUse: 'phone_in_use',
+        ConflictCodes.invalidClientName: 'invalid_client_name',
+        ConflictCodes.invalidPhone: 'invalid_phone',
+        ConflictCodes.noteTooLong: 'note_too_long',
+        ConflictCodes.noteChanged: 'note_changed',
+        ConflictCodes.clientHasAccount: 'client_has_account',
+        ConflictCodes.mergeNotSuggested: 'merge_not_suggested',
+        ConflictCodes.mergeRequestOpen: 'merge_request_open',
+        ConflictCodes.mergeRequestTooSoon: 'merge_request_too_soon',
+        ConflictCodes.mergeRequestExpired: 'merge_request_expired',
+        ConflictCodes.mergeRequestAnswered: 'merge_request_answered',
+      };
+      codes.forEach(expect);
+    });
+
+    test('the refusals of spec 005 that spec 008 reuses are known codes', () {
+      const codes = {
+        ConflictCodes.agendaConflict: 'agenda_conflict',
+        ConflictCodes.slotUnavailable: 'slot_unavailable',
+        ConflictCodes.invalidPeriod: 'invalid_period',
+        ConflictCodes.establishmentUnavailable: 'establishment_unavailable',
+        ConflictCodes.serviceUnavailable: 'service_unavailable',
+        ConflictCodes.invalidServiceChoice: 'invalid_service_choice',
+        ConflictCodes.professionalUnavailable: 'professional_unavailable',
+        ConflictCodes.invalidAppointmentStatus: 'invalid_appointment_status',
+        ConflictCodes.invalidRequest: 'invalid_request',
+        ConflictCodes.reasonTooLong: 'reason_too_long',
+      };
+      codes.forEach(expect);
+    });
+
     test('validation failures compare field and reason', () {
       const failure = ValidationFailure(
         field: 'phone',
