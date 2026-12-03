@@ -39,7 +39,8 @@ create trigger salon_catalog_edits_set_updated_at
 -- ---------------------------------------------------------------------------
 -- The mark. Written when the person writing has an active membership in the
 -- salon of the row (owner, manager or professional) and the write is not
--- the import itself. The admin's moderation, support, the jobs and the
+-- the import itself (horelia.catalog_import, set only by
+-- admin_import_salon_catalog). The admin's moderation, support, the jobs and the
 -- import never mark. Time off and booking rules do not mark: the import
 -- does not write them.
 -- ---------------------------------------------------------------------------
@@ -54,7 +55,10 @@ declare
   v_uid uuid := (select auth.uid());
   v_establishment uuid;
 begin
-  if v_uid is null or coalesce(current_setting('horelia.audit_reason', true), '') = 'catalog_import' then
+  -- The import says it is the import by its own setting, turned on only
+  -- inside admin_import_salon_catalog; never by the free text of an audit
+  -- reason, which other functions take from the caller (security review, B2).
+  if v_uid is null or coalesce(current_setting('horelia.catalog_import', true), '') = 'on' then
     return null;
   end if;
   if tg_table_name = 'establishments' then
@@ -299,7 +303,9 @@ begin
   perform set_config('horelia.released_tally', '', true);
   perform set_config('horelia.import_summary_extra', '', true);
   perform set_config('horelia.replace_salon_edits', case when coalesce(p_replace_salon_edits, false) then 'on' else '' end, true);
+  perform set_config('horelia.catalog_import', 'on', true);
   v_result := public.admin_import_catalog(p_document, p_submit);
+  perform set_config('horelia.catalog_import', '', true);
   v_extra := coalesce(nullif(current_setting('horelia.import_summary_extra', true), '')::jsonb, '{}'::jsonb);
   perform set_config('horelia.replace_salon_edits', '', true);
   perform set_config('horelia.released_tally', '', true);
