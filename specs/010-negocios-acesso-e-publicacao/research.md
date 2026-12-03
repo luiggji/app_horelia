@@ -137,7 +137,7 @@ Nada ficou como NEEDS CLARIFICATION.
   (rota de volta) e ao voltar para a aba. Os e-mails de envio (para a Horélia), aprovação e
   devolução (para o e-mail de contato do salão) vão pela fila. O "pular" fica em
   `onboarding_skips`, por dona. O fim da exceção da spec 004 (FR-059 de lá) é feito no banco: a
-  importação recusa `p_submit` e `admin_set_listed` só aceita moderação com motivo.
+  importação recusa `p_submit` (migration 2, na única recriação dela) e `admin_set_listed` só aceita moderação com motivo.
 - **Rationale**: FR-009 (nunca uma conta feita na tela) e regra 17. Uma coluna de motivo
   duplicaria o histórico, que já guarda o motivo com autor e data.
 - **Alternatives considered**: guardar o progresso numa tabela (fica velho quando a spec 009
@@ -168,6 +168,10 @@ Nada ficou como NEEDS CLARIFICATION.
   sempre falha). A pilha local liga o CAPTCHA com a chave de teste em `config.toml`, e os testes
   provam o pedido recusado sem token (SC-010) e aceito com ele. A fase 0 confere quais chamadas
   do Auth o CAPTCHA cobre (o pedido de código, sim; a conferência do código, a conferir).
+- **Na pilha local, o CAPTCHA nasce desligado**: o bloco `[auth.captcha]` entra no `config.toml`
+  com a chave de teste e `enabled = false`, e só é ligado (tarefa T112) depois de o Negócios, o
+  app da cliente e a ferramenta mandarem o token; ligado antes, os testes de ponta a ponta e a
+  ferramenta deixariam de entrar na pilha local.
 - **Alternatives considered**: CAPTCHA numa function própria antes do pedido de código (o
   `/auth/v1/otp` continuaria aberto a quem chamasse direto); hCaptcha (mesma integração, mas o
   Cloudflare já é a conta do Negócios); só o limite por IP do Auth (não pede nada à pessoa, mas
@@ -224,8 +228,8 @@ Nada ficou como NEEDS CLARIFICATION.
   Negócios confere o `version.json` na conferência de 5 minutos e ao voltar para a aba (a mesma
   que a agenda já faz, levada para o topo do app, `AccessWatch`). Versão nova: a faixa
   "Nova versão do Horélia Negócios · Atualizar"; o recarregamento só acontece com o toque e
-  nunca com uma ação travada (regra 13) ou um formulário com texto (o app sabe por um
-  `UnsavedWorkRegistry` em que cada formulário se registra).
+  nunca com uma ação travada (regra 13) ou um formulário com texto (o app sabe pelo
+  `UnsavedChangesGuard` da 009, em que cada formulário se registra; um guarda só nas três specs).
 - **Versão que não funciona mais**: o Negócios manda o cabeçalho `x-horelia-build` em toda
   chamada; quando uma migration muda o formato, ela sobe `private.app_compatibility.min_build`.
   A porta do salão recusa `client_outdated`; o app guarda o rascunho do formulário no

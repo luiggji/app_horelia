@@ -13,7 +13,7 @@
 | `team_access` | nova | `TeamAccessRepository` (`list`, `invite`, `resend`, `cancel`, `confirm`, `decline`, `changeRole`, `deactivate`, `reactivate`, `leave`) | NGW-35 e o bloco "Acesso ao Negócios" na ficha da profissional da spec 009 |
 | `summary` | nova | `SummaryRepository` (`get(month)`) | NGW-36 |
 | `web_notifications` | nova | `WebPushRepository` (`state`, `enable`, `disable`) sobre um `WebPushService` (`dart:js_interop`) | NGW-37 |
-| `shell` (em `app/`) | muda | `AccessWatch` (a conferência de 5 minutos e ao voltar para a aba, tirada da agenda e posta no topo do app), `VersionWatch`, `InstallPrompt`, `UnsavedWorkRegistry` | NGW-38 (faixas e menu) |
+| `shell` (em `app/`) | muda | `AccessWatch` (a conferência de 5 minutos e ao voltar para a aba, tirada da agenda e posta no topo do app), `VersionWatch`, `InstallPrompt`; usa o `UnsavedChangesGuard` da 009 | NGW-38 (faixas e menu) |
 
 `horelia_auth` ganha: `requestEmailCode(email, {captchaToken})`, `signOut({everywhere})`, e os
 métodos de MFA do Supabase atrás de uma interface (`MfaService`), para os dois apps e testes.
@@ -64,7 +64,7 @@ zoom de 200% e toque de 48.
 | **NGW-35 Acesso da equipe** | pessoas com acesso, convites, quem aceitou por link; convidar (e-mail ou link), mandar de novo, cancelar, confirmar, recusar, mudar papel, tirar e devolver, sair do salão | lista com as quatro situações do FR-062; convite com "E-mail não enviado" e "Copiar link"; limite do plano com o plano seguinte; última dona (recusa explicada); salão suspenso (convites recusados) | **sim** |
 | **NGW-36 Resumo** | teste ou plano, profissionais ativas, números do mês | teste com dias; teste acabando; teste acabado; plano ativado; acima do limite; mês sem atendimento; trocando o mês | **sim** |
 | **NGW-37 Avisos no navegador** | ligar e desligar neste navegador, explicar onde funciona | ainda não respondeu (convite com "Ligar" e "Agora não"); ligado; negado (como reativar); iPhone no Safari (instalar primeiro); navegador sem suporte; chave desligada (tela some do menu) | sim (pode ir com a NGW-38) |
-| **NGW-38 Faixas e menu do painel** | o menu por papel (Agenda, Primeiros passos, Resumo, Equipe, Dados do salão, Avaliações, e os itens das specs 008 e 009); as faixas: versão nova, atualizando, sem internet, salão suspenso, salão encerrado, teste acabando ou acabado, "Trocar de pessoa"; a sugestão de instalar (Chrome e Edge) e o passo a passo do iPhone | cada faixa sozinha e duas ao mesmo tempo (ordem: sem internet, atualizando, suspenso, teste) | **sim** (o menu é compartilhado com as specs 008 e 009) |
+| **NGW-38 Faixas e menu do painel** (ajuste da NGW-06, a casca `SalonShell` da 009, que é a dona da casca e do menu) | os itens da 010 no menu por papel (Agenda, Primeiros passos, Resumo, Equipe, Dados do salão, Avaliações, e os itens das specs 008 e 009); as faixas: versão nova, atualizando, sem internet, salão suspenso, salão encerrado, teste acabando ou acabado, "Trocar de pessoa"; a sugestão de instalar (Chrome e Edge) e o passo a passo do iPhone | cada faixa sozinha e duas ao mesmo tempo (ordem: sem internet, atualizando, suspenso, teste) | **sim** (o menu é compartilhado com as specs 008 e 009) |
 | **NGW-39 Conta e segurança** | segundo fator (ligar, códigos novos), "Sair de todos os lugares", e o aviso do computador do salão | com e sem segundo fator; profissional (opcional); confirmando a saída de todos | não: ajuste no padrão das outras, revisado pelo orquestrador |
 
 Ajustes em telas que já existem:
@@ -80,12 +80,12 @@ Ajustes em telas que já existem:
 
 | Onde | Mudança | Prancha? |
 |---|---|---|
-| `features/auth` (entrar por e-mail) | o token do Turnstile pelo `TurnstileService` (WebView invisível com a `turnstile.html`); estados "Conferindo…" e "Não conseguimos confirmar agora. Tente de novo em instantes."; chave vazia desliga | não (o desafio, quando aparece, é do Turnstile, em folha) |
+| `features/auth` (entrar por e-mail) | o token do Turnstile pelo `TurnstileService` (WebView invisível com a `turnstile.html` de `TURNSTILE_PAGE_URL`); estados "Conferindo…" e "Não conseguimos confirmar agora. Tente de novo em instantes."; chave vazia desliga | não (o desafio, quando aparece, é do Turnstile, em folha) |
 | Perfil, Meus dados | "Sair de todos os lugares", com confirmação | ajuste pequeno, levado pelo orquestrador |
 
 ## Ferramenta do admin (`tools/catalog_import`)
 
-`login` (código do e-mail, token do Turnstile colado, código do app autenticador); `mfa enroll`;
+`login` (código do e-mail, token do Turnstile colado a partir da página de `TURNSTILE_PAGE_URL`, código do app autenticador); `mfa enroll`;
 `mfa reset --email --reason`; `salon create --name --kind --owner-email`;
 `salon invite-owner --slug --email`; `salon set-location --slug --lat --lng --reason`;
 `plan activate --slug --plan`; `trial extend --slug --days --reason`;
@@ -99,8 +99,8 @@ Ajustes em telas que já existem:
 | pgTAP `180` a `189` | ver [data-model.md](../data-model.md#arquivos-pgtap-faixa-180-a-189); SC-003, SC-005, SC-006, SC-012, SC-013 |
 | contrato | respostas de exemplo de cada função e recusa, lidas pelos mappers |
 | functions | `second-step` (trava, recuperação, reset, Auth falso); `dispatch-notifications` (moldes novos, Web Push com os vetores da RFC 8291, 404 e 410, audiências `invitee` e `platform`) |
-| unitário | mappers; `AccessGate` (a ordem da porta); `VersionWatch` com relógio de teste; `UnsavedWorkRegistry`; a montagem do texto do aviso |
+| unitário | mappers; `AccessGate` (a ordem da porta); `VersionWatch` com relógio de teste e a consulta ao `UnsavedChangesGuard` da 009; a montagem do texto do aviso |
 | ViewModel e widget | NGW-30 a NGW-39 e os ajustes em todos os estados; regra 13; teclado; leitor de tela; zoom |
-| E2E (Negócios no Chrome) | E50 convite de dona até o envio para análise; E51 convite da equipe por e-mail e por link, papel e tirar acesso com a outra aba aberta; E52 segundo passo, código de recuperação e computador do salão; E53 versão nova com texto digitado; E54 aviso no navegador no Chromium com o serviço de push falso |
-| E2E (Patrol) | E55 entrar no app da cliente com a chave de teste do Turnstile |
+| E2E (Negócios no Chrome) | E70 convite de dona até o envio para análise; E71 convite da equipe por e-mail e por link, papel e tirar acesso com a outra aba aberta; E72 segundo passo, código de recuperação e computador do salão; E73 versão nova com texto digitado; E74 aviso no navegador no Chromium com o serviço de push falso |
+| E2E (Patrol) | E75 entrar no app da cliente com a chave de teste do Turnstile |
 | aparelho de verdade | roteiro do [quickstart.md](../quickstart.md#7-aparelhos-de-verdade) |

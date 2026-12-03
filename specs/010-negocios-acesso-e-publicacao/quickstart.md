@@ -75,7 +75,7 @@ o teste da CSP do CI verde.
 ## 6. Ponta a ponta
 
 ```bash
-bash tools/e2e/run.sh e5     # E50 a E54 no Chrome, E55 no emulador
+bash tools/e2e/run.sh e7     # E70 a E74 no Chrome, E75 no emulador
 ```
 
 ## 7. Aparelhos de verdade
