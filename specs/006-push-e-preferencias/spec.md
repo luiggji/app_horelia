@@ -491,6 +491,10 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
   antecedência; "Vagas da lista de espera"; "Notificação do app" só no Android e com o push
   ligado pela Horélia; "E-mail" só com o e-mail ligado pela Horélia; e a frase do silêncio.
   WhatsApp, "Hora de voltar" e "Novidades e ofertas" NÃO DEVEM aparecer nesta fatia (Q5).
+  **Nota da spec 008 (03/12/2026):** a descrição de "Confirmações e lembretes" passa a citar
+  também os horários marcados ou mudados pelo salão. Os avisos novos da 008 ("Horário marcado
+  pelo salão", "Seu horário mudou" e "Juntar o seu histórico") entram nesse grupo, sem chave
+  nova ([avisos da 008](../008-negocios-agendar-e-clientes/contracts/avisos.md#tipos-novos)).
 - **FR-031**: Os padrões de uma conta que nunca escolheu DEVEM ser: "Vagas da lista de
   espera" ligada, "Notificação do app" ligada e "E-mail" ligado (Q3).
 - **FR-032**: Um tipo desligado NÃO DEVE sair por push nem por e-mail, e DEVE continuar na
