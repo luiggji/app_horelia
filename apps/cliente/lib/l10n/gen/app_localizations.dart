@@ -4497,6 +4497,198 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{card}. Marcado pelo salão.'**
   String appointmentCardBySalonLabel(String card);
+
+  /// Spec 008, CLI-47: título do pedido do salão para juntar o histórico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar o seu histórico'**
+  String get mergeRequestTitle;
+
+  /// Spec 008, CLI-47: abre o pedido. Sem artigo antes do nome do salão (o nome pode ser masculino ou feminino).
+  ///
+  /// In pt, this message translates to:
+  /// **'{salon} quer juntar à sua conta o histórico que registrou para você:'**
+  String mergeRequestBody(String salon);
+
+  /// Spec 008, CLI-47: quantos atendimentos passam para a conta.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 atendimento} other{{count} atendimentos}}'**
+  String mergeRequestVisits(int count);
+
+  /// Spec 008, CLI-47: quantos horários futuros passam para a conta.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 horário marcado} other{{count} horários marcados}}'**
+  String mergeRequestUpcoming(int count);
+
+  /// Spec 008, CLI-47: os números do pedido em destaque, como "6 atendimentos e 1 horário marcado.".
+  ///
+  /// In pt, this message translates to:
+  /// **'{counts}.'**
+  String mergeRequestCounts(String counts);
+
+  /// Spec 008, CLI-47: o que acontece depois do aceite.
+  ///
+  /// In pt, this message translates to:
+  /// **'{upcoming, plural, =0{Os atendimentos aparecem em Agendamentos.} =1{Os atendimentos e o horário marcado aparecem em Agendamentos, com lembrete.} other{Os atendimentos e os horários marcados aparecem em Agendamentos, com lembrete.}}'**
+  String mergeRequestAfterAppointments(int upcoming);
+
+  /// Spec 008, CLI-47: a observação do salão continua.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão continua com as anotações dele sobre você.'**
+  String get mergeRequestAfterNote;
+
+  /// Spec 008, CLI-47.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se você não aceitar, nada muda.'**
+  String get mergeRequestAfterDecline;
+
+  /// Spec 008, CLI-47: fim do prazo de 7 dias, no fuso do salão ("9 de dezembro").
+  ///
+  /// In pt, this message translates to:
+  /// **'Você decide até {date}.'**
+  String mergeRequestDeadline(String date);
+
+  /// Spec 008, CLI-47: botão principal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar'**
+  String get mergeRequestAccept;
+
+  /// Spec 008, CLI-47: o botão enquanto envia o aceite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitando'**
+  String get mergeRequestAccepting;
+
+  /// Spec 008, CLI-47: recusar o pedido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não'**
+  String get mergeRequestDecline;
+
+  /// Spec 008, CLI-47: o botão "Agora não" enquanto envia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviando'**
+  String get mergeRequestDeclining;
+
+  /// Spec 008, CLI-47: o envio falhou; o pedido continua para responder de novo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para enviar a sua resposta.'**
+  String get mergeRequestFailedLead;
+
+  /// Spec 008, CLI-47.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tente de novo em instantes.'**
+  String get mergeRequestFailedMessage;
+
+  /// Spec 008, CLI-47: aceito agora.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get mergeRequestAcceptedTitle;
+
+  /// Spec 008, CLI-47: aceito agora.
+  ///
+  /// In pt, this message translates to:
+  /// **'{upcoming, plural, =0{O histórico que {salon} registrou está em Agendamentos.} =1{O histórico que {salon} registrou está em Agendamentos. O horário marcado já tem lembrete.} other{O histórico que {salon} registrou está em Agendamentos. Os horários marcados já têm lembrete.}}'**
+  String mergeRequestAccepted(String salon, int upcoming);
+
+  /// Spec 008, CLI-47: leva a Agendamentos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver agendamentos'**
+  String get mergeRequestSeeAppointments;
+
+  /// Spec 008, CLI-47: fecha o pedido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get mergeRequestClose;
+
+  /// Spec 008, CLI-47: aviso rápido depois de "Agora não".
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo certo. Nada mudou no seu histórico.'**
+  String get mergeRequestDeclined;
+
+  /// Spec 008, CLI-47: passou o prazo de 7 dias.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este pedido venceu'**
+  String get mergeRequestExpiredTitle;
+
+  /// Spec 008, CLI-47.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passaram os 7 dias para responder e nada mudou. Se quiser juntar, fale com o salão.'**
+  String get mergeRequestExpired;
+
+  /// Spec 008, CLI-47: respondido antes, neste ou em outro aparelho.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já respondeu'**
+  String get mergeRequestAnsweredTitle;
+
+  /// Spec 008, CLI-47: já aceito.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você aceitou este pedido. O histórico que {salon} registrou está em Agendamentos.'**
+  String mergeRequestAnsweredAccepted(String salon);
+
+  /// Spec 008, CLI-47: já recusado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não aceitou este pedido, e nada mudou no seu histórico.'**
+  String get mergeRequestAnsweredDeclined;
+
+  /// Spec 008, CLI-47 por link: não existe ou não é dela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos este pedido'**
+  String get mergeRequestNotFoundTitle;
+
+  /// Spec 008, CLI-47.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o link ou veja as suas notificações.'**
+  String get mergeRequestNotFound;
+
+  /// Spec 008, CLI-47: o salão apagou a ficha, ou o celular da conta mudou (merge_not_suggested).
+  ///
+  /// In pt, this message translates to:
+  /// **'Este pedido não vale mais'**
+  String get mergeRequestNoLongerValidTitle;
+
+  /// Spec 008, CLI-47.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada mudou no seu histórico. Se quiser juntar, fale com o salão.'**
+  String get mergeRequestNoLongerValid;
+
+  /// Spec 008, CLI-47: saída para a lista de notificações.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver notificações'**
+  String get mergeRequestSeeNotifications;
+
+  /// Spec 008, CLI-47 aberto sem conta (regra 16).
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre para ver este pedido'**
+  String get mergeRequestGuestTitle;
+
+  /// Spec 008, CLI-47 aberto sem conta.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pedido é para a sua conta. Depois de entrar, você volta direto para ele.'**
+  String get mergeRequestGuest;
 }
 
 class _AppLocalizationsDelegate

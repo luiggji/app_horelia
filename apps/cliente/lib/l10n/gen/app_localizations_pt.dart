@@ -2969,4 +2969,150 @@ class AppLocalizationsPt extends AppLocalizations {
   String appointmentCardBySalonLabel(String card) {
     return '$card. Marcado pelo salão.';
   }
+
+  @override
+  String get mergeRequestTitle => 'Juntar o seu histórico';
+
+  @override
+  String mergeRequestBody(String salon) {
+    return '$salon quer juntar à sua conta o histórico que registrou para você:';
+  }
+
+  @override
+  String mergeRequestVisits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atendimentos',
+      one: '1 atendimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeRequestUpcoming(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários marcados',
+      one: '1 horário marcado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeRequestCounts(String counts) {
+    return '$counts.';
+  }
+
+  @override
+  String mergeRequestAfterAppointments(int upcoming) {
+    String _temp0 = intl.Intl.pluralLogic(
+      upcoming,
+      locale: localeName,
+      other: 'Os atendimentos e os horários marcados aparecem em Agendamentos, com lembrete.',
+      one: 'Os atendimentos e o horário marcado aparecem em Agendamentos, com lembrete.',
+      zero: 'Os atendimentos aparecem em Agendamentos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mergeRequestAfterNote =>
+      'O salão continua com as anotações dele sobre você.';
+
+  @override
+  String get mergeRequestAfterDecline => 'Se você não aceitar, nada muda.';
+
+  @override
+  String mergeRequestDeadline(String date) {
+    return 'Você decide até $date.';
+  }
+
+  @override
+  String get mergeRequestAccept => 'Aceitar';
+
+  @override
+  String get mergeRequestAccepting => 'Aceitando';
+
+  @override
+  String get mergeRequestDecline => 'Agora não';
+
+  @override
+  String get mergeRequestDeclining => 'Enviando';
+
+  @override
+  String get mergeRequestFailedLead => 'Não deu para enviar a sua resposta.';
+
+  @override
+  String get mergeRequestFailedMessage => 'Tente de novo em instantes.';
+
+  @override
+  String get mergeRequestAcceptedTitle => 'Pronto';
+
+  @override
+  String mergeRequestAccepted(String salon, int upcoming) {
+    String _temp0 = intl.Intl.pluralLogic(
+      upcoming,
+      locale: localeName,
+      other:
+          'O histórico que $salon registrou está em Agendamentos. Os horários marcados já têm lembrete.',
+      one:
+          'O histórico que $salon registrou está em Agendamentos. O horário marcado já tem lembrete.',
+      zero: 'O histórico que $salon registrou está em Agendamentos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mergeRequestSeeAppointments => 'Ver agendamentos';
+
+  @override
+  String get mergeRequestClose => 'Fechar';
+
+  @override
+  String get mergeRequestDeclined => 'Tudo certo. Nada mudou no seu histórico.';
+
+  @override
+  String get mergeRequestExpiredTitle => 'Este pedido venceu';
+
+  @override
+  String get mergeRequestExpired =>
+      'Passaram os 7 dias para responder e nada mudou. Se quiser juntar, fale com o salão.';
+
+  @override
+  String get mergeRequestAnsweredTitle => 'Você já respondeu';
+
+  @override
+  String mergeRequestAnsweredAccepted(String salon) {
+    return 'Você aceitou este pedido. O histórico que $salon registrou está em Agendamentos.';
+  }
+
+  @override
+  String get mergeRequestAnsweredDeclined =>
+      'Você não aceitou este pedido, e nada mudou no seu histórico.';
+
+  @override
+  String get mergeRequestNotFoundTitle => 'Não encontramos este pedido';
+
+  @override
+  String get mergeRequestNotFound =>
+      'Confira o link ou veja as suas notificações.';
+
+  @override
+  String get mergeRequestNoLongerValidTitle => 'Este pedido não vale mais';
+
+  @override
+  String get mergeRequestNoLongerValid =>
+      'Nada mudou no seu histórico. Se quiser juntar, fale com o salão.';
+
+  @override
+  String get mergeRequestSeeNotifications => 'Ver notificações';
+
+  @override
+  String get mergeRequestGuestTitle => 'Entre para ver este pedido';
+
+  @override
+  String get mergeRequestGuest =>
+      'O pedido é para a sua conta. Depois de entrar, você volta direto para ele.';
 }
