@@ -81,16 +81,31 @@ O `BookingDraft`, o `BookingOutcome`, o `WaitlistRequest`, o `MonthAvailability`
 ```
 apps/negocios/
 ├── lib/
-│   ├── main_dev.dart, main_stg.dart
+│   ├── main_dev.dart, main_stg.dart, main_prod.dart
+│   ├── demo/           # ids da demonstração (T147)
 │   ├── app/            # bootstrap, router (rotas tipadas), di, l10n, tema do horelia_ui
 │   ├── features/
 │   │   ├── access/     # NEG-01 entrar, NEG-02 escolher o salão e aceitar convite
 │   │   └── agenda/     # NEG-03 agenda, NEG-04 detalhe e as folhas das ações
 │   └── l10n/app_pt.arb
 ├── web/                # index.html, manifest.json, _headers (CSP), ícones
-├── config/             # dev.example.json, stg.example.json
+├── config/             # dev.example.json, stg.example.json, prod.example.json
 └── test/
 ```
+
+### Demonstração do Negócios (T147)
+
+- Enquanto as funções do banco não estavam na nuvem, o Negócios nasceu com uma demonstração
+  moldada pelos mesmos contratos: `apps/negocios/lib/demo/` (ids) e os serviços `Demo*` de
+  `access` (salões e convites), `agenda` e `reviews`. A chave `HORELIA_REAL_DATA` do
+  `config/<flavor>.json` escolhe, na subida, o real ou a demonstração para as três juntas; a
+  conta é sempre a real (spec 003).
+- A chave vale `false` no `config.dart` e no `dev.example.json` (desenvolvimento e testes) e
+  `true` no `stg.example.json` e no `prod.example.json`.
+- Build publicado nunca mostra a demonstração: o `bootstrap` de `stg` e de `prod` para na
+  partida sem `HORELIA_REAL_DATA=true` (`NegociosConfig.ensureFitFor`), e o job de publicação
+  (T132, spec 010) roda `tools/quality/check_negocios_real_data.sh config/stg.json` antes do
+  `flutter build web`.
 
 ### Rotas (`go_router_builder`)
 

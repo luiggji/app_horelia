@@ -21,7 +21,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Sentry and PostHog stay off without their keys (ADR-0023). PostHog also
 /// stays off on the web, which is all of the beta (ADR-0013): it needs its
 /// script in `web/index.html` and the CSP of ADR-0031 to allow it.
+///
+/// A published flavor built on the demonstration stops before anything else
+/// ([NegociosConfig.ensureFitFor]).
 Future<void> bootstrap(AppFlavor flavor) async {
+  final config = NegociosConfig.fromEnvironment()..ensureFitFor(flavor);
   final observability = ObservabilityConfig.fromEnvironment();
   if (kDebugMode) {
     // Shows in the terminal whether the keys of config/<flavor>.json were read.
@@ -52,7 +56,7 @@ Future<void> bootstrap(AppFlavor flavor) async {
       flavor: flavor,
       registerAccount: supabaseAccount(supabase: supabase, device: device),
       preferences: preferences,
-      config: NegociosConfig.fromEnvironment(),
+      config: config,
       supabase: supabase,
       analytics: analytics,
     );
