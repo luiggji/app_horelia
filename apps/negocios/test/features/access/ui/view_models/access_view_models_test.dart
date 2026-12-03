@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/l10n/failure_messages.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/access/domain/repositories/establishments_repository.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/code_state.dart';
@@ -281,6 +282,44 @@ void main() {
           acceptFailure: const NotFoundFailure(),
         ),
       ],
+    );
+
+    // An expired invitation stays in the list with why; a new tap asks the
+    // server again, which decides (T149, rule 17).
+    blocTest<EstablishmentsViewModel, EstablishmentsState>(
+      'an expired invitation keeps the list with why, and asks again on a '
+      'new tap',
+      setUp: () => when(() => repository.acceptInvitation('inv')).thenAnswer(
+        (_) async => const Failure(
+          ConflictFailure(code: NegociosConflictCodes.invitationExpired),
+        ),
+      ),
+      build: () => EstablishmentsViewModel(repository),
+      seed: () => EstablishmentsState.success(data: both),
+      act: (vm) async {
+        await vm.accept('inv');
+        await vm.accept('inv');
+      },
+      expect: () => [
+        EstablishmentsState.success(data: both, accepting: 'inv'),
+        EstablishmentsState.success(
+          data: both,
+          acceptFailure: const ConflictFailure(
+            code: NegociosConflictCodes.invitationExpired,
+          ),
+        ),
+        EstablishmentsState.success(data: both, accepting: 'inv'),
+        EstablishmentsState.success(
+          data: both,
+          acceptFailure: const ConflictFailure(
+            code: NegociosConflictCodes.invitationExpired,
+          ),
+        ),
+      ],
+      verify: (_) {
+        verify(() => repository.acceptInvitation('inv')).called(2);
+        verifyNever(() => repository.list());
+      },
     );
 
     blocTest<EstablishmentsViewModel, EstablishmentsState>(
