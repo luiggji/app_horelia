@@ -14,7 +14,8 @@ val dartDefines: Map<String, String> =
     (project.findProperty("dart-defines") as String?)
         ?.split(",")
         ?.mapNotNull { encoded ->
-            val pair = String(Base64.getDecoder().decode(encoded)).split("=", limit = 2)
+            val pair = String(Base64.getDecoder().decode(encoded), Charsets.UTF_8)
+                .split("=", limit = 2)
             if (pair.size == 2) pair[0] to pair[1] else null
         }
         ?.toMap()
