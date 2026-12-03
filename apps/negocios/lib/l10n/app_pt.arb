@@ -1645,5 +1645,189 @@
   "serviceNotFoundTitle": "Este serviço não existe mais",
   "serviceNotFoundMessage": "Ele pode ter sido excluído, ou o endereço está errado.",
   "serviceBackToList": "Ver os serviços",
-  "serviceLoading": "Carregando o serviço"
+  "serviceLoading": "Carregando o serviço",
+  "rulesTitle": "Regras de agendamento",
+  "rulesLoading": "Carregando as regras",
+  "rulesReadOnlyHint": "Só a dona muda as regras.",
+  "rulesMinAdvanceTitle": "Antecedência para marcar",
+  "rulesHorizonTitle": "Até quando dá para marcar",
+  "rulesSlotStepTitle": "Passo dos horários",
+  "rulesFreeCancelTitle": "Cancelar e remarcar sem problema",
+  "rulesLateToleranceTitle": "Tolerância de atraso",
+  "rulesMaxFutureTitle": "Horários futuros por cliente",
+  "rulesNoPreferenceTitle": "\"Sem preferência\" de profissional",
+  "rulesUnitMinutes": "min",
+  "rulesUnitMinutesLong": "minutos",
+  "rulesUnitDays": "dias",
+  "rulesUnitHours": "horas",
+  "rulesUnitBookings": "horários",
+  "rulesMinutes": "{count, plural, =1{1 minuto} other{{count} minutos}}",
+  "@rulesMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesHours": "{count, plural, =1{1 hora} other{{count} horas}}",
+  "@rulesHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesDays": "{count, plural, =1{1 dia} other{{count} dias}}",
+  "@rulesDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesBookings": "{count, plural, =1{1 horário} other{{count} horários}}",
+  "@rulesBookings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesHoursAndMinutes": "{hours} e {minutes}",
+  "@rulesHoursAndMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesShortMinutes": "{count} min",
+  "@rulesShortMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesMinAdvanceSentence": "A cliente marca até {time} antes do horário.",
+  "@rulesMinAdvanceSentence": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesMinAdvanceNone": "A cliente pode marcar até o horário começar.",
+  "rulesHorizonSentence": "A cliente vê horários até {days} à frente.",
+  "@rulesHorizonSentence": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesSlotStepSentence": "Os horários aparecem de {minutes} em {minutes} minutos: {first}, {second}…",
+  "@rulesSlotStepSentence": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesFreeCancelSentence": "A cliente cancela ou remarca sem problema até {time} antes.",
+  "@rulesFreeCancelSentence": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesFreeCancelNone": "A cliente cancela ou remarca sem problema até o horário começar.",
+  "rulesLateToleranceSentence": "O salão espera a cliente até {time} depois do horário.",
+  "@rulesLateToleranceSentence": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesLateToleranceNone": "O salão não espera: o horário vale na hora marcada.",
+  "rulesMaxFutureSentence": "Cada cliente pode ter até {count, plural, =1{1 horário marcado} other{{count} horários marcados}} no salão.",
+  "@rulesMaxFutureSentence": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesNoPreferenceOn": "A cliente pode deixar o salão escolher quem atende: vai a profissional menos ocupada no dia.",
+  "rulesNoPreferenceOff": "A cliente sempre escolhe quem vai atender.",
+  "rulesSwitchOn": "Ligado",
+  "rulesSwitchOff": "Desligado",
+  "rulesDefault": "Padrão da Horélia: {value}",
+  "@rulesDefault": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesResetDefault": "Voltar ao padrão",
+  "rulesResetDefaultSemantic": "Voltar {rule} ao padrão da Horélia",
+  "@rulesResetDefaultSemantic": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesRange": "De {min} a {max} {unit}",
+  "@rulesRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesNotNumber": "Use só números",
+  "rulesNewOnly": "Vale para os agendamentos novos. Os já marcados seguem a regra de quando foram marcados.",
+  "rulesNewOnlyShort": "Vale para os agendamentos novos.",
+  "rulesConfirmTitle": "Salvar as regras novas?",
+  "rulesConfirmChange": "{rule}: de {before} para {after}",
+  "@rulesConfirmChange": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesConfirmSave": "Salvar regras",
+  "rulesConfirmBack": "Voltar",
+  "rulesUnsaved": "Mudanças não salvas",
+  "rulesDiscard": "Descartar mudanças",
+  "rulesSave": "Salvar",
+  "rulesSaving": "Salvando…",
+  "rulesSavedToast": "Regras salvas. Valem para os agendamentos novos.",
+  "rulesInvalidRefusal": "Algum valor está fora do limite. Confira as regras marcadas."
 }

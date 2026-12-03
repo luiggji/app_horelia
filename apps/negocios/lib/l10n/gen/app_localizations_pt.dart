@@ -2304,4 +2304,227 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get serviceLoading => 'Carregando o serviço';
+
+  @override
+  String get rulesTitle => 'Regras de agendamento';
+
+  @override
+  String get rulesLoading => 'Carregando as regras';
+
+  @override
+  String get rulesReadOnlyHint => 'Só a dona muda as regras.';
+
+  @override
+  String get rulesMinAdvanceTitle => 'Antecedência para marcar';
+
+  @override
+  String get rulesHorizonTitle => 'Até quando dá para marcar';
+
+  @override
+  String get rulesSlotStepTitle => 'Passo dos horários';
+
+  @override
+  String get rulesFreeCancelTitle => 'Cancelar e remarcar sem problema';
+
+  @override
+  String get rulesLateToleranceTitle => 'Tolerância de atraso';
+
+  @override
+  String get rulesMaxFutureTitle => 'Horários futuros por cliente';
+
+  @override
+  String get rulesNoPreferenceTitle => '\"Sem preferência\" de profissional';
+
+  @override
+  String get rulesUnitMinutes => 'min';
+
+  @override
+  String get rulesUnitMinutesLong => 'minutos';
+
+  @override
+  String get rulesUnitDays => 'dias';
+
+  @override
+  String get rulesUnitHours => 'horas';
+
+  @override
+  String get rulesUnitBookings => 'horários';
+
+  @override
+  String rulesMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rulesHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas',
+      one: '1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rulesDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rulesBookings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários',
+      one: '1 horário',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rulesHoursAndMinutes(String hours, String minutes) {
+    return '$hours e $minutes';
+  }
+
+  @override
+  String rulesShortMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String rulesMinAdvanceSentence(String time) {
+    return 'A cliente marca até $time antes do horário.';
+  }
+
+  @override
+  String get rulesMinAdvanceNone =>
+      'A cliente pode marcar até o horário começar.';
+
+  @override
+  String rulesHorizonSentence(String days) {
+    return 'A cliente vê horários até $days à frente.';
+  }
+
+  @override
+  String rulesSlotStepSentence(int minutes, String first, String second) {
+    return 'Os horários aparecem de $minutes em $minutes minutos: $first, $second…';
+  }
+
+  @override
+  String rulesFreeCancelSentence(String time) {
+    return 'A cliente cancela ou remarca sem problema até $time antes.';
+  }
+
+  @override
+  String get rulesFreeCancelNone =>
+      'A cliente cancela ou remarca sem problema até o horário começar.';
+
+  @override
+  String rulesLateToleranceSentence(String time) {
+    return 'O salão espera a cliente até $time depois do horário.';
+  }
+
+  @override
+  String get rulesLateToleranceNone =>
+      'O salão não espera: o horário vale na hora marcada.';
+
+  @override
+  String rulesMaxFutureSentence(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários marcados',
+      one: '1 horário marcado',
+    );
+    return 'Cada cliente pode ter até $_temp0 no salão.';
+  }
+
+  @override
+  String get rulesNoPreferenceOn =>
+      'A cliente pode deixar o salão escolher quem atende: vai a profissional menos ocupada no dia.';
+
+  @override
+  String get rulesNoPreferenceOff =>
+      'A cliente sempre escolhe quem vai atender.';
+
+  @override
+  String get rulesSwitchOn => 'Ligado';
+
+  @override
+  String get rulesSwitchOff => 'Desligado';
+
+  @override
+  String rulesDefault(String value) {
+    return 'Padrão da Horélia: $value';
+  }
+
+  @override
+  String get rulesResetDefault => 'Voltar ao padrão';
+
+  @override
+  String rulesResetDefaultSemantic(String rule) {
+    return 'Voltar $rule ao padrão da Horélia';
+  }
+
+  @override
+  String rulesRange(int min, int max, String unit) {
+    return 'De $min a $max $unit';
+  }
+
+  @override
+  String get rulesNotNumber => 'Use só números';
+
+  @override
+  String get rulesNewOnly =>
+      'Vale para os agendamentos novos. Os já marcados seguem a regra de quando foram marcados.';
+
+  @override
+  String get rulesNewOnlyShort => 'Vale para os agendamentos novos.';
+
+  @override
+  String get rulesConfirmTitle => 'Salvar as regras novas?';
+
+  @override
+  String rulesConfirmChange(String rule, String before, String after) {
+    return '$rule: de $before para $after';
+  }
+
+  @override
+  String get rulesConfirmSave => 'Salvar regras';
+
+  @override
+  String get rulesConfirmBack => 'Voltar';
+
+  @override
+  String get rulesUnsaved => 'Mudanças não salvas';
+
+  @override
+  String get rulesDiscard => 'Descartar mudanças';
+
+  @override
+  String get rulesSave => 'Salvar';
+
+  @override
+  String get rulesSaving => 'Salvando…';
+
+  @override
+  String get rulesSavedToast =>
+      'Regras salvas. Valem para os agendamentos novos.';
+
+  @override
+  String get rulesInvalidRefusal =>
+      'Algum valor está fora do limite. Confira as regras marcadas.';
 }

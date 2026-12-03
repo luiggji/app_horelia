@@ -3512,6 +3512,312 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Carregando o serviço'**
   String get serviceLoading;
+
+  /// No description provided for @rulesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras de agendamento'**
+  String get rulesTitle;
+
+  /// No description provided for @rulesLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando as regras'**
+  String get rulesLoading;
+
+  /// No description provided for @rulesReadOnlyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona muda as regras.'**
+  String get rulesReadOnlyHint;
+
+  /// No description provided for @rulesMinAdvanceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antecedência para marcar'**
+  String get rulesMinAdvanceTitle;
+
+  /// No description provided for @rulesHorizonTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até quando dá para marcar'**
+  String get rulesHorizonTitle;
+
+  /// No description provided for @rulesSlotStepTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passo dos horários'**
+  String get rulesSlotStepTitle;
+
+  /// No description provided for @rulesFreeCancelTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar e remarcar sem problema'**
+  String get rulesFreeCancelTitle;
+
+  /// No description provided for @rulesLateToleranceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tolerância de atraso'**
+  String get rulesLateToleranceTitle;
+
+  /// No description provided for @rulesMaxFutureTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários futuros por cliente'**
+  String get rulesMaxFutureTitle;
+
+  /// No description provided for @rulesNoPreferenceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"Sem preferência\" de profissional'**
+  String get rulesNoPreferenceTitle;
+
+  /// No description provided for @rulesUnitMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'min'**
+  String get rulesUnitMinutes;
+
+  /// No description provided for @rulesUnitMinutesLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'minutos'**
+  String get rulesUnitMinutesLong;
+
+  /// No description provided for @rulesUnitDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'dias'**
+  String get rulesUnitDays;
+
+  /// No description provided for @rulesUnitHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'horas'**
+  String get rulesUnitHours;
+
+  /// No description provided for @rulesUnitBookings.
+  ///
+  /// In pt, this message translates to:
+  /// **'horários'**
+  String get rulesUnitBookings;
+
+  /// No description provided for @rulesMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 minuto} other{{count} minutos}}'**
+  String rulesMinutes(int count);
+
+  /// No description provided for @rulesHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 hora} other{{count} horas}}'**
+  String rulesHours(int count);
+
+  /// No description provided for @rulesDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 dia} other{{count} dias}}'**
+  String rulesDays(int count);
+
+  /// No description provided for @rulesBookings.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 horário} other{{count} horários}}'**
+  String rulesBookings(int count);
+
+  /// No description provided for @rulesHoursAndMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{hours} e {minutes}'**
+  String rulesHoursAndMinutes(String hours, String minutes);
+
+  /// No description provided for @rulesShortMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} min'**
+  String rulesShortMinutes(int count);
+
+  /// No description provided for @rulesMinAdvanceSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente marca até {time} antes do horário.'**
+  String rulesMinAdvanceSentence(String time);
+
+  /// No description provided for @rulesMinAdvanceNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente pode marcar até o horário começar.'**
+  String get rulesMinAdvanceNone;
+
+  /// No description provided for @rulesHorizonSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente vê horários até {days} à frente.'**
+  String rulesHorizonSentence(String days);
+
+  /// No description provided for @rulesSlotStepSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os horários aparecem de {minutes} em {minutes} minutos: {first}, {second}…'**
+  String rulesSlotStepSentence(int minutes, String first, String second);
+
+  /// No description provided for @rulesFreeCancelSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente cancela ou remarca sem problema até {time} antes.'**
+  String rulesFreeCancelSentence(String time);
+
+  /// No description provided for @rulesFreeCancelNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente cancela ou remarca sem problema até o horário começar.'**
+  String get rulesFreeCancelNone;
+
+  /// No description provided for @rulesLateToleranceSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão espera a cliente até {time} depois do horário.'**
+  String rulesLateToleranceSentence(String time);
+
+  /// No description provided for @rulesLateToleranceNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão não espera: o horário vale na hora marcada.'**
+  String get rulesLateToleranceNone;
+
+  /// No description provided for @rulesMaxFutureSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada cliente pode ter até {count, plural, =1{1 horário marcado} other{{count} horários marcados}} no salão.'**
+  String rulesMaxFutureSentence(int count);
+
+  /// No description provided for @rulesNoPreferenceOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente pode deixar o salão escolher quem atende: vai a profissional menos ocupada no dia.'**
+  String get rulesNoPreferenceOn;
+
+  /// No description provided for @rulesNoPreferenceOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente sempre escolhe quem vai atender.'**
+  String get rulesNoPreferenceOff;
+
+  /// No description provided for @rulesSwitchOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligado'**
+  String get rulesSwitchOn;
+
+  /// No description provided for @rulesSwitchOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligado'**
+  String get rulesSwitchOff;
+
+  /// No description provided for @rulesDefault.
+  ///
+  /// In pt, this message translates to:
+  /// **'Padrão da Horélia: {value}'**
+  String rulesDefault(String value);
+
+  /// No description provided for @rulesResetDefault.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar ao padrão'**
+  String get rulesResetDefault;
+
+  /// No description provided for @rulesResetDefaultSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar {rule} ao padrão da Horélia'**
+  String rulesResetDefaultSemantic(String rule);
+
+  /// No description provided for @rulesRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'De {min} a {max} {unit}'**
+  String rulesRange(int min, int max, String unit);
+
+  /// No description provided for @rulesNotNumber.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use só números'**
+  String get rulesNotNumber;
+
+  /// No description provided for @rulesNewOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale para os agendamentos novos. Os já marcados seguem a regra de quando foram marcados.'**
+  String get rulesNewOnly;
+
+  /// No description provided for @rulesNewOnlyShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale para os agendamentos novos.'**
+  String get rulesNewOnlyShort;
+
+  /// No description provided for @rulesConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar as regras novas?'**
+  String get rulesConfirmTitle;
+
+  /// No description provided for @rulesConfirmChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'{rule}: de {before} para {after}'**
+  String rulesConfirmChange(String rule, String before, String after);
+
+  /// No description provided for @rulesConfirmSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar regras'**
+  String get rulesConfirmSave;
+
+  /// No description provided for @rulesConfirmBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get rulesConfirmBack;
+
+  /// No description provided for @rulesUnsaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudanças não salvas'**
+  String get rulesUnsaved;
+
+  /// No description provided for @rulesDiscard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar mudanças'**
+  String get rulesDiscard;
+
+  /// No description provided for @rulesSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get rulesSave;
+
+  /// No description provided for @rulesSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando…'**
+  String get rulesSaving;
+
+  /// No description provided for @rulesSavedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras salvas. Valem para os agendamentos novos.'**
+  String get rulesSavedToast;
+
+  /// No description provided for @rulesInvalidRefusal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Algum valor está fora do limite. Confira as regras marcadas.'**
+  String get rulesInvalidRefusal;
 }
 
 class _AppLocalizationsDelegate
