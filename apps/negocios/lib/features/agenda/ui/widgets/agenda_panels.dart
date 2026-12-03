@@ -1516,7 +1516,12 @@ class _BlockDetailPanel extends StatelessWidget {
     final presenter = AgendaPresenter(l10n, agenda);
     return BlocConsumer<ReleaseBlockViewModel, ReleaseBlockState>(
       listener: (context, state) {
-        if (state is ReleaseDone) onDone();
+        if (state is ReleaseGone) {
+          // Someone released or removed it first: the agenda is read again
+          // without it, with why (T149, like cancelling in T150).
+          HToast.show(context, message: l10n.blockGone);
+        }
+        if (state is ReleaseDone || state is ReleaseGone) onDone();
       },
       builder: (context, state) {
         final sending = state is ReleaseSending;

@@ -758,17 +758,20 @@ void main() {
     );
 
     // release_agenda_block raises not_found for a block that is not there
-    // (rpc-salao.md); the panel says so and nothing is sent again (T149).
+    // (rpc-salao.md): it ends as gone, sent once, and nothing more (T149).
     blocTest<ReleaseBlockViewModel, ReleaseBlockState>(
-      'a block that no longer exists answers "não encontrado", sent once',
+      'a block that no longer exists ends as gone, sent once',
       setUp: () =>
           when(() => repository.releaseBlock('gone'))
               .thenAnswer((_) async => const Failure(NotFoundFailure())),
       build: () => ReleaseBlockViewModel(repository, blockId: 'gone'),
-      act: (vm) => Future.wait([vm.release(), vm.release()]),
+      act: (vm) async {
+        await Future.wait([vm.release(), vm.release()]);
+        await vm.release();
+      },
       expect: () => const [
         ReleaseBlockState.sending(),
-        ReleaseBlockState.idle(failure: NotFoundFailure()),
+        ReleaseBlockState.gone(),
       ],
       verify: (_) => verify(() => repository.releaseBlock('gone')).called(1),
     );

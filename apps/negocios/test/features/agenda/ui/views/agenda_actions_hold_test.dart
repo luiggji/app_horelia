@@ -12,7 +12,6 @@ import 'package:horelia_negocios/features/agenda/domain/entities/salon_appointme
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
-import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_panels.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -513,8 +512,8 @@ void main() {
         );
       });
 
-      testWidgets('releasing a block that is no longer there keeps the panel '
-          'with why; it still closes (T149)', (tester) async {
+      testWidgets('releasing a block that is no longer there closes the '
+          'panel, reads the agenda again and says so (T149)', (tester) async {
         await withRepository();
         when(() => repository.releaseBlock(any()))
             .thenAnswer((_) async => const Failure(NotFoundFailure()));
@@ -523,31 +522,36 @@ void main() {
         await tester.ensureVisible(find.text(l10n.entryBlocked).first);
         await tester.tap(find.text(l10n.entryBlocked).first);
         await tester.settle();
+        final readsBefore = verify(
+          () => repository.agenda(
+            establishmentId: any(named: 'establishmentId'),
+            from: any(named: 'from'),
+            view: any(named: 'view'),
+            staffMemberId: any(named: 'staffMemberId'),
+          ),
+        ).callCount;
         await tester.tap(find.text(l10n.blockRelease));
-        await tester.settle();
+        await tester.pump();
+        await tester.pump();
 
-        expect(find.text(l10n.blockDetailTitle), findsWidgets);
-        expect(
-          find.text(salonFailureLine(l10n, const NotFoundFailure())),
-          findsOneWidget,
-        );
-        expect(
-          tester
-              .widget<HButton>(
-                find.ancestor(
-                  of: find.text(l10n.blockRelease),
-                  matching: find.byType(HButton),
-                ),
-              )
-              .onPressed,
-          isNotNull,
-        );
-        verify(() => repository.releaseBlock(any())).called(1);
-
-        await tester.tap(find.bySemanticsLabel(l10n.detailClose));
+        expect(find.text(l10n.blockGone), findsOneWidget);
         await tester.settle();
         expect(find.text(l10n.blockRelease), findsNothing);
+        expect(find.text(l10n.blockDetailTitle), findsNothing);
         expect(find.text('home'), findsNothing);
+        verify(() => repository.releaseBlock(any())).called(1);
+        expect(
+          verify(
+            () => repository.agenda(
+              establishmentId: any(named: 'establishmentId'),
+              from: any(named: 'from'),
+              view: any(named: 'view'),
+              staffMemberId: any(named: 'staffMemberId'),
+            ),
+          ).callCount,
+          1,
+        );
+        expect(readsBefore, greaterThan(0));
       });
     });
   }

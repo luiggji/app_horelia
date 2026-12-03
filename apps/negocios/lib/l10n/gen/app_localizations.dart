@@ -1509,6 +1509,12 @@ abstract class AppLocalizations {
   /// **'Horário bloqueado'**
   String get blockDetailTitle;
 
+  /// No description provided for @blockGone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse bloqueio não existe mais.'**
+  String get blockGone;
+
   /// No description provided for @forbiddenAction.
   ///
   /// In pt, this message translates to:
