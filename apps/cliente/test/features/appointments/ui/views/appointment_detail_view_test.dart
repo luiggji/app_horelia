@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
+import 'package:horelia_cliente/app/widgets/external_links.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
@@ -288,6 +289,27 @@ void main() {
         find.bySemanticsLabel(l10n.opensOutside(l10n.appointmentWhatsapp)),
         findsOneWidget,
       );
+    });
+
+    testWidgets('with the real data, WhatsApp opens outside the app', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      getIt.registerSingleton<ExternalLinks>(
+        ExternalLinks(
+          realData: true,
+          open: (url) async {
+            opened.add(url);
+            return true;
+          },
+        ),
+      );
+      await open(tester);
+
+      await tapText(tester, l10n.appointmentWhatsapp);
+
+      expect(opened, [Uri.parse('https://wa.me/5543999990101')]);
+      expect(find.text(l10n.demoOutsideApp), findsNothing);
     });
 
     testWidgets('the WhatsApp link only shows when the place has one', (

@@ -7,7 +7,7 @@ import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
 import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
-import 'package:horelia_cliente/app/widgets/external_link_notice.dart';
+import 'package:horelia_cliente/app/widgets/external_links.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
 import 'package:horelia_cliente/features/appointments/domain/entities/appointment_summary.dart';
 import 'package:horelia_cliente/features/appointments/ui/view_models/appointment_detail_state.dart';
@@ -216,7 +216,6 @@ class _Body extends StatelessWidget {
     final start = appointment.start;
     final actionFailure = state.actionFailure;
 
-    void outsideApp() => showExternalLinkNotice(context);
     void openPlace() =>
         unawaited(PlaceRoute(slug: place.slug).push<void>(context));
 
@@ -324,7 +323,13 @@ class _Body extends StatelessWidget {
                   title: l10n.appointmentWhatsapp,
                   external: true,
                   semanticLabel: l10n.opensOutside(l10n.appointmentWhatsapp),
-                  onPressed: outsideApp,
+                  onPressed: () => unawaited(
+                    openPlaceLink(
+                      context,
+                      slug: place.slug,
+                      url: ExternalLinks.whatsapp(place.whatsapp!),
+                    ),
+                  ),
                 ),
             ],
           ],

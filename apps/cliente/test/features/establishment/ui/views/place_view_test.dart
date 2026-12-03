@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
+import 'package:horelia_cliente/app/widgets/external_links.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/place.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_cliente/features/establishment/ui/place_tab.dart';
@@ -897,6 +898,45 @@ void main() {
       await tester.tap(find.text('Como chegar').last);
       await tester.pump();
       expect(find.textContaining('ainda não abre'), findsOneWidget);
+    });
+
+    testWidgets('with the real data, the contact and the way there open '
+        'outside the app', (tester) async {
+      final opened = <Uri>[];
+      getIt.registerSingleton<ExternalLinks>(
+        ExternalLinks(
+          realData: true,
+          open: (url) async {
+            opened.add(url);
+            return true;
+          },
+        ),
+      );
+      addTearDown(getIt.unregister<ExternalLinks>);
+      await pump(tester, tab: PlaceTab.about);
+
+      for (final link in [
+        'Tirar uma dúvida pelo WhatsApp',
+        '@studiobelaflor no Instagram',
+      ]) {
+        await tester.ensureVisible(
+          find.textContaining(link, findRichText: true),
+        );
+        await tester.pump();
+        await tester.tap(find.textContaining(link, findRichText: true));
+        await tester.pump();
+      }
+      await tester.ensureVisible(find.text('Como chegar').last);
+      await tester.pump();
+      await tester.tap(find.text('Como chegar').last);
+      await tester.pump();
+
+      expect(opened, [
+        Uri.parse('https://wa.me/5543999990101'),
+        Uri.parse('https://www.instagram.com/studiobelaflor/'),
+        ExternalLinks.directions(latitude: -23.293, longitude: -50.0795),
+      ]);
+      expect(find.textContaining('ainda não abre'), findsNothing);
     });
 
     testWidgets('tells what it offers, how it is paid and what it asks', (
