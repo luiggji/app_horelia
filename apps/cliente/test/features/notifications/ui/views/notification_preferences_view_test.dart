@@ -79,6 +79,11 @@ void main() {
 
     expect(find.text(l10n.preferencesAlwaysOnTitle), findsOneWidget);
     expect(find.text(l10n.preferencesAlwaysOnMessage), findsOneWidget);
+    // Spec 008: the notices of the salon are in this group too.
+    expect(
+      l10n.preferencesAlwaysOnMessage,
+      contains('horários marcados ou mudados pelo salão'),
+    );
     expect(find.byIcon(HoreliaIcons.locked), findsOneWidget);
     expect(find.text('24 horas antes'), findsOneWidget);
     expect(find.text(l10n.preferencesQuietHours), findsOneWidget);

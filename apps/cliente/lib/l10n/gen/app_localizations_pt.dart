@@ -2093,7 +2093,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get preferencesAlwaysOnMessage =>
-      'Sempre ligados: fazem parte do agendamento';
+      'Sempre ligados: fazem parte do agendamento, inclusive dos horários marcados ou mudados pelo salão';
 
   @override
   String get preferencesReminderLeadTitle => 'Antecedência do lembrete';
