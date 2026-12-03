@@ -851,7 +851,7 @@ agenda). Esta spec acrescenta:
   estas telas.
 - **Spec 008**: se trouxer a remarcação pelo salão, a lista de horários atingidos ganha
   "remarcar" ao lado de "manter" e "cancelar". **Atualização (03/12/2026):** a 008 trouxe a
-  remarcação pelo salão. A lista ganha "Remarcar", que leva à tela de remarcar da 008 (NGW-26); é tarefa da 008
-  (T086), feita depois que as duas specs estiverem na `main`. A 009 não cria uma remarcação
-  própria.
+  remarcação pelo salão. A lista ganha "Remarcar", que leva à tela de remarcar da 008
+  (NGW-26); é tarefa da 008 (T086), feita depois que as duas specs estiverem na `main`. A 009
+  não cria uma remarcação própria.
 - **Spec de assinatura**: troca de plano pelo salão e bloqueio por atraso.
