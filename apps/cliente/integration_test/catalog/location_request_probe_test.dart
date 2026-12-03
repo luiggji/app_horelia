@@ -2,8 +2,9 @@
 // emulator of e2e.yml no dialog of Android ever showed after "Ativar
 // localização". This taps it with nothing granted and prints what the logcat
 // says: whether the app sent the request, whether Android started the dialog,
-// and whether Patrol sees it. It never fails; its line starts with
-// "e2e-probe:". Remove it once the cause is known (proof on the phone,
+// and whether Patrol sees it. It never fails; its verdict is one line that
+// starts with "e2e-probe:" (the logcat after it, "e2e-probe-log:"), which
+// tools/e2e/run.sh prints at the end of the run. Remove it once the cause is known (proof on the phone,
 // docs/engineering/bancada-no-celular.md).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
@@ -59,9 +60,20 @@ void main() {
         : log.contains('REQUEST_PERMISSIONS')
         ? 'the app asked, Android started no dialog'
         : 'nothing in the logcat: the request did not leave the app';
-    // The verdict in the log of the run, for the proof on the phone.
+    // In the logcat, which tools/e2e/run.sh copies to the log of the job:
+    // the verdict and the top of the phone in one line, then the last lines
+    // of the logcat about the location, one each (the logcat cuts long
+    // lines).
+    final lines = log.split('\n').where((line) => line.isNotEmpty).toList();
+    final last = lines.length > 20 ? lines.sublist(lines.length - 20) : lines;
+    // The logcat is the only way out of the app for this verdict.
     // ignore: avoid_print
-    print('e2e-probe: $verdict; $screen\ne2e-probe logcat:\n$log');
+    print('e2e-probe: $verdict; $screen');
+    for (final line in last) {
+      // The same, one line of the logcat each.
+      // ignore: avoid_print
+      print('e2e-probe-log: $line');
+    }
     if (patrolSaw) await $.platform.mobile.denyPermission();
   });
 }

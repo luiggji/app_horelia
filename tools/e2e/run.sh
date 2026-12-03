@@ -194,6 +194,12 @@ if [ -s "$LOGS/timed_out" ]; then
   echo "e2e: scenarios that ran out of time:"
   sed 's/^/  - /' "$LOGS/timed_out"
 fi
+# The verdict of catalog/location_request_probe_test.dart, which the app
+# prints only to the logcat: one line starting with "e2e-probe:", then the
+# lines of the logcat it read ("e2e-probe-log:").
+grep -hE 'e2e-probe(-log)?:' "$LOGS/logcat.txt" 2>/dev/null |
+  sed -E 's/^.*(e2e-probe(-log)?:)/\1/' || true
+
 echo "e2e: summary of the Patrol runs:"
 grep -E '^(✅|❌|⏩) ' "$LOGS/patrol.log" || true
 
