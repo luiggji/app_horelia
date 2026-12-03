@@ -17,6 +17,17 @@ class DemoNotificationsMemory {
 /// Their times are relative to "now", so they never look old. Never real
 /// data.
 abstract final class DemoNotifications {
+  /// The day of an appointment more than a day ahead, as a notice says it.
+  static const List<String> _weekdays = [
+    'segunda',
+    'terça',
+    'quarta',
+    'quinta',
+    'sexta',
+    'sábado',
+    'domingo',
+  ];
+
   static const String confirmed = 'notification-confirmed';
   static const String waitlist = 'notification-waitlist';
   static const String reviewInvitation = 'notification-review-invitation';
@@ -42,9 +53,21 @@ abstract final class DemoNotifications {
           hour,
           minute,
         );
-    // The confirmed appointment is the one of Início: today at 16:00 while
-    // it is still ahead, otherwise tomorrow.
-    final appointmentToday = today.isBefore(daysAgo(0, 16));
+    // The confirmed appointment is the one of Início, with its day and time.
+    final next = DemoAppointments.nextStart(now);
+    final nextDays = DateTime.utc(
+      next.year,
+      next.month,
+      next.day,
+    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+    final nextDay = switch (nextDays) {
+      0 => 'hoje',
+      1 => 'amanhã',
+      _ => _weekdays[next.weekday - 1],
+    };
+    final nextTime =
+        '${next.hour.toString().padLeft(2, '0')}:'
+        '${next.minute.toString().padLeft(2, '0')}';
     const studio = DemoPlaces.studioBelaFlor;
     const dalia = DemoPlaces.espacoDalia;
     const iris = DemoPlaces.atelieIris;
@@ -63,9 +86,7 @@ abstract final class DemoNotifications {
         id: confirmed,
         kind: NotificationKind.appointmentConfirmed,
         title: 'Horário confirmado',
-        body:
-            'Manicure em gel, ${appointmentToday ? 'hoje' : 'amanhã'}, '
-            'às 16:00 · ${studio.name}.',
+        body: 'Manicure em gel, $nextDay, às $nextTime · ${studio.name}.',
         sentAt: today.add(const Duration(minutes: -10)),
         appointmentId: DemoAppointments.nextId,
         placeSlug: studio.slug,
