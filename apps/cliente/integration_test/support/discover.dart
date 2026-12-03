@@ -103,16 +103,56 @@ Future<void> openDiscover(PatrolIntegrationTester $) async {
   await waitFor($, find.text(launchCity));
 }
 
-/// Searches [query] from the field of Descobrir, as she types it and taps
-/// the search key of the keyboard.
+/// Searches [query] from the field of Descobrir: the search screen, the
+/// words, and the search of the keyboard. The key of the keyboard is the
+/// field's own `onSubmitted` (the function the keyboard calls): on the
+/// emulator the test keyboard is not the one the app listens to, so
+/// `receiveAction` never reached it (third run, 03/12/2026).
 Future<void> searchFor(PatrolIntegrationTester $, String query) async {
   await $(HSearchField).tap();
   await $(TextField).waitUntilVisible();
   await $(TextField).enterText(query);
-  await $.tester.testTextInput.receiveAction(TextInputAction.search);
+  final field = find.byWidgetPredicate(
+    (widget) => widget is HSearchField && widget.onSubmitted != null,
+  );
+  $.tester.widget<HSearchField>(field.last).onSubmitted!(query);
   // Back on Descobrir, with the words in the field.
   await $(HBottomNavBar).waitUntilVisible();
   await waitFor($, find.text(query));
+}
+
+/// The list of results of Descobrir (the quick filters above it scroll
+/// sideways).
+final Finder _resultsList = find.byWidgetPredicate(
+  (widget) =>
+      widget is Scrollable && widget.axisDirection == AxisDirection.down,
+);
+
+/// The card of [name] on the results, scrolled into view: the list builds
+/// only the cards near the screen, so a place further down is not there
+/// until the list gets to it. From the top again while the results load.
+Future<void> showResult(
+  PatrolIntegrationTester $,
+  String name, {
+  Duration timeout = const Duration(seconds: 30),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (true) {
+    try {
+      await $(resultCard(name)).scrollTo(view: _resultsList.first);
+      return;
+    } on Object {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure(
+          'No card of $name on the results; on screen: ${screenTexts()}',
+        );
+      }
+      if (isShown(_resultsList)) {
+        await $.tester.fling(_resultsList.first, const Offset(0, 3000), 5000);
+      }
+      await $.pump(const Duration(milliseconds: 500));
+    }
+  }
 }
 
 /// The chip of a quick filter of Descobrir, such as "Mais perto".

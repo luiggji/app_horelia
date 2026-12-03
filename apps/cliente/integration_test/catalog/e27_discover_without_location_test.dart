@@ -33,7 +33,7 @@ void main() {
     // The city of the launch as the reference, no distance, "Mais perto"
     // off.
     await openDiscover($);
-    await waitFor($, resultCard(sheetIris));
+    await showResult($, sheetIris);
     expect($(launchCity), findsWidgets);
     expect($(distanceOnCard), findsNothing);
     expect(quickChip($, l10n.quickNearest).onPressed, isNull);
@@ -48,7 +48,7 @@ void main() {
     expect(oneKm.onPressed, isNull);
     await $(l10n.filterHomeService).tap();
     await $(find.textContaining(RegExp(r'^Ver \d+ luga'))).tap();
-    await waitFor($, resultCard(sheetDalia));
+    await showResult($, sheetDalia);
     expect($(resultCard(sheetIris)), findsNothing);
     expect($(distanceOnCard), findsNothing);
 
@@ -58,12 +58,12 @@ void main() {
     await $(l10n.filterHomeService).tap();
     await $(find.textContaining(RegExp(r'^Ver \d+ luga'))).tap();
     await searchFor($, 'atelie iris');
-    await waitFor($, resultCard(sheetIris));
+    await showResult($, sheetIris);
     expect($(launchCity), findsWidgets);
     expect($(distanceOnCard), findsNothing);
     await $(resultCard(sheetIris)).tap();
     await $(sheetIrisPhrase).waitUntilVisible();
     await tapBack($);
-    await waitFor($, resultCard(sheetIris));
+    await showResult($, sheetIris);
   });
 }

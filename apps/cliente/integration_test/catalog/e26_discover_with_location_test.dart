@@ -40,9 +40,9 @@ void main() {
 
     // Without accents, the place of the sheet, closest first.
     await searchFor($, 'atelie iris');
-    await waitFor($, resultCard(sheetIris));
+    await showResult($, sheetIris);
     await $(l10n.quickNearest).tap();
-    await waitFor($, resultCard(sheetIris));
+    await showResult($, sheetIris);
     expect(quickChip($, l10n.quickNearest).selected, isTrue);
     expect($(distanceOnCard), findsWidgets);
 
@@ -50,23 +50,23 @@ void main() {
     await $(resultCard(sheetIris)).tap();
     await $(sheetIrisPhrase).waitUntilVisible();
     await tapBack($);
-    await waitFor($, resultCard(sheetIris));
+    await showResult($, sheetIris);
 
     // A misspelled service and "Atende a domicílio": only who goes to the
     // client stays.
     await searchFor($, 'manicuri');
-    await waitFor($, resultCard(sheetBelaFlor));
+    await showResult($, sheetBelaFlor);
     await $(find.bySemanticsLabel(l10n.filtersLabel)).tap();
     await $(l10n.filterHomeService).waitUntilVisible();
     await $(l10n.filterHomeService).tap();
     await $(find.textContaining(RegExp(r'^Ver \d+ luga'))).tap();
-    await waitFor($, resultCard(sheetDalia));
+    await showResult($, sheetDalia);
     expect($(resultCard(sheetBelaFlor)), findsNothing);
     expect($(find.bySemanticsLabel(l10n.filtersActive(1))), findsOneWidget);
 
     await $(resultCard(sheetDalia)).tap();
     await $(sheetDalia).waitUntilVisible();
     await tapBack($);
-    await waitFor($, resultCard(sheetDalia));
+    await showResult($, sheetDalia);
   });
 }
