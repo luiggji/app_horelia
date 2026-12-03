@@ -392,6 +392,48 @@ void main() {
       });
     }
 
+    testWidgets('on a phone, an expired invitation says so and stays, '
+        'with "Aceitar" back on (T149)', (tester) async {
+      await setUpWith(
+        () async => Success(
+          MyEstablishments(
+            invitations: [
+              PendingInvitation(
+                id: 'inv-1',
+                establishmentName: 'Espaço Íris',
+                role: MembershipRole.professional,
+                expiresAt: DateTime.utc(2026, 12, 4),
+              ),
+            ],
+          ),
+        ),
+      );
+      when(() => repository.acceptInvitation('inv-1')).thenAnswer(
+        (_) async => const Failure(
+          ConflictFailure(code: NegociosConflictCodes.invitationExpired),
+        ),
+      );
+      useScreen(tester, phoneScreen);
+      await tester.pumpApp(const EstablishmentsView(autoOpen: false));
+      await tester.settle();
+      await tester.tap(find.text(l10n.invitationAccept));
+      await tester.settle();
+      expect(find.text(l10n.invitationExpired), findsOneWidget);
+      expect(find.text('Espaço Íris'), findsOneWidget);
+      expect(
+        tester
+            .widget<HButton>(
+              find.ancestor(
+                of: find.text(l10n.invitationAccept),
+                matching: find.byType(HButton),
+              ),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      verify(() => repository.acceptInvitation('inv-1')).called(1);
+    });
+
     testWidgets('loading shows the skeleton', (tester) async {
       await setUpWith(
         () => Future.delayed(
