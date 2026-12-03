@@ -2304,4 +2304,502 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get serviceLoading => 'Carregando o serviço';
+
+  @override
+  String scheduleZoneName(String zone, String name) {
+    String _temp0 = intl.Intl.selectLogic(zone, {
+      'brasilia': 'horário de Brasília',
+      'amazonas': 'horário do Amazonas',
+      'acre': 'horário do Acre',
+      'noronha': 'horário de Fernando de Noronha',
+      'other': 'fuso $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hoursTimeZone(String zoneName) {
+    return 'Horários no $zoneName';
+  }
+
+  @override
+  String get hoursTitle => 'Horários do salão';
+
+  @override
+  String get hoursLoading => 'Carregando os horários';
+
+  @override
+  String get hoursOfflineMessage =>
+      'Os horários aparecem assim que a internet voltar.';
+
+  @override
+  String get hoursWeek => 'Semana';
+
+  @override
+  String get hoursClientSees => 'A cliente vê na aba Sobre';
+
+  @override
+  String get hoursClosed => 'Fechado';
+
+  @override
+  String get hoursOpen => 'Aberto';
+
+  @override
+  String get hoursRangeTo => 'às';
+
+  @override
+  String hoursRangeStart(String weekday, int number) {
+    return '$weekday, faixa $number: abre às';
+  }
+
+  @override
+  String hoursRangeEnd(String weekday, int number) {
+    return '$weekday, faixa $number: fecha às';
+  }
+
+  @override
+  String hoursAddRange(String weekday) {
+    return 'Somar uma faixa na $weekday';
+  }
+
+  @override
+  String hoursRemoveRange(String weekday, int number) {
+    return 'Tirar a faixa $number da $weekday';
+  }
+
+  @override
+  String hoursDayClosedSemantic(String weekday) {
+    return '$weekday: fechado';
+  }
+
+  @override
+  String get hoursIssueInvalidTime => 'Escreva a hora como 09:00.';
+
+  @override
+  String get hoursIssueInverted => 'A faixa termina antes de começar.';
+
+  @override
+  String get hoursIssuePastMidnight =>
+      'A faixa passa da meia-noite. Termine até as 23:59.';
+
+  @override
+  String hoursIssueOverlaps(String weekday, String time) {
+    return 'As faixas da $weekday se sobrepõem: uma começa às $time, antes da anterior terminar.';
+  }
+
+  @override
+  String hoursIssuesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Confira as $count faixas marcadas.',
+      one: 'Confira a faixa marcada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hoursUnsaved => 'Mudanças não salvas';
+
+  @override
+  String get hoursDiscard => 'Descartar mudanças';
+
+  @override
+  String get hoursSave => 'Salvar';
+
+  @override
+  String get hoursSaveTitle => 'Salvar o horário do salão?';
+
+  @override
+  String hoursSaveIntro(String zoneName) {
+    return 'Tudo no $zoneName.';
+  }
+
+  @override
+  String get hoursSaveConfirm => 'Salvar horário e jornadas';
+
+  @override
+  String get hoursSavedTitle => 'Horário salvo';
+
+  @override
+  String get hoursSavedToast => 'Horário salvo. A cliente vê em até 1 minuto.';
+
+  @override
+  String hoursTrimmedToast(String names) {
+    return 'Horário salvo. A jornada de $names foi ajustada.';
+  }
+
+  @override
+  String get hoursOnlyOwner => 'Só a dona muda os horários.';
+
+  @override
+  String get hoursClosures => 'Fechamentos';
+
+  @override
+  String get hoursClosuresHint => 'Recessos e feriados da cidade.';
+
+  @override
+  String get hoursClosuresEmpty => 'Nenhum fechamento marcado.';
+
+  @override
+  String get hoursClosureAdd => 'Lançar fechamento';
+
+  @override
+  String get hoursClosureDefaultName => 'Fechamento';
+
+  @override
+  String hoursClosureRange(String start, String end) {
+    return '$start a $end';
+  }
+
+  @override
+  String hoursClosureRemove(String name) {
+    return 'Tirar o fechamento $name';
+  }
+
+  @override
+  String get hoursClosureRemovedToast =>
+      'Fechamento tirado. Os horários livres voltam a aparecer.';
+
+  @override
+  String get hoursClosureAddedToast =>
+      'Fechamento lançado. O salão aparece fechado nesses dias.';
+
+  @override
+  String get hoursClosureName => 'Nome';
+
+  @override
+  String get hoursClosureNameHint => 'Recesso de fim de ano';
+
+  @override
+  String get hoursClosureFrom => 'De';
+
+  @override
+  String get hoursClosureTo => 'Até';
+
+  @override
+  String get hoursDateHint => 'DD/MM/AAAA';
+
+  @override
+  String get hoursClosureFormNote =>
+      'O salão aparece fechado nesses dias, e os horários livres somem.';
+
+  @override
+  String get hoursDateMissing => 'Escreva o dia como 24/12/2026.';
+
+  @override
+  String get hoursClosureEndBefore => 'O último dia vem depois do primeiro.';
+
+  @override
+  String get hoursClosureTooLong => 'Um fechamento vai até 1 ano.';
+
+  @override
+  String get hoursClosureNoteTooLong => 'Use até 120 letras.';
+
+  @override
+  String hoursClosurePreviewTitle(String start, String end) {
+    return 'Fechar de $start a $end?';
+  }
+
+  @override
+  String get hoursClosureRefusedTitle => 'Não dá para fechar nesses dias';
+
+  @override
+  String get hoursClosureDoneTitle => 'Fechamento lançado';
+
+  @override
+  String get hoursHolidays => 'Feriados nacionais';
+
+  @override
+  String get hoursHolidaysHint =>
+      'Fechado por padrão. Ligue para abrir neste dia.';
+
+  @override
+  String get hoursHolidaysEmpty => 'Nenhum feriado nacional à frente.';
+
+  @override
+  String hoursHolidayLine(String date, String name, String state) {
+    return '$date · $name · $state';
+  }
+
+  @override
+  String hoursHolidayOpenedToast(String name) {
+    return 'Aberto em $name. Os horários livres seguem as jornadas.';
+  }
+
+  @override
+  String hoursHolidayClosedToast(String name) {
+    return 'Fechado em $name.';
+  }
+
+  @override
+  String hoursHolidayCloseTitle(String date) {
+    return 'Fechar em $date?';
+  }
+
+  @override
+  String hoursHolidayRefusedTitle(String date) {
+    return 'Não dá para fechar em $date';
+  }
+
+  @override
+  String get hoursHolidayCloseConfirm => 'Fechar neste dia';
+
+  @override
+  String hoursHolidayDoneTitle(String name) {
+    return 'Fechado em $name';
+  }
+
+  @override
+  String scheduleMustFit(String weekday, String time) {
+    return 'A jornada precisa caber no horário do salão: no $weekday o salão fecha às $time';
+  }
+
+  @override
+  String get scheduleRefusalInvalidWeekday => 'Confira os dias da semana.';
+
+  @override
+  String get scheduleRefusalInvalidTimeRange =>
+      'Confira as faixas: cada uma termina depois de começar, até as 23:59.';
+
+  @override
+  String get scheduleRefusalHoursOverlap =>
+      'Duas faixas do mesmo dia se sobrepõem.';
+
+  @override
+  String get scheduleRefusalOutsideHours =>
+      'A jornada precisa caber no horário do salão.';
+
+  @override
+  String get scheduleRefusalInvalidClosureRange =>
+      'Confira os dias do fechamento: até 1 ano, e o último depois do primeiro.';
+
+  @override
+  String get scheduleRefusalInvalidTimeOffRange =>
+      'Confira o começo e o fim: o fim vem depois, e a ausência vai até 366 dias.';
+
+  @override
+  String get scheduleRefusalTimeOffOverlaps =>
+      'Ela já tem uma folga ou ausência nesse período.';
+
+  @override
+  String get scheduleRefusalStaffInactive =>
+      'Esta profissional está desativada.';
+
+  @override
+  String get timeOffTitle => 'Folgas e ausências';
+
+  @override
+  String get timeOffLoading => 'Carregando as folgas';
+
+  @override
+  String get timeOffOfflineMessage =>
+      'As folgas aparecem assim que a internet voltar.';
+
+  @override
+  String get timeOffAll => 'Todas';
+
+  @override
+  String get timeOffUnderWay => 'Em curso';
+
+  @override
+  String get timeOffAhead => 'Próximas';
+
+  @override
+  String timeOffKindName(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'dayOff': 'Folga',
+      'vacation': 'Férias',
+      'block': 'Bloqueio do dia',
+      'other': 'Outra ausência',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timeOffKindWithArticle(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'dayOff': 'a folga',
+      'vacation': 'as férias',
+      'block': 'o bloqueio',
+      'other': 'a ausência',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timeOffDays(String start, String end) {
+    return '$start a $end · dia inteiro';
+  }
+
+  @override
+  String timeOffOneDay(String day) {
+    return '$day · dia inteiro';
+  }
+
+  @override
+  String timeOffHours(String day, String start, String end) {
+    return '$day · $start às $end';
+  }
+
+  @override
+  String timeOffReasonLine(String reason) {
+    return 'Motivo interno: $reason';
+  }
+
+  @override
+  String get timeOffCancel => 'Cancelar';
+
+  @override
+  String get timeOffEnd => 'Encerrar';
+
+  @override
+  String timeOffCancelSemantic(String what, String name) {
+    return 'Cancelar $what de $name';
+  }
+
+  @override
+  String timeOffEndSemantic(String what, String name) {
+    return 'Encerrar $what de $name';
+  }
+
+  @override
+  String get timeOffAdd => 'Lançar folga';
+
+  @override
+  String get timeOffEmptyTitle => 'Nenhuma folga marcada';
+
+  @override
+  String get timeOffEmptyMessage =>
+      'Lance folgas, férias e ausências da equipe. A cliente só vê o horário ocupado.';
+
+  @override
+  String get timeOffEmptyReadOnly => 'A cliente só vê o horário ocupado.';
+
+  @override
+  String timeOffFilterEmptyTitle(String name) {
+    return 'Nenhuma folga de $name';
+  }
+
+  @override
+  String get timeOffFilterEmptyMessage =>
+      'Ela não tem folga nem ausência marcada.';
+
+  @override
+  String get timeOffSeeAll => 'Ver todas';
+
+  @override
+  String get timeOffStaff => 'Profissional';
+
+  @override
+  String get timeOffStaffHint => 'Escolha a profissional';
+
+  @override
+  String timeOffStaffInactiveOption(String name) {
+    return '$name · desativada';
+  }
+
+  @override
+  String get timeOffKindLabel => 'Tipo';
+
+  @override
+  String get timeOffAllDay => 'Dia inteiro';
+
+  @override
+  String get timeOffFrom => 'De';
+
+  @override
+  String get timeOffTo => 'Até';
+
+  @override
+  String get timeOffDay => 'Dia';
+
+  @override
+  String get timeOffStartTime => 'Das';
+
+  @override
+  String get timeOffEndTime => 'Até as';
+
+  @override
+  String get timeOffTimeHint => '14:00';
+
+  @override
+  String get timeOffReason => 'Motivo interno';
+
+  @override
+  String get timeOffReasonOptional => '(opcional)';
+
+  @override
+  String get timeOffReasonNote =>
+      'Só a equipe vê. A cliente nunca vê a folga nem o motivo.';
+
+  @override
+  String get timeOffSave => 'Lançar folga';
+
+  @override
+  String get timeOffClose => 'Fechar';
+
+  @override
+  String get timeOffStaffMissing => 'Escolha a profissional.';
+
+  @override
+  String get timeOffTimeInvalid => 'Escreva a hora como 14:00.';
+
+  @override
+  String get timeOffEndBefore => 'O fim vem depois do começo.';
+
+  @override
+  String get timeOffTooLong => 'Uma ausência vai até 366 dias.';
+
+  @override
+  String get timeOffReasonTooLong => 'Use até 200 letras.';
+
+  @override
+  String timeOffPreviewTitle(String what, String name) {
+    return 'Lançar $what de $name?';
+  }
+
+  @override
+  String get timeOffRefusedTitle => 'Não dá para lançar nesse período';
+
+  @override
+  String get timeOffDoneTitle => 'Folga lançada';
+
+  @override
+  String get timeOffSavedToast =>
+      'Folga lançada. Os horários livres somem nesses dias.';
+
+  @override
+  String timeOffCancelTitle(String what, String name) {
+    return 'Cancelar $what de $name?';
+  }
+
+  @override
+  String timeOffEndTitle(String what, String name) {
+    return 'Encerrar $what de $name?';
+  }
+
+  @override
+  String get timeOffCancelMessage =>
+      'Os horários livres voltam a aparecer, e quem está na lista de espera desses dias é avisada.';
+
+  @override
+  String get timeOffEndMessage =>
+      'Já começou. Só o restante deixa de valer, a partir de agora. Os horários livres voltam a aparecer, e quem está na lista de espera desses dias é avisada.';
+
+  @override
+  String get timeOffCancelConfirm => 'Cancelar';
+
+  @override
+  String get timeOffEndConfirm => 'Encerrar';
+
+  @override
+  String get timeOffBack => 'Voltar';
+
+  @override
+  String get timeOffCancelledToast =>
+      'Cancelada. Os horários livres voltam a aparecer.';
+
+  @override
+  String get timeOffEndedToast => 'Encerrada. Só o restante deixou de valer.';
 }

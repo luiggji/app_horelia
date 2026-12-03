@@ -1645,5 +1645,427 @@
   "serviceNotFoundTitle": "Este serviço não existe mais",
   "serviceNotFoundMessage": "Ele pode ter sido excluído, ou o endereço está errado.",
   "serviceBackToList": "Ver os serviços",
-  "serviceLoading": "Carregando o serviço"
+  "serviceLoading": "Carregando o serviço",
+  "scheduleZoneName": "{zone, select, brasilia{horário de Brasília} amazonas{horário do Amazonas} acre{horário do Acre} noronha{horário de Fernando de Noronha} other{fuso {name}}}",
+  "@scheduleZoneName": {
+    "description": "NGW-11 e NGW-12: o fuso do salão escrito na tela (R15).",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursTimeZone": "Horários no {zoneName}",
+  "@hoursTimeZone": {
+    "placeholders": {
+      "zoneName": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursTitle": "Horários do salão",
+  "hoursLoading": "Carregando os horários",
+  "hoursOfflineMessage": "Os horários aparecem assim que a internet voltar.",
+  "hoursWeek": "Semana",
+  "hoursClientSees": "A cliente vê na aba Sobre",
+  "hoursClosed": "Fechado",
+  "hoursOpen": "Aberto",
+  "hoursRangeTo": "às",
+  "hoursRangeStart": "{weekday}, faixa {number}: abre às",
+  "@hoursRangeStart": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursRangeEnd": "{weekday}, faixa {number}: fecha às",
+  "@hoursRangeEnd": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAddRange": "Somar uma faixa na {weekday}",
+  "@hoursAddRange": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursRemoveRange": "Tirar a faixa {number} da {weekday}",
+  "@hoursRemoveRange": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursDayClosedSemantic": "{weekday}: fechado",
+  "@hoursDayClosedSemantic": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursIssueInvalidTime": "Escreva a hora como 09:00.",
+  "hoursIssueInverted": "A faixa termina antes de começar.",
+  "hoursIssuePastMidnight": "A faixa passa da meia-noite. Termine até as 23:59.",
+  "hoursIssueOverlaps": "As faixas da {weekday} se sobrepõem: uma começa às {time}, antes da anterior terminar.",
+  "@hoursIssueOverlaps": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursIssuesCount": "{count, plural, one{Confira a faixa marcada.} other{Confira as {count} faixas marcadas.}}",
+  "@hoursIssuesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursUnsaved": "Mudanças não salvas",
+  "hoursDiscard": "Descartar mudanças",
+  "hoursSave": "Salvar",
+  "hoursSaveTitle": "Salvar o horário do salão?",
+  "hoursSaveIntro": "Tudo no {zoneName}.",
+  "@hoursSaveIntro": {
+    "placeholders": {
+      "zoneName": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursSaveConfirm": "Salvar horário e jornadas",
+  "hoursSavedTitle": "Horário salvo",
+  "hoursSavedToast": "Horário salvo. A cliente vê em até 1 minuto.",
+  "hoursTrimmedToast": "Horário salvo. A jornada de {names} foi ajustada.",
+  "@hoursTrimmedToast": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursOnlyOwner": "Só a dona muda os horários.",
+  "hoursClosures": "Fechamentos",
+  "hoursClosuresHint": "Recessos e feriados da cidade.",
+  "hoursClosuresEmpty": "Nenhum fechamento marcado.",
+  "hoursClosureAdd": "Lançar fechamento",
+  "hoursClosureDefaultName": "Fechamento",
+  "hoursClosureRange": "{start} a {end}",
+  "@hoursClosureRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursClosureRemove": "Tirar o fechamento {name}",
+  "@hoursClosureRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursClosureRemovedToast": "Fechamento tirado. Os horários livres voltam a aparecer.",
+  "hoursClosureAddedToast": "Fechamento lançado. O salão aparece fechado nesses dias.",
+  "hoursClosureName": "Nome",
+  "hoursClosureNameHint": "Recesso de fim de ano",
+  "hoursClosureFrom": "De",
+  "hoursClosureTo": "Até",
+  "hoursDateHint": "DD/MM/AAAA",
+  "hoursClosureFormNote": "O salão aparece fechado nesses dias, e os horários livres somem.",
+  "hoursDateMissing": "Escreva o dia como 24/12/2026.",
+  "hoursClosureEndBefore": "O último dia vem depois do primeiro.",
+  "hoursClosureTooLong": "Um fechamento vai até 1 ano.",
+  "hoursClosureNoteTooLong": "Use até 120 letras.",
+  "hoursClosurePreviewTitle": "Fechar de {start} a {end}?",
+  "@hoursClosurePreviewTitle": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursClosureRefusedTitle": "Não dá para fechar nesses dias",
+  "hoursClosureDoneTitle": "Fechamento lançado",
+  "hoursHolidays": "Feriados nacionais",
+  "hoursHolidaysHint": "Fechado por padrão. Ligue para abrir neste dia.",
+  "hoursHolidaysEmpty": "Nenhum feriado nacional à frente.",
+  "hoursHolidayLine": "{date} · {name} · {state}",
+  "@hoursHolidayLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursHolidayOpenedToast": "Aberto em {name}. Os horários livres seguem as jornadas.",
+  "@hoursHolidayOpenedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursHolidayClosedToast": "Fechado em {name}.",
+  "@hoursHolidayClosedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursHolidayCloseTitle": "Fechar em {date}?",
+  "@hoursHolidayCloseTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursHolidayRefusedTitle": "Não dá para fechar em {date}",
+  "@hoursHolidayRefusedTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursHolidayCloseConfirm": "Fechar neste dia",
+  "hoursHolidayDoneTitle": "Fechado em {name}",
+  "@hoursHolidayDoneTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleMustFit": "A jornada precisa caber no horário do salão: no {weekday} o salão fecha às {time}",
+  "@scheduleMustFit": {
+    "description": "NGW-10: a recusa work_schedule_outside_business_hours de uma jornada (spec 004, FR-024).",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleRefusalInvalidWeekday": "Confira os dias da semana.",
+  "scheduleRefusalInvalidTimeRange": "Confira as faixas: cada uma termina depois de começar, até as 23:59.",
+  "scheduleRefusalHoursOverlap": "Duas faixas do mesmo dia se sobrepõem.",
+  "scheduleRefusalOutsideHours": "A jornada precisa caber no horário do salão.",
+  "scheduleRefusalInvalidClosureRange": "Confira os dias do fechamento: até 1 ano, e o último depois do primeiro.",
+  "scheduleRefusalInvalidTimeOffRange": "Confira o começo e o fim: o fim vem depois, e a ausência vai até 366 dias.",
+  "scheduleRefusalTimeOffOverlaps": "Ela já tem uma folga ou ausência nesse período.",
+  "scheduleRefusalStaffInactive": "Esta profissional está desativada.",
+  "timeOffTitle": "Folgas e ausências",
+  "timeOffLoading": "Carregando as folgas",
+  "timeOffOfflineMessage": "As folgas aparecem assim que a internet voltar.",
+  "timeOffAll": "Todas",
+  "timeOffUnderWay": "Em curso",
+  "timeOffAhead": "Próximas",
+  "timeOffKindName": "{kind, select, dayOff{Folga} vacation{Férias} block{Bloqueio do dia} other{Outra ausência}}",
+  "@timeOffKindName": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffKindWithArticle": "{kind, select, dayOff{a folga} vacation{as férias} block{o bloqueio} other{a ausência}}",
+  "@timeOffKindWithArticle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffDays": "{start} a {end} · dia inteiro",
+  "@timeOffDays": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffOneDay": "{day} · dia inteiro",
+  "@timeOffOneDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffHours": "{day} · {start} às {end}",
+  "@timeOffHours": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffReasonLine": "Motivo interno: {reason}",
+  "@timeOffReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffCancel": "Cancelar",
+  "timeOffEnd": "Encerrar",
+  "timeOffCancelSemantic": "Cancelar {what} de {name}",
+  "@timeOffCancelSemantic": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffEndSemantic": "Encerrar {what} de {name}",
+  "@timeOffEndSemantic": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffAdd": "Lançar folga",
+  "timeOffEmptyTitle": "Nenhuma folga marcada",
+  "timeOffEmptyMessage": "Lance folgas, férias e ausências da equipe. A cliente só vê o horário ocupado.",
+  "timeOffEmptyReadOnly": "A cliente só vê o horário ocupado.",
+  "timeOffFilterEmptyTitle": "Nenhuma folga de {name}",
+  "@timeOffFilterEmptyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffFilterEmptyMessage": "Ela não tem folga nem ausência marcada.",
+  "timeOffSeeAll": "Ver todas",
+  "timeOffStaff": "Profissional",
+  "timeOffStaffHint": "Escolha a profissional",
+  "timeOffStaffInactiveOption": "{name} · desativada",
+  "@timeOffStaffInactiveOption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffKindLabel": "Tipo",
+  "timeOffAllDay": "Dia inteiro",
+  "timeOffFrom": "De",
+  "timeOffTo": "Até",
+  "timeOffDay": "Dia",
+  "timeOffStartTime": "Das",
+  "timeOffEndTime": "Até as",
+  "timeOffTimeHint": "14:00",
+  "timeOffReason": "Motivo interno",
+  "timeOffReasonOptional": "(opcional)",
+  "timeOffReasonNote": "Só a equipe vê. A cliente nunca vê a folga nem o motivo.",
+  "timeOffSave": "Lançar folga",
+  "timeOffClose": "Fechar",
+  "timeOffStaffMissing": "Escolha a profissional.",
+  "timeOffTimeInvalid": "Escreva a hora como 14:00.",
+  "timeOffEndBefore": "O fim vem depois do começo.",
+  "timeOffTooLong": "Uma ausência vai até 366 dias.",
+  "timeOffReasonTooLong": "Use até 200 letras.",
+  "timeOffPreviewTitle": "Lançar {what} de {name}?",
+  "@timeOffPreviewTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffRefusedTitle": "Não dá para lançar nesse período",
+  "timeOffDoneTitle": "Folga lançada",
+  "timeOffSavedToast": "Folga lançada. Os horários livres somem nesses dias.",
+  "timeOffCancelTitle": "Cancelar {what} de {name}?",
+  "@timeOffCancelTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffEndTitle": "Encerrar {what} de {name}?",
+  "@timeOffEndTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOffCancelMessage": "Os horários livres voltam a aparecer, e quem está na lista de espera desses dias é avisada.",
+  "timeOffEndMessage": "Já começou. Só o restante deixa de valer, a partir de agora. Os horários livres voltam a aparecer, e quem está na lista de espera desses dias é avisada.",
+  "timeOffCancelConfirm": "Cancelar",
+  "timeOffEndConfirm": "Encerrar",
+  "timeOffBack": "Voltar",
+  "timeOffCancelledToast": "Cancelada. Os horários livres voltam a aparecer.",
+  "timeOffEndedToast": "Encerrada. Só o restante deixou de valer."
 }

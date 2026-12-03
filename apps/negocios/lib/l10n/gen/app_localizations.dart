@@ -3512,6 +3512,774 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Carregando o serviço'**
   String get serviceLoading;
+
+  /// NGW-11 e NGW-12: o fuso do salão escrito na tela (R15).
+  ///
+  /// In pt, this message translates to:
+  /// **'{zone, select, brasilia{horário de Brasília} amazonas{horário do Amazonas} acre{horário do Acre} noronha{horário de Fernando de Noronha} other{fuso {name}}}'**
+  String scheduleZoneName(String zone, String name);
+
+  /// No description provided for @hoursTimeZone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários no {zoneName}'**
+  String hoursTimeZone(String zoneName);
+
+  /// No description provided for @hoursTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários do salão'**
+  String get hoursTitle;
+
+  /// No description provided for @hoursLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando os horários'**
+  String get hoursLoading;
+
+  /// No description provided for @hoursOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os horários aparecem assim que a internet voltar.'**
+  String get hoursOfflineMessage;
+
+  /// No description provided for @hoursWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana'**
+  String get hoursWeek;
+
+  /// No description provided for @hoursClientSees.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente vê na aba Sobre'**
+  String get hoursClientSees;
+
+  /// No description provided for @hoursClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechado'**
+  String get hoursClosed;
+
+  /// No description provided for @hoursOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberto'**
+  String get hoursOpen;
+
+  /// No description provided for @hoursRangeTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'às'**
+  String get hoursRangeTo;
+
+  /// No description provided for @hoursRangeStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}, faixa {number}: abre às'**
+  String hoursRangeStart(String weekday, int number);
+
+  /// No description provided for @hoursRangeEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}, faixa {number}: fecha às'**
+  String hoursRangeEnd(String weekday, int number);
+
+  /// No description provided for @hoursAddRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Somar uma faixa na {weekday}'**
+  String hoursAddRange(String weekday);
+
+  /// No description provided for @hoursRemoveRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar a faixa {number} da {weekday}'**
+  String hoursRemoveRange(String weekday, int number);
+
+  /// No description provided for @hoursDayClosedSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}: fechado'**
+  String hoursDayClosedSemantic(String weekday);
+
+  /// No description provided for @hoursIssueInvalidTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva a hora como 09:00.'**
+  String get hoursIssueInvalidTime;
+
+  /// No description provided for @hoursIssueInverted.
+  ///
+  /// In pt, this message translates to:
+  /// **'A faixa termina antes de começar.'**
+  String get hoursIssueInverted;
+
+  /// No description provided for @hoursIssuePastMidnight.
+  ///
+  /// In pt, this message translates to:
+  /// **'A faixa passa da meia-noite. Termine até as 23:59.'**
+  String get hoursIssuePastMidnight;
+
+  /// No description provided for @hoursIssueOverlaps.
+  ///
+  /// In pt, this message translates to:
+  /// **'As faixas da {weekday} se sobrepõem: uma começa às {time}, antes da anterior terminar.'**
+  String hoursIssueOverlaps(String weekday, String time);
+
+  /// No description provided for @hoursIssuesCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, one{Confira a faixa marcada.} other{Confira as {count} faixas marcadas.}}'**
+  String hoursIssuesCount(int count);
+
+  /// No description provided for @hoursUnsaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudanças não salvas'**
+  String get hoursUnsaved;
+
+  /// No description provided for @hoursDiscard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar mudanças'**
+  String get hoursDiscard;
+
+  /// No description provided for @hoursSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get hoursSave;
+
+  /// No description provided for @hoursSaveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar o horário do salão?'**
+  String get hoursSaveTitle;
+
+  /// No description provided for @hoursSaveIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo no {zoneName}.'**
+  String hoursSaveIntro(String zoneName);
+
+  /// No description provided for @hoursSaveConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar horário e jornadas'**
+  String get hoursSaveConfirm;
+
+  /// No description provided for @hoursSavedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário salvo'**
+  String get hoursSavedTitle;
+
+  /// No description provided for @hoursSavedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário salvo. A cliente vê em até 1 minuto.'**
+  String get hoursSavedToast;
+
+  /// No description provided for @hoursTrimmedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário salvo. A jornada de {names} foi ajustada.'**
+  String hoursTrimmedToast(String names);
+
+  /// No description provided for @hoursOnlyOwner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona muda os horários.'**
+  String get hoursOnlyOwner;
+
+  /// No description provided for @hoursClosures.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechamentos'**
+  String get hoursClosures;
+
+  /// No description provided for @hoursClosuresHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recessos e feriados da cidade.'**
+  String get hoursClosuresHint;
+
+  /// No description provided for @hoursClosuresEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum fechamento marcado.'**
+  String get hoursClosuresEmpty;
+
+  /// No description provided for @hoursClosureAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançar fechamento'**
+  String get hoursClosureAdd;
+
+  /// No description provided for @hoursClosureDefaultName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechamento'**
+  String get hoursClosureDefaultName;
+
+  /// No description provided for @hoursClosureRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} a {end}'**
+  String hoursClosureRange(String start, String end);
+
+  /// No description provided for @hoursClosureRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar o fechamento {name}'**
+  String hoursClosureRemove(String name);
+
+  /// No description provided for @hoursClosureRemovedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechamento tirado. Os horários livres voltam a aparecer.'**
+  String get hoursClosureRemovedToast;
+
+  /// No description provided for @hoursClosureAddedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechamento lançado. O salão aparece fechado nesses dias.'**
+  String get hoursClosureAddedToast;
+
+  /// No description provided for @hoursClosureName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get hoursClosureName;
+
+  /// No description provided for @hoursClosureNameHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recesso de fim de ano'**
+  String get hoursClosureNameHint;
+
+  /// No description provided for @hoursClosureFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'De'**
+  String get hoursClosureFrom;
+
+  /// No description provided for @hoursClosureTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até'**
+  String get hoursClosureTo;
+
+  /// No description provided for @hoursDateHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'DD/MM/AAAA'**
+  String get hoursDateHint;
+
+  /// No description provided for @hoursClosureFormNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão aparece fechado nesses dias, e os horários livres somem.'**
+  String get hoursClosureFormNote;
+
+  /// No description provided for @hoursDateMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o dia como 24/12/2026.'**
+  String get hoursDateMissing;
+
+  /// No description provided for @hoursClosureEndBefore.
+  ///
+  /// In pt, this message translates to:
+  /// **'O último dia vem depois do primeiro.'**
+  String get hoursClosureEndBefore;
+
+  /// No description provided for @hoursClosureTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um fechamento vai até 1 ano.'**
+  String get hoursClosureTooLong;
+
+  /// No description provided for @hoursClosureNoteTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use até 120 letras.'**
+  String get hoursClosureNoteTooLong;
+
+  /// No description provided for @hoursClosurePreviewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar de {start} a {end}?'**
+  String hoursClosurePreviewTitle(String start, String end);
+
+  /// No description provided for @hoursClosureRefusedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não dá para fechar nesses dias'**
+  String get hoursClosureRefusedTitle;
+
+  /// No description provided for @hoursClosureDoneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechamento lançado'**
+  String get hoursClosureDoneTitle;
+
+  /// No description provided for @hoursHolidays.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feriados nacionais'**
+  String get hoursHolidays;
+
+  /// No description provided for @hoursHolidaysHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechado por padrão. Ligue para abrir neste dia.'**
+  String get hoursHolidaysHint;
+
+  /// No description provided for @hoursHolidaysEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum feriado nacional à frente.'**
+  String get hoursHolidaysEmpty;
+
+  /// No description provided for @hoursHolidayLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'{date} · {name} · {state}'**
+  String hoursHolidayLine(String date, String name, String state);
+
+  /// No description provided for @hoursHolidayOpenedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberto em {name}. Os horários livres seguem as jornadas.'**
+  String hoursHolidayOpenedToast(String name);
+
+  /// No description provided for @hoursHolidayClosedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechado em {name}.'**
+  String hoursHolidayClosedToast(String name);
+
+  /// No description provided for @hoursHolidayCloseTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar em {date}?'**
+  String hoursHolidayCloseTitle(String date);
+
+  /// No description provided for @hoursHolidayRefusedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não dá para fechar em {date}'**
+  String hoursHolidayRefusedTitle(String date);
+
+  /// No description provided for @hoursHolidayCloseConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar neste dia'**
+  String get hoursHolidayCloseConfirm;
+
+  /// No description provided for @hoursHolidayDoneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechado em {name}'**
+  String hoursHolidayDoneTitle(String name);
+
+  /// NGW-10: a recusa work_schedule_outside_business_hours de uma jornada (spec 004, FR-024).
+  ///
+  /// In pt, this message translates to:
+  /// **'A jornada precisa caber no horário do salão: no {weekday} o salão fecha às {time}'**
+  String scheduleMustFit(String weekday, String time);
+
+  /// No description provided for @scheduleRefusalInvalidWeekday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira os dias da semana.'**
+  String get scheduleRefusalInvalidWeekday;
+
+  /// No description provided for @scheduleRefusalInvalidTimeRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira as faixas: cada uma termina depois de começar, até as 23:59.'**
+  String get scheduleRefusalInvalidTimeRange;
+
+  /// No description provided for @scheduleRefusalHoursOverlap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Duas faixas do mesmo dia se sobrepõem.'**
+  String get scheduleRefusalHoursOverlap;
+
+  /// No description provided for @scheduleRefusalOutsideHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'A jornada precisa caber no horário do salão.'**
+  String get scheduleRefusalOutsideHours;
+
+  /// No description provided for @scheduleRefusalInvalidClosureRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira os dias do fechamento: até 1 ano, e o último depois do primeiro.'**
+  String get scheduleRefusalInvalidClosureRange;
+
+  /// No description provided for @scheduleRefusalInvalidTimeOffRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o começo e o fim: o fim vem depois, e a ausência vai até 366 dias.'**
+  String get scheduleRefusalInvalidTimeOffRange;
+
+  /// No description provided for @scheduleRefusalTimeOffOverlaps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela já tem uma folga ou ausência nesse período.'**
+  String get scheduleRefusalTimeOffOverlaps;
+
+  /// No description provided for @scheduleRefusalStaffInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta profissional está desativada.'**
+  String get scheduleRefusalStaffInactive;
+
+  /// No description provided for @timeOffTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Folgas e ausências'**
+  String get timeOffTitle;
+
+  /// No description provided for @timeOffLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando as folgas'**
+  String get timeOffLoading;
+
+  /// No description provided for @timeOffOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'As folgas aparecem assim que a internet voltar.'**
+  String get timeOffOfflineMessage;
+
+  /// No description provided for @timeOffAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas'**
+  String get timeOffAll;
+
+  /// No description provided for @timeOffUnderWay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em curso'**
+  String get timeOffUnderWay;
+
+  /// No description provided for @timeOffAhead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximas'**
+  String get timeOffAhead;
+
+  /// No description provided for @timeOffKindName.
+  ///
+  /// In pt, this message translates to:
+  /// **'{kind, select, dayOff{Folga} vacation{Férias} block{Bloqueio do dia} other{Outra ausência}}'**
+  String timeOffKindName(String kind);
+
+  /// No description provided for @timeOffKindWithArticle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{kind, select, dayOff{a folga} vacation{as férias} block{o bloqueio} other{a ausência}}'**
+  String timeOffKindWithArticle(String kind);
+
+  /// No description provided for @timeOffDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} a {end} · dia inteiro'**
+  String timeOffDays(String start, String end);
+
+  /// No description provided for @timeOffOneDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} · dia inteiro'**
+  String timeOffOneDay(String day);
+
+  /// No description provided for @timeOffHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day} · {start} às {end}'**
+  String timeOffHours(String day, String start, String end);
+
+  /// No description provided for @timeOffReasonLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo interno: {reason}'**
+  String timeOffReasonLine(String reason);
+
+  /// No description provided for @timeOffCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get timeOffCancel;
+
+  /// No description provided for @timeOffEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar'**
+  String get timeOffEnd;
+
+  /// No description provided for @timeOffCancelSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar {what} de {name}'**
+  String timeOffCancelSemantic(String what, String name);
+
+  /// No description provided for @timeOffEndSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar {what} de {name}'**
+  String timeOffEndSemantic(String what, String name);
+
+  /// No description provided for @timeOffAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançar folga'**
+  String get timeOffAdd;
+
+  /// No description provided for @timeOffEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma folga marcada'**
+  String get timeOffEmptyTitle;
+
+  /// No description provided for @timeOffEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lance folgas, férias e ausências da equipe. A cliente só vê o horário ocupado.'**
+  String get timeOffEmptyMessage;
+
+  /// No description provided for @timeOffEmptyReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente só vê o horário ocupado.'**
+  String get timeOffEmptyReadOnly;
+
+  /// No description provided for @timeOffFilterEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma folga de {name}'**
+  String timeOffFilterEmptyTitle(String name);
+
+  /// No description provided for @timeOffFilterEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela não tem folga nem ausência marcada.'**
+  String get timeOffFilterEmptyMessage;
+
+  /// No description provided for @timeOffSeeAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todas'**
+  String get timeOffSeeAll;
+
+  /// No description provided for @timeOffStaff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissional'**
+  String get timeOffStaff;
+
+  /// No description provided for @timeOffStaffHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha a profissional'**
+  String get timeOffStaffHint;
+
+  /// No description provided for @timeOffStaffInactiveOption.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} · desativada'**
+  String timeOffStaffInactiveOption(String name);
+
+  /// No description provided for @timeOffKindLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo'**
+  String get timeOffKindLabel;
+
+  /// No description provided for @timeOffAllDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia inteiro'**
+  String get timeOffAllDay;
+
+  /// No description provided for @timeOffFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'De'**
+  String get timeOffFrom;
+
+  /// No description provided for @timeOffTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até'**
+  String get timeOffTo;
+
+  /// No description provided for @timeOffDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia'**
+  String get timeOffDay;
+
+  /// No description provided for @timeOffStartTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Das'**
+  String get timeOffStartTime;
+
+  /// No description provided for @timeOffEndTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até as'**
+  String get timeOffEndTime;
+
+  /// No description provided for @timeOffTimeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'14:00'**
+  String get timeOffTimeHint;
+
+  /// No description provided for @timeOffReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo interno'**
+  String get timeOffReason;
+
+  /// No description provided for @timeOffReasonOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'(opcional)'**
+  String get timeOffReasonOptional;
+
+  /// No description provided for @timeOffReasonNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a equipe vê. A cliente nunca vê a folga nem o motivo.'**
+  String get timeOffReasonNote;
+
+  /// No description provided for @timeOffSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançar folga'**
+  String get timeOffSave;
+
+  /// No description provided for @timeOffClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get timeOffClose;
+
+  /// No description provided for @timeOffStaffMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha a profissional.'**
+  String get timeOffStaffMissing;
+
+  /// No description provided for @timeOffTimeInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva a hora como 14:00.'**
+  String get timeOffTimeInvalid;
+
+  /// No description provided for @timeOffEndBefore.
+  ///
+  /// In pt, this message translates to:
+  /// **'O fim vem depois do começo.'**
+  String get timeOffEndBefore;
+
+  /// No description provided for @timeOffTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma ausência vai até 366 dias.'**
+  String get timeOffTooLong;
+
+  /// No description provided for @timeOffReasonTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use até 200 letras.'**
+  String get timeOffReasonTooLong;
+
+  /// No description provided for @timeOffPreviewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançar {what} de {name}?'**
+  String timeOffPreviewTitle(String what, String name);
+
+  /// No description provided for @timeOffRefusedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não dá para lançar nesse período'**
+  String get timeOffRefusedTitle;
+
+  /// No description provided for @timeOffDoneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Folga lançada'**
+  String get timeOffDoneTitle;
+
+  /// No description provided for @timeOffSavedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Folga lançada. Os horários livres somem nesses dias.'**
+  String get timeOffSavedToast;
+
+  /// No description provided for @timeOffCancelTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar {what} de {name}?'**
+  String timeOffCancelTitle(String what, String name);
+
+  /// No description provided for @timeOffEndTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar {what} de {name}?'**
+  String timeOffEndTitle(String what, String name);
+
+  /// No description provided for @timeOffCancelMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os horários livres voltam a aparecer, e quem está na lista de espera desses dias é avisada.'**
+  String get timeOffCancelMessage;
+
+  /// No description provided for @timeOffEndMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já começou. Só o restante deixa de valer, a partir de agora. Os horários livres voltam a aparecer, e quem está na lista de espera desses dias é avisada.'**
+  String get timeOffEndMessage;
+
+  /// No description provided for @timeOffCancelConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get timeOffCancelConfirm;
+
+  /// No description provided for @timeOffEndConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar'**
+  String get timeOffEndConfirm;
+
+  /// No description provided for @timeOffBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get timeOffBack;
+
+  /// No description provided for @timeOffCancelledToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelada. Os horários livres voltam a aparecer.'**
+  String get timeOffCancelledToast;
+
+  /// No description provided for @timeOffEndedToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrada. Só o restante deixou de valer.'**
+  String get timeOffEndedToast;
 }
 
 class _AppLocalizationsDelegate
