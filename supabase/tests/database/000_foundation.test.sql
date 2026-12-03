@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(65);
+select plan(66);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -616,6 +616,19 @@ select ok(
     and not has_column_privilege('authenticated', 'public.staff_members', 'data_erased_at', 'insert')
     and not has_function_privilege('authenticated', 'private.require_salon_owner(uuid)', 'execute'),
   'data_erased_at is written by no API role; the owner check is reached by nobody'
+);
+
+-- Spec 009, M3: the preview is for signed-in people only; its helpers and
+-- the clock version are reached by nobody.
+select ok(
+  has_function_privilege('authenticated', 'public.preview_salon_change(uuid, jsonb)', 'execute')
+    and not has_function_privilege('anon', 'public.preview_salon_change(uuid, jsonb)', 'execute')
+    and not has_function_privilege('service_role', 'public.preview_salon_change(uuid, jsonb)', 'execute')
+    and not has_function_privilege('authenticated', 'private.preview_salon_change_at(uuid, jsonb, timestamptz)', 'execute')
+    and not has_function_privilege('authenticated', 'private.affected_appointments(uuid, uuid[], boolean)', 'execute')
+    and not has_function_privilege('authenticated', 'private.trim_schedules_to_hours(uuid, jsonb)', 'execute')
+    and not has_function_privilege('authenticated', 'private.appointment_flags(public.appointment_items, timestamptz)', 'execute'),
+  'the preview for authenticated only; its helpers and the marks for nobody'
 );
 
 select * from finish();
