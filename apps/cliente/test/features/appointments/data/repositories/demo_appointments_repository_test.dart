@@ -51,6 +51,14 @@ void main() {
       );
       expect(upcoming.waitlist.single.id, DemoAppointments.waitlistId);
       expect(upcoming.waitlist.single.day, november(14));
+      // Only the brows at Ateliê Íris were booked by the salon (spec 008).
+      expect(
+        [
+          for (final appointment in upcoming.appointments)
+            if (appointment.bookedByEstablishment) appointment.id,
+        ],
+        [DemoAppointments.browsId],
+      );
     });
 
     test(

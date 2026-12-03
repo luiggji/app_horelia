@@ -139,6 +139,10 @@ abstract class Appointment with _$Appointment {
 
     /// What she wrote to the place when she booked.
     String? note,
+
+    /// The salon booked it for her (spec 008, FR-025): the discreet tag
+    /// "Marcado pelo salão". It behaves as any other appointment.
+    @Default(false) bool bookedByEstablishment,
   }) = _Appointment;
 
   const Appointment._();

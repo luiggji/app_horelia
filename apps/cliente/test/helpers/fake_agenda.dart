@@ -68,6 +68,7 @@ Map<String, Object?> appointmentJson({
   String? variantName,
   String timezone = 'America/Sao_Paulo',
   String reminderLead = 'hours_24',
+  bool? bookedByEstablishment,
 }) => {
   'id': id,
   'display_status': status,
@@ -107,4 +108,5 @@ Map<String, Object?> appointmentJson({
   'late_reschedule_available': lateRescheduleAvailable,
   'note': null,
   'rating': null,
+  'booked_by_establishment': ?bookedByEstablishment,
 };

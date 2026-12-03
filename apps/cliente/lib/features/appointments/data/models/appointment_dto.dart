@@ -106,6 +106,9 @@ abstract class AppointmentDto with _$AppointmentDto {
     @Default(false) bool canReview,
     DateTime? reviewDeadline,
     AppointmentReviewDto? review,
+
+    /// Spec 008: the salon booked it (`booked_by_establishment`).
+    @Default(false) bool bookedByEstablishment,
   }) = _AppointmentDto;
 
   factory AppointmentDto.read(Object? answer) {
@@ -142,6 +145,11 @@ abstract class AppointmentDto with _$AppointmentDto {
       rating: JsonFields.optionalInteger(json, 'rating'),
       canReview: JsonFields.flag(json, 'can_review', fallback: false),
       reviewDeadline: JsonFields.optionalInstant(json, 'review_deadline'),
+      bookedByEstablishment: JsonFields.flag(
+        json,
+        'booked_by_establishment',
+        fallback: false,
+      ),
       review: json['review'] == null
           ? null
           : AppointmentReviewDto.read(JsonFields.object(json['review'])),

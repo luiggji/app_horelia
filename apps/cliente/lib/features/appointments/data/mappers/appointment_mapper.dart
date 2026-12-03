@@ -88,6 +88,7 @@ abstract final class AppointmentMapper {
       lateRescheduleAvailable: dto.lateRescheduleAvailable,
       placeAcceptsBookings: place.acceptsBookings,
       note: dto.note,
+      bookedByEstablishment: dto.bookedByEstablishment,
     );
   }
 
