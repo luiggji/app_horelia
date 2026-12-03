@@ -14,6 +14,7 @@ import 'package:horelia_negocios/features/access/ui/views/sign_in_view.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
+import 'package:horelia_negocios/features/booking_rules/ui/views/booking_rules_page.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/business_hours_page.dart';
@@ -451,10 +452,7 @@ class RulesRoute extends GoRouteData with $RulesRoute {
     state,
     establishmentId: establishmentId,
     screen: 'rules',
-    child: SalonPartComingView(
-      establishmentId: establishmentId,
-      part: SalonPart.rules,
-    ),
+    child: BookingRulesPage(establishmentId: establishmentId),
   );
 }
 
