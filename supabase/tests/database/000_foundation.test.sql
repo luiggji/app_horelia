@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(66);
+select plan(67);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -629,6 +629,16 @@ select ok(
     and not has_function_privilege('authenticated', 'private.trim_schedules_to_hours(uuid, jsonb)', 'execute')
     and not has_function_privilege('authenticated', 'private.appointment_flags(public.appointment_items, timestamptz)', 'execute'),
   'the preview for authenticated only; its helpers and the marks for nobody'
+);
+
+-- Spec 009, M4: the new hours with the cut are for signed-in people only.
+select ok(
+  has_function_privilege('authenticated', 'public.update_business_hours(uuid, jsonb, boolean)', 'execute')
+    and not has_function_privilege('anon', 'public.update_business_hours(uuid, jsonb, boolean)', 'execute')
+    and not has_function_privilege('service_role', 'public.update_business_hours(uuid, jsonb, boolean)', 'execute')
+    and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p
+         where p.oid = 'public.update_business_hours(uuid, jsonb, boolean)'::regprocedure),
+  'update_business_hours for authenticated only, security definer with an empty search_path'
 );
 
 select * from finish();
