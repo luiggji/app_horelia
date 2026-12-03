@@ -1646,5 +1646,395 @@
   "serviceNotFoundMessage": "Ele pode ter sido excluído, ou o endereço está errado.",
   "serviceBackToList": "Ver os serviços",
   "serviceLoading": "Carregando o serviço",
-  "markStaffServiceRemoved": "Não faz mais este serviço"
+  "markStaffServiceRemoved": "Não faz mais este serviço",
+  "teamTitle": "Equipe",
+  "teamLoading": "Carregando a equipe",
+  "teamOfflineMessage": "A equipe aparece assim que a internet voltar.",
+  "teamEmptyTitle": "Ninguém na equipe ainda",
+  "teamEmptyMessage": "Adicione quem atende no salão. Se você também atende, comece por você.",
+  "teamEmptyReadOnly": "Quando a dona adicionar a equipe, ela aparece aqui.",
+  "teamAdd": "Adicionar profissional",
+  "teamAddMe": "Eu também atendo",
+  "teamAddMeTitle": "Você também atende?",
+  "teamAddMeMessage": "Crie o seu cadastro de profissional numa ação só. Ele conta para o limite do plano.",
+  "teamReorder": "Mudar ordem",
+  "teamReorderDone": "Pronto",
+  "staffPlanUsage": "{active} de {max} ativas no plano {plan}",
+  "@staffPlanUsage": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "teamLimitLead": "Seu plano {plan} permite {max} profissionais ativas.",
+  "@teamLimitLead": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "teamLimitMessage": "Para ativar mais uma, o plano {next} permite {nextMax}. Fale com a Horélia para mudar de plano.",
+  "@teamLimitMessage": {
+    "placeholders": {
+      "next": {
+        "type": "String"
+      },
+      "nextMax": {
+        "type": "int"
+      }
+    }
+  },
+  "teamLimitNoNext": "Fale com a Horélia para mudar de plano.",
+  "teamLimitDismiss": "Entendi",
+  "teamOverPlanLead": "O plano do salão mudou.",
+  "teamOverPlanMessage": "Ninguém foi desativado. Para ativar outra profissional, desative uma antes ou fale com a Horélia para mudar o plano.",
+  "teamPlanTitle": "Plano {plan}",
+  "@teamPlanTitle": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "teamPlanCount": "{active} de {max}",
+  "@teamPlanCount": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "teamPlanActive": "profissionais ativas",
+  "teamHowTitle": "Como funciona",
+  "teamHowOrder": "A cliente vê a equipe nesta ordem.",
+  "teamHowDeactivate": "Desativar tira a profissional do perfil e guarda o cadastro.",
+  "teamHowBooked": "Horário já marcado com ela continua valendo até você decidir.",
+  "teamStatusActive": "Ativa",
+  "teamStatusInactive": "Desativada",
+  "teamNoAccess": "Sem acesso",
+  "teamNoAccessHint": "Ela não entra mais no Horélia Negócios. O cadastro continua na equipe.",
+  "teamServicesCount": "{count, plural, =0{Nenhum serviço} one{1 serviço} other{{count} serviços}}",
+  "@teamServicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamMeBadge": "Você",
+  "teamInactiveTitle": "Desativadas",
+  "teamInactiveHint": "não aparecem para as clientes",
+  "teamReactivate": "Reativar",
+  "teamDeactivate": "Desativar",
+  "teamEdit": "Editar",
+  "teamMoveUp": "Mover para cima",
+  "teamMoveDown": "Mover para baixo",
+  "teamActions": "Ações de {name}",
+  "@teamActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMoveUpOf": "Mover {name} para cima",
+  "@teamMoveUpOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMoveDownOf": "Mover {name} para baixo",
+  "@teamMoveDownOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMoved": "{name} agora é a {position}ª da equipe",
+  "@teamMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "teamReadOnlyHint": "Só a dona muda a equipe.",
+  "teamDataErased": "Dados apagados em {date}",
+  "@teamDataErased": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "teamReactivatedToast": "{name} voltou para a equipe.",
+  "@teamReactivatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamDeactivateTitle": "Desativar {name}?",
+  "@teamDeactivateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffDeactivatePreview": "Os horários marcados continuam valendo e ficam marcados na agenda para você decidir. As folgas e os bloqueios futuros deixam de valer e não voltam se ela for reativada.",
+  "teamDeactivatedTitle": "{name} está desativada",
+  "@teamDeactivatedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamDeactivatedToast": "{name} foi desativada. Ela não aparece mais para as clientes.",
+  "@teamDeactivatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamRefusalLimit": "O plano do salão não tem vaga para mais uma profissional ativa.",
+  "teamRefusalDisplayName": "O nome precisa ter de 2 a 40 letras.",
+  "teamRefusalAlreadyLinked": "Você já tem um cadastro de profissional neste salão.",
+  "teamRefusalStillActive": "Desative a profissional antes de apagar os dados dela.",
+  "staffInactiveRefusal": "Esta profissional está desativada",
+  "staffBack": "Equipe",
+  "staffBackSemantic": "Voltar para a equipe",
+  "staffNewTitle": "Nova profissional",
+  "staffMyProfile": "Meu perfil",
+  "staffLoading": "Carregando o cadastro",
+  "staffNotFoundTitle": "Não encontramos esta profissional",
+  "staffNotFoundMessage": "Ela pode ser de outro salão ou o endereço está incompleto.",
+  "staffBackToTeam": "Ver a equipe",
+  "staffOfflineMessage": "O cadastro aparece assim que a internet voltar.",
+  "staffOnlyOwner": "Só a dona muda a equipe",
+  "staffTabsSemantic": "Partes do cadastro",
+  "staffTabProfile": "Perfil",
+  "staffTabServices": "Serviços",
+  "staffTabSchedule": "Jornada",
+  "staffTabPortfolio": "Portfólio",
+  "staffSeeTimeOff": "Ver folgas",
+  "staffMyTimeOff": "Minhas folgas",
+  "staffErase": "Apagar dados pessoais",
+  "staffInactiveLead": "{name} está desativada.",
+  "@staffInactiveLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffInactiveMessage": "Não aparece para as clientes, e o cadastro fica guardado. Folgas e bloqueios que ela tinha não voltam ao reativar.",
+  "staffDataErasedMessage": "Sem foto, especialidades, apresentação e portfólio. Pode ser reativada, e volta assim.",
+  "staffProfileSection": "Perfil público",
+  "staffPhoto": "Foto",
+  "staffPhotoHint": "Rosto bem visível, luz natural. A foto se troca em Identidade e fotos.",
+  "staffDisplayName": "Nome de exibição",
+  "staffRoleShort": "Especialidade curta",
+  "staffRoleLong": "Especialidades",
+  "staffRoleLongHint": "Aparece no perfil dela.",
+  "staffBio": "Apresentação",
+  "staffBioHint": "Escreva como ela se apresentaria.",
+  "staffCounter": "{count}/{max}",
+  "@staffCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "staffHowClientSees": "Como a cliente vê",
+  "staffHiddenWhileInactive": "Ela não aparece para as clientes enquanto estiver desativada.",
+  "staffPortfolioTitle": "Portfólio",
+  "staffPortfolioCount": "{count, plural, =0{Nenhuma foto ainda. Cada foto fica ligada a um serviço que ela faz.} one{1 foto, ligada a um serviço que ela faz.} other{{count} fotos, cada uma ligada a um serviço que ela faz.}}",
+  "@staffPortfolioCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPortfolioOpen": "Abrir o portfólio",
+  "staffServicesSection": "Serviços que ela faz",
+  "staffServicesHint": "Preço e duração são os mesmos para qualquer profissional.",
+  "staffServicesEmpty": "O salão ainda não tem serviços.",
+  "staffServicesUnavailable": "Não deu para ler os serviços agora. Tente de novo em instantes.",
+  "staffBeforeSaveTitle": "Antes de salvar",
+  "staffBeforeSaveBody": "Desmarcar um serviço não muda nenhum horário já marcado. Ao salvar, a folha \"O que muda\" mostra a lista para você confirmar.",
+  "staffScheduleSection": "Jornada da semana",
+  "staffScheduleTimeZone": "Horários no {zoneName}",
+  "@staffScheduleTimeZone": {
+    "placeholders": {
+      "zoneName": {
+        "type": "String"
+      }
+    }
+  },
+  "staffZoneBrasilia": "horário de Brasília",
+  "staffSameAsSalon": "Igual ao horário do salão",
+  "staffDayOffOf": "{weekday}: não atende",
+  "@staffDayOffOf": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRange": "{start} às {end}",
+  "@staffRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRangeTo": "às",
+  "staffStartOf": "Início em {weekday}: {time}",
+  "@staffStartOf": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffEndOf": "Fim em {weekday}: {time}",
+  "@staffEndOf": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffAddRange": "Mais uma faixa em {weekday}",
+  "@staffAddRange": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRemoveRange": "Tirar a faixa {range} de {weekday}",
+  "@staffRemoveRange": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "staffScheduleUnavailable": "Não deu para ler a jornada agora.",
+  "staffScheduleInverted": "O fim de cada faixa precisa ser depois do início.",
+  "staffScheduleOverlap": "As faixas de um dia não podem se sobrepor.",
+  "staffScheduleOutside": "A jornada precisa caber no horário do salão.",
+  "staffScheduleNone": "Sem jornada",
+  "staffSalonHoursTitle": "Horário do salão",
+  "staffSalonHoursHint": "A jornada precisa caber nele.",
+  "staffSalonClosed": "Fechado",
+  "staffChangeSalonHours": "Mudar o horário do salão",
+  "staffSetByOwner": "Definidos pela dona",
+  "staffSetByOwnerLock": "Só a dona muda",
+  "staffMyServices": "Serviços que faço",
+  "staffMySchedule": "Minha jornada",
+  "staffServicesNoneSelected": "Nenhum serviço marcado",
+  "staffUnsaved": "Mudanças não salvas",
+  "staffDiscard": "Descartar mudanças",
+  "staffSave": "Salvar",
+  "staffSavedToast": "Cadastro salvo. A cliente vê em até 1 minuto.",
+  "staffCreatedToast": "{name} entrou na equipe.",
+  "@staffCreatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSavePreviewTitle": "Salvar as mudanças de {name}?",
+  "@staffSavePreviewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSavePreviewIntro": "Os horários já marcados continuam valendo e ficam marcados na agenda para você decidir.",
+  "staffSavedDoneTitle": "As mudanças de {name} estão salvas",
+  "@staffSavedDoneTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffEraseTitle": "Apagar os dados pessoais de {name}?",
+  "@staffEraseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffErasePhoto": "A foto",
+  "staffEraseTexts": "As especialidades e a apresentação",
+  "staffErasePortfolio": "{count, plural, =0{O portfólio} one{A foto do portfólio} other{As {count} fotos do portfólio}}",
+  "@staffErasePortfolio": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffEraseWarnLead": "Isso não dá para desfazer.",
+  "staffEraseWarnMessage": "Os arquivos saem do armazenamento em até 24 horas. O nome continua só nos horários passados e no histórico do salão.",
+  "staffEraseButton": "Apagar dados",
+  "staffEraseBack": "Voltar",
+  "staffErasedToast": "Os dados pessoais de {name} foram apagados.",
+  "@staffErasedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffLimitTitle": "Seu plano está no limite"
 }
