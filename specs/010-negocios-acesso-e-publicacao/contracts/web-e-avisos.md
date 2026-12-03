@@ -26,9 +26,9 @@ object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
 
 | Acréscimo | Motivo (vai para o ADR-0031) |
 |---|---|
-| `script-src` e `frame-src https://challenges.cloudflare.com` | o widget do Turnstile (ADR-0037); sem a chave do site o script não é carregado |
-| `img-src data:` | o QR do segundo fator, que o Supabase devolve como SVG em `data:` (ADR-0036) |
-| `worker-src 'self'` | o `push-sw.js` (ADR-0038); explícito, para não depender do recuo para `script-src` |
+| `script-src` e `frame-src https://challenges.cloudflare.com` | o widget do Turnstile (ADR-0039); sem a chave do site o script não é carregado |
+| `img-src data:` | o QR do segundo fator, que o Supabase devolve como SVG em `data:` (ADR-0038) |
+| `worker-src 'self'` | o `push-sw.js` (ADR-0040); explícito, para não depender do recuo para `script-src` |
 | Google Maps (`maps.googleapis.com`, `maps.gstatic.com`) | **só quando a chave existir** e a escolha P1 ligar o mapa no Negócios; até lá, fora |
 
 O envio de Web Push sai das Edge Functions, não do navegador: nada a somar em `connect-src`.
