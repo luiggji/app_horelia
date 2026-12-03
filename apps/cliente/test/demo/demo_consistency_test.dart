@@ -304,4 +304,110 @@ void main() {
       }
     });
   });
+
+  group('the next appointment (manicure at Studio Bela Flor)', () {
+    // Every day of a week (9 Nov 2026 is a Monday), at hours across the day
+    // in São Paulo (UTC-3): 06:00, 08:30, 10:00, 15:59, 16:00, 17:20, 17:31,
+    // 20:00 and 23:45.
+    final times = [
+      for (var day = 0; day < 7; day++)
+        for (final (hour, minute) in const [
+          (9, 0),
+          (11, 30),
+          (13, 0),
+          (18, 59),
+          (19, 0),
+          (20, 20),
+          (20, 31),
+          (23, 0),
+          (26, 45),
+        ])
+          DateTime.utc(2026, 11, 9 + day, hour, minute),
+    ];
+    final week = DemoPlaceProfiles.studioBelaFlor.weekHours;
+
+    // From Saturday after 17:30 to Sunday at 09:00 the Studio has no time
+    // within the notice: it is closed on Sunday.
+    bool noOpenTimeWithinNotice(ZonedDateTime local) =>
+        (local.weekday == DateTime.saturday &&
+            local.hour * 60 + local.minute > 17 * 60 + 30) ||
+        (local.weekday == DateTime.sunday && local.hour < 9);
+
+    test('falls while the Studio is open, ahead of now', () {
+      for (final now in times) {
+        final next = DemoAppointments(now).appointments
+            .singleWhere((item) => item.id == DemoAppointments.nextId);
+        final day = week.singleWhere(
+          (hours) => hours.weekday == next.start.weekday,
+        );
+        final reason = 'now $now, next ${next.start}';
+        expect(day.isClosed, isFalse, reason: reason);
+        expect(
+          next.start.hour * 60 + next.start.minute,
+          greaterThanOrEqualTo(day.opensAt!),
+          reason: reason,
+        );
+        expect(
+          next.end.hour * 60 + next.end.minute,
+          lessThanOrEqualTo(day.closesAt!),
+          reason: reason,
+        );
+        expect(next.start.utc.isAfter(now), isTrue, reason: reason);
+      }
+    });
+
+    test('stays outside the notice to cancel whenever the Studio allows', () {
+      for (final now in times) {
+        final local = ZonedDateTime.fromUtc(now, DemoPlaces.timeZone);
+        final next = DemoAppointments(now).appointments
+            .singleWhere((item) => item.id == DemoAppointments.nextId);
+        final reason = 'now $local, next ${next.start}';
+        if (noOpenTimeWithinNotice(local)) {
+          // The first time the Studio opens: Monday at 09:00.
+          expect(next.start.weekday, DateTime.monday, reason: reason);
+          expect(next.start.hour, 9, reason: reason);
+          expect(next.start.minute, 0, reason: reason);
+          continue;
+        }
+        expect(next.isWithinNotice(now), isFalse, reason: reason);
+        expect(
+          next.start.utc.difference(now),
+          lessThanOrEqualTo(
+            const Duration(hours: DemoAppointments.cancelNoticeHours),
+          ),
+          reason: reason,
+        );
+      }
+    });
+
+    test('keeps 16:00 on the days the Studio opens', () {
+      for (final now in times) {
+        final local = ZonedDateTime.fromUtc(now, DemoPlaces.timeZone);
+        final next = DemoAppointments.nextStart(now);
+        final at16 = local.hour < 16 ? local : local.plusDays(1);
+        if (at16.weekday == DateTime.sunday) continue;
+        expect((next.hour, next.minute), (16, 0), reason: 'now $local');
+      }
+    });
+
+    test('the notice of the confirmation says its day and time', () {
+      // Sunday at 10:00: Monday at 09:00, the first time the Studio opens.
+      final sunday = DateTime.utc(2026, 11, 15, 13);
+      final confirmed = DemoNotifications.all(
+        sunday,
+        read: const {},
+      ).singleWhere((item) => item.appointmentId == DemoAppointments.nextId);
+      expect(confirmed.body, contains('amanhã, às 09:00'));
+
+      final monday = DateTime.utc(2026, 11, 9, 13);
+      expect(
+        DemoNotifications.all(monday, read: const {})
+            .singleWhere(
+              (item) => item.appointmentId == DemoAppointments.nextId,
+            )
+            .body,
+        contains('hoje, às 16:00'),
+      );
+    });
+  });
 }

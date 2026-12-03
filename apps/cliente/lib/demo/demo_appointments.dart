@@ -21,6 +21,53 @@ class DemoAppointments {
   /// The same appointment Início shows as the next one (CLI-10).
   static const String nextId = 'appointment-manicure';
 
+  /// How long the next appointment takes (one manicure em gel).
+  static const int _nextMinutes = 75;
+
+  /// When the next appointment starts: always within [cancelNoticeHours],
+  /// so it stays outside the notice to cancel, and while Studio Bela Flor is
+  /// open. Today at 16:00 while it is still ahead, otherwise tomorrow at
+  /// 16:00; when the Studio is closed then (Sunday), the first half hour
+  /// ahead that the Studio is open for the whole of it. From Saturday after
+  /// 17:30 to Sunday at 09:00 no such time is within the notice (the Studio
+  /// closes on Sunday): then it is the first time the Studio opens, on
+  /// Monday morning, outside the notice.
+  static ZonedDateTime nextStart(DateTime nowUtc) {
+    final today16 = _at(nowUtc, 0, 16);
+    final at16 = nowUtc.isBefore(today16.utc) ? today16 : today16.plusDays(1);
+    if (_fitsOpen(studioBelaFlor, at16, _nextMinutes)) return at16;
+    final now = ZonedDateTime.fromUtc(nowUtc, _zone);
+    // The first half hour after now.
+    var at = _at(nowUtc, 0, now.hour, now.minute < 30 ? 30 : 60);
+    final notice = nowUtc.add(const Duration(hours: cancelNoticeHours));
+    ZonedDateTime? firstOpen;
+    for (var step = 0; step < 2 * 24 * 8; step++) {
+      if (_fitsOpen(studioBelaFlor, at, _nextMinutes)) {
+        if (!at.utc.isAfter(notice)) return at;
+        firstOpen ??= at;
+        break;
+      }
+      at = at.add(const Duration(minutes: 30));
+    }
+    return firstOpen ?? at16;
+  }
+
+  /// Whether [place] is open from [start] for [minutes] in its week.
+  static bool _fitsOpen(
+    AppointmentPlace place,
+    ZonedDateTime start,
+    int minutes,
+  ) {
+    final week = DemoPlaceProfiles.byId(place.id)!.weekHours;
+    final from = start.hour * 60 + start.minute;
+    final to = from + minutes;
+    return week.any(
+      (day) =>
+          day.weekday == start.weekday &&
+          day.ranges.any((range) => from >= range.start && to <= range.end),
+    );
+  }
+
   /// The appointment of the V2 screens (CLI-40, CLI-41): two services, in
   /// two days.
   static const String blowDryId = 'appointment-escova';
@@ -270,14 +317,11 @@ class DemoAppointments {
   ];
 
   static List<Appointment> _plain(DateTime nowUtc) {
-    // As Início: today at 16:00 while it is still ahead; otherwise tomorrow.
-    final today16 = _at(nowUtc, 0, 16);
-    final next = nowUtc.isBefore(today16.utc) ? today16 : today16.plusDays(1);
     return [
       _appointment(
         id: nextId,
         place: studioBelaFlor,
-        start: next,
+        start: nextStart(nowUtc),
         status: AppointmentStatus.confirmed,
         services: const [
           ('Manicure em gel', 'Bianca', 75, Money.fromReais(85)),
