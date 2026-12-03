@@ -1515,6 +1515,12 @@ abstract class AppLocalizations {
   /// **'Esse bloqueio não existe mais.'**
   String get blockGone;
 
+  /// No description provided for @blockDayTomorrow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Amanhã, {day}'**
+  String blockDayTomorrow(String day);
+
   /// No description provided for @forbiddenAction.
   ///
   /// In pt, this message translates to:

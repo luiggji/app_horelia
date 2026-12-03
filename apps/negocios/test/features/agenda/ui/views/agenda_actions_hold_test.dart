@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/failure_messages.dart';
+import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/features/agenda/data/mappers/salon_appointment_mapper.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
@@ -35,6 +36,7 @@ void main() {
   });
 
   Future<void> withRepository({
+    DateTime? now,
     Map<String, Object?> actions = const {
       'can_cancel': true,
       'can_complete': false,
@@ -42,7 +44,7 @@ void main() {
       'can_correct': false,
     },
   }) async {
-    await setUpApp();
+    await setUpApp(now: now);
     repository = _MockRepository();
     when(
       () => repository.agenda(
@@ -510,6 +512,68 @@ void main() {
             note: any(named: 'note'),
           ),
         );
+      });
+
+      // At 23:50 of Friday in the salon (Saturday in UTC) no quarter is left
+      // today: the form opens on Saturday at 09:00 and says "Amanhã" (T149).
+      testWidgets('after 23:45 of the salon the block form opens tomorrow, '
+          'and says so (T149)', (tester) async {
+        await withRepository(now: DateTime.utc(2026, 11, 28, 2, 50));
+        when(
+          () => repository.blockTime(
+            establishmentId: any(named: 'establishmentId'),
+            staffMemberId: any(named: 'staffMemberId'),
+            startsAt: any(named: 'startsAt'),
+            endsAt: any(named: 'endsAt'),
+            note: any(named: 'note'),
+          ),
+        ).thenAnswer((_) async => const Success(BlockCreated('b1')));
+        useScreen(tester, screen);
+        await openAgenda(tester, staffMemberId: ana);
+        await tester.tap(button(l10n.blockTimeButton).first);
+        await tester.settle();
+
+        final saturday = formatLongDay(l10n, const SalonDate(2026, 11, 28));
+        expect(
+          find.text(l10n.blockDayTomorrow(saturday.toLowerCase())),
+          findsOneWidget,
+        );
+        expect(find.text('09:00'), findsWidgets);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(HSidePanel),
+            matching: find.bySemanticsLabel(l10n.previousDay),
+          ),
+        );
+        await tester.settle();
+        expect(
+          find.descendant(
+            of: find.byType(HSidePanel),
+            matching: find.text(
+              formatLongDay(l10n, const SalonDate(2026, 11, 27)),
+            ),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.descendant(
+            of: find.byType(HSidePanel),
+            matching: find.bySemanticsLabel(l10n.nextDay),
+          ),
+        );
+        await tester.settle();
+
+        await tester.tap(button(l10n.blockSubmit));
+        await tester.settle();
+        verify(
+          () => repository.blockTime(
+            establishmentId: salonId,
+            staffMemberId: ana,
+            startsAt: DateTime.utc(2026, 11, 28, 12),
+            endsAt: DateTime.utc(2026, 11, 28, 13),
+          ),
+        ).called(1);
       });
 
       testWidgets('releasing a block that is no longer there closes the '

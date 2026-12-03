@@ -361,7 +361,6 @@ void main() {
           view: AgendaView.day,
         ),
       ).called(1);
-      expect(vm.blockFormFor(today, null).date, today);
       final saturday = vm.blockFormFor(today.plusDays(1), null);
       expect(saturday.startMinute, 9 * 60);
       expect(saturday.endMinute, 10 * 60);
@@ -373,6 +372,7 @@ void main() {
       ('22:50', DateTime.utc(2026, 11, 28, 1, 50), 23 * 60, 24 * 60),
       ('23:10', DateTime.utc(2026, 11, 28, 2, 10), 23 * 60 + 15, 24 * 60),
       ('23:40', DateTime.utc(2026, 11, 28, 2, 40), 23 * 60 + 45, 24 * 60),
+      ('23:45', DateTime.utc(2026, 11, 28, 2, 45), 23 * 60 + 45, 24 * 60),
     ]) {
       test('at $time the block form starts on a time still to come and ends '
           'at midnight at most', () {
@@ -381,6 +381,24 @@ void main() {
         final form = vm.blockFormFor(today, bia);
         expect(form.startMinute, start);
         expect(form.endMinute, end);
+      });
+    }
+
+    // From 23:46 no quarter is left today: the form opens tomorrow at the
+    // hour of another day, in the salon zone (T149).
+    for (final (time, utc) in [
+      ('23:46', DateTime.utc(2026, 11, 28, 2, 46)),
+      ('23:59', DateTime.utc(2026, 11, 28, 2, 59)),
+    ]) {
+      test('at $time of Friday the block form opens on Saturday at 09:00', () {
+        final vm = at(utc);
+        addTearDown(vm.close);
+        expect(vm.today, today);
+        final form = vm.blockFormFor(today, bia);
+        expect(form.date, today.plusDays(1));
+        expect(form.startMinute, 9 * 60);
+        expect(form.endMinute, 10 * 60);
+        expect(form.staffMemberId, bia);
       });
     }
 
