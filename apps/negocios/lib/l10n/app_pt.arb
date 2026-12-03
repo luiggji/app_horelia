@@ -1976,6 +1976,17 @@
       }
     }
   },
+  "photosChipLabel": "{name} · {count}",
+  "@photosChipLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "photosAdd": "Adicionar foto",
   "photosSpots": "{count, plural, =0{Sem vagas} =1{1 vaga} other{{count} vagas}}",
   "@photosSpots": {

@@ -2773,6 +2773,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String photosChipLabel(String name, String count) {
+    return '$name · $count';
+  }
+
+  @override
   String get photosAdd => 'Adicionar foto';
 
   @override
