@@ -9,6 +9,9 @@ import { render as establishmentAppointmentCancelled } from "./establishment_app
 import { render as establishmentAppointmentRescheduled } from "./establishment_appointment_rescheduled.ts";
 import { render as establishmentUnclosedSummary } from "./establishment_unclosed_summary.ts";
 import { render as reviewInvitation } from "./review_invitation.ts";
+import { render as appointmentBookedByEstablishment } from "./appointment_booked_by_establishment.ts";
+import { render as appointmentRescheduledByEstablishment } from "./appointment_rescheduled_by_establishment.ts";
+import { render as clientMergeRequest } from "./client_merge_request.ts";
 
 export type { RenderedEmail, TemplateInput };
 
@@ -22,4 +25,7 @@ export const templates: Record<string, (input: TemplateInput) => RenderedEmail> 
   establishment_appointment_rescheduled: establishmentAppointmentRescheduled,
   establishment_unclosed_summary: establishmentUnclosedSummary,
   review_invitation: reviewInvitation,
+  appointment_booked_by_establishment: appointmentBookedByEstablishment,
+  appointment_rescheduled_by_establishment: appointmentRescheduledByEstablishment,
+  client_merge_request: clientMergeRequest,
 };
