@@ -45,23 +45,68 @@ final Finder distanceOnCard = find.textContaining(
 /// The location screen of a new account (CLI-06): "Ativar localização" and
 /// the answer to the phone, then the offer of notifications skipped, when
 /// it shows, up to Início (as `skipPermissions`).
+///
+/// The first run of E26 and E27 on the emulator (02/12/2026) saw no dialog:
+/// Patrol looked for 10 s and found none, and the screen stayed. So this
+/// waits for the keyboard of the sign-up to close before the tap (the button
+/// moves while it closes), taps once more when the first tap started nothing,
+/// looks for the dialog with Patrol and, when Patrol does not see it, with
+/// adb through the bridge (`/android/permission`), and fails with what the
+/// phone shows outside the app (`/android/screen`).
 Future<void> answerLocation(
   PatrolIntegrationTester $, {
   required bool allow,
 }) async {
   await $(l10n.locationTitle).waitUntilVisible();
-  await $(l10n.locationAllow).tap();
-  if (await $.platform.mobile.isPermissionDialogVisible(
-    timeout: const Duration(seconds: 10),
-  )) {
-    if (allow) {
-      await $.platform.mobile.grantPermissionWhenInUse();
-    } else {
-      await $.platform.mobile.denyPermission();
+  await _keyboardClosed($);
+  final title = find.text(l10n.locationTitle);
+  final button = find.widgetWithText(HButton, l10n.locationAllow);
+  bool asking() =>
+      isShown(button) && $.tester.widget<HButton>(button.first).loading;
+
+  await $(button).tap();
+  final started = DateTime.now();
+  var tappedAgain = false;
+  String? answeredBy;
+  while (isShown(title)) {
+    if (await $.platform.mobile.isPermissionDialogVisible(
+      timeout: const Duration(seconds: 2),
+    )) {
+      if (allow) {
+        await $.platform.mobile.grantPermissionWhenInUse();
+      } else {
+        await $.platform.mobile.denyPermission();
+      }
+      answeredBy = 'Patrol';
+      break;
     }
-  } else if (allow) {
-    throw TestFailure('The phone did not ask for the location');
+    final tapped = await Bridge.answerPermission(allow: allow);
+    if (tapped != null) {
+      answeredBy = 'adb ($tapped)';
+      break;
+    }
+    final waited = DateTime.now().difference(started);
+    if (!tappedAgain && !asking() && waited > const Duration(seconds: 5)) {
+      debugPrint('e2e: "${l10n.locationAllow}" started nothing; tapping again');
+      tappedAgain = true;
+      await $(button).tap();
+    } else if (waited > const Duration(seconds: 40)) {
+      throw TestFailure(
+        'The phone did not ask for the location (the button '
+        '${asking() ? 'waits for the phone' : 'is idle'}); '
+        '${await Bridge.androidScreen()}',
+      );
+    }
+    await $.pump(const Duration(milliseconds: 300));
   }
+  if (answeredBy == null) {
+    throw TestFailure(
+      'The location screen moved on without a dialog of the phone; '
+      '${await Bridge.androidScreen()}',
+    );
+  }
+  debugPrint('e2e: location ${allow ? 'allowed' : 'denied'} by $answeredBy');
+
   final offer = find.text(l10n.notificationsTitle);
   final home = find.byType(HBottomNavBar);
   final deadline = DateTime.now().add(const Duration(seconds: 30));
@@ -69,12 +114,28 @@ Future<void> answerLocation(
     if (DateTime.now().isAfter(deadline)) {
       throw TestFailure(
         'Neither the offer of notifications nor Início; on screen: '
-        '${screenTexts()}',
+        '${screenTexts()}; ${await Bridge.androidScreen()}',
       );
     }
     await $.pump(const Duration(milliseconds: 200));
   }
   if (isShown(offer)) await $(l10n.notNow).tap();
+}
+
+/// Waits up to 5 s for the keyboard to be closed for half a second.
+Future<void> _keyboardClosed(PatrolIntegrationTester $) async {
+  final view = WidgetsBinding.instance.platformDispatcher.views.first;
+  final deadline = DateTime.now().add(const Duration(seconds: 5));
+  var closedSince = DateTime.now();
+  while (DateTime.now().isBefore(deadline)) {
+    await $.pump(const Duration(milliseconds: 100));
+    if (view.viewInsets.bottom > 0) {
+      closedSince = DateTime.now();
+    } else if (DateTime.now().difference(closedSince) >
+        const Duration(milliseconds: 500)) {
+      return;
+    }
+  }
 }
 
 /// Descobrir, with the first search done.

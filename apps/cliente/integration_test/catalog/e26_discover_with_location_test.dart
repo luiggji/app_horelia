@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 
 import '../support/app.dart';
+import '../support/bridge.dart';
 import '../support/discover.dart';
 import '../support/entry.dart';
 
@@ -17,6 +18,9 @@ void main() {
     await ensureExampleSheet();
     await $.platform.mobile.setMockLocation(nearLatitude, nearLongitude);
     addTearDown($.platform.mobile.stopMockLocation);
+    // The app asks the approximate location (the fused provider), which the
+    // mock of Patrol (GPS) may not reach: the emulator itself there too.
+    await Bridge.geoFix(nearLatitude, nearLongitude);
 
     await startApp($);
     await expectEntryScreen($);
