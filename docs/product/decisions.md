@@ -608,6 +608,19 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
   ordem; com serviço desmarcado e jornada mudada juntos, a folha "O que muda" mostra a dos
   serviços.
 
+### Decisões técnicas do orquestrador na terceira leva de 03/12/2026 (008 no app da cliente)
+
+- **CLI-47 "Juntar histórico":** abre como folha por cima da lista quando vem dos avisos e
+  como tela própria, com saída para o Início, quando vem por link, push ou e-mail.
+- **Pedido que não vale mais** (cancelado pelo salão ou celular da conta mudado): "Este
+  pedido não vale mais. Nada mudou no seu histórico. Se quiser juntar, fale com o salão."
+- **`get_merge_request`:** o banco da 008 passa a mandar a data da resposta, o logo e o
+  endereço do salão, para a tela ficar igual à prancha.
+- **Folga cancelada depois de começada (009):** o banco encerra só o restante, como a
+  FR-030 diz; apagar a folga inteira era engano do banco, não regra nova.
+- **Juntar frentes paralelas:** telas feitas ao mesmo tempo que mexem no mesmo arquivo de
+  textos, no roteador e no DI entram na `main` por uma frente que as põe em fila reta.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
