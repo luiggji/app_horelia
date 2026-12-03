@@ -174,6 +174,30 @@ class TimeOffDraft {
     reason: reason ?? this.reason,
   );
 
+  /// The first day as typed; null while it cannot be read.
+  TimeOffDraft withStart(SalonDate? day) => TimeOffDraft(
+    staffMemberId: staffMemberId,
+    kind: kind,
+    allDay: allDay,
+    startsOn: day,
+    endsOn: endsOn,
+    startTime: startTime,
+    endTime: endTime,
+    reason: reason,
+  );
+
+  /// The last day as typed; null while it cannot be read.
+  TimeOffDraft withEnd(SalonDate? day) => TimeOffDraft(
+    staffMemberId: staffMemberId,
+    kind: kind,
+    allDay: allDay,
+    startsOn: startsOn,
+    endsOn: day,
+    startTime: startTime,
+    endTime: endTime,
+    reason: reason,
+  );
+
   /// The instants of this absence in [zone], or null while a day or an hour
   /// is missing.
   ({DateTime start, DateTime end})? instants(EstablishmentTimeZone zone) {
