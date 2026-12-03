@@ -21,20 +21,24 @@ void main() {
         file: fakePhoto('${salon.slug.length}$i'),
   };
 
-  Future<List<SalonResult>> run(FakeGateway gateway, List<SalonSheet> salons) =>
-      Importer(gateway).run(
-        salons,
-        photos: photos,
-        fileName: 'demonstracao.xlsx',
-        documentHash: 'b' * 64,
-        submit: true,
-      );
+  Future<List<SalonResult>> run(
+    FakeGateway gateway,
+    List<SalonSheet> salons, {
+    bool replaceSalonEdits = false,
+  }) => Importer(gateway).run(
+    salons,
+    photos: photos,
+    fileName: 'demonstracao.xlsx',
+    documentHash: 'b' * 64,
+    submit: true,
+    replaceSalonEdits: replaceSalonEdits,
+  );
 
   test(
     'uploads the photos first, then imports, then deletes what was replaced',
     () async {
       final gateway = FakeGateway()
-        ..functions['admin_import_catalog'] = (params) => {
+        ..functions['admin_import_salon_catalog'] = (params) => {
           'establishment_id':
               (params['p_document']! as Map)['establishment'] is Map
               ? ((params['p_document']! as Map)['establishment'] as Map)['id']
@@ -52,9 +56,10 @@ void main() {
       expect(result.deletedFiles, 2);
       expect(gateway.calls.map((c) => c.$1), [
         'admin_get_import_state',
-        'admin_import_catalog',
+        'admin_import_salon_catalog',
       ]);
       expect(gateway.calls.last.$2['p_submit'], isTrue);
+      expect(gateway.calls.last.$2['p_replace_salon_edits'], isFalse);
       expect(gateway.uploads, hasLength(2));
       expect(gateway.files[mediaBucket]!.containsKey('old/a.jpg'), isFalse);
       // The document goes as JSON.
@@ -64,7 +69,7 @@ void main() {
 
   test('a refusal of the database deletes what was just uploaded', () async {
     final gateway = FakeGateway()
-      ..functions['admin_import_catalog'] = (_) => RemoteError(
+      ..functions['admin_import_salon_catalog'] = (_) => RemoteError(
         'import_invalid',
         detail: jsonEncode([
           {
@@ -126,5 +131,97 @@ void main() {
     final second = (await run(gateway, [iris])).single;
     expect(second.uploadedPhotos, 0);
     expect(gateway.uploads, isEmpty);
+  });
+
+  group('salon edits in Horélia Negócios (spec 009, FR-045)', () {
+    const editedAt = '2026-12-12T14:30:00.000+00:00';
+
+    FakeGateway edited() => FakeGateway()
+      ..functions['admin_get_import_state'] = (_) => {
+        'establishment_id': 'e1',
+        'salon_edited_at': editedAt,
+      };
+
+    test('without the confirmation, stops before any photo goes up', () async {
+      final gateway = edited();
+      final result = (await run(gateway, [bela])).single;
+      expect(result.ok, isFalse);
+      expect(result.stoppedBySalonEdits, isTrue);
+      expect(result.salonEditedAt, DateTime.utc(2026, 12, 12, 14, 30));
+      expect(result.errors.single.code, salonEditedSinceImport);
+      expect(gateway.uploads, isEmpty);
+      expect(gateway.calls.map((c) => c.$1), ['admin_get_import_state']);
+    });
+
+    test(
+      'with the confirmation, imports and reports the replacement',
+      () async {
+        final gateway = edited()
+          ..functions['admin_import_salon_catalog'] = (_) => {
+            'establishment_id': 'e1',
+            'created': false,
+            'summary': {
+              'services_updated': 2,
+              'time_off_released': 3,
+              'blocks_released': 1,
+              'replaced_salon_edits': true,
+              'salon_edited_at': editedAt,
+            },
+            'replaced_paths': <String>[],
+          };
+        final result = (await run(gateway, [
+          iris,
+        ], replaceSalonEdits: true)).single;
+        expect(result.ok, isTrue);
+        expect(result.replacedSalonEdits, isTrue);
+        expect(result.salonEditedAt, DateTime.utc(2026, 12, 12, 14, 30));
+        expect(result.summary['time_off_released'], 3);
+        expect(result.summary['blocks_released'], 1);
+        expect(gateway.calls.last.$1, 'admin_import_salon_catalog');
+        expect(gateway.calls.last.$2['p_replace_salon_edits'], isTrue);
+        expect(gateway.uploads, isNotEmpty);
+      },
+    );
+
+    test(
+      'the refusal of the database deletes the photos and keeps the date',
+      () async {
+        // The salon edited between the reading of the state and the import.
+        final gateway = FakeGateway()
+          ..functions['admin_import_salon_catalog'] = (_) => RemoteError(
+            salonEditedSinceImport,
+            detail: jsonEncode({'salon_edited_at': editedAt}),
+            sqlState: 'P0001',
+          );
+        final result = (await run(gateway, [iris])).single;
+        expect(result.stoppedBySalonEdits, isTrue);
+        expect(result.salonEditedAt, DateTime.utc(2026, 12, 12, 14, 30));
+        expect(gateway.uploads, isNotEmpty);
+        expect(gateway.files[mediaBucket], isEmpty);
+      },
+    );
+
+    test('a refusal without the detail has no date', () {
+      const error = RemoteError(salonEditedSinceImport, sqlState: 'P0001');
+      expect(error.salonEditedAt, isNull);
+      expect(
+        const RemoteError('import_invalid', detail: '[]').salonEditedAt,
+        isNull,
+      );
+    });
+
+    test('the day is the one of Brasília', () {
+      expect(salonEditDay(DateTime.utc(2026, 12, 12, 14)), '12/12/2026');
+      // 01:00 UTC is still the evening before in Paraná.
+      expect(salonEditDay(DateTime.utc(2026, 12, 13, 1)), '12/12/2026');
+      expect(
+        salonEditsNotice(DateTime.utc(2026, 12, 12, 14)),
+        'O salão edita pelo Negócios desde 12/12/2026.',
+      );
+      expect(
+        salonEditsNotice(null),
+        'O salão edita pelo Negócios desde a última importação.',
+      );
+    });
   });
 }

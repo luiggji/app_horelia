@@ -56,7 +56,7 @@ void main() {
   });
 
   test('import: checks, uploads and imports each salon', () async {
-    gateway.functions['admin_import_catalog'] = (params) => {
+    gateway.functions['admin_import_salon_catalog'] = (params) => {
       'created': true,
       'summary': {'services_created': 1},
       'replaced_paths': <String>[],
@@ -73,7 +73,7 @@ void main() {
     ]);
     expect(code, 0);
     expect(
-      gateway.calls.where((c) => c.$1 == 'admin_import_catalog'),
+      gateway.calls.where((c) => c.$1 == 'admin_import_salon_catalog'),
       hasLength(3),
     );
     expect(terminal.lines.last, startsWith('exemplo-iris: criado'));
@@ -220,5 +220,152 @@ void main() {
 
   test('a command without --env is a usage error', () async {
     expect(await runner.run(['list', '--slug', 'x']), 64);
+  });
+
+  group('salon edits in Horélia Negócios (spec 009, US-099)', () {
+    final sheet = ['--sheet', 'test/fixtures/demonstracao.xlsx'];
+
+    void editedSalon(String slug) =>
+        gateway.functions['admin_get_import_state'] = (params) =>
+            params['p_slug'] == slug
+            ? {
+                'establishment_id': 'e-$slug',
+                'salon_edited_at': '2026-12-12T14:30:00Z',
+              }
+            : null;
+
+    test('import without the option stops that salon, the others go', () async {
+      editedSalon('exemplo-iris');
+      gateway.functions['admin_import_salon_catalog'] = (_) => {
+        'created': true,
+        'summary': {'services_created': 1},
+        'replaced_paths': <String>[],
+      };
+      final code = await runner.run([
+        'import',
+        '--env',
+        'local',
+        ...sheet,
+        '--photos',
+        photos,
+      ]);
+      expect(code, 1);
+      const stopped =
+          'exemplo-iris: nada foi gravado. O salão edita pelo Negócios desde '
+          '12/12/2026. Para substituir, rode de novo com '
+          '--replace-salon-edits.';
+      expect(terminal.warnings, [stopped]);
+      final imports = gateway.calls.where(
+        (c) => c.$1 == 'admin_import_salon_catalog',
+      );
+      expect(imports, hasLength(2));
+      expect(
+        imports.every((c) => c.$2['p_replace_salon_edits'] == false),
+        isTrue,
+      );
+      expect(
+        gateway.uploads.where((u) => u.contains('e-exemplo-iris')),
+        isEmpty,
+      );
+    });
+
+    test('import with --replace-salon-edits shows the new summary', () async {
+      editedSalon('exemplo-iris');
+      gateway.functions['admin_import_salon_catalog'] = (params) =>
+          (params['p_document']! as Map)['establishment'] is Map &&
+              ((params['p_document']! as Map)['establishment'] as Map)['id'] ==
+                  'e-exemplo-iris'
+          ? {
+              'created': false,
+              'summary': {
+                'services_updated': 1,
+                'time_off_released': 2,
+                'blocks_released': 0,
+                'replaced_salon_edits': true,
+                'salon_edited_at': '2026-12-12T14:30:00Z',
+              },
+              'replaced_paths': <String>[],
+            }
+          : {
+              'created': true,
+              'summary': {'services_created': 1},
+              'replaced_paths': <String>[],
+            };
+      final code = await runner.run([
+        'import',
+        '--env',
+        'local',
+        ...sheet,
+        '--photos',
+        photos,
+        '--replace-salon-edits',
+      ]);
+      const replaced =
+          '  substituiu o que o salão mudou pelo Negócios desde 12/12/2026 '
+          '(fica no histórico).';
+      expect(code, 0);
+      expect(terminal.warnings, isEmpty);
+      expect(
+        gateway.calls
+            .where((c) => c.$1 == 'admin_import_salon_catalog')
+            .every((c) => c.$2['p_replace_salon_edits'] == true),
+        isTrue,
+      );
+      expect(terminal.lines.sublist(terminal.lines.length - 2), [
+        startsWith(
+          'exemplo-iris: atualizado: services_updated 1, '
+          'time_off_released 2;',
+        ),
+        replaced,
+      ]);
+    });
+
+    test('check with --env warns about the salon that edits', () async {
+      editedSalon('exemplo-dalia');
+      final code = await runner.run([
+        'check',
+        ...sheet,
+        '--photos',
+        photos,
+        '--env',
+        'local',
+      ]);
+      expect(code, 0);
+      const notice =
+          'exemplo-dalia: O salão edita pelo Negócios desde 12/12/2026. A '
+          'importação só grava com --replace-salon-edits.';
+      expect(terminal.warnings, [notice]);
+      expect(gateway.calls.map((c) => c.$1).toSet(), {
+        'admin_get_import_state',
+      });
+      expect(gateway.closed, isTrue);
+    });
+
+    test('check with --env shows the refusal of the state', () async {
+      gateway.functions['admin_get_import_state'] = (params) =>
+          params['p_slug'] == 'exemplo-iris'
+          ? const RemoteError('establishment_not_imported', sqlState: 'P0001')
+          : null;
+      final code = await runner.run([
+        'check',
+        ...sheet,
+        '--photos',
+        photos,
+        '--env',
+        'local',
+      ]);
+      expect(code, 1);
+      expect(terminal.warnings, [
+        'exemplo-iris: a importação vai recusar (establishment_not_imported).',
+      ]);
+    });
+
+    test('check without --env never signs in', () async {
+      editedSalon('exemplo-dalia');
+      final code = await runner.run(['check', ...sheet, '--photos', photos]);
+      expect(code, 0);
+      expect(gateway.calls, isEmpty);
+      expect(terminal.warnings, isEmpty);
+    });
   });
 }
