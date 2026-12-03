@@ -16,6 +16,7 @@ import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
+import 'package:horelia_negocios/features/schedule/ui/views/business_hours_page.dart';
 import 'package:horelia_negocios/features/services/ui/views/service_form_page.dart';
 import 'package:horelia_negocios/features/services/ui/views/services_page.dart';
 import 'package:horelia_negocios/features/team/ui/views/staff_member_page.dart';
@@ -403,10 +404,7 @@ class HoursRoute extends GoRouteData with $HoursRoute {
     state,
     establishmentId: establishmentId,
     screen: 'hours',
-    child: SalonPartComingView(
-      establishmentId: establishmentId,
-      part: SalonPart.hours,
-    ),
+    child: BusinessHoursPage(establishmentId: establishmentId),
   );
 }
 
