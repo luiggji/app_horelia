@@ -73,8 +73,14 @@ class DemoAppointments {
   static const String blowDryId = 'appointment-escova';
 
   /// At another place, Ateliê Íris, in six days at 14:30 (it opens after
-  /// lunch), or on the first day after it that the Ateliê opens.
+  /// lunch), or on the first day after it that the Ateliê opens. The Ateliê
+  /// booked it for her (spec 008): it carries "Marcado pelo salão" and the
+  /// notices "Horário marcado pelo salão" and "Seu horário mudou".
   static const String browsId = 'appointment-sobrancelhas';
+
+  /// When the brows at Ateliê Íris are ([browsId]).
+  static ZonedDateTime browsStart(DateTime nowUtc) =>
+      _atOpenDayAfter(nowUtc, atelieIris, 6, 14, 30);
 
   /// Done, not rated yet.
   static const String pastManicureId = 'appointment-manicure-anterior';
@@ -242,6 +248,7 @@ class DemoAppointments {
     required AppointmentStatus status,
     required List<(String, String, int, Money)> services,
     bool attendanceRequested = false,
+    bool bookedByEstablishment = false,
     int? rating,
   }) {
     var cursor = start;
@@ -271,6 +278,7 @@ class DemoAppointments {
       total: Money.sum([for (final line in lines) line.price]),
       attendanceRequested: attendanceRequested,
       rating: rating,
+      bookedByEstablishment: bookedByEstablishment,
     );
   }
 
@@ -341,8 +349,9 @@ class DemoAppointments {
       _appointment(
         id: browsId,
         place: atelieIris,
-        start: _atOpenDayAfter(nowUtc, atelieIris, 6, 14, 30),
+        start: browsStart(nowUtc),
         status: AppointmentStatus.confirmed,
+        bookedByEstablishment: true,
         services: const [
           ('Design de sobrancelhas', 'Íris Nogueira', 40, Money.fromReais(80)),
         ],

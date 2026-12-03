@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/appointments/data/mappers/appointment_mapper.dart';
 import 'package:horelia_cliente/features/appointments/data/models/appointment_dto.dart';
@@ -73,6 +76,40 @@ void main() {
 
     final reviewable = read({...appointmentJson(), 'can_review': true});
     expect(reviewable.canReview, isTrue);
+  });
+
+  test('reads whether the salon booked it (spec 008)', () {
+    expect(
+      read(appointmentJson(bookedByEstablishment: true)).bookedByEstablishment,
+      isTrue,
+    );
+    expect(
+      read(appointmentJson(bookedByEstablishment: false)).bookedByEstablishment,
+      isFalse,
+    );
+    // An answer from before spec 008 has no key: booked by her.
+    expect(read(appointmentJson()).bookedByEstablishment, isFalse);
+  });
+
+  test('reads the sample answer of spec 008 with the salon booking', () {
+    final file = File(
+      '../../supabase/tests/fixtures/rpc/'
+      'list_my_appointments.booked_by_establishment.json',
+    );
+    final upcoming = AppointmentMapper.toUpcoming(
+      MyAppointmentsDto.read(jsonDecode(file.readAsStringSync())),
+      mediaUrl: media,
+    );
+    expect(
+      {
+        for (final appointment in upcoming.appointments)
+          appointment.id: appointment.bookedByEstablishment,
+      },
+      {
+        'e6fa4aaa-1f8f-4331-8403-3a79ff23b3a1': true,
+        '9d729363-b729-4559-9a3f-81338b298b55': false,
+      },
+    );
   });
 
   test('reads every situation of the client', () {
