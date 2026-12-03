@@ -1,5 +1,5 @@
-// End-to-end bridge for the local Supabase stack (specs 003 and 005, the
-// Patrol and `flutter drive` tests; workflow e2e.yml).
+// End-to-end bridge for the local Supabase stack (specs 003, 005 and 007,
+// the Patrol and `flutter drive` tests; workflow e2e.yml).
 //
 // The tests run inside the app (on the Android emulator or in Chrome), so
 // they cannot open a database connection nor read Mailpit across origins.
@@ -14,6 +14,19 @@
 //        {"code": "<the six digits of the newest>"}
 //   POST /signal/<name>  (body: JSON)    -> stores a signal of the paired tests
 //   GET  /signal/<name>[?timeout=<s>]    -> waits for it: {"payload": ...}
+//   POST /visit          (body: JSON)    -> a past visit of an account, closed
+//        by the salon (spec 007, the reviews): {"id": "<appointment id>"}
+//
+// The body of /visit: {"email": "<account>", "days_ago": 2, "status":
+// "completed" | "no_show" | "confirmed", "salon", "staff", "service"} (the
+// last three are ids; Studio Bela Flor, Marina and "Corte feminino" of the
+// seed when missing). The visit is written on the day `days_ago` days before
+// today in the time zone of the salon (40 is out of the 30 days to review),
+// at the first whole hour from 8h to 19h where the professional has nothing
+// on her agenda, already closed by the salon: "concluído" (completed),
+// "faltou" (no_show, which frees the agenda) or still open (confirmed, "a
+// confirmar pelo salão"). A closed one is written already closed, as the seed
+// writes its past visits, so no notice of a booking is born for the past.
 //
 // It listens on 127.0.0.1 only (the emulator reaches it as 10.0.2.2) and
 // refuses any database but the local one. Run from the repository root,
@@ -110,6 +123,11 @@ class _Bridge {
           _signals[name] = body.isEmpty ? null : jsonDecode(body);
           stdout.writeln('bridge: signal $name');
           _json(response, {'ok': true});
+        case ('POST', ['visit']):
+          final body = jsonDecode(await utf8.decodeStream(request));
+          _json(response, {
+            'id': await _runSql(_visitSql(body as Map<String, Object?>)),
+          });
         case ('GET', ['signal', final name]):
           final deadline = DateTime.now().add(timeout);
           while (!_signals.containsKey(name)) {
@@ -204,4 +222,102 @@ class _Bridge {
     }
     return jsonDecode(body);
   }
+}
+
+// The seed (supabase/seed.sql): Studio Bela Flor, Marina, "Corte feminino".
+const String _seedSalon = '5eed0000-0000-4000-8000-0000000000e1';
+const String _seedStaff = '5eed0004-0000-4000-8000-00000000f101';
+const String _seedService = '5eed0004-0000-4000-8000-000000000101';
+
+final RegExp _uuid = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+);
+final RegExp _email = RegExp(r'^[a-z0-9._+-]+@[a-z0-9.-]+$');
+const Set<String> _visitStatuses = {'completed', 'no_show', 'confirmed'};
+
+String _checked(Object? value, RegExp pattern, String name) {
+  final text = '$value';
+  if (!pattern.hasMatch(text)) throw FormatException('invalid $name');
+  return text;
+}
+
+/// The SQL of POST /visit: one transaction that writes the visit, its
+/// service and its agenda blocks as a booking would, already closed, and
+/// prints its id. Every value is checked before it goes into the text.
+String _visitSql(Map<String, Object?> body) {
+  final email = _checked(body['email'], _email, 'email');
+  final salon = _checked(body['salon'] ?? _seedSalon, _uuid, 'salon');
+  final staff = _checked(body['staff'] ?? _seedStaff, _uuid, 'staff');
+  final service = _checked(body['service'] ?? _seedService, _uuid, 'service');
+  final daysAgo = body['days_ago'];
+  if (daysAgo is! int || daysAgo < 1 || daysAgo > 365) {
+    throw const FormatException('invalid days_ago');
+  }
+  final status = '${body['status'] ?? 'completed'}';
+  if (!_visitStatuses.contains(status)) {
+    throw const FormatException('invalid status');
+  }
+  return '''
+do \$\$
+declare
+  v_profile uuid := (select u.id from auth.users u where u.email = '$email');
+  v_salon public.establishments;
+  v_service public.services;
+  v_day date;
+  v_starts timestamptz;
+  v_ends timestamptz;
+  v_client uuid;
+  v_id uuid := gen_random_uuid();
+begin
+  if v_profile is null then
+    raise exception 'no account with the e-mail';
+  end if;
+  select * into v_salon from public.establishments e where e.id = '$salon';
+  select * into v_service from public.services s where s.id = '$service';
+  v_day := private.local_date(now(), v_salon.timezone) - $daysAgo;
+  for h in 8..19 loop
+    v_starts := private.local_instant(v_day, make_time(h, 0, 0), v_salon.timezone);
+    v_ends := v_starts + make_interval(mins => v_service.duration_minutes);
+    exit when not exists (
+      select 1 from public.agenda_blocks b
+      where b.staff_member_id = '$staff' and b.active
+        and b.period && tstzrange(
+          v_starts,
+          v_ends + make_interval(mins => v_service.buffer_after_minutes),
+          '[)'
+        )
+    );
+    v_starts := null;
+  end loop;
+  if v_starts is null then
+    raise exception 'no free hour on the day';
+  end if;
+
+  insert into public.clients (establishment_id, profile_id) values (v_salon.id, v_profile)
+  on conflict (establishment_id, profile_id) do nothing;
+  select c.id into v_client from public.clients c
+  where c.establishment_id = v_salon.id and c.profile_id = v_profile;
+  insert into public.appointments (id, establishment_id, client_id, client_profile_id, status,
+    starts_at, ends_at, total_cents, cancel_notice_hours, late_tolerance_minutes, request_id,
+    closed_at, closed_automatically)
+  values (v_id, v_salon.id, v_client, v_profile, '$status'::public.appointment_status,
+    v_starts, v_ends, coalesce(v_service.price_cents, 0), 24, 15, gen_random_uuid(),
+    case when '$status' = 'confirmed' then null else v_ends end, false);
+  insert into public.appointment_items (establishment_id, appointment_id, position, service_id,
+    service_name, price_mode, price_cents, duration_minutes, buffer_after_minutes,
+    staff_member_id, starts_at, ends_at)
+  values (v_salon.id, v_id, 1, v_service.id, v_service.name, v_service.price_mode,
+    v_service.price_cents, v_service.duration_minutes, v_service.buffer_after_minutes,
+    '$staff', v_starts, v_ends);
+  perform private.write_appointment_blocks(v_id);
+
+  -- As close_appointment: a no show frees the agenda.
+  if '$status' = 'no_show' then
+    perform private.release_appointment_blocks(v_id, v_ends);
+  end if;
+  perform set_config('e2e.visit', v_id::text, true);
+end;
+\$\$;
+select current_setting('e2e.visit');
+''';
 }
