@@ -483,6 +483,31 @@ Para o dono, sem pressa (a conferência separou; nenhuma trava o beta por convit
   primeiro e não guarda o motivo digitado por ele. Avisar a segunda pessoa pede uma
   mudança pequena no banco; fica para o próximo lote.
 
+Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
+
+- **Levas de migrations da spec 005** (achado F14 da análise, fechado em 03/12/2026). O
+  plano da 005 ("Como as migrations e a function chegam à nuvem", passo 2) não dizia se as
+  migrations 1 a 7 podiam subir antes das 8 a 11. Na prática, a cadeia subiu inteira: as 13
+  migrations da 005 chegaram à nuvem juntas em 27/11/2026, depois das specs 003 e 004, com
+  pgTAP, lint e o roteiro de disputa verdes no mesmo push. Regra daqui em diante: uma spec
+  sobe como uma cadeia só, a não ser que o plano dela diga quais levas podem subir
+  separadas; correções depois disso entram como migrations novas (como as de 01 e
+  02/12/2026).
+- **Liberar um bloqueio que não existe mais** (Negócios, spec 005): fecha o painel, lê a
+  agenda de novo e avisa "Esse bloqueio não existe mais.", no mesmo padrão do cancelar da
+  T150. Antes o painel ficava aberto com um erro genérico e o botão ligado.
+- **Bloquear entre 23:46 e 23:59** (Negócios): não sobra quarto de hora no dia, então a
+  folha abre no dia seguinte, no horário de início que ela já usa num dia futuro. Depois
+  das 23:00 a folha abre no próximo quarto de hora (era um defeito: abria às 23:00, já
+  passado, e o banco recusava; consertado no `1330e99`).
+- **Demonstração, manicure "fora do prazo de cancelar"**: o horário de exemplo cai sempre
+  com o Studio aberto. De sábado depois das 17:30 até domingo às 09:00 não existe horário
+  aberto dentro de 24 horas; nessa janela o exemplo vai para segunda às 09:00 e deixa de
+  mostrar o caso "fora do prazo". Aceito assim: salão sempre aberto vale mais que o caso de
+  prazo numa janela de 15 horas, e é só a demonstração.
+- **Numeração de ponta a ponta do Descobrir (spec 004):** E26 e E27, se estiverem livres
+  (a F67 confirma).
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
