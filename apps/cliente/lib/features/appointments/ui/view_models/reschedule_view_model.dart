@@ -74,6 +74,47 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
     });
   }
 
+  /// Reloads the month on the calendar and the times of the chosen day, as
+  /// the app comes back to the front (FR-031): a time someone took while it
+  /// was away is dropped. Never while it confirms or a month loads; a read
+  /// that fails keeps what is on screen.
+  Future<void> refresh() async {
+    final before = state;
+    if (isClosed ||
+        before is! RescheduleSuccess ||
+        before.submitting ||
+        before.monthLoading) {
+      return;
+    }
+    final result = await _appointments.rescheduleDays(
+      _id,
+      year: before.month.year,
+      month: before.month.month,
+    );
+    if (isClosed) return;
+    final afterMonth = state;
+    if (afterMonth is! RescheduleSuccess || afterMonth.submitting) return;
+    if (result case Success(:final value)
+        when afterMonth.month.year == value.year &&
+            afterMonth.month.month == value.month) {
+      emit(afterMonth.copyWith(month: value));
+    }
+    final day = afterMonth.day;
+    if (day == null) return;
+    await _loadSlots(day);
+    final current = state;
+    if (current is! RescheduleSuccess ||
+        current.submitting ||
+        current.day != day) {
+      return;
+    }
+    final slot = current.slot;
+    final slots = current.slots;
+    if (slot != null && slots != null && !slots.contains(slot)) {
+      emit(current.copyWith(slot: null));
+    }
+  }
+
   /// Shows the month after the one on the calendar.
   Future<void> showNextMonth() => _showMonth(1);
 
@@ -211,8 +252,13 @@ class RescheduleViewModel extends Cubit<RescheduleState> {
     final result = await _appointments.rescheduleSlots(_id, day);
     if (isClosed) return;
     final current = state;
-    // She picked another day while this one loaded.
-    if (current is! RescheduleSuccess || current.day != day) return;
+    // She picked another day while this one loaded, or started confirming:
+    // nothing changes under the time being confirmed.
+    if (current is! RescheduleSuccess ||
+        current.day != day ||
+        current.submitting) {
+      return;
+    }
     emit(switch (result) {
       Success(:final value) => current.copyWith(
         slots: value,
