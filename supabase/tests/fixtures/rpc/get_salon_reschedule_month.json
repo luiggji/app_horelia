@@ -1,0 +1,134 @@
+{
+    "days": [
+        {
+            "date": "2026-12-01",
+            "level": "full"
+        },
+        {
+            "date": "2026-12-02",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-03",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-04",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-05",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-06",
+            "level": "closed"
+        },
+        {
+            "date": "2026-12-07",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-08",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-09",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-10",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-11",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-12",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-13",
+            "level": "closed"
+        },
+        {
+            "date": "2026-12-14",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-15",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-16",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-17",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-18",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-19",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-20",
+            "level": "closed"
+        },
+        {
+            "date": "2026-12-21",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-22",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-23",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-24",
+            "level": "closed"
+        },
+        {
+            "date": "2026-12-25",
+            "level": "closed"
+        },
+        {
+            "date": "2026-12-26",
+            "level": "closed"
+        },
+        {
+            "date": "2026-12-27",
+            "level": "closed"
+        },
+        {
+            "date": "2026-12-28",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-29",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-30",
+            "level": "available"
+        },
+        {
+            "date": "2026-12-31",
+            "level": "available"
+        }
+    ],
+    "year": 2026,
+    "month": 12,
+    "today": "2026-12-01",
+    "has_next": true,
+    "timezone": "America/Sao_Paulo",
+    "has_previous": false
+}

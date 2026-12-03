@@ -1,0 +1,52 @@
+{
+    "client": {
+        "id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a04",
+        "establishment_id": "5eed0000-0000-4000-8000-0000000000e1",
+        "timezone": "America/Sao_Paulo",
+        "name": null,
+        "whatsapp_e164": null,
+        "has_app": true,
+        "account_deleted": true,
+        "since": "2026-09-15T12:00:00+00:00"
+    },
+    "stats": {
+        "completed": 2,
+        "no_show": 0,
+        "cancelled_by_client": 1,
+        "cancelled_by_establishment": 0,
+        "last_visit_at": "2026-11-05T17:00:00+00:00"
+    },
+    "note": null,
+    "appointments": [
+        {
+            "appointment_id": "3f6b8d21-9c4e-4a7b-8e10-5d2c7a9b0c04",
+            "starts_at": "2026-12-10T17:00:00+00:00",
+            "status": "cancelled_by_client",
+            "display_status": "cancelled_by_client",
+            "services": [
+                "Design de sobrancelha"
+            ],
+            "staff_display_names": [
+                "Bia"
+            ],
+            "source": "app",
+            "fit_in": false
+        }
+    ],
+    "next_before": null,
+    "merge": {
+        "state": "none",
+        "other_client_id": null,
+        "other_name": null,
+        "expires_at": null,
+        "next_request_at": null
+    },
+    "actions": {
+        "can_book": false,
+        "can_edit_contact": false,
+        "can_edit_note": false,
+        "can_request_merge": false,
+        "can_erase": false,
+        "upcoming_count": 0
+    }
+}
