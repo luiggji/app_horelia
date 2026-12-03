@@ -217,3 +217,20 @@ existe ou é de outro salão: `P0002` `not_found`.
 | `release_agenda_block(p_block_id uuid) returns void` | equipe | nada |
 | `update_booking_rules(p_establishment_id uuid, p_rules jsonb) returns jsonb` | dona; admin da plataforma no beta | `{ slot_step_minutes, min_advance_minutes, horizon_days, free_cancel_hours, late_tolerance_minutes, max_future_bookings_per_client, no_preference_enabled }` |
 | `get_attendance_metrics(p_establishment_id uuid, p_year int, p_month int) returns jsonb` | dona; admin da plataforma | `{ booked, completed, no_show, cancelled_by_client, cancelled_by_establishment, cancelled_late, no_show_rate, late_cancel_rate }` |
+
+## Nota da spec 008 (marcar, encaixar, remarcar e fichas, 03/12/2026)
+
+A spec 008 recria `get_salon_agenda` e `get_salon_appointment` com as mesmas assinaturas e o
+mesmo formato deste contrato, e acrescenta chaves. O detalhe está em
+[Leituras da 005 que mudam](../../008-negocios-agendar-e-clientes/contracts/rpc-salao.md#leituras-da-005-que-mudam-m3-m6).
+
+- **Agenda:** cada entrada de agendamento ganha `client_id`, `source` (`app` ou
+  `establishment`) e `fit_in`; `client` passa a ser `{ name, whatsapp_e164, has_app }`, com
+  nome e WhatsApp vindos da ficha, com ou sem conta. `unclosed[]` ganha `client_id`. A marca
+  `outside_schedule` passa a valer também em dia fechado.
+- **Detalhe:** `appointment` ganha `client_id`, `source`, `fit_in`, `booked_by_name` e
+  `staff_note` (o recado interno); `actions` ganha `can_reschedule` e `can_open_record`.
+  `history[]` ganha as ações de marcar, encaixar e remarcar pelo salão.
+- As funções novas do salão (fichas, marcar, encaixar e remarcar) estão no
+  [contrato da 008](../../008-negocios-agendar-e-clientes/contracts/rpc-salao.md) e seguem as
+  regras comuns deste.

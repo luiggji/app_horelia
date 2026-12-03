@@ -200,3 +200,23 @@ Contratos completos em `specs/006-push-e-preferencias/contracts/` (`rpc-push.md`
   functions (ADR-0034), `SENTRY_DSN` e `SENTRY_ENVIRONMENT`
   (`docs/engineering/chaves-e-segredos.md`, "Spec 006").
 - O teto de 80 por dia continua só do e-mail; o push não tem teto.
+
+## Nota da spec 008 (o salão marca e remarca, 03/12/2026)
+
+A spec 008 usa a mesma fila, os mesmos canais e o mesmo ciclo deste contrato. Muda só quem
+recebe o quê quando quem age é o salão, e entram três tipos. Contrato completo em
+[avisos.md da 008](../../008-negocios-agendar-e-clientes/contracts/avisos.md).
+
+- **Quem faz não recebe.** A pessoa que fez a ação nunca é avisada dela. Quando a equipe marca
+  ou remarca, o salão não recebe "Novo horário marcado" nem "Horário remarcado": ele já vê na
+  agenda ao vivo. A cliente que aceita juntar o histórico também não recebe aviso, porque vê no
+  app. A origem do agendamento decide a marcação, e o contexto da ação decide a remarcação.
+- **Três tipos novos**, todos para a cliente com conta, no grupo "Confirmações e lembretes" da
+  CLI-62 e com push no Android:
+  `appointment_booked_by_establishment` ("Horário marcado pelo salão"),
+  `appointment_rescheduled_by_establishment` ("Seu horário mudou", com o lembrete refeito pela
+  hora nova) e `client_merge_request` ("Juntar o seu histórico").
+- **Cliente sem conta** não recebe aviso nenhum: a ficha criada pelo salão não tem para onde
+  mandar.
+- `private.push_kinds()` passa a incluir os três tipos novos; os dados curtos do push e as
+  chaves de deduplicação estão no contrato da 008.
