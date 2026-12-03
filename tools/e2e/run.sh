@@ -4,7 +4,8 @@
 # the bridge and the config/e2e.json of both apps, as e2e.yml writes them):
 #
 #   1. Patrol: every test of apps/cliente/integration_test but the paired
-#      ones (specs 003, 005 and 007: E1 to E11, E20 to E23, E40 to E43);
+#      ones (specs 003, 004, 005 and 007: E1 to E11, E26 and E27, E20 to
+#      E23, E40 to E43);
 #   2. the pairs, one after the other: Negócios in Chrome (`flutter drive`)
 #      and the Patrol test of the app at the same time, meeting through the
 #      bridge: E24 and E25 (the agenda live, spec 005) and E44 (the reply of
@@ -115,6 +116,16 @@ adb logcat -v time >"$LOGS/logcat.txt" 2>&1 &
 logcat=$!
 : >"$LOGS/timed_out"
 : >"$LOGS/patrol.log"
+
+# E26 and E27 (spec 004) search the example sheet of the catalog: the
+# bridge imports it once (a minute or two), here, out of the time of each
+# scenario. A failure only warns: the scenario asks again and says why.
+if grep -q 'catalog/' <<<"$suite"; then
+  echo "e2e: importing the example sheet of the catalog"
+  curl -sS -f -X POST --max-time 600 http://127.0.0.1:54399/catalog/sample ||
+    echo "::warning::e2e: the example sheet did not import; see bridge.log"
+  echo
+fi
 
 # The suite, again without what already ran each time a scenario hangs.
 remaining="$suite"
