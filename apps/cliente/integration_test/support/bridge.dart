@@ -102,6 +102,37 @@ abstract final class Bridge {
     _decode(response);
   }
 
+  /// What the emulator shows outside the app (the dialogs of the system)
+  /// and the location grants of the app, for the failure messages.
+  static Future<String> androidScreen() async {
+    final response = await http.get(_base.replace(path: '/android/screen'));
+    final body = _decode(response);
+    final nodes = (body['nodes']! as List).join('; ');
+    return 'screen of the phone: [$nodes]; grants: ${body['location']}';
+  }
+
+  /// Taps "while using the app" ([allow]) or "don't allow" on the
+  /// permission dialog through adb; what it tapped, or null with no dialog.
+  static Future<String?> answerPermission({required bool allow}) async {
+    final response = await http.post(
+      _base.replace(path: '/android/permission'),
+      headers: {'content-type': 'application/json'},
+      body: jsonEncode({'answer': allow ? 'allow' : 'deny'}),
+    );
+    return _decode(response)['tapped'] as String?;
+  }
+
+  /// Puts the emulator at that position for every provider of location
+  /// (`adb emu geo fix`).
+  static Future<void> geoFix(double latitude, double longitude) async {
+    final response = await http.post(
+      _base.replace(path: '/android/geo'),
+      headers: {'content-type': 'application/json'},
+      body: jsonEncode({'latitude': latitude, 'longitude': longitude}),
+    );
+    _decode(response);
+  }
+
   /// Tells the other side of a paired test that [name] happened.
   static Future<void> signal(String name, [Object? payload]) async {
     final response = await http.post(
