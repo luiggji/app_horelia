@@ -84,6 +84,56 @@ export function late(payload: Record<string, unknown>): boolean {
   return payload.late === true;
 }
 
+/**
+ * The name of the salon opening a sentence, with no article (decisions.md,
+ * 6.5); the fallback "o salão" gets a capital letter there.
+ */
+export function placeAtStart(payload: Record<string, unknown>): string {
+  const name = place(payload);
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * A screen of the client app by its https link (CLIENTE_APP_URL + path), or
+ * undefined without a safe address or a valid id: then the e-mail says
+ * where to find it in the app (spec 005, research R17).
+ */
+export function clientAppLink(
+  clienteAppUrl: string | undefined,
+  id: unknown,
+  path: (id: string) => string,
+): string | undefined {
+  if (!clienteAppUrl || typeof id !== "string" || !UUID.test(id)) {
+    return undefined;
+  }
+  let base: URL;
+  try {
+    base = new URL(clienteAppUrl);
+  } catch {
+    return undefined;
+  }
+  if (base.protocol !== "https:") {
+    return undefined;
+  }
+  return `${base.origin}${base.pathname.replace(/\/+$/, "")}${path(id.toLowerCase())}`;
+}
+
+/** The discreet WhatsApp link of the salon, never the main action. */
+export function whatsappLink(payload: Record<string, unknown>): Link | undefined {
+  const whatsapp = str(payload.establishment_whatsapp);
+  const digits = whatsapp?.replace(/\D/g, "") ?? "";
+  return digits
+    ? { label: "Falar com o salão no WhatsApp", href: `https://wa.me/${digits}` }
+    : undefined;
+}
+
+export interface Link {
+  label: string;
+  href: string;
+}
+
 function escapeHtml(text: string): string {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
@@ -91,27 +141,29 @@ function escapeHtml(text: string): string {
 
 /**
  * The e-mail from its paragraphs: a plain text and a simple HTML in the
- * colors of Horélia (plum text on off-white), with an optional discreet link.
+ * colors of Horélia (plum text on off-white), with optional discreet links
+ * in the order given.
  */
 export function compose(
   subject: string,
   paragraphs: string[],
-  link?: { label: string; href: string },
+  link?: Link | Array<Link | undefined>,
 ): RenderedEmail {
   const lines = paragraphs.filter((p) => p !== "");
+  const links = (Array.isArray(link) ? link : [link]).filter((l): l is Link => l !== undefined);
   const text = [
     ...lines,
-    ...(link ? [`${link.label}: ${link.href}`] : []),
+    ...links.map((l) => `${l.label}: ${l.href}`),
     "",
     "Horélia · Beleza no seu tempo",
   ]
     .join("\n\n");
   const body = lines.map((p) => `<p style="margin:0 0 16px">${escapeHtml(p)}</p>`).join("");
-  const anchor = link
-    ? `<p style="margin:0 0 16px"><a href="${escapeHtml(link.href)}" style="color:#B63B64">${
-      escapeHtml(link.label)
+  const anchor = links.map((l) =>
+    `<p style="margin:0 0 16px"><a href="${escapeHtml(l.href)}" style="color:#B63B64">${
+      escapeHtml(l.label)
     }</a></p>`
-    : "";
+  ).join("");
   const html = `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#F8F5F2">` +
     `<div style="max-width:520px;margin:0 auto;padding:32px 24px;font-family:Montserrat,Arial,sans-serif;` +
     `font-size:16px;line-height:1.5;color:#45243A">` +
