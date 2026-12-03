@@ -111,7 +111,7 @@ flowchart TB
 | Container | Responsabilidade | Quando |
 |---|---|---|
 | `apps/cliente` | descoberta, agendamento, pagamentos, histórico, favoritos, avaliações | MVP (agora) |
-| `apps/negocios` | agenda, encaixe, catálogo, equipe, horários, clientes, comanda, caixa | MVP (funcional e simples; no beta só na web, lojas depois: ADR-0013). Hoje (spec 005): entrar, escolher o salão e a agenda (seção 3.1) |
+| `apps/negocios` | agenda, encaixe, catálogo, equipe, horários, clientes, comanda, caixa | MVP (funcional e simples; no beta só na web, lojas depois: ADR-0013). Hoje (spec 005): entrar, escolher o salão e a agenda (seção 3.1); com a spec 009, serviços, equipe, horários, folgas, regras, identidade e fotos (seção 3.2) |
 | Admin Horélia | aprovação de estabelecimentos, planos, nichos, moderação, métricas | MVP mínimo, em Flutter Web no mesmo workspace |
 | Página pública | perfil do estabelecimento para o link da bio, SEO, link para o app | depois do MVP (Next.js) |
 | Postgres | dados, regras críticas, RLS, agenda, busca | MVP |
@@ -149,8 +149,65 @@ da Q1 da spec 005, nas telas aprovadas NGW-01 a NGW-04:
   host do Sentry. Na web o PostHog fica desligado.
 - Ainda fora: 2FA da dona e da gerência (P4, antes de abrir o beta a salões além dos
   pilotos; o banco tem um único ponto para exigir, `private.require_salon_member`), encaixe,
-  remarcar pelo salão, tela de regras da agenda (no beta, o admin muda a pedido do salão,
-  P3) e Google na web.
+  remarcar pelo salão e Google na web. A tela de regras da agenda chega com a spec 009
+  (NGW-13, seção 3.2); até lá, o admin muda a pedido do salão (P3).
+
+### 3.2 Catálogo e equipe pelo salão (spec 009)
+
+Com a spec 009, o salão cuida do próprio catálogo pelo Negócios, sem pedir ao admin. A
+importação da spec 004 deixa de ser o único caminho de entrada: vira a **primeira carga** de
+um salão novo e a **recarga combinada** com a dona.
+
+| Tela | Rota (`/e/:establishmentId/...`) | O que faz |
+|---|---|---|
+| Serviços (NGW-07, 08) | `services`, `services/new`, `services/:serviceId` | criar, editar, pausar, excluir e ordenar serviços e categorias; quem faz cada serviço |
+| Equipe (NGW-09, 10) | `team`, `team/new`, `team/:staffMemberId` | cadastrar, editar, ativar e desativar dentro do limite do plano, ordenar, "Eu também atendo" e apagar os dados de quem saiu |
+| Horários (NGW-11) | `hours` | horário do salão, jornadas, fechamentos e feriados |
+| Folgas (NGW-12) | `time-off` | folgas e ausências; a profissional cuida das próprias |
+| Regras (NGW-13) | `rules` | as regras da agenda por `update_booking_rules` |
+| Identidade e fotos (NGW-14, 15) | `identity`, `photos` | logo, capa, cor, frase, perfil público e as fotos de cada tipo (seção 11) |
+| Para decidir (NGW-17) | `to-decide` | horários marcados que uma mudança deixou com aviso; cancelar com aviso à cliente ou manter |
+
+- **Seis features** em `apps/negocios/lib/features/` (`services`, `team`, `schedule`,
+  `booking_rules`, `identity`, `salon_changes`) no MVVM da seção 4.2, e a casca do salão
+  (NGW-06) em `lib/app/`, com o grupo "Salão" no menu, o modo só leitura e o aviso de salão
+  suspenso ou encerrado. As specs 008 e 010 acrescentam as telas delas na mesma casca.
+- **Gravação pelas funções que já existem.** Toda mudança passa pelas funções das specs 004
+  e 005 (`save_service`, `save_staff_member`, `set_work_schedule`, `add_photo` e as demais),
+  que já conferem papel, limite do plano, contraste da cor e declaração de foto. A spec 009
+  só soma leituras por tela, a prévia e as poucas ações que faltavam (seção 5).
+- **Leituras por tela** (`get_salon_services`, `get_salon_team`, `get_salon_schedule`,
+  `get_salon_identity`, `get_booking_rules`): devolvem o que a tela mostra com os avisos já
+  calculados no banco ("Ninguém faz este serviço", "4 de 3 ativas no plano") e `can_edit` e
+  `can_manage_time_off`. A tela não decide papel sozinha.
+- **Prévia** (`preview_salon_change`): antes de confirmar uma mudança que atinge a agenda
+  (preço ou duração, pausar ou excluir serviço, desativar profissional, jornada, horário do
+  salão, fechamento, feriado, folga), a dona vê os horários futuros atingidos, as folgas que
+  deixam de valer e as jornadas que mudam. Calculada na hora e nunca guardada. A confirmação
+  confere tudo de novo (regra 17); se entrou um horário entre a prévia e o "Confirmar", o app
+  pede a prévia de novo.
+- **Marca nova na agenda:** `staff_service_removed`, para o horário de uma profissional que
+  não faz mais o serviço daquele item (`private.appointment_flags`).
+- **Horário do salão menor** (`update_business_hours`): corta as jornadas para caber, na
+  mesma transação, com histórico (`work_schedule.trimmed`).
+- **Quem saiu** (`erase_staff_member_data`): a dona apaga especialidades, apresentação, foto
+  e portfólio de um cadastro desativado; o nome fica e `data_erased_at` é gravado, sem volta.
+  Os arquivos saem do Storage pela limpeza diária da ferramenta (`reconcile`).
+- **Marca de edição e trava da importação.** Um gatilho grava em
+  `private.salon_catalog_edits` quando alguém do salão muda o catálogo (fora da importação e
+  sem contar admin, suporte e tarefas do sistema). A ferramenta do admin passa a chamar
+  `admin_import_salon_catalog`: num salão editado depois da última importação, a importação é
+  recusada com `salon_edited_since_import` e nada fica gravado, a menos que venha
+  `--replace-salon-edits`. O resumo da importação ganha as folgas e os bloqueios liberados e,
+  quando houve, a edição substituída. A `admin_import_catalog` da 004 perde o `execute` de
+  `authenticated`.
+- **Papéis** (escolha 1A): a dona edita tudo; a gerência consulta e lança folgas de qualquer
+  profissional; a profissional consulta os serviços dela e a própria jornada, edita o próprio
+  perfil público e cuida das próprias folgas; o suporte com acesso só consulta. A tela esconde
+  o que o papel não permite, e o banco recusa mesmo assim. Salão suspenso edita e nada
+  aparece para a cliente; salão encerrado só lê.
+- O menu do salão fica desligado (`SALON_SETTINGS_ENABLED`) até o roteiro com as donas do
+  beta.
 
 ---
 
@@ -420,6 +477,8 @@ toda a API, e um id de outro salão responde `not_found`, para não dar para son
 | visitante e cliente (`anon`, `authenticated`) | `get_availability_month`, `get_available_slots`, `get_nearest_slots` (horários livres; não dizem quem marcou nem por quê) e as leituras públicas da 004 recriadas com o próximo horário (`get_public_place`, `search_public_places`, `suggest_public_search`) |
 | cliente com conta | `book_appointment`, `list_my_appointments`, `get_my_appointment`, `cancel_appointment`, `get_reschedule_month`, `get_reschedule_slots`, `reschedule_appointment`, `confirm_attendance`, `set_appointment_reminder`, `get_notification_preferences`, `save_notification_preferences`, `get_notification_channels`, `list_my_notifications`, `count_my_unread_notifications`, `mark_notification_read`, `mark_all_notifications_read`, `join_waitlist`, `leave_waitlist`, `get_waitlist_offer` |
 | pessoa do salão (Negócios) | `list_my_establishments`, `get_salon_agenda`, `get_salon_appointment`, `block_agenda_time`, `release_agenda_block`, `cancel_appointment_by_establishment`, `close_appointment`, `get_attendance_metrics`; `update_booking_rules` (a dona, e o admin no beta, P3) |
+| pessoa do salão, catálogo (spec 009) | leituras `get_salon_services`, `get_salon_team`, `get_salon_schedule`, `get_salon_identity`, `get_booking_rules`, `preview_salon_change`, `suggest_accent_color`; ações `update_business_hours`, `set_service_staff`, `reorder_staff_members`, `add_me_as_staff_member`, `erase_staff_member_data`, `list_flagged_appointments`, `keep_flagged_appointment`; e as gravações da 004 (`save_service`, `save_staff_member`, `set_work_schedule`, `create_time_off`, `add_photo` e as demais). Sem vínculo, `not_found`; suporte e salão encerrado só leem |
+| admin (ferramenta de catálogo) | `admin_import_salon_catalog` (spec 009, com a trava), `admin_get_import_state` |
 | `service_role` (Edge Function) | `claim_notification_deliveries`, `finish_notification_delivery` |
 | o dono, no SQL Editor | `private.set_notification_channel`, `private.attendance_metrics_all`, `private.agenda_consistency_report` (sem GRANT para a API) |
 
@@ -522,13 +581,15 @@ erDiagram
 | `cities` | `name`, `state`, `center geography(Point)`, `is_default` | cidade de referência da busca (Q10a) |
 | `services` | `niche_id` e `service_type_id` (chave composta com o tipo), `name`, `description`, `preparation_note`, `price_mode` (fixed, from, on_evaluation), `price_cents` e `duration_minutes` (nulos com opções), `options_title`, `buffer_after_minutes`, `maintenance_cycle_days`, `status` (active, paused, deleted), `position`, `taken_down_at`, `import_key` | CAT-02; `processing_gap`, `requires_approval`, `deposit_rule` e os cuidados ficam para as specs que os usam |
 | `service_variants`, `service_addons` | `name`, `duration_minutes`, `price_cents`, `position`, `deleted_at` (exclusão lógica: a agenda aponta para elas) | opções obrigatórias e adicionais |
-| `staff_members` | `display_name`, `profile_id` (nulo se sem login; uma conta por registro e por salão), `role_short`, `role_long`, `bio`, `active` (conta para o limite do plano), `position` | o dono da agenda unificada é `coalesce(profile_id, id)`, decidido pela spec 005 (ADR-0006) |
+| `staff_members` | `display_name`, `profile_id` (nulo se sem login; uma conta por registro e por salão), `role_short`, `role_long`, `bio`, `active` (conta para o limite do plano), `position`; `data_erased_at` (spec 009: a dona apagou os dados de quem saiu, sem volta e fora das leituras públicas) | o dono da agenda unificada é `coalesce(profile_id, id)`, decidido pela spec 005 (ADR-0006) |
 | `staff_services` | profissional × serviço | sem preço nem duração por profissional no MVP (spec 004, Q3) |
 | `work_schedules` | `weekday`, `starts_at`, `ends_at`, sempre dentro do horário do salão (checagem adiada) | sem escala A e B no MVP (Q6a); nasce igual ao horário do salão |
 | `staff_time_off` | `kind` (day_off, vacation, block, other), `starts_at`, `ends_at` (UTC), `all_day`, `reason` interno, `deleted_at` | duas vivas nunca se cruzam; a spec 005 as espelha na agenda |
 | `catalog_photos` | `kind` (logo, cover, gallery, service, staff, portfolio), `path`, `width`, `height`, `byte_size`, `source_hash`, `description`, `title`, `tag`, `position`, `taken_down_at`, `deleted_at` | ADR-0028; limites iguais em todos os planos |
 | `photo_authorizations` | `photo_id`, `declared_by`, `recorded_by`, `source` (app, import), `statement_version` | declaração de autorização, nunca pública |
-| `catalog_imports` | `imported_by`, `file_name`, `document_hash`, `summary` | importações do beta (spec 004, US-025) |
+| `catalog_imports` | `imported_by`, `file_name`, `document_hash`, `summary` | importações do beta (spec 004, US-025). A partir da spec 009, primeira carga e recarga combinada: o gatilho `before insert` recusa salão editado sem a confirmação (`salon_edited_since_import`) e põe no resumo `time_off_released`, `blocks_released` e, quando houve, `replaced_salon_edits` e `salon_edited_at` |
+| `private.salon_catalog_edits` (spec 009) | `establishment_id` (PK), `last_edited_at`, `last_edited_by` | marca de edição pelo salão, escrita por gatilho nas tabelas do catálogo só quando quem grava tem vínculo ativo e não está na importação; guarda quando e quem, não o que mudou; RLS ligada sem política nem GRANT |
+| `appointment_flag_reviews` (spec 009) | `establishment_id`, `appointment_id` (PK), `flags`, `kept_by`, `kept_at` | a dona escolheu "Manter" um horário da lista "Para decidir"; marca diferente faz o horário voltar à lista; RLS ligada sem GRANT, só por `list_flagged_appointments` e `keep_flagged_appointment` |
 | `clients` | `profile_id` (sempre preenchido na spec 005), `first_booked_at`; único por salão e conta | ficha no salão (Q7), criada só pelo primeiro `book_appointment`, nunca ligada pelo celular; sem nome nem celular: o salão lê os da conta. Conta excluída: a ficha fica, ligada ao perfil anônimo. Nome, celular, etiquetas e notas da ficha feita à mão entram com a spec de clientes |
 | `appointments` | `client_id`, `client_profile_id`, `status`, `source` (só `app` no MVP), `starts_at`, `ends_at`, `total_cents`, `note` (recado da cliente, até 300), `cancel_notice_hours` e `late_tolerance_minutes` (as regras do momento, congeladas), `reminder_lead`, `attendance_confirmed_at`, `late_reschedule_used`, `rescheduled_late_at`, `cancelled_late`, `cancellation_reason`, `cancelled_at`/`cancelled_by`, `closed_at`/`closed_by`, `closed_automatically`, `request_id` (único com a conta), `waitlist_entry_id` | spec 005. Nunca apagado (guarda dos atendimentos feitos); as colunas congeladas não mudam (trigger `frozen_column`). O motivo do salão ao cancelar fica só no `audit_log`. O recado pode ter dado de saúde: nunca vai para log, aviso ou sinal e é apagado na exclusão da conta. Sinal e pagamento ficam fora do MVP (ADR-0010) |
 | `appointment_items` | `position` (1 a 5), `service_id`, `variant_id`, `addon_ids`, `service_name`, `variant_name`, `addon_names`, `price_mode`, `price_cents` (nulo em "sob avaliação"), `duration_minutes`, `buffer_after_minutes`, `staff_member_id`, `assigned_by_system` ("sem preferência"), `starts_at`, `ends_at` | serviços em sequência, congelados; remarcar só move os horários, todos juntos |
@@ -1025,6 +1086,13 @@ JPEG, PNG e WebP até 5 MB por arquivo (só as versões publicadas; a origem de 
 fica na máquina de quem envia). Limites iguais em todos os planos (12 na galeria, 30 por
 portfólio, uma por serviço, uma por profissional, um logo e uma capa), e declaração de
 autorização em toda foto publicada (ADR-0028; decisão do dono em 26/11/2026).
+
+**Fotos pelo Negócios na web** (a partir da spec 009, ADR-0037). O `image_picker` só abre o
+seletor de arquivos do navegador; o app desenha a origem em dois `canvas` (2048 e 800 px) e
+pede JPEG com qualidade 0,82 ao próprio navegador, que também converte PNG e WebP e tira os
+metadados. Sem o pacote `image` e sem isolate na web. Sobe as duas versões no
+`catalog-media` e chama `add_photo` com a declaração; falha em qualquer passo apaga o que já
+subiu. A profissional envia só a própria foto e o próprio portfólio.
 
 **Fotos das avaliações** (a partir da spec 007, ADR-0035). O app faz as duas versões no
 aparelho (`image_picker` reduz a 2048 px em JPEG; o pacote `image` faz a de 800 px num
