@@ -360,7 +360,7 @@ só fica pronto com um teste para cada caso abaixo que se aplica a ele (regras 1
 | `release-please.yml` | push na `main` | abre ou atualiza o PR de release |
 | `release.yml` | tag `cliente-v*` / `negocios-v*` | build `prod` Android (AAB) e iOS (IPA) → Play teste interno e TestFlight; enquanto o Negócios estiver só na web, `negocios-v*` publica a versão web (ADR-0013). **Ainda não existe.** |
 | `db-release.yml` | tag `supabase-v*` | migrations e functions em produção, com aprovação manual (Environment `production`). **Espera o projeto de produção.** |
-| `e2e.yml` | manual (`workflow_dispatch`), sob demanda e antes de cada release (spec 003, P8) | E2E Patrol no emulador Android (E1 a E11, E20 a E23 e, desde a spec 006, E30 a E33) e, ao mesmo tempo, o Negócios no Chrome com `flutter drive` (E24, E25), contra a pilha local do Supabase no próprio runner, nunca contra a nuvem; cerca de 50 minutos por execução. A escolha `solo` roda cada lado do E24/E25 sozinho (research R24). Frequência fixa: decisão aberta do dono. |
+| `e2e.yml` | manual (`workflow_dispatch`), sob demanda e antes de cada release (spec 003, P8) | E2E Patrol no emulador Android (E1 a E11, E20 a E23 e, desde a spec 007, E40 a E43; os E30 a E33 da spec 006 entram com a segunda rodada do app) e, ao mesmo tempo, o Negócios no Chrome com `flutter drive` (E24, E25 e E44), contra a pilha local do Supabase no próprio runner, nunca contra a nuvem; cerca de 50 minutos por execução, mais uns 20 com os cenários da spec 007. A escolha `solo` roda cada lado do E24, E25 e E44 sozinho (research R24). Frequência fixa: decisão aberta do dono. |
 
 Até o beta, "staging" é o único projeto do Supabase na nuvem e não há deploy de
 produção: o projeto de produção vem antes do beta aberto (ADR-0021).
@@ -399,6 +399,9 @@ imagens da diferença ficam como artefato (`golden-failures`).
 
 Em `checks.yml`, com a CLI do `package.json`: `supabase db start` (aplica migrations e
 seed), `supabase test db` (pgTAP) e `supabase db lint --schema public,private --fail-on error`.
+Depois do pgTAP, o roteiro de disputa de horário (`supabase/tests/concurrency/run.sh`, spec
+005, SC-001): dez sessões de verdade tentam o mesmo horário ao mesmo tempo e só uma pode
+marcar. O roteiro cria e apaga os próprios salões e pessoas e só roda na pilha local.
 No `main.yml`, quando há migration nova desde a última execução em que o job `migrations`
 passou, `supabase db push`
 aplica no projeto da nuvem, sempre depois do `db start` e do pgTAP da mesma execução, com
