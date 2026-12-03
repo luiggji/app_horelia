@@ -57,18 +57,32 @@ class PlaceHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   /// The height of the bar, without the status bar: 56, more when [name]
   /// wraps on a phone [width] wide (it wraps, never shrinks: DS 5f).
+  ///
+  /// [inherited] is the text style the name inherits where it is drawn
+  /// (the `bodyMedium` of the theme, under the page's `Material`): its
+  /// letter spacing makes the lines longer, so it is measured with it.
   static double barHeightFor({
     required String name,
     required double width,
     required TextScaler textScaler,
+    TextStyle? inherited,
   }) {
     final room = width - _barNameInset;
     if (name.isEmpty || room <= 0 || !room.isFinite) {
       return HoreliaSizes.topBar;
     }
-    final height = _wrappedHeight(name, _barNameStyle, room, textScaler);
+    final height = _wrappedHeight(
+      name,
+      _inheriting(inherited, _barNameStyle),
+      room,
+      textScaler,
+    );
     return math.max(HoreliaSizes.topBar, height + 2 * HoreliaSpacing.s4);
   }
+
+  /// [style] over what the text inherits, as a `Text` merges it.
+  static TextStyle _inheriting(TextStyle? inherited, TextStyle style) =>
+      inherited?.merge(style) ?? style;
 
   /// The height of [text] as `HWrapText` lays it out [room] wide: whole, on
   /// as many lines as it needs; only a word longer than the line shrinks.
@@ -121,16 +135,27 @@ class PlaceHeaderDelegate extends SliverPersistentHeaderDelegate {
     required double width,
     required double statusBar,
     required TextScaler textScaler,
+    TextStyle? inherited,
   }) {
     final base = expandedHeightFor(textScaler);
     final room =
         width - 2 * HoreliaSpacing.s20 - coverLogoSize - HoreliaSpacing.s14;
     if (name.isEmpty || room <= 0 || !room.isFinite) return base;
-    var text = _wrappedHeight(name, coverNameStyle, room, textScaler);
+    var text = _wrappedHeight(
+      name,
+      _inheriting(inherited, coverNameStyle),
+      room,
+      textScaler,
+    );
     if (tagline != null) {
       text +=
           HoreliaSpacing.s2 +
-          _wrappedHeight(tagline, coverPhraseStyle, room, textScaler);
+          _wrappedHeight(
+            tagline,
+            _inheriting(inherited, coverPhraseStyle),
+            room,
+            textScaler,
+          );
     }
     final identity = math.max(coverLogoSize, text);
     return math.max(base, statusBar + _coverTop + identity + _coverBottom);

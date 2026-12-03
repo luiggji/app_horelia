@@ -140,8 +140,13 @@ class _PlaceContentState extends State<PlaceContent> {
           name: state is PlaceSuccess ? state.place.name : '',
           width: MediaQuery.sizeOf(context).width,
           textScaler: MediaQuery.textScalerOf(context),
+          inherited: _inheritedText,
         );
   }
+
+  /// What the texts of the header inherit: the `Material` of the page sets
+  /// the `bodyMedium` of the theme as the default text style.
+  TextStyle? get _inheritedText => Theme.of(context).textTheme.bodyMedium;
 
   /// The cover, taller when the name or the phrase need more lines: both
   /// show whole (design-system 5f).
@@ -156,6 +161,7 @@ class _PlaceContentState extends State<PlaceContent> {
         width: MediaQuery.sizeOf(context).width,
         statusBar: MediaQuery.paddingOf(context).top,
         textScaler: MediaQuery.textScalerOf(context),
+        inherited: _inheritedText,
       ),
     );
   }
