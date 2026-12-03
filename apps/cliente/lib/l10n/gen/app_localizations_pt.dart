@@ -1504,6 +1504,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get portfolioPhotoGoneTitle => 'Esta foto não está mais disponível';
+
+  @override
+  String portfolioPhotoGoneMessage(String name) {
+    return 'Ela pode ter saído do portfólio de $name. Veja os outros trabalhos dela.';
+  }
+
+  @override
+  String portfolioPhotoGoneAction(String name) {
+    return 'Ver a página de $name';
+  }
+
+  @override
   String get portfolioClose => 'Fechar';
 
   @override

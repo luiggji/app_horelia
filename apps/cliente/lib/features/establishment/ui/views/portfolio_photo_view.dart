@@ -108,13 +108,24 @@ class _PortfolioPhotoContentState extends State<PortfolioPhotoContent> {
     }
   }
 
-  /// The pages start on the photo of the address; one that is not hers
-  /// opens her first photo.
+  /// Her page, where the link of a photo that is gone leads.
+  void _toHerPage(Professional professional) => ProfessionalRoute(
+    slug: widget.slug,
+    professionalId: professional.id,
+  ).go(context);
+
+  /// Whether the photo of the address is not among hers (taken down,
+  /// deleted or someone else's) before the pages open: once they are open,
+  /// she is swiping her own photos.
+  bool _isGone(Professional professional) =>
+      _pages == null &&
+      professional.portfolio.every((item) => item.id != widget.itemId);
+
+  /// The pages start on the photo of the address.
   PageController _controllerFor(List<PortfolioItem> items) {
     final existing = _pages;
     if (existing != null) return existing;
-    final found = items.indexWhere((item) => item.id == widget.itemId);
-    _index = found < 0 ? 0 : found;
+    _index = items.indexWhere((item) => item.id == widget.itemId);
     return _pages = PageController(initialPage: _index);
   }
 
@@ -188,6 +199,27 @@ class _PortfolioPhotoContentState extends State<PortfolioPhotoContent> {
                   message: professional.bio.isEmpty
                       ? l10n.portfolioEmpty(professional.name)
                       : professional.bio,
+                ),
+              ),
+            ),
+          ),
+        // The photo of the link is not hers any more: never another one in
+        // its place (FR-062).
+        ProfessionalSuccess(:final professional)
+            when _isGone(professional) =>
+          Scaffold(
+            backgroundColor: colors.offWhite,
+            appBar: HTopBar.inner(title: professional.name, onBack: _close),
+            body: Center(
+              child: SingleChildScrollView(
+                child: HStateView(
+                  icon: HoreliaIcons.photo,
+                  title: l10n.portfolioPhotoGoneTitle,
+                  message: l10n.portfolioPhotoGoneMessage(professional.name),
+                  actionLabel: l10n.portfolioPhotoGoneAction(
+                    professional.name,
+                  ),
+                  onAction: () => _toHerPage(professional),
                 ),
               ),
             ),

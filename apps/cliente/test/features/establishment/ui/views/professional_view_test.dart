@@ -327,10 +327,35 @@ void main() {
       expect(find.bySemanticsLabel('Foto 2 de 2'), findsOneWidget);
     });
 
-    testWidgets('a photo that is not hers opens her first one', (tester) async {
+    testWidgets('a photo taken down or not hers says it is gone and leads to '
+        'her page', (tester) async {
       await pump(tester, item: 'de-outra');
 
-      expect(find.text('Penteado meio preso'), findsOneWidget);
+      // Never another photo in its place (FR-062).
+      expect(find.byType(PageView), findsNothing);
+      expect(find.text('Penteado meio preso'), findsNothing);
+      expect(find.text('Esta foto não está mais disponível'), findsOneWidget);
+      expect(
+        find.text(
+          'Ela pode ter saído do portfólio de Ana Paula. '
+          'Veja os outros trabalhos dela.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Ver a página de Ana Paula'));
+      await tester.pumpAndSettle();
+      expect(routeShown('professional ana'), findsOneWidget);
+    });
+
+    testWidgets('a photo that is gone still has a way back', (tester) async {
+      final router = await pump(tester, item: 'de-outra');
+
+      await tester.tap(find.bySemanticsLabel('Voltar'));
+      await tester.pumpAndSettle();
+
+      expect(routeShown('place studio-bela-flor'), findsOneWidget);
+      expect(router.state.uri.queryParameters['tab'], 'team');
     });
 
     testWidgets(

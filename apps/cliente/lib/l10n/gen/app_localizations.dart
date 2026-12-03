@@ -2308,6 +2308,24 @@ abstract class AppLocalizations {
   /// **'{name} ainda não tem fotos de trabalhos por aqui.'**
   String portfolioEmpty(String name);
 
+  /// CLI-23 aberta por link, foto tirada do ar, apagada ou de outra profissional (spec 004, FR-062).
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta foto não está mais disponível'**
+  String get portfolioPhotoGoneTitle;
+
+  /// CLI-23 aberta por link, foto que não está mais no portfólio (spec 004, FR-062).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela pode ter saído do portfólio de {name}. Veja os outros trabalhos dela.'**
+  String portfolioPhotoGoneMessage(String name);
+
+  /// CLI-23 aberta por link, foto que não está mais no portfólio: botão que leva à página da profissional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a página de {name}'**
+  String portfolioPhotoGoneAction(String name);
+
   /// CLI-23 foto, botão sobre a foto.
   ///
   /// In pt, this message translates to:
