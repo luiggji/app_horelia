@@ -38,11 +38,11 @@ delete from public.establishments where id in (select id from run_ids);
 delete from public.profiles where id in (select id from run_ids);
 delete from auth.users where id in (select id from run_ids);
 delete from pgmq.q_agenda_openings where (message ->> 'establishment_id')::uuid in (select id from run_ids);
--- Spec 009: the salons, owners and clients scenarios 17 to 19 create for
--- themselves (labels *:s17-1, *:s18-N, *:s19-1).
+-- Spec 009: the salons, owners and clients scenarios 17 to 21 create for
+-- themselves (labels *:s17-1 ... *:s21-N).
 create temp table run_ids_009 on commit drop as
 select tests.ref(md5(:'run')::uuid, x || ':' || s || '-' || n) as id
-from unnest(array['salon', 'owner', 'client']) as x, unnest(array['s17', 's18', 's19']) as s, generate_series(1, 2) as n;
+from unnest(array['salon', 'owner', 'client']) as x, unnest(array['s17', 's18', 's19', 's20', 's21']) as s, generate_series(1, 2) as n;
 do $$
 declare
   v_col record;

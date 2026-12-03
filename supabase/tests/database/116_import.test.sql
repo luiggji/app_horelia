@@ -266,6 +266,12 @@ select public.add_establishment_closure('2e100000-0000-4000-8000-0000000000e1', 
 select public.add_photo('2e100000-0000-4000-8000-0000000000e1', jsonb_build_object('kind', 'logo',
   'path', '2e100000-0000-4000-8000-0000000000e1/brand/2e100000-0000-4000-8000-0000000c0031.jpg',
   'width', 800, 'height', 800, 'byte_size', 1000, 'authorization', jsonb_build_object('statement_version', '2026-11')));
+-- Spec 009: these edits of the owner would lock the next import until the
+-- admin confirms (choice 8A, proved by 165). Here the rule of spec 004 about
+-- what an import touches is under test, so the mark is cleared, as the
+-- confirmation of the admin would replace it.
+select tests.act_as_postgres();
+delete from private.salon_catalog_edits where establishment_id = '2e100000-0000-4000-8000-0000000000e1';
 select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
 select lives_ok(
   format('select public.admin_import_salon_catalog(%L)', tests.doc116(jsonb_build_object('photos', jsonb_build_array(
