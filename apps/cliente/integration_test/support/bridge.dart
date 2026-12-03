@@ -11,9 +11,9 @@ const String _bridgeUrl = String.fromEnvironment(
 
 /// What the tests ask of the computer that runs the local stack: SQL as
 /// postgres, the access codes that land in Mailpit, the signals of the
-/// paired tests (E24, E25 and E44) and the past visits of the reviews (spec
-/// 007). Only ever the local stack: the bridge refuses
-/// anything else.
+/// paired tests (E24, E25 and E44), the past visits of the reviews (spec
+/// 007) and the example sheet of the catalog (spec 004, E26 and E27). Only
+/// ever the local stack: the bridge refuses anything else.
 abstract final class Bridge {
   static final Uri _base = Uri.parse(_bridgeUrl);
 
@@ -89,6 +89,17 @@ abstract final class Bridge {
       }),
     );
     return _decode(response)['id']! as String;
+  }
+
+  /// The example sheet of spec 004 in the stack, approved and in the search
+  /// (E26 and E27). The first call of a run imports it with the import
+  /// tool, so it may take a few minutes. See POST /catalog/sample in
+  /// `tools/e2e/bridge.dart`.
+  static Future<void> catalogSample() async {
+    final response = await http
+        .post(_base.replace(path: '/catalog/sample'))
+        .timeout(const Duration(minutes: 7));
+    _decode(response);
   }
 
   /// Tells the other side of a paired test that [name] happened.
