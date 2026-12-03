@@ -548,4 +548,42 @@ void main() {
       expect(find.text(l10n.appointmentAddToCalendar), findsNothing);
     });
   });
+
+  group('booked by the salon (spec 008)', () {
+    testWidgets('shows the tag, with the rest of the detail the same', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      showAppointment(friday.copyWith(bookedByEstablishment: true));
+      await open(tester);
+
+      expect(find.bySemanticsLabel(l10n.appointmentBySalon), findsOneWidget);
+      expect(find.text(l10n.statusConfirmed), findsOneWidget);
+      expect(find.text(l10n.appointmentCancel), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('fits with the text at 200%', (tester) async {
+      showAppointment(friday.copyWith(bookedByEstablishment: true));
+      await tester.pumpRouted(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: AppointmentDetailView(id: friday.id),
+          ),
+        ),
+      );
+
+      await tester.scrollUntilVisible(find.text(l10n.appointmentBySalon), 200);
+      expect(find.text(l10n.appointmentBySalon), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('one she booked has no tag', (tester) async {
+      await open(tester);
+
+      expect(find.text(l10n.appointmentBySalon), findsNothing);
+    });
+  });
 }

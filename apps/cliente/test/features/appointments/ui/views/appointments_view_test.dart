@@ -469,4 +469,77 @@ void main() {
       isNull,
     );
   });
+
+  group('booked by the salon (spec 008)', () {
+    Widget large(Widget child) => Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(2)),
+        child: child,
+      ),
+    );
+
+    final bySalon = upcomingList.copyWith(
+      appointments: [
+        upcomingList.appointments.first.copyWith(bookedByEstablishment: true),
+        ...upcomingList.appointments.skip(1),
+      ],
+    );
+
+    testWidgets('only its card carries the tag, read aloud with it', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      show(AppointmentsState.success(tab: upcoming, upcoming: bySalon));
+      await tester.pumpRouted(const AppointmentsView());
+
+      expect(find.text(l10n.appointmentBySalon), findsOneWidget);
+      expect(find.text(l10n.statusConfirmed), findsNWidgets(2));
+      expect(
+        find.bySemanticsLabel(
+          l10n.appointmentCardBySalonLabel(
+            l10n.appointmentCardLabel(
+              'Sexta, 13 de novembro',
+              '15:00',
+              'Studio Bela Flor',
+              'Escova modelada e Manicure em gel',
+              l10n.statusConfirmed,
+            ),
+          ),
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('the card fits with the text at 200%', (tester) async {
+      show(AppointmentsState.success(tab: upcoming, upcoming: bySalon));
+      await tester.pumpRouted(large(const AppointmentsView()));
+
+      expect(find.text(l10n.appointmentBySalon), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a past visit the salon booked keeps the tag', (tester) async {
+      show(
+        AppointmentsState.success(
+          tab: past,
+          past: [
+            pastList.first.copyWith(bookedByEstablishment: true),
+            ...pastList.skip(1),
+          ],
+        ),
+      );
+      await tester.pumpRouted(large(const AppointmentsView(tab: past)));
+
+      expect(find.text(l10n.appointmentBySalon), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('none of hers carries it', (tester) async {
+      await tester.pumpRouted(const AppointmentsView());
+
+      expect(find.text(l10n.appointmentBySalon), findsNothing);
+    });
+  });
 }

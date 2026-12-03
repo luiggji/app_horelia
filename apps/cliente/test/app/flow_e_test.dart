@@ -231,10 +231,15 @@ void main() {
     await openApp(tester, DemoSession.signedIn);
     await openAppointments(tester);
 
-    await tap(
-      tester,
-      find.bySemanticsLabel(l10n.waitlistLeaveLabel('Espaço Dália')),
+    // The card is at the end of the list, where the button of the demo
+    // panel floats over the right of "Sair da lista": tap its left side.
+    final leave = find.bySemanticsLabel(
+      l10n.waitlistLeaveLabel('Espaço Dália'),
     );
+    await tester.ensureVisible(leave);
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getRect(leave).centerLeft + const Offset(12, 0));
+    await settle(tester);
     expect(find.text(l10n.waitlistLeaveTitle), findsOneWidget);
     await tap(tester, find.text(l10n.waitlistLeaveConfirm));
 

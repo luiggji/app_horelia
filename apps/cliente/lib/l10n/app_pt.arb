@@ -3762,5 +3762,18 @@
         "type": "int"
       }
     }
+  },
+  "appointmentBySalon": "Marcado pelo salão",
+  "@appointmentBySalon": {
+    "description": "Spec 008, CLI-40 e CLI-41: etiqueta discreta do horário que o salão marcou ou remarcou para ela."
+  },
+  "appointmentCardBySalonLabel": "{card}. Marcado pelo salão.",
+  "@appointmentCardBySalonLabel": {
+    "description": "Spec 008, CLI-40: o que o leitor de tela lê no cartão de um horário marcado pelo salão. {card} é a leitura do cartão.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
   }
 }
