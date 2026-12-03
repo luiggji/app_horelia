@@ -277,5 +277,31 @@ void main() {
         }
       }
     });
+
+    test('what is booked days ahead falls on a day and at an hour the place '
+        'opens', () {
+      for (final clock in clocks) {
+        final demo = DemoAppointments(clock.nowUtc());
+        for (final id in [
+          DemoAppointments.blowDryId,
+          DemoAppointments.browsId,
+        ]) {
+          final appointment = demo.appointments.singleWhere(
+            (item) => item.id == id,
+          );
+          final day = DemoPlaceProfiles.byId(appointment.place.id)!.weekHours
+              .singleWhere(
+                (hours) => hours.weekday == appointment.start.weekday,
+              );
+          final reason = '${appointment.id} on ${clock.nowUtc()}';
+          final opens = appointment.start.hour * 60 + appointment.start.minute;
+          final closes = appointment.end.hour * 60 + appointment.end.minute;
+          expect(day.isClosed, isFalse, reason: reason);
+          expect(opens, greaterThanOrEqualTo(day.opensAt!), reason: reason);
+          expect(closes, lessThanOrEqualTo(day.closesAt!), reason: reason);
+          expect(appointment.start.utc.isAfter(clock.nowUtc()), isTrue);
+        }
+      }
+    });
   });
 }
