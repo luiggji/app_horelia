@@ -308,6 +308,7 @@ declare
   v_ends timestamptz;
   v_conflicts jsonb;
   v_refusal text;
+  v_all_day boolean;
 begin
   if v_kind is null or v_kind not in (
     'service_update', 'service_pause', 'service_delete', 'staff_deactivate', 'staff_services',
@@ -565,10 +566,11 @@ begin
     begin
       v_starts := (v_change ->> 'starts_at')::timestamptz;
       v_ends := (v_change ->> 'ends_at')::timestamptz;
+      v_all_day := coalesce((v_change ->> 'all_day')::boolean, false);
     exception when others then
       raise exception 'invalid_change';
     end;
-    if coalesce((v_change ->> 'all_day')::boolean, false) then
+    if v_all_day then
       v_starts := private.local_day_start(private.local_date(v_starts, v_tz), v_tz);
       v_ends := private.local_day_start(private.local_date(v_ends, v_tz) + 1, v_tz);
     end if;
