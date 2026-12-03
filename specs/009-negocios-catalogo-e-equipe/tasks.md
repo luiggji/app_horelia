@@ -10,6 +10,9 @@ description: "Tarefas da spec 009: serviços, equipe e horários pelo salão no 
 >   decidir" (NGW-17), com a migration 7, o pgTAP `168`, a rota `/to-decide` e o contador no
 >   menu. As tarefas que mudam com outra resposta levam a marca **(Escolha P1)** e dizem o que
 >   acontece com a P1-A (em geral: a tarefa sai).
+> - **Prova curta da foto no Chrome feita em 03/12/2026 (F71): vale a saída do R11** (as duas
+>   versões pelo `canvas` do navegador, sem o pacote `image`; ADR-0037). Muda a T072 e a T075;
+>   a T077 não muda. O texto antigo desta nota, para referência:
 > - **Prova curta da foto no Chrome dá certo** (research R11): a versão pequena sai do pacote
 >   `image`. Se falhar, a saída do R11 (redução pelo `canvas` do navegador e o `image` fora do
 >   app) muda só T008, T075 e T077, marcadas **(Saída R11)**.
@@ -159,13 +162,13 @@ tarefas listadas nele.
   Fotos** e, **(Escolha P1)** com a P1-B, **NGW-17 Para decidir**. **Trava T076, T077 e
   T079**. O texto "Não faz mais este serviço" nas NGW-03 e NGW-04 é ajuste de prancha
   existente e não trava nada (T080)
-- [ ] T006 Prova curta da foto no Chrome (research R11), numa branch descartável
+- [x] T006 **Feito em 03/12/2026: F71 mediu no Chromium sem tela (foto de 12 MP, mediana de 3 rodadas, 1x e 4x mais lento). Pelo caminho do R11 a pequena leva 1,6 s (JPEG), 3,3 s (PNG) e 4,1 s (WebP) no 4x, e o seletor não converte PNG nem WebP. Pelo `canvas` as duas versões saem em 1,1 a 1,8 s no 4x, sempre JPEG. Não medido: notebook de verdade, EXIF, HEIC, Safari e Firefox.** Prova curta da foto no Chrome (research R11), numa branch descartável
   `spike/009-photo-web` que **nunca** vai para a `main`: no `apps/negocios`, `image_picker`
   1.2.4 (com `image_picker_for_web` 3.1.1) com `maxWidth`/`maxHeight` 2048 e qualidade 82 e o
   `image` 4.13.1 para a versão de 800 px, na linha principal (sem isolate na web); medir uma
   foto de 12 MP no Chrome de um notebook de entrada (meta: versão pequena em menos de 2 s) e
   conferir que PNG e WebP saem JPEG. **Trava só T072**
-- [ ] T007 Decidir o caminho com o resultado de T006 e registrar no relatório ao orquestrador
+- [x] T007 **Feito em 03/12/2026: saída do R11 (canvas, sem o `image`), registrada no ADR-0037; ramo da prova ficou só local e foi apagado.** Decidir o caminho com o resultado de T006 e registrar no relatório ao orquestrador
   e no ADR-0037 (T089): **deu certo** → segue o R11; **passou de 2 s** → saída do R11 (a
   versão pequena também pelo `canvas` do navegador via `image_picker_for_web`, e o `image`
   sai do app). Apagar a branch `spike/009-photo-web` depois do relatório
@@ -445,35 +448,35 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 
 ### Base do app (bloqueia as features)
 
-- [ ] T043 [P] Em `packages/horelia_core/lib/src/failures/app_failure.dart` (`ConflictCodes`):
+- [x] T043 **Feito em 03/12/2026: F69, na `main` (`a97d0b3c`).** [P] Em `packages/horelia_core/lib/src/failures/app_failure.dart` (`ConflictCodes`):
   os quatro códigos novos (`invalid_change`, `staff_member_inactive`, `staff_member_active`,
   `salon_edited_since_import`) e os códigos das specs 004 e 005 que as telas traduzem e ainda
   não estão na lista ([rpc.md](contracts/rpc.md#1-funções-que-já-existem-e-o-negócios-passa-a-chamar));
   teste em `packages/horelia_core/test/`
-- [ ] T044 [P] Criar `packages/horelia_core/lib/src/time/wall_clock_time.dart` (`WallClockTime`:
+- [x] T044 **Feito em 03/12/2026: F69, na `main` (`8e23881b`).** [P] Criar `packages/horelia_core/lib/src/time/wall_clock_time.dart` (`WallClockTime`:
   hora sem dia, de `"HH:MM"` 00:00 a 23:59, comparação, faixa invertida e depois da
   meia-noite recusadas como no banco) com exportação e teste unitário
-- [ ] T045 Em `negocios/app/config.dart` e `apps/negocios/config/*.example.json`:
+- [x] T045 **Feito em 03/12/2026: F69, na `main` (`d67e373c`); menu desligado por padrão (`SALON_SETTINGS_ENABLED`).** Em `negocios/app/config.dart` e `apps/negocios/config/*.example.json`:
   `SALON_SETTINGS_ENABLED` (padrão `false`), que liga o grupo "Salão" do menu e as rotas novas
   (princípio VIII); teste do config
-- [ ] T046 Somar a `negocios/l10n/app_pt.arb` (um bloco só) os textos de
+- [ ] T046 **Em parte (03/12/2026): o bloco base dos textos e recusas está na `main` (`8ebe8641`, F69); cada história soma os seus.** Somar a `negocios/l10n/app_pt.arb` (um bloco só) os textos de
   [contracts/app.md](contracts/app.md#5-textos-principais-arb-pt-br-tom-da-marca), as recusas
   traduzidas das funções da 004, da 005 e das novas (texto do
   [data-model.md](data-model.md#31-códigos-de-recusa-novos)), os nomes das marcas da agenda
   com "Não faz mais este serviço", os estados vazios e as frases das sete regras; `melos run
   gen`
-- [ ] T047 [US7] **Espera T002.** Criar `negocios/app/widgets/salon_shell.dart` (NGW-06):
+- [x] T047 **Feito em 03/12/2026: F69, na `main` (`1ab9157c`); diferenças da NGW-06 anotadas para a rodada de design (ícones do menu, link "Falar com a Horélia", resumos no celular, cadeado por item); o contador "Para decidir" ainda sem fonte (T078).** [US7] **Espera T002.** Criar `negocios/app/widgets/salon_shell.dart` (NGW-06):
   menu com Agenda, Avaliações e o grupo "Salão" (Serviços, Equipe, Horários, Folgas, Regras,
   Identidade e fotos), atrás de T045; aviso de salão suspenso ("Seu salão está suspenso. As
   mudanças aparecem quando ele voltar.") e encerrado ("Salão encerrado: só consulta"); selo
   "Só consulta" quando `can_edit` é falso; **(Escolha P1)** o item "Para decidir · N" com o
   total de `list_flagged_appointments`; computador e celular; widget tests (cada situação,
   só consulta, contador, teclado, leitor, 640 px)
-- [ ] T048 [P] Criar `negocios/app/widgets/unsaved_changes_guard.dart` (R14): `PopScope` e troca
+- [x] T048 **Feito em 03/12/2026: F69, na `main` (`79ea2822`).** [P] Criar `negocios/app/widgets/unsaved_changes_guard.dart` (R14): `PopScope` e troca
   de rota perguntam "Você tem mudanças não salvas. Sair mesmo assim?"; na web, `beforeunload`
   por `dart:js_interop` com o import condicional que já existe
   (`other_tab_storage_web.dart`); sem pacote novo; testes com o lado web trocado
-- [ ] T049 [US7] Somar a `negocios/app/router/app_router.dart` (um bloco) as rotas tipadas de
+- [x] T049 **Feito em 03/12/2026: F69, na `main` (`1ab9157c`); mais a rota `/e/:id/salon` (lista das partes no celular), fora do contrato, aceita pelo orquestrador.** [US7] Somar a `negocios/app/router/app_router.dart` (um bloco) as rotas tipadas de
   [contracts/app.md](contracts/app.md#4-rotas-tipadas-go_router_builder), com
   **(Escolha P1)** `/e/:establishmentId/to-decide`: cada uma confere o parâmetro (vínculo,
   serviço do salão não excluído, cadastro do salão, `?staff=`, `?kind=`) e mostra
@@ -730,20 +733,20 @@ fica para T101.
 
 **Mexe só em**: `docs/architecture/`, `tools/e2e/`, `.github/workflows/e2e.yml`.
 
-- [ ] T089 [P] Escrever `docs/architecture/adr/0037-fotos-do-catalogo-pelo-negocios-na-web.md`
+- [x] T089 **Feito em 03/12/2026: F71, na `main` (`5990a1ae`).** [P] Escrever `docs/architecture/adr/0037-fotos-do-catalogo-pelo-negocios-na-web.md`
   a partir do [research.md](research.md#r11-fotos-pelo-negócios-na-web): status "aceito"
   quando o plano for aprovado; `image_picker` 1.2.4, `image_picker_for_web` 3.1.1 e `image`
   4.13.1 no `apps/negocios`, citando a conferência de idade e de mantenedor do ADR-0035;
   sem isolate na web; o resultado da prova (T007; se ainda não saiu, o ADR entra com o R11 e
   a saída, e ganha a nota depois) (`docs(adr): add adr-0037 for catalog photos on the web`)
-- [ ] T090 [P] Atualizar `docs/architecture/ARCHITECTURE.md`: o salão edita o catálogo pelo
+- [x] T090 **Feito em 03/12/2026: F71, na `main` (`b40640a1`).** [P] Atualizar `docs/architecture/ARCHITECTURE.md`: o salão edita o catálogo pelo
   Negócios; a importação vira primeira carga e recarga combinada, com a trava; a marca de
   edição; a prévia; `data_erased_at`; com a P1-B, `appointment_flag_reviews`
 - [ ] T091 **Espera T085** para os nomes dos arquivos. Em `tools/e2e/run.sh`: os cenários E50 a
   E53 no lado do Chrome (filtro `e5`), ao lado do E24 e do E25; em
   `.github/workflows/e2e.yml`, só se o passo do Negócios precisar mudar (ações fixadas pelo
   hash, ADR-0022) (`ci(ci): run the salon catalog scenarios in the e2e workflow`)
-- [ ] T092 Texto pronto para o orquestrador aplicar nos arquivos dele (no relatório da
+- [x] T092 **Feito em 03/12/2026: F71, texto em `texto-t092-para-o-orquestrador.md` (`ab04a38f`); o orquestrador aplica quando a 009 entrar.** Texto pronto para o orquestrador aplicar nos arquivos dele (no relatório da
   frente): `CLAUDE.md` (seção 2, estado; seção 5, a opção `--replace-salon-edits` e o filtro
   `e5`); `docs/ROADMAP.md` (Fase 4); `docs/product/decisions.md` (respostas da 009 e da P1);
   as notas da tabela "Contradições e ajustes" do plano nas specs 004 (a ferramenta chama

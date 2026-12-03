@@ -112,7 +112,7 @@ fvm flutter run -d chrome -t lib/main_dev.dart --dart-define-from-file=config/de
 | O que | Por quê |
 |---|---|
 | Entrar com Google e com Apple | espera o projeto no Google Cloud e a conta Apple (spec 003) |
-| Mapa de verdade no Descobrir | espera as chaves do Google Maps; a aba Mapa mostra "O mapa chega em breve" |
+| Mapa de verdade no Descobrir | só aparece com a chave `GOOGLE_MAPS_ANDROID_KEY` no `config/dev.json` (seção 4.4); sem ela, com dados de verdade a troca Lista e Mapa some, e na demonstração fica o mapa ilustrado |
 | Notificação no celular (push) e a tela "Nunca perca um horário" | espera o projeto do Firebase do dono (spec 006); com o push desligado, a oferta não aparece |
 | E-mails de aviso (confirmação, lembrete, cancelamento) e o e-mail da cópia dos dados | as Edge Functions não estão publicadas (token do CI) e o domínio do Resend não existe; os avisos aparecem só na lista do app |
 | Avaliar um atendimento | chega na próxima fatia da spec 007 (parte 4.3) |
@@ -351,6 +351,33 @@ aparece, e isso é esperado.
 | A6 | Exclua uma conta de teste com avaliação com foto | a avaliação aparece como "Cliente da Horélia", sem foto; o arquivo some do Storage em até 24 horas |
 
 Anote o tempo até a avaliação aparecer no perfil do salão.
+
+---
+
+### 4.4 Spec 004: mapa de verdade no Descobrir (T079)
+
+Precisa da chave do Google Maps no `apps/cliente/config/dev.json` do computador do dono, no
+campo `GOOGLE_MAPS_ANDROID_KEY` (fora do git; nunca no chat). A chave é restrita ao pacote
+`br.com.horelia.cliente.dev` e à SHA-1 da chave de debug dessa máquina, com a "Maps SDK for
+Android" ligada no projeto do Google Cloud. Rode com dados de verdade (seção 1.3) e
+`fvm flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=config/dev.json`.
+Se o mapa abrir cinza, sem ruas, a chave ou a restrição está errada: anote e siga.
+
+| # | Faça | Deve acontecer |
+|---|---|---|
+| M1 | Abra o Descobrir | no topo aparece a troca Lista e Mapa |
+| M2 | Toque em Mapa | mapa do Google em tons claros, sem ícones de lojas, com os pinos framboesa dos salões; o primeiro em ameixa, com o cartão dele embaixo |
+| M3 | Com a localização permitida | bolinha lilás onde você está e o botão "Centralizar em mim", que leva o mapa até ela |
+| M4 | Toque em outro pino; depois toque no pino ameixa | o pino tocado vira ameixa e o cartão troca; o pino ameixa abre o perfil do salão |
+| M5 | Olhe um salão que atende em casa | o pino fica num ponto aproximado, não no endereço |
+| M6 | Arraste o mapa para outro bairro e toque em "Buscar nesta área" | o botão desliga enquanto busca, o mapa não pula, depois só os salões daquela área |
+| M7 | Volte para Lista; busque outra palavra | mesma busca e filtros na lista; a palavra nova volta para a cidade inteira |
+| M8 | Tire a chave do `dev.json` e rode de novo | a troca some e o link do mapa mostra "O mapa chega em breve" |
+| M9 | Olhe o rodapé do mapa | o logo do Google aparece acima do cartão, sem ficar escondido |
+
+Ainda não existe: o mapa no iPhone e na web (o app diz que não há mapa nessas plataformas,
+mesmo com chave). Área sem resultado mostra o estado vazio, e o mapa some até limpar os
+filtros: anote se isso incomodar.
 
 ---
 

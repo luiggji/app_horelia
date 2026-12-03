@@ -533,6 +533,23 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
 - **Mapa (004 T079):** aberto para implementação antes das chaves, porque o dono vai
   criá-las agora e testar no celular. Sem chave o app continua como hoje.
 
+### Decisões técnicas do orquestrador na primeira onda da 009 e no mapa (03/12/2026)
+
+- **Fotos do salão na web:** as duas versões saem pelo `canvas` do navegador, sem o pacote
+  `image` (ADR-0037). A prova mostrou que o caminho do plano travava a tela por 7 a 8
+  segundos em PNG e WebP num computador fraco e não convertia para JPEG.
+- **Base do Negócios antes do banco:** a casca do salão entrou na `main` com o menu
+  desligado (`SALON_SETTINGS_ENABLED`), antes de o banco da 009 existir na nuvem, para as
+  outras histórias partirem dela. Desligado, as rotas novas mostram "não encontrada".
+- **Rota `/e/:id/salon`:** lista das partes do salão no celular, fora do contrato, aceita.
+- **Recusa com detalhe:** `ConflictFailure` ganhou `detail` (campo ou dia da recusa).
+- **Ferramenta de importação (F70, ainda no ramo):** `check` aceita `--env` opcional para
+  avisar que o salão já edita pelo Negócios; a data aparece no dia de Brasília; o import
+  para antes de subir fotos quando o salão editou e não veio `--replace-salon-edits`.
+- **Mapa:** `google_maps_flutter` 2.20.0 (o ADR-0028 não fixava a versão); a chave do
+  Android vem do `config/<env>.json` e chega ao manifesto pelo Gradle; sem permissão nova.
+  A busca por área arredonda o centro a 3 casas e limita o raio entre 500 m e 50 km.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
