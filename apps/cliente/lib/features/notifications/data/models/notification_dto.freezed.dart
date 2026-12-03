@@ -17,7 +17,8 @@ mixin _$NotificationDto {
 
  String get id;/// A value of `public.notification_kind`.
  String get kind; String get title; String get body; DateTime get deliveredAt;/// The IANA zone of the place it is about.
- String get timezone; bool get read; bool get hasOffer; String? get placeSlug; String? get appointmentId;
+ String get timezone; bool get read; bool get hasOffer; String? get placeSlug; String? get appointmentId;/// Spec 008: the request of `client_merge_request`.
+ String? get mergeRequestId;
 /// Create a copy of NotificationDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +30,20 @@ $NotificationDtoCopyWith<NotificationDto> get copyWith => _$NotificationDtoCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as NotificationDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.deliveredAt, _this.deliveredAt) || other.deliveredAt == _this.deliveredAt)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.read, _this.read) || other.read == _this.read)&&(identical(other.hasOffer, _this.hasOffer) || other.hasOffer == _this.hasOffer)&&(identical(other.placeSlug, _this.placeSlug) || other.placeSlug == _this.placeSlug)&&(identical(other.appointmentId, _this.appointmentId) || other.appointmentId == _this.appointmentId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.deliveredAt, _this.deliveredAt) || other.deliveredAt == _this.deliveredAt)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.read, _this.read) || other.read == _this.read)&&(identical(other.hasOffer, _this.hasOffer) || other.hasOffer == _this.hasOffer)&&(identical(other.placeSlug, _this.placeSlug) || other.placeSlug == _this.placeSlug)&&(identical(other.appointmentId, _this.appointmentId) || other.appointmentId == _this.appointmentId)&&(identical(other.mergeRequestId, _this.mergeRequestId) || other.mergeRequestId == _this.mergeRequestId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as NotificationDto;
-  return Object.hash(runtimeType,_this.id,_this.kind,_this.title,_this.body,_this.deliveredAt,_this.timezone,_this.read,_this.hasOffer,_this.placeSlug,_this.appointmentId);
+  return Object.hash(runtimeType,_this.id,_this.kind,_this.title,_this.body,_this.deliveredAt,_this.timezone,_this.read,_this.hasOffer,_this.placeSlug,_this.appointmentId,_this.mergeRequestId);
 }
 
 @override
 String toString() {
   final _this = this as NotificationDto;
-  return 'NotificationDto(id: ${_this.id}, kind: ${_this.kind}, title: ${_this.title}, body: ${_this.body}, deliveredAt: ${_this.deliveredAt}, timezone: ${_this.timezone}, read: ${_this.read}, hasOffer: ${_this.hasOffer}, placeSlug: ${_this.placeSlug}, appointmentId: ${_this.appointmentId})';
+  return 'NotificationDto(id: ${_this.id}, kind: ${_this.kind}, title: ${_this.title}, body: ${_this.body}, deliveredAt: ${_this.deliveredAt}, timezone: ${_this.timezone}, read: ${_this.read}, hasOffer: ${_this.hasOffer}, placeSlug: ${_this.placeSlug}, appointmentId: ${_this.appointmentId}, mergeRequestId: ${_this.mergeRequestId})';
 }
 
 
@@ -53,7 +54,7 @@ abstract mixin class $NotificationDtoCopyWith<$Res>  {
   factory $NotificationDtoCopyWith(NotificationDto value, $Res Function(NotificationDto) _then) = _$NotificationDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String kind, String title, String body, DateTime deliveredAt, String timezone, bool read, bool hasOffer, String? placeSlug, String? appointmentId
+ String id, String kind, String title, String body, DateTime deliveredAt, String timezone, bool read, bool hasOffer, String? placeSlug, String? appointmentId, String? mergeRequestId
 });
 
 
@@ -70,7 +71,7 @@ class _$NotificationDtoCopyWithImpl<$Res>
 
 /// Create a copy of NotificationDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? title = null,Object? body = null,Object? deliveredAt = null,Object? timezone = null,Object? read = null,Object? hasOffer = null,Object? placeSlug = freezed,Object? appointmentId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? title = null,Object? body = null,Object? deliveredAt = null,Object? timezone = null,Object? read = null,Object? hasOffer = null,Object? placeSlug = freezed,Object? appointmentId = freezed,Object? mergeRequestId = freezed,}) {
   return _then(NotificationDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -82,6 +83,7 @@ as String,read: null == read ? _self.read : read // ignore: cast_nullable_to_non
 as bool,hasOffer: null == hasOffer ? _self.hasOffer : hasOffer // ignore: cast_nullable_to_non_nullable
 as bool,placeSlug: freezed == placeSlug ? _self.placeSlug : placeSlug // ignore: cast_nullable_to_non_nullable
 as String?,appointmentId: freezed == appointmentId ? _self.appointmentId : appointmentId // ignore: cast_nullable_to_non_nullable
+as String?,mergeRequestId: freezed == mergeRequestId ? _self.mergeRequestId : mergeRequestId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -167,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String kind,  String title,  String body,  DateTime deliveredAt,  String timezone,  bool read,  bool hasOffer,  String? placeSlug,  String? appointmentId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String kind,  String title,  String body,  DateTime deliveredAt,  String timezone,  bool read,  bool hasOffer,  String? placeSlug,  String? appointmentId,  String? mergeRequestId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotificationDto() when $default != null:
-return $default(_that.id,_that.kind,_that.title,_that.body,_that.deliveredAt,_that.timezone,_that.read,_that.hasOffer,_that.placeSlug,_that.appointmentId);case _:
+return $default(_that.id,_that.kind,_that.title,_that.body,_that.deliveredAt,_that.timezone,_that.read,_that.hasOffer,_that.placeSlug,_that.appointmentId,_that.mergeRequestId);case _:
   return orElse();
 
 }
@@ -188,10 +190,10 @@ return $default(_that.id,_that.kind,_that.title,_that.body,_that.deliveredAt,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String kind,  String title,  String body,  DateTime deliveredAt,  String timezone,  bool read,  bool hasOffer,  String? placeSlug,  String? appointmentId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String kind,  String title,  String body,  DateTime deliveredAt,  String timezone,  bool read,  bool hasOffer,  String? placeSlug,  String? appointmentId,  String? mergeRequestId)  $default,) {final _that = this;
 switch (_that) {
 case _NotificationDto():
-return $default(_that.id,_that.kind,_that.title,_that.body,_that.deliveredAt,_that.timezone,_that.read,_that.hasOffer,_that.placeSlug,_that.appointmentId);case _:
+return $default(_that.id,_that.kind,_that.title,_that.body,_that.deliveredAt,_that.timezone,_that.read,_that.hasOffer,_that.placeSlug,_that.appointmentId,_that.mergeRequestId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +210,10 @@ return $default(_that.id,_that.kind,_that.title,_that.body,_that.deliveredAt,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String kind,  String title,  String body,  DateTime deliveredAt,  String timezone,  bool read,  bool hasOffer,  String? placeSlug,  String? appointmentId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String kind,  String title,  String body,  DateTime deliveredAt,  String timezone,  bool read,  bool hasOffer,  String? placeSlug,  String? appointmentId,  String? mergeRequestId)?  $default,) {final _that = this;
 switch (_that) {
 case _NotificationDto() when $default != null:
-return $default(_that.id,_that.kind,_that.title,_that.body,_that.deliveredAt,_that.timezone,_that.read,_that.hasOffer,_that.placeSlug,_that.appointmentId);case _:
+return $default(_that.id,_that.kind,_that.title,_that.body,_that.deliveredAt,_that.timezone,_that.read,_that.hasOffer,_that.placeSlug,_that.appointmentId,_that.mergeRequestId);case _:
   return null;
 
 }
@@ -223,7 +225,7 @@ return $default(_that.id,_that.kind,_that.title,_that.body,_that.deliveredAt,_th
 
 
 class _NotificationDto implements NotificationDto {
-  const _NotificationDto({required this.id, required this.kind, required this.title, required this.body, required this.deliveredAt, required this.timezone, required this.read, required this.hasOffer, this.placeSlug, this.appointmentId});
+  const _NotificationDto({required this.id, required this.kind, required this.title, required this.body, required this.deliveredAt, required this.timezone, required this.read, required this.hasOffer, this.placeSlug, this.appointmentId, this.mergeRequestId});
   
 
 @override final  String id;
@@ -238,6 +240,8 @@ class _NotificationDto implements NotificationDto {
 @override final  bool hasOffer;
 @override final  String? placeSlug;
 @override final  String? appointmentId;
+/// Spec 008: the request of `client_merge_request`.
+@override final  String? mergeRequestId;
 
 /// Create a copy of NotificationDto
 /// with the given fields replaced by the non-null parameter values.
@@ -249,18 +253,18 @@ _$NotificationDtoCopyWith<_NotificationDto> get copyWith => __$NotificationDtoCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationDto&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.deliveredAt, deliveredAt) || other.deliveredAt == deliveredAt)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.read, read) || other.read == read)&&(identical(other.hasOffer, hasOffer) || other.hasOffer == hasOffer)&&(identical(other.placeSlug, placeSlug) || other.placeSlug == placeSlug)&&(identical(other.appointmentId, appointmentId) || other.appointmentId == appointmentId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationDto&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.deliveredAt, deliveredAt) || other.deliveredAt == deliveredAt)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.read, read) || other.read == read)&&(identical(other.hasOffer, hasOffer) || other.hasOffer == hasOffer)&&(identical(other.placeSlug, placeSlug) || other.placeSlug == placeSlug)&&(identical(other.appointmentId, appointmentId) || other.appointmentId == appointmentId)&&(identical(other.mergeRequestId, mergeRequestId) || other.mergeRequestId == mergeRequestId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,kind,title,body,deliveredAt,timezone,read,hasOffer,placeSlug,appointmentId);
+    return Object.hash(runtimeType,id,kind,title,body,deliveredAt,timezone,read,hasOffer,placeSlug,appointmentId,mergeRequestId);
 }
 
 @override
 String toString() {
-    return 'NotificationDto(id: $id, kind: $kind, title: $title, body: $body, deliveredAt: $deliveredAt, timezone: $timezone, read: $read, hasOffer: $hasOffer, placeSlug: $placeSlug, appointmentId: $appointmentId)';
+    return 'NotificationDto(id: $id, kind: $kind, title: $title, body: $body, deliveredAt: $deliveredAt, timezone: $timezone, read: $read, hasOffer: $hasOffer, placeSlug: $placeSlug, appointmentId: $appointmentId, mergeRequestId: $mergeRequestId)';
 }
 
 
@@ -271,7 +275,7 @@ abstract mixin class _$NotificationDtoCopyWith<$Res> implements $NotificationDto
   factory _$NotificationDtoCopyWith(_NotificationDto value, $Res Function(_NotificationDto) _then) = __$NotificationDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String kind, String title, String body, DateTime deliveredAt, String timezone, bool read, bool hasOffer, String? placeSlug, String? appointmentId
+ String id, String kind, String title, String body, DateTime deliveredAt, String timezone, bool read, bool hasOffer, String? placeSlug, String? appointmentId, String? mergeRequestId
 });
 
 
@@ -288,7 +292,7 @@ class __$NotificationDtoCopyWithImpl<$Res>
 
 /// Create a copy of NotificationDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? title = null,Object? body = null,Object? deliveredAt = null,Object? timezone = null,Object? read = null,Object? hasOffer = null,Object? placeSlug = freezed,Object? appointmentId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? title = null,Object? body = null,Object? deliveredAt = null,Object? timezone = null,Object? read = null,Object? hasOffer = null,Object? placeSlug = freezed,Object? appointmentId = freezed,Object? mergeRequestId = freezed,}) {
   return _then(_NotificationDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -300,6 +304,7 @@ as String,read: null == read ? _self.read : read // ignore: cast_nullable_to_non
 as bool,hasOffer: null == hasOffer ? _self.hasOffer : hasOffer // ignore: cast_nullable_to_non_nullable
 as bool,placeSlug: freezed == placeSlug ? _self.placeSlug : placeSlug // ignore: cast_nullable_to_non_nullable
 as String?,appointmentId: freezed == appointmentId ? _self.appointmentId : appointmentId // ignore: cast_nullable_to_non_nullable
+as String?,mergeRequestId: freezed == mergeRequestId ? _self.mergeRequestId : mergeRequestId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

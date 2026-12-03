@@ -21,6 +21,9 @@ abstract class NotificationDto with _$NotificationDto {
     required bool hasOffer,
     String? placeSlug,
     String? appointmentId,
+
+    /// Spec 008: the request of `client_merge_request`.
+    String? mergeRequestId,
   }) = _NotificationDto;
 
   factory NotificationDto.read(Map<String, Object?> json) => NotificationDto(
@@ -34,7 +37,22 @@ abstract class NotificationDto with _$NotificationDto {
     hasOffer: JsonFields.flag(json, 'has_offer', fallback: false),
     placeSlug: JsonFields.optionalText(json, 'place_slug'),
     appointmentId: JsonFields.optionalText(json, 'appointment_id'),
+    mergeRequestId: _mergeRequestId(json),
   );
+
+  /// `merge_request_id` of the `payload` (spec 008, contracts/rpc-cliente.md),
+  /// or beside the other ids; null when there is none.
+  static String? _mergeRequestId(Map<String, Object?> json) {
+    final payload = json['payload'];
+    if (payload is Map) {
+      final id = JsonFields.optionalText(
+        Map<String, Object?>.from(payload),
+        'merge_request_id',
+      );
+      if (id != null) return id;
+    }
+    return JsonFields.optionalText(json, 'merge_request_id');
+  }
 
   /// The answer of `list_my_notifications`: a list, or an object with the
   /// list under `notifications`.

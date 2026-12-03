@@ -84,6 +84,14 @@ extension PumpRouted on WidgetTester {
           builder: (_, _) => stand('notifications'),
         ),
         GoRoute(path: '/favorites', builder: (_, _) => stand('favorites')),
+        // Spec 008: the request of a salon (CLI-47), with where it came from.
+        GoRoute(
+          path: '/merge-requests/:requestId',
+          builder: (_, state) => stand(
+            'merge-request ${state.pathParameters['requestId']} '
+            '${state.uri.queryParameters['from']}',
+          ),
+        ),
         GoRoute(path: '/profile/account', builder: (_, _) => stand('account')),
         GoRoute(
           path: '/profile/notifications',

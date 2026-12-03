@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/demo/demo_controller.dart';
+import 'package:horelia_cliente/demo/demo_appointments.dart';
+import 'package:horelia_cliente/demo/demo_merge_requests.dart';
 import 'package:horelia_cliente/demo/demo_notifications.dart';
 import 'package:horelia_cliente/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'package:horelia_cliente/features/notifications/domain/entities/notification_item.dart';
@@ -26,7 +28,8 @@ void main() {
     });
   }
 
-  test('lists the five of CLI-51, newest first, two not read', () async {
+  test('lists the five of CLI-51 and the three of spec 008, newest first, '
+      'two not read', () async {
     open(morning);
 
     final items = _valueOf(await repository.list());
@@ -35,7 +38,10 @@ void main() {
       NotificationKind.appointmentConfirmed,
       NotificationKind.waitlistOpening,
       NotificationKind.reviewInvitation,
+      NotificationKind.clientMergeRequest,
       NotificationKind.appointmentReminder,
+      NotificationKind.appointmentRescheduledByEstablishment,
+      NotificationKind.appointmentBookedByEstablishment,
       NotificationKind.careReminder,
     ]);
     expect(items.where((item) => !item.read).map((item) => item.id), [
@@ -53,6 +59,37 @@ void main() {
     expect(items.first.appointmentId, isNotNull);
     expect(items.last.placeSlug, 'atelie-iris');
   });
+
+  test(
+    'the notices of spec 008 lead to the brows and to the request',
+    () async {
+      open(morning);
+
+      final items = {
+        for (final item in _valueOf(await repository.list())) item.id: item,
+      };
+      final booked = items[DemoNotifications.bookedBySalon]!;
+      final moved = items[DemoNotifications.movedBySalon]!;
+      final merge = items[DemoNotifications.mergeRequest]!;
+
+      expect(booked.appointmentId, DemoAppointments.browsId);
+      expect(moved.appointmentId, DemoAppointments.browsId);
+      expect(merge.mergeRequestId, DemoMergeRequests.belaFlorId);
+      // The brows are on Thursday 26 at 14:30, first booked on Wednesday 25.
+      expect(
+        booked.body,
+        'Ateliê Íris marcou um horário para você: Design de sobrancelhas com '
+        'Íris Nogueira, quarta-feira, 25 de novembro, às 15:00.',
+      );
+      expect(
+        moved.body,
+        'Ateliê Íris mudou o seu horário para quinta-feira, 26 de novembro, '
+        'às 14:30, com Íris Nogueira. Antes era quarta-feira, 25 de novembro, '
+        'às 15:00.',
+      );
+      expect(merge.body, endsWith('Você decide até 26 de novembro.'));
+    },
+  );
 
   test('speaks of tomorrow once the time of today has passed', () async {
     open(evening);

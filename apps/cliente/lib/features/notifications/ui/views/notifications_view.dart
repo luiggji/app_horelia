@@ -274,6 +274,11 @@ class _NotificationsContentState extends State<NotificationsContent> {
         NotificationKind.careReminder => HoreliaIcons.time,
         NotificationKind.appointmentCancelledByEstablishment =>
           HoreliaIcons.calendar,
+        NotificationKind.appointmentBookedByEstablishment =>
+          HoreliaIcons.calendarAdd,
+        NotificationKind.appointmentRescheduledByEstablishment =>
+          HoreliaIcons.refresh,
+        NotificationKind.clientMergeRequest => HoreliaIcons.document,
       },
       title: item.title,
       message: item.body,
@@ -288,18 +293,21 @@ class _NotificationsContentState extends State<NotificationsContent> {
   }
 
   /// Where a notification leads. One about an appointment opens that
-  /// appointment (the one the place cancelled too), the invitation to rate
-  /// a visit opens its review and the reply of the salon the reviews of the
-  /// place; without the appointment, the list where
-  /// it is. A time that opened opens the booking already on its day ("Quero
-  /// a vaga", spec 005); without the request to read, the place.
+  /// appointment (the one the place cancelled, booked or moved too), the
+  /// request of a salon to join her history opens CLI-47, the invitation to
+  /// rate a visit opens its review and the reply of the salon the reviews of
+  /// the place; without the appointment, the list where it is. A time that
+  /// opened opens the booking already on its day ("Quero a vaga", spec
+  /// 005); without the request to read, the place.
   Future<void> _open(BuildContext context, NotificationItem item) async {
     final placeSlug = item.placeSlug;
     final appointmentId = item.appointmentId;
     switch (item.kind) {
       case NotificationKind.appointmentConfirmed ||
           NotificationKind.appointmentReminder ||
-          NotificationKind.appointmentCancelledByEstablishment:
+          NotificationKind.appointmentCancelledByEstablishment ||
+          NotificationKind.appointmentBookedByEstablishment ||
+          NotificationKind.appointmentRescheduledByEstablishment:
         if (appointmentId == null) {
           AppointmentsRoute(
             past:
@@ -308,6 +316,18 @@ class _NotificationsContentState extends State<NotificationsContent> {
           ).go(context);
         } else {
           unawaited(AppointmentRoute(id: appointmentId).push<void>(context));
+        }
+      // The request of a salon opens over the list (CLI-47); without its
+      // id there is nothing to open.
+      case NotificationKind.clientMergeRequest:
+        final requestId = item.mergeRequestId;
+        if (requestId != null) {
+          unawaited(
+            MergeRequestRoute(
+              requestId: requestId,
+              from: MergeRequestRoute.fromNotifications,
+            ).push<void>(context),
+          );
         }
       case NotificationKind.reviewInvitation:
         if (appointmentId == null) {
