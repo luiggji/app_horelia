@@ -7,7 +7,8 @@ import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agend
 import 'package:horelia_negocios/features/agenda/ui/view_models/release_block_state.dart';
 
 /// Releases a block of the agenda: the time is free again at once and goes
-/// to the waitlist (US-043). Releasing again is no error on the server.
+/// to the waitlist (US-043). Releasing again is no error on the server; a
+/// block that is no longer there is `not_found` and ends as gone (T149).
 class ReleaseBlockViewModel extends Cubit<ReleaseBlockState> {
   ReleaseBlockViewModel(
     this._repository, {
@@ -20,13 +21,14 @@ class ReleaseBlockViewModel extends Cubit<ReleaseBlockState> {
   final String blockId;
 
   Future<void> release() async {
-    if (state is ReleaseSending || state is ReleaseDone) return;
+    if (state is! ReleaseIdle) return;
     emit(const ReleaseBlockState.sending());
     final result = await _repository.releaseBlock(blockId);
     if (isClosed) return;
     if (result is Success) unawaited(_analytics.track('agenda_block_released'));
     emit(switch (result) {
       Success() => const ReleaseBlockState.done(),
+      Failure(failure: NotFoundFailure()) => const ReleaseBlockState.gone(),
       Failure(:final failure) => ReleaseBlockState.idle(failure: failure),
     });
   }

@@ -56,13 +56,14 @@ extension ReleaseBlockStatePatterns on ReleaseBlockState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ReleaseIdle value)?  idle,TResult Function( ReleaseSending value)?  sending,TResult Function( ReleaseDone value)?  done,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ReleaseIdle value)?  idle,TResult Function( ReleaseSending value)?  sending,TResult Function( ReleaseDone value)?  done,TResult Function( ReleaseGone value)?  gone,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ReleaseIdle() when idle != null:
 return idle(_that);case ReleaseSending() when sending != null:
 return sending(_that);case ReleaseDone() when done != null:
-return done(_that);case _:
+return done(_that);case ReleaseGone() when gone != null:
+return gone(_that);case _:
   return orElse();
 
 }
@@ -80,13 +81,14 @@ return done(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ReleaseIdle value)  idle,required TResult Function( ReleaseSending value)  sending,required TResult Function( ReleaseDone value)  done,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ReleaseIdle value)  idle,required TResult Function( ReleaseSending value)  sending,required TResult Function( ReleaseDone value)  done,required TResult Function( ReleaseGone value)  gone,}){
 final _that = this;
 switch (_that) {
 case ReleaseIdle():
 return idle(_that);case ReleaseSending():
 return sending(_that);case ReleaseDone():
-return done(_that);}
+return done(_that);case ReleaseGone():
+return gone(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -100,13 +102,14 @@ return done(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ReleaseIdle value)?  idle,TResult? Function( ReleaseSending value)?  sending,TResult? Function( ReleaseDone value)?  done,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ReleaseIdle value)?  idle,TResult? Function( ReleaseSending value)?  sending,TResult? Function( ReleaseDone value)?  done,TResult? Function( ReleaseGone value)?  gone,}){
 final _that = this;
 switch (_that) {
 case ReleaseIdle() when idle != null:
 return idle(_that);case ReleaseSending() when sending != null:
 return sending(_that);case ReleaseDone() when done != null:
-return done(_that);case _:
+return done(_that);case ReleaseGone() when gone != null:
+return gone(_that);case _:
   return null;
 
 }
@@ -123,12 +126,13 @@ return done(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AppFailure? failure)?  idle,TResult Function()?  sending,TResult Function()?  done,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AppFailure? failure)?  idle,TResult Function()?  sending,TResult Function()?  done,TResult Function()?  gone,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ReleaseIdle() when idle != null:
 return idle(_that.failure);case ReleaseSending() when sending != null:
 return sending();case ReleaseDone() when done != null:
-return done();case _:
+return done();case ReleaseGone() when gone != null:
+return gone();case _:
   return orElse();
 
 }
@@ -146,12 +150,13 @@ return done();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AppFailure? failure)  idle,required TResult Function()  sending,required TResult Function()  done,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AppFailure? failure)  idle,required TResult Function()  sending,required TResult Function()  done,required TResult Function()  gone,}) {final _that = this;
 switch (_that) {
 case ReleaseIdle():
 return idle(_that.failure);case ReleaseSending():
 return sending();case ReleaseDone():
-return done();}
+return done();case ReleaseGone():
+return gone();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -165,12 +170,13 @@ return done();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AppFailure? failure)?  idle,TResult? Function()?  sending,TResult? Function()?  done,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AppFailure? failure)?  idle,TResult? Function()?  sending,TResult? Function()?  done,TResult? Function()?  gone,}) {final _that = this;
 switch (_that) {
 case ReleaseIdle() when idle != null:
 return idle(_that.failure);case ReleaseSending() when sending != null:
 return sending();case ReleaseDone() when done != null:
-return done();case _:
+return done();case ReleaseGone() when gone != null:
+return gone();case _:
   return null;
 
 }
@@ -302,6 +308,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'ReleaseBlockState.done()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class ReleaseGone implements ReleaseBlockState {
+  const ReleaseGone();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReleaseGone);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'ReleaseBlockState.gone()';
 }
 
 

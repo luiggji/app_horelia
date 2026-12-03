@@ -12,4 +12,8 @@ sealed class ReleaseBlockState with _$ReleaseBlockState {
   const factory ReleaseBlockState.sending() = ReleaseSending;
 
   const factory ReleaseBlockState.done() = ReleaseDone;
+
+  /// The block is no longer there (`not_found`): the panel closes, the agenda
+  /// is read again and says so (T149).
+  const factory ReleaseBlockState.gone() = ReleaseGone;
 }

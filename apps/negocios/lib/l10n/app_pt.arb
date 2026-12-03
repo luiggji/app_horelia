@@ -691,6 +691,7 @@
   "blockReleaseMessage": "O intervalo volta a ficar livre para as clientes na hora.",
   "blockReleaseDone": "Horário liberado.",
   "blockDetailTitle": "Horário bloqueado",
+  "blockGone": "Esse bloqueio não existe mais.",
   "forbiddenAction": "Seu acesso a este salão não permite essa ação.",
   "readOnlyAction": "Este salão está encerrado: a agenda é só para consulta.",
   "establishmentClosedAction": "Este salão foi encerrado e a agenda não aceita mais mudanças. Atualize a página para ver como ela ficou.",

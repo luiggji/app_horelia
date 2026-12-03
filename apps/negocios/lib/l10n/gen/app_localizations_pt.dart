@@ -934,6 +934,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get blockDetailTitle => 'Horário bloqueado';
 
   @override
+  String get blockGone => 'Esse bloqueio não existe mais.';
+
+  @override
   String get forbiddenAction =>
       'Seu acesso a este salão não permite essa ação.';
 
