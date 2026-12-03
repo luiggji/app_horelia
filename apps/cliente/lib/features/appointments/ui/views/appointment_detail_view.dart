@@ -283,8 +283,8 @@ class _Body extends StatelessWidget {
               compact: true,
               icon: HoreliaIcons.place,
               title: l10n.appointmentDirections,
-              external: true,
-              semanticLabel: l10n.opensOutside(l10n.appointmentDirections),
+              // Opens the profile of the place, inside the app (spec 002).
+              semanticLabel: l10n.appointmentDirectionsLabel(place.name),
               onPressed: openPlace,
             ),
             if (appointment.isUpcoming) ...[

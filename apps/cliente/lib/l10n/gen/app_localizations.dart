@@ -1234,6 +1234,12 @@ abstract class AppLocalizations {
   /// **'Como chegar'**
   String get appointmentDirections;
 
+  /// CLI-41, a linha Como chegar para o leitor de tela: abre o perfil do salão dentro do app (spec 002).
+  ///
+  /// In pt, this message translates to:
+  /// **'Como chegar, abre o perfil do {place}'**
+  String appointmentDirectionsLabel(String place);
+
   /// CLI-41, antes de quando o lembrete chega.
   ///
   /// In pt, this message translates to:

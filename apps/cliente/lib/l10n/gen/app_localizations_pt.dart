@@ -759,6 +759,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appointmentDirections => 'Como chegar';
 
   @override
+  String appointmentDirectionsLabel(String place) {
+    return 'Como chegar, abre o perfil do $place';
+  }
+
+  @override
   String get appointmentReminder => 'Lembrete';
 
   @override
