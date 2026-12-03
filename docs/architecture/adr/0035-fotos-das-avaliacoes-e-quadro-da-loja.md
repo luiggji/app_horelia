@@ -110,3 +110,10 @@ Android de entrada e que, no Android 13 ou mais novo, a escolha de fotos não pe
 de arquivos. Se der certo, vale o que está acima. Se falhar no formato ou no tempo, vale a
 saída do R11: a versão grande também é convertida com o `image`, no mesmo isolate. Quando a
 prova sair, esta nota diz qual caminho valeu e em que celular foi provado.
+
+## Nota: na web vale o ADR-0037
+
+A prova da spec 009 (03/12/2026) mostrou que, no navegador, o `image_picker` reduz mas
+devolve PNG e WebP no formato de origem, sem converter para JPEG. Para o Negócios na web, as
+duas versões saem pelo `canvas` do navegador (ADR-0037). Esta decisão continua valendo para
+o app da cliente no Android.
