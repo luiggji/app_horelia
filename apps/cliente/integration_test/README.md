@@ -1,15 +1,17 @@
 # Testes de ponta a ponta (Patrol)
 
-Os cenários das specs 003 (E1 a E11) e 005 (E20 a E25), no emulador Android, contra a
-pilha local do Supabase com o seed. Rodam no CI pelo `.github/workflows/e2e.yml` (manual,
-pela aba Actions, sob demanda e antes de cada release). A web do Negócios (E24 e E25) fica em
-`apps/negocios/integration_test/`.
+Os cenários das specs 003 (E1 a E11), 005 (E20 a E25) e 007 (E40 a E44), no emulador
+Android, contra a pilha local do Supabase com o seed. Rodam no CI pelo
+`.github/workflows/e2e.yml` (manual, pela aba Actions, sob demanda e antes de cada release).
+A web do Negócios (E24, E25 e E44) fica em `apps/negocios/integration_test/`.
 
 | Arquivo | Cenário |
 |---|---|
-| `e1_guest_test.dart` a `e11_data_copy_test.dart` | E1 a E11 do `quickstart.md` da spec 003 (o E5 está pulado, ver abaixo) |
+| `e1_guest_test.dart` a `e11_data_copy_test.dart` | E1 a E11 do `quickstart.md` da spec 003 (o E5 voltou com os favoritos da spec 007) |
 | `agenda/e20_book_test.dart` a `agenda/e23_offline_test.dart` | E20 a E23 da spec 005 |
 | `agenda/e24_e25_cross_test.dart` | lado Android do E24 e do E25, em par com o Chrome |
+| `reviews/e40_favorites_two_devices_test.dart` a `reviews/e43_review_bad_links_test.dart` | E40 a E43 da spec 007 (favoritos e avaliações; o E42 ainda sem a foto, ver abaixo) |
+| `reviews/e44_reply_cross_test.dart` | lado Android do E44 (resposta do salão), em par com o Chrome |
 
 ## Como os testes falam com a pilha
 
@@ -19,7 +21,10 @@ aceita a pilha local:
 
 - SQL como `postgres` (contar contas, abrir uma vaga, excluir uma conta "por fora");
 - o código de 6 dígitos do e-mail mais novo de um endereço, no Mailpit;
-- os sinais entre o Android e o Chrome no E24 e no E25.
+- os sinais entre o Android e o Chrome no E24, no E25 e no E44;
+- um atendimento passado de uma conta, já fechado pelo salão (`POST /visit`: "concluído",
+  "faltou" ou ainda aberto, tantos dias atrás no fuso do salão, na primeira hora inteira
+  livre da profissional), para as avaliações da spec 007.
 
 O app recebe só a chave publicável da pilha local. A chave secreta não entra em build.
 
@@ -45,6 +50,15 @@ cada um cria o que usa:
 - **Horário de hoje**: o E21 escreve o agendamento "daqui a umas 3 horas" na primeira hora
   inteira, de 3 a 12 horas adiante, em que a agenda da Marina está vazia.
 - **Bloqueio**: o E22 libera no fim o bloqueio do dia, mesmo quando falha (`addTearDown`).
+- **Atendimentos passados** (E42 a E44): o `POST /visit` escreve cada um na primeira hora
+  inteira, das 8h às 19h, em que a profissional não tem nada no dia; nada depende da hora
+  em que o cenário roda.
+- **Favoritos da conta do seed**: o E5 tira o Studio Bela Flor dos favoritos dela antes de
+  começar. Os outros cenários de favoritos usam conta nova.
+- **Lugares da demonstração**: com o catálogo de verdade ligado, o app ainda mostra os três
+  lugares da demonstração (T090 da spec 007), com os mesmos nomes dos três salões de teste
+  do seed, e o Espaço Dália da demonstração já vem nos favoritos. O E40 conta com isso
+  (comentário no começo dele).
 
 ## Tempo de cada cenário
 
@@ -55,10 +69,11 @@ cenários que ainda não tinham começado rodam de novo (com mais um build). A w
 E25 tem 30 minutos. No fim, o script lista os cenários que estouraram o tempo e o resumo de
 todos.
 
-## Cenários fora por enquanto
+## O que ainda falta nos cenários
 
-- **E5** fica com `skip: true` até a spec 007 (favoritos e avaliações) refazer os
-  favoritos: hoje o coração não volta marcado depois de entrar.
+- **E42 sem foto**: o app ainda não escolhe fotos (T078 a T080 da spec 007, que esperam a
+  prova no celular). A avaliação vai sem foto e sem a declaração; os passos da foto entram
+  com essas tarefas.
 
 ## Rodar à mão
 
@@ -73,12 +88,14 @@ Precisa de Docker, de um emulador Android ligado e do `patrol_cli` 4.10.0
    `HORELIA_REAL_DATA: true`;
 4. um cenário, direto no Patrol: `cd apps/cliente && patrol test --flavor dev --dart-define-from-file=config/e2e.json --target integration_test/e1_guest_test.dart`;
 5. um cenário com o vigia de tempo e o resumo: `bash tools/e2e/run.sh e4_saved_session`
-   (roda os arquivos cujo nome contém o filtro; `e24_e25` roda o par com o Chrome);
+   (roda os arquivos cujo nome contém o filtro; `e24_e25` e `e44` rodam os pares com o
+   Chrome);
 6. tudo, como o CI: `bash tools/e2e/run.sh`.
 
-O Chrome do E24 e do E25 precisa de um `chromedriver` da mesma versão principal dele
+O Chrome do E24, do E25 e do E44 precisa de um `chromedriver` da mesma versão principal dele
 (`CHROMEWEBDRIVER` aponta a pasta). O CanvasKit vem do próprio Flutter
 (`--no-web-resources-cdn`), então o navegador não precisa alcançar o gstatic.
 
-Com `"E2E_CROSS": "solo"` no `config/e2e.json`, o E24 e o E25 rodam cada lado sozinho, com
-o outro lado feito por chamada direta ao banco (plano B da research R24 da spec 005).
+Com `"E2E_CROSS": "solo"` no `config/e2e.json`, o E24, o E25 e o E44 rodam cada lado
+sozinho, com o outro lado feito por chamada direta ao banco (plano B da research R24 da
+spec 005).

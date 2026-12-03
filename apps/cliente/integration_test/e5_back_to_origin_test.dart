@@ -7,37 +7,41 @@ import 'package:horelia_ui/horelia_ui.dart';
 import 'package:patrol/patrol.dart';
 
 import 'support/app.dart';
+import 'support/bridge.dart';
 import 'support/entry.dart';
 
 const String _place = 'Studio Bela Flor';
 
 void main() {
-  // Skipped until spec 007 (favorites and reviews) rebuilds the favorites:
-  // today the profile does not mark the heart again after the sign-in
-  // (`PlaceView._toggleFavorite`), and that flow is being redone there.
-  // Spec 007 takes this scenario back (drop `skip`).
-  patrolTest(
-    'E5: back to where she was after signing in',
-    config: e2eConfig,
-    skip: true,
-    ($) async {
-      await startApp($);
-      await continueAsGuest($);
-      await openLink($, '/places/teste-studio-bela-flor');
+  // Back since spec 007 rebuilt the favorites (E41 is the same with a new
+  // account).
+  patrolTest('E5: back to where she was after signing in', config: e2eConfig, (
+    $,
+  ) async {
+    // The account of the seed is shared by the runs on the same stack:
+    // the place starts out of her favorites.
+    await Bridge.sql('''
+        delete from public.favorites f
+        using auth.users u
+        where u.id = f.profile_id and u.email = ${sqlText(seededClientEmail)}
+          and f.establishment_id = '5eed0000-0000-4000-8000-0000000000e1'
+      ''');
+    await startApp($);
+    await continueAsGuest($);
+    await openLink($, '/places/teste-studio-bela-flor');
 
-      await $(find.bySemanticsLabel(l10n.favoriteAdd(_place))).tap();
-      await signInExisting($, seededClientEmail);
+    await $(find.bySemanticsLabel(l10n.favoriteAdd(_place))).tap();
+    await signInExisting($, seededClientEmail);
 
-      await $(find.bySemanticsLabel(l10n.favoriteRemove(_place)))
-          .waitUntilVisible();
-      expect($(l10n.entryHeading), findsNothing);
-      expect($(l10n.signUpTitle), findsNothing);
+    await $(find.bySemanticsLabel(l10n.favoriteRemove(_place)))
+        .waitUntilVisible();
+    expect($(l10n.entryHeading), findsNothing);
+    expect($(l10n.signUpTitle), findsNothing);
 
-      // Back leaves the profile for Início, never for a step of the entry.
-      await tapBack($);
-      await $(HBottomNavBar).waitUntilVisible();
-      expect($(l10n.entryHeading), findsNothing);
-      expect($(l10n.codeTitle), findsNothing);
-    },
-  );
+    // Back leaves the profile for Início, never for a step of the entry.
+    await tapBack($);
+    await $(HBottomNavBar).waitUntilVisible();
+    expect($(l10n.entryHeading), findsNothing);
+    expect($(l10n.codeTitle), findsNothing);
+  });
 }
