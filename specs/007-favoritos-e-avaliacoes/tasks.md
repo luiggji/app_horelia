@@ -758,16 +758,18 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
   respostas novas da cliente (favoritos, contexto, envio e recusas, apagar, leitura pública
   com 0, 2 e muitas avaliações, `appointment_json` em cada `review.status`, o resumo da
   exclusão, `claim_store_review_prompt`), lidas pelos DTOs e mapeadores de verdade
-- [ ] T092 **Espera a frente A no banco local da frente** (a branch da A trazida pelo
+- [x] T092 **Espera a frente A no banco local da frente** (a branch da A trazida pelo
   orquestrador). Em `tools/e2e/bridge.dart`, só para a pilha local: concluir um atendimento
   de teste, mudar a data dele (40 dias atrás) e marcar "faltou"
-- [ ] T093 **Espera T092.** Cenários Patrol em `apps/cliente/integration_test/reviews/`:
+  **Feito em 03/12/2026** (F54, `tools/e2e/bridge.dart` com `POST /visit`; usado pelos E40 a E44 na rodada `47005906149`, que passaram).
+- [x] T093 **Espera T092.** Cenários Patrol em `apps/cliente/integration_test/reviews/`:
   `e40_favorites_two_devices_test.dart`, `e41_guest_favorite_test.dart`,
   `e42_review_with_photo_test.dart` e `e43_review_bad_links_test.dart`
   ([quickstart.md](quickstart.md#5-ponta-a-ponta)); o lado da cliente de E44
   (`apps/cliente/integration_test/reviews/e44_reply_cross_test.dart`, no padrão do
   `e24_e25_cross_test.dart`); somar a `tools/e2e/run.sh` (inclusive o Negócios de E44, de
   T100) e ao `apps/cliente/integration_test/README.md`
+  **Feito em 03/12/2026** (F54): E40 a E43 e o lado Android do E44 passaram na rodada `47005906149` do `e2e.yml` (ramo `wip/orchestrator-main`, `cross=paired`). O E42 vai sem foto (as fotos esperam a prova no celular).
 - [ ] T094 Validar (`melos run gen`, `melos analyze`, `melos run format:check`,
   `melos run test:coverage`; `flutter build apk --flavor stg` e `flutter build web`) e fazer os
   commits por peça (`feat(cliente): ...`; Refs dos US e FR de cada uma)
@@ -811,12 +813,13 @@ Começa já pelo domínio, pelos dados e pelos ViewModels; a tela espera a pranc
   (`apps/negocios/lib/app/widgets/negocios_top_bar.dart`); a cor do salão só na borda da
   resposta. Widget tests: carregando, vazio, erro, sucesso, com dona e com profissional, folha
   e diálogo travados durante a ação, rota aberta direto (saída), fonte 2,0, leitor de tela
-- [ ] T100 [US6] **Espera T092.** O lado do Negócios de E44 em
+- [x] T100 [US6] **Espera T092.** O lado do Negócios de E44 em
   `apps/negocios/integration_test/e44_review_reply_test.dart` (a dona entra, abre
   "Avaliações", responde); somar ao `apps/negocios/test/contract/` as respostas novas do salão
   (**Espera T054**); validar (`melos analyze`, `format:check`, `test:coverage`,
   `flutter build web`) e fazer os commits por peça (`feat(negocios): ...`; Refs: US-075,
   US-076, FR-029 a FR-033)
+  **Feito em 03/12/2026** (F54): o par E44 (resposta do salão, da web para o app) passou na rodada `47005906149`.
 
 **Checkpoint (frente D pronta)**: NGW-05 com testes verdes e cobertura de 80%; o lado do
 Negócios de E44 escrito.
@@ -930,8 +933,9 @@ banco ir para a nuvem e provar no celular com o dono. Tarefas do orquestrador e 
   e com a verificação completa local antes de cada push (WORKFLOW 2.7): B (functions
   publicadas), C, D (Negócios publicado na web), E, e o resto de F (T108); a partir daqui as
   clientes podem favoritar e avaliar de verdade
-- [ ] T115 Orquestrador: rodar o `e2e.yml` (E40 a E44 e a regressão) contra a pilha local do
+- [x] T115 Orquestrador: rodar o `e2e.yml` (E40 a E44 e a regressão) contra a pilha local do
   runner
+  **Feito em 03/12/2026**, rodada `47005906149`: 18 cenários do Android passaram (os 14 de antes mais E40 a E43), os pares E24+E25 e E44 passaram. Falhou só o E5, que estava pulado até hoje e é da spec 003 (T069 de lá, segue aberta).
 - [ ] T116 **Espera o dono.** Build `stg` no **teste interno do Google Play**, com
   `STORE_REVIEW_ENABLED` ligado: enviar uma avaliação com nota 5 e ver o quadro da loja (ou
   nada, se o Android decidir não mostrar); outra com nota 5 no mesmo dia não pede de novo
