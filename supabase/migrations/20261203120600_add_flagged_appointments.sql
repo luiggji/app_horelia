@@ -156,10 +156,43 @@ begin
 end;
 $$;
 
+
+-- ---------------------------------------------------------------------------
+-- A deleted account leaves no pointer here (rule 7.12 of CLAUDE.md; security
+-- review of the spec 009 database, N3): who kept a time to decide and who
+-- last edited a salon go to null. The profile is never deleted, only made
+-- anonymous, so `on delete set null` would never run. A trigger on
+-- profiles.deleted_at, the column private.erase_account fills in its own
+-- transaction (with the horelia.erasure mark, so a closed salon takes it),
+-- as spec 004 (detach_staff_records) and spec 007 (erase_reviews_of_profile)
+-- do. Neither pointer holds content, so the summary of the deletion and the
+-- copy of the data do not list them.
+-- ---------------------------------------------------------------------------
+
+create function private.forget_salon_pointers_of_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.appointment_flag_reviews set kept_by = null where kept_by = new.id;
+  update private.salon_catalog_edits set last_edited_by = null where last_edited_by = new.id;
+  return null;
+end;
+$$;
+
+create trigger profiles_forget_salon_pointers
+  after update of deleted_at on public.profiles
+  for each row
+  when (old.deleted_at is null and new.deleted_at is not null)
+  execute function private.forget_salon_pointers_of_profile();
+
 -- ---------------------------------------------------------------------------
 -- Grants (policies.md, section 3)
 -- ---------------------------------------------------------------------------
 
+revoke execute on function private.forget_salon_pointers_of_profile() from public, anon, authenticated, service_role;
 revoke execute on function private.decision_flags(uuid, timestamptz) from public, anon, authenticated, service_role;
 revoke execute on function private.flagged_appointments_at(uuid, timestamptz) from public, anon, authenticated, service_role;
 revoke execute on function public.list_flagged_appointments(uuid) from public, anon, service_role;
