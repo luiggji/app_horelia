@@ -394,6 +394,18 @@ abstract class AppLocalizations {
   /// **'Este convite não vale mais. Peça um novo à dona do salão.'**
   String get invitationGone;
 
+  /// No description provided for @invitationExpired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este convite venceu. Peça à dona do salão para enviar um novo.'**
+  String get invitationExpired;
+
+  /// No description provided for @invitationEstablishmentClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este salão foi encerrado, então o convite não vale mais.'**
+  String get invitationEstablishmentClosed;
+
   /// No description provided for @establishmentsEmptyTitle.
   ///
   /// In pt, this message translates to:
@@ -1490,6 +1502,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Este salão está encerrado: a agenda é só para consulta.'**
   String get readOnlyAction;
+
+  /// No description provided for @establishmentClosedAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este salão foi encerrado e a agenda não aceita mais mudanças. Atualize a página para ver como ela ficou.'**
+  String get establishmentClosedAction;
 
   /// No description provided for @weekdayName.
   ///

@@ -115,6 +115,8 @@
   },
   "invitationFailed": "Não deu para aceitar o convite agora. Tente de novo.",
   "invitationGone": "Este convite não vale mais. Peça um novo à dona do salão.",
+  "invitationExpired": "Este convite venceu. Peça à dona do salão para enviar um novo.",
+  "invitationEstablishmentClosed": "Este salão foi encerrado, então o convite não vale mais.",
   "establishmentsEmptyTitle": "Você ainda não faz parte de nenhum salão",
   "establishmentsEmptyMessage": "Quando a dona do salão convidar você, o convite aparece aqui. Ele vai para o e-mail com que você entrou.",
   "establishmentsEmptyAction": "Ver de novo",
@@ -688,6 +690,7 @@
   "blockDetailTitle": "Horário bloqueado",
   "forbiddenAction": "Seu acesso a este salão não permite essa ação.",
   "readOnlyAction": "Este salão está encerrado: a agenda é só para consulta.",
+  "establishmentClosedAction": "Este salão foi encerrado e a agenda não aceita mais mudanças. Atualize a página para ver como ela ficou.",
   "weekdayName": "{day, select, d1{segunda} d2{terça} d3{quarta} d4{quinta} d5{sexta} d6{sábado} d7{domingo} other{}}",
   "@weekdayName": {
     "placeholders": {

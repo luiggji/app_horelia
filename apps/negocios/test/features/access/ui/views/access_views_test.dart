@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
+import 'package:horelia_negocios/app/l10n/failure_messages.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/demo/demo_ids.dart';
@@ -316,6 +317,60 @@ void main() {
       );
       verify(() => repository.acceptInvitation('inv-1')).called(1);
     });
+
+    // Each refusal of accept_invitation says what happened (T148, FR-068).
+    final refusals = <String, (AppFailure, String Function())>{
+      'invitation_expired': (
+        const ConflictFailure(code: NegociosConflictCodes.invitationExpired),
+        () => l10n.invitationExpired,
+      ),
+      'invitation_not_pending': (
+        const ConflictFailure(code: NegociosConflictCodes.invitationNotPending),
+        () => l10n.invitationGone,
+      ),
+      'invitation_revoked': (
+        const ConflictFailure(code: NegociosConflictCodes.invitationRevoked),
+        () => l10n.invitationGone,
+      ),
+      'not_found': (const NotFoundFailure(), () => l10n.invitationGone),
+      'establishment_closed': (
+        const ConflictFailure(code: NegociosConflictCodes.establishmentClosed),
+        () => l10n.invitationEstablishmentClosed,
+      ),
+      'no connection': (const NetworkFailure(), () => l10n.errorOfflineMessage),
+      'anything else': (
+        const ServerFailure(code: '500'),
+        () => l10n.invitationFailed,
+      ),
+    };
+    for (final MapEntry(key: name, value: (failure, text))
+        in refusals.entries) {
+      testWidgets('an invitation refused with $name says so', (tester) async {
+        await setUpWith(
+          () async => Success(
+            MyEstablishments(
+              invitations: [
+                PendingInvitation(
+                  id: 'inv-1',
+                  establishmentName: 'Espaço Íris',
+                  role: MembershipRole.professional,
+                  expiresAt: DateTime.utc(2026, 12, 4),
+                ),
+              ],
+            ),
+          ),
+        );
+        when(() => repository.acceptInvitation('inv-1'))
+            .thenAnswer((_) async => Failure(failure));
+        useScreen(tester, wideScreen);
+        await tester.pumpApp(const EstablishmentsView(autoOpen: false));
+        await tester.settle();
+        await tester.tap(find.text(l10n.invitationAccept));
+        await tester.settle();
+        expect(find.text(text()), findsOneWidget);
+        expect(find.text('Espaço Íris'), findsOneWidget);
+      });
+    }
 
     testWidgets('loading shows the skeleton', (tester) async {
       await setUpWith(
