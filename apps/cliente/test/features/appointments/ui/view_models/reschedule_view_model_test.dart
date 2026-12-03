@@ -455,4 +455,133 @@ void main() {
       );
     });
   });
+
+  group('coming back to the app (FR-031)', () {
+    final fewer = [november(16, 9), november(16, 14)];
+    final fullMonday = novemberMonth.copyWith(
+      days: [
+        for (final day in novemberMonth.days)
+          if (day.day == monday)
+            day.copyWith(level: AvailabilityLevel.full)
+          else
+            day,
+      ],
+    );
+
+    blocTest<RescheduleViewModel, RescheduleState>(
+      'reloads the month and the day, and drops the time that is gone',
+      setUp: () {
+        answerMonth(11, Success(fullMonday));
+        when(() => appointments.rescheduleSlots(friday.id, monday))
+            .thenAnswer((_) async => Success(fewer));
+      },
+      build: build,
+      seed: () => onMonday.copyWith(slot: tenThirty),
+      act: (viewModel) => viewModel.refresh(),
+      expect: () => [
+        onMonday.copyWith(month: fullMonday, slot: tenThirty),
+        onMonday.copyWith(month: fullMonday, slots: fewer, slot: tenThirty),
+        onMonday.copyWith(month: fullMonday, slots: fewer),
+      ],
+    );
+
+    blocTest<RescheduleViewModel, RescheduleState>(
+      'keeps the time that is still free',
+      build: build,
+      seed: () => onMonday.copyWith(slot: tenThirty),
+      act: (viewModel) => viewModel.refresh(),
+      expect: () => <RescheduleState>[],
+      verify: (_) {
+        verify(
+          () => appointments.rescheduleDays(friday.id, year: 2026, month: 11),
+        ).called(1);
+        verify(() => appointments.rescheduleSlots(friday.id, monday)).called(1);
+      },
+    );
+
+    blocTest<RescheduleViewModel, RescheduleState>(
+      'reloads the month on the calendar, not the current one',
+      build: build,
+      seed: () => choosing.copyWith(month: decemberMonth),
+      act: (viewModel) => viewModel.refresh(),
+      verify: (_) {
+        verify(
+          () => appointments.rescheduleDays(friday.id, year: 2026, month: 12),
+        ).called(1);
+        verifyNever(() => appointments.rescheduleSlots(any(), any()));
+      },
+    );
+
+    for (final (name, busy) in [
+      ('it confirms', onMonday.copyWith(slot: tenThirty, submitting: true)),
+      ('a month loads', onMonday.copyWith(monthLoading: true)),
+    ]) {
+      blocTest<RescheduleViewModel, RescheduleState>(
+        'never reloads while $name',
+        build: build,
+        seed: () => busy,
+        act: (viewModel) => viewModel.refresh(),
+        expect: () => <RescheduleState>[],
+        verify: (_) {
+          verifyNever(
+            () => appointments.rescheduleDays(
+              any(),
+              year: any(named: 'year'),
+              month: any(named: 'month'),
+            ),
+          );
+          verifyNever(() => appointments.rescheduleSlots(any(), any()));
+        },
+      );
+    }
+
+    blocTest<RescheduleViewModel, RescheduleState>(
+      'a confirmation that starts while it reloads keeps its time',
+      setUp: () {
+        final slots = Completer<Result<List<ZonedDateTime>>>();
+        when(() => appointments.rescheduleSlots(friday.id, monday))
+            .thenAnswer((_) => slots.future);
+        when(() => appointments.reschedule(friday.id, tenThirty))
+            .thenAnswer((_) async {
+              slots.complete(Success(fewer));
+              return Success(friday);
+            });
+      },
+      build: build,
+      seed: () => onMonday.copyWith(slot: tenThirty),
+      act: (viewModel) async {
+        final refreshing = viewModel.refresh();
+        await Future<void>.delayed(Duration.zero);
+        await viewModel.confirm();
+        await refreshing;
+      },
+      expect: () => [
+        onMonday.copyWith(slot: tenThirty, submitting: true),
+        RescheduleState.done(appointment: friday),
+      ],
+    );
+
+    blocTest<RescheduleViewModel, RescheduleState>(
+      'a month that cannot be read keeps the one on screen',
+      setUp: () => answerMonth(11, const Failure(NetworkFailure())),
+      build: build,
+      seed: () => onMonday.copyWith(slot: tenThirty),
+      act: (viewModel) => viewModel.refresh(),
+      expect: () => <RescheduleState>[],
+    );
+
+    blocTest<RescheduleViewModel, RescheduleState>(
+      'does nothing before the calendar is on screen',
+      build: build,
+      act: (viewModel) => viewModel.refresh(),
+      expect: () => <RescheduleState>[],
+      verify: (_) => verifyNever(
+        () => appointments.rescheduleDays(
+          any(),
+          year: any(named: 'year'),
+          month: any(named: 'month'),
+        ),
+      ),
+    );
+  });
 }

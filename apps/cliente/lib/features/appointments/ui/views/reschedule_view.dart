@@ -31,8 +31,41 @@ class RescheduleView extends StatelessWidget {
       unawaited(viewModel.load());
       return viewModel;
     },
-    child: RescheduleContent(id: id),
+    child: _RefreshOnResume(child: RescheduleContent(id: id)),
   );
+}
+
+/// Asks the calendar and the times again when the app comes back to the
+/// front (FR-031), as booking does: the agenda may have changed while she
+/// was away.
+class _RefreshOnResume extends StatefulWidget {
+  const _RefreshOnResume({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_RefreshOnResume> createState() => _RefreshOnResumeState();
+}
+
+class _RefreshOnResumeState extends State<_RefreshOnResume> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _resume);
+  }
+
+  void _resume() => unawaited(context.read<RescheduleViewModel>().refresh());
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class RescheduleContent extends StatelessWidget {

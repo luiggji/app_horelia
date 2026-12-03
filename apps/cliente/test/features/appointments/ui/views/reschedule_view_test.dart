@@ -40,6 +40,7 @@ void main() {
     when(() => viewModel.showNextMonth()).thenAnswer((_) async {});
     when(() => viewModel.showPreviousMonth()).thenAnswer((_) async {});
     when(() => viewModel.confirm()).thenAnswer((_) async {});
+    when(() => viewModel.refresh()).thenAnswer((_) async {});
     getIt.registerFactoryParam<RescheduleViewModel, String, void>(
       (_, _) => viewModel,
     );
@@ -454,5 +455,17 @@ void main() {
       find.textContaining(l10n.invalidPeriodMessage, findRichText: true),
       findsOneWidget,
     );
+  });
+  testWidgets('asks the month and the day again when the app comes back '
+      '(FR-031)', (tester) async {
+    show(onMonday);
+    await open(tester);
+
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    verify(() => viewModel.refresh()).called(1);
   });
 }
