@@ -74,8 +74,14 @@ begin
   ) then
     return null;
   end if;
+  -- In line with the import (security review, B3): the import holds the salon
+  -- row from its first write, so an edit waits for it to end, and an import
+  -- waits for an edit that holds this lock. The time is the moment of the
+  -- mark (after any wait), not the start of the transaction, so an edit
+  -- never looks older than the import it waited for.
+  perform 1 from public.establishments e where e.id = v_establishment for share;
   insert into private.salon_catalog_edits (establishment_id, last_edited_at, last_edited_by)
-  values (v_establishment, now(), v_uid)
+  values (v_establishment, clock_timestamp(), v_uid)
   on conflict (establishment_id) do update
   set last_edited_at = excluded.last_edited_at, last_edited_by = excluded.last_edited_by;
   return null;
