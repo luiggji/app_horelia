@@ -5,6 +5,7 @@ import 'package:args/command_runner.dart';
 import 'package:horelia_catalog_import/src/cli/connect.dart';
 import 'package:horelia_catalog_import/src/cli/sheet_check.dart';
 import 'package:horelia_catalog_import/src/cli/terminal.dart';
+import 'package:horelia_catalog_import/src/document/import_document.dart';
 import 'package:horelia_catalog_import/src/importing/importer.dart';
 import 'package:horelia_catalog_import/src/photos/photo_prep.dart';
 import 'package:horelia_catalog_import/src/photos/random_name.dart';
@@ -91,13 +92,16 @@ class MissingOption implements Exception {
 }
 
 abstract class _Base extends Command<int> {
-  _Base(this.runner_, {bool env = true}) {
+  _Base(this.runner_, {bool env = true, bool envMandatory = true}) {
     if (env) {
       argParser
         ..addOption(
           'env',
-          help: 'local (pilha da CLI) ou stg (o projeto da nuvem)',
-          mandatory: true,
+          help: envMandatory
+              ? 'local (pilha da CLI) ou stg (o projeto da nuvem)'
+              : 'local ou stg: com ele, também pergunta ao banco se o salão '
+                    'já edita pelo Negócios',
+          mandatory: envMandatory,
         )
         ..addOption('email', help: 'o e-mail do admin (senão, é perguntado)');
     }
@@ -176,7 +180,7 @@ class _TemplateCommand extends _Base {
 }
 
 abstract class _SheetCommand extends _Base {
-  _SheetCommand(super.runner_, {super.env}) {
+  _SheetCommand(super.runner_, {super.envMandatory}) {
     argParser
       ..addOption('sheet', mandatory: true, help: 'a planilha (.xlsx)')
       ..addOption('photos', mandatory: true, help: 'a pasta das fotos');
@@ -206,26 +210,59 @@ abstract class _SheetCommand extends _Base {
 }
 
 class _CheckCommand extends _SheetCommand {
-  _CheckCommand(super.runner_) : super(env: false);
+  _CheckCommand(super.runner_) : super(envMandatory: false);
 
   @override
   String get name => 'check';
 
   @override
   String get description =>
-      'Só confere a planilha e as fotos, sem entrar no banco.';
+      'Confere a planilha e as fotos; sem --env, não entra no banco. Com '
+      '--env, avisa o salão que já edita pelo Negócios (spec 009).';
 
   @override
-  Future<int> run() async => await checked() == null ? 1 : 0;
+  Future<int> run() async {
+    final check = await checked();
+    if (check == null) return 1;
+    if (argResults!.option('env') == null) return 0;
+    return await withAdmin((gateway) async {
+      var failed = 0;
+      for (final salon in check.salons) {
+        try {
+          final state = ImportState.fromJson(
+            await gateway.rpc('admin_get_import_state', {'p_slug': salon.slug}),
+          );
+          if (state.salonEditedAt != null) {
+            out.warn(
+              '${salon.slug}: ${salonEditsNotice(state.salonEditedAt)} A '
+              'importação só grava com --replace-salon-edits.',
+            );
+          }
+        } on RemoteError catch (e) {
+          failed++;
+          out.warn('${salon.slug}: a importação vai recusar (${e.code}).');
+        }
+      }
+      return failed == 0 ? 0 : 1;
+    });
+  }
 }
 
 class _ImportCommand extends _SheetCommand {
   _ImportCommand(super.runner_) {
-    argParser.addFlag(
-      'submit',
-      negatable: false,
-      help: 'envia o salão para análise na mesma transação',
-    );
+    argParser
+      ..addFlag(
+        'submit',
+        negatable: false,
+        help: 'envia o salão para análise na mesma transação',
+      )
+      ..addFlag(
+        'replace-salon-edits',
+        negatable: false,
+        help:
+            'substitui o que o salão mudou pelo Negócios desde a última '
+            'importação (fica no histórico)',
+      );
   }
 
   @override
@@ -234,7 +271,8 @@ class _ImportCommand extends _SheetCommand {
   @override
   String get description =>
       'Confere, envia as fotos novas e importa cada salão da planilha, tudo '
-      'ou nada.';
+      'ou nada. Salão que já edita pelo Negócios só com '
+      '--replace-salon-edits.';
 
   @override
   Future<int> run() async {
@@ -248,11 +286,13 @@ class _ImportCommand extends _SheetCommand {
         fileName: check.fileName,
         documentHash: check.documentHash,
         submit: argResults!.flag('submit'),
+        replaceSalonEdits: argResults!.flag('replace-salon-edits'),
       );
       var failed = 0;
       for (final r in results) {
         if (r.ok) {
           final summary = r.summary.entries
+              .where((e) => !_replacementKeys.contains(e.key))
               .where((e) => e.value != 0)
               .map((e) => '${e.key} ${e.value}')
               .join(', ');
@@ -261,6 +301,21 @@ class _ImportCommand extends _SheetCommand {
             '${summary.isEmpty ? ', nada mudou' : ': $summary'}; '
             '${r.uploadedPhotos} foto(s) enviada(s), ${r.deletedFiles} '
             'arquivo(s) substituído(s) apagado(s).',
+          );
+          if (r.replacedSalonEdits) {
+            final since = r.salonEditedAt == null
+                ? 'a última importação'
+                : salonEditDay(r.salonEditedAt!);
+            out.say(
+              '  substituiu o que o salão mudou pelo Negócios desde $since '
+              '(fica no histórico).',
+            );
+          }
+        } else if (r.stoppedBySalonEdits) {
+          failed++;
+          out.warn(
+            '${r.slug}: nada foi gravado. ${salonEditsNotice(r.salonEditedAt)} '
+            'Para substituir, rode de novo com --replace-salon-edits.',
           );
         } else {
           failed++;
@@ -273,6 +328,12 @@ class _ImportCommand extends _SheetCommand {
       return failed == 0 ? 0 : 1;
     });
   }
+
+  /// Keys of the summary shown on their own line, not as counts.
+  static const Set<String> _replacementKeys = {
+    'replaced_salon_edits',
+    'salon_edited_at',
+  };
 }
 
 class _ListCommand extends _Base {
