@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(147);
+select plan(149);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -1166,6 +1166,20 @@ select is(
    from public.staff_services where establishment_id = '0709a000-0000-4000-8000-00000000000b'),
   current_setting('test.n_b_before'), 'spec 009: nothing changed in B'
 );
+
+-- Spec 009, M7 (P1-B): the list to decide and "Manter" between A and B.
+select tests.act_as_postgres();
+select set_config('test.n_time_b', (select a.id::text from public.appointments a
+  where a.establishment_id = '0709a000-0000-4000-8000-00000000000b' order by a.starts_at limit 1), true);
+select tests.act_as('07090000-0000-4000-8000-00000000000a');
+select is(
+  array[tests.error_message($$ select public.list_flagged_appointments(current_setting('test.n_b')::uuid) $$),
+        tests.error_message($$ select public.keep_flagged_appointment(current_setting('test.n_time_b')::uuid) $$)],
+  array['not_found', 'not_found'], 'spec 009 list to decide: the owner of A reads and keeps nothing of B'
+);
+select tests.act_as_postgres();
+select is((select count(*)::int from public.appointment_flag_reviews where establishment_id = '0709a000-0000-4000-8000-00000000000b'), 0,
+  'appointment_flag_reviews: nothing written in B');
 
 select * from finish();
 rollback;

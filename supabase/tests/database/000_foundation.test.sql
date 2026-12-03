@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(70);
+select plan(72);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -672,6 +672,27 @@ select ok(
     and not has_function_privilege('authenticated', 'private.export_staff_data(uuid)', 'execute')
     and not has_function_privilege('authenticated', 'private.account_data_export(uuid)', 'execute'),
   'the deletion summary for authenticated; the copy of the staff profiles for nobody'
+);
+
+-- Spec 009, M7 (P1-B): appointment_flag_reviews is reached only by its two
+-- functions (RLS on with no policy, like favorites of spec 007).
+select results_eq(
+  $$ select c.relrowsecurity, (select count(*)::int from pg_catalog.pg_policy p where p.polrelid = c.oid),
+            has_table_privilege('authenticated', c.oid, 'select, insert, update, delete'),
+            has_table_privilege('anon', c.oid, 'select, insert, update, delete'),
+            has_table_privilege('service_role', c.oid, 'select, insert, update, delete')
+     from pg_catalog.pg_class c where c.oid = 'public.appointment_flag_reviews'::regclass $$,
+  $$ values (true, 0, false, false, false) $$,
+  'appointment_flag_reviews has RLS, no policy and no privilege for the API roles'
+);
+select is(
+  (select count(*)::int from unnest(array['public.list_flagged_appointments(uuid)', 'public.keep_flagged_appointment(uuid)']) as f
+   where has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')
+     and not has_function_privilege('service_role', f, 'execute')
+     and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p where p.oid = f::regprocedure)),
+  2,
+  'the 2 functions of the list to decide are for authenticated only, security definer with an empty search_path'
 );
 
 select * from finish();
