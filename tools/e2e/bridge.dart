@@ -19,12 +19,12 @@
 //   POST /catalog/sample                 -> the example sheet of spec 004 in
 //        the stack, approved and in the search: {"slugs": [...], "state":
 //        "imported" | "already"}
-//   GET  /android/screen                 -> what the emulator shows outside
-//        the app (adb, uiautomator): {"nodes": ["<id> | <text>", ...],
-//        "location": "<the location grants of the app>"}
-//   POST /android/permission (body: {"answer": "allow" | "deny"})
-//        taps that button of the permission dialog on screen through adb:
-//        {"tapped": "<id or text>" | null}
+//   GET  /android/screen                 -> what the emulator has on top
+//        and the location grants of the app: {"top": "...", "location": "..."}
+//   GET  /android/logcat                 -> the last lines of the logcat about
+//        the location and the permissions: {"lines": [...]}
+//   POST /android/location (body: {"grant": true | false})
+//        grants or revokes the location of the app (`pm grant`/`pm revoke`)
 //   POST /android/geo    (body: {"latitude": .., "longitude": ..})
 //        puts the emulator there (`adb emu geo fix`), for every provider
 //
@@ -54,9 +54,9 @@
 //
 // The /android commands (spec 004, E26 and E27) talk to the one emulator of
 // the run with the adb of the PATH, or of ANDROID_HOME (ANDROID_SDK_ROOT),
-// and only with fixed commands: a dump of the screen, a tap on a button of
-// the permission dialog, the position. They show what the app cannot see
-// (the dialog of the system), and answer it when Patrol does not find it.
+// and only with fixed commands. No uiautomator: it cannot run while the
+// instrumentation of Patrol holds the screen (second run, 03/12/2026). An
+// adb that fails answers its command, exit code and output.
 //
 // It listens on 127.0.0.1 only (the emulator reaches it as 10.0.2.2) and
 // refuses any database but the local one. Run from the repository root,
@@ -167,15 +167,22 @@ class _Bridge {
           _json(response, {'slugs': slugs, 'state': _sampleState});
         case ('GET', ['android', 'screen']):
           _json(response, await _androidScreen());
-        case ('POST', ['android', 'permission']):
+        case ('GET', ['android', 'logcat']):
+          _json(response, {'lines': await _androidLogcat()});
+        case ('POST', ['android', 'location']):
           final body = jsonDecode(await utf8.decodeStream(request));
-          final answer = (body as Map<String, Object?>)['answer'];
-          if (answer != 'allow' && answer != 'deny') {
-            throw const FormatException('invalid answer');
+          final grant = (body as Map<String, Object?>)['grant'];
+          if (grant is! bool) throw const FormatException('invalid grant');
+          for (final permission in _locationPermissions) {
+            await _adb([
+              'shell',
+              'pm',
+              if (grant) 'grant' else 'revoke',
+              _appPackage,
+              permission,
+            ]);
           }
-          _json(response, {
-            'tapped': await _answerPermission(allow: answer == 'allow'),
-          });
+          _json(response, {'ok': true});
         case ('POST', ['android', 'geo']):
           final body = jsonDecode(await utf8.decodeStream(request));
           final latitude = (body as Map<String, Object?>)['latitude'];
@@ -519,34 +526,19 @@ select current_setting('e2e.visit');
 /// The package of the app of the client in the e2e build (flavor dev).
 const String _appPackage = 'br.com.horelia.cliente.dev';
 
-/// The buttons of the permission dialog of Android, by id, for each answer.
-const List<String> _allowIds = [
-  'com.android.permissioncontroller:id/permission_allow_foreground_only_button',
-  'com.android.permissioncontroller:id/permission_allow_button',
-  'com.android.packageinstaller:id/permission_allow_button',
-];
-const List<String> _denyIds = [
-  'com.android.permissioncontroller:id/permission_deny_button',
-  'com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button',
-  'com.android.packageinstaller:id/permission_deny_button',
+/// The location the app declares (AndroidManifest.xml).
+const List<String> _locationPermissions = [
+  'android.permission.ACCESS_FINE_LOCATION',
+  'android.permission.ACCESS_COARSE_LOCATION',
 ];
 
-/// The same buttons by their words, in English and Portuguese, when the ids
-/// change with the version of Android.
-final RegExp _allowText = RegExp(
-  '^(While using the app|Only this time|Allow|Durante o uso do app|'
-  r'Permitir durante o uso do app|Apenas esta vez|Permitir)$',
-  caseSensitive: false,
+/// The lines of the logcat that say whether the app asked for the location
+/// and whether Android showed the dialog: the plugin, the request and the
+/// activity of the dialog. Nothing of the person is in them.
+final RegExp _locationLog = RegExp(
+  'geolocator|Geolocator|REQUEST_PERMISSIONS|GrantPermissions|'
+  'permissioncontroller|requestPermissions|$_appPackage',
 );
-final RegExp _denyText = RegExp(
-  r'^(Don.t allow|Deny|Não permitir|Negar)$',
-  caseSensitive: false,
-);
-
-final RegExp _node = RegExp('<node [^>]*>');
-
-String _attribute(String node, String name) =>
-    RegExp('$name="([^"]*)"').firstMatch(node)?.group(1) ?? '';
 
 /// adb from the PATH, or from the SDK of ANDROID_HOME.
 String get _adbPath {
@@ -560,30 +552,30 @@ String get _adbPath {
 }
 
 Future<String> _adb(List<String> args) async {
-  final result = await Process.run(_adbPath, args);
+  final ProcessResult result;
+  try {
+    result = await Process.run(_adbPath, args);
+  } on ProcessException catch (error) {
+    throw StateError('adb ${args.join(' ')}: ${error.message}');
+  }
   if (result.exitCode != 0) {
-    throw StateError('adb ${args.first}: ${result.stderr}'.trim());
+    throw StateError(
+      'adb ${args.join(' ')} exited with ${result.exitCode}; '
+      'stdout: ${'${result.stdout}'.trim()}; '
+      'stderr: ${'${result.stderr}'.trim()}',
+    );
   }
   return '${result.stdout}';
 }
 
-/// The nodes on screen now, from uiautomator.
-Future<List<String>> _screenNodes() async {
-  await _adb(['shell', 'uiautomator', 'dump', '/sdcard/e2e_screen.xml']);
-  final xml = await _adb(['exec-out', 'cat', '/sdcard/e2e_screen.xml']);
-  return [for (final match in _node.allMatches(xml)) match.group(0)!];
-}
-
 Future<Map<String, Object?>> _androidScreen() async {
-  final nodes = await _screenNodes();
+  final activities = await _adb(['shell', 'dumpsys', 'activity', 'activities']);
   final grants = await _adb(['shell', 'dumpsys', 'package', _appPackage]);
   return {
-    'nodes': [
-      for (final node in nodes)
-        if (_attribute(node, 'resource-id').isNotEmpty ||
-            _attribute(node, 'text').isNotEmpty)
-          '${_attribute(node, 'resource-id')} | ${_attribute(node, 'text')}',
-    ],
+    'top': [
+      for (final line in const LineSplitter().convert(activities))
+        if (line.contains('ResumedActivity')) line.trim(),
+    ].join('; '),
     'location': {
       for (final line in const LineSplitter().convert(grants))
         if (line.contains('LOCATION')) line.trim(),
@@ -591,43 +583,12 @@ Future<Map<String, Object?>> _androidScreen() async {
   };
 }
 
-/// Taps the allow ("while using the app") or deny button of the permission
-/// dialog on screen; the id or words of the button, or null without one.
-Future<String?> _answerPermission({required bool allow}) async {
-  final nodes = await _screenNodes();
-  final ids = allow ? _allowIds : _denyIds;
-  final words = allow ? _allowText : _denyText;
-  String? found;
-  for (final id in ids) {
-    for (final node in nodes) {
-      if (_attribute(node, 'resource-id') == id) {
-        found = node;
-        break;
-      }
-    }
-    if (found != null) break;
-  }
-  // By the words, only in the dialog of the system, never in the app.
-  found ??= nodes
-      .where(
-        (node) =>
-            RegExp('permissioncontroller|packageinstaller')
-                .hasMatch(_attribute(node, 'package')) &&
-            words.hasMatch(_attribute(node, 'text').trim()),
-      )
-      .firstOrNull;
-  if (found == null) return null;
-  final bounds = RegExp(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]')
-      .firstMatch(_attribute(found, 'bounds'));
-  if (bounds == null) return null;
-  int at(int group) => int.parse(bounds.group(group)!);
-  await _adb([
-    'shell',
-    'input',
-    'tap',
-    '${(at(1) + at(3)) ~/ 2}',
-    '${(at(2) + at(4)) ~/ 2}',
-  ]);
-  final id = _attribute(found, 'resource-id');
-  return id.isNotEmpty ? id : _attribute(found, 'text');
+/// The last 60 lines of the logcat about the location.
+Future<List<String>> _androidLogcat() async {
+  final log = await _adb(['logcat', '-d', '-v', 'time', '-t', '5000']);
+  final lines = [
+    for (final line in const LineSplitter().convert(log))
+      if (_locationLog.hasMatch(line)) line.trim(),
+  ];
+  return lines.length > 60 ? lines.sublist(lines.length - 60) : lines;
 }
