@@ -1,0 +1,32 @@
+{
+    "items": [
+        {
+            "client_id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a01",
+            "name": "Lívia Santos",
+            "whatsapp_e164": "+5543999990000",
+            "has_app": true,
+            "last_visit_at": "2026-11-20T17:00:00+00:00",
+            "possible_duplicate": false
+        },
+        {
+            "client_id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a02",
+            "name": "Dona Cida",
+            "whatsapp_e164": "+5543988887777",
+            "has_app": false,
+            "last_visit_at": "2026-11-12T13:00:00+00:00",
+            "possible_duplicate": true
+        },
+        {
+            "client_id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a05",
+            "name": "Ana Paula Rocha",
+            "whatsapp_e164": "+351912345678",
+            "has_app": false,
+            "last_visit_at": null,
+            "possible_duplicate": false
+        }
+    ],
+    "next_cursor": {
+        "last_visit_at": null,
+        "client_id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a05"
+    }
+}

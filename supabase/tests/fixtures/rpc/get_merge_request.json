@@ -1,0 +1,12 @@
+{
+    "id": "e2d4f6a8-1b3c-4d5e-8f70-9a1b2c3d4e01",
+    "state": "pending",
+    "establishment": {
+        "id": "5eed0000-0000-4000-8000-0000000000e1",
+        "name": "Studio Bela Flor"
+    },
+    "completed_count": 6,
+    "upcoming_count": 1,
+    "expires_at": "2026-12-09T15:00:00+00:00",
+    "timezone": "America/Sao_Paulo"
+}

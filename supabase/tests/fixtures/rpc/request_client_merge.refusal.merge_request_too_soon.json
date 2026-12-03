@@ -1,0 +1,7 @@
+{
+    "code": "P0001",
+    "detail": {
+        "next_request_at": "2026-12-28T15:00:00+00:00"
+    },
+    "message": "merge_request_too_soon"
+}

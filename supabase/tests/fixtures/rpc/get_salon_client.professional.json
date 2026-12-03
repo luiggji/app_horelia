@@ -1,0 +1,64 @@
+{
+    "client": {
+        "id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a02",
+        "establishment_id": "5eed0000-0000-4000-8000-0000000000e1",
+        "timezone": "America/Sao_Paulo",
+        "name": "Dona Cida",
+        "whatsapp_e164": "+5543988887777",
+        "has_app": false,
+        "account_deleted": false,
+        "since": "2026-10-02T12:00:00+00:00"
+    },
+    "stats": {
+        "completed": 0,
+        "no_show": 1,
+        "cancelled_by_client": 0,
+        "cancelled_by_establishment": 0,
+        "last_visit_at": null
+    },
+    "note": {
+        "body": "Prefere esmalte claro e horário de manhã.",
+        "updated_at": "2026-11-12T14:05:00+00:00",
+        "updated_by_name": "Marina"
+    },
+    "appointments": [
+        {
+            "appointment_id": "3f6b8d21-9c4e-4a7b-8e10-5d2c7a9b0c01",
+            "starts_at": "2026-12-08T13:00:00+00:00",
+            "status": "confirmed",
+            "display_status": "confirmed",
+            "services": [
+                "Manicure"
+            ],
+            "staff_display_names": [
+                "Carla"
+            ],
+            "source": "establishment",
+            "fit_in": false
+        },
+        {
+            "appointment_id": "3f6b8d21-9c4e-4a7b-8e10-5d2c7a9b0c03",
+            "starts_at": "2026-10-30T18:00:00+00:00",
+            "status": "no_show",
+            "display_status": "no_show",
+            "services": [
+                "Manicure"
+            ],
+            "staff_display_names": [
+                "Carla"
+            ],
+            "source": "establishment",
+            "fit_in": false
+        }
+    ],
+    "next_before": null,
+    "merge": null,
+    "actions": {
+        "can_book": true,
+        "can_edit_contact": false,
+        "can_edit_note": true,
+        "can_request_merge": false,
+        "can_erase": false,
+        "upcoming_count": 1
+    }
+}

@@ -1,0 +1,105 @@
+{
+    "waitlist": [
+        {
+            "id": "5195e8c6-f4b1-4c7e-aa0f-9dfbe2278f4e",
+            "periods": [
+                "afternoon"
+            ],
+            "timezone": "America/Sao_Paulo",
+            "local_date": "2026-12-04",
+            "place_name": "Studio Bela Flor",
+            "service_name": "Corte feminino",
+            "professional_name": "Marina"
+        }
+    ],
+    "appointments": [
+        {
+            "id": "e6fa4aaa-1f8f-4331-8403-3a79ff23b3a1",
+            "note": "Recado de teste",
+            "place": {
+                "id": "5eed0000-0000-4000-8000-0000000000e1",
+                "name": "Studio Bela Flor",
+                "slug": "teste-studio-bela-flor",
+                "initials": "SF",
+                "logo_path": null,
+                "accent_color": "#B63B64",
+                "address_line": "Rua Rui Barbosa, 120 · Centro",
+                "whatsapp_e164": "+5543900000011",
+                "accepts_bookings": true
+            },
+            "rating": null,
+            "review": null,
+            "ends_at": "2026-12-02T14:00:00+00:00",
+            "services": [
+                {
+                    "name": "Corte feminino",
+                    "starts_at": "2026-12-02T13:00:00+00:00",
+                    "image_path": null,
+                    "price_mode": "fixed",
+                    "addon_names": [],
+                    "price_cents": 9000,
+                    "variant_name": null,
+                    "professional_id": "5eed0004-0000-4000-8000-00000000f101",
+                    "duration_minutes": 60,
+                    "professional_name": "Marina"
+                }
+            ],
+            "timezone": "America/Sao_Paulo",
+            "starts_at": "2026-12-02T13:00:00+00:00",
+            "can_review": false,
+            "total_cents": 9000,
+            "reminder_lead": "hours_24",
+            "display_status": "confirmed",
+            "review_deadline": "2027-01-02T03:00:00+00:00",
+            "free_cancel_until": "2026-12-01T13:00:00+00:00",
+            "cancel_notice_hours": 24,
+            "attendance_requested": true,
+            "late_reschedule_available": true,
+            "booked_by_establishment": true
+        },
+        {
+            "id": "9d729363-b729-4559-9a3f-81338b298b55",
+            "note": "Recado de teste",
+            "place": {
+                "id": "5eed0000-0000-4000-8000-0000000000e1",
+                "name": "Studio Bela Flor",
+                "slug": "teste-studio-bela-flor",
+                "initials": "SF",
+                "logo_path": null,
+                "accent_color": "#B63B64",
+                "address_line": "Rua Rui Barbosa, 120 · Centro",
+                "whatsapp_e164": "+5543900000011",
+                "accepts_bookings": true
+            },
+            "rating": null,
+            "review": null,
+            "ends_at": "2026-12-07T14:00:00+00:00",
+            "services": [
+                {
+                    "name": "Corte feminino",
+                    "starts_at": "2026-12-07T13:00:00+00:00",
+                    "image_path": null,
+                    "price_mode": "fixed",
+                    "addon_names": [],
+                    "price_cents": 9000,
+                    "variant_name": null,
+                    "professional_id": "5eed0004-0000-4000-8000-00000000f101",
+                    "duration_minutes": 60,
+                    "professional_name": "Marina"
+                }
+            ],
+            "timezone": "America/Sao_Paulo",
+            "starts_at": "2026-12-07T13:00:00+00:00",
+            "can_review": false,
+            "total_cents": 9000,
+            "reminder_lead": "hours_24",
+            "display_status": "confirmed",
+            "review_deadline": "2027-01-07T03:00:00+00:00",
+            "free_cancel_until": "2026-12-06T13:00:00+00:00",
+            "cancel_notice_hours": 24,
+            "attendance_requested": false,
+            "late_reschedule_available": true,
+            "booked_by_establishment": false
+        }
+    ]
+}

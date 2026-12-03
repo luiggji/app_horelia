@@ -1,0 +1,17 @@
+{
+    "code": "P0001",
+    "detail": [
+        {
+            "kind": "appointment",
+            "ends_at": "2026-12-05T14:00:00+00:00",
+            "starts_at": "2026-12-05T13:00:00+00:00",
+            "client_name": "Lívia Santos"
+        },
+        {
+            "kind": "appointment",
+            "ends_at": "2026-12-05T15:00:00+00:00",
+            "starts_at": "2026-12-05T14:00:00+00:00"
+        }
+    ],
+    "message": "agenda_conflict"
+}
