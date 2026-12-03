@@ -5865,6 +5865,12 @@ abstract class AppLocalizations {
   /// **'{count}/{max}'**
   String photosPortfolioOf(int count, int max);
 
+  /// No description provided for @photosChipLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} · {count}'**
+  String photosChipLabel(String name, String count);
+
   /// No description provided for @photosAdd.
   ///
   /// In pt, this message translates to:
