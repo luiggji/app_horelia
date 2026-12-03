@@ -153,12 +153,11 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 12. **"Pode enviar o lote de ajustes do banco"** (pedido em 02/12/2026): duas migrations
     (`20261202140000`, `20261202140100`) no ramo `fix/007-db-follow-ups` (`18ffb17`), com a
     revisão independente dizendo "pode enviar". Vai num envio só dele.
-13. **Planos 008, 009 e 010** (pedido em 02/12/2026): aprovar e responder as escolhas
-    (009 P1; 008 P1 a P3; 010 P1 e P2), todas com recomendação. As tarefas das três já
-    estão prontas como rascunho. **Telas para olhar** (prévias em `docs/design/previas/`):
-    009 (54 pranchas, 7 perguntas), 008 (41 pranchas, 6 perguntas) e 010 (48 pranchas, 9
-    perguntas, enviadas em 03/12/2026). As perguntas estão no fim de cada
-    `checklists/pranchas.md`.
+13. **Planos 008, 009 e 010: aprovados em 03/12/2026** ("bora continuar mão na massa", lido
+    como "como recomendado": 009 P1 = B; 008 P1A, P2A, P3A; 010 P1-A, P2-A; telas com as
+    respostas recomendadas até ele dizer o contrário). Do dono, ainda: as duas regras da 010
+    (limite de profissionais no teste grátis; base da taxa de cancelamento tardio) e, na
+    hora, o "pode enviar o banco da 009".
 14. **Bancada no celular:** rodar `docs/engineering/bancada-no-celular.md` (o modo de
     demonstração já dá hoje) e devolver a tabela do resultado e a lista de melhorias de
     design.
@@ -199,12 +198,19 @@ Na `main` do remoto desde 03/12/2026 (`baffca3`, CI `47006725600`: Flutter e And
 
 Na `main` do remoto em 03/12/2026 (`028906f5`, CI `47043463298`: Flutter e funções verdes; banco, Android e migrations pulados; publicação das funções falha pelo token): os cenários E26 e E27 do Descobrir com os acertos da F54 (verdes na rodada `47039305259`), a entrada `only` do `e2e.yml` e o fechamento da T078 da 004. Frentes abertas depois disso: só a F46 (lote do banco, espera o "pode enviar" do dono). Arrumação que sobra, sem pressa: apagar no remoto os ramos das frentes já integradas (conferir um a um com `git cherry` antes; o `fix/007-db-follow-ups` ainda NÃO entrou).
 
+**Onda aberta em 03/12/2026 (noite), depois de o dono mandar seguir com o app e o Negócios:** F68 a F72 (linhas na tabela abaixo). A bancada no celular é uma sessão no computador do dono (a pasta dele não liga nesta sessão da nuvem: `not_available`). O dono recebeu o passo a passo das chaves do Google Maps. Próximas, quando a base da 009 entrar: as outras histórias da frente B em sessões separadas, depois as frentes da 008 (funções, documentos e app da cliente não dependem do banco da 009 na nuvem) e da 010.
+
 Ao abrir uma frente, ponha uma linha aqui (frente, sessão, escopo, ordem de integração) e
 tire no mesmo commit em que ela entrar na `main`. Abertas em 01/12/2026, cada uma numa
 sessão da nuvem. As frentes F12 a F15 partem do ramo `base/006-impl` (a `main` no `0412ed7` mais as tarefas da 006, `b297892`); ordem de integração: ADRs (F15), funções (F13), app (F14), resto dos documentos (F15); o banco (F12) por último, com a revisão e o ok do dono:
 
 | Frente | Ramo | Escopo | Sessão |
 |---|---|---|---|
+| F68 | `feat/009-db-salon-catalog` | spec 009, frente A, banco (T009 a T042: M1 a M7, pgTAP, respostas de exemplo, concorrência). Aberta em 03/12/2026. Fica no ramo até a revisão de segurança independente e o "pode enviar" do dono; entra depois do lote de ajustes | `session_0184huJRFN3ULN1bgCePXxYy` |
+| F69 | `feat/009-negocios-salon-base` | spec 009, frente B, primeira fatia: base do app (casca do salão, rotas), prévia comum "O que muda" e US1 Serviços, com o menu desligado e sem pacote novo. Aberta em 03/12/2026. Relata ao fim de cada uma das três partes. As outras histórias abrem em sessões novas depois da base na `main` | `session_0184huJQuQWD5SKGr8GNUj1u` |
+| F70 | `feat/009-catalog-tool-lock` | spec 009, frente C, ferramenta do admin (T087, T088). Aberta em 03/12/2026 | `session_0184huJRomCTQmmwHvxdysHu` |
+| F71 | `docs/009-adr-architecture` | spec 009, frente D: prova curta da foto no Chrome (T006, T007, em ramo local descartável), ADR-0037 (T089), arquitetura (T090) e o texto da T092. A T091 (E2E) fica para depois das telas. Aberta em 03/12/2026 | `session_0184huJQuDqbJsCX6i5aQiB1` |
+| F72 | `feat/004-discover-google-map` | spec 004, T079: mapa de verdade no Descobrir do app da cliente (`google_maps_flutter`, chave pelo `config/dev.json`, sem chave fica como hoje). Aberta em 03/12/2026. Integrar cedo o commit do pacote (mexe no `pubspec.lock`); prova no celular do dono depois das chaves | `session_0184huJSyX7LarbPjkY46T9p` |
 | F21 | `feat/007-db-reviews` | spec 007, banco (T009 a T056): **na nuvem desde 02/12/2026** (push `f7b40ae`; no CI a etapa `migrations` aplicou as oito migrations, de `20261202120000` a `20261202120700`, que agora são imutáveis), com o "pode enviar o banco da 007" do dono e o "pode enviar" das duas revisões independentes (F26 no `29f7eef`, F32 no `5ed5895`). São 32 commits do ramo (`c9c0572..b286a4b`): oito migrations novas (`20261202120000` a `20261202120700`), nenhuma antiga alterada; fotos em pasta privada, lidas por `public.can_read_review_media`; as três regras do dono de 02/12 (resposta sai do ar com a conta excluída, falta depois da avaliação avisa a Horélia sem o salão ver, sem novo pedido depois de recusa). Conferido aqui antes do envio, de dia: banco 63 arquivos e 2.311 testes, lint, disputa; geração, análise, formato; cliente 2.331, Negócios 285, `horelia_data` 61, `horelia_auth` 58. A correção do teste `122` (dependia do calendário) veio desta frente como patch e subiu junto. Falta da T113 só a conferência do dono no SQL Editor (`quickstart.md`, seção 7). Depois: funções (`ab67f07`, `1994bc6`, T060), ferramenta do admin, app (T062 a T094) e Negócios (T095 a T100). | encerrada |
 | F22 | `feat/007-functions-reviews` | funções: a T032 da 006 (`70cc396`) **já integrada** (teste de contrato; aviso que some na hora de fechar vira "nada a fazer"). **No ramo, esperando o banco da 007 na nuvem:** `ab67f07` e `1994bc6` (T057, T058, T059, T061: e-mail do convite para avaliar e limpeza de fotos no `account-cleanup`; Deno 74 → 101 testes, rodados pela frente). Falta a T060 (teste de contrato com a resposta de exemplo da T054, do banco). Dois pontos para o dono saber: o link "Avaliar" no e-mail só sai com a variável opcional `CLIENTE_APP_URL`; o texto do e-mail é neutro ("o seu atendimento de …"). O que a função espera do banco foi repassado à F21 | encerrada |
 | F23 | `feat/007-docs-and-catalog-tool` | spec 007, documentos e ferramenta. **Já integrados:** ADR-0035 (`image_picker` 1.2.4 e `in_app_review` 2.0.12 cumprem a regra dos 14 dias; uma parte do `image_picker` para iPhone só a partir de 03/12), arquitetura, README do Supabase, chaves e a permissão de câmera na checagem do Android (T103 a T107). **No ramo, esperando:** `fa57a58` (T108, liga o convite da loja no build `stg`; entra com a T114), `96ef02b` (T101 e T102, ferramenta do admin, 86 testes; entra com a T114, depois do banco da 007 na nuvem) e `578a8ba` (T109: `CLAUDE.md`, `ROADMAP.md`, `WORKFLOW.md` e notas das specs; entra por último, na T119, e tem um `<data>` a preencher na seção 2 do `CLAUDE.md`). Falta um commit pequeno pedido (variável `CLIENTE_APP_URL` e o campo `purgeId`). Os textos para `decisions.md` e este arquivo estão em `specs/007-favoritos-e-avaliacoes/checklists/textos-para-o-orquestrador.md` (no `578a8ba`). O que a ferramenta espera do banco foi repassado à F21 | `session_0184huJP1Pc55UWW1nwodGEf` |

@@ -515,6 +515,24 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
   ferramenta de teste não enxerga o diálogo nessa imagem do emulador (causa não fechada).
   O diálogo de verdade é conferido na bancada no celular.
 
+### Planos 008, 009 e 010 aprovados e primeira onda do Negócios (03/12/2026)
+
+- **Aprovação:** em 03/12/2026 o dono respondeu ao pedido de aprovação dos três planos com
+  "em relação ao negócios também bora continuar mão na massa o projeto". O orquestrador leu
+  como "planos aprovados, como recomendado": 009 com P1 = B (lista "Para decidir"); 008 com
+  P1A, P2A e P3A; 010 com P1-A e P2-A. Se o dono disser outra coisa, as tarefas marcadas
+  com a escolha são refeitas.
+- **Telas:** as pranchas das três specs valem com as respostas recomendadas (009: 7
+  perguntas; 008: 6; 010: 9) até o dono dizer o contrário. A rodada de design revê.
+- **Ordem:** 009, depois 008, depois 010. O lote de ajustes do banco
+  (`20261202140000` e `20261202140100`) entra antes das migrations da 009.
+- **Continua esperando a palavra do dono:** o "pode enviar" do lote de ajustes do banco e,
+  mais tarde, o do banco da 009 (depois da revisão de segurança independente); as duas
+  regras da 010 que a spec não diz (limite de profissionais no teste grátis; base da taxa
+  de cancelamento tardio no resumo do mês).
+- **Mapa (004 T079):** aberto para implementação antes das chaves, porque o dono vai
+  criá-las agora e testar no celular. Sem chave o app continua como hoje.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |

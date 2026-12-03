@@ -4,7 +4,7 @@ description: "Tarefas da spec 008: marcar para a cliente e ficha da cliente no H
 
 # Tasks: Horélia Negócios: marcar para a cliente e ficha da cliente
 
-> **Rascunho: vale quando o dono aprovar o plano.** Parte das escolhas recomendadas de
+> **Vale desde 03/12/2026.** O dono mandou seguir com o Negócios ("bora continuar mão na massa"), em resposta ao pedido de aprovação dos planos 008, 009 e 010 como recomendado. Parte das escolhas recomendadas de
 > [`checklists/escolhas-do-plano.md`](checklists/escolhas-do-plano.md):
 >
 > - **P1A**: o que o salão marca **conta** no limite de horários futuros que a cliente marca
@@ -154,7 +154,7 @@ segundo fator), e o salão não recebe aviso do que a própria equipe marca ou r
 **Purpose**: o que precisa existir antes do código que depende disso. Cada item trava só as
 tarefas listadas nele.
 
-- [ ] T001 **Espera o dono.** Aprovar o [plan.md](plan.md) e responder P1 a P3
+- [x] T001 **Feito em 03/12/2026: plano aprovado pelo dono com P1A, P2A e P3A (o "bora continuar mão na massa" dele, lido como "como recomendado"). As frentes da 008 abrem depois da base da 009.** Texto original: Aprovar o [plan.md](plan.md) e responder P1 a P3
   ([escolhas-do-plano.md](checklists/escolhas-do-plano.md)). **Trava todas as frentes**
   ("sem spec e plano aprovados não há código"). Se alguma resposta não for a A, o orquestrador
   ajusta as tarefas marcadas (P1A, P2A, P3A) neste arquivo e no plano antes de abrir as frentes

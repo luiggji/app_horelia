@@ -4,7 +4,7 @@ description: "Tarefas da spec 010: Horélia Negócios, primeiros passos, acesso 
 
 # Tasks: Horélia Negócios: primeiros passos, acesso da equipe e publicação na web
 
-> **Rascunho: vale quando o dono aprovar o plano.** Parte das escolhas recomendadas do plano
+> **Vale desde 03/12/2026.** O dono mandou seguir com o Negócios ("bora continuar mão na massa"), em resposta ao pedido de aprovação dos planos 008, 009 e 010 como recomendado. Parte das escolhas recomendadas do plano
 > ([checklists/escolhas-do-plano.md](checklists/escolhas-do-plano.md)):
 >
 > - **P1-A**: a tela "Dados do salão" sai sem o mapa; até as chaves do Google Maps existirem, a
@@ -132,7 +132,7 @@ cada frente, a tarefa leva o rótulo da história que serve; a sem rótulo é tr
 **Purpose**: o que precisa existir antes do código que depende disso. Cada item trava só as
 tarefas listadas nele.
 
-- [ ] T001 **Espera o dono.** Aprovar o [plan.md](plan.md) e responder P1 e P2
+- [x] T001 **Feito em 03/12/2026: plano aprovado pelo dono com P1-A e P2-A (o "bora continuar mão na massa" dele, lido como "como recomendado"). As frentes da 010 abrem depois da 009 e da 008; duas regras de produto seguem abertas com o dono (limite de profissionais no teste grátis e a base da taxa de cancelamento tardio).** Texto original: Aprovar o [plan.md](plan.md) e responder P1 e P2
   ([escolhas-do-plano.md](checklists/escolhas-do-plano.md)). Até lá este arquivo é rascunho e
   nenhuma frente abre; se a resposta não for a recomendada, o orquestrador refaz as tarefas
   marcadas (P1) ou (P2) antes de abrir as frentes

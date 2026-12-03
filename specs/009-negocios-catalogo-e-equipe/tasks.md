@@ -4,7 +4,7 @@ description: "Tarefas da spec 009: serviços, equipe e horários pelo salão no 
 
 # Tasks: Horélia Negócios, serviços, equipe e horários pelo salão
 
-> **Rascunho: vale quando o dono aprovar o plano.** Parte das escolhas recomendadas:
+> **Vale desde 03/12/2026.** O dono mandou seguir com o Negócios ("bora continuar mão na massa"), em resposta ao pedido de aprovação dos planos 008, 009 e 010 como recomendado. Parte das escolhas recomendadas:
 >
 > - **P1 = B** ([escolhas-do-plano.md](checklists/escolhas-do-plano.md)): a lista "Para
 >   decidir" (NGW-17), com a migration 7, o pgTAP `168`, a rota `/to-decide` e o contador no
@@ -140,22 +140,22 @@ história com o teste independente dela.
 **Purpose**: o que precisa existir antes do código que depende disso. Cada item trava só as
 tarefas listadas nele.
 
-- [ ] T001 **Espera o dono.** Aprovar o [plan.md](plan.md) e responder a P1 de
+- [x] T001 **Feito em 03/12/2026: plano aprovado pelo dono com a P1 = B (o "bora continuar mão na massa" dele, lido como "como recomendado").** Texto original: Aprovar o [plan.md](plan.md) e responder a P1 de
   [escolhas-do-plano.md](checklists/escolhas-do-plano.md) (recomendação: B). **Trava todas as
   tarefas de código.** Com a P1-A, o orquestrador risca T036 a T038, T078, T079 e as partes
   marcadas (Escolha P1) de T005, T039, T047, T049 e T085, e este arquivo deixa de ser
   rascunho
-- [ ] T002 **Espera o dono.** Pranchas **NGW-06 Casca do salão** (menu com o grupo "Salão",
+- [x] T002 **Feito em 03/12/2026: pranchas prontas em `docs/design/previas/009/` (54, lista em `checklists/pranchas.md`); valem as respostas recomendadas das 7 perguntas até o dono dizer o contrário, e a rodada de design revê.** Texto original: Pranchas **NGW-06 Casca do salão** (menu com o grupo "Salão",
   aviso de suspenso e de encerrado, selo "Só consulta", contador "Para decidir" com a P1-B) e
   **NGW-16 Folha "O que muda"** (números, lista com "e mais 12", jornadas antes e depois,
   "Confirmar" ou "Entendi", "Cancelar com aviso" por horário, recusa com lista nova), no
   computador e no celular, com os estados de [contracts/app.md](contracts/app.md#1-telas-novas-e-mudadas).
   Outra frente está desenhando. **Trava T047 e T053** (e, por elas, todas as telas)
-- [ ] T003 **Espera o dono.** Pranchas **NGW-07 Serviços**, **NGW-08 Serviço**, **NGW-09
+- [x] T003 **Feito em 03/12/2026: pranchas prontas em `docs/design/previas/009/` (54, lista em `checklists/pranchas.md`); valem as respostas recomendadas das 7 perguntas até o dono dizer o contrário, e a rodada de design revê.** Texto original: Pranchas **NGW-07 Serviços**, **NGW-08 Serviço**, **NGW-09
   Equipe** e **NGW-10 Profissional** (estados do app.md). **Trava T057, T058, T062 e T063**
-- [ ] T004 **Espera o dono.** Pranchas **NGW-11 Horários do salão**, **NGW-12 Folgas e
+- [x] T004 **Feito em 03/12/2026: pranchas prontas em `docs/design/previas/009/` (54, lista em `checklists/pranchas.md`); valem as respostas recomendadas das 7 perguntas até o dono dizer o contrário, e a rodada de design revê.** Texto original: Pranchas **NGW-11 Horários do salão**, **NGW-12 Folgas e
   ausências** e **NGW-13 Regras** (pode vir na mesma rodada). **Trava T067, T068 e T071**
-- [ ] T005 **Espera o dono.** Pranchas **NGW-14 Identidade e perfil público**, **NGW-15
+- [x] T005 **Feito em 03/12/2026: pranchas prontas em `docs/design/previas/009/` (54, lista em `checklists/pranchas.md`); valem as respostas recomendadas das 7 perguntas até o dono dizer o contrário, e a rodada de design revê.** Texto original: Pranchas **NGW-14 Identidade e perfil público**, **NGW-15
   Fotos** e, **(Escolha P1)** com a P1-B, **NGW-17 Para decidir**. **Trava T076, T077 e
   T079**. O texto "Não faz mais este serviço" nas NGW-03 e NGW-04 é ajuste de prancha
   existente e não trava nada (T080)
@@ -169,7 +169,7 @@ tarefas listadas nele.
   e no ADR-0037 (T089): **deu certo** → segue o R11; **passou de 2 s** → saída do R11 (a
   versão pequena também pelo `canvas` do navegador via `image_picker_for_web`, e o `image`
   sai do app). Apagar a branch `spike/009-photo-web` depois do relatório
-- [ ] T008 Orquestrador: ponto de partida. Todas as frentes partem da `main` (F30 e 007 já na
+- [x] T008 **Feito em 03/12/2026:** frentes F68 (A), F69 (B, primeira fatia), F70 (C) e F71 (D, com a prova da foto) abertas a partir da `main` (`c61d0c00`); o lote de ajustes do banco (`20261202140000` e `20261202140100`) entra antes das migrations da 009; a 008 e a 010 ainda não têm frente de banco. Texto original: Orquestrador: ponto de partida. Todas as frentes partem da `main` (F30 e 007 já na
   nuvem). Combinar com as frentes da 008 e da 010 a ordem das migrations (009, depois 008,
   depois 010) e que a casca do salão (`SalonShell`), as rotas `/e/:id/...` desta spec e
   `private.plan_usage` são da 009 (plano, "Entre specs"); se a 008 ou a 010 chegar antes à
