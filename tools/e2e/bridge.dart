@@ -24,7 +24,11 @@
 //   GET  /android/logcat                 -> the last lines of the logcat about
 //        the location and the permissions: {"lines": [...]}
 //   POST /android/location (body: {"grant": true | false})
-//        grants or revokes the location of the app (`pm grant`/`pm revoke`)
+//        grants or revokes the location of the app (`pm grant`/`pm revoke`):
+//        E26 grants it instead of answering the dialog, which Android opens
+//        on the emulator (GrantPermissionsActivity of
+//        com.google.android.permissioncontroller) but Patrol never finds (it
+//        looks for the ids of com.android.permissioncontroller)
 //   POST /android/geo    (body: {"latitude": .., "longitude": ..})
 //        puts the emulator there (`adb emu geo fix`), for every provider
 //
