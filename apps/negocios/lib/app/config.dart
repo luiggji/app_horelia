@@ -6,18 +6,28 @@ import 'package:horelia_negocios/app/flavor.dart';
 /// Supabase URL and publishable key are read by `SupabaseConfig` (ADR-0019).
 @immutable
 class NegociosConfig {
-  const NegociosConfig({this.realData = false, this.termsUrl, this.privacyUrl});
+  const NegociosConfig({
+    this.realData = false,
+    this.salonSettings = false,
+    this.termsUrl,
+    this.privacyUrl,
+  });
 
-  /// Reads `HORELIA_REAL_DATA`, `TERMS_URL` and `PRIVACY_URL`.
+  /// Reads `HORELIA_REAL_DATA`, `SALON_SETTINGS_ENABLED`, `TERMS_URL` and
+  /// `PRIVACY_URL`.
   factory NegociosConfig.fromEnvironment() => NegociosConfig(
     // The analyzer sees the define as its default; the build may not.
     // ignore: avoid_redundant_argument_values
     realData: const bool.fromEnvironment(realDataKey, defaultValue: false),
+    // The same: false for the analyzer, read from the file by the build.
+    // ignore: avoid_redundant_argument_values
+    salonSettings: const bool.fromEnvironment(salonSettingsKey),
     termsUrl: _https(const String.fromEnvironment(termsUrlKey)),
     privacyUrl: _https(const String.fromEnvironment(privacyUrlKey)),
   );
 
   static const String realDataKey = 'HORELIA_REAL_DATA';
+  static const String salonSettingsKey = 'SALON_SETTINGS_ENABLED';
   static const String termsUrlKey = 'TERMS_URL';
   static const String privacyUrlKey = 'PRIVACY_URL';
 
@@ -26,6 +36,13 @@ class NegociosConfig {
   /// those functions are not in the cloud project yet. The account is always
   /// the real one (spec 003).
   final bool realData;
+
+  /// The group "Salão" of the menu (NGW-06) and its routes, from services
+  /// to identity (spec 009). Off until the owner tries it with the salons
+  /// of the beta (T102, constitution principle VIII): with it off, the
+  /// menu has only Agenda and Avaliações and the new addresses show "não
+  /// encontrada".
+  final bool salonSettings;
 
   /// Stops the start of a published build ([AppFlavor.requiresRealData])
   /// that would show the demonstration to a salon: `stg` and `prod` need

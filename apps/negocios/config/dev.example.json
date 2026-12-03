@@ -7,5 +7,6 @@
   "SENTRY_TEST_EVENT": false,
   "TERMS_URL": "",
   "PRIVACY_URL": "",
-  "HORELIA_REAL_DATA": false
+  "HORELIA_REAL_DATA": false,
+  "SALON_SETTINGS_ENABLED": false
 }
