@@ -509,6 +509,11 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
 - **Rodar só uma parte do `e2e.yml`:** o workflow ganha uma entrada opcional para rodar só
   uma pasta de cenários (vazia roda tudo). Motivo: cada rodada inteira custa perto de 55
   minutos de CI, e consertar dois cenários não pede as outras vinte.
+- **Permissão de localização nos testes de ponta a ponta (03/12/2026):** no emulador do CI
+  o E26 recebe a permissão por comando, pelo servidor auxiliar, e o E27 toca "Agora não".
+  Motivo: o app pede e o Android abre o pedido (visto na rodada `47036008529`), mas a
+  ferramenta de teste não enxerga o diálogo nessa imagem do emulador (causa não fechada).
+  O diálogo de verdade é conferido na bancada no celular.
 
 ## 7. Perguntas abertas
 
