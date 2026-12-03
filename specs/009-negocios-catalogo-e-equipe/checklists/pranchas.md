@@ -5,7 +5,10 @@
 As telas desta spec só começam depois das pranchas aprovadas (FR-054). As fontes estão em
 `docs/design/fontes/claude-design-v2/V2-NGW-06-*` a `V2-NGW-17-*` e as prévias, com uma
 linha sobre cada uma, em
-[`docs/design/previas/009/LEIA.md`](../../../docs/design/previas/009/LEIA.md).
+[`docs/design/previas/009/LEIA.md`](../../../docs/design/previas/009/LEIA.md). Para ver por
+rodada, há uma folha de contato para cada uma: `docs/design/previas/009/contato-rodada-1.jpg`
+(NGW-06 e NGW-16), `-2` (NGW-07 a NGW-10), `-3` (NGW-11 a NGW-13) e `-4` (NGW-14, NGW-15 e
+NGW-17).
 
 **Aprovação do dono:** 
 
