@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:horelia_negocios/app/flavor.dart';
 
 /// Build switches of Horélia Negócios, read from
 /// `--dart-define-from-file=config/<flavor>.json`. Only public values: the
@@ -25,6 +26,21 @@ class NegociosConfig {
   /// those functions are not in the cloud project yet. The account is always
   /// the real one (spec 003).
   final bool realData;
+
+  /// Stops the start of a published build ([AppFlavor.requiresRealData])
+  /// that would show the demonstration to a salon: `stg` and `prod` need
+  /// `HORELIA_REAL_DATA=true` in their config file (spec 005, T147). The
+  /// publishing job also checks the file before building
+  /// (`tools/quality/check_negocios_real_data.sh`).
+  void ensureFitFor(AppFlavor flavor) {
+    if (flavor.requiresRealData && !realData) {
+      throw StateError(
+        'Horélia Negócios ${flavor.name} was built without '
+        '$realDataKey=true and would show the demonstration. Set it in '
+        'config/${flavor.name}.json and build again.',
+      );
+    }
+  }
 
   /// The page of the Terms of Use, when published.
   final Uri? termsUrl;
