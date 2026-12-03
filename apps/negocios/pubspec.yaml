@@ -21,6 +21,9 @@ dependencies:
   horelia_core: any
   horelia_data: any
   horelia_ui: any
+  # Photos of the catalog from the web: the picker only chooses the file and
+  # the two JPEG versions come from the browser canvas (ADR-0037).
+  image_picker: 1.2.4
   intl: any
   meta: ^1.19.0
   posthog_flutter: ^5.61.0
@@ -28,6 +31,7 @@ dependencies:
   shared_preferences: ^2.5.6
   supabase_flutter: ^2.18.3
   url_launcher: ^6.3.3
+  web: 1.1.2
 
 dev_dependencies:
   alchemist: ^0.14.1
