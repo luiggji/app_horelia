@@ -169,6 +169,127 @@ abstract final class ConflictCodes {
 
   /// The review already has an open request for analysis.
   static const String reviewReportOpen = 'review_report_open';
+
+  // Salon catalog, team and hours by the salon (spec 009, contracts/rpc.md).
+
+  /// The change sent to the preview has an unknown kind or invalid fields.
+  static const String invalidChange = 'invalid_change';
+
+  /// The professional is deactivated, so no service can be given to her.
+  static const String staffMemberInactive = 'staff_member_inactive';
+
+  /// The professional is still active, so her data cannot be erased.
+  static const String staffMemberActive = 'staff_member_active';
+
+  /// The salon was edited in Horélia Negócios after the last import (admin
+  /// tool).
+  static const String salonEditedSinceImport = 'salon_edited_since_import';
+
+  /// The establishment is closed: it can be read, never changed.
+  static const String establishmentClosed = 'establishment_closed';
+
+  /// The name of the service is empty or too long.
+  static const String invalidServiceName = 'invalid_service_name';
+
+  /// The salon already has a service with this name.
+  static const String serviceNameTaken = 'service_name_taken';
+
+  /// The price mode needs a price.
+  static const String priceRequired = 'price_required';
+
+  /// The price mode "sob avaliação" takes no price.
+  static const String priceNotAllowed = 'price_not_allowed';
+
+  /// The price is negative or too high.
+  static const String invalidPrice = 'invalid_price';
+
+  /// The duration is out of the allowed range.
+  static const String invalidDuration = 'invalid_duration';
+
+  /// A service with options needs at least two of them.
+  static const String variantsTooFew = 'variants_too_few';
+
+  /// This price mode takes no options.
+  static const String variantsNotAllowed = 'variants_not_allowed';
+
+  /// An option lacks its name, price or duration.
+  static const String variantIncomplete = 'variant_incomplete';
+
+  /// This price mode takes no add-ons.
+  static const String addonsNotAllowed = 'addons_not_allowed';
+
+  /// Too many options or add-ons.
+  static const String tooManyItems = 'too_many_items';
+
+  /// A text is longer than allowed; the detail is the field.
+  static const String textTooLong = 'text_too_long';
+
+  /// A text has a term Horélia does not allow; the detail is the field.
+  static const String vetoedTerm = 'vetoed_term';
+
+  /// The kind of service was turned off by Horélia.
+  static const String serviceTypeInactive = 'service_type_inactive';
+
+  /// The cleaning interval is out of the allowed range.
+  static const String invalidBuffer = 'invalid_buffer';
+
+  /// The maintenance cycle is out of the allowed range.
+  static const String invalidMaintenanceCycle = 'invalid_maintenance_cycle';
+
+  /// The service was deleted.
+  static const String serviceDeleted = 'service_deleted';
+
+  /// Horélia took the record down, so the salon cannot put it back.
+  static const String takenDown = 'taken_down';
+
+  /// The status cannot go from the current one to the asked one.
+  static const String invalidStatusTransition = 'invalid_status_transition';
+
+  /// The new order is not exactly the list it reorders.
+  static const String invalidOrder = 'invalid_order';
+
+  /// The display name of the professional is empty or too long.
+  static const String invalidDisplayName = 'invalid_display_name';
+
+  /// The plan allows no more active professionals; the detail is the next
+  /// plan.
+  static const String staffLimitReached = 'staff_limit_reached';
+
+  /// A professional of another salon, or one that does not do the service.
+  static const String staffServiceMismatch = 'staff_service_mismatch';
+
+  /// A weekday out of 0 to 6.
+  static const String invalidWeekday = 'invalid_weekday';
+
+  /// A time range ends before it starts or after midnight; the detail is the
+  /// day.
+  static const String invalidTimeRange = 'invalid_time_range';
+
+  /// Two time ranges of the same day overlap.
+  static const String hoursOverlap = 'hours_overlap';
+
+  /// A work schedule goes outside the salon's hours; the detail is the
+  /// list.
+  static const String workScheduleOutsideBusinessHours =
+      'work_schedule_outside_business_hours';
+
+  /// A closure ends before it starts.
+  static const String invalidClosureRange = 'invalid_closure_range';
+
+  /// A time off ends before it starts.
+  static const String invalidTimeOffRange = 'invalid_time_off_range';
+
+  /// The time off overlaps another one of the same professional.
+  static const String timeOffOverlaps = 'time_off_overlaps';
+
+  /// The professional is inactive (spec 004 time off).
+  static const String staffInactive = 'staff_inactive';
+
+  /// A booking rule out of its limits; the detail is the rule.
+  static const String invalidBookingRule = 'invalid_booking_rule';
+
+  /// The account is already linked to a professional of the salon.
+  static const String accountAlreadyLinked = 'account_already_linked';
 }
 
 /// A typed failure returned inside a `Result` instead of throwing.
@@ -237,17 +358,28 @@ final class NotFoundFailure extends AppFailure {
 final class ConflictFailure extends AppFailure {
   /// Creates a conflict failure. [code] names the specific conflict, for
   /// example `slot_unavailable`.
-  const ConflictFailure({this.code, super.cause, super.stackTrace});
+  const ConflictFailure({
+    this.code,
+    this.detail,
+    super.cause,
+    super.stackTrace,
+  });
 
   /// Machine-readable name of the conflict, when known.
   final String? code;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is ConflictFailure && other.code == code;
+  /// What the refusal points at, when the function says it, such as the
+  /// field of `vetoed_term` (`name`) or the day of `invalid_time_range`.
+  /// Never user data.
+  final String? detail;
 
   @override
-  int get hashCode => Object.hash(runtimeType, code);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ConflictFailure && other.code == code && other.detail == detail;
+
+  @override
+  int get hashCode => Object.hash(runtimeType, code, detail);
 }
 
 /// A value typed by the person was rejected.
