@@ -2258,6 +2258,378 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'O endereço pode estar errado ou o salão não existe mais.'**
   String get reviewsNotFoundMessage;
+
+  /// No description provided for @navToDecide.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para decidir'**
+  String get navToDecide;
+
+  /// Leitor de tela do item do menu com o número de horários para decidir (spec 009, NGW-06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Para decidir, {count, plural, =1{1 horário} other{{count} horários}}'**
+  String navToDecideCount(int count);
+
+  /// No description provided for @navSalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salão'**
+  String get navSalon;
+
+  /// No description provided for @salonMenuTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salão'**
+  String get salonMenuTitle;
+
+  /// No description provided for @salonMenuLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partes do salão'**
+  String get salonMenuLabel;
+
+  /// No description provided for @salonPartServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get salonPartServices;
+
+  /// No description provided for @salonPartTeam.
+  ///
+  /// In pt, this message translates to:
+  /// **'Equipe'**
+  String get salonPartTeam;
+
+  /// No description provided for @salonPartHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários'**
+  String get salonPartHours;
+
+  /// No description provided for @salonPartTimeOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Folgas'**
+  String get salonPartTimeOff;
+
+  /// No description provided for @salonPartRules.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras'**
+  String get salonPartRules;
+
+  /// No description provided for @salonPartIdentity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Identidade e fotos'**
+  String get salonPartIdentity;
+
+  /// No description provided for @salonHubIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que a cliente vê e as regras da sua agenda.'**
+  String get salonHubIntro;
+
+  /// No description provided for @salonHubServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nomes, preços, duração e quem faz'**
+  String get salonHubServices;
+
+  /// No description provided for @salonHubTeam.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem atende, perfis e serviços de cada uma'**
+  String get salonHubTeam;
+
+  /// No description provided for @salonHubHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário do salão, fechamentos e feriados'**
+  String get salonHubHours;
+
+  /// No description provided for @salonHubTimeOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Folgas e ausências da equipe'**
+  String get salonHubTimeOff;
+
+  /// No description provided for @salonHubRules.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antecedência, cancelamento e tolerância'**
+  String get salonHubRules;
+
+  /// No description provided for @salonHubIdentity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logo, capa, cor, frase e fotos'**
+  String get salonHubIdentity;
+
+  /// No description provided for @salonSuspendedLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu salão está suspenso.'**
+  String get salonSuspendedLead;
+
+  /// No description provided for @salonSuspendedBanner.
+  ///
+  /// In pt, this message translates to:
+  /// **'As mudanças aparecem quando ele voltar.'**
+  String get salonSuspendedBanner;
+
+  /// No description provided for @salonReviewLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu salão está em análise.'**
+  String get salonReviewLead;
+
+  /// No description provided for @salonDraftLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu salão está em rascunho.'**
+  String get salonDraftLead;
+
+  /// No description provided for @salonNotPublicBanner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pode mudar tudo à vontade: nada aparece para as clientes até a Horélia aprovar.'**
+  String get salonNotPublicBanner;
+
+  /// No description provided for @salonClosedLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salão encerrado: só consulta.'**
+  String get salonClosedLead;
+
+  /// No description provided for @salonClosedBanner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada daqui pode ser mudado.'**
+  String get salonClosedBanner;
+
+  /// No description provided for @readOnlyBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só consulta'**
+  String get readOnlyBadge;
+
+  /// No description provided for @readOnlyBadgeSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só consulta: você vê, mas não muda'**
+  String get readOnlyBadgeSemantic;
+
+  /// No description provided for @salonPartComingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta parte ainda está chegando'**
+  String get salonPartComingTitle;
+
+  /// No description provided for @salonPartComingMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela entra numa próxima versão do Horélia Negócios.'**
+  String get salonPartComingMessage;
+
+  /// No description provided for @unsavedChanges.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você tem mudanças não salvas. Sair mesmo assim?'**
+  String get unsavedChanges;
+
+  /// No description provided for @unsavedChangesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair sem salvar?'**
+  String get unsavedChangesTitle;
+
+  /// No description provided for @unsavedChangesLeave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair sem salvar'**
+  String get unsavedChangesLeave;
+
+  /// No description provided for @unsavedChangesStay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar editando'**
+  String get unsavedChangesStay;
+
+  /// No description provided for @refusalEstablishmentClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este salão está encerrado. Nada pode ser mudado.'**
+  String get refusalEstablishmentClosed;
+
+  /// No description provided for @refusalAccountDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta conta foi excluída.'**
+  String get refusalAccountDeleted;
+
+  /// No description provided for @refusalInvalidChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não conseguimos conferir esta mudança. Tente de novo.'**
+  String get refusalInvalidChange;
+
+  /// No description provided for @refusalStaffMemberInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta profissional está desativada. Reative antes de marcar serviços.'**
+  String get refusalStaffMemberInactive;
+
+  /// No description provided for @refusalStaffMemberActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desative a profissional antes de apagar os dados.'**
+  String get refusalStaffMemberActive;
+
+  /// No description provided for @refusalInvalidServiceName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o nome do serviço: ele não pode ficar vazio nem passar do tamanho.'**
+  String get refusalInvalidServiceName;
+
+  /// No description provided for @refusalServiceNameTaken.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já existe um serviço com este nome no salão.'**
+  String get refusalServiceNameTaken;
+
+  /// No description provided for @refusalPriceRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o preço.'**
+  String get refusalPriceRequired;
+
+  /// No description provided for @refusalPriceNotAllowed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço sob avaliação não leva preço.'**
+  String get refusalPriceNotAllowed;
+
+  /// No description provided for @refusalInvalidPrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o preço.'**
+  String get refusalInvalidPrice;
+
+  /// No description provided for @refusalInvalidDuration.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira a duração.'**
+  String get refusalInvalidDuration;
+
+  /// No description provided for @refusalVariantsTooFew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com opções, são pelo menos duas.'**
+  String get refusalVariantsTooFew;
+
+  /// No description provided for @refusalVariantsNotAllowed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este modo de preço não leva opções.'**
+  String get refusalVariantsNotAllowed;
+
+  /// No description provided for @refusalVariantIncomplete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada opção precisa de nome, preço e duração.'**
+  String get refusalVariantIncomplete;
+
+  /// No description provided for @refusalAddonsNotAllowed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este modo de preço não leva adicionais.'**
+  String get refusalAddonsNotAllowed;
+
+  /// No description provided for @refusalTooManyItems.
+  ///
+  /// In pt, this message translates to:
+  /// **'São muitas opções ou adicionais. Tire alguns.'**
+  String get refusalTooManyItems;
+
+  /// No description provided for @refusalTextTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este texto passou do tamanho.'**
+  String get refusalTextTooLong;
+
+  /// No description provided for @refusalVetoedTerm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este texto tem uma palavra que a Horélia não aceita.'**
+  String get refusalVetoedTerm;
+
+  /// No description provided for @refusalServiceTypeInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este tipo de serviço saiu da Horélia. Escolha outro.'**
+  String get refusalServiceTypeInactive;
+
+  /// No description provided for @refusalInvalidBuffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o intervalo de limpeza.'**
+  String get refusalInvalidBuffer;
+
+  /// No description provided for @refusalInvalidMaintenanceCycle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o ciclo de manutenção.'**
+  String get refusalInvalidMaintenanceCycle;
+
+  /// No description provided for @refusalServiceDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este serviço foi excluído.'**
+  String get refusalServiceDeleted;
+
+  /// No description provided for @refusalTakenDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia tirou isto do ar. Só ela pode pôr de volta.'**
+  String get refusalTakenDown;
+
+  /// No description provided for @refusalInvalidStatusTransition.
+  ///
+  /// In pt, this message translates to:
+  /// **'A situação mudou enquanto você olhava. Confira de novo.'**
+  String get refusalInvalidStatusTransition;
+
+  /// No description provided for @refusalInvalidOrder.
+  ///
+  /// In pt, this message translates to:
+  /// **'A lista mudou enquanto você ordenava. Confira de novo.'**
+  String get refusalInvalidOrder;
+
+  /// No description provided for @refusalStaffServiceMismatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma das profissionais não é deste salão.'**
+  String get refusalStaffServiceMismatch;
+
+  /// No description provided for @agendaConflictRefusal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há horários marcados nesse período. Remarque ou cancele antes.'**
+  String get agendaConflictRefusal;
+
+  /// No description provided for @agendaConflictChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um horário acabou de ser marcado.'**
+  String get agendaConflictChanged;
+
+  /// No description provided for @agendaConflictChangedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira a lista de novo.'**
+  String get agendaConflictChangedHint;
 }
 
 class _AppLocalizationsDelegate
