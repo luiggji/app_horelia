@@ -1,7 +1,8 @@
-# End-to-end tests (specs 003 and 005; ADR-0026; docs/engineering/WORKFLOW.md,
-# section 5.1): the local Supabase stack with the seed, the app of the client
-# on the Android emulator with Patrol (E1 to E11, E20 to E23) and, at the same
-# time as the app, Negócios in Chrome with `flutter drive` (E24, E25).
+# End-to-end tests (specs 003, 005 and 007; ADR-0026;
+# docs/engineering/WORKFLOW.md, section 5.1): the local Supabase stack with the
+# seed, the app of the client on the Android emulator with Patrol (E1 to E11,
+# E20 to E23, E40 to E43) and, at the same time as the app, Negócios in Chrome
+# with `flutter drive` (E24 and E25, then E44).
 #
 # Nothing here reaches the cloud project: the stack is the runner's, the
 # configs carry only the local publishable key, and the end-to-end bridge
@@ -17,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       cross:
-        description: "E24 and E25: paired (Chrome and the emulator together) or solo (each side alone, research R24 plan B)"
+        description: "E24, E25 and E44: paired (Chrome and the emulator together) or solo (each side alone, research R24 plan B)"
         type: choice
         options: [paired, solo]
         default: paired
@@ -32,7 +33,8 @@ concurrency:
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Spec 007 added E40 to E44 (about 20 minutes, with a second web build).
+    timeout-minutes: 120
     env:
       E2E_CROSS: ${{ inputs.cross || 'paired' }}
       E2E_LOGS: ${{ github.workspace }}/build/e2e
