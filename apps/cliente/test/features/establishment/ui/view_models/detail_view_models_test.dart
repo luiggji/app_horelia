@@ -37,6 +37,9 @@ void main() {
           chosen: chosen,
         );
 
+    ServiceDetailViewModel atPlace(String slug) =>
+        ServiceDetailViewModel(places, serviceId: 'progressiva', slug: slug);
+
     const untouched = ServiceChoice(service: progressiva);
 
     blocTest<ServiceDetailViewModel, ServiceDetailState>(
@@ -95,6 +98,54 @@ void main() {
           (state) => state.failure,
           'failure',
           isA<NotFoundFailure>(),
+        ),
+      ],
+    );
+
+    blocTest<ServiceDetailViewModel, ServiceDetailState>(
+      'at the address of its own place it opens',
+      setUp: () =>
+          when(() => places.getPlace('studio-bela-flor'))
+              .thenAnswer((_) async => Success(belaFlor)),
+      build: () => atPlace('studio-bela-flor'),
+      act: (viewModel) => viewModel.load(),
+      expect: () => const [
+        ServiceDetailState.loading(),
+        ServiceDetailState.success(choice: untouched),
+      ],
+    );
+
+    blocTest<ServiceDetailViewModel, ServiceDetailState>(
+      'at the address of another place it does not exist there (rule 15)',
+      setUp: () => when(() => places.getPlace('espaco-dalia')).thenAnswer(
+        (_) async =>
+            Success(belaFlor.copyWith(id: 'dalia', slug: 'espaco-dalia')),
+      ),
+      build: () => atPlace('espaco-dalia'),
+      act: (viewModel) => viewModel.load(),
+      expect: () => [
+        const ServiceDetailState.loading(),
+        isA<ServiceDetailFailure>().having(
+          (state) => state.failure,
+          'failure',
+          isA<NotFoundFailure>(),
+        ),
+      ],
+    );
+
+    blocTest<ServiceDetailViewModel, ServiceDetailState>(
+      'a place that cannot be read is the failure it gave',
+      setUp: () =>
+          when(() => places.getPlace('studio-bela-flor'))
+              .thenAnswer((_) async => const Failure(NetworkFailure())),
+      build: () => atPlace('studio-bela-flor'),
+      act: (viewModel) => viewModel.load(),
+      expect: () => [
+        const ServiceDetailState.loading(),
+        isA<ServiceDetailFailure>().having(
+          (state) => state.failure,
+          'failure',
+          isA<NetworkFailure>(),
         ),
       ],
     );

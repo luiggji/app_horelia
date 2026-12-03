@@ -46,8 +46,10 @@ class ServiceDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) =>
-        getIt<ServiceDetailViewModel>(param1: serviceId, param2: args.chosen),
+    create: (_) => getIt<ServiceDetailViewModel>(
+      param1: (serviceId: serviceId, slug: slug),
+      param2: args.chosen,
+    ),
     child: ServiceDetailContent(slug: slug, placeName: args.placeName),
   );
 }

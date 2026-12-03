@@ -205,8 +205,7 @@ class _PortfolioPhotoContentState extends State<PortfolioPhotoContent> {
           ),
         // The photo of the link is not hers any more: never another one in
         // its place (FR-062).
-        ProfessionalSuccess(:final professional)
-            when _isGone(professional) =>
+        ProfessionalSuccess(:final professional) when _isGone(professional) =>
           Scaffold(
             backgroundColor: colors.offWhite,
             appBar: HTopBar.inner(title: professional.name, onBack: _close),
@@ -216,9 +215,7 @@ class _PortfolioPhotoContentState extends State<PortfolioPhotoContent> {
                   icon: HoreliaIcons.photo,
                   title: l10n.portfolioPhotoGoneTitle,
                   message: l10n.portfolioPhotoGoneMessage(professional.name),
-                  actionLabel: l10n.portfolioPhotoGoneAction(
-                    professional.name,
-                  ),
+                  actionLabel: l10n.portfolioPhotoGoneAction(professional.name),
                   onAction: () => _toHerPage(professional),
                 ),
               ),

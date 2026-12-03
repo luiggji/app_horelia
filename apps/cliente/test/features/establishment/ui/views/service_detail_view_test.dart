@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
 import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
+import 'package:horelia_cliente/features/establishment/domain/repositories/place_repository.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/service_detail_state.dart';
 import 'package:horelia_cliente/features/establishment/ui/view_models/service_detail_view_model.dart';
 import 'package:horelia_cliente/features/establishment/ui/views/service_detail_view.dart';
@@ -16,6 +17,8 @@ import '../../../../helpers/pump_routed.dart';
 
 class _MockServiceDetailViewModel extends MockCubit<ServiceDetailState>
     implements ServiceDetailViewModel;
+
+class _MockPlaceRepository extends Mock implements PlaceRepository;
 
 /// [value] reais as the app writes them, with the space that never breaks.
 String _reais(int value) => Money.fromReais(value).format();
@@ -73,19 +76,21 @@ void main() {
       tester,
     ) async {
       ServiceChoice? given;
-      String? asked;
-      getIt
-          .registerFactoryParam<ServiceDetailViewModel, String, ServiceChoice?>(
-            (serviceId, chosen) {
-              asked = serviceId;
-              given = chosen;
-              return viewModel;
-            },
-          );
+      ServiceDetailKey? asked;
+      getIt.registerFactoryParam<
+        ServiceDetailViewModel,
+        ServiceDetailKey,
+        ServiceChoice?
+      >((key, chosen) {
+        asked = key;
+        given = chosen;
+        return viewModel;
+      });
 
       await tester.pumpRouted(
         const ServiceDetailView(
           serviceId: 'progressiva',
+          slug: 'studio-bela-flor',
           args: ServiceDetailArgs(
             placeName: 'Studio Bela Flor',
             chosen: medium,
@@ -93,17 +98,18 @@ void main() {
         ),
       );
 
-      expect(asked, 'progressiva');
+      expect(asked, (serviceId: 'progressiva', slug: 'studio-bela-flor'));
       expect(given, medium);
       verify(() => viewModel.load()).called(1);
       expect(find.text('Cabelo · Studio Bela Flor'), findsOneWidget);
     });
 
     testWidgets('a link opens it without anything chosen', (tester) async {
-      getIt
-          .registerFactoryParam<ServiceDetailViewModel, String, ServiceChoice?>(
-            (serviceId, chosen) => viewModel,
-          );
+      getIt.registerFactoryParam<
+        ServiceDetailViewModel,
+        ServiceDetailKey,
+        ServiceChoice?
+      >((key, chosen) => viewModel);
 
       await tester.pumpRouted(
         const ServiceDetailView(serviceId: 'progressiva'),
@@ -111,6 +117,38 @@ void main() {
 
       // Without the name of the place, only the type of service.
       expect(find.text('Cabelo'), findsOneWidget);
+    });
+
+    testWidgets('a link to a service under the address of another place '
+        'says it is not there, with a way out (rule 15)', (tester) async {
+      final places = _MockPlaceRepository();
+      when(() => places.getService('progressiva'))
+          .thenAnswer((_) async => const Success(progressiva));
+      when(() => places.getPlace('espaco-dalia')).thenAnswer(
+        (_) async =>
+            Success(belaFlor.copyWith(id: 'dalia', slug: 'espaco-dalia')),
+      );
+      getIt.registerFactoryParam<
+        ServiceDetailViewModel,
+        ServiceDetailKey,
+        ServiceChoice?
+      >(
+        (key, chosen) => ServiceDetailViewModel(
+          places,
+          serviceId: key.serviceId,
+          slug: key.slug,
+          chosen: chosen,
+        ),
+      );
+
+      await tester.pumpRouted(
+        const ServiceDetailView(serviceId: 'progressiva', slug: 'espaco-dalia'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Progressiva'), findsNothing);
+      expect(find.text('Não encontramos este serviço'), findsOneWidget);
+      expect(find.bySemanticsLabel('Voltar'), findsOneWidget);
     });
   });
 
