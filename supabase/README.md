@@ -101,7 +101,9 @@ Sem Docker na máquina, os testes rodam no CI.
   `get_public_place`, `list_public_services`, `get_public_service`, `list_public_team`,
   `get_public_staff_member`).
 - **Importação**: `admin_import_catalog` grava o documento da planilha tudo ou nada e
-  devolve todos os erros com aba e linha (`import_invalid`, com a lista no `detail`);
+  devolve todos os erros com aba e linha (`import_invalid`, com a lista no `detail`); desde
+  a spec 009 ela só é chamada por `admin_import_salon_catalog`, com a trava descrita em
+  [Negócios: catálogo e equipe pelo salão](#negócios-catálogo-e-equipe-pelo-salão-spec-009);
   `admin_get_import_state` dá os ids e os SHA-256 do que já foi importado;
   `admin_set_listed` liga "aparecer na busca" depois que a dona confirma. A ferramenta que
   chama essas funções fica em `tools/catalog_import` (contracts/import.md da spec 004).
@@ -546,6 +548,53 @@ where establishment_id = '<id do salão>';
 
 Nenhuma chave nova é necessária. O quadro da loja só aparece com o app no teste interno do
 Google Play (`STORE_REVIEW_ENABLED`, `docs/engineering/chaves-e-segredos.md`).
+
+## Negócios: catálogo e equipe pelo salão (spec 009)
+
+- **Leituras por tela**: `get_salon_services`, `get_salon_team`, `get_salon_schedule`,
+  `get_salon_identity`, `get_booking_rules` e `suggest_accent_color`, só para quem está
+  logada. Cada uma confere o vínculo antes de ler (sem vínculo, salão inexistente ou de outro:
+  `not_found`) e devolve `can_edit` e `can_manage_time_off` calculados pelo banco; suporte com
+  acesso aberto e admin leem com `can_edit = false`; salão encerrado é lido e nunca gravado.
+- **Prévia**: `preview_salon_change` calcula, sem guardar, o que uma mudança atinge (dez
+  `kind`), com as mesmas peças internas da gravação; a gravação continua sendo a função de
+  sempre, que confere tudo de novo. Nunca lista horário de outro salão.
+- **Ações novas**: `set_service_staff`, `reorder_staff_members`, `add_me_as_staff_member`,
+  `erase_staff_member_data` (apaga especialidades, apresentação, foto e portfólio de um
+  cadastro desativado; o histórico guarda só o id), `update_business_hours` (com
+  `p_trim_schedules`, corta as jornadas no mesmo passo, com `work_schedule.trimmed` no
+  histórico) e a lista "Para decidir" (`list_flagged_appointments`,
+  `keep_flagged_appointment`). A agenda ganha a marca `staff_service_removed`.
+- **Marca de edição do salão**: `private.salon_catalog_edits` guarda, por salão, quando e quem
+  do salão (dona, gerência ou profissional com vínculo ativo) mudou por último algo que a
+  importação também grava (perfil e identidade, categorias, serviços, opções, adicionais,
+  equipe, quem faz o quê, horários, jornadas, fechamentos, feriados e fotos). Não guarda o
+  que mudou. Admin, suporte, tarefas e a própria importação não marcam; folgas e regras de
+  agendamento também não. Sem política e sem GRANT: só funções leem.
+- **Trava da importação**: um gatilho na linha de `catalog_imports` (a última que a importação
+  grava) recusa `salon_edited_since_import`, com `{"salon_edited_at": ...}` no `detail`,
+  quando o salão foi editado depois da importação anterior, e a transação volta inteira. Para
+  substituir mesmo assim, a ferramenta chama `admin_import_salon_catalog(..., p_replace_salon_edits
+  => true)` (`--replace-salon-edits`). O resumo ganha `time_off_released`,
+  `blocks_released` e, quando substituiu, `replaced_salon_edits` e `salon_edited_at`, que vão
+  também para o histórico `catalog_import.applied`. `admin_get_import_state` devolve
+  `salon_edited_at` (ou `null`) para o `check` avisar antes de subir fotos.
+- **Seed**: os salões fictícios da spec 009 ficam fora da busca (`listed = false`): Studio
+  Lírio (A) e Espaço Hortênsia (B), com a Paula nos dois, um suspenso, um encerrado e um em
+  Manaus. Os papéis de admin e suporte não vêm no seed (ver o bloco da spec 009 em
+  `seed.sql`).
+
+Depois do deploy, o dono confere no SQL Editor (nenhuma consulta lê nome, texto ou dado de
+cliente):
+
+```sql
+select count(*) from private.salon_catalog_edits;                       -- 0 antes de qualquer salão editar
+select proname from pg_proc where proname in
+  ('get_salon_services', 'preview_salon_change', 'update_business_hours', 'erase_staff_member_data');  -- 4 linhas
+select pg_get_function_arguments('public.admin_import_salon_catalog'::regproc);  -- com p_replace_salon_edits
+```
+
+Nenhuma chave nova é necessária.
 
 ## Acesso e publicação do Negócios (spec 010)
 
