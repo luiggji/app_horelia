@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(61);
+select plan(63);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -572,6 +572,29 @@ select ok(
     and not has_function_privilege('authenticated', 'private.export_review_data(uuid)', 'execute')
     and not has_function_privilege('authenticated', 'private.erase_reviews_of_profile()', 'execute'),
   'the store prompt for signed-in people, the queue of files for the service role, the helpers for nobody'
+);
+
+-- Spec 009, M1: the reads of the salon screens are for signed-in people
+-- only, security definer with an empty search_path; their helpers are
+-- reached by nobody; no table is born.
+select is(
+  (select count(*)::int from unnest(array[
+     'public.get_salon_services(uuid, uuid)', 'public.get_salon_team(uuid, uuid)',
+     'public.get_salon_schedule(uuid, uuid)', 'public.get_salon_identity(uuid)',
+     'public.suggest_accent_color(text)', 'public.get_booking_rules(uuid)']) as f
+   where has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')
+     and not has_function_privilege('service_role', f, 'execute')
+     and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p where p.oid = f::regprocedure)),
+  6,
+  'the 6 reads of the salon are for authenticated only, security definer with an empty search_path'
+);
+select ok(
+  not has_function_privilege('authenticated', 'private.salon_viewer(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'private.plan_usage(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'private.booking_rules_catalog()', 'execute')
+    and not has_function_privilege('authenticated', 'private.salon_staff_json(public.staff_members, text, boolean)', 'execute'),
+  'the helpers of the salon reads are reached by nobody'
 );
 
 select * from finish();
