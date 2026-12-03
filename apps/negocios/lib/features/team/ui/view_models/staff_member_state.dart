@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:horelia_core/horelia_core.dart';
-import 'package:horelia_negocios/features/salon_changes/domain/entities/hour_range.dart';
+import 'package:horelia_negocios/features/schedule/domain/entities/salon_schedule.dart';
+import 'package:horelia_negocios/features/schedule/domain/entities/week_hours.dart';
 import 'package:horelia_negocios/features/services/domain/entities/salon_service.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
-import 'package:horelia_negocios/features/team/domain/entities/staff_week.dart';
 
 part 'staff_member_state.freezed.dart';
 
@@ -24,9 +24,14 @@ abstract class StaffForm with _$StaffForm {
     @Default({}) Set<String> serviceIds,
     @Default({}) Set<String> initialServiceIds,
     SalonServices? services,
-    StaffWeek? week,
-    @Default([]) List<HourRange> weekDraft,
-    @Default([]) List<HourRange> weekInitial,
+
+    /// The salon's hours and zone and her work schedule, as
+    /// `get_salon_schedule` reads them (only hers); null until read.
+    SalonSchedule? schedule,
+
+    /// The work schedule as typed, and as saved.
+    HoursDraft? weekDraft,
+    WeekHours? weekInitial,
 
     /// The work schedule could not be read; the rest of the form works.
     AppFailure? weekFailure,
@@ -53,10 +58,17 @@ abstract class StaffForm with _$StaffForm {
       serviceIds.length != initialServiceIds.length ||
       !serviceIds.containsAll(initialServiceIds);
 
+  /// The salon's zone (São Paulo until the schedule is read).
+  EstablishmentTimeZone get zone =>
+      schedule?.zone ?? EstablishmentTimeZone.saoPaulo;
+
+  /// The hours of the salon the work schedule has to fit.
+  WeekHours get salonHours => schedule?.businessHours ?? WeekHours.closed;
+
   bool get weekDirty {
-    if (weekDraft.length != weekInitial.length) return true;
-    final before = weekInitial.toSet();
-    return !weekDraft.every(before.contains);
+    final typed = weekDraft;
+    return typed != null &&
+        typed != HoursDraft.of(weekInitial ?? WeekHours.closed);
   }
 
   /// She changed something not saved yet.

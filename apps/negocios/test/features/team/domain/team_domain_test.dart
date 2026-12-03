@@ -6,7 +6,6 @@ import 'package:horelia_negocios/features/salon_changes/domain/entities/schedule
 import 'package:horelia_negocios/features/salon_changes/domain/repositories/change_preview_repository.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
-import 'package:horelia_negocios/features/team/domain/entities/staff_week.dart';
 import 'package:horelia_negocios/features/team/domain/repositories/salon_team_repository.dart';
 import 'package:horelia_negocios/features/team/domain/use_cases/deactivate_staff_member.dart';
 import 'package:horelia_negocios/features/team/domain/use_cases/erase_staff_member_data.dart';
@@ -119,19 +118,6 @@ void main() {
       expect(draft.copyWith(), draft);
       expect(draft.copyWith().hashCode, draft.hashCode);
     });
-  });
-
-  test('StaffWeek.of keeps the ranges of a day, in order', () {
-    final lines = [
-      hours(3, '13:00', '20:00'),
-      hours(1, '09:00', '12:00'),
-      hours(3, '09:00', '12:00'),
-    ];
-    expect(StaffWeek.of(lines, 3), [
-      hours(3, '09:00', '12:00'),
-      hours(3, '13:00', '20:00'),
-    ]);
-    expect(StaffWeek.of(lines, 0), isEmpty);
   });
 
   group('DeactivateStaffMember', () {

@@ -15,7 +15,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$StaffForm {
 
- SalonTeam get team; StaffDraft get draft; StaffDraft get initial; StaffMember? get member; Set<String> get serviceIds; Set<String> get initialServiceIds; SalonServices? get services; StaffWeek? get week; List<HourRange> get weekDraft; List<HourRange> get weekInitial;/// The work schedule could not be read; the rest of the form works.
+ SalonTeam get team; StaffDraft get draft; StaffDraft get initial; StaffMember? get member; Set<String> get serviceIds; Set<String> get initialServiceIds; SalonServices? get services;/// The salon's hours and zone and her work schedule, as
+/// `get_salon_schedule` reads them (only hers); null until read.
+ SalonSchedule? get schedule;/// The work schedule as typed, and as saved.
+ HoursDraft? get weekDraft; WeekHours? get weekInitial;/// The work schedule could not be read; the rest of the form works.
  AppFailure? get weekFailure;
 /// Create a copy of StaffForm
 /// with the given fields replaced by the non-null parameter values.
@@ -28,20 +31,20 @@ $StaffFormCopyWith<StaffForm> get copyWith => _$StaffFormCopyWithImpl<StaffForm>
 @override
 bool operator ==(Object other) {
   final _this = this as StaffForm;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StaffForm&&(identical(other.team, _this.team) || other.team == _this.team)&&(identical(other.draft, _this.draft) || other.draft == _this.draft)&&(identical(other.initial, _this.initial) || other.initial == _this.initial)&&(identical(other.member, _this.member) || other.member == _this.member)&&const DeepCollectionEquality().equals(other.serviceIds, _this.serviceIds)&&const DeepCollectionEquality().equals(other.initialServiceIds, _this.initialServiceIds)&&(identical(other.services, _this.services) || other.services == _this.services)&&(identical(other.week, _this.week) || other.week == _this.week)&&const DeepCollectionEquality().equals(other.weekDraft, _this.weekDraft)&&const DeepCollectionEquality().equals(other.weekInitial, _this.weekInitial)&&(identical(other.weekFailure, _this.weekFailure) || other.weekFailure == _this.weekFailure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StaffForm&&(identical(other.team, _this.team) || other.team == _this.team)&&(identical(other.draft, _this.draft) || other.draft == _this.draft)&&(identical(other.initial, _this.initial) || other.initial == _this.initial)&&(identical(other.member, _this.member) || other.member == _this.member)&&const DeepCollectionEquality().equals(other.serviceIds, _this.serviceIds)&&const DeepCollectionEquality().equals(other.initialServiceIds, _this.initialServiceIds)&&(identical(other.services, _this.services) || other.services == _this.services)&&(identical(other.schedule, _this.schedule) || other.schedule == _this.schedule)&&(identical(other.weekDraft, _this.weekDraft) || other.weekDraft == _this.weekDraft)&&(identical(other.weekInitial, _this.weekInitial) || other.weekInitial == _this.weekInitial)&&(identical(other.weekFailure, _this.weekFailure) || other.weekFailure == _this.weekFailure));
 }
 
 
 @override
 int get hashCode {
   final _this = this as StaffForm;
-  return Object.hash(runtimeType,_this.team,_this.draft,_this.initial,_this.member,const DeepCollectionEquality().hash(_this.serviceIds),const DeepCollectionEquality().hash(_this.initialServiceIds),_this.services,_this.week,const DeepCollectionEquality().hash(_this.weekDraft),const DeepCollectionEquality().hash(_this.weekInitial),_this.weekFailure);
+  return Object.hash(runtimeType,_this.team,_this.draft,_this.initial,_this.member,const DeepCollectionEquality().hash(_this.serviceIds),const DeepCollectionEquality().hash(_this.initialServiceIds),_this.services,_this.schedule,_this.weekDraft,_this.weekInitial,_this.weekFailure);
 }
 
 @override
 String toString() {
   final _this = this as StaffForm;
-  return 'StaffForm(team: ${_this.team}, draft: ${_this.draft}, initial: ${_this.initial}, member: ${_this.member}, serviceIds: ${_this.serviceIds}, initialServiceIds: ${_this.initialServiceIds}, services: ${_this.services}, week: ${_this.week}, weekDraft: ${_this.weekDraft}, weekInitial: ${_this.weekInitial}, weekFailure: ${_this.weekFailure})';
+  return 'StaffForm(team: ${_this.team}, draft: ${_this.draft}, initial: ${_this.initial}, member: ${_this.member}, serviceIds: ${_this.serviceIds}, initialServiceIds: ${_this.initialServiceIds}, services: ${_this.services}, schedule: ${_this.schedule}, weekDraft: ${_this.weekDraft}, weekInitial: ${_this.weekInitial}, weekFailure: ${_this.weekFailure})';
 }
 
 
@@ -52,7 +55,7 @@ abstract mixin class $StaffFormCopyWith<$Res>  {
   factory $StaffFormCopyWith(StaffForm value, $Res Function(StaffForm) _then) = _$StaffFormCopyWithImpl;
 @useResult
 $Res call({
- SalonTeam team, StaffDraft draft, StaffDraft initial, StaffMember? member, Set<String> serviceIds, Set<String> initialServiceIds, SalonServices? services, StaffWeek? week, List<HourRange> weekDraft, List<HourRange> weekInitial, AppFailure? weekFailure
+ SalonTeam team, StaffDraft draft, StaffDraft initial, StaffMember? member, Set<String> serviceIds, Set<String> initialServiceIds, SalonServices? services, SalonSchedule? schedule, HoursDraft? weekDraft, WeekHours? weekInitial, AppFailure? weekFailure
 });
 
 
@@ -69,7 +72,7 @@ class _$StaffFormCopyWithImpl<$Res>
 
 /// Create a copy of StaffForm
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? team = null,Object? draft = null,Object? initial = null,Object? member = freezed,Object? serviceIds = null,Object? initialServiceIds = null,Object? services = freezed,Object? week = freezed,Object? weekDraft = null,Object? weekInitial = null,Object? weekFailure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? team = null,Object? draft = null,Object? initial = null,Object? member = freezed,Object? serviceIds = null,Object? initialServiceIds = null,Object? services = freezed,Object? schedule = freezed,Object? weekDraft = freezed,Object? weekInitial = freezed,Object? weekFailure = freezed,}) {
   return _then(StaffForm(
 team: null == team ? _self.team : team // ignore: cast_nullable_to_non_nullable
 as SalonTeam,draft: null == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
@@ -78,10 +81,10 @@ as StaffDraft,member: freezed == member ? _self.member : member // ignore: cast_
 as StaffMember?,serviceIds: null == serviceIds ? _self.serviceIds : serviceIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,initialServiceIds: null == initialServiceIds ? _self.initialServiceIds : initialServiceIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,services: freezed == services ? _self.services : services // ignore: cast_nullable_to_non_nullable
-as SalonServices?,week: freezed == week ? _self.week : week // ignore: cast_nullable_to_non_nullable
-as StaffWeek?,weekDraft: null == weekDraft ? _self.weekDraft : weekDraft // ignore: cast_nullable_to_non_nullable
-as List<HourRange>,weekInitial: null == weekInitial ? _self.weekInitial : weekInitial // ignore: cast_nullable_to_non_nullable
-as List<HourRange>,weekFailure: freezed == weekFailure ? _self.weekFailure : weekFailure // ignore: cast_nullable_to_non_nullable
+as SalonServices?,schedule: freezed == schedule ? _self.schedule : schedule // ignore: cast_nullable_to_non_nullable
+as SalonSchedule?,weekDraft: freezed == weekDraft ? _self.weekDraft : weekDraft // ignore: cast_nullable_to_non_nullable
+as HoursDraft?,weekInitial: freezed == weekInitial ? _self.weekInitial : weekInitial // ignore: cast_nullable_to_non_nullable
+as WeekHours?,weekFailure: freezed == weekFailure ? _self.weekFailure : weekFailure // ignore: cast_nullable_to_non_nullable
 as AppFailure?,
   ));
 }
@@ -167,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SalonTeam team,  StaffDraft draft,  StaffDraft initial,  StaffMember? member,  Set<String> serviceIds,  Set<String> initialServiceIds,  SalonServices? services,  StaffWeek? week,  List<HourRange> weekDraft,  List<HourRange> weekInitial,  AppFailure? weekFailure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SalonTeam team,  StaffDraft draft,  StaffDraft initial,  StaffMember? member,  Set<String> serviceIds,  Set<String> initialServiceIds,  SalonServices? services,  SalonSchedule? schedule,  HoursDraft? weekDraft,  WeekHours? weekInitial,  AppFailure? weekFailure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StaffForm() when $default != null:
-return $default(_that.team,_that.draft,_that.initial,_that.member,_that.serviceIds,_that.initialServiceIds,_that.services,_that.week,_that.weekDraft,_that.weekInitial,_that.weekFailure);case _:
+return $default(_that.team,_that.draft,_that.initial,_that.member,_that.serviceIds,_that.initialServiceIds,_that.services,_that.schedule,_that.weekDraft,_that.weekInitial,_that.weekFailure);case _:
   return orElse();
 
 }
@@ -188,10 +191,10 @@ return $default(_that.team,_that.draft,_that.initial,_that.member,_that.serviceI
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SalonTeam team,  StaffDraft draft,  StaffDraft initial,  StaffMember? member,  Set<String> serviceIds,  Set<String> initialServiceIds,  SalonServices? services,  StaffWeek? week,  List<HourRange> weekDraft,  List<HourRange> weekInitial,  AppFailure? weekFailure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SalonTeam team,  StaffDraft draft,  StaffDraft initial,  StaffMember? member,  Set<String> serviceIds,  Set<String> initialServiceIds,  SalonServices? services,  SalonSchedule? schedule,  HoursDraft? weekDraft,  WeekHours? weekInitial,  AppFailure? weekFailure)  $default,) {final _that = this;
 switch (_that) {
 case _StaffForm():
-return $default(_that.team,_that.draft,_that.initial,_that.member,_that.serviceIds,_that.initialServiceIds,_that.services,_that.week,_that.weekDraft,_that.weekInitial,_that.weekFailure);case _:
+return $default(_that.team,_that.draft,_that.initial,_that.member,_that.serviceIds,_that.initialServiceIds,_that.services,_that.schedule,_that.weekDraft,_that.weekInitial,_that.weekFailure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +211,10 @@ return $default(_that.team,_that.draft,_that.initial,_that.member,_that.serviceI
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SalonTeam team,  StaffDraft draft,  StaffDraft initial,  StaffMember? member,  Set<String> serviceIds,  Set<String> initialServiceIds,  SalonServices? services,  StaffWeek? week,  List<HourRange> weekDraft,  List<HourRange> weekInitial,  AppFailure? weekFailure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SalonTeam team,  StaffDraft draft,  StaffDraft initial,  StaffMember? member,  Set<String> serviceIds,  Set<String> initialServiceIds,  SalonServices? services,  SalonSchedule? schedule,  HoursDraft? weekDraft,  WeekHours? weekInitial,  AppFailure? weekFailure)?  $default,) {final _that = this;
 switch (_that) {
 case _StaffForm() when $default != null:
-return $default(_that.team,_that.draft,_that.initial,_that.member,_that.serviceIds,_that.initialServiceIds,_that.services,_that.week,_that.weekDraft,_that.weekInitial,_that.weekFailure);case _:
+return $default(_that.team,_that.draft,_that.initial,_that.member,_that.serviceIds,_that.initialServiceIds,_that.services,_that.schedule,_that.weekDraft,_that.weekInitial,_that.weekFailure);case _:
   return null;
 
 }
@@ -223,7 +226,7 @@ return $default(_that.team,_that.draft,_that.initial,_that.member,_that.serviceI
 
 
 class _StaffForm extends StaffForm {
-  const _StaffForm({required this.team, required this.draft, required this.initial, this.member,  Set<String> serviceIds = const {},  Set<String> initialServiceIds = const {}, this.services, this.week,  List<HourRange> weekDraft = const [],  List<HourRange> weekInitial = const [], this.weekFailure}): _serviceIds = serviceIds,_initialServiceIds = initialServiceIds,_weekDraft = weekDraft,_weekInitial = weekInitial,super._();
+  const _StaffForm({required this.team, required this.draft, required this.initial, this.member,  Set<String> serviceIds = const {},  Set<String> initialServiceIds = const {}, this.services, this.schedule, this.weekDraft, this.weekInitial, this.weekFailure}): _serviceIds = serviceIds,_initialServiceIds = initialServiceIds,super._();
   
 
 @override final  SalonTeam team;
@@ -245,21 +248,12 @@ class _StaffForm extends StaffForm {
 }
 
 @override final  SalonServices? services;
-@override final  StaffWeek? week;
- final  List<HourRange> _weekDraft;
-@override@JsonKey() List<HourRange> get weekDraft {
-  if (_weekDraft is EqualUnmodifiableListView) return _weekDraft;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_weekDraft);
-}
-
- final  List<HourRange> _weekInitial;
-@override@JsonKey() List<HourRange> get weekInitial {
-  if (_weekInitial is EqualUnmodifiableListView) return _weekInitial;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_weekInitial);
-}
-
+/// The salon's hours and zone and her work schedule, as
+/// `get_salon_schedule` reads them (only hers); null until read.
+@override final  SalonSchedule? schedule;
+/// The work schedule as typed, and as saved.
+@override final  HoursDraft? weekDraft;
+@override final  WeekHours? weekInitial;
 /// The work schedule could not be read; the rest of the form works.
 @override final  AppFailure? weekFailure;
 
@@ -273,18 +267,18 @@ _$StaffFormCopyWith<_StaffForm> get copyWith => __$StaffFormCopyWithImpl<_StaffF
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StaffForm&&(identical(other.team, team) || other.team == team)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.initial, initial) || other.initial == initial)&&(identical(other.member, member) || other.member == member)&&const DeepCollectionEquality().equals(other.serviceIds, _serviceIds)&&const DeepCollectionEquality().equals(other.initialServiceIds, _initialServiceIds)&&(identical(other.services, services) || other.services == services)&&(identical(other.week, week) || other.week == week)&&const DeepCollectionEquality().equals(other.weekDraft, _weekDraft)&&const DeepCollectionEquality().equals(other.weekInitial, _weekInitial)&&(identical(other.weekFailure, weekFailure) || other.weekFailure == weekFailure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StaffForm&&(identical(other.team, team) || other.team == team)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.initial, initial) || other.initial == initial)&&(identical(other.member, member) || other.member == member)&&const DeepCollectionEquality().equals(other.serviceIds, _serviceIds)&&const DeepCollectionEquality().equals(other.initialServiceIds, _initialServiceIds)&&(identical(other.services, services) || other.services == services)&&(identical(other.schedule, schedule) || other.schedule == schedule)&&(identical(other.weekDraft, weekDraft) || other.weekDraft == weekDraft)&&(identical(other.weekInitial, weekInitial) || other.weekInitial == weekInitial)&&(identical(other.weekFailure, weekFailure) || other.weekFailure == weekFailure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,team,draft,initial,member,const DeepCollectionEquality().hash(_serviceIds),const DeepCollectionEquality().hash(_initialServiceIds),services,week,const DeepCollectionEquality().hash(_weekDraft),const DeepCollectionEquality().hash(_weekInitial),weekFailure);
+    return Object.hash(runtimeType,team,draft,initial,member,const DeepCollectionEquality().hash(_serviceIds),const DeepCollectionEquality().hash(_initialServiceIds),services,schedule,weekDraft,weekInitial,weekFailure);
 }
 
 @override
 String toString() {
-    return 'StaffForm(team: $team, draft: $draft, initial: $initial, member: $member, serviceIds: $serviceIds, initialServiceIds: $initialServiceIds, services: $services, week: $week, weekDraft: $weekDraft, weekInitial: $weekInitial, weekFailure: $weekFailure)';
+    return 'StaffForm(team: $team, draft: $draft, initial: $initial, member: $member, serviceIds: $serviceIds, initialServiceIds: $initialServiceIds, services: $services, schedule: $schedule, weekDraft: $weekDraft, weekInitial: $weekInitial, weekFailure: $weekFailure)';
 }
 
 
@@ -295,7 +289,7 @@ abstract mixin class _$StaffFormCopyWith<$Res> implements $StaffFormCopyWith<$Re
   factory _$StaffFormCopyWith(_StaffForm value, $Res Function(_StaffForm) _then) = __$StaffFormCopyWithImpl;
 @override @useResult
 $Res call({
- SalonTeam team, StaffDraft draft, StaffDraft initial, StaffMember? member, Set<String> serviceIds, Set<String> initialServiceIds, SalonServices? services, StaffWeek? week, List<HourRange> weekDraft, List<HourRange> weekInitial, AppFailure? weekFailure
+ SalonTeam team, StaffDraft draft, StaffDraft initial, StaffMember? member, Set<String> serviceIds, Set<String> initialServiceIds, SalonServices? services, SalonSchedule? schedule, HoursDraft? weekDraft, WeekHours? weekInitial, AppFailure? weekFailure
 });
 
 
@@ -312,7 +306,7 @@ class __$StaffFormCopyWithImpl<$Res>
 
 /// Create a copy of StaffForm
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? team = null,Object? draft = null,Object? initial = null,Object? member = freezed,Object? serviceIds = null,Object? initialServiceIds = null,Object? services = freezed,Object? week = freezed,Object? weekDraft = null,Object? weekInitial = null,Object? weekFailure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? team = null,Object? draft = null,Object? initial = null,Object? member = freezed,Object? serviceIds = null,Object? initialServiceIds = null,Object? services = freezed,Object? schedule = freezed,Object? weekDraft = freezed,Object? weekInitial = freezed,Object? weekFailure = freezed,}) {
   return _then(_StaffForm(
 team: null == team ? _self.team : team // ignore: cast_nullable_to_non_nullable
 as SalonTeam,draft: null == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
@@ -321,10 +315,10 @@ as StaffDraft,member: freezed == member ? _self.member : member // ignore: cast_
 as StaffMember?,serviceIds: null == serviceIds ? _self._serviceIds : serviceIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,initialServiceIds: null == initialServiceIds ? _self._initialServiceIds : initialServiceIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,services: freezed == services ? _self.services : services // ignore: cast_nullable_to_non_nullable
-as SalonServices?,week: freezed == week ? _self.week : week // ignore: cast_nullable_to_non_nullable
-as StaffWeek?,weekDraft: null == weekDraft ? _self._weekDraft : weekDraft // ignore: cast_nullable_to_non_nullable
-as List<HourRange>,weekInitial: null == weekInitial ? _self._weekInitial : weekInitial // ignore: cast_nullable_to_non_nullable
-as List<HourRange>,weekFailure: freezed == weekFailure ? _self.weekFailure : weekFailure // ignore: cast_nullable_to_non_nullable
+as SalonServices?,schedule: freezed == schedule ? _self.schedule : schedule // ignore: cast_nullable_to_non_nullable
+as SalonSchedule?,weekDraft: freezed == weekDraft ? _self.weekDraft : weekDraft // ignore: cast_nullable_to_non_nullable
+as HoursDraft?,weekInitial: freezed == weekInitial ? _self.weekInitial : weekInitial // ignore: cast_nullable_to_non_nullable
+as WeekHours?,weekFailure: freezed == weekFailure ? _self.weekFailure : weekFailure // ignore: cast_nullable_to_non_nullable
 as AppFailure?,
   ));
 }

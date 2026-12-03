@@ -3085,7 +3085,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String scheduleMustFit(String weekday, String time) {
-    return 'A jornada precisa caber no horário do salão: no $weekday o salão fecha às $time';
+    return 'A jornada precisa caber no horário do salão. $weekday: o salão fecha às $time.';
+  }
+
+  @override
+  String scheduleMustFitClosed(String weekday) {
+    return 'A jornada precisa caber no horário do salão. $weekday: o salão fica fechado.';
   }
 
   @override

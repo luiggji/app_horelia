@@ -2267,14 +2267,23 @@
       }
     }
   },
-  "scheduleMustFit": "A jornada precisa caber no horário do salão: no {weekday} o salão fecha às {time}",
+  "scheduleMustFit": "A jornada precisa caber no horário do salão. {weekday}: o salão fecha às {time}.",
   "@scheduleMustFit": {
-    "description": "NGW-10: a recusa work_schedule_outside_business_hours de uma jornada (spec 004, FR-024).",
+    "description": "NGW-10: a jornada sai do horário do salão (work_schedule_outside_business_hours, spec 004, FR-024). weekday: \"Sábado\"; time: \"18:00\".",
     "placeholders": {
       "weekday": {
         "type": "String"
       },
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleMustFitClosed": "A jornada precisa caber no horário do salão. {weekday}: o salão fica fechado.",
+  "@scheduleMustFitClosed": {
+    "description": "NGW-10: a jornada cai num dia em que o salão não abre (work_schedule_outside_business_hours). weekday: \"Domingo\".",
+    "placeholders": {
+      "weekday": {
         "type": "String"
       }
     }

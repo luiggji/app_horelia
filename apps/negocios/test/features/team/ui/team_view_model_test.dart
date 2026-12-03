@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/features/schedule/domain/repositories/salon_schedule_repository.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
 import 'package:horelia_negocios/features/team/domain/repositories/salon_team_repository.dart';
@@ -14,7 +15,7 @@ import '../team_fixtures.dart';
 
 class _MockRepository extends Mock implements SalonTeamRepository;
 
-class _MockSchedule extends Mock implements StaffScheduleSource;
+class _MockSchedule extends Mock implements SalonScheduleRepository;
 
 class _MockDeactivate extends Mock implements DeactivateStaffMember;
 
@@ -305,12 +306,13 @@ void main() {
   });
 
   test('the zone comes from the schedule, São Paulo when it fails', () async {
-    when(() => schedule.load('e', 'st1'))
-        .thenAnswer((_) async => Success(week()));
-    when(() => schedule.load('e', 'st2'))
+    final manaus = EstablishmentTimeZone.parse('America/Manaus').valueOrNull!;
+    when(() => schedule.load('e', staffMemberId: 'st1'))
+        .thenAnswer((_) async => Success(week(zone: manaus)));
+    when(() => schedule.load('e', staffMemberId: 'st2'))
         .thenAnswer((_) async => const Failure(NetworkFailure()));
     final viewModel = build();
-    expect(await viewModel.zoneOf('st1'), EstablishmentTimeZone.saoPaulo);
+    expect(await viewModel.zoneOf('st1'), manaus);
     expect(await viewModel.zoneOf('st2'), EstablishmentTimeZone.saoPaulo);
     await viewModel.close();
   });

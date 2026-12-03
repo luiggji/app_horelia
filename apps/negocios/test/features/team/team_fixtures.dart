@@ -1,8 +1,9 @@
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/salon_changes/domain/entities/hour_range.dart';
+import 'package:horelia_negocios/features/schedule/domain/entities/salon_schedule.dart';
+import 'package:horelia_negocios/features/schedule/domain/entities/week_hours.dart';
 import 'package:horelia_negocios/features/services/domain/entities/salon_service.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
-import 'package:horelia_negocios/features/team/domain/entities/staff_week.dart';
 
 /// The answer of `get_salon_team` as the database writes it (the shape of
 /// `supabase/tests/fixtures/rpc/get_salon_team.json` of the database
@@ -102,37 +103,6 @@ const Map<String, Object?> salonTeamMemberAnswer = {
   'can_manage_time_off': true,
 };
 
-/// A part of `get_salon_schedule`: the salon's hours and two schedules.
-const Map<String, Object?> salonScheduleAnswer = {
-  'timezone': 'America/Manaus',
-  'can_edit': true,
-  'business_hours': [
-    {'weekday': 1, 'starts_at': '09:00', 'ends_at': '12:00'},
-    {'weekday': 1, 'starts_at': '13:00', 'ends_at': '19:00'},
-    {'weekday': 6, 'starts_at': '08:00', 'ends_at': '14:00'},
-    // Inverted: left out.
-    {'weekday': 2, 'starts_at': '18:00', 'ends_at': '08:00'},
-  ],
-  'work_schedules': [
-    {
-      'staff_member_id': 'other',
-      'display_name': 'Ana',
-      'active': true,
-      'ranges': [
-        {'weekday': 1, 'starts_at': '09:00', 'ends_at': '12:00'},
-      ],
-    },
-    {
-      'staff_member_id': 'f103',
-      'display_name': 'Paula',
-      'active': true,
-      'ranges': [
-        {'weekday': 6, 'starts_at': '08:00', 'ends_at': '12:00'},
-      ],
-    },
-  ],
-};
-
 HourRange hours(int weekday, String start, String end) => HourRange(
   weekday: weekday,
   range: WallClockRange.of(
@@ -201,11 +171,26 @@ SalonTeam team({
   staff: staff,
 );
 
-StaffWeek week({List<HourRange>? schedule, bool canEdit = true}) => StaffWeek(
-  zone: EstablishmentTimeZone.saoPaulo,
+/// What `get_salon_schedule` reads for the professional `st1`: the salon
+/// open on Tuesday and Saturday, her schedule on Tuesday.
+SalonSchedule week({
+  List<HourRange>? schedule,
+  List<HourRange>? salon,
+  bool canEdit = true,
+  EstablishmentTimeZone? zone,
+}) => SalonSchedule(
+  zone: zone ?? EstablishmentTimeZone.saoPaulo,
   canEdit: canEdit,
-  businessHours: [hours(2, '09:00', '19:00'), hours(6, '08:00', '14:00')],
-  workSchedule: schedule ?? [hours(2, '09:00', '19:00')],
+  businessHours: WeekHours(
+    salon ?? [hours(2, '09:00', '19:00'), hours(6, '08:00', '14:00')],
+  ),
+  staff: [
+    StaffSchedule(
+      staffMemberId: 'st1',
+      displayName: 'Ana',
+      week: WeekHours(schedule ?? [hours(2, '09:00', '19:00')]),
+    ),
+  ],
 );
 
 /// The salon's services for the tab "Serviços".

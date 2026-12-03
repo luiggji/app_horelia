@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
+import 'package:horelia_negocios/features/schedule/domain/repositories/salon_schedule_repository.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
 import 'package:horelia_negocios/features/team/domain/repositories/salon_team_repository.dart';
@@ -24,7 +25,7 @@ class TeamViewModel extends Cubit<TeamState> {
 
   final SalonTeamRepository _repository;
   final DeactivateStaffMember _deactivate;
-  final StaffScheduleSource _schedule;
+  final SalonScheduleRepository _schedule;
   final String establishmentId;
   final String? Function()? _currentName;
   final Analytics _analytics;
@@ -51,8 +52,11 @@ class TeamViewModel extends Cubit<TeamState> {
   /// not carry it, the schedule of [staffMemberId] does. São Paulo time
   /// when it cannot be read.
   Future<EstablishmentTimeZone> zoneOf(String staffMemberId) async {
-    final week = await _schedule.load(establishmentId, staffMemberId);
-    return week.valueOrNull?.zone ?? EstablishmentTimeZone.saoPaulo;
+    final schedule = await _schedule.load(
+      establishmentId,
+      staffMemberId: staffMemberId,
+    );
+    return schedule.valueOrNull?.zone ?? EstablishmentTimeZone.saoPaulo;
   }
 
   Future<void> load() async {

@@ -41,9 +41,9 @@ String staffInitials(String name) {
   return '${words.first[0]}${words.last[0]}'.toUpperCase();
 }
 
-/// "Domingo", "Segunda", ... for the database's weekday (0 = Sunday).
+/// "Segunda" (1) ... "Domingo" (7), the weekday of the database (ISO).
 String weekdayLabel(AppLocalizations l10n, int weekday) {
-  final name = l10n.weekdayName('d${weekday == 0 ? 7 : weekday}');
+  final name = l10n.weekdayName('d$weekday');
   return name.isEmpty ? name : '${name[0].toUpperCase()}${name.substring(1)}';
 }
 

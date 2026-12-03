@@ -105,25 +105,6 @@ void main() {
       ]);
       expect(SalonTeamMapper.paths(null), isEmpty);
     });
-
-    test('the week of one professional in the salon zone', () {
-      final value = SalonTeamMapper.week(salonScheduleAnswer, 'f103');
-      expect(value.zone.name, 'America/Manaus');
-      expect(value.canEdit, isTrue);
-      expect(value.businessHours, [
-        hours(1, '09:00', '12:00'),
-        hours(1, '13:00', '19:00'),
-        hours(6, '08:00', '14:00'),
-      ]);
-      expect(value.workSchedule, [hours(6, '08:00', '12:00')]);
-      final none = SalonTeamMapper.week(const {'timezone': 'Nowhere/X'}, 'x');
-      expect(none.zone, EstablishmentTimeZone.saoPaulo);
-      expect(none.workSchedule, isEmpty);
-      expect(
-        SalonTeamMapper.week(const {}, 'x').zone,
-        EstablishmentTimeZone.saoPaulo,
-      );
-    });
   });
 
   group('repository', () {
@@ -206,35 +187,13 @@ void main() {
           .thenAnswer((_) async => 42);
       expect((await repository.save('e', draft)).isFailure, isTrue);
     });
-
-    test('the schedule source reads and saves the week', () async {
-      final source = SupabaseStaffScheduleSource(service);
-      when(() => service.getSalonSchedule('e', staffMemberId: 'f103'))
-          .thenAnswer((_) async => salonScheduleAnswer);
-      when(() => service.setWorkSchedule('f103', any()))
-          .thenAnswer((_) async {});
-      final value = (await source.load('e', 'f103')).valueOrNull!;
-      expect(value.workSchedule, [hours(6, '08:00', '12:00')]);
-      expect(
-        (await source.save('f103', [hours(6, '08:00', '12:00')])).isSuccess,
-        isTrue,
-      );
-      verify(
-        () => service.setWorkSchedule('f103', [
-          {'weekday': 6, 'starts_at': '08:00', 'ends_at': '12:00'},
-        ]),
-      ).called(1);
-    });
   });
 
   group('demonstration', () {
     late SupabaseSalonTeamRepository repository;
-    late SupabaseStaffScheduleSource schedule;
 
     setUp(() {
-      final service = DemoSalonTeamService();
-      repository = SupabaseSalonTeamRepository(service);
-      schedule = SupabaseStaffScheduleSource(service);
+      repository = SupabaseSalonTeamRepository(DemoSalonTeamService());
     });
 
     test('Bela Flor: the owner, plan Flor full', () async {
@@ -366,20 +325,6 @@ void main() {
         (await repository.loadMember(DemoIds.belaFlor, 'nobody')).failureOrNull,
         isA<NotFoundFailure>(),
       );
-    });
-
-    test('the week, as the salon hours until saved', () async {
-      final before = (await schedule.load(
-        DemoIds.belaFlor,
-        DemoIds.bianca,
-      )).valueOrNull!;
-      expect(before.workSchedule, before.businessHours);
-      await schedule.save(DemoIds.bianca, [hours(2, '10:00', '12:00')]);
-      final after = (await schedule.load(
-        DemoIds.belaFlor,
-        DemoIds.bianca,
-      )).valueOrNull!;
-      expect(after.workSchedule, [hours(2, '10:00', '12:00')]);
     });
   });
 }

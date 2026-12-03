@@ -4731,11 +4731,17 @@ abstract class AppLocalizations {
   /// **'Fechado em {name}'**
   String hoursHolidayDoneTitle(String name);
 
-  /// NGW-10: a recusa work_schedule_outside_business_hours de uma jornada (spec 004, FR-024).
+  /// NGW-10: a jornada sai do horário do salão (work_schedule_outside_business_hours, spec 004, FR-024). weekday: "Sábado"; time: "18:00".
   ///
   /// In pt, this message translates to:
-  /// **'A jornada precisa caber no horário do salão: no {weekday} o salão fecha às {time}'**
+  /// **'A jornada precisa caber no horário do salão. {weekday}: o salão fecha às {time}.'**
   String scheduleMustFit(String weekday, String time);
+
+  /// NGW-10: a jornada cai num dia em que o salão não abre (work_schedule_outside_business_hours). weekday: "Domingo".
+  ///
+  /// In pt, this message translates to:
+  /// **'A jornada precisa caber no horário do salão. {weekday}: o salão fica fechado.'**
+  String scheduleMustFitClosed(String weekday);
 
   /// No description provided for @scheduleRefusalInvalidWeekday.
   ///
