@@ -1,0 +1,41 @@
+{
+    "kind": "closure",
+    "refusal": null,
+    "blocking": true,
+    "appointments": [
+        {
+            "ends_at": "2026-12-05T14:00:00+00:00",
+            "services": [
+                "Manicure em gel"
+            ],
+            "starts_at": "2026-12-05T13:00:00+00:00",
+            "client_label": "Juliana Martins",
+            "appointment_id": "f681fea7-86bd-4f0f-9725-354885f810e6",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103",
+            "staff_display_name": "Paula"
+        },
+        {
+            "ends_at": "2026-12-07T13:40:00+00:00",
+            "services": [
+                "Manicure"
+            ],
+            "starts_at": "2026-12-07T13:00:00+00:00",
+            "client_label": "Juliana Martins",
+            "appointment_id": "f63167c8-48a5-499f-b133-45a8139b005b",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103",
+            "staff_display_name": "Paula"
+        },
+        {
+            "ends_at": "2026-12-07T18:50:00+00:00",
+            "services": [
+                "Escova modelada"
+            ],
+            "starts_at": "2026-12-07T18:00:00+00:00",
+            "client_label": "Juliana Martins",
+            "appointment_id": "7392c1bf-2d0f-41a3-9cef-1ec7484f3478",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f102",
+            "staff_display_name": "Ana"
+        }
+    ],
+    "appointments_count": 3
+}
