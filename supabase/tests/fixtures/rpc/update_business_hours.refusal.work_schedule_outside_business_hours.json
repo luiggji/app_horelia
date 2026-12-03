@@ -1,0 +1,96 @@
+{
+    "code": "P0001",
+    "detail": [
+        {
+            "weekday": 1,
+            "display_name": "Ana",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f102"
+        },
+        {
+            "weekday": 1,
+            "display_name": "Lívia",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f101"
+        },
+        {
+            "weekday": 1,
+            "display_name": "Paula",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103"
+        },
+        {
+            "weekday": 2,
+            "display_name": "Ana",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f102"
+        },
+        {
+            "weekday": 2,
+            "display_name": "Lívia",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f101"
+        },
+        {
+            "weekday": 2,
+            "display_name": "Paula",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103"
+        },
+        {
+            "weekday": 3,
+            "display_name": "Ana",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f102"
+        },
+        {
+            "weekday": 3,
+            "display_name": "Lívia",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f101"
+        },
+        {
+            "weekday": 3,
+            "display_name": "Paula",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103"
+        },
+        {
+            "weekday": 4,
+            "display_name": "Ana",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f102"
+        },
+        {
+            "weekday": 4,
+            "display_name": "Lívia",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f101"
+        },
+        {
+            "weekday": 4,
+            "display_name": "Paula",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103"
+        },
+        {
+            "weekday": 5,
+            "display_name": "Ana",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f102"
+        },
+        {
+            "weekday": 5,
+            "display_name": "Lívia",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f101"
+        },
+        {
+            "weekday": 5,
+            "display_name": "Paula",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103"
+        },
+        {
+            "weekday": 6,
+            "display_name": "Ana",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f102"
+        },
+        {
+            "weekday": 6,
+            "display_name": "Lívia",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f101"
+        },
+        {
+            "weekday": 6,
+            "display_name": "Paula",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103"
+        }
+    ],
+    "message": "work_schedule_outside_business_hours"
+}

@@ -1,0 +1,73 @@
+{
+    "plan": {
+        "code": "flor",
+        "name": "Flor",
+        "next": {
+            "code": "buque",
+            "name": "Buquê",
+            "max_active_staff": 5
+        },
+        "active_staff": 3,
+        "max_active_staff": 3
+    },
+    "staff": [
+        {
+            "id": "5eed0009-0000-4000-8000-00000000f101",
+            "bio": "Dona do Studio Lírio.",
+            "is_me": true,
+            "photo": null,
+            "access": "linked",
+            "active": true,
+            "position": 1,
+            "role_long": "Cabeleireira e colorista",
+            "role_short": "Cabeleireira",
+            "service_ids": [
+                "5eed0009-0000-4000-8000-000000000101"
+            ],
+            "display_name": "Lívia",
+            "data_erased_at": null,
+            "portfolio_count": 0,
+            "can_edit_profile": true
+        },
+        {
+            "id": "5eed0009-0000-4000-8000-00000000f102",
+            "bio": null,
+            "is_me": false,
+            "photo": null,
+            "access": "none",
+            "active": true,
+            "position": 2,
+            "role_long": null,
+            "role_short": "Cabeleireira",
+            "service_ids": [
+                "5eed0009-0000-4000-8000-000000000101",
+                "5eed0009-0000-4000-8000-000000000102"
+            ],
+            "display_name": "Ana",
+            "data_erased_at": null,
+            "portfolio_count": 0,
+            "can_edit_profile": true
+        },
+        {
+            "id": "5eed0009-0000-4000-8000-00000000f103",
+            "bio": "Atendo no Lírio e no Hortênsia.",
+            "is_me": false,
+            "photo": null,
+            "access": "linked",
+            "active": true,
+            "position": 3,
+            "role_long": "Manicure e nail designer",
+            "role_short": "Manicure",
+            "service_ids": [
+                "5eed0009-0000-4000-8000-000000000104",
+                "5eed0009-0000-4000-8000-000000000105"
+            ],
+            "display_name": "Paula",
+            "data_erased_at": null,
+            "portfolio_count": 0,
+            "can_edit_profile": true
+        }
+    ],
+    "can_edit": true,
+    "can_manage_time_off": true
+}

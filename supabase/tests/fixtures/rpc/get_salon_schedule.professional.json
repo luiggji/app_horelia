@@ -1,0 +1,262 @@
+{
+    "can_edit": false,
+    "closures": [
+    ],
+    "holidays": [
+        {
+            "id": "a8cc9176-2163-4bac-aa70-fd5e75d9f70d",
+            "date": "2026-01-01",
+            "name": "Confraternização Universal",
+            "opens": false
+        },
+        {
+            "id": "d5d10641-3d36-4d53-91bc-41f805e7cd7f",
+            "date": "2026-04-03",
+            "name": "Sexta-feira Santa",
+            "opens": false
+        },
+        {
+            "id": "4111b92e-c656-40b0-9200-99936aa56494",
+            "date": "2026-04-21",
+            "name": "Tiradentes",
+            "opens": false
+        },
+        {
+            "id": "f314086e-83f9-4058-be38-9db44d167da0",
+            "date": "2026-05-01",
+            "name": "Dia do Trabalho",
+            "opens": false
+        },
+        {
+            "id": "74ad8a06-659c-4283-9b77-f42b804d9acd",
+            "date": "2026-09-07",
+            "name": "Independência do Brasil",
+            "opens": false
+        },
+        {
+            "id": "b392b95e-aa04-4e3d-976f-be028197efc5",
+            "date": "2026-10-12",
+            "name": "Nossa Senhora Aparecida",
+            "opens": false
+        },
+        {
+            "id": "95e1dc96-77b4-482c-b014-e31c2a67a5a5",
+            "date": "2026-11-02",
+            "name": "Finados",
+            "opens": false
+        },
+        {
+            "id": "7c3d2ca4-dce6-411f-8822-ef1703265d37",
+            "date": "2026-11-15",
+            "name": "Proclamação da República",
+            "opens": false
+        },
+        {
+            "id": "1a55cc9d-fa42-44fd-afa2-234b03025c8d",
+            "date": "2026-11-20",
+            "name": "Dia Nacional de Zumbi e da Consciência Negra",
+            "opens": false
+        },
+        {
+            "id": "34086209-06d1-4492-998e-cbaa2a455e8b",
+            "date": "2026-12-25",
+            "name": "Natal",
+            "opens": false
+        },
+        {
+            "id": "00df1b59-e991-4f9b-a17d-b9184cff49c6",
+            "date": "2027-01-01",
+            "name": "Confraternização Universal",
+            "opens": false
+        },
+        {
+            "id": "903da84a-11e3-4875-8e7d-bb2c5ca9a2ed",
+            "date": "2027-03-26",
+            "name": "Sexta-feira Santa",
+            "opens": false
+        },
+        {
+            "id": "21280650-58e3-4467-97c1-c1ca12ad67b4",
+            "date": "2027-04-21",
+            "name": "Tiradentes",
+            "opens": false
+        },
+        {
+            "id": "c5187c59-65b4-4137-9ad5-d3aa178273fc",
+            "date": "2027-05-01",
+            "name": "Dia do Trabalho",
+            "opens": false
+        },
+        {
+            "id": "f34ab3ac-2eb9-49ac-bac9-d78569bc9d3b",
+            "date": "2027-09-07",
+            "name": "Independência do Brasil",
+            "opens": false
+        },
+        {
+            "id": "45fac9f3-788f-4028-b846-c351bf06b521",
+            "date": "2027-10-12",
+            "name": "Nossa Senhora Aparecida",
+            "opens": false
+        },
+        {
+            "id": "5898a4e8-86c5-4721-acb7-22f36f7c2d79",
+            "date": "2027-11-02",
+            "name": "Finados",
+            "opens": false
+        },
+        {
+            "id": "02a5148e-9adc-4125-8556-afbdabd769eb",
+            "date": "2027-11-15",
+            "name": "Proclamação da República",
+            "opens": false
+        },
+        {
+            "id": "fb391118-a45a-44b1-a40e-b3610f178e0d",
+            "date": "2027-11-20",
+            "name": "Dia Nacional de Zumbi e da Consciência Negra",
+            "opens": false
+        },
+        {
+            "id": "515371ab-59cf-4b59-bb24-f91b0f1e2fb2",
+            "date": "2027-12-25",
+            "name": "Natal",
+            "opens": false
+        }
+    ],
+    "time_off": [
+        {
+            "id": "11e1a7de-b512-4c55-88de-5a865e3b5183",
+            "kind": "day_off",
+            "reason": "Consulta médica",
+            "all_day": true,
+            "ends_at": "2026-12-14T03:00:00+00:00",
+            "started": false,
+            "starts_at": "2026-12-13T03:00:00+00:00",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103"
+        }
+    ],
+    "timezone": "America/Sao_Paulo",
+    "business_hours": [
+        {
+            "ends_at": "12:00",
+            "weekday": 1,
+            "starts_at": "09:00"
+        },
+        {
+            "ends_at": "19:00",
+            "weekday": 1,
+            "starts_at": "13:00"
+        },
+        {
+            "ends_at": "12:00",
+            "weekday": 2,
+            "starts_at": "09:00"
+        },
+        {
+            "ends_at": "19:00",
+            "weekday": 2,
+            "starts_at": "13:00"
+        },
+        {
+            "ends_at": "12:00",
+            "weekday": 3,
+            "starts_at": "09:00"
+        },
+        {
+            "ends_at": "19:00",
+            "weekday": 3,
+            "starts_at": "13:00"
+        },
+        {
+            "ends_at": "12:00",
+            "weekday": 4,
+            "starts_at": "09:00"
+        },
+        {
+            "ends_at": "19:00",
+            "weekday": 4,
+            "starts_at": "13:00"
+        },
+        {
+            "ends_at": "12:00",
+            "weekday": 5,
+            "starts_at": "09:00"
+        },
+        {
+            "ends_at": "19:00",
+            "weekday": 5,
+            "starts_at": "13:00"
+        },
+        {
+            "ends_at": "18:00",
+            "weekday": 6,
+            "starts_at": "08:00"
+        }
+    ],
+    "work_schedules": [
+        {
+            "active": true,
+            "ranges": [
+                {
+                    "ends_at": "12:00",
+                    "weekday": 1,
+                    "starts_at": "09:00"
+                },
+                {
+                    "ends_at": "19:00",
+                    "weekday": 1,
+                    "starts_at": "13:00"
+                },
+                {
+                    "ends_at": "12:00",
+                    "weekday": 2,
+                    "starts_at": "09:00"
+                },
+                {
+                    "ends_at": "19:00",
+                    "weekday": 2,
+                    "starts_at": "13:00"
+                },
+                {
+                    "ends_at": "12:00",
+                    "weekday": 3,
+                    "starts_at": "09:00"
+                },
+                {
+                    "ends_at": "19:00",
+                    "weekday": 3,
+                    "starts_at": "13:00"
+                },
+                {
+                    "ends_at": "12:00",
+                    "weekday": 4,
+                    "starts_at": "09:00"
+                },
+                {
+                    "ends_at": "19:00",
+                    "weekday": 4,
+                    "starts_at": "13:00"
+                },
+                {
+                    "ends_at": "12:00",
+                    "weekday": 5,
+                    "starts_at": "09:00"
+                },
+                {
+                    "ends_at": "19:00",
+                    "weekday": 5,
+                    "starts_at": "13:00"
+                },
+                {
+                    "ends_at": "18:00",
+                    "weekday": 6,
+                    "starts_at": "08:00"
+                }
+            ],
+            "display_name": "Paula",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103"
+        }
+    ],
+    "can_manage_time_off": true
+}
