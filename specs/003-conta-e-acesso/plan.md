@@ -229,6 +229,15 @@ Regras de cada migration:
 Os testes que agem como pessoa com código recente usam um helper novo,
 `tests.act_as(user_id, amr)`, em `001_helpers`.
 
+**Pontos para a spec 005** (anotado em 03/12/2026, achado F8 da análise da 005): a
+migration 11 traz o stub `private.export_agenda_data(p_profile_id)`, que devolve `{}` e
+entra na cópia dos dados como `agenda`, e `request_data_copy` recusa o cadastro sem nome
+ou celular com `profile_incomplete`, o mesmo código que a spec 005 usa ao marcar. A
+migration 12 traz o stub `private.count_upcoming_appointments(p_profile_id)`, que devolve
+0 e alimenta o `upcoming_appointments` do resumo da exclusão. A spec 005 recria os dois
+stubs (migration `add_account_and_closing_effects`). Os contratos estão em
+[contracts/rpc.md](contracts/rpc.md).
+
 **Dependência**: as migrations 10 a 15 vêm depois das 9 da spec 001. A implementação só
 começa com a spec 001 na `main`, ou empilhada sobre a branch dela, como o orquestrador
 decidir.
