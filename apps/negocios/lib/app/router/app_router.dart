@@ -17,6 +17,7 @@ import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/business_hours_page.dart';
+import 'package:horelia_negocios/features/schedule/ui/views/time_off_page.dart';
 import 'package:horelia_negocios/features/services/ui/views/service_form_page.dart';
 import 'package:horelia_negocios/features/services/ui/views/services_page.dart';
 import 'package:horelia_negocios/features/team/ui/views/staff_member_page.dart';
@@ -419,15 +420,16 @@ class TimeOffRoute extends GoRouteData with $TimeOffRoute {
   final String? staff;
 
   @override
+  FutureOr<bool> onExit(BuildContext context, GoRouterState state) =>
+      UnsavedChangesGuard.confirmExit(context);
+
+  @override
   Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
     state,
     establishmentId: establishmentId,
     screen: 'time-off',
     valid: _optionalId(staff),
-    child: SalonPartComingView(
-      establishmentId: establishmentId,
-      part: SalonPart.timeOff,
-    ),
+    child: TimeOffPage(establishmentId: establishmentId, staff: staff),
   );
 }
 
