@@ -1,0 +1,154 @@
+{
+    "can_edit": true,
+    "categories": [
+        {
+            "niche": {
+                "id": "adb2de94-3e26-4978-8c9c-c167ad8e52b6",
+                "name": "Cabelo",
+                "slug": "cabelo"
+            },
+            "services": [
+                {
+                    "id": "5eed0009-0000-4000-8000-000000000101",
+                    "name": "Corte feminino",
+                    "photo": null,
+                    "staff": [
+                        {
+                            "id": "5eed0009-0000-4000-8000-00000000f101",
+                            "active": true,
+                            "display_name": "Lívia"
+                        },
+                        {
+                            "id": "5eed0009-0000-4000-8000-00000000f102",
+                            "active": true,
+                            "display_name": "Ana"
+                        }
+                    ],
+                    "status": "active",
+                    "position": 1,
+                    "warnings": [
+                    ],
+                    "price_mode": "fixed",
+                    "taken_down": null,
+                    "price_cents": 9000,
+                    "service_type": {
+                        "id": "338ceb88-510e-4a5f-8c8c-69984c4d3156",
+                        "name": "Corte"
+                    },
+                    "duration_minutes": 60,
+                    "price_from_cents": 9000
+                },
+                {
+                    "id": "5eed0009-0000-4000-8000-000000000102",
+                    "name": "Escova modelada",
+                    "photo": null,
+                    "staff": [
+                        {
+                            "id": "5eed0009-0000-4000-8000-00000000f102",
+                            "active": true,
+                            "display_name": "Ana"
+                        }
+                    ],
+                    "status": "active",
+                    "position": 2,
+                    "warnings": [
+                    ],
+                    "price_mode": "fixed",
+                    "taken_down": null,
+                    "price_cents": 7000,
+                    "service_type": {
+                        "id": "5c752fc1-9907-4c01-97d2-06262ebb085d",
+                        "name": "Escova"
+                    },
+                    "duration_minutes": 50,
+                    "price_from_cents": 7000
+                },
+                {
+                    "id": "5eed0009-0000-4000-8000-000000000103",
+                    "name": "Coloração",
+                    "photo": null,
+                    "staff": [
+                    ],
+                    "status": "active",
+                    "position": 3,
+                    "warnings": [
+                        "no_staff"
+                    ],
+                    "price_mode": "fixed",
+                    "taken_down": null,
+                    "price_cents": 15000,
+                    "service_type": {
+                        "id": "9d853c00-cf18-4644-92cc-bfd5978e6fca",
+                        "name": "Coloração"
+                    },
+                    "duration_minutes": 120,
+                    "price_from_cents": 15000
+                }
+            ]
+        },
+        {
+            "niche": {
+                "id": "a11b049a-25f2-4fc7-9d2d-b2893c2ac802",
+                "name": "Unhas",
+                "slug": "unhas"
+            },
+            "services": [
+                {
+                    "id": "5eed0009-0000-4000-8000-000000000104",
+                    "name": "Manicure",
+                    "photo": null,
+                    "staff": [
+                        {
+                            "id": "5eed0009-0000-4000-8000-00000000f103",
+                            "active": true,
+                            "display_name": "Paula"
+                        }
+                    ],
+                    "status": "active",
+                    "position": 1,
+                    "warnings": [
+                    ],
+                    "price_mode": "fixed",
+                    "taken_down": null,
+                    "price_cents": 4000,
+                    "service_type": {
+                        "id": "565851a2-ffaa-4fff-9da3-1f542dd41fd3",
+                        "name": "Manicure"
+                    },
+                    "duration_minutes": 40,
+                    "price_from_cents": 4000
+                },
+                {
+                    "id": "5eed0009-0000-4000-8000-000000000105",
+                    "name": "Manicure em gel",
+                    "photo": null,
+                    "staff": [
+                        {
+                            "id": "5eed0009-0000-4000-8000-00000000f103",
+                            "active": true,
+                            "display_name": "Paula"
+                        }
+                    ],
+                    "status": "active",
+                    "position": 2,
+                    "warnings": [
+                    ],
+                    "price_mode": "fixed",
+                    "taken_down": null,
+                    "price_cents": 7000,
+                    "service_type": {
+                        "id": "5af41d8d-dc5c-419d-9487-64f7be89ee98",
+                        "name": "Esmaltação em gel"
+                    },
+                    "duration_minutes": 60,
+                    "price_from_cents": 7000
+                }
+            ]
+        }
+    ],
+    "establishment": {
+        "id": "5eed0009-0000-4000-8000-0000000000e1",
+        "status": "approved",
+        "timezone": "America/Sao_Paulo"
+    }
+}

@@ -647,4 +647,174 @@ select jsonb_pretty(public.get_my_appointment(pg_temp.v('r_recent')::uuid));
 reset role;
 rollback to savepoint cards7;
 
+-- ---------------------------------------------------------------------------
+-- Spec 009: the reads of the salon screens, the preview of each kind, the
+-- new actions and refusals, the list to decide and the lock of the import,
+-- on the salons of spec 009 in the seed (Studio Lírio, Espaço Hortênsia).
+-- One block per migration (M1 to M7).
+-- ---------------------------------------------------------------------------
+insert into fx values
+  ('lirio', '5eed0009-0000-4000-8000-0000000000e1'),
+  ('lirio_owner', '5eed0009-0000-4000-8000-000000000001'),
+  ('lirio_manager', '5eed0009-0000-4000-8000-000000000002'),
+  ('paula_account', '5eed0009-0000-4000-8000-000000000003'),
+  ('lirio_ana', '5eed0009-0000-4000-8000-00000000f102'),
+  ('lirio_paula', '5eed0009-0000-4000-8000-00000000f103'),
+  ('lirio_escova', '5eed0009-0000-4000-8000-000000000102'),
+  ('lirio_gel', '5eed0009-0000-4000-8000-000000000105'),
+  ('lirio_coloracao', '5eed0009-0000-4000-8000-000000000103');
+insert into fx select 'lirio_d1', (private.local_date(now(), 'America/Sao_Paulo') + 1)::text;
+insert into fx select 'lirio_d6', (private.local_date(now(), 'America/Sao_Paulo') + 6)::text;
+insert into fx select 'lirio_d1_start', private.local_day_start(pg_temp.v('lirio_d1')::date, 'America/Sao_Paulo')::text;
+insert into fx select 'lirio_d6_start', private.local_day_start(pg_temp.v('lirio_d6')::date, 'America/Sao_Paulo')::text;
+
+-- M1: the reads, as the owner of Lírio (and the professional, for her view).
+select pg_temp.act(pg_temp.v('lirio_owner')::uuid) \g /dev/null
+\o :out/get_salon_services.json
+select jsonb_pretty(public.get_salon_services(pg_temp.v('lirio')::uuid));
+\o :out/get_salon_services.service.json
+select jsonb_pretty(public.get_salon_services(pg_temp.v('lirio')::uuid, pg_temp.v('lirio_gel')::uuid));
+\o :out/get_salon_team.json
+select jsonb_pretty(public.get_salon_team(pg_temp.v('lirio')::uuid));
+\o :out/get_salon_team.staff.json
+select jsonb_pretty(public.get_salon_team(pg_temp.v('lirio')::uuid, pg_temp.v('lirio_paula')::uuid));
+\o :out/get_salon_schedule.json
+select jsonb_pretty(public.get_salon_schedule(pg_temp.v('lirio')::uuid));
+\o :out/get_salon_identity.json
+select jsonb_pretty(public.get_salon_identity(pg_temp.v('lirio')::uuid));
+\o :out/suggest_accent_color.json
+select jsonb_pretty(public.suggest_accent_color('#E8A0B4'));
+\o :out/suggest_accent_color.refusal.invalid_accent_color.json
+select jsonb_pretty(pg_temp.refusal($q$ select public.suggest_accent_color('rosa') $q$));
+\o :out/get_booking_rules.json
+select jsonb_pretty(public.get_booking_rules(pg_temp.v('lirio')::uuid));
+\o
+reset role;
+select pg_temp.act(pg_temp.v('paula_account')::uuid) \g /dev/null
+\o :out/get_salon_team.professional.json
+select jsonb_pretty(public.get_salon_team(pg_temp.v('lirio')::uuid));
+\o :out/get_salon_schedule.professional.json
+select jsonb_pretty(public.get_salon_schedule(pg_temp.v('lirio')::uuid));
+\o
+reset role;
+
+-- M3: one preview per kind, as the owner (the time off also as Paula).
+select pg_temp.act(pg_temp.v('lirio_owner')::uuid) \g /dev/null
+\o :out/preview_salon_change.service_update.json
+select jsonb_pretty(public.preview_salon_change(pg_temp.v('lirio')::uuid,
+  jsonb_build_object('kind', 'service_update', 'service_id', pg_temp.v('lirio_gel'), 'price_cents', 7500)));
+\o :out/preview_salon_change.service_pause.json
+select jsonb_pretty(public.preview_salon_change(pg_temp.v('lirio')::uuid,
+  jsonb_build_object('kind', 'service_pause', 'service_id', pg_temp.v('lirio_gel'))));
+\o :out/preview_salon_change.service_delete.json
+select jsonb_pretty(public.preview_salon_change(pg_temp.v('lirio')::uuid,
+  jsonb_build_object('kind', 'service_delete', 'service_id', pg_temp.v('lirio_escova'))));
+\o :out/preview_salon_change.staff_deactivate.json
+select jsonb_pretty(public.preview_salon_change(pg_temp.v('lirio')::uuid,
+  jsonb_build_object('kind', 'staff_deactivate', 'staff_member_id', pg_temp.v('lirio_paula'))));
+\o :out/preview_salon_change.staff_services.json
+select jsonb_pretty(public.preview_salon_change(pg_temp.v('lirio')::uuid,
+  jsonb_build_object('kind', 'staff_services', 'staff_member_id', pg_temp.v('lirio_paula'), 'service_ids', '[]'::jsonb)));
+\o :out/preview_salon_change.work_schedule.json
+select jsonb_pretty(public.preview_salon_change(pg_temp.v('lirio')::uuid,
+  jsonb_build_object('kind', 'work_schedule', 'staff_member_id', pg_temp.v('lirio_paula'),
+    'week', (select jsonb_agg(jsonb_build_object('weekday', d, 'starts_at', '13:00', 'ends_at', '18:00')) from generate_series(1, 6) as d))));
+\o :out/preview_salon_change.business_hours.json
+select jsonb_pretty(public.preview_salon_change(pg_temp.v('lirio')::uuid,
+  jsonb_build_object('kind', 'business_hours',
+    'week', (select jsonb_agg(jsonb_build_object('weekday', d, 'starts_at', '09:00', 'ends_at', '12:00')) from generate_series(1, 6) as d))));
+\o :out/preview_salon_change.closure.json
+select jsonb_pretty(public.preview_salon_change(pg_temp.v('lirio')::uuid,
+  jsonb_build_object('kind', 'closure', 'starts_on', pg_temp.v('lirio_d1'), 'ends_on', pg_temp.v('lirio_d6'))));
+\o :out/preview_salon_change.holiday_close.json
+select jsonb_pretty(public.preview_salon_change(pg_temp.v('lirio')::uuid,
+  jsonb_build_object('kind', 'holiday_close', 'holiday_id',
+    (select h.id from public.holidays h where h.holiday_date > now() order by h.holiday_date limit 1))));
+\o :out/preview_salon_change.refusal.invalid_change.json
+select jsonb_pretty(pg_temp.refusal($q$ select public.preview_salon_change(pg_temp.v('lirio')::uuid, '{"kind": "rename"}') $q$));
+\o
+reset role;
+select pg_temp.act(pg_temp.v('paula_account')::uuid) \g /dev/null
+\o :out/preview_salon_change.time_off.json
+select jsonb_pretty(public.preview_salon_change(pg_temp.v('lirio')::uuid,
+  jsonb_build_object('kind', 'time_off', 'staff_member_id', pg_temp.v('lirio_paula'),
+    'starts_at', pg_temp.v('lirio_d1_start'), 'ends_at', pg_temp.v('lirio_d6_start'))));
+\o
+reset role;
+
+-- M2 and M4: the new actions with an answer, and their refusals. Ana is
+-- deactivated here to show the erasure (all undone at the end).
+select pg_temp.act(pg_temp.v('lirio_owner')::uuid) \g /dev/null
+\o :out/erase_staff_member_data.refusal.staff_member_active.json
+select jsonb_pretty(pg_temp.refusal(format('select public.erase_staff_member_data(%L)', pg_temp.v('lirio_ana'))));
+\o
+select public.set_staff_member_active(pg_temp.v('lirio_ana')::uuid, false) \g /dev/null
+reset role;
+-- Ana's photo, a row only (no file in the local storage), for the paths the
+-- erasure gives back.
+insert into public.catalog_photos (establishment_id, kind, staff_member_id, path, width, height, byte_size, created_by)
+values (pg_temp.v('lirio')::uuid, 'staff', pg_temp.v('lirio_ana')::uuid,
+  pg_temp.v('lirio') || '/staff/' || pg_temp.v('lirio_ana') || '/5eed0009-0000-4000-8000-0000000000f1.jpg',
+  800, 800, 90000, pg_temp.v('lirio_owner')::uuid);
+select pg_temp.act(pg_temp.v('lirio_owner')::uuid) \g /dev/null
+\o :out/set_service_staff.refusal.staff_member_inactive.json
+select jsonb_pretty(pg_temp.refusal(format('select public.set_service_staff(%L, %L)', pg_temp.v('lirio_coloracao'),
+  array[pg_temp.v('lirio_ana')::uuid])));
+\o :out/erase_staff_member_data.json
+select jsonb_pretty(to_jsonb(public.erase_staff_member_data(pg_temp.v('lirio_ana')::uuid)));
+\o :out/add_me_as_staff_member.refusal.account_already_linked.json
+select jsonb_pretty(pg_temp.refusal(format('select public.add_me_as_staff_member(%L, %L)', pg_temp.v('lirio'), '{"display_name": "Lívia"}')));
+\o :out/update_business_hours.json
+select jsonb_pretty(public.update_business_hours(pg_temp.v('lirio')::uuid,
+  (select jsonb_agg(x) from (
+     select jsonb_build_object('weekday', d, 'starts_at', '09:00', 'ends_at', '19:00') as x from generate_series(1, 5) as d
+     union all select '{"weekday": 6, "starts_at": "08:00", "ends_at": "14:00"}'::jsonb) as y), true));
+\o :out/update_business_hours.refusal.work_schedule_outside_business_hours.json
+select jsonb_pretty(pg_temp.refusal(format('select public.update_business_hours(%L, %L)', pg_temp.v('lirio'),
+  '[{"weekday": 1, "starts_at": "10:00", "ends_at": "12:00"}]')));
+\o
+reset role;
+
+-- M7: the list to decide, after Paula stops doing her services.
+select pg_temp.act(pg_temp.v('lirio_owner')::uuid) \g /dev/null
+select public.set_staff_services(pg_temp.v('lirio_paula')::uuid, '{}') \g /dev/null
+\o :out/list_flagged_appointments.json
+select jsonb_pretty(public.list_flagged_appointments(pg_temp.v('lirio')::uuid));
+\o
+reset role;
+
+-- M5: the lock of the import. The admin of the seed gets the role here only;
+-- she imports a salon of Lívia, Lívia edits it, and a new import without the
+-- confirmation is refused; the state gives the date.
+insert into public.platform_roles (profile_id, role) values ('5eed0000-0000-4000-8000-000000000005', 'admin');
+select pg_temp.act('5eed0000-0000-4000-8000-000000000005'::uuid) \g /dev/null
+select public.admin_import_salon_catalog(jsonb_build_object(
+  'format_version', 1, 'file_name', 'catalogo-fixture.xlsx', 'document_hash', repeat('f', 64),
+  'establishment', jsonb_build_object('id', '5eed0009-0000-4000-8000-0000000000e9', 'slug', 'fixture-trava',
+    'owner_email', 'dona.lirio@horelia.test', 'plan_code', 'flor', 'name', 'Lírio Importado', 'kind', 'salon',
+    'source', jsonb_build_object('sheet', 'Salão', 'row', 2)),
+  'business_hours', jsonb_build_array(jsonb_build_object('weekday', 2, 'starts_at', '09:00', 'ends_at', '18:00',
+    'source', jsonb_build_object('sheet', 'Horários', 'row', 2))),
+  'services', jsonb_build_array(jsonb_build_object('key', 'S01', 'niche', 'Cabelo', 'service_type', 'Corte', 'name', 'Corte',
+    'price_mode', 'fixed', 'price_cents', 8000, 'duration_minutes', 45, 'source', jsonb_build_object('sheet', 'Serviços', 'row', 2))),
+  'staff', jsonb_build_array(jsonb_build_object('key', 'P01', 'display_name', 'Lívia', 'service_keys', jsonb_build_array('S01'),
+    'source', jsonb_build_object('sheet', 'Equipe', 'row', 2))),
+  'photos', '[]'::jsonb)) \g /dev/null
+reset role;
+update public.catalog_imports set created_at = now() - interval '1 day' where establishment_id = '5eed0009-0000-4000-8000-0000000000e9';
+select pg_temp.act(pg_temp.v('lirio_owner')::uuid) \g /dev/null
+select public.set_service_status((select id from public.services where establishment_id = '5eed0009-0000-4000-8000-0000000000e9'), 'paused') \g /dev/null
+reset role;
+select pg_temp.act('5eed0000-0000-4000-8000-000000000005'::uuid) \g /dev/null
+\o :out/admin_get_import_state.json
+select jsonb_pretty(public.admin_get_import_state('fixture-trava'));
+\o :out/admin_import_salon_catalog.refusal.salon_edited_since_import.json
+select jsonb_pretty(pg_temp.refusal($q$ select public.admin_import_salon_catalog(jsonb_build_object(
+  'format_version', 1, 'file_name', 'catalogo-fixture.xlsx', 'document_hash', repeat('f', 64),
+  'establishment', jsonb_build_object('slug', 'fixture-trava', 'owner_email', 'dona.lirio@horelia.test', 'plan_code', 'flor',
+    'name', 'Lírio Importado', 'kind', 'salon', 'source', jsonb_build_object('sheet', 'Salão', 'row', 2)),
+  'business_hours', '[]'::jsonb, 'services', '[]'::jsonb, 'staff', '[]'::jsonb, 'photos', '[]'::jsonb)) $q$));
+\o
+reset role;
+
 rollback;
