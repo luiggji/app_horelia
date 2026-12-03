@@ -3563,4 +3563,503 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get rulesInvalidRefusal =>
       'Algum valor está fora do limite. Confira as regras marcadas.';
+
+  @override
+  String get identityTitle => 'Identidade e fotos';
+
+  @override
+  String get identityTabIdentity => 'Identidade';
+
+  @override
+  String get identityTabPhotos => 'Fotos';
+
+  @override
+  String get identityLoading => 'Carregando a identidade';
+
+  @override
+  String get identityReadOnlyHint => 'Só a dona muda a identidade.';
+
+  @override
+  String get identityBrand => 'Marca do salão';
+
+  @override
+  String get identityLogo => 'Logo';
+
+  @override
+  String get identityCover => 'Capa';
+
+  @override
+  String get identitySendLogo => 'Enviar logo';
+
+  @override
+  String get identityChangeLogo => 'Trocar logo';
+
+  @override
+  String get identitySendCover => 'Enviar capa';
+
+  @override
+  String get identityChangeCover => 'Trocar capa';
+
+  @override
+  String get identityNoLogo => 'Sem logo, a cliente vê as iniciais.';
+
+  @override
+  String get identityCoverHint => 'Horizontal, até 15 MB.';
+
+  @override
+  String get identityNoCover => 'Sem capa, a cliente vê um fundo rosado suave.';
+
+  @override
+  String get identityLogoSemantic => 'Logo do salão';
+
+  @override
+  String get identityCoverSemantic => 'Capa do salão';
+
+  @override
+  String get identityColor => 'Cor do salão';
+
+  @override
+  String get identityColorCode => 'Código da cor';
+
+  @override
+  String get identityColorHint =>
+      'Aparece só em detalhes. Botões e seleção continuam da Horélia.';
+
+  @override
+  String identityColorSwatch(String hex) {
+    return 'Cor $hex';
+  }
+
+  @override
+  String get identityColorChecking => 'Conferindo a cor…';
+
+  @override
+  String identityColorSuggested(String hex) {
+    return 'Esta cor não dá leitura. Sugerimos $hex, um tom mais escuro.';
+  }
+
+  @override
+  String identityColorUse(String hex) {
+    return 'Usar $hex';
+  }
+
+  @override
+  String get identityColorNoReading => 'Sem leitura';
+
+  @override
+  String get identityColorPasses => 'Passa';
+
+  @override
+  String get identityColorFormat => 'Use o código no formato #RRGGBB.';
+
+  @override
+  String get identityColorRefused =>
+      'Esta cor não dá leitura. Use o tom sugerido.';
+
+  @override
+  String get identityTagline => 'Frase do salão';
+
+  @override
+  String get identityInitials => 'Iniciais';
+
+  @override
+  String identityCounter(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String identityTooLong(int max) {
+    return 'Passou do limite de $max caracteres.';
+  }
+
+  @override
+  String get identityProfile => 'Perfil público';
+
+  @override
+  String get identityDescription => 'Descrição';
+
+  @override
+  String get identityDescriptionHint => 'Aparece na aba Sobre.';
+
+  @override
+  String get identityInstagram => 'Instagram';
+
+  @override
+  String get identityInstagramHint => 'Só o nome do perfil, sem o link.';
+
+  @override
+  String get identityInstagramRefused =>
+      'Use só letras, números, ponto e sublinhado, sem espaço.';
+
+  @override
+  String get identityInitialsRefused => 'Use de 1 a 3 letras.';
+
+  @override
+  String get identityTaglineRefused => 'A frase passa de 80 caracteres.';
+
+  @override
+  String get identityDescriptionRefused =>
+      'A descrição passa de 300 caracteres.';
+
+  @override
+  String get identityAmenities => 'Comodidades';
+
+  @override
+  String get amenityWifi => 'Wi-Fi';
+
+  @override
+  String get amenityCoffee => 'Café';
+
+  @override
+  String get amenityParking => 'Estacionamento';
+
+  @override
+  String get amenityAccessible => 'Acessível';
+
+  @override
+  String get amenityKidsArea => 'Espaço para crianças';
+
+  @override
+  String get amenityPrivateRoom => 'Sala reservada';
+
+  @override
+  String get identityPayments => 'Pagamento no salão';
+
+  @override
+  String get paymentPix => 'Pix';
+
+  @override
+  String get paymentCard => 'Cartão';
+
+  @override
+  String get paymentCash => 'Dinheiro';
+
+  @override
+  String get identityPaymentsHint =>
+      'A cliente paga no salão. A Horélia não cobra nada dela.';
+
+  @override
+  String get identityPreview => 'Como a cliente vê';
+
+  @override
+  String get identityPreviewTop => 'Topo do perfil';
+
+  @override
+  String get identityPreviewCard => 'Cartão do agendamento';
+
+  @override
+  String get identityPreviewCardLine => 'Sex, 12/12 · 10:30 · Escova modelada';
+
+  @override
+  String get identityPreviewAbout => 'Aba Sobre';
+
+  @override
+  String get identityUnsaved =>
+      'Mudanças não salvas · aparecem para a cliente assim que você salvar';
+
+  @override
+  String get identityDiscard => 'Descartar mudanças';
+
+  @override
+  String get identitySave => 'Salvar';
+
+  @override
+  String get identitySaving => 'Salvando…';
+
+  @override
+  String get identitySavedToast =>
+      'Identidade salva. A cliente vê em até 1 minuto.';
+
+  @override
+  String get photosLoading => 'Carregando as fotos';
+
+  @override
+  String get photosGallery => 'Galeria';
+
+  @override
+  String get photosServices => 'Serviços';
+
+  @override
+  String get photosPortfolio => 'Portfólio';
+
+  @override
+  String photosGalleryCount(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String photosServicesCount(int withPhoto, int total) {
+    return '$withPhoto/$total com foto';
+  }
+
+  @override
+  String photosPortfolioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos',
+      one: '1 foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String photosPortfolioOf(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String get photosAdd => 'Adicionar foto';
+
+  @override
+  String photosSpots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vagas',
+      one: '1 vaga',
+      zero: 'Sem vagas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photosOrderHint =>
+      'Use \"Mover\" no menu de cada foto para mudar a ordem. A primeira abre a galeria do perfil.';
+
+  @override
+  String get photosTakenDownTag => 'Tirada do ar';
+
+  @override
+  String photoTakenDown(String reason) {
+    return 'Tirada do ar pela Horélia: $reason';
+  }
+
+  @override
+  String get photosTakenDownClient => 'A cliente do app não vê esta foto.';
+
+  @override
+  String get photosGalleryEmptyTitle => 'Sua galeria ainda está vazia';
+
+  @override
+  String get photosGalleryEmptyMessage =>
+      'Mostre o espaço do salão. A cliente vê as fotos na aba Sobre.';
+
+  @override
+  String get photosServicesEmpty => 'Seu salão ainda não tem serviços.';
+
+  @override
+  String get photosNoTeam => 'Ninguém na equipe ainda.';
+
+  @override
+  String photosPortfolioEmptyTitle(String name) {
+    return 'O portfólio de $name ainda está vazio';
+  }
+
+  @override
+  String get photosPortfolioEmptyMessage =>
+      'Mostre trabalhos feitos por ela. Cada foto leva o serviço.';
+
+  @override
+  String get photosServiceNoPhoto =>
+      'Sem foto: a cliente vê a imagem da categoria';
+
+  @override
+  String get photosServiceOne => '1 de 1';
+
+  @override
+  String get photosChange => 'Trocar';
+
+  @override
+  String get photosAddShort => 'Adicionar';
+
+  @override
+  String photosStaffPhoto(String name) {
+    return 'Foto de $name';
+  }
+
+  @override
+  String get photosStaffPhotoNone => 'Sem foto: a cliente vê as iniciais';
+
+  @override
+  String get photosOffline => 'As fotos aparecem assim que a internet voltar.';
+
+  @override
+  String photosMenu(String description) {
+    return 'Ações da foto: $description';
+  }
+
+  @override
+  String get photosNoDescription => 'sem descrição';
+
+  @override
+  String get photosMoveForward => 'Mover para a frente';
+
+  @override
+  String get photosMoveBack => 'Mover para trás';
+
+  @override
+  String get photosEdit => 'Editar';
+
+  @override
+  String get photosDelete => 'Apagar foto';
+
+  @override
+  String get photosDeleteTitle => 'Apagar esta foto?';
+
+  @override
+  String get photosDeleteMessage => 'Ela sai do perfil e não volta.';
+
+  @override
+  String get photosDeleteConfirm => 'Apagar';
+
+  @override
+  String get photosKeep => 'Manter';
+
+  @override
+  String get photosPublishedToast =>
+      'Foto publicada. A cliente vê em até 1 minuto.';
+
+  @override
+  String get photosSavedToast => 'Foto salva.';
+
+  @override
+  String get photosDeletedToast => 'Foto apagada.';
+
+  @override
+  String get photosMovedToast => 'Ordem salva.';
+
+  @override
+  String get photosOnlyHers => 'Você muda só a sua foto e o seu portfólio.';
+
+  @override
+  String get photoNewGallery => 'Nova foto da galeria';
+
+  @override
+  String photoNewService(String service) {
+    return 'Foto de $service';
+  }
+
+  @override
+  String photoNewStaff(String name) {
+    return 'Foto de $name';
+  }
+
+  @override
+  String get photoNewPortfolio => 'Foto do portfólio';
+
+  @override
+  String get photoNewLogo => 'Logo do salão';
+
+  @override
+  String get photoNewCover => 'Capa do salão';
+
+  @override
+  String get photoEditTitle => 'Foto';
+
+  @override
+  String get photoChoose => 'Escolher arquivo';
+
+  @override
+  String get photoChooseHint => 'JPEG, PNG ou WebP, até 15 MB.';
+
+  @override
+  String get photoChangeFile => 'Trocar arquivo';
+
+  @override
+  String get photoPreparing => 'Preparando a foto…';
+
+  @override
+  String get photoPreviewSemantic => 'Prévia da foto escolhida';
+
+  @override
+  String photoFileInfo(String name, String size) {
+    return '$name · $size';
+  }
+
+  @override
+  String get photoDescription => 'Descrição para leitor de tela';
+
+  @override
+  String get photoDescriptionHint => 'Diga o que aparece na foto.';
+
+  @override
+  String get photoTitle => 'Título';
+
+  @override
+  String get photoTag => 'Rótulo (opcional)';
+
+  @override
+  String get photoService => 'Serviço';
+
+  @override
+  String photoServiceHint(String name) {
+    return 'Só aparecem os serviços que $name faz.';
+  }
+
+  @override
+  String get photoServiceNone => 'Escolha o serviço';
+
+  @override
+  String get photoAuthorization =>
+      'Tenho autorização de quem aparece nesta foto';
+
+  @override
+  String get photoAuthorizationHint =>
+      'Vale também para fotos sem pessoas, como a do espaço.';
+
+  @override
+  String get photoAuthorizationNeeded => 'Marque a autorização para publicar.';
+
+  @override
+  String get photoPublish => 'Publicar foto';
+
+  @override
+  String get photoSending => 'Enviando…';
+
+  @override
+  String get photoRetry => 'Tentar de novo';
+
+  @override
+  String get photoClose => 'Fechar';
+
+  @override
+  String get photoFailedLead => 'Não deu para enviar.';
+
+  @override
+  String get photoFailedMessage => 'A foto continua escolhida.';
+
+  @override
+  String get photoSave => 'Salvar';
+
+  @override
+  String get photoRefusalFormat =>
+      'Este arquivo não é uma foto aceita. Use JPEG, PNG ou WebP.';
+
+  @override
+  String get photoRefusalTooLarge => 'A foto passa de 15 MB, o limite.';
+
+  @override
+  String photoRefusalLimitGallery(int max) {
+    return 'A galeria já tem $max fotos. Apague uma para adicionar outra.';
+  }
+
+  @override
+  String photoRefusalLimitPortfolio(int max) {
+    return 'O portfólio já tem $max fotos. Apague uma para adicionar outra.';
+  }
+
+  @override
+  String get photoRefusalPortfolioService => 'Escolha um serviço que ela faz.';
+
+  @override
+  String get photoRefusalTitle => 'Dê um título à foto.';
+
+  @override
+  String get photoRefusalTakenDown =>
+      'Esta foto foi tirada do ar pela Horélia e não pode ser apagada.';
+
+  @override
+  String get photoRefusalMedia =>
+      'Não deu para usar este arquivo. Escolha a foto de novo.';
 }
