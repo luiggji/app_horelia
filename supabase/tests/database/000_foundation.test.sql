@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(63);
+select plan(65);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -595,6 +595,27 @@ select ok(
     and not has_function_privilege('authenticated', 'private.booking_rules_catalog()', 'execute')
     and not has_function_privilege('authenticated', 'private.salon_staff_json(public.staff_members, text, boolean)', 'execute'),
   'the helpers of the salon reads are reached by nobody'
+);
+
+-- Spec 009, M2: the team actions are for signed-in people only;
+-- data_erased_at is written by no API role.
+select is(
+  (select count(*)::int from unnest(array[
+     'public.set_service_staff(uuid, uuid[])', 'public.reorder_staff_members(uuid, uuid[])',
+     'public.add_me_as_staff_member(uuid, jsonb)', 'public.erase_staff_member_data(uuid)']) as f
+   where has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')
+     and not has_function_privilege('service_role', f, 'execute')
+     and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p where p.oid = f::regprocedure)),
+  4,
+  'the 4 team actions are for authenticated only, security definer with an empty search_path'
+);
+select ok(
+  not has_column_privilege('authenticated', 'public.staff_members', 'data_erased_at', 'update')
+    and not has_column_privilege('anon', 'public.staff_members', 'data_erased_at', 'update')
+    and not has_column_privilege('authenticated', 'public.staff_members', 'data_erased_at', 'insert')
+    and not has_function_privilege('authenticated', 'private.require_salon_owner(uuid)', 'execute'),
+  'data_erased_at is written by no API role; the owner check is reached by nobody'
 );
 
 select * from finish();
