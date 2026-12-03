@@ -205,6 +205,7 @@ pedir outro.
 | Intervalo de limpeza | ocupa só a profissional, depois do último serviço dela no agendamento; o serviço e o intervalo cabem na jornada | sem fonte |
 | Lembrete com a antecedência já passada ao marcar | vai na próxima opção menor que ainda dá (6 h, 2 h, 30 min); nenhum se faltar menos de 30 min | sem fonte |
 | Lembrete que cairia no silêncio (21h às 8h, CLI-62) | adiado para as 8h, se ainda faltar ao menos 30 min; senão, antecipado para as 20h da véspera (o lembrete não usa a exceção "do mesmo dia", que fica para avisos como cancelamento e vaga) | sem fonte |
+| Lembrete no silêncio quando as duas saídas já passaram (por exemplo, marcou às 22h para as 8h15) | nenhum lembrete: o aviso de horário confirmado acabou de chegar (linha acrescentada em 03/12/2026, achado F10; research R15) | sem fonte |
 | Cliente cancela até | o início do horário | sem fonte |
 | Salão cancela até | o início do horário; depois, só fecha (concluído ou faltou) | sem fonte |
 | Recado para o salão | até 300 caracteres | sem fonte |
@@ -482,6 +483,11 @@ conferir que a terceira tentativa fora do prazo é recusada.
    **Então** o prazo passa a contar do horário novo, com as horas de antecedência de
    quando marcou, e o direito de remarcar uma vez fora do prazo continua.
 
+> **Nota (03/12/2026, achado F11):** se o prazo vence com a tela aberta (ela abriu dentro do
+> prazo e confirma depois), o servidor recusa com `reschedule_notice_passed`; o app mostra
+> o aviso do cenário 2 e, se ela confirmar, reenvia aceitando remarcar fora do prazo
+> (research R7).
+
 ---
 
 ### User Story 8 - Lista de espera (Priority: P2) · US-047 · EP-06
@@ -729,6 +735,9 @@ conferindo cada efeito.
 - **FR-009**: O próximo horário livre DEVE ser, para cada profissional, o primeiro em que
   ela está livre para o serviço mais curto que faz, e, para o salão, o mais cedo da
   equipe; o filtro "Horário hoje" DEVE usar esse valor. (CLI-12, CLI-22, CLI-30, CLI-50)
+  > **Nota (03/12/2026, achado F9):** o mesmo valor serve também ao "Quando: amanhã" da
+  > página de resultados e às sugestões "Com horário hoje por aqui" (CLI-13, CLI-15b), como
+  > o plano previa (research R19; migration `fill_availability_in_public_reads`).
 - **FR-010**: Convidadas DEVEM poder consultar horários livres, e nenhuma resposta de
   horário livre DEVE revelar quem marcou, o que marcou ou o motivo de um bloqueio.
 - **FR-011**: Só salões aprovados (aparecendo na busca ou abertos pelo endereço na web,
