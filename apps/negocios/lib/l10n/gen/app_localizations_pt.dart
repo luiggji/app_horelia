@@ -1731,4 +1731,143 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get agendaConflictChangedHint => 'Confira a lista de novo.';
+
+  @override
+  String get previewLoading => 'Conferindo o que muda';
+
+  @override
+  String get previewFailureTitle => 'Não deu para conferir o que muda';
+
+  @override
+  String get previewFailureMessage => 'Sem isso, nada é mudado. Tente de novo.';
+
+  @override
+  String get previewRetry => 'Tentar de novo';
+
+  @override
+  String get previewBack => 'Voltar';
+
+  @override
+  String get previewClose => 'Fechar';
+
+  @override
+  String get previewCloseSemantic => 'Fechar sem mudar nada';
+
+  @override
+  String get previewUnderstood => 'Entendi';
+
+  @override
+  String get previewSeeAgenda => 'Ver na agenda';
+
+  @override
+  String get previewSeeToDecide => 'Ver em Para decidir';
+
+  @override
+  String previewKeptAppointments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'horários já marcados continuam valendo',
+      one: 'horário já marcado continua valendo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String servicePriceChangePreview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count horários já marcados continuam com o preço de quando foram marcados',
+      one: '1 horário já marcado continua com o preço de quando foi marcado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String previewBlockingAppointments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'horários marcados atrapalham esta mudança',
+      one: 'horário marcado atrapalha esta mudança',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String previewReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folgas e bloqueios deixam de valer e não voltam',
+      one: '1 folga ou bloqueio deixa de valer e não volta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String previewTrimmed(String names) {
+    return 'A jornada de $names muda para caber no horário do salão';
+  }
+
+  @override
+  String staffNobodyElse(String service) {
+    return 'Ninguém mais faz $service: a cliente deixa de ver este serviço';
+  }
+
+  @override
+  String get previewKeptNote =>
+      'Eles ficam marcados na agenda e você decide em cada um: manter ou cancelar com aviso à cliente.';
+
+  @override
+  String previewMore(int count) {
+    return 'e mais $count';
+  }
+
+  @override
+  String previewDay(String weekday, String day, String month) {
+    return '$weekday, $day/$month';
+  }
+
+  @override
+  String previewServiceWith(String services, String staff) {
+    return '$services · com $staff';
+  }
+
+  @override
+  String previewAppointmentSemantic(
+    String day,
+    String time,
+    String client,
+    String services,
+    String staff,
+  ) {
+    return '$day, $time, $client, $services, com $staff';
+  }
+
+  @override
+  String get previewScheduleBefore => 'Antes';
+
+  @override
+  String get previewScheduleAfter => 'Depois';
+
+  @override
+  String get previewDoneIntro =>
+      'Decida agora ou depois, em Para decidir. Ao cancelar, a cliente recebe o aviso do salão e o horário fica livre.';
+
+  @override
+  String get previewCancelWithNotice => 'Cancelar com aviso';
+
+  @override
+  String get previewCancelled => 'Cancelado · cliente avisada';
+
+  @override
+  String previewCancelSemantic(String client) {
+    return 'Cancelar com aviso o horário de $client';
+  }
+
+  @override
+  String get previewNothingReached => 'Nenhum horário marcado foi atingido.';
 }
