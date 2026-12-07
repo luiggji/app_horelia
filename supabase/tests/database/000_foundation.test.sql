@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(76);
+select plan(79);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -741,6 +741,41 @@ select ok(
          where p.oid in ('private.client_contact(uuid)'::regprocedure, 'private.salon_agenda_at(uuid, date, integer, uuid, timestamptz)'::regprocedure,
                          'private.salon_appointment_at(uuid, timestamptz)'::regprocedure, 'private.appointment_json(uuid, timestamptz)'::regprocedure)),
   'client_contact for nobody; the reads recreated by spec 008 keep security definer and an empty search_path'
+);
+
+-- Spec 008, M4: client_notes and client_merge_requests are reached only by
+-- functions (RLS on with no policy and no privilege); the functions of the
+-- record are for signed-in people only, their helpers for nobody.
+select results_eq(
+  $$ select c.relname::text collate "C", c.relrowsecurity, (select count(*)::int from pg_catalog.pg_policy p where p.polrelid = c.oid),
+            has_table_privilege('authenticated', c.oid, 'select, insert, update, delete'),
+            has_table_privilege('anon', c.oid, 'select, insert, update, delete'),
+            has_table_privilege('service_role', c.oid, 'select, insert, update, delete')
+     from pg_catalog.pg_class c where c.oid in ('public.client_notes'::regclass, 'public.client_merge_requests'::regclass)
+     order by 1 $$,
+  $$ values ('client_merge_requests' collate "C", true, 0, false, false, false), ('client_notes', true, 0, false, false, false) $$,
+  'client_notes and client_merge_requests have RLS, no policy and no privilege for the API roles'
+);
+select is(
+  (select count(*)::int from unnest(array['public.list_salon_clients(uuid, text, jsonb, integer)', 'public.get_salon_client(uuid, timestamptz)',
+     'public.create_salon_client(uuid, text, text)', 'public.update_salon_client(uuid, text, text)',
+     'public.save_client_note(uuid, text, timestamptz)']) as f
+   where has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')
+     and not has_function_privilege('service_role', f, 'execute')
+     and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p where p.oid = f::regprocedure)),
+  5,
+  'the 5 functions of the record are for authenticated only, security definer with an empty search_path'
+);
+select is(
+  (select count(*)::int from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'private' and p.proname in ('client_record_access', 'client_json', 'client_note_json', 'client_by_phone',
+     'client_merge_pair', 'merge_request_state', 'merge_next_request_at', 'client_merge_json', 'salon_client_at', 'valid_client_name',
+     'valid_client_phone', 'client_record_limits', 'audit_client_notes')
+     and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute')
+          or has_function_privilege('service_role', p.oid, 'execute'))),
+  0,
+  'the helpers of the record are reached by no API role'
 );
 
 select * from finish();
