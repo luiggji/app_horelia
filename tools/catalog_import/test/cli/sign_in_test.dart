@@ -171,4 +171,54 @@ void main() {
     expect(terminal.lines, ['Entrada conferida.']);
     expect(gateway.closed, isTrue);
   });
+
+  group('the browser opens without a shell (B7)', () {
+    test('on Windows, rundll32 and never cmd', () {
+      final evil = Uri.parse('https://x.pages.dev/turnstile.html?a=1&calc');
+      final command = browserCommand(evil, os: 'windows');
+      expect(command, isNotNull);
+      expect(command!.$1, 'rundll32');
+      expect(command.$1, isNot('cmd'));
+      expect(command.$2, ['url.dll,FileProtocolHandler', evil.toString()]);
+    });
+
+    test('macOS and Linux get the address as one argument', () {
+      final mac = browserCommand(page, os: 'macos')!;
+      expect(mac.$1, 'open');
+      expect(mac.$2, [page.toString()]);
+      final linux = browserCommand(page, os: 'linux')!;
+      expect(linux.$1, 'xdg-open');
+      expect(linux.$2, [page.toString()]);
+    });
+
+    test('only https, or http on this computer, is opened', () {
+      for (final address in [
+        'http://negocios.pages.dev/turnstile.html',
+        'file:///C:/Windows/System32/calc.exe',
+        'javascript:alert(1)',
+        'ms-settings:',
+        'https://user:pass@negocios.pages.dev/',
+        'https:///no-host',
+      ]) {
+        for (final os in ['windows', 'macos', 'linux']) {
+          expect(
+            browserCommand(Uri.parse(address), os: os),
+            isNull,
+            reason: '$address on $os',
+          );
+        }
+      }
+      expect(
+        browserCommand(Uri.parse('http://127.0.0.1:8080/t.html'), os: 'linux'),
+        isNotNull,
+      );
+      expect(
+        browserCommand(
+          Uri.parse('http://localhost:8080/t.html'),
+          os: 'windows',
+        ),
+        isNotNull,
+      );
+    });
+  });
 }
