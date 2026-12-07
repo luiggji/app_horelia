@@ -1,5 +1,5 @@
 {
     "code": "P0001",
-    "detail": "cancelled_by_client",
+    "detail": "cancelled_by_establishment",
     "message": "invalid_appointment_status"
 }

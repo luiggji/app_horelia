@@ -3,14 +3,14 @@
     "detail": [
         {
             "kind": "appointment",
-            "ends_at": "2026-12-05T14:00:00+00:00",
-            "starts_at": "2026-12-05T13:00:00+00:00",
+            "ends_at": "2026-12-15T13:00:00+00:00",
+            "starts_at": "2026-12-15T12:00:00+00:00",
             "client_name": "Lívia Santos"
         },
         {
-            "kind": "appointment",
-            "ends_at": "2026-12-05T15:00:00+00:00",
-            "starts_at": "2026-12-05T14:00:00+00:00"
+            "kind": "buffer",
+            "ends_at": "2026-12-15T13:10:00+00:00",
+            "starts_at": "2026-12-15T13:00:00+00:00"
         }
     ],
     "message": "agenda_conflict"

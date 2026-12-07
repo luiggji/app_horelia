@@ -8,14 +8,14 @@
             "services": [
                 "Esmaltação em gel"
             ],
-            "appointment_id": "baa2aaaa-ba9a-4fc1-a9d5-8e218673a541",
-            "review_deadline": "2026-12-31T03:00:00+00:00",
+            "appointment_id": "f6617e1c-697b-4e9e-b55d-bdfb12c39752",
+            "review_deadline": "2027-01-05T03:00:00+00:00",
             "establishment_id": "5eed0000-0000-4000-8000-0000000000e1",
             "establishment_name": "Studio Bela Flor"
         },
         "attempts": 0,
         "audience": "client",
         "timezone": "America/Sao_Paulo",
-        "delivery_id": "0d65e5ed-4838-4e6e-b54d-0fbaea9c996f"
+        "delivery_id": "f99b1dba-326b-4454-8f34-c0ff3b965899"
     }
 ]

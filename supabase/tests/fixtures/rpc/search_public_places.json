@@ -33,7 +33,7 @@
             "accent_color": "#B63B64",
             "review_count": 5,
             "goes_to_client": false,
-            "next_free_slot": "2026-12-02T12:00:00+00:00",
+            "next_free_slot": "2026-12-07T18:00:00+00:00",
             "distance_meters": null,
             "min_price_cents": 4000
         },
@@ -63,7 +63,7 @@
             "accent_color": "#6B3B52",
             "review_count": 0,
             "goes_to_client": true,
-            "next_free_slot": "2026-12-02T11:00:00+00:00",
+            "next_free_slot": "2026-12-08T11:00:00+00:00",
             "distance_meters": null,
             "min_price_cents": 5000
         }

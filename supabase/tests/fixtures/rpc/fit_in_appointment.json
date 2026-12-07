@@ -1,13 +1,14 @@
 {
     "items": [
         {
-            "id": "a41c7e02-6d5b-4c8f-9b3a-2e1f0d9c8b01",
-            "ends_at": "2026-12-05T22:30:00+00:00",
-            "starts_at": "2026-12-05T21:30:00+00:00",
-            "addon_names": [],
+            "id": "b93f70ad-9fed-43fc-b69e-2e2d999199eb",
+            "ends_at": "2026-12-16T22:10:00+00:00",
+            "starts_at": "2026-12-16T21:30:00+00:00",
+            "addon_names": [
+            ],
             "service_name": "Manicure",
             "variant_name": null,
-            "buffer_minutes": 10,
+            "buffer_minutes": 0,
             "staff_member_id": "5eed0004-0000-4000-8000-00000000f102",
             "staff_display_name": "Carla"
         }
@@ -16,44 +17,44 @@
         "can_cancel": true,
         "can_correct": false,
         "can_complete": false,
-        "can_mark_no_show": false,
         "can_reschedule": true,
-        "can_open_record": true
+        "can_open_record": true,
+        "can_mark_no_show": false
     },
     "history": [
         {
-            "at": "2026-12-03T14:12:00+00:00",
+            "at": "2026-12-07T17:03:01.849989+00:00",
             "late": false,
             "action": "appointment.fit_in",
             "reason": null,
             "to_status": "confirmed",
-            "actor_name": "Carla",
-            "actor_role": "manager",
+            "actor_name": "Marina Alves",
+            "actor_role": "owner",
             "from_status": null
         }
     ],
     "appointment": {
-        "id": "3f6b8d21-9c4e-4a7b-8e10-5d2c7a9b0c01",
+        "id": "dc5c4d4b-2836-4e97-b212-4f7da4942e38",
         "note": null,
         "flags": [
             "outside_schedule"
         ],
         "client": {
             "name": "Dona Cida",
-            "whatsapp_e164": "+5543988887777",
-            "has_app": false
+            "has_app": false,
+            "whatsapp_e164": "+5543988887777"
         },
-        "status": "confirmed",
-        "ends_at": "2026-12-05T22:30:00+00:00",
-        "timezone": "America/Sao_Paulo",
-        "starts_at": "2026-12-05T21:30:00+00:00",
-        "attendance": "not_requested",
-        "client_reason": null,
-        "establishment_id": "5eed0000-0000-4000-8000-0000000000e1",
-        "client_id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a02",
-        "source": "establishment",
         "fit_in": true,
-        "booked_by_name": "Carla",
-        "staff_note": null
+        "source": "establishment",
+        "status": "confirmed",
+        "ends_at": "2026-12-16T22:10:00+00:00",
+        "timezone": "America/Sao_Paulo",
+        "client_id": "5eed0008-0000-4000-8000-0000000000c1",
+        "starts_at": "2026-12-16T21:30:00+00:00",
+        "attendance": "not_requested",
+        "staff_note": null,
+        "client_reason": null,
+        "booked_by_name": "Marina Alves",
+        "establishment_id": "5eed0000-0000-4000-8000-0000000000e1"
     }
 }

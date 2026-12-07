@@ -1,8 +1,8 @@
 {
     "code": "P0001",
     "detail": {
-        "client_id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a01",
-        "name": "Lívia Santos"
+        "name": "Dona Cida",
+        "client_id": "5eed0008-0000-4000-8000-0000000000c1"
     },
     "message": "phone_in_use"
 }

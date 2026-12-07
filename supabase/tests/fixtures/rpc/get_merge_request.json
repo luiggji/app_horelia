@@ -1,12 +1,16 @@
 {
-    "id": "e2d4f6a8-1b3c-4d5e-8f70-9a1b2c3d4e01",
+    "id": "81dfee4e-eb8c-4620-977c-636ac3d934c8",
     "state": "pending",
+    "timezone": "America/Sao_Paulo",
+    "expires_at": "2026-12-14T17:03:01.849989+00:00",
+    "answered_at": null,
     "establishment": {
         "id": "5eed0000-0000-4000-8000-0000000000e1",
-        "name": "Studio Bela Flor"
+        "city": "Santo Antônio da Platina",
+        "name": "Studio Bela Flor",
+        "district": "Centro",
+        "logo_path": null
     },
-    "completed_count": 6,
-    "upcoming_count": 1,
-    "expires_at": "2026-12-09T15:00:00+00:00",
-    "timezone": "America/Sao_Paulo"
+    "upcoming_count": 0,
+    "completed_count": 2
 }
