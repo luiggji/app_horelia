@@ -14,6 +14,7 @@ class CodeViewModel extends Cubit<CodeState> {
     required this.email,
     this._analytics = const DisabledAnalytics(),
     this.resendAfter = EmailCodePolicy.resendInterval,
+    this.afterSignIn,
   }) : super(CodeState.initial(secondsToResend: resendAfter.inSeconds));
 
   final AuthRepository _auth;
@@ -24,6 +25,10 @@ class CodeViewModel extends Cubit<CodeState> {
 
   /// Wait before a new code can be asked.
   final Duration resendAfter;
+
+  /// What follows a right code before the screen moves on, such as marking
+  /// the salon computer (spec 010, FR-028). Its failure does not stop her.
+  final Future<void> Function()? afterSignIn;
 
   static final RegExp _sixDigits = RegExp(r'^\d{6}$');
 
@@ -65,6 +70,7 @@ class CodeViewModel extends Cubit<CodeState> {
     if (!_sixDigits.hasMatch(code)) return;
     emit(CodeState.loading(secondsToResend: state.secondsToResend));
     final result = await _auth.verifyEmailCode(email, code);
+    if (result is Success) await afterSignIn?.call();
     if (isClosed) return;
     final left = state.secondsToResend;
     unawaited(switch (result) {

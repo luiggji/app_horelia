@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/session/ended_session_notice.dart';
 import 'package:horelia_negocios/features/access/data/repositories/establishments_repository_impl.dart';
 import 'package:horelia_negocios/features/access/data/repositories/invitations_repository_impl.dart';
@@ -12,7 +13,9 @@ import 'package:horelia_negocios/features/access/domain/repositories/establishme
 import 'package:horelia_negocios/features/access/domain/repositories/invitations_repository.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/code_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/establishments_view_model.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/human_check_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/sign_in_view_model.dart';
+import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Registers the entry and the choice of the salon (NGW-01, NGW-02).
@@ -46,6 +49,9 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
         notice: getIt.isRegistered<EndedSessionNotice>()
             ? getIt<EndedSessionNotice>()
             : null,
+        session: getIt.isRegistered<SessionRepository>()
+            ? getIt<SessionRepository>()
+            : null,
       ),
     )
     ..registerFactoryParam<CodeViewModel, EmailAddress, void>(
@@ -53,6 +59,20 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
         getIt<AuthRepository>(),
         email: email,
         analytics: getIt(),
+        // Spec 010 (FR-028): the session of the salon computer ends in 8
+        // hours, counted by the database from here.
+        afterSignIn: () async {
+          if (!getIt.isRegistered<SessionRepository>() ||
+              !getIt<SessionRepository>().sharedDevice) {
+            return;
+          }
+          await getIt<EstablishmentsRepository>().markSharedDevice();
+        },
+      ),
+    )
+    ..registerFactory<HumanCheckViewModel>(
+      () => HumanCheckViewModel(
+        enabled: getIt<NegociosConfig>().turnstileSiteKey != null,
       ),
     )
     ..registerFactory<EstablishmentsViewModel>(
