@@ -7,6 +7,9 @@ import 'package:horelia_negocios/features/clients/domain/repositories/clients_re
 class FakeClientsRepository implements ClientsRepository {
   Result<ClientsPage> listResult = const Success(ClientsPage(items: []));
   Result<ClientRecordRead>? recordResult;
+
+  /// The answer for one record, before [recordResult].
+  final Map<String, Result<ClientRecordRead>> recordById = {};
   Result<ClientChoice>? createResult;
   Result<ContactUpdateOutcome>? updateResult;
   Result<NoteSaveOutcome>? noteResult;
@@ -40,7 +43,9 @@ class FakeClientsRepository implements ClientsRepository {
     DateTime? before,
   }) async {
     calls.add('record:$clientId');
-    return recordResult ?? const Failure(NotFoundFailure());
+    return recordById[clientId] ??
+        recordResult ??
+        const Failure(NotFoundFailure());
   }
 
   @override
