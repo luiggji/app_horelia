@@ -63,9 +63,13 @@ abstract final class GatePaths {
   /// The terms of [establishmentId].
   static String terms(String establishmentId) => '/e/$establishmentId/terms';
 
-  /// The first screen of [establishmentId] for her.
+  /// The first screen of [establishmentId] for her: the first steps for
+  /// an owner of a salon not on the air yet (FR-008), the agenda for the
+  /// others.
   static String home(String establishmentId, SalonAccess? access) =>
-      '/e/$establishmentId/agenda';
+      access != null && AccessGate.opensFirstSteps(access)
+      ? '/e/$establishmentId/start'
+      : '/e/$establishmentId/agenda';
 
   /// [path] with `from` pointing back to [from].
   static String withFrom(String path, Uri from) =>
@@ -182,7 +186,9 @@ class AccessGate extends ChangeNotifier {
   }
 
   /// Whether [access] opens the first steps as the first screen (an owner
-  /// of a salon in draft, FR-008).
+  /// of a salon in draft or in review, FR-008, FR-012).
   static bool opensFirstSteps(SalonAccess access) =>
-      access.isOwner && access.establishmentStatus == EstablishmentStatus.draft;
+      access.isOwner &&
+      (access.establishmentStatus == EstablishmentStatus.draft ||
+          access.establishmentStatus == EstablishmentStatus.pendingReview);
 }

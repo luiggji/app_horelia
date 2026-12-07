@@ -23,6 +23,7 @@ import 'package:horelia_negocios/features/clients/ui/views/clients_page.dart';
 import 'package:horelia_negocios/features/identity/ui/view_models/photos_state.dart';
 import 'package:horelia_negocios/features/identity/ui/views/identity_page.dart';
 import 'package:horelia_negocios/features/identity/ui/views/photos_page.dart';
+import 'package:horelia_negocios/features/onboarding/ui/views/start_page.dart';
 import 'package:horelia_negocios/features/onboarding/ui/views/terms_page.dart';
 import 'package:horelia_negocios/features/registration/ui/views/registration_page.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
@@ -864,5 +865,24 @@ class RegistrationRoute extends GoRouteData with $RegistrationRoute {
         establishmentId: establishmentId,
         screen: 'registration',
         child: RegistrationPage(establishmentId: establishmentId),
+      );
+}
+
+/// NGW-33, the first steps; the gate opens it as the first screen of the
+/// owner while the salon is not on the air.
+@TypedGoRoute<StartRoute>(path: StartRoute.path)
+class StartRoute extends GoRouteData with $StartRoute {
+  const StartRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/start';
+
+  final String establishmentId;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      salonBookingPage(
+        establishmentId: establishmentId,
+        screen: 'start',
+        child: StartPage(establishmentId: establishmentId),
       );
 }
