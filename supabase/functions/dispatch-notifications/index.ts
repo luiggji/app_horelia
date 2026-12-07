@@ -9,6 +9,7 @@ import {
   type DispatchStore,
   type FinishStatus,
   handleDispatch,
+  type WebPushTargetResult,
 } from "./handler.ts";
 import { FcmClient } from "./push/fcm.ts";
 
@@ -21,7 +22,14 @@ function config(): DispatchConfig {
     negociosWebUrl: Deno.env.get("NEGOCIOS_WEB_URL") || undefined,
     clienteAppUrl: Deno.env.get("CLIENTE_APP_URL") || undefined,
     horeliaOpsEmail: Deno.env.get("HORELIA_OPS_EMAIL")?.trim() || undefined,
+    webPush: webPushConfig(),
   };
+}
+
+function webPushConfig(): DispatchConfig["webPush"] {
+  const privateKey = Deno.env.get("WEB_PUSH_VAPID_PRIVATE_KEY")?.trim();
+  const subject = Deno.env.get("WEB_PUSH_SUBJECT")?.trim();
+  return privateKey && subject ? { privateKey, subject } : undefined;
 }
 
 function store(): DispatchStore {
@@ -58,6 +66,15 @@ function store(): DispatchStore {
       const { error } = await client.rpc("forget_push_device", { p_device_id: deviceId });
       if (error) {
         throw new Error("forget_failed");
+      }
+    },
+    async finishWebPushTarget(subscriptionId: string, result: WebPushTargetResult) {
+      const { error } = await client.rpc("finish_web_push_target", {
+        p_subscription_id: subscriptionId,
+        p_result: result,
+      });
+      if (error) {
+        throw new Error("finish_web_push_target_failed");
       }
     },
   };
