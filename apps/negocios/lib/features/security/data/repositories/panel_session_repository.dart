@@ -42,10 +42,8 @@ class PanelSessionRepository implements SessionRepository {
   Future<void> useSharedDevice({required bool shared}) =>
       _storage.useSharedDevice(shared: shared);
 
-  /// The refusal when this device signed out but the others could not be
-  /// ended: "Você saiu deste aparelho, mas não conseguimos encerrar os
-  /// outros."
-  static const String signedOutHereOnly = 'signed_out_here_only';
+  /// See [SessionRepository.signedOutHereOnly].
+  static const String signedOutHereOnly = SessionRepository.signedOutHereOnly;
 
   @override
   Future<Result<void>> signOutEverywhere() async {
