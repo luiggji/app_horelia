@@ -240,6 +240,28 @@ void main() {
       verify(() => establishments.getAccess(_salon)).called(1);
     });
 
+    test('the home of an owner of a salon in draft is the first steps', () {
+      const draft = SalonAccess(
+        role: MembershipRole.owner,
+        establishmentStatus: EstablishmentStatus.draft,
+      );
+      expect(
+        gateLocation(draft, _salon, Uri.parse('/e/$_salon')),
+        '/e/$_salon/start',
+      );
+      expect(
+        gateLocation(
+          const SalonAccess(
+            role: MembershipRole.manager,
+            establishmentStatus: EstablishmentStatus.draft,
+          ),
+          _salon,
+          Uri.parse('/e/$_salon'),
+        ),
+        '/e/$_salon/agenda',
+      );
+    });
+
     test('an owner of a salon in draft opens the first steps', () {
       expect(
         AccessGate.opensFirstSteps(

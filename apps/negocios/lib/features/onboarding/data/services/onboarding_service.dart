@@ -1,4 +1,5 @@
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/demo/demo_ids.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Wraps `get_onboarding_state`, `skip_onboarding_item` and
@@ -69,7 +70,23 @@ class DemoOnboardingService implements OnboardingService {
   };
 
   @override
-  Future<Object?> state(String establishmentId) async => {
+  Future<Object?> state(String establishmentId) async {
+    // Studio Bela Flor is on the air; the team of the other salons gets
+    // only the situation (FR-013).
+    if (establishmentId == DemoIds.belaFlor) {
+      return {
+        'status': 'approved',
+        'required': <String, Object?>{},
+        'recommended': <Object?>[],
+        'approved_at': '2026-12-01T12:00:00Z',
+        'listed': true,
+      };
+    }
+    if (establishmentId != DemoIds.lirio) return {'status': 'approved'};
+    return _draft();
+  }
+
+  Map<String, Object?> _draft() => {
     'status': _submittedAt == null ? 'draft' : 'pending_review',
     'required': {
       'registration': [
