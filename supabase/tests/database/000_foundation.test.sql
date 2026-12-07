@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(87);
+select plan(91);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -869,6 +869,27 @@ select ok(
     and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p
          where p.oid = 'public.erase_salon_client(uuid)'::regprocedure),
   'erase_salon_client for authenticated only; its core, the deletion effects and the copy of the records for nobody'
+);
+
+-- Spec 010, M1: the new values of the notices, the channel of the browser
+-- and the third kind of legal document.
+select ok(
+  enum_range(null::public.notification_kind)::text[] @> array['invitation_sent', 'establishment_submitted',
+    'establishment_approved', 'establishment_returned', 'trial_ending', 'trial_ended', 'second_factor_reset'],
+  'the seven notices of spec 010 exist'
+);
+select ok(
+  enum_range(null::public.notification_audience)::text[] @> array['client', 'establishment', 'invitee', 'platform'],
+  'a notice goes to a client, a salon, an invitee or Horélia'
+);
+select ok(
+  enum_range(null::public.delivery_channel)::text[] @> array['email', 'whatsapp', 'push', 'web_push'],
+  'the browser of the panel is a channel'
+);
+select lives_ok(
+  $$ insert into private.legal_document_versions (kind, version, published_at, change_summary)
+     values ('establishment_terms', 'zz-test', now(), 'O que mudou') $$,
+  'the terms of the establishment are a legal document with a summary of what changed'
 );
 
 select * from finish();
