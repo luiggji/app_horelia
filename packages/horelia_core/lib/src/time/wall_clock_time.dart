@@ -7,7 +7,9 @@ import 'package:meta/meta.dart';
 /// The hours of a salon and the work schedules are wall-clock times in the
 /// salon's own zone (spec 004, `time` columns), so they carry no day and no
 /// zone: the zone is the salon's, written on the screen (spec 009, R15).
-/// Valid from 00:00 to 23:59, as the database takes them.
+/// Valid from 00:00 to 23:59, as the database takes them, plus
+/// [endOfDay] (`"24:00"`), which only ends a range: the database takes it as
+/// the end of a range that goes until midnight (`ends_at <= '24:00'`).
 @immutable
 final class WallClockTime implements Comparable<WallClockTime> {
   /// [hour] from 0 to 23 and [minute] from 0 to 59.
@@ -15,8 +17,14 @@ final class WallClockTime implements Comparable<WallClockTime> {
     : assert(hour >= 0 && hour < 24, 'hour out of range'),
       assert(minute >= 0 && minute < 60, 'minute out of range');
 
+  const WallClockTime._endOfDay() : hour = 24, minute = 0;
+
+  /// `"24:00"`: midnight at the end of the day. Only the end of a range
+  /// ([parseEnd], [WallClockRange.of]); never a start nor a time alone.
+  static const WallClockTime endOfDay = WallClockTime._endOfDay();
+
   /// Reads `"HH:MM"` (or the `"HH:MM:SS"` Postgres sends, whose seconds
-  /// must be zero).
+  /// must be zero), from 00:00 to 23:59.
   static Result<WallClockTime> parse(String value) {
     final match = _pattern.firstMatch(value.trim());
     if (match == null) return const Failure(_invalid);
@@ -29,6 +37,14 @@ final class WallClockTime implements Comparable<WallClockTime> {
     return Success(WallClockTime(hour, minute));
   }
 
+  /// Reads the end of a range: what [parse] reads, or `"24:00"` (also
+  /// `"24:00:00"`) as [endOfDay].
+  static Result<WallClockTime> parseEnd(String value) {
+    final text = value.trim();
+    if (text == '24:00' || text == '24:00:00') return const Success(endOfDay);
+    return parse(text);
+  }
+
   static final RegExp _pattern = RegExp(r'^(\d{2}):(\d{2})(?::(\d{2}))?$');
 
   static const ValidationFailure _invalid = ValidationFailure(
@@ -36,14 +52,17 @@ final class WallClockTime implements Comparable<WallClockTime> {
     reason: ValidationReason.invalidFormat,
   );
 
-  /// From 0 to 23.
+  /// From 0 to 23; 24 only for [endOfDay].
   final int hour;
 
   /// From 0 to 59.
   final int minute;
 
-  /// Minutes since midnight.
+  /// Minutes since midnight (1440 for [endOfDay]).
   int get minutesOfDay => hour * 60 + minute;
+
+  /// `"24:00"`, the end of a range that goes until midnight.
+  bool get isEndOfDay => hour == 24;
 
   /// Earlier in the day than [other].
   bool isBefore(WallClockTime other) => compareTo(other) < 0;
@@ -81,9 +100,10 @@ final class WallClockRange {
   const WallClockRange._(this.start, this.end);
 
   /// The range from [start] to [end]; refused when [end] is not after
-  /// [start].
+  /// [start] or [start] is [WallClockTime.endOfDay]. [end] may be
+  /// [WallClockTime.endOfDay]: the range goes until midnight.
   static Result<WallClockRange> of(WallClockTime start, WallClockTime end) {
-    if (!end.isAfter(start)) {
+    if (start.isEndOfDay || !end.isAfter(start)) {
       return const Failure(
         ValidationFailure(
           field: 'timeRange',

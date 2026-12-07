@@ -121,15 +121,22 @@ class _DayRow extends StatelessWidget {
   }) async {
     final viewModel = context.read<StaffMemberViewModel>();
     final typed = start ? ranges[index].start : ranges[index].end;
-    final current =
-        WallClockTime.parse(typed).valueOrNull ?? const WallClockTime(9, 0);
+    final current = start
+        ? WallClockTime.parse(typed).valueOrNull
+        : WallClockTime.parseEnd(typed).valueOrNull;
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+      // "24:00" shows as midnight in the clock.
+      initialTime: current == null
+          ? const TimeOfDay(hour: 9, minute: 0)
+          : TimeOfDay(hour: current.hour % 24, minute: current.minute),
       initialEntryMode: TimePickerEntryMode.input,
     );
     if (picked == null) return;
-    final time = WallClockTime(picked.hour, picked.minute);
+    // Midnight picked as the end is the end of the day, "24:00".
+    final time = !start && picked.hour == 0 && picked.minute == 0
+        ? WallClockTime.endOfDay
+        : WallClockTime(picked.hour, picked.minute);
     viewModel.setRange(
       weekday,
       index,

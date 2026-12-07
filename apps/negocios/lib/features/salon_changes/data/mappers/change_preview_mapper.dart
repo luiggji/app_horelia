@@ -96,7 +96,8 @@ abstract final class ChangePreviewMapper {
   static HourRange? hourRange(HourRangeDto dto) {
     final weekday = dto.weekday;
     final start = WallClockTime.parse(dto.startsAt ?? '').valueOrNull;
-    final end = WallClockTime.parse(dto.endsAt ?? '').valueOrNull;
+    // A range until midnight ends at "24:00".
+    final end = WallClockTime.parseEnd(dto.endsAt ?? '').valueOrNull;
     if (weekday == null || !HourRange.isWeekday(weekday)) return null;
     if (start == null || end == null) return null;
     final range = WallClockRange.of(start, end).valueOrNull;

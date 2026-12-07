@@ -13,7 +13,8 @@ abstract final class SalonScheduleMapper {
     final weekday = dto.weekday;
     if (weekday == null || !Weekdays.isValid(weekday)) return null;
     final start = WallClockTime.parse(dto.startsAt ?? '').valueOrNull;
-    final end = WallClockTime.parse(dto.endsAt ?? '').valueOrNull;
+    // A range until midnight ends at "24:00".
+    final end = WallClockTime.parseEnd(dto.endsAt ?? '').valueOrNull;
     if (start == null || end == null) return null;
     final range = WallClockRange.of(start, end).valueOrNull;
     return range == null ? null : HourRange(weekday: weekday, range: range);

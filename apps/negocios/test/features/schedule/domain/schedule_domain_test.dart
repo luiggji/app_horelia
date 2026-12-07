@@ -119,8 +119,18 @@ void main() {
         const RangeDraft(start: '9h', end: '12:00').issue,
         RangeIssue.invalidTime,
       );
+      // 24:00 only ends a range, until midnight.
+      expect(const RangeDraft(start: '18:00', end: '24:00').issue, isNull);
       expect(
-        const RangeDraft(start: '09:00', end: '24:00').issue,
+        const RangeDraft(start: '18:00', end: '24:00').range?.end,
+        WallClockTime.endOfDay,
+      );
+      expect(
+        const RangeDraft(start: '24:00', end: '09:00').issue,
+        RangeIssue.invalidTime,
+      );
+      expect(
+        const RangeDraft(start: '09:00', end: '24:30').issue,
         RangeIssue.invalidTime,
       );
       expect(const RangeDraft(start: '19:00', end: '09:00').range, isNull);

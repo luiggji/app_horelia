@@ -101,7 +101,7 @@ class WeekHours {
 /// refusal of the database (`invalid_time_range`, `hours_overlap`, FR-001):
 /// the form points at the range and keeps the rest (US3, scenario 7).
 enum RangeIssue {
-  /// Not a time `HH:MM` from 00:00 to 23:59.
+  /// Not a time `HH:MM` from 00:00 to 23:59 (the end may be `24:00`).
   invalidTime,
 
   /// Ends before it starts, or at the same time.
@@ -134,10 +134,11 @@ class RangeDraft {
   RangeDraft copyWith({String? start, String? end}) =>
       RangeDraft(start: start ?? this.start, end: end ?? this.end);
 
-  /// The range, or null when it has an [issue].
+  /// The range, or null when it has an [issue]. The end may be `24:00`,
+  /// until midnight.
   WallClockRange? get range {
     final from = WallClockTime.parse(start).valueOrNull;
-    final to = WallClockTime.parse(end).valueOrNull;
+    final to = WallClockTime.parseEnd(end).valueOrNull;
     if (from == null || to == null) return null;
     return WallClockRange.of(from, to).valueOrNull;
   }
@@ -146,7 +147,7 @@ class RangeDraft {
   /// null.
   RangeIssue? get issue {
     final from = WallClockTime.parse(start).valueOrNull;
-    final to = WallClockTime.parse(end).valueOrNull;
+    final to = WallClockTime.parseEnd(end).valueOrNull;
     if (from == null || to == null) return RangeIssue.invalidTime;
     if (to.isAfter(from)) return null;
     if (to.isBefore(from) && !to.isAfter(pastMidnightLimit)) {

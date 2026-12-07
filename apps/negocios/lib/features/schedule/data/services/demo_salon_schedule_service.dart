@@ -129,8 +129,10 @@ class DemoSalonScheduleService implements SalonScheduleService {
   static _DemoRange _range(int weekday, String start, String end) =>
       _DemoRange(weekday, _minutes(start), _minutes(end));
 
+  /// Minutes of a time; "24:00" (1440) only ends a range, as in the
+  /// database.
   static int _minutes(String value) {
-    final time = WallClockTime.parse(value).valueOrNull;
+    final time = WallClockTime.parseEnd(value).valueOrNull;
     if (time == null) _refuse('invalid_time_range');
     return time.minutesOfDay;
   }
@@ -164,8 +166,9 @@ class DemoSalonScheduleService implements SalonScheduleService {
       },
   ];
 
-  static String _hhmm(int minutes) =>
-      WallClockTime(minutes ~/ 60, minutes % 60).value;
+  static String _hhmm(int minutes) => minutes >= 24 * 60
+      ? WallClockTime.endOfDay.value
+      : WallClockTime(minutes ~/ 60, minutes % 60).value;
 
   @override
   Future<Object?> getSalonSchedule(
