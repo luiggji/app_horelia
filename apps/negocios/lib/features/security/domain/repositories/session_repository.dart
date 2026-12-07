@@ -3,6 +3,11 @@ import 'package:horelia_core/horelia_core.dart';
 /// The session of the panel beyond "Sair" (spec 010): every place at once,
 /// and the salon computer.
 abstract interface class SessionRepository {
+  /// The refusal when this device signed out but the others could not be
+  /// ended: "Você saiu deste aparelho, mas não conseguimos encerrar os
+  /// outros."
+  static const String signedOutHereOnly = 'signed_out_here_only';
+
   /// "Sair de todos os lugares" (FR-029): the history first, then every
   /// session of the account; in Horélia Negócios it holds at once. Nothing
   /// changes when the first step fails.
