@@ -20,6 +20,7 @@ import 'package:horelia_negocios/features/identity/ui/views/identity_page.dart';
 import 'package:horelia_negocios/features/identity/ui/views/photos_page.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
+import 'package:horelia_negocios/features/salon_booking/ui/views/salon_booking_page.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/business_hours_page.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/time_off_page.dart';
 import 'package:horelia_negocios/features/services/ui/views/service_form_page.dart';
@@ -592,9 +593,11 @@ class BookRoute extends GoRouteData with $BookRoute {
         establishmentId: establishmentId,
         screen: 'book',
         valid: _optionalId(client) && _optionalId(staff),
-        child: SalonPartComingView(
+        child: SalonBookingPage(
           establishmentId: establishmentId,
-          section: NegociosSection.agenda,
+          clientId: client,
+          date: SalonDate.tryParse(date),
+          staffMemberId: staff,
         ),
       );
 }

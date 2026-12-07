@@ -3052,5 +3052,285 @@
   "bookRefusalProfessionalUnavailable": "Esta profissional não está disponível. Escolha outra.",
   "bookRefusalInvalidPeriod": "Confira o dia e a hora.",
   "bookRefusalInvalidAppointmentStatus": "Este horário mudou de situação. Veja o detalhe.",
-  "bookRefusalAgendaConflict": "Este horário cruza com outro compromisso."
+  "bookRefusalAgendaConflict": "Este horário cruza com outro compromisso.",
+  "bookTitle": "Marcar horário",
+  "bookStepClient": "Cliente",
+  "bookStepServices": "Serviços",
+  "bookStepTime": "Dia e horário",
+  "bookStepReview": "Revisão",
+  "bookBackToAgenda": "Voltar para a agenda",
+  "bookBack": "Voltar",
+  "bookContinue": "Continuar",
+  "bookSummaryTitle": "Resumo",
+  "bookSummaryClient": "Cliente",
+  "bookSummaryServices": "Serviços",
+  "bookSummaryStaff": "Profissional",
+  "bookSummaryTime": "Dia e horário",
+  "bookSummaryNone": "Ainda não escolhido",
+  "bookClientTitle": "Para quem é o horário?",
+  "bookClientHint": "Busque pelo nome ou por um pedaço do celular. Aparecem só as clientes do seu salão.",
+  "bookClientSearch": "Buscar cliente",
+  "bookClientSearchClear": "Limpar a busca",
+  "bookClientLastVisit": "Última visita",
+  "bookClientNeverCame": "Ainda não veio",
+  "bookClientNotFound": "Não achou?",
+  "bookClientNoResult": "Nenhuma cliente encontrada com esta busca.",
+  "bookClientNone": "O salão ainda não tem clientes. Comece com uma cliente nova.",
+  "bookClientSearching": "Buscando clientes",
+  "bookNewClientBackToSearch": "Buscar nas fichas",
+  "bookNewClientIntro": "A ficha nasce no seu salão, marcada \"Sem app\". A Horélia não manda mensagem para ela.",
+  "bookNewClientName": "Nome",
+  "bookNewClientPhone": "Celular com WhatsApp",
+  "bookNewClientForeign": "Celular de outro país",
+  "bookNewClientForeignHint": "Comece com + e o código do país, como +351.",
+  "bookNewClientResponsibility": "O salão é responsável pelos dados que registra. Use nome e celular só para atender a cliente.",
+  "bookNewClientCreate": "Criar ficha",
+  "bookNameRequired": "Escreva o nome da cliente.",
+  "bookNameTooLong": "Use até 80 letras.",
+  "bookPhoneInvalid": "Confira o celular, com o DDD.",
+  "bookPhoneForeignInvalid": "Use + e o código do país, com até 15 números.",
+  "bookServicesTitle": "Serviços",
+  "bookServicesHint": "Até 5 serviços no mesmo horário, um depois do outro.",
+  "bookServicesSearch": "Buscar serviço",
+  "bookServicesSearchClear": "Limpar a busca",
+  "bookServicesPick": "Escolha um serviço na lista.",
+  "bookServicesMax": "Já são 5 serviços: tire um para pôr outro.",
+  "bookWho": "Quem atende",
+  "bookNoPreference": "Sem preferência",
+  "bookOptionRequired": "Escolha uma opção.",
+  "bookOnlyYou": "Você marca na sua própria agenda.",
+  "bookStaffInactive": "{name} está desativada. Escolha outra profissional.",
+  "bookEmptyTitle": "Nenhum serviço no ar",
+  "bookEmptyMessage": "Coloque um serviço no ar, com quem atende, para marcar horários.",
+  "bookInvalidClientTitle": "Não encontramos esta cliente",
+  "bookInvalidStaffTitle": "Esta profissional não está disponível",
+  "bookInvalidMessage": "Volte para a agenda e comece de novo.",
+  "bookTimeTitle": "Dia e horário",
+  "bookFreeSlots": "Horários livres",
+  "bookSameAsApp": "os mesmos horários que a cliente vê no app",
+  "bookMorning": "Manhã",
+  "bookAfternoon": "Tarde",
+  "bookEvening": "Noite",
+  "bookNoSlots": "Nenhum horário livre neste dia.",
+  "bookUseFitIn": "Usar o encaixe",
+  "bookFitInTip": "Precisa de outro horário? Use o encaixe: qualquer minuto livre, mesmo fora das regras do app.",
+  "bookFitInStart": "Começa",
+  "bookFitInEnd": "Termina",
+  "bookFitInInvalid": "Use a hora no formato 08:30.",
+  "bookFitInStaffRequired": "No encaixe, escolha quem atende cada serviço.",
+  "bookSlotsLoading": "Buscando horários",
+  "bookPreviousMonth": "Mês anterior",
+  "bookNextMonth": "Próximo mês",
+  "bookDayAvailable": "com horários",
+  "bookDayFew": "poucos horários",
+  "bookDayFull": "lotado",
+  "bookDayClosed": "fechado",
+  "bookLegendAvailable": "Com horários",
+  "bookLegendFew": "Poucos",
+  "bookLegendFull": "Lotado",
+  "bookNearest": "Esse horário acabou de ser marcado. Os mais próximos:",
+  "bookConflictBusy": "em outro lugar",
+  "bookConflictBlock": "Bloqueado",
+  "bookConflictTimeOff": "Folga",
+  "bookConflictFoot": "Encaixe por cima não existe. Escolha outra hora ou outra profissional.",
+  "bookReviewTitle": "Confira e marque",
+  "bookReviewSide": "Marcar",
+  "bookReviewDuration": "Duração",
+  "bookReviewPrice": "Valor no salão",
+  "bookReviewPricePaid": "pago no salão, como sempre",
+  "bookReviewPriceUnknown": "A combinar no salão",
+  "bookReviewNoApp": "Ela não recebe aviso: está sem o app. Combine pelo WhatsApp do salão.",
+  "bookStaffNoteOptional": "(opcional)",
+  "bookChange": "Voltar e mudar",
+  "bookSubmitting": "Marcando…",
+  "bookOutsideMark": "Fora da jornada",
+  "bookConfirmYes": "Marcar mesmo assim",
+  "bookConfirmNo": "Escolher outro horário",
+  "bookConfirmClose": "Fechar",
+  "bookConfirmBody": "O horário entra na agenda com a marca \"Fora da jornada\".",
+  "bookStepSemantic": "Passo {current} de 4: {name}",
+  "@bookStepSemantic": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookClientCount": "{count, plural, =1{1 cliente} other{{count} clientes}}",
+  "@bookClientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookServicesCount": "{count} de 5",
+  "@bookServicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookRemoveService": "Tirar {name}",
+  "@bookRemoveService": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookPriceFrom": "a partir de {price}",
+  "@bookPriceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bookTimeRange": "{start} às {end}",
+  "@bookTimeRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bookConflictLine": "{start} às {end} · {what}",
+  "@bookConflictLine": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "bookDone": "Horário marcado para {name}.",
+  "@bookDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookServiceWith": "com {name} · {start} às {end}",
+  "@bookServiceWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bookDaySemantic": "{day}, {state}",
+  "@bookDaySemantic": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "bookStaffNoteCount": "{count}/300",
+  "@bookStaffNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookNameCount": "{count}/80",
+  "@bookNameCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookFitInLength": "{duration}, a duração dos serviços",
+  "@bookFitInLength": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "bookNewClient": "Cliente nova",
+  "bookUseExisting": "Usar esta ficha",
+  "bookFitIn": "Encaixe",
+  "bookFitInHint": "Escolha qualquer hora livre. As regras do app não valem para o encaixe.",
+  "bookConflict": "Este horário cruza com:",
+  "bookBusyElsewhere": "Ocupado",
+  "bookStartInPast": "Este horário já passou.",
+  "bookInvalidLocalTime": "Este horário não existe por causa do horário de verão.",
+  "bookStaffNote": "Recado para a equipe",
+  "bookStaffNoteHint": "Só a equipe vê. Não vai para a cliente.",
+  "bookTimezone": "horário de Brasília",
+  "bookPhoneExists": "Já existe uma ficha com este celular: {name}",
+  "@bookPhoneExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookOutsideHours": "Fora da jornada de {names}. Marcar mesmo assim?",
+  "@bookOutsideHours": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "bookClosedDay": "O salão não abre neste dia. Marcar mesmo assim?",
+  "bookClientOverlap": "{name} já tem um horário neste salão às {time}.",
+  "@bookClientOverlap": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookWeekdayInitial": "{day, select, d1{S} d2{T} d3{Q} d4{Q} d5{S} d6{S} d7{D} other{}}",
+  "@bookWeekdayInitial": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "bookMonthYear": "{month} de {year}",
+  "@bookMonthYear": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "bookDayToday": "hoje",
+  "bookDaySelected": "escolhido"
 }
