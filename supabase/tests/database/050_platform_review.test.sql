@@ -3,7 +3,7 @@
 -- CNPJ em dois salões").
 begin;
 
-select plan(29);
+select plan(32);
 
 select tests.create_user('adm@horelia.test', 'Admin Horelia', '30000000-0000-4000-8000-000000000001');
 select tests.create_user('ana@example.com', 'Ana Dona', '30000000-0000-4000-8000-000000000002');
@@ -84,10 +84,26 @@ select throws_ok(
   'P0002', 'not_found', 'an unknown establishment is not found'
 );
 
--- Scenario 1 and SC-006: approved and listed, it appears on the next query.
+-- Spec 010, choice P1-A: the point on the map no longer stops the sending;
+-- Horélia puts it during the review, and the approval asks for it.
+select tests.act_as_postgres();
+update public.establishments set latitude = null, longitude = null where id = '3a000000-0000-4000-8000-000000000001';
 select tests.act_as('30000000-0000-4000-8000-000000000002');
-select public.submit_establishment_for_review('3a000000-0000-4000-8000-000000000001');
+select lives_ok(
+  $$ select public.submit_establishment_for_review('3a000000-0000-4000-8000-000000000001') $$,
+  'with no point on the map, the owner sends for review (P1-A)'
+);
 select tests.act_as('30000000-0000-4000-8000-000000000001');
+select throws_ok(
+  $$ select public.approve_establishment('3a000000-0000-4000-8000-000000000001') $$,
+  'P0001', 'location_required', 'the approval asks for the point on the map'
+);
+select lives_ok(
+  $$ select public.admin_set_establishment_location('3a000000-0000-4000-8000-000000000001', -23.29, -50.07, 'Conferido no mapa') $$,
+  'Horélia puts the point during the review'
+);
+
+-- Scenario 1 and SC-006: approved and listed, it appears on the next query.
 select lives_ok(
   $$ select public.approve_establishment('3a000000-0000-4000-8000-000000000001') $$,
   'the admin approves an establishment in review'
