@@ -86,6 +86,15 @@ function store(): SecondStepStore {
       }
       return typeof data === "string" ? data : null;
     },
+    async recordSession(profileId, sessionId) {
+      const { error } = await client.rpc("record_second_step_session", {
+        p_profile_id: profileId,
+        p_session_id: sessionId,
+      });
+      if (error) {
+        throw new Error("session_record_failed");
+      }
+    },
     async useRecoveryCode(profileId, code) {
       const { data, error } = await client.rpc("use_recovery_code", {
         p_profile_id: profileId,
