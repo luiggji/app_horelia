@@ -5640,7 +5640,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String secondStepLockedMessage(String time) {
-    return 'Por segurança, novas tentativas voltam às $time. Enquanto isso, dá para usar um código de recuperação.';
+    return 'Por segurança, novas tentativas voltam às $time.';
   }
 
   @override

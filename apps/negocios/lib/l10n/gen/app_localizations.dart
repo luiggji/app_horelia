@@ -8862,7 +8862,7 @@ abstract class AppLocalizations {
   /// No description provided for @secondStepLockedMessage.
   ///
   /// In pt, this message translates to:
-  /// **'Por segurança, novas tentativas voltam às {time}. Enquanto isso, dá para usar um código de recuperação.'**
+  /// **'Por segurança, novas tentativas voltam às {time}.'**
   String secondStepLockedMessage(String time);
 
   /// No description provided for @secondStepRecoveryTitle.
