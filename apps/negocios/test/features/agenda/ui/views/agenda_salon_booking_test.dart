@@ -21,14 +21,54 @@ import '../../../../helpers/test_app.dart';
 
 class _MockRepository extends Mock implements SalonAgendaRepository;
 
-const _cidaAppointment = '3f6b8d21-9c4e-4a7b-8e10-5d2c7a9b0c01';
-const _cidaRecord = '7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a02';
+/// The answer the database generates for the detail of a time the salon
+/// booked (spec 008, T082): the ids and names below come from it.
+final Map<String, dynamic> _detailJson = JsonReader.map(
+  rpcFixture('get_salon_appointment.booked_by_establishment'),
+);
+final Map<String, dynamic> _detailRaw = JsonReader.map(
+  _detailJson['appointment'],
+);
+final String _appointmentId = _detailRaw['id']! as String;
+final String _record = _detailRaw['client_id']! as String;
+final String _clientName =
+    JsonReader.map(_detailRaw['client'])['name']! as String;
+final String _bookedBy = _detailRaw['booked_by_name']! as String;
+final String _staffNote = _detailRaw['staff_note']! as String;
 
-/// The agenda of the sample answer of spec 008, as [role] sees it.
+/// The agenda the database generates for a time the salon booked, as [role]
+/// sees it, plus a fit-in for a client without the app outside the schedule
+/// (the seed has no example of one): the generated entry with those keys
+/// and another record and time.
 SalonAgenda _agenda({String role = 'owner'}) {
   final json = Map<String, dynamic>.of(
     JsonReader.map(rpcFixture('get_salon_agenda.booked_by_establishment')),
   );
+  final entries = JsonReader.list(json['entries']);
+  final booked = JsonReader.map(
+    entries.firstWhere((e) => JsonReader.map(e)['type'] == 'appointment'),
+  );
+  final starts = DateTime.parse(booked['starts_at']! as String);
+  final ends = DateTime.parse(booked['ends_at']! as String);
+  const later = Duration(hours: 2);
+  json['entries'] = [
+    ...entries,
+    {
+      ...booked,
+      'appointment_id': 'fit-in-appointment',
+      'item_id': 'fit-in-item',
+      'client_id': 'fit-in-record',
+      'starts_at': starts.add(later).toIso8601String(),
+      'ends_at': ends.add(later).toIso8601String(),
+      'fit_in': true,
+      'flags': ['outside_schedule'],
+      'client': {
+        ...JsonReader.map(booked['client']),
+        'name': 'Dona Cida',
+        'has_app': false,
+      },
+    },
+  ];
   json['viewer'] = {
     'role': role,
     'staff_member_id': '5eed0004-0000-4000-8000-00000000f102',
@@ -36,11 +76,17 @@ SalonAgenda _agenda({String role = 'owner'}) {
   return SalonAgendaMapper.fromJson(json);
 }
 
-SalonAppointment _detail({Map<String, Object?> actions = const {}}) {
-  final json = Map<String, dynamic>.of(
-    JsonReader.map(rpcFixture('get_salon_appointment.booked_by_establishment')),
-  );
+/// The generated detail; with [hasApp] false, as a client without the app.
+SalonAppointment _detail({
+  Map<String, Object?> actions = const {},
+  bool hasApp = false,
+}) {
+  final json = Map<String, dynamic>.of(_detailJson);
   json['actions'] = {...JsonReader.map(json['actions']), ...actions};
+  json['appointment'] = {
+    ..._detailRaw,
+    'client': {...JsonReader.map(_detailRaw['client']), 'has_app': hasApp},
+  };
   return SalonAppointmentMapper.fromJson(json)!;
 }
 
@@ -100,8 +146,11 @@ void main() {
 
   test('the marks of an appointment booked by the salon', () {
     final presenter = AgendaPresenter(l10n, _agenda());
-    final [livia, cida] = _agenda().appointments.toList();
-    expect(presenter.entryMarks(livia), isEmpty);
+    final [booked, cida] = _agenda().appointments.toList();
+    expect(booked.source, BookingSource.establishment);
+    expect(presenter.entryMarks(booked).map((mark) => mark.label), [
+      l10n.agendaBySalon,
+    ]);
     expect(presenter.entryMarks(cida).map((mark) => mark.label), [
       l10n.markOutsideSchedule,
       l10n.clientNoApp,
@@ -162,39 +211,36 @@ void main() {
     testWidgets('who booked, the marks, the team note and WhatsApp', (
       tester,
     ) async {
-      await open(tester, '$salon/appointments/$_cidaAppointment');
-      expect(find.text(l10n.detailBookedBy('Carla')), findsOneWidget);
+      await open(tester, '$salon/appointments/$_appointmentId');
+      expect(find.text(l10n.detailBookedBy(_bookedBy)), findsOneWidget);
       expect(find.text(l10n.agendaBySalon), findsWidgets);
       expect(find.text(l10n.clientNoApp), findsWidgets);
       expect(find.text(l10n.detailStaffNote.toUpperCase()), findsOneWidget);
-      expect(find.text('prefere esmalte claro'), findsOneWidget);
+      expect(find.text(_staffNote), findsOneWidget);
       expect(find.text(l10n.detailStaffNoteHint), findsOneWidget);
       // FR-028: the WhatsApp of the salon also for a client without the app.
       expect(find.text(l10n.detailWhatsapp), findsOneWidget);
       expect(
-        find.text(l10n.historyBookedByEstablishment('Carla')),
+        find.text(l10n.historyBookedByEstablishment(_bookedBy)),
         findsNothing,
       );
       expect(
-        find.textContaining(l10n.historyBookedByEstablishment('Carla')),
+        find.textContaining(l10n.historyBookedByEstablishment(_bookedBy)),
         findsOneWidget,
       );
     });
 
     testWidgets('the name opens the record', (tester) async {
-      final router = await open(
-        tester,
-        '$salon/appointments/$_cidaAppointment',
-      );
+      final router = await open(tester, '$salon/appointments/$_appointmentId');
       await tester.tap(
-        find.bySemanticsLabel(l10n.detailOpenRecordSemantic('Dona Cida')),
+        find.bySemanticsLabel(l10n.detailOpenRecordSemantic(_clientName)),
       );
       await tester.settle();
-      expect(path(router), '$salon/clients/$_cidaRecord');
+      expect(path(router), '$salon/clients/$_record');
     });
 
     testWidgets('"Remarcar" opens the reschedule panel', (tester) async {
-      await open(tester, '$salon/appointments/$_cidaAppointment');
+      await open(tester, '$salon/appointments/$_appointmentId');
       await tester.tap(find.text(l10n.detailReschedule));
       await tester.settle();
       expect(find.text(l10n.rescheduleTitle), findsOneWidget);
@@ -205,27 +251,23 @@ void main() {
     ) async {
       await open(
         tester,
-        '$salon/appointments/$_cidaAppointment',
+        '$salon/appointments/$_appointmentId',
         detail: _detail(
           actions: {'can_reschedule': false, 'can_open_record': false},
         ),
       );
       expect(find.text(l10n.detailReschedule), findsNothing);
       expect(
-        find.bySemanticsLabel(l10n.detailOpenRecordSemantic('Dona Cida')),
+        find.bySemanticsLabel(l10n.detailOpenRecordSemantic(_clientName)),
         findsNothing,
       );
-      expect(find.text('Dona Cida'), findsWidgets);
+      expect(find.text(_clientName), findsWidgets);
     });
 
     testWidgets('a fit-in reads "Encaixe" in its history', (tester) async {
-      final json = Map<String, dynamic>.of(
-        JsonReader.map(
-          rpcFixture('get_salon_appointment.booked_by_establishment'),
-        ),
-      );
+      final json = Map<String, dynamic>.of(_detailJson);
       json['appointment'] = {
-        ...JsonReader.map(json['appointment']),
+        ..._detailRaw,
         'fit_in': true,
         'booked_by_name': null,
       };
@@ -245,7 +287,7 @@ void main() {
       ];
       await open(
         tester,
-        '$salon/appointments/$_cidaAppointment',
+        '$salon/appointments/$_appointmentId',
         detail: SalonAppointmentMapper.fromJson(json),
       );
       expect(find.text(l10n.detailBookedBySalon), findsOneWidget);

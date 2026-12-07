@@ -372,8 +372,16 @@ void main() {
       final failure =
           (await repository.submit(fitIn) as Failure).failure
               as ConflictFailure;
+      final detail = JsonReader.map(
+        JsonReader.map(
+          rpcFixture('fit_in_appointment.refusal.client_overlap'),
+        )['detail'],
+      );
       expect(failure.code, ConflictCodes.clientOverlap);
-      expect(failure.detail, '2026-12-08T13:00:00.000Z');
+      expect(
+        failure.detail,
+        DateTime.parse(detail['starts_at']! as String).toIso8601String(),
+      );
     });
 
     for (final code in ['start_in_past', 'invalid_local_time']) {
@@ -403,7 +411,19 @@ void main() {
       final month = _value(
         await repository.rescheduleMonth('a1', moves, year: 2026, month: 12),
       );
-      expect(month.levelOf(1), DayLevel.full);
+      final days = JsonReader.list(
+        JsonReader.map(rpcFixture('get_salon_reschedule_month'))['days'],
+      ).map(JsonReader.map);
+      expect(days, isNotEmpty);
+      for (final day in days) {
+        final date = SalonDate.tryParse(day['date']! as String)!;
+        expect(month.levelOf(date.day), switch (day['level']) {
+          'available' => DayLevel.available,
+          'few' => DayLevel.few,
+          'full' => DayLevel.full,
+          _ => DayLevel.closed,
+        }, reason: '${day['date']}');
+      }
       expect(service.calls.last['moves'], [
         {'item_id': 'i1', 'staff_member_id': 'staff-carla'},
       ]);
@@ -415,7 +435,14 @@ void main() {
           const SalonDate(2026, 12, 7),
         ),
       );
-      expect(slots, hasLength(14));
+      expect(
+        slots,
+        hasLength(
+          JsonReader.list(
+            JsonReader.map(rpcFixture('get_salon_reschedule_slots'))['slots'],
+          ).length,
+        ),
+      );
       expect(service.calls.last['date'], '2026-12-07');
     });
 
@@ -464,7 +491,15 @@ void main() {
               ) as Failure).failure
               as ConflictFailure;
       expect(failure.code, ConflictCodes.invalidAppointmentStatus);
-      expect(failure.detail, 'cancelled_by_client');
+      expect(
+        failure.detail,
+        JsonReader.map(
+          rpcFixture(
+            'reschedule_appointment_by_establishment.refusal.'
+            'invalid_appointment_status',
+          ),
+        )['detail'],
+      );
     });
   });
 
