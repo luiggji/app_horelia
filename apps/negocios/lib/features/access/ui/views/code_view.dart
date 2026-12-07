@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/failure_messages.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
@@ -45,6 +46,11 @@ class _CodeBodyState extends State<_CodeBody> {
     _code.dispose();
     super.dispose();
   }
+
+  /// Whether the entry check (Turnstile, ADR-0039) is on.
+  static bool get _entryCheckOn =>
+      getIt.isRegistered<NegociosConfig>() &&
+      getIt<NegociosConfig>().turnstileSiteKey != null;
 
   void _back(BuildContext context) {
     if (context.canPop()) {
@@ -132,6 +138,10 @@ class _CodeBodyState extends State<_CodeBody> {
                           : l10n.codeResend,
                       onPressed: seconds > 0 || checking
                           ? null
+                          // Spec 010: with the entry check on, a new code
+                          // needs a new check, on the e-mail step.
+                          : _entryCheckOn
+                          ? () => _back(context)
                           : () => context.read<CodeViewModel>().resend(),
                     ),
                     HButton.text(
