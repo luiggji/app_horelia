@@ -1,0 +1,52 @@
+[
+    {
+        "role": "manager",
+        "access": "invited",
+        "invitation": {
+            "id": "47726eb2-bc9e-4bb1-86cd-29bb2cb0a189",
+            "expires_at": "2026-12-14T22:09:11.944766+00:00",
+            "email_failed": false,
+            "email_masked": "r***@horelia.test"
+        },
+        "display_name": null,
+        "membership_id": null,
+        "staff_member_id": null
+    },
+    {
+        "role": "manager",
+        "access": "invited",
+        "invitation": {
+            "id": "28c5722b-d025-4c09-8b70-c0f367d3869b",
+            "expires_at": "2026-12-05T22:09:10.531051+00:00",
+            "email_failed": false,
+            "email_masked": "v***@horelia.test"
+        },
+        "display_name": null,
+        "membership_id": null,
+        "staff_member_id": null
+    },
+    {
+        "role": "owner",
+        "access": "active",
+        "invitation": null,
+        "display_name": "Joana",
+        "membership_id": "5c67602c-d982-446e-9349-a543b2fc4982",
+        "staff_member_id": "5eed0004-0000-4000-8000-00000000f401"
+    },
+    {
+        "role": "manager",
+        "access": "active",
+        "invitation": null,
+        "display_name": "Júlia Lima",
+        "membership_id": "e7ab310c-d134-4956-86a4-79f827bb59b5",
+        "staff_member_id": null
+    },
+    {
+        "role": "professional",
+        "access": "active",
+        "invitation": null,
+        "display_name": "Pri",
+        "membership_id": "51351869-c88b-4ced-b649-d61234392102",
+        "staff_member_id": "5eed0004-0000-4000-8000-00000000f402"
+    }
+]

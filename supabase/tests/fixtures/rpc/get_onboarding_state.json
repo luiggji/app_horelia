@@ -1,0 +1,96 @@
+{
+    "listed": false,
+    "status": "draft",
+    "missing": [
+        "document",
+        "address",
+        "location",
+        "whatsapp",
+        "contact_email",
+        "service",
+        "business_hours",
+        "cover",
+        "accent_color"
+    ],
+    "required": {
+        "hours": [
+            {
+                "key": "business_hours",
+                "done": false
+            }
+        ],
+        "catalog": [
+            {
+                "key": "service",
+                "done": false
+            }
+        ],
+        "identity": [
+            {
+                "key": "cover",
+                "done": false
+            },
+            {
+                "key": "accent_color",
+                "done": false
+            }
+        ],
+        "registration": [
+            {
+                "key": "name",
+                "done": true
+            },
+            {
+                "key": "document",
+                "done": false
+            },
+            {
+                "key": "address",
+                "done": false
+            },
+            {
+                "key": "location",
+                "done": false
+            },
+            {
+                "key": "whatsapp",
+                "done": false
+            },
+            {
+                "key": "contact_email",
+                "done": false
+            },
+            {
+                "key": "timezone",
+                "done": true
+            }
+        ]
+    },
+    "approved_at": null,
+    "recommended": [
+        {
+            "done": false,
+            "item": "invite_team",
+            "skipped": false
+        },
+        {
+            "done": false,
+            "item": "web_notifications",
+            "skipped": false
+        },
+        {
+            "done": false,
+            "item": "install",
+            "skipped": false
+        },
+        {
+            "done": false,
+            "item": "agenda_rules",
+            "skipped": false
+        }
+    ],
+    "submitted_at": null,
+    "required_done": 2,
+    "return_reason": null,
+    "required_total": 11
+}

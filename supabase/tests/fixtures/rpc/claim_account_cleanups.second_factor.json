@@ -1,0 +1,9 @@
+[
+    {
+        "apple_pending": false,
+        "analytics_pending": true,
+        "apple_key_version": null,
+        "second_factor_pending": true,
+        "apple_refresh_token_ciphertext": null
+    }
+]

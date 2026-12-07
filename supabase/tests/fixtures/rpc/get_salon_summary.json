@@ -1,0 +1,27 @@
+{
+    "plan": {
+        "code": "flor",
+        "name": "Flor",
+        "max_active_staff": 3
+    },
+    "trial": {
+        "ended": false,
+        "ends_on": "2026-12-27",
+        "activated": false,
+        "days_left": 20,
+        "starts_on": "2026-11-27",
+        "ending_soon": false
+    },
+    "metrics": {
+        "booked": 14,
+        "no_show": 1,
+        "completed": 4,
+        "no_show_rate": 0.2000,
+        "cancelled_late": 0,
+        "late_cancel_rate": 0.0000,
+        "cancelled_by_client": 1,
+        "cancelled_by_establishment": 4
+    },
+    "over_limit": false,
+    "active_staff": 3
+}

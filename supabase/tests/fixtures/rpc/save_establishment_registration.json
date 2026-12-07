@@ -1,0 +1,25 @@
+{
+    "city": "Santo Antônio da Platina",
+    "kind": "studio",
+    "name": "Studio Bela Flor",
+    "slug": "teste-studio-bela-flor",
+    "state": "PR",
+    "listed": true,
+    "status": "approved",
+    "street": "Rua Rui Barbosa",
+    "district": "Centro",
+    "latitude": -23.293,
+    "timezone": "America/Sao_Paulo",
+    "longitude": -50.0795,
+    "postal_code": "86430000",
+    "contact_email": "contato.belaflor@example.com",
+    "document_type": "cnpj",
+    "street_number": "120",
+    "whatsapp_e164": "+5543900000011",
+    "document_number": "11222333000181",
+    "establishment_id": "5eed0000-0000-4000-8000-0000000000e1",
+    "address_complement": "Sala 2",
+    "missing_requirements": [
+        "cover"
+    ]
+}

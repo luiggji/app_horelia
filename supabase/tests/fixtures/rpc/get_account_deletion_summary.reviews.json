@@ -3,10 +3,12 @@
     "live_reviews": 1,
     "push_devices": 1,
     "review_photos": 1,
+    "second_factor": false,
     "staff_profiles": [
     ],
     "drafts_to_close": [
     ],
+    "web_push_devices": 0,
     "upcoming_appointments": 0,
     "blocking_establishments": [
     ]

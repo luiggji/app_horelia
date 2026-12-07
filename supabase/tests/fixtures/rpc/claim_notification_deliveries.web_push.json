@@ -1,0 +1,83 @@
+[
+    {
+        "to": "recepcao.fixture@horelia.test",
+        "kind": "invitation_sent",
+        "title": "Convite para Salão Jasmim",
+        "channel": "email",
+        "payload": {
+            "role": "manager",
+            "expires_at": "2026-12-14T22:09:11.944766+00:00",
+            "invitation_id": "47726eb2-bc9e-4bb1-86cd-29bb2cb0a189",
+            "invited_by_name": "Joana Lima",
+            "establishment_name": "Salão Jasmim",
+            "issued_by_platform": false
+        },
+        "attempts": 0,
+        "audience": "invitee",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "d55e4b9a-6ecc-45d0-9205-eeb4b466cd50"
+    },
+    {
+        "to": null,
+        "kind": "establishment_new_appointment",
+        "title": null,
+        "channel": "web_push",
+        "payload": null,
+        "attempts": 0,
+        "audience": "establishment",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "54c877df-ac7a-448d-b068-ef43e08f5d96",
+        "web_push_data": {
+            "kind": "establishment_new_appointment",
+            "starts_at": "2026-12-14T13:00:00Z",
+            "time_zone": "America/Sao_Paulo",
+            "service_name": "Corte feminino",
+            "appointment_id": "5d40dd35-a0c4-4ecd-9147-bb84b8e09cac",
+            "establishment_id": "5eed0000-0000-4000-8000-0000000000e1"
+        },
+        "web_push_targets": [
+            {
+                "auth": "fixturefixturefixturex",
+                "p256dh": "Bfixturefixturefixturefixturefixturefixturefixturefixturefixturefixturefixturefixtureabc",
+                "endpoint": "https://fcm.googleapis.com/fcm/send/fixture",
+                "subscription_id": "af60ffa5-4a76-4d82-b96d-69263fd210ff"
+            }
+        ]
+    },
+    {
+        "to": "vencida.local@horelia.test",
+        "kind": "invitation_sent",
+        "title": "Convite para Salão Jasmim",
+        "channel": "email",
+        "payload": {
+            "role": "manager",
+            "expires_at": "2026-12-14T22:09:11.944766+00:00",
+            "invitation_id": "5995b753-861e-454f-926d-08cc4535636a",
+            "invited_by_name": "Joana Lima",
+            "establishment_name": "Salão Jasmim",
+            "issued_by_platform": false
+        },
+        "attempts": 0,
+        "audience": "invitee",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "9692d7fc-9e35-40b3-a1d5-a9f98d3fc2b2"
+    },
+    {
+        "to": "fixture.dona@horelia.test",
+        "kind": "invitation_sent",
+        "title": "Convite para Studio Fixture",
+        "channel": "email",
+        "payload": {
+            "role": "owner",
+            "expires_at": "2026-12-14T22:09:11.944766+00:00",
+            "invitation_id": "638c2889-cf6a-47a5-ba4d-10ef6babafbe",
+            "invited_by_name": null,
+            "establishment_name": "Studio Fixture",
+            "issued_by_platform": true
+        },
+        "attempts": 0,
+        "audience": "invitee",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "1a150d9d-795f-4e62-9f65-943410c10cb1"
+    }
+]

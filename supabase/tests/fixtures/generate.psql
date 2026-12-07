@@ -1049,4 +1049,283 @@ select jsonb_pretty(public.get_salon_client(pg_temp.v('deleted_record')::uuid));
 \o
 reset role;
 
+
+-- ---------------------------------------------------------------------------
+-- Spec 010: access and publication of the panel. The owner of the tests
+-- (dona.nova@horelia.test) gets the invitation of Studio Primavera here, as
+-- an account; Júlia and Carla are of Salão Jasmim; the admin is the one of
+-- the seed (the role granted above). The token of the session, the second
+-- step and the build of the panel are set by pg_temp.act_with.
+-- ---------------------------------------------------------------------------
+reset role;
+insert into fx values
+  ('admin', '5eed0000-0000-4000-8000-000000000005'),
+  ('primavera', '5eed0010-0000-4000-8000-0000000000e1'),
+  ('jasmim', '5eed0000-0000-4000-8000-0000000000e4'),
+  ('jasmim_owner', '5eed0000-0000-4000-8000-000000000004'),
+  ('julia', '5eed0010-0000-4000-8000-000000000001'),
+  ('carla10', '5eed0010-0000-4000-8000-000000000002'),
+  ('nova', '5eed0010-0000-4000-8000-000000000003');
+insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values (pg_temp.v('nova')::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+  'dona.nova@horelia.test', now(), '{"provider": "email", "providers": ["email"]}', '{"full_name": "Nova Dona"}', now(), now());
+insert into fx select 'terms_v', version from private.legal_document_versions where kind = 'establishment_terms' order by published_at desc limit 1;
+insert into fx select 'privacy_v', version from private.legal_document_versions where kind = 'privacy' order by published_at desc limit 1;
+insert into fx select 'owner_invitation', i.id::text from public.invitations i
+  where i.establishment_id = pg_temp.v('primavera')::uuid and i.role = 'owner' and i.status = 'pending';
+create function pg_temp.act_with(p_who uuid, p_extra jsonb, p_build text default null) returns void language plpgsql as $$
+  declare v_sid uuid := gen_random_uuid();
+  begin
+    perform set_config('role', 'none', true);
+    insert into auth.sessions (id, user_id, created_at, updated_at, aal)
+    values (v_sid, p_who, clock_timestamp(), clock_timestamp(), coalesce(p_extra ->> 'aal', 'aal1')::auth.aal_level);
+    perform set_config('request.jwt.claims', (jsonb_build_object('sub', p_who, 'role', 'authenticated',
+      'email', (select email from auth.users where id = p_who), 'session_id', v_sid) || coalesce(p_extra, '{}'))::text, true);
+    perform set_config('request.jwt.claim.sub', p_who::text, true);
+    perform set_config('request.headers', case when p_build is null then '{}' else json_build_object('x-horelia-build', p_build)::text end, true);
+    perform set_config('role', 'authenticated', true);
+  end $$;
+create function pg_temp.totp() returns jsonb language sql as $$
+  select jsonb_build_object('aal', 'aal2', 'amr', jsonb_build_array(
+    jsonb_build_object('method', 'otp', 'timestamp', floor(extract(epoch from now()))::bigint - 60),
+    jsonb_build_object('method', 'totp', 'timestamp', floor(extract(epoch from now()))::bigint))) $$;
+grant execute on all functions in schema pg_temp to authenticated, anon, service_role;
+grant select on fx to service_role;
+
+-- M2: the invitation of the owner, as she sees it and accepts it.
+select pg_temp.act(pg_temp.v('nova')::uuid) \g /dev/null
+\o :out/get_invitation.json
+select jsonb_pretty(public.get_invitation(pg_temp.v('owner_invitation')::uuid));
+\o :out/list_my_establishments.invitation.json
+select jsonb_pretty(public.list_my_establishments());
+\o
+reset role;
+select pg_temp.act(pg_temp.v('julia')::uuid) \g /dev/null
+\o :out/get_invitation.other_email.json
+select jsonb_pretty(public.get_invitation(pg_temp.v('owner_invitation')::uuid));
+\o :out/accept_invitation.refusal.invitation_email_mismatch.json
+select jsonb_pretty(pg_temp.refusal(format('select public.accept_invitation(%L)', pg_temp.v('owner_invitation'))));
+\o
+reset role;
+savepoint expired10;
+update public.invitations set expires_at = now() - interval '1 minute' where id = pg_temp.v('owner_invitation')::uuid;
+select pg_temp.act(pg_temp.v('nova')::uuid) \g /dev/null
+\o :out/get_invitation.expired.json
+select jsonb_pretty(public.get_invitation(pg_temp.v('owner_invitation')::uuid));
+\o
+reset role;
+rollback to savepoint expired10;
+reset role;
+select pg_temp.act(pg_temp.v('nova')::uuid) \g /dev/null
+\o :out/accept_invitation.owner.json
+select to_jsonb(public.accept_invitation(pg_temp.v('owner_invitation')::uuid)) is not null as accepted;
+\o :out/get_invitation.used.json
+select jsonb_pretty(public.get_invitation(pg_temp.v('owner_invitation')::uuid));
+\o
+reset role;
+
+-- M2: the admin opens a draft and invites again.
+select pg_temp.act(pg_temp.v('admin')::uuid) \g /dev/null
+\o :out/admin_create_establishment_draft.json
+select jsonb_pretty(jsonb_agg(to_jsonb(d) - 'establishment_id' - 'invitation_id' || jsonb_build_object(
+  'establishment_id', d.establishment_id is not null, 'invitation_id', d.invitation_id is not null)))
+from public.admin_create_establishment_draft('Studio Fixture', 'studio', 'fixture.dona@horelia.test') d;
+\o :out/admin_invite_owner.refusal.already_invited.json
+select jsonb_pretty(pg_temp.refusal(format('select * from public.admin_invite_owner(%L, %L)',
+  (select e.id from public.establishments e where e.name = 'Studio Fixture'), 'fixture.dona@horelia.test')));
+\o :out/admin_import_salon_catalog.refusal.submit_is_owner_only.json
+select jsonb_pretty(pg_temp.refusal($$ select public.admin_import_salon_catalog('{}'::jsonb, true) $$));
+\o
+reset role;
+
+-- M2: the team of Salão Jasmim, by its owner.
+select pg_temp.act(pg_temp.v('jasmim_owner')::uuid) \g /dev/null
+\o :out/create_invitation.json
+select jsonb_pretty(jsonb_agg(jsonb_build_object('invitation_id', c.invitation_id is not null, 'token', c.token)))
+from public.create_invitation(pg_temp.v('jasmim')::uuid, 'manager', 'recepcao.fixture@horelia.test') c;
+\o :out/create_invitation.refusal.already_invited.json
+select jsonb_pretty(pg_temp.refusal(format('select * from public.create_invitation(%L, %L, %L)',
+  pg_temp.v('jasmim'), 'manager', 'recepcao.fixture@horelia.test')));
+\o :out/list_team_access.json
+select jsonb_pretty(public.list_team_access(pg_temp.v('jasmim')::uuid));
+\o :out/resend_invitation.json
+select jsonb_pretty(jsonb_agg(jsonb_build_object('invitation_id', r.invitation_id is not null, 'token', r.token)))
+from public.resend_invitation((select i.id from public.invitations i where i.email = 'vencida.local@horelia.test')) r;
+\o
+reset role;
+savepoint suspended10;
+update public.establishments set status = 'suspended' where id = pg_temp.v('jasmim')::uuid and status = 'approved';
+select pg_temp.act(pg_temp.v('jasmim_owner')::uuid) \g /dev/null
+\o :out/create_invitation.refusal.establishment_suspended.json
+select jsonb_pretty(pg_temp.refusal(format('select * from public.create_invitation(%L, %L, %L)',
+  pg_temp.v('jasmim'), 'manager', 'outra.fixture@horelia.test')));
+\o
+reset role;
+rollback to savepoint suspended10;
+reset role;
+select pg_temp.act(pg_temp.v('carla10')::uuid) \g /dev/null
+\o :out/get_invitation_by_token.refusal.not_found.json
+select jsonb_pretty(pg_temp.refusal($$ select public.get_invitation_by_token('nada') $$));
+\o
+reset role;
+
+-- M3: the registration, by role, and its writing.
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/get_establishment_registration.json
+select jsonb_pretty(public.get_establishment_registration(pg_temp.v('salon')::uuid));
+\o :out/save_establishment_registration.json
+select jsonb_pretty(public.save_establishment_registration(pg_temp.v('salon')::uuid,
+  '{"whatsapp_e164": "+5543900000011"}', '{"contact_email": "contato.belaflor@example.com"}', gen_random_uuid()));
+\o :out/save_establishment_registration.refusal.slug_unavailable.json
+select jsonb_pretty(pg_temp.refusal(format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())',
+  pg_temp.v('salon'), '{"slug": "teste-espaco-dalia"}')));
+\o :out/set_establishment_listed.json
+select jsonb_pretty(public.set_establishment_listed(pg_temp.v('salon')::uuid, true));
+\o
+reset role;
+select pg_temp.act(pg_temp.v('julia')::uuid) \g /dev/null
+\o :out/get_establishment_registration.manager.json
+select jsonb_pretty(public.get_establishment_registration(pg_temp.v('jasmim')::uuid));
+\o
+reset role;
+select pg_temp.act(pg_temp.v('nova')::uuid) \g /dev/null
+\o :out/set_establishment_listed.refusal.establishment_not_approved.json
+select jsonb_pretty(pg_temp.refusal(format('select public.set_establishment_listed(%L, true)', pg_temp.v('primavera'))));
+
+-- M4: the first steps of the draft, as its new owner and as a professional.
+\o :out/get_onboarding_state.json
+select jsonb_pretty(public.get_onboarding_state(pg_temp.v('primavera')::uuid));
+\o :out/skip_onboarding_item.json
+select jsonb_pretty(public.skip_onboarding_item(pg_temp.v('primavera')::uuid, 'install', true));
+\o :out/submit_establishment_for_review.refusal.establishment_incomplete.json
+select jsonb_pretty(pg_temp.refusal(format('select public.submit_establishment_for_review(%L)', pg_temp.v('primavera'))));
+\o
+reset role;
+select pg_temp.act(pg_temp.v('carla10')::uuid) \g /dev/null
+\o :out/get_onboarding_state.professional.json
+select jsonb_pretty(public.get_onboarding_state(pg_temp.v('jasmim')::uuid));
+\o
+reset role;
+
+-- M5 and M6: the access and the door; the terms of the establishment (the
+-- test version of the seed).
+select pg_temp.act_with(pg_temp.v('nova')::uuid, null) \g /dev/null
+\o :out/get_my_access.json
+select jsonb_pretty(public.get_my_access(pg_temp.v('primavera')::uuid));
+\o :out/accept_establishment_terms.refusal.terms_version_outdated.json
+select jsonb_pretty(pg_temp.refusal(format('select public.accept_establishment_terms(%L, %L, %L)', pg_temp.v('primavera'), '2020-01', '2020-01')));
+\o :out/accept_establishment_terms.json
+select jsonb_pretty(public.accept_establishment_terms(pg_temp.v('primavera')::uuid, pg_temp.v('terms_v'), pg_temp.v('privacy_v')));
+\o :out/mark_shared_device_session.json
+select jsonb_pretty(public.mark_shared_device_session());
+\o
+reset role;
+savepoint gate10;
+update private.security_switches set enabled = true where key = 'salon_second_step';
+update private.app_compatibility set min_build = 100 where app = 'negocios';
+select pg_temp.act_with(pg_temp.v('owner')::uuid, null) \g /dev/null
+\o :out/get_my_access.second_step_enroll.json
+select jsonb_pretty(public.get_my_access(pg_temp.v('salon')::uuid));
+\o :out/get_salon_agenda.refusal.second_step_required.json
+select jsonb_pretty(pg_temp.refusal(format('select public.get_salon_agenda(%L, current_date)', pg_temp.v('salon'))));
+\o
+reset role;
+select pg_temp.act_with(pg_temp.v('owner')::uuid, pg_temp.totp(), '99') \g /dev/null
+\o :out/get_my_access.client_outdated.json
+select jsonb_pretty(public.get_my_access(pg_temp.v('salon')::uuid));
+\o :out/get_salon_agenda.refusal.client_outdated.json
+select jsonb_pretty(pg_temp.refusal(format('select public.get_salon_agenda(%L, current_date)', pg_temp.v('salon'))));
+\o
+reset role;
+select pg_temp.act_with(pg_temp.v('owner')::uuid, pg_temp.totp()) \g /dev/null
+\o :out/create_recovery_codes.json
+select jsonb_pretty(to_jsonb(public.create_recovery_codes()));
+\o :out/sign_out_everywhere.json
+select jsonb_pretty(to_jsonb(public.sign_out_everywhere()));
+\o :out/get_my_access.session_ended.json
+select jsonb_pretty(public.get_my_access(pg_temp.v('salon')::uuid));
+\o :out/get_salon_agenda.refusal.session_ended.json
+select jsonb_pretty(pg_temp.refusal(format('select public.get_salon_agenda(%L, current_date)', pg_temp.v('salon'))));
+\o
+reset role;
+rollback to savepoint gate10;
+reset role;
+
+-- M5: the second factor, as the function second-step and the admin.
+set local role service_role;
+\o :out/record_second_step_attempt.json
+select jsonb_pretty(to_jsonb(public.record_second_step_attempt(pg_temp.v('julia')::uuid, false)));
+\o :out/second_step_locked_until.json
+select jsonb_pretty(to_jsonb(public.second_step_locked_until(pg_temp.v('julia')::uuid)));
+\o :out/use_recovery_code.json
+select jsonb_pretty(to_jsonb(public.use_recovery_code(pg_temp.v('julia')::uuid, 'abcde-fghjk')));
+\o
+reset role;
+select pg_temp.act(pg_temp.v('admin')::uuid) \g /dev/null
+create temp table fx10 on commit drop as
+  select public.admin_reset_second_factor('julia.acesso@horelia.test', 'Conferido pelo WhatsApp')::text as v;
+reset role;
+insert into fx select 'reset_request', v from fx10;
+select pg_temp.act(pg_temp.v('admin')::uuid) \g /dev/null
+\o :out/admin_reset_second_factor.json
+select jsonb_pretty(to_jsonb(pg_temp.v('reset_request') is not null));
+\o :out/get_second_factor_reset_request.json
+select jsonb_pretty(public.get_second_factor_reset_request(pg_temp.v('reset_request')::uuid));
+\o
+reset role;
+
+-- M7: the trial and the summary (Bela Flor gets a trial here).
+update public.subscriptions set trial_starts_on = current_date - 10, trial_ends_on = current_date + 20, activated_at = null
+where establishment_id = pg_temp.v('salon')::uuid;
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/get_salon_summary.json
+select jsonb_pretty(public.get_salon_summary(pg_temp.v('salon')::uuid,
+  extract(year from current_date)::int, extract(month from current_date)::int));
+\o :out/get_salon_summary.refusal.invalid_month.json
+select jsonb_pretty(pg_temp.refusal(format('select public.get_salon_summary(%L, 2026, 13)', pg_temp.v('salon'))));
+\o
+reset role;
+
+-- M8: the browser of the owner, and the item of the claim for the function.
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/register_web_push_subscription.json
+select jsonb_pretty(public.register_web_push_subscription('https://fcm.googleapis.com/fcm/send/fixture',
+  'B' || repeat('fixture', 12) || 'abc', repeat('fixture', 3) || 'x', 'Chrome no Android')
+  - 'id' || jsonb_build_object('id', true));
+\o
+reset role;
+update private.notification_channels set enabled = true where channel in ('web_push', 'email');
+insert into fx select 'web_push_appointment', a.id::text from public.appointments a
+  where a.establishment_id = pg_temp.v('salon')::uuid and a.source = 'app' and a.status in ('confirmed', 'attendance_confirmed')
+    and a.starts_at > now() order by a.starts_at limit 1;
+select private.notify('establishment_new_appointment', a.establishment_id, null, a.id, null, now(),
+  private.appointment_payload(a.id), 'fixture:web_push:' || a.id, now())
+from public.appointments a where a.id = pg_temp.v('web_push_appointment')::uuid \g /dev/null
+-- The e-mails of the invitations of this run go to the queue as the job of
+-- the minute would hand them (spec 005).
+select private.deliver_notification(n.id, now()) from public.notifications n
+  where n.kind = 'invitation_sent' and n.status = 'scheduled' \g /dev/null
+\o :out/claim_notification_deliveries.web_push.json
+select jsonb_pretty(jsonb_path_query_array(
+  private.claim_notification_deliveries_at(50, private.local_bound(current_date + 1, '12:00', 'America/Sao_Paulo')),
+  '$[*] ? (@.channel == "web_push" || @.kind == "invitation_sent")'));
+\o
+
+-- M9: the summary of the deletion and the claim of the clean-up with the
+-- step of the second factor.
+select pg_temp.act(pg_temp.v('julia')::uuid) \g /dev/null
+\o :out/get_account_deletion_summary.access.json
+select jsonb_pretty(public.get_account_deletion_summary());
+\o
+reset role;
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values (gen_random_uuid(), pg_temp.v('carla10')::uuid, 'app', 'totp', 'verified', now(), now(), 'fixture');
+update private.account_deletions set next_attempt_at = now() + interval '1 day';
+select private.erase_account(pg_temp.v('carla10')::uuid, 'admin') \g /dev/null
+set local role service_role;
+\o :out/claim_account_cleanups.second_factor.json
+select jsonb_pretty(coalesce(jsonb_agg(to_jsonb(c) - 'deletion_id' - 'profile_id'), '[]'::jsonb)) from public.claim_account_cleanups(10) c;
+\o
+reset role;
+
 rollback;
