@@ -5,6 +5,7 @@ import 'package:horelia_negocios/features/team_access/data/services/demo_team_ac
 import 'package:horelia_negocios/features/team_access/data/services/team_access_service.dart';
 import 'package:horelia_negocios/features/team_access/domain/repositories/team_access_repository.dart';
 import 'package:horelia_negocios/features/team_access/domain/use_cases/invite_new_professional.dart';
+import 'package:horelia_negocios/features/team_access/ui/view_models/leave_salon_view_model.dart';
 import 'package:horelia_negocios/features/team_access/ui/view_models/team_access_view_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -22,6 +23,10 @@ void registerTeamAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
     )
     ..registerFactory<InviteNewProfessional>(
       () => InviteNewProfessional(getIt(), getIt()),
+    )
+    ..registerFactoryParam<LeaveSalonViewModel, String, void>(
+      (establishmentId, _) =>
+          LeaveSalonViewModel(getIt(), establishmentId: establishmentId),
     )
     ..registerFactoryParam<TeamAccessViewModel, String, void>(
       (establishmentId, _) => TeamAccessViewModel(

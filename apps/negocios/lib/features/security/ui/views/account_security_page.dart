@@ -13,6 +13,7 @@ import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
 import 'package:horelia_negocios/features/security/domain/entities/second_step.dart';
 import 'package:horelia_negocios/features/security/ui/view_models/account_security_state.dart';
 import 'package:horelia_negocios/features/security/ui/view_models/account_security_view_model.dart';
+import 'package:horelia_negocios/features/team_access/ui/widgets/leave_salon_section.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -20,7 +21,10 @@ import 'package:horelia_ui/horelia_ui.dart';
 /// new recovery codes, "Sair de todos os lugares" (at once in Horélia
 /// Negócios, owner answers of 07/12/2026) and the salon computer.
 class AccountSecurityPage extends StatelessWidget {
-  const AccountSecurityPage({super.key});
+  const AccountSecurityPage({this.salon, super.key});
+
+  /// The salon she came from, for "Sair deste salão".
+  final String? salon;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -29,12 +33,14 @@ class AccountSecurityPage extends StatelessWidget {
       unawaited(viewModel.load());
       return viewModel;
     },
-    child: const _AccountSecurity(),
+    child: _AccountSecurity(salon: salon),
   );
 }
 
 class _AccountSecurity extends StatelessWidget {
-  const _AccountSecurity();
+  const _AccountSecurity({this.salon});
+
+  final String? salon;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +193,8 @@ class _AccountSecurity extends StatelessWidget {
               ? l10n.accountSecuritySharedOn
               : l10n.accountSecuritySharedOff,
         ),
+        // Spec 010 (T084): leaving the salon she came from.
+        if (salon != null) LeaveSalonSection(establishmentId: salon!),
       ],
     };
   }

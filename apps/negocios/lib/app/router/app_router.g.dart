@@ -1076,10 +1076,15 @@ RouteBase get $accountSecurityRoute => GoRouteData.$route(
 
 mixin $AccountSecurityRoute on GoRouteData {
   static AccountSecurityRoute _fromState(GoRouterState state) =>
-      const AccountSecurityRoute();
+      AccountSecurityRoute(salon: state.uri.queryParameters['salon']);
+
+  AccountSecurityRoute get _self => this as AccountSecurityRoute;
 
   @override
-  String get location => GoRouteData.$location('/account/security');
+  String get location => GoRouteData.$location(
+    '/account/security',
+    queryParams: {if (_self.salon != null) 'salon': _self.salon},
+  );
 
   @override
   void go(BuildContext context) => context.go(location);
