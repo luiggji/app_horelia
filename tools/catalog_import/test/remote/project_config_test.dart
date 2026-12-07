@@ -36,6 +36,37 @@ void main() {
     );
   });
 
+  test('the Turnstile page carries the site key (spec 010, ADR-0039)', () {
+    config('stg', {
+      'SUPABASE_URL': 'https://x.supabase.co',
+      'SUPABASE_PUBLISHABLE_KEY': 'sb_publishable_x',
+      'TURNSTILE_PAGE_URL': 'https://negocios.pages.dev/turnstile.html',
+      'TURNSTILE_SITE_KEY': '1x00000000000000000000AA',
+    });
+    final project = ProjectConfig.load('stg', repositoryRoot: root.path);
+    expect(
+      project.turnstilePage.toString(),
+      'https://negocios.pages.dev/turnstile.html'
+      '?sitekey=1x00000000000000000000AA',
+    );
+    final fromEnvironment = ProjectConfig.load(
+      'stg',
+      repositoryRoot: root.path,
+      environment: {'HORELIA_TURNSTILE_SITE_KEY': ''},
+    );
+    expect(fromEnvironment.turnstilePage, isNull);
+  });
+
+  test('without the page or the key, no Turnstile token is asked', () {
+    config('local', {
+      'SUPABASE_URL': 'http://127.0.0.1:54321',
+      'SUPABASE_PUBLISHABLE_KEY': 'sb_publishable_local',
+      'TURNSTILE_SITE_KEY': '1x00000000000000000000AA',
+    });
+    final project = ProjectConfig.load('local', repositoryRoot: root.path);
+    expect(project.turnstilePage, isNull);
+  });
+
   test('the environment takes the place of the file', () {
     final project = ProjectConfig.load(
       'stg',

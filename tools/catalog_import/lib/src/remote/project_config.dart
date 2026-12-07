@@ -6,13 +6,23 @@ import 'package:path/path.dart' as p;
 /// The project the tool talks to: its address and its publishable key,
 /// never a secret one (ADR-0028).
 class ProjectConfig {
-  /// The project at [url] with the publishable [key].
-  const ProjectConfig(this.env, this.url, this.key);
+  /// The project at [url] with the publishable [key], and the page of the
+  /// Turnstile widget at [turnstilePageUrl] with the [turnstileSiteKey]
+  /// (spec 010, ADR-0039; both empty while the CAPTCHA is off).
+  const ProjectConfig(
+    this.env,
+    this.url,
+    this.key, {
+    this.turnstilePageUrl = '',
+    this.turnstileSiteKey = '',
+  });
 
   /// Reads `apps/cliente/config/<env>.json` (the same file of the app,
   /// outside git) under [repositoryRoot], with `HORELIA_SUPABASE_URL` and
   /// `HORELIA_SUPABASE_PUBLISHABLE_KEY` of [environment] taking its place
-  /// when set. Refuses a secret key.
+  /// when set. The same for `TURNSTILE_PAGE_URL` and `TURNSTILE_SITE_KEY`
+  /// (`HORELIA_TURNSTILE_PAGE_URL`, `HORELIA_TURNSTILE_SITE_KEY`). Refuses a
+  /// secret key.
   factory ProjectConfig.load(
     String env, {
     required String repositoryRoot,
@@ -23,14 +33,19 @@ class ProjectConfig {
     }
     var url = environment['HORELIA_SUPABASE_URL'];
     var key = environment['HORELIA_SUPABASE_PUBLISHABLE_KEY'];
+    var page = environment['HORELIA_TURNSTILE_PAGE_URL'];
+    var siteKey = environment['HORELIA_TURNSTILE_SITE_KEY'];
     final file = File(
       p.join(repositoryRoot, 'apps', 'cliente', 'config', '$env.json'),
     );
-    if ((url == null || key == null) && file.existsSync()) {
+    if ((url == null || key == null || page == null || siteKey == null) &&
+        file.existsSync()) {
       final json = jsonDecode(file.readAsStringSync());
       if (json is Map) {
         url ??= json['SUPABASE_URL'] as String?;
         key ??= json['SUPABASE_PUBLISHABLE_KEY'] as String?;
+        page ??= json['TURNSTILE_PAGE_URL'] as String?;
+        siteKey ??= json['TURNSTILE_SITE_KEY'] as String?;
       }
     }
     if (url == null || url.isEmpty || key == null || key.isEmpty) {
@@ -45,7 +60,13 @@ class ProjectConfig {
         'publicável',
       );
     }
-    return ProjectConfig(env, url.replaceFirst(RegExp(r'/+$'), ''), key);
+    return ProjectConfig(
+      env,
+      url.replaceFirst(RegExp(r'/+$'), ''),
+      key,
+      turnstilePageUrl: (page ?? '').trim(),
+      turnstileSiteKey: (siteKey ?? '').trim(),
+    );
   }
 
   /// The name of the environment (`local`, `stg`).
@@ -56,6 +77,24 @@ class ProjectConfig {
 
   /// The publishable (or anon) key.
   final String key;
+
+  /// The address of `turnstile.html` (published with Horélia Negócios);
+  /// empty while the site is not live.
+  final String turnstilePageUrl;
+
+  /// The site key of the Turnstile widget (public); empty turns it off.
+  final String turnstileSiteKey;
+
+  /// The page the admin opens to get a Turnstile token, with the site key
+  /// in the address (contracts/web-e-avisos.md); `null` when either is
+  /// empty, and then the code is asked without a token.
+  Uri? get turnstilePage {
+    if (turnstilePageUrl.isEmpty || turnstileSiteKey.isEmpty) return null;
+    final page = Uri.parse(turnstilePageUrl);
+    return page.replace(
+      queryParameters: {...page.queryParameters, 'sitekey': turnstileSiteKey},
+    );
+  }
 
   /// Whether [key] is a secret key: `sb_secret_...` or a JWT of the
   /// `service_role`.
