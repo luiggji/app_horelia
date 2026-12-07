@@ -7,6 +7,7 @@ import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/salon/salon_shell_view_model.dart';
 import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
+import 'package:horelia_negocios/app/widgets/skip_to_content.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_toolbar.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
@@ -147,38 +148,40 @@ class _SalonFrame extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ?notice,
-        Expanded(child: shell.child),
+        Expanded(child: SkipToContent.target(child: shell.child)),
       ],
     );
     return Scaffold(
       backgroundColor: colors.offWhite,
       body: SafeArea(
-        child: Column(
-          children: [
-            topBar,
-            if (!wide)
-              NegociosTabs(
-                establishmentId: shell.establishmentId,
-                current: shell.section,
-                role: salon?.role,
-                enabled: !shell.locked,
+        child: SkipToContent(
+          child: Column(
+            children: [
+              topBar,
+              if (!wide)
+                NegociosTabs(
+                  establishmentId: shell.establishmentId,
+                  current: shell.section,
+                  role: salon?.role,
+                  enabled: !shell.locked,
+                ),
+              Expanded(
+                child: wide && shell.withPartsMenu
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SalonMenu(
+                            establishmentId: shell.establishmentId,
+                            current: shell.part,
+                            enabled: !shell.locked,
+                          ),
+                          Expanded(child: body),
+                        ],
+                      )
+                    : body,
               ),
-            Expanded(
-              child: wide && shell.withPartsMenu
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SalonMenu(
-                          establishmentId: shell.establishmentId,
-                          current: shell.part,
-                          enabled: !shell.locked,
-                        ),
-                        Expanded(child: body),
-                      ],
-                    )
-                  : body,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

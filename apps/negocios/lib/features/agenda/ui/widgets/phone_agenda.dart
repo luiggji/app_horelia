@@ -121,10 +121,15 @@ class PhoneAgenda extends StatelessWidget {
               borderRadius: HoreliaRadii.cardRadius,
               onTap: () =>
                   onOpenAppointment(agenda.unclosed.first.appointmentId),
-              child: HAlert(
-                tone: HAlertTone.warning,
-                lead: l10n.unclosedBanner(agenda.unclosed.length),
-                message: l10n.unclosedBannerAction,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: HoreliaSizes.touchTarget,
+                ),
+                child: HAlert(
+                  tone: HAlertTone.warning,
+                  lead: l10n.unclosedBanner(agenda.unclosed.length),
+                  message: l10n.unclosedBannerAction,
+                ),
               ),
             ),
           ),
