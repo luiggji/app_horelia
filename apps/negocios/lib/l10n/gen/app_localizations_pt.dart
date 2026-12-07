@@ -2249,6 +2249,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get serviceStaffEmpty => 'Ninguém na equipe ainda.';
 
   @override
+  String get servicePhotoSection => 'Foto do serviço';
+
+  @override
+  String get servicePhotoHint =>
+      'A foto aparece para a cliente no serviço. Você escolhe e troca na tela de fotos.';
+
+  @override
+  String get servicePhotoOpen => 'Ver a foto do serviço';
+
+  @override
   String get serviceStatusSection => 'Tirar do ar';
 
   @override
@@ -2600,6 +2610,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get staffPhotoHint =>
       'Rosto bem visível, luz natural. A foto se troca em Identidade e fotos.';
+
+  @override
+  String get staffPhotoChange => 'Trocar foto';
 
   @override
   String get staffDisplayName => 'Nome de exibição';

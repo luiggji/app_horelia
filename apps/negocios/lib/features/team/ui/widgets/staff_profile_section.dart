@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/ui/team_texts.dart';
 import 'package:horelia_negocios/features/team/ui/view_models/staff_member_state.dart';
@@ -173,6 +174,7 @@ class _StaffProfileSectionState extends State<StaffProfileSection> {
           children: [
             StaffAvatar(
               name: draft.displayName.isEmpty ? '?' : draft.displayName,
+              url: form.member?.photo?.smallUrl,
               size: 72,
             ),
             Expanded(
@@ -190,6 +192,20 @@ class _StaffProfileSectionState extends State<StaffProfileSection> {
                       color: colors.muted,
                     ),
                   ),
+                  // Her photo is changed in NGW-15, with the declaration.
+                  if (form.member case final member? when form.canEditProfile)
+                    HButton.text(
+                      label: l10n.staffPhotoChange,
+                      leadingIcon: HoreliaIcons.image,
+                      size: HButtonSize.compact,
+                      onPressed: widget.busy
+                          ? null
+                          : () => PhotosRoute(
+                              establishmentId: viewModel.establishmentId,
+                              kind: 'portfolio',
+                              staff: member.id,
+                            ).go(context),
+                    ),
                 ],
               ),
             ),

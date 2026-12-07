@@ -729,7 +729,7 @@ class _MemberRow extends StatelessWidget {
         child: Row(
           spacing: HoreliaSpacing.s14,
           children: [
-            StaffAvatar(name: member.displayName),
+            StaffAvatar(name: member.displayName, url: member.photo?.smallUrl),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -101,6 +101,22 @@ void main() {
     expect(find.text(l10n.serviceUnsaved), findsNothing);
   });
 
+  testWidgets('the photo of the service opens NGW-15', (tester) async {
+    final router = await _open(tester, '$_salon/services/${DemoIds.escova}');
+    await _tap(tester, find.text(l10n.servicePhotoOpen));
+    await tester.settle();
+    expect(router.state.uri.path, '$_salon/photos');
+    expect(router.state.uri.queryParameters, {
+      'kind': 'service',
+      'service': DemoIds.escova,
+    });
+  });
+
+  testWidgets('a new service has no photo yet', (tester) async {
+    await _open(tester, '$_salon/services/new');
+    expect(find.text(l10n.servicePhotoOpen), findsNothing);
+  });
+
   testWidgets('a new price passes by the preview, then saves', (tester) async {
     final router = await _open(tester, '$_salon/services/${DemoIds.escova}');
     await _type(tester, l10n.servicePrice, '80,00');

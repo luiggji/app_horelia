@@ -482,18 +482,25 @@ class IdentityRoute extends GoRouteData with $IdentityRoute {
 }
 
 /// The kinds of photos NGW-15 opens by its address.
-const Set<String> photoKinds = {'gallery', 'portfolio'};
+const Set<String> photoKinds = {'gallery', 'portfolio', 'service'};
 
-/// NGW-15, the photos; [kind] `gallery` or `portfolio` (with [staff]).
+/// NGW-15, the photos; [kind] `gallery`, `portfolio` (with [staff]) or
+/// `service` (with [service], from NGW-08).
 @TypedGoRoute<PhotosRoute>(path: PhotosRoute.path)
 class PhotosRoute extends GoRouteData with $PhotosRoute {
-  const PhotosRoute({required this.establishmentId, this.kind, this.staff});
+  const PhotosRoute({
+    required this.establishmentId,
+    this.kind,
+    this.staff,
+    this.service,
+  });
 
   static const String path = '/e/:establishmentId/photos';
 
   final String establishmentId;
   final String? kind;
   final String? staff;
+  final String? service;
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) => salonPage(
@@ -503,13 +510,18 @@ class PhotosRoute extends GoRouteData with $PhotosRoute {
     valid:
         (kind == null || photoKinds.contains(kind)) &&
         _optionalId(staff) &&
-        (staff == null || kind == 'portfolio'),
+        (staff == null || kind == 'portfolio') &&
+        _optionalId(service) &&
+        (service == null || kind == 'service'),
     child: PhotosPage(
       establishmentId: establishmentId,
-      section: kind == 'portfolio'
-          ? PhotoSection.portfolio
-          : PhotoSection.gallery,
+      section: switch (kind) {
+        'portfolio' => PhotoSection.portfolio,
+        'service' => PhotoSection.services,
+        _ => PhotoSection.gallery,
+      },
       staffMemberId: staff,
+      serviceId: service,
     ),
   );
 }

@@ -32,14 +32,19 @@ Future<Result<T>> _guard<T>(Future<T> Function() body) async {
 /// [SalonTeamRepository] over a [SalonTeamService] (Supabase, or the
 /// demonstration shaped by the same contract), through `guardSupabase`.
 class SupabaseSalonTeamRepository implements SalonTeamRepository {
-  SupabaseSalonTeamRepository(this._service);
+  SupabaseSalonTeamRepository(this._service, {StaffMediaUrl? mediaUrl})
+    : _url = mediaUrl;
 
   final SalonTeamService _service;
+
+  /// Builds the address of her photo.
+  final StaffMediaUrl? _url;
 
   @override
   Future<Result<SalonTeam>> load(String establishmentId) => _guard(
     () async => SalonTeamMapper.team(
       SalonTeamDto.fromJson(await _service.getSalonTeam(establishmentId)),
+      url: _url,
     ),
   );
 
@@ -56,6 +61,7 @@ class SupabaseSalonTeamRepository implements SalonTeamRepository {
             staffMemberId: staffMemberId,
           ),
         ),
+        url: _url,
       ),
     );
     // Of another salon: she is not in the answer.

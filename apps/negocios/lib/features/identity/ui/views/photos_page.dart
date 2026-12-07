@@ -33,18 +33,21 @@ const double photoTileHeight = 150;
 ///
 /// The screens of services (NGW-08) and of the team (NGW-10) reach it by
 /// [PhotosRoute]: `?kind=portfolio&staff=<id>` opens the portfolio of a
-/// professional; without `kind` it opens on the gallery.
+/// professional, `?kind=service&service=<id>` the photos of the services;
+/// without `kind` it opens on the gallery.
 class PhotosPage extends StatelessWidget {
   const PhotosPage({
     required this.establishmentId,
     this.section = PhotoSection.gallery,
     this.staffMemberId,
+    this.serviceId,
     super.key,
   });
 
   final String establishmentId;
   final PhotoSection section;
   final String? staffMemberId;
+  final String? serviceId;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -54,6 +57,7 @@ class PhotosPage extends StatelessWidget {
           establishmentId: establishmentId,
           section: section,
           staffMemberId: staffMemberId,
+          serviceId: serviceId,
         ),
       );
       unawaited(viewModel.open());

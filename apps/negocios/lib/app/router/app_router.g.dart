@@ -620,6 +620,7 @@ mixin $PhotosRoute on GoRouteData {
     establishmentId: state.pathParameters['establishmentId']!,
     kind: state.uri.queryParameters['kind'],
     staff: state.uri.queryParameters['staff'],
+    service: state.uri.queryParameters['service'],
   );
 
   PhotosRoute get _self => this as PhotosRoute;
@@ -630,6 +631,7 @@ mixin $PhotosRoute on GoRouteData {
     queryParams: {
       if (_self.kind != null) 'kind': _self.kind,
       if (_self.staff != null) 'staff': _self.staff,
+      if (_self.service != null) 'service': _self.service,
     },
   );
 
