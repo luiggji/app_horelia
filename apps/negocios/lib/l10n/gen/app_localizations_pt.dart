@@ -6705,4 +6705,133 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get installUnderstood => 'Entendi';
+
+  @override
+  String get salonAreaNotifications => 'Avisos';
+
+  @override
+  String get webPushNewTitle => 'Novo horário';
+
+  @override
+  String get webPushCancelledTitle => 'Horário cancelado pela cliente';
+
+  @override
+  String get noticesTitle => 'Avisos neste navegador';
+
+  @override
+  String get noticesLead =>
+      'Vale só para este navegador. Cada aparelho liga o seu.';
+
+  @override
+  String get noticesSwitch => 'Novo horário e cancelamento pela cliente';
+
+  @override
+  String get noticesWho =>
+      'Você recebe os do salão todo. A profissional recebe só os dela.';
+
+  @override
+  String get noticesWhoProfessional => 'Você recebe só os seus horários.';
+
+  @override
+  String get noticesExampleTitle => 'Como chega';
+
+  @override
+  String get noticesExampleApp => 'Horélia Negócios';
+
+  @override
+  String get noticesExampleNow => 'agora';
+
+  @override
+  String get noticesExampleBefore => 'há 2 min';
+
+  @override
+  String get noticesExampleNewBody => 'Terça 10/12, 14:30 · Escova';
+
+  @override
+  String get noticesExampleCancelledBody => 'Terça 10/12, 14:30';
+
+  @override
+  String get noticesWhereTitle => 'Onde funciona';
+
+  @override
+  String get noticesWhereChrome => 'Chrome e Edge no computador e no Android';
+
+  @override
+  String get noticesWhereChromeHint =>
+      'Com o navegador aberto, mesmo com o Negócios fechado.';
+
+  @override
+  String get noticesWhereIphone => 'iPhone';
+
+  @override
+  String get noticesWhereIphoneHint =>
+      'Só com o Negócios na tela de início, no iOS 16.4 ou mais novo.';
+
+  @override
+  String get noticesWhereClosed => 'Com o navegador fechado';
+
+  @override
+  String get noticesWhereClosedHint =>
+      'O aviso chega quando ele abrir. O e-mail ao salão continua.';
+
+  @override
+  String get noticesInviteTitle =>
+      'Saiba na hora quando uma cliente marcar ou cancelar';
+
+  @override
+  String get noticesInviteMessage =>
+      'O aviso mostra o dia, a hora e o serviço. O nome da cliente não aparece, porque o aviso fica à vista na tela.';
+
+  @override
+  String get noticesTurnOn => 'Ligar';
+
+  @override
+  String get noticesNotNow => 'Agora não';
+
+  @override
+  String get noticesDeniedTitle => 'Os avisos estão bloqueados';
+
+  @override
+  String get noticesDeniedMessage =>
+      'Você negou o pedido neste navegador. Para ligar: clique no cadeado ao lado do endereço, em Notificações, e escolha Permitir. Não pedimos de novo sozinhos.';
+
+  @override
+  String get noticesUnsupportedTitle => 'Este navegador não manda avisos';
+
+  @override
+  String get noticesUnsupportedMessage =>
+      'Use o Chrome ou o Edge. O e-mail ao salão continua chegando.';
+
+  @override
+  String get noticesAppleTitle => 'No iPhone, instale primeiro';
+
+  @override
+  String get noticesAppleMessage =>
+      'Os avisos só funcionam com o Negócios na tela de início (iOS 16.4 ou mais novo).';
+
+  @override
+  String get noticesAppleSteps => 'Ver o passo a passo';
+
+  @override
+  String get noticesBusy =>
+      'Esperando a resposta do navegador. O interruptor fica travado.';
+
+  @override
+  String get noticesOffTitle => 'Avisos desligados';
+
+  @override
+  String get noticesOffMessage =>
+      'Este navegador não recebe mais nada do salão.';
+
+  @override
+  String get noticesOnMessage => 'Este navegador recebe os avisos.';
+
+  @override
+  String get noticesFailedTitle => 'Não deu para ligar os avisos.';
+
+  @override
+  String get noticesFailedMessage => 'Tente de novo em instantes.';
+
+  @override
+  String get noticesRetry => 'Tentar de novo';
 }

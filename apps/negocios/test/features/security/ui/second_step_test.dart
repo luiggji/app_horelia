@@ -217,6 +217,7 @@ void main() {
     setUp(() async {
       await setUpApp();
       browser = MemoryBrowser();
+      await getIt.unregister<Browser>();
       getIt.registerSingleton<Browser>(browser);
     });
 
