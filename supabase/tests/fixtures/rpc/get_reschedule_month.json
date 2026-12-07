@@ -2,23 +2,23 @@
     "days": [
         {
             "date": "2026-12-01",
-            "level": "full"
+            "level": "closed"
         },
         {
             "date": "2026-12-02",
-            "level": "available"
+            "level": "closed"
         },
         {
             "date": "2026-12-03",
-            "level": "available"
+            "level": "closed"
         },
         {
             "date": "2026-12-04",
-            "level": "available"
+            "level": "closed"
         },
         {
             "date": "2026-12-05",
-            "level": "available"
+            "level": "closed"
         },
         {
             "date": "2026-12-06",
@@ -127,7 +127,7 @@
     ],
     "year": 2026,
     "month": 12,
-    "today": "2026-12-01",
+    "today": "2026-12-07",
     "has_next": true,
     "timezone": "America/Sao_Paulo",
     "has_previous": false

@@ -4,37 +4,37 @@
     "blocking": true,
     "appointments": [
         {
-            "ends_at": "2026-12-05T14:00:00+00:00",
+            "ends_at": "2026-12-09T14:00:00+00:00",
             "services": [
                 "Manicure em gel"
             ],
-            "starts_at": "2026-12-05T13:00:00+00:00",
+            "starts_at": "2026-12-09T13:00:00+00:00",
             "client_label": "Juliana Martins",
-            "appointment_id": "f681fea7-86bd-4f0f-9725-354885f810e6",
+            "appointment_id": "237882db-1192-4729-b69a-8ec6fbc3ddbb",
             "staff_member_id": "5eed0009-0000-4000-8000-00000000f103",
             "staff_display_name": "Paula"
         },
         {
-            "ends_at": "2026-12-07T13:40:00+00:00",
-            "services": [
-                "Manicure"
-            ],
-            "starts_at": "2026-12-07T13:00:00+00:00",
-            "client_label": "Juliana Martins",
-            "appointment_id": "f63167c8-48a5-499f-b133-45a8139b005b",
-            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103",
-            "staff_display_name": "Paula"
-        },
-        {
-            "ends_at": "2026-12-07T18:50:00+00:00",
+            "ends_at": "2026-12-10T18:50:00+00:00",
             "services": [
                 "Escova modelada"
             ],
-            "starts_at": "2026-12-07T18:00:00+00:00",
+            "starts_at": "2026-12-10T18:00:00+00:00",
             "client_label": "Juliana Martins",
-            "appointment_id": "7392c1bf-2d0f-41a3-9cef-1ec7484f3478",
+            "appointment_id": "f9602f7a-9d63-4970-ac36-0ec736d94cae",
             "staff_member_id": "5eed0009-0000-4000-8000-00000000f102",
             "staff_display_name": "Ana"
+        },
+        {
+            "ends_at": "2026-12-11T13:40:00+00:00",
+            "services": [
+                "Manicure"
+            ],
+            "starts_at": "2026-12-11T13:00:00+00:00",
+            "client_label": "Juliana Martins",
+            "appointment_id": "19ddefaf-85a4-4ee2-8c3e-3a7eb5a7a80f",
+            "staff_member_id": "5eed0009-0000-4000-8000-00000000f103",
+            "staff_display_name": "Paula"
         }
     ],
     "appointments_count": 3

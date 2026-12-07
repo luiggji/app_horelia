@@ -1,32 +1,33 @@
 {
     "items": [
         {
-            "client_id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a01",
-            "name": "Lívia Santos",
-            "whatsapp_e164": "+5543999990000",
+            "name": "Cliente Avaliação",
             "has_app": true,
-            "last_visit_at": "2026-11-20T17:00:00+00:00",
+            "client_id": "9decd844-e6ce-4c38-9a4c-a718eda617c8",
+            "last_visit_at": "2026-12-05T17:00:00+00:00",
+            "whatsapp_e164": "+5543900000098",
             "possible_duplicate": false
         },
         {
-            "client_id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a02",
-            "name": "Dona Cida",
-            "whatsapp_e164": "+5543988887777",
-            "has_app": false,
-            "last_visit_at": "2026-11-12T13:00:00+00:00",
-            "possible_duplicate": true
+            "name": "Juliana Martins",
+            "has_app": true,
+            "client_id": "30536656-219c-41d9-9cdd-a749df671e68",
+            "last_visit_at": "2026-12-04T13:00:00+00:00",
+            "whatsapp_e164": "+5543900000101",
+            "possible_duplicate": false
         },
         {
-            "client_id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a05",
-            "name": "Ana Paula Rocha",
-            "whatsapp_e164": "+351912345678",
-            "has_app": false,
-            "last_visit_at": null,
+            "name": "Lívia Souza",
+            "has_app": true,
+            "client_id": "512a2c9a-d8a6-4907-a71f-c4ddb2c68de5",
+            "last_visit_at": "2026-12-02T13:00:00+00:00",
+            "whatsapp_e164": "+5543900000102",
             "possible_duplicate": false
         }
     ],
     "next_cursor": {
-        "last_visit_at": null,
-        "client_id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a05"
+        "name": "livia souza",
+        "client_id": "512a2c9a-d8a6-4907-a71f-c4ddb2c68de5",
+        "last_visit_at": "2026-12-02T13:00:00+00:00"
     }
 }

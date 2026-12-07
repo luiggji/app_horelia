@@ -1,64 +1,162 @@
 {
-    "client": {
-        "id": "7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a02",
-        "establishment_id": "5eed0000-0000-4000-8000-0000000000e1",
-        "timezone": "America/Sao_Paulo",
-        "name": "Dona Cida",
-        "whatsapp_e164": "+5543988887777",
-        "has_app": false,
-        "account_deleted": false,
-        "since": "2026-10-02T12:00:00+00:00"
-    },
-    "stats": {
-        "completed": 0,
-        "no_show": 1,
-        "cancelled_by_client": 0,
-        "cancelled_by_establishment": 0,
-        "last_visit_at": null
-    },
     "note": {
-        "body": "Prefere esmalte claro e horário de manhã.",
-        "updated_at": "2026-11-12T14:05:00+00:00",
-        "updated_by_name": "Marina"
+        "body": "Prefere esmalte claro. Chega 10 minutos antes.",
+        "updated_at": "2026-12-07T17:03:01.849989+00:00",
+        "updated_by_name": "Marina Alves"
     },
-    "appointments": [
-        {
-            "appointment_id": "3f6b8d21-9c4e-4a7b-8e10-5d2c7a9b0c01",
-            "starts_at": "2026-12-08T13:00:00+00:00",
-            "status": "confirmed",
-            "display_status": "confirmed",
-            "services": [
-                "Manicure"
-            ],
-            "staff_display_names": [
-                "Carla"
-            ],
-            "source": "establishment",
-            "fit_in": false
-        },
-        {
-            "appointment_id": "3f6b8d21-9c4e-4a7b-8e10-5d2c7a9b0c03",
-            "starts_at": "2026-10-30T18:00:00+00:00",
-            "status": "no_show",
-            "display_status": "no_show",
-            "services": [
-                "Manicure"
-            ],
-            "staff_display_names": [
-                "Carla"
-            ],
-            "source": "establishment",
-            "fit_in": false
-        }
-    ],
-    "next_before": null,
     "merge": null,
+    "stats": {
+        "no_show": 0,
+        "completed": 6,
+        "last_visit_at": "2026-11-23T17:00:00+00:00",
+        "cancelled_by_client": 0,
+        "cancelled_by_establishment": 0
+    },
+    "client": {
+        "id": "5eed0008-0000-4000-8000-0000000000c1",
+        "name": "Dona Cida",
+        "since": "2026-09-08T16:57:28.733165+00:00",
+        "has_app": false,
+        "timezone": "America/Sao_Paulo",
+        "whatsapp_e164": "+5543988887777",
+        "account_deleted": false,
+        "establishment_id": "5eed0000-0000-4000-8000-0000000000e1"
+    },
     "actions": {
         "can_book": true,
-        "can_edit_contact": false,
-        "can_edit_note": true,
-        "can_request_merge": false,
         "can_erase": false,
-        "upcoming_count": 1
-    }
+        "can_edit_note": true,
+        "upcoming_count": 3,
+        "can_edit_contact": false,
+        "can_request_merge": false
+    },
+    "next_before": null,
+    "appointments": [
+        {
+            "fit_in": true,
+            "source": "establishment",
+            "status": "confirmed",
+            "services": [
+                "Manicure"
+            ],
+            "starts_at": "2026-12-16T22:30:00+00:00",
+            "appointment_id": "0a866846-84f8-4e9d-be04-ade4e16bb131",
+            "display_status": "confirmed",
+            "staff_display_names": [
+                "Carla"
+            ]
+        },
+        {
+            "fit_in": true,
+            "source": "establishment",
+            "status": "confirmed",
+            "services": [
+                "Manicure"
+            ],
+            "starts_at": "2026-12-16T21:30:00+00:00",
+            "appointment_id": "dc5c4d4b-2836-4e97-b212-4f7da4942e38",
+            "display_status": "confirmed",
+            "staff_display_names": [
+                "Carla"
+            ]
+        },
+        {
+            "fit_in": false,
+            "source": "establishment",
+            "status": "confirmed",
+            "services": [
+                "Manicure"
+            ],
+            "starts_at": "2026-12-14T19:00:00+00:00",
+            "appointment_id": "11b4a4bc-48f1-409b-99d7-97db6850feb1",
+            "display_status": "confirmed",
+            "staff_display_names": [
+                "Carla"
+            ]
+        },
+        {
+            "fit_in": false,
+            "source": "establishment",
+            "status": "completed",
+            "services": [
+                "Esmaltação em gel"
+            ],
+            "starts_at": "2026-11-23T17:00:00+00:00",
+            "appointment_id": "71ef704e-ac5a-4b54-a204-13e83107c1db",
+            "display_status": "completed",
+            "staff_display_names": [
+                "Carla"
+            ]
+        },
+        {
+            "fit_in": true,
+            "source": "establishment",
+            "status": "completed",
+            "services": [
+                "Manicure"
+            ],
+            "starts_at": "2026-11-09T17:00:00+00:00",
+            "appointment_id": "4562e851-62a2-4b4b-8adc-ad1dee9f3691",
+            "display_status": "completed",
+            "staff_display_names": [
+                "Carla"
+            ]
+        },
+        {
+            "fit_in": false,
+            "source": "establishment",
+            "status": "completed",
+            "services": [
+                "Manicure"
+            ],
+            "starts_at": "2026-10-26T17:00:00+00:00",
+            "appointment_id": "5c60f6f2-680b-4620-81c8-b8e289b4d58b",
+            "display_status": "completed",
+            "staff_display_names": [
+                "Carla"
+            ]
+        },
+        {
+            "fit_in": false,
+            "source": "establishment",
+            "status": "completed",
+            "services": [
+                "Esmaltação em gel"
+            ],
+            "starts_at": "2026-10-12T17:00:00+00:00",
+            "appointment_id": "7c5c936b-a805-46c1-b05f-16774c5f79d5",
+            "display_status": "completed",
+            "staff_display_names": [
+                "Carla"
+            ]
+        },
+        {
+            "fit_in": false,
+            "source": "establishment",
+            "status": "completed",
+            "services": [
+                "Manicure"
+            ],
+            "starts_at": "2026-09-28T17:00:00+00:00",
+            "appointment_id": "e8552417-a7b0-4e51-96c6-ebc00ea26576",
+            "display_status": "completed",
+            "staff_display_names": [
+                "Carla"
+            ]
+        },
+        {
+            "fit_in": false,
+            "source": "establishment",
+            "status": "completed",
+            "services": [
+                "Manicure"
+            ],
+            "starts_at": "2026-09-14T17:00:00+00:00",
+            "appointment_id": "4eb408b5-1873-492a-8c86-11e94965a663",
+            "display_status": "completed",
+            "staff_display_names": [
+                "Carla"
+            ]
+        }
+    ]
 }
