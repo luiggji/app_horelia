@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(81);
+select plan(83);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -798,6 +798,29 @@ select is(
           or has_function_privilege('service_role', p.oid, 'execute'))),
   0,
   'the core of the booking of the salon and its helpers are reached by no API role'
+);
+
+-- Spec 008, M6: the rescheduling by the salon is for signed-in people only;
+-- its core and helpers for nobody.
+select is(
+  (select count(*)::int from unnest(array['public.get_salon_reschedule_month(uuid, integer, integer, jsonb)',
+     'public.get_salon_reschedule_slots(uuid, date, jsonb)',
+     'public.reschedule_appointment_by_establishment(uuid, jsonb, timestamptz, date, time, boolean)']) as f
+   where has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')
+     and not has_function_privilege('service_role', f, 'execute')
+     and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p where p.oid = f::regprocedure)),
+  3,
+  'the 3 functions of the rescheduling by the salon are for authenticated only, security definer with an empty search_path'
+);
+select is(
+  (select count(*)::int from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'private' and p.proname in ('salon_reschedule_role', 'moved_lines', 'assert_salon_reschedulable', 'lines_staff_json',
+     'salon_reschedule_month_at', 'salon_reschedule_slots_at', 'salon_reschedule_at')
+     and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute')
+          or has_function_privilege('service_role', p.oid, 'execute'))),
+  0,
+  'the core of the rescheduling by the salon and its helpers are reached by no API role'
 );
 
 select * from finish();
