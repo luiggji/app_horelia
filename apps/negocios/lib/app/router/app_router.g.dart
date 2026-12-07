@@ -26,6 +26,10 @@ List<RouteBase> get $appRoutes => [
   $identityRoute,
   $photosRoute,
   $toDecideRoute,
+  $bookRoute,
+  $clientsRoute,
+  $clientRoute,
+  $rescheduleRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -664,6 +668,146 @@ mixin $ToDecideRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/e/${Uri.encodeComponent(_self.establishmentId)}/to-decide',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $bookRoute => GoRouteData.$route(
+  path: '/e/:establishmentId/book',
+  hasOverriddenOnExit: false,
+  factory: $BookRoute._fromState,
+);
+
+mixin $BookRoute on GoRouteData {
+  static BookRoute _fromState(GoRouterState state) => BookRoute(
+    establishmentId: state.pathParameters['establishmentId']!,
+    client: state.uri.queryParameters['client'],
+    date: state.uri.queryParameters['date'],
+    staff: state.uri.queryParameters['staff'],
+  );
+
+  BookRoute get _self => this as BookRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/e/${Uri.encodeComponent(_self.establishmentId)}/book',
+    queryParams: {
+      if (_self.client != null) 'client': _self.client,
+      if (_self.date != null) 'date': _self.date,
+      if (_self.staff != null) 'staff': _self.staff,
+    },
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $clientsRoute => GoRouteData.$route(
+  path: '/e/:establishmentId/clients',
+  hasOverriddenOnExit: false,
+  factory: $ClientsRoute._fromState,
+);
+
+mixin $ClientsRoute on GoRouteData {
+  static ClientsRoute _fromState(GoRouterState state) => ClientsRoute(
+    establishmentId: state.pathParameters['establishmentId']!,
+    q: state.uri.queryParameters['q'],
+  );
+
+  ClientsRoute get _self => this as ClientsRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/e/${Uri.encodeComponent(_self.establishmentId)}/clients',
+    queryParams: {if (_self.q != null) 'q': _self.q},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $clientRoute => GoRouteData.$route(
+  path: '/e/:establishmentId/clients/:clientId',
+  hasOverriddenOnExit: false,
+  factory: $ClientRoute._fromState,
+);
+
+mixin $ClientRoute on GoRouteData {
+  static ClientRoute _fromState(GoRouterState state) => ClientRoute(
+    establishmentId: state.pathParameters['establishmentId']!,
+    clientId: state.pathParameters['clientId']!,
+  );
+
+  ClientRoute get _self => this as ClientRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/e/${Uri.encodeComponent(_self.establishmentId)}/clients/${Uri.encodeComponent(_self.clientId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $rescheduleRoute => GoRouteData.$route(
+  path: '/e/:establishmentId/appointments/:appointmentId/reschedule',
+  hasOverriddenOnExit: false,
+  factory: $RescheduleRoute._fromState,
+);
+
+mixin $RescheduleRoute on GoRouteData {
+  static RescheduleRoute _fromState(GoRouterState state) => RescheduleRoute(
+    establishmentId: state.pathParameters['establishmentId']!,
+    appointmentId: state.pathParameters['appointmentId']!,
+  );
+
+  RescheduleRoute get _self => this as RescheduleRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/e/${Uri.encodeComponent(_self.establishmentId)}/appointments/${Uri.encodeComponent(_self.appointmentId)}/reschedule',
   );
 
   @override

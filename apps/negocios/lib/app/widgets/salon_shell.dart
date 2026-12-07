@@ -95,6 +95,12 @@ class SalonShell extends StatelessWidget {
 
   final Widget child;
 
+  /// The list of the six parts shows beside the screens of "Salão" and
+  /// "Para decidir"; the other sections (the screens of spec 008) take the
+  /// whole width.
+  bool get withPartsMenu =>
+      section == NegociosSection.salon || section == NegociosSection.toDecide;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) {
@@ -158,7 +164,7 @@ class _SalonFrame extends StatelessWidget {
                 enabled: !shell.locked,
               ),
             Expanded(
-              child: wide
+              child: wide && shell.withPartsMenu
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
