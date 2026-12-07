@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
+import 'package:horelia_negocios/app/observability/panel_events.dart';
 import 'package:horelia_negocios/features/onboarding/domain/entities/onboarding.dart';
 import 'package:horelia_negocios/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:horelia_negocios/features/onboarding/ui/view_models/onboarding_view_state.dart';
@@ -14,7 +18,10 @@ class OnboardingViewModel extends Cubit<OnboardingViewState> {
     this._repository, {
     required this.establishmentId,
     this._registration,
+    this._analytics = const DisabledAnalytics(),
   }) : super(const OnboardingViewState.loading());
+
+  final Analytics _analytics;
 
   final OnboardingRepository _repository;
 
@@ -81,6 +88,7 @@ class OnboardingViewModel extends Cubit<OnboardingViewState> {
     if (isClosed) return;
     switch (result) {
       case Success():
+        unawaited(_analytics.track(PanelEvents.onboardingSubmitted));
         await load(quiet: true);
       case Failure(:final failure):
         // What the database says is missing, and the list read again.

@@ -139,6 +139,13 @@ class _WebPushBridge implements WebPushBridge {
   }
 
   @override
+  String get platform => apple
+      ? 'ios'
+      : web.window.navigator.userAgent.contains('Android')
+      ? 'android'
+      : 'desktop';
+
+  @override
   void answerShowing(bool Function(String establishmentId) showing) {
     _showing = showing;
     if (_listening || !_navigator.has('serviceWorker')) return;
