@@ -72,15 +72,17 @@ salão, como já é no primeiro agendamento pelo app.
 
 Restrições e índices:
 
-- `appointments_source_shape`: `source = 'app'` exige `client_profile_id` e `booked_by` nulo;
-  `source = 'establishment'` exige `booked_by`.
+- `appointments_source_shape`: `source = 'app'` exige `client_profile_id` e `booked_by` nulo.
+  `source = 'establishment'` nasce com `booked_by` (o gatilho `appointments_match_client`
+  recusa a inserção sem ele, `invalid_request`), que vai a nulo só com a exclusão daquela conta
+  (regra 7.12: ponteiro para pessoa entra na exclusão).
 - `appointments_staff_note_length`: até 300.
 - `appointments_salon_request_key`: único `(establishment_id, booked_by, request_id) where
   source = 'establishment'` (FR-005). `appointments_request_key (client_profile_id,
   request_id)` da 005 continua para o app.
 - `appointments_client_starts_idx (establishment_id, client_id, starts_at desc)`: ficha e lista.
 - GRANT por colunas: o `select` de `appointments` para `authenticated` passa a listar as colunas,
-  sem `staff_note` e `booked_by`, porque a política `appointments_select_own` da 005 deixaria a
+  sem `staff_note`, `booked_by` e `fit_in`, porque a política `appointments_select_own` da 005 deixaria a
   cliente ler o recado interno pela Data API ([policies.md](contracts/policies.md)). Nenhum
   app lê a tabela direto (conferido em 02/12/2026: só funções).
 
@@ -91,9 +93,10 @@ Gatilhos:
   juntada), e `client_profile_id` é igual ao `profile_id` dela.
 - `appointments_guard_change` (recriado): igual ao da 005, com `is distinct from` em todas as
   colunas congeladas (`<>` deixava passar uma coluna nula); `client_id` e
-  `client_profile_id` mudam só sob `horelia.client_merge = 'on'`; `cancel_notice_hours` muda
-  só sob `horelia.salon_action = 'reschedule'` (resposta P2); `source`, `booked_by`,
-  `request_id` nunca mudam. A tabela de situações não muda (FR-014 já está nela:
+  `client_profile_id` mudam só sob `horelia.client_merge = 'on'`; `cancel_notice_hours` e
+  `fit_in` mudam só sob `horelia.salon_action = 'reschedule'` (resposta P2); `source` e
+  `request_id` nunca mudam; `booked_by` só vai a nulo, sob `horelia.erasure`; `staff_note` só
+  vai a nulo (apagamentos). A tabela de situações não muda (FR-014 já está nela:
   `attendance_confirmed > confirmed`).
 - `appointment_items_guard_change` (recriado): além de `starts_at` e `ends_at`,
   `staff_member_id` e `assigned_by_system` mudam só sob `horelia.salon_action = 'reschedule'`.
@@ -127,7 +130,7 @@ edição, não para a junção).
 | `linked_client_id` | `uuid not null` | a ficha com conta; FK composta |
 | `profile_id` | `uuid not null` | a conta que responde (cópia de `linked_client_id`) |
 | `status` | `client_merge_status not null default 'pending'` | |
-| `requested_by` | `uuid not null` | |
+| `requested_by` | `uuid` | quem pediu; nulo depois da exclusão daquela conta |
 | `requested_at`, `expires_at` | `timestamptz not null` | `expires_at = requested_at + 7 dias` |
 | `responded_at` | `timestamptz` | aceite ou recusa |
 | `created_at`, `updated_at` | `timestamptz` | |
@@ -167,7 +170,7 @@ pelas funções desta spec:
 | `private.salon_local_start(establishment, date, time)` | dia e hora locais para instante, recusando a hora que não existe |
 | `private.outside_hours(lines, starts_at)` | as profissionais fora da jornada ou o dia fechado |
 | `private.salon_book_at(...)`, `private.salon_reschedule_at(...)` | os núcleos, com `p_now` para o relógio de teste |
-| `private.salon_cancel_notice_hours(rule, starts_at, now)` | o prazo de cancelamento do que o salão marca (resposta P2) |
+| `private.salon_cancel_notice_hours(rule, starts_at, now)` | o prazo de cancelamento do que o salão marca (resposta P2A): a regra quando ainda faltam as horas dela; senão 0 (a cliente cancela no prazo até o início) |
 | `private.merge_request_state(row, now)` | estado do pedido |
 | `private.export_salon_records(profile_id)` | as fichas na cópia dos dados |
 
@@ -183,6 +186,7 @@ Gatilho `profiles_erase_client_records` (`after update of deleted_at on profiles
 | `appointments.staff_note` dos agendamentos da conta | apagado (os futuros já foram cancelados pelo gatilho da 005) |
 | `client_merge_requests` da conta | apagados |
 | fichas sem conta | não são tocadas |
+| ponteiros para a pessoa como membro de uma equipe (`clients.created_by`, `clients.erased_by`, `appointments.booked_by`, `client_notes.updated_by`, `client_merge_requests.requested_by`) | vão a nulo |
 
 Resumo da exclusão: sem mudança (a contagem de futuros já inclui os marcados pelo salão).
 Cópia dos dados: `export_agenda_data` ganha `source` por agendamento; `account_data_export`

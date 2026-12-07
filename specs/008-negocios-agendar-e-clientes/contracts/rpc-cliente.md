@@ -25,10 +25,13 @@ regras públicas, com o prazo de cancelamento gravado nele (resposta P2).
 - **Retorno**:
   ```json
   { "id", "state": "pending | expired | accepted | declined | cancelled",
-    "establishment": { "id", "name" },
+    "establishment": { "id", "name", "logo_path", "district", "city" },
     "completed_count": 6, "upcoming_count": 1,
-    "expires_at": "2026-12-09T15:00:00Z", "timezone": "America/Sao_Paulo" }
+    "expires_at": "2026-12-09T15:00:00Z", "answered_at": null,
+    "timezone": "America/Sao_Paulo" }
   ```
+  `answered_at` é quando ela aceitou ou recusou (nulo enquanto aberto); `logo_path`, `district`
+  (bairro) e `city` servem ao topo da CLI-47.
   Os números são calculados na hora, sem detalhe de nenhum atendimento até o aceite (FR-024).
 
 ### `answer_merge_request(p_request_id uuid, p_accept boolean) returns jsonb`
@@ -37,7 +40,8 @@ regras públicas, com o prazo de cancelamento gravado nele (resposta P2).
 - **Faz**: só com `pending` dentro do prazo e o celular da conta ainda igual ao da ficha sem
   conta. Aceito: a junção de [R13](../research.md#r13-junção-pedido-aceite-e-o-que-muda-de-lugar);
   recusado: `declined`. A mesma resposta de novo devolve o mesmo estado, sem gravar.
-- **Retorno**: `{ "state": "accepted", "moved_appointments": 7 }`.
+- **Retorno**: `{ "state": "accepted", "moved_appointments": 7 }`. A mesma resposta de novo
+  devolve o mesmo estado com `"moved_appointments": 0`.
 - **Recusas** (`P0001`): `merge_request_expired`, `merge_request_answered` (`detail` com o
   estado), `merge_not_suggested` (o celular mudou), `account_deleted`.
 

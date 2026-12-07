@@ -30,6 +30,11 @@ agenda ao vivo; a cliente que aceita a junção vê no app.
 | `appointment_rescheduled_by_establishment` | sim | idem | idem | idem | idem (dia do horário novo) |
 | `client_merge_request` | sim | idem | idem | idem | às 8h quando pedido no silêncio |
 
+O `payload` de cada aviso grava: nos dois de horário, `appointment_id` e, na remarcação,
+`old_starts_at` (o início de antes), além das chaves de sempre (`establishment_name`,
+`services`, `professionals`, `starts_at`); no pedido, `establishment_name`,
+`merge_request_id`, `completed_count`, `upcoming_count` e `expires_at`.
+
 `private.push_kinds()` (recriada na M7) passa a incluir os três. `private.push_data`
 (recriada) manda: nos dois primeiros, `appointment_id`, `starts_at` e `expires_at` (o início),
 como o "cancelado pelo salão"; no pedido, `merge_request_id` e `expires_at` (o fim do prazo de 7
@@ -40,9 +45,14 @@ dias). Chave de deduplicação: `booked_by_establishment:<appointment_id>`,
 
 | Tipo | Título | Texto |
 |---|---|---|
-| `appointment_booked_by_establishment` | Horário marcado pelo salão | O Studio Bela Flor marcou um horário para você: Manicure com Juliana, quinta-feira, 3 de dezembro, às 14:00. |
-| `appointment_rescheduled_by_establishment` | Seu horário mudou | O Studio Bela Flor mudou o seu horário para sexta-feira, 4 de dezembro, às 10:00, com Marta. Antes era quinta-feira, 3 de dezembro, às 14:00. |
-| `client_merge_request` | Juntar o seu histórico | O Studio Bela Flor quer juntar o seu histórico de lá à sua conta: 6 atendimentos e 1 horário marcado. Você decide até 9 de dezembro. |
+| `appointment_booked_by_establishment` | Horário marcado pelo salão | Studio Bela Flor marcou um horário para você: Manicure com Juliana, quinta-feira, 3 de dezembro, às 14:00. |
+| `appointment_rescheduled_by_establishment` | Seu horário mudou | Studio Bela Flor mudou o seu horário para sexta-feira, 4 de dezembro, às 10:00 com Marta. Antes era quinta-feira, 3 de dezembro, às 14:00. |
+| `client_merge_request` | Juntar o seu histórico | Studio Bela Flor quer juntar o seu histórico de lá à sua conta: 6 atendimentos e 1 horário marcado. Você decide até 9 de dezembro. |
+
+As frases abrem pelo nome do salão, sem artigo (decisão do dono de 01/12/2026, a mesma dos
+avisos da 005 e da 007). No pedido, os números vão no singular ou no plural ("1 atendimento",
+"2 atendimentos"); um número zero sai da frase, e sem os dois a frase termina em "à sua
+conta".
 
 Nenhum texto leva o recado interno, a observação, o motivo do salão, quem da equipe agiu ou
 dado de outra cliente (FR-026). Os moldes de e-mail (`dispatch-notifications/templates/`)
