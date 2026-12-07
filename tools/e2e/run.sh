@@ -11,7 +11,11 @@
 #      bridge: E24 and E25 (the agenda live, spec 005) and E44 (the reply of
 #      the salon to a review, spec 007). With E2E_CROSS=solo in
 #      config/e2e.json each side runs alone (research R24 of spec 005, plan
-#      B), still side by side.
+#      B), still side by side;
+#   3. Negócios alone in Chrome, one after the other, without the emulator:
+#      E50 to E53 (the catalog and the team by the salon, spec 009). They
+#      need SALON_SETTINGS_ENABLED=true in apps/negocios/config/e2e.json,
+#      as e2e.yml writes it (never in the default of the app).
 #
 # One scenario that hangs cannot take the run: a watchdog gives each one
 # E2E_SCENARIO_MINUTES (8 by default) from the moment Patrol starts it. When
@@ -27,7 +31,10 @@
 #   bash tools/e2e/run.sh --build catalog/     # only build what that runs
 #
 # (a filter runs only Patrol scenarios whose file name contains it, and
-# skips each pair unless it matches its name: e24_e25 or e44.)
+# skips each pair and each Chrome scenario unless it matches its name:
+# e24_e25, e44, e50_services, e51_team, e52_hours or e53_roles. `e5` runs
+# E50 to E53 and also the Patrol E5 (e5_back_to_origin); 'e5[0-3]' runs
+# only E50 to E53, without the emulator.)
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -184,10 +191,41 @@ run_pair() {
   wait "$driver" 2>/dev/null || true
 }
 
+# A scenario of Negócios alone in Chrome: $1 its name (for the filter and
+# the logs), $2 the test. The time off, the times and the hours it needs are
+# written by the test itself through the bridge.
+run_web() {
+  local name="$1" web_target="$2" driver
+  if [ -n "$filter" ] && ! grep -q -- "$filter" <<<"$name"; then return; fi
+  echo "e2e: $name (Chrome)"
+  chromedriver="${CHROMEWEBDRIVER:+$CHROMEWEBDRIVER/}chromedriver"
+  "$chromedriver" --port=4444 >"$LOGS/chromedriver-$name.log" 2>&1 &
+  driver=$!
+  if ! (
+    cd "$ROOT/apps/negocios" &&
+      timeout --kill-after=30s 20m flutter drive --no-pub --no-web-resources-cdn \
+        --driver=test_driver/integration_test.dart \
+        --target="$web_target" \
+        -d web-server --browser-name=chrome \
+        --dart-define-from-file=config/e2e.json
+  ) >"$LOGS/negocios-web-$name.log" 2>&1; then
+    status=1
+    echo "::error::e2e: $name failed in Chrome"
+  fi
+  echo "e2e: $name (last lines; the whole log is in the artifact):"
+  tail -n 60 "$LOGS/negocios-web-$name.log"
+  kill "$driver" 2>/dev/null || true
+  wait "$driver" 2>/dev/null || true
+}
+
 run_pair e24_e25 integration_test/agenda/e24_e25_cross_test.dart \
   integration_test/e24_e25_agenda_live_test.dart
 run_pair e44 integration_test/reviews/e44_reply_cross_test.dart \
   integration_test/e44_review_reply_test.dart
+run_web e50_services integration_test/e50_services_test.dart
+run_web e51_team integration_test/e51_team_test.dart
+run_web e52_hours integration_test/e52_hours_test.dart
+run_web e53_roles integration_test/e53_roles_test.dart
 kill "$logcat" 2>/dev/null || true
 
 if [ -s "$LOGS/timed_out" ]; then
