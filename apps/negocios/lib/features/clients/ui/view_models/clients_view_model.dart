@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/clients/domain/entities/salon_client.dart';
-import 'package:horelia_negocios/features/clients/domain/repositories/clients_repository.dart';
+import 'package:horelia_negocios/features/clients/domain/use_cases/load_clients_page.dart';
 
 part 'clients_view_model.freezed.dart';
 
@@ -26,9 +26,9 @@ sealed class ClientsState with _$ClientsState {
 
   const factory ClientsState.success({
     required List<SalonClient> items,
+    required EstablishmentTimeZone zone,
     @Default('') String query,
     ClientsCursor? next,
-    EstablishmentTimeZone? zone,
     @Default(false) bool loadingMore,
     AppFailure? moreFailure,
   }) = ClientsSuccess;
@@ -40,13 +40,13 @@ sealed class ClientsState with _$ClientsState {
 /// for the database (R16).
 class ClientsViewModel extends Cubit<ClientsState> {
   ClientsViewModel(
-    this._repository, {
+    this._loadPage, {
     required this.establishmentId,
     this.debounce = const Duration(milliseconds: 300),
     this.pageSize = 30,
   }) : super(const ClientsState.loading());
 
-  final ClientsRepository _repository;
+  final LoadClientsPage _loadPage;
   final String establishmentId;
   final Duration debounce;
   final int pageSize;
@@ -94,7 +94,7 @@ class ClientsViewModel extends Cubit<ClientsState> {
     final generation = ++_generation;
     emit(ClientsState.loading(query: query));
     final text = query.trim();
-    final result = await _repository.list(
+    final result = await _loadPage(
       establishmentId,
       query: text.length >= 2 ? text : null,
       limit: pageSize,
@@ -108,7 +108,8 @@ class ClientsViewModel extends Cubit<ClientsState> {
         items: value.items,
         query: query,
         next: value.next,
-        zone: value.zone,
+        // LoadClientsPage always brings the zone of the salon.
+        zone: value.zone!,
       ),
       Failure(:final failure) => ClientsState.failure(failure, query: query),
     });
@@ -125,7 +126,7 @@ class ClientsViewModel extends Cubit<ClientsState> {
     final generation = _generation;
     emit(current.copyWith(loadingMore: true, moreFailure: null));
     final text = current.query.trim();
-    final result = await _repository.list(
+    final result = await _loadPage(
       establishmentId,
       query: text.length >= 2 ? text : null,
       cursor: current.next,

@@ -1,7 +1,12 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
+import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
 import 'package:horelia_negocios/features/clients/domain/entities/salon_client.dart';
+import 'package:horelia_negocios/features/clients/domain/use_cases/load_clients_page.dart';
 import 'package:horelia_negocios/features/clients/domain/use_cases/save_client_note.dart';
 import 'package:horelia_negocios/features/clients/ui/view_models/client_note_view_model.dart';
 import 'package:horelia_negocios/features/clients/ui/view_models/client_record_view_model.dart';
@@ -9,6 +14,8 @@ import 'package:horelia_negocios/features/clients/ui/view_models/clients_view_mo
 import 'package:horelia_negocios/features/clients/ui/view_models/edit_client_view_model.dart';
 import 'package:horelia_negocios/features/clients/ui/view_models/erase_client_view_model.dart';
 import 'package:horelia_negocios/features/clients/ui/view_models/merge_view_model.dart';
+
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/recording_analytics.dart';
 import '../../fake_clients_repository.dart';
@@ -24,18 +31,47 @@ final _note = ClientNote(
   updatedByName: 'Marina',
 );
 
+class _MockAgenda extends Mock implements SalonAgendaRepository;
+
+class _MockAgendaData extends Mock implements SalonAgenda;
+
 void main() {
+  final manaus = EstablishmentTimeZone.parse('America/Manaus').valueOrNull!;
   late FakeClientsRepository repository;
+  late _MockAgenda agenda;
   late RecordingAnalytics analytics;
 
   setUp(() {
     repository = FakeClientsRepository();
     analytics = RecordingAnalytics();
+    agenda = _MockAgenda();
+    final data = _MockAgendaData();
+    when(() => data.establishment).thenReturn(
+      AgendaEstablishment(
+        id: 'e1',
+        name: 'Studio Bela Flor',
+        zone: manaus,
+        status: EstablishmentStatus.approved,
+      ),
+    );
+    when(
+      () => agenda.agenda(
+        establishmentId: any(named: 'establishmentId'),
+        from: any(named: 'from'),
+        view: any(named: 'view'),
+        staffMemberId: any(named: 'staffMemberId'),
+      ),
+    ).thenAnswer((_) async => Success(data));
+  });
+
+  setUpAll(() {
+    registerFallbackValue(const SalonDate(2026, 11, 27));
+    registerFallbackValue(AgendaView.day);
   });
 
   group('ClientsViewModel', () {
     ClientsViewModel build() => ClientsViewModel(
-      repository,
+      LoadClientsPage(clients: repository, agenda: agenda),
       establishmentId: 'e1',
       debounce: Duration.zero,
     );
@@ -49,7 +85,7 @@ void main() {
       act: (viewModel) => viewModel.open(),
       expect: () => [
         const ClientsState.loading(),
-        const ClientsState.success(items: [_livia], next: _cursor),
+        ClientsState.success(items: [_livia], next: _cursor, zone: manaus),
       ],
     );
 
