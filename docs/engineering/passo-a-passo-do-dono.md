@@ -23,7 +23,7 @@ vai para a nuvem.
 
 ## 1. Só responder (um minuto cada)
 
-Pode responder tudo numa mensagem, por exemplo: "1 a 8 como recomendado".
+Pode responder tudo numa mensagem, por exemplo: "1 a 9 como recomendado".
 
 | # | O que é | Recomendação | Frase |
 |---|---|---|---|
@@ -35,6 +35,7 @@ Pode responder tudo numa mensagem, por exemplo: "1 a 8 como recomendado".
 | 6 | Quando a dona lança uma folga, o aviso diz que a profissional está "ocupada em outro salão", sem dizer onde nem com quem | manter assim | "manter ocupada" |
 | 7 | No app da cliente, "Sair de todos os lugares" vale em até 1 hora (no Negócios, na hora) | aceitar | "aceito 1 hora" |
 | 8 | Pranchas das telas do Negócios (specs 008, 009 e 010), os textos dos avisos novos da 008 e os rascunhos dos 7 e-mails novos da 010 (convite, envio para análise, aprovado, devolvido, teste acabando, teste acabou, segundo passo zerado) | aprovar como estão; os ajustes entram na rodada de design | "pranchas aprovadas" |
+| 9 | Encaixe em cima da hora: às 14h a Lívia pede para vir às 15h e o salão encaixa; às 14h20 ela cancela pelo app. É "no prazo"? | sim, como no exemplo que você aprovou: o que o salão marca já dentro do prazo pode ser cancelado sem a marca de "fora do prazo" até a hora do horário (já está feito assim) | "encaixe como no exemplo" |
 
 As prévias das pranchas estão em `docs/design/previas/008/`, `009/` e `010/`.
 

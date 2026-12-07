@@ -708,6 +708,18 @@ O contrato não dizia alguns nomes; a frente A da 010 precisa casar com eles (de
 - `import --submit` fica escondido e recusa: o envio do salão para aprovação é da dona.
 - `tools/web_push` (gerador das chaves VAPID, sem rede) entra no filtro de `functions` do CI.
 
+### Banco da spec 008 (F82, 07/12/2026)
+
+- Duas gravações no mesmo instante da agenda podiam dar deadlock (erro cru para quem marca).
+  Marcar, encaixar e remarcar pelo salão tentam de novo até 5 vezes; a mesma regra entra nos
+  caminhos do app da cliente (005), numa migration nova do mesmo pacote. Ordem das travas:
+  cliente, salão (`FOR SHARE`), linhas, como na 005.
+- Escolha P2A (encaixe dentro do prazo de cancelamento): vale o exemplo aprovado. O que o salão
+  marca ou remarca já dentro do prazo pode ser cancelado "no prazo" até o início do horário; com
+  as horas da regra ainda pela frente, vale a regra. O texto "prazo igual ao tempo que faltava"
+  daria "fora do prazo" no próprio exemplo; o dono confirma no passo a passo (item 9).
+- `booked_by`, `requested_by` e os outros `*_by` da 008 vão a nulo na exclusão da conta.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
