@@ -2,7 +2,7 @@
 -- daily purge (FR-029, FR-030, Q4, P6; research R6, R7).
 begin;
 
-select plan(29);
+select plan(31);
 
 select tests.create_user('ana@example.com', 'Ana Souza', '93000000-0000-4000-8000-000000000001');
 select tests.create_user('bia@example.com', 'Bia Lima', '93000000-0000-4000-8000-000000000002');
@@ -225,6 +225,17 @@ update private.review_media_purges set next_attempt_at = now() - interval '1 min
 select isnt(private.kick_account_cleanup(), null, 'spec 007: a file of a review due calls the function');
 update private.review_media_purges set done_at = now() where name = 'aaaaaaaa-0000-4000-8000-000000000093.jpg';
 select is(private.kick_account_cleanup(), null, 'spec 007: and once it is done, nothing is called');
+
+-- Spec 010, M9: the step second_factor of a deletion whose account had a
+-- TOTP factor: claimed, kicked and closed like the others.
+update private.account_deletions set analytics_status = 'done', apple_status = 'not_needed',
+  second_factor_status = 'pending', next_attempt_at = now() - interval '1 minute'
+where id = (select id from private.account_deletions order by created_at, id limit 1);
+select isnt(private.kick_account_cleanup(), null, 'spec 010: a pending second factor calls the function');
+select throws_ok(
+  $$ select public.finish_account_cleanup((select id from private.account_deletions order by created_at, id limit 1), 'second_factor', 'no_token') $$,
+  'P0001', 'invalid_request', 'spec 010: the step second_factor ends done, not_configured or failed'
+);
 
 select * from finish();
 rollback;
