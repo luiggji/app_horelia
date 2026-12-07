@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
+import 'package:horelia_negocios/app/observability/panel_events.dart';
 import 'package:horelia_negocios/features/security/data/mappers/second_step_mapper.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/second_factor_repository.dart';
 import 'package:horelia_negocios/features/security/ui/view_models/second_step_state.dart';
@@ -8,7 +12,12 @@ import 'package:horelia_negocios/features/security/ui/view_models/second_step_st
 /// confirmed with its first code, then the 10 recovery codes come once.
 /// The codes never go to a log.
 class EnrollViewModel extends Cubit<EnrollState> {
-  EnrollViewModel(this._repository) : super(const EnrollState.loading());
+  EnrollViewModel(
+    this._repository, {
+    this._analytics = const DisabledAnalytics(),
+  }) : super(const EnrollState.loading());
+
+  final Analytics _analytics;
 
   final SecondFactorRepository _repository;
 
@@ -43,6 +52,7 @@ class EnrollViewModel extends Cubit<EnrollState> {
     if (isClosed) return;
     switch (result) {
       case Success():
+        unawaited(_analytics.track(PanelEvents.secondFactorEnrolled));
         await _codes();
       case Failure(
         failure: ConflictFailure(code: ConflictCodes.secondStepInvalid),

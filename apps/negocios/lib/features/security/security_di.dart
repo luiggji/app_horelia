@@ -3,6 +3,7 @@ import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_negocios/app/access/draft_store.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/agenda_preferences_repository.dart';
 import 'package:horelia_negocios/features/security/data/repositories/panel_session_repository.dart';
 import 'package:horelia_negocios/features/security/data/repositories/supabase_second_factor_repository.dart';
@@ -40,7 +41,14 @@ void registerSecurityFeature(GetIt getIt, {SupabaseClient? supabase}) {
     ..registerLazySingleton<SecondFactorRepository>(
       () => SupabaseSecondFactorRepository(mfa: getIt(), service: getIt()),
     )
-    ..registerFactory<EnrollViewModel>(() => EnrollViewModel(getIt()))
+    ..registerFactory<EnrollViewModel>(
+      () => EnrollViewModel(
+        getIt(),
+        analytics: getIt.isRegistered<Analytics>()
+            ? getIt<Analytics>()
+            : const DisabledAnalytics(),
+      ),
+    )
     ..registerFactory<AccountSecurityViewModel>(
       () => AccountSecurityViewModel(getIt(), getIt()),
     )

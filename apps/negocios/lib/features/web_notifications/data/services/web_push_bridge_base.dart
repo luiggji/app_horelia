@@ -31,6 +31,9 @@ abstract interface class WebPushBridge {
   /// "Chrome no computador", for the list of devices.
   String get deviceLabel;
 
+  /// `android`, `ios` or `desktop`, for the event of T089.
+  String get platform;
+
   /// Answers `horelia.isShowingSalon` from `push-sw.js`.
   void answerShowing(bool Function(String establishmentId) showing);
 }
@@ -77,6 +80,9 @@ class FakeWebPushBridge implements WebPushBridge {
 
   @override
   String get deviceLabel => 'Navegador de teste';
+
+  @override
+  String get platform => apple ? 'ios' : 'desktop';
 
   @override
   Future<PushPermission> requestPermission() async {

@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
+import 'package:horelia_negocios/app/observability/panel_events.dart';
 import 'package:horelia_negocios/features/access/domain/entities/invitation.dart';
 import 'package:horelia_negocios/features/access/domain/repositories/invitations_repository.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/invitation_state.dart';
@@ -8,14 +12,19 @@ import 'package:horelia_negocios/features/access/ui/view_models/invitation_state
 /// (link) and accepts it. Its state, the role and the validity come from
 /// the database (rule 17); the token never goes to a log.
 class InvitationViewModel extends Cubit<InvitationState> {
-  InvitationViewModel(this._invitations, {this.invitationId, this.token})
-    : assert(
-        (invitationId == null) != (token == null),
-        'an invitation id or a token',
-      ),
-      super(const InvitationState.loading());
+  InvitationViewModel(
+    this._invitations, {
+    this.invitationId,
+    this.token,
+    this._analytics = const DisabledAnalytics(),
+  }) : assert(
+         (invitationId == null) != (token == null),
+         'an invitation id or a token',
+       ),
+       super(const InvitationState.loading());
 
   final InvitationsRepository _invitations;
+  final Analytics _analytics;
   final String? invitationId;
   final String? token;
 
@@ -59,6 +68,14 @@ class InvitationViewModel extends Cubit<InvitationState> {
         ? await _invitations.accept(id)
         : await _invitations.acceptLink(token!);
     if (isClosed) return;
+    if (result case Success()) {
+      unawaited(
+        _analytics.track(
+          PanelEvents.invitationAccepted,
+          properties: {'role': view.role?.name ?? 'unknown'},
+        ),
+      );
+    }
     switch (result) {
       case Success(value: JoinedEstablishment(:final establishmentId)):
         emit(InvitationState.joined(establishmentId));
