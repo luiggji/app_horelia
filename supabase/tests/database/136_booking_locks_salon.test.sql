@@ -11,7 +11,7 @@
 -- (tests.agenda_day).
 begin;
 
-select plan(22);
+select plan(24);
 
 select tests.create_user('dona@a136.test', 'Dona A', '13600000-0000-4000-8000-00000000000a');
 select tests.create_client('cliente@a136.test', 'Cliente Trava', '+5543990001360', '13600000-0000-4000-8000-000000000001');
@@ -149,6 +149,28 @@ select is(
     'private.lock_salon_share(uuid)',
     'private.my_appointment(uuid,boolean)']) as x order by x collate "C"),
   'the recreated roads and lock_salon_share: owner, security definer, empty search_path, only postgres'
+);
+
+-- 20261204120900: booking, rescheduling and cancelling by the client give
+-- way to a deadlock in the exclusion and try again (up to five times); the
+-- functions keep their signature, security definer, empty search_path and
+-- grants (the race itself is in supabase/tests/concurrency, scenario 32).
+select is(
+  (select count(*)::int from pg_catalog.pg_proc p
+   where p.oid in ('private.book_appointment_at(uuid, jsonb, timestamptz, uuid, text, uuid, timestamptz)'::regprocedure,
+                   'private.reschedule_appointment_at(uuid, timestamptz, boolean, timestamptz)'::regprocedure,
+                   'private.cancel_appointment_at(uuid, public.cancel_reason, boolean, timestamptz)'::regprocedure)
+     and p.prosrc like '%deadlock_detected%'
+     and p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false)
+     and not has_function_privilege('authenticated', p.oid, 'execute')),
+  3,
+  'the three roads of the client try again on a deadlock, and stay internal'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.book_appointment(uuid, jsonb, timestamptz, uuid, text, uuid)', 'execute')
+    and has_function_privilege('authenticated', 'public.reschedule_appointment(uuid, timestamptz, boolean)', 'execute')
+    and has_function_privilege('authenticated', 'public.cancel_appointment(uuid, public.cancel_reason, boolean)', 'execute'),
+  'the public functions of the client keep their grants'
 );
 
 select * from finish();
