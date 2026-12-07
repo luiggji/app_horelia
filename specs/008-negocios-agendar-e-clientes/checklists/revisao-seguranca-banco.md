@@ -294,3 +294,127 @@ Frente: banco.
 migrations antes do envio. Se o dono quiser fechar o caminho, a correção cabe numa migration
 nova. B2 e B3 são dos apps e não tocam o banco. B4 muda só as respostas de exemplo, não
 as migrations.
+
+---
+
+## Reconferência de 07/12/2026
+
+**Alvo**: os cinco commits de `00c0fde3..d65d8298` em `origin/feat/008-db-salon-booking`, rodados
+numa cópia separada (`git worktree`) contra a pilha local. Só leitura, nada na nuvem.
+
+| Commit | Corrige |
+|---|---|
+| `97d391d6` | B1: migration `20261204121000`, atendimento cancelado não abre ficha, pgTAP 172 |
+| `de67908d` | B4: as seis respostas de exemplo refeitas |
+| `39b9a330` | B2: link `/merge-requests/<id>` que não é UUID |
+| `14396a6e` | N1: push dos três avisos da 008 no app da cliente |
+| `d65d8298` | migration `20261204121100`, `service_id` nos itens de `private.salon_appointment_at` |
+
+### O que rodou
+
+| Verificação | Resultado |
+|---|---|
+| `db reset` (até `20261204121100`) | ok |
+| `test db` | 87 arquivos, **3080 testes, PASS**, na primeira execução |
+| `db lint --schema public,private --fail-on error` | sem erro |
+| Disputa, 3 rodadas | 3 × 160 checagens, 0 falhas, um vencedor em cada cenário |
+| `generate.sh` depois de `db reset` | diferença só de datas e ids, **mais 4 respostas sem `service_id`** (B5) |
+| Ataques A1 a A4, B (com o passo de cancelar), C1 a C4 e D, de novo | ver abaixo |
+
+### As duas migrations novas
+
+- **`20261204121000`** recria quatro funções e só acrescenta
+  `a.status not in ('cancelled_by_client', 'cancelled_by_establishment')` à regra da profissional:
+  - `private.client_record_access`;
+  - `public.list_salon_clients`;
+  - `public.create_salon_client` (o `v_sees`);
+  - `private.my_client_ids_as_staff`, usada pela política `clients_select_staff` e por
+    `can_open_record`.
+
+  Pelo catálogo, as quatro continuam `SECURITY DEFINER`, com `search_path=""`, com a mesma
+  assinatura e com o GRANT de antes:
+  - `anon` sem `EXECUTE` em nenhuma;
+  - `authenticated` só nas duas públicas e em `my_client_ids_as_staff`, como antes (apoio de
+    RLS da 005).
+- **`20261204121100`** recria `private.salon_appointment_at` igual à versão da M6/M7, com
+  `service_id` a mais nos itens. O resto do corpo não muda (`diff`). Continua `SECURITY
+  DEFINER`, com `search_path=""` e sem `EXECUTE` para `anon` nem `authenticated`. O papel
+  continua conferido por `assert_staff_action`, e a profissional segue vendo só os itens dela.
+  `service_id` é um id do catálogo do próprio salão, não um dado pessoal.
+- Nenhuma `SECURITY DEFINER` de `public`/`private` ficou sem `search_path=""`.
+
+### B1: corrigido
+
+Repeti a prova do B1 no Studio Lírio:
+
+1. Paula descobre pelo celular (P3A) e só recebe id e nome.
+2. Encaixa a cliente na própria agenda e vê a ficha e a observação: é a escolha 4, "vai
+   atender".
+3. A dona cancela o encaixe com um motivo.
+4. Depois disso:
+   - `get_salon_client` responde `not_found`;
+   - pela Data API, 0 linhas em `clients`;
+   - a busca da lista devolve 0;
+   - `create_salon_client` volta a dar só id e nome, sem celular.
+
+Fica o que a escolha 4 permite: com um horário aberto (ou feito, ou falta), ela vê a ficha.
+Um encaixe em data distante, deixado aberto, mantém o acesso enquanto existir. Isso fica
+visível na agenda da dona, no histórico e, se a cliente tiver conta, no aviso "Horário marcado
+pelo salão". Não peço mudança.
+
+### B2, B4 e N1: corrigidos
+
+- **B2**: o repositório confere o UUID antes de chamar o banco e devolve `NotFoundFailure`. A
+  `ServerFailure` passa a levar só o código: o texto do servidor sai do `cause`.
+- **B4**: as seis respostas têm as chaves que o banco devolve (`has_app`, `client_id`, `source`,
+  `can_open_record`, `staff_profiles`, `no_show_rate`).
+- **N1**: `kindOf` e `kindName` conhecem os três avisos; o de junção exige `merge_request_id`.
+  Um id fora do formato cai na conferência do B2. O PostHog recebe só o tipo do aviso.
+
+### Os ataques, de novo
+
+Mesmo resultado de antes:
+
+- `anon`, a cliente com conta, a dona de outro salão e a conta excluída são recusados
+  (`permission denied`, `not_found`, `forbidden`, `account_deleted`).
+- O celular de uma conta sem ficha responde como um celular qualquer (SC-006).
+- A exclusão da conta e o apagamento da ficha não deixam nome, celular, observação, recado,
+  aviso nem linha no histórico (SC-008).
+- O prazo de 30 dias da junção não se contorna trocando o celular: a ficha com conta do salão
+  recebe o celular, e o pedido responde `merge_not_suggested`.
+
+Nada reabre acesso.
+
+### B5. Baixo (banco, contrato): quatro respostas de exemplo sem `service_id`
+
+`d65d8298` refez só `get_salon_appointment` e `get_salon_appointment.booked_by_establishment`.
+Outras quatro respostas também saem de `private.salon_appointment_at` e ficaram sem
+`items[].service_id`:
+
+- `book_appointment_by_establishment.json`;
+- `fit_in_appointment.json`;
+- `reschedule_appointment_by_establishment.json`;
+- `cancel_appointment_by_establishment.json`.
+
+A chave é só acrescentada e não vaza nada. É o mesmo tipo do B4: o contrato não prova o que o
+banco manda.
+
+**Correção**: refazer e commitar as quatro. Frente: banco.
+
+### 40P01 do `050`
+
+Concordo com a F82. O `031_public_read` e o `050_platform_review` criam, com
+`tests.create_user` (`001_helpers`), contas com os mesmos e-mails:
+
+- `adm@horelia.test`;
+- `cli@example.com`.
+
+Cada arquivo grava numa transação que não termina até o fim. Rodando em paralelo, cada um
+espera pelo e-mail que o outro gravou primeiro, em ordem contrária, e o Postgres derruba um com
+40P01 (`users_email_partial_key`). É do arranjo dos testes, não do produto. Nesta rodada não
+aconteceu. E-mails únicos por arquivo resolveriam, sem pressa.
+
+### Veredito da reconferência
+
+**Pode enviar.** B5 muda só as respostas de exemplo, não as migrations, e pode ir junto ou
+logo depois.
