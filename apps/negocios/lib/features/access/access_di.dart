@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/config.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/app/session/ended_session_notice.dart';
 import 'package:horelia_negocios/features/access/data/repositories/establishments_repository_impl.dart';
 import 'package:horelia_negocios/features/access/data/repositories/invitations_repository_impl.dart';
@@ -76,6 +77,9 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
         getIt(),
         invitationId: invitationId,
         token: token,
+        analytics: getIt.isRegistered<Analytics>()
+            ? getIt<Analytics>()
+            : const DisabledAnalytics(),
       ),
     )
     ..registerFactory<HumanCheckViewModel>(
