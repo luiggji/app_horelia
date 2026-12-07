@@ -65,6 +65,12 @@ class NegociosTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
+    final divider = Container(
+      width: HoreliaSizes.strokeHairline,
+      height: HoreliaSpacing.s32,
+      margin: const EdgeInsets.symmetric(horizontal: HoreliaSpacing.s16),
+      color: colors.line,
+    );
     return Container(
       constraints: const BoxConstraints(minHeight: HoreliaSizes.topBar),
       decoration: BoxDecoration(
@@ -77,34 +83,37 @@ class NegociosTopBar extends StatelessWidget {
       child: Row(
         children: [
           if (!compact) const NegociosBrand(),
-          if (center != null) ...[
-            if (!compact)
-              Container(
-                width: HoreliaSizes.strokeHairline,
-                height: HoreliaSpacing.s32,
-                margin: const EdgeInsets.symmetric(
-                  horizontal: HoreliaSpacing.s16,
-                ),
-                color: colors.line,
-              ),
-            if (compact) ...[
+          if (compact) ...[
+            if (center != null) ...[
               Expanded(child: center!),
               const SizedBox(width: HoreliaSpacing.s12),
             ] else
-              Flexible(child: center!),
-          ],
-          if (nav != null && !compact) ...[
-            Container(
-              width: HoreliaSizes.strokeHairline,
-              height: HoreliaSpacing.s32,
-              margin: const EdgeInsets.symmetric(
-                horizontal: HoreliaSpacing.s16,
+              const Spacer(),
+          ] else
+            // The salon and the sections share the room left beside the
+            // brand and the account: with large text, or with the sections
+            // of specs 008 and 009, the sections scroll sideways instead of
+            // pushing the salon off the bar.
+            Expanded(
+              child: Row(
+                children: [
+                  if (center != null) ...[
+                    divider,
+                    Flexible(flex: 2, child: center!),
+                  ],
+                  if (nav != null) ...[
+                    divider,
+                    Flexible(
+                      flex: 4,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: nav,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              color: colors.line,
             ),
-            nav!,
-          ],
-          if (!compact || center == null) const Spacer(),
           if (trailing != null) ...[
             trailing!,
             const SizedBox(width: HoreliaSpacing.s16),
@@ -215,8 +224,9 @@ class _AccountButton extends StatelessWidget {
 }
 
 /// The sections of a salon in Horélia Negócios. "Para decidir" and "Salão"
-/// come with spec 009, behind [NegociosConfig.salonSettings].
-enum NegociosSection { agenda, reviews, toDecide, salon }
+/// come with spec 009, behind [NegociosConfig.salonSettings]; "Clientes"
+/// with spec 008, for the three roles.
+enum NegociosSection { agenda, reviews, toDecide, salon, clients }
 
 /// Whether the group "Salão" and "Para decidir" are on (spec 009, T045).
 bool salonSettingsEnabled() =>
@@ -225,9 +235,11 @@ bool salonSettingsEnabled() =>
 
 /// The sections the menu shows for [role]: "Para decidir" is for the owner
 /// and the management (P1-B), never for a professional, and waits for the
-/// role to be known.
+/// role to be known; "Clientes" is for everyone (spec 008), right after
+/// "Agenda", as in the boards NGW-20 to NGW-27.
 List<NegociosSection> visibleSections(MembershipRole? role) => [
   NegociosSection.agenda,
+  NegociosSection.clients,
   NegociosSection.reviews,
   if (salonSettingsEnabled() &&
       (role == MembershipRole.owner || role == MembershipRole.manager))
@@ -241,6 +253,8 @@ void _goTo(BuildContext context, String establishmentId, NegociosSection to) {
       AgendaRoute(establishmentId: establishmentId).go(context);
     case NegociosSection.reviews:
       ReviewsRoute(establishmentId: establishmentId).go(context);
+    case NegociosSection.clients:
+      ClientsRoute(establishmentId: establishmentId).go(context);
     case NegociosSection.toDecide:
       ToDecideRoute(establishmentId: establishmentId).go(context);
     case NegociosSection.salon:
@@ -327,6 +341,12 @@ class NegociosNav extends StatelessWidget {
               ),
               NegociosSection.salon => _NavItem(
                 label: l10n.navSalon,
+                enabled: enabled,
+                selected: current == section,
+                onPressed: () => _goTo(context, establishmentId, section),
+              ),
+              NegociosSection.clients => _NavItem(
+                label: l10n.navClients,
                 enabled: enabled,
                 selected: current == section,
                 onPressed: () => _goTo(context, establishmentId, section),
@@ -464,6 +484,7 @@ class NegociosTabs extends StatelessWidget {
                 NegociosSection.reviews => l10n.navReviews,
                 NegociosSection.toDecide => l10n.navToDecide,
                 NegociosSection.salon => l10n.navSalon,
+                NegociosSection.clients => l10n.navClients,
               },
           ],
           currentIndex: index < 0 ? 0 : index,

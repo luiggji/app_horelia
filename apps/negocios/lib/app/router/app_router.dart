@@ -546,3 +546,131 @@ class ToDecideRoute extends GoRouteData with $ToDecideRoute {
     ),
   );
 }
+
+// Spec 008: booking for the client and the client records
+// (contracts/app.md, "Rotas novas"). Not behind SALON_SETTINGS_ENABLED:
+// "Clientes" and "Marcar" are for the three roles. Every route opens alone
+// by its address and checks its parameters (rule 15); an id that is not
+// one shows "não encontrada", and the screen itself has its way out to the
+// agenda or to the list of clients.
+
+/// The page of a route of spec 008: "não encontrada" when [valid] is false;
+/// else [child]. The key holds the salon, so switching salons reads
+/// everything again.
+Page<void> salonBookingPage({
+  required String establishmentId,
+  required String screen,
+  required Widget child,
+  bool valid = true,
+}) => NoTransitionPage(
+  key: ValueKey('$screen-$establishmentId'),
+  child: isSalonId(establishmentId) && valid ? child : const NotFoundView(),
+);
+
+/// NGW-20 to NGW-23, "Marcar". [client] is a record of the salon, [date]
+/// the day of the salon's calendar (`YYYY-MM-DD`; a bad one opens today)
+/// and [staff] a professional; the screen checks them against the salon.
+@TypedGoRoute<BookRoute>(path: BookRoute.path)
+class BookRoute extends GoRouteData with $BookRoute {
+  const BookRoute({
+    required this.establishmentId,
+    this.client,
+    this.date,
+    this.staff,
+  });
+
+  static const String path = '/e/:establishmentId/book';
+
+  final String establishmentId;
+  final String? client;
+  final String? date;
+  final String? staff;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      salonBookingPage(
+        establishmentId: establishmentId,
+        screen: 'book',
+        valid: _optionalId(client) && _optionalId(staff),
+        child: SalonPartComingView(
+          establishmentId: establishmentId,
+          section: NegociosSection.agenda,
+        ),
+      );
+}
+
+/// NGW-24, the clients of the salon; [q] is the search.
+@TypedGoRoute<ClientsRoute>(path: ClientsRoute.path)
+class ClientsRoute extends GoRouteData with $ClientsRoute {
+  const ClientsRoute({required this.establishmentId, this.q});
+
+  static const String path = '/e/:establishmentId/clients';
+
+  final String establishmentId;
+  final String? q;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      salonBookingPage(
+        establishmentId: establishmentId,
+        screen: 'clients',
+        child: SalonPartComingView(
+          establishmentId: establishmentId,
+          section: NegociosSection.clients,
+        ),
+      );
+}
+
+/// NGW-25, the record of a client. A merged record opens the new one; an
+/// erased one, of another salon or unknown, shows "Não encontramos esta
+/// cliente" with the way back to the list.
+@TypedGoRoute<ClientRoute>(path: ClientRoute.path)
+class ClientRoute extends GoRouteData with $ClientRoute {
+  const ClientRoute({required this.establishmentId, required this.clientId});
+
+  static const String path = '/e/:establishmentId/clients/:clientId';
+
+  final String establishmentId;
+  final String clientId;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      salonBookingPage(
+        establishmentId: establishmentId,
+        screen: 'client-$clientId',
+        valid: isSalonId(clientId),
+        child: SalonPartComingView(
+          establishmentId: establishmentId,
+          section: NegociosSection.clients,
+        ),
+      );
+}
+
+/// NGW-26, reschedule by the salon, over the agenda. Already started,
+/// closed or cancelled: the state with the situation and the way back to
+/// the detail.
+@TypedGoRoute<RescheduleRoute>(path: RescheduleRoute.path)
+class RescheduleRoute extends GoRouteData with $RescheduleRoute {
+  const RescheduleRoute({
+    required this.establishmentId,
+    required this.appointmentId,
+  });
+
+  static const String path =
+      '/e/:establishmentId/appointments/:appointmentId/reschedule';
+
+  final String establishmentId;
+  final String appointmentId;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      salonBookingPage(
+        establishmentId: establishmentId,
+        screen: 'reschedule-$appointmentId',
+        valid: isSalonId(appointmentId),
+        child: SalonPartComingView(
+          establishmentId: establishmentId,
+          section: NegociosSection.agenda,
+        ),
+      );
+}
