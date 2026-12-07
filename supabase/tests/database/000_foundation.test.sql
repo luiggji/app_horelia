@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(83);
+select plan(84);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -821,6 +821,18 @@ select is(
           or has_function_privilege('service_role', p.oid, 'execute'))),
   0,
   'the core of the rescheduling by the salon and its helpers are reached by no API role'
+);
+
+-- Spec 008, M7: the functions of the notices recreated keep their empty
+-- search_path and stay out of the API.
+select is(
+  (select count(*)::int from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'private' and p.proname in ('notification_text', 'push_kinds', 'push_data', 'notify_appointment_created',
+     'notify_appointment_change', 'salon_reschedule_at')
+     and coalesce(p.proconfig @> array['search_path=""'], false)
+     and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')),
+  6,
+  'the notices recreated by spec 008 keep an empty search_path and no grant to the API'
 );
 
 select * from finish();
