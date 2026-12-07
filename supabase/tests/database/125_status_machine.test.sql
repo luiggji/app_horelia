@@ -4,7 +4,7 @@
 -- the functions (M6, M7), whose cases are added below.
 begin;
 
-select plan(18);
+select plan(22);
 
 select tests.create_user('dona@situacoes.test', 'Dona Situações', '12500000-0000-4000-8000-000000000001');
 select tests.create_client('maria@situacoes.test', 'Maria Souza', '+5543990000002', '12500000-0000-4000-8000-000000000002');
@@ -84,6 +84,29 @@ select throws_ok(
   $$ update public.appointment_items set price_cents = 1 where appointment_id = (select id from ap) $$,
   'P0001', 'frozen_column', 'the price of a service is frozen'
 );
+-- Spec 008, M2: the guard recreated keeps every column of spec 005 frozen
+-- (the source, the record and the account, the professional of a service
+-- outside the rescheduling by the salon), and the reschedule context of the
+-- salon never frees the price nor the request.
+select throws_ok(
+  $$ update public.appointments set source = 'establishment' where id = (select id from ap) $$,
+  'P0001', 'frozen_column', 'the source is frozen'
+);
+select throws_ok(
+  $$ update public.appointments set client_profile_id = '12500000-0000-4000-8000-000000000001' where id = (select id from ap) $$,
+  'P0001', 'frozen_column', 'the account is frozen out of the merge'
+);
+select throws_ok(
+  format($$ update public.appointment_items set staff_member_id = %L where appointment_id = (select id from ap) $$,
+         tests.ref('125a0000-0000-4000-8000-00000000000a', 'juliana')),
+  'P0001', 'frozen_column', 'the professional of a service is frozen out of the rescheduling by the salon'
+);
+select throws_ok(
+  $$ select set_config('horelia.salon_action', 'reschedule', true);
+     update public.appointment_items set price_cents = 1 where appointment_id = (select id from ap) $$,
+  'P0001', 'frozen_column', 'the rescheduling by the salon never frees the price of a service'
+);
+select set_config('horelia.salon_action', '', true);
 select lives_ok(
   $$ update public.appointment_items set starts_at = starts_at + interval '1 hour', ends_at = ends_at + interval '1 hour'
      where appointment_id = (select id from ap) $$,

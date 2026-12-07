@@ -817,6 +817,99 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------------------
+-- Spec 008: the record of a client without an account and an appointment of
+-- any record, booked by the salon when p_booked_by is given.
+-- ---------------------------------------------------------------------------
+
+-- A record without an account in a salon, written as `postgres`.
+create or replace function tests.add_salon_client(
+  p_establishment uuid,
+  p_full_name text,
+  p_phone text,
+  p_id uuid default null,
+  p_created_by uuid default null
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := coalesce(p_id, gen_random_uuid());
+begin
+  insert into public.clients (id, establishment_id, profile_id, full_name, phone_e164, created_by)
+  values (v_id, p_establishment, null, p_full_name, p_phone, p_created_by);
+  return v_id;
+end;
+$$;
+
+-- An appointment of a record (with or without an account), with its service
+-- and its blocks, as tests.add_appointment; booked by the salon (source
+-- establishment) when p_booked_by is given.
+create or replace function tests.add_record_appointment(
+  p_client_id uuid,
+  p_staff_member_id uuid,
+  p_starts_at timestamptz,
+  p_ends_at timestamptz default null,
+  p_booked_by uuid default null,
+  p_status public.appointment_status default 'confirmed',
+  p_staff_note text default null
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_staff public.staff_members;
+  v_service public.services;
+  v_rules public.establishment_booking_rules;
+  v_profile uuid;
+  v_appointment uuid := gen_random_uuid();
+  v_item uuid := gen_random_uuid();
+  v_ends timestamptz;
+begin
+  select * into v_staff from public.staff_members s where s.id = p_staff_member_id;
+  select * into v_service from public.services sv
+  where sv.id = coalesce((
+    select ss.service_id from public.staff_services ss where ss.staff_member_id = v_staff.id
+    order by ss.service_id limit 1
+  ), (select x.id from public.services x where x.establishment_id = v_staff.establishment_id order by x.position limit 1));
+  select * into v_rules from public.establishment_booking_rules r where r.establishment_id = v_staff.establishment_id;
+  select c.profile_id into v_profile from public.clients c where c.id = p_client_id;
+  v_ends := coalesce(p_ends_at, p_starts_at + make_interval(mins => coalesce(v_service.duration_minutes, 60)));
+
+  insert into public.appointments (
+    id, establishment_id, client_id, client_profile_id, status, source, booked_by, starts_at, ends_at, total_cents,
+    staff_note, cancel_notice_hours, late_tolerance_minutes, request_id
+  )
+  values (
+    v_appointment, v_staff.establishment_id, p_client_id, v_profile, 'confirmed',
+    case when p_booked_by is null then 'app' else 'establishment' end::public.appointment_source, p_booked_by,
+    p_starts_at, v_ends, coalesce(v_service.price_cents, 0), p_staff_note, v_rules.free_cancel_hours,
+    v_rules.late_tolerance_minutes, gen_random_uuid()
+  );
+  insert into public.appointment_items (
+    id, establishment_id, appointment_id, position, service_id, service_name, price_mode, price_cents,
+    duration_minutes, buffer_after_minutes, staff_member_id, starts_at, ends_at
+  )
+  values (
+    v_item, v_staff.establishment_id, v_appointment, 1, v_service.id, v_service.name, v_service.price_mode,
+    v_service.price_cents, greatest(1, (extract(epoch from v_ends - p_starts_at) / 60)::int),
+    v_service.buffer_after_minutes, v_staff.id, p_starts_at, v_ends
+  );
+  insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, appointment_id, appointment_item_id)
+  values (v_staff.establishment_id, v_staff.id, tstzrange(p_starts_at, v_ends, '[)'), 'appointment', v_appointment, v_item);
+  if v_service.buffer_after_minutes > 0 then
+    insert into public.agenda_blocks (establishment_id, staff_member_id, period, kind, appointment_id, appointment_item_id)
+    values (v_staff.establishment_id, v_staff.id,
+            tstzrange(v_ends, v_ends + make_interval(mins => v_service.buffer_after_minutes), '[)'),
+            'buffer', v_appointment, v_item);
+  end if;
+  if p_status <> 'confirmed' then
+    update public.appointments set status = p_status where id = v_appointment;
+  end if;
+  return v_appointment;
+end;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);
