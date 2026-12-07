@@ -115,14 +115,14 @@ abstract final class SalonAgendaMapper {
           serviceName: JsonReader.string(map['service_name']) ?? '',
           variantName: JsonReader.string(map['variant_name']),
           addonNames: JsonReader.strings(map['addon_names']),
-          client: AgendaClient(
-            name: JsonReader.string(client['name']),
-            whatsappE164: JsonReader.string(client['whatsapp_e164']),
-          ),
+          client: clientOf(client),
           status: statusOf(map['status']),
           attendance: attendanceOf(map['attendance']),
           note: JsonReader.string(map['note']),
           flags: flagsOf(map['flags']),
+          clientId: JsonReader.string(map['client_id']),
+          source: sourceOf(map['source']),
+          fitIn: JsonReader.boolean(map['fit_in']),
         );
       case 'buffer':
         return BufferEntry(
@@ -168,8 +168,23 @@ abstract final class SalonAgendaMapper {
       staffMemberIds: JsonReader.strings(map['staff_member_ids']),
       clientName: JsonReader.string(map['client_name']),
       serviceName: JsonReader.string(map['service_name']),
+      clientId: JsonReader.string(map['client_id']),
     );
   }
+
+  /// The client of an entry or a detail: the name, the WhatsApp and, since
+  /// spec 008, whether she has the app. An answer without `has_app` (before
+  /// spec 008) reads as having it, so "sem app" never shows by mistake.
+  static AgendaClient clientOf(Map<String, dynamic> client) => AgendaClient(
+    name: JsonReader.string(client['name']),
+    whatsappE164: JsonReader.string(client['whatsapp_e164']),
+    hasApp: client['has_app'] != false,
+  );
+
+  /// Who booked (spec 008); without the key, the client in the app.
+  static BookingSource sourceOf(Object? value) => value == 'establishment'
+      ? BookingSource.establishment
+      : BookingSource.app;
 
   static AppointmentStatus statusOf(Object? value) => switch (value) {
     'attendance_confirmed' => AppointmentStatus.attendanceConfirmed,

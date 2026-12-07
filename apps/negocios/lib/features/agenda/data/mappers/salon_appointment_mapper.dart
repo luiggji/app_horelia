@@ -1,6 +1,5 @@
 import 'package:horelia_negocios/features/agenda/data/mappers/json_reader.dart';
 import 'package:horelia_negocios/features/agenda/data/mappers/salon_agenda_mapper.dart';
-import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_appointment.dart';
 
 /// Reads the answer of `get_salon_appointment` (rpc-salao.md): the header,
@@ -32,10 +31,7 @@ abstract final class SalonAppointmentMapper {
       endsAt: ends,
       status: SalonAgendaMapper.statusOf(head['status']),
       attendance: SalonAgendaMapper.attendanceOf(head['attendance']),
-      client: AgendaClient(
-        name: JsonReader.string(client['name']),
-        whatsappE164: JsonReader.string(client['whatsapp_e164']),
-      ),
+      client: SalonAgendaMapper.clientOf(client),
       note: JsonReader.string(head['note']),
       clientReason: JsonReader.string(head['client_reason']),
       flags: SalonAgendaMapper.flagsOf(head['flags']),
@@ -49,7 +45,14 @@ abstract final class SalonAppointmentMapper {
         canComplete: JsonReader.boolean(actions['can_complete']),
         canMarkNoShow: JsonReader.boolean(actions['can_mark_no_show']),
         canCorrect: JsonReader.boolean(actions['can_correct']),
+        canReschedule: JsonReader.boolean(actions['can_reschedule']),
+        canOpenRecord: JsonReader.boolean(actions['can_open_record']),
       ),
+      clientId: JsonReader.string(head['client_id']),
+      source: SalonAgendaMapper.sourceOf(head['source']),
+      fitIn: JsonReader.boolean(head['fit_in']),
+      bookedByName: JsonReader.string(head['booked_by_name']),
+      staffNote: JsonReader.string(head['staff_note']),
     );
   }
 
@@ -103,6 +106,11 @@ abstract final class SalonAppointmentMapper {
     'appointment.completed' => HistoryAction.completed,
     'appointment.no_show' => HistoryAction.noShow,
     'appointment.corrected' => HistoryAction.corrected,
+    'appointment.booked_by_establishment' =>
+      HistoryAction.bookedByEstablishment,
+    'appointment.fit_in' => HistoryAction.fitIn,
+    'appointment.rescheduled_by_establishment' =>
+      HistoryAction.rescheduledByEstablishment,
     _ => HistoryAction.other,
   };
 }
