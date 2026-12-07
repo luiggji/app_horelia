@@ -702,3 +702,98 @@ $$;
 
 -- Camélia closes last, with nothing ahead.
 update public.establishments set status = 'closed' where id = '5eed0009-0000-4000-8000-0000000000e4';
+
+-- ---------------------------------------------------------------------------
+-- Spec 008 (Negócios: booking for the client and the client record), at
+-- Studio Bela Flor: Dona Cida without an account (six visits with Carla and a
+-- time to come booked by the salon, with a note of the salon), Lívia with an
+-- account (a visit by the app) and a record of paper with her phone (the
+-- suggested pair of the merge), and a fit-in out of the schedule. Written as
+-- postgres, relative to the day of the reset; never in the cloud.
+-- ---------------------------------------------------------------------------
+
+insert into auth.users (
+  id, instance_id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current,
+  phone_change, phone_change_token, reauthentication_token
+)
+values
+  ('5eed0008-0000-4000-8000-000000000001', '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'livia.local@horelia.test', now(),
+    '{"provider": "email", "providers": ["email"]}', '{"full_name": "Lívia Santos"}', now(), now(),
+    '', '', '', '', '', '', '', '');
+update public.profiles set full_name = 'Lívia Santos', phone_e164 = '+5543999990000'
+where id = '5eed0008-0000-4000-8000-000000000001';
+
+do $$
+declare
+  v_salon uuid := '5eed0000-0000-4000-8000-0000000000e1';
+  v_owner uuid := '5eed0000-0000-4000-8000-000000000001';
+  v_tz text := 'America/Sao_Paulo';
+  v_today date := private.local_date(now(), 'America/Sao_Paulo');
+  v_cida uuid := '5eed0008-0000-4000-8000-0000000000c1';
+  v_paper uuid := '5eed0008-0000-4000-8000-0000000000c2';
+  v_livia uuid;
+  v_line record;
+  v_service public.services;
+  v_day date;
+  v_starts timestamptz;
+  v_appointment uuid;
+begin
+  insert into public.clients (id, establishment_id, full_name, phone_e164, created_by, first_booked_at)
+  values (v_cida, v_salon, 'Dona Cida', '+5543988887777', v_owner, now() - interval '90 days'),
+         (v_paper, v_salon, 'Lívia (caderno)', '+5543999990000', v_owner, now() - interval '60 days');
+  insert into public.clients (establishment_id, profile_id, first_booked_at)
+  values (v_salon, '5eed0008-0000-4000-8000-000000000001', now() - interval '20 days')
+  returning id into v_livia;
+
+  for v_line in
+    select * from (values
+      -- Dona Cida: six visits with Carla, a time to come booked by the salon
+      -- and a fit-in after the schedule.
+      (v_cida, -84, time '14:00', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000105'::uuid, 'completed', false, 'establishment'),
+      (v_cida, -70, time '14:00', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000105'::uuid, 'completed', false, 'establishment'),
+      (v_cida, -56, time '14:00', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000106'::uuid, 'completed', false, 'establishment'),
+      (v_cida, -42, time '14:00', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000105'::uuid, 'completed', false, 'establishment'),
+      (v_cida, -28, time '14:00', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000105'::uuid, 'completed', true, 'establishment'),
+      (v_cida, -14, time '14:00', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000106'::uuid, 'completed', false, 'establishment'),
+      (v_cida, 7, time '16:00', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000105'::uuid, 'confirmed', false, 'establishment'),
+      (v_cida, 9, time '19:30', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000105'::uuid, 'confirmed', true, 'establishment'),
+      -- Lívia: a visit by the app; her record of paper, two visits.
+      (v_livia, -10, time '10:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000101'::uuid, 'completed', false, 'app'),
+      (v_paper, -50, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'completed', false, 'establishment'),
+      (v_paper, -35, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'completed', false, 'establishment')
+    ) as x (client, plus, at, staff, service, status, fit_in, source)
+  loop
+    select * into v_service from public.services where id = v_line.service;
+    v_day := v_today + v_line.plus;
+    -- Weekdays only (Saturday closes at 14h, Sunday is closed).
+    while extract(isodow from v_day) in (6, 7) loop
+      v_day := v_day + 1;
+    end loop;
+    v_starts := private.local_instant(v_day, v_line.at, v_tz);
+    v_appointment := gen_random_uuid();
+    insert into public.appointments (id, establishment_id, client_id, client_profile_id, source, booked_by, fit_in, staff_note,
+      starts_at, ends_at, total_cents, cancel_notice_hours, late_tolerance_minutes, request_id)
+    values (v_appointment, v_salon, v_line.client,
+      case when v_line.client = v_livia then '5eed0008-0000-4000-8000-000000000001'::uuid end,
+      v_line.source::public.appointment_source, case when v_line.source = 'establishment' then v_owner end, v_line.fit_in,
+      case when v_line.plus = 7 then 'Prefere esmalte claro' end,
+      v_starts, v_starts + make_interval(mins => v_service.duration_minutes), v_service.price_cents, 24, 15, gen_random_uuid());
+    insert into public.appointment_items (establishment_id, appointment_id, position, service_id, service_name,
+      price_mode, price_cents, duration_minutes, buffer_after_minutes, staff_member_id, starts_at, ends_at)
+    values (v_salon, v_appointment, 1, v_service.id, v_service.name, v_service.price_mode, v_service.price_cents,
+      v_service.duration_minutes, v_service.buffer_after_minutes, v_line.staff, v_starts,
+      v_starts + make_interval(mins => v_service.duration_minutes));
+    perform private.write_appointment_blocks(v_appointment);
+    if v_line.status <> 'confirmed' then
+      update public.appointments set status = v_line.status::public.appointment_status, closed_at = v_starts + interval '1 hour'
+      where id = v_appointment;
+    end if;
+  end loop;
+
+  insert into public.client_notes (client_id, establishment_id, body, updated_by)
+  values (v_cida, v_salon, 'Prefere esmalte claro e horário de manhã.', v_owner);
+end;
+$$;
