@@ -23,7 +23,13 @@ abstract interface class AuthRepository {
 
   /// Ends the session on this device, also without a connection: the app
   /// goes back to the entry screens. The account stays as it is.
-  Future<Result<void>> signOut();
+  ///
+  /// With [everywhere] ("Sair de todos os lugares", spec 010, FR-029) every
+  /// session of the account ends, on every device. It needs the server:
+  /// without it nothing changes and the failure comes back. When the
+  /// session here ended but the server could not end the others, the
+  /// failure comes back too, with the device already signed out.
+  Future<Result<void>> signOut({bool everywhere = false});
 
   /// Back from the sign-up before finishing it: ends the session, and the
   /// entry screen comes next (FR-019).
@@ -38,8 +44,14 @@ abstract interface class AuthRepository {
   /// Signs in with Apple (iPhone only).
   Future<Result<SignInOutcome>> signInWithApple();
 
-  /// Sends the six-digit code to [email].
-  Future<Result<void>> requestEmailCode(EmailAddress email);
+  /// Sends the six-digit code to [email]. [captchaToken] is the token of
+  /// the entry check (Turnstile, ADR-0039); without it, or empty, the code
+  /// is asked for as before the check existed. Checking the code never
+  /// takes it: the CAPTCHA of the Auth does not cover `/verify` (T006).
+  Future<Result<void>> requestEmailCode(
+    EmailAddress email, {
+    String? captchaToken,
+  });
 
   /// Checks [code] for [email]. A wrong or expired code fails with
   /// `ValidationFailure(field: 'code', reason: invalidCode)`. Never

@@ -63,6 +63,7 @@ void main() {
       (service.accountDeletionSummary, 'get_account_deletion_summary'),
       (service.deleteMyAccount, 'delete_my_account'),
       (service.requestDataCopy, 'request_data_copy'),
+      (service.signOutEverywhere, 'sign_out_everywhere'),
     ]) {
       expect(await call(), {'ok': true}, reason: name);
       expect(server.last.method, 'POST');

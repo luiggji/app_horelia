@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_auth/src/data/services/supabase_auth_service.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../helpers/fake_supabase.dart';
@@ -23,6 +24,36 @@ void main() {
 
     await service.sendEmailCode(fakeEmail, createUser: false);
     expect(server.lastBody['create_user'], isFalse);
+  });
+
+  test('sends the token of the entry check only when there is one', () async {
+    await service.sendEmailCode(fakeEmail, createUser: true);
+    expect(
+      (server.lastBody['gotrue_meta_security'] as Map)['captcha_token'],
+      isNull,
+    );
+
+    await service.sendEmailCode(
+      fakeEmail,
+      createUser: true,
+      captchaToken: 'turnstile-token',
+    );
+    expect(
+      (server.lastBody['gotrue_meta_security'] as Map)['captcha_token'],
+      'turnstile-token',
+    );
+  });
+
+  test('signs out everywhere with the global scope', () async {
+    server.respond = (_) async => json200(sessionJson());
+    await service.verifyEmailCode(email: fakeEmail, code: '123456');
+    server.respond = (_) async => http.Response('', 204);
+
+    await service.signOutEverywhere();
+
+    expect(server.last.url.path, '/auth/v1/logout');
+    expect(server.last.url.queryParameters['scope'], 'global');
+    expect(service.currentSession, isNull);
   });
 
   test('checks the code as an e-mail code and keeps the session', () async {

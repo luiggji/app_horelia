@@ -47,4 +47,9 @@ class ProfileService {
   /// `request_data_copy()`: asks for a copy of her data.
   Future<Object?> requestDataCopy() =>
       _client.rpc<Object?>('request_data_copy');
+
+  /// `sign_out_everywhere()`: records that she ended every session (spec
+  /// 010, contracts/rpc.md); the app signs out with `scope: global` next.
+  Future<Object?> signOutEverywhere() =>
+      _client.rpc<Object?>('sign_out_everywhere');
 }
