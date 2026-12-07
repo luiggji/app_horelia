@@ -5788,4 +5788,731 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accountMenuSwitchPerson => 'Trocar de pessoa';
+
+  @override
+  String get salonYoursTitle => 'Seu salão';
+
+  @override
+  String get salonAreaStart => 'Primeiros passos';
+
+  @override
+  String get salonAreaRegistration => 'Dados do salão';
+
+  @override
+  String get salonAreaTeamAccess => 'Acesso da equipe';
+
+  @override
+  String get startTitle => 'Primeiros passos';
+
+  @override
+  String startProgress(int done, int total) {
+    return '$done de $total prontos';
+  }
+
+  @override
+  String get startProgressLabel => 'Progresso dos itens obrigatórios';
+
+  @override
+  String startRequiredTitle(String salon) {
+    return 'O que falta para $salon aparecer para as clientes';
+  }
+
+  @override
+  String get startRequiredTitleNoName =>
+      'O que falta para o salão aparecer para as clientes';
+
+  @override
+  String get startRecommendedTitle => 'Recomendados';
+
+  @override
+  String get startRecommendedHint => 'Não travam o envio.';
+
+  @override
+  String get startDone => 'Pronto';
+
+  @override
+  String get startMissing => 'Falta';
+
+  @override
+  String get startHoreliaFills => 'A Horélia preenche para você';
+
+  @override
+  String get startItemRegistration =>
+      'Nome, documento, WhatsApp, e-mail e fuso';
+
+  @override
+  String get startItemAddress => 'Endereço e ponto no mapa';
+
+  @override
+  String get startItemAddressPoint =>
+      'A Horélia confere o ponto no mapa para você';
+
+  @override
+  String get startItemService => 'Serviços e equipe';
+
+  @override
+  String get startItemServiceHint =>
+      'Pelo menos um serviço com uma profissional';
+
+  @override
+  String get startItemHours => 'Horário de funcionamento';
+
+  @override
+  String get startItemCover => 'Capa do salão';
+
+  @override
+  String get startItemCoverHint => 'A foto grande do alto do perfil';
+
+  @override
+  String get startItemAccent => 'Cor do salão';
+
+  @override
+  String get startItemAccentHint => 'Aparece só em detalhes';
+
+  @override
+  String get startRecInviteTeam => 'Convidar a equipe';
+
+  @override
+  String get startRecInviteTeamHint => 'Cada uma vê a própria agenda';
+
+  @override
+  String get startRecNotifications => 'Ligar os avisos neste navegador';
+
+  @override
+  String get startRecNotificationsHint =>
+      'Saiba na hora quando uma cliente marcar';
+
+  @override
+  String get startRecInstall => 'Instalar na tela inicial';
+
+  @override
+  String get startRecInstallHint =>
+      'Abre como um app, sem a barra do navegador';
+
+  @override
+  String get startRecRules => 'Conferir as regras da agenda';
+
+  @override
+  String get startRecRulesHint => 'Antecedência e prazo de cancelamento';
+
+  @override
+  String get startSkip => 'Pular por enquanto';
+
+  @override
+  String get startSkipped => 'Você pulou. Dá para fazer quando quiser.';
+
+  @override
+  String get startUnskip => 'Fazer agora';
+
+  @override
+  String get startSubmit => 'Enviar para a Horélia analisar';
+
+  @override
+  String get startSubmitting => 'Enviando';
+
+  @override
+  String get startSubmitHint =>
+      'A Horélia analisa em até 2 dias úteis e avisa por e-mail.';
+
+  @override
+  String startSubmitBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam $count itens obrigatórios.',
+      one: 'Falta 1 item obrigatório.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startRefusedMissing(String items) {
+    return 'O banco disse que ainda falta: $items.';
+  }
+
+  @override
+  String get startRefused => 'Não deu para enviar. Nada mudou. Tente de novo.';
+
+  @override
+  String get startReviewTitle => 'A Horélia está analisando o seu salão';
+
+  @override
+  String get startReviewMessage =>
+      'A análise leva até 2 dias úteis. Você recebe um e-mail quando terminar.';
+
+  @override
+  String startReviewSince(String date) {
+    return 'Enviado em $date.';
+  }
+
+  @override
+  String get startReturnedLead => 'A Horélia devolveu o salão.';
+
+  @override
+  String startReturnedReason(String reason) {
+    return 'Motivo: \"$reason\"';
+  }
+
+  @override
+  String startLiveTitle(String salon) {
+    return '$salon está no ar';
+  }
+
+  @override
+  String get startLiveTitleNoName => 'O seu salão está no ar';
+
+  @override
+  String get startLiveMessage =>
+      'As clientes já podem encontrar e agendar. O teste grátis de 30 dias começou hoje, sem cartão.';
+
+  @override
+  String get startListed => 'Aparecer na busca';
+
+  @override
+  String get startListedHint => 'Desligado, o salão só aparece pelo link.';
+
+  @override
+  String get startGoToAgenda => 'Ir para a agenda';
+
+  @override
+  String get startTeamTitle => 'A dona está terminando o cadastro';
+
+  @override
+  String get startTeamMessage =>
+      'Quando a Horélia aprovar, o salão aparece para as clientes. Enquanto isso, a agenda já funciona.';
+
+  @override
+  String get startLoadFailed =>
+      'Não deu para carregar o que falta. Tente de novo em instantes.';
+
+  @override
+  String get missingName => 'nome';
+
+  @override
+  String get missingDocument => 'documento';
+
+  @override
+  String get missingAddress => 'endereço';
+
+  @override
+  String get missingLocation => 'ponto no mapa';
+
+  @override
+  String get missingWhatsapp => 'WhatsApp';
+
+  @override
+  String get missingContactEmail => 'e-mail';
+
+  @override
+  String get missingTimezone => 'fuso';
+
+  @override
+  String get missingService => 'serviços';
+
+  @override
+  String get missingBusinessHours => 'horário de funcionamento';
+
+  @override
+  String get missingCover => 'capa';
+
+  @override
+  String get missingAccentColor => 'cor';
+
+  @override
+  String get registrationTitle => 'Dados do salão';
+
+  @override
+  String get registrationIntro =>
+      'O que as clientes veem e o que só a Horélia vê.';
+
+  @override
+  String get registrationName => 'Nome do salão';
+
+  @override
+  String get registrationKind => 'Tipo';
+
+  @override
+  String get kindSalon => 'Salão de beleza';
+
+  @override
+  String get kindStudio => 'Studio';
+
+  @override
+  String get kindClinic => 'Clínica de estética';
+
+  @override
+  String get kindSolo => 'Profissional autônoma';
+
+  @override
+  String get kindHomeService => 'Atendimento em domicílio';
+
+  @override
+  String get registrationDocument => 'CPF ou CNPJ';
+
+  @override
+  String get registrationDocumentHint => 'Sem CNPJ, o seu CPF. Só você vê.';
+
+  @override
+  String get registrationWhatsapp => 'WhatsApp de atendimento';
+
+  @override
+  String get registrationEmail => 'E-mail para a Horélia';
+
+  @override
+  String get registrationEmailHint => 'Só você e a Horélia veem.';
+
+  @override
+  String get registrationTimezone => 'Fuso';
+
+  @override
+  String get timezoneBrasilia => 'Horário de Brasília';
+
+  @override
+  String get timezoneManaus => 'Horário do Amazonas';
+
+  @override
+  String get timezoneCuiaba => 'Horário de Mato Grosso';
+
+  @override
+  String get timezoneNoronha => 'Horário de Fernando de Noronha';
+
+  @override
+  String get timezoneRioBranco => 'Horário do Acre';
+
+  @override
+  String get registrationAddressTitle => 'Endereço';
+
+  @override
+  String get registrationPostalCode => 'CEP';
+
+  @override
+  String get registrationStreet => 'Rua';
+
+  @override
+  String get registrationNumber => 'Número';
+
+  @override
+  String get registrationComplement => 'Complemento';
+
+  @override
+  String get registrationDistrict => 'Bairro';
+
+  @override
+  String get registrationCity => 'Cidade';
+
+  @override
+  String get registrationState => 'UF';
+
+  @override
+  String get registrationPointHorelia =>
+      'A Horélia confere o ponto no mapa para você.';
+
+  @override
+  String get registrationPointDone => 'Ponto no mapa conferido pela Horélia.';
+
+  @override
+  String get registrationHomeService =>
+      'Atendimento em domicílio: antes de agendar, a cliente vê só o bairro e a cidade. O endereço completo aparece depois que ela marca.';
+
+  @override
+  String get registrationSlug => 'Final do link do salão';
+
+  @override
+  String get registrationSlugHint =>
+      'Só letras, números e hífen. Dá para trocar.';
+
+  @override
+  String get registrationSave => 'Salvar';
+
+  @override
+  String get registrationSaving => 'Salvando';
+
+  @override
+  String get registrationSaved => 'Dados salvos.';
+
+  @override
+  String get registrationSavedLive =>
+      'Salão no ar: cada mudança vale para as clientes assim que você salva.';
+
+  @override
+  String get registrationSaveFailed =>
+      'Não deu para salvar. O que você digitou continua aqui. Tente de novo.';
+
+  @override
+  String get registrationOwnerOnlyNote =>
+      'O documento e o e-mail de contato com a Horélia são só da dona.';
+
+  @override
+  String get registrationReadOnly => 'Só a dona muda estes dados.';
+
+  @override
+  String get registrationOwnerOnlyTitle => 'Os dados do salão são da dona';
+
+  @override
+  String get registrationOwnerOnlyMessage =>
+      'Fale com a dona se algo estiver diferente.';
+
+  @override
+  String get registrationListedLabel => 'Aparecer na busca';
+
+  @override
+  String get registrationListedHint =>
+      'Com o salão no ar, as clientes encontram o salão na busca da Horélia.';
+
+  @override
+  String get registrationRequired => 'Preencha este campo.';
+
+  @override
+  String get refusalInvalidDocument =>
+      'Este CPF ou CNPJ não é válido. Confira os números.';
+
+  @override
+  String get refusalInvalidPhone =>
+      'Este WhatsApp não é válido. Use o DDD e o número.';
+
+  @override
+  String get refusalInvalidEmail => 'Este e-mail não é válido.';
+
+  @override
+  String get refusalInvalidAddress =>
+      'Confira o endereço: rua, número, bairro, cidade e UF.';
+
+  @override
+  String get refusalInvalidTimezone => 'Escolha um fuso da lista.';
+
+  @override
+  String get refusalSlugInvalid => 'Use só letras minúsculas, números e hífen.';
+
+  @override
+  String get refusalSlugReserved =>
+      'Esta palavra é reservada da Horélia. Escolha outra.';
+
+  @override
+  String get refusalSlugUnavailable => 'Este endereço já é de outro salão.';
+
+  @override
+  String get refusalInvalidName => 'Escreva o nome do salão.';
+
+  @override
+  String get refusalNotApproved =>
+      '\"Aparecer na busca\" liga depois que a Horélia aprovar o salão.';
+
+  @override
+  String get teamAccessTitle => 'Acesso da equipe';
+
+  @override
+  String get teamAccessIntro =>
+      'Quem entra no Horélia Negócios do salão e o que cada uma vê.';
+
+  @override
+  String get teamAccessInvite => 'Convidar';
+
+  @override
+  String get teamAccessYou => 'você';
+
+  @override
+  String get teamAccessWithAccess => 'Com acesso';
+
+  @override
+  String teamAccessInvited(String date) {
+    return 'Convite enviado · vale até $date';
+  }
+
+  @override
+  String get teamAccessAwaiting => 'Aguardando a sua confirmação';
+
+  @override
+  String teamAccessAwaitingFrom(String email) {
+    return 'Aceitou pelo link: $email';
+  }
+
+  @override
+  String get teamAccessNone => 'Sem acesso';
+
+  @override
+  String get teamAccessNoneHint =>
+      'Não usa o Negócios. A agenda dela continua normal.';
+
+  @override
+  String get teamAccessInactive => 'Acesso retirado';
+
+  @override
+  String get teamAccessEmailFailed => 'E-mail não enviado';
+
+  @override
+  String get teamAccessGiveAccess => 'Dar acesso';
+
+  @override
+  String get teamAccessConfirm => 'Confirmar';
+
+  @override
+  String get teamAccessResend => 'Mandar de novo';
+
+  @override
+  String get teamAccessCancel => 'Cancelar convite';
+
+  @override
+  String get teamAccessChangeRole => 'Mudar o papel';
+
+  @override
+  String get teamAccessRemove => 'Tirar acesso';
+
+  @override
+  String get teamAccessRestore => 'Devolver acesso';
+
+  @override
+  String get teamAccessOpenRecord => 'Abrir o cadastro';
+
+  @override
+  String teamAccessActions(String name) {
+    return 'Ações de $name';
+  }
+
+  @override
+  String get teamAccessEmpty =>
+      'Ainda não há ninguém além de você. Convide a gerência ou uma profissional.';
+
+  @override
+  String get teamAccessLoadFailed =>
+      'Não deu para carregar a equipe. Tente de novo em instantes.';
+
+  @override
+  String get teamAccessOwnerOnlyTitle => 'A equipe é da dona';
+
+  @override
+  String get teamAccessOwnerOnlyMessage =>
+      'Só a dona convida, muda o papel e tira o acesso.';
+
+  @override
+  String get teamAccessSuspended =>
+      'Salão suspenso pela Horélia. Novos convites ficam fechados até ele voltar. Quem já tem acesso continua entrando.';
+
+  @override
+  String inviteDialogTitle(String salon) {
+    return 'Convidar para $salon';
+  }
+
+  @override
+  String get inviteDialogTitleNoName => 'Convidar para o salão';
+
+  @override
+  String get inviteDialogRole => 'Papel';
+
+  @override
+  String get inviteDialogRoleManager => 'Gerência e recepção';
+
+  @override
+  String get inviteDialogRoleManagerHint =>
+      'Vê a agenda de todas e cuida das clientes.';
+
+  @override
+  String get inviteDialogRoleProfessional => 'Profissional';
+
+  @override
+  String get inviteDialogRoleProfessionalHint =>
+      'Vê a própria agenda e as próprias clientes.';
+
+  @override
+  String get inviteDialogHow => 'Como';
+
+  @override
+  String get inviteDialogByEmail => 'Por e-mail';
+
+  @override
+  String get inviteDialogByLink => 'Por link';
+
+  @override
+  String get inviteDialogEmail => 'E-mail';
+
+  @override
+  String get inviteDialogRecord => 'Cadastro de profissional';
+
+  @override
+  String get inviteDialogRecordHint =>
+      'O convite fica ligado à agenda deste cadastro.';
+
+  @override
+  String get inviteDialogNewRecord => 'Profissional nova';
+
+  @override
+  String get inviteDialogNewRecordName => 'Nome da profissional';
+
+  @override
+  String get inviteDialogSend => 'Mandar convite';
+
+  @override
+  String get inviteDialogCreateLink => 'Criar link';
+
+  @override
+  String get inviteDialogSending => 'Convidando';
+
+  @override
+  String get inviteDialogCancel => 'Cancelar';
+
+  @override
+  String get inviteSentEmail => 'Convite enviado.';
+
+  @override
+  String get inviteLinkTitle => 'Link do convite';
+
+  @override
+  String get inviteLinkMessage =>
+      'Mande este link para a pessoa. Ele vale por 7 dias, uma vez só, e você confirma quem aceitou.';
+
+  @override
+  String get inviteLinkCopy => 'Copiar link';
+
+  @override
+  String get inviteLinkCopied => 'Link copiado.';
+
+  @override
+  String get inviteEmailNotSent =>
+      'Convite criado, mas o e-mail não saiu. Mande o link você mesma, pelo WhatsApp.';
+
+  @override
+  String confirmDialogTitle(String name) {
+    return 'Confirmar o acesso de $name?';
+  }
+
+  @override
+  String confirmDialogMessage(String email) {
+    return '$email aceitou pelo link. Se não for ela, recuse: o link não vale mais e ninguém ganha acesso.';
+  }
+
+  @override
+  String get confirmDialogConfirm => 'Confirmar acesso';
+
+  @override
+  String get confirmDialogDecline => 'Não é ela, recusar';
+
+  @override
+  String removeDialogTitle(String name) {
+    return 'Tirar o acesso de $name?';
+  }
+
+  @override
+  String get removeDialogMessage =>
+      'Ela deixa de entrar no Negócios agora. O cadastro, a agenda e os horários continuam. Dá para devolver depois.';
+
+  @override
+  String roleDialogTitle(String name) {
+    return 'Mudar o papel de $name';
+  }
+
+  @override
+  String get roleOwnerHint =>
+      'Como dona, ela passa a ver o resumo e a equipe e precisa do segundo passo.';
+
+  @override
+  String get roleDialogSave => 'Mudar o papel';
+
+  @override
+  String teamAccessRemoved(String name) {
+    return 'Acesso de $name retirado.';
+  }
+
+  @override
+  String teamAccessRestored(String name) {
+    return 'Acesso de $name devolvido.';
+  }
+
+  @override
+  String teamAccessRoleChanged(String name) {
+    return 'Papel de $name mudado.';
+  }
+
+  @override
+  String teamAccessConfirmed(String name) {
+    return 'Acesso de $name confirmado.';
+  }
+
+  @override
+  String get teamAccessDeclined => 'Convite recusado.';
+
+  @override
+  String get teamAccessCancelled => 'Convite cancelado.';
+
+  @override
+  String get teamAccessResent => 'Convite enviado de novo.';
+
+  @override
+  String refusalStaffLimit(int limit) {
+    return 'O plano permite até $limit profissionais ativas e o salão já tem $limit. Para mais uma, fale com a Horélia sobre o plano seguinte.';
+  }
+
+  @override
+  String get refusalStaffLimitNoNumber =>
+      'O salão chegou ao limite de profissionais ativas do plano. Para mais uma, fale com a Horélia sobre o plano seguinte.';
+
+  @override
+  String get refusalLastOwner =>
+      'Você é a única dona. Para sair ou mudar o seu papel, convide outra pessoa e mude o papel dela para dona antes, ou peça à Horélia para encerrar o salão.';
+
+  @override
+  String get refusalAlreadyInvited =>
+      'Já existe um convite valendo para este e-mail.';
+
+  @override
+  String get refusalAlreadyMember => 'Esta pessoa já é da equipe.';
+
+  @override
+  String get refusalSuspended =>
+      'Salão suspenso: novos convites ficam fechados até ele voltar.';
+
+  @override
+  String get refusalStaffLinked =>
+      'Este cadastro já está ligado a outra conta.';
+
+  @override
+  String get refusalStaffRequired => 'Escolha o cadastro da profissional.';
+
+  @override
+  String get staffAccessTitle => 'Acesso ao Negócios';
+
+  @override
+  String get staffAccessNoneMessage =>
+      'Ela não entra no Negócios. A agenda dela funciona do mesmo jeito.';
+
+  @override
+  String staffAccessInvitedMessage(String email, String date) {
+    return 'Convite enviado para $email. Vale até $date.';
+  }
+
+  @override
+  String get staffAccessActiveMessage =>
+      'Ela vê a própria agenda e as próprias clientes.';
+
+  @override
+  String get staffAccessAwaitingMessage =>
+      'Alguém aceitou pelo link. Confira em Acesso da equipe.';
+
+  @override
+  String get staffAccessInactiveMessage =>
+      'O acesso foi retirado. A agenda continua.';
+
+  @override
+  String get staffAccessEmailHint => 'O e-mail que ela usa para entrar';
+
+  @override
+  String get leaveSalonTitle => 'Sair do salão';
+
+  @override
+  String get leaveSalonMessage =>
+      'Você deixa de ver a agenda do salão. A dona vê que você saiu.';
+
+  @override
+  String get leaveSalonButton => 'Sair deste salão';
+
+  @override
+  String get leaveSalonConfirmTitle => 'Sair do salão?';
+
+  @override
+  String get leaveSalonConfirmMessage =>
+      'Você perde o acesso agora. Para voltar, a dona precisa convidar de novo.';
+
+  @override
+  String get leaveSalonStay => 'Ficar';
+
+  @override
+  String get leaveSalonDone => 'Você saiu do salão.';
 }
