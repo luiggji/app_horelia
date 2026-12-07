@@ -62,6 +62,22 @@ void main() {
         );
       });
 
+      test('a wrong code of the authenticator app is a validation too', () {
+        expect(
+          map(
+            const AuthApiException(
+              'wrong',
+              statusCode: '422',
+              code: 'mfa_verification_failed',
+            ),
+          ),
+          const ValidationFailure(
+            field: 'code',
+            reason: ValidationReason.invalidCode,
+          ),
+        );
+      });
+
       test('an invalid e-mail is a validation of the e-mail', () {
         expect(
           map(const AuthApiException('bad', code: 'email_address_invalid')),

@@ -86,7 +86,9 @@ AppFailure _auth(AuthException error, StackTrace stackTrace) {
       error.statusCode == '401') {
     return UnauthenticatedFailure(cause: error, stackTrace: stackTrace);
   }
-  if (code == 'otp_expired') {
+  // A wrong or expired e-mail code, or a wrong code of the authenticator
+  // app (the second step, spec 010, ADR-0038).
+  if (code == 'otp_expired' || code == 'mfa_verification_failed') {
     return ValidationFailure(
       field: 'code',
       reason: ValidationReason.invalidCode,
