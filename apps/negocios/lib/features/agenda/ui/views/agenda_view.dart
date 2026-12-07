@@ -6,6 +6,7 @@ import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
+import 'package:horelia_negocios/app/widgets/panel_banners.dart';
 import 'package:horelia_negocios/app/widgets/skip_to_content.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
@@ -324,11 +325,18 @@ class _AgendaScreenState extends State<_AgendaScreen>
                       current: NegociosSection.agenda,
                       role: agenda?.viewer.role,
                     ),
+                  // Spec 010 (NGW-38): the banners, and no old agenda
+                  // without a connection (FR-041).
+                  PanelBanners(establishmentId: widget.establishmentId),
                   Expanded(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(child: SkipToContent.target(child: content)),
+                        Expanded(
+                          child: SkipToContent.target(
+                            child: OfflineGate(child: content),
+                          ),
+                        ),
                         if (showPanel)
                           AgendaPanelView(
                             key: ValueKey(panel),

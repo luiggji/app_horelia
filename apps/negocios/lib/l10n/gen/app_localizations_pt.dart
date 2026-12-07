@@ -5139,9 +5139,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bannerUpdatingMessage => 'Volta em instantes, no mesmo lugar.';
 
   @override
-  String bannerSuspendedLead(String salon) {
-    return '$salon está suspenso pela Horélia.';
-  }
+  String get bannerSuspendedLead => 'O salão está suspenso pela Horélia.';
 
   @override
   String bannerSuspendedReason(String reason) {
