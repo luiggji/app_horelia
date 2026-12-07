@@ -1,0 +1,137 @@
+[
+    {
+        "to": "livia.local@horelia.test",
+        "kind": "appointment_booked_by_establishment",
+        "title": "Horário marcado pelo salão",
+        "channel": "email",
+        "payload": {
+            "services": [
+                "Corte feminino"
+            ],
+            "starts_at": "2026-12-15T12:00:00+00:00",
+            "professionals": "Bia",
+            "appointment_id": "1d9d1698-3483-4bba-b140-f35ff3336641",
+            "establishment_name": "Studio Bela Flor",
+            "establishment_whatsapp": "+5543900000011"
+        },
+        "attempts": 0,
+        "audience": "client",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "63334c11-dd59-4660-a97b-2a8c5ab6b021"
+    },
+    {
+        "to": null,
+        "kind": "appointment_booked_by_establishment",
+        "push": {
+            "kind": "appointment_booked_by_establishment",
+            "timezone": "America/Sao_Paulo",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "expires_at": "2026-12-15T12:00:00Z",
+            "appointment_id": "1d9d1698-3483-4bba-b140-f35ff3336641",
+            "notification_id": "4f967d1e-d11c-4b42-99ab-49f24021f34e",
+            "establishment_name": "Studio Bela Flor"
+        },
+        "title": null,
+        "channel": "push",
+        "devices": [
+            {
+                "token": "falso-falso-falso-11",
+                "device_id": "037a7852-f230-4845-afbe-64042ec3058f"
+            }
+        ],
+        "payload": null,
+        "attempts": 0,
+        "audience": "client",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "a87d8b32-d5b3-497c-84ef-9ec2b0d87d3f"
+    },
+    {
+        "to": "livia.local@horelia.test",
+        "kind": "appointment_rescheduled_by_establishment",
+        "title": "Seu horário mudou",
+        "channel": "email",
+        "payload": {
+            "services": [
+                "Corte feminino"
+            ],
+            "starts_at": "2026-12-15T13:30:00+00:00",
+            "old_starts_at": "2026-12-15T12:00:00+00:00",
+            "professionals": "Marina",
+            "appointment_id": "1d9d1698-3483-4bba-b140-f35ff3336641",
+            "establishment_name": "Studio Bela Flor",
+            "establishment_whatsapp": "+5543900000011"
+        },
+        "attempts": 0,
+        "audience": "client",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "221f2172-e1c1-4787-a2e7-ba5be85aa88b"
+    },
+    {
+        "to": null,
+        "kind": "appointment_rescheduled_by_establishment",
+        "push": {
+            "kind": "appointment_rescheduled_by_establishment",
+            "timezone": "America/Sao_Paulo",
+            "starts_at": "2026-12-15T13:30:00Z",
+            "expires_at": "2026-12-15T13:30:00Z",
+            "appointment_id": "1d9d1698-3483-4bba-b140-f35ff3336641",
+            "notification_id": "ef942b7e-92e0-4097-8d2d-3d708c8720d2",
+            "establishment_name": "Studio Bela Flor"
+        },
+        "title": null,
+        "channel": "push",
+        "devices": [
+            {
+                "token": "falso-falso-falso-11",
+                "device_id": "037a7852-f230-4845-afbe-64042ec3058f"
+            }
+        ],
+        "payload": null,
+        "attempts": 0,
+        "audience": "client",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "dbe65797-83c8-44a8-894d-edede3c56b05"
+    },
+    {
+        "to": "livia.local@horelia.test",
+        "kind": "client_merge_request",
+        "title": "Juntar o seu histórico",
+        "channel": "email",
+        "payload": {
+            "expires_at": "2026-12-14T22:40:38.577698+00:00",
+            "upcoming_count": 1,
+            "completed_count": 6,
+            "merge_request_id": "303ca0c6-8746-46db-a855-aaa318e5aede",
+            "establishment_name": "Studio Bela Flor"
+        },
+        "attempts": 0,
+        "audience": "client",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "552e2d23-c6c3-4195-aed3-0e5c5c4b3c49"
+    },
+    {
+        "to": null,
+        "kind": "client_merge_request",
+        "push": {
+            "kind": "client_merge_request",
+            "timezone": "America/Sao_Paulo",
+            "expires_at": "2026-12-14T22:40:38Z",
+            "notification_id": "8bdd8563-5d88-4e42-b005-d6115ff0847c",
+            "merge_request_id": "303ca0c6-8746-46db-a855-aaa318e5aede",
+            "establishment_name": "Studio Bela Flor"
+        },
+        "title": null,
+        "channel": "push",
+        "devices": [
+            {
+                "token": "falso-falso-falso-11",
+                "device_id": "037a7852-f230-4845-afbe-64042ec3058f"
+            }
+        ],
+        "payload": null,
+        "attempts": 0,
+        "audience": "client",
+        "timezone": "America/Sao_Paulo",
+        "delivery_id": "a7606e05-34c9-4b0c-b4f8-553a662cc553"
+    }
+]

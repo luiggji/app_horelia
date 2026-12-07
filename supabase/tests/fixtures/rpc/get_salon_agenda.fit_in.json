@@ -1,0 +1,98 @@
+{
+    "days": [
+        {
+            "date": "2026-12-16",
+            "open": true,
+            "work": [
+                {
+                    "ends_at": "2026-12-16T15:00:00+00:00",
+                    "starts_at": "2026-12-16T12:00:00+00:00",
+                    "staff_member_id": "5eed0004-0000-4000-8000-00000000f102"
+                },
+                {
+                    "ends_at": "2026-12-16T22:00:00+00:00",
+                    "starts_at": "2026-12-16T16:00:00+00:00",
+                    "staff_member_id": "5eed0004-0000-4000-8000-00000000f102"
+                }
+            ]
+        }
+    ],
+    "staff": [
+        {
+            "id": "5eed0004-0000-4000-8000-00000000f102",
+            "active": true,
+            "photo_path": null,
+            "sort_order": 2,
+            "display_name": "Carla"
+        }
+    ],
+    "viewer": {
+        "role": "owner",
+        "staff_member_id": "5eed0004-0000-4000-8000-00000000f101"
+    },
+    "entries": [
+        {
+            "note": null,
+            "type": "appointment",
+            "flags": [
+                "outside_schedule"
+            ],
+            "client": {
+                "name": "Dona Cida",
+                "has_app": false,
+                "whatsapp_e164": "+5543988887777"
+            },
+            "fit_in": true,
+            "source": "establishment",
+            "status": "confirmed",
+            "ends_at": "2026-12-16T22:10:00+00:00",
+            "item_id": "76b6e5d4-10ef-4e83-a0c4-8965e4449313",
+            "client_id": "5eed0008-0000-4000-8000-0000000000c1",
+            "starts_at": "2026-12-16T21:30:00+00:00",
+            "attendance": "not_requested",
+            "addon_names": [
+            ],
+            "service_name": "Manicure",
+            "variant_name": null,
+            "appointment_id": "ff0767b0-3f6e-4b21-af9e-06671f286191",
+            "staff_member_id": "5eed0004-0000-4000-8000-00000000f102"
+        },
+        {
+            "note": null,
+            "type": "appointment",
+            "flags": [
+                "outside_schedule"
+            ],
+            "client": {
+                "name": "Dona Cida",
+                "has_app": false,
+                "whatsapp_e164": "+5543988887777"
+            },
+            "fit_in": true,
+            "source": "establishment",
+            "status": "confirmed",
+            "ends_at": "2026-12-16T23:10:00+00:00",
+            "item_id": "2e0ffe93-8f3d-4171-9c68-1318dfeeb164",
+            "client_id": "5eed0008-0000-4000-8000-0000000000c1",
+            "starts_at": "2026-12-16T22:30:00+00:00",
+            "attendance": "not_requested",
+            "addon_names": [
+            ],
+            "service_name": "Manicure",
+            "variant_name": null,
+            "appointment_id": "e650ed1c-40db-44a9-89ac-012260134702",
+            "staff_member_id": "5eed0004-0000-4000-8000-00000000f102"
+        }
+    ],
+    "unclosed": [
+    ],
+    "establishment": {
+        "id": "5eed0000-0000-4000-8000-0000000000e1",
+        "city": "Santo Antônio da Platina",
+        "name": "Studio Bela Flor",
+        "status": "approved",
+        "timezone": "America/Sao_Paulo",
+        "logo_path": null,
+        "accent_color": "#B63B64"
+    }
+}
