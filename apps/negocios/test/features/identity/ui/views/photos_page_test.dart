@@ -215,12 +215,12 @@ void main() {
   testWidgets('a professional changes only her own photo and portfolio', (
     tester,
   ) async {
-    await open(tester, location: '/e/${DemoIds.dalia}/photos');
-    expect(find.text(l10n.photosGalleryEmptyTitle), findsOneWidget);
-    expect(find.text(l10n.photosAdd), findsNothing);
+    // Even by the address of the gallery, only her portfolio (T077).
+    await open(tester, location: '/e/${DemoIds.dalia}/photos?kind=gallery');
     expect(find.text(l10n.photosOnlyHers), findsOneWidget);
-    await tester.tap(find.textContaining('${l10n.photosPortfolio} · '));
-    await tester.settle();
+    expect(find.text(l10n.photosGalleryEmptyTitle), findsNothing);
+    expect(find.textContaining('${l10n.photosGallery} · '), findsNothing);
+    expect(find.textContaining('${l10n.photosServices} · '), findsNothing);
     expect(find.text(l10n.photosStaffPhoto('Ana Paula')), findsOneWidget);
     expect(find.text(l10n.photosAddShort), findsOneWidget);
   });
