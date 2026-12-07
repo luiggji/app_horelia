@@ -756,6 +756,14 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
 - `wip/e2e-008-base`: a pilha acima, mais o contrato e os E50 a E53 da 009 (F88), as duas funções da 008 e o Negócios da 008 (F84). É a base do contrato e dos E60 a E63. O título do commit `550eb211` da F88 passava de 72 caracteres e virou "test(negocios): read the spec 009 database answers in the contract".
 - Banco da 010: migrations a partir de `20261205120000`, pgTAP de 181 a 190 (um acima do `tasks.md`, porque a faixa da 008 ia até o 180) e cenário de disputa 33 (a 008 usou até o 32).
 
+### Banco da spec 010, parte 1 (F91, 07/12/2026)
+
+- Convite vencido: aparecem só o nome do salão, o dia em que venceu e quem convidou ("Peça um novo a {dona}"), como na prancha aprovada NGW-30 Estados; sem papel, e-mail ou outro dado do salão. Os outros estados fora de "pendente" mostram só o nome do salão; "de outro e-mail" mostra o e-mail mascarado.
+- Rascunho importado pela planilha com a dona ainda sem conta: os convites da equipe esperam a dona entrar (a contagem é `invitations_waiting_owner`), porque o convite diz quem convidou (FR-004) e convidar a equipe é da dona. `organizations.owner_profile_id` fica nulo no rascunho sem dona e passa a ser dela no aceite.
+- `email_failed` (em `list_team_access`) conta `failed`, `skipped` (sem link) e o que não entrou na fila (canal desligado), para a dona ver "E-mail não enviado". O histórico ganha `invitation.email_sent` só quando o e-mail sai de verdade.
+- `admin_invite_owner` recusa salão que já tem dona (`invalid_role`); uma sócia vem de troca de papel.
+- Fim da exceção da spec 004 (FR-003): a importação deixa de enviar para análise; o `--submit` recusa com `submit_is_owner_only`, e o pgTAP `116_import` mudou para isso.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
