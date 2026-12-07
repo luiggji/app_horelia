@@ -1209,3 +1209,118 @@ Deno.test("contract: the handler sends the three example notices with their ids"
   strictEqual(data[2].merge_request_id, salonNoticesFixture[2].push.merge_request_id);
   strictEqual(data[2].expires_at, salonNoticesFixture[2].push.expires_at);
 });
+
+// ---------------------------------------------------------- spec 010 --
+
+const OPS = "caixa.horelia@example.com";
+const WEB = "https://negocios.horelia.test";
+const INVITATION_ID = "0b8f9c1e-2d3a-4b5c-8d6e-7f8091a2b3c4";
+
+function accessConfig(extra: Partial<DispatchConfig> = {}): DispatchConfig {
+  return {
+    dispatchSecret: SECRET,
+    resend: { apiKey: RESEND_KEY, from: "Horélia <avisos@horelia.test>" },
+    negociosWebUrl: WEB,
+    horeliaOpsEmail: OPS,
+    ...extra,
+  };
+}
+
+function invitationItem(id: string): DeliveryItem {
+  return {
+    delivery_id: id,
+    channel: "email",
+    kind: "invitation_sent",
+    audience: "invitee",
+    to: EMAIL,
+    payload: {
+      invitation_id: INVITATION_ID,
+      establishment_name: "Studio Bela Flor",
+      invited_by_name: "Marta Souza",
+      role: "professional",
+      expires_at: "2026-12-10T02:30:00Z",
+    },
+    timezone: "America/Sao_Paulo",
+  };
+}
+
+function platformItem(id: string, to: string | null = null): DeliveryItem {
+  return {
+    delivery_id: id,
+    channel: "email",
+    kind: "establishment_submitted",
+    audience: "platform",
+    to,
+    payload: { establishment_name: "Studio Bela Flor" },
+    timezone: "America/Sao_Paulo",
+  };
+}
+
+function sentBody(call: { init?: RequestInit }) {
+  return JSON.parse(String(call.init?.body)) as { to: string[]; subject: string; text: string };
+}
+
+Deno.test("access: the invitation goes to its address with the button to the panel", async () => {
+  const { deps, finished, calls } = fakeDeps([invitationItem("d-inv")], {
+    config: accessConfig(),
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished, [{
+    deliveryId: "d-inv",
+    status: "sent",
+    providerId: "re_msg_1",
+    errorCode: undefined,
+  }]);
+  const body = sentBody(calls[0]);
+  deepStrictEqual(body.to, [EMAIL]);
+  strictEqual(body.subject, "Convite para o Horélia Negócios · Studio Bela Flor");
+  ok(body.text.includes(`${WEB}/#/invite/${INVITATION_ID}`));
+});
+
+Deno.test("access: without NEGOCIOS_WEB_URL the invitation is skipped and nothing is sent", async () => {
+  const { deps, finished, calls } = fakeDeps([invitationItem("d-inv")], {
+    config: accessConfig({ negociosWebUrl: undefined }),
+  });
+  await handleDispatch(request(), deps);
+  strictEqual(calls.length, 0);
+  deepStrictEqual(finished.map((f) => [f.status, f.errorCode]), [["skipped", "no_link"]]);
+});
+
+Deno.test("access: the platform audience goes to HORELIA_OPS_EMAIL, never to the queue's address", async () => {
+  const { deps, finished, calls } = fakeDeps([platformItem("d-ops", "outra@example.com")], {
+    config: accessConfig(),
+  });
+  await handleDispatch(request(), deps);
+  strictEqual(finished[0].status, "sent");
+  deepStrictEqual(sentBody(calls[0]).to, [OPS]);
+});
+
+Deno.test("access: without HORELIA_OPS_EMAIL the platform audience is skipped", async () => {
+  const { deps, finished, calls } = fakeDeps([platformItem("d-ops"), item("d-client")], {
+    config: accessConfig({ horeliaOpsEmail: undefined }),
+  });
+  await handleDispatch(request(), deps);
+  deepStrictEqual(finished.map((f) => [f.deliveryId, f.status, f.errorCode]), [
+    ["d-ops", "skipped", "not_configured"],
+    ["d-client", "sent", undefined],
+  ]);
+  strictEqual(calls.length, 1, "the other e-mails still go");
+});
+
+Deno.test("access: an e-mail to a client never links to the panel", async () => {
+  const { deps, calls } = fakeDeps([item("d-client")], { config: accessConfig() });
+  await handleDispatch(request(), deps);
+  ok(!sentBody(calls[0]).text.includes(WEB));
+});
+
+Deno.test("access: the log never carries the address, the inbox nor the invitation id", async () => {
+  const { deps } = fakeDeps([invitationItem("d-inv"), platformItem("d-ops")], {
+    config: accessConfig(),
+    respond: () => new Response("{}", { status: 422 }),
+  });
+  const logged = await captureLog(() => handleDispatch(request(), deps));
+  for (const secret of [EMAIL, OPS, INVITATION_ID, "Marta Souza", RESEND_KEY]) {
+    ok(!logged.includes(secret), `the log must not carry ${secret}`);
+  }
+  ok(logged.includes("d-inv"));
+});
