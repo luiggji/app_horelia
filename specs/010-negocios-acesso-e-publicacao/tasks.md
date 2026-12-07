@@ -510,69 +510,69 @@ orquestrador traz para a branch). As telas esperam as pranchas (T002, T003, T004
 
 ### Base
 
-- [ ] T064 Bloco da frente no ARB do Negócios; `apps/negocios/config/*.example.json` com
+- [x] T064 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** Bloco da frente no ARB do Negócios; `apps/negocios/config/*.example.json` com
   `TURNSTILE_SITE_KEY`, `WEB_PUSH_VAPID_PUBLIC_KEY`, `ESTABLISHMENT_TERMS_URL` (vazias desligam);
   leitura em `negocios-app/config.dart`; o número da versão por `--dart-define=NEGOCIOS_BUILD`
   (padrão `0` no desenvolvimento)
-- [ ] T065 [US1] `negocios/access/`: `EstablishmentsRepository.getAccess` (`get_my_access`) e
+- [x] T065 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US1] `negocios/access/`: `EstablishmentsRepository.getAccess` (`get_my_access`) e
   `markSharedDevice`; `InvitationsRepository` (`get`, `getByToken`, `accept`, `acceptLink`);
   entidades, DTOs freezed, mappers e serviço de demonstração; testes unitários dos mappers
-- [ ] T066 [US5] `negocios-app/router/`: `AccessGate` no `redirect`, nesta ordem:
+- [x] T066 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US5] `negocios-app/router/`: `AccessGate` no `redirect`, nesta ordem:
   `session = ended` → entrada com aviso; `client = outdated` → recarregar; `second_step = enroll
   | verify` → NGW-31; `terms = accept` → NGW-32; rascunho e dona → NGW-33 como inicial; o resto
   → agenda; rotas tipadas novas do [app.md](contracts/app.md#rotas-tipadas-go_router_builder);
   testes unitários da ordem e de cada rota aberta por link (regra 15)
-- [ ] T067 [US7] `negocios-app/`: `AccessWatch` (a conferência de 5 minutos e ao voltar para a
+- [x] T067 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US7] `negocios-app/`: `AccessWatch` (a conferência de 5 minutos e ao voltar para a
   aba, tirada da agenda e posta no topo; as telas da 008 e da 009 não fazem a sua),
   `VersionWatch` (lê `version.json` no mesmo ritmo, com `Clock` de teste), a consulta ao
   `UnsavedChangesGuard` da 009 (**Espera a 009: `UnsavedChangesGuard`**; um guarda só, sem
   registro próprio da 010), o cabeçalho `x-horelia-build`; em `client_outdated`, guarda o rascunho
   no `sessionStorage` por rota, mostra "Atualizando o Horélia Negócios para continuar",
   recarrega e devolve o rascunho (FR-040); testes
-- [ ] T068 [US7] Itens e faixas na casca do salão (**Espera a 009: `SalonShell`, NGW-06**;
+- [x] T068 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US7] Itens e faixas na casca do salão (**Espera a 009: `SalonShell`, NGW-06**;
   **Espera T002**, NGW-38): itens Primeiros passos, Resumo, Equipe (acesso), Dados do salão e
   Avisos, visíveis por papel (FR-016); faixas versão nova, atualizando, sem internet, suspenso
   (motivo só para a dona), encerrado, teste acabando ou acabado, "Trocar de pessoa" no
   computador do salão; ordem: sem internet, atualizando, suspenso, teste; widget tests de cada
   faixa sozinha e de duas juntas
-- [ ] T069 [US7] Sem internet (FR-041): a casca troca o conteúdo por "Você está sem internet" e
+- [x] T069 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US7] Sem internet (FR-041): a casca troca o conteúdo por "Você está sem internet" e
   "Tentar de novo", nunca uma agenda guardada; volta sozinha quando a rede volta; widget test
 
 ### US1 · a dona recebe o convite e entra pela primeira vez
 
-- [ ] T070 [US1] [US5] **(P2)** NGW-01 ajustada (**Espera T002**): o Turnstile pelo script de
+- [x] T070 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US1] [US5] **(P2)** NGW-01 ajustada (**Espera T002**): o Turnstile pelo script de
   `challenges.cloudflare.com` com `dart:js_interop` no modo gerenciado (chave vazia desliga; o
   desafio no lugar do botão; "Não conseguimos confirmar agora…"); "Este é o computador do
   salão" (marca → `BrowserSessionStorage` e `mark_shared_device_session` logo depois da
   entrada; com a P2-B, a sessão vale em todas as abas); "O Horélia Negócios é só para
   convidados no beta" com o contato da Horélia; e-mail preenchido ao vir do convite;
   `bloc_test` e widget tests
-- [ ] T071 [US1] NGW-02 ajustada (**Espera T002**): o convite de dona na lista; rascunho,
+- [x] T071 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US1] NGW-02 ajustada (**Espera T002**): o convite de dona na lista; rascunho,
   suspenso e encerrado; "segundo passo" ao lado do salão que pede; widget tests
-- [ ] T072 [US1] NGW-30 Convite (**Espera T002**): ViewModel e tela para `/invite/:invitationId`
+- [x] T072 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US1] NGW-30 Convite (**Espera T002**): ViewModel e tela para `/invite/:invitationId`
   e `/join?token=`; válido (salão, papel em palavras simples, quem convidou, validade no fuso do
   salão), aceitando (travado, regra 13), vencido, cancelado, já usado ("Ir para o salão" se já é
   da equipe), de outro e-mail (mascarado, "Sair e entrar com outro e-mail"), salão encerrado,
   aguardando a confirmação da dona, não encontrado; sem sessão, entrada com o e-mail e volta pela
   `from` sem telas de entrada na pilha (regra 16); o token nunca em log; `bloc_test`, widget e
   teste de rota
-- [ ] T073 [US1] NGW-32 Termos (**Espera T002**): `TermsRepository`
+- [x] T073 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US1] NGW-32 Termos (**Espera T002**): `TermsRepository`
   (`acceptEstablishmentTerms`, `acceptAccountTerms`); a dona aceita os termos e a privacidade do
   estabelecimento, a equipe os da conta; versão nova com o resumo; `terms_version_outdated`
   recarrega a versão; link de `ESTABLISHMENT_TERMS_URL` (vazia esconde); `bloc_test` e widget
 
 ### US5 · o painel protege a conta e o computador do salão
 
-- [ ] T074 [US5] `negocios/security/`: `SecondFactorRepository` (`enroll`, `verify`,
+- [x] T074 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US5] `negocios/security/`: `SecondFactorRepository` (`enroll`, `verify`,
   `recover`, `createRecoveryCodes`, `factors`) sobre o `MfaService` e a function `second-step`;
   `SessionRepository` (`signOutEverywhere`, `switchPerson`); mappers dos `409`; testes
-- [ ] T075 [US5] NGW-31 Segundo passo (**Espera T002**): criar (por quê em uma frase, QR do
+- [x] T075 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US5] NGW-31 Segundo passo (**Espera T002**): criar (por quê em uma frase, QR do
   Supabase num `<img>` por `HtmlElementView`, chave para digitar, código para confirmar, 10
   códigos com "Copiar" e "Baixar"); pedir (código do app, "Usar um código de recuperação",
   trava com a hora no fuso do salão); código errado limpa só o código; recuperação usada (dona e
   gerência criam de novo; profissional volta à agenda com a sugestão); sem internet; regra 13;
   `bloc_test` e widget
-- [ ] T076 [US5] **(P2)** NGW-39 Conta e segurança (`/account/security`; a parte visual
+- [x] T076 **No ramo `feat/010-negocios-access` (F90, parte 1, 07/12/2026); entra na `main` depois do banco da 010.** [US5] **(P2)** NGW-39 Conta e segurança (`/account/security`; a parte visual
   **Espera T005**): ligar o segundo fator (opcional para a profissional), códigos novos, "Sair de
   todos os lugares" com confirmação (o texto **Espera T008**), aviso do computador do salão; "Trocar de pessoa" e sair no
   computador do salão limpam `sessionStorage`, `localStorage` da sessão, cache de imagens,

@@ -774,6 +774,16 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
 - Salão suspenso: só a dona vê o motivo (FR-047). Gerência e equipe veem só que o salão está suspenso.
 - O aviso `second_factor_reset` não tem salão: `notifications` e `deliveries` aceitam `establishment_id` nulo só para esse tipo.
 
+### Negócios da spec 010, parte 1 (F90, 07/12/2026)
+
+- Trava do segundo passo: os 15 minutos valem para qualquer tentativa, inclusive o código de recuperação (FR-025, "novas tentativas"). Durante a trava, a tela mostra até que horas está travado e o link "Perdi o celular e os códigos", e não sugere o código de recuperação. Esse texto difere da prancha.
+- "Agora não" no convite só fecha a tela: o convite continua valendo até vencer.
+- A conferência de acesso a cada 5 minutos saiu da agenda e foi para o topo do app (`AccessWatch`). Se a leitura do acesso falhar, a pessoa passa; se a sessão tiver acabado, ela sai deste aparelho e vê o aviso.
+- A hora da trava aparece no fuso de São Paulo, porque a função não manda o fuso.
+- Faixas no alto: no máximo duas, nesta ordem de prioridade: sem internet, versão nova, salão suspenso ou encerrado, teste grátis, computador do salão.
+- `get_invitation`: no "já usado" de quem já é da equipe, o banco manda `establishment_id` e `already_member`, para o botão "Ir para o salão" (pedido à F91).
+- Fica com o orquestrador, para uma frente de CI: o job `negocios-web` do `main.yml` deve passar `--build-number` no `flutter build web` (sem isso, o `version.json` não traz o número e "versão nova" nunca aparece) e incluir `HORELIA_CONTACT_WHATSAPP` e `HORELIA_CONTACT_EMAIL` na configuração gerada.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
