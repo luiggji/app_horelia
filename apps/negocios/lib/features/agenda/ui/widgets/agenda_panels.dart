@@ -766,6 +766,12 @@ class _HistoryRow extends StatelessWidget {
       HistoryAction.noShow => l10n.historyNoShow(who),
       HistoryAction.corrected => l10n.historyCorrected(who),
       HistoryAction.other => l10n.historyOther(who),
+      HistoryAction.bookedByEstablishment => l10n.historyBookedByEstablishment(
+        who,
+      ),
+      HistoryAction.fitIn => l10n.historyFitIn(who),
+      HistoryAction.rescheduledByEstablishment =>
+        l10n.historyRescheduledByEstablishment(who),
     };
     final when = l10n.historyWhen(
       formatRelativeShort(l10n, SalonDate.of(item.at, zone), today),
