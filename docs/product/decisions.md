@@ -722,6 +722,11 @@ O contrato não dizia alguns nomes; a frente A da 010 precisa casar com eles (de
 - Revisão F89: agendamento cancelado não dá à profissional acesso à ficha (FR-019, "atendeu ou vai
   atender"); as outras situações dão. Resposta sem `has_app` continua lida como "tem o app" no
   Negócios ("Sem app" nunca aparece por engano); as respostas reais sempre trazem o campo.
+- Negócios da 008 (F84): as telas de clientes usam o fuso do salão já conhecido pela casca, nunca
+  um fuso fixo; `get_salon_appointment` ganha `service_id` em cada serviço, para o Remarcar
+  oferecer só quem faz o serviço (sem o campo, casa pelo nome); remarcar muda só profissional e
+  horário; a confirmação de apagar a ficha é o botão vermelho com a contagem (pergunta 6 das
+  pranchas), e a chave `clientEraseConfirm` do contrato sobra.
 
 ### Respostas do dono em 07/12/2026 (passo a passo, itens 1 a 9)
 
