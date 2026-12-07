@@ -17,6 +17,9 @@ on:
       deploy:
         description: Whether the Edge Functions should be deployed to the cloud project.
         value: ${{ jobs.changes.outputs.deploy }}
+      negocios_web:
+        description: Whether Horélia Negócios on the web should be checked and published.
+        value: ${{ jobs.changes.outputs.negocios_web }}
 
 permissions:
   contents: read
@@ -43,6 +46,7 @@ jobs:
       android: ${{ steps.areas.outputs.android }}
       migrations: ${{ steps.areas.outputs.migrations }}
       deploy: ${{ steps.areas.outputs.deploy }}
+      negocios_web: ${{ steps.areas.outputs.negocios_web }}
     steps:
       # The whole history: the script diffs each area against its own base.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,6 +115,21 @@ jobs:
             deploy:
               - 'supabase/functions/**'
               - 'supabase/config.toml'
+            negocios_web:
+              - 'apps/negocios/**'
+              - 'packages/**'
+              - 'pubspec.yaml'
+              - 'pubspec.lock'
+              - '.fvmrc'
+              - 'tools/quality/check_negocios_csp*.sh'
+              - 'tools/quality/push_sw_test.mjs'
+              - 'tools/ci/negocios_headers.sh'
+              - 'tools/ci/wrangler/**'
+              - '!apps/negocios/test/**'
+              - '!apps/negocios/integration_test/**'
+              - '!apps/negocios/test_driver/**'
+              - '!packages/*/test/**'
+              - '!**/*.md'
         run: python3 tools/ci/changes.py
 
   gitleaks:

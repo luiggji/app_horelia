@@ -234,3 +234,130 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: npx --no -- supabase functions deploy --remote="$SUPABASE_PROJECT_REF" --use-api --yes
+
+  # Spec 010 (T101; ADR-0031, ADR-0038 to ADR-0040): Horélia Negócios on the web,
+  # also the job T132 of spec 005 left for later. Runs when the panel, its
+  # packages or these checks changed since the last run where this job passed
+  # (ADR-0036). The headers and the push worker are always checked (seconds,
+  # no Flutter). Building and publishing to Cloudflare Pages need
+  # CLOUDFLARE_ACCOUNT_ID (variable) and CLOUDFLARE_API_TOKEN (secret) in the
+  # staging Environment; without them the job only warns, and that green run
+  # counts as done for the area: after adding them, the next push that touches
+  # the panel publishes (or start main.yml by hand). The config holds only public
+  # values, and the Supabase and Sentry hosts fill the markers of _headers.
+  negocios-web:
+    needs: checks
+    if: needs.checks.outputs.negocios_web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/ci/wrangler/package-lock.json
+      - name: Check the headers and the push worker
+        run: |
+          bash tools/quality/check_negocios_csp_test.sh
+          bash tools/quality/check_negocios_csp.sh
+          node --test tools/quality/push_sw_test.mjs
+      - name: Check the credentials of the staging Environment
+        id: credentials
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ "$HAS_TOKEN" != true ]; then
+            echo "::warning::CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN missing in the staging Environment; Horélia Negócios not published."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY missing in the staging Environment: the panel would point nowhere."
+            exit 1
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Read the Flutter version from .fvmrc
+        if: steps.credentials.outputs.ready == 'true'
+        id: fvm
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - if: steps.credentials.outputs.ready == 'true'
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          channel: stable
+          cache: true
+      - if: steps.credentials.outputs.ready == 'true'
+        run: flutter pub get --enforce-lockfile
+      # Only public values (chaves-e-segredos.md). Empty ones keep their part off:
+      # Sentry, the Turnstile widget, "Ligar avisos", the terms link. PostHog stays
+      # off on the web (ADR-0031). SALON_SETTINGS_ENABLED is born off (spec 009).
+      - name: Write config/stg.json
+        if: steps.credentials.outputs.ready == 'true'
+        working-directory: apps/negocios
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          TERMS_URL: ${{ vars.TERMS_URL }}
+          PRIVACY_URL: ${{ vars.PRIVACY_URL }}
+          SALON_SETTINGS_ENABLED: ${{ vars.SALON_SETTINGS_ENABLED }}
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          WEB_PUSH_VAPID_PUBLIC_KEY: ${{ vars.WEB_PUSH_VAPID_PUBLIC_KEY }}
+          ESTABLISHMENT_TERMS_URL: ${{ vars.ESTABLISHMENT_TERMS_URL }}
+        run: |
+          salon=false
+          [ "$SALON_SETTINGS_ENABLED" = true ] && salon=true
+          jq -n --arg url "$SUPABASE_URL" --arg key "$SUPABASE_PUBLISHABLE_KEY" \
+            --arg sentry "$SENTRY_DSN" --arg terms "$TERMS_URL" --arg privacy "$PRIVACY_URL" \
+            --argjson salon "$salon" --arg turnstile "$TURNSTILE_SITE_KEY" \
+            --arg vapid "$WEB_PUSH_VAPID_PUBLIC_KEY" --arg eterms "$ESTABLISHMENT_TERMS_URL" \
+            '{SUPABASE_URL: $url, SUPABASE_PUBLISHABLE_KEY: $key, SENTRY_DSN: $sentry,
+              POSTHOG_KEY: "", POSTHOG_HOST: "https://us.i.posthog.com", SENTRY_TEST_EVENT: false,
+              TERMS_URL: $terms, PRIVACY_URL: $privacy, HORELIA_REAL_DATA: true,
+              SALON_SETTINGS_ENABLED: $salon, TURNSTILE_SITE_KEY: $turnstile,
+              WEB_PUSH_VAPID_PUBLIC_KEY: $vapid, ESTABLISHMENT_TERMS_URL: $eterms}' \
+            > config/stg.json
+      # --no-web-resources-cdn: CanvasKit and the fonts come from the site itself,
+      # as script-src 'self' requires (ADR-0031). NEGOCIOS_BUILD is the number the
+      # panel compares to find a new version (ADR-0040).
+      - name: Build the web app
+        if: steps.credentials.outputs.ready == 'true'
+        working-directory: apps/negocios
+        env:
+          NEGOCIOS_BUILD: ${{ github.run_number }}
+        run: |
+          flutter build web --release --no-web-resources-cdn -t lib/main_stg.dart \
+            --dart-define-from-file=config/stg.json --dart-define=NEGOCIOS_BUILD="$NEGOCIOS_BUILD"
+      - name: Check the build and fill the headers
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+        run: |
+          web=apps/negocios/build/web
+          grep -q '"useLocalCanvasKit":true' "$web/flutter_bootstrap.js" || { echo "::error::CanvasKit is not local: the CSP would block it."; exit 1; }
+          grep -q "register('push-sw.js')" "$web/flutter_bootstrap.js" || { echo "::error::The bootstrap of the panel does not register push-sw.js."; exit 1; }
+          for file in push-sw.js offline.html turnstile.html turnstile.js; do
+            [ -f "$web/$file" ] || { echo "::error::$file missing in the build."; exit 1; }
+          done
+          bash tools/ci/negocios_headers.sh "$web/_headers" "$web/_headers"
+          bash tools/quality/check_negocios_csp.sh --published "$web/_headers"
+      - name: Install wrangler
+        if: steps.credentials.outputs.ready == 'true'
+        run: npm ci --ignore-scripts --prefix tools/ci/wrangler
+      # The Pages project is created once by the owner (chaves-e-segredos.md);
+      # CLOUDFLARE_PAGES_PROJECT overrides its default name.
+      - name: Publish to Cloudflare Pages
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'horelia-negocios' }}
+        run: |
+          tools/ci/wrangler/node_modules/.bin/wrangler pages deploy apps/negocios/build/web \
+            --project-name="$PAGES_PROJECT" --branch=main \
+            --commit-hash="$GITHUB_SHA" --commit-dirty=false
