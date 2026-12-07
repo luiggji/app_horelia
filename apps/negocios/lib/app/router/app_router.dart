@@ -9,6 +9,7 @@ import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
 import 'package:horelia_negocios/app/widgets/not_found_view.dart';
 import 'package:horelia_negocios/app/widgets/salon_shell.dart';
 import 'package:horelia_negocios/app/widgets/unsaved_changes_guard.dart';
+import 'package:horelia_negocios/app/widgets/update_view.dart';
 import 'package:horelia_negocios/features/access/ui/views/code_view.dart';
 import 'package:horelia_negocios/features/access/ui/views/establishments_view.dart';
 import 'package:horelia_negocios/features/access/ui/views/sign_in_view.dart';
@@ -685,5 +686,28 @@ class RescheduleRoute extends GoRouteData with $RescheduleRoute {
           establishmentId: establishmentId,
           openRescheduleId: appointmentId,
         ),
+      );
+}
+
+// Spec 010: the stops of the gate and the screens of access and
+// publishing (contracts/app.md, "Rotas"). Every route opens alone by its
+// address; `from` is where she was going and only takes a path of this
+// app (rule 15 and 16).
+
+/// NGW-38, "Atualizando antes de continuar": the build is older than the
+/// minimum. Reloads on [from].
+@TypedGoRoute<UpdateRoute>(path: UpdateRoute.path)
+class UpdateRoute extends GoRouteData with $UpdateRoute {
+  const UpdateRoute({this.from});
+
+  static const String path = GatePaths.update;
+
+  final String? from;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage(
+        key: state.pageKey,
+        child: UpdateView(from: safeReturn(from) ?? EstablishmentsRoute.path),
       );
 }
