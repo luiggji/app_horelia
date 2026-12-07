@@ -92,10 +92,16 @@ select throws_ok(
 );
 
 select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
-select throws_ok(
-  format('select public.admin_import_salon_catalog(%L)', tests.doc116(jsonb_build_object('establishment',
-    tests.doc116() -> 'establishment' || '{"owner_email": "sem.conta@import.test"}'))),
-  'P0001', 'owner_account_not_found', 'an owner with no account is refused, asking her to sign in first (scenario 6)'
+-- Spec 010 (FR-003): an owner with no account no longer stops the import;
+-- the salon waits for her and she is invited (180_owner_invitation). Run and
+-- undone here, so the salon of the next tests is the only one.
+select is(
+  tests.error_message(format($f$ do $d$ begin perform public.admin_import_salon_catalog(%L); raise exception 'imported'; end $d$ $f$,
+    tests.doc116(jsonb_build_object(
+      'establishment', ((tests.doc116() -> 'establishment') - 'cover'::text)
+        || '{"owner_email": "sem.conta@import.test", "id": "2e100000-0000-4000-8000-0000000000e8", "slug": "teste-sem-dona"}',
+      'photos', '[]'::jsonb)))),
+  'imported', 'an owner with no account is invited instead of refused (spec 010, FR-003)'
 );
 select throws_ok(
   format('select public.admin_import_salon_catalog(%L)', tests.doc116(jsonb_build_object('establishment',
@@ -351,26 +357,24 @@ select ok(
   'an import with a vetoed salon name is refused on the row of the salon'
 );
 
--- Sending for review in the same transaction (FR-060).
+-- Sending for review in the same transaction (FR-060) ended with spec 010
+-- (FR-003): sending is the owner's, in the panel.
 select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
-select ok(
-  tests.error_detail(format('select public.admin_import_salon_catalog(%L, true)', tests.doc116(jsonb_build_object('establishment',
-    (tests.doc116() -> 'establishment') - 'cover',
-    -- The gallery photo that left comes back as a new file (finding 4).
-    'photos', jsonb_build_array(
-      tests.doc116() -> 'photos' -> 0 || '{"path": "2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0009.jpg"}',
-      tests.doc116() -> 'photos' -> 1))))) ::jsonb
-    @> '[{"code": "establishment_incomplete", "field": "cover"}]'::jsonb,
-  'sending for review without a cover lists what is missing'
+select throws_ok(
+  format('select public.admin_import_salon_catalog(%L, true)', tests.doc116()),
+  'P0001', 'submit_is_owner_only', 'the import no longer sends for review (spec 010, FR-003)'
 );
 select lives_ok(
-  format('select public.admin_import_salon_catalog(%L, true)', tests.doc116(jsonb_build_object(
+  format('select public.admin_import_salon_catalog(%L, false)', tests.doc116(jsonb_build_object(
     'staff', jsonb_build_array(tests.doc116() -> 'staff' -> 0, tests.doc116() -> 'staff' -> 1 || '{"email": "iris.nova@import.test"}'),
     'photos', jsonb_build_array(
       tests.doc116() -> 'photos' -> 0 || '{"path": "2e100000-0000-4000-8000-0000000000e1/gallery/2e100000-0000-4000-8000-0000000c0009.jpg"}',
       tests.doc116() -> 'photos' -> 1)))),
-  'a complete sheet goes for review'
+  'a complete sheet is imported again'
 );
+select tests.act_as('2e100000-0000-4000-8000-0000000000a2');
+select public.submit_establishment_for_review('2e100000-0000-4000-8000-0000000000e1');
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
 select is(
   (select status::text from public.establishments where id = '2e100000-0000-4000-8000-0000000000e1'),
   'pending_review', 'it is now in review'
