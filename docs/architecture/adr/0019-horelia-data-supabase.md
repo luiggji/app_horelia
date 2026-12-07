@@ -36,6 +36,7 @@ repositórios usam.
 | Rede | `SocketException`, `TimeoutException`, `ClientException`, `AuthRetryableFetchException` | `NetworkFailure` |
 | Auth | sessão ausente ou vencida, `bad_jwt`, `invalid_jwt`, `no_authorization`, 401 | `UnauthenticatedFailure` |
 | Auth | `otp_expired` (código errado ou vencido) | `ValidationFailure(code, invalidCode)` |
+| Auth | `mfa_verification_failed` (código do app autenticador errado, spec 010) | `ValidationFailure(code, invalidCode)` |
 | Auth | `email_address_invalid` | `ValidationFailure(email, invalidFormat)` |
 | Auth | limites de envio e de tentativas, 429 | `ConflictFailure(rate_limited)` |
 | Auth | `user_banned`, 403 | `PermissionFailure` |

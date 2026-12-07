@@ -455,23 +455,27 @@ serviço de push falsos); o contrato espera T046.
 `horelia_data`) e os dois ajustes do app da cliente. **Vai antes das frentes C e E**: o
 orquestrador traz T056 a T058 para as branches delas assim que ficarem prontas.
 
-- [ ] T056 [P] `packages/horelia_core/`: os 11 códigos novos em `ConflictCodes`
+- [x] T056 [P] `packages/horelia_core/`: os 11 códigos novos em `ConflictCodes`
   (`session_ended`, `client_outdated`, `second_step_required`, `second_step_locked`,
   `second_step_invalid`, `already_invited`, `establishment_suspended`,
   `establishment_not_approved`, `terms_version_outdated`, `submit_is_owner_only`,
   `invalid_month`), com teste
-- [ ] T057 [US5] [US7] `packages/horelia_auth/`: `requestEmailCode(email, {captchaToken})` (sem
+  Feito pela F85 em 07/12/2026 (`0b9c2d1a`).
+- [x] T057 [US5] [US7] `packages/horelia_auth/`: `requestEmailCode(email, {captchaToken})` (sem
   token e com a chave vazia, como hoje), `signOut({everywhere})` (chama `sign_out_everywhere` e
   `signOut(scope: global)`), `MfaService` (interface no domínio, `enroll`, `challenge`, `verify`,
   `factors`, `unenroll`) com a implementação Supabase em `data/`; testes com falsos (**Espera
   T006 (b)** para saber se o `verifyOTP` também leva o token)
-- [ ] T058 [US5] **(P2)** `packages/horelia_data/`: `BrowserSessionStorage` (o `sessionStorage`
+  Feito pela F85 em 07/12/2026 (`2698bd2e`, `ade6209e`): `verifyEmailCode` sem token (T006 b); `captcha_failed` chega como `ServerFailure`; o rodapé do commit do segundo fator cita FR-023 a FR-025, mas vale FR-023 e FR-024 (o FR-025 é a trava, da função).
+- [x] T058 [US5] **(P2)** `packages/horelia_data/`: `BrowserSessionStorage` (o `sessionStorage`
   por `dart:js_interop`, import condicional para a web), usado no lugar do `localStorage` quando
   a sessão é de computador do salão; limpa os dois ao sair; o cabeçalho `x-horelia-build` nas
   chamadas quando o app passa o número; testes (**Espera T006 (c)**). Com a P2-B: a sessão passa
   entre as abas por `BroadcastChannel` e some ao fechar a última (mais código e teste)
-- [ ] T059 [US5] `apps/cliente/pubspec.yaml`: `webview_flutter` na versão exata que cumpre os 14
+  Feito pela F85 em 07/12/2026 (`87ae6db8`): `BrowserSessionStorage` e `PanelSessionStorage`; o Negócios precisa chamar `useSharedDevice` em toda entrada, e `HoreliaSupabase.initialize` ganhou `sessionStorage` e `build` (a frente C liga os dois no bootstrap do Negócios; o `CrossTabSignOut` ainda olha o armazenamento seguro).
+- [x] T059 [US5] `apps/cliente/pubspec.yaml`: `webview_flutter` na versão exata que cumpre os 14
   dias, conferida contra o Flutter 3.47.9 (**Espera T098**, o ADR-0039)
+  Feito pela F85 em 07/12/2026 (`52f224cc`); o build Android `stg` e a checagem das permissões com o pacote novo esperam o CI.
 - [ ] T060 [US5] `cliente/auth/`: `TurnstileService` (WebView invisível com a `turnstile.html`
   publicada pelo Negócios, `?sitekey=`; devolve o token; tempo esgotado ou erro: "Não
   conseguimos confirmar agora. Tente de novo em instantes."; chave vazia desliga), o token no

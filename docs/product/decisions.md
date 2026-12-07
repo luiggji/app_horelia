@@ -664,6 +664,17 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
 - 07/12/2026, spec 010 (técnica): o `checks.yml` ganhou a área `negocios_web` (saída e
   filtro), sem a qual o job novo não teria área para comparar.
 
+### Pacotes compartilhados da spec 010 (F85, 07/12/2026)
+
+- "Sair de todos os lugares": primeiro a função do banco, depois a saída global do Auth. Se a
+  função falhar, nada muda e a tela mostra o erro (regra 13). Se a função passar e a saída
+  global falhar, este aparelho já saiu e a falha volta para a tela avisar. Texto sugerido para
+  esse caso, junto da T008 com o dono: "Você saiu deste aparelho, mas não conseguimos encerrar
+  os outros. Entre e tente de novo."
+- O código errado do app autenticador vira o mesmo erro do código errado do e-mail
+  (`ValidationFailure(code, invalidCode)`, tabela do ADR-0019).
+- O cabeçalho `x-horelia-build` só vai quando o app passa o número; sem ele, nada muda.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
