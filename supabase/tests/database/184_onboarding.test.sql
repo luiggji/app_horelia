@@ -1,12 +1,13 @@
 -- The first steps and the review (spec 010, M4; US-101, FR-003, FR-008 to
--- FR-013; research R6): the state by role, the eleven keys in four groups,
+-- FR-013; research R6): the state by role, the ten keys in four groups (the
+-- point on the map is Horélia's, choice P1-A, and shows as has_location),
 -- the recommended items and the skip of this owner only, sending incomplete
 -- with the keys, sending twice, the return with the reason, the approval,
 -- the e-mails in the queue with no data of a client, and the end of the
 -- exception of the import (admin_set_listed only for moderation).
 begin;
 
-select plan(27);
+select plan(29);
 
 select tests.create_user('marta@passos.test', 'Marta Souza', '18400000-0000-4000-8000-000000000001');
 select tests.create_user('socia@passos.test', 'Sócia Souza', '18400000-0000-4000-8000-000000000002');
@@ -41,17 +42,21 @@ select tests.act_as(pg_temp.v('marta'));
 select is(
   (select jsonb_object_agg(g, (select jsonb_agg(i ->> 'key') from jsonb_array_elements(x) i))
    from jsonb_each(public.get_onboarding_state(pg_temp.v('salon')) -> 'required') as r (g, x)),
-  '{"registration": ["name", "document", "address", "location", "whatsapp", "contact_email", "timezone"],
+  '{"registration": ["name", "document", "address", "whatsapp", "contact_email", "timezone"],
     "catalog": ["service"], "hours": ["business_hours"], "identity": ["cover", "accent_color"]}'::jsonb,
-  'the eleven keys of the review, in four groups and in order'
+  'the ten keys of the review, in four groups and in order (no point on the map, P1-A)'
 );
 select results_eq(
   $$ select x ->> 'status', (x ->> 'required_done')::int, (x ->> 'required_total')::int,
        (select bool_and(not (i ->> 'done')::boolean) from jsonb_array_elements(x -> 'required' -> 'identity') i),
        x ->> 'return_reason', x -> 'submitted_at', (x ->> 'listed')::boolean
      from (select public.get_onboarding_state(pg_temp.v('salon')) as x) s $$,
-  $$ values ('draft', 2, 11, true, null::text, 'null'::jsonb, true) $$,
-  'a new draft: two of eleven ready (name and time zone), nothing sent'
+  $$ values ('draft', 2, 10, true, null::text, 'null'::jsonb, true) $$,
+  'a new draft: two of ten ready (name and time zone), nothing sent'
+);
+select is(
+  (public.get_onboarding_state(pg_temp.v('salon')) ->> 'has_location')::boolean, false,
+  'the point on the map shows only as information: Horélia checks it'
 );
 select tests.act_as(pg_temp.v('carla'));
 select is(
@@ -71,7 +76,11 @@ select tests.complete_establishment(pg_temp.v('salon'));
 select tests.act_as(pg_temp.v('marta'));
 select is(
   (public.get_onboarding_state(pg_temp.v('salon')) ->> 'required_done')::int,
-  7, 'the data of the salon filled: seven of eleven ready'
+  6, 'the data of the salon filled: six of ten ready'
+);
+select is(
+  (public.get_onboarding_state(pg_temp.v('salon')) ->> 'has_location')::boolean, true,
+  'and the point, when it is there, says so'
 );
 
 -- ---------------------------------------------------------------------------
@@ -142,7 +151,7 @@ select throws_ok(
 select results_eq(
   $$ select x ->> 'status', x -> 'submitted_at' <> 'null'::jsonb, (x ->> 'required_done')::int
      from (select public.get_onboarding_state(pg_temp.v('salon')) as x) s $$,
-  $$ values ('pending_review', true, 11) $$,
+  $$ values ('pending_review', true, 10) $$,
   'in review, with the date it was sent'
 );
 select tests.act_as_postgres();

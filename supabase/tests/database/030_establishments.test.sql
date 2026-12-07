@@ -255,9 +255,9 @@ select throws_ok(
 select tests.act_as('c1000000-0000-4000-8000-000000000001');
 select is(
   public.establishment_missing_requirements(current_setting('tests.lia_salon')::uuid),
-  array['document', 'address', 'location', 'whatsapp', 'contact_email',
+  array['document', 'address', 'whatsapp', 'contact_email',
     'service', 'business_hours', 'cover', 'accent_color'],
-  'a new draft lacks document, address, location, WhatsApp, contact e-mail and, since spec 004, the catalog'
+  'a new draft lacks document, address, WhatsApp, contact e-mail and, since spec 004, the catalog (the point on the map is Horélia''s since spec 010, P1-A)'
 );
 select throws_ok(
   format('select public.submit_establishment_for_review(%L)', current_setting('tests.lia_salon')),
@@ -265,7 +265,7 @@ select throws_ok(
 );
 select is(
   tests.error_detail(format('select public.submit_establishment_for_review(%L)', current_setting('tests.lia_salon'))),
-  'document,address,location,whatsapp,contact_email,service,business_hours,cover,accent_color',
+  'document,address,whatsapp,contact_email,service,business_hours,cover,accent_color',
   'and the refusal lists what is missing'
 );
 
@@ -334,7 +334,7 @@ select throws_ok(
 select tests.act_as('c1000000-0000-4000-8000-000000000003');
 select is(
   cardinality(public.establishment_missing_requirements(current_setting('tests.lia_second')::uuid)),
-  9,
+  8,
   'the admin sees what is missing'
 );
 
