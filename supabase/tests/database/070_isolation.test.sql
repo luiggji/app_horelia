@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(149);
+select plan(153);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -1180,6 +1180,44 @@ select is(
 select tests.act_as_postgres();
 select is((select count(*)::int from public.appointment_flag_reviews where establishment_id = '0709a000-0000-4000-8000-00000000000b'), 0,
   'appointment_flag_reviews: nothing written in B');
+
+-- Spec 008, M4: the record, its note and the merge requests between salon A
+-- and salon B, by function and by the Data API.
+select tests.act_as_postgres();
+select tests.create_user('dona8a@iso.test', 'Dona Oito A', '07080000-0000-4000-8000-00000000000a');
+select tests.create_user('dona8b@iso.test', 'Dona Oito B', '07080000-0000-4000-8000-00000000000b');
+select tests.create_agenda_salon('07080000-0000-4000-8000-00000000000a', '0708a000-0000-4000-8000-00000000000a', 'Oito A');
+select tests.create_agenda_salon('07080000-0000-4000-8000-00000000000b', '0708a000-0000-4000-8000-00000000000b', 'Oito B');
+select set_config('test.r8_b', tests.add_salon_client('0708a000-0000-4000-8000-00000000000b', 'Dona Cida', '+5543998765432')::text, true);
+insert into public.client_notes (client_id, establishment_id, body) values
+  (current_setting('test.r8_b')::uuid, '0708a000-0000-4000-8000-00000000000b', 'Nota de B');
+select tests.act_as('07080000-0000-4000-8000-00000000000a');
+select is(
+  array[tests.error_message($$ select public.get_salon_client(current_setting('test.r8_b')::uuid) $$),
+        tests.error_message($$ select public.update_salon_client(current_setting('test.r8_b')::uuid, 'Invadida', '+5543998765400') $$),
+        tests.error_message($$ select public.save_client_note(current_setting('test.r8_b')::uuid, 'Invadida', null) $$),
+        tests.error_message($$ select public.list_salon_clients('0708a000-0000-4000-8000-00000000000b') $$),
+        tests.error_message($$ select public.create_salon_client('0708a000-0000-4000-8000-00000000000b', 'Nova', '+5543998765499') $$)],
+  array['not_found', 'not_found', 'not_found', 'forbidden', 'forbidden'],
+  'spec 008 records: the owner of A neither reads, corrects, notes, lists nor creates in B'
+);
+select is(
+  array[tests.error_message($$ select count(*) from public.client_notes $$),
+        tests.error_message($$ select count(*) from public.client_merge_requests $$)],
+  array['permission denied for table client_notes', 'permission denied for table client_merge_requests'],
+  'spec 008: client_notes and client_merge_requests are out of the Data API'
+);
+select is_empty(
+  $$ select * from public.clients where establishment_id = '0708a000-0000-4000-8000-00000000000b' $$,
+  'spec 008: the owner of A does not read the records of B through the Data API'
+);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select c.full_name, c.phone_e164, n.body from public.clients c join public.client_notes n on n.client_id = c.id
+     where c.id = current_setting('test.r8_b')::uuid $$,
+  $$ values ('Dona Cida', '+5543998765432', 'Nota de B') $$,
+  'spec 008: nothing changed in B'
+);
 
 select * from finish();
 rollback;
