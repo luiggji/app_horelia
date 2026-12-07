@@ -7,6 +7,7 @@ import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/access/panel_watch.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
+import 'package:horelia_negocios/app/widgets/install_suggestion.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
@@ -129,7 +130,14 @@ class PanelBanners extends StatelessWidget {
                   getIt.isRegistered<SessionRepository>() &&
                   getIt<SessionRepository>().sharedDevice,
             );
-            if (kinds.isEmpty) return const SizedBox.shrink();
+            // The suggestion to install only when nothing else shows
+            // (FR-039).
+            if (kinds.isEmpty) {
+              return InstallSuggestion(
+                establishmentId: establishmentId,
+                owner: access?.isOwner ?? false,
+              );
+            }
             return Semantics(
               container: true,
               label: AppLocalizations.of(context).bannersLabel,
