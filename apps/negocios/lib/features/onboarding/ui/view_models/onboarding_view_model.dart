@@ -3,16 +3,23 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/onboarding/domain/entities/onboarding.dart';
 import 'package:horelia_negocios/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:horelia_negocios/features/onboarding/ui/view_models/onboarding_view_state.dart';
+import 'package:horelia_negocios/features/registration/domain/repositories/registration_repository.dart';
 
 /// NGW-33: what is done and what is missing come from the database, read
 /// again whenever she comes back to the screen (FR-009); only the owner
 /// sends the salon to the review, and the database refuses an incomplete
 /// one saying what is missing (FR-011).
 class OnboardingViewModel extends Cubit<OnboardingViewState> {
-  OnboardingViewModel(this._repository, {required this.establishmentId})
-    : super(const OnboardingViewState.loading());
+  OnboardingViewModel(
+    this._repository, {
+    required this.establishmentId,
+    this._registration,
+  }) : super(const OnboardingViewState.loading());
 
   final OnboardingRepository _repository;
+
+  /// "Aparecer na busca" once the salon is on the air (FR-012, FR-058).
+  final RegistrationRepository? _registration;
   final String establishmentId;
 
   /// Reads the list; [quiet] keeps the screen while it comes (the return
@@ -34,6 +41,27 @@ class OnboardingViewModel extends Cubit<OnboardingViewState> {
     final current = state;
     if (current is! OnboardingReady || current.submitting) return;
     final result = await _repository.skip(establishmentId, item, skip: skip);
+    if (isClosed) return;
+    if (result case Failure(:final failure)) {
+      emit(current.copyWith(refusal: failure, stillMissing: const []));
+      return;
+    }
+    await load(quiet: true);
+  }
+
+  /// "Aparecer na busca" on the notice that the salon is on the air.
+  Future<void> setListed({required bool listed}) async {
+    final current = state;
+    final registration = _registration;
+    if (current is! OnboardingReady ||
+        current.submitting ||
+        registration == null) {
+      return;
+    }
+    final result = await registration.setListed(
+      establishmentId,
+      listed: listed,
+    );
     if (isClosed) return;
     if (result case Failure(:final failure)) {
       emit(current.copyWith(refusal: failure, stillMissing: const []));
