@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
@@ -21,16 +22,18 @@ enum SalonPart { services, team, hours, timeOff, rules, identity }
 
 /// The parts of the salon of spec 010, in the group "Seu salão" above the
 /// parts of spec 009 (NGW-38).
-enum SalonArea { start, summary, registration, teamAccess }
+enum SalonArea { start, summary, registration, teamAccess, notifications }
 
 /// The parts of spec 010 [role] sees in a salon in [status] (FR-016): the
 /// first steps for the owner while the salon is not on the air, the
 /// registration data for the owner and the management, the team access
-/// for the owner.
+/// for the owner, and the notices of this browser for everyone, only with
+/// the public VAPID key ([notices]).
 List<SalonArea> visibleAreas(
   MembershipRole? role,
-  EstablishmentStatus? status,
-) => [
+  EstablishmentStatus? status, {
+  bool notices = false,
+}) => [
   if (role == MembershipRole.owner &&
       (status == EstablishmentStatus.draft ||
           status == EstablishmentStatus.pendingReview))
@@ -39,6 +42,7 @@ List<SalonArea> visibleAreas(
   if (role == MembershipRole.owner || role == MembershipRole.manager)
     SalonArea.registration,
   if (role == MembershipRole.owner) SalonArea.teamAccess,
+  if (notices && role != null) SalonArea.notifications,
 ];
 
 /// The name of [area] in the menu.
@@ -47,6 +51,7 @@ String salonAreaLabel(AppLocalizations l10n, SalonArea area) => switch (area) {
   SalonArea.summary => l10n.salonAreaSummary,
   SalonArea.registration => l10n.salonAreaRegistration,
   SalonArea.teamAccess => l10n.salonAreaTeamAccess,
+  SalonArea.notifications => l10n.salonAreaNotifications,
 };
 
 /// The icon of [area] in the menu.
@@ -55,6 +60,7 @@ IconData salonAreaIcon(SalonArea area) => switch (area) {
   SalonArea.summary => HoreliaIcons.calendar,
   SalonArea.registration => HoreliaIcons.place,
   SalonArea.teamAccess => HoreliaIcons.team,
+  SalonArea.notifications => HoreliaIcons.notification,
 };
 
 /// Opens [area] of the salon [establishmentId].
@@ -72,6 +78,7 @@ String salonAreaPath(String establishmentId, SalonArea area) => switch (area) {
   SalonArea.summary => '/e/$establishmentId/summary',
   SalonArea.registration => '/e/$establishmentId/registration',
   SalonArea.teamAccess => '/e/$establishmentId/access',
+  SalonArea.notifications => '/e/$establishmentId/notifications',
 };
 
 /// Width of the list of parts beside the screen, on a wide screen.
@@ -367,8 +374,14 @@ class SalonMenu extends StatelessWidget {
           padding: const EdgeInsets.all(HoreliaSpacing.s16),
           children: [
             // Spec 010: "Seu salão" above the parts of spec 009.
-            if (visibleAreas(role, status) case final areas
-                when areas.isNotEmpty) ...[
+            if (visibleAreas(
+                  role,
+                  status,
+                  notices:
+                      getIt.isRegistered<NegociosConfig>() &&
+                      getIt<NegociosConfig>().webPushVapidPublicKey != null,
+                )
+                case final areas when areas.isNotEmpty) ...[
               _MenuTitle(l10n.salonYoursTitle),
               for (final item in areas)
                 _MenuLine(

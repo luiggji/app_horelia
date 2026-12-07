@@ -10670,6 +10670,240 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Entendi'**
   String get installUnderstood;
+
+  /// NGW-38: the notices of this browser in the menu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisos'**
+  String get salonAreaNotifications;
+
+  /// NGW-37 and push-sw.js: the title of a new appointment. Must match push-sw.js.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo horário'**
+  String get webPushNewTitle;
+
+  /// NGW-37 and push-sw.js: the title of a cancellation. Must match push-sw.js.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário cancelado pela cliente'**
+  String get webPushCancelledTitle;
+
+  /// NGW-37: title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisos neste navegador'**
+  String get noticesTitle;
+
+  /// NGW-37: under the title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale só para este navegador. Cada aparelho liga o seu.'**
+  String get noticesLead;
+
+  /// NGW-37: the switch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo horário e cancelamento pela cliente'**
+  String get noticesSwitch;
+
+  /// NGW-37: under the switch, for the owner and the management.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você recebe os do salão todo. A profissional recebe só os dela.'**
+  String get noticesWho;
+
+  /// NGW-37: under the switch, for a professional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você recebe só os seus horários.'**
+  String get noticesWhoProfessional;
+
+  /// NGW-37: the example of the notice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como chega'**
+  String get noticesExampleTitle;
+
+  /// NGW-37: the app in the example.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horélia Negócios'**
+  String get noticesExampleApp;
+
+  /// NGW-37: the time of the first example.
+  ///
+  /// In pt, this message translates to:
+  /// **'agora'**
+  String get noticesExampleNow;
+
+  /// NGW-37: the time of the second example.
+  ///
+  /// In pt, this message translates to:
+  /// **'há 2 min'**
+  String get noticesExampleBefore;
+
+  /// NGW-37: the body of the example of a new appointment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Terça 10/12, 14:30 · Escova'**
+  String get noticesExampleNewBody;
+
+  /// NGW-37: the body of the example of a cancellation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Terça 10/12, 14:30'**
+  String get noticesExampleCancelledBody;
+
+  /// NGW-37: where the notices work.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde funciona'**
+  String get noticesWhereTitle;
+
+  /// NGW-37: where 1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chrome e Edge no computador e no Android'**
+  String get noticesWhereChrome;
+
+  /// NGW-37: where 1, detail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com o navegador aberto, mesmo com o Negócios fechado.'**
+  String get noticesWhereChromeHint;
+
+  /// NGW-37: where 2.
+  ///
+  /// In pt, this message translates to:
+  /// **'iPhone'**
+  String get noticesWhereIphone;
+
+  /// NGW-37: where 2, detail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só com o Negócios na tela de início, no iOS 16.4 ou mais novo.'**
+  String get noticesWhereIphoneHint;
+
+  /// NGW-37: where 3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com o navegador fechado'**
+  String get noticesWhereClosed;
+
+  /// NGW-37: where 3, detail.
+  ///
+  /// In pt, this message translates to:
+  /// **'O aviso chega quando ele abrir. O e-mail ao salão continua.'**
+  String get noticesWhereClosedHint;
+
+  /// NGW-37: the invitation before the browser asks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saiba na hora quando uma cliente marcar ou cancelar'**
+  String get noticesInviteTitle;
+
+  /// NGW-37: the invitation, what shows.
+  ///
+  /// In pt, this message translates to:
+  /// **'O aviso mostra o dia, a hora e o serviço. O nome da cliente não aparece, porque o aviso fica à vista na tela.'**
+  String get noticesInviteMessage;
+
+  /// NGW-37: turns the notices on (then the browser asks).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligar'**
+  String get noticesTurnOn;
+
+  /// NGW-37: closes the invitation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não'**
+  String get noticesNotNow;
+
+  /// NGW-37: refused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os avisos estão bloqueados'**
+  String get noticesDeniedTitle;
+
+  /// NGW-37: refused, how to turn it back on.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você negou o pedido neste navegador. Para ligar: clique no cadeado ao lado do endereço, em Notificações, e escolha Permitir. Não pedimos de novo sozinhos.'**
+  String get noticesDeniedMessage;
+
+  /// NGW-37: no support.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este navegador não manda avisos'**
+  String get noticesUnsupportedTitle;
+
+  /// NGW-37: no support, what to do.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use o Chrome ou o Edge. O e-mail ao salão continua chegando.'**
+  String get noticesUnsupportedMessage;
+
+  /// NGW-37: iPhone in Safari.
+  ///
+  /// In pt, this message translates to:
+  /// **'No iPhone, instale primeiro'**
+  String get noticesAppleTitle;
+
+  /// NGW-37: iPhone in Safari, why.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os avisos só funcionam com o Negócios na tela de início (iOS 16.4 ou mais novo).'**
+  String get noticesAppleMessage;
+
+  /// NGW-37: opens the steps to add to the home screen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver o passo a passo'**
+  String get noticesAppleSteps;
+
+  /// NGW-37: while the browser answers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esperando a resposta do navegador. O interruptor fica travado.'**
+  String get noticesBusy;
+
+  /// NGW-37: turned off.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisos desligados'**
+  String get noticesOffTitle;
+
+  /// NGW-37: turned off, what it means.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este navegador não recebe mais nada do salão.'**
+  String get noticesOffMessage;
+
+  /// NGW-37: turned on.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este navegador recebe os avisos.'**
+  String get noticesOnMessage;
+
+  /// NGW-37: failure.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para ligar os avisos.'**
+  String get noticesFailedTitle;
+
+  /// NGW-37: failure, what to do.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tente de novo em instantes.'**
+  String get noticesFailedMessage;
+
+  /// NGW-37: try again.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get noticesRetry;
 }
 
 class _AppLocalizationsDelegate

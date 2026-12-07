@@ -12,6 +12,7 @@ import 'package:horelia_negocios/features/access/domain/entities/membership.dart
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
 import 'package:horelia_negocios/features/summary/ui/view_models/trial_feed.dart';
+import 'package:horelia_negocios/features/web_notifications/ui/widgets/web_push_invite.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -132,10 +133,13 @@ class PanelBanners extends StatelessWidget {
             );
             // The suggestion to install only when nothing else shows
             // (FR-039).
+            // (FR-039), after the invitation to the notices (FR-043).
             if (kinds.isEmpty) {
-              return InstallSuggestion(
-                establishmentId: establishmentId,
-                owner: access?.isOwner ?? false,
+              return WebPushInvite(
+                orElse: InstallSuggestion(
+                  establishmentId: establishmentId,
+                  owner: access?.isOwner ?? false,
+                ),
               );
             }
             return Semantics(
