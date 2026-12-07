@@ -78,7 +78,7 @@ void main() {
         ConflictCodes.invalidInstagram: 'invalid_instagram',
         ConflictCodes.invalidInitials: 'invalid_initials',
       };
-      codes.forEach((code, wire) => expect(code, wire));
+      codes.forEach(expect);
     });
 
     test('the refusals of spec 008 are known codes', () {
