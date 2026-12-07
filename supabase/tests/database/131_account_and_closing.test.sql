@@ -3,7 +3,7 @@
 -- rule 12). The deletion runs private.erase_account of spec 003.
 begin;
 
-select plan(47);
+select plan(49);
 
 select tests.create_user('dona@efeitos.test', 'Dona Efeitos', '13100000-0000-4000-8000-000000000001');
 select tests.create_user('dona@fecha.test', 'Dona Fecha', '13100000-0000-4000-8000-000000000002');
@@ -223,8 +223,9 @@ select is(
 select tests.act_as_postgres();
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(private.account_data_export('13100000-0000-4000-8000-000000000005')) as k),
-  array['account', 'agenda', 'data_copy_requests', 'favorites', 'generated_at', 'memberships', 'platform_roles', 'profile', 'reviews', 'staff_profiles'],
-  'the copy keeps its parts and gains favorites and reviews (007) and staff_profiles (009)'
+  array['account', 'agenda', 'data_copy_requests', 'favorites', 'generated_at', 'memberships', 'platform_roles', 'profile', 'reviews', 'salon_records',
+        'staff_profiles'],
+  'the copy keeps its parts and gains favorites and reviews (007), staff_profiles (009) and salon_records (008)'
 );
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(private.account_data_export('13100000-0000-4000-8000-000000000005') -> 'agenda') as k),
@@ -317,6 +318,28 @@ select is(
   (select count(*)::int from public.notifications n where n.appointment_id = (select id from r008) and n.audience = 'client'),
   0,
   'spec 008: and nobody is told'
+);
+
+-- Spec 008, M9: a deleted account keeps no note of a salon nor internal
+-- note, and the summary keeps its count of the times the salon booked.
+select tests.act_as_postgres();
+select tests.create_client('nina8@efeitos.test', 'Nina Oito', '+5543990000098', '13100000-0000-4000-8000-000000000098');
+insert into public.clients (establishment_id, profile_id) values ('131a0000-0000-4000-8000-00000000000a', '13100000-0000-4000-8000-000000000098');
+create temp table r008n on commit drop as
+select c.id as client from public.clients c where c.establishment_id = '131a0000-0000-4000-8000-00000000000a' and c.profile_id = '13100000-0000-4000-8000-000000000098';
+select tests.add_record_appointment((select client from r008n), pg_temp.id('bianca'), tests.at(tests.agenda_day(7), '10:00'), null,
+  '13100000-0000-4000-8000-000000000001', 'confirmed', 'Nota interna');
+insert into public.client_notes (client_id, establishment_id, body) values ((select client from r008n), '131a0000-0000-4000-8000-00000000000a', 'Nota do salão');
+select tests.claims_as('13100000-0000-4000-8000-000000000098');
+select is((public.get_account_deletion_summary() ->> 'upcoming_appointments')::int, 1,
+  'spec 008: the summary counts the time the salon booked for her');
+select tests.act_as_postgres();
+select private.erase_account('13100000-0000-4000-8000-000000000098', 'admin');
+select is(
+  (select count(*)::int from public.client_notes where client_id = (select client from r008n))
+  + (select count(*)::int from public.appointments where client_id = (select client from r008n) and staff_note is not null),
+  0,
+  'spec 008: the deletion takes the note of the salon and the internal notes'
 );
 
 select * from finish();
