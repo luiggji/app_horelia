@@ -6441,18 +6441,6 @@ abstract class AppLocalizations {
   /// **'{name} remarcou pelo salão.'**
   String historyRescheduledByEstablishment(String name);
 
-  /// No description provided for @clientsComingTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Clientes'**
-  String get clientsComingTitle;
-
-  /// No description provided for @clientsComingMessage.
-  ///
-  /// In pt, this message translates to:
-  /// **'As fichas das clientes chegam aqui em breve.'**
-  String get clientsComingMessage;
-
   /// No description provided for @bookRefusalOutsideHours.
   ///
   /// In pt, this message translates to:

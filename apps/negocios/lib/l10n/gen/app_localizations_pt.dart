@@ -4149,13 +4149,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get clientsComingTitle => 'Clientes';
-
-  @override
-  String get clientsComingMessage =>
-      'As fichas das clientes chegam aqui em breve.';
-
-  @override
   String get bookRefusalOutsideHours =>
       'Este horário está fora da jornada. Confirme para marcar mesmo assim.';
 
