@@ -2,12 +2,13 @@
 -- research R12): the trial starts on the first approval, on the day of the
 -- salon; an approval after a suspension does not restart it; Horélia
 -- extends it with a reason or activates the plan; the notices to Horélia go
--- once each; no limit of professionals while the trial runs; the summary
+-- once each; no limit of professionals until the plan is activated (the
+-- draft, the trial and after it); the summary
 -- only for the owner and the admin, a month with no attendance, an invalid
 -- month, over the limit after a smaller plan.
 begin;
 
-select plan(30);
+select plan(32);
 
 select tests.create_user('marta@teste.test', 'Marta Souza', '18800000-0000-4000-8000-000000000001');
 select tests.create_user('julia@teste.test', 'Júlia Lima', '18800000-0000-4000-8000-000000000002');
@@ -84,7 +85,7 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- No limit of professionals while the trial runs (owner, 07/12/2026)
+-- No limit of professionals until the plan is activated (owner, 07/12/2026)
 -- ---------------------------------------------------------------------------
 
 select is(
@@ -97,9 +98,15 @@ select lives_ok(
 );
 update public.subscriptions set trial_starts_on = trial_starts_on - 40, trial_ends_on = trial_ends_on - 40
 where establishment_id = pg_temp.v('west');
-select is(
-  tests.error_message(format('select tests.add_staff(%L, %L)', pg_temp.v('west'), 'Segunda')),
-  'staff_limit_reached', 'after the trial, the limit of the plan holds again'
+select lives_ok(
+  format('select tests.add_staff(%L, %L)', pg_temp.v('west'), 'Segunda'),
+  'after the trial with no plan activated, still no limit (FR-033)'
+);
+select tests.create_establishment(pg_temp.v('marta'), 'Studio Rascunho', 'salon', '188e0000-0000-4000-8000-000000000003');
+select lives_ok(
+  format('select tests.add_staff(%L, %L), tests.add_staff(%L, %L)',
+    '188e0000-0000-4000-8000-000000000003', 'Uma', '188e0000-0000-4000-8000-000000000003', 'Duas'),
+  'a draft, with no trial yet, has no limit either'
 );
 
 -- ---------------------------------------------------------------------------
@@ -112,8 +119,8 @@ select results_eq(
        (x -> 'trial' ->> 'days_left')::int, (x -> 'trial' ->> 'ending_soon')::boolean, (x -> 'trial' ->> 'ended')::boolean,
        (x -> 'trial' ->> 'activated')::boolean
      from (select public.get_salon_summary(pg_temp.v('east'), 2026, 12) as x) s $$,
-  $$ values ('botao', 3, true, 20, false, false, false) $$,
-  'the owner reads the plan, the professionals over the limit and 20 days left of the trial'
+  $$ values ('botao', 3, false, 20, false, false, false) $$,
+  'the owner reads the plan, the professionals (not over the limit on trial) and 20 days left of the trial'
 );
 select results_eq(
   $$ select (x -> 'metrics' ->> 'completed')::int, x -> 'metrics' -> 'no_show_rate', x -> 'metrics' -> 'late_cancel_rate'
@@ -217,6 +224,10 @@ select results_eq(
      from public.subscriptions s where s.establishment_id = pg_temp.v('east') $$,
   $$ values ('flor', true, 1) $$,
   'the plan is activated, in the history'
+);
+select is(
+  tests.error_message(format('select tests.add_staff(%L, %L)', pg_temp.v('east'), 'Quarta')),
+  'staff_limit_reached', 'with the plan activated, the limit holds (Flor: 3)'
 );
 select tests.act_as(pg_temp.v('admin'));
 select throws_ok(
