@@ -7,6 +7,7 @@ import 'package:horelia_negocios/features/agenda/ui/agenda_presenter.dart';
 import 'package:horelia_negocios/features/agenda/ui/view_models/agenda_state.dart';
 import 'package:horelia_negocios/features/agenda/ui/view_models/agenda_view_model.dart';
 import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_states.dart';
+import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_toolbar.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -24,6 +25,7 @@ class PhoneAgenda extends StatelessWidget {
     required this.onOpenAppointment,
     required this.onOpenBlock,
     required this.onBlockTime,
+    required this.onBook,
     this.selectedAppointmentId,
     super.key,
   });
@@ -38,6 +40,9 @@ class PhoneAgenda extends StatelessWidget {
   final void Function(String appointmentId) onOpenAppointment;
   final void Function(BlockEntry block) onOpenBlock;
   final VoidCallback onBlockTime;
+
+  /// Opens "Marcar" (spec 008).
+  final VoidCallback onBook;
 
   @override
   Widget build(BuildContext context) {
@@ -125,13 +130,18 @@ class PhoneAgenda extends StatelessWidget {
           ),
         ],
         const SizedBox(height: HoreliaSpacing.s12),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: HButton.outline(
-            label: l10n.blockTimeButton,
-            size: HButtonSize.compact,
-            onPressed: actionsOff ? null : onBlockTime,
-          ),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: HoreliaSpacing.s12,
+          runSpacing: HoreliaSpacing.s12,
+          children: [
+            HButton.outline(
+              label: l10n.blockTimeButton,
+              size: HButtonSize.compact,
+              onPressed: actionsOff ? null : onBlockTime,
+            ),
+            BookButton(onPressed: actionsOff ? null : onBook),
+          ],
         ),
         if (empty || sections.isEmpty)
           AgendaEmptyView(
