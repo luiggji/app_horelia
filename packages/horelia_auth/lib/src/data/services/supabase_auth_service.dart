@@ -20,9 +20,17 @@ class SupabaseAuthService {
 
   /// Sends the six-digit code to [email]. With [createUser], an e-mail with
   /// no account gets one (the sign-in); without it, the call fails for such
-  /// an e-mail (deleting the account).
-  Future<void> sendEmailCode(String email, {required bool createUser}) =>
-      _auth.signInWithOtp(email: email, shouldCreateUser: createUser);
+  /// an e-mail (deleting the account). [captchaToken] is the Turnstile
+  /// token, which the Auth asks for once the CAPTCHA is on (ADR-0039).
+  Future<void> sendEmailCode(
+    String email, {
+    required bool createUser,
+    String? captchaToken,
+  }) => _auth.signInWithOtp(
+    email: email,
+    shouldCreateUser: createUser,
+    captchaToken: captchaToken,
+  );
 
   /// Checks the six digits sent to [email] and starts the session.
   Future<AuthResponse> verifyEmailCode({
@@ -45,4 +53,9 @@ class SupabaseAuthService {
   /// Ends the session on this device only, also without a connection: the
   /// local session goes first, then the server is told (FR-026, FR-027).
   Future<void> signOutHere() => _auth.signOut();
+
+  /// Ends every session of the account, this one included (`scope:
+  /// global`): the local session goes first, then the server deletes the
+  /// others (spec 010, FR-029). Throws when the server could not be told.
+  Future<void> signOutEverywhere() => _auth.signOut(scope: SignOutScope.global);
 }

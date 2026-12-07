@@ -126,8 +126,18 @@ class SupabaseAuthRepository implements AuthRepository {
   });
 
   @override
-  Future<Result<void>> requestEmailCode(EmailAddress email) =>
-      guardSupabase(() => _auth.sendEmailCode(email.value, createUser: true));
+  Future<Result<void>> requestEmailCode(
+    EmailAddress email, {
+    String? captchaToken,
+  }) => guardSupabase(
+    () => _auth.sendEmailCode(
+      email.value,
+      createUser: true,
+      captchaToken: (captchaToken == null || captchaToken.isEmpty)
+          ? null
+          : captchaToken,
+    ),
+  );
 
   @override
   Future<Result<SignInOutcome>> verifyEmailCode(
@@ -156,7 +166,17 @@ class SupabaseAuthRepository implements AuthRepository {
       const Failure(ConflictFailure(code: ConflictCodes.providerUnavailable));
 
   @override
-  Future<Result<void>> signOut() => _signOutHere(AuthSession.none);
+  Future<Result<void>> signOut({bool everywhere = false}) async {
+    if (!everywhere) return await _signOutHere(AuthSession.none);
+    // The history is recorded first; without the server nothing changes
+    // and the screen keeps what it shows (rule 13).
+    final recorded = await guardSupabase(_profiles.signOutEverywhere);
+    if (recorded case Failure(:final failure)) {
+      if (await endIfRefused(failure)) return const Success(null);
+      return Failure(failure);
+    }
+    return await _signOutHere(AuthSession.none, everywhere: true);
+  }
 
   @override
   Future<Result<void>> abandonSignUp() => _signOutHere(AuthSession.none);
@@ -245,12 +265,19 @@ class SupabaseAuthRepository implements AuthRepository {
     if (result case Failure(:final failure)) await endIfRefused(failure);
   }
 
-  Future<Result<void>> _signOutHere(AuthSession next) async {
+  Future<Result<void>> _signOutHere(
+    AuthSession next, {
+    bool everywhere = false,
+  }) async {
     _signingOut = true;
+    Result<void> told;
     try {
       // The session on the device goes first, so this works offline too; a
-      // failure to tell the server changes nothing here (FR-027).
-      await guardSupabase(_auth.signOutHere);
+      // failure to tell the server changes nothing here (FR-027). Ending
+      // every session needs the server, so that failure comes back.
+      told = await guardSupabase(
+        everywhere ? _auth.signOutEverywhere : _auth.signOutHere,
+      );
     } finally {
       _signingOut = false;
     }
@@ -261,7 +288,10 @@ class SupabaseAuthRepository implements AuthRepository {
     });
     if (_profile != null) profileChanged(null);
     _set(next);
-    return const Success(null);
+    return switch (told) {
+      Failure(:final failure) when everywhere => Failure(failure),
+      _ => const Success(null),
+    };
   }
 
   void _onAuthState(AuthState state) {

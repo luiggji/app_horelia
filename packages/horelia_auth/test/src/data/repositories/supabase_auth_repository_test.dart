@@ -14,6 +14,7 @@ import 'package:horelia_auth/src/domain/entities/client_profile.dart';
 import 'package:horelia_auth/src/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
+import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -199,6 +200,46 @@ void main() {
       );
     });
 
+    test('passes the token of the entry check, and not an empty one', () async {
+      when(
+        () => auth.sendEmailCode(
+          fakeEmail,
+          createUser: true,
+          captchaToken: any(named: 'captchaToken'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await repository.requestEmailCode(_email, captchaToken: 'token');
+      await repository.requestEmailCode(_email, captchaToken: '');
+      await repository.requestEmailCode(_email);
+
+      verify(
+        () => auth.sendEmailCode(
+          fakeEmail,
+          createUser: true,
+          captchaToken: 'token',
+        ),
+      ).called(1);
+      verify(() => auth.sendEmailCode(fakeEmail, createUser: true)).called(2);
+    });
+
+    test('a refused entry check comes as a server failure', () async {
+      when(
+        () => auth.sendEmailCode(
+          fakeEmail,
+          createUser: true,
+          captchaToken: 'token',
+        ),
+      ).thenThrow(
+        const AuthApiException('x', statusCode: '400', code: 'captcha_failed'),
+      );
+
+      expect(
+        await repository.requestEmailCode(_email, captchaToken: 'token'),
+        const Failure<void>(ServerFailure(code: 'captcha_failed')),
+      );
+    });
+
     test('a rate limit comes as a conflict', () async {
       when(() => auth.sendEmailCode(fakeEmail, createUser: true)).thenThrow(
         const AuthApiException('x', code: 'over_email_send_rate_limit'),
@@ -331,6 +372,89 @@ void main() {
       await pumpEventQueue();
       expect(ended, isEmpty);
     });
+
+    test('everywhere: records it, then ends every session', () async {
+      signedIn();
+      await device.markCompletedProfile(fakeAccountId);
+      when(() => profiles.signOutEverywhere()).thenAnswer((_) async => null);
+      when(() => auth.signOutEverywhere()).thenAnswer((_) async {
+        currentSession = null;
+      });
+
+      expect(
+        await repository.signOut(everywhere: true),
+        const Success<void>(null),
+      );
+
+      verifyInOrder([
+        () => profiles.signOutEverywhere(),
+        () => auth.signOutEverywhere(),
+      ]);
+      verifyNever(() => auth.signOutHere());
+      expect(currentSession, isNull);
+      expect(await device.hasCompletedProfile(fakeAccountId), isFalse);
+      expect(
+        await repository.currentSession(),
+        const Success(AuthSession.none),
+      );
+    });
+
+    test('everywhere without the server changes nothing', () async {
+      signedIn();
+      when(() => profiles.signOutEverywhere())
+          .thenThrow(http.ClientException('offline'));
+
+      expect(
+        await repository.signOut(everywhere: true),
+        isA<Failure<void>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<NetworkFailure>(),
+        ),
+      );
+
+      verifyNever(() => auth.signOutEverywhere());
+      expect(currentSession, isNotNull);
+    });
+
+    test('everywhere with a deleted account ends the session', () async {
+      signedIn();
+      when(() => profiles.signOutEverywhere()).thenThrow(
+        const PostgrestException(message: 'account_deleted', code: 'P0001'),
+      );
+
+      expect(
+        await repository.signOut(everywhere: true),
+        const Success<void>(null),
+      );
+      expect(currentSession, isNull);
+    });
+
+    test(
+      'everywhere: the server failing after it ended here comes back',
+      () async {
+        signedIn();
+        when(() => profiles.signOutEverywhere()).thenAnswer((_) async => null);
+        when(() => auth.signOutEverywhere()).thenAnswer((_) async {
+          currentSession = null;
+          throw AuthRetryableFetchException(message: 'offline');
+        });
+
+        expect(
+          await repository.signOut(everywhere: true),
+          isA<Failure<void>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<NetworkFailure>(),
+          ),
+        );
+        expect(currentSession, isNull);
+        expect(
+          await repository.currentSession(),
+          const Success(AuthSession.none),
+        );
+      },
+    );
 
     test('leaving the sign-up ends the session too', () async {
       verifies();

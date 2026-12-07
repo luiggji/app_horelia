@@ -80,7 +80,7 @@ class FakeAuthRepository implements AuthRepository {
       _demo.session.value == DemoSession.signedIn ? 'demo-account' : null;
 
   @override
-  Future<Result<void>> signOut() =>
+  Future<Result<void>> signOut({bool everywhere = false}) =>
       _demo.respond(() => _demo.session.value = DemoSession.none);
 
   @override
@@ -109,8 +109,10 @@ class FakeAuthRepository implements AuthRepository {
       });
 
   @override
-  Future<Result<void>> requestEmailCode(EmailAddress email) =>
-      _demo.respond(() => _account.email = email.value);
+  Future<Result<void>> requestEmailCode(
+    EmailAddress email, {
+    String? captchaToken,
+  }) => _demo.respond(() => _account.email = email.value);
 
   @override
   Future<Result<SignInOutcome>> verifyEmailCode(
