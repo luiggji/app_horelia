@@ -9,6 +9,7 @@ abstract final class ClientsMapper {
 
   /// A page of the list; items without an id or a name are left out.
   static ClientsPage page(ClientsPageDto dto) => ClientsPage(
+    zone: dto.timezone == null ? null : SalonAgendaMapper.zoneOf(dto.timezone),
     items: [
       for (final item in dto.items)
         if (item.clientId case final String id)

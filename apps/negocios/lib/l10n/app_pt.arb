@@ -3332,5 +3332,257 @@
     }
   },
   "bookDayToday": "hoje",
-  "bookDaySelected": "escolhido"
+  "bookDaySelected": "escolhido",
+  "clientsTitle": "Clientes",
+  "clientsSubtitle": "As fichas do salão, com e sem o app",
+  "clientsSearch": "Buscar por nome ou celular",
+  "clientsSearchClear": "Limpar a busca",
+  "clientsColName": "Nome",
+  "clientsColPhone": "Celular",
+  "clientsColApp": "App",
+  "clientsColLastVisit": "Última visita",
+  "clientsEmptyTitle": "Nenhuma cliente ainda",
+  "clientsEmptyMessage": "As clientes chegam aqui quando marcam pelo app no seu salão, ou quando você marca para uma cliente nova.",
+  "clientsEmptyAction": "Marcar para uma cliente",
+  "clientsNoResultTitle": "Nenhuma cliente encontrada",
+  "clientsNoResultMessage": "Confira o nome ou o pedaço do celular.",
+  "clientsEndOfList": "Fim da lista",
+  "clientsLoadMore": "Ver mais",
+  "clientsLoading": "Carregando as clientes",
+  "clientsHowTitle": "Como as clientes chegam aqui",
+  "clientsHow1": "Quando marcam pelo app no seu salão.",
+  "clientsHow2": "Quando você marca para uma cliente nova.",
+  "clientsHow3": "A Horélia nunca mostra quem tem conta e nunca marcou aqui.",
+  "clientPossibleDuplicate": "Pode ser a mesma cliente",
+  "clientBackToList": "Clientes",
+  "clientMenu": "Mais ações",
+  "clientHistoryTitle": "Histórico no salão",
+  "clientHistoryEmpty": "Ainda não há horários com esta cliente.",
+  "clientHistoryMore": "Ver mais",
+  "clientNoteTitle": "Observação do salão",
+  "clientNoteHint": "Só a equipe com acesso à ficha vê.",
+  "clientNoteNotice": "A cliente pode pedir uma cópia do que você escrever aqui. Não escreva dado de saúde: a ficha de saúde não é aqui.",
+  "clientNoteSave": "Salvar",
+  "clientNoteUndo": "Desfazer",
+  "clientNoteSaving": "Salvando",
+  "clientNoteSaved": "Observação salva.",
+  "clientNoteTheirs": "A versão dela",
+  "clientNoteMine": "O seu texto",
+  "clientNoteKeepMine": "Salvar o meu",
+  "clientNoteKeepTheirs": "Ficar com o dela",
+  "clientNoteFailed": "Não deu para salvar. O seu texto continua no campo.",
+  "clientNoteEmpty": "Sem observação.",
+  "clientEditContact": "Corrigir nome e celular",
+  "clientEditSave": "Salvar",
+  "clientEditCancel": "Cancelar",
+  "clientHasAppNotice": "Nome e celular vêm da conta dela. Só ela muda, pelo app.",
+  "clientAccountClosed": "Cliente que excluiu a conta",
+  "clientAccountClosedNoContact": "Sem contato",
+  "clientAccountClosedMessage": "Os atendimentos feitos continuam nos números do salão, sem nome. Não dá para marcar nem escrever observação.",
+  "clientNotFoundTitle": "Não encontramos esta cliente",
+  "clientNotFoundMessage": "Ela pode ter sido apagada, ou o link é de outro salão.",
+  "clientNotFoundAction": "Ver a lista de clientes",
+  "clientMergeAction": "Juntar",
+  "clientMergeDeadline": "Ela tem 7 dias para responder. Se aceitar, o histórico vira um só e a observação do salão continua.",
+  "clientMergeSubmit": "Pedir para juntar",
+  "clientMergeNotNow": "Agora não",
+  "clientMergeUnlinked": "Ficha sem app",
+  "clientMergeLinked": "Ficha com o app",
+  "clientErase": "Apagar dados da cliente",
+  "clientEraseNote": "Apagar a observação",
+  "clientEraseGone": "Somem agora: nome, celular e observação.",
+  "clientEraseKept": "Os atendimentos feitos continuam nos números do salão, sem nome.",
+  "clientEraseIrreversible": "Não dá para desfazer.",
+  "clientEraseKeep": "Manter a ficha",
+  "clientErased": "Dados apagados.",
+  "clientDialogClose": "Fechar",
+  "clientStatusTag": "Situação",
+  "clientsOpenSemantic": "Abrir a ficha de {name}",
+  "@clientsOpenSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientSince": "Cliente desde {date}",
+  "@clientSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clientStatCompleted": "{count, plural, =1{atendimento concluído} other{atendimentos concluídos}}",
+  "@clientStatCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientStatNoShow": "{count, plural, =1{falta} other{faltas}}",
+  "@clientStatNoShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientStatCancelledByClient": "{count, plural, =1{cancelou} other{cancelou}}",
+  "@clientStatCancelledByClient": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientStatCancelledBySalon": "{count, plural, =1{cancelado pelo salão} other{cancelados pelo salão}}",
+  "@clientStatCancelledBySalon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientNoteCount": "{count}/500",
+  "@clientNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientNoteTooLong": "Passou de 500 letras. Tire {extra}.",
+  "@clientNoteTooLong": {
+    "placeholders": {
+      "extra": {
+        "type": "int"
+      }
+    }
+  },
+  "clientNoteChanged": "{name} mudou esta observação enquanto você escrevia.",
+  "@clientNoteChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientNoteLastChange": "Mudou por último: {name}, {when}",
+  "@clientNoteLastChange": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clientPhoneInUse": "Este celular já está na ficha de {name}.",
+  "@clientPhoneInUse": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientMergeBanner": "{name} tem o app e o mesmo celular. Se ela aceitar, o histórico vira um só.",
+  "@clientMergeBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientMergePending": "Aguardando a cliente até {date}",
+  "@clientMergePending": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clientMergeDeclined": "A cliente não aceitou. Você pode pedir de novo a partir de {date}.",
+  "@clientMergeDeclined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clientMergeTitle": "Juntar as fichas de {name}?",
+  "@clientMergeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientMergeConfirm": "{name} vai receber no app um pedido para juntar {visits} e {upcoming}. Nada muda até ela aceitar.",
+  "@clientMergeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "visits": {
+        "type": "String"
+      },
+      "upcoming": {
+        "type": "String"
+      }
+    }
+  },
+  "clientMergeVisits": "{count, plural, =1{1 atendimento} other{{count} atendimentos}}",
+  "@clientMergeVisits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientMergeUpcoming": "{count, plural, =0{nenhum horário marcado} =1{1 horário marcado} other{{count} horários marcados}}",
+  "@clientMergeUpcoming": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientEraseTitle": "Apagar os dados de {name}?",
+  "@clientEraseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientEraseUpcoming": "{count, plural, =0{Nenhum horário marcado será cancelado.} =1{1 horário marcado será cancelado pelo salão.} other{{count} horários marcados serão cancelados pelo salão.}}",
+  "@clientEraseUpcoming": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientEraseSubmit": "{count, plural, =0{Apagar dados} =1{Apagar dados e cancelar 1 horário} other{Apagar dados e cancelar {count} horários}}",
+  "@clientEraseSubmit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientHistoryLine": "{services} · com {staff}",
+  "@clientHistoryLine": {
+    "placeholders": {
+      "services": {
+        "type": "String"
+      },
+      "staff": {
+        "type": "String"
+      }
+    }
+  }
 }

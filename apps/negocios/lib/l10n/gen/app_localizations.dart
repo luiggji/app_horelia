@@ -7316,6 +7316,522 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'escolhido'**
   String get bookDaySelected;
+
+  /// No description provided for @clientsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clientes'**
+  String get clientsTitle;
+
+  /// No description provided for @clientsSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'As fichas do salão, com e sem o app'**
+  String get clientsSubtitle;
+
+  /// No description provided for @clientsSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar por nome ou celular'**
+  String get clientsSearch;
+
+  /// No description provided for @clientsSearchClear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar a busca'**
+  String get clientsSearchClear;
+
+  /// No description provided for @clientsColName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get clientsColName;
+
+  /// No description provided for @clientsColPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Celular'**
+  String get clientsColPhone;
+
+  /// No description provided for @clientsColApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'App'**
+  String get clientsColApp;
+
+  /// No description provided for @clientsColLastVisit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última visita'**
+  String get clientsColLastVisit;
+
+  /// No description provided for @clientsEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma cliente ainda'**
+  String get clientsEmptyTitle;
+
+  /// No description provided for @clientsEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'As clientes chegam aqui quando marcam pelo app no seu salão, ou quando você marca para uma cliente nova.'**
+  String get clientsEmptyMessage;
+
+  /// No description provided for @clientsEmptyAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar para uma cliente'**
+  String get clientsEmptyAction;
+
+  /// No description provided for @clientsNoResultTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma cliente encontrada'**
+  String get clientsNoResultTitle;
+
+  /// No description provided for @clientsNoResultMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o nome ou o pedaço do celular.'**
+  String get clientsNoResultMessage;
+
+  /// No description provided for @clientsEndOfList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fim da lista'**
+  String get clientsEndOfList;
+
+  /// No description provided for @clientsLoadMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver mais'**
+  String get clientsLoadMore;
+
+  /// No description provided for @clientsLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando as clientes'**
+  String get clientsLoading;
+
+  /// No description provided for @clientsHowTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como as clientes chegam aqui'**
+  String get clientsHowTitle;
+
+  /// No description provided for @clientsHow1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando marcam pelo app no seu salão.'**
+  String get clientsHow1;
+
+  /// No description provided for @clientsHow2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando você marca para uma cliente nova.'**
+  String get clientsHow2;
+
+  /// No description provided for @clientsHow3.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia nunca mostra quem tem conta e nunca marcou aqui.'**
+  String get clientsHow3;
+
+  /// No description provided for @clientPossibleDuplicate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pode ser a mesma cliente'**
+  String get clientPossibleDuplicate;
+
+  /// No description provided for @clientBackToList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clientes'**
+  String get clientBackToList;
+
+  /// No description provided for @clientMenu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais ações'**
+  String get clientMenu;
+
+  /// No description provided for @clientHistoryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico no salão'**
+  String get clientHistoryTitle;
+
+  /// No description provided for @clientHistoryEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há horários com esta cliente.'**
+  String get clientHistoryEmpty;
+
+  /// No description provided for @clientHistoryMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver mais'**
+  String get clientHistoryMore;
+
+  /// No description provided for @clientNoteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Observação do salão'**
+  String get clientNoteTitle;
+
+  /// No description provided for @clientNoteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a equipe com acesso à ficha vê.'**
+  String get clientNoteHint;
+
+  /// No description provided for @clientNoteNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente pode pedir uma cópia do que você escrever aqui. Não escreva dado de saúde: a ficha de saúde não é aqui.'**
+  String get clientNoteNotice;
+
+  /// No description provided for @clientNoteSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get clientNoteSave;
+
+  /// No description provided for @clientNoteUndo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer'**
+  String get clientNoteUndo;
+
+  /// No description provided for @clientNoteSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando'**
+  String get clientNoteSaving;
+
+  /// No description provided for @clientNoteSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Observação salva.'**
+  String get clientNoteSaved;
+
+  /// No description provided for @clientNoteTheirs.
+  ///
+  /// In pt, this message translates to:
+  /// **'A outra versão'**
+  String get clientNoteTheirs;
+
+  /// No description provided for @clientNoteMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'O seu texto'**
+  String get clientNoteMine;
+
+  /// No description provided for @clientNoteKeepMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar o meu'**
+  String get clientNoteKeepMine;
+
+  /// No description provided for @clientNoteKeepTheirs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficar com a outra'**
+  String get clientNoteKeepTheirs;
+
+  /// No description provided for @clientNoteFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para salvar. O seu texto continua no campo.'**
+  String get clientNoteFailed;
+
+  /// No description provided for @clientNoteEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem observação.'**
+  String get clientNoteEmpty;
+
+  /// No description provided for @clientEditContact.
+  ///
+  /// In pt, this message translates to:
+  /// **'Corrigir nome e celular'**
+  String get clientEditContact;
+
+  /// No description provided for @clientEditSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get clientEditSave;
+
+  /// No description provided for @clientEditCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get clientEditCancel;
+
+  /// No description provided for @clientHasAppNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome e celular vêm da conta dela. Só ela muda, pelo app.'**
+  String get clientHasAppNotice;
+
+  /// No description provided for @clientAccountClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente que excluiu a conta'**
+  String get clientAccountClosed;
+
+  /// No description provided for @clientAccountClosedNoContact.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem contato'**
+  String get clientAccountClosedNoContact;
+
+  /// No description provided for @clientAccountClosedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os atendimentos feitos continuam nos números do salão, sem nome. Não dá para marcar nem escrever observação.'**
+  String get clientAccountClosedMessage;
+
+  /// No description provided for @clientNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos esta cliente'**
+  String get clientNotFoundTitle;
+
+  /// No description provided for @clientNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela pode ter sido apagada, ou o link é de outro salão.'**
+  String get clientNotFoundMessage;
+
+  /// No description provided for @clientNotFoundAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a lista de clientes'**
+  String get clientNotFoundAction;
+
+  /// No description provided for @clientMergeAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar'**
+  String get clientMergeAction;
+
+  /// No description provided for @clientMergeDeadline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela tem 7 dias para responder. Se aceitar, o histórico vira um só e a observação do salão continua.'**
+  String get clientMergeDeadline;
+
+  /// No description provided for @clientMergeSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir para juntar'**
+  String get clientMergeSubmit;
+
+  /// No description provided for @clientMergeNotNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não'**
+  String get clientMergeNotNow;
+
+  /// No description provided for @clientMergeUnlinked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficha sem app'**
+  String get clientMergeUnlinked;
+
+  /// No description provided for @clientMergeLinked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficha com o app'**
+  String get clientMergeLinked;
+
+  /// No description provided for @clientErase.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar dados da cliente'**
+  String get clientErase;
+
+  /// No description provided for @clientEraseNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar a observação'**
+  String get clientEraseNote;
+
+  /// No description provided for @clientEraseGone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Somem agora: nome, celular e observação.'**
+  String get clientEraseGone;
+
+  /// No description provided for @clientEraseKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os atendimentos feitos continuam nos números do salão, sem nome.'**
+  String get clientEraseKept;
+
+  /// No description provided for @clientEraseIrreversible.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não dá para desfazer.'**
+  String get clientEraseIrreversible;
+
+  /// No description provided for @clientEraseKeep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter a ficha'**
+  String get clientEraseKeep;
+
+  /// No description provided for @clientErased.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados apagados.'**
+  String get clientErased;
+
+  /// No description provided for @clientDialogClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get clientDialogClose;
+
+  /// No description provided for @clientStatusTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Situação'**
+  String get clientStatusTag;
+
+  /// No description provided for @clientsOpenSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir a ficha de {name}'**
+  String clientsOpenSemantic(String name);
+
+  /// No description provided for @clientSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente desde {date}'**
+  String clientSince(String date);
+
+  /// No description provided for @clientStatCompleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{atendimento concluído} other{atendimentos concluídos}}'**
+  String clientStatCompleted(int count);
+
+  /// No description provided for @clientStatNoShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{falta} other{faltas}}'**
+  String clientStatNoShow(int count);
+
+  /// No description provided for @clientStatCancelledByClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{cancelou} other{cancelou}}'**
+  String clientStatCancelledByClient(int count);
+
+  /// No description provided for @clientStatCancelledBySalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{cancelado pelo salão} other{cancelados pelo salão}}'**
+  String clientStatCancelledBySalon(int count);
+
+  /// No description provided for @clientNoteCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/500'**
+  String clientNoteCount(int count);
+
+  /// No description provided for @clientNoteTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passou de 500 letras. Tire {extra}.'**
+  String clientNoteTooLong(int extra);
+
+  /// No description provided for @clientNoteChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} mudou esta observação enquanto você escrevia.'**
+  String clientNoteChanged(String name);
+
+  /// No description provided for @clientNoteLastChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudou por último: {name}, {when}'**
+  String clientNoteLastChange(String name, String when);
+
+  /// No description provided for @clientPhoneInUse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este celular já está na ficha de {name}.'**
+  String clientPhoneInUse(String name);
+
+  /// No description provided for @clientMergeBanner.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} tem o app e o mesmo celular. Se ela aceitar, o histórico vira um só.'**
+  String clientMergeBanner(String name);
+
+  /// No description provided for @clientMergePending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando a cliente até {date}'**
+  String clientMergePending(String date);
+
+  /// No description provided for @clientMergeDeclined.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente não aceitou. Você pode pedir de novo a partir de {date}.'**
+  String clientMergeDeclined(String date);
+
+  /// No description provided for @clientMergeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar as fichas de {name}?'**
+  String clientMergeTitle(String name);
+
+  /// No description provided for @clientMergeConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} vai receber no app um pedido para juntar {visits} e {upcoming}. Nada muda até ela aceitar.'**
+  String clientMergeConfirm(String name, String visits, String upcoming);
+
+  /// No description provided for @clientMergeVisits.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 atendimento} other{{count} atendimentos}}'**
+  String clientMergeVisits(int count);
+
+  /// No description provided for @clientMergeUpcoming.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{nenhum horário marcado} =1{1 horário marcado} other{{count} horários marcados}}'**
+  String clientMergeUpcoming(int count);
+
+  /// No description provided for @clientEraseTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar os dados de {name}?'**
+  String clientEraseTitle(String name);
+
+  /// No description provided for @clientEraseUpcoming.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhum horário marcado será cancelado.} =1{1 horário marcado será cancelado pelo salão.} other{{count} horários marcados serão cancelados pelo salão.}}'**
+  String clientEraseUpcoming(int count);
+
+  /// No description provided for @clientEraseSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Apagar dados} =1{Apagar dados e cancelar 1 horário} other{Apagar dados e cancelar {count} horários}}'**
+  String clientEraseSubmit(int count);
+
+  /// No description provided for @clientHistoryLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'{services} · com {staff}'**
+  String clientHistoryLine(String services, String staff);
 }
 
 class _AppLocalizationsDelegate
