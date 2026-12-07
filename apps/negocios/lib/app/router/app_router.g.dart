@@ -41,6 +41,7 @@ List<RouteBase> get $appRoutes => [
   $registrationRoute,
   $startRoute,
   $teamAccessRoute,
+  $summaryRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -1179,6 +1180,40 @@ mixin $TeamAccessRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/e/${Uri.encodeComponent(_self.establishmentId)}/access',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $summaryRoute => GoRouteData.$route(
+  path: '/e/:establishmentId/summary',
+  hasOverriddenOnExit: false,
+  factory: $SummaryRoute._fromState,
+);
+
+mixin $SummaryRoute on GoRouteData {
+  static SummaryRoute _fromState(GoRouterState state) => SummaryRoute(
+    establishmentId: state.pathParameters['establishmentId']!,
+    month: state.uri.queryParameters['month'],
+  );
+
+  SummaryRoute get _self => this as SummaryRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/e/${Uri.encodeComponent(_self.establishmentId)}/summary',
+    queryParams: {if (_self.month != null) 'month': _self.month},
   );
 
   @override

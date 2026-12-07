@@ -6515,4 +6515,147 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get leaveSalonDone => 'Você saiu do salão.';
+
+  @override
+  String get salonAreaSummary => 'Resumo';
+
+  @override
+  String get summaryTitle => 'Resumo';
+
+  @override
+  String get summaryTrialTitle => 'Teste grátis';
+
+  @override
+  String summaryTrialLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'faltam $days dias',
+      one: 'falta 1 dia',
+      zero: 'acaba hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String summaryTrialUntil(String date) {
+    return 'Até $date. Nenhum cartão foi pedido.';
+  }
+
+  @override
+  String summaryTrialEnding(String date) {
+    return 'Até $date. A Horélia vai combinar o plano com você.';
+  }
+
+  @override
+  String get summaryTrialEnded =>
+      'O teste acabou. A Horélia vai falar com você para ativar o plano. Tudo segue funcionando.';
+
+  @override
+  String summaryPlanTitle(String name) {
+    return 'Plano $name';
+  }
+
+  @override
+  String summaryPlanActivated(String date) {
+    return 'Ativado pela Horélia em $date.';
+  }
+
+  @override
+  String get summaryStaffTitle => 'Profissionais ativas';
+
+  @override
+  String summaryStaffCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count profissionais ativas',
+      one: '1 profissional ativa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String summaryStaffLimit(int count, int limit) {
+    return '$count de $limit profissionais ativas';
+  }
+
+  @override
+  String get summaryNoLimit => 'Sem limite de profissionais.';
+
+  @override
+  String get summaryOverLimit =>
+      'O salão está acima do limite do plano. A Horélia vai falar com você.';
+
+  @override
+  String get summaryMonthTitle => 'Números do mês';
+
+  @override
+  String summaryMonthName(String month, int year) {
+    return '$month de $year';
+  }
+
+  @override
+  String get summaryPrevMonth => 'Mês anterior';
+
+  @override
+  String get summaryNextMonth => 'Mês seguinte';
+
+  @override
+  String get summaryBooked => 'agendados';
+
+  @override
+  String get summaryCompleted => 'concluídos';
+
+  @override
+  String get summaryNoShow => 'faltas';
+
+  @override
+  String get summaryCancelledClient => 'cancelados pela cliente';
+
+  @override
+  String summaryCancelledLate(int count) {
+    return '$count em cima da hora';
+  }
+
+  @override
+  String get summaryCancelledSalon => 'cancelados pelo salão';
+
+  @override
+  String get summaryNoShowRate => 'taxa de faltas';
+
+  @override
+  String summaryNoShowRateDetail(int noShow, int finished) {
+    return '$noShow faltas em $finished atendimentos que terminaram';
+  }
+
+  @override
+  String get summaryLateRate => 'cancelados em cima da hora';
+
+  @override
+  String summaryLateRateDetail(int late, int booked) {
+    return '$late de $booked agendados';
+  }
+
+  @override
+  String get summaryNoAppointments => 'ainda sem atendimentos';
+
+  @override
+  String summaryPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get summaryLoadFailed =>
+      'Não deu para carregar o resumo. Tente de novo em instantes.';
+
+  @override
+  String get summaryOwnerOnlyTitle => 'O resumo é da dona';
+
+  @override
+  String get summaryOwnerOnlyMessage =>
+      'Só a dona vê o teste, o plano e os números do salão.';
+
+  @override
+  String get bannerTrialDismiss => 'Fechar por hoje';
 }
