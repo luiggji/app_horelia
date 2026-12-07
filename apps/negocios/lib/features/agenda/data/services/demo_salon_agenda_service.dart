@@ -265,6 +265,7 @@ class DemoSalonAgendaService implements SalonAgendaService, AgendaSignals {
           if (own == null || item.staffMemberId == own)
             {
               'id': item.id,
+              'service_id': _serviceIds[item.serviceName],
               'service_name': item.serviceName,
               'variant_name': null,
               'addon_names': <String>[],
@@ -1041,6 +1042,19 @@ class DemoSalonAgendaService implements SalonAgendaService, AgendaSignals {
   /// Stops the signals; for tests.
   Future<void> dispose() => _changes.close();
 }
+
+/// The services of the catalog of Studio Bela Flor (the demonstration of
+/// spec 009) by name, for the `service_id` of the items of the detail; the
+/// older names of the demonstration have none, as an old appointment.
+const Map<String, String> _serviceIds = {
+  'Escova modelada': DemoIds.escova,
+  'Corte feminino': DemoIds.corte,
+  'Coloração': DemoIds.coloracao,
+  'Progressiva': DemoIds.progressiva,
+  'Hidratação profunda': DemoIds.hidratacao,
+  'Manicure em gel': DemoIds.manicure,
+  'Alongamento em gel': DemoIds.alongamento,
+};
 
 class _Item {
   _Item({

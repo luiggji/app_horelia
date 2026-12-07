@@ -6,6 +6,7 @@ import 'package:horelia_negocios/features/clients/data/services/demo_clients_ser
 import 'package:horelia_negocios/features/clients/domain/entities/salon_client.dart';
 import 'package:horelia_negocios/features/clients/domain/repositories/clients_repository.dart';
 import 'package:horelia_negocios/features/clients/domain/use_cases/create_or_find_client.dart';
+import 'package:horelia_negocios/features/clients/domain/use_cases/load_clients_page.dart';
 import 'package:horelia_negocios/features/clients/domain/use_cases/save_client_note.dart';
 import 'package:horelia_negocios/features/clients/ui/view_models/client_note_view_model.dart';
 import 'package:horelia_negocios/features/clients/ui/view_models/client_record_view_model.dart';
@@ -30,6 +31,13 @@ void registerClientsFeature(GetIt getIt, {SupabaseClient? supabase}) {
     )
     ..registerFactory<CreateOrFindClient>(() => CreateOrFindClient(getIt()))
     ..registerFactory<SaveClientNote>(() => SaveClientNote(getIt()))
+    ..registerFactory<LoadClientsPage>(
+      () => LoadClientsPage(
+        clients: getIt(),
+        agenda: getIt(),
+        clock: getIt<Clock>(),
+      ),
+    )
     ..registerFactoryParam<ClientsViewModel, String, void>(
       (establishmentId, _) =>
           ClientsViewModel(getIt(), establishmentId: establishmentId),

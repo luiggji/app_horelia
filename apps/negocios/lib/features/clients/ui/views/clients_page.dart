@@ -134,7 +134,7 @@ class _ClientsBodyState extends State<_ClientsBody> {
                           Divider(height: 1, color: colors.line),
                         _ClientRow(
                           client: client,
-                          zone: zone ?? EstablishmentTimeZone.saoPaulo,
+                          zone: zone,
                           wide: wide,
                           onPressed: () => ClientRoute(
                             establishmentId: widget.establishmentId,
