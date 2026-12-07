@@ -2,7 +2,7 @@ import 'package:horelia_negocios/features/access/domain/entities/membership.dart
 import 'package:meta/meta.dart';
 
 /// The state of an invitation, as the database answers it for NGW-30.
-enum InvitationState {
+enum InvitationStatus {
   /// Valid: it can be accepted.
   pending,
 
@@ -23,7 +23,7 @@ enum InvitationState {
 }
 
 /// An invitation opened by its e-mail (`get_invitation`) or by its link
-/// (`get_invitation_by_token`). Outside [InvitationState.pending], only the
+/// (`get_invitation_by_token`). Outside [InvitationStatus.pending], only the
 /// name of the salon and the masked e-mail come (FR-005).
 @immutable
 class InvitationView {
@@ -39,7 +39,7 @@ class InvitationView {
     this.alreadyMember = false,
   });
 
-  final InvitationState state;
+  final InvitationStatus state;
   final String establishmentName;
 
   /// The role she gets; [MembershipRole.owner] is the invitation of Horélia.
