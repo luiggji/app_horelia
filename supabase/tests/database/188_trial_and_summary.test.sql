@@ -8,7 +8,7 @@
 -- month, over the limit after a smaller plan.
 begin;
 
-select plan(32);
+select plan(34);
 
 select tests.create_user('marta@teste.test', 'Marta Souza', '18800000-0000-4000-8000-000000000001');
 select tests.create_user('julia@teste.test', 'Júlia Lima', '18800000-0000-4000-8000-000000000002');
@@ -122,6 +122,16 @@ select results_eq(
   $$ values ('botao', 3, false, 20, false, false, false) $$,
   'the owner reads the plan, the professionals (not over the limit on trial) and 20 days left of the trial'
 );
+-- No limit to show until the plan is activated, as for Jardim: the summary
+-- and the plan of the screen of the team (spec 009) answer it null.
+select results_eq(
+  $$ select public.get_salon_summary(pg_temp.v('east'), 2026, 12) -> 'plan' -> 'max_active_staff',
+       public.get_salon_team(pg_temp.v('east')) -> 'plan' -> 'max_active_staff',
+       public.get_salon_team(pg_temp.v('east')) -> 'plan' -> 'next',
+       (public.get_salon_team(pg_temp.v('east')) -> 'plan' ->> 'active_staff')::int $$,
+  $$ values ('null'::jsonb, 'null'::jsonb, 'null'::jsonb, 3) $$,
+  'on trial, no limit nor next plan to show: the screen shows only the active ones'
+);
 select results_eq(
   $$ select (x -> 'metrics' ->> 'completed')::int, x -> 'metrics' -> 'no_show_rate', x -> 'metrics' -> 'late_cancel_rate'
      from (select public.get_salon_summary(pg_temp.v('east'), 2026, 12) as x) s $$,
@@ -229,6 +239,15 @@ select is(
   tests.error_message(format('select tests.add_staff(%L, %L)', pg_temp.v('east'), 'Quarta')),
   'staff_limit_reached', 'with the plan activated, the limit holds (Flor: 3)'
 );
+select tests.act_as(pg_temp.v('marta'));
+select results_eq(
+  $$ select (public.get_salon_summary(pg_temp.v('east'), 2026, 12) -> 'plan' ->> 'max_active_staff')::int,
+       (public.get_salon_team(pg_temp.v('east')) -> 'plan' ->> 'max_active_staff')::int,
+       public.get_salon_team(pg_temp.v('east')) -> 'plan' -> 'next' ->> 'code' $$,
+  $$ values (3, 3, 'buque') $$,
+  'activated, the summary and the team show the limit and the next plan'
+);
+select tests.act_as_postgres();
 select tests.act_as(pg_temp.v('admin'));
 select throws_ok(
   format('select public.admin_extend_trial(%L, 7, %L)', pg_temp.v('east'), 'Pedido da dona'),
