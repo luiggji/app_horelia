@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(73);
+select plan(75);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -703,6 +703,31 @@ select ok(
       <@ enum_range(null::public.notification_kind)::text[]
     and enum_range(null::public.client_merge_status)::text[] = array['pending', 'accepted', 'declined', 'cancelled'],
   'the types of spec 008 exist'
+);
+
+-- Spec 008, M2: the internal note, the booker and the fit-in mark are out of
+-- the select of the API roles (GRANT by columns); the other columns stay for
+-- the policies of spec 005. The helpers of the record are internal.
+select ok(
+  not has_column_privilege('authenticated', 'public.appointments', 'staff_note', 'select')
+    and not has_column_privilege('authenticated', 'public.appointments', 'booked_by', 'select')
+    and not has_column_privilege('authenticated', 'public.appointments', 'fit_in', 'select')
+    and not has_table_privilege('authenticated', 'public.appointments', 'select')
+    and has_column_privilege('authenticated', 'public.appointments', 'client_profile_id', 'select')
+    and has_column_privilege('authenticated', 'public.appointments', 'note', 'select')
+    and not has_column_privilege('anon', 'public.appointments', 'id', 'select'),
+  'staff_note, booked_by and fit_in out of the select of the API; the rest as in spec 005'
+);
+select is(
+  (select count(*)::int from unnest(array[
+     'private.is_valid_client_phone(text)', 'private.clients_guard_change()', 'private.audit_clients()',
+     'private.appointments_match_client()'
+   ]) as f
+   where not has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')
+     and not has_function_privilege('service_role', f, 'execute')),
+  4,
+  'the helpers of the record without an account are reached by no API role'
 );
 
 select * from finish();
