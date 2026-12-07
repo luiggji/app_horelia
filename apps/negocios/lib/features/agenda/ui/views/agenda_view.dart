@@ -140,6 +140,15 @@ class _AgendaScreenState extends State<_AgendaScreen>
         if (mounted) _open(ReschedulePanelRequest(reschedule));
       });
     }
+    // Spec 010, T088: a notice tapped with the agenda open moves only the
+    // address; the detail it names opens with its state of now.
+    final appointment = widget.openAppointmentId;
+    if (appointment != null && appointment != oldWidget.openAppointmentId) {
+      _openedFromLink = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _open(AppointmentPanelRequest(appointment));
+      });
+    }
     if (linkChanged && oldWidget.openAppointmentId == null) {
       unawaited(
         context.read<AgendaViewModel>().open(
