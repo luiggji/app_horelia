@@ -40,6 +40,7 @@ List<RouteBase> get $appRoutes => [
   $accountSecurityRoute,
   $registrationRoute,
   $startRoute,
+  $teamAccessRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -1141,6 +1142,38 @@ mixin $StartRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/e/${Uri.encodeComponent(_self.establishmentId)}/start',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $teamAccessRoute => GoRouteData.$route(
+  path: '/e/:establishmentId/access',
+  hasOverriddenOnExit: false,
+  factory: $TeamAccessRoute._fromState,
+);
+
+mixin $TeamAccessRoute on GoRouteData {
+  static TeamAccessRoute _fromState(GoRouterState state) => TeamAccessRoute(
+    establishmentId: state.pathParameters['establishmentId']!,
+  );
+
+  TeamAccessRoute get _self => this as TeamAccessRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/e/${Uri.encodeComponent(_self.establishmentId)}/access',
   );
 
   @override
