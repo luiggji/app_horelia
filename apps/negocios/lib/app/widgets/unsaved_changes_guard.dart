@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:horelia_negocios/app/access/draft_store.dart';
+import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/widgets/before_unload.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -21,6 +24,8 @@ class UnsavedChangesGuard extends StatefulWidget {
     required this.dirty,
     required this.child,
     this.beforeUnload = askBeforeUnload,
+    this.draft,
+    this.onRestore,
     super.key,
   });
 
@@ -31,6 +36,25 @@ class UnsavedChangesGuard extends StatefulWidget {
 
   /// The browser's question; replaced in tests.
   final BeforeUnloadBinder beforeUnload;
+
+  /// Spec 010 (FR-040): what to keep of the form when the panel reloads for
+  /// a new build ([keepDrafts]); null keeps nothing.
+  final Map<String, String> Function()? draft;
+
+  /// Spec 010: puts back what [draft] kept, once, when the form opens again
+  /// on the same address.
+  final void Function(Map<String, String> fields)? onRestore;
+
+  /// Keeps in [store] the draft of every guard with changes not saved,
+  /// under its address (spec 010, T067).
+  static void keepDrafts(DraftStore store) {
+    for (final guard in _guards) {
+      final draft = guard.widget.draft;
+      final route = guard._route;
+      if (!guard._dirty || draft == null || route == null) continue;
+      store.save(route, draft());
+    }
+  }
 
   /// Whether any guard on screen has changes not saved.
   static bool get hasUnsavedChanges => _guards.any((guard) => guard._dirty);
@@ -55,6 +79,8 @@ class UnsavedChangesGuard extends StatefulWidget {
 
 class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
   void Function()? _stopAsking;
+  String? _route;
+  bool _restored = false;
 
   bool get _dirty => widget.dirty;
 
@@ -63,6 +89,32 @@ class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
     super.initState();
     UnsavedChangesGuard._guards.add(this);
     _syncBrowser();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.draft != null || widget.onRestore != null) {
+      _route ??= GoRouter.maybeOf(context)
+          ?.routeInformationProvider
+          .value
+          .uri
+          .path;
+    }
+    _restore();
+  }
+
+  void _restore() {
+    final route = _route;
+    final restore = widget.onRestore;
+    if (_restored || route == null || restore == null) return;
+    _restored = true;
+    if (!getIt.isRegistered<DraftStore>()) return;
+    final fields = getIt<DraftStore>().take(route);
+    if (fields == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) restore(fields);
+    });
   }
 
   @override

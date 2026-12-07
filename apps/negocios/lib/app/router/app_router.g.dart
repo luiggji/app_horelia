@@ -30,6 +30,7 @@ List<RouteBase> get $appRoutes => [
   $clientsRoute,
   $clientRoute,
   $rescheduleRoute,
+  $updateRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -808,6 +809,38 @@ mixin $RescheduleRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/e/${Uri.encodeComponent(_self.establishmentId)}/appointments/${Uri.encodeComponent(_self.appointmentId)}/reschedule',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $updateRoute => GoRouteData.$route(
+  path: '/update',
+  hasOverriddenOnExit: false,
+  factory: $UpdateRoute._fromState,
+);
+
+mixin $UpdateRoute on GoRouteData {
+  static UpdateRoute _fromState(GoRouterState state) =>
+      UpdateRoute(from: state.uri.queryParameters['from']);
+
+  UpdateRoute get _self => this as UpdateRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/update',
+    queryParams: {if (_self.from != null) 'from': _self.from},
   );
 
   @override
