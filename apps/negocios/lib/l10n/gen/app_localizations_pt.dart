@@ -6658,4 +6658,51 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bannerTrialDismiss => 'Fechar por hoje';
+
+  @override
+  String get installTitle => 'Instalar na tela inicial';
+
+  @override
+  String get installMessage =>
+      'O Horélia Negócios abre como um app, em tela própria, sem a barra do navegador.';
+
+  @override
+  String get installNotNow => 'Agora não';
+
+  @override
+  String get installAction => 'Instalar';
+
+  @override
+  String get installAppleTitle => 'Adicionar à Tela de Início';
+
+  @override
+  String get installAppleMessage => 'Abre como um app, com o ícone da Horélia.';
+
+  @override
+  String get installAppleSee => 'Ver como';
+
+  @override
+  String get installAppleIntro => 'No iPhone, pelo Safari:';
+
+  @override
+  String get installStep1Title => 'Toque em Compartilhar';
+
+  @override
+  String get installStep1Hint => 'O quadrado com a seta, na barra do Safari.';
+
+  @override
+  String get installStep2Title => 'Escolha \"Adicionar à Tela de Início\"';
+
+  @override
+  String get installStep2Hint => 'Role a lista para baixo se não aparecer.';
+
+  @override
+  String get installStep3Title => 'Toque em Adicionar';
+
+  @override
+  String get installStep3Hint =>
+      'O Horélia Negócios aparece na tela, com o ícone da Horélia.';
+
+  @override
+  String get installUnderstood => 'Entendi';
 }

@@ -6,6 +6,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/access/draft_store.dart';
+import 'package:horelia_negocios/app/access/install_prompt.dart';
 import 'package:horelia_negocios/app/access/panel_watch.dart';
 import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/flavor.dart';
@@ -18,12 +19,15 @@ import 'package:horelia_negocios/app/session/ended_session_notice.dart';
 import 'package:horelia_negocios/app/session/other_tab_storage.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/app/web/browser.dart';
+import 'package:horelia_negocios/app/web/install.dart';
 import 'package:horelia_negocios/app/widgets/unsaved_changes_guard.dart';
 import 'package:horelia_negocios/features/access/access_di.dart';
 import 'package:horelia_negocios/features/agenda/agenda_di.dart';
 import 'package:horelia_negocios/features/booking_rules/booking_rules_di.dart';
 import 'package:horelia_negocios/features/clients/clients_di.dart';
 import 'package:horelia_negocios/features/identity/identity_di.dart';
+import 'package:horelia_negocios/features/onboarding/domain/entities/onboarding.dart';
+import 'package:horelia_negocios/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:horelia_negocios/features/onboarding/onboarding_di.dart';
 import 'package:horelia_negocios/features/registration/registration_di.dart';
 import 'package:horelia_negocios/features/reviews/reviews_di.dart';
@@ -216,5 +220,22 @@ void registerAccessGate(GetIt locator) {
     ..registerSingleton<ConnectivityWatch>(
       ConnectivityWatch(browser),
       dispose: (watch) => unawaited(watch.close()),
+    )
+    // The suggestion to install, once (T086, FR-039); the bridge listens
+    // from here, before the browser offers it.
+    ..registerSingleton<InstallPrompt>(
+      InstallPrompt(
+        bridge: locator.isRegistered<InstallBridge>()
+            ? locator<InstallBridge>()
+            : currentInstallBridge(),
+        browser: browser,
+        mark: (establishmentId) async {
+          await locator<OnboardingRepository>().skip(
+            establishmentId,
+            RecommendedItem.install,
+          );
+        },
+      ),
+      dispose: (prompt) => unawaited(prompt.close()),
     );
 }
