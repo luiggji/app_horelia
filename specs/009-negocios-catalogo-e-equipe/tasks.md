@@ -625,13 +625,13 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 
 ### US5 · Regras de agendamento (NGW-13)
 
-- [ ] T069 [P] [US5] Criar `negocios/features/booking_rules/` domain e data (`BookingRules`,
+- [x] T069 [P] [US5] Criar `negocios/features/booking_rules/` domain e data (`BookingRules`,
   `BookingRulesRepository` com `load` e `save`, `get_booking_rules`, `update_booking_rules`
   com `invalid_booking_rule` e o detalhe da regra) e `booking_rules_di.dart`; testes
-- [ ] T070 [US5] Criar `BookingRulesViewModel` com `bloc_test`: todos os estados; limites do
+- [x] T070 [US5] Criar `BookingRulesViewModel` com `bloc_test`: todos os estados; limites do
   banco antecipados ("de 1 a 365 dias"); "Voltar ao padrão"; o aviso "Vale para os
   agendamentos novos" antes de salvar; trava e toque duplo
-- [ ] T071 [US5] **Espera T004 e T047.** Criar a NGW-13 em
+- [x] T071 [US5] **Espera T004 e T047.** Criar a NGW-13 em
   `negocios/features/booking_rules/ui/views/booking_rules_page.dart`: as sete regras com a
   frase do que fazem para a cliente e o padrão da Horélia (FR-033); widget tests (erro por
   regra, confirmando, só consulta, fonte 2,0)
@@ -644,12 +644,12 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
   workspace (só o `image` 4.13.1, transitivo): se o app da cliente somar o `image_picker`
   antes, o orquestrador resolve o lockfile na integração; se não, esta tarefa é a primeira a
   trazê-lo (achado A2). **(Saída R11)**: sem o `image`
-- [ ] T073 [P] [US6] Criar o domínio em `negocios/features/identity/domain/`: `SalonIdentity`,
+- [x] T073 [P] [US6] Criar o domínio em `negocios/features/identity/domain/`: `SalonIdentity`,
   `CatalogPhoto`, `SalonIdentityRepository` (`load`, `save`, `suggestColor`),
   `CatalogPhotosRepository` (`add`, `update`, `delete`, `reorder`) e o use case
   `UploadCatalogPhoto` (escolher → reduzir → subir as duas versões → `add_photo`; falha em
   qualquer passo apaga o que subiu); testes unitários (contador da frase de 80)
-- [ ] T074 [US6] Criar `negocios/features/identity/data/` (`SupabaseSalonIdentityService` com
+- [x] T074 [US6] Criar `negocios/features/identity/data/` (`SupabaseSalonIdentityService` com
   `get_salon_identity`, o `update` direto nas colunas de texto e cor de `establishments`
   (`accent_color`, `tagline`, `initials`, `description`, `instagram_handle`, `amenities`,
   `payment_methods`) e `suggest_accent_color`; `add_photo`, `update_photo`, `delete_photo`,
@@ -659,19 +659,19 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
   `identity_di.dart`; testes do mapper e das recusas (`invalid_accent_color`,
   `photo_authorization_required`, `photo_limit_reached`, `portfolio_service_required`,
   `portfolio_service_not_done`, `title_required`, `taken_down`)
-- [ ] T075 [US6] **Espera T072.** Criar `CatalogPhotoUploader` em
+- [x] T075 [US6] **Espera T072.** Criar `CatalogPhotoUploader` em
   `negocios/features/identity/data/services/catalog_photo_uploader.dart` (R11: versão grande
   até 2048 px JPEG 82 pelo `image_picker_for_web`, pequena de 800 px pelo `image` na linha
   principal, nomes `<salão>/<área>/<uuid>.jpg` e `.sm.jpg` no `catalog-media`); testes com o
   seletor falso. **(Saída R11)**: a pequena também pelo `canvas`
-- [ ] T076 [US6] Criar `IdentityViewModel` e `PhotosViewModel` com `bloc_test` e **(Espera
+- [x] T076 [US6] Criar `IdentityViewModel` e `PhotosViewModel` com `bloc_test` e **(Espera
   T005 e T047)** a NGW-14 em `negocios/features/identity/ui/views/identity_page.dart`: logo
   e capa (com a declaração "Tenho autorização de quem aparece nesta foto", achado A1), cor
   com o código escrito e o tom sugerido ("Usar este tom"), frase com contador,
   iniciais, descrição, Instagram, comodidades, pagamento, prévia do topo do perfil e do
   cartão como a cliente vê (DS-02: a cor só em detalhes); widget tests (cor sem leitura, sem
   logo ou capa com iniciais, enviando, só consulta, contraste)
-- [ ] T077 [US6] **Espera T005, T053 e T075.** Criar a NGW-15 em
+- [x] T077 [US6] **Espera T005, T053 e T075.** Criar a NGW-15 em
   `negocios/features/identity/ui/views/photos_page.dart`: galeria (até 12), foto de cada
   serviço, foto e portfólio de cada profissional (até 30, com título, rótulo e serviço),
   descrição para leitor de tela, ordenar, apagar, a declaração "Tenho autorização de quem
