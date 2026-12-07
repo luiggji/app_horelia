@@ -71,6 +71,19 @@ class AgendaPresenter {
     ];
   }
 
+  /// The marks of an appointment: [marks], then, since spec 008, "Sem
+  /// app" for a record without the app, and "Encaixe" for a fit-in or
+  /// "Pelo salão" for anything else the salon booked.
+  List<HAgendaMark> entryMarks(AppointmentEntry entry) => [
+    ...marks(entry.flags, entry.status),
+    if (!entry.hasApp && entry.client.name != null)
+      HAgendaMark(l10n.clientNoApp),
+    if (entry.fitIn)
+      HAgendaMark(l10n.agendaFitIn)
+    else if (entry.source == BookingSource.establishment)
+      HAgendaMark(l10n.agendaBySalon),
+  ];
+
   HAgendaEntryKind kindOf(AppointmentEntry entry) => switch (entry.status) {
     AppointmentStatus.completed => HAgendaEntryKind.attended,
     AppointmentStatus.noShow => HAgendaEntryKind.noShow,
@@ -110,7 +123,7 @@ class AgendaPresenter {
         HAgendaAttendance.none => '',
       },
       if (entry.status.isCancelled) statusLabel(entry.status),
-      for (final mark in marks(entry.flags, entry.status)) mark.label,
+      for (final mark in entryMarks(entry)) mark.label,
     ].where((text) => text.isNotEmpty);
     return l10n.entrySemantic(
       time(entry.startsAt),
@@ -140,7 +153,7 @@ class AgendaPresenter {
         kind: kindOf(entry),
         title: clientName(entry.client),
         detail: l10n.entryDetail(start, serviceLabel(entry)),
-        marks: marks(entry.flags, entry.status),
+        marks: entryMarks(entry),
         attendance: attendanceOf(entry),
         salonColor: salonColor,
         selected: entry.appointmentId == selectedAppointmentId,

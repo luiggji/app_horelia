@@ -4103,15 +4103,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientNoApp => 'Sem app';
 
   @override
-  String get legendBySalon => 'Pelo salão: marcado pela equipe';
-
-  @override
-  String get legendFitIn => 'Encaixe: fora dos horários livres';
-
-  @override
-  String get legendNoApp => 'Sem app: a cliente não recebe avisos';
-
-  @override
   String get detailReschedule => 'Remarcar';
 
   @override

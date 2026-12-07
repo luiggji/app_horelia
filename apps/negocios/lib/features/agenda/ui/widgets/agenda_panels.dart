@@ -6,6 +6,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/failure_messages.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
+import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/agenda_actions.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
@@ -436,6 +437,19 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
                       : _Mode.confirmNoShow,
                 ),
         ),
+      if (actions.canReschedule) ...[
+        HButton.outline(
+          label: l10n.detailReschedule,
+          leadingIcon: HoreliaIcons.refresh,
+          onPressed: off || busy
+              ? null
+              : () => RescheduleRoute(
+                  establishmentId: appointment.establishmentId,
+                  appointmentId: appointment.id,
+                ).go(context),
+        ),
+        const SizedBox(height: HoreliaSpacing.s8),
+      ],
       if (actions.canCancel) ...[
         HButton.outline(
           label: l10n.detailCancel,
@@ -513,6 +527,12 @@ class AppointmentDetailContent extends StatelessWidget {
           label: _status(l10n, appointment.status),
           tone: appointment.status.isOpen ? HTagTone.success : HTagTone.neutral,
         ),
+      if (!appointment.client.hasApp && appointment.client.name != null)
+        HTag(label: l10n.clientNoApp),
+      if (appointment.source == BookingSource.establishment)
+        HTag(label: l10n.agendaBySalon),
+      if (appointment.fitIn)
+        HTag(label: l10n.agendaFitIn, icon: HoreliaIcons.time),
       for (final flag in appointment.flags)
         HTag(
           label: _mark(l10n, flag),
@@ -556,15 +576,25 @@ class AppointmentDetailContent extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      name,
-                      style: HoreliaTextStyles.titleMd.copyWith(
-                        color: colors.plum,
+                  if (appointment.actions.canOpenRecord &&
+                      appointment.clientId != null)
+                    _RecordLink(
+                      name: name,
+                      onPressed: () => ClientRoute(
+                        establishmentId: appointment.establishmentId,
+                        clientId: appointment.clientId!,
+                      ).go(context),
+                    )
+                  else
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        name,
+                        style: HoreliaTextStyles.titleMd.copyWith(
+                          color: colors.plum,
+                        ),
                       ),
                     ),
-                  ),
                   if (whatsapp != null)
                     Semantics(
                       label: l10n.detailWhatsappSemantic(name),
@@ -588,6 +618,13 @@ class AppointmentDetailContent extends StatelessWidget {
           runSpacing: HoreliaSpacing.s8,
           children: tags,
         ),
+        if (appointment.source == BookingSource.establishment) ...[
+          const SizedBox(height: HoreliaSpacing.s8),
+          Text(switch (appointment.bookedByName) {
+            final String who when who.isNotEmpty => l10n.detailBookedBy(who),
+            _ => l10n.detailBookedBySalon,
+          }, style: HoreliaTextStyles.caption.copyWith(color: colors.muted)),
+        ],
         const SizedBox(height: HoreliaSpacing.s16),
         Text(formatLongDay(l10n, date).toUpperCase(), style: overline),
         const SizedBox(height: HoreliaSpacing.s4),
@@ -658,6 +695,13 @@ class AppointmentDetailContent extends StatelessWidget {
           const SizedBox(height: HoreliaSpacing.s8),
           _Quote(text: '“$note”'),
         ],
+        if (appointment.staffNote case final String staffNote
+            when staffNote.isNotEmpty) ...[
+          const SizedBox(height: HoreliaSpacing.s24),
+          Text(l10n.detailStaffNote.toUpperCase(), style: overline),
+          const SizedBox(height: HoreliaSpacing.s8),
+          _Quote(text: staffNote, hint: l10n.detailStaffNoteHint),
+        ],
         if (appointment.clientReason case final String reason
             when reason.isNotEmpty) ...[
           const SizedBox(height: HoreliaSpacing.s24),
@@ -707,13 +751,20 @@ class AppointmentDetailContent extends StatelessWidget {
 }
 
 class _Quote extends StatelessWidget {
-  const _Quote({required this.text});
+  const _Quote({required this.text, this.hint});
 
   final String text;
+
+  /// A line under the text, such as "Só a equipe vê".
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
+    final body = Text(
+      text,
+      style: HoreliaTextStyles.body.copyWith(color: colors.ink),
+    );
     return Container(
       padding: const EdgeInsets.all(HoreliaSpacing.s16),
       decoration: BoxDecoration(
@@ -721,9 +772,68 @@ class _Quote extends StatelessWidget {
         borderRadius: HoreliaRadii.fieldRadius,
         border: Border.all(color: colors.line),
       ),
-      child: Text(
-        text,
-        style: HoreliaTextStyles.body.copyWith(color: colors.ink),
+      child: hint == null
+          ? body
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: HoreliaSpacing.s4,
+              children: [
+                body,
+                Text(
+                  hint!,
+                  style: HoreliaTextStyles.caption.copyWith(
+                    color: colors.muted,
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// The name of the client as a link to her record (spec 008, NGW-25),
+/// when the server says she sees it (`can_open_record`).
+class _RecordLink extends StatelessWidget {
+  const _RecordLink({required this.name, required this.onPressed});
+
+  final String name;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = HoreliaColors.of(context);
+    return Semantics(
+      header: true,
+      link: true,
+      label: l10n.detailOpenRecordSemantic(name),
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: HoreliaRadii.fieldRadius,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: HoreliaSizes.touchTarget,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: HoreliaSpacing.s4,
+            children: [
+              Flexible(
+                child: Text(
+                  name,
+                  style: HoreliaTextStyles.titleMd.copyWith(color: colors.plum),
+                ),
+              ),
+              Icon(
+                HoreliaIcons.open,
+                size: HoreliaSizes.iconSm,
+                color: colors.plum,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
