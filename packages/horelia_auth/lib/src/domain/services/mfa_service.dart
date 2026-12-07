@@ -16,9 +16,11 @@ abstract interface class MfaService {
 
   /// Answers [challengeId] of [factorId] with the six digits of the app. A
   /// wrong code fails with
-  /// `ValidationFailure(field: 'code', reason: invalidCode)`. With the right
-  /// one, the session of this device goes to the second level (`aal2`) and
-  /// a new enrollment becomes the factor of the account.
+  /// `ValidationFailure(field: 'code', reason: invalidCode)`, and the fifth
+  /// in a row with `ConflictFailure(code: second_step_locked)` for 15
+  /// minutes (FR-025). With the right one, the session of this device goes
+  /// to the second level (`aal2`) and a new enrollment becomes the factor of
+  /// the account.
   Future<Result<void>> verify({
     required String factorId,
     required String challengeId,

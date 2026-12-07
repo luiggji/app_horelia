@@ -35,4 +35,15 @@ abstract final class MfaMapper {
   /// The challenge, with its end in UTC.
   static MfaChallenge toChallenge(AuthMFAChallengeResponse response) =>
       MfaChallenge(id: response.id, expiresAt: response.expiresAt.toUtc());
+
+  /// The refresh token of the session the `second-step` function answers
+  /// (`{"session": {..., "refresh_token": ...}}`), or null when the answer
+  /// has none.
+  static String? refreshTokenOf(Object? data) {
+    if (data is! Map) return null;
+    final session = data['session'];
+    if (session is! Map) return null;
+    final token = session['refresh_token'];
+    return token is String && token.isNotEmpty ? token : null;
+  }
 }
