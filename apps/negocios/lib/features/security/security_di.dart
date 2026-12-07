@@ -10,6 +10,7 @@ import 'package:horelia_negocios/features/security/data/services/demo_second_ste
 import 'package:horelia_negocios/features/security/data/services/second_step_service.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/second_factor_repository.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
+import 'package:horelia_negocios/features/security/ui/view_models/account_security_view_model.dart';
 import 'package:horelia_negocios/features/security/ui/view_models/enroll_view_model.dart';
 import 'package:horelia_negocios/features/security/ui/view_models/verify_view_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -39,6 +40,9 @@ void registerSecurityFeature(GetIt getIt, {SupabaseClient? supabase}) {
       () => SupabaseSecondFactorRepository(mfa: getIt(), service: getIt()),
     )
     ..registerFactory<EnrollViewModel>(() => EnrollViewModel(getIt()))
+    ..registerFactory<AccountSecurityViewModel>(
+      () => AccountSecurityViewModel(getIt(), getIt()),
+    )
     ..registerFactory<VerifyViewModel>(() => VerifyViewModel(getIt()))
     ..registerLazySingleton<SessionRepository>(
       () => PanelSessionRepository(

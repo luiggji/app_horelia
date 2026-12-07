@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_negocios/app/config.dart';
@@ -6,6 +8,7 @@ import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
+import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -142,6 +145,24 @@ class _AccountButton extends StatelessWidget {
       position: PopupMenuPosition.under,
       color: colors.surface,
       itemBuilder: (context) => [
+        // Spec 010 (NGW-38): "Conta e segurança" and, on the salon
+        // computer, "Trocar de pessoa".
+        PopupMenuItem<void>(
+          onTap: () => const AccountSecurityRoute().go(context),
+          child: _MenuLine(
+            icon: HoreliaIcons.privacy,
+            label: l10n.accountMenuSecurity,
+          ),
+        ),
+        if (getIt.isRegistered<SessionRepository>() &&
+            getIt<SessionRepository>().sharedDevice)
+          PopupMenuItem<void>(
+            onTap: () => unawaited(getIt<SessionRepository>().switchPerson()),
+            child: _MenuLine(
+              icon: HoreliaIcons.refresh,
+              label: l10n.accountMenuSwitchPerson,
+            ),
+          ),
         PopupMenuItem<void>(
           onTap: () => context.read<AccountViewModel>().signOut(),
           child: Row(
@@ -498,6 +519,26 @@ class NegociosTabs extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// A line of the account menu: an icon and its words.
+class _MenuLine extends StatelessWidget {
+  const _MenuLine({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HoreliaColors.of(context);
+    return Row(
+      spacing: HoreliaSpacing.s8,
+      children: [
+        Icon(icon, color: colors.plum),
+        Text(label, style: HoreliaTextStyles.body.copyWith(color: colors.ink)),
+      ],
     );
   }
 }
