@@ -46,6 +46,9 @@ const Map<String, Object?> staffDeactivateAnswer = {
       ],
       'after': [
         {'weekday': 6, 'starts_at': '08:00', 'ends_at': '14:00'},
+        // Sunday is 7 (ISO); 0 and 9 are no day.
+        {'weekday': 7, 'starts_at': '09:00', 'ends_at': '13:00'},
+        {'weekday': 0, 'starts_at': '09:00', 'ends_at': '13:00'},
         {'weekday': 9, 'starts_at': '08:00', 'ends_at': '14:00'},
         {'weekday': 1, 'starts_at': '14:00', 'ends_at': '08:00'},
       ],
@@ -85,7 +88,10 @@ void main() {
       expect(preview.released.items, hasLength(1));
       expect(preview.schedules, hasLength(1));
       expect(preview.schedules.single.before, [_r(6, '08:00', '18:00')]);
-      expect(preview.schedules.single.after, [_r(6, '08:00', '14:00')]);
+      expect(preview.schedules.single.after, [
+        _r(6, '08:00', '14:00'),
+        _r(7, '09:00', '13:00'),
+      ]);
       expect(preview.servicesWithoutStaff.single.name, 'Escova modelada');
       expect(preview.notListed, 3);
     });

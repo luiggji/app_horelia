@@ -677,9 +677,7 @@ class _Schedules extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
     String line(HourRange range) {
-      final day = l10n.weekdayShort(
-        'd${range.weekday == 0 ? 7 : range.weekday}',
-      );
+      final day = l10n.weekdayShort('d${range.weekday}');
       return '$day ${range.range.start.value}–${range.range.end.value}';
     }
 

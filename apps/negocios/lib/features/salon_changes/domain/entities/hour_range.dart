@@ -7,9 +7,13 @@ import 'package:meta/meta.dart';
 class HourRange {
   const HourRange({required this.weekday, required this.range});
 
-  /// 0 = Sunday ... 6 = Saturday, as the database counts.
+  /// 1 = Monday ... 7 = Sunday, as the database counts (ISO,
+  /// `extract(isodow ...)`), the same as `DateTime.weekday`.
   final int weekday;
   final WallClockRange range;
+
+  /// A day of the week as the database counts it, 1 to 7.
+  static bool isWeekday(int weekday) => weekday >= 1 && weekday <= 7;
 
   @override
   bool operator ==(Object other) =>

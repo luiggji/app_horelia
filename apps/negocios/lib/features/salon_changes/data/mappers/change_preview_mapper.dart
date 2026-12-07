@@ -97,7 +97,7 @@ abstract final class ChangePreviewMapper {
     final weekday = dto.weekday;
     final start = WallClockTime.parse(dto.startsAt ?? '').valueOrNull;
     final end = WallClockTime.parse(dto.endsAt ?? '').valueOrNull;
-    if (weekday == null || weekday < 0 || weekday > 6) return null;
+    if (weekday == null || !HourRange.isWeekday(weekday)) return null;
     if (start == null || end == null) return null;
     final range = WallClockRange.of(start, end).valueOrNull;
     return range == null ? null : HourRange(weekday: weekday, range: range);
