@@ -6,10 +6,16 @@
 //   lock (5 failures in a row, 15 minutes) is checked first, without calling
 //   Auth; then `challenge` and `verify` of Auth go with the token of the
 //   person (never the service role), so the session that comes back is hers,
-//   at aal2. Each answer is counted.
+//   at aal2. Each answer is counted. The factor may be one she has just
+//   created (its first check), or one already verified.
 // - POST /recover {code}: a recovery code. Same lock and count; a code that
 //   matches is spent, and the factors of the person leave Auth (she creates
 //   one again).
+// - After each right code (verify and recover), the session of the token is
+//   marked in the database (private.record_second_step_session, finding M1
+//   of the security review): the salon gate takes an aal2 session only with
+//   this mark, so an aal2 obtained from Auth directly, outside the lock of
+//   five failures, does not open the salon.
 // - POST /admin-reset {request_id}: Horélia, after checking who the person
 //   is, resets her second factor. The database decides, with the token of
 //   the caller, whether she is an admin with the second step done.
@@ -32,6 +38,11 @@ export interface SecondStepStore {
    * the lock now in force, or null.
    */
   recordAttempt(profileId: string, ok: boolean): Promise<string | null>;
+  /**
+   * public.record_second_step_session (service role only): marks the
+   * session of the token as having passed the second step here.
+   */
+  recordSession(profileId: string, sessionId: string): Promise<void>;
   /** private.use_recovery_code: true when the code matched and is now spent. */
   useRecoveryCode(profileId: string, code: string): Promise<boolean>;
   /** private.reset_second_factor: the history and, when Horélia did it, the e-mail. */
@@ -145,24 +156,66 @@ async function route(req: Request, deps: SecondStepDeps, reporter: Reporter): Pr
   if (!user) {
     return errorResponse(401, "unauthorized");
   }
+  // Auth took the token just above, so its claims are the ones Auth signed.
+  const sessionId = sessionIdOf(token);
+  if (!sessionId) {
+    return errorResponse(401, "unauthorized");
+  }
   if (action === "verify") {
     const body = verifySchema.safeParse(raw);
     if (!body.success) {
       return errorResponse(400, "invalid_request");
     }
-    return await verify(token, user.id, body.data.factor_id, body.data.code, deps, reporter);
+    return await verify(
+      token,
+      { profileId: user.id, sessionId },
+      body.data.factor_id,
+      body.data.code,
+      deps,
+      reporter,
+    );
   }
   const body = recoverSchema.safeParse(raw);
   if (!body.success) {
     return errorResponse(400, "invalid_request");
   }
-  return await recover(user.id, body.data.code, deps, reporter);
+  return await recover({ profileId: user.id, sessionId }, body.data.code, deps, reporter);
 }
 
 function bearer(req: Request): string | undefined {
   const header = req.headers.get("Authorization") ?? "";
   const match = /^Bearer\s+(\S+)$/i.exec(header);
   return match?.[1];
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The `session_id` claim of a JWT, or undefined. The signature is not
+ * checked here: the caller has Auth take the token first (`/user`).
+ */
+export function sessionIdOf(token: string): string | undefined {
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    return undefined;
+  }
+  try {
+    const base64 = parts[1].replaceAll("-", "+").replaceAll("_", "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+    const claims = JSON.parse(new TextDecoder().decode(bytes)) as { session_id?: unknown };
+    return typeof claims.session_id === "string" && UUID.test(claims.session_id)
+      ? claims.session_id
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The person and the session of her token. */
+interface Caller {
+  profileId: string;
+  sessionId: string;
 }
 
 /** 409 with the code and the end of the lock (null when not locked). */
@@ -199,12 +252,13 @@ async function failure(profileId: string, deps: SecondStepDeps): Promise<Respons
 
 async function verify(
   token: string,
-  profileId: string,
+  caller: Caller,
   factorId: string,
   code: string,
   deps: SecondStepDeps,
   reporter: Reporter,
 ): Promise<Response> {
+  const { profileId } = caller;
   const lock = await currentLock(profileId, deps);
   if (lock) {
     logEvent("second_step_verify", { code: LOCKED });
@@ -224,17 +278,21 @@ async function verify(
     return authRefusal("verify", "verify", verified, reporter);
   }
   await deps.store.recordAttempt(profileId, true);
+  // Auth keeps the session of the token on verify (same session_id, now at
+  // aal2): the mark goes to it.
+  await deps.store.recordSession(profileId, caller.sessionId);
   logEvent("second_step_verify", { code: "ok" });
   // The session at aal2, the person's own: the app takes it in place of hers.
   return jsonResponse(200, { session: verified.body });
 }
 
 async function recover(
-  profileId: string,
+  caller: Caller,
   code: string,
   deps: SecondStepDeps,
   reporter: Reporter,
 ): Promise<Response> {
+  const { profileId } = caller;
   const project = deps.project;
   if (!project) {
     logEvent("second_step_recover", { code: "not_configured" });
@@ -251,6 +309,7 @@ async function recover(
     return response;
   }
   await deps.store.recordAttempt(profileId, true);
+  await deps.store.recordSession(profileId, caller.sessionId);
   // The code is spent: deleting the factors is tried twice before giving up,
   // since a code cannot be given back.
   let failed = await deleteAllFactors(profileId, project, deps.fetch);

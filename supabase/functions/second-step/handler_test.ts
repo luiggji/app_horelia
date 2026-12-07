@@ -9,12 +9,25 @@ import {
   LOCKED,
   type ResetRequest,
   type SecondStepDeps,
+  sessionIdOf,
 } from "./handler.ts";
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
 import { createReporter } from "../_shared/sentry.ts";
 
-const TOKEN = "eyJ.fake-user-token.sig";
-const ADMIN_TOKEN = "eyJ.fake-admin-token.sig";
+const SESSION_ID = "5e550000-0000-4000-8000-000000000001";
+const ADMIN_SESSION_ID = "5e550000-0000-4000-8000-00000000000d";
+
+/** A JWT with these claims (the signature is Auth's business: `/user` takes it). */
+function jwt(claims: Record<string, unknown>): string {
+  const part = (value: unknown) =>
+    btoa(JSON.stringify(value)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  return `${part({ alg: "HS256", typ: "JWT" })}.${part(claims)}.fake-signature`;
+}
+
+const TOKEN = jwt({ sub: "user", session_id: SESSION_ID, aal: "aal1" });
+const ADMIN_TOKEN = jwt({ sub: "admin", session_id: ADMIN_SESSION_ID, aal: "aal2" });
+/** Taken by Auth, but with no session (a token of another kind). */
+const NO_SESSION_TOKEN = jwt({ sub: "user", aal: "aal1" });
 const USER = "a0000000-0000-4000-8000-00000000000a";
 const ADMIN = "d0000000-0000-4000-8000-00000000000d";
 const FACTOR = "f1000000-0000-4000-8000-000000000001";
@@ -42,6 +55,7 @@ function fakeWorld(options: {
   const attempts = { failures: 0, lockedUntil: null as string | null };
   const recoveryCodes = new Set([RECOVERY]);
   const resets: Array<[string, string, string]> = [];
+  const sessions: Array<[string, string]> = [];
   const authCalls: string[] = [];
   const adminCalls: string[] = [];
   let factors = [FACTOR];
@@ -69,6 +83,10 @@ function fakeWorld(options: {
         }
         return Promise.resolve(attempts.lockedUntil);
       },
+      recordSession(profileId, sessionId) {
+        sessions.push([profileId, sessionId]);
+        return Promise.resolve();
+      },
       useRecoveryCode(_profileId, code) {
         return Promise.resolve(recoveryCodes.delete(code));
       },
@@ -86,7 +104,7 @@ function fakeWorld(options: {
     auth: {
       user(token) {
         authCalls.push("user");
-        if (token === TOKEN) return Promise.resolve({ id: USER });
+        if (token === TOKEN || token === NO_SESSION_TOKEN) return Promise.resolve({ id: USER });
         if (token === ADMIN_TOKEN) return Promise.resolve({ id: ADMIN });
         return Promise.resolve(null);
       },
@@ -125,6 +143,7 @@ function fakeWorld(options: {
     deps,
     attempts,
     resets,
+    sessions,
     authCalls,
     adminCalls,
     factors: () => factors,
@@ -155,6 +174,52 @@ Deno.test("verify: the right code answers the session at aal2 and clears the cou
   deepStrictEqual(res, { status: 200, body: { session: SESSION } });
   strictEqual(world.attempts.failures, 0);
   deepStrictEqual(world.authCalls, ["user", "challenge", "verify"]);
+});
+
+Deno.test("verify: the right code marks the session of the token in the database (M1)", async () => {
+  const world = fakeWorld();
+  strictEqual(
+    (await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps)).status,
+    200,
+  );
+  deepStrictEqual(world.sessions, [[USER, SESSION_ID]]);
+});
+
+Deno.test("verify: a wrong code, a lock or Auth refusing never marks the session", async () => {
+  const world = fakeWorld();
+  await handleSecondStep(post("verify", verifyBody("000000")), world.deps);
+  world.attempts.lockedUntil = new Date(T0 + MINUTE).toISOString();
+  await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps);
+  const down = fakeWorld({ authDown: true });
+  await handleSecondStep(post("verify", verifyBody(RIGHT)), down.deps);
+  deepStrictEqual([...world.sessions, ...down.sessions], []);
+});
+
+Deno.test("verify: the session cannot be marked: 500, and the person tries again", async () => {
+  const world = fakeWorld();
+  world.deps.store.recordSession = () => Promise.reject(new Error("session_record_failed"));
+  const res = await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps);
+  strictEqual(res.status, 500);
+});
+
+Deno.test("a token Auth takes but with no session_id is 401, before any check", async () => {
+  const world = fakeWorld();
+  for (const [path, body] of [["verify", verifyBody(RIGHT)], ["recover", { code: RECOVERY }]]) {
+    const res = await handleSecondStep(post(path as string, body, NO_SESSION_TOKEN), world.deps);
+    strictEqual(res.status, 401, String(path));
+  }
+  deepStrictEqual(world.authCalls, ["user", "user"]);
+  deepStrictEqual(world.sessions, []);
+  deepStrictEqual(world.factors(), [FACTOR]);
+});
+
+Deno.test("sessionIdOf reads only a uuid session_id of a three-part token", () => {
+  strictEqual(sessionIdOf(TOKEN), SESSION_ID);
+  strictEqual(sessionIdOf(NO_SESSION_TOKEN), undefined);
+  strictEqual(sessionIdOf(jwt({ session_id: "not-a-uuid" })), undefined);
+  strictEqual(sessionIdOf(jwt({ session_id: 42 })), undefined);
+  strictEqual(sessionIdOf("eyJ.not-base64-json.sig"), undefined);
+  strictEqual(sessionIdOf("only-one-part"), undefined);
 });
 
 Deno.test("verify: a wrong code is counted and answers 409 second_step_invalid", async () => {
@@ -242,6 +307,7 @@ Deno.test("recover: a matching code is spent, the factors leave Auth, the histor
   deepStrictEqual(res, { status: 200, body: {} });
   deepStrictEqual(world.factors(), []);
   deepStrictEqual(world.resets, [[USER, "recovery_code", USER]]);
+  deepStrictEqual(world.sessions, [[USER, SESSION_ID]], "the session is marked (M1)");
   ok(world.adminCalls.includes(`DELETE /auth/v1/admin/users/${USER}/factors/${FACTOR}`));
 });
 
@@ -257,6 +323,7 @@ Deno.test("recover: a code used twice is refused the second time and counted", a
   deepStrictEqual(again, { status: 409, body: { code: INVALID, locked_until: null } });
   strictEqual(world.attempts.failures, 1);
   strictEqual(world.resets.length, 1);
+  strictEqual(world.sessions.length, 1, "a refused code marks nothing");
 });
 
 Deno.test("recover: shares the lock with the app codes", async () => {
@@ -322,6 +389,7 @@ Deno.test("admin-reset: who is not an admin, or a request that does not exist, i
   );
   strictEqual(res.status, 404);
   strictEqual(world.adminCalls.length + missing.adminCalls.length, 0);
+  strictEqual(world.sessions.length, 0, "admin-reset never marks a session");
   strictEqual(
     (await handleSecondStep(post("admin-reset", { request_id: "x" }, ADMIN_TOKEN), world.deps))
       .status,
@@ -388,6 +456,7 @@ Deno.test("the log never carries a code, an id or a token", async () => {
       ADMIN,
       FACTOR,
       REQUEST_ID,
+      SESSION_ID,
       TOKEN,
       ADMIN_TOKEN,
       SESSION.access_token,
