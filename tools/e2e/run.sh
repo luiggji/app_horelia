@@ -15,7 +15,10 @@
 #   3. Negócios alone in Chrome, one after the other, without the emulator:
 #      E50 to E53 (the catalog and the team by the salon, spec 009). They
 #      need SALON_SETTINGS_ENABLED=true in apps/negocios/config/e2e.json,
-#      as e2e.yml writes it (never in the default of the app).
+#      as e2e.yml writes it (never in the default of the app);
+#   4. spec 008 (booking for the client and the client record): E60 and E61
+#      in Chrome alone, then the pairs E62 (the salon books and moves a time
+#      of Lívia) and E63 (the request to join her record of paper).
 #
 # One scenario that hangs cannot take the run: a watchdog gives each one
 # E2E_SCENARIO_MINUTES (8 by default) from the moment Patrol starts it. When
@@ -32,9 +35,11 @@
 #
 # (a filter runs only Patrol scenarios whose file name contains it, and
 # skips each pair and each Chrome scenario unless it matches its name:
-# e24_e25, e44, e50_services, e51_team, e52_hours or e53_roles. `e5` runs
-# E50 to E53 and also the Patrol E5 (e5_back_to_origin); 'e5[0-3]' runs
-# only E50 to E53, without the emulator.)
+# e24_e25, e44, e50_services, e51_team, e52_hours, e53_roles, e60_book,
+# e61_fit_in, e62 or e63. `e5` runs E50 to E53 and also the Patrol E5
+# (e5_back_to_origin); 'e5[0-3]' runs only E50 to E53, without the
+# emulator. A scenario number in capitals names scenarios, not text: `E62`
+# runs E62 alone, and `E6` the scenarios E60 to E69, never the Patrol E6.)
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -47,9 +52,19 @@ status=0
 
 cd "$ROOT/apps/cliente"
 if [ "${1:-}" = "--build" ]; then filter="${2:-}"; else filter="${1:-}"; fi
+# `E6` (one digit) is the family E60 to E69; `E62` (two) is that scenario.
+# Both match a file or a name at the start of a word ("e62_...", "_e25_").
+matches() {
+  case "$filter" in
+    E[0-9]) grep -E -- "(^|/|_)e${filter#E}[0-9]_" ;;
+    E[0-9][0-9]) grep -E -- "(^|/|_)e${filter#E}_" ;;
+    *) grep -- "$filter" ;;
+  esac
+}
 all="$(find integration_test -name '*_test.dart' ! -name 'e24_e25_cross_test.dart' \
-  ! -name 'e44_reply_cross_test.dart' | sort)"
-if [ -n "$filter" ]; then all="$(grep -- "$filter" <<<"$all" || true)"; fi
+  ! -name 'e44_reply_cross_test.dart' ! -name 'e62_booked_by_salon_test.dart' \
+  ! -name 'e63_merge_request_test.dart' | sort)"
+if [ -n "$filter" ]; then all="$(matches <<<"$all" || true)"; fi
 suite="$(paste -sd, - <<<"$all")"
 
 # `run.sh --build`: only build the app and the test bundle of the suite
@@ -163,13 +178,13 @@ done
 # the app, $3 the test of Negócios in Chrome.
 run_pair() {
   local name="$1" app="$2" web_target="$3" driver web
-  if [ -n "$filter" ] && ! grep -q -- "$filter" <<<"$name"; then return; fi
+  if [ -n "$filter" ] && ! matches <<<"${name}_" >/dev/null; then return; fi
   echo "e2e: $name (Chrome and the emulator)"
   chromedriver="${CHROMEWEBDRIVER:+$CHROMEWEBDRIVER/}chromedriver"
   "$chromedriver" --port=4444 >"$LOGS/chromedriver-$name.log" 2>&1 &
   driver=$!
   # The web build takes a few minutes; the tests wait at most 10 minutes
-  # (E24, E25) or 20 (E44) for each signal of the other side. CanvasKit
+  # (E24, E25) or 20 (E44, E62, E63) for each signal of the other side. CanvasKit
   # comes from the Flutter SDK, not from the CDN (gstatic), so a browser
   # without that host still draws the app.
   (
@@ -196,7 +211,7 @@ run_pair() {
 # written by the test itself through the bridge.
 run_web() {
   local name="$1" web_target="$2" driver
-  if [ -n "$filter" ] && ! grep -q -- "$filter" <<<"$name"; then return; fi
+  if [ -n "$filter" ] && ! matches <<<"${name}_" >/dev/null; then return; fi
   echo "e2e: $name (Chrome)"
   chromedriver="${CHROMEWEBDRIVER:+$CHROMEWEBDRIVER/}chromedriver"
   "$chromedriver" --port=4444 >"$LOGS/chromedriver-$name.log" 2>&1 &
@@ -226,6 +241,12 @@ run_web e50_services integration_test/e50_services_test.dart
 run_web e51_team integration_test/e51_team_test.dart
 run_web e52_hours integration_test/e52_hours_test.dart
 run_web e53_roles integration_test/e53_roles_test.dart
+run_web e60_book integration_test/e60_book_for_client_test.dart
+run_web e61_fit_in integration_test/e61_fit_in_new_client_test.dart
+run_pair e62 integration_test/agenda/e62_booked_by_salon_test.dart \
+  integration_test/e62_book_and_move_test.dart
+run_pair e63 integration_test/agenda/e63_merge_request_test.dart \
+  integration_test/e63_merge_request_test.dart
 kill "$logcat" 2>/dev/null || true
 
 if [ -s "$LOGS/timed_out" ]; then

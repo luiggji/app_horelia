@@ -1,5 +1,6 @@
-// End-to-end bridge for the local Supabase stack (specs 003 to 005 and 007,
-// the Patrol and `flutter drive` tests; workflow e2e.yml).
+// End-to-end bridge for the local Supabase stack (specs 003 to 005 and 007 to
+// 009: the Patrol and `flutter drive` tests; workflow e2e.yml). The scenarios
+// of spec 008 (E60 to E63) need only /sql and the signals.
 //
 // The tests run inside the app (on the Android emulator or in Chrome), so
 // they cannot open a database connection nor read Mailpit across origins.
