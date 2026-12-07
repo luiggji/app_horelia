@@ -1,10 +1,20 @@
-import { deepStrictEqual, match, notStrictEqual, ok, strictEqual } from "node:assert/strict";
+import {
+  deepStrictEqual,
+  match,
+  notStrictEqual,
+  ok,
+  rejects,
+  strictEqual,
+  throws,
+} from "node:assert/strict";
 import {
   base64UrlDecode,
   base64UrlEncode,
   generateVapidKeys,
   instructions,
   main,
+  parseArgs,
+  writePrivateKeyFile,
 } from "./generate_vapid_keys.ts";
 
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
@@ -62,20 +72,82 @@ Deno.test("base64url has no padding and goes back to the same bytes", () => {
   deepStrictEqual(base64UrlDecode(text), bytes);
 });
 
-Deno.test("the screen names each key and where it goes, and nothing is written", async () => {
+Deno.test("the screen shows the public key and the path, never the private key (B7)", async () => {
   const keys = await generateVapidKeys();
-  const text = instructions(keys);
+  const text = instructions(keys.publicKey, "/tmp/horelia-vapid-private-x.txt");
   ok(text.includes(`WEB_PUSH_VAPID_PUBLIC_KEY=${keys.publicKey}`));
-  ok(text.includes(`WEB_PUSH_VAPID_PRIVATE_KEY=${keys.privateKey}`));
+  ok(text.includes("/tmp/horelia-vapid-private-x.txt"));
+  ok(!text.includes(keys.privateKey));
+  ok(!text.includes("WEB_PUSH_VAPID_PRIVATE_KEY="));
   ok(text.includes("Secrets"));
-  ok(text.includes("Nada foi gravado em arquivo"));
 });
 
-// `deno test` grants no permission: no network, no file, no environment.
-Deno.test("the script runs with no permission and prints the pair once", async () => {
+Deno.test("main writes the private key once and prints only the public key and the path", async () => {
   const printed: string[] = [];
-  await main((text) => printed.push(text));
+  const written: Array<[string, string | undefined]> = [];
+  await main(
+    ["--out", "/home/dona/vapid.txt"],
+    (text) => printed.push(text),
+    (privateKey, out) => {
+      written.push([privateKey, out]);
+      return Promise.resolve(out ?? "/tmp/x");
+    },
+  );
+  strictEqual(written.length, 1);
+  strictEqual(written[0][1], "/home/dona/vapid.txt");
+  strictEqual(base64UrlDecode(written[0][0]).length, 32);
   strictEqual(printed.length, 1);
   match(printed[0], /WEB_PUSH_VAPID_PUBLIC_KEY=[A-Za-z0-9_-]{87}\n/);
-  match(printed[0], /WEB_PUSH_VAPID_PRIVATE_KEY=[A-Za-z0-9_-]{43}\n/);
+  ok(printed[0].includes("/home/dona/vapid.txt"));
+  ok(!printed[0].includes(written[0][0]), "the private key never reaches the screen");
+});
+
+Deno.test("the command line takes only --out with a path", () => {
+  deepStrictEqual(parseArgs([]), {});
+  deepStrictEqual(parseArgs(["--out", "a.txt"]), { out: "a.txt" });
+  deepStrictEqual(parseArgs(["--out=a.txt"]), { out: "a.txt" });
+  for (
+    const args of [["--out"], ["--out="], ["--out", ""], ["a.txt"], ["--print"], [
+      "--out",
+      "a",
+      "b",
+    ]]
+  ) {
+    throws(() => parseArgs(args), /usage/, JSON.stringify(args));
+  }
+});
+
+// `deno test` in CI grants no permission; with --allow-read --allow-write
+// the real file is checked too.
+const canWrite = Deno.permissions.querySync({ name: "write" }).state === "granted" &&
+  Deno.permissions.querySync({ name: "read" }).state === "granted";
+
+Deno.test({
+  name: "the private key file is new and only its owner reads it (0600)",
+  ignore: !canWrite,
+  async fn() {
+    const dir = await Deno.makeTempDir();
+    try {
+      const out = `${dir}/vapid.txt`;
+      strictEqual(await writePrivateKeyFile("SECRET_SCALAR", out), out);
+      strictEqual(await Deno.readTextFile(out), "WEB_PUSH_VAPID_PRIVATE_KEY=SECRET_SCALAR\n");
+      if (Deno.build.os !== "windows") {
+        strictEqual((await Deno.stat(out)).mode! & 0o777, 0o600);
+      }
+      await rejects(writePrivateKeyFile("OTHER", out), Deno.errors.AlreadyExists);
+      strictEqual(await Deno.readTextFile(out), "WEB_PUSH_VAPID_PRIVATE_KEY=SECRET_SCALAR\n");
+
+      const temp = await writePrivateKeyFile("SECRET_SCALAR");
+      try {
+        ok(temp.includes("horelia-vapid-private-"));
+        if (Deno.build.os !== "windows") {
+          strictEqual((await Deno.stat(temp)).mode! & 0o777, 0o600);
+        }
+      } finally {
+        await Deno.remove(temp);
+      }
+    } finally {
+      await Deno.remove(dir, { recursive: true });
+    }
+  },
 });

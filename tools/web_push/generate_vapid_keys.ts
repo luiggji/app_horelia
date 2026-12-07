@@ -1,12 +1,16 @@
 // Generates the VAPID key pair of the Web Push of Horélia Negócios (spec 010,
-// T096; ADR-0040; contracts/web-e-avisos.md). Runs with no network and no
-// permission: `deno run tools/web_push/generate_vapid_keys.ts`.
+// T096; ADR-0040; contracts/web-e-avisos.md). Runs with no network, only
+// writing the private key file:
+// `deno run --allow-write tools/web_push/generate_vapid_keys.ts [--out <file>]`.
 //
 // The private key is the 32-byte P-256 scalar in base64url, the form the
 // functions read from WEB_PUSH_VAPID_PRIVATE_KEY (_shared/web_push.ts); the
 // public key is its uncompressed point (65 bytes, 0x04 || x || y) in
-// base64url, the applicationServerKey of the browser. Nothing is written to
-// a file: the keys go to the screen only, with where each one belongs.
+// base64url, the applicationServerKey of the browser. The private key never
+// goes to the screen (B7 of the security review of spec 010): it is written
+// to a new file that only its owner reads (0600), in the temporary folder of
+// the system or at `--out`, never over an existing file. The screen shows
+// the public key and the path of that file.
 
 /** A VAPID pair, both halves in base64url without padding. */
 export interface VapidKeyPair {
@@ -48,27 +52,89 @@ export async function generateVapidKeys(): Promise<VapidKeyPair> {
   return { privateKey: base64UrlEncode(scalar), publicKey: base64UrlEncode(point) };
 }
 
-/** What the owner reads on the screen: the two keys and where each one goes. */
-export function instructions(keys: VapidKeyPair): string {
+/** Writes the private key to a file only its owner reads, and answers its path. */
+export type PrivateKeyWriter = (privateKey: string, out?: string) => Promise<string>;
+
+/**
+ * The private key file: a new file, created with permission 0600 (owner
+ * only) before any byte of the key is in it. At [out] it must not exist yet
+ * (`createNew`); without it, a new file of the temporary folder of the system.
+ * On Windows the mode does not apply: the file stays in the folder of the user.
+ */
+export async function writePrivateKeyFile(privateKey: string, out?: string): Promise<string> {
+  const data = new TextEncoder().encode(`WEB_PUSH_VAPID_PRIVATE_KEY=${privateKey}\n`);
+  if (out !== undefined) {
+    await Deno.writeFile(out, data, { createNew: true, mode: 0o600 });
+    return out;
+  }
+  // makeTempFile creates the file empty, owner only, with a random name.
+  const path = await Deno.makeTempFile({ prefix: "horelia-vapid-private-", suffix: ".txt" });
+  if (Deno.build.os !== "windows") {
+    await Deno.chmod(path, 0o600);
+  }
+  await Deno.writeFile(path, data, { mode: 0o600 });
+  return path;
+}
+
+/** What the owner reads on the screen: the public key, and where the private one is. */
+export function instructions(publicKey: string, privateKeyPath: string): string {
   return [
-    "Par VAPID novo dos avisos do Horélia Negócios (ADR-0040). Nada foi gravado em arquivo.",
+    "Par VAPID novo dos avisos do Horélia Negócios (ADR-0040).",
     "",
     "Chave pública: vai no config/<flavor>.json do Negócios e na variável do Environment staging.",
-    `WEB_PUSH_VAPID_PUBLIC_KEY=${keys.publicKey}`,
+    `WEB_PUSH_VAPID_PUBLIC_KEY=${publicKey}`,
     "",
-    "Chave privada: vai só nos segredos das Edge Functions (Supabase, Edge Functions, Secrets),",
-    "junto do WEB_PUSH_SUBJECT (o mailto: da Horélia). Nunca no repositório, no chat ou num arquivo.",
-    `WEB_PUSH_VAPID_PRIVATE_KEY=${keys.privateKey}`,
+    `Chave privada: gravada só no arquivo ${privateKeyPath} (só você lê).`,
+    "Ela vai só nos segredos das Edge Functions (Supabase, Edge Functions, Secrets), junto do",
+    "WEB_PUSH_SUBJECT (o mailto: da Horélia). Nunca no repositório, no chat ou na tela.",
+    "Depois de copiar para os segredos, apague o arquivo.",
     "",
     "Trocar o par depois faz os navegadores inscritos pararem de receber até ligarem os avisos de novo.",
   ].join("\n");
 }
 
-/** Generates a pair and shows it with [print]; writes nothing anywhere else. */
-export async function main(print: (text: string) => void = console.log): Promise<void> {
-  print(instructions(await generateVapidKeys()));
+/** The `--out <file>` (or `--out=<file>`) of the command line; throws `usage` on anything else. */
+export function parseArgs(args: readonly string[]): { out?: string } {
+  if (args.length === 0) {
+    return {};
+  }
+  if (args.length === 1 && args[0].startsWith("--out=") && args[0].length > 6) {
+    return { out: args[0].slice(6) };
+  }
+  if (args.length === 2 && args[0] === "--out" && args[1] !== "") {
+    return { out: args[1] };
+  }
+  throw new Error("usage");
+}
+
+/**
+ * Generates a pair, writes the private key with [write] and shows the
+ * public key and the path with [print]. The private key never reaches
+ * [print].
+ */
+export async function main(
+  args: readonly string[] = [],
+  print: (text: string) => void = console.log,
+  write: PrivateKeyWriter = writePrivateKeyFile,
+): Promise<void> {
+  const { out } = parseArgs(args);
+  const keys = await generateVapidKeys();
+  const path = await write(keys.privateKey, out);
+  print(instructions(keys.publicKey, path));
 }
 
 if (import.meta.main) {
-  await main();
+  try {
+    await main(Deno.args);
+  } catch (error) {
+    const usage = error instanceof Error && error.message === "usage";
+    console.error(
+      usage
+        ? "Uso: deno run --allow-write tools/web_push/generate_vapid_keys.ts [--out <arquivo novo>]"
+        : error instanceof Deno.errors.AlreadyExists
+        ? "O arquivo de --out já existe: escolha um caminho novo (nada foi sobrescrito)."
+        : "Não foi possível gravar o arquivo da chave privada.",
+    );
+    Deno.exit(usage ? 2 : 1);
+  }
 }
