@@ -11,6 +11,7 @@ import 'package:horelia_negocios/features/salon_booking/domain/repositories/salo
 import 'package:horelia_negocios/features/salon_booking/domain/use_cases/submit_salon_booking.dart';
 import 'package:horelia_negocios/features/salon_booking/ui/view_models/client_picker_view_model.dart';
 import 'package:horelia_negocios/features/salon_booking/ui/view_models/salon_booking_view_model.dart';
+import 'package:horelia_negocios/features/salon_booking/ui/view_models/salon_reschedule_view_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Registers "Marcar" for a client (spec 008, NGW-20 to NGW-23). [supabase]
@@ -42,6 +43,16 @@ void registerSalonBookingFeature(GetIt getIt, {SupabaseClient? supabase}) {
         getIt(),
         getIt(),
         establishmentId: establishmentId,
+        analytics: getIt(),
+        clock: getIt<Clock>(),
+      ),
+    )
+    ..registerFactoryParam<SalonRescheduleViewModel, String, String>(
+      (establishmentId, appointmentId) => SalonRescheduleViewModel(
+        getIt(),
+        getIt(),
+        establishmentId: establishmentId,
+        appointmentId: appointmentId,
         analytics: getIt(),
         clock: getIt<Clock>(),
       ),

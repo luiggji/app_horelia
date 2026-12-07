@@ -9,6 +9,7 @@ import 'package:horelia_negocios/app/widgets/salon_shell.dart';
 import 'package:horelia_negocios/demo/demo_ids.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/access/ui/views/establishments_view.dart';
+import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
 
 import '../helpers/test_app.dart';
 
@@ -67,7 +68,6 @@ void main() {
     'clients',
     'clients?q=cida',
     'clients/${DemoIds.anaPaula}',
-    'appointments/${DemoIds.anaPaula}/reschedule',
   ]) {
     testWidgets('$path opens alone, without the switch of spec 009', (
       tester,
@@ -77,6 +77,13 @@ void main() {
       expect(find.text(l10n.notFoundTitle), findsNothing);
     });
   }
+
+  testWidgets('reschedule opens the agenda with its panel', (tester) async {
+    await open(tester, '$salon/appointments/${DemoIds.anaPaula}/reschedule');
+    expect(find.byType(AgendaPage), findsOneWidget);
+    expect(find.text(l10n.rescheduleTitle), findsOneWidget);
+    expect(find.text(l10n.notFoundTitle), findsNothing);
+  });
 
   for (final location in [
     '/e/not-an-id/clients',

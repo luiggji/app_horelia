@@ -71,6 +71,7 @@ abstract final class SalonAppointmentMapper {
       startsAt: starts,
       endsAt: ends,
       bufferMinutes: JsonReader.integer(map['buffer_minutes']),
+      serviceId: JsonReader.string(map['service_id']),
     );
   }
 

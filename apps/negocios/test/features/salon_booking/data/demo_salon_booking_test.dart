@@ -3,10 +3,12 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/demo/demo_ids.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_appointment.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
 import 'package:horelia_negocios/features/clients/domain/repositories/clients_repository.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/entities/booking.dart';
+import 'package:horelia_negocios/features/salon_booking/domain/entities/reschedule.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/repositories/salon_booking_repository.dart';
 
 import '../../../helpers/test_app.dart';
@@ -172,6 +174,83 @@ void main() {
         ),
       ),
       ConflictCodes.professionalRequired,
+    );
+  });
+
+  test('the demonstration reschedules, and refuses what is gone', () async {
+    final lines = [BookingLine(service: service, staffMemberId: DemoIds.carla)];
+    const day = SalonDate(2026, 12, 2);
+    final slots = _value(await repository.slots(DemoIds.belaFlor, lines, day));
+    final booked = (_value(
+      await repository.submit(
+        BookingSubmission(
+          establishmentId: DemoIds.belaFlor,
+          clientId: clientId,
+          lines: lines,
+          requestId: 'r9',
+          startsAt: slots.first,
+        ),
+      ),
+    ) as BookingDone).appointment;
+    final item = booked.services.single.itemId;
+    final moves = [
+      RescheduleMove(itemId: item, staffMemberId: DemoIds.anaPaula),
+    ];
+    final month = _value(
+      await repository.rescheduleMonth(booked.id, moves, year: 2026, month: 12),
+    );
+    expect(month.levelOf(2), isNot(DayLevel.closed));
+    final free = _value(
+      await repository.rescheduleSlots(
+        booked.id,
+        moves,
+        const SalonDate(2026, 12, 3),
+      ),
+    );
+    expect(free, isNotEmpty);
+    final moved = (_value(
+      await repository.reschedule(
+        RescheduleSubmission(
+          appointmentId: booked.id,
+          moves: moves,
+          startsAt: free.first,
+        ),
+      ),
+    ) as BookingDone).appointment;
+    expect(moved.startsAt, free.first);
+    expect(moved.services.single.staffMemberId, DemoIds.anaPaula);
+    expect(
+      moved.history.map((item) => item.action),
+      contains(HistoryAction.rescheduledByEstablishment),
+    );
+    // A fit-in before the hours asks; none of the time nor the day is
+    // empty: refusals.
+    final asked = _value(
+      await repository.reschedule(
+        RescheduleSubmission(
+          appointmentId: booked.id,
+          moves: moves,
+          fitIn: const FitInRequest(
+            date: SalonDate(2026, 12, 3),
+            time: FitInTime(6, 0),
+          ),
+        ),
+      ),
+    );
+    expect((asked as BookingNeedsConfirmation).staff.single.name, 'Ana Paula');
+    final past = await repository.reschedule(
+      RescheduleSubmission(
+        appointmentId: booked.id,
+        moves: moves,
+        fitIn: const FitInRequest(
+          date: SalonDate(2026, 11, 27),
+          time: FitInTime(8, 0),
+        ),
+      ),
+    );
+    expect(
+      ((past as Failure).failure as ConflictFailure).code,
+      ConflictCodes.startInPast,
     );
   });
 }

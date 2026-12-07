@@ -3584,5 +3584,43 @@
         "type": "String"
       }
     }
+  },
+  "rescheduleTitle": "Remarcar horário",
+  "rescheduleServicesFixed": "Para trocar o serviço, cancele e marque de novo.",
+  "rescheduleDayAndTime": "Dia e hora",
+  "rescheduleBefore": "Antes",
+  "rescheduleAfter": "Agora",
+  "rescheduleStarted": "Este horário já começou",
+  "rescheduleCancelled": "Este horário foi cancelado",
+  "rescheduleClosed": "Este horário já foi fechado",
+  "rescheduleNotAllowed": "Você não pode remarcar este horário",
+  "rescheduleUnavailableMessage": "Veja o detalhe para saber o que aconteceu.",
+  "rescheduleSeeDetail": "Ver o detalhe",
+  "rescheduleDone": "Horário remarcado.",
+  "rescheduleConfirmYes": "Remarcar mesmo assim",
+  "rescheduleBackToDetail": "Voltar ao detalhe",
+  "rescheduleLoading": "Carregando o horário",
+  "rescheduleServiceLocked": "O serviço fica o mesmo",
+  "rescheduleNotice": "{name} recebe o aviso \"Seu horário mudou\".",
+  "@rescheduleNotice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rescheduleMoment": "{day}, {start} · {staff}",
+  "@rescheduleMoment": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "staff": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -668,11 +668,12 @@ class RescheduleRoute extends GoRouteData with $RescheduleRoute {
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       salonBookingPage(
         establishmentId: establishmentId,
-        screen: 'reschedule-$appointmentId',
+        // The same page as the agenda, so the panel opens over it.
+        screen: 'agenda',
         valid: isSalonId(appointmentId),
-        child: SalonPartComingView(
+        child: AgendaPage(
           establishmentId: establishmentId,
-          section: NegociosSection.agenda,
+          openRescheduleId: appointmentId,
         ),
       );
 }
