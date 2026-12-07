@@ -7940,6 +7940,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{day}, {start} · {staff}'**
   String rescheduleMoment(String day, String start, String staff);
+
+  /// Hidden link, first stop of the keyboard, that takes the focus past the menus (FR-041).
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular para o conteúdo'**
+  String get skipToContent;
 }
 
 class _AppLocalizationsDelegate
