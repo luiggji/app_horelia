@@ -1,0 +1,9 @@
+/* Style of turnstile.html (spec 010, ADR-0039): Horélia tokens, no inline style. */
+html, body { margin: 0; background: #F8F5F2; color: #45243A; }
+body { font-family: Montserrat, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 16px; }
+main { max-width: 420px; margin: 0 auto; text-align: center; }
+h1 { color: #6B3B52; font-size: 1.25rem; font-weight: 600; }
+#widget { display: flex; justify-content: center; min-height: 65px; margin: 16px 0; }
+p { color: #7A5A67; }
+textarea { width: 100%; box-sizing: border-box; font: 0.875rem monospace; border: 1px solid #EBDDDC; border-radius: 12px; padding: 12px; }
+label { display: block; margin: 16px 0 8px; color: #6B3B52; }

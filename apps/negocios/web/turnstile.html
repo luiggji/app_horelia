@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Horélia · verificação</title>
+  <!-- Turnstile page (spec 010, ADR-0039), published with the panel because the
+       widget only runs on a domain its site key knows. Used by the client app
+       (an invisible Android WebView, which gets the token through the
+       TurnstileBridge channel) and by the admin tool (the token is shown to be
+       copied into the terminal). The public site key comes in the address:
+       turnstile.html?sitekey=<key>. No secret ever reaches this page. -->
+  <link rel="stylesheet" href="turnstile.css">
+  <script src="turnstile.js" defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=horeliaTurnstileReady&render=explicit" async defer></script>
+</head>
+<body>
+  <main>
+    <h1>Verificação da Horélia</h1>
+    <div id="widget"></div>
+    <p id="status" role="status" aria-live="polite">Conferindo…</p>
+    <label id="token-label" for="token" hidden>Código para colar no terminal (vale 5 minutos, uma vez)</label>
+    <textarea id="token" rows="4" readonly hidden></textarea>
+  </main>
+</body>
+</html>
