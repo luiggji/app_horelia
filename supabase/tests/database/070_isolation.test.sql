@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(158);
+select plan(159);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -1262,6 +1262,15 @@ select is(
   tests.error_message($$ select count(*) from public.establishment_terms_acceptances $$),
   'permission denied for table establishment_terms_acceptances',
   'spec 010: establishment_terms_acceptances is out of the Data API'
+);
+select tests.act_as_postgres();
+
+-- Spec 010, M8: the browsers of a person are nobody's of a salon (FR-054).
+select tests.act_as('07080000-0000-4000-8000-00000000000a');
+select is(
+  tests.error_message($$ select count(*) from public.web_push_subscriptions $$),
+  'permission denied for table web_push_subscriptions',
+  'spec 010: web_push_subscriptions is out of the Data API, for the owner of A too'
 );
 select tests.act_as_postgres();
 
