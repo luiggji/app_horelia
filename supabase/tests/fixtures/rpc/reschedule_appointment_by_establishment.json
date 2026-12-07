@@ -1,7 +1,7 @@
 {
     "items": [
         {
-            "id": "af2f8d8f-cb4b-470b-8ccf-c6bbd20168a2",
+            "id": "8c15ec69-a429-4f9d-b901-4bc7f10e91c9",
             "ends_at": "2026-12-15T14:30:00+00:00",
             "starts_at": "2026-12-15T13:30:00+00:00",
             "addon_names": [
@@ -23,7 +23,7 @@
     },
     "history": [
         {
-            "at": "2026-12-07T17:03:01.849989+00:00",
+            "at": "2026-12-07T17:07:50.219544+00:00",
             "late": false,
             "action": "appointment.booked_by_establishment",
             "reason": null,
@@ -33,7 +33,7 @@
             "from_status": null
         },
         {
-            "at": "2026-12-07T17:03:01.849989+00:00",
+            "at": "2026-12-07T17:07:50.219544+00:00",
             "late": false,
             "action": "appointment.rescheduled_by_establishment",
             "reason": null,
@@ -56,7 +56,7 @@
         }
     ],
     "appointment": {
-        "id": "d9a0ba98-e349-48d5-8af6-c61a307c4a10",
+        "id": "00beb943-f2bf-4668-ab39-d0b75c53348e",
         "note": null,
         "flags": [
         ],
@@ -70,7 +70,7 @@
         "status": "confirmed",
         "ends_at": "2026-12-15T14:30:00+00:00",
         "timezone": "America/Sao_Paulo",
-        "client_id": "baff10cd-b9e6-466e-8b45-5df241983865",
+        "client_id": "2af41967-f2a2-4fc1-b950-6595873c8708",
         "starts_at": "2026-12-15T13:30:00+00:00",
         "attendance": "not_requested",
         "staff_note": "Quer franja curta",

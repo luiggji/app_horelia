@@ -1,9 +1,9 @@
 {
     "items": [
         {
-            "id": "7cc597db-e19e-487e-b37d-a6005a999997",
-            "ends_at": "2026-12-14T13:00:00+00:00",
-            "starts_at": "2026-12-14T12:00:00+00:00",
+            "id": "f02ead5b-c0a0-493b-9e08-072ac733b52d",
+            "ends_at": "2026-12-08T13:00:00+00:00",
+            "starts_at": "2026-12-08T12:00:00+00:00",
             "addon_names": [
             ],
             "service_name": "Corte feminino",
@@ -17,13 +17,11 @@
         "can_cancel": false,
         "can_correct": false,
         "can_complete": false,
-        "can_reschedule": false,
-        "can_open_record": true,
         "can_mark_no_show": false
     },
     "history": [
         {
-            "at": "2026-12-07T16:57:28.733165+00:00",
+            "at": "2026-12-02T02:12:04.995928+00:00",
             "late": false,
             "action": "appointment.booked",
             "reason": null,
@@ -33,7 +31,7 @@
             "from_status": null
         },
         {
-            "at": "2026-12-07T17:03:01.849989+00:00",
+            "at": "2026-12-02T02:14:40.377047+00:00",
             "late": false,
             "action": "appointment.reminder_changed",
             "reason": null,
@@ -43,7 +41,7 @@
             "from_status": null
         },
         {
-            "at": "2026-12-07T17:03:01.849989+00:00",
+            "at": "2026-12-02T02:14:40.377047+00:00",
             "late": false,
             "action": "appointment.rescheduled",
             "reason": null,
@@ -53,7 +51,7 @@
             "from_status": "confirmed"
         },
         {
-            "at": "2026-12-07T17:03:01.849989+00:00",
+            "at": "2026-12-02T02:14:40.377047+00:00",
             "late": false,
             "action": "appointment.cancelled_by_client",
             "reason": null,
@@ -64,26 +62,20 @@
         }
     ],
     "appointment": {
-        "id": "b7f68a09-05dc-4989-a53e-b728782586fb",
+        "id": "9d729363-b729-4559-9a3f-81338b298b55",
         "note": "Recado de teste",
         "flags": [
         ],
         "client": {
             "name": "Cliente Local",
-            "has_app": true,
             "whatsapp_e164": "+5543900000099"
         },
-        "fit_in": false,
-        "source": "app",
         "status": "cancelled_by_client",
-        "ends_at": "2026-12-14T13:00:00+00:00",
+        "ends_at": "2026-12-08T13:00:00+00:00",
         "timezone": "America/Sao_Paulo",
-        "client_id": "c74d044c-d567-4ff0-955a-4d7b6a5cf35c",
-        "starts_at": "2026-12-14T12:00:00+00:00",
+        "starts_at": "2026-12-08T12:00:00+00:00",
         "attendance": "not_requested",
-        "staff_note": null,
         "client_reason": "changed_mind",
-        "booked_by_name": null,
         "establishment_id": "5eed0000-0000-4000-8000-0000000000e1"
     }
 }

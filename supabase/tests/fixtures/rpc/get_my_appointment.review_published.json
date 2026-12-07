@@ -1,5 +1,5 @@
 {
-    "id": "f6617e1c-697b-4e9e-b55d-bdfb12c39752",
+    "id": "1d3312c7-a723-4f90-aad6-5ba12cd61ce1",
     "note": null,
     "place": {
         "id": "5eed0000-0000-4000-8000-0000000000e1",
@@ -14,18 +14,18 @@
     },
     "rating": 5,
     "review": {
-        "id": "0cff6f41-dcbd-4629-af2b-5730b6225479",
+        "id": "55fe2534-b39e-4572-92aa-d4fbd7eb5c67",
         "rating": 5,
         "status": "published",
-        "published_at": "2026-12-07T17:03:01.849989+00:00",
+        "published_at": "2026-12-02T21:46:20.266414+00:00",
         "taken_down_reason": null,
         "replaced_by_published_at": null
     },
-    "ends_at": "2026-12-05T18:00:00+00:00",
+    "ends_at": "2026-11-30T18:00:00+00:00",
     "services": [
         {
             "name": "Esmaltação em gel",
-            "starts_at": "2026-12-05T17:00:00+00:00",
+            "starts_at": "2026-11-30T17:00:00+00:00",
             "image_path": null,
             "price_mode": "fixed",
             "addon_names": [
@@ -38,15 +38,14 @@
         }
     ],
     "timezone": "America/Sao_Paulo",
-    "starts_at": "2026-12-05T17:00:00+00:00",
+    "starts_at": "2026-11-30T17:00:00+00:00",
     "can_review": false,
     "total_cents": 7000,
     "reminder_lead": "hours_24",
     "display_status": "completed",
-    "review_deadline": "2027-01-05T03:00:00+00:00",
-    "free_cancel_until": "2026-12-04T17:00:00+00:00",
+    "review_deadline": "2026-12-31T03:00:00+00:00",
+    "free_cancel_until": "2026-11-29T17:00:00+00:00",
     "cancel_notice_hours": 24,
     "attendance_requested": false,
-    "booked_by_establishment": false,
     "late_reschedule_available": true
 }

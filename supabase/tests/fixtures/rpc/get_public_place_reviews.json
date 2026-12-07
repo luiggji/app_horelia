@@ -21,7 +21,7 @@
     ],
     "reviews": [
         {
-            "id": "e3714130-15cc-46c8-bda4-29c3b8c9244d",
+            "id": "bd603970-d49b-4d3b-a72f-983244b2a62e",
             "body": "Amei o resultado!",
             "reply": null,
             "photos": [
@@ -39,18 +39,18 @@
                 "punctuality"
             ],
             "author_name": "Cliente A.",
-            "published_at": "2026-12-07T17:03:01.849989+00:00",
+            "published_at": "2026-12-02T02:14:40.377047+00:00",
             "service_names": [
                 "Esmaltação em gel"
             ]
         },
         {
-            "id": "9630ee78-4dcd-47b8-ae82-d56549653934",
+            "id": "178e759f-c4e8-4bf2-a191-1b411e338023",
             "body": "Esmaltação impecável e no horário certinho.",
             "reply": {
                 "body": "Obrigada pelo carinho, Juliana!",
                 "edited": false,
-                "updated_at": "2026-12-07T16:57:28.733165+00:00",
+                "updated_at": "2026-12-02T02:12:04.995928+00:00",
                 "establishment_name": "Studio Bela Flor"
             },
             "photos": [
@@ -68,13 +68,13 @@
                 "result"
             ],
             "author_name": "Juliana M.",
-            "published_at": "2026-12-04T18:00:00+00:00",
+            "published_at": "2026-11-28T18:00:00+00:00",
             "service_names": [
                 "Esmaltação em gel"
             ]
         },
         {
-            "id": "8d091e32-e3f1-4f66-adad-50bf8122c32c",
+            "id": "84c841c2-d6db-462d-997d-f7ec01ea075b",
             "body": "Corte lindo, ambiente acolhedor.",
             "reply": null,
             "photos": [
@@ -86,13 +86,13 @@
                 "ambience"
             ],
             "author_name": "Lívia S.",
-            "published_at": "2026-12-02T18:00:00+00:00",
+            "published_at": "2026-11-26T18:00:00+00:00",
             "service_names": [
                 "Corte feminino"
             ]
         },
         {
-            "id": "6141e0a2-b48e-4bc2-9b48-9878bd77e739",
+            "id": "2ff9dd5d-0a32-49ba-8f78-11523d6eb2eb",
             "body": null,
             "reply": null,
             "photos": [
@@ -103,13 +103,13 @@
                 "result"
             ],
             "author_name": "Patrícia G.",
-            "published_at": "2026-12-01T18:00:00+00:00",
+            "published_at": "2026-11-25T18:00:00+00:00",
             "service_names": [
                 "Escova modelada"
             ]
         },
         {
-            "id": "34f63550-8b63-4cd4-b28b-50c6ffa2442d",
+            "id": "9bf1b39f-8fc2-4712-a6d1-16d206350926",
             "body": "Rápida e caprichosa.",
             "reply": null,
             "photos": [
@@ -121,7 +121,7 @@
                 "fair_price"
             ],
             "author_name": "Renata D.",
-            "published_at": "2026-11-29T23:00:00+00:00",
+            "published_at": "2026-11-23T23:00:00+00:00",
             "service_names": [
                 "Manicure"
             ]

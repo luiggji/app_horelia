@@ -1,16 +1,16 @@
 {
-    "id": "e3714130-15cc-46c8-bda4-29c3b8c9244d",
+    "id": "aeb8bcd4-19e0-4734-9993-cc2c1e13390b",
     "body": "Amei o resultado!",
     "reply": {
         "body": "Obrigada pelo carinho! Volte sempre.",
         "edited": false,
         "public": true,
-        "updated_at": "2026-12-07T17:03:01.849989+00:00",
+        "updated_at": "2026-12-02T21:26:10.947238+00:00",
         "not_public_reason": null
     },
     "photos": [
         {
-            "id": "ad8f4235-8f01-4e78-8420-e631c6db230d",
+            "id": "5103a0ed-9a80-4902-aeeb-09920a0c90c1",
             "path": "5eed0007-0000-4000-8000-0000000000a1.jpg",
             "width": 1536,
             "height": 2048,
@@ -27,7 +27,7 @@
         "punctuality"
     ],
     "author_name": "Cliente A.",
-    "published_at": "2026-12-07T17:03:01.849989+00:00",
+    "published_at": "2026-12-02T21:26:10.947238+00:00",
     "service_names": [
         "Esmaltação em gel"
     ],
