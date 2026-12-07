@@ -764,6 +764,16 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
 - `admin_invite_owner` recusa salão que já tem dona (`invalid_role`); uma sócia vem de troca de papel.
 - Fim da exceção da spec 004 (FR-003): a importação deixa de enviar para análise; o `--submit` recusa com `submit_is_owner_only`, e o pgTAP `116_import` mudou para isso.
 
+### Banco da spec 010, parte 2 (F91, 07/12/2026)
+
+- Porta do salão: `require_salon_member` e `salon_gate` recusam, nesta ordem, `session_ended`, `client_outdated` e `second_step_required`. As funções de política (`has_role`, `establishment_ids_for`, `my_staff_member_ids`) não recusam; só deixam de dar acesso. A porta também entrou nas checagens próprias da 007, 008 e 009 (`require_review_member`, `client_record_access`, `salon_viewer`).
+- "Sair de todos os lugares" vale na hora: o pedido é guardado em `private.account_sign_outs`, e toda sessão anterior a ele é recusada na consulta seguinte, mesmo antes da saída global do Auth. A tabela entra na exclusão da conta (M9).
+- Códigos de recuperação: 10 códigos no formato `xxxxx-xxxxx`, sem os caracteres 0, 1, i, l e o, guardados com bcrypt de custo 8. Errar o código durante a trava não estica a trava.
+- `admin_set_listed` com `true` é recusado (`forbidden`) em qualquer salão: ligar "aparecer na busca" é da dona.
+- Sem versão publicada dos termos do estabelecimento, nada é pedido. A equipe que não é dona segue os termos da conta (spec 003).
+- Salão suspenso: só a dona vê o motivo (FR-047). Gerência e equipe veem só que o salão está suspenso.
+- O aviso `second_factor_reset` não tem salão: `notifications` e `deliveries` aceitam `establishment_id` nulo só para esse tipo.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
