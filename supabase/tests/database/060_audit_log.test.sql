@@ -321,6 +321,8 @@ select is(
 select results_eq(
   $$ select new_data ->> 'email' from public.audit_log
      where action = 'invitation.created' and new_data ->> 'channel' = 'email'
+       -- Spec 010: the seed has invitations of its own; only this file's.
+       and created_at = now()
      order by 1 $$,
   $$ values ('e***@example.com'), ('n***@example.com') $$,
   'invitation.created keeps the e-mail masked'
