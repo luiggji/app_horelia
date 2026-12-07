@@ -1,9 +1,10 @@
 {
     "items": [
         {
-            "id": "00f5388d-1dcf-4b19-92f7-4303cfc3ef30",
+            "id": "a7c87862-01cb-4dd8-901b-af976688ad21",
             "ends_at": "2026-12-08T14:00:00+00:00",
             "starts_at": "2026-12-08T13:00:00+00:00",
+            "service_id": "5eed0004-0000-4000-8000-000000000101",
             "addon_names": [
             ],
             "service_name": "Corte feminino",
@@ -23,7 +24,7 @@
     },
     "history": [
         {
-            "at": "2026-12-07T19:20:01.090875+00:00",
+            "at": "2026-12-07T20:30:34.422073+00:00",
             "late": false,
             "action": "appointment.booked",
             "reason": null,
@@ -33,17 +34,7 @@
             "from_status": null
         },
         {
-            "at": "2026-12-07T19:21:43.451642+00:00",
-            "late": false,
-            "action": "appointment.cancelled_by_establishment",
-            "reason": "Imprevisto no salão",
-            "to_status": "cancelled_by_establishment",
-            "actor_name": "Marina Alves",
-            "actor_role": "owner",
-            "from_status": "attendance_confirmed"
-        },
-        {
-            "at": "2026-12-07T19:21:43.451642+00:00",
+            "at": "2026-12-07T20:30:36.121947+00:00",
             "late": false,
             "action": "appointment.attendance_confirmed",
             "reason": null,
@@ -51,10 +42,20 @@
             "actor_name": null,
             "actor_role": "client",
             "from_status": "confirmed"
+        },
+        {
+            "at": "2026-12-07T20:30:36.121947+00:00",
+            "late": false,
+            "action": "appointment.cancelled_by_establishment",
+            "reason": "Imprevisto no salão",
+            "to_status": "cancelled_by_establishment",
+            "actor_name": "Marina Alves",
+            "actor_role": "owner",
+            "from_status": "attendance_confirmed"
         }
     ],
     "appointment": {
-        "id": "09de3b4d-a701-4c68-9b74-bf0426df13c9",
+        "id": "44468db5-06fe-4655-a905-f83edf15a46f",
         "note": "Recado de teste",
         "flags": [
         ],
@@ -68,7 +69,7 @@
         "status": "cancelled_by_establishment",
         "ends_at": "2026-12-08T14:00:00+00:00",
         "timezone": "America/Sao_Paulo",
-        "client_id": "a9de079a-5c79-41a8-bf97-f041bd257f0c",
+        "client_id": "276d4ce4-7561-4849-8cfe-69a5a564c77f",
         "starts_at": "2026-12-08T13:00:00+00:00",
         "attendance": "confirmed",
         "staff_note": null,
