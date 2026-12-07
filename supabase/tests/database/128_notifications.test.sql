@@ -37,7 +37,8 @@ select throws_ok(
 );
 select results_eq(
   $$ select channel, enabled, daily_cap from private.notification_channels order by channel $$,
-  $$ values ('email', false, 80), ('in_app', true, null), ('push', false, null), ('whatsapp', false, null) $$,
+  $$ values ('email', false, 80), ('in_app', true, null), ('push', false, null), ('web_push', false, null),
+       ('whatsapp', false, null) $$,
   'only the list of the app is on; e-mail waits with a cap of 80 a day (Q2)'
 );
 
