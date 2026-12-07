@@ -3034,8 +3034,6 @@
       }
     }
   },
-  "clientsComingTitle": "Clientes",
-  "clientsComingMessage": "As fichas das clientes chegam aqui em breve.",
   "bookRefusalOutsideHours": "Este horário está fora da jornada. Confirme para marcar mesmo assim.",
   "bookRefusalStartInPast": "Este horário já passou.",
   "bookRefusalInvalidLocalTime": "Este horário não existe por causa do horário de verão.",

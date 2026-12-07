@@ -257,7 +257,10 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.path,
         '/e/${DemoIds.belaFlor}/team',
       );
-      // On a phone, "Salão" goes back to the list.
+      // On a phone, "Salão" goes back to the list. With "Clientes" (spec
+      // 008) the tabs scroll sideways and "Salão" may start out of view.
+      await tester.ensureVisible(find.text(l10n.navSalon));
+      await tester.settle();
       await tester.tap(find.text(l10n.navSalon));
       await tester.settle();
       expect(
