@@ -626,6 +626,9 @@ Nenhuma chave nova é necessária.
   fichas da conta, o recado interno dos agendamentos dela e os pedidos de junção, e zera os
   ponteiros da spec para aquela pessoa (`created_by`, `erased_by`, `booked_by`, `updated_by`,
   `requested_by`). A cópia dos dados ganha `salon_records` e a origem de cada agendamento.
+- **Avisos na lista da cliente**: `list_my_notifications` devolve `payload.merge_request_id`
+  no aviso `client_merge_request` (T123, migration `20261205120900`, numerada depois da 010
+  porque vai para a `main` junto com ela); os outros tipos seguem sem `payload`.
 - **Seed**: no Studio Bela Flor, a Dona Cida sem conta (seis visitas, um horário marcado pelo
   salão, um encaixe depois da jornada, uma observação), a Lívia com conta
   (`livia.local@horelia.test`) e a ficha "de caderno" com o mesmo celular (o par da junção).
@@ -669,6 +672,15 @@ muda código.
 - **Versão mínima do painel:** `private.app_compatibility` (`negocios`, nasce `0`). Só uma
   migration a sobe, quando o servidor muda de um jeito que o painel antigo quebra; o painel
   manda o próprio número em `x-horelia-build`.
+- **Limite de profissionais:** só vale com o plano ativado pela Horélia
+  (`subscriptions.activated_at`; dono, 07/12/2026). Rascunho, teste grátis e teste acabado
+  sem plano ativado não têm limite, e o resumo só diz `over_limit` com o plano ativado
+  (migration `20261205121000`). A importação segue a mesma regra, porque o limite é o gatilho
+  `enforce_staff_limit`.
+- **Dona que exclui a conta, com outra dona ativa:** os convites que ela fez continuam valendo
+  em nome do salão (`invited_by` vai a nulo e o e-mail do convite, na fila e na lista, perde o
+  nome dela); o resumo da exclusão ganha `kept_invitations`. Quem perde o vínculo sem excluir a
+  conta continua com os convites cancelados, como na spec 001 (migration `20261205121100`).
 - **Disputa:** o cenário 33 de `supabase/tests/concurrency/run.sh` aceita o mesmo convite
   em dez sessões (por e-mail e por link) e confirma o link dez vezes: um vínculo só.
 
