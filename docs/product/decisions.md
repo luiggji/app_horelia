@@ -784,11 +784,22 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
 - `get_invitation`: no "já usado" de quem já é da equipe, o banco manda `establishment_id` e `already_member`, para o botão "Ir para o salão" (pedido à F91).
 - Fica com o orquestrador, para uma frente de CI: o job `negocios-web` do `main.yml` deve passar `--build-number` no `flutter build web` (sem isso, o `version.json` não traz o número e "versão nova" nunca aparece) e incluir `HORELIA_CONTACT_WHATSAPP` e `HORELIA_CONTACT_EMAIL` na configuração gerada.
 
+### Banco da spec 010, parte 3 (F91, 07/12/2026)
+
+- Na aprovação, o banco cria a assinatura (plano Botão) se o salão não tem e começa o teste de 30 dias.
+- O canal `web_push` só entra na fila com o canal ligado, como o push; se for desligado depois, a entrega termina `skipped` (`not_configured`).
+- A exclusão da conta apaga também `account_sign_outs` e os pedidos de troca do segundo passo (gatilho no perfil, como nas specs anteriores).
+- Seed: Júlia (gerência) e Carla ficam no Salão Jasmim (`julia.acesso@` e `carla.acesso@`), para não mudar as respostas de exemplo da 004 à 009.
+- `config.toml`: TOTP ligado, função `second-step` declarada, captcha com a chave de teste pública do Cloudflare e `enabled = false`.
+- Decidido pelo orquestrador a partir da spec e das respostas do dono (corrigido pela F93):
+  - o limite de profissionais só vale com o plano ativado: no rascunho, no teste e depois do teste sem plano ativado não há limite (respostas do dono em 07/12/2026, item 3, e FR-033). A F91 tinha tirado o limite só durante os 30 dias;
+  - a dona que exclui a conta, havendo outra dona ativa: os convites que ela fez continuam valendo em nome do salão, como diz a spec 010 (casos de borda e a tabela da exclusão). A regra da 001, que cancela os convites, continua para quem perde o vínculo sem excluir a conta. O convite perde a ligação com o perfil dela, e quem convidou passa a ser o salão.
+
 ### Contrato e ponta a ponta da spec 008 (F92, 07/12/2026)
 
 - O cursor da lista de clientes passa a levar o nome (`next.name`), porque o banco ordena pelo nome quem ainda não tem visita; sem ele, a página seguinte dessas clientes recomeçava do início. É a única mudança fora de `data/` (um campo opcional em `ClientsCursor`, no `domain` do Negócios), aceita pelo orquestrador.
 - Teste das funções: `testdata/capture_salon_notices.sh` captura do banco local as respostas de `claim_notification_deliveries` com os três avisos do salão. A captura passa para o `generate.psql` na T123.
-- E60: a "recepção" é a dona da Bela Flor por enquanto. Pela spec, a recepção usa o papel de gerência (a Carla); o seed ganha a Carla com login de teste e o E60 passa a usá-la na T124.
+- E60: a "recepção" é a dona da Bela Flor. Pela spec, a recepção usa o papel de gerência; a permissão da gerência para marcar já é provada no pgTAP `174_salon_booking`, e trocar para uma gerência com login de teste fica opcional (T124).
 - E61: a Dona Cida é uma ficha nova a cada execução. "Marcar por cima" no E60 usa um bloqueio feito pela ponte, só na pilha local.
 - Filtro do roteiro: `bash tools/e2e/run.sh E6` roda os quatro cenários (E maiúsculo, como os outros filtros da 008).
 - Falha no banco da 008 achada pelo contrato: `list_my_notifications` não devolve o `merge_request_id` do pedido de junção, que o contrato pede no `payload`; o aviso na lista não abre a CLI-47. Correção na T123, com nova conferência de segurança antes do "pode enviar".

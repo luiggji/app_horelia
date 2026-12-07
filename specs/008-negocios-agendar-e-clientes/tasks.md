@@ -844,7 +844,7 @@ no banco local e T087 a T095** para rodar; o código pode ser escrito antes.
 > **Em 07/12/2026 (F92):** contrato e ponta a ponta da 008 no ramo `test/008-contract-e2e`. Ficaram
 > quatro tarefas pequenas para depois:
 
-- [ ] T123 **Banco, depois da F91 parte 3.** `list_my_notifications` devolve `merge_request_id`
+- [ ] T123 **Em andamento: F93, ramo `fix/010-db-follow-ups`, migration `20261205120900` (vai para a `main` junto com o banco da 010).** `list_my_notifications` devolve `merge_request_id`
   no `payload` de `client_merge_request`, como diz o contrato (`rpc-cliente.md`, "Avisos novos
   na lista do app"); hoje não devolve, e o aviso na lista não abre a CLI-47. Migration nova
   (`20261204121200`), com pgTAP. No `generate.psql`, a captura de `claim_notification_deliveries`
@@ -853,8 +853,9 @@ no banco local e T087 a T095** para rodar; o código pode ser escrito antes.
   inteiro (as respostas de `get_my_appointment*` e `list_my_appointments` estão sem
   `booked_by_establishment`). Muda o banco da 008 depois da revisão: precisa de nova
   conferência antes do "pode enviar"
-- [ ] T124 Seed: a Carla, gerência da Bela Flor (o papel da recepção, spec 008), com login de
-  teste; o E60 passa a usar a Carla em vez da dona. Vai junto com a T123
+- [ ] T124 Opcional, depois da integração: a Carla (gerência, o papel da recepção na spec 008)
+  com login de teste na Bela Flor, e o E60 com ela em vez da dona. A permissão da gerência para
+  marcar já é provada no pgTAP `174_salon_booking`
 - [ ] T125 [US7] App da cliente: a CLI-47 mostra o logo, o endereço e a data da resposta que
   `get_merge_request` já devolve, como na prancha aprovada (diferença anotada na T094); widget
   tests. Depois da T123

@@ -193,61 +193,61 @@ prancha nem nada do dono.
 
 ### M1 `<ts>_add_access_types.sql`
 
-- [ ] T009 M1: `notification_kind` ganha `invitation_sent`, `establishment_submitted`,
+- [x] T009 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** M1: `notification_kind` ganha `invitation_sent`, `establishment_submitted`,
   `establishment_approved`, `establishment_returned`, `trial_ending`, `trial_ended`,
   `second_factor_reset`; a audiência ganha `invitee` e `platform`; o canal ganha `web_push`;
   `private.legal_document_versions.kind` ganha `establishment_terms` e a coluna
   `change_summary text`; as 14 ações novas do `audit_log` do data-model, em
   `supabase/migrations/<ts>_add_access_types.sql`
-- [ ] T010 [P] Ampliar `db-tests/000_foundation.test.sql`: os valores novos existem; nenhuma
+- [x] T010 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] Ampliar `db-tests/000_foundation.test.sql`: os valores novos existem; nenhuma
   função nova sem `search_path = ''` nem com GRANT a `anon` (as guardas gerais já varrem; o
   teste fixa os nomes)
 
 ### M2 `<ts>_add_owner_invitation_and_invitation_emails.sql`
 
-- [ ] T011 [US1] M2: colunas de `public.invitations`: `issued_by_platform boolean not null
+- [x] T011 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US1] M2: colunas de `public.invitations`: `issued_by_platform boolean not null
   default false` (o `check` `role <> 'owner'` vira `role <> 'owner' or issued_by_platform`),
   `email_masked text` (gravado na criação por `private.mask_email`), `email_erased_at
   timestamptz`, `replaced_by uuid` (FK para `invitations`), `last_email_at timestamptz`; backfill
   de `email_masked` nos convites que existem
-- [ ] T012 [US3] [US10] M2: `create_invitation` recriada a partir da versão mais nova: recusa
+- [x] T012 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US3] [US10] M2: `create_invitation` recriada a partir da versão mais nova: recusa
   `already_invited` (pendente para o mesmo e-mail no salão), `establishment_suspended` (FR-047)
   e `establishment_closed`; grava `email_masked`; com e-mail, `invitation_sent` na fila
   (audiência `invitee`, chave de deduplicação por convite); o limite do plano conferido quando o
   convite cria o cadastro no mesmo passo (**Espera a 009: `save_staff_member`** e o gatilho de
   limite; `staff_limit_reached` com o plano seguinte, FR-021); profissional sempre com
   `staff_member_id` (FR-059)
-- [ ] T013 [US3] M2: `resend_invitation(p_invitation_id) returns table(invitation_id uuid, token
+- [x] T013 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US3] M2: `resend_invitation(p_invitation_id) returns table(invitation_id uuid, token
   text)`: dona, ou admin para o convite de dona; cancela o antigo (`replaced_by`), cria um novo
   com mais 7 dias, o mesmo papel e cadastro; e-mail na fila; `invitation_not_pending` se o antigo
   já foi aceito; histórico `invitation.resent`
-- [ ] T014 [US1] M2: `get_invitation(p_invitation_id)` e `get_invitation_by_token(p_token)`
+- [x] T014 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US1] M2: `get_invitation(p_invitation_id)` e `get_invitation_by_token(p_token)`
   `returns jsonb`: `state` (`pending`, `expired`, `cancelled`, `used`, `other_email`,
   `establishment_closed`), `establishment_name`, `role`, `expires_at`, `expires_on_local` (dia no
   fuso do salão), `invited_by_name`, `email_masked`; nada além do nome do salão fora de
   `pending` (FR-005); id ou token inexistente: `not_found`
-- [ ] T015 [US3] [US10] M2: `list_team_access(p_establishment_id)`: só a dona; por pessoa e por
+- [x] T015 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US3] [US10] M2: `list_team_access(p_establishment_id)`: só a dona; por pessoa e por
   cadastro, `{staff_member_id, display_name, membership_id, role, access: none|invited|awaiting|
   active|inactive, invitation: {id, expires_at, email_masked, email_failed}}` (FR-062);
   `email_failed` lido da entrega da fila
-- [ ] T016 [US1] M2: `admin_create_establishment_draft(p_name, p_kind, p_owner_email) returns
+- [x] T016 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US1] M2: `admin_create_establishment_draft(p_name, p_kind, p_owner_email) returns
   table(establishment_id uuid, invitation_id uuid, token text)` (rascunho sem dona + convite de
   dona `issued_by_platform`); `admin_invite_owner(p_establishment_id, p_email)`;
   `admin_import_catalog` recriada **uma vez só, aqui** (decisão do orquestrador em 03/12/2026): aceita `owner_email` sem conta
   (cria sem dona e chama `admin_invite_owner`) e recusa `p_submit = true` com
   `submit_is_owner_only` (FR-001, FR-003; fim da exceção da 004). O gatilho `memberships_keep_owner` continua valendo só
   para salão com vínculo
-- [ ] T017 [US1] M2: `accept_invitation` recriada: aceita o convite de dona e cria o vínculo
+- [x] T017 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US1] M2: `accept_invitation` recriada: aceita o convite de dona e cria o vínculo
   `owner` ativo na hora; histórico do convite, do aceite e de quem agiu (FR-002); o resto igual
-- [ ] T018 M2: `private.erase_expired_invitation_emails()` e a tarefa diária
+- [x] T018 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** M2: `private.erase_expired_invitation_emails()` e a tarefa diária
   `invitations-erase-emails` (`17 5 * * *`): `email = null`, `email_erased_at = now()` 30 dias
   depois de vencido, cancelado ou recusado; histórico `invitation.email_erased` sem o e-mail
   (FR-049)
-- [ ] T019 [P] [US1] `db-tests/180_owner_invitation.test.sql`: rascunho pelo admin, convite de
+- [x] T019 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] [US1] `db-tests/180_owner_invitation.test.sql`: rascunho pelo admin, convite de
   dona, aceite vira dona ativa, outro e-mail (`invitation_email_mismatch`), vencido no fuso,
   cancelado, já usado, salão encerrado; `get_invitation*` sem dados além do nome; importação
   com e-mail sem conta; só admin cria
-- [ ] T020 [P] [US3] [US10] `db-tests/181_team_invitations.test.sql`: mandar de novo,
+- [x] T020 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] [US3] [US10] `db-tests/181_team_invitations.test.sql`: mandar de novo,
   `already_invited`, salão suspenso e encerrado, limite do plano com o plano seguinte, gerência
   que não atende fora do limite, um cadastro com no máximo uma conta e uma conta com no máximo um
   cadastro por salão (SC-012), `list_team_access` nas cinco situações, só a dona, retenção do
@@ -255,7 +255,7 @@ prancha nem nada do dono.
 
 ### M3 `<ts>_add_registration_rpcs.sql`
 
-- [ ] T021 [US9] M3: `get_establishment_registration(p_establishment_id) returns jsonb` (dona
+- [x] T021 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US9] M3: `get_establishment_registration(p_establishment_id) returns jsonb` (dona
   tudo; gerência só `name`, endereço e `whatsapp_e164`; profissional `forbidden`, FR-056);
   `save_establishment_registration(p_establishment_id, p_public jsonb, p_private jsonb,
   p_request_id uuid) returns jsonb` (só a dona, uma transação, gatilhos de validação de hoje,
@@ -264,75 +264,75 @@ prancha nem nada do dono.
   p_listed)` (`establishment_not_approved`, histórico `establishment.listed_changed`, FR-058). A
   010 só escreve as colunas dela (nome, tipo, documento, endereço, ponto, WhatsApp, e-mail de
   contato, fuso, endereço na web); as da 009 ficam com a 009
-- [ ] T022 [US9] **(P1)** M3: `admin_set_establishment_location(p_establishment_id, p_lat,
+- [x] T022 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US9] **(P1)** M3: `admin_set_establishment_location(p_establishment_id, p_lat,
   p_lng, p_reason)`: só admin com o segundo passo, motivo obrigatório, histórico. Com a P1-B ou
   C, esta função sai (com a C, `save_establishment_registration` aceita latitude e longitude
   digitadas)
-- [ ] T023 [P] [US9] `db-tests/182_registration.test.sql`: leitura por papel, escrita só da
+- [x] T023 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] [US9] `db-tests/182_registration.test.sql`: leitura por papel, escrita só da
   dona, documento mascarado no histórico, CPF e CNPJ alfanumérico, endereço na web reservado e
   repetido, `listed` só aprovado, salão encerrado recusa, `p_request_id` repetido não grava duas
   vezes, `missing_requirements` devolvido (SC-013)
 
 ### M4 `<ts>_add_onboarding.sql`
 
-- [ ] T024 [US2] M4: `public.onboarding_skips` (`establishment_id`, `profile_id`, `item text
+- [x] T024 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US2] M4: `public.onboarding_skips` (`establishment_id`, `profile_id`, `item text
   check (item in ('invite_team','web_notifications','install','agenda_rules'))`, `skipped_at`,
   `created_at`, `updated_at`; PK (`establishment_id`, `profile_id`, `item`); FK composta com
   `memberships`), RLS ligada, sem GRANT
-- [ ] T025 [US2] M4: `get_onboarding_state(p_establishment_id) returns jsonb` (só a dona tudo:
+- [x] T025 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US2] M4: `get_onboarding_state(p_establishment_id) returns jsonb` (só a dona tudo:
   `status`, `required` com as 11 chaves agrupadas em `registration`, `catalog`, `hours`,
   `identity`, `recommended` com `done` calculado no banco e `skipped`, `return_reason` do
   histórico, `submitted_at`, `approved_at`, `listed`; outros papéis só `status`, FR-013);
   `skip_onboarding_item(p_establishment_id, p_item, p_skip)`. `agenda_rules` feito quando a 009
   grava a conferência (**Espera a 009: gravação de "regras conferidas"**; sem ela, só por pular)
-- [ ] T026 [US2] M4: `submit_establishment_for_review` recriada (`establishment_submitted` na
+- [x] T026 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US2] M4: `submit_establishment_for_review` recriada (`establishment_submitted` na
   fila, audiência `platform`; `establishment.submitted`; continua recusando
   `establishment_incomplete` com as chaves e `invalid_status_transition` no segundo envio);
   `approve_establishment` e `return_establishment_to_draft` recriadas com `establishment_approved`
   e `establishment_returned` (com o motivo) na fila para o e-mail de contato; `admin_set_listed`
   só para moderação com motivo obrigatório (FR-003; a recusa do `p_submit` da importação já
   entrou em T016, na M2)
-- [ ] T027 [P] [US2] `db-tests/183_onboarding.test.sql` e bloco em `db-tests/070_isolation.test.sql`
+- [x] T027 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] [US2] `db-tests/183_onboarding.test.sql` e bloco em `db-tests/070_isolation.test.sql`
   para `onboarding_skips`: estado por papel, pular vale só para aquela dona, envio incompleto com
   as chaves, envio duplo, devolução com motivo, aprovação, e-mails na fila sem dado de cliente,
   fim da exceção da importação
 
 ### M5 `<ts>_add_salon_gate.sql`
 
-- [ ] T028 [US5] M5: `private.shared_device_sessions`, `private.second_factor_recovery_codes`
+- [x] T028 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US5] M5: `private.shared_device_sessions`, `private.second_factor_recovery_codes`
   (`code_hash` por `crypt` com `gen_salt('bf')`), `private.second_factor_attempts`,
   `private.app_compatibility` (`negocios`, `min_build`), `private.security_switches`
   (`salon_second_step` e `admin_second_step` nascem `false`), com as colunas do data-model
-- [ ] T029 [US5] M5: `private.session_is_live()`, `private.second_step_ok()` (`aal2` e `amr` do
+- [x] T029 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US5] M5: `private.session_is_live()`, `private.second_step_ok()` (`aal2` e `amr` do
   `totp` com menos de 30 dias; **Espera T006 (a)**), `private.client_build_ok()` (lê
   `x-horelia-build`; sem o cabeçalho vale)
-- [ ] T030 [US5] M5: `private.require_salon_member`, `private.establishment_ids_for` e
+- [x] T030 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US5] M5: `private.require_salon_member`, `private.establishment_ids_for` e
   `private.has_role` recriadas com as três recusas, nesta ordem: `session_ended`,
   `client_outdated`, `second_step_required` (só `owner` e `manager`, só com
   `salon_second_step` ligada); `private.is_platform_admin` exige o segundo passo com
   `admin_second_step` ligada (FR-027); `change_membership_role`, `deactivate_membership`,
   `reactivate_membership` e `leave_establishment` passam pela porta
-- [ ] T031 [US5] M5: `get_my_access(p_establishment_id)` (nunca recusa pelos estados; não é da
+- [x] T031 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US5] M5: `get_my_access(p_establishment_id)` (nunca recusa pelos estados; não é da
   equipe: `not_found`), `list_my_establishments` recriada (`second_step_needed` por salão e o
   convite de dona), `mark_shared_device_session() returns {expires_at}` **(P2: com a B, igual;
   só o app muda)**, `sign_out_everywhere()` (histórico `session.signed_out_everywhere`)
-- [ ] T032 [US5] M5: `create_recovery_codes()` (só `aal2`; apaga o lote anterior; 10 códigos uma
+- [x] T032 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US5] M5: `create_recovery_codes()` (só `aal2`; apaga o lote anterior; 10 códigos uma
   vez), `private.use_recovery_code`, `private.record_second_step_attempt` (5 erros: trava 15
   min; acerto zera), `private.reset_second_factor`, `admin_reset_second_factor(p_email,
   p_reason)` (marca o pedido; `second_factor_reset` na fila para a pessoa); históricos
   `second_factor.*`
-- [ ] T033 [P] [US5] `db-tests/184_salon_gate.test.sql`: sessão apagada recusa na consulta
+- [x] T033 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] [US5] `db-tests/184_salon_gate.test.sql`: sessão apagada recusa na consulta
   seguinte; computador do salão depois de 8 horas (relógio de teste); segundo passo por papel e
   por chave (a Júlia gerente num salão e profissional no outro); `amr` com 31 dias; versão do
   painel abaixo do `min_build`; admin sem segundo passo com a chave ligada; uma função de cada
   spec (005, 007, 008, 009) por papel; e **as suítes inteiras da 005, 007, 008 e 009 verdes no
   mesmo commit** (SC-003, SC-005, SC-006)
-- [ ] T034 [P] [US5] `db-tests/185_recovery_codes.test.sql`: lote de 10, uso único, hash que não
+- [x] T034 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] [US5] `db-tests/185_recovery_codes.test.sql`: lote de 10, uso único, hash que não
   volta por nenhuma função, novo lote apaga o anterior, trava conta os códigos de recuperação
 
 ### M6 `<ts>_add_establishment_terms.sql`
 
-- [ ] T035 [US1] M6: `public.establishment_terms_acceptances` (colunas e único do data-model,
+- [x] T035 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US1] M6: `public.establishment_terms_acceptances` (colunas e único do data-model,
   RLS sem GRANT); `accept_establishment_terms(p_establishment_id, p_terms_version,
   p_privacy_version)` (só a dona; `terms_version_outdated`; histórico
   `establishment_terms.accepted`); `private.current_establishment_terms()` (**sem versão
@@ -340,72 +340,72 @@ prancha nem nada do dono.
   p_change_summary)`; `get_my_access` passa a devolver `terms`, `terms_version`,
   `privacy_version` e `change_summary` (dona: termos do estabelecimento; outros: termos da conta
   da spec 003)
-- [ ] T036 [P] [US1] `db-tests/186_establishment_terms.test.sql` e bloco no `070`: aceite, versão
+- [x] T036 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] [US1] `db-tests/186_establishment_terms.test.sql` e bloco no `070`: aceite, versão
   nova pedida de novo com o resumo, versão mudada no meio, sem versão publicada nada é pedido,
   dona de dois salões aceita por salão, isolamento
 
 ### M7 `<ts>_add_trial_and_summary.sql`
 
-- [ ] T037 [US6] M7: `subscriptions` ganha `trial_starts_on date`, `trial_ends_on date`,
+- [x] T037 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US6] M7: `subscriptions` ganha `trial_starts_on date`, `trial_ends_on date`,
   `activated_at timestamptz`; gatilho na primeira aprovação (dia no fuso do salão; aprovação
   depois de suspensão não reinicia; `subscription.trial_started`); `admin_activate_plan`,
   `admin_extend_trial(p_establishment_id, p_days, p_reason)`; `get_salon_summary(p_establishment_id,
   p_year, p_month)` (só dona e admin; `invalid_month`; taxa nula sem atendimento terminado;
   `over_limit`); tarefa `subscriptions-trial-notices` (`37 11 * * *`) com `trial_ending` e
   `trial_ended` uma vez cada para a audiência `platform`. Nada trava no fim (FR-033)
-- [ ] T038 [P] [US6] `db-tests/187_trial_and_summary.test.sql`: início na aprovação no fuso
+- [x] T038 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] [US6] `db-tests/187_trial_and_summary.test.sql`: início na aprovação no fuso
   (aprovação às 23h30 de Brasília), extensão com motivo, avisos uma vez, resumo só da dona,
   gerência e profissional recusadas, mês sem atendimento, mês inválido, acima do limite depois de
   plano menor
 
 ### M8 `<ts>_add_web_push.sql`
 
-- [ ] T039 [US8] M8: `public.web_push_subscriptions` (colunas do data-model; `endpoint text
+- [x] T039 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US8] M8: `public.web_push_subscriptions` (colunas do data-model; `endpoint text
   unique`; sem `establishment_id`; RLS sem GRANT); `register_web_push_subscription` (idempotente
   pelo `endpoint`; passa para a conta atual se era de outra) e `unregister_web_push_subscription`
-- [ ] T040 [US8] M8: `private.web_push_targets(p_notification_id)` (decidido na entrega: dona e
+- [x] T040 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [US8] M8: `private.web_push_targets(p_notification_id)` (decidido na entrega: dona e
   gerência ativas sempre, profissional só se o horário é do cadastro dela, fora quem fez a ação
   — **Espera a 008: marca de quem fez** —, fora salão encerrado), `private.web_push_data` (só
   `kind`, ids, `starts_at` UTC, fuso e serviço, FR-044), `claim_notification_deliveries` e
   `finish_notification_delivery` recriadas com `web_push`, `finish_web_push_target` (apaga em 404
   e 410); canal `web_push` **desligado** em `private.notification_channels`
-- [ ] T041 [P] [US8] `db-tests/188_web_push.test.sql`, bloco no `128_notifications` e no `070`:
+- [x] T041 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] [US8] `db-tests/188_web_push.test.sql`, bloco no `128_notifications` e no `070`:
   inscrição da pessoa ilegível pelo salão (FR-054), destinatários por papel, quem fez não recebe
   (marcado pelo salão na 008), acesso tirado, saiu do salão, salão encerrado, dados sem nome,
   telefone ou recado da cliente, canal desligado termina `skipped` (SC-008)
 
 ### M9 `<ts>_add_access_account_effects.sql`
 
-- [ ] T042 M9: `private.erase_account` apaga `second_factor_recovery_codes`,
+- [x] T042 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** M9: `private.erase_account` apaga `second_factor_recovery_codes`,
   `second_factor_attempts`, `web_push_subscriptions`, `shared_device_sessions` e
   `onboarding_skips` da conta; os aceites dos termos ficam ligados ao perfil anonimizado;
   `get_account_deletion_summary` ganha `second_factor` e `web_push_devices`;
   `private.account_data_export` ganha convites feitos e recebidos (e-mail mascarado), aceites,
   inscrições (rótulo e datas) e se há segundo fator; `kick_account_cleanup` com o passo dos
   fatores TOTP (regra 12 da seção 7, FR-050)
-- [ ] T043 [P] `db-tests/189_access_account_effects.test.sql` e blocos no `131` e no `093`:
+- [x] T043 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] `db-tests/189_access_account_effects.test.sql` e blocos no `131` e no `093`:
   exclusão de dona com outra dona, de profissional (cadastro fica sem login, FR-061), resumo,
   cópia sem segredo nenhum, convites para o e-mail dela cancelados com `email_masked`
 
 ### Transversal da frente A
 
-- [ ] T044 `supabase/config.toml`: `[auth.mfa.totp] enroll_enabled = true`, `verify_enabled =
+- [x] T044 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** `supabase/config.toml`: `[auth.mfa.totp] enroll_enabled = true`, `verify_enabled =
   true`; `[functions.second-step] verify_jwt = true`; o bloco `[auth.captcha]` com
   `provider = "turnstile"` e a chave secreta **de teste** pública, **com `enabled = false`**
   (ligado só em T112, depois de os três clientes mandarem o token; achado A6)
-- [ ] T045 `supabase/seed.sql`: um rascunho sem dona com convite de dona para a pessoa de teste,
+- [x] T045 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** `supabase/seed.sql`: um rascunho sem dona com convite de dona para a pessoa de teste,
   um salão com Júlia (gerência) e Carla (profissional com cadastro), um convite vencido, uma
   versão de teste dos termos do estabelecimento **só no seed local**, `security_switches` em
   `false`
-- [ ] T046 Respostas de exemplo de cada função nova ou recriada e de cada recusa nova em
+- [x] T046 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** Respostas de exemplo de cada função nova ou recriada e de cada recusa nova em
   `supabase/tests/fixtures/generate.psql` e `supabase/tests/fixtures/rpc/` (rodar
   `supabase/tests/fixtures/generate.sh`); lidas pelos testes de contrato de T054, T063, T090 e
   T097
-- [ ] T047 [P] [US3] Cenário de disputa **29** em `supabase/tests/concurrency/` (a 010 numera do 29
+- [x] T047 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** [P] [US3] Cenário de disputa **29** em `supabase/tests/concurrency/` (a 010 numera do 29
   em diante): 10 sessões
   aceitando o mesmo convite (e-mail e link) e 10 confirmações da dona: exatamente um vínculo, um
   cadastro ligado a uma conta (SC-012)
-- [ ] T048 Verificação da frente: `db reset`, `test db` inteiro (com as suítes da 005 a 009),
+- [x] T048 **No ramo `feat/010-db-access` (F91, 07/12/2026; último commit `62811751`); numeração do orquestrador (pgTAP 181 a 190, disputa 33).** Verificação da frente: `db reset`, `test db` inteiro (com as suítes da 005 a 009),
   `db lint`, concorrência; relatório com o que rodou e o que ficou para o CI
 
 **Checkpoint**: M1 a M9 verdes, respostas de exemplo geradas. Fica na branch até T107 e T108.
@@ -772,7 +772,7 @@ banco ir para a nuvem. Tarefas do orquestrador e do dono.
   que ainda não existe (achado A9)
 - [ ] T106 Orquestrador: decidir se a M5 sobe antes (com `salon_second_step = false`, dando à
   008 a porta final para testar, como o plano sugere) ou junto do resto da frente A
-- [ ] T107 **Revisão de segurança independente** (frente nova, só leitura, sem ver as conclusões
+- [ ] T107 **Em andamento: F94, ramo `docs/010-db-security-review`, aberta em 07/12/2026.** **Revisão de segurança independente** (frente nova, só leitura, sem ver as conclusões
   das frentes): `/security-review` e `anthropic-skills:supabase-security` sobre M1 a M9, as três
   functions, o `_headers`, o `push-sw.js`, a `turnstile.html`, a ferramenta e o
   `BrowserSessionStorage`: tabelas sem política e sem GRANT; `search_path` e `revoke` em cada
