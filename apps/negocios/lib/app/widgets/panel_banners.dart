@@ -6,8 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/access/panel_watch.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
+import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
+import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
+import 'package:horelia_negocios/features/summary/ui/view_models/trial_feed.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -19,6 +22,7 @@ class TrialNotice {
     required this.daysLeft,
     required this.endsOn,
     this.onOpen,
+    this.onDismiss,
   });
 
   /// Days left; 0 or less when it ended.
@@ -29,6 +33,9 @@ class TrialNotice {
 
   /// Opens the summary ("Ver o resumo").
   final VoidCallback? onOpen;
+
+  /// "Fechar por hoje".
+  final VoidCallback? onDismiss;
 
   bool get ended => daysLeft <= 0;
 }
@@ -91,19 +98,33 @@ class PanelBanners extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final gate = getIt.isRegistered<AccessGate>() ? getIt<AccessGate>() : null;
+    final feed = getIt.isRegistered<TrialFeed>() ? getIt<TrialFeed>() : null;
     return BlocBuilder<ConnectivityWatch, bool>(
       bloc: getIt<ConnectivityWatch>(),
       builder: (context, online) => BlocBuilder<VersionWatch, VersionState>(
         bloc: getIt<VersionWatch>(),
         builder: (context, version) => ListenableBuilder(
-          listenable: gate ?? const _Never(),
+          listenable: Listenable.merge([
+            gate ?? const _Never(),
+            feed ?? const _Never(),
+          ]),
           builder: (context, _) {
             final access = gate?.current(establishmentId);
+            final notice =
+                trial ??
+                _fromFeed(
+                  context,
+                  feed,
+                  owner:
+                      (access?.isOwner ?? false) &&
+                      access?.establishmentStatus ==
+                          EstablishmentStatus.approved,
+                );
             final kinds = kindsFor(
               online: online,
               version: version,
               status: showSituation ? access?.establishmentStatus : null,
-              trial: trial,
+              trial: notice,
               sharedDevice:
                   getIt.isRegistered<SessionRepository>() &&
                   getIt<SessionRepository>().sharedDevice,
@@ -123,6 +144,7 @@ class PanelBanners extends StatelessWidget {
                       reason: access?.isOwner ?? false
                           ? access?.suspensionReason
                           : null,
+                      notice: notice,
                     ),
                 ],
               ),
@@ -133,10 +155,36 @@ class PanelBanners extends StatelessWidget {
     );
   }
 
+  /// The owner's trial from [feed] (FR-033): only the owner of an approved
+  /// salon, and never on the summary itself.
+  TrialNotice? _fromFeed(
+    BuildContext context,
+    TrialFeed? feed, {
+    required bool owner,
+  }) {
+    if (feed == null || !owner) return null;
+    final router = GoRouter.maybeOf(context);
+    final path = router?.routeInformationProvider.value.uri.path ?? '';
+    if (path.endsWith('/summary')) return null;
+    final trial = feed.trialOf(establishmentId);
+    if (trial == null) return null;
+    return TrialNotice(
+      daysLeft: trial.ended ? 0 : trial.daysLeft,
+      endsOn: formatShortDay(
+        SalonDate(trial.endsOn.year, trial.endsOn.month, trial.endsOn.day),
+      ),
+      onOpen: router == null
+          ? null
+          : () => router.go('/e/$establishmentId/summary'),
+      onDismiss: () => feed.dismiss(establishmentId),
+    );
+  }
+
   Widget _bannerFor(
     BuildContext context,
     PanelBannerKind kind, {
     required String? reason,
+    required TrialNotice? notice,
   }) {
     final l10n = AppLocalizations.of(context);
     return switch (kind) {
@@ -181,16 +229,22 @@ class PanelBanners extends StatelessWidget {
       PanelBannerKind.trialEnding => PanelBanner(
         icon: HoreliaIcons.time,
         tone: PanelBannerTone.info,
-        lead: l10n.bannerTrialEndingLead(trial!.daysLeft),
-        message: l10n.bannerTrialEndingMessage(trial!.endsOn),
-        actionLabel: trial!.onOpen == null ? null : l10n.bannerTrialSummary,
-        onAction: trial!.onOpen,
+        lead: l10n.bannerTrialEndingLead(notice!.daysLeft),
+        message: l10n.bannerTrialEndingMessage(notice.endsOn),
+        actionLabel: notice.onOpen == null ? null : l10n.bannerTrialSummary,
+        onAction: notice.onOpen,
+        dismissLabel: notice.onDismiss == null ? null : l10n.bannerTrialDismiss,
+        onDismiss: notice.onDismiss,
       ),
       PanelBannerKind.trialEnded => PanelBanner(
         icon: HoreliaIcons.time,
         tone: PanelBannerTone.warning,
         lead: l10n.bannerTrialEndedLead,
         message: l10n.bannerTrialEndedMessage,
+        actionLabel: notice!.onOpen == null ? null : l10n.bannerTrialSummary,
+        onAction: notice.onOpen,
+        dismissLabel: notice.onDismiss == null ? null : l10n.bannerTrialDismiss,
+        onDismiss: notice.onDismiss,
       ),
       PanelBannerKind.sharedDevice => PanelBanner(
         icon: HoreliaIcons.locked,
@@ -227,6 +281,8 @@ class PanelBanner extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.primaryAction = false,
+    this.dismissLabel,
+    this.onDismiss,
     super.key,
   });
 
@@ -237,6 +293,8 @@ class PanelBanner extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final bool primaryAction;
+  final String? dismissLabel;
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -298,6 +356,12 @@ class PanelBanner extends StatelessWidget {
               ],
             ),
             ?action,
+            if (dismissLabel != null)
+              HButton.text(
+                label: dismissLabel!,
+                size: HButtonSize.compact,
+                onPressed: onDismiss,
+              ),
           ],
         ),
       ),

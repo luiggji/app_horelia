@@ -21,7 +21,7 @@ enum SalonPart { services, team, hours, timeOff, rules, identity }
 
 /// The parts of the salon of spec 010, in the group "Seu salão" above the
 /// parts of spec 009 (NGW-38).
-enum SalonArea { start, registration, teamAccess }
+enum SalonArea { start, summary, registration, teamAccess }
 
 /// The parts of spec 010 [role] sees in a salon in [status] (FR-016): the
 /// first steps for the owner while the salon is not on the air, the
@@ -35,6 +35,7 @@ List<SalonArea> visibleAreas(
       (status == EstablishmentStatus.draft ||
           status == EstablishmentStatus.pendingReview))
     SalonArea.start,
+  if (role == MembershipRole.owner) SalonArea.summary,
   if (role == MembershipRole.owner || role == MembershipRole.manager)
     SalonArea.registration,
   if (role == MembershipRole.owner) SalonArea.teamAccess,
@@ -43,6 +44,7 @@ List<SalonArea> visibleAreas(
 /// The name of [area] in the menu.
 String salonAreaLabel(AppLocalizations l10n, SalonArea area) => switch (area) {
   SalonArea.start => l10n.salonAreaStart,
+  SalonArea.summary => l10n.salonAreaSummary,
   SalonArea.registration => l10n.salonAreaRegistration,
   SalonArea.teamAccess => l10n.salonAreaTeamAccess,
 };
@@ -50,6 +52,7 @@ String salonAreaLabel(AppLocalizations l10n, SalonArea area) => switch (area) {
 /// The icon of [area] in the menu.
 IconData salonAreaIcon(SalonArea area) => switch (area) {
   SalonArea.start => HoreliaIcons.list,
+  SalonArea.summary => HoreliaIcons.calendar,
   SalonArea.registration => HoreliaIcons.place,
   SalonArea.teamAccess => HoreliaIcons.team,
 };
@@ -66,6 +69,7 @@ void goToSalonArea(
 /// 009).
 String salonAreaPath(String establishmentId, SalonArea area) => switch (area) {
   SalonArea.start => '/e/$establishmentId/start',
+  SalonArea.summary => '/e/$establishmentId/summary',
   SalonArea.registration => '/e/$establishmentId/registration',
   SalonArea.teamAccess => '/e/$establishmentId/access',
 };

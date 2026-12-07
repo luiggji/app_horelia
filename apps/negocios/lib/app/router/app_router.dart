@@ -35,6 +35,8 @@ import 'package:horelia_negocios/features/security/ui/views/account_security_pag
 import 'package:horelia_negocios/features/security/ui/views/second_step_pages.dart';
 import 'package:horelia_negocios/features/services/ui/views/service_form_page.dart';
 import 'package:horelia_negocios/features/services/ui/views/services_page.dart';
+import 'package:horelia_negocios/features/summary/domain/entities/salon_summary.dart';
+import 'package:horelia_negocios/features/summary/ui/views/summary_page.dart';
 import 'package:horelia_negocios/features/team/ui/views/staff_member_page.dart';
 import 'package:horelia_negocios/features/team/ui/views/team_page.dart';
 import 'package:horelia_negocios/features/team_access/ui/views/team_access_page.dart';
@@ -912,5 +914,28 @@ class TeamAccessRoute extends GoRouteData with $TeamAccessRoute {
         establishmentId: establishmentId,
         screen: 'team-access',
         child: TeamAccessPage(establishmentId: establishmentId),
+      );
+}
+
+/// NGW-36, the summary of the owner; [month] is `YYYY-MM` (a bad one opens
+/// the current month in the salon's zone).
+@TypedGoRoute<SummaryRoute>(path: SummaryRoute.path)
+class SummaryRoute extends GoRouteData with $SummaryRoute {
+  const SummaryRoute({required this.establishmentId, this.month});
+
+  static const String path = '/e/:establishmentId/summary';
+
+  final String establishmentId;
+  final String? month;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      salonBookingPage(
+        establishmentId: establishmentId,
+        screen: 'summary',
+        child: SummaryPage(
+          establishmentId: establishmentId,
+          month: SummaryMonth.tryParse(month),
+        ),
       );
 }
