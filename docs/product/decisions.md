@@ -694,6 +694,20 @@ O contrato não dizia alguns nomes; a frente A da 010 precisa casar com eles (de
 - Sem `NEGOCIOS_WEB_URL`, o convite termina `skipped` (`no_link`). Se a dona tiver que ver
   "E-mail não enviado", a contagem do banco precisa incluir o `skipped`.
 
+### Ferramenta do admin da spec 010 (F87, 07/12/2026)
+
+- Todo comando entra do mesmo jeito: e-mail, token do "não sou robô" colado (a página de
+  teste do Turnstile abre com a chave do site; sem chave configurada, segue sem token), código
+  do e-mail e código do app autenticador pela função `second-step`. Resposta que não tem 6
+  dígitos vale como código de recuperação.
+- `mfa enroll` recusa quem já tem segundo passo confirmado; quem barra o admin sem segundo
+  passo é o banco.
+- O antigo `plan --slug --plan` virou `plan set`; `plan activate` é novo (README da ferramenta).
+- `publish` vira só "tirar da busca", com motivo obrigatório: o `admin_set_listed` serve só
+  para moderação (FR-003, data-model). Ligar "aparecer na busca" é sempre da dona, no Negócios.
+- `import --submit` fica escondido e recusa: o envio do salão para aprovação é da dona.
+- `tools/web_push` (gerador das chaves VAPID, sem rede) entra no filtro de `functions` do CI.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
