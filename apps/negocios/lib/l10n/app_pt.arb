@@ -4473,5 +4473,65 @@
   "summaryLoadFailed": "Não deu para carregar o resumo. Tente de novo em instantes.",
   "summaryOwnerOnlyTitle": "O resumo é da dona",
   "summaryOwnerOnlyMessage": "Só a dona vê o teste, o plano e os números do salão.",
-  "bannerTrialDismiss": "Fechar por hoje"
+  "bannerTrialDismiss": "Fechar por hoje",
+  "installTitle": "Instalar na tela inicial",
+  "@installTitle": {
+    "description": "NGW-38: the suggestion to install, in Chrome and Edge."
+  },
+  "installMessage": "O Horélia Negócios abre como um app, em tela própria, sem a barra do navegador.",
+  "@installMessage": {
+    "description": "NGW-38: what installing does."
+  },
+  "installNotNow": "Agora não",
+  "@installNotNow": {
+    "description": "NGW-38: closes the suggestion for good on this device."
+  },
+  "installAction": "Instalar",
+  "@installAction": {
+    "description": "NGW-38: opens the browser's question."
+  },
+  "installAppleTitle": "Adicionar à Tela de Início",
+  "@installAppleTitle": {
+    "description": "NGW-38: the suggestion on the iPhone."
+  },
+  "installAppleMessage": "Abre como um app, com o ícone da Horélia.",
+  "@installAppleMessage": {
+    "description": "NGW-38: what adding does, on the iPhone."
+  },
+  "installAppleSee": "Ver como",
+  "@installAppleSee": {
+    "description": "NGW-38: opens the steps of Safari."
+  },
+  "installAppleIntro": "No iPhone, pelo Safari:",
+  "@installAppleIntro": {
+    "description": "NGW-38: before the steps."
+  },
+  "installStep1Title": "Toque em Compartilhar",
+  "@installStep1Title": {
+    "description": "NGW-38: step 1."
+  },
+  "installStep1Hint": "O quadrado com a seta, na barra do Safari.",
+  "@installStep1Hint": {
+    "description": "NGW-38: step 1, where."
+  },
+  "installStep2Title": "Escolha \"Adicionar à Tela de Início\"",
+  "@installStep2Title": {
+    "description": "NGW-38: step 2."
+  },
+  "installStep2Hint": "Role a lista para baixo se não aparecer.",
+  "@installStep2Hint": {
+    "description": "NGW-38: step 2, when it is not there."
+  },
+  "installStep3Title": "Toque em Adicionar",
+  "@installStep3Title": {
+    "description": "NGW-38: step 3."
+  },
+  "installStep3Hint": "O Horélia Negócios aparece na tela, com o ícone da Horélia.",
+  "@installStep3Hint": {
+    "description": "NGW-38: step 3, what happens."
+  },
+  "installUnderstood": "Entendi",
+  "@installUnderstood": {
+    "description": "NGW-38: closes the steps and does not show them again."
+  }
 }
