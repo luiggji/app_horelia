@@ -1,0 +1,83 @@
+-- The client records and the booking by the salon in the volume of spec 008
+-- (SC-003, SC-004, FR-042): 5,000 records without an account in the first
+-- salon, 2,000 of them with a visit, one record with 200 appointments; the
+-- list with and without a search (< 1 s in 95% of the cases), the record
+-- (< 1.5 s), and booking, fit-in and rescheduling by the salon (< 2 s), as
+-- the owner of the salon.
+select :'mode' in ('all', 'clients') as run_clients \gset
+\if :run_clients
+create temp table bench_records on commit drop as
+select n, gen_random_uuid() as id from generate_series(1, 5000) as n;
+insert into public.clients (id, establishment_id, full_name, phone_e164, first_booked_at)
+select r.id, pg_temp.salon(0), 'Cliente Bench ' || r.n, '+55439' || lpad((70000000 + r.n)::text, 8, '0'), now() - interval '200 days'
+from bench_records r;
+
+-- A past visit for 2,000 of them, and 200 appointments for the first record
+-- (as postgres, straight in the tables; past visits need no blocks).
+create temp table bench_visits on commit drop as
+select gen_random_uuid() as id, r.id as client_id,
+  tests.at(current_date - 1 - (r.n % 180), (time '09:00' + make_interval(hours => r.n % 9))) as starts_at
+from bench_records r where r.n <= 2000
+union all
+select gen_random_uuid(), (select id from bench_records where n = 1),
+  tests.at(current_date - 200 + (k / 2), case when k % 2 = 0 then time '14:00' else time '16:00' end)
+from generate_series(1, 200) as k;
+insert into public.appointments (id, establishment_id, client_id, client_profile_id, status, source, booked_by, starts_at, ends_at,
+  total_cents, cancel_notice_hours, late_tolerance_minutes, request_id)
+select v.id, pg_temp.salon(0), v.client_id, null, 'completed', 'establishment', (select owner from bench_salons where n = 1),
+  v.starts_at, v.starts_at + interval '45 minutes', 8000, 24, 15, gen_random_uuid()
+from bench_visits v;
+insert into public.appointment_items (establishment_id, appointment_id, position, service_id, service_name, price_mode, price_cents,
+  duration_minutes, staff_member_id, starts_at, ends_at)
+select pg_temp.salon(0), v.id, 1, tests.ref(pg_temp.salon(0), 'escova'), 'Escova', 'fixed', 8000, 45,
+  tests.ref(pg_temp.salon(0), 'juliana'), v.starts_at, v.starts_at + interval '45 minutes'
+from bench_visits v;
+analyze public.clients;
+analyze public.appointments;
+
+-- As the owner of the first salon (claims only; the role stays postgres).
+select set_config('request.jwt.claims', json_build_object('sub', owner, 'role', 'authenticated')::text, true),
+  set_config('request.jwt.claim.sub', owner::text, true)
+from bench_salons where n = 1 \g /dev/null
+
+select pg_temp.measure('list_salon_clients, first page',
+  $q$ select public.list_salon_clients(pg_temp.salon(0)) $q$, 1000);
+select pg_temp.measure('list_salon_clients, next page by the cursor',
+  $q$ select public.list_salon_clients(pg_temp.salon(0), null,
+       public.list_salon_clients(pg_temp.salon(0), null, null, 50) -> 'next_cursor', 30) $q$, 1000);
+select pg_temp.measure('list_salon_clients, search by name',
+  $q$ select public.list_salon_clients(pg_temp.salon(0), 'bench ' || (10 + $i)) $q$, 1000);
+select pg_temp.measure('list_salon_clients, search by digits of the phone',
+  $q$ select public.list_salon_clients(pg_temp.salon(0), (7000 + $i)::text) $q$, 1000);
+select pg_temp.measure('get_salon_client, record with 200 appointments',
+  $q$ select public.get_salon_client((select id from bench_records where n = 1)) $q$, 1500);
+select pg_temp.measure('get_salon_client, any record',
+  $q$ select public.get_salon_client((select id from bench_records where n = 1 + ($i * 37) % 5000)) $q$, 1500);
+
+-- Booking by the salon on free times of Bianca (manicure), each for its own
+-- record; rescheduling each to the next free time; fit-ins after the
+-- schedule, past the horizon, one day each.
+create temp table bench_free8 on commit drop as
+select row_number() over (order by s.starts_at) as n, s.starts_at
+from private.compute_slots(
+  pg_temp.salon(0),
+  array(select l from private.resolve_booking_lines(pg_temp.salon(0),
+    jsonb_build_array(jsonb_build_object('service_id', tests.ref(pg_temp.salon(0), 'manicure'), 'staff_member_id', tests.ref(pg_temp.salon(0), 'bianca')))) as l),
+  current_date + 1, current_date + 59, now()
+) as s
+where extract(minute from s.starts_at) = 0;
+create temp table bench_booked8 (i int primary key, id uuid) on commit drop;
+select least(100, (select count(*) from bench_free8) / 2) as runs8 \gset
+select pg_temp.measure('book_appointment_by_establishment',
+  $q$ insert into bench_booked8 select $i, (public.book_appointment_by_establishment(pg_temp.salon(0),
+        (select id from bench_records where n = 4000 + $i),
+        jsonb_build_array(jsonb_build_object('service_id', tests.ref(pg_temp.salon(0), 'manicure'), 'staff_member_id', tests.ref(pg_temp.salon(0), 'bianca'))),
+        (select starts_at from bench_free8 where n = 2 * $i - 1), gen_random_uuid()) -> 'appointment' ->> 'id')::uuid $q$, 2000, :runs8);
+select pg_temp.measure('reschedule_appointment_by_establishment',
+  $q$ select public.reschedule_appointment_by_establishment((select id from bench_booked8 where i = $i), null,
+        (select starts_at from bench_free8 where n = 2 * $i)) $q$, 2000, :runs8);
+select pg_temp.measure('fit_in_appointment',
+  $q$ select public.fit_in_appointment(pg_temp.salon(0), (select id from bench_records where n = 4500 + $i),
+        jsonb_build_array(jsonb_build_object('service_id', tests.ref(pg_temp.salon(0), 'manicure'), 'staff_member_id', tests.ref(pg_temp.salon(0), 'bianca'))),
+        current_date + 70 + $i, '20:00', true, gen_random_uuid()) $q$, 2000);
+\endif
