@@ -6,6 +6,7 @@ import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
+import 'package:horelia_negocios/app/widgets/skip_to_content.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/ui/view_models/agenda_state.dart';
@@ -313,33 +314,35 @@ class _AgendaScreenState extends State<_AgendaScreen>
         return Scaffold(
           backgroundColor: colors.offWhite,
           body: SafeArea(
-            child: Column(
-              children: [
-                topBar,
-                if (!wide)
-                  NegociosTabs(
-                    establishmentId: widget.establishmentId,
-                    current: NegociosSection.agenda,
-                    role: agenda?.viewer.role,
+            child: SkipToContent(
+              child: Column(
+                children: [
+                  topBar,
+                  if (!wide)
+                    NegociosTabs(
+                      establishmentId: widget.establishmentId,
+                      current: NegociosSection.agenda,
+                      role: agenda?.viewer.role,
+                    ),
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: SkipToContent.target(child: content)),
+                        if (showPanel)
+                          AgendaPanelView(
+                            key: ValueKey(panel),
+                            panel: panel,
+                            establishmentId: widget.establishmentId,
+                            wide: true,
+                            onClose: _close,
+                            onOpen: _open,
+                          ),
+                      ],
+                    ),
                   ),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: content),
-                      if (showPanel)
-                        AgendaPanelView(
-                          key: ValueKey(panel),
-                          panel: panel,
-                          establishmentId: widget.establishmentId,
-                          wide: true,
-                          onClose: _close,
-                          onOpen: _open,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

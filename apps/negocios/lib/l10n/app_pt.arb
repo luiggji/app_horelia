@@ -3622,5 +3622,9 @@
         "type": "String"
       }
     }
+  },
+  "skipToContent": "Pular para o conteúdo",
+  "@skipToContent": {
+    "description": "Hidden link, first stop of the keyboard, that takes the focus past the menus (FR-041)."
   }
 }
