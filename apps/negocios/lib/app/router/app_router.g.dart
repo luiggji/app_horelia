@@ -35,6 +35,8 @@ List<RouteBase> get $appRoutes => [
   $inviteRoute,
   $joinRoute,
   $termsRoute,
+  $secondStepRoute,
+  $secondStepEnrollRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -972,6 +974,80 @@ mixin $TermsRoute on GoRouteData {
   String get location => GoRouteData.$location(
     '/e/${Uri.encodeComponent(_self.establishmentId)}/terms',
     queryParams: {if (_self.from != null) 'from': _self.from},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $secondStepRoute => GoRouteData.$route(
+  path: '/second-step',
+  hasOverriddenOnExit: false,
+  factory: $SecondStepRoute._fromState,
+);
+
+mixin $SecondStepRoute on GoRouteData {
+  static SecondStepRoute _fromState(GoRouterState state) =>
+      SecondStepRoute(from: state.uri.queryParameters['from']);
+
+  SecondStepRoute get _self => this as SecondStepRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/second-step',
+    queryParams: {if (_self.from != null) 'from': _self.from},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $secondStepEnrollRoute => GoRouteData.$route(
+  path: '/second-step/enroll',
+  hasOverriddenOnExit: false,
+  factory: $SecondStepEnrollRoute._fromState,
+);
+
+mixin $SecondStepEnrollRoute on GoRouteData {
+  static SecondStepEnrollRoute _fromState(GoRouterState state) =>
+      SecondStepEnrollRoute(
+        from: state.uri.queryParameters['from'],
+        optional: _$convertMapValue(
+          'optional',
+          state.uri.queryParameters,
+          _$boolConverter,
+        ),
+      );
+
+  SecondStepEnrollRoute get _self => this as SecondStepEnrollRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/second-step/enroll',
+    queryParams: {
+      if (_self.from != null) 'from': _self.from,
+      if (_self.optional != null) 'optional': _self.optional!.toString(),
+    },
   );
 
   @override
