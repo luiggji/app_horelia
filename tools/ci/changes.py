@@ -47,11 +47,15 @@ PROOF_JOBS = {
     "android": "android",
     "migrations": "migrations",
     "deploy": "functions-deploy",
+    "negocios_web": "negocios-web",
 }
 # Jobs of main.yml that run after the whole of checks.yml.
-AFTER_CHECKS = {"android", "migrations", "functions-deploy"}
+AFTER_CHECKS = {"android", "migrations", "functions-deploy", "negocios-web"}
 # Jobs that end green with only a warning when the staging credentials are
 # missing: they prove the area only if this step really ran and passed.
+# negocios-web is left out on purpose (spec 010, T101): while Cloudflare is not
+# configured, its green run with the warning counts, so it does not take a runner
+# on every push; after the keys, the next push touching the panel publishes.
 PROOF_STEPS = {
     "migrations": "Push the migrations",
     "functions-deploy": "Deploy the functions",

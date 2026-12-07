@@ -119,6 +119,22 @@ class WorkflowFiltersTest(unittest.TestCase):
     def test_markdown_inside_functions_is_formatted_by_deno(self):
         self.assertEqual(self.areas("supabase/functions/README.md"), {"functions", "deploy"})
 
+    def test_negocios_web_runs_for_the_panel_and_its_checks(self):
+        # Spec 010, T101: the site, the packages, the CSP check and wrangler.
+        self.assertEqual(self.areas("apps/negocios/web/_headers"), {"flutter", "negocios_web"})
+        self.assertEqual(self.areas("apps/negocios/lib/main_stg.dart"), {"flutter", "negocios_web"})
+        self.assertEqual(self.areas("packages/horelia_ui/lib/a.dart"), {"flutter", "android", "negocios_web"})
+        self.assertEqual(self.areas("tools/quality/check_negocios_csp.sh"), {"flutter", "negocios_web"})
+        self.assertEqual(self.areas("tools/quality/push_sw_test.mjs"), {"flutter", "negocios_web"})
+        self.assertEqual(self.areas("tools/ci/negocios_headers.sh"), {"negocios_web"})
+        self.assertEqual(self.areas("tools/ci/wrangler/package-lock.json"), {"negocios_web"})
+
+    def test_negocios_web_skips_tests_and_the_client_app(self):
+        self.assertEqual(self.areas("apps/negocios/test/a_test.dart"), {"flutter"})
+        self.assertEqual(self.areas("apps/negocios/integration_test/e_test.dart"), {"flutter"})
+        self.assertNotIn("negocios_web", self.areas("apps/cliente/lib/main.dart"))
+        self.assertNotIn("negocios_web", self.areas("apps/negocios/README.md"))
+
     def test_app_tests_skip_the_apk(self):
         self.assertEqual(self.areas("apps/cliente/test/a_test.dart"), {"flutter"})
         self.assertEqual(self.areas("apps/cliente/lib/main.dart"), {"flutter", "android"})
@@ -150,6 +166,22 @@ class ProvenTest(unittest.TestCase):
     def test_cancelled_run_proves_only_what_passed(self):
         self.assertFalse(changes.proven("android", ALL_OK, "cancelled"))
         self.assertTrue(changes.proven("flutter", ALL_OK, "cancelled"))
+
+    def test_negocios_web_without_cloudflare_counts(self):
+        # Spec 010, T101: green with the warning proves the area (no runner on
+        # every push while Cloudflare is not configured); a failure does not.
+        jobs = changes.job_conclusions({"jobs": [
+            {"name": "checks / changes", "conclusion": "success", "steps": []},
+            {"name": "negocios-web", "conclusion": "success",
+             "steps": [{"name": "Publish to Cloudflare Pages", "conclusion": "skipped"}]},
+        ]})
+        self.assertTrue(changes.proven("negocios_web", jobs, "success"))
+        self.assertFalse(changes.proven("negocios_web", dict(jobs, **{"negocios-web": "failure"}), "failure"))
+
+    def test_negocios_web_skipped_after_failed_checks_does_not_prove(self):
+        jobs = dict(ALL_OK, **{"checks / flutter": "failure", "negocios-web": "skipped"})
+        self.assertFalse(changes.proven("negocios_web", jobs, "failure"))
+        self.assertTrue(changes.proven("negocios_web", dict(ALL_OK, **{"negocios-web": "skipped"}), "failure"))
 
     def test_missing_job_does_not_prove(self):
         self.assertFalse(changes.proven("deploy", {"checks / changes": "success"}, "success"))
@@ -199,12 +231,15 @@ functions:
   - 'supabase/functions/**'
 deploy:
   - 'supabase/functions/**'
+negocios_web:
+  - 'apps/negocios/**'
 """
 
 ALL_PASSED = {
     "checks / changes": "success", "checks / gitleaks": "success", "checks / flutter": "success",
     "checks / supabase": "success", "checks / functions": "success", "commits": "success",
     "android": "success", "migrations": "success", "functions-deploy": "success",
+    "negocios-web": "success",
 }
 
 
@@ -267,6 +302,18 @@ class DecisionTest(unittest.TestCase):
         head = self.commit("docs/x.md")
         # The deploy has no proof: it runs again (and brings the deno checks).
         self.assertEqual(self.decide(head), {"deploy", "functions"})
+
+    def test_failed_negocios_publication_runs_again(self):
+        base = self.commit("apps/negocios/web/_headers")
+        self.add_run(base, dict(ALL_PASSED, **{"negocios-web": "failure"}))
+        head = self.commit("docs/x.md")
+        self.assertEqual(self.decide(head), {"negocios_web"})
+
+    def test_client_app_change_does_not_publish_the_panel(self):
+        base = self.commit("apps/negocios/web/_headers")
+        self.add_run(base, ALL_PASSED, "success")
+        head = self.commit("apps/cliente/lib/a.dart")
+        self.assertEqual(self.decide(head), {"flutter", "android"})
 
     def test_dropped_run_is_covered_by_the_next(self):
         base = self.commit("apps/a.dart")

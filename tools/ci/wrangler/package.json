@@ -1,0 +1,11 @@
+{
+  "name": "horelia-ci-wrangler",
+  "private": true,
+  "description": "Só o wrangler do job negocios-web do main.yml (spec 010, T101; ADR-0031). Separado do package.json da raiz para os outros jobs não baixarem o wrangler. Versão exata, publicada há pelo menos 14 dias (ADR-0035).",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.166.0"
+  }
+}
