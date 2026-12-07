@@ -78,6 +78,20 @@ class _WebBrowser implements Browser {
   }
 
   @override
+  void download(String name, String text) {
+    final blob = web.Blob(
+      [text.toJS].toJS,
+      web.BlobPropertyBag(type: 'text/plain;charset=utf-8'),
+    );
+    final url = web.URL.createObjectURL(blob);
+    web.HTMLAnchorElement()
+      ..href = url
+      ..download = name
+      ..click();
+    web.URL.revokeObjectURL(url);
+  }
+
+  @override
   String? readDevice(String key) => web.window.localStorage.getItem(key);
 
   @override
