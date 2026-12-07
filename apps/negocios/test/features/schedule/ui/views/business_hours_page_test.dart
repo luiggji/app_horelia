@@ -437,4 +437,21 @@ void main() {
       expect(find.text(l10n.hoursTitle), findsWidgets);
     });
   }
+
+  testWidgets('a salon out of her reach, by its link: "não encontrada"', (
+    tester,
+  ) async {
+    final repository = _MockRepository();
+    when(() => repository.load(any()))
+        .thenAnswer((_) async => const Failure(NotFoundFailure()));
+    await getIt.unregister<SalonScheduleRepository>();
+    getIt.registerSingleton<SalonScheduleRepository>(repository);
+    final router = await _open(tester);
+    expect(find.text(l10n.notFoundTitle), findsOneWidget);
+    expect(find.text(l10n.notFoundMessage), findsOneWidget);
+    expect(find.text(l10n.errorGenericTitle), findsNothing);
+    await tester.tap(find.text(l10n.notFoundAction));
+    await tester.settle();
+    expect(router.state.uri.path, '/establishments');
+  });
 }

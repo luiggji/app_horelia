@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
+import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/widgets/salon_shell.dart';
 import 'package:horelia_negocios/app/widgets/unsaved_changes_guard.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
@@ -167,6 +169,19 @@ class _TimeOffFailureView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // A salon she has no link to, opened by its address (rule 15,
+    // FR-052): "não encontrada", with the way to her salons.
+    if (state.failure case NotFoundFailure() || PermissionFailure()) {
+      return ScheduleCentered(
+        child: HStateView(
+          icon: HoreliaIcons.search,
+          title: l10n.notFoundTitle,
+          message: l10n.notFoundMessage,
+          actionLabel: l10n.notFoundAction,
+          onAction: () => const EstablishmentsRoute(list: true).go(context),
+        ),
+      );
+    }
     return ScheduleCentered(
       child: HStateView(
         icon: state.offline ? HoreliaIcons.offline : HoreliaIcons.error,
