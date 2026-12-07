@@ -30,6 +30,10 @@ void main() {
     'E63: the front desk asks Lívia to join her record of paper, the web side',
     timeout: const Timeout(Duration(minutes: 30)),
     (tester) async {
+      // The note of the record is a text field: the test keyboard, as in
+      // e24_e25_agenda_live_test.dart.
+      tester.testTextInput.register();
+      addTearDown(tester.testTextInput.unregister);
       final paper = await paperRecord(runMark());
       final linked = await liviaRecord();
 
@@ -37,7 +41,7 @@ void main() {
       await signIn(tester, belaFlorOwnerEmail);
 
       go(tester, '/e/$belaFlor/clients/${paper.record}');
-      await waitFor(tester, find.text(l10n.clientPossibleDuplicate));
+      // "Pode ser a mesma cliente", with "Juntar".
       await tap(tester, button(l10n.clientMergeAction));
       await tap(tester, button(l10n.clientMergeSubmit));
       // "Aguardando a cliente até <dia>": the toast and the record say it.

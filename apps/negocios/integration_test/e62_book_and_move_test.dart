@@ -15,6 +15,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_negocios/app/bootstrap.dart';
 import 'package:horelia_negocios/app/flavor.dart';
+import 'package:horelia_ui/horelia_ui.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'support/bela_flor.dart';
@@ -66,7 +67,14 @@ void main() {
       await waitFor(tester, find.text(l10n.rescheduleTitle));
       await waitFor(tester, slotChips);
       await tap(tester, slotChips.last);
-      await tap(tester, button(l10n.detailReschedule).last);
+      final submit = button(l10n.detailReschedule).last;
+      await waitFor(tester, submit);
+      expect(
+        tester.widget<HButton>(submit).onPressed,
+        isNotNull,
+        reason: 'Remarcar is off; on the screen: ${screenTexts()}',
+      );
+      await tap(tester, submit);
       await waitFor(tester, find.text(l10n.rescheduleDone));
       final moved = await Bridge.rows('''
         select a.starts_at, a.status from public.appointments a
