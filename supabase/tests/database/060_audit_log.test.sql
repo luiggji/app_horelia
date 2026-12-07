@@ -296,6 +296,8 @@ select bag_eq(
      group by 1, 2, 3 $$,
   $$ values
        ('establishment.status_changed', 'owner', '', 1),
+       -- Spec 010 (M4): sending for review has its own record too.
+       ('establishment.submitted', 'owner', '', 1),
        ('establishment.status_changed', 'platform_admin', '', 2),
        ('establishment.status_changed', 'platform_admin', 'Denúncia', 1),
        ('establishment.status_changed', 'platform_admin', 'Falta a foto', 1),
@@ -308,7 +310,7 @@ select bag_eq(
 );
 select is(
   (select count(*)::int from public.audit_log) - current_setting('tests.audit_before')::int,
-  10,
+  11,
   'and nothing else'
 );
 

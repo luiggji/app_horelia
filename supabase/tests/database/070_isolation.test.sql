@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(154);
+select plan(156);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -1230,6 +1230,22 @@ select is(
   tests.error_message($$ select public.request_client_merge(current_setting('test.r8_b')::uuid, current_setting('test.r8_b_linked')::uuid) $$),
   'not_found',
   'spec 008 merge: the owner of A asks nothing of B'
+);
+select tests.act_as_postgres();
+
+-- Spec 010, M4: the first steps of B are neither read nor skipped from A,
+-- and onboarding_skips is out of the Data API.
+select tests.act_as('07080000-0000-4000-8000-00000000000a');
+select is(
+  array[tests.error_message($$ select public.get_onboarding_state('0708a000-0000-4000-8000-00000000000b') $$),
+        tests.error_message($$ select public.skip_onboarding_item('0708a000-0000-4000-8000-00000000000b', 'install', true) $$)],
+  array['not_found', 'not_found'],
+  'spec 010 first steps: the owner of A neither reads nor skips the first steps of B'
+);
+select is(
+  tests.error_message($$ select count(*) from public.onboarding_skips $$),
+  'permission denied for table onboarding_skips',
+  'spec 010: onboarding_skips is out of the Data API'
 );
 select tests.act_as_postgres();
 

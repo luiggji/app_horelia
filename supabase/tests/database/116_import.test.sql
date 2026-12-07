@@ -380,25 +380,26 @@ select is(
   'pending_review', 'it is now in review'
 );
 
--- "Appear in the search" when the owner confirms (scenario 5).
+-- "Appear in the search" is the owner's since spec 010 (FR-003, FR-058):
+-- the admin only takes a salon out, by moderation, with a reason.
 select throws_ok(
-  $$ select public.admin_set_listed('2e100000-0000-4000-8000-0000000000e1', true, ' ') $$,
+  $$ select public.admin_set_listed('2e100000-0000-4000-8000-0000000000e1', false, ' ') $$,
   'P0001', 'reason_required', 'the reason is required'
 );
 select throws_ok(
-  $$ select public.admin_set_listed('2e100000-0000-4000-8000-0000000000e9', true, 'Confirmado pela dona') $$,
-  'P0001', 'establishment_not_imported', 'only a salon born by import'
+  $$ select public.admin_set_listed('2e100000-0000-4000-8000-0000000000e1', true, 'Confirmado pela dona') $$,
+  '42501', null, 'the admin no longer lists a salon in the owner''s name (spec 010)'
 );
 select lives_ok(
-  $$ select public.admin_set_listed('2e100000-0000-4000-8000-0000000000e1', true, 'Confirmado pela dona por WhatsApp em 24/11') $$,
-  'the admin lists it in the owner''s name'
+  $$ select public.admin_set_listed('2e100000-0000-4000-8000-0000000000e9', false, 'Denúncia de propaganda enganosa') $$,
+  'the admin takes any salon out of the search, by moderation'
 );
 select tests.act_as_postgres();
 select results_eq(
   $$ select actor_capacity, reason, new_data ->> 'listed' from public.audit_log
-     where establishment_id = '2e100000-0000-4000-8000-0000000000e1' and action = 'establishment.updated'
+     where establishment_id = '2e100000-0000-4000-8000-0000000000e9' and action = 'establishment.updated'
        and new_data ? 'listed' $$,
-  $$ values ('platform_admin', 'Confirmado pela dona por WhatsApp em 24/11', 'true') $$,
+  $$ values ('platform_admin', 'Denúncia de propaganda enganosa', 'false') $$,
   'with the reason in the history'
 );
 select tests.act_as('2e100000-0000-4000-8000-0000000000a2');
