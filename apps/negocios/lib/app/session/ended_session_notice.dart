@@ -21,6 +21,13 @@ class EndedSessionNotice {
   /// Every session the server ended.
   Stream<void> get ended => _ended.stream;
 
+  /// The database said the session ended ("Sair de todos os lugares" or
+  /// the 8 hours of the salon computer, spec 010): tell it on the sign-in.
+  void markEnded() {
+    _pending = true;
+    _ended.add(null);
+  }
+
   /// Whether the notice is still to be shown; reading it marks it shown.
   bool take() {
     final pending = _pending;

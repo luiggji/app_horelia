@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
 import 'package:horelia_negocios/app/widgets/not_found_view.dart';
@@ -37,16 +38,25 @@ part 'app_router.g.dart';
 ///
 /// Without a session every route goes to the sign-in and comes back to where
 /// it was after it (rule 16); the sign-in leaves no screen behind.
+///
+/// With [gate] (spec 010), a signed-in route of a salon passes the gate of
+/// `get_my_access` after the session: ended session, old build, second
+/// step and terms, in this order (contracts/app.md).
 GoRouter createRouter({
   required SessionListenable session,
   String initialLocation = EstablishmentsRoute.path,
   GlobalKey<NavigatorState>? navigatorKey,
+  AccessGate? gate,
 }) => GoRouter(
   initialLocation: initialLocation,
   navigatorKey: navigatorKey,
-  refreshListenable: session,
+  refreshListenable: gate == null ? session : Listenable.merge([session, gate]),
   routes: $appRoutes,
-  redirect: (_, state) => sessionRedirect(session, state.uri),
+  redirect: (_, state) {
+    final signIn = sessionRedirect(session, state.uri);
+    if (signIn != null || gate == null || !session.signedIn) return signIn;
+    return gate.redirect(state.uri);
+  },
   errorBuilder: (_, _) => const NotFoundView(),
 );
 

@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
+import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/flavor.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
@@ -140,5 +141,28 @@ void configureDependencies({
   locator.registerFactoryParam<SalonShellViewModel, String, void>(
     (establishmentId, _) =>
         SalonShellViewModel(locator(), establishmentId: establishmentId),
+  );
+  // Spec 010: the gate of the routes of a salon (get_my_access).
+  registerAccessGate(locator);
+}
+
+/// The gate of spec 010: when the database says the session ended, it ends
+/// here too and the sign-in says so once.
+void registerAccessGate(GetIt locator) {
+  final gate = AccessGate(
+    locator(),
+    clock: locator(),
+    onSessionEnded: () async {
+      if (locator.isRegistered<EndedSessionNotice>()) {
+        locator<EndedSessionNotice>().markEnded();
+      }
+      await locator<AuthRepository>().signOut();
+    },
+  );
+  // Another person, another answer: nothing read before stays.
+  locator<SessionListenable>().addListener(gate.forget);
+  locator.registerSingleton<AccessGate>(
+    gate,
+    dispose: (gate) => gate.dispose(),
   );
 }

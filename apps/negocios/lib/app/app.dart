@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/flavor.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
@@ -24,7 +25,11 @@ class HoreliaNegociosApp extends StatefulWidget {
 
 class _HoreliaNegociosAppState extends State<HoreliaNegociosApp> {
   late final GoRouter _router =
-      widget.router ?? createRouter(session: getIt<SessionListenable>());
+      widget.router ??
+      createRouter(
+        session: getIt<SessionListenable>(),
+        gate: getIt.isRegistered<AccessGate>() ? getIt<AccessGate>() : null,
+      );
 
   @override
   void dispose() {
