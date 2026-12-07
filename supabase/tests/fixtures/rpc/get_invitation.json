@@ -1,0 +1,10 @@
+{
+    "role": "owner",
+    "state": "pending",
+    "expires_at": "2026-12-14T22:09:10.531051+00:00",
+    "email_masked": "d***@horelia.test",
+    "invited_by_name": null,
+    "expires_on_local": "2026-12-14",
+    "establishment_name": "Studio Primavera",
+    "issued_by_platform": true
+}
