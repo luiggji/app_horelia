@@ -20,6 +20,7 @@ function config(): DispatchConfig {
     resend: apiKey && from ? { apiKey, from } : undefined,
     negociosWebUrl: Deno.env.get("NEGOCIOS_WEB_URL") || undefined,
     clienteAppUrl: Deno.env.get("CLIENTE_APP_URL") || undefined,
+    horeliaOpsEmail: Deno.env.get("HORELIA_OPS_EMAIL")?.trim() || undefined,
   };
 }
 
