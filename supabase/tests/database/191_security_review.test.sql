@@ -18,9 +18,13 @@
 -- M3 and B1: a browser registers only an address https of a known push
 -- service, at most 10 per person; an address of another person changes of
 -- owner only with the same keys; a session ended registers nothing.
+--
+-- M4: the history of the private data of a salon keeps the e-mail masked
+-- and the phone with its last two digits; the lines written before are
+-- masked once by the migration.
 begin;
 
-select plan(43);
+select plan(47);
 
 select tests.create_user('marta@revisao.test', 'Marta Souza', '19100000-0000-4000-8000-000000000001');
 select tests.create_user('socia@revisao.test', 'Sócia Souza', '19100000-0000-4000-8000-000000000002');
@@ -323,6 +327,40 @@ select ok(
 select ok(
   not has_function_privilege('authenticated', 'private.is_known_push_endpoint(text)', 'execute'),
   'the check is private'
+);
+
+-- ===========================================================================
+-- M4: the e-mail of contact in the history
+-- ===========================================================================
+
+select tests.act_as_postgres();
+update public.establishments_private
+set contact_email = 'dona.pessoal@gmail.com', contact_phone_e164 = '+5543999887766'
+where establishment_id = pg_temp.v('salon');
+select results_eq(
+  $$ select new_data ->> 'contact_email', new_data ->> 'contact_phone_e164' from public.audit_log
+     where action = 'establishment_private.updated' and establishment_id = pg_temp.v('salon')
+     order by created_at desc, id desc limit 1 $$,
+  $$ values ('d***@gmail.com', '***66') $$,
+  'a change of the contact is logged with the e-mail masked and the last two digits of the phone'
+);
+-- A line as the old trigger wrote it, masked by the function of the
+-- migration (the guard of the log is off only inside it).
+insert into public.audit_log (establishment_id, actor_capacity, action, table_name, record_id, old_data, new_data)
+values (pg_temp.v('salon'), 'system', 'establishment_private.updated', 'establishments_private', pg_temp.v('salon'),
+  '{"contact_email": null, "document_type": null}',
+  '{"contact_email": "antiga@example.com", "contact_phone_e164": "+5543911112233", "document_type": "cpf"}');
+select ok(private.mask_contact_in_audit_log() >= 1, 'the lines written before are masked once');
+select is(
+  (select count(*)::int from public.audit_log
+   where table_name = 'establishments_private'
+     and (old_data::text ~ '[A-Za-z0-9._-]+@' and old_data::text !~ '\*\*\*@'
+       or new_data::text ~ '"contact_email": "[^"*]+@' or new_data::text ~ '\+55[0-9]{8,}')),
+  0, 'no e-mail nor phone in clear is left in the history of the private data'
+);
+select throws_ok(
+  $$ update public.audit_log set reason = 'x' where table_name = 'establishments_private' $$,
+  'P0001', 'audit_log_immutable', 'and the log is immutable again'
 );
 
 -- ===========================================================================
