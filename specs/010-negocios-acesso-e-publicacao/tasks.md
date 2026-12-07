@@ -169,7 +169,7 @@ tarefas listadas nele.
   Pelo plano, a M5 (porta do salão) pode ser feita antes da 008, ligada com
   `salon_second_step = false`: se o orquestrador quiser, T028 a T034 sobem numa base só com a
   009 (decisão em T106)
-- [ ] T008 **Espera o dono.** Decidir se aceita que, no app da cliente, "Sair de todos os
+- [x] T008 **Respondido pelo dono em 07/12/2026: sim** (aceita até 1 hora no app da cliente). Decidir se aceita que, no app da cliente, "Sair de todos os
   lugares" valha **em até 1 hora** (o tempo do token), e não na consulta seguinte como diz o
   FR-029; no Negócios, vale na consulta seguinte. **Recomendação: aceitar**, porque fechar na
   hora pediria a conferência da porta do salão em todas as leituras da cliente, e o risco é

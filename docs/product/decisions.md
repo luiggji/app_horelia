@@ -720,6 +720,28 @@ O contrato não dizia alguns nomes; a frente A da 010 precisa casar com eles (de
   daria "fora do prazo" no próprio exemplo; o dono confirma no passo a passo (item 9).
 - `booked_by`, `requested_by` e os outros `*_by` da 008 vão a nulo na exclusão da conta.
 
+### Respostas do dono em 07/12/2026 (passo a passo, itens 1 a 9)
+
+O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da seção 1 de
+`docs/engineering/passo-a-passo-do-dono.md`:
+
+1. **Pode enviar o lote de ajustes do banco** (`fix/007-db-follow-ups`, revisão F50 "pode enviar").
+2. **Pode enviar o banco da 009** (nove migrations, revisão F76 "pode enviar"), depois do lote e
+   com a trava da ferramenta. Os dois envios esperam o CI voltar a ter minutos.
+3. Salão no teste grátis não tem limite de profissionais ativas; o limite do plano vale quando o
+   plano for ativado.
+4. A taxa de cancelamento em cima da hora do painel do salão é calculada sobre os agendados do mês.
+5. "Falar com a Horélia" vai para o WhatsApp da Horélia e um e-mail. **Falta o dono dizer o
+   número e o e-mail.**
+6. O aviso da folga lançada pela dona diz só que a profissional está ocupada, sem dizer onde nem
+   com quem.
+7. No app da cliente, "Sair de todos os lugares" vale em até 1 hora; no Negócios, na hora
+   (010 T008: sim; destrava o texto da T061 e da T076).
+8. Pranchas do Negócios (008, 009 e 010), textos dos avisos novos da 008 e rascunhos dos sete
+   e-mails novos da 010 aprovados como estão; ajustes entram na rodada de design.
+9. Encaixe dentro do prazo de cancelamento (P2A da 008): vale o exemplo; cancelar "no prazo" até
+   o início do horário.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |

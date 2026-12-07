@@ -23,6 +23,9 @@ vai para a nuvem.
 
 ## 1. Só responder (um minuto cada)
 
+**Respondido em 07/12/2026: todos como recomendado.** Falta só o item 5: o número do WhatsApp
+e o e-mail da Horélia para o "Falar com a Horélia".
+
 Pode responder tudo numa mensagem, por exemplo: "1 a 9 como recomendado".
 
 | # | O que é | Recomendação | Frase |
@@ -56,6 +59,16 @@ As prévias das pranchas estão em `docs/design/previas/008/`, `009/` e `010/`.
   e um clique copia. Ex.: `-23,2958` e `-50,0778`.
 - Salão que atende em casa aparece num ponto aproximado, nunca no endereço exato.
 - Hoje o mapa é só no Android. iPhone e web vêm depois, com chaves próprias.
+
+### Faturamento e custo
+
+- O Google exige uma conta de faturamento (cartão) para ligar qualquer API do Maps, mesmo a
+  grátis. Não existe "Google Cloud Pro": é pagar pelo uso, e só o que passar da faixa grátis.
+- O mapa no app Android (**Maps SDK for Android**) não tem custo e não tem limite de uso. O que
+  é cobrado por uso são outras peças (mapa na web, busca de endereços do Places, Street View),
+  que a Horélia não liga agora.
+- A chave fica presa ao app Android e só ao Maps SDK (passo 6), então ninguém a usa em outra
+  coisa. O alerta de R$ 50 (passo 3) é só uma segurança a mais.
 
 ### O que fazer (uma vez, no computador)
 
