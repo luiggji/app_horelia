@@ -148,16 +148,26 @@ abstract class SalonServicesDto with _$SalonServicesDto {
     @Default([]) List<ServiceCategoryDto> categories,
   }) = _SalonServicesDto;
 
+  /// With `p_service_id` the database answers the one service, with its
+  /// niche inside (`service.niche`), instead of `categories`: read as a
+  /// category of that one service.
   factory SalonServicesDto.fromJson(Object? json) {
     final map = JsonReader.map(json);
     final establishment = JsonReader.map(map['establishment']);
+    final single = map['service'];
     return SalonServicesDto(
       status: JsonReader.string(establishment['status']),
       timezone: JsonReader.string(establishment['timezone']),
       canEdit: JsonReader.boolean(map['can_edit']),
       categories: [
-        for (final item in JsonReader.list(map['categories']))
-          ServiceCategoryDto.fromJson(item),
+        if (single is Map && !map.containsKey('categories'))
+          ServiceCategoryDto.fromJson({
+            'niche': JsonReader.map(single)['niche'],
+            'services': [single],
+          })
+        else
+          for (final item in JsonReader.list(map['categories']))
+            ServiceCategoryDto.fromJson(item),
       ],
     );
   }
