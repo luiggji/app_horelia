@@ -34,6 +34,7 @@ List<RouteBase> get $appRoutes => [
   $salonHomeRoute,
   $inviteRoute,
   $joinRoute,
+  $termsRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -937,6 +938,40 @@ mixin $JoinRoute on GoRouteData {
   String get location => GoRouteData.$location(
     '/join',
     queryParams: {if (_self.token != null) 'token': _self.token},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $termsRoute => GoRouteData.$route(
+  path: '/e/:establishmentId/terms',
+  hasOverriddenOnExit: false,
+  factory: $TermsRoute._fromState,
+);
+
+mixin $TermsRoute on GoRouteData {
+  static TermsRoute _fromState(GoRouterState state) => TermsRoute(
+    establishmentId: state.pathParameters['establishmentId']!,
+    from: state.uri.queryParameters['from'],
+  );
+
+  TermsRoute get _self => this as TermsRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/e/${Uri.encodeComponent(_self.establishmentId)}/terms',
+    queryParams: {if (_self.from != null) 'from': _self.from},
   );
 
   @override
