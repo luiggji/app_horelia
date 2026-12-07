@@ -580,10 +580,10 @@ contra os contratos; só o teste de contrato espera a frente A.
 - [ ] T053 [P] [US6] Em `fn/dispatch-notifications/handler_test.ts`: um item de push de cada
   tipo novo monta a mensagem só de dados com os campos de `push_data` (`appointment_id`,
   `starts_at`, `expires_at`; `merge_request_id`, `expires_at`) pelo `push/message.ts` da 006
-- [ ] T054 **Espera T046.** Teste de contrato: os esquemas `zod` aceitam as respostas de
+- [x] T054 **No ramo `test/008-contract-e2e` (F92, 07/12/2026; último commit `b2e47cbf`); entra na `main` junto com o Negócios da 008 (F84).** Teste de contrato: os esquemas `zod` aceitam as respostas de
   exemplo de `claim_notification_deliveries` com os três tipos e recusam o mesmo objeto sem o
   campo obrigatório
-- [ ] T055 Validar (`deno fmt --check && deno lint`, `deno check --frozen */index.ts`,
+- [x] T055 **No ramo `test/008-contract-e2e` (F92, 07/12/2026; último commit `b2e47cbf`); entra na `main` junto com o Negócios da 008 (F84).** Validar (`deno fmt --check && deno lint`, `deno check --frozen */index.ts`,
   `deno test --frozen --allow-env`) e fazer o commit
   (`feat(functions): add the salon booking e-mails`; Refs: FR-026, FR-029)
 
@@ -739,16 +739,16 @@ nas rotas, no menu e no DI raiz).
 - [x] T081 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** Testes de teclado (ordem de foco, foco visível, pular para o conteúdo), leitor de
   tela (rótulos, avisos de resultado lidos), zoom de 200% e toque 48 nas NGW-20 a 27 e nas
   mudanças da NGW-03 e 04 (FR-041); revisão com `design:accessibility-review`
-- [ ] T082 **Espera T046.** Testes de contrato: os mappers de `clients`, `salon_booking` e
+- [x] T082 **No ramo `test/008-contract-e2e` (F92, 07/12/2026; último commit `b2e47cbf`); entra na `main` junto com o Negócios da 008 (F84).** Testes de contrato: os mappers de `clients`, `salon_booking` e
   `agenda` leem as respostas geradas pela frente A (T012 é substituído); diferença vira
   correção no mapper, não na resposta
-- [ ] T083 [US1] [US3] Cenários **E60** e **E61** do Negócios no Chrome em
+- [x] T083 **No ramo `test/008-contract-e2e` (F92, `f6eef91a` e `d2fe7770`): E60 e E61 passaram no Chrome com a pilha local. No E60, a "recepção" é a dona da Bela Flor até o seed ganhar a Carla (gerência, T124).** [US1] [US3] Cenários **E60** e **E61** do Negócios no Chrome em
   `apps/negocios/integration_test/` ([quickstart](quickstart.md#5-ponta-a-ponta)): a recepção
   acha a Lívia, marca às 14h e vê na agenda, depois marca por cima e recebe "horário
   indisponível" com os mais próximos; "Cliente nova" para a Dona Cida, encaixe às 8h30 de
   sábado com a confirmação, recado interno, a agenda mostra "Encaixe" e "sem app". **Espera
   a frente A no banco local**
-- [ ] T084 [US6] [US7] Lado do Negócios de **E62** (marca e remarca para a Lívia) e **E63**
+- [x] T084 **No ramo `test/008-contract-e2e` (F92, `157ac071` e `b2e47cbf`): o lado do Negócios de E62 e E63 passou no Chrome, cada um sozinho.** [US6] [US7] Lado do Negócios de **E62** (marca e remarca para a Lívia) e **E63**
   (pede a junção) em `apps/negocios/integration_test/`, no padrão de
   `e24_e25_agenda_live_test.dart`. **Espera T083**
 - [x] T085 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** Validação da frente (`melos run gen`, `melos analyze`, `melos run format:check`,
@@ -805,7 +805,7 @@ rotas e no DI raiz).
   `mergeRequestDecline`, `mergeRequestAccepted`, `mergeRequestExpired`,
   `mergeRequestAnswered` e as mensagens das recusas da junção; `melos run gen`
 - [x] T097 **Feito em 03/12/2026: F80, na `main` (`e9f7b167`).** [P] [US7] Evento `merge_request_answered` (`accepted`) sem dado pessoal, com teste
-- [ ] T098 **Espera T046.** Testes de contrato: os mappers de `appointments`,
+- [x] T098 **No ramo `test/008-contract-e2e` (F92, 07/12/2026; último commit `b2e47cbf`); entra na `main` junto com o Negócios da 008 (F84).** Testes de contrato: os mappers de `appointments`,
   `notifications` e `salon_merge` leem as respostas geradas pela frente A
 - [x] T099 **Feito em 03/12/2026: F80: gen, analyze e format limpos, cliente 2.901 testes; o build do Android é provado pelo CI.** Validação da frente (`melos run gen`, `melos analyze`, `melos run format:check`,
   `melos run test:coverage` com 80%, build `stg` e web) e commits por peça
@@ -830,16 +830,36 @@ no banco local e T087 a T095** para rodar; o código pode ser escrito antes.
 
 **Mexe só em**: `apps/cliente/integration_test/`, `tools/e2e/`.
 
-- [ ] T100 [US6] **E62** em `apps/cliente/integration_test/agenda/e62_booked_by_salon_test.dart`:
+- [ ] T100 **Escrito no ramo `test/008-contract-e2e` (F92, `4c4fdcfc`) e compilando; falta rodar no emulador Android (sem `/dev/kvm` na nuvem): pelo `e2e.yml` ou na bancada.** [US6] **E62** em `apps/cliente/integration_test/agenda/e62_booked_by_salon_test.dart`:
   o salão marca e remarca para a Lívia (pelo `tools/e2e/bridge.dart` ou pelo lado do Negócios
   de T084); o app mostra "Marcado pelo salão" e o horário novo em até 5 s, e os avisos chegam
   na lista (SC-005)
-- [ ] T101 [US7] **E63** em `apps/cliente/integration_test/agenda/e63_merge_request_test.dart`:
+- [ ] T101 **Escrito no ramo `test/008-contract-e2e` (F92, `4c4fdcfc`) e compilando; falta rodar no emulador Android (sem `/dev/kvm` na nuvem): pelo `e2e.yml` ou na bancada.** [US7] **E63** em `apps/cliente/integration_test/agenda/e63_merge_request_test.dart`:
   a recepção pede a junção; a cliente abre a CLI-47 pelo aviso, aceita, e os horários da ficha
   sem conta aparecem em Agendamentos
-- [ ] T102 `tools/e2e/run.sh` e `tools/e2e/bridge.dart` (o que E62 e E63 precisam, só na pilha
+- [ ] T102 **Escrito no ramo `test/008-contract-e2e` (F92, `c7f6fd4e`) e compilando; falta rodar no emulador Android (sem `/dev/kvm` na nuvem): pelo `e2e.yml` ou na bancada.** `tools/e2e/run.sh` e `tools/e2e/bridge.dart` (o que E62 e E63 precisam, só na pilha
   local) e `apps/cliente/integration_test/README.md` com E60 a E63; `bash tools/e2e/run.sh E6`
   roda os quatro
+
+> **Em 07/12/2026 (F92):** contrato e ponta a ponta da 008 no ramo `test/008-contract-e2e`. Ficaram
+> quatro tarefas pequenas para depois:
+
+- [ ] T123 **Banco, depois da F91 parte 3.** `list_my_notifications` devolve `merge_request_id`
+  no `payload` de `client_merge_request`, como diz o contrato (`rpc-cliente.md`, "Avisos novos
+  na lista do app"); hoje não devolve, e o aviso na lista não abre a CLI-47. Migration nova
+  (`20261204121200`), com pgTAP. No `generate.psql`, a captura de `claim_notification_deliveries`
+  com os avisos do salão (hoje só no `testdata/capture_salon_notices.sh` da função) e respostas
+  de exemplo com encaixe, cliente sem app e horário aberto com `client_id`; `generate.sh`
+  inteiro (as respostas de `get_my_appointment*` e `list_my_appointments` estão sem
+  `booked_by_establishment`). Muda o banco da 008 depois da revisão: precisa de nova
+  conferência antes do "pode enviar"
+- [ ] T124 Seed: a Carla, gerência da Bela Flor (o papel da recepção, spec 008), com login de
+  teste; o E60 passa a usar a Carla em vez da dona. Vai junto com a T123
+- [ ] T125 [US7] App da cliente: a CLI-47 mostra o logo, o endereço e a data da resposta que
+  `get_merge_request` já devolve, como na prancha aprovada (diferença anotada na T094); widget
+  tests. Depois da T123
+- [ ] T126 Negócios: a agenda aberta por link logo depois do detalhe de um horário fica no dia
+  anterior (achado da F92 no E62). Reproduzir; se for defeito, corrigir com teste (regra 15)
 
 **Checkpoint (frente E pronta)**: E60 a E63 verdes na pilha local.
 

@@ -784,6 +784,17 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
 - `get_invitation`: no "já usado" de quem já é da equipe, o banco manda `establishment_id` e `already_member`, para o botão "Ir para o salão" (pedido à F91).
 - Fica com o orquestrador, para uma frente de CI: o job `negocios-web` do `main.yml` deve passar `--build-number` no `flutter build web` (sem isso, o `version.json` não traz o número e "versão nova" nunca aparece) e incluir `HORELIA_CONTACT_WHATSAPP` e `HORELIA_CONTACT_EMAIL` na configuração gerada.
 
+### Contrato e ponta a ponta da spec 008 (F92, 07/12/2026)
+
+- O cursor da lista de clientes passa a levar o nome (`next.name`), porque o banco ordena pelo nome quem ainda não tem visita; sem ele, a página seguinte dessas clientes recomeçava do início. É a única mudança fora de `data/` (um campo opcional em `ClientsCursor`, no `domain` do Negócios), aceita pelo orquestrador.
+- Teste das funções: `testdata/capture_salon_notices.sh` captura do banco local as respostas de `claim_notification_deliveries` com os três avisos do salão. A captura passa para o `generate.psql` na T123.
+- E60: a "recepção" é a dona da Bela Flor por enquanto. Pela spec, a recepção usa o papel de gerência (a Carla); o seed ganha a Carla com login de teste e o E60 passa a usá-la na T124.
+- E61: a Dona Cida é uma ficha nova a cada execução. "Marcar por cima" no E60 usa um bloqueio feito pela ponte, só na pilha local.
+- Filtro do roteiro: `bash tools/e2e/run.sh E6` roda os quatro cenários (E maiúsculo, como os outros filtros da 008).
+- Falha no banco da 008 achada pelo contrato: `list_my_notifications` não devolve o `merge_request_id` do pedido de junção, que o contrato pede no `payload`; o aviso na lista não abre a CLI-47. Correção na T123, com nova conferência de segurança antes do "pode enviar".
+- A CLI-47 vai mostrar o logo, o endereço e a data da resposta, como na prancha aprovada: o banco já manda os três, e o app passa a mostrá-los na T125.
+- Não rodou: o lado da cliente do E62 e do E63 (Patrol), que precisa de emulador Android, e o `run.sh E6` inteiro. Rodam pelo `e2e.yml` ou na bancada.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
