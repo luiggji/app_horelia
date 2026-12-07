@@ -24,7 +24,7 @@ void main() {
     connections = 0;
     runner = CatalogCommandRunner(
       terminal: terminal,
-      connect: (env, terminal, {email}) async {
+      connect: (env, terminal, {email, enrolling = false}) async {
         expect(env, 'local');
         connections++;
         return gateway;
@@ -444,7 +444,7 @@ void main() {
     test('the sign-in refuses an account without the role', () async {
       runner = CatalogCommandRunner(
         terminal: terminal,
-        connect: (env, terminal, {email}) async =>
+        connect: (env, terminal, {email, enrolling = false}) async =>
             throw const ConfigError('esta conta não tem o papel de admin'),
       );
       expect(await runner.run(['reviews', '--env', 'local']), 78);

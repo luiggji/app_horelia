@@ -5,8 +5,8 @@ import 'package:horelia_catalog_import/horelia_catalog_import.dart';
 import 'package:image/image.dart' as img;
 
 /// A project in memory: the files of each bucket, the answers of each
-/// function and every call made.
-class FakeGateway implements CatalogGateway {
+/// function, the factors of the account and every call made.
+class FakeGateway implements AdminSession {
   /// Files by bucket and path.
   final Map<String, Map<String, Uint8List>> files = {
     mediaBucket: {},
@@ -33,6 +33,79 @@ class FakeGateway implements CatalogGateway {
   bool Function(String path) failUpload = (_) => false;
 
   bool closed = false;
+
+  /// The authenticator-app factors of the account.
+  final List<TotpFactor> factors = [];
+
+  /// What `second-step /verify` answers for a code: `null` matches, a
+  /// [RemoteError] refuses.
+  RemoteError? Function(String code) secondStep = (_) => null;
+
+  /// What `second-step /recover` answers for a code.
+  RemoteError? Function(String code) recovery = (_) =>
+      const RemoteError(secondStepInvalid, sqlState: '409');
+
+  /// What each Edge Function answers, by path.
+  final Map<String, Object? Function(Map<String, Object?> body)> edge = {};
+
+  /// Every step of the sign-in, in order (`send:<email>:<token>`,
+  /// `verify:<code>`, `second:<factor>:<code>`...).
+  final List<String> auth = [];
+
+  @override
+  Future<void> sendCode(String email, {String? captchaToken}) async =>
+      auth.add('send:$email:$captchaToken');
+
+  @override
+  Future<void> verifyCode(String email, String code) async =>
+      auth.add('verify:$code');
+
+  @override
+  Future<List<TotpFactor>> totpFactors() async => [...factors];
+
+  @override
+  Future<TotpEnrollment> enrollTotp() async {
+    auth.add('enroll');
+    factors.add(const TotpFactor('factor-new', verified: false));
+    return const TotpEnrollment(
+      'factor-new',
+      secret: 'JBSWY3DPEHPK3PXP',
+      uri: 'otpauth://totp/Hor%C3%A9lia:admin?secret=JBSWY3DPEHPK3PXP',
+    );
+  }
+
+  @override
+  Future<void> removeFactor(String id) async {
+    auth.add('remove:$id');
+    factors.removeWhere((f) => f.id == id);
+  }
+
+  @override
+  Future<void> verifySecondStep(String factorId, String code) async {
+    auth.add('second:$factorId:$code');
+    final refusal = secondStep(code);
+    if (refusal != null) throw refusal;
+    final i = factors.indexWhere((f) => f.id == factorId);
+    if (i >= 0) factors[i] = TotpFactor(factorId, verified: true);
+  }
+
+  @override
+  Future<void> recover(String code) async {
+    auth.add('recover:$code');
+    final refusal = recovery(code);
+    if (refusal != null) throw refusal;
+    factors.clear();
+  }
+
+  @override
+  Future<Object?> invoke(String path, Map<String, Object?> body) async {
+    calls.add(('edge:$path', body));
+    final answer = edge[path];
+    if (answer == null) return const <String, Object?>{};
+    final result = answer(body);
+    if (result is RemoteError) throw result;
+    return result;
+  }
 
   @override
   Future<Object?> rpc(

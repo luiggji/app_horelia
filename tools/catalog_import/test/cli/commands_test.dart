@@ -19,7 +19,7 @@ void main() {
     gateway = FakeGateway();
     runner = CatalogCommandRunner(
       terminal: terminal,
-      connect: (env, terminal, {email}) async {
+      connect: (env, terminal, {email, enrolling = false}) async {
         expect(env, 'local');
         return gateway;
       },
@@ -210,7 +210,7 @@ void main() {
     terminal = FakeTerminal(['n']);
     runner = CatalogCommandRunner(
       terminal: terminal,
-      connect: (env, terminal, {email}) async => gateway,
+      connect: (env, terminal, {email, enrolling = false}) async => gateway,
     );
     gateway.files[mediaBucket]!['x.jpg'] = fakePhoto('1').large;
     expect(await runner.run(['reconcile', '--env', 'local']), 0);

@@ -14,6 +14,7 @@ export 'src/importing/importer.dart';
 export 'src/photos/photo_prep.dart';
 export 'src/photos/random_name.dart';
 export 'src/reconcile/reconciler.dart';
+export 'src/remote/admin_auth.dart';
 export 'src/remote/gateway.dart';
 export 'src/remote/project_config.dart';
 export 'src/reviews/review_moderation.dart';
