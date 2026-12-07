@@ -668,7 +668,9 @@ muda código.
 - **Tarefas agendadas novas:** `invitations-erase-emails` (05:17 UTC; apaga o e-mail de
   convite vencido, cancelado ou recusado há 30 dias, fica o mascarado) e
   `subscriptions-trial-notices` (11:37 UTC; `trial_ending` 7 dias antes do fim do teste e
-  `trial_ended` no dia seguinte, uma vez cada, para `HORELIA_OPS_EMAIL`).
+  `trial_ended` no dia seguinte, uma vez cada, para `HORELIA_OPS_EMAIL`) e
+  `second-step-sessions-purge` (05:41 UTC; apaga a marca do segundo passo de sessão que o Auth
+  já não tem).
 - **Versão mínima do painel:** `private.app_compatibility` (`negocios`, nasce `0`). Só uma
   migration a sobe, quando o servidor muda de um jeito que o painel antigo quebra; o painel
   manda o próprio número em `x-horelia-build`.
@@ -681,6 +683,27 @@ muda código.
   em nome do salão (`invited_by` vai a nulo e o e-mail do convite, na fila e na lista, perde o
   nome dela); o resumo da exclusão ganha `kept_invitations`. Quem perde o vínculo sem excluir a
   conta continua com os convites cancelados, como na spec 001 (migration `20261205121100`).
+- **Revisão de segurança (F94), correções do banco** (migrations `20261205121200` a
+  `20261205121800`, pgTAP `191`):
+  - o segundo passo de uma sessão é a marca que a function `second-step` grava com
+    `record_second_step_session` (só `service_role`) depois de cada código certo; um `aal2`
+    tirado direto do Auth não abre o salão. A marca sai com "sair de todos os lugares", com o
+    reset do fator e com a conta;
+  - "sair de todos os lugares" vale na consulta seguinte também no admin, nos códigos de
+    recuperação (que pedem o segundo passo da sessão), no computador do salão, no aceite de
+    convite e no registro de navegador, e apaga as inscrições de aviso. O app da cliente segue
+    com até 1 hora (dono, 07/12/2026);
+  - o registro de navegador só aceita os serviços de push conhecidos (`invalid_push_endpoint`),
+    até 10 por pessoa, e um endereço de outra pessoa só troca de dona com as mesmas chaves
+    (`push_subscription_taken`);
+  - o histórico dos dados privados do salão guarda o e-mail mascarado e o celular com os dois
+    últimos dígitos (as linhas antigas foram mascaradas uma vez);
+  - `latitude`, `longitude` e `listed` não se editam mais direto pela Data API;
+  - as fotos de avaliação retiradas só abrem para a equipe pela porta do salão.
+- **Ponto no mapa (escolha P1-A):** não trava mais o envio para a análise; a Horélia põe o ponto
+  na análise (`admin_set_establishment_location` ou `salon set-location`) e a aprovação recusa
+  salão sem ponto com `location_required`. O `get_onboarding_state` tem 10 itens e
+  `has_location` como informação.
 - **Disputa:** o cenário 33 de `supabase/tests/concurrency/run.sh` aceita o mesmo convite
   em dez sessões (por e-mail e por link) e confirma o link dez vezes: um vínculo só.
 
