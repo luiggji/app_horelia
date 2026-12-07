@@ -6,6 +6,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
+import 'package:horelia_negocios/app/widgets/panel_banners.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_toolbar.dart';
 import 'package:horelia_negocios/features/reviews/domain/entities/place_review_stats.dart';
@@ -324,11 +325,13 @@ class _ReviewsScreenState extends State<_ReviewsScreen> {
                     role: page?.role,
                     enabled: !_locked,
                   ),
+                // Spec 010 (NGW-38): the banners and no connection.
+                PanelBanners(establishmentId: widget.establishmentId),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: content),
+                      Expanded(child: OfflineGate(child: content)),
                       if (showPanel)
                         BlocProvider.value(
                           value: reply,

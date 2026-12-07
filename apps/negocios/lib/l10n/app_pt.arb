@@ -3642,14 +3642,7 @@
   "bannerVersionAction": "Atualizar",
   "bannerUpdatingLead": "Atualizando.",
   "bannerUpdatingMessage": "Volta em instantes, no mesmo lugar.",
-  "bannerSuspendedLead": "{salon} está suspenso pela Horélia.",
-  "@bannerSuspendedLead": {
-    "placeholders": {
-      "salon": {
-        "type": "String"
-      }
-    }
-  },
+  "bannerSuspendedLead": "O salão está suspenso pela Horélia.",
   "bannerSuspendedReason": "Motivo: {reason}.",
   "@bannerSuspendedReason": {
     "placeholders": {

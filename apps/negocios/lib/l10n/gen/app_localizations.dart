@@ -8022,8 +8022,8 @@ abstract class AppLocalizations {
   /// No description provided for @bannerSuspendedLead.
   ///
   /// In pt, this message translates to:
-  /// **'{salon} está suspenso pela Horélia.'**
-  String bannerSuspendedLead(String salon);
+  /// **'O salão está suspenso pela Horélia.'**
+  String get bannerSuspendedLead;
 
   /// No description provided for @bannerSuspendedReason.
   ///
