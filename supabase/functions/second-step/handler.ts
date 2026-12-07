@@ -1,0 +1,335 @@
+// second-step: the second factor of the panel (spec 010, T050; FR-023 to
+// FR-027; research R3 and R4; ADR-0038; contracts/rpc.md, "Function
+// second-step"). Called by the person, with her own token (verify_jwt).
+//
+// - POST /verify {factor_id, code}: the code of the authenticator app. The
+//   lock (5 failures in a row, 15 minutes) is checked first, without calling
+//   Auth; then `challenge` and `verify` of Auth go with the token of the
+//   person (never the service role), so the session that comes back is hers,
+//   at aal2. Each answer is counted.
+// - POST /recover {code}: a recovery code. Same lock and count; a code that
+//   matches is spent, and the factors of the person leave Auth (she creates
+//   one again).
+// - POST /admin-reset {request_id}: Horélia, after checking who the person
+//   is, resets her second factor. The database decides, with the token of
+//   the caller, whether she is an admin with the second step done.
+//
+// Nothing of the person goes to the log or to Sentry: no code, e-mail,
+// account id, factor id nor token; only the route and a short code.
+import { z } from "zod";
+import { errorResponse, jsonResponse } from "../_shared/http.ts";
+import { logEvent } from "../_shared/log.ts";
+import { deleteAllFactors, type ProjectConfig } from "../_shared/auth_admin.ts";
+import { noopReporter, type Reporter } from "../_shared/sentry.ts";
+
+/** The database side, with the service role (private.* of contracts/rpc.md). */
+export interface SecondStepStore {
+  /** The end of the lock in force (UTC ISO), or null when there is none. */
+  lockedUntil(profileId: string): Promise<string | null>;
+  /**
+   * private.record_second_step_attempt: counts a failure (locking at the
+   * fifth in a row) or clears the count on a success. Answers the end of
+   * the lock now in force, or null.
+   */
+  recordAttempt(profileId: string, ok: boolean): Promise<string | null>;
+  /** private.use_recovery_code: true when the code matched and is now spent. */
+  useRecoveryCode(profileId: string, code: string): Promise<boolean>;
+  /** private.reset_second_factor: the history and, when Horélia did it, the e-mail. */
+  resetSecondFactor(profileId: string, reason: string, actor: string): Promise<void>;
+  /**
+   * The reset request of admin_reset_second_factor, read with the token of
+   * the caller: the database refuses who is not an admin with the second
+   * step done (forbidden) and a request it does not have (not_found).
+   */
+  resetRequest(callerToken: string, requestId: string): Promise<ResetRequest>;
+}
+
+export type ResetRequest =
+  | { state: "pending"; profileId: string; reason: string }
+  | { state: "done" }
+  | { state: "not_found" }
+  | { state: "forbidden" };
+
+/** The Auth API with the token of the person. */
+export interface UserAuth {
+  /** The account of the token, or null when Auth does not take it. */
+  user(token: string): Promise<{ id: string } | null>;
+  challenge(token: string, factorId: string): Promise<AuthAnswer<{ id: string }>>;
+  verify(
+    token: string,
+    factorId: string,
+    challengeId: string,
+    code: string,
+  ): Promise<AuthAnswer<Record<string, unknown>>>;
+}
+
+/** An answer of Auth: the body, or the HTTP status and `error_code` of the refusal. */
+export type AuthAnswer<T> =
+  | { ok: true; body: T }
+  | { ok: false; status: number; errorCode?: string };
+
+export interface SecondStepDeps {
+  store: SecondStepStore;
+  auth: UserAuth;
+  /** SUPABASE_URL and the service role, for deleting factors; undefined when missing. */
+  project?: ProjectConfig;
+  fetch: typeof fetch;
+  /** Milliseconds since the epoch; a fake clock in the tests. */
+  now?: () => number;
+  reporter?: Reporter;
+}
+
+const FN = "second-step";
+
+/** A code of the authenticator app: six digits. */
+const verifySchema = z.object({
+  factor_id: z.string().uuid(),
+  code: z.string().regex(/^\d{6}$/),
+}).strict();
+
+/** A recovery code as the person types it; the database normalizes and checks it. */
+const recoverSchema = z.object({
+  code: z.string().trim().min(6).max(64).regex(/^[A-Za-z0-9 -]+$/),
+}).strict();
+
+const adminResetSchema = z.object({ request_id: z.string().uuid() }).strict();
+
+/** Codes the app shows (horelia_core, ConflictCodes). */
+export const INVALID = "second_step_invalid";
+export const LOCKED = "second_step_locked";
+
+export async function handleSecondStep(req: Request, deps: SecondStepDeps): Promise<Response> {
+  const reporter = deps.reporter ?? noopReporter;
+  let response: Response;
+  try {
+    response = await route(req, deps, reporter);
+  } catch (error) {
+    reporter.reportException(error, { fn: FN, step: "run" });
+    logEvent("second_step_unexpected");
+    response = errorResponse(500, "unexpected");
+  }
+  await reporter.flush();
+  return response;
+}
+
+async function route(req: Request, deps: SecondStepDeps, reporter: Reporter): Promise<Response> {
+  if (req.method !== "POST") {
+    return errorResponse(405, "method_not_allowed");
+  }
+  // The runtime serves the function under /second-step or /functions/v1/second-step.
+  const path = new URL(req.url).pathname.replace(/\/+$/, "");
+  const action = path.slice(path.lastIndexOf("/") + 1);
+  if (action !== "verify" && action !== "recover" && action !== "admin-reset") {
+    return errorResponse(404, "not_found");
+  }
+  const token = bearer(req);
+  if (!token) {
+    return errorResponse(401, "unauthorized");
+  }
+  let raw: unknown;
+  try {
+    raw = await req.json();
+  } catch {
+    return errorResponse(400, "invalid_request");
+  }
+
+  if (action === "admin-reset") {
+    const body = adminResetSchema.safeParse(raw);
+    if (!body.success) {
+      return errorResponse(400, "invalid_request");
+    }
+    return await adminReset(token, body.data.request_id, deps, reporter);
+  }
+
+  const user = await deps.auth.user(token);
+  if (!user) {
+    return errorResponse(401, "unauthorized");
+  }
+  if (action === "verify") {
+    const body = verifySchema.safeParse(raw);
+    if (!body.success) {
+      return errorResponse(400, "invalid_request");
+    }
+    return await verify(token, user.id, body.data.factor_id, body.data.code, deps, reporter);
+  }
+  const body = recoverSchema.safeParse(raw);
+  if (!body.success) {
+    return errorResponse(400, "invalid_request");
+  }
+  return await recover(user.id, body.data.code, deps, reporter);
+}
+
+function bearer(req: Request): string | undefined {
+  const header = req.headers.get("Authorization") ?? "";
+  const match = /^Bearer\s+(\S+)$/i.exec(header);
+  return match?.[1];
+}
+
+/** 409 with the code and the end of the lock (null when not locked). */
+function refused(lockedUntil: string | null): Response {
+  return jsonResponse(409, {
+    code: lockedUntil ? LOCKED : INVALID,
+    locked_until: lockedUntil,
+  });
+}
+
+function locked(lockedUntil: string): Response {
+  return jsonResponse(409, { code: LOCKED, locked_until: lockedUntil });
+}
+
+/** The lock in force, or null; a lock already past is no lock. */
+async function currentLock(
+  profileId: string,
+  deps: SecondStepDeps,
+): Promise<string | null> {
+  const until = await deps.store.lockedUntil(profileId);
+  if (!until) {
+    return null;
+  }
+  const end = Date.parse(until);
+  return Number.isNaN(end) || end <= (deps.now ?? Date.now)() ? null : until;
+}
+
+/** Counts a failure and answers 409, locked when it was the fifth in a row. */
+async function failure(profileId: string, deps: SecondStepDeps): Promise<Response> {
+  const until = await deps.store.recordAttempt(profileId, false);
+  const end = until ? Date.parse(until) : NaN;
+  return refused(!Number.isNaN(end) && end > (deps.now ?? Date.now)() ? until : null);
+}
+
+async function verify(
+  token: string,
+  profileId: string,
+  factorId: string,
+  code: string,
+  deps: SecondStepDeps,
+  reporter: Reporter,
+): Promise<Response> {
+  const lock = await currentLock(profileId, deps);
+  if (lock) {
+    logEvent("second_step_verify", { code: LOCKED });
+    return locked(lock);
+  }
+  const challenge = await deps.auth.challenge(token, factorId);
+  if (!challenge.ok) {
+    return authRefusal("verify", "challenge", challenge, reporter);
+  }
+  const verified = await deps.auth.verify(token, factorId, challenge.body.id, code);
+  if (!verified.ok) {
+    if (verified.errorCode === "mfa_verification_failed") {
+      const response = await failure(profileId, deps);
+      logEvent("second_step_verify", { code: INVALID });
+      return response;
+    }
+    return authRefusal("verify", "verify", verified, reporter);
+  }
+  await deps.store.recordAttempt(profileId, true);
+  logEvent("second_step_verify", { code: "ok" });
+  // The session at aal2, the person's own: the app takes it in place of hers.
+  return jsonResponse(200, { session: verified.body });
+}
+
+async function recover(
+  profileId: string,
+  code: string,
+  deps: SecondStepDeps,
+  reporter: Reporter,
+): Promise<Response> {
+  const project = deps.project;
+  if (!project) {
+    logEvent("second_step_recover", { code: "not_configured" });
+    return errorResponse(500, "server_misconfigured");
+  }
+  const lock = await currentLock(profileId, deps);
+  if (lock) {
+    logEvent("second_step_recover", { code: LOCKED });
+    return locked(lock);
+  }
+  if (!(await deps.store.useRecoveryCode(profileId, code))) {
+    const response = await failure(profileId, deps);
+    logEvent("second_step_recover", { code: INVALID });
+    return response;
+  }
+  await deps.store.recordAttempt(profileId, true);
+  // The code is spent: deleting the factors is tried twice before giving up,
+  // since a code cannot be given back.
+  let failed = await deleteAllFactors(profileId, project, deps.fetch);
+  if (failed) {
+    failed = await deleteAllFactors(profileId, project, deps.fetch);
+  }
+  if (failed) {
+    logEvent("second_step_recover", { code: failed });
+    reporter.reportFailure({ fn: FN, step: "recover", code: failed });
+    return errorResponse(503, "reset_failed");
+  }
+  await deps.store.resetSecondFactor(profileId, "recovery_code", profileId);
+  logEvent("second_step_recover", { code: "ok" });
+  return jsonResponse(200, {});
+}
+
+async function adminReset(
+  token: string,
+  requestId: string,
+  deps: SecondStepDeps,
+  reporter: Reporter,
+): Promise<Response> {
+  const project = deps.project;
+  if (!project) {
+    logEvent("second_step_admin_reset", { code: "not_configured" });
+    return errorResponse(500, "server_misconfigured");
+  }
+  const caller = await deps.auth.user(token);
+  if (!caller) {
+    return errorResponse(401, "unauthorized");
+  }
+  const request = await deps.store.resetRequest(token, requestId);
+  if (request.state === "forbidden") {
+    logEvent("second_step_admin_reset", { code: "forbidden" });
+    return errorResponse(403, "forbidden");
+  }
+  if (request.state === "not_found") {
+    return errorResponse(404, "not_found");
+  }
+  if (request.state === "done") {
+    // Already reset: nothing again, and no second e-mail.
+    logEvent("second_step_admin_reset", { code: "already_done" });
+    return jsonResponse(200, {});
+  }
+  const failed = await deleteAllFactors(request.profileId, project, deps.fetch);
+  if (failed) {
+    logEvent("second_step_admin_reset", { code: failed });
+    reporter.reportFailure({ fn: FN, step: "admin_reset", code: failed });
+    return errorResponse(503, "reset_failed");
+  }
+  await deps.store.resetSecondFactor(request.profileId, request.reason, caller.id);
+  logEvent("second_step_admin_reset", { code: "ok" });
+  return jsonResponse(200, {});
+}
+
+/**
+ * A refusal of Auth that is not a wrong code: a factor that is not the
+ * person's (400), too many calls (429) or Auth down (503). None counts as
+ * an attempt.
+ */
+function authRefusal(
+  step: string,
+  call: string,
+  answer: { status: number; errorCode?: string },
+  reporter: Reporter,
+): Response {
+  if (answer.status === 429) {
+    logEvent("second_step_verify", { code: "auth_429" });
+    return errorResponse(429, "too_many_requests");
+  }
+  if (answer.status === 401) {
+    return errorResponse(401, "unauthorized");
+  }
+  if (answer.status >= 400 && answer.status < 500) {
+    logEvent("second_step_verify", { code: "invalid_factor" });
+    return errorResponse(400, "invalid_factor");
+  }
+  const code = answer.status === 0 ? "auth_network" : "auth_5xx";
+  logEvent("second_step_verify", { code });
+  reporter.reportFailure({ fn: FN, step: `${step}_${call}`, code });
+  return errorResponse(503, "auth_unavailable");
+}

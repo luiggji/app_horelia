@@ -1,0 +1,400 @@
+// deno test for second-step (spec 010, T050). Auth, the database and the
+// Auth admin API are fakes; the console and Sentry are spied on so no code,
+// e-mail, account id, factor id nor token ever leaves.
+import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
+import {
+  type AuthAnswer,
+  handleSecondStep,
+  INVALID,
+  LOCKED,
+  type ResetRequest,
+  type SecondStepDeps,
+} from "./handler.ts";
+import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
+import { createReporter } from "../_shared/sentry.ts";
+
+const TOKEN = "eyJ.fake-user-token.sig";
+const ADMIN_TOKEN = "eyJ.fake-admin-token.sig";
+const USER = "a0000000-0000-4000-8000-00000000000a";
+const ADMIN = "d0000000-0000-4000-8000-00000000000d";
+const FACTOR = "f1000000-0000-4000-8000-000000000001";
+const REQUEST_ID = "e1000000-0000-4000-8000-000000000001";
+const RIGHT = "123456";
+const RECOVERY = "ABCD-EFGH-1234";
+const SERVICE_KEY = "service-role-fake-0123456789abcdef";
+const T0 = Date.UTC(2026, 12 - 1, 7, 12, 0, 0);
+const MINUTE = 60_000;
+/** The session Auth gives after verify (ADR-0038: aal2, `amr` with totp, any order). */
+const SESSION = {
+  access_token: "eyJ.aal2-token.sig",
+  refresh_token: "refresh-fake",
+  token_type: "bearer",
+  expires_in: 3600,
+};
+
+/** The database: the count and lock of private.second_factor_attempts, the codes, the history. */
+function fakeWorld(options: {
+  resetRequest?: ResetRequest;
+  authDown?: boolean;
+  adminStatus?: number;
+} = {}) {
+  let now = T0;
+  const attempts = { failures: 0, lockedUntil: null as string | null };
+  const recoveryCodes = new Set([RECOVERY]);
+  const resets: Array<[string, string, string]> = [];
+  const authCalls: string[] = [];
+  const adminCalls: string[] = [];
+  let factors = [FACTOR];
+  let request = options.resetRequest ??
+    { state: "pending", profileId: USER, reason: "Identidade conferida pelo WhatsApp" };
+
+  const answerAuth = <T>(body: T): AuthAnswer<T> =>
+    options.authDown ? { ok: false, status: 503 } : { ok: true, body };
+
+  const deps: SecondStepDeps = {
+    now: () => now,
+    project: { url: "https://proj.supabase.test", serviceRoleKey: SERVICE_KEY },
+    store: {
+      lockedUntil: () => Promise.resolve(attempts.lockedUntil),
+      recordAttempt(_profileId, success) {
+        if (success) {
+          attempts.failures = 0;
+          attempts.lockedUntil = null;
+        } else {
+          attempts.failures++;
+          if (attempts.failures >= 5) {
+            attempts.failures = 0;
+            attempts.lockedUntil = new Date(now + 15 * MINUTE).toISOString();
+          }
+        }
+        return Promise.resolve(attempts.lockedUntil);
+      },
+      useRecoveryCode(_profileId, code) {
+        return Promise.resolve(recoveryCodes.delete(code));
+      },
+      resetSecondFactor(profileId, reason, actor) {
+        resets.push([profileId, reason, actor]);
+        if (request.state === "pending") {
+          request = { state: "done" };
+        }
+        return Promise.resolve();
+      },
+      resetRequest(callerToken) {
+        return Promise.resolve(callerToken === ADMIN_TOKEN ? request : { state: "forbidden" });
+      },
+    },
+    auth: {
+      user(token) {
+        authCalls.push("user");
+        if (token === TOKEN) return Promise.resolve({ id: USER });
+        if (token === ADMIN_TOKEN) return Promise.resolve({ id: ADMIN });
+        return Promise.resolve(null);
+      },
+      challenge(token, factorId) {
+        authCalls.push("challenge");
+        if (token !== TOKEN || factorId !== FACTOR) {
+          return Promise.resolve({ ok: false, status: 422, errorCode: "mfa_factor_not_found" });
+        }
+        return Promise.resolve(answerAuth({ id: "challenge-1" }));
+      },
+      verify(_token, _factorId, _challengeId, code) {
+        authCalls.push("verify");
+        if (options.authDown) return Promise.resolve({ ok: false, status: 503 });
+        return Promise.resolve(
+          code === RIGHT
+            ? { ok: true, body: SESSION }
+            : { ok: false, status: 422, errorCode: "mfa_verification_failed" },
+        );
+      },
+    },
+    fetch: ((input: string | URL | Request, init?: RequestInit) => {
+      const path = new URL(String(input)).pathname;
+      const method = init?.method ?? "GET";
+      adminCalls.push(`${method} ${path}`);
+      if (options.adminStatus) {
+        return Promise.resolve(new Response(null, { status: options.adminStatus }));
+      }
+      if (method === "GET") {
+        return Promise.resolve(Response.json(factors.map((id) => ({ id, factor_type: "totp" }))));
+      }
+      factors = factors.filter((id) => !path.endsWith(id));
+      return Promise.resolve(new Response(null, { status: 200 }));
+    }) as typeof fetch,
+  };
+  return {
+    deps,
+    attempts,
+    resets,
+    authCalls,
+    adminCalls,
+    factors: () => factors,
+    advance: (ms: number) => (now += ms),
+  };
+}
+
+function post(path: string, body: unknown, token: string | null = TOKEN): Request {
+  const headers = new Headers({ "Content-Type": "application/json" });
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  return new Request(`http://localhost/functions/v1/second-step/${path}`, {
+    method: "POST",
+    headers,
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+const verifyBody = (code: string) => ({ factor_id: FACTOR, code });
+
+async function answer(response: Response) {
+  return { status: response.status, body: await response.json() };
+}
+
+Deno.test("verify: the right code answers the session at aal2 and clears the count", async () => {
+  const world = fakeWorld();
+  world.attempts.failures = 3;
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  deepStrictEqual(res, { status: 200, body: { session: SESSION } });
+  strictEqual(world.attempts.failures, 0);
+  deepStrictEqual(world.authCalls, ["user", "challenge", "verify"]);
+});
+
+Deno.test("verify: a wrong code is counted and answers 409 second_step_invalid", async () => {
+  const world = fakeWorld();
+  const res = await answer(
+    await handleSecondStep(post("verify", verifyBody("000000")), world.deps),
+  );
+  deepStrictEqual(res, { status: 409, body: { code: INVALID, locked_until: null } });
+  strictEqual(world.attempts.failures, 1);
+});
+
+Deno.test("verify: the fifth wrong code locks for 15 minutes, and then Auth is not called", async () => {
+  const world = fakeWorld();
+  for (let i = 1; i <= 4; i++) {
+    const res = await handleSecondStep(post("verify", verifyBody("000000")), world.deps);
+    strictEqual((await res.json()).code, INVALID, `failure ${i}`);
+  }
+  const fifth = await answer(
+    await handleSecondStep(post("verify", verifyBody("000000")), world.deps),
+  );
+  const until = new Date(T0 + 15 * MINUTE).toISOString();
+  deepStrictEqual(fifth, { status: 409, body: { code: LOCKED, locked_until: until } });
+
+  const calls = world.authCalls.length;
+  const right = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  deepStrictEqual(right, { status: 409, body: { code: LOCKED, locked_until: until } });
+  deepStrictEqual(world.authCalls.slice(calls), ["user"], "locked: neither challenge nor verify");
+});
+
+Deno.test("verify: a lock that is past is no lock: the right code goes through", async () => {
+  const world = fakeWorld();
+  world.attempts.lockedUntil = new Date(T0 + 15 * MINUTE).toISOString();
+  world.advance(15 * MINUTE + 1);
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  strictEqual(res.status, 200);
+  strictEqual(world.attempts.lockedUntil, null);
+});
+
+Deno.test("verify: a factor that is not hers or Auth refusing never counts as an attempt", async () => {
+  const world = fakeWorld();
+  const other = await answer(
+    await handleSecondStep(
+      post("verify", { factor_id: "f2000000-0000-4000-8000-000000000002", code: RIGHT }),
+      world.deps,
+    ),
+  );
+  deepStrictEqual(other, { status: 400, body: { code: "invalid_factor" } });
+  const down = fakeWorld({ authDown: true });
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), down.deps));
+  deepStrictEqual(res, { status: 503, body: { code: "auth_unavailable" } });
+  strictEqual(world.attempts.failures + down.attempts.failures, 0);
+});
+
+Deno.test("the input is checked by zod; no token or a token Auth refuses is 401", async () => {
+  const world = fakeWorld();
+  for (
+    const body of [
+      { factor_id: FACTOR, code: "12345" },
+      { factor_id: FACTOR, code: "12345a" },
+      { factor_id: "x", code: RIGHT },
+      { ...verifyBody(RIGHT), extra: 1 },
+      "not json",
+    ]
+  ) {
+    const res = await handleSecondStep(post("verify", body), world.deps);
+    strictEqual(res.status, 400, JSON.stringify(body));
+  }
+  strictEqual(
+    (await handleSecondStep(post("verify", verifyBody(RIGHT), null), world.deps)).status,
+    401,
+  );
+  strictEqual(
+    (await handleSecondStep(post("verify", verifyBody(RIGHT), "someone-else"), world.deps)).status,
+    401,
+  );
+  strictEqual((await handleSecondStep(post("nope", {}), world.deps)).status, 404);
+  const get = new Request("http://localhost/second-step/verify", { method: "GET" });
+  strictEqual((await handleSecondStep(get, world.deps)).status, 405);
+  strictEqual(world.attempts.failures, 0, "a malformed request is not an attempt");
+});
+
+Deno.test("recover: a matching code is spent, the factors leave Auth, the history is written", async () => {
+  const world = fakeWorld();
+  const res = await answer(await handleSecondStep(post("recover", { code: RECOVERY }), world.deps));
+  deepStrictEqual(res, { status: 200, body: {} });
+  deepStrictEqual(world.factors(), []);
+  deepStrictEqual(world.resets, [[USER, "recovery_code", USER]]);
+  ok(world.adminCalls.includes(`DELETE /auth/v1/admin/users/${USER}/factors/${FACTOR}`));
+});
+
+Deno.test("recover: a code used twice is refused the second time and counted", async () => {
+  const world = fakeWorld();
+  strictEqual(
+    (await handleSecondStep(post("recover", { code: RECOVERY }), world.deps)).status,
+    200,
+  );
+  const again = await answer(
+    await handleSecondStep(post("recover", { code: RECOVERY }), world.deps),
+  );
+  deepStrictEqual(again, { status: 409, body: { code: INVALID, locked_until: null } });
+  strictEqual(world.attempts.failures, 1);
+  strictEqual(world.resets.length, 1);
+});
+
+Deno.test("recover: shares the lock with the app codes", async () => {
+  const world = fakeWorld();
+  for (let i = 0; i < 4; i++) {
+    await handleSecondStep(post("verify", verifyBody("000000")), world.deps);
+  }
+  const fifth = await answer(
+    await handleSecondStep(post("recover", { code: "WRONG-CODE-0" }), world.deps),
+  );
+  strictEqual(fifth.body.code, LOCKED);
+  const locked = await answer(
+    await handleSecondStep(post("recover", { code: RECOVERY }), world.deps),
+  );
+  strictEqual(locked.body.code, LOCKED);
+  deepStrictEqual(world.factors(), [FACTOR], "locked: the right code is not even checked");
+});
+
+Deno.test("recover: Auth admin failing twice answers 503 and goes to Sentry", async () => {
+  const sentry = fakeSentryFetch();
+  const world = fakeWorld({ adminStatus: 500 });
+  world.deps.reporter = createReporter({
+    dsn: "https://k@o0.ingest.sentry.io/1",
+    fetch: sentry.fetch,
+  });
+  const res = await answer(await handleSecondStep(post("recover", { code: RECOVERY }), world.deps));
+  deepStrictEqual(res, { status: 503, body: { code: "reset_failed" } });
+  strictEqual(world.adminCalls.filter((c) => c.startsWith("GET")).length, 2, "tried twice");
+  strictEqual(world.resets.length, 0);
+  ok(JSON.stringify(sentry.events).includes("auth_5xx"));
+});
+
+Deno.test("admin-reset: Horélia resets, once: the history and the e-mail come from the database", async () => {
+  const world = fakeWorld();
+  const first = await answer(
+    await handleSecondStep(
+      post("admin-reset", { request_id: REQUEST_ID }, ADMIN_TOKEN),
+      world.deps,
+    ),
+  );
+  deepStrictEqual(first, { status: 200, body: {} });
+  deepStrictEqual(world.factors(), []);
+  deepStrictEqual(world.resets, [[USER, "Identidade conferida pelo WhatsApp", ADMIN]]);
+  const again = await handleSecondStep(
+    post("admin-reset", { request_id: REQUEST_ID }, ADMIN_TOKEN),
+    world.deps,
+  );
+  strictEqual(again.status, 200);
+  strictEqual(world.resets.length, 1, "a second call does nothing again");
+});
+
+Deno.test("admin-reset: who is not an admin, or a request that does not exist, is refused", async () => {
+  const world = fakeWorld();
+  const forbidden = await handleSecondStep(
+    post("admin-reset", { request_id: REQUEST_ID }, TOKEN),
+    world.deps,
+  );
+  strictEqual(forbidden.status, 403);
+  const missing = fakeWorld({ resetRequest: { state: "not_found" } });
+  const res = await handleSecondStep(
+    post("admin-reset", { request_id: REQUEST_ID }, ADMIN_TOKEN),
+    missing.deps,
+  );
+  strictEqual(res.status, 404);
+  strictEqual(world.adminCalls.length + missing.adminCalls.length, 0);
+  strictEqual(
+    (await handleSecondStep(post("admin-reset", { request_id: "x" }, ADMIN_TOKEN), world.deps))
+      .status,
+    400,
+  );
+});
+
+Deno.test("without the project config, recover and admin-reset fail closed", async () => {
+  const world = fakeWorld();
+  world.deps.project = undefined;
+  strictEqual(
+    (await handleSecondStep(post("recover", { code: RECOVERY }), world.deps)).status,
+    500,
+  );
+  strictEqual(
+    (await handleSecondStep(
+      post("admin-reset", { request_id: REQUEST_ID }, ADMIN_TOKEN),
+      world.deps,
+    ))
+      .status,
+    500,
+  );
+  strictEqual(world.factors().length, 1);
+});
+
+Deno.test("an unexpected error answers 500 and goes to Sentry with no data of the person", async () => {
+  const sentry = fakeSentryFetch();
+  const world = fakeWorld();
+  world.deps.store.lockedUntil = () => Promise.reject(new Error(`db down for ${USER}`));
+  world.deps.reporter = createReporter({
+    dsn: "https://k@o0.ingest.sentry.io/1",
+    fetch: sentry.fetch,
+  });
+  const res = await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps);
+  strictEqual(res.status, 500);
+  const sent = JSON.stringify(sentry.events);
+  ok(sent.includes("second-step"));
+  ok(!sent.includes(USER), "the account id never reaches Sentry");
+});
+
+Deno.test("the log never carries a code, an id or a token", async () => {
+  const world = fakeWorld();
+  const lines: string[] = [];
+  const original = console.log;
+  console.log = (...args: unknown[]) => lines.push(args.map(String).join(" "));
+  try {
+    await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps);
+    await handleSecondStep(post("verify", verifyBody("654321")), world.deps);
+    await handleSecondStep(post("recover", { code: RECOVERY }), world.deps);
+    await handleSecondStep(
+      post("admin-reset", { request_id: REQUEST_ID }, ADMIN_TOKEN),
+      world.deps,
+    );
+  } finally {
+    console.log = original;
+  }
+  const logged = lines.join("\n");
+  for (
+    const secret of [
+      RIGHT,
+      "654321",
+      RECOVERY,
+      USER,
+      ADMIN,
+      FACTOR,
+      REQUEST_ID,
+      TOKEN,
+      ADMIN_TOKEN,
+      SESSION.access_token,
+      SERVICE_KEY,
+    ]
+  ) {
+    ok(!logged.includes(secret), `the log must not carry ${secret}`);
+  }
+  ok(logged.includes("second_step_verify") && logged.includes(INVALID));
+});
