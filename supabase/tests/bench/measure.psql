@@ -105,3 +105,4 @@ insert into public.work_schedules select * from extreme_work;
 \endif
 
 \ir measure_booking.psql
+\ir measure_clients.psql

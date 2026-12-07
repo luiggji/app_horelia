@@ -10,6 +10,7 @@
 #
 #   supabase/tests/bench/run.sh            # every measure
 #   supabase/tests/bench/run.sh booking    # only book, reschedule and cancel (M6)
+#   supabase/tests/bench/run.sh clients    # only the records and the booking by the salon (spec 008)
 set -euo pipefail
 
 DB_URL="${DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
