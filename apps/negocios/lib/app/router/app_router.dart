@@ -37,6 +37,7 @@ import 'package:horelia_negocios/features/services/ui/views/service_form_page.da
 import 'package:horelia_negocios/features/services/ui/views/services_page.dart';
 import 'package:horelia_negocios/features/team/ui/views/staff_member_page.dart';
 import 'package:horelia_negocios/features/team/ui/views/team_page.dart';
+import 'package:horelia_negocios/features/team_access/ui/views/team_access_page.dart';
 
 part 'app_router.g.dart';
 
@@ -884,5 +885,24 @@ class StartRoute extends GoRouteData with $StartRoute {
         establishmentId: establishmentId,
         screen: 'start',
         child: StartPage(establishmentId: establishmentId),
+      );
+}
+
+/// NGW-35, the team access (only the owner); `/e/:id/team` is the team
+/// of spec 009.
+@TypedGoRoute<TeamAccessRoute>(path: TeamAccessRoute.path)
+class TeamAccessRoute extends GoRouteData with $TeamAccessRoute {
+  const TeamAccessRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/access';
+
+  final String establishmentId;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      salonBookingPage(
+        establishmentId: establishmentId,
+        screen: 'team-access',
+        child: TeamAccessPage(establishmentId: establishmentId),
       );
 }
