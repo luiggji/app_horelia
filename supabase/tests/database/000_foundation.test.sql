@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(84);
+select plan(86);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -833,6 +833,28 @@ select is(
      and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')),
   6,
   'the notices recreated by spec 008 keep an empty search_path and no grant to the API'
+);
+
+-- Spec 008, M8: the merge requests are for signed-in people only; their
+-- cores and helpers for nobody.
+select is(
+  (select count(*)::int from unnest(array['public.request_client_merge(uuid, uuid)', 'public.get_merge_request(uuid)',
+     'public.answer_merge_request(uuid, boolean)']) as f
+   where has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')
+     and not has_function_privilege('service_role', f, 'execute')
+     and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p where p.oid = f::regprocedure)),
+  3,
+  'the 3 functions of the merge are for authenticated only, security definer with an empty search_path'
+);
+select is(
+  (select count(*)::int from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'private' and p.proname in ('lock_client_pair', 'merge_counts', 'request_client_merge_at', 'merge_request_json',
+     'merge_request_at', 'answer_merge_request_at')
+     and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute')
+          or has_function_privilege('service_role', p.oid, 'execute'))),
+  0,
+  'the cores of the merge and their helpers are reached by no API role'
 );
 
 select * from finish();
