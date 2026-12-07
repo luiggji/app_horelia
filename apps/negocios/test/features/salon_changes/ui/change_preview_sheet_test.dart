@@ -7,6 +7,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
 import 'package:horelia_negocios/features/salon_changes/domain/entities/change_preview.dart';
+import 'package:horelia_negocios/features/salon_changes/domain/entities/hour_range.dart';
 import 'package:horelia_negocios/features/salon_changes/domain/entities/schedule_change.dart';
 import 'package:horelia_negocios/features/salon_changes/domain/repositories/change_preview_repository.dart';
 import 'package:horelia_negocios/features/salon_changes/ui/widgets/change_preview_sheet.dart';
@@ -353,8 +354,14 @@ void main() {
           servicesWithoutStaff: const [
             ServiceRef(id: 's', name: 'Extensão de cílios'),
           ],
-          schedules: const [
-            ScheduleDiff(staffMemberId: 'p', displayName: 'Paula'),
+          schedules: [
+            ScheduleDiff(
+              staffMemberId: 'p',
+              displayName: 'Paula',
+              // Sunday is 7, as the database counts.
+              before: [_hours(6, 8, 18), _hours(7, 9, 13)],
+              after: [_hours(6, 8, 14)],
+            ),
           ],
         ),
       ),
@@ -387,6 +394,12 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.previewTrimmed('Paula')), findsOneWidget);
+    expect(
+      find.text(
+        '${l10n.previewScheduleBefore}: SÁB 08:00–18:00 · DOM 09:00–13:00',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -418,3 +431,11 @@ void main() {
     );
   });
 }
+
+HourRange _hours(int weekday, int from, int to) => HourRange(
+  weekday: weekday,
+  range: WallClockRange.of(
+    WallClockTime(from, 0),
+    WallClockTime(to, 0),
+  ).valueOrNull!,
+);
