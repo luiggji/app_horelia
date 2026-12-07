@@ -24,6 +24,7 @@ import 'package:horelia_negocios/features/identity/ui/view_models/photos_state.d
 import 'package:horelia_negocios/features/identity/ui/views/identity_page.dart';
 import 'package:horelia_negocios/features/identity/ui/views/photos_page.dart';
 import 'package:horelia_negocios/features/onboarding/ui/views/terms_page.dart';
+import 'package:horelia_negocios/features/registration/ui/views/registration_page.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
 import 'package:horelia_negocios/features/salon_booking/ui/views/salon_booking_page.dart';
@@ -841,4 +842,27 @@ class AccountSecurityRoute extends GoRouteData with $AccountSecurityRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       NoTransitionPage(key: state.pageKey, child: const AccountSecurityPage());
+}
+
+/// NGW-34, the registration data of the salon; the owner edits, the
+/// management reads, the professional sees that it is the owner's.
+@TypedGoRoute<RegistrationRoute>(path: RegistrationRoute.path)
+class RegistrationRoute extends GoRouteData with $RegistrationRoute {
+  const RegistrationRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/registration';
+
+  final String establishmentId;
+
+  @override
+  FutureOr<bool> onExit(BuildContext context, GoRouterState state) =>
+      UnsavedChangesGuard.confirmExit(context);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      salonBookingPage(
+        establishmentId: establishmentId,
+        screen: 'registration',
+        child: RegistrationPage(establishmentId: establishmentId),
+      );
 }

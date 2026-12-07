@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
@@ -17,6 +18,57 @@ import 'package:horelia_ui/horelia_ui.dart';
 /// The six parts of the group "Salão" (spec 009, NGW-06), in the order of
 /// the menu.
 enum SalonPart { services, team, hours, timeOff, rules, identity }
+
+/// The parts of the salon of spec 010, in the group "Seu salão" above the
+/// parts of spec 009 (NGW-38).
+enum SalonArea { start, registration, teamAccess }
+
+/// The parts of spec 010 [role] sees in a salon in [status] (FR-016): the
+/// first steps for the owner while the salon is not on the air, the
+/// registration data for the owner and the management, the team access
+/// for the owner.
+List<SalonArea> visibleAreas(
+  MembershipRole? role,
+  EstablishmentStatus? status,
+) => [
+  if (role == MembershipRole.owner &&
+      (status == EstablishmentStatus.draft ||
+          status == EstablishmentStatus.pendingReview))
+    SalonArea.start,
+  if (role == MembershipRole.owner || role == MembershipRole.manager)
+    SalonArea.registration,
+  if (role == MembershipRole.owner) SalonArea.teamAccess,
+];
+
+/// The name of [area] in the menu.
+String salonAreaLabel(AppLocalizations l10n, SalonArea area) => switch (area) {
+  SalonArea.start => l10n.salonAreaStart,
+  SalonArea.registration => l10n.salonAreaRegistration,
+  SalonArea.teamAccess => l10n.salonAreaTeamAccess,
+};
+
+/// The icon of [area] in the menu.
+IconData salonAreaIcon(SalonArea area) => switch (area) {
+  SalonArea.start => HoreliaIcons.list,
+  SalonArea.registration => HoreliaIcons.place,
+  SalonArea.teamAccess => HoreliaIcons.team,
+};
+
+/// Opens [area] of the salon [establishmentId].
+void goToSalonArea(
+  BuildContext context,
+  String establishmentId,
+  SalonArea area,
+) => context.go(salonAreaPath(establishmentId, area));
+
+/// The address of [area] in [establishmentId] (contracts/app.md; the team
+/// access is `/e/:id/access`, because `/e/:id/team` is the team of spec
+/// 009).
+String salonAreaPath(String establishmentId, SalonArea area) => switch (area) {
+  SalonArea.start => '/e/$establishmentId/start',
+  SalonArea.registration => '/e/$establishmentId/registration',
+  SalonArea.teamAccess => '/e/$establishmentId/access',
+};
 
 /// Width of the list of parts beside the screen, on a wide screen.
 const double salonMenuWidth = 240;
@@ -73,10 +125,14 @@ class SalonShell extends StatelessWidget {
     this.canEdit,
     this.toDecide,
     this.locked = false,
+    this.area,
     super.key,
   });
 
   final String establishmentId;
+
+  /// The part of spec 010 shown, marked in the group "Seu salão".
+  final SalonArea? area;
 
   /// The part shown, underlined in the menu; null on the list of parts and
   /// on "Para decidir".
@@ -183,6 +239,9 @@ class _SalonFrame extends StatelessWidget {
                             establishmentId: shell.establishmentId,
                             current: shell.part,
                             enabled: !shell.locked,
+                            role: salon?.role,
+                            status: salon?.status,
+                            area: shell.area,
                           ),
                           Expanded(child: body),
                         ],
@@ -270,12 +329,21 @@ class SalonMenu extends StatelessWidget {
     required this.establishmentId,
     this.current,
     this.enabled = true,
+    this.role,
+    this.status,
+    this.area,
     super.key,
   });
 
   final String establishmentId;
   final SalonPart? current;
   final bool enabled;
+
+  /// Spec 010: her role and the situation of the salon decide the group
+  /// "Seu salão"; [area] is the one shown.
+  final MembershipRole? role;
+  final EstablishmentStatus? status;
+  final SalonArea? area;
 
   @override
   Widget build(BuildContext context) {
@@ -294,35 +362,76 @@ class SalonMenu extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(HoreliaSpacing.s16),
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                HoreliaSpacing.s12,
-                HoreliaSpacing.s8,
-                HoreliaSpacing.s12,
-                HoreliaSpacing.s12,
-              ),
-              child: ExcludeSemantics(
-                child: Text(
-                  l10n.salonMenuTitle.toUpperCase(),
-                  style: HoreliaTextStyles.overline.copyWith(
-                    color: colors.muted,
+            // Spec 010: "Seu salão" above the parts of spec 009.
+            if (visibleAreas(role, status) case final areas
+                when areas.isNotEmpty) ...[
+              _MenuTitle(l10n.salonYoursTitle),
+              for (final item in areas)
+                _MenuLine(
+                  icon: salonAreaIcon(item),
+                  label: salonAreaLabel(l10n, item),
+                  selected: item == area,
+                  onPressed: enabled && item != area
+                      ? () => goToSalonArea(context, establishmentId, item)
+                      : null,
+                ),
+              const SizedBox(height: HoreliaSpacing.s12),
+            ],
+            if (salonSettingsEnabled()) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  HoreliaSpacing.s12,
+                  HoreliaSpacing.s8,
+                  HoreliaSpacing.s12,
+                  HoreliaSpacing.s12,
+                ),
+                child: ExcludeSemantics(
+                  child: Text(
+                    l10n.salonMenuTitle.toUpperCase(),
+                    style: HoreliaTextStyles.overline.copyWith(
+                      color: colors.muted,
+                    ),
                   ),
                 ),
               ),
-            ),
-            for (final part in SalonPart.values)
-              _MenuItem(
-                part: part,
-                selected: part == current,
-                onPressed: enabled && part != current
-                    ? () => goToSalonPart(context, establishmentId, part)
-                    : null,
-              ),
+              for (final part in SalonPart.values)
+                _MenuItem(
+                  part: part,
+                  selected: part == current,
+                  onPressed: enabled && part != current
+                      ? () => goToSalonPart(context, establishmentId, part)
+                      : null,
+                ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+class _MenuTitle extends StatelessWidget {
+  const _MenuTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      HoreliaSpacing.s12,
+      HoreliaSpacing.s8,
+      HoreliaSpacing.s12,
+      HoreliaSpacing.s12,
+    ),
+    child: ExcludeSemantics(
+      child: Text(
+        text.toUpperCase(),
+        style: HoreliaTextStyles.overline.copyWith(
+          color: HoreliaColors.of(context).muted,
+        ),
+      ),
+    ),
+  );
 }
 
 class _MenuItem extends StatelessWidget {
@@ -337,10 +446,30 @@ class _MenuItem extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
+  Widget build(BuildContext context) => _MenuLine(
+    icon: salonPartIcon(part),
+    label: salonPartLabel(AppLocalizations.of(context), part),
+    selected: selected,
+    onPressed: onPressed,
+  );
+}
+
+class _MenuLine extends StatelessWidget {
+  const _MenuLine({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback? onPressed;
+
+  @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
-    final label = salonPartLabel(l10n, part);
     return Semantics(
       button: true,
       selected: selected,
@@ -373,11 +502,7 @@ class _MenuItem extends StatelessWidget {
               child: Row(
                 spacing: HoreliaSpacing.s12,
                 children: [
-                  Icon(
-                    salonPartIcon(part),
-                    size: HoreliaSizes.iconMd,
-                    color: colors.plum,
-                  ),
+                  Icon(icon, size: HoreliaSizes.iconMd, color: colors.plum),
                   Expanded(
                     child: Text(
                       label,

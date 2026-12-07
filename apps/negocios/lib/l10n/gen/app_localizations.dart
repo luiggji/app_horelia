@@ -9116,6 +9116,1266 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Trocar de pessoa'**
   String get accountMenuSwitchPerson;
+
+  /// No description provided for @salonYoursTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu salão'**
+  String get salonYoursTitle;
+
+  /// No description provided for @salonAreaStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeiros passos'**
+  String get salonAreaStart;
+
+  /// No description provided for @salonAreaRegistration.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados do salão'**
+  String get salonAreaRegistration;
+
+  /// No description provided for @salonAreaTeamAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso da equipe'**
+  String get salonAreaTeamAccess;
+
+  /// No description provided for @startTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeiros passos'**
+  String get startTitle;
+
+  /// No description provided for @startProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total} prontos'**
+  String startProgress(int done, int total);
+
+  /// No description provided for @startProgressLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Progresso dos itens obrigatórios'**
+  String get startProgressLabel;
+
+  /// No description provided for @startRequiredTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que falta para {salon} aparecer para as clientes'**
+  String startRequiredTitle(String salon);
+
+  /// No description provided for @startRequiredTitleNoName.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que falta para o salão aparecer para as clientes'**
+  String get startRequiredTitleNoName;
+
+  /// No description provided for @startRecommendedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendados'**
+  String get startRecommendedTitle;
+
+  /// No description provided for @startRecommendedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não travam o envio.'**
+  String get startRecommendedHint;
+
+  /// No description provided for @startDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get startDone;
+
+  /// No description provided for @startMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta'**
+  String get startMissing;
+
+  /// No description provided for @startHoreliaFills.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia preenche para você'**
+  String get startHoreliaFills;
+
+  /// No description provided for @startItemRegistration.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome, documento, WhatsApp, e-mail e fuso'**
+  String get startItemRegistration;
+
+  /// No description provided for @startItemAddress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço e ponto no mapa'**
+  String get startItemAddress;
+
+  /// No description provided for @startItemAddressPoint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia confere o ponto no mapa para você'**
+  String get startItemAddressPoint;
+
+  /// No description provided for @startItemService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços e equipe'**
+  String get startItemService;
+
+  /// No description provided for @startItemServiceHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelo menos um serviço com uma profissional'**
+  String get startItemServiceHint;
+
+  /// No description provided for @startItemHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário de funcionamento'**
+  String get startItemHours;
+
+  /// No description provided for @startItemCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Capa do salão'**
+  String get startItemCover;
+
+  /// No description provided for @startItemCoverHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto grande do alto do perfil'**
+  String get startItemCoverHint;
+
+  /// No description provided for @startItemAccent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor do salão'**
+  String get startItemAccent;
+
+  /// No description provided for @startItemAccentHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece só em detalhes'**
+  String get startItemAccentHint;
+
+  /// No description provided for @startRecInviteTeam.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidar a equipe'**
+  String get startRecInviteTeam;
+
+  /// No description provided for @startRecInviteTeamHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada uma vê a própria agenda'**
+  String get startRecInviteTeamHint;
+
+  /// No description provided for @startRecNotifications.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligar os avisos neste navegador'**
+  String get startRecNotifications;
+
+  /// No description provided for @startRecNotificationsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saiba na hora quando uma cliente marcar'**
+  String get startRecNotificationsHint;
+
+  /// No description provided for @startRecInstall.
+  ///
+  /// In pt, this message translates to:
+  /// **'Instalar na tela inicial'**
+  String get startRecInstall;
+
+  /// No description provided for @startRecInstallHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abre como um app, sem a barra do navegador'**
+  String get startRecInstallHint;
+
+  /// No description provided for @startRecRules.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferir as regras da agenda'**
+  String get startRecRules;
+
+  /// No description provided for @startRecRulesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antecedência e prazo de cancelamento'**
+  String get startRecRulesHint;
+
+  /// No description provided for @startSkip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular por enquanto'**
+  String get startSkip;
+
+  /// No description provided for @startSkipped.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você pulou. Dá para fazer quando quiser.'**
+  String get startSkipped;
+
+  /// No description provided for @startUnskip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer agora'**
+  String get startUnskip;
+
+  /// No description provided for @startSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar para a Horélia analisar'**
+  String get startSubmit;
+
+  /// No description provided for @startSubmitting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviando'**
+  String get startSubmitting;
+
+  /// No description provided for @startSubmitHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia analisa em até 2 dias úteis e avisa por e-mail.'**
+  String get startSubmitHint;
+
+  /// No description provided for @startSubmitBlocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Falta 1 item obrigatório.} other{Faltam {count} itens obrigatórios.}}'**
+  String startSubmitBlocked(int count);
+
+  /// No description provided for @startRefusedMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'O banco disse que ainda falta: {items}.'**
+  String startRefusedMissing(String items);
+
+  /// No description provided for @startRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para enviar. Nada mudou. Tente de novo.'**
+  String get startRefused;
+
+  /// No description provided for @startReviewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia está analisando o seu salão'**
+  String get startReviewTitle;
+
+  /// No description provided for @startReviewMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A análise leva até 2 dias úteis. Você recebe um e-mail quando terminar.'**
+  String get startReviewMessage;
+
+  /// No description provided for @startReviewSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviado em {date}.'**
+  String startReviewSince(String date);
+
+  /// No description provided for @startReturnedLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia devolveu o salão.'**
+  String get startReturnedLead;
+
+  /// No description provided for @startReturnedReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo: \"{reason}\"'**
+  String startReturnedReason(String reason);
+
+  /// No description provided for @startLiveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{salon} está no ar'**
+  String startLiveTitle(String salon);
+
+  /// No description provided for @startLiveTitleNoName.
+  ///
+  /// In pt, this message translates to:
+  /// **'O seu salão está no ar'**
+  String get startLiveTitleNoName;
+
+  /// No description provided for @startLiveMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'As clientes já podem encontrar e agendar. O teste grátis de 30 dias começou hoje, sem cartão.'**
+  String get startLiveMessage;
+
+  /// No description provided for @startListed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparecer na busca'**
+  String get startListed;
+
+  /// No description provided for @startListedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligado, o salão só aparece pelo link.'**
+  String get startListedHint;
+
+  /// No description provided for @startGoToAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir para a agenda'**
+  String get startGoToAgenda;
+
+  /// No description provided for @startTeamTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A dona está terminando o cadastro'**
+  String get startTeamTitle;
+
+  /// No description provided for @startTeamMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando a Horélia aprovar, o salão aparece para as clientes. Enquanto isso, a agenda já funciona.'**
+  String get startTeamMessage;
+
+  /// No description provided for @startLoadFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para carregar o que falta. Tente de novo em instantes.'**
+  String get startLoadFailed;
+
+  /// No description provided for @missingName.
+  ///
+  /// In pt, this message translates to:
+  /// **'nome'**
+  String get missingName;
+
+  /// No description provided for @missingDocument.
+  ///
+  /// In pt, this message translates to:
+  /// **'documento'**
+  String get missingDocument;
+
+  /// No description provided for @missingAddress.
+  ///
+  /// In pt, this message translates to:
+  /// **'endereço'**
+  String get missingAddress;
+
+  /// No description provided for @missingLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'ponto no mapa'**
+  String get missingLocation;
+
+  /// No description provided for @missingWhatsapp.
+  ///
+  /// In pt, this message translates to:
+  /// **'WhatsApp'**
+  String get missingWhatsapp;
+
+  /// No description provided for @missingContactEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'e-mail'**
+  String get missingContactEmail;
+
+  /// No description provided for @missingTimezone.
+  ///
+  /// In pt, this message translates to:
+  /// **'fuso'**
+  String get missingTimezone;
+
+  /// No description provided for @missingService.
+  ///
+  /// In pt, this message translates to:
+  /// **'serviços'**
+  String get missingService;
+
+  /// No description provided for @missingBusinessHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'horário de funcionamento'**
+  String get missingBusinessHours;
+
+  /// No description provided for @missingCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'capa'**
+  String get missingCover;
+
+  /// No description provided for @missingAccentColor.
+  ///
+  /// In pt, this message translates to:
+  /// **'cor'**
+  String get missingAccentColor;
+
+  /// No description provided for @registrationTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados do salão'**
+  String get registrationTitle;
+
+  /// No description provided for @registrationIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que as clientes veem e o que só a Horélia vê.'**
+  String get registrationIntro;
+
+  /// No description provided for @registrationName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do salão'**
+  String get registrationName;
+
+  /// No description provided for @registrationKind.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo'**
+  String get registrationKind;
+
+  /// No description provided for @kindSalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salão de beleza'**
+  String get kindSalon;
+
+  /// No description provided for @kindStudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Studio'**
+  String get kindStudio;
+
+  /// No description provided for @kindClinic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clínica de estética'**
+  String get kindClinic;
+
+  /// No description provided for @kindSolo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissional autônoma'**
+  String get kindSolo;
+
+  /// No description provided for @kindHomeService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atendimento em domicílio'**
+  String get kindHomeService;
+
+  /// No description provided for @registrationDocument.
+  ///
+  /// In pt, this message translates to:
+  /// **'CPF ou CNPJ'**
+  String get registrationDocument;
+
+  /// No description provided for @registrationDocumentHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem CNPJ, o seu CPF. Só você vê.'**
+  String get registrationDocumentHint;
+
+  /// No description provided for @registrationWhatsapp.
+  ///
+  /// In pt, this message translates to:
+  /// **'WhatsApp de atendimento'**
+  String get registrationWhatsapp;
+
+  /// No description provided for @registrationEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail para a Horélia'**
+  String get registrationEmail;
+
+  /// No description provided for @registrationEmailHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só você e a Horélia veem.'**
+  String get registrationEmailHint;
+
+  /// No description provided for @registrationTimezone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fuso'**
+  String get registrationTimezone;
+
+  /// No description provided for @timezoneBrasilia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário de Brasília'**
+  String get timezoneBrasilia;
+
+  /// No description provided for @timezoneManaus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário do Amazonas'**
+  String get timezoneManaus;
+
+  /// No description provided for @timezoneCuiaba.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário de Mato Grosso'**
+  String get timezoneCuiaba;
+
+  /// No description provided for @timezoneNoronha.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário de Fernando de Noronha'**
+  String get timezoneNoronha;
+
+  /// No description provided for @timezoneRioBranco.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário do Acre'**
+  String get timezoneRioBranco;
+
+  /// No description provided for @registrationAddressTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço'**
+  String get registrationAddressTitle;
+
+  /// No description provided for @registrationPostalCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'CEP'**
+  String get registrationPostalCode;
+
+  /// No description provided for @registrationStreet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rua'**
+  String get registrationStreet;
+
+  /// No description provided for @registrationNumber.
+  ///
+  /// In pt, this message translates to:
+  /// **'Número'**
+  String get registrationNumber;
+
+  /// No description provided for @registrationComplement.
+  ///
+  /// In pt, this message translates to:
+  /// **'Complemento'**
+  String get registrationComplement;
+
+  /// No description provided for @registrationDistrict.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bairro'**
+  String get registrationDistrict;
+
+  /// No description provided for @registrationCity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cidade'**
+  String get registrationCity;
+
+  /// No description provided for @registrationState.
+  ///
+  /// In pt, this message translates to:
+  /// **'UF'**
+  String get registrationState;
+
+  /// No description provided for @registrationPointHorelia.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia confere o ponto no mapa para você.'**
+  String get registrationPointHorelia;
+
+  /// No description provided for @registrationPointDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto no mapa conferido pela Horélia.'**
+  String get registrationPointDone;
+
+  /// No description provided for @registrationHomeService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atendimento em domicílio: antes de agendar, a cliente vê só o bairro e a cidade. O endereço completo aparece depois que ela marca.'**
+  String get registrationHomeService;
+
+  /// No description provided for @registrationSlug.
+  ///
+  /// In pt, this message translates to:
+  /// **'Final do link do salão'**
+  String get registrationSlug;
+
+  /// No description provided for @registrationSlugHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só letras, números e hífen. Dá para trocar.'**
+  String get registrationSlugHint;
+
+  /// No description provided for @registrationSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get registrationSave;
+
+  /// No description provided for @registrationSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando'**
+  String get registrationSaving;
+
+  /// No description provided for @registrationSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados salvos.'**
+  String get registrationSaved;
+
+  /// No description provided for @registrationSavedLive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salão no ar: cada mudança vale para as clientes assim que você salva.'**
+  String get registrationSavedLive;
+
+  /// No description provided for @registrationSaveFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para salvar. O que você digitou continua aqui. Tente de novo.'**
+  String get registrationSaveFailed;
+
+  /// No description provided for @registrationOwnerOnlyNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'O documento e o e-mail de contato com a Horélia são só da dona.'**
+  String get registrationOwnerOnlyNote;
+
+  /// No description provided for @registrationReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona muda estes dados.'**
+  String get registrationReadOnly;
+
+  /// No description provided for @registrationOwnerOnlyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os dados do salão são da dona'**
+  String get registrationOwnerOnlyTitle;
+
+  /// No description provided for @registrationOwnerOnlyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fale com a dona se algo estiver diferente.'**
+  String get registrationOwnerOnlyMessage;
+
+  /// No description provided for @registrationListedLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparecer na busca'**
+  String get registrationListedLabel;
+
+  /// No description provided for @registrationListedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com o salão no ar, as clientes encontram o salão na busca da Horélia.'**
+  String get registrationListedHint;
+
+  /// No description provided for @registrationRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preencha este campo.'**
+  String get registrationRequired;
+
+  /// No description provided for @refusalInvalidDocument.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este CPF ou CNPJ não é válido. Confira os números.'**
+  String get refusalInvalidDocument;
+
+  /// No description provided for @refusalInvalidPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este WhatsApp não é válido. Use o DDD e o número.'**
+  String get refusalInvalidPhone;
+
+  /// No description provided for @refusalInvalidEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este e-mail não é válido.'**
+  String get refusalInvalidEmail;
+
+  /// No description provided for @refusalInvalidAddress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o endereço: rua, número, bairro, cidade e UF.'**
+  String get refusalInvalidAddress;
+
+  /// No description provided for @refusalInvalidTimezone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um fuso da lista.'**
+  String get refusalInvalidTimezone;
+
+  /// No description provided for @refusalSlugInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use só letras minúsculas, números e hífen.'**
+  String get refusalSlugInvalid;
+
+  /// No description provided for @refusalSlugReserved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta palavra é reservada da Horélia. Escolha outra.'**
+  String get refusalSlugReserved;
+
+  /// No description provided for @refusalSlugUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este endereço já é de outro salão.'**
+  String get refusalSlugUnavailable;
+
+  /// No description provided for @refusalInvalidName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o nome do salão.'**
+  String get refusalInvalidName;
+
+  /// No description provided for @refusalNotApproved.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"Aparecer na busca\" liga depois que a Horélia aprovar o salão.'**
+  String get refusalNotApproved;
+
+  /// No description provided for @teamAccessTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso da equipe'**
+  String get teamAccessTitle;
+
+  /// No description provided for @teamAccessIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem entra no Horélia Negócios do salão e o que cada uma vê.'**
+  String get teamAccessIntro;
+
+  /// No description provided for @teamAccessInvite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidar'**
+  String get teamAccessInvite;
+
+  /// No description provided for @teamAccessYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'você'**
+  String get teamAccessYou;
+
+  /// No description provided for @teamAccessWithAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com acesso'**
+  String get teamAccessWithAccess;
+
+  /// No description provided for @teamAccessInvited.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite enviado · vale até {date}'**
+  String teamAccessInvited(String date);
+
+  /// No description provided for @teamAccessAwaiting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando a sua confirmação'**
+  String get teamAccessAwaiting;
+
+  /// No description provided for @teamAccessAwaitingFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitou pelo link: {email}'**
+  String teamAccessAwaitingFrom(String email);
+
+  /// No description provided for @teamAccessNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem acesso'**
+  String get teamAccessNone;
+
+  /// No description provided for @teamAccessNoneHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não usa o Negócios. A agenda dela continua normal.'**
+  String get teamAccessNoneHint;
+
+  /// No description provided for @teamAccessInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso retirado'**
+  String get teamAccessInactive;
+
+  /// No description provided for @teamAccessEmailFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail não enviado'**
+  String get teamAccessEmailFailed;
+
+  /// No description provided for @teamAccessGiveAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dar acesso'**
+  String get teamAccessGiveAccess;
+
+  /// No description provided for @teamAccessConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar'**
+  String get teamAccessConfirm;
+
+  /// No description provided for @teamAccessResend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mandar de novo'**
+  String get teamAccessResend;
+
+  /// No description provided for @teamAccessCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar convite'**
+  String get teamAccessCancel;
+
+  /// No description provided for @teamAccessChangeRole.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar o papel'**
+  String get teamAccessChangeRole;
+
+  /// No description provided for @teamAccessRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar acesso'**
+  String get teamAccessRemove;
+
+  /// No description provided for @teamAccessRestore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Devolver acesso'**
+  String get teamAccessRestore;
+
+  /// No description provided for @teamAccessOpenRecord.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir o cadastro'**
+  String get teamAccessOpenRecord;
+
+  /// No description provided for @teamAccessActions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ações de {name}'**
+  String teamAccessActions(String name);
+
+  /// No description provided for @teamAccessEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há ninguém além de você. Convide a gerência ou uma profissional.'**
+  String get teamAccessEmpty;
+
+  /// No description provided for @teamAccessLoadFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para carregar a equipe. Tente de novo em instantes.'**
+  String get teamAccessLoadFailed;
+
+  /// No description provided for @teamAccessOwnerOnlyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A equipe é da dona'**
+  String get teamAccessOwnerOnlyTitle;
+
+  /// No description provided for @teamAccessOwnerOnlyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona convida, muda o papel e tira o acesso.'**
+  String get teamAccessOwnerOnlyMessage;
+
+  /// No description provided for @teamAccessSuspended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salão suspenso pela Horélia. Novos convites ficam fechados até ele voltar. Quem já tem acesso continua entrando.'**
+  String get teamAccessSuspended;
+
+  /// No description provided for @inviteDialogTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidar para {salon}'**
+  String inviteDialogTitle(String salon);
+
+  /// No description provided for @inviteDialogTitleNoName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidar para o salão'**
+  String get inviteDialogTitleNoName;
+
+  /// No description provided for @inviteDialogRole.
+  ///
+  /// In pt, this message translates to:
+  /// **'Papel'**
+  String get inviteDialogRole;
+
+  /// No description provided for @inviteDialogRoleManager.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerência e recepção'**
+  String get inviteDialogRoleManager;
+
+  /// No description provided for @inviteDialogRoleManagerHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vê a agenda de todas e cuida das clientes.'**
+  String get inviteDialogRoleManagerHint;
+
+  /// No description provided for @inviteDialogRoleProfessional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissional'**
+  String get inviteDialogRoleProfessional;
+
+  /// No description provided for @inviteDialogRoleProfessionalHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vê a própria agenda e as próprias clientes.'**
+  String get inviteDialogRoleProfessionalHint;
+
+  /// No description provided for @inviteDialogHow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como'**
+  String get inviteDialogHow;
+
+  /// No description provided for @inviteDialogByEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por e-mail'**
+  String get inviteDialogByEmail;
+
+  /// No description provided for @inviteDialogByLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por link'**
+  String get inviteDialogByLink;
+
+  /// No description provided for @inviteDialogEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail'**
+  String get inviteDialogEmail;
+
+  /// No description provided for @inviteDialogRecord.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastro de profissional'**
+  String get inviteDialogRecord;
+
+  /// No description provided for @inviteDialogRecordHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'O convite fica ligado à agenda deste cadastro.'**
+  String get inviteDialogRecordHint;
+
+  /// No description provided for @inviteDialogNewRecord.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissional nova'**
+  String get inviteDialogNewRecord;
+
+  /// No description provided for @inviteDialogNewRecordName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da profissional'**
+  String get inviteDialogNewRecordName;
+
+  /// No description provided for @inviteDialogSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mandar convite'**
+  String get inviteDialogSend;
+
+  /// No description provided for @inviteDialogCreateLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar link'**
+  String get inviteDialogCreateLink;
+
+  /// No description provided for @inviteDialogSending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidando'**
+  String get inviteDialogSending;
+
+  /// No description provided for @inviteDialogCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get inviteDialogCancel;
+
+  /// No description provided for @inviteSentEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite enviado.'**
+  String get inviteSentEmail;
+
+  /// No description provided for @inviteLinkTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link do convite'**
+  String get inviteLinkTitle;
+
+  /// No description provided for @inviteLinkMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mande este link para a pessoa. Ele vale por 7 dias, uma vez só, e você confirma quem aceitou.'**
+  String get inviteLinkMessage;
+
+  /// No description provided for @inviteLinkCopy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar link'**
+  String get inviteLinkCopy;
+
+  /// No description provided for @inviteLinkCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link copiado.'**
+  String get inviteLinkCopied;
+
+  /// No description provided for @inviteEmailNotSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite criado, mas o e-mail não saiu. Mande o link você mesma, pelo WhatsApp.'**
+  String get inviteEmailNotSent;
+
+  /// No description provided for @confirmDialogTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar o acesso de {name}?'**
+  String confirmDialogTitle(String name);
+
+  /// No description provided for @confirmDialogMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{email} aceitou pelo link. Se não for ela, recuse: o link não vale mais e ninguém ganha acesso.'**
+  String confirmDialogMessage(String email);
+
+  /// No description provided for @confirmDialogConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar acesso'**
+  String get confirmDialogConfirm;
+
+  /// No description provided for @confirmDialogDecline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é ela, recusar'**
+  String get confirmDialogDecline;
+
+  /// No description provided for @removeDialogTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar o acesso de {name}?'**
+  String removeDialogTitle(String name);
+
+  /// No description provided for @removeDialogMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela deixa de entrar no Negócios agora. O cadastro, a agenda e os horários continuam. Dá para devolver depois.'**
+  String get removeDialogMessage;
+
+  /// No description provided for @roleDialogTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar o papel de {name}'**
+  String roleDialogTitle(String name);
+
+  /// No description provided for @roleOwnerHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como dona, ela passa a ver o resumo e a equipe e precisa do segundo passo.'**
+  String get roleOwnerHint;
+
+  /// No description provided for @roleDialogSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar o papel'**
+  String get roleDialogSave;
+
+  /// No description provided for @teamAccessRemoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso de {name} retirado.'**
+  String teamAccessRemoved(String name);
+
+  /// No description provided for @teamAccessRestored.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso de {name} devolvido.'**
+  String teamAccessRestored(String name);
+
+  /// No description provided for @teamAccessRoleChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Papel de {name} mudado.'**
+  String teamAccessRoleChanged(String name);
+
+  /// No description provided for @teamAccessConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso de {name} confirmado.'**
+  String teamAccessConfirmed(String name);
+
+  /// No description provided for @teamAccessDeclined.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite recusado.'**
+  String get teamAccessDeclined;
+
+  /// No description provided for @teamAccessCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite cancelado.'**
+  String get teamAccessCancelled;
+
+  /// No description provided for @teamAccessResent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite enviado de novo.'**
+  String get teamAccessResent;
+
+  /// No description provided for @refusalStaffLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'O plano permite até {limit} profissionais ativas e o salão já tem {limit}. Para mais uma, fale com a Horélia sobre o plano seguinte.'**
+  String refusalStaffLimit(int limit);
+
+  /// No description provided for @refusalStaffLimitNoNumber.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão chegou ao limite de profissionais ativas do plano. Para mais uma, fale com a Horélia sobre o plano seguinte.'**
+  String get refusalStaffLimitNoNumber;
+
+  /// No description provided for @refusalLastOwner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você é a única dona. Para sair ou mudar o seu papel, convide outra pessoa e mude o papel dela para dona antes, ou peça à Horélia para encerrar o salão.'**
+  String get refusalLastOwner;
+
+  /// No description provided for @refusalAlreadyInvited.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já existe um convite valendo para este e-mail.'**
+  String get refusalAlreadyInvited;
+
+  /// No description provided for @refusalAlreadyMember.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta pessoa já é da equipe.'**
+  String get refusalAlreadyMember;
+
+  /// No description provided for @refusalSuspended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salão suspenso: novos convites ficam fechados até ele voltar.'**
+  String get refusalSuspended;
+
+  /// No description provided for @refusalStaffLinked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este cadastro já está ligado a outra conta.'**
+  String get refusalStaffLinked;
+
+  /// No description provided for @refusalStaffRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o cadastro da profissional.'**
+  String get refusalStaffRequired;
+
+  /// No description provided for @staffAccessTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso ao Negócios'**
+  String get staffAccessTitle;
+
+  /// No description provided for @staffAccessNoneMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela não entra no Negócios. A agenda dela funciona do mesmo jeito.'**
+  String get staffAccessNoneMessage;
+
+  /// No description provided for @staffAccessInvitedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite enviado para {email}. Vale até {date}.'**
+  String staffAccessInvitedMessage(String email, String date);
+
+  /// No description provided for @staffAccessActiveMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela vê a própria agenda e as próprias clientes.'**
+  String get staffAccessActiveMessage;
+
+  /// No description provided for @staffAccessAwaitingMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alguém aceitou pelo link. Confira em Acesso da equipe.'**
+  String get staffAccessAwaitingMessage;
+
+  /// No description provided for @staffAccessInactiveMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O acesso foi retirado. A agenda continua.'**
+  String get staffAccessInactiveMessage;
+
+  /// No description provided for @staffAccessEmailHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'O e-mail que ela usa para entrar'**
+  String get staffAccessEmailHint;
+
+  /// No description provided for @leaveSalonTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair do salão'**
+  String get leaveSalonTitle;
+
+  /// No description provided for @leaveSalonMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você deixa de ver a agenda do salão. A dona vê que você saiu.'**
+  String get leaveSalonMessage;
+
+  /// No description provided for @leaveSalonButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair deste salão'**
+  String get leaveSalonButton;
+
+  /// No description provided for @leaveSalonConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair do salão?'**
+  String get leaveSalonConfirmTitle;
+
+  /// No description provided for @leaveSalonConfirmMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você perde o acesso agora. Para voltar, a dona precisa convidar de novo.'**
+  String get leaveSalonConfirmMessage;
+
+  /// No description provided for @leaveSalonStay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficar'**
+  String get leaveSalonStay;
+
+  /// No description provided for @leaveSalonDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você saiu do salão.'**
+  String get leaveSalonDone;
 }
 
 class _AppLocalizationsDelegate
