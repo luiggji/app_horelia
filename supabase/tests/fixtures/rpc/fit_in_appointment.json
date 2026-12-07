@@ -1,9 +1,10 @@
 {
     "items": [
         {
-            "id": "e617c526-070d-42c3-9a88-3fb935fb7237",
+            "id": "666ccd4f-1041-42cb-bb9c-abdf4e0e14b2",
             "ends_at": "2026-12-16T22:10:00+00:00",
             "starts_at": "2026-12-16T21:30:00+00:00",
+            "service_id": "5eed0004-0000-4000-8000-000000000105",
             "addon_names": [
             ],
             "service_name": "Manicure",
@@ -23,7 +24,7 @@
     },
     "history": [
         {
-            "at": "2026-12-07T17:07:50.219544+00:00",
+            "at": "2026-12-07T20:30:36.121947+00:00",
             "late": false,
             "action": "appointment.fit_in",
             "reason": null,
@@ -34,7 +35,7 @@
         }
     ],
     "appointment": {
-        "id": "7559bf6c-9e54-4049-bfc0-73abdfb11c06",
+        "id": "136c56ee-b2f1-4d5c-89d2-00560664fd00",
         "note": null,
         "flags": [
             "outside_schedule"

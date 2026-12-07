@@ -1,9 +1,10 @@
 {
     "items": [
         {
-            "id": "8c15ec69-a429-4f9d-b901-4bc7f10e91c9",
+            "id": "a67d3a4e-2e5d-4b69-bed3-a43c5f5e979c",
             "ends_at": "2026-12-15T14:30:00+00:00",
             "starts_at": "2026-12-15T13:30:00+00:00",
+            "service_id": "5eed0004-0000-4000-8000-000000000101",
             "addon_names": [
             ],
             "service_name": "Corte feminino",
@@ -23,7 +24,7 @@
     },
     "history": [
         {
-            "at": "2026-12-07T17:07:50.219544+00:00",
+            "at": "2026-12-07T20:30:36.121947+00:00",
             "late": false,
             "action": "appointment.booked_by_establishment",
             "reason": null,
@@ -33,7 +34,7 @@
             "from_status": null
         },
         {
-            "at": "2026-12-07T17:07:50.219544+00:00",
+            "at": "2026-12-07T20:30:36.121947+00:00",
             "late": false,
             "action": "appointment.rescheduled_by_establishment",
             "reason": null,
@@ -56,7 +57,7 @@
         }
     ],
     "appointment": {
-        "id": "00beb943-f2bf-4668-ab39-d0b75c53348e",
+        "id": "f281c437-b056-4302-8a10-339dd33a1e6f",
         "note": null,
         "flags": [
         ],
@@ -70,7 +71,7 @@
         "status": "confirmed",
         "ends_at": "2026-12-15T14:30:00+00:00",
         "timezone": "America/Sao_Paulo",
-        "client_id": "2af41967-f2a2-4fc1-b950-6595873c8708",
+        "client_id": "63a7504b-0d63-48c0-b9cd-b3474b8007aa",
         "starts_at": "2026-12-15T13:30:00+00:00",
         "attendance": "not_requested",
         "staff_note": "Quer franja curta",
