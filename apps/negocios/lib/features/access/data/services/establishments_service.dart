@@ -8,6 +8,12 @@ abstract interface class EstablishmentsService {
 
   /// `accept_invitation(p_invitation_id)`: the id of the salon.
   Future<Object?> acceptInvitation(String invitationId);
+
+  /// `get_my_access(p_establishment_id)` (spec 010).
+  Future<Object?> getMyAccess(String establishmentId);
+
+  /// `mark_shared_device_session()` (spec 010): `{expires_at}`.
+  Future<Object?> markSharedDeviceSession();
 }
 
 /// [EstablishmentsService] on Supabase.
@@ -25,4 +31,14 @@ class SupabaseEstablishmentsService implements EstablishmentsService {
     'accept_invitation',
     params: {'p_invitation_id': invitationId},
   );
+
+  @override
+  Future<Object?> getMyAccess(String establishmentId) => _client.rpc<Object?>(
+    'get_my_access',
+    params: {'p_establishment_id': establishmentId},
+  );
+
+  @override
+  Future<Object?> markSharedDeviceSession() =>
+      _client.rpc<Object?>('mark_shared_device_session');
 }
