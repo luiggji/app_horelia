@@ -20,7 +20,8 @@ import pushFixture from "../../tests/fixtures/rpc/claim_notification_deliveries.
 import invitationFixture from "../../tests/fixtures/rpc/claim_notification_deliveries.review_invitation.json" with {
   type: "json",
 };
-// Hand-written from contracts/avisos.md of spec 008 until T046 generates it.
+// Written by the local database (testdata/capture_salon_notices.sh) until
+// supabase/tests/fixtures/generate.sh writes the notices of spec 008.
 import salonNoticesFixture from "./testdata/claim_notification_deliveries.salon_notices.json" with {
   type: "json",
 };

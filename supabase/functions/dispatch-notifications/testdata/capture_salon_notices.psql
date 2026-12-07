@@ -1,0 +1,72 @@
+-- The answers of the three notices of spec 008, as the database of the local
+-- stack writes them: Bela Flor books a time for Lívia (seed of spec 008),
+-- moves it, and asks to join her record of paper to her account. Then the
+-- claim behind public.claim_notification_deliveries (the service role). One
+-- transaction, rolled back: nothing stays.
+-- Run by capture_salon_notices.sh, after `npx supabase db reset`.
+\set ON_ERROR_STOP 1
+begin;
+create temp table fx (k text primary key, v text);
+insert into fx values
+  ('salon', '5eed0000-0000-4000-8000-0000000000e1'),
+  ('owner', '5eed0000-0000-4000-8000-000000000001'),
+  ('livia', '5eed0008-0000-4000-8000-000000000001'),
+  ('paper', '5eed0008-0000-4000-8000-0000000000c2'),
+  ('bia', '5eed0004-0000-4000-8000-00000000f103'),
+  ('corte', '5eed0004-0000-4000-8000-000000000101');
+insert into fx select 'livia_record', c.id::text from public.clients c
+  where c.establishment_id = '5eed0000-0000-4000-8000-0000000000e1'
+    and c.profile_id = '5eed0008-0000-4000-8000-000000000001';
+create function pg_temp.v(p_k text) returns text language sql as $$ select v from fx where k = p_k $$;
+create function pg_temp.act(p_who uuid) returns void language plpgsql as $$
+  begin
+    perform set_config('role', 'none', true);
+    perform set_config('request.jwt.claims', json_build_object('sub', p_who, 'role', 'authenticated',
+      'email', (select email from auth.users where id = p_who))::text, true);
+    perform set_config('request.jwt.claim.sub', p_who::text, true);
+    perform set_config('role', 'authenticated', true);
+  end $$;
+grant select on fx to authenticated;
+grant execute on all functions in schema pg_temp to authenticated;
+
+-- Only these three go out: the push channel on, every queued delivery
+-- parked, and a phone of Lívia.
+select private.set_notification_channel('push', true) \g /dev/null
+update public.notification_deliveries set status = 'skipped', last_error_code = 'fixture_parked' where status = 'queued';
+select pg_temp.act(pg_temp.v('livia')::uuid) \g /dev/null
+select public.register_push_device('falso-falso-falso-11', 'dev') \g /dev/null
+reset role;
+
+-- The two free starts of Bia for a haircut, from two days on.
+insert into fx
+select 'start' || n, s::text from (
+  select s, row_number() over (order by s) as n
+  from private.compute_slots(pg_temp.v('salon')::uuid,
+    array(select l from private.resolve_booking_lines(pg_temp.v('salon')::uuid,
+      jsonb_build_array(jsonb_build_object('service_id', pg_temp.v('corte'), 'staff_member_id', pg_temp.v('bia')))) as l),
+    private.local_date(now(), 'America/Sao_Paulo') + 2, private.local_date(now(), 'America/Sao_Paulo') + 20, now()) as c(s)
+) as x where n in (1, 4);
+
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+select public.book_appointment_by_establishment(pg_temp.v('salon')::uuid, pg_temp.v('livia_record')::uuid,
+  jsonb_build_array(jsonb_build_object('service_id', pg_temp.v('corte'), 'staff_member_id', pg_temp.v('bia'))),
+  pg_temp.v('start1')::timestamptz, gen_random_uuid(), 'Recado interno que nunca sai') \g /dev/null
+reset role;
+insert into fx select 'booked', a.id::text from public.appointments a
+  where a.client_id = pg_temp.v('livia_record')::uuid and a.source = 'establishment' order by a.created_at desc limit 1;
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+select public.reschedule_appointment_by_establishment(pg_temp.v('booked')::uuid,
+  jsonb_build_array(jsonb_build_object('item_id', (select i.id from public.appointment_items i where i.appointment_id = pg_temp.v('booked')::uuid),
+    'staff_member_id', pg_temp.v('bia'))),
+  pg_temp.v('start4')::timestamptz) \g /dev/null
+select public.request_client_merge(pg_temp.v('paper')::uuid, pg_temp.v('livia_record')::uuid) \g /dev/null
+reset role;
+
+-- The claim, with the clock at noon of tomorrow in the salon (no quiet
+-- hours): the items of the three notices.
+\o :out
+select jsonb_path_query_array(
+  private.claim_notification_deliveries_at(20, private.local_bound(current_date + 1, '12:00', 'America/Sao_Paulo')),
+  '$[*] ? (@.kind == "appointment_booked_by_establishment" || @.kind == "appointment_rescheduled_by_establishment" || @.kind == "client_merge_request")');
+\o
+rollback;
