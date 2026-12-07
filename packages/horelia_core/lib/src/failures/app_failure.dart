@@ -398,6 +398,46 @@ abstract final class ConflictCodes {
 
   /// The merge request was already answered; the detail is its state.
   static const String mergeRequestAnswered = 'merge_request_answered';
+
+  // Access and publishing of Horélia Negócios (spec 010, contracts/rpc.md).
+
+  /// The session was ended ("Sair de todos os lugares") or the salon
+  /// computer session went past 8 hours.
+  static const String sessionEnded = 'session_ended';
+
+  /// The open build of Horélia Negócios is older than the minimum the back
+  /// end takes.
+  static const String clientOutdated = 'client_outdated';
+
+  /// An owner or a manager without the second step, or with one older than
+  /// 30 days.
+  static const String secondStepRequired = 'second_step_required';
+
+  /// Five wrong second step codes in a row; the detail is when the lock
+  /// ends (UTC).
+  static const String secondStepLocked = 'second_step_locked';
+
+  /// The authenticator or recovery code does not match.
+  static const String secondStepInvalid = 'second_step_invalid';
+
+  /// The salon already has a pending invitation for the same e-mail.
+  static const String alreadyInvited = 'already_invited';
+
+  /// A new invitation at a suspended establishment.
+  static const String establishmentSuspended = 'establishment_suspended';
+
+  /// "Aparecer na busca" before Horélia approved the establishment.
+  static const String establishmentNotApproved = 'establishment_not_approved';
+
+  /// The version of the terms changed between opening and accepting them.
+  static const String termsVersionOutdated = 'terms_version_outdated';
+
+  /// The admin import tried to submit the salon for review, which only the
+  /// owner does.
+  static const String submitIsOwnerOnly = 'submit_is_owner_only';
+
+  /// The month of the summary is out of range.
+  static const String invalidMonth = 'invalid_month';
 }
 
 /// A typed failure returned inside a `Result` instead of throwing.

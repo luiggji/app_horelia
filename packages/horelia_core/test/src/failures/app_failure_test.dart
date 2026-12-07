@@ -104,6 +104,23 @@ void main() {
       codes.forEach(expect);
     });
 
+    test('the refusals of spec 010 are known codes', () {
+      const codes = {
+        ConflictCodes.sessionEnded: 'session_ended',
+        ConflictCodes.clientOutdated: 'client_outdated',
+        ConflictCodes.secondStepRequired: 'second_step_required',
+        ConflictCodes.secondStepLocked: 'second_step_locked',
+        ConflictCodes.secondStepInvalid: 'second_step_invalid',
+        ConflictCodes.alreadyInvited: 'already_invited',
+        ConflictCodes.establishmentSuspended: 'establishment_suspended',
+        ConflictCodes.establishmentNotApproved: 'establishment_not_approved',
+        ConflictCodes.termsVersionOutdated: 'terms_version_outdated',
+        ConflictCodes.submitIsOwnerOnly: 'submit_is_owner_only',
+        ConflictCodes.invalidMonth: 'invalid_month',
+      };
+      codes.forEach(expect);
+    });
+
     test('the refusals of spec 005 that spec 008 reuses are known codes', () {
       const codes = {
         ConflictCodes.agendaConflict: 'agenda_conflict',
