@@ -125,6 +125,8 @@ motivo do que continua aberto).
 ## 4. O que depende do dono
 
 Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-segredos.md`.
+Versão simples, na ordem, para o dono abrir no app: `docs/engineering/passo-a-passo-do-dono.md`
+(07/12/2026; manter em dia junto com esta seção).
 
 0. **Token do CI: ainda falha (conferido em 01/12/2026).** Na execução do `4e85445`, tudo
    passou (testes, migrations, Android), menos a etapa `functions-deploy`, que parou de
