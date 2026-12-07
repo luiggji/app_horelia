@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(86);
+select plan(87);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -855,6 +855,20 @@ select is(
           or has_function_privilege('service_role', p.oid, 'execute'))),
   0,
   'the cores of the merge and their helpers are reached by no API role'
+);
+
+-- Spec 008, M9: erasing a record is for signed-in people only; the effects
+-- on the deletion of an account and the copy of the records for nobody.
+select ok(
+  has_function_privilege('authenticated', 'public.erase_salon_client(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.erase_salon_client(uuid)', 'execute')
+    and not has_function_privilege('service_role', 'public.erase_salon_client(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'private.erase_salon_client_at(uuid, timestamptz)', 'execute')
+    and not has_function_privilege('authenticated', 'private.erase_client_records_of_profile()', 'execute')
+    and not has_function_privilege('authenticated', 'private.export_salon_records(uuid)', 'execute')
+    and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p
+         where p.oid = 'public.erase_salon_client(uuid)'::regprocedure),
+  'erase_salon_client for authenticated only; its core, the deletion effects and the copy of the records for nobody'
 );
 
 select * from finish();
