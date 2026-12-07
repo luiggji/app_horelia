@@ -164,7 +164,7 @@ tarefas listadas nele.
   - (a), (b), (c) e (e) feitos na F83 em 07/12/2026 (resultado nos ADR-0038 a 0040); (d) não
     provado: roteiro no ADR-0039 para a bancada no celular. Destrava T029, T050, T074, T057,
     T112, T058, T087 e a parte da T100 que dependia de (e); a T060 espera o roteiro (d).
-- [ ] T007 Orquestrador: montar `base/010-impl` a partir da `main` com o banco da 009 e da 008
+- [x] T007 **Feito em 07/12/2026: `wip/db-008-stack` (`209b4005`), com o lote, a 009 e a 008 por cima da `main` local; a numeração vai em `decisions.md`.** Orquestrador: montar `base/010-impl` a partir da `main` com o banco da 009 e da 008
   (**Espera a 009 e a 008: migrations na `main` ou nas branches delas**). A frente A parte daí.
   Pelo plano, a M5 (porta do salão) pode ser feita antes da 008, ligada com
   `salon_second_step = false`: se o orquestrador quiser, T028 a T034 sobem numa base só com a

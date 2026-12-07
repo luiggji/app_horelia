@@ -750,6 +750,12 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
 9. Encaixe dentro do prazo de cancelamento (P2A da 008): vale o exemplo; cancelar "no prazo" até
    o início do horário.
 
+### Pilhas de integração e numeração do banco da 010 (orquestrador, 07/12/2026)
+
+- `wip/db-008-stack`: o lote, o banco da 009 e o banco da 008 (F82), nessa ordem. É a base do banco da 010 (T007 da 010) e a fila do envio para a `main`.
+- `wip/e2e-008-base`: a pilha acima, mais o contrato e os E50 a E53 da 009 (F88), as duas funções da 008 e o Negócios da 008 (F84). É a base do contrato e dos E60 a E63. O título do commit `550eb211` da F88 passava de 72 caracteres e virou "test(negocios): read the spec 009 database answers in the contract".
+- Banco da 010: migrations a partir de `20261205120000`, pgTAP de 181 a 190 (um acima do `tasks.md`, porque a faixa da 008 ia até o 180) e cenário de disputa 33 (a 008 usou até o 32).
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
