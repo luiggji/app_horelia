@@ -1,9 +1,10 @@
 # Testes de ponta a ponta (Patrol)
 
-Os cenários das specs 003 (E1 a E11), 004 (E26 e E27), 005 (E20 a E25) e 007 (E40 a E44),
-no emulador Android, contra a pilha local do Supabase com o seed. Rodam no CI pelo
-`.github/workflows/e2e.yml` (manual, pela aba Actions, sob demanda e antes de cada release).
-A web do Negócios (E24, E25 e E44) fica em `apps/negocios/integration_test/`.
+Os cenários das specs 003 (E1 a E11), 004 (E26 e E27), 005 (E20 a E25), 007 (E40 a E44) e
+008 (E62 e E63), no emulador Android, contra a pilha local do Supabase com o seed. Rodam no CI
+pelo `.github/workflows/e2e.yml` (manual, pela aba Actions, sob demanda e antes de cada
+release). A web do Negócios (E24, E25, E44, E50 a E53 e E60 a E63) fica em
+`apps/negocios/integration_test/`.
 
 | Arquivo | Cenário |
 |---|---|
@@ -13,6 +14,17 @@ A web do Negócios (E24, E25 e E44) fica em `apps/negocios/integration_test/`.
 | `agenda/e24_e25_cross_test.dart` | lado Android do E24 e do E25, em par com o Chrome |
 | `reviews/e40_favorites_two_devices_test.dart` a `reviews/e43_review_bad_links_test.dart` | E40 a E43 da spec 007 (favoritos e avaliações; o E42 ainda sem a foto, ver abaixo) |
 | `reviews/e44_reply_cross_test.dart` | lado Android do E44 (resposta do salão), em par com o Chrome |
+| `agenda/e62_booked_by_salon_test.dart` | lado Android do E62 da spec 008 (T100): o salão marca e remarca para a Lívia; "Marcado pelo salão", o horário novo em até 5 s e os dois avisos na lista |
+| `agenda/e63_merge_request_test.dart` | lado Android do E63 da spec 008 (T101): a Lívia aceita juntar a ficha de papel, e o horário dela aparece em Agendamentos |
+
+Do lado do Negócios, no Chrome (`apps/negocios/integration_test/`), a spec 008 tem o E60
+(`e60_book_for_client_test.dart`: a recepção acha a Lívia, marca uma manicure às 14h com a
+Carla, vê na agenda com "Pelo salão" e, ao marcar de novo num horário que acabou de ser
+ocupado, recebe "horário indisponível" com os mais próximos), o E61
+(`e61_fit_in_new_client_test.dart`: "Cliente nova" para a Dona Cida, encaixe às 8h30 de
+sábado com a confirmação de fora da jornada e o recado interno; a agenda mostra "Encaixe" e
+"Sem app") e o lado web do E62 e do E63 (`e62_book_and_move_test.dart` e
+`e63_merge_request_test.dart`).
 
 ## Como os testes falam com a pilha
 
@@ -56,6 +68,18 @@ cada um cria o que usa:
 - **Horário de hoje**: o E21 escreve o agendamento "daqui a umas 3 horas" na primeira hora
   inteira, de 3 a 12 horas adiante, em que a agenda da Marina está vazia.
 - **Bloqueio**: o E22 libera no fim o bloqueio do dia, mesmo quando falha (`addTearDown`).
+- **Spec 008** (E60 a E63): a recepção é a dona do Studio Bela Flor, o único login do seed
+  ali. Cada cenário olha uma janela de dias própria (`Window008` em
+  `apps/negocios/integration_test/support/bela_flor.dart`: E60, E61 e E62 a partir de 20 dias,
+  com a Carla ou com a Bia, e E63 a partir de 50) e, dentro dela, só dias em que a
+  profissional e a Lívia não têm nada. A Dona Cida do E61 é uma ficha nova a cada execução
+  (nome com a marca da execução e um celular aleatório), para nunca encontrar a do seed. O
+  E63 usa a ficha de papel do seed enquanto ela não foi juntada; depois, uma ficha nova com o
+  celular da Lívia (a junção apaga o celular da ficha juntada), com um horário a partir de 50
+  dias, e cancela antes um pedido que uma execução anterior deixou aberto. O "horário
+  indisponível" do E60 é um bloqueio da Carla escrito pela ponte entre a escolha e o "Marcar",
+  e sai no fim (`addTearDown`). Os avisos da Lívia são entregues na hora pela ponte
+  (`private.deliver_due_notifications`), como no E22.
 - **Atendimentos passados** (E42 a E44): o `POST /visit` escreve cada um na primeira hora
   inteira, das 8h às 19h, em que a profissional não tem nada no dia; nada depende da hora
   em que o cenário roda.
@@ -83,6 +107,12 @@ todos.
 
 ## O que ainda falta nos cenários
 
+- **E63 abre o pedido pelo link**: a lista de avisos do banco (`list_my_notifications`) ainda
+  não traz o `merge_request_id` do aviso `client_merge_request` (o contrato manda no
+  `payload`), então o aviso da lista não abre a CLI-47. O cenário confere que o aviso está na
+  lista e abre o pedido por `/merge-requests/<id>`, como o push e o e-mail abrem. Quando o
+  banco trouxer o id, o toque no aviso entra no lugar do link.
+
 - **E42 sem foto**: o app ainda não escolhe fotos (T078 a T080 da spec 007, que esperam a
   prova no celular). A avaliação vai sem foto e sem a declaração; os passos da foto entram
   com essas tarefas.
@@ -100,14 +130,16 @@ Precisa de Docker, de um emulador Android ligado e do `patrol_cli` 4.10.0
    `HORELIA_REAL_DATA: true`;
 4. um cenário, direto no Patrol: `cd apps/cliente && patrol test --flavor dev --dart-define-from-file=config/e2e.json --target integration_test/e1_guest_test.dart`;
 5. um cenário com o vigia de tempo e o resumo: `bash tools/e2e/run.sh e4_saved_session`
-   (roda os arquivos cujo nome contém o filtro; `e24_e25` e `e44` rodam os pares com o
-   Chrome);
+   (roda os arquivos cujo nome contém o filtro; `e24_e25`, `e44`, `e62` e `e63` rodam os pares
+   com o Chrome). Um número de cenário em maiúscula escolhe cenários, não texto: `E62` roda só
+   o E62, e `E6` roda do E60 ao E69 (nunca o E6 do Patrol). `bash tools/e2e/run.sh E6` roda os
+   quatro da spec 008;
 6. tudo, como o CI: `bash tools/e2e/run.sh`.
 
-O Chrome do E24, do E25 e do E44 precisa de um `chromedriver` da mesma versão principal dele
+O Chrome do E24, do E25, do E44 e do E50 ao E63 precisa de um `chromedriver` da mesma versão principal dele
 (`CHROMEWEBDRIVER` aponta a pasta). O CanvasKit vem do próprio Flutter
 (`--no-web-resources-cdn`), então o navegador não precisa alcançar o gstatic.
 
-Com `"E2E_CROSS": "solo"` no `config/e2e.json`, o E24, o E25 e o E44 rodam cada lado
-sozinho, com o outro lado feito por chamada direta ao banco (plano B da research R24 da
+Com `"E2E_CROSS": "solo"` no `config/e2e.json`, o E24, o E25, o E44, o E62 e o E63 rodam cada
+lado sozinho, com o outro lado feito por chamada direta ao banco (plano B da research R24 da
 spec 005).
