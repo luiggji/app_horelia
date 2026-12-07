@@ -87,12 +87,19 @@ void main() {
       await watch.check();
       expect(lost, isEmpty);
       answer = const Failure(NotFoundFailure());
-      gate.forget();
       await watch.check();
       await Future<void>.delayed(Duration.zero);
       expect(lost, ['s1']);
       answer = const Failure(NetworkFailure());
       await watch.check();
+      await Future<void>.delayed(Duration.zero);
+      expect(lost, ['s1']);
+      // Another salon than the one on screen does not count.
+      salon = 's2';
+      answer = const Success(_ok);
+      await gate.refresh('s1');
+      answer = const Failure(NotFoundFailure());
+      await gate.refresh('s1');
       await Future<void>.delayed(Duration.zero);
       expect(lost, ['s1']);
       await sub.cancel();

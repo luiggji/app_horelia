@@ -837,13 +837,21 @@ class SecondStepEnrollRoute extends GoRouteData with $SecondStepEnrollRoute {
 /// todos os lugares" and the salon computer.
 @TypedGoRoute<AccountSecurityRoute>(path: AccountSecurityRoute.path)
 class AccountSecurityRoute extends GoRouteData with $AccountSecurityRoute {
-  const AccountSecurityRoute();
+  const AccountSecurityRoute({this.salon});
 
   static const String path = '/account/security';
 
+  /// The salon she came from: "Sair deste salão" (FR-020).
+  final String? salon;
+
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      NoTransitionPage(key: state.pageKey, child: const AccountSecurityPage());
+      NoTransitionPage(
+        key: state.pageKey,
+        child: AccountSecurityPage(
+          salon: salon != null && isSalonId(salon!) ? salon : null,
+        ),
+      );
 }
 
 /// NGW-34, the registration data of the salon; the owner edits, the
