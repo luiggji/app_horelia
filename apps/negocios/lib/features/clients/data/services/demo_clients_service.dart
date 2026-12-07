@@ -194,6 +194,7 @@ class DemoClientsService implements ClientsService {
     final page = alive.skip(start).take(limit.clamp(1, 50)).toList();
     final more = start + page.length < alive.length;
     return {
+      'timezone': _zone,
       'items': [
         for (final record in page)
           {

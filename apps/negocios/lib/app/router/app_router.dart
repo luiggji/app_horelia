@@ -15,6 +15,8 @@ import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.da
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
 import 'package:horelia_negocios/features/booking_rules/ui/views/booking_rules_page.dart';
+import 'package:horelia_negocios/features/clients/ui/views/client_record_page.dart';
+import 'package:horelia_negocios/features/clients/ui/views/clients_page.dart';
 import 'package:horelia_negocios/features/identity/ui/view_models/photos_state.dart';
 import 'package:horelia_negocios/features/identity/ui/views/identity_page.dart';
 import 'package:horelia_negocios/features/identity/ui/views/photos_page.dart';
@@ -617,10 +619,7 @@ class ClientsRoute extends GoRouteData with $ClientsRoute {
       salonBookingPage(
         establishmentId: establishmentId,
         screen: 'clients',
-        child: SalonPartComingView(
-          establishmentId: establishmentId,
-          section: NegociosSection.clients,
-        ),
+        child: ClientsPage(establishmentId: establishmentId, query: q),
       );
 }
 
@@ -642,9 +641,9 @@ class ClientRoute extends GoRouteData with $ClientRoute {
         establishmentId: establishmentId,
         screen: 'client-$clientId',
         valid: isSalonId(clientId),
-        child: SalonPartComingView(
+        child: ClientRecordPage(
           establishmentId: establishmentId,
-          section: NegociosSection.clients,
+          clientId: clientId,
         ),
       );
 }
