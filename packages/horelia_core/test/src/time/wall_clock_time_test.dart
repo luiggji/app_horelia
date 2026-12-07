@@ -30,6 +30,37 @@ void main() {
     });
   });
 
+  group('WallClockTime.parseEnd', () {
+    test('reads 24:00 as the end of the day, and what parse reads', () {
+      expect(
+        WallClockTime.parseEnd('24:00').valueOrNull,
+        WallClockTime.endOfDay,
+      );
+      expect(
+        WallClockTime.parseEnd(' 24:00:00 ').valueOrNull,
+        WallClockTime.endOfDay,
+      );
+      expect(WallClockTime.parseEnd('18:30').valueOrNull, _t('18:30'));
+      expect(WallClockTime.endOfDay.value, '24:00');
+      expect(WallClockTime.endOfDay.isEndOfDay, isTrue);
+      expect(_t('23:59').isEndOfDay, isFalse);
+      expect(WallClockTime.endOfDay.minutesOfDay, 24 * 60);
+      expect(WallClockTime.endOfDay.isAfter(_t('23:59')), isTrue);
+    });
+
+    test('refuses any other hour 24', () {
+      for (final value in ['24:01', '24:30', '25:00', '24:00:01']) {
+        expect(
+          WallClockTime.parseEnd(value).failureOrNull,
+          isA<ValidationFailure>(),
+          reason: value,
+        );
+      }
+      // parse keeps 24:00 out: it is never a time alone.
+      expect(WallClockTime.parse('24:00').isFailure, isTrue);
+    });
+  });
+
   test('compares by the minute of the day', () {
     expect(_t('08:00').isBefore(_t('08:01')), isTrue);
     expect(_t('18:00').isAfter(_t('09:00')), isTrue);
@@ -67,6 +98,28 @@ void main() {
           isA<ValidationFailure>(),
         );
       }
+    });
+
+    test('ends at midnight with 24:00, never starts there', () {
+      final range = WallClockRange.of(
+        _t('18:00'),
+        WallClockTime.endOfDay,
+      ).valueOrNull!;
+      expect(range.duration, const Duration(hours: 6));
+      expect(range.toString(), '18:00–24:00');
+      expect(
+        range.contains(
+          WallClockRange.of(_t('20:00'), WallClockTime.endOfDay).valueOrNull!,
+        ),
+        isTrue,
+      );
+      expect(
+        WallClockRange.of(
+          WallClockTime.endOfDay,
+          WallClockTime.endOfDay,
+        ).isFailure,
+        isTrue,
+      );
     });
 
     test('knows overlap and containment', () {

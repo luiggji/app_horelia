@@ -52,6 +52,23 @@ void main() {
       expect(schedule.timeOff.last.reason, isNull);
     });
 
+    test('a range until midnight ends at 24:00 and is kept', () {
+      final range = SalonScheduleMapper.range(
+        const HourRangeDto(weekday: 5, startsAt: '18:00', endsAt: '24:00'),
+      );
+      expect(range?.range.end, WallClockTime.endOfDay);
+      final week = WeekHours([range!]);
+      expect(week.toJson().single['ends_at'], '24:00');
+      expect(week.closesAt(5), WallClockTime.endOfDay);
+      // Never as a start.
+      expect(
+        SalonScheduleMapper.range(
+          const HourRangeDto(weekday: 5, startsAt: '24:00', endsAt: '24:00'),
+        ),
+        isNull,
+      );
+    });
+
     test('an unknown or missing zone falls back to São Paulo', () {
       expect(
         SalonScheduleMapper.schedule(
