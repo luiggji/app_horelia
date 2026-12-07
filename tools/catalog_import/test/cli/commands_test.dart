@@ -69,7 +69,6 @@ void main() {
       'test/fixtures/demonstracao.xlsx',
       '--photos',
       photos,
-      '--submit',
     ]);
     expect(code, 0);
     expect(
@@ -79,6 +78,26 @@ void main() {
     expect(terminal.lines.last, startsWith('exemplo-iris: criado'));
     expect(gateway.closed, isTrue);
   });
+
+  test(
+    'import --submit stops at once: the owner sends (spec 010, FR-003)',
+    () async {
+      final code = await runner.run([
+        'import',
+        '--env',
+        'local',
+        '--sheet',
+        'test/fixtures/demonstracao.xlsx',
+        '--photos',
+        photos,
+        '--submit',
+      ]);
+      expect(code, 64);
+      expect(terminal.warnings.single, contains('é a dona'));
+      expect(gateway.calls, isEmpty);
+      expect(gateway.uploads, isEmpty);
+    },
+  );
 
   test('import: the sheet with errors never reaches the database', () async {
     final code = await runner.run([
@@ -116,6 +135,7 @@ void main() {
     expect(
       await runner.run([
         'plan',
+        'set',
         '--env',
         'local',
         '--slug',
@@ -143,6 +163,7 @@ void main() {
     );
     expect(gateway.calls.map((c) => c.$1), [
       'admin_set_establishment_plan',
+      'get_establishment_review',
       'approve_establishment',
       'admin_set_listed',
     ]);

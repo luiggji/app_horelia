@@ -14,6 +14,7 @@ import 'package:horelia_catalog_import/src/remote/admin_auth.dart';
 import 'package:horelia_catalog_import/src/remote/gateway.dart';
 import 'package:horelia_catalog_import/src/remote/project_config.dart';
 import 'package:horelia_catalog_import/src/reviews/review_moderation.dart';
+import 'package:horelia_catalog_import/src/sheet/vocabulary.dart';
 import 'package:horelia_catalog_import/src/sheet/workbook_writer.dart';
 import 'package:path/path.dart' as p;
 
@@ -44,7 +45,29 @@ class CatalogCommandRunner extends CommandRunner<int> {
     addCommand(_CheckCommand(this));
     addCommand(_ImportCommand(this));
     addCommand(_ListCommand(this));
-    addCommand(_PlanCommand(this));
+    addCommand(
+      _Group('salon', 'O rascunho, a dona e o ponto no mapa de um salão.', [
+        _SalonCreateCommand(this),
+        _SalonInviteOwnerCommand(this),
+        _SalonSetLocationCommand(this),
+      ]),
+    );
+    addCommand(
+      _Group('plan', 'O plano do salão.', [
+        _PlanCommand(this),
+        _PlanActivateCommand(this),
+      ]),
+    );
+    addCommand(
+      _Group('trial', 'O teste de 30 dias do salão.', [
+        _TrialExtendCommand(this),
+      ]),
+    );
+    addCommand(
+      _Group('terms', 'As versões dos termos e da privacidade.', [
+        _TermsPublishCommand(this),
+      ]),
+    );
     addCommand(_ApproveCommand(this));
     addCommand(_PublishCommand(this));
     addCommand(_ModerationCommand(this, takeDown: true));
@@ -164,6 +187,32 @@ abstract class _Base extends Command<int> {
     }
   }
 
+  /// What the analysis of spec 001 shows of the salon
+  /// (`get_establishment_review`): the owners and, when the same document
+  /// is in another salon, a warning (spec 010, FR-057).
+  Future<void> showReview(
+    CatalogGateway gateway,
+    Map<String, dynamic> salon,
+  ) async {
+    final answer = await gateway.rpc('get_establishment_review', {
+      'p_establishment_id': salon['id'],
+    });
+    final row = answer is List && answer.isNotEmpty ? answer.first : answer;
+    if (row is! Map) return;
+    final owners = [
+      for (final name in (row['owner_names'] as List? ?? const []))
+        if (name is String && name.isNotEmpty) name,
+    ];
+    out.say('  dona: ${owners.isEmpty ? 'ainda sem dona' : owners.join(', ')}');
+    final same = row['same_document_count'];
+    if (same is int && same > 0) {
+      out.warn(
+        '  ${salon['slug']}: o mesmo documento (CPF ou CNPJ) está em mais '
+        '$same salão(ões). Confira com a dona antes de aprovar.',
+      );
+    }
+  }
+
   /// The salon with [slug], as the admin's policy reads it.
   Future<Map<String, dynamic>> salonBySlug(
     CatalogGateway gateway,
@@ -280,7 +329,8 @@ class _ImportCommand extends _SheetCommand {
       ..addFlag(
         'submit',
         negatable: false,
-        help: 'envia o salão para análise na mesma transação',
+        hide: true,
+        help: 'saiu na spec 010: o envio para análise é da dona',
       )
       ..addFlag(
         'replace-salon-edits',
@@ -302,6 +352,14 @@ class _ImportCommand extends _SheetCommand {
 
   @override
   Future<int> run() async {
+    if (argResults!.flag('submit')) {
+      // Spec 010 (FR-003): the end of the exception of spec 004, FR-059.
+      out.warn(
+        'O --submit saiu: quem envia o salão para análise é a dona, pelo '
+        'Horélia Negócios (spec 010). Rode de novo sem ele.',
+      );
+      return 64;
+    }
     option('env'); // Asked before the photos are prepared.
     final check = await checked();
     if (check == null) return 1;
@@ -311,7 +369,6 @@ class _ImportCommand extends _SheetCommand {
         photos: check.photos,
         fileName: check.fileName,
         documentHash: check.documentHash,
-        submit: argResults!.flag('submit'),
         replaceSalonEdits: argResults!.flag('replace-salon-edits'),
       );
       var failed = 0;
@@ -391,6 +448,7 @@ class _ListCommand extends _Base {
         ' · logo ${salon['logo_path'] == null ? 'não' : 'sim'}',
       );
     if (salon['tagline'] != null) out.say('  "${salon['tagline']}"');
+    await showReview(gateway, salon);
 
     final services = await gateway.select(
       'services',
@@ -503,16 +561,18 @@ class _PlanCommand extends _Base {
       ..addOption(
         'plan',
         mandatory: true,
-        allowed: ['botao', 'flor', 'buque', 'jardim'],
+        allowed: {...plans.values},
         help: 'o código do plano',
       );
   }
 
   @override
-  String get name => 'plan';
+  String get name => 'set';
 
   @override
-  String get description => 'Define o plano do salão (Q4).';
+  String get description =>
+      'Muda o plano do salão, sem mexer no teste (Q4; '
+      'admin_set_establishment_plan).';
 
   @override
   Future<int> run() => withAdmin((gateway) async {
@@ -541,6 +601,7 @@ class _ApproveCommand extends _Base {
   @override
   Future<int> run() => withAdmin((gateway) async {
     final salon = await salonBySlug(gateway, option('slug'));
+    await showReview(gateway, salon);
     await gateway.rpc('approve_establishment', {
       'p_establishment_id': salon['id'],
     });
