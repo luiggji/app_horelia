@@ -40,6 +40,8 @@ import 'package:horelia_negocios/features/summary/ui/views/summary_page.dart';
 import 'package:horelia_negocios/features/team/ui/views/staff_member_page.dart';
 import 'package:horelia_negocios/features/team/ui/views/team_page.dart';
 import 'package:horelia_negocios/features/team_access/ui/views/team_access_page.dart';
+import 'package:horelia_negocios/features/web_notifications/ui/views/web_notifications_page.dart';
+import 'package:horelia_negocios/features/web_notifications/web_notifications_di.dart';
 
 part 'app_router.g.dart';
 
@@ -937,5 +939,30 @@ class SummaryRoute extends GoRouteData with $SummaryRoute {
           establishmentId: establishmentId,
           month: SummaryMonth.tryParse(month),
         ),
+      );
+}
+
+/// NGW-37, the notices of this browser; only with the public VAPID key
+/// (without it the address opens the salon).
+@TypedGoRoute<WebNotificationsRoute>(path: WebNotificationsRoute.path)
+class WebNotificationsRoute extends GoRouteData with $WebNotificationsRoute {
+  const WebNotificationsRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId/notifications';
+
+  final String establishmentId;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      webNoticesEnabled()
+      ? null
+      : SalonHomeRoute(establishmentId: establishmentId).location;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      salonBookingPage(
+        establishmentId: establishmentId,
+        screen: 'notifications',
+        child: WebNotificationsPage(establishmentId: establishmentId),
       );
 }

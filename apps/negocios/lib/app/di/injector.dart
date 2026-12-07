@@ -41,6 +41,8 @@ import 'package:horelia_negocios/features/summary/summary_di.dart';
 import 'package:horelia_negocios/features/summary/ui/view_models/trial_feed.dart';
 import 'package:horelia_negocios/features/team/team_di.dart';
 import 'package:horelia_negocios/features/team_access/team_access_di.dart';
+import 'package:horelia_negocios/features/web_notifications/domain/repositories/web_push_repository.dart';
+import 'package:horelia_negocios/features/web_notifications/web_notifications_di.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -134,6 +136,12 @@ void configureDependencies({
     ..registerFactory<AccountViewModel>(
       () => AccountViewModel(
         locator<AuthRepository>(),
+        // This browser stops receiving before the account leaves (FR-046).
+        beforeSignOut: () async {
+          if (locator.isRegistered<WebPushRepository>()) {
+            await locator<WebPushRepository>().beforeSignOut();
+          }
+        },
         currentName: locator.isRegistered<SupabaseAuthRepository>()
             ? () => locator<SupabaseAuthRepository>().profile?.name.value
             : null,
@@ -173,6 +181,7 @@ void configureDependencies({
   registerRegistrationFeature(locator, supabase: data);
   registerTeamAccessFeature(locator, supabase: data);
   registerSummaryFeature(locator, supabase: data);
+  registerWebNotificationsFeature(locator, supabase: data);
 }
 
 /// The gate of spec 010: when the database says the session ended, it ends
@@ -194,6 +203,7 @@ void registerAccessGate(GetIt locator) {
       ? locator<Browser>()
       : currentBrowser();
   final drafts = DraftStore(browser);
+  if (!locator.isRegistered<Browser>()) locator.registerSingleton(browser);
   locator
     // The owner's trial for the banner (T085, FR-033).
     ..registerLazySingleton<TrialFeed>(() {

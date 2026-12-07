@@ -4533,5 +4533,161 @@
   "installUnderstood": "Entendi",
   "@installUnderstood": {
     "description": "NGW-38: closes the steps and does not show them again."
+  },
+  "salonAreaNotifications": "Avisos",
+  "@salonAreaNotifications": {
+    "description": "NGW-38: the notices of this browser in the menu."
+  },
+  "webPushNewTitle": "Novo horário",
+  "@webPushNewTitle": {
+    "description": "NGW-37 and push-sw.js: the title of a new appointment. Must match push-sw.js."
+  },
+  "webPushCancelledTitle": "Horário cancelado pela cliente",
+  "@webPushCancelledTitle": {
+    "description": "NGW-37 and push-sw.js: the title of a cancellation. Must match push-sw.js."
+  },
+  "noticesTitle": "Avisos neste navegador",
+  "@noticesTitle": {
+    "description": "NGW-37: title."
+  },
+  "noticesLead": "Vale só para este navegador. Cada aparelho liga o seu.",
+  "@noticesLead": {
+    "description": "NGW-37: under the title."
+  },
+  "noticesSwitch": "Novo horário e cancelamento pela cliente",
+  "@noticesSwitch": {
+    "description": "NGW-37: the switch."
+  },
+  "noticesWho": "Você recebe os do salão todo. A profissional recebe só os dela.",
+  "@noticesWho": {
+    "description": "NGW-37: under the switch, for the owner and the management."
+  },
+  "noticesWhoProfessional": "Você recebe só os seus horários.",
+  "@noticesWhoProfessional": {
+    "description": "NGW-37: under the switch, for a professional."
+  },
+  "noticesExampleTitle": "Como chega",
+  "@noticesExampleTitle": {
+    "description": "NGW-37: the example of the notice."
+  },
+  "noticesExampleApp": "Horélia Negócios",
+  "@noticesExampleApp": {
+    "description": "NGW-37: the app in the example."
+  },
+  "noticesExampleNow": "agora",
+  "@noticesExampleNow": {
+    "description": "NGW-37: the time of the first example."
+  },
+  "noticesExampleBefore": "há 2 min",
+  "@noticesExampleBefore": {
+    "description": "NGW-37: the time of the second example."
+  },
+  "noticesExampleNewBody": "Terça 10/12, 14:30 · Escova",
+  "@noticesExampleNewBody": {
+    "description": "NGW-37: the body of the example of a new appointment."
+  },
+  "noticesExampleCancelledBody": "Terça 10/12, 14:30",
+  "@noticesExampleCancelledBody": {
+    "description": "NGW-37: the body of the example of a cancellation."
+  },
+  "noticesWhereTitle": "Onde funciona",
+  "@noticesWhereTitle": {
+    "description": "NGW-37: where the notices work."
+  },
+  "noticesWhereChrome": "Chrome e Edge no computador e no Android",
+  "@noticesWhereChrome": {
+    "description": "NGW-37: where 1."
+  },
+  "noticesWhereChromeHint": "Com o navegador aberto, mesmo com o Negócios fechado.",
+  "@noticesWhereChromeHint": {
+    "description": "NGW-37: where 1, detail."
+  },
+  "noticesWhereIphone": "iPhone",
+  "@noticesWhereIphone": {
+    "description": "NGW-37: where 2."
+  },
+  "noticesWhereIphoneHint": "Só com o Negócios na tela de início, no iOS 16.4 ou mais novo.",
+  "@noticesWhereIphoneHint": {
+    "description": "NGW-37: where 2, detail."
+  },
+  "noticesWhereClosed": "Com o navegador fechado",
+  "@noticesWhereClosed": {
+    "description": "NGW-37: where 3."
+  },
+  "noticesWhereClosedHint": "O aviso chega quando ele abrir. O e-mail ao salão continua.",
+  "@noticesWhereClosedHint": {
+    "description": "NGW-37: where 3, detail."
+  },
+  "noticesInviteTitle": "Saiba na hora quando uma cliente marcar ou cancelar",
+  "@noticesInviteTitle": {
+    "description": "NGW-37: the invitation before the browser asks."
+  },
+  "noticesInviteMessage": "O aviso mostra o dia, a hora e o serviço. O nome da cliente não aparece, porque o aviso fica à vista na tela.",
+  "@noticesInviteMessage": {
+    "description": "NGW-37: the invitation, what shows."
+  },
+  "noticesTurnOn": "Ligar",
+  "@noticesTurnOn": {
+    "description": "NGW-37: turns the notices on (then the browser asks)."
+  },
+  "noticesNotNow": "Agora não",
+  "@noticesNotNow": {
+    "description": "NGW-37: closes the invitation."
+  },
+  "noticesDeniedTitle": "Os avisos estão bloqueados",
+  "@noticesDeniedTitle": {
+    "description": "NGW-37: refused."
+  },
+  "noticesDeniedMessage": "Você negou o pedido neste navegador. Para ligar: clique no cadeado ao lado do endereço, em Notificações, e escolha Permitir. Não pedimos de novo sozinhos.",
+  "@noticesDeniedMessage": {
+    "description": "NGW-37: refused, how to turn it back on."
+  },
+  "noticesUnsupportedTitle": "Este navegador não manda avisos",
+  "@noticesUnsupportedTitle": {
+    "description": "NGW-37: no support."
+  },
+  "noticesUnsupportedMessage": "Use o Chrome ou o Edge. O e-mail ao salão continua chegando.",
+  "@noticesUnsupportedMessage": {
+    "description": "NGW-37: no support, what to do."
+  },
+  "noticesAppleTitle": "No iPhone, instale primeiro",
+  "@noticesAppleTitle": {
+    "description": "NGW-37: iPhone in Safari."
+  },
+  "noticesAppleMessage": "Os avisos só funcionam com o Negócios na tela de início (iOS 16.4 ou mais novo).",
+  "@noticesAppleMessage": {
+    "description": "NGW-37: iPhone in Safari, why."
+  },
+  "noticesAppleSteps": "Ver o passo a passo",
+  "@noticesAppleSteps": {
+    "description": "NGW-37: opens the steps to add to the home screen."
+  },
+  "noticesBusy": "Esperando a resposta do navegador. O interruptor fica travado.",
+  "@noticesBusy": {
+    "description": "NGW-37: while the browser answers."
+  },
+  "noticesOffTitle": "Avisos desligados",
+  "@noticesOffTitle": {
+    "description": "NGW-37: turned off."
+  },
+  "noticesOffMessage": "Este navegador não recebe mais nada do salão.",
+  "@noticesOffMessage": {
+    "description": "NGW-37: turned off, what it means."
+  },
+  "noticesOnMessage": "Este navegador recebe os avisos.",
+  "@noticesOnMessage": {
+    "description": "NGW-37: turned on."
+  },
+  "noticesFailedTitle": "Não deu para ligar os avisos.",
+  "@noticesFailedTitle": {
+    "description": "NGW-37: failure."
+  },
+  "noticesFailedMessage": "Tente de novo em instantes.",
+  "@noticesFailedMessage": {
+    "description": "NGW-37: failure, what to do."
+  },
+  "noticesRetry": "Tentar de novo",
+  "@noticesRetry": {
+    "description": "NGW-37: try again."
   }
 }
