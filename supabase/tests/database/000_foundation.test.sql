@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(75);
+select plan(76);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -728,6 +728,19 @@ select is(
      and not has_function_privilege('service_role', f, 'execute')),
   4,
   'the helpers of the record without an account are reached by no API role'
+);
+
+-- Spec 008, M3: the one point of contact of a record is internal; the
+-- functions recreated keep their empty search_path.
+select ok(
+  not has_function_privilege('authenticated', 'private.client_contact(uuid)', 'execute')
+    and not has_function_privilege('anon', 'private.client_contact(uuid)', 'execute')
+    and not has_function_privilege('service_role', 'private.client_contact(uuid)', 'execute')
+    and (select bool_and(p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false))
+         from pg_catalog.pg_proc p
+         where p.oid in ('private.client_contact(uuid)'::regprocedure, 'private.salon_agenda_at(uuid, date, integer, uuid, timestamptz)'::regprocedure,
+                         'private.salon_appointment_at(uuid, timestamptz)'::regprocedure, 'private.appointment_json(uuid, timestamptz)'::regprocedure)),
+  'client_contact for nobody; the reads recreated by spec 008 keep security definer and an empty search_path'
 );
 
 select * from finish();
