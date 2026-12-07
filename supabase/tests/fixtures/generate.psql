@@ -40,6 +40,17 @@ insert into fx select 'slug', slug from public.establishments where id = '5eed00
 grant select on fx to authenticated, anon;
 
 create function pg_temp.v(p_k text) returns text language sql as $$ select v from fx where k = p_k $$;
+-- The first three days after the day of the seed appointment when Bela
+-- Flor opens (not Sunday, no closure, no holiday): the answers no longer
+-- depend on the weekday of the reset.
+insert into fx
+select 'open' || n, d::text from (
+  select d::date as d, row_number() over (order by d) as n
+  from generate_series(pg_temp.v('day')::date + 1, pg_temp.v('day')::date + 30, interval '1 day') as d
+  where not private.is_closed_day(pg_temp.v('salon')::uuid, d::date)
+    and exists (select 1 from public.business_hours h where h.establishment_id = pg_temp.v('salon')::uuid and h.weekday = extract(isodow from d))
+) as x where n <= 3;
+create function pg_temp.open_day(p_n int) returns date language sql as $$ select pg_temp.v('open' || p_n)::date $$;
 create function pg_temp.lines() returns jsonb language sql as $$
   select jsonb_build_array(jsonb_build_object('service_id', pg_temp.v('service'), 'variant_id', null,
     'addon_ids', '[]'::jsonb, 'staff_member_id', pg_temp.v('staff'))) $$;
@@ -82,7 +93,7 @@ select set_config('role', 'anon', true) \g /dev/null
 select jsonb_pretty(public.get_availability_month(pg_temp.v('salon')::uuid, pg_temp.lines(),
   extract(year from pg_temp.v('day')::date)::int, extract(month from pg_temp.v('day')::date)::int));
 \o :out/get_available_slots.json
-select jsonb_pretty(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.lines(), pg_temp.v('day')::date + 1));
+select jsonb_pretty(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.lines(), pg_temp.open_day(1)));
 \o :out/get_nearest_slots.json
 select jsonb_pretty(public.get_nearest_slots(pg_temp.v('salon')::uuid, pg_temp.lines(),
   pg_temp.v('starts')::timestamptz, 3));
@@ -171,7 +182,7 @@ select jsonb_pretty(public.set_appointment_reminder(pg_temp.v('appointment')::uu
 \o :out/book_appointment.json
 select jsonb_pretty(public.book_appointment(pg_temp.v('salon')::uuid, pg_temp.lines(),
   (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.lines(),
-     pg_temp.v('day')::date + 2), '$.slots') as s where jsonb_array_length(s) > 0), gen_random_uuid(), 'Recado de teste'));
+     pg_temp.open_day(2)), '$.slots') as s where jsonb_array_length(s) > 0), gen_random_uuid(), 'Recado de teste'));
 \o :out/confirm_attendance.json
 select jsonb_pretty(coalesce(pg_temp.refusal_or(format('select public.confirm_attendance(%L)', pg_temp.v('appointment_soon'))), '{}'));
 \o :out/confirm_attendance.refusal.attendance_not_open.json
@@ -189,7 +200,7 @@ select jsonb_pretty(public.save_notification_preferences('hours_2'));
 \o :out/get_notification_channels.json
 select jsonb_pretty(public.get_notification_channels());
 \o :out/join_waitlist.json
-select jsonb_pretty(public.join_waitlist(pg_temp.v('salon')::uuid, pg_temp.lines(), array[pg_temp.v('day')::date + 1], '{morning,afternoon}'));
+select jsonb_pretty(public.join_waitlist(pg_temp.v('salon')::uuid, pg_temp.lines(), array[pg_temp.open_day(1)], '{morning,afternoon}'));
 \o
 reset role;
 -- Refusals of booking: the limit (the seed client has 3 times already), and
@@ -201,7 +212,7 @@ select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
 select jsonb_pretty(pg_temp.refusal(format('select public.book_appointment(%L, %L, %L, %L)', pg_temp.v('salon'),
   pg_temp.lines(),
   (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.lines(),
-     pg_temp.v('day')::date + 3), '$.slots') as s where jsonb_array_length(s) > 0), gen_random_uuid())));
+     pg_temp.open_day(3)), '$.slots') as s where jsonb_array_length(s) > 0), gen_random_uuid())));
 \o
 reset role;
 update public.establishment_booking_rules set max_future_bookings_per_client = 20
@@ -223,10 +234,10 @@ select jsonb_pretty(pg_temp.refusal(format(
   'select public.book_appointment(p_establishment_id => %L, p_lines => %L, p_starts_at => %L, p_request_id => %L, p_waitlist_entry_id => %L)',
   pg_temp.v('salon'), pg_temp.lines(),
   (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.lines(),
-     pg_temp.v('day')::date + 2), '$.slots') as s where jsonb_array_length(s) > 0),
+     pg_temp.open_day(2)), '$.slots') as s where jsonb_array_length(s) > 0),
   gen_random_uuid(),
   (select w.id from public.waitlist_entries w where w.client_profile_id = pg_temp.v('client')::uuid and w.status = 'active'
-     and w.local_date = pg_temp.v('day')::date + 1))));
+     and w.local_date = pg_temp.open_day(1)))));
 \o :out/get_available_slots.refusal.invalid_period.json
 select jsonb_pretty(pg_temp.refusal(format('select public.get_available_slots(%L, %L, null)', pg_temp.v('salon'), pg_temp.lines())));
 \o
@@ -239,7 +250,7 @@ from generate_series(0, 30) as n;
 select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
 \o :out/join_waitlist.refusal.waitlist_limit_reached.json
 select jsonb_pretty(pg_temp.refusal(format('select public.join_waitlist(%L, %L, %L, %L)', pg_temp.v('salon'), pg_temp.lines(),
-  array[pg_temp.v('day')::date + 2], '{morning}')));
+  array[pg_temp.open_day(2)], '{morning}')));
 \o :out/leave_waitlist.json
 select coalesce((select 'null' from (select public.leave_waitlist(
   (select w.id from public.waitlist_entries w where w.client_profile_id = pg_temp.v('client')::uuid and w.status = 'active'
@@ -306,7 +317,7 @@ select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
 select jsonb_pretty(pg_temp.refusal(format('select public.get_my_appointment(%L)', gen_random_uuid())));
 \o :out/reschedule_appointment.json
 select jsonb_pretty(public.reschedule_appointment(pg_temp.v('appointment')::uuid,
-  (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_reschedule_slots(pg_temp.v('appointment')::uuid, pg_temp.v('day')::date + 1), '$.slots') as s
+  (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_reschedule_slots(pg_temp.v('appointment')::uuid, pg_temp.open_day(1)), '$.slots') as s
    where jsonb_array_length(s) > 0), true));
 \o :out/cancel_appointment.json
 select jsonb_pretty(public.cancel_appointment(pg_temp.v('appointment')::uuid, 'changed_mind', true));
