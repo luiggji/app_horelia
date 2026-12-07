@@ -38,6 +38,7 @@ List<RouteBase> get $appRoutes => [
   $secondStepRoute,
   $secondStepEnrollRoute,
   $accountSecurityRoute,
+  $registrationRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -1077,6 +1078,38 @@ mixin $AccountSecurityRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/account/security');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $registrationRoute => GoRouteData.$route(
+  path: '/e/:establishmentId/registration',
+  hasOverriddenOnExit: true,
+  factory: $RegistrationRoute._fromState,
+);
+
+mixin $RegistrationRoute on GoRouteData {
+  static RegistrationRoute _fromState(GoRouterState state) => RegistrationRoute(
+    establishmentId: state.pathParameters['establishmentId']!,
+  );
+
+  RegistrationRoute get _self => this as RegistrationRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/e/${Uri.encodeComponent(_self.establishmentId)}/registration',
+  );
 
   @override
   void go(BuildContext context) => context.go(location);
