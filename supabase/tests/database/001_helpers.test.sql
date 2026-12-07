@@ -1030,6 +1030,66 @@ as $$
   );
 $$;
 
+-- Security review of spec 010 (M1): the second step of a session is the
+-- mark the function second-step writes after a right code. A token aal2
+-- with a totp in its amr stands for a session that went through the
+-- function, so the helper writes the mark too; tests.forget_second_step
+-- takes it away (a session aal2 obtained from Auth straight).
+create or replace function tests.act_as_session(
+  p_user_id uuid,
+  p_session_id uuid,
+  p_aal text default 'aal1',
+  p_amr jsonb default null,
+  p_build text default null
+)
+returns void
+language plpgsql
+as $$
+declare
+  v_email text;
+begin
+  perform set_config('role', 'none', true);
+  select u.email into v_email from auth.users u where u.id = p_user_id;
+  -- A deleted account (spec 003) keeps no session.
+  insert into auth.sessions (id, user_id, created_at, updated_at, aal)
+  select p_session_id, p_user_id, clock_timestamp(), clock_timestamp(), p_aal::auth.aal_level
+  where exists (select 1 from auth.users u where u.id = p_user_id)
+  on conflict (id) do nothing;
+  if p_aal = 'aal2' and coalesce(p_amr, '[]'::jsonb) @> '[{"method": "totp"}]'::jsonb
+    and exists (select 1 from auth.sessions s where s.id = p_session_id and s.user_id = p_user_id) then
+    insert into private.second_step_sessions (session_id, profile_id)
+    values (p_session_id, p_user_id)
+    on conflict (session_id) do nothing;
+  end if;
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object(
+      'sub', p_user_id,
+      'role', 'authenticated',
+      'aud', 'authenticated',
+      'email', v_email,
+      'session_id', p_session_id,
+      'aal', p_aal,
+      'amr', coalesce(p_amr, tests.email_code_amr())
+    )::text,
+    true
+  );
+  perform set_config('request.jwt.claim.sub', p_user_id::text, true);
+  perform set_config('request.headers',
+    case when p_build is null then '{}' else json_build_object('x-horelia-build', p_build)::text end, true);
+  perform set_config('role', 'authenticated', true);
+end;
+$$;
+
+create or replace function tests.forget_second_step(p_session_id uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from private.second_step_sessions where session_id = p_session_id;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);
