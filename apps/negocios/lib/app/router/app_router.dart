@@ -12,6 +12,7 @@ import 'package:horelia_negocios/app/widgets/unsaved_changes_guard.dart';
 import 'package:horelia_negocios/app/widgets/update_view.dart';
 import 'package:horelia_negocios/features/access/ui/views/code_view.dart';
 import 'package:horelia_negocios/features/access/ui/views/establishments_view.dart';
+import 'package:horelia_negocios/features/access/ui/views/invitation_view.dart';
 import 'package:horelia_negocios/features/access/ui/views/sign_in_view.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
@@ -710,4 +711,60 @@ class UpdateRoute extends GoRouteData with $UpdateRoute {
         key: state.pageKey,
         child: UpdateView(from: safeReturn(from) ?? EstablishmentsRoute.path),
       );
+}
+
+/// The address of a salon alone: the gate opens her first screen (the
+/// first steps for an owner of a salon in draft, the agenda otherwise);
+/// without the gate's answer, the agenda.
+@TypedGoRoute<SalonHomeRoute>(path: SalonHomeRoute.path)
+class SalonHomeRoute extends GoRouteData with $SalonHomeRoute {
+  const SalonHomeRoute({required this.establishmentId});
+
+  static const String path = '/e/:establishmentId';
+
+  final String establishmentId;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      AgendaRoute(establishmentId: establishmentId).location;
+}
+
+/// NGW-30, the invitation sent by e-mail.
+@TypedGoRoute<InviteRoute>(path: InviteRoute.path)
+class InviteRoute extends GoRouteData with $InviteRoute {
+  const InviteRoute({required this.invitationId});
+
+  static const String path = '/invite/:invitationId';
+
+  final String invitationId;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage(
+        key: state.pageKey,
+        child: isSalonId(invitationId)
+            ? InvitationPage(invitationId: invitationId)
+            : const NotFoundView(),
+      );
+}
+
+/// NGW-30 opened by its link. The token never goes to a log.
+@TypedGoRoute<JoinRoute>(path: JoinRoute.path)
+class JoinRoute extends GoRouteData with $JoinRoute {
+  const JoinRoute({this.token});
+
+  static const String path = '/join';
+
+  final String? token;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    final token = this.token?.trim();
+    return NoTransitionPage(
+      key: state.pageKey,
+      child: token == null || token.isEmpty
+          ? const NotFoundView()
+          : InvitationPage(token: token),
+    );
+  }
 }
