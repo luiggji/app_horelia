@@ -28,6 +28,9 @@ abstract interface class Browser {
   /// [prefix].
   List<String> tabKeys(String prefix);
 
+  /// Saves [text] as the file [name] ("Baixar" of the recovery codes).
+  void download(String name, String text);
+
   /// The `localStorage` of the browser: never data of the salon.
   String? readDevice(String key);
   void writeDevice(String key, String value);
@@ -93,6 +96,12 @@ class MemoryBrowser implements Browser {
     for (final key in tab.keys)
       if (key.startsWith(prefix)) key,
   ];
+
+  /// The files saved, by name.
+  final Map<String, String> downloads = {};
+
+  @override
+  void download(String name, String text) => downloads[name] = text;
 
   @override
   String? readDevice(String key) => device[key];
