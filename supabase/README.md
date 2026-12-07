@@ -413,6 +413,7 @@ supabase/tests/concurrency/run.sh   # disputa: 10 sessões ao mesmo tempo, exata
 supabase/tests/bench/run.sh         # desempenho no volume da meta x10 (SC-003, SC-004)
 supabase/tests/bench/run.sh availability   # só horários livres, mês e próximo horário
 supabase/tests/bench/run.sh booking        # só marcar, remarcar e cancelar
+supabase/tests/bench/run.sh clients        # só fichas e marcar pelo salão (spec 008)
 ```
 
 - **Disputa** (`concurrency/`): cria salões e pessoas com ids novos, abre 10 sessões `psql`
@@ -592,6 +593,57 @@ select count(*) from private.salon_catalog_edits;                       -- 0 ant
 select proname from pg_proc where proname in
   ('get_salon_services', 'preview_salon_change', 'update_business_hours', 'erase_staff_member_data');  -- 4 linhas
 select pg_get_function_arguments('public.admin_import_salon_catalog'::regproc);  -- com p_replace_salon_edits
+```
+
+Nenhuma chave nova é necessária.
+
+## Negócios: marcar para a cliente e ficha da cliente (spec 008)
+
+- **Ficha sem conta**: `clients.profile_id` aceita nulo. A ficha sem conta guarda o próprio
+  `full_name` e `phone_e164` (brasileiro ou de outro país em E.164,
+  `private.is_valid_client_phone`), único por salão entre as fichas sem conta; a ficha com
+  conta continua sem nome e celular (vêm da conta). `appointments.client_profile_id` é sempre
+  a conta da ficha (gatilho `appointments_match_client`), e nulo sem conta. Toda leitura do
+  salão pega nome, WhatsApp e `has_app` por `private.client_contact`. Sem conta: nenhum aviso,
+  lembrete nem sinal da cliente; só o sinal da agenda.
+- **Agendamento pelo salão**: origem `establishment`, `booked_by` (quem marcou; vai a nulo
+  com a exclusão daquela conta), `fit_in` (encaixe) e `staff_note` (recado interno, até 300).
+  `staff_note`, `booked_by` e `fit_in` ficam **fora do `select` da Data API** (GRANT por
+  colunas em `appointments`): coluna nova em `appointments` só aparece para a API se uma
+  migration der o GRANT dela.
+- **Contextos de transação** (valores locais, ligados e desligados só pelas funções da
+  spec): `horelia.salon_action = 'reschedule'` (a remarcação pelo salão troca a profissional
+  dos serviços, `cancel_notice_hours` e `fit_in`, e cala o histórico e o aviso ao salão do
+  gatilho da 005) e `horelia.client_merge = 'on'` (o aceite da junção muda `client_id` e
+  `client_profile_id`). Fora deles o gatilho de congelamento recusa com `frozen_column`.
+- **Travas**: marcar, encaixar, remarcar, juntar e apagar pegam a trava da cliente
+  (advisory: a da conta da 005 ou uma por ficha sem conta), depois o salão `FOR SHARE`,
+  depois as linhas. Duas gravações simultâneas do mesmo instante podem dar `deadlock` na
+  exclusão de `agenda_blocks`; as funções do salão cedem e tentam de novo (até cinco vezes).
+- **Tabelas novas** `client_notes` (observação, até 500 na edição) e `client_merge_requests`
+  (pedido de junção, 7 dias, "vencido" calculado): RLS ligada, sem política e sem GRANT.
+- **Exclusão da conta**: o gatilho `profiles_erase_client_records` apaga as observações das
+  fichas da conta, o recado interno dos agendamentos dela e os pedidos de junção, e zera os
+  ponteiros da spec para aquela pessoa (`created_by`, `erased_by`, `booked_by`, `updated_by`,
+  `requested_by`). A cópia dos dados ganha `salon_records` e a origem de cada agendamento.
+- **Seed**: no Studio Bela Flor, a Dona Cida sem conta (seis visitas, um horário marcado pelo
+  salão, um encaixe depois da jornada, uma observação), a Lívia com conta
+  (`livia.local@horelia.test`) e a ficha "de caderno" com o mesmo celular (o par da junção).
+- **Disputa**: cenários 22 a 31 (salão contra app no mesmo horário, duas recepções, encaixe
+  contra bloqueio, remarcar pelo salão contra o app, encaixe contra encerramento e contra
+  desativação, o mesmo pedido 10 vezes, dois salões e a mesma profissional, junção contra
+  marcação, 10 fichas com o mesmo celular). **Medição**: `bench/measure_clients.psql`
+  (5.000 fichas, uma com 200 agendamentos; lista e busca < 1 s, ficha < 1,5 s, marcar,
+  encaixar e remarcar < 2 s).
+
+Depois do deploy, o dono confere no SQL Editor (nenhuma consulta lê nome, texto ou dado de
+cliente):
+
+```sql
+select count(*) from public.client_notes;                     -- 0 antes de qualquer salão anotar
+select has_column_privilege('authenticated', 'public.appointments', 'staff_note', 'select');  -- false
+select proname from pg_proc where proname in
+  ('book_appointment_by_establishment', 'fit_in_appointment', 'list_salon_clients', 'answer_merge_request');  -- 4 linhas
 ```
 
 Nenhuma chave nova é necessária.
