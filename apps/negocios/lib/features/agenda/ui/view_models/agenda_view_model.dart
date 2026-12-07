@@ -39,8 +39,9 @@ class AgendaViewModel extends Cubit<AgendaState> {
   /// The wait before fetching again after a signal.
   final Duration debounce;
 
-  /// How often a visible tab fetches again without a signal.
-  final Duration recheckEvery;
+  /// How often a visible tab fetches again without a signal; null leaves it
+  /// to the access watch at the top of the app (spec 010, T067).
+  final Duration? recheckEvery;
 
   EstablishmentTimeZone _zone = EstablishmentTimeZone.saoPaulo;
   int _generation = 0;
@@ -168,8 +169,11 @@ class AgendaViewModel extends Cubit<AgendaState> {
   }
 
   void _armRecheck() {
-    if (!_visible || _recheckTimer != null || isClosed) return;
-    _recheckTimer = Timer.periodic(recheckEvery, (_) => unawaited(refresh()));
+    final every = recheckEvery;
+    if (every == null || !_visible || _recheckTimer != null || isClosed) {
+      return;
+    }
+    _recheckTimer = Timer.periodic(every, (_) => unawaited(refresh()));
   }
 
   void _stopRecheck() {

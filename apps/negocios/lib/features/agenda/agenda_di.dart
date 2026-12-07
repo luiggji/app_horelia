@@ -50,6 +50,9 @@ void registerAgendaFeature(
         getIt(),
         establishmentId: establishmentId,
         clock: getIt<Clock>(),
+        // Spec 010 (T067): the check of access every five minutes moved to
+        // the top of the app (AccessWatch), for every screen of the salon.
+        recheckEvery: null,
       ),
     )
     ..registerFactoryParam<SalonAppointmentViewModel, String, String>(
