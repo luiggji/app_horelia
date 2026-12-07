@@ -176,7 +176,11 @@ class _ServiceFormScreenState extends State<_ServiceFormScreen> {
         _toList();
         HToast.show(context, message: l10n.serviceOnlyOwner);
       case ServiceFormSaved(:final created):
-        _toList();
+        // After this frame: the guard of unsaved changes lets go first
+        // (it still holds the "saving" of the frame before).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _toList();
+        });
         HToast.show(
           context,
           message: created
