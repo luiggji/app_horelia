@@ -1,7 +1,9 @@
 {
     "name": "Horélia Negócios",
     "short_name": "Horélia Negócios",
-    "start_url": ".",
+    "id": "/",
+    "start_url": "/#/establishments",
+    "scope": "/",
     "display": "standalone",
     "background_color": "#F8F5F2",
     "theme_color": "#B63B64",
