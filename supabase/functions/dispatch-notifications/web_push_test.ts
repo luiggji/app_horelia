@@ -170,6 +170,11 @@ function deps(
   return { deps: d, finished, targets, calls };
 }
 
+/** The outcomes of the subscriptions by id: they are sent in parallel, so in any order. */
+function sorted(targets: Array<[string, string]>): Array<[string, string]> {
+  return [...targets].sort(([a], [b]) => a.localeCompare(b));
+}
+
 function request(): Request {
   return new Request("http://localhost/dispatch-notifications", {
     method: "POST",
@@ -216,7 +221,7 @@ Deno.test("web push: 404 and 410 delete the subscription; one browser that recei
   );
   await handleDispatch(request(), d);
   deepStrictEqual(finished.map((f) => f.status), ["sent"]);
-  deepStrictEqual(targets, [["sub-a", "gone"], ["sub-b", "sent"], ["sub-c", "gone"]]);
+  deepStrictEqual(sorted(targets), [["sub-a", "gone"], ["sub-b", "sent"], ["sub-c", "gone"]]);
 });
 
 Deno.test("web push: a 429 or 5xx with no browser received fails with the retried code", async () => {
@@ -229,7 +234,7 @@ Deno.test("web push: a 429 or 5xx with no browser received fails with the retrie
   );
   await handleDispatch(request(), d);
   deepStrictEqual(finished.map((f) => [f.status, f.code]), [["failed", "web_push_5xx"]]);
-  deepStrictEqual(targets, [["sub-a", "gone"], ["sub-b", "failed"]]);
+  deepStrictEqual(sorted(targets), [["sub-a", "gone"], ["sub-b", "failed"]]);
 });
 
 Deno.test("web push: every subscription gone fails with web_push_gone, a network error is retried", async () => {
@@ -301,7 +306,7 @@ Deno.test("web push: a subscription that is not https fails only itself", async 
   const { deps: d, finished, targets, calls } = deps([webItem([bad, a.target])]);
   await handleDispatch(request(), d);
   strictEqual(calls.length, 1);
-  deepStrictEqual(targets, [["sub-x", "failed"], ["sub-a", "sent"]]);
+  deepStrictEqual(sorted(targets), [["sub-a", "sent"], ["sub-x", "failed"]]);
   strictEqual(finished[0].status, "sent");
 });
 
