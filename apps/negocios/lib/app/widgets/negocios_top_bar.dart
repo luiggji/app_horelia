@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
@@ -148,7 +150,11 @@ class _AccountButton extends StatelessWidget {
         // Spec 010 (NGW-38): "Conta e segurança" and, on the salon
         // computer, "Trocar de pessoa".
         PopupMenuItem<void>(
-          onTap: () => const AccountSecurityRoute().go(context),
+          onTap: () => AccountSecurityRoute(
+            salon: salonIdOf(
+              GoRouter.of(context).routeInformationProvider.value.uri,
+            ),
+          ).go(context),
           child: _MenuLine(
             icon: HoreliaIcons.privacy,
             label: l10n.accountMenuSecurity,

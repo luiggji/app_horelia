@@ -130,6 +130,12 @@ class AccessGate extends ChangeNotifier {
 
   final Map<String, ({SalonAccess access, DateTime at})> _read = {};
   final Map<String, Future<Result<SalonAccess>>> _inFlight = {};
+  final StreamController<String> _lost = StreamController<String>.broadcast();
+
+  /// A salon she had and lost while the panel was open: its access was
+  /// taken away, she left, or it is no longer hers (FR-019). Read by the
+  /// app to leave it with the notice, in every tab that had it open.
+  Stream<String> get lost => _lost.stream;
 
   /// The last read of [establishmentId], if any.
   SalonAccess? current(String establishmentId) =>
@@ -160,7 +166,10 @@ class AccessGate extends ChangeNotifier {
           _read[establishmentId] = (access: value, at: _clock.nowUtc());
           if (before != null && before != value) notifyListeners();
         case Failure(failure: NotFoundFailure() || PermissionFailure()):
-          if (_read.remove(establishmentId) != null) notifyListeners();
+          if (_read.remove(establishmentId) != null) {
+            notifyListeners();
+            if (!_lost.isClosed) _lost.add(establishmentId);
+          }
         case Failure():
           break;
       }
@@ -171,6 +180,12 @@ class AccessGate extends ChangeNotifier {
 
   /// Forgets every read (the session changed).
   void forget() => _read.clear();
+
+  @override
+  void dispose() {
+    unawaited(_lost.close());
+    super.dispose();
+  }
 
   bool _ending = false;
 
