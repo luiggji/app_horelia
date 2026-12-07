@@ -16,6 +16,9 @@
 // attempt instead of spending one of every delivery in the queue. An error
 // of the whole push provider never holds the e-mails: the next pushes of
 // the run end with the same code without calling it again.
+// Spec 010 adds web push to the panel (T052): the standard Web Push protocol
+// with VAPID, encrypted per browser in _shared/web_push.ts, skipped without
+// the VAPID secrets.
 import { z } from "zod";
 import { errorResponse, jsonResponse } from "../_shared/http.ts";
 import { logEvent } from "../_shared/log.ts";
@@ -23,6 +26,12 @@ import { safeEqual } from "../_shared/secret.ts";
 import { noopReporter, type Reporter } from "../_shared/sentry.ts";
 import { FCM_RETRY_CODES, type FcmResult, type PushSender } from "./push/fcm.ts";
 import { buildMessage } from "./push/message.ts";
+import {
+  buildWebPushRequest,
+  importVapidKeys,
+  type VapidKeys,
+  type WebPushSubscription,
+} from "../_shared/web_push.ts";
 import { requiresLink, templates } from "./templates/mod.ts";
 
 /** One item of public.claim_notification_deliveries. */
@@ -47,6 +56,10 @@ export interface DeliveryItem {
   devices?: Array<{ device_id: string; token: string }>;
   /** Push only: the short data of private.push_data. */
   push?: Record<string, unknown>;
+  /** Web push only: the subscriptions of private.web_push_targets (spec 010). */
+  web_push_targets?: Array<{ subscription_id: string } & WebPushSubscription>;
+  /** Web push only: the short data of private.web_push_data (spec 010). */
+  web_push_data?: Record<string, unknown>;
 }
 
 export type FinishStatus = "sent" | "failed" | "skipped";
@@ -75,7 +88,14 @@ export interface DispatchStore {
   ): Promise<void>;
   /** public.forget_push_device: the push service said the device is gone. */
   forgetDevice(deviceId: string): Promise<void>;
+  /**
+   * public.finish_web_push_target (spec 010): the outcome of one browser
+   * subscription; `gone` (404 or 410) deletes it.
+   */
+  finishWebPushTarget(subscriptionId: string, result: WebPushTargetResult): Promise<void>;
 }
+
+export type WebPushTargetResult = "sent" | "gone" | "failed";
 
 export interface DispatchConfig {
   /** NOTIFICATIONS_DISPATCH_SECRET: the same value the Vault keeps. */
@@ -88,6 +108,11 @@ export interface DispatchConfig {
   clienteAppUrl?: string;
   /** HORELIA_OPS_EMAIL: the inbox of Horélia (audience platform, spec 010). */
   horeliaOpsEmail?: string;
+  /**
+   * WEB_PUSH_VAPID_PRIVATE_KEY (base64url of the P-256 scalar) and
+   * WEB_PUSH_SUBJECT (`mailto:` of Horélia): both, or web push is skipped.
+   */
+  webPush?: { privateKey: string; subject: string };
 }
 
 export interface DispatchDeps {
@@ -150,7 +175,40 @@ export const FINAL_CODES: ReadonlySet<string> = new Set([
   "resend_4xx",
   "fcm_invalid",
   "fcm_unregistered",
+  "web_push_4xx",
+  "web_push_gone",
+  "web_push_invalid_target",
+  "web_push_key_invalid",
 ]);
+
+/** Web push codes the database retries: the push service may answer next time. */
+export const WEB_PUSH_RETRY_CODES: ReadonlySet<string> = new Set([
+  "web_push_429",
+  "web_push_5xx",
+  "web_push_network",
+]);
+
+/** One web push item of claim_notification_deliveries (spec 010, contracts/web-e-avisos.md). */
+export const webPushItemSchema = z.object({
+  delivery_id: z.string().min(1),
+  channel: z.literal("web_push"),
+  kind: z.string().min(1),
+  attempts: z.number().int().min(0),
+  web_push_targets: z.array(z.object({
+    subscription_id: z.string().min(1),
+    endpoint: z.string().min(1),
+    p256dh: z.string().min(1),
+    auth: z.string().min(1),
+  })),
+  web_push_data: z.object({
+    kind: z.enum(["establishment_new_appointment", "establishment_appointment_cancelled"]),
+    establishment_id: z.string().uuid(),
+    appointment_id: z.string().uuid(),
+    starts_at: z.string().datetime({ offset: true }),
+    time_zone: z.string().min(1),
+    service_name: z.string().nullable().optional(),
+  }).passthrough(),
+}).passthrough();
 
 const FN = "dispatch-notifications";
 
@@ -251,6 +309,8 @@ async function dispatch(req: Request, deps: DispatchDeps, reporter: Reporter): P
 interface RunState {
   /** An error of the whole push provider: the next pushes end with it, without a call. */
   pushStopped?: string;
+  /** The VAPID keys, imported once per run (or the code of a broken key). */
+  vapid?: Promise<VapidKeys | "web_push_key_invalid">;
 }
 
 /** Sends one delivery and writes back its outcome; a refused e-mail never stops the others. */
@@ -263,7 +323,11 @@ async function deliver(
 ): Promise<Outcome> {
   let outcome: Outcome;
   try {
-    outcome = item.channel === "push" ? await sendPush(item, deps, run) : await send(item, deps);
+    outcome = item.channel === "push"
+      ? await sendPush(item, deps, run)
+      : item.channel === "web_push"
+      ? await sendWebPush(item, deps, run)
+      : await send(item, deps);
   } catch (error) {
     reporter.reportException(error, { fn: FN, step: item.channel, deliveryId: item.delivery_id });
     outcome = { status: "failed", errorCode: "unexpected" };
@@ -385,7 +449,7 @@ async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
  * exception goes by reportException.
  */
 function shouldReport(item: DeliveryItem, code: string): boolean {
-  if (code === "fcm_unregistered" || code === "unexpected") {
+  if (code === "fcm_unregistered" || code === "web_push_gone" || code === "unexpected") {
     return false;
   }
   if (code === "fcm_auth" || code === "invalid_item" || FINAL_CODES.has(code)) {
@@ -456,6 +520,140 @@ async function sendPush(item: DeliveryItem, deps: DispatchDeps, run: RunState): 
     return { status: "failed", errorCode: retried };
   }
   return { status: "failed", errorCode: codes[0] || "unexpected" };
+}
+
+/**
+ * The message of the panel (contracts/web-e-avisos.md, `v: 1`): only these
+ * fields, never a name, phone or note of the client (FR-044).
+ */
+export function webPushMessage(data: z.infer<typeof webPushItemSchema>["web_push_data"]) {
+  return {
+    v: 1,
+    kind: data.kind,
+    establishment_id: data.establishment_id,
+    appointment_id: data.appointment_id,
+    starts_at: data.starts_at,
+    time_zone: data.time_zone,
+    service_name: data.service_name ?? null,
+  };
+}
+
+/** The code of one answer of a push service (contracts/web-e-avisos.md). */
+export function webPushCode(status: number): string | undefined {
+  if (status >= 200 && status < 300) {
+    return undefined;
+  }
+  if (status === 404 || status === 410) {
+    return "web_push_gone";
+  }
+  if (status === 429) {
+    return "web_push_429";
+  }
+  if (status >= 500) {
+    return "web_push_5xx";
+  }
+  return "web_push_4xx";
+}
+
+/**
+ * Sends one notice to every browser that should get it (spec 010, T052;
+ * research R8 and R9). Like the app push: sent when one browser received
+ * it; failed with a retried code when none did and one may work next time;
+ * failed with the first final code otherwise. Each subscription gets its
+ * own outcome in the database, which deletes it on 404 and 410. The topic
+ * is the delivery id, so a retry replaces a message the push service still
+ * holds, and the panel shows one notice per appointment (its tag).
+ */
+async function sendWebPush(
+  item: DeliveryItem,
+  deps: DispatchDeps,
+  run: RunState,
+): Promise<Outcome> {
+  const config = deps.config.webPush;
+  if (!config) {
+    return { status: "skipped", errorCode: "not_configured" };
+  }
+  const parsed = webPushItemSchema.safeParse(item);
+  if (!parsed.success) {
+    return { status: "failed", errorCode: "invalid_item" };
+  }
+  const { web_push_targets: targets, web_push_data: data } = parsed.data;
+  if (targets.length === 0) {
+    return { status: "skipped", errorCode: "no_target" };
+  }
+  const now = (deps.now ?? Date.now)();
+  const ttl = Math.floor((Date.parse(data.starts_at) - now) / 1000);
+  if (ttl <= 0) {
+    return { status: "skipped", errorCode: "expired" };
+  }
+  run.vapid ??= importVapidKeys(config.privateKey).catch(() => "web_push_key_invalid" as const);
+  const keys = await run.vapid;
+  if (keys === "web_push_key_invalid") {
+    return { status: "failed", errorCode: keys };
+  }
+  const payload = new TextEncoder().encode(JSON.stringify(webPushMessage(data)));
+  const compact = item.delivery_id.replaceAll("-", "");
+  const topic = /^[A-Za-z0-9_-]{1,32}$/.test(compact) ? compact : undefined;
+
+  const codes: string[] = [];
+  let received = false;
+  for (const target of targets) {
+    const code = await sendOneWebPush(target, payload, { ttl, topic }, keys, config.subject, deps);
+    const result: WebPushTargetResult = code === undefined
+      ? "sent"
+      : code === "web_push_gone"
+      ? "gone"
+      : "failed";
+    try {
+      await deps.store.finishWebPushTarget(target.subscription_id, result);
+    } catch {
+      logEvent("dispatch_web_push_target_finish_failed", { deliveryId: item.delivery_id });
+    }
+    if (code === undefined) {
+      received = true;
+    } else {
+      codes.push(code);
+    }
+  }
+  if (received) {
+    return { status: "sent" };
+  }
+  const retried = codes.find((code) => WEB_PUSH_RETRY_CODES.has(code));
+  return { status: "failed", errorCode: retried ?? codes[0] ?? "unexpected" };
+}
+
+/** One message to one browser; the code of its failure, or undefined when the service took it. */
+async function sendOneWebPush(
+  target: WebPushSubscription,
+  payload: Uint8Array<ArrayBuffer>,
+  options: { ttl: number; topic?: string },
+  keys: VapidKeys,
+  subject: string,
+  deps: DispatchDeps,
+): Promise<string | undefined> {
+  let request: { url: string; init: RequestInit };
+  try {
+    request = await buildWebPushRequest(
+      target,
+      payload,
+      { ttl: options.ttl, urgency: "high", topic: options.topic },
+      { keys, subject },
+      Math.floor((deps.now ?? Date.now)() / 1000),
+    );
+  } catch {
+    return "web_push_invalid_target";
+  }
+  let response: Response;
+  try {
+    response = await deps.fetch(request.url, {
+      ...request.init,
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    return "web_push_network";
+  }
+  await response.body?.cancel();
+  return webPushCode(response.status);
 }
 
 /**

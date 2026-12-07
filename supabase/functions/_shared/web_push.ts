@@ -31,9 +31,15 @@ export function base64UrlDecode(text: string): Bytes {
   if (!/^[A-Za-z0-9_-]*$/.test(clean)) {
     throw new Error("invalid_base64url");
   }
-  const binary = atob(
-    clean.replaceAll("-", "+").replaceAll("_", "/") + "===".slice((clean.length + 3) % 4),
-  );
+  let binary: string;
+  try {
+    binary = atob(
+      clean.replaceAll("-", "+").replaceAll("_", "/") + "===".slice((clean.length + 3) % 4),
+    );
+  } catch {
+    // A length that no base64 has (one character over a group of four).
+    throw new Error("invalid_base64url");
+  }
   return Uint8Array.from(binary, (c) => c.charCodeAt(0));
 }
 

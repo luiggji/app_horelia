@@ -212,6 +212,20 @@ Deno.test("the VAPID header has the RFC 8292 form and verifies with its key", as
   strictEqual(base64UrlDecode(signature).length, 64);
 });
 
+Deno.test("base64url decoding refuses what is not base64url", () => {
+  deepStrictEqual(base64UrlDecode("AQID"), Uint8Array.of(1, 2, 3));
+  deepStrictEqual(base64UrlDecode("_-8="), Uint8Array.of(0xff, 0xef));
+  for (const bad of ["a", "ab+c", "a b"]) {
+    let code = "";
+    try {
+      base64UrlDecode(bad);
+    } catch (error) {
+      code = (error as Error).message;
+    }
+    strictEqual(code, "invalid_base64url", bad);
+  }
+});
+
 Deno.test("a private key that is not a P-256 scalar is refused", async () => {
   await rejects(importVapidKeys("not base64!"), /invalid_private_key/);
   await rejects(importVapidKeys(base64UrlEncode(new Uint8Array(31))), /invalid_private_key/);
