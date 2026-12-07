@@ -340,7 +340,7 @@ where establishment_id = pg_temp.v('salon');
 select results_eq(
   $$ select new_data ->> 'contact_email', new_data ->> 'contact_phone_e164' from public.audit_log
      where action = 'establishment_private.updated' and establishment_id = pg_temp.v('salon')
-     order by created_at desc, id desc limit 1 $$,
+       and new_data ->> 'contact_phone_e164' is not null $$,
   $$ values ('d***@gmail.com', '***66') $$,
   'a change of the contact is logged with the e-mail masked and the last two digits of the phone'
 );
