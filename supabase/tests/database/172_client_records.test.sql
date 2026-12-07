@@ -7,7 +7,7 @@
 -- the fields only (SC-007).
 begin;
 
-select plan(38);
+select plan(41);
 
 select tests.create_user('dona@fichas.test', 'Dona Fichas', '17200000-0000-4000-8000-000000000001');
 select tests.create_user('carla@fichas.test', 'Carla Recepção', '17200000-0000-4000-8000-000000000002');
@@ -335,6 +335,45 @@ select is(
   0,
   'no name nor phone in the history'
 );
+
+-- ---------------------------------------------------------------------------
+-- Finding B1 of the security review (20261204121000): a cancelled
+-- appointment opens no record. Juliana, who never attended Dona Cida, fits
+-- her in on her own agenda: she sees the record and its note; she cancels
+-- it: she loses the record, the note and the list again, and only the id and
+-- the name come back from her phone (P3A).
+-- ---------------------------------------------------------------------------
+select tests.act_as(pg_temp.v('owner'));
+select public.save_client_note(pg_temp.v('cida'), 'Nota sigilosa da dona', null) is not null;
+select tests.act_as_postgres();
+select tests.claims_as(pg_temp.v('juliana_login'));
+insert into v select 'b1_fit', (private.salon_book_at(pg_temp.v('salon'), pg_temp.v('cida'),
+  jsonb_build_array(jsonb_build_object('service_id', tests.ref(pg_temp.v('salon'), 'escova'), 'staff_member_id', pg_temp.v('juliana'))),
+  null, tests.agenda_day(5), '07:00', true, true, gen_random_uuid(), null, now()) -> 'appointment' ->> 'id')::uuid;
+select tests.act_as(pg_temp.v('juliana_login'));
+select results_eq(
+  format($$ select public.get_salon_client(%L) -> 'note' ->> 'body',
+                   (select count(*)::int from jsonb_array_elements(public.list_salon_clients(%L) -> 'items') as x where x ->> 'client_id' = %L) $$,
+         pg_temp.v('cida'), pg_temp.v('salon'), pg_temp.v('cida')),
+  $$ values ('Nota sigilosa da dona', 1) $$,
+  'B1: with a time of hers to come, the professional sees the record, its note and the list entry'
+);
+select public.cancel_appointment_by_establishment(pg_temp.v('b1_fit'), 'Encaixe desfeito') is not null;
+select results_eq(
+  format($$ select tests.error_message(format('select public.get_salon_client(%%L)', %L)),
+                   tests.error_message(format('select public.save_client_note(%%L, %%L, null)', %L, 'Outra')),
+                   (select count(*)::int from jsonb_array_elements(public.list_salon_clients(%L) -> 'items') as x where x ->> 'client_id' = %L),
+                   (select count(*)::int from public.clients c where c.id = %L) $$,
+         pg_temp.v('cida'), pg_temp.v('cida'), pg_temp.v('salon'), pg_temp.v('cida'), pg_temp.v('cida')),
+  $$ values ('not_found', 'not_found', 0, 0) $$,
+  'B1: once she cancels it, the record, the note, the list entry and the row of the Data API are gone for her'
+);
+select is(
+  public.create_salon_client(pg_temp.v('salon'), 'Cida', '+5543998765400'),
+  jsonb_build_object('client', jsonb_build_object('id', pg_temp.v('cida'), 'name', 'Aparecida Souza'), 'existing', true),
+  'B1: her phone gives back only the id and the name again (P3A)'
+);
+select tests.act_as_postgres();
 
 -- ---------------------------------------------------------------------------
 -- A closed salon only reads (research R19)
