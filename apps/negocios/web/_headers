@@ -1,12 +1,47 @@
-# Cabeçalhos do Cloudflare Pages (ADR-0031). Troque <projeto> pelo id do projeto
-# Supabase do ambiente e <host-de-ingestao-do-sentry> pelo host do SENTRY_DSN na
-# publicação (job negocios-web do main.yml, T132; ADR-0031, acréscimos registrados).
+# Cabeçalhos do Cloudflare Pages (ADR-0031, ADR-0038 a ADR-0040). Troque <projeto> pelo
+# id do projeto Supabase do ambiente e <host-de-ingestao-do-sentry> pelo host do
+# SENTRY_DSN na publicação (job negocios-web do main.yml); sem o DSN, a origem do
+# Sentry sai. tools/quality/check_negocios_csp.sh confere este arquivo e o do build.
 # O build sai com --no-web-resources-cdn: o CanvasKit vem do próprio site, e
 # script-src 'self' basta. style-src 'unsafe-inline' é só para os <style> que o
 # motor do Flutter injeta (ADR-0031); script-src nunca ganha 'unsafe-inline'.
+# challenges.cloudflare.com: o Turnstile (ADR-0039). img-src data: o QR do segundo
+# fator (ADR-0038). worker-src 'self': o push-sw.js (ADR-0040). O Google Maps só
+# entra quando a chave existir (escolha P1 da spec 010).
+# HTTPS: o Cloudflare Pages já redireciona http para https no *.pages.dev; no
+# domínio próprio, "Always Use HTTPS" ligado no painel (FR-036).
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://<projeto>.supabase.co wss://<projeto>.supabase.co https://<host-de-ingestao-do-sentry>; img-src 'self' https://<projeto>.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://<projeto>.supabase.co wss://<projeto>.supabase.co https://<host-de-ingestao-do-sentry>; img-src 'self' https://<projeto>.supabase.co data:; frame-src https://challenges.cloudflare.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Sempre conferidos com o servidor (versão nova, ADR-0040): o navegador nunca usa
+# uma cópia velha sem perguntar. "/" é o index.html servido na raiz.
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/version.json
+  Cache-Control: no-cache
+
+/flutter_bootstrap.js
+  Cache-Control: no-cache
+
+/main.dart.js
+  Cache-Control: no-cache
+
+/push-sw.js
+  Cache-Control: no-cache
+
+/offline.html
+  Cache-Control: no-cache
+
+/turnstile.html
+  Cache-Control: no-cache
+
+/turnstile.js
+  Cache-Control: no-cache
