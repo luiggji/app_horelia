@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(72);
+select plan(73);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -693,6 +693,16 @@ select is(
      and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p where p.oid = f::regprocedure)),
   2,
   'the 2 functions of the list to decide are for authenticated only, security definer with an empty search_path'
+);
+
+-- Spec 008, M1: the new values of the source and of the notices, and the
+-- status of a merge request.
+select ok(
+  'establishment' = any(enum_range(null::public.appointment_source)::text[])
+    and array['appointment_booked_by_establishment', 'appointment_rescheduled_by_establishment', 'client_merge_request']
+      <@ enum_range(null::public.notification_kind)::text[]
+    and enum_range(null::public.client_merge_status)::text[] = array['pending', 'accepted', 'declined', 'cancelled'],
+  'the types of spec 008 exist'
 );
 
 select * from finish();
